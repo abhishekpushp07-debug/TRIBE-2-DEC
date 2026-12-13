@@ -1676,8 +1676,9 @@ test("crucial: a change not committed on a listed path is a warning, and fails n
   c = check(d, env);
   expect(c, []);
   assert.match(c.out, /^crucial_ok true /);
-  const all = [pending("CLAUDE.md", "CLAUDE.md"), pending(A, A), pending("scripts/a.mjs", "scripts/"), pending("scripts/a2.mjs", "scripts/"),
-    pending("scripts/b.mjs", "scripts/"), pending("scripts/c.sh", "scripts/"), pending("scripts/d.mjs", "scripts/"), pending("scripts/untracked.mjs", "scripts/"),
+  // X2's paths first, then staged ones, then the rest (v3 review V3E3), each group in path order.
+  const all = [pending(A, A), pending("CLAUDE.md", "CLAUDE.md"), pending("scripts/a2.mjs", "scripts/"), pending("scripts/d.mjs", "scripts/"), pending("scripts/a.mjs", "scripts/"),
+    pending("scripts/b.mjs", "scripts/"), pending("scripts/c.sh", "scripts/"), pending("scripts/untracked.mjs", "scripts/"),
     pending('"scripts/x\\ny.mjs"', "scripts/"), pending("scripts/\u00e9.mjs", "scripts/"), pending("scripts/\uFFFD.mjs", "scripts/")];
   assert.deepEqual(c.warnings, all);
   // Where core.fileMode is off, a mode git would not record is no change: a tracked file keeps its index mode (scripts/run.sh
@@ -1721,9 +1722,9 @@ test("crucial: X51 takes git's view of what a commit would record", () => {
   git(d, ["config", "core.fileMode", "false"]); rmSync(join(d, "scripts", "l")); writeFileSync(join(d, "scripts", "l"), "a.mjs");
   c = check(d);
   expect(c, []); assert.match(c.out, /^crucial_ok true /);
-  assert.deepEqual(c.warnings, [pending("scripts/a.mjs", "scripts/"), pending("scripts/b.mjs", "scripts/"), pending("scripts/c.mjs", "scripts/"), pending("scripts/emb/", "scripts/"),
-    pending("scripts/l", "scripts/"), pending("scripts/p", "scripts/"), pending("scripts/p/x.sh", "scripts/"), pending("scripts/r.mjs", "scripts/"),
-    pending("scripts/r2.mjs", "scripts/"), pending("scripts/sub", "scripts/")]);
+  assert.deepEqual(c.warnings, [pending("scripts/a.mjs", "scripts/"), pending("scripts/c.mjs", "scripts/"), pending("scripts/r.mjs", "scripts/"), pending("scripts/r2.mjs", "scripts/"),
+    pending("scripts/sub", "scripts/"), pending("scripts/b.mjs", "scripts/"), pending("scripts/emb/", "scripts/"), pending("scripts/l", "scripts/"), pending("scripts/p", "scripts/"),
+    pending("scripts/p/x.sh", "scripts/")]);
   // Back at HEAD, then a sparse checkout without plan/: the list and the anchor file are skip-worktree entries, not deleted.
   rmSync(join(d, "scripts", "b.mjs")); rmSync(join(d, "scripts", "p")); git(d, ["update-index", "--no-assume-unchanged", "scripts/q.mjs"]);
   git(d, ["config", "core.fileMode", "true"]); git(d, ["reset", "-q", "--hard"]); git(d, ["clean", "-qffd", "--", "scripts", "lib"]);
@@ -1748,6 +1749,11 @@ test("crucial: X51 names at most 50 changes and never throws, and every failure 
   expect(c, []);
   assert.deepEqual(c.warnings, [...Array.from({ length: 50 }, (_, i) => pending(`scripts/many/f${String(i).padStart(2, "0")}.mjs`, "scripts/")),
     "warning: 10 more changes not committed on listed paths are not named"]);
+  // The anchor file staged among 60 untracked files: X2's path is named first, whatever the cap leaves out (V3E3).
+  writeFileSync(join(d, A), `${"0".repeat(40)}\n`); git(d, ["add", A]);
+  c = check(d);
+  assert.deepEqual(c.warnings, [pending(A, A), ...Array.from({ length: 49 }, (_, i) => pending(file(i), "scripts/")), "warning: 11 more changes not committed on listed paths are not named"]);
+  git(d, ["checkout", "HEAD", "--", A]);
   // A submodule folder whose .git names no repository makes git status fail: one warning, and the check still judges.
   rmSync(join(d, "scripts", "many"), { recursive: true });
   writeFileSync(join(d, "scripts", "sub", ".git"), "gitdir: /nonexistent/caf\u00e9\n");

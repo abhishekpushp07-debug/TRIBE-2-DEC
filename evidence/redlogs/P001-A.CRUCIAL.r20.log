@@ -1,0 +1,110 @@
+✖ crucial: a change not committed on a listed path is a warning, and fails nothing (263.34092ms)
+✖ crucial: X51 takes git's view of what a commit would record (475.538868ms)
+✖ crucial: X51 names at most 50 changes and never throws, and every failure line reaches the reader (518.189355ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1417.19039
+
+✖ failing tests:
+
+test at scripts/test/crucial.test.mjs:1653:1
+✖ crucial: a change not committed on a listed path is a warning, and fails nothing (263.34092ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'warning: CLAUDE.md is not committed and matches CLAUDE.md; it is judged once committed',
+      'warning: plan/crucial-anchor.txt is not committed and matches plan/crucial-anchor.txt; it is judged once committed',
+  +   'warning: scripts/a.mjs is not committed and matches scripts/; it is judged once committed',
+  -   'warning: CLAUDE.md is not committed and matches CLAUDE.md; it is judged once committed',
+      'warning: scripts/a2.mjs is not committed and matches scripts/; it is judged once committed',
+  -   'warning: scripts/d.mjs is not committed and matches scripts/; it is judged once committed',
+  -   'warning: scripts/a.mjs is not committed and matches scripts/; it is judged once committed',
+      'warning: scripts/b.mjs is not committed and matches scripts/; it is judged once committed',
+      'warning: scripts/c.sh is not committed and matches scripts/; it is judged once committed',
+  +   'warning: scripts/d.mjs is not committed and matches scripts/; it is judged once committed',
+      'warning: scripts/untracked.mjs is not committed and matches scripts/; it is judged once committed',
+      'warning: "scripts/x\\ny.mjs" is not committed and matches scripts/; it is judged once committed',
+      'warning: scripts/é.mjs is not committed and matches scripts/; it is judged once committed',
+      'warning: scripts/�.mjs is not committed and matches scripts/; it is judged once committed'
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:1683:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'warning: CLAUDE.md is not committed and matches CLAUDE.md; it is judged once committed', 'warning: plan/crucial-anchor.txt is not committed and matches plan/crucial-anchor.txt; it is judged once committed', 'warning: scripts/a.mjs is not committed and matches scripts/; it is judged once committed', 'warning: scripts/a2.mjs is not committed and matches scripts/; it is judged once committed', 'warning: scripts/b.mjs is not committed and matches scripts/; it is judged once committed', 'warning: scripts/c.sh is not committed and matches scripts/; it is judged once committed', 'warning: scripts/d.mjs is not committed and matches scripts/; it is judged once committed', 'warning: scripts/untracked.mjs is not committed and matches scripts/; it is judged once committed', 'warning: "scripts/x\\ny.mjs" is not committed and matches scripts/; it is judged once committed', 'warning: scripts/é.mjs is not committed and matches scripts/; it is judged once committed', 'warning: scripts/�.mjs is not committed and matches scripts/; it is judged once committed' ],
+    expected: [ 'warning: plan/crucial-anchor.txt is not committed and matches plan/crucial-anchor.txt; it is judged once committed', 'warning: CLAUDE.md is not committed and matches CLAUDE.md; it is judged once committed', 'warning: scripts/a2.mjs is not committed and matches scripts/; it is judged once committed', 'warning: scripts/d.mjs is not committed and matches scripts/; it is judged once committed', 'warning: scripts/a.mjs is not committed and matches scripts/; it is judged once committed', 'warning: scripts/b.mjs is not committed and matches scripts/; it is judged once committed', 'warning: scripts/c.sh is not committed and matches scripts/; it is judged once committed', 'warning: scripts/untracked.mjs is not committed and matches scripts/; it is judged once committed', 'warning: "scripts/x\\ny.mjs" is not committed and matches scripts/; it is judged once committed', 'warning: scripts/é.mjs is not committed and matches scripts/; it is judged once committed', 'warning: scripts/�.mjs is not committed and matches scripts/; it is judged once committed' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:1699:1
+✖ crucial: X51 takes git's view of what a commit would record (475.538868ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'warning: scripts/a.mjs is not committed and matches scripts/; it is judged once committed',
+  +   'warning: scripts/b.mjs is not committed and matches scripts/; it is judged once committed',
+      'warning: scripts/c.mjs is not committed and matches scripts/; it is judged once committed',
+  -   'warning: scripts/r.mjs is not committed and matches scripts/; it is judged once committed',
+  -   'warning: scripts/r2.mjs is not committed and matches scripts/; it is judged once committed',
+  -   'warning: scripts/sub is not committed and matches scripts/; it is judged once committed',
+  -   'warning: scripts/b.mjs is not committed and matches scripts/; it is judged once committed',
+      'warning: scripts/emb/ is not committed and matches scripts/; it is judged once committed',
+      'warning: scripts/l is not committed and matches scripts/; it is judged once committed',
+      'warning: scripts/p is not committed and matches scripts/; it is judged once committed',
+      'warning: scripts/p/x.sh is not committed and matches scripts/; it is judged once committed',
+  +   'warning: scripts/r.mjs is not committed and matches scripts/; it is judged once committed',
+  +   'warning: scripts/r2.mjs is not committed and matches scripts/; it is judged once committed',
+  +   'warning: scripts/sub is not committed and matches scripts/; it is judged once committed'
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:1725:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'warning: scripts/a.mjs is not committed and matches scripts/; it is judged once committed', 'warning: scripts/b.mjs is not committed and matches scripts/; it is judged once committed', 'warning: scripts/c.mjs is not committed and matches scripts/; it is judged once committed', 'warning: scripts/emb/ is not committed and matches scripts/; it is judged once committed', 'warning: scripts/l is not committed and matches scripts/; it is judged once committed', 'warning: scripts/p is not committed and matches scripts/; it is judged once committed', 'warning: scripts/p/x.sh is not committed and matches scripts/; it is judged once committed', 'warning: scripts/r.mjs is not committed and matches scripts/; it is judged once committed', 'warning: scripts/r2.mjs is not committed and matches scripts/; it is judged once committed', 'warning: scripts/sub is not committed and matches scripts/; it is judged once committed' ],
+    expected: [ 'warning: scripts/a.mjs is not committed and matches scripts/; it is judged once committed', 'warning: scripts/c.mjs is not committed and matches scripts/; it is judged once committed', 'warning: scripts/r.mjs is not committed and matches scripts/; it is judged once committed', 'warning: scripts/r2.mjs is not committed and matches scripts/; it is judged once committed', 'warning: scripts/sub is not committed and matches scripts/; it is judged once committed', 'warning: scripts/b.mjs is not committed and matches scripts/; it is judged once committed', 'warning: scripts/emb/ is not committed and matches scripts/; it is judged once committed', 'warning: scripts/l is not committed and matches scripts/; it is judged once committed', 'warning: scripts/p is not committed and matches scripts/; it is judged once committed', 'warning: scripts/p/x.sh is not committed and matches scripts/; it is judged once committed' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:1740:1
+✖ crucial: X51 names at most 50 changes and never throws, and every failure line reaches the reader (518.189355ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'warning: git status failed (fatal: not a git repository: /nonexistent/cafÃ©); changes not committed are not named'
+  -   'warning: git status failed (fatal: not a git repository: /nonexistent/café); changes not committed are not named'
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:1762:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'warning: git status failed (fatal: not a git repository: /nonexistent/cafÃ©); changes not committed are not named' ],
+    expected: [ 'warning: git status failed (fatal: not a git repository: /nonexistent/café); changes not committed are not named' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
