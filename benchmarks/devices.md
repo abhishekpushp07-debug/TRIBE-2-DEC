@@ -17,3 +17,4 @@ CLAUDE.md section 2: three tiers, with the exact models recorded here. Rival com
 - Same Android build as recorded above; automatic updates off during a run.
 - Fixed brightness (50%), airplane mode off, only the test network on, battery above 60%, the phone at room temperature.
 - The rival apps at their latest Play Store versions, signed in to fresh test accounts, with their caches cleared before cold-start runs.
+- A rival measured on mobile web (OnlyFans, D-198): Chrome at its latest Play Store version, a fresh browser profile, cache and site data cleared before cold-start runs, a home-screen shortcut to the start page as the launch point, and only pages that show no creator media (Q1); a page that shows creator media ends the run.

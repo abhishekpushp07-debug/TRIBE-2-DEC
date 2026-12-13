@@ -1,0 +1,446 @@
+made at 627a413
+$ # one bash shell runs every $ line in order: page puts a page in P as text (P's page, &nbsp; read as a space); q prints one fact of P, or "not found"
+$ # every page below is read on the date the next line prints, under curl's default agent; a page that answers 403 or only a "Just a moment" shell is refused, and its facts end "(page refused)"
+$ date -u +%F
+2026-12-13
+$ curl --version | head -1 | cut -d' ' -f1-2
+curl 8.5.0
+$ page() { P=$(curl -sSL "$1" | sed -E 's/<[^>]+>//g; s/&(rsquo|#x27|#39);/\x27/g; s/&amp;/\&/g; s/&lt;/</g; s/&gt;/>/g; s/&nbsp;/ /g' | tr -s ' \n' ' '); }
+$ q() { grep -o -E "$2" <<<"$P" || echo "not found: $1"; }
+$ # part puts in P the text of A between its first heading $1 and the next $2 (both must be there, in that order), or prints "not found: $3"
+$ part() { if [[ $A == *"$1"*"$2"* ]]; then P=${A#*"$1"}; P=${P%%"$2"*}; else P=; echo "not found: $3"; fi; }
+$ # ===== OnlyFans (reads 1 to 12). Ruling Q1: only pages that need no account and show no creator media; no sign-up, sign-in, profile or media link
+$ # read 1: an OnlyFans app on Google Play. Play has no developer page named OnlyFans, and Play's search for "onlyfans" lists no com.onlyfans package
+$ curl -s -o /dev/null -w '%{http_code}\n' 'https://play.google.com/store/apps/developer?id=OnlyFans'
+404
+$ curl -s -o /dev/null -w '%{http_code}\n' 'https://play.google.com/store/search?q=onlyfans&c=apps'
+200
+$ page 'https://play.google.com/store/search?q=onlyfans&c=apps'
+$ q 'an OnlyFans package in Play search for onlyfans (read 1)' 'com\.onlyfans[A-Za-z0-9._]*'
+not found: an OnlyFans package in Play search for onlyfans (read 1)
+$ # the logged-out home refuses automated reads
+$ curl -s -o /dev/null -w '%{http_code}\n' https://onlyfans.com/
+403
+$ page https://onlyfans.com/
+$ q 'the sign-up form: what a fan gives (read 2) (page refused)' 'Sign up for OnlyFans[^.]*\.'
+not found: the sign-up form: what a fan gives (read 2) (page refused)
+$ q 'an app named on the home page (read 1) (page refused)' '[^.]*(Google Play|Android app)[^.]*\.'
+not found: an app named on the home page (read 1) (page refused)
+$ # the help centre answers 200 with only a loading shell and no help text: refused
+$ curl -s -o /dev/null -w '%{http_code}\n' https://onlyfans.com/help
+200
+$ page https://onlyfans.com/help
+$ q 'the help page shows only a "Just a moment" shell' 'Just a moment\.\.\. We.ll try your destination again in [0-9]+ seconds'
+Just a moment... We'll try your destination again in 15 seconds
+$ q 'settings and privacy pages reachable without a creator page (read 2) (page refused)' '[^.]*[Ss]ettings[^.]*[Pp]rivacy[^.]*\.'
+not found: settings and privacy pages reachable without a creator page (read 2) (page refused)
+$ q 'subscription price range a creator may set (read 3) (page refused)' '[^.]*(minimum|maximum)[^.]*subscription price[^.]*\.'
+not found: subscription price range a creator may set (read 3) (page refused)
+$ q 'subscription periods and bundles (read 3) (page refused)' '[^.]*[Ss]ubscription [Bb]undles?[^.]*\.'
+not found: subscription periods and bundles (read 3) (page refused)
+$ q 'free trials (read 3) (page refused)' '[^.]*[Ff]ree [Tt]rials?[^.]*\.'
+not found: free trials (read 3) (page refused)
+$ q 'paid post price range (read 4) (page refused)' '[^.]*(pay-per-view|PPV|paid post)[^.]*price[^.]*\.'
+not found: paid post price range (read 4) (page refused)
+$ q 'what a non-buyer sees of a paid post (read 4) (page refused)' '[^.]*(pay-per-view|PPV|paid post)[^.]*(blurred|locked|preview)[^.]*\.'
+not found: what a non-buyer sees of a paid post (read 4) (page refused)
+$ q 'payout delay (read 6) (page refused)' '[^.]*(payout|withdraw)[^.]*[0-9]+ days[^.]*\.'
+not found: payout delay (read 6) (page refused)
+$ q 'payout minimum amount (read 6) (page refused)' '[^.]*minimum payout[^.]*\$[0-9]+[^.]*\.'
+not found: payout minimum amount (read 6) (page refused)
+$ q 'creators in India paid, and in which currency (read 6) (page refused)' '[^.]*\bIndia\b[^.]*\.'
+not found: creators in India paid, and in which currency (read 6) (page refused)
+$ q 'watermark (read 7) (page refused)' '[^.]*[Ww]atermark[^.]*\.'
+not found: watermark (read 7) (page refused)
+$ q 'screen-capture block (read 7) (page refused)' '[^.]*(screenshots?|screen recording|screen capture)[^.]*\.'
+not found: screen-capture block (read 7) (page refused)
+$ q 'takedown stated time (read 7) (page refused)' '[^.]*(DMCA|takedown)[^.]*(hours|days)[^.]*\.'
+not found: takedown stated time (read 7) (page refused)
+$ q 'region block (read 8) (page refused)' '[^.]*(geo-?block|block[^.]*(countr|region|location))[^.]*\.'
+not found: region block (read 8) (page refused)
+$ q 'hidden from search (read 8) (page refused)' '[^.]*(search engines?|hidden from search)[^.]*\.'
+not found: hidden from search (read 8) (page refused)
+$ q 'tip minimum and maximum (read 10) (page refused)' '[^.]*tips?[^.]*(minimum|maximum)[^.]*\.'
+not found: tip minimum and maximum (read 10) (page refused)
+$ q 'upload limits: largest file, length, formats (read 11) (page refused)' '[^.]*(file size|maximum size|[0-9]+ ?GB|formats?)[^.]*\.'
+not found: upload limits: largest file, length, formats (read 11) (page refused)
+$ q 'interface languages, Hindi among them (read 12) (page refused)' '[^.]*(Hindi|languages)[^.]*\.'
+not found: interface languages, Hindi among them (read 12) (page refused)
+$ # the Terms of Service
+$ curl -s -o /dev/null -w '%{http_code}\n' https://onlyfans.com/terms
+200
+$ page https://onlyfans.com/terms
+$ q 'page date' 'Last updated: [A-Z][a-z]+ [0-9]{4}'
+Last updated: October 2026
+$ q 'an app on Google Play or an app store (read 1)' '[^.]*(Google Play|App Store|Android)[^.]*\.'
+not found: an app on Google Play or an app store (read 1)
+$ q 'fan account: at least 18 (read 2)' 'To register as a User and open a Fan account: You must be at least 18 years old\.'
+To register as a User and open a Fan account: You must be at least 18 years old.
+$ q 'fan account: email, username, password (read 2)' 'You must provide a valid email address, a username, and a password or authenticate using an OnlyFans-approved third-party\.'
+You must provide a valid email address, a username, and a password or authenticate using an OnlyFans-approved third-party.
+$ q 'fan account: more age or identity checks on request (read 2)' 'You agree to provide any additional information we request, including additional age, identity or account verification\.'
+You agree to provide any additional information we request, including additional age, identity or account verification.
+$ q 'an account application may be rejected (read 2)' 'We may reject an account application for any reason\.'
+We may reject an account application for any reason.
+$ q 'a creator sets a monthly subscription price (read 3)' 'Set a monthly subscription price, if any, for your Fans'
+Set a monthly subscription price, if any, for your Fans
+$ q 'prices charged in USD (read 3)' 'Subscriptions and other User Payments: All prices typically appear, and are charged, in USD\.'
+Subscriptions and other User Payments: All prices typically appear, and are charged, in USD.
+$ q 'local-currency prices carry conversion fees (read 3)' 'Prices displayed in local currencies may include currency conversion fees and processing costs\.'
+Prices displayed in local currencies may include currency conversion fees and processing costs.
+$ q 'subscription price range in the terms (read 3)' '[^.]*(minimum|maximum)[^.]*[Ss]ubscription price[^.]*\.'
+not found: subscription price range in the terms (read 3)
+$ q 'free trials or bundles in the terms (read 3)' '[^.]*([Ff]ree [Tt]rials?|[Bb]undles?)[^.]*\.'
+not found: free trials or bundles in the terms (read 3)
+$ q 'paid posts: pay-per-view content is a Creator Interaction (read 4)' 'OnlyFans that grants access to a Creator.{1,3}s Content, including: \(i\) a Subscription; \(ii\) a payment for pay-per-view Content; and \(iii\) any other interaction or payment between a User and a Creator.{1,3}s account or Content'
+OnlyFans that grants access to a Creator's Content, including: (i) a Subscription; (ii) a payment for pay-per-view Content; and (iii) any other interaction or payment between a User and a Creator's account or Content
+$ q 'OnlyFans fee: 20% of each payment (read 5)' 'Our fee for Creator Interactions is calculated as 20% of the total User Payment and will be deducted from each User Payment\.'
+Our fee for Creator Interactions is calculated as 20% of the total User Payment and will be deducted from each User Payment.
+$ q 'cancellation fee of 5% (read 5)' '[^.]*cancellation fee of 5% of the Subscription price\.'
+ Once unsubscribed, you may choose to either: (i) continue your access to the Creator’s Content and/or Direct Services until the end of the billing period (in which event you will not be charged cancellation fees but will not be entitled to a refund); or (ii) discontinue access as of the date of termination and request a pro-rata refund of your Subscription payment in which event you will receive a pro-rata refund after deduction of a cancellation fee of 5% of the Subscription price.
+$ q 'payout: a minimum payout amount (read 6)' 'To withdraw Creator Earnings from your OnlyFans account, your account balance must meet the minimum payout amount requirement\.'
+To withdraw Creator Earnings from your OnlyFans account, your account balance must meet the minimum payout amount requirement.
+$ q 'payout: earnings in USD (read 6)' 'All User Payments and Creator Earnings are typically transacted in USD\.'
+All User Payments and Creator Earnings are typically transacted in USD.
+$ q 'payout: currency conversion fees (read 6)' 'Where payout amounts require a currency conversion, the final amount will include currency conversion fees to cover processing costs and exchange rates\.'
+Where payout amounts require a currency conversion, the final amount will include currency conversion fees to cover processing costs and exchange rates.
+$ q 'payout: the creator selects a payout option (read 6)' 'Select a method \(.{1,8}Payout Option.{1,8}\) for us to transfer Creator Earnings to you'
+Select a method ("Payout Option") for us to transfer Creator Earnings to you
+$ q 'payout: India in the terms (read 6)' '[^.]*\bIndia\b[^.]*\.'
+not found: payout: India in the terms (read 6)
+$ q 'DMCA takedown policy (read 7)' 'Our DMCA Takedown Policy describes our procedures for responding to reports that infringing content was published on OnlyFans\.'
+Our DMCA Takedown Policy describes our procedures for responding to reports that infringing content was published on OnlyFans.
+$ q 'watermark in the terms (read 7)' '[^.]*[Ww]atermark[^.]*\.'
+not found: watermark in the terms (read 7)
+$ q 'screen capture in the terms (read 7)' '[^.]*(screenshots?|screen recording|screen capture)[^.]*\.'
+not found: screen capture in the terms (read 7)
+$ q 'blocking a user in the terms (read 8)' '[^.{}]*\b[Bb]lock(ed|ing)? (any |a |another )?(Users?|Fans?|Creators?|accounts?)\b[^.{}]*\.'
+not found: blocking a user in the terms (read 8)
+$ q 'fan account deletion (read 8)' 'If you are a Fan, we will delete your account within a reasonable time and will not charge any further Subscriptions\.'
+If you are a Fan, we will delete your account within a reasonable time and will not charge any further Subscriptions.
+$ q 'creator: age and identity checks on request (read 9)' 'Submit additional age, identity or account verification information any time we ask for it'
+Submit additional age, identity or account verification information any time we ask for it
+$ q 'co-authored content: each person 18 with proof of identity (read 9)' 'You warrant that each individual in Co-Authored Content you Upload is: a Creator you have tagged using the tool available on OnlyFans; or an individual at least 18 years of age whose proof of identity and whose written, informed consent you have obtained to share the Content on OnlyFans\.'
+You warrant that each individual in Co-Authored Content you Upload is: a Creator you have tagged using the tool available on OnlyFans; or an individual at least 18 years of age whose proof of identity and whose written, informed consent you have obtained to share the Content on OnlyFans.
+$ q 'tips exist (read 10)' 'You agree not to make: \(i\) unjustified requests for a refund; or \(ii\) unjustified chargeback requests of your payment method provider in relation to any Creator Interaction, tip to a Creator or Direct Service\.'
+You agree not to make: (i) unjustified requests for a refund; or (ii) unjustified chargeback requests of your payment method provider in relation to any Creator Interaction, tip to a Creator or Direct Service.
+$ q 'the fee or share on a tip in the terms (read 5)' '[^.{}]*\btips?\b[^.{}]*(fee|%)[^.{}]*\.'
+not found: the fee or share on a tip in the terms (read 5)
+$ q 'tip minimum or maximum in the terms (read 10)' '[^.]*\btips?\b[^.]*(minimum|maximum)[^.]*\.'
+not found: tip minimum or maximum in the terms (read 10)
+$ q 'upload limits in the terms (read 11)' '[^.]*(file size|maximum size|[0-9]+ ?GB)[^.]*\.'
+not found: upload limits in the terms (read 11)
+$ q 'languages in the terms (read 12)' '[^.]*(Hindi|languages)[^.]*\.'
+not found: languages in the terms (read 12)
+$ # the Privacy Policy
+$ curl -s -o /dev/null -w '%{http_code}\n' https://onlyfans.com/privacy
+200
+$ page https://onlyfans.com/privacy
+$ q 'page date' 'Last updated: [A-Z][a-z]+ [0-9]{4}'
+Last updated: October 2026
+$ q 'services for 18 or older only (reads 2, 9)' 'Our Services are strictly intended for individuals 18 years of age or older\.'
+Our Services are strictly intended for individuals 18 years of age or older.
+Our Services are strictly intended for individuals 18 years of age or older.
+$ q 'creators: 18 and identity verified (read 9)' 'We have processes in place that are intended to ensure that Creators on OnlyFans: \(i\) are at least 18 years of age; and \(ii\) verify their identity\.'
+We have processes in place that are intended to ensure that Creators on OnlyFans: (i) are at least 18 years of age; and (ii) verify their identity.
+$ q 'fans: 18, identity in some places (reads 2, 9)' 'We have processes in place that are intended to ensure that: \(i\) all Fans on OnlyFans are at least 18 years of age; and \(ii\) Fans in certain circumstances or locations verify their identity\.'
+We have processes in place that are intended to ensure that: (i) all Fans on OnlyFans are at least 18 years of age; and (ii) Fans in certain circumstances or locations verify their identity.
+$ q 'third-party age and identity verification (read 9)' 'We use third-party providers to conduct age and identity verification\.'
+We use third-party providers to conduct age and identity verification.
+$ q 'face match of ID and image (read 9)' 'The third-party provider then uses Face Recognition Data to match the two images so they can digitally verify your age and identity\.'
+The third-party provider then uses Face Recognition Data to match the two images so they can digitally verify your age and identity.
+$ q 'face data stays with the provider (read 9)' 'Face Recognition Data is collected by and remains with our third-party provider\.'
+Face Recognition Data is collected by and remains with our third-party provider.
+$ q 'age estimation from the email address (reads 2, 9)' 'Email Address Age Estimation: We may use a third-party to estimate whether you are under or over 18 years of age, using your email address\.'
+Email Address Age Estimation: We may use a third-party to estimate whether you are under or over 18 years of age, using your email address.
+$ q 'periodic re-authentication (read 9)' 'During the time that you hold an account with us, we may require you to periodically authenticate your identity\.'
+During the time that you hold an account with us, we may require you to periodically authenticate your identity.
+$ q 'data deletion request (read 8)' 'Request deletion / erasure of your Personal Data: Subject to certain exceptions, you may ask us to delete or remove Personal Data where there is no legitimate reason for us continuing to process it\.'
+Request deletion / erasure of your Personal Data: Subject to certain exceptions, you may ask us to delete or remove Personal Data where there is no legitimate reason for us continuing to process it.
+$ q 'data export: a portable copy (read 8)' 'Request the transfer of some sections of your Personal Data to another party and, subject to certain limitations and exceptions, a portable and readily usable copy of the Personal Data we have collected about you\.'
+Request the transfer of some sections of your Personal Data to another party and, subject to certain limitations and exceptions, a portable and readily usable copy of the Personal Data we have collected about you.
+$ q 'languages in the privacy policy (read 12)' '[^.]*\b(Hindi|languages)\b[^.]*\.'
+not found: languages in the privacy policy (read 12)
+$ # the Contract between Fan and Creator
+$ curl -s -o /dev/null -w '%{http_code}\n' https://onlyfans.com/contract
+200
+$ page https://onlyfans.com/contract
+$ q 'page date' 'Last updated: [A-Z][a-z]+ [0-9]{4}'
+Last updated: October 2026
+$ q 'a fan gets a private, personal licence only (read 7)' 'The Creator Interaction Licence permits a Fan access to Relevant Content for a Fan.{1,3}s own private, personal, non-promotional and non-commercial use\.'
+The Creator Interaction Licence permits a Fan access to Relevant Content for a Fan’s own private, personal, non-promotional and non-commercial use.
+$ q 'no ownership for the fan (read 7)' 'Ownership of Content: The Creator Interaction Licence does not grant any Fan ownership rights to the Relevant Content\.'
+Ownership of Content: The Creator Interaction Licence does not grant any Fan ownership rights to the Relevant Content.
+$ # ===== Classplus (reads 13 to 20)
+$ # read 13: Play's search for "classplus" and the listing of its com.classplus packages (the packages and the developer are grepped in the T008 block at the end)
+$ curl -s -o /dev/null -w '%{http_code}\n' 'https://play.google.com/store/apps/developer?id=Classplus'
+404
+$ curl -s -o /dev/null -w '%{http_code}\n' 'https://play.google.com/store/search?q=classplus&c=apps'
+200
+$ page 'https://play.google.com/store/search?q=classplus&c=apps'
+$ q 'the ClassPlus listing in Play search for classplus (read 13)' 'ClassPlus Giáo viên'
+ClassPlus Giáo viên
+ClassPlus Giáo viên
+$ curl -s -o /dev/null -w '%{http_code}\n' 'https://play.google.com/store/apps/details?id=com.classplus.teacher_app&hl=en_IN'
+200
+$ page 'https://play.google.com/store/apps/details?id=com.classplus.teacher_app&hl=en_IN'
+$ q 'the listing title (read 13)' 'ClassPlus Giáo viên – Apps on Google Play'
+ClassPlus Giáo viên – Apps on Google Play
+$ q 'the listing description (read 13)' 'Designed for teachers at all levels \(preschool, primary, secondary, and high school\) to manage classrooms, take attendance, grade papers, and communicate student academic results and health status to parents in the most convenient and comprehensive way\.'
+Designed for teachers at all levels (preschool, primary, secondary, and high school) to manage classrooms, take attendance, grade papers, and communicate student academic results and health status to parents in the most convenient and comprehensive way.
+Designed for teachers at all levels (preschool, primary, secondary, and high school) to manage classrooms, take attendance, grade papers, and communicate student academic results and health status to parents in the most convenient and comprehensive way.
+$ q 'page date' 'Updated on ?[0-9]{1,2} [A-Z][a-z]{2} [0-9]{4}'
+Updated on14 Oct 2026
+$ q 'install count (read 13)' '[0-9.]+[KMB]?\+ ?Downloads'
+10+Downloads
+$ # Classplus's site: classplusapp.com (the old classplus.co: its status line is in the T008 block). Its home is a script-only page; /features moved to /app-features.html
+$ curl -s -o /dev/null -w '%{http_code}\n' https://classplusapp.com/features
+301
+$ curl -s -o /dev/null -w '%{http_code}\n' https://classplusapp.com/app-features.html
+200
+$ page https://classplusapp.com/app-features.html
+$ # no updated date on this page
+$ q 'each educator gets its own app (read 13)' 'Grow your coaching ?business 10x with your ?own online coaching app'
+Grow your coachingbusiness 10x with yourown online coaching app
+$ q 'learners download the educator.s app from its website (reads 13, 16)' 'Using this website students can purchase your courses, download your app and contact you for enquiries\.'
+Using this website students can purchase your courses, download your app and contact you for enquiries.
+Using this website students can purchase your courses, download your app and contact you for enquiries.
+$ q 'Classplus app on Google Play named on the site (read 13)' '[^.]*(Google Play|Play Store|Playstore)[^.]*\.'
+not found: Classplus app on Google Play named on the site (read 13)
+$ q 'live classes (read 14)' 'Live ClassesConnect with your students and set up multiple live classes'
+Live ClassesConnect with your students and set up multiple live classes
+Live ClassesConnect with your students and set up multiple live classes
+$ q 'largest live room (read 14)' '[^.]*(up to [0-9,]+ (students|learners|participants)|[0-9,]+ (students|learners) (in|per) (a|one) (live )?class)[^.]*\.'
+not found: largest live room (read 14)
+$ q 'raise hand, polls, moderation in live classes (read 14)' '[^.]*([Rr]aise (a )?hand|[Pp]olls?|[Mm]oderat)[^.]*\.'
+not found: raise hand, polls, moderation in live classes (read 14)
+$ q 'live classes recorded automatically (read 15)' 'set up multiple live classes with automatic recordings within seconds\.'
+set up multiple live classes with automatic recordings within seconds.
+set up multiple live classes with automatic recordings within seconds.
+$ q 'how soon the replay reaches learners (read 15)' '[^.]*recording[^.]*(available|minutes|hours)[^.]*\.'
+not found: how soon the replay reaches learners (read 15)
+$ q 'a store in the app (read 16)' 'Your app comes with its very own e-commerce platform, store\.'
+Your app comes with its very own e-commerce platform, store.
+Your app comes with its very own e-commerce platform, store.
+$ q 'courses listed and sold (read 16)' 'List and sell your courses on the store section of the app, allowing students across the globe access to your study material\.'
+List and sell your courses on the store section of the app, allowing students across the globe access to your study material.
+List and sell your courses on the store section of the app, allowing students across the globe access to your study material.
+$ q 'payment channels, receipt, share, payout timing (read 16)' '[^.]*([Pp]ayment gateway|UPI|receipt|commission|payout|settlement)[^.]*\.'
+not found: payment channels, receipt, share, payout timing (read 16)
+$ q 'tests with auto-correction (read 17)' 'Easily create, upload, and assign tests with auto-correction features to all your students\.'
+Easily create, upload, and assign tests with auto-correction features to all your students.
+Easily create, upload, and assign tests with auto-correction features to all your students.
+$ q 'paper scanned into an online test (read 17)' 'You can also scan physical question paper and create an online test in less than 60 secs\.'
+You can also scan physical question paper and create an online test in less than 60 secs.
+You can also scan physical question paper and create an online test in less than 60 secs.
+$ q 'question banks, timed papers, dropped connection, regrade, solutions (read 17)' '[^.]*([Qq]uestion [Bb]ank|timer|timed|regrade|re-evaluat|solutions?)[^.]*\.'
+not found: question banks, timed papers, dropped connection, regrade, solutions (read 17)
+$ q 'live classes with SSL security (read 18)' 'Your live classes come with SSL security ensuring zero data piracy\.'
+Your live classes come with SSL security ensuring zero data piracy.
+Your live classes come with SSL security ensuring zero data piracy.
+$ q 'capture block, watermark, protected download (read 18)' '[^.]*([Ww]atermark|screen ?(shot|record|capture)|offline download|DRM)[^.]*\.'
+not found: capture block, watermark, protected download (read 18)
+$ q 'live delay or streaming method (read 19)' '[^.]*(latency|delay|RTMP|WebRTC|HLS)[^.]*\.'
+not found: live delay or streaming method (read 19)
+$ q 'video lectures uploaded to the educator.s app (read 20)' 'Upload unlimited video lectures in an organized format on your app, making revision easy for all your students\.'
+Upload unlimited video lectures in an organized format on your app, making revision easy for all your students.
+Upload unlimited video lectures in an organized format on your app, making revision easy for all your students.
+$ q 'upload size or format limits (read 20)' '[^.]*(file size|[0-9]+ ?GB|formats?)[^.]*\.'
+Video LecturesUpload unlimited video lectures in an organized format on your app, making revision easy for all your students.
+Video LecturesUpload unlimited video lectures in an organized format on your app, making revision easy for all your students.
+$ # Classplus's terms (the educator's subscription); privacyPolicy moved to /privacy-policy
+$ curl -s -o /dev/null -w '%{http_code}\n' https://classplusapp.com/terms
+200
+$ page https://classplusapp.com/terms
+$ # no updated date on this page
+$ q 'the educator pays a Classplus subscription, no refunds (read 16)' 'We do not provide refunds if you decide to stop using the Classplus subscription during your Subscription Term\.'
+We do not provide refunds if you decide to stop using the Classplus subscription during your Subscription Term.
+$ q 'educator fee or share of a sale (read 16)' '[^.{}]*([Cc]ommission|revenue share|payout)[^.{}]*\.'
+not found: educator fee or share of a sale (read 16)
+$ curl -s -o /dev/null -w '%{http_code}\n' https://classplusapp.com/privacyPolicy
+200
+$ curl -s -o /dev/null -w '%{http_code}\n' https://classplusapp.com/privacy-policy
+301
+$ page https://classplusapp.com/privacy-policy
+$ q 'page date' 'Last (updated|modified)[^.]{0,30}[0-9]{4}'
+not found: page date
+$ q 'payment channels in the privacy policy (read 16)' '[^.]*([Pp]ayment gateway|UPI|net banking|credit card)[^.]*\.'
+not found: payment channels in the privacy policy (read 16)
+$ q 'video protection in the privacy policy (read 18)' '[^.]*([Ww]atermark|screen ?(shot|record|capture)|DRM)[^.]*\.'
+not found: video protection in the privacy policy (read 18)
+$ # ===== YouTube (reads 21 to 24), YouTube Help; no updated date on these pages
+$ curl -s -o /dev/null -w '%{http_code}\n' https://support.google.com/youtube/answer/7636690
+200
+$ page https://support.google.com/youtube/answer/7636690
+$ q 'channel memberships: monthly payments for perks (read 21)' 'Channel memberships let viewers join your channel through monthly payments and get exclusive members-only perks in return like badges, emoji, and other goods\.'
+Channel memberships let viewers join your channel through monthly payments and get exclusive members-only perks in return like badges, emoji, and other goods.
+$ q 'memberships eligibility: fan funding minimums (read 21)' 'To be eligible for channel memberships, make sure you first meet the minimum requirements for fan funding features\.'
+To be eligible for channel memberships, make sure you first meet the minimum requirements for fan funding features.
+$ q 'membership price range (read 21)' '[^.]*(price|\$[0-9.]+)[^.]*(level|membership)[^.]*\.'
+not found: membership price range (read 21)
+$ q 'memberships in India (read 21)' '[^.]*\bIndia\b[^.]*\.'
+ Availability Channel memberships are currently available to eligible creators in the following locations: Algeria American Samoa Argentina Aruba Australia Austria Bahrain Belarus Belgium Bermuda Bolivia Bosnia and Herzegovina Brazil Bulgaria Canada Cayman Islands Chile Colombia Costa Rica Croatia Cyprus Czech Republic Denmark Dominican Republic Ecuador Egypt El Salvador Estonia Finland France French Guiana French Polynesia Germany Greece Guadeloupe Guam Guatemala Honduras Hong Kong Hungary Iceland India Indonesia Ireland Israel Italy Japan Jordan Kenya Kuwait Latvia Lebanon Liechtenstein Lithuania Luxembourg Malaysia Malta Mexico Morocco Netherlands New Zealand Nicaragua Nigeria North Macedonia Northern Mariana Islands Norway Oman Panama Papua New Guinea Paraguay Peru Philippines Poland Portugal Puerto Rico Qatar Romania Saudi Arabia Senegal Serbia Singapore Slovakia Slovenia South Africa South Korea Spain Sweden Switzerland Taiwan Thailand Turkey Turks and Caicos Islands U.
+$ curl -s -o /dev/null -w '%{http_code}\n' https://support.google.com/youtube/answer/7638479
+200
+$ page https://support.google.com/youtube/answer/7638479
+$ q 'levels and perks set by the creator (read 21)' 'Once you.{1,3}ve turned on channel memberships you can create perks and levels for your channel.{1,3}s memberships program\.'
+Once you’ve turned on channel memberships you can create perks and levels for your channel’s memberships program.
+$ q 'membership price range on the levels page (read 21)' '[^.]*\b(price|prices)\b[^.]*(level|membership)[^.]*\.'
+not found: membership price range on the levels page (read 21)
+$ curl -s -o /dev/null -w '%{http_code}\n' https://support.google.com/youtube/answer/72902
+200
+$ page https://support.google.com/youtube/answer/72902
+$ q 'creator gets 70% of net from memberships and Super Thanks (reads 21, 22)' 'If a partner turns on fan funding features by reviewing and accepting the Commerce Product Module, YouTube will pay them 70% of net revenues from channel memberships, Super Chat, Super Stickers, and Super Thanks\.'
+If a partner turns on fan funding features by reviewing and accepting the Commerce Product Module, YouTube will pay them 70% of net revenues from channel memberships, Super Chat, Super Stickers, and Super Thanks.
+$ q 'revenue share in the partner agreements (read 21)' 'Revenue share refers to your percentage of gross revenue that is outlined in your specific partner agreements with YouTube\.'
+Revenue share refers to your percentage of gross revenue that is outlined in your specific partner agreements with YouTube.
+$ curl -s -o /dev/null -w '%{http_code}\n' https://support.google.com/youtube/answer/13195878
+200
+$ page https://support.google.com/youtube/answer/13195878
+$ q 'memberships: recurring monthly payments for members-only perks (reads 21, 22)' 'Channel memberships: Your members make recurring monthly payments in exchange for members-only perks that you offer\.'
+Channel memberships: Your members make recurring monthly payments in exchange for members-only perks that you offer.
+$ q 'Super Thanks exists (read 22)' 'Super Thanks lets creators earn revenue from viewers who want to show extra gratitude for their videos\.'
+Super Thanks lets creators earn revenue from viewers who want to show extra gratitude for their videos.
+$ q 'a single post sold on its own (read 22)' '[^.]*(pay-per-view|paid post|buy a (single )?(post|video))[^.]*\.'
+not found: a single post sold on its own (read 22)
+$ q 'fan funding: age 18 or over (read 24)' '[^.]*(18 years|over 18|age of majority)[^.]*\.'
+ Minimum requirements for fan funding features While each fan funding feature has its own requirements, you must meet these minimum requirements to be eligible for fan funding features: Channel is in the YouTube Partner Program Be at least 18 years old Live in a country/region where the individual fan funding feature is available Locations where channel memberships are available Locations where Super Chat & Super Stickers are available Locations where Super Thanks is available Turn on fan funding features To turn on fan funding features, you must: Apply and be accepted into the YouTube Partner Program.
+$ q 'fan funding in India (reads 21, 22)' '[^.]*\bIndia\b[^.]*\.'
+not found: fan funding in India (reads 21, 22)
+$ curl -s -o /dev/null -w '%{http_code}\n' https://support.google.com/youtube/answer/72851
+200
+$ page https://support.google.com/youtube/answer/72851
+$ q 'YPP thresholds: 4,000 public watch hours (read 21)' 'Keep in mind that any qualified watch hours from Shorts views in the Shorts Feed won.{1,3}t count towards the 4,000 qualified public watch hours threshold\.'
+Keep in mind that any qualified watch hours from Shorts views in the Shorts Feed won’t count towards the 4,000 qualified public watch hours threshold.
+$ q 'YPP in India (read 21)' '[^.]*\bIndia\b[^.]*\.'
+not found: YPP in India (read 21)
+$ curl -s -o /dev/null -w '%{http_code}\n' https://support.google.com/youtube/answer/14727140
+200
+$ page https://support.google.com/youtube/answer/14727140
+$ q 'payment thresholds, including identity verification (reads 23, 24)' 'The revenue thresholds you need to meet before getting paid are: Tax info threshold Verification threshold Payment method selection threshold Payment threshold Cancelation threshold'
+The revenue thresholds you need to meet before getting paid are: Tax info threshold Verification threshold Payment method selection threshold Payment threshold Cancelation threshold
+$ q 'thresholds by reporting currency (read 23)' 'Revenue thresholds vary based on the reporting currency listed in your AdSense'
+Revenue thresholds vary based on the reporting currency listed in your AdSense
+$ q 'INR payment threshold (read 23)' '[^.]*(Indian Rupee|₹ ?[0-9,]+)[^.]*\.'
+not found: INR payment threshold (read 23)
+$ curl -s -o /dev/null -w '%{http_code}\n' https://support.google.com/youtube/answer/14728151
+200
+$ page https://support.google.com/youtube/answer/14728151
+$ q 'paid when the balance on the 20th reaches the threshold (read 23)' 'Payment Threshold: Your total balance on the 20th must reach the payment threshold of your currency to be paid that month\.'
+Payment Threshold: Your total balance on the 20th must reach the payment threshold of your currency to be paid that month.
+$ q 'below the threshold rolls over (read 23)' 'If your balance doesn.t meet the payment threshold, it.s rolled over to the next month\.'
+If your balance doesn't meet the payment threshold, it's rolled over to the next month.
+$ q 'paid between the 21st and 26th (read 23)' 'Between the 21st.{1,3}26th of the month Payment issued and a .{1,3}Payment pending.{1,3} line item should appear in AdSense for YouTube\.'
+Between the 21st–26th of the month Payment issued and a "Payment pending" line item should appear in AdSense for YouTube.
+$ curl -s -o /dev/null -w '%{http_code}\n' https://support.google.com/youtube/answer/6013276
+200
+$ page https://support.google.com/youtube/answer/6013276
+$ q 'Content ID claims on matching uploads (read 24)' 'A copyright claim may be automatically generated when an uploaded video matches another video \(or segment of a video\) in YouTube.s Content ID system\.'
+A copyright claim may be automatically generated when an uploaded video matches another video (or segment of a video) in YouTube's Content ID system.
+$ q 'claims can block, by region (read 24)' 'Any of these actions can be geography-specific\.'
+Any of these actions can be geography-specific.
+$ q 'takedown stated time (read 24)' '[^.]*(removal request|takedown)[^.]*(hours|days)[^.]*\.'
+not found: takedown stated time (read 24)
+$ curl -s -o /dev/null -w '%{http_code}\n' https://support.google.com/youtube/answer/157177
+200
+$ page https://support.google.com/youtube/answer/157177
+$ q 'visibility: public, private, unlisted (read 24)' 'Click the down arrows under .Visibility. and choose Public, Private, or Unlisted\.'
+Click the down arrows under "Visibility" and choose Public, Private, or Unlisted.
+$ q 'private videos seen only by chosen people (read 24)' 'Private videos and playlists can only be seen by you and whomever you choose\.'
+Private videos and playlists can only be seen by you and whomever you choose.
+$ q 'unlisted videos seen by link only (read 24)' 'Unlisted videos and playlists can be seen and shared by anyone with the link\.'
+Unlisted videos and playlists can be seen and shared by anyone with the link.
+$ # ===== Instagram (reads 25 to 28). help.instagram.com articles carry no text without JavaScript (the T008 block at the end greps one), so the reads use Instagram for Creators; no updated date on these pages
+$ curl -s -o /dev/null -w '%{http_code}\n' https://help.instagram.com/
+200
+$ curl -s -o /dev/null -w '%{http_code}\n' https://creators.instagram.com/earn-money/subscriptions
+200
+$ page https://creators.instagram.com/earn-money/subscriptions
+$ q 'subscriptions: a monthly fee for exclusive content (reads 25, 26)' 'With Instagram subscriptions, subscribers pay a monthly fee to see exclusive content highlighted with a unique purple ring\.'
+With Instagram subscriptions, subscribers pay a monthly fee to see exclusive content highlighted with a unique purple ring.
+$ q 'subscriptions: the creator sets the price (read 25)' 'All at a price point that you set within the same platform where you interact with them already\.'
+All at a price point that you set within the same platform where you interact with them already.
+$ q 'subscription price range (read 25)' '[^.]*\$[0-9]+[^.]*(month|subscri)[^.]*\.'
+not found: subscription price range (read 25)
+$ q 'creator share of subscriptions (read 25)' '[^.]*([0-9]+% |revenue share|keep [0-9]+)[^.]*\.'
+not found: creator share of subscriptions (read 25)
+$ q 'subscriptions: India in the list of countries (read 25)' '[A-Z][A-Za-z]+(, [A-Z][A-Za-z]+)*, India(, [A-Z][A-Za-z]+)+'
+Colombia, Croatia, Czechia, Denmark, Estonia, Finland, Georgia, Greece, Hungary, India, Indonesia, Ireland, Korea, Luxembourg, Malaysia, Netherlands, Poland, Portugal, Thailand, Turkey, Latvia, Lithuania, New
+$ q 'subscription eligibility: age 18 (read 28)' '[^.]*(18 years|at least 18|18 or older)[^.]*\.'
+not found: subscription eligibility: age 18 (read 28)
+$ curl -s -o /dev/null -w '%{http_code}\n' https://creators.instagram.com/earn-money/gifts
+200
+$ page https://creators.instagram.com/earn-money/gifts
+$ q 'gifts: fans buy Stars and send gifts on Reels (read 26)' 'People can purchase Stars and share virtual gifts directly in the Instagram app to show appreciation for Reels they love\.'
+People can purchase Stars and share virtual gifts directly in the Instagram app to show appreciation for Reels they love.
+$ q 'gifts: value of a Star or creator share (read 26)' '[^.]*(per [Ss]tar|\$0\.0[0-9]|[0-9]+% )[^.]*\.'
+not found: gifts: value of a Star or creator share (read 26)
+$ q 'gifts eligibility: professional account, 18+, 500+ followers (reads 26, 28)' 'Instagram gifts are currently available to all creators who:|Have a professional account|Be 18\+|Have 500\+ followers'
+Instagram gifts are currently available to all creators who:
+Have a professional account
+Be 18+
+Have 500+ followers
+$ q 'gifts: India in the list of countries (reads 26, 27)' '[A-Z][A-Za-z]+(, [A-Z][A-Za-z]+)*, India(, [A-Z][A-Za-z]+)+'
+Argentina, Australia, Austria, Belgium, Bulgaria, Brazil, Canada, Chile, Colombia, Croatia, Czechia, Denmark, Estonia, Finland, France, Georgia, Germany, Greece, Hungary, India, Indonesia, Ireland, Italy, Japan, Latvia, Lithuania, Luxembourg, Malaysia, Mexico, The
+$ q 'gifts payout: a payout account (read 27)' 'To receive funds eligible for payout, you must set up a payout account\.'
+To receive funds eligible for payout, you must set up a payout account.
+$ q 'gifts payout: paid out at a 25 USD balance (read 27)' 'You will then be paid out when your total balance reaches \$[0-9]+ USD\.'
+You will then be paid out when your total balance reaches $25 USD.
+$ q 'gifts payout timing (read 27)' '[^.{}\\]*(paid out|payouts?) (monthly|every month|within [0-9]+ days)[^.{}\\]*\.'
+not found: gifts payout timing (read 27)
+$ curl -s -o /dev/null -w '%{http_code}\n' https://creators.instagram.com/earn-money/badges
+200
+$ page https://creators.instagram.com/earn-money/badges
+$ q 'badges: viewers buy badges in Live (read 26)' 'When you go live on Instagram, viewers can buy badges to get extra recognition and offer their financial support\.'
+When you go live on Instagram, viewers can buy badges to get extra recognition and offer their financial support.
+$ q 'badge prices (read 26)' 'Viewers can purchase multiple badges during your Live in (\$[0-9]+\.[0-9]{2}[^.$]*)+\.'
+Viewers can purchase multiple badges during your Live in $0.99, $1.99 and $4.99 increments -- remember to recognize badge purchasers!Find more ways to earn.
+$ q 'badges: Google and Apple take 30% of in-app purchases (read 26)' 'Google and Apple deduct 30% of all in-app purchases in fees\.'
+Google and Apple deduct 30% of all in-app purchases in fees.
+$ q 'badges payout: payout info at onboarding (read 27)' 'Make sure you first enter your payout info during onboarding\.'
+Make sure you first enter your payout info during onboarding.
+$ q 'content protection, privacy controls, identity checks for monetisation (read 28)' '[^.]*([Ww]atermark|verify your identity|identity verification|government ID)[^.]*\.'
+not found: content protection, privacy controls, identity checks for monetisation (read 28)
+$ # ===== T008: facts added by the fix pass (review RIV-C1, C2, C3, E1); every line above is unchanged but this file's first line and three comments that point here
+$ # read 24 (RIV-C1): YouTube Help on hiding a user from a channel, exporting uploads with Google Takeout, and deleting a channel
+$ curl -s -o /dev/null -w '%{http_code}\n' https://support.google.com/youtube/answer/9482361
+200
+$ page https://support.google.com/youtube/answer/9482361
+$ q 'block: a creator hides a user from the channel (read 24)' 'Hide a user To hide someone from your channel: Sign in to YouTube\.'
+Hide a user To hide someone from your channel: Sign in to YouTube.
+$ curl -s -o /dev/null -w '%{http_code}\n' https://support.google.com/youtube/answer/56100
+200
+$ page https://support.google.com/youtube/answer/56100
+$ q 'export: Google Takeout downloads every uploaded video (read 24)' 'You can also use Google Takeout to download all the videos you.ve uploaded\.'
+You can also use Google Takeout to download all the videos you've uploaded.
+$ curl -s -o /dev/null -w '%{http_code}\n' https://support.google.com/youtube/answer/18261435
+200
+$ page https://support.google.com/youtube/answer/18261435
+$ q 'deletion: closing a channel permanently deletes its content (read 24)' 'Closing your YouTube channel will permanently delete your content, including videos, comments, messages, playlists, and history\.'
+Closing your YouTube channel will permanently delete your content, including videos, comments, messages, playlists, and history.
+$ # reads 25 to 28 (RIV-C2, E1): a help.instagram.com article fetched without JavaScript: its HTML, then its text
+$ curl -s -o /dev/null -w '%{http_code}\n' https://help.instagram.com/426700567389543
+200
+$ P=$(curl -sSL https://help.instagram.com/426700567389543)
+$ q 'the article HTML: the title "Help Center" and a one-line description (reads 25 to 28)' '<title>[^<]*</title>|<meta name="meta-description" content="[^"]*"'
+<meta name="meta-description" content="Learn about blocking or unblocking people on Instagram."
+<title>Help Center</title>
+$ page https://help.instagram.com/426700567389543
+$ q 'the article text on blocking, without JavaScript (reads 25 to 28)' '[^.;{}]*\b[Bb]lock(ing)? (someone|people|a person|an account)\b[^.;{}]*\.'
+not found: the article text on blocking, without JavaScript (reads 25 to 28)
+$ # read 9 (RIV-C3): when a creator is checked, in the terms
+$ curl -s -o /dev/null -w '%{http_code}\n' https://onlyfans.com/terms
+200
+$ page https://onlyfans.com/terms
+$ q 'a creator checked before the first post or payout (read 9)' '[^.]*(before|prior to|until)[^.]*(verif|identity)[^.]*\.|[^.]*(verif|identity)[^.]*(before|prior to|until)[^.]*\.'
+not found: a creator checked before the first post or payout (read 9)
+$ # read 13 (RIV-E1): the com.classplus packages in Play search, the listing's developer, and Classplus's old domain (status and proxy CONNECT code)
+$ page 'https://play.google.com/store/search?q=classplus&c=apps'
+$ q 'com.classplus packages in Play search for classplus (read 13)' 'com\.classplus\.[A-Za-z0-9_]+' | sort -u
+com.classplus.classplus_parent
+com.classplus.teacher_app
+$ page 'https://play.google.com/store/apps/details?id=com.classplus.teacher_app&hl=en_IN'
+$ q 'Classplus of Noida as the developer of the listing (read 13)' 'Noida|BUNCH MICROTECHNOLOGIES|Bunch Microtechnologies'
+not found: Classplus of Noida as the developer of the listing (read 13)
+$ curl -s -o /dev/null -w '%{http_code} %{http_connect}\n' https://classplus.co/
+000 502

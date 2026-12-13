@@ -1,0 +1,172 @@
+{
+ "id": "P001-A.E.mut-restart",
+ "test": [
+  "node",
+  "--test",
+  "--test-concurrency=1",
+  "--test-reporter=spec",
+  "scripts/test/pg/p001-pg-restart.test.mjs"
+ ],
+ "binds": [
+  "scripts/pg-bootstrap.sh",
+  "scripts/test-db.sh",
+  "scripts/secret-scan.sh"
+ ],
+ "timeout_s": 900,
+ "defects": [
+  {
+   "id": "installs-again",
+   "file": "scripts/pg-bootstrap.sh",
+   "find": "  echo \"pg-bootstrap: no PostgreSQL server in $PGBIN; run: sudo bash scripts/pg-install.sh\" >&2\n  exit 1",
+   "replace": "  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq postgresql-18 >/dev/null",
+   "covers": "R2 the missing-binary branch installs with apt again"
+  },
+  {
+   "id": "default-major-16",
+   "file": "scripts/pg-bootstrap.sh",
+   "find": "PGBIN=${PGBIN:-/usr/lib/postgresql/18/bin}",
+   "replace": "PGBIN=${PGBIN:-/usr/lib/postgresql/16/bin}",
+   "covers": "R2 the default major is 16"
+  },
+  {
+   "id": "reach-check-skipped",
+   "file": "scripts/pg-bootstrap.sh",
+   "find": "if ! runuser -u postgres -- test -x \"$(dirname \"$PGDATA\")\"; then",
+   "replace": "if false; then",
+   "covers": "R2 a data dir the postgres user cannot reach is not named"
+  },
+  {
+   "id": "no-start",
+   "file": "scripts/pg-bootstrap.sh",
+   "find": "  as_pg \"$PGBIN/pg_ctl\" -D \"$PGDATA\" -l \"$PGDATA/server.log\" -w -t 60 start >/dev/null",
+   "replace": "  true",
+   "covers": "R4 the start step is skipped when the server is down"
+  },
+  {
+   "id": "pid-file-counts-as-running",
+   "file": "scripts/pg-bootstrap.sh",
+   "find": "if as_pg \"$PGBIN/pg_ctl\" -D \"$PGDATA\" status >/dev/null 2>&1; then\n  log \"already running\"",
+   "replace": "if [ -f \"$PGDATA/postmaster.pid\" ]; then\n  log \"already running\"",
+   "covers": "R4 a leftover postmaster.pid counts as running (K2, K3)"
+  },
+  {
+   "id": "stop-not-stopping",
+   "file": "scripts/pg-bootstrap.sh",
+   "find": "as_pg \"$PGBIN/pg_ctl\" -D \"$PGDATA\" -m fast -w stop >/dev/null && log \"stopped\"",
+   "replace": "log \"stopped\"",
+   "covers": "R4 the stop step does not stop (K1)"
+  },
+  {
+   "id": "env-rewritten-every-run",
+   "file": "scripts/pg-bootstrap.sh",
+   "find": "if [ $missing = 1 ]; then",
+   "replace": "if true; then",
+   "covers": "R3 the env file is rewritten every run"
+  },
+  {
+   "id": "env-mode-644",
+   "file": "scripts/pg-bootstrap.sh",
+   "find": "chmod 600 \"$PGAPP_ENV\"",
+   "replace": "chmod 644 \"$PGAPP_ENV\"",
+   "covers": "R6 the env file is mode 644"
+  },
+  {
+   "id": "url-printed",
+   "file": "scripts/pg-bootstrap.sh",
+   "find": "unset PW; mv \"$tmp\" \"$PGAPP_ENV\"",
+   "replace": "cat \"$tmp\"; unset PW; mv \"$tmp\" \"$PGAPP_ENV\"",
+   "covers": "R6 a URL with its password is printed"
+  },
+  {
+   "id": "settings-appended-every-run",
+   "file": "scripts/pg-bootstrap.sh",
+   "find": "fi\nas_pg mkdir -p \"$PGSOCK\"",
+   "replace": "fi\necho \"# --- pg-bootstrap (P001) ---\" >> \"$PGDATA/postgresql.conf\"\nas_pg mkdir -p \"$PGSOCK\"",
+   "covers": "R3 the settings file grows every run"
+  },
+  {
+   "id": "restart-every-run",
+   "file": "scripts/pg-bootstrap.sh",
+   "find": "  log \"already running\"",
+   "replace": "  log \"already running\"; as_pg \"$PGBIN/pg_ctl\" -D \"$PGDATA\" -m fast -w restart -l \"$PGDATA/server.log\" >/dev/null",
+   "covers": "R3 the server restarts every run"
+  },
+  {
+   "id": "listen-all",
+   "file": "scripts/pg-bootstrap.sh",
+   "find": "listen_addresses = '127.0.0.1'",
+   "replace": "listen_addresses = '*'",
+   "covers": "R2 the server listens beyond 127.0.0.1"
+  },
+  {
+   "id": "app-user-superuser",
+   "file": "scripts/pg-bootstrap.sh",
+   "find": "role app_user login noinherit",
+   "replace": "role app_user login noinherit; psql_pg -c \"alter role app_user superuser\"",
+   "covers": "R2 app_user is a superuser"
+  },
+  {
+   "id": "testdb-old-path",
+   "file": "scripts/test-db.sh",
+   "find": "PGBIN=${PGBIN:-/usr/lib/postgresql/18/bin}",
+   "replace": "PGBIN=${PGBIN:-/usr/lib/postgresql/15/bin}",
+   "covers": "R5 test-db.sh keeps the 15 path"
+  },
+  {
+   "id": "testdb-port-fixed",
+   "file": "scripts/test-db.sh",
+   "find": "@127.0.0.1:%s/postgres\\n' \"$PW\" \"$PGPORT\"",
+   "replace": "@127.0.0.1:5432/postgres\\n' \"$PW\"",
+   "covers": "R5 the provisioner's URL names port 5432"
+  },
+  {
+   "id": "testdb-env-not-exported",
+   "file": "scripts/test-db.sh",
+   "find": "export PGAPP_ENV=",
+   "replace": "PGAPP_ENV=",
+   "covers": "R5 PGAPP_ENV is not exported to the template step"
+  },
+  {
+   "id": "zombie-not-waited",
+   "file": "scripts/pg-bootstrap.sh",
+   "find": "for _ in $(seq 50); do zombie || break; sleep 0.1; done",
+   "replace": "true",
+   "covers": "R4 a bootstrap run at once after a kill does not wait for the zombie postmaster to be reaped (ruling E6)"
+  },
+  {
+   "id": "env-keys-alone",
+   "file": "scripts/pg-bootstrap.sh",
+   "find": "  [ -n \"$url\" ] && PGCONNECT_TIMEOUT=5 \"$PGBIN/psql\" -X -qAt \"$url\" -c \"select 1\" >/dev/null 2>&1 || missing=1",
+   "replace": "  [ -n \"$url\" ] || missing=1",
+   "covers": "R4 K5: the bootstrap decides from the env file's keys alone, so a lost data dir keeps stale URLs (F1)"
+  },
+  {
+   "id": "bootstrap-show-toplevel",
+   "file": "scripts/pg-bootstrap.sh",
+   "find": "PGDATA=${PGDATA:-$(dirname \"$(git -C \"$(dirname \"$0\")\" rev-parse --path-format=absolute --git-common-dir)\")/.pgdata}",
+   "replace": "PGDATA=${PGDATA:-$(git -C \"$(dirname \"$0\")\" rev-parse --path-format=absolute --show-toplevel)/.pgdata}",
+   "covers": "R2 the bootstrap's default data dir is the worktree's, not the main checkout's (F3)"
+  },
+  {
+   "id": "testdb-show-toplevel",
+   "file": "scripts/test-db.sh",
+   "find": "PGDATA=${PGDATA:-$(dirname \"$(git -C \"$(dirname \"$0\")\" rev-parse --path-format=absolute --git-common-dir)\")/.pgdata}",
+   "replace": "PGDATA=${PGDATA:-$(git -C \"$(dirname \"$0\")\" rev-parse --path-format=absolute --show-toplevel)/.pgdata}",
+   "covers": "R5 test-db.sh's default data dir is the worktree's (F3)"
+  },
+  {
+   "id": "scan-show-toplevel",
+   "file": "scripts/secret-scan.sh",
+   "find": "PGDATA=${PGDATA:-$(dirname \"$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)\")/.pgdata}",
+   "replace": "PGDATA=${PGDATA:-$(git rev-parse --path-format=absolute --show-toplevel 2>/dev/null)/.pgdata}",
+   "covers": "R6 the secret scan looks for the env file in the worktree (F3)"
+  },
+  {
+   "id": "no-lock",
+   "file": "scripts/pg-bootstrap.sh",
+   "find": "flock -w 120 9 ||",
+   "replace": "true ||",
+   "covers": "R4 two bootstraps started together are not serialised (F5)"
+  }
+ ]
+}

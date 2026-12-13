@@ -1,0 +1,29 @@
+{
+ "pocket": "P001-A.E.r2",
+ "recorded_at": "2026-12-11T23:41:17.535Z",
+ "head": "2745475e815b6480542ffa6006215ce6b9d5b028",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? scripts/test/pg/p001-pg-restart.test.mjs"
+ ],
+ "command": "node --test --test-concurrency=1 --test-reporter=spec scripts/test/pg/p001-pg-restart.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/pg-bootstrap.sh",
+   "at_base": "2bfeb46b2d4e10d230678d2c626971f61f7d1a44",
+   "at_record": "2bfeb46b2d4e10d230678d2c626971f61f7d1a44"
+  },
+  {
+   "path": "scripts/test-db.sh",
+   "at_base": "726ed57721c4952cb7e52604010b8abe7b4ae439",
+   "at_record": "726ed57721c4952cb7e52604010b8abe7b4ae439"
+  },
+  {
+   "path": "Makefile",
+   "at_base": "1ba15f41165850c29847b08611da1dd4034f0f55",
+   "at_record": "d26d3ca27508febf982d04d86484500a9591932b"
+  }
+ ],
+ "log": "P001-A.E.r2.log"
+}

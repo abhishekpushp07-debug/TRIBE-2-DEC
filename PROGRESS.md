@@ -2,8 +2,48 @@
 
 The newest update is first. Every percent here is the output of `python3 scripts/progress.py update`, pasted unchanged (CLAUDE.md, the owner's progress rule). Ledger: `plan/progress.csv`.
 
+## 2026-12-13 22:31 IST
+<!-- progress {"at":"2026-12-13T22:31+05:30","bp":72,"total":3738,"done":["P001-A.A","P001-A.B","P001-A.C","P001-A.D","P001-A.E","P001-A.F","P001-A.G","P001-A.H","P001-A.I","P001-A.J","P001-A.K","P001-A.L","P001-A.M","P001-A.N","P001-A.O","P001-A.P","P001-A.Q","P001-A.R","P001-A.S","P001-A.T","P001-A.U","P001-A.V","P001-A.W","P001-A.X","P001-A.PROG","P001-A.COST","P001-A.RIV"]} -->
+```text
+PROGRESS 0.72%  (27 / 3,738 pockets)   scripts/progress.py at 22:31 IST
+Pichhle 3 ghante 0 min (19:31 IST se): +0.14% (5 pockets): P001-A.S, P001-A.V, P001-A.W, P001-A.X, P001-A.RIV · total badla: 3,733 → 3,738
+Abhi chal raha: P001-A.LINT 1a simplify pass and defects list (Opus builder); CRUCIAL mutation reruns
+Atka hua: none
+Jaanch: 3 random done pockets dobara test kiye: 3/3 pass
+Agla: LINT 1a review, CRUCIAL merge, S4 build after LINT, then Y and Z (Sonnet K2 jobs 2 and 3) and P001-B
+```
+
+## 2026-12-13 19:31 IST
+```text
+PROGRESS 0.58%  (22 / 3,733 pockets)   scripts/progress.py at 19:31 IST
+Pichhle 3 ghante 0 min (16:31 IST se): +0.13% (5 pockets): P001-A.F, P001-A.O, P001-A.Q, P001-A.R, P001-A.COST
+Abhi chal raha: P001-A.CRUCIAL ke mutation reruns (crucial 61 pakde, gate 31 pakde, 0 bache); P001-A.V ka fix pass; P001-A.LINT ke tests pehle; P001-A.RIV ka aim
+Atka hua: kuch nahi
+Jaanch: 3 random done pockets dobara test kiye: 3/3 pass
+Agla: P001-A.V ka fix check aur fold; P001-A.S ka review reruns ke baad; phir P001-A.W
+```
+
+## 2026-12-13 16:31 IST
+```text
+PROGRESS 0.45%  (17 / 3,733 pockets)   scripts/progress.py at 16:31 IST
+Pichhle 33 ghante 5 min (07:26 IST se): +0.13% (5 pockets): P001-A.E, P001-A.M, P001-A.N, P001-A.P, P001-A.T
+Abhi chal raha: P001-A.CRUCIAL ka mutation run (331 mein se 161 pakde, 0 bache); P001-A.R ke jawab (T003); P001-A.S ka aim ho gaya
+Atka hua: kuch nahi
+Jaanch: 3 random done pockets dobara test kiye: 3/3 pass
+Agla: CRUCIAL merge aur E ki 6 entries; shaant machine par F, O, Q ke runs; R ka review; S ka tool
+```
+
+## 2026-12-12 07:26 IST
+```text
+PROGRESS 0.32%  (12 / 3,733 pockets)   scripts/progress.py at 07:26 IST
+Pichhle 3 ghante 0 min (04:26 IST se): +0.19% (7 pockets): P001-A.C, P001-A.G, P001-A.H, P001-A.J, P001-A.K, P001-A.L, P001-A.U
+Abhi chal raha: P001-A.CRUCIAL ka T003 (gate call aur list); P001-A.E ka fix check
+Atka hua: kuch nahi
+Jaanch: 3 random done pockets dobara test kiye: 3/3 pass
+Agla: E ka merge, record aur done; CRUCIAL ke final runs aur merge; phir M aur T ke notes, phir Sonnet trial
+```
+
 ## 2026-12-12 04:26 IST
-<!-- progress {"at":"2026-12-12T04:26+05:30","bp":13,"total":3733,"done":["P001-A.A","P001-A.B","P001-A.D","P001-A.I","P001-A.PROG"]} -->
 ```text
 PROGRESS 0.13%  (5 / 3,733 pockets)   scripts/progress.py at 04:26 IST
 Pichhle 2 ghante 57 min (01:29 IST se): +0.05% (2 pockets): P001-A.A, P001-A.B

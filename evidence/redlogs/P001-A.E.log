@@ -1,0 +1,96 @@
+✖ E1 install: with 18 present it exits 0 and calls neither apt nor the setup script (7.241558ms)
+✖ E1 install: with 18 absent it checks postgresql-common, runs the setup script with -y, then installs postgresql-18 without recommended packages, in that order (3.615721ms)
+✖ E1 install: a changed setup script, a failing step or no 18 binary afterwards stops it non-zero before the next step (3.530329ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 71.399547
+
+✖ failing tests:
+
+test at scripts/test/pg/p001-pg-install.test.mjs:43:1
+✖ E1 install: with 18 present it exits 0 and calls neither apt nor the setup script (7.241558ms)
+  AssertionError [ERR_ASSERTION]: bash: <repo>/scripts/pg-install.sh: No such file or directory
+  
+  + actual - expected
+  
+    {
+      log: [],
+  +   status: 127
+  -   status: 0
+    }
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pg/p001-pg-install.test.mjs:45:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { status: 127, log: [] },
+    expected: { status: 0, log: [] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/pg/p001-pg-install.test.mjs:48:1
+✖ E1 install: with 18 absent it checks postgresql-common, runs the setup script with -y, then installs postgresql-18 without recommended packages, in that order (3.615721ms)
+  AssertionError [ERR_ASSERTION]: undefined: bash: <repo>/scripts/pg-install.sh: No such file or directory
+  
+  + actual - expected
+  
+    {
+  +   log: [],
+  +   status: 127
+  -   log: [
+  -     'dpkg -V postgresql-common',
+  -     'apt.postgresql.org.sh -y',
+  -     'apt-get install -y --no-install-recommends postgresql-18'
+  -   ],
+  -   status: 0
+    }
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pg/p001-pg-install.test.mjs:51:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { status: 127, log: [] },
+    expected: { status: 0, log: [ 'dpkg -V postgresql-common', 'apt.postgresql.org.sh -y', 'apt-get install -y --no-install-recommends postgresql-18' ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/pg/p001-pg-install.test.mjs:55:1
+✖ E1 install: a changed setup script, a failing step or no 18 binary afterwards stops it non-zero before the next step (3.530329ms)
+  AssertionError [ERR_ASSERTION]: a changed setup script: bash: <repo>/scripts/pg-install.sh: No such file or directory
+  
+  + actual - expected
+  
+  + []
+  - [
+  -   'dpkg -V postgresql-common'
+  - ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pg/p001-pg-install.test.mjs:65:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'dpkg -V postgresql-common' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

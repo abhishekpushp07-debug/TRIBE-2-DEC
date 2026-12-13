@@ -1,0 +1,55 @@
+✔ E2 bootstrap: an empty data dir and no env file become a running 18 with the roles, the database and an env file of mode 600, and no password in the output (1399.599684ms)
+✔ E3 bootstrap: a second run changes nothing (1736.85031ms)
+✔ E4 bootstrap: after a fast stop it comes back with the committed row (1952.067533ms)
+✔ E5 bootstrap: after the postmaster is killed it comes back with the committed row (3173.966877ms)
+✔ E6 bootstrap: after every server process is killed at once it comes back with the committed row (3009.214155ms)
+✔ E7 bootstrap: with no 18 binaries, or a data dir the postgres user cannot reach, it exits non-zero, names the fix and calls no apt (25.183932ms)
+✔ E8 test-db: on the bootstrap's data dir and port it adds test_provisioner once, writes its URL with that port and hands the env file to the template step (1465.681448ms)
+✖ E9 bootstrap: run at once after the postmaster is killed, it waits for the zombie to be reaped and comes back with the committed row (31589.546222ms)
+✖ E10 bootstrap: a postmaster pid that stays a zombie stops it non-zero within 15 s, naming the zombie (31755.26489ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 7
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76158.826975
+
+✖ failing tests:
+
+test at scripts/test/pg/p001-pg-restart.test.mjs:195:1
+✖ E9 bootstrap: run at once after the postmaster is killed, it waits for the zombie to be reaped and comes back with the committed row (31589.546222ms)
+  AssertionError [ERR_ASSERTION]: pg-bootstrap: binaries present (postgres (PostgreSQL) 18.7 (Ubuntu 18.7-1.pgdg24.04+5))
+  pg-bootstrap: data dir already initialised (PG_VERSION 18)
+  pg-bootstrap: already running
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pg/p001-pg-restart.test.mjs:81:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/pg/p001-pg-restart.test.mjs:199:1
+✖ E10 bootstrap: a postmaster pid that stays a zombie stops it non-zero within 15 s, naming the zombie (31755.26489ms)
+  AssertionError [ERR_ASSERTION]: it took 30340 ms
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pg/p001-pg-restart.test.mjs:215:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

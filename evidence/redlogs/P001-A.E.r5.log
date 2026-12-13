@@ -1,0 +1,115 @@
+✔ E2 bootstrap: an empty data dir and no env file become a running 18 with the roles, the database and an env file of mode 600, and no password in the output (1530.978697ms)
+✔ E3 bootstrap: a second run changes nothing (1755.12983ms)
+✔ E4 bootstrap: after a fast stop it comes back with the committed row (1920.835951ms)
+✔ E5 bootstrap: after the postmaster is killed it comes back with the committed row (3390.486126ms)
+✔ E6 bootstrap: after every server process is killed at once it comes back with the committed row (2964.04764ms)
+✔ E7 bootstrap: with no 18 binaries, or a data dir the postgres user cannot reach, it exits non-zero, names the fix and calls no apt (24.74817ms)
+✔ E8 test-db: on the bootstrap's data dir and port it adds test_provisioner once, writes its URL with that port and hands the env file to the template step (1474.110669ms)
+✔ E9 bootstrap: run at once after the postmaster is killed, it waits for the zombie to be reaped and comes back with the committed row (3512.16344ms)
+✔ E10 bootstrap: a postmaster pid that stays a zombie stops it non-zero within 15 s, naming the zombie (6760.396116ms)
+✖ E13 bootstrap and test-db: after the data dir is lost and the env file kept, a run makes every URL log in again (2965.59377ms)
+✖ E14 bootstrap, test-db and the secret scan, run from a second worktree, use the main checkout's data dir and env file (1706.158249ms)
+✖ E15 bootstrap: two runs started together both exit 0 and the committed row is kept (1455.301119ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 9
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 29518.766296
+
+✖ failing tests:
+
+test at scripts/test/pg/p001-pg-restart.test.mjs:231:1
+✖ E13 bootstrap and test-db: after the data dir is lost and the env file kept, a run makes every URL log in again (2965.59377ms)
+  AssertionError [ERR_ASSERTION]: PG_APP_USER_URL does not log in
+  
+  '' !== 'app_user'
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pg/p001-pg-restart.test.mjs:246:44)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'app_user',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/pg/p001-pg-restart.test.mjs:251:1
+✖ E14 bootstrap, test-db and the secret scan, run from a second worktree, use the main checkout's data dir and env file (1706.158249ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^role passwords: 4 of 4 checked$/m. Input:
+  
+  'the PG_MIGRATOR_URL password: 0 file(s)\n' +
+    'the PG_APP_USER_URL password: 0 file(s)\n' +
+    'the PG_APP_WORKER_URL password: 0 file(s)\n' +
+    'the PG_TEST_PROVISIONER_URL password: 0 file(s)\n' +
+    'EMERGENT_LLM_KEY value: (not set)\n' +
+    'EMERGENT_EMAIL_KEY value: (not set)\n' +
+    'info, preview host mentioned in: 4 file(s) (not a secret; not counted)\n' +
+    'private key block: 0 file(s)\n' +
+    'JWT-shaped token: 0 file(s)\n' +
+    'postgres URL with a password: 0 file(s)\n' +
+    'AWS-style access key: 0 file(s)\n' +
+    'provider token: 0 file(s)\n' +
+    'total hits: 0\n' +
+    'grep: /app/mobile/.env: No such file or directory\n'
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pg/p001-pg-restart.test.mjs:271:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'the PG_MIGRATOR_URL password: 0 file(s)\nthe PG_APP_USER_URL password: 0 file(s)\nthe PG_APP_WORKER_URL password: 0 file(s)\nthe PG_TEST_PROVISIONER_URL password: 0 file(s)\nEMERGENT_LLM_KEY value: (not set)\nEMERGENT_EMAIL_KEY value: (not set)\ninfo, preview host mentioned in: 4 file(s) (not a secret; not counted)\nprivate key block: 0 file(s)\nJWT-shaped token: 0 file(s)\npostgres URL with a password: 0 file(s)\nAWS-style access key: 0 file(s)\nprovider token: 0 file(s)\ntotal hits: 0\ngrep: /app/mobile/.env: No such file or directory\n',
+    expected: /^role passwords: 4 of 4 checked$/m,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/test/pg/p001-pg-restart.test.mjs:278:1
+✖ E15 bootstrap: two runs started together both exit 0 and the committed row is kept (1455.301119ms)
+  AssertionError [ERR_ASSERTION]: a new data dir: pg-bootstrap: binaries present (postgres (PostgreSQL) 18.7 (Ubuntu 18.7-1.pgdg24.04+5))
+  pg-bootstrap: fixing data dir owner to the current postgres uid
+  pg-bootstrap: initdb (first run)
+  pg-bootstrap: starting
+  pg-bootstrap: ready on 127.0.0.1:32791
+  pg-bootstrap: creating role owner_migrator
+  pg-bootstrap: creating role app_user
+  pg-bootstrap: creating role app_worker
+  pg-bootstrap: creating role app_guest
+  pg-bootstrap: creating role app_staff
+  pg-bootstrap: creating role epoch_admin
+  pg-bootstrap: creating role auth_admin
+  pg-bootstrap: creating database tribe_dev
+  pg-bootstrap: writing role credentials to /var<tmp>/p001-e-qQ5tUr/.pgdata-app.env
+  pg-bootstrap: ok
+  
+  pg-bootstrap: binaries present (postgres (PostgreSQL) 18.7 (Ubuntu 18.7-1.pgdg24.04+5))
+  pg-bootstrap: fixing data dir owner to the current postgres uid
+  pg-bootstrap: initdb (first run)
+  initdb: error: directory "/var<tmp>/p001-e-qQ5tUr/data" exists but is not empty
+  initdb: hint: If you want to create a new database system, either remove or empty the directory "/var<tmp>/p001-e-qQ5tUr/data" or run initdb with an argument other than "/var<tmp>/p001-e-qQ5tUr/data".
+  
+  + actual - expected
+  
+    [
+      0,
+  +   1
+  -   0
+    ]
+  
+      at together (file://<repo>/scripts/test/pg/p001-pg-restart.test.mjs:288:12)
+      at async TestContext.<anonymous> (file://<repo>/scripts/test/pg/p001-pg-restart.test.mjs:291:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 0, 1 ],
+    expected: [ 0, 0 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

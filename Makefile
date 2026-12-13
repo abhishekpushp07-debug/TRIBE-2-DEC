@@ -12,7 +12,7 @@ build:
 lint:
 	@npm run -s lint
 testdb:
-	@sudo bash scripts/pg-bootstrap.sh >/dev/null && sudo bash scripts/test-db.sh
+	@sudo bash scripts/pg-install.sh >/dev/null && sudo bash scripts/pg-bootstrap.sh >/dev/null && sudo bash scripts/test-db.sh
 # P003 D: up, down, up on a seeded disposable database; any non-empty schema diff fails.
 migrations:
 	@node db/rehearse.mjs | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s);console.log(JSON.stringify({rehearsal_ok:r.ok,non_empty_diffs:r.non_empty_diffs}));process.exit(r.ok?0:1)})'
