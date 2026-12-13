@@ -1,0 +1,39 @@
+# P001-A.O · Review, typed and graded (Rule 72)
+
+## T007: one Opus reviewer, both pairs of lenses (13 Dec 2026, on 45bc6e7, with the head's proposals): no blocker, 2 majors, 7 minors
+
+The reviewer brought the tool back from 3406694 and re-ran it in a new worktree (13:18:43 UTC, 1-minute load 1.13 at the start,
+0.71 at the end): "summary: 13 checks, all passed". It matches the committed run: leeway median, minimum and maximum 60.0 s (last
+accepted join at 59.00 s in all 10 runs, first refused at 60.00 to 60.01 s); R8's refreshed `exp` 590 s after the first; the
+build 79.9 s against 83.4 s; the binary's sha256 the same (a reproducible build); R2's sockets, R5's data counts (0, 0, 5) and
+R3's grants the same [measured by the reviewer; output not committed]. Break it, on a harness copy that reused the re-run's binary
+(no second Go build): with the loopback address's port 7880 held, the run stopped "R2: a port of 7880 to 7882 is taken"; with one
+byte of a copy of the binary flipped after the hash, it stopped "R1: the binary's sha256 changed since the build"; with a
+token-shaped line planted after the server started, it stopped "a JWT shape in an output line (R10)", the line unwritten. Each
+exited 1, the server PID gone, 7880 to 7882 free, and no process of the reviewer's left.
+
+The two majors are in the head's proposals (the fold's texts and D-228), not in the spec or the tool. The head checked O-C2's
+source lines in v1.14.0's module from the Go module proxy before ruling.
+
+| Finding | Severity | Type | Answer | Commit |
+|---|---|---|---|---|
+| O-C1: row O and the HANDOFF line said another room's token is "refused"; it was accepted into room B and never reached room A (probe.txt:191 to :198, :247 to :252), and R6 asks for "cannot reach room A"; row O's "data refused" overstates (sends completed, not delivered, :181 to :187) | major, normal work | wrong wording | Both texts say "another room's token cannot reach room A"; row O says "publish refused, data not delivered" | proposals (scratch) |
+| O-C2: D-228 (b) left out read 3's revocation sentence (src:45); in v1.14.0's source, token revocation on removal is off unless enabled, and a joined participant holds refreshed tokens valid for at least 10 minutes, so a removed viewer could rejoin for about 10 minutes plus 60 s, and (b)'s test after TTL plus 60 s proves nothing (R7 refuses every token then) | major, normal work | incomplete decision | D-228 rewritten: removal with token revocation, never expiry; any server we run enables `token_revocation` with a TTL above the longest token plus 60 s; on Cloud the first live-rooms pocket checks removal revokes (src:45); the test rejoins right after removal with the old and the refreshed token. The source lines are cited [read in v1.14.0's source, not measured] | proposals (scratch) |
+| O-C3: the finding said `rtc.node_ip` and a firewall bind 7881 and 7882; `--node-ip` only sets the advertised address, and the run passed it with 7881 still on every address (:62, :135, :140) | minor | wrong claim | The finding names the interface and address filters (`rtc.interfaces`, `rtc.ips`) or a firewall, [inferred, to be measured], and drops node_ip | proposals (scratch) |
+| O-C4: the section said the refreshed token came "590 s later" (its `exp` is 590 s after the first) and "both modules checked by sum.golang.org" [measured] (only the server module was compared; the toolchain is checked by the go command, src:166) | minor | wrong wording, wrong label | Both corrected; the toolchain check labelled [documented] | proposals (scratch) |
+| O-C5: the End check's pattern counts mostly routine debug lines and misses R6's 6 refusal lines; the 20 "error handling request" lines were not broken down | minor | measurement limit | The spec breaks the 20 down (R7's 10 refusals, each logged twice) and names the pattern's gap; the pattern is a known limit of the tool, deleted at T010 | 9b0844d |
+| O-C6: the spec listed `<dev-secret>` as a mask seen; it appears only in the tool's own command lines | minor | wrong wording | The spec says so | 9b0844d |
+| O-E1: rtc-node's logger writes to stdout past the masks and the JWT check; the uncommitted run at 7e502b6 has 636 such lines carrying the host name; the committed run and the re-run have 0 (logger at info) | minor | latent leak | A known limit of the tool, deleted at T010: the committed output has none (counted by the reviewer), and a later probe tool stops on any stdout byte that does not pass its masks | none |
+| O-E2: the guard checks only the tool file for being clean; an uncommitted edit to `sources.txt` would change R3's and R7's verdict texts without a refusal | minor | guard gap | A known limit of the tool, deleted at T010; `sources.txt` is committed and unchanged since (`git log`) | none |
+| O-E3: the port guard runs in R2, after the toolchain download and the build, so a taken port is found after about 80 s of CPU | minor | guard order | A known limit of the tool, deleted at T010 | none |
+
+Answers to the head's two questions. (1) The leeway reading holds: 20 joins accepted at 59 s and 20 refused at 60 s over two runs,
+and the source sets `tokenLeeway = time.Minute`; Cloud is inferred. (b) pointed the right way and was incomplete (O-C2). (2) The 20
+lines are the expected refusals, not a hidden failure (O-C5).
+
+No finding: every figure and file:line of the spec's Measured section against probe.txt, every quote against sources.txt, the
+labels and the tool line citations (377, 404); 3406694 changes only probe.mjs and 418e15b only probe.txt; the hygiene block clean
+on the committed files; D-228 the next free id; P041 R3, P043 test 5 and OA-05 as cited; the simplify figures (3,320, 4,889 and
+4,664 words); the report line's length.
+
+T009, the fix check: one new Opus reviewer on the fix diff and the rewritten proposals.
