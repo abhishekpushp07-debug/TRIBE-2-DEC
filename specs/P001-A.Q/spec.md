@@ -46,10 +46,18 @@ server ka size abhi tay nahi hai, isliye numbers isi machine ke hain.
 - [documented] `crypto.argon2` was "Added in: v24.7.0" (D-196 :747). [measured] `package.json:15` still allows ">=24 <25"; D-196
   says it becomes ">=24.7 <25", a change of P007-A.PIN, the first code that calls it. `/opt/node24/bin/node` here is v24.22.3,
   and `typeof crypto.argon2` is "function" (one check on 13 Dec, no timing); `nproc` is 4.
-- To be read once at T002 and cited with link and date, or the claim dropped: in https://nodejs.org/api/crypto.html, the
-  parameters of `crypto.argon2` (memory in KiB, `passes`, `parallelism`, `nonce`, `secret`, `tagLength`) and the `maxmem` of
-  `crypto.scrypt` (N=2^17, r=8 needs about 128 MiB, above its default [inferred]); in https://nodejs.org/api/cli.html,
-  `UV_THREADPOOL_SIZE` and its default; in https://nodejs.org/api/dns.html, that `dns.lookup` runs on libuv's thread pool.
+- [documented] Node's API pages, read once on 13 Dec 2026 at 10:31 UTC (each documents v26.15.0, the current line; here the
+  run uses v24.22.3):
+  - https://nodejs.org/api/crypto.html, `crypto.argon2`: "Added in: v24.7.0"; `memory` is "memory cost in 1KiB blocks",
+    `passes` the "number of passes (iterations)", `parallelism` at least 1, `nonce` "must be at least 8 bytes long" ("random
+    and at least 16 bytes long" recommended), `tagLength` at least 4, and `secret` "is known as pepper". `crypto.scrypt`'s
+    `maxmem`: "It is an error when (approximately) 128 * N * r > maxmem. Default: 32 * 1024 * 1024." At N=2^17, r=8 that is
+    128 MiB, so the tool sets `maxmem` to 256 MiB [inferred].
+  - https://nodejs.org/api/cli.html, `UV_THREADPOOL_SIZE`: the pool's size, default "4 (its current default value)"; it names
+    `crypto.scrypt()` and `dns.lookup()` among the APIs on the pool. `crypto.argon2` is not named there, so that it uses the
+    same pool is [inferred] (D-196's no-cap delay agrees).
+  - https://nodejs.org/api/dns.html, "Implementation considerations": `dns.lookup()` "is implemented as a synchronous call to
+    getaddrinfo(3) that runs on libuv's threadpool".
 
 ## Requirements
 
