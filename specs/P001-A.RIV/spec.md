@@ -1,7 +1,7 @@
 # P001-A.RIV · Rival metrics: OnlyFans and Classplus columns, creator-economy and class rows
 
 Phase P001-A (Build), pocket RIV, a doc pocket named by D-198 (register :798); level L3 (D-226, register :1302-1304): one agent,
-one Opus review. Version 1, 13 Dec 2026 (T001: the aim; T003: the answers; T005: simplified). Changes a screen: no. Changes a production path: no.
+one Opus review. Version 1, 13 Dec 2026 (T001: the aim; T003: the answers; T005: simplified; T008: the review's fixes). Changes a screen: no. Changes a production path: no.
 
 ## Restatement
 
@@ -44,7 +44,7 @@ same numbers in `docs/CLAUDE-DETAIL.md` (register :971), so `CLAUDE.md:n` below 
 | K8 | RIV's three files, as named; it uses deep-research; added to the ledger after PROG version 4 (PROG is done) | register :798 |
 | K9 | `benchmarks/metrics.md`: 41 lines; title :1 "Tribe vs YouTube and Instagram"; rivals :6 name only YouTube and Instagram; win rule :10; sources :11; gates :14, :15 say "both rivals"; the table :19-:39 has 19 rows and the columns Tribe, YouTube, Instagram; the note :41 | `benchmarks/metrics.md` [measured] |
 | K10 | `benchmarks/gaps.md`: 10 lines, a table :5-:10 of four gaps. `benchmarks/devices.md`: 19 lines; :19 sets the rival apps at their latest Play Store versions, signed in to fresh test accounts, caches cleared before cold-start runs | both files [measured] |
-| K11 | Lines of the three files cited elsewhere: `benchmarks/metrics.md:1` (`plan/repo-map.md:28`), :21 and :30 (`specs/P001-A.T/spec.md:12`), :28 (`evidence/P001-A.L/review.md:12`) | `rg` [measured] |
+| K11 | Lines of the three files cited elsewhere: `benchmarks/metrics.md:1` (`plan/repo-map.md:28`), :21 and :30 (`specs/P001-A.T/spec.md:12`), :28 (`evidence/P001-A.L/review.md:12`), :32 (`specs/P001-A.L/spec.md:10`; `evidence/P001-A.L/review.md:12`, :24), :38 (`evidence/paused-2026-12-08/maps-synthesis/15-rows.json:26`, :29) | `rg` [measured] |
 | K12 | Tribe's platform fee and payout schedule are data in `fee_schedules`, not yet set (V-11); digital purchases in the app go through Play Billing | GUIDE.md:697; D-227 (register :1362) |
 | K13 | Documented reads stay with Opus 5.5, tag `[head-band]`, each fact its own grep with its own not-found line, two runs byte-identical | D-224 (register :1208) |
 | K14 | No row for P001-A.RIV in `plan/05-builders-all.csv`; `plan/progress.csv` holds 3,733 pockets | both files [measured] |
@@ -53,10 +53,12 @@ same numbers in `docs/CLAUDE-DETAIL.md` (register :971), so `CLAUDE.md:n` below 
 
 Each `:n` here is a line of that file; a fact with its line is [documented], and a label marks the rest. Page dates: OnlyFans'
 terms, privacy policy and fan-creator contract "Last updated: October 2026" (:74, :140, :169); the Play listing of read 13 "Updated
-on 14 Oct 2026" (:193); the other pages print none (:202, :255, :266, :271, :353). Refused: OnlyFans' logged-out home (403, :23)
+on 14 Oct 2026" (:193); Classplus's privacy policy prints none (:266); that the other pages print none rests on the transcript's
+comments (:202, :255, :271, :353), which are not re-runnable. Lines :404-446 are T008's added facts, from the same day's run at
+627a413. Refused: OnlyFans' logged-out home (403, :23)
 and help centre (only a "Just a moment" shell, :34), so every fact sought there ends "(page refused)" (:25-68). Instagram's facts
-come from `creators.instagram.com`, which the head accepts as Instagram's own site, since `help.instagram.com` renders only with
-JavaScript (:353).
+come from `creators.instagram.com`, which the head accepts as Instagram's own site, since a `help.instagram.com` article's HTML holds
+only the title "Help Center" and a one-line description (:426-427), and no article text without JavaScript (:430).
 
 1. **OnlyFans app: none on Google Play.** Play has no developer page named OnlyFans (404, :15), its search lists no `com.onlyfans`
    package (:20), and the terms name no app store (:76); the refused home could not say (:28).
@@ -86,14 +88,15 @@ JavaScript (:353).
    verify their identity in some circumstances or locations (:147); a third-party provider checks (:149), matching two images by
    face recognition (:151), and keeps the face data (:153); every person in co-authored content is a tagged creator or 18 with proof
    of identity and consent (:124). When: on request (:82, :122) and periodically (:157); whether before a creator's first post or
-   payout: not documented (terms, privacy policy).
+   payout: not documented (terms, :436).
 10. **Tips:** they exist: the terms name a "tip to a Creator" (:126). Minimum and maximum: not documented (help centre refused,
     :64; terms, :130).
 11. **Upload limits:** not documented (help centre refused, :66; terms, :132).
 12. **Interface languages:** not documented (help centre refused, :68; terms, :134; privacy policy, :163).
 13. **The Classplus app a learner installs: the educator's own.** Play has no developer page named Classplus (404, :177); its
-    search lists "ClassPlus Giáo viên" (:182), a school app for teachers (:190) with 10+ downloads (:195), not Classplus of Noida
-    (:175). Classplus's site (`classplusapp.com`; `classplus.co` does not answer, :196) sells each educator "your own online
+    search lists "ClassPlus Giáo viên" (:182), a school app for teachers (:190) with 10+ downloads (:195), under two `com.classplus`
+    packages (:440-441), and its developer is not Classplus of Noida (:444). Classplus's site (`classplusapp.com`; `classplus.co` is
+    unreachable, :446) sells each educator "your own online
     coaching app" (:204), whose learners buy courses and download it from the educator's website (:206); it names no Play app of
     its own (:209).
 14. **Live classes:** "set up multiple live classes" (:211). Largest room, raise hand, polls, moderation: not documented (:214,
@@ -121,11 +124,12 @@ JavaScript (:353).
     between the 21st and 26th (:334). The rupee threshold: not documented (:325).
 24. **YouTube protection, privacy, identity:** Content ID claims on matching uploads (:339), whose actions can be
     geography-specific (:341); a takedown's time: not documented (:343). Videos are Public, Private or Unlisted (:348): private ones
-    seen only by chosen people (:350), unlisted ones by link (:352). Identity: the verification threshold (:321) and age 18 (:307).
-    Block, data export, deletion: not documented (no fact sought on the nine YouTube pages, :272-352).
+    seen only by chosen people (:350), unlisted ones by link (:352). Identity: age 18 (:307), and the verification threshold (:321),
+    read as an identity check [inferred]. Privacy controls: block: "To hide someone from your channel" (:410); export: "use Google
+    Takeout to download all the videos you've uploaded" (:415); deletion: "Closing your YouTube channel will permanently delete your content" (:420).
 25. **Instagram subscriptions:** a monthly fee for exclusive content (:360) at a price the creator sets (:362); India is among the
     countries (:368). Price range and the creator's share: not documented (:364, :366).
-26. **Instagram paid posts, gifts and badges:** a post sold on its own: not documented (none sought on the three pages); the nearest
+26. **Instagram paid posts, gifts and badges:** a post sold on its own: not documented (not sought on the three pages; :430); the nearest
     form is subscribers' exclusive content (:360) [inferred]. Fans buy Stars and send gifts on Reels (:375); viewers buy badges in
     Live at $0.99, $1.99 and $4.99 (:397); Google and Apple deduct 30% of in-app purchases (:399). A Star's value and the creator's
     share: not documented (:377).
@@ -133,7 +137,8 @@ JavaScript (:353).
     badges need payout info at onboarding (:401). Timing: not documented (:390).
 28. **Instagram protection, privacy, identity:** gifts need a professional account, age 18+ and 500+ followers (:379-382).
     Subscriptions' age: not documented (:370). Content protection and identity checks: not documented (:403); privacy controls: not
-    documented, since that grep (:402) sought only watermark and identity words.
+    documented: that grep (:402) sought only watermark and identity words, and the Help Centre, without JavaScript, gives no article
+    text, not even its article on blocking (:426-430).
 
 **What the answers change.** R1: four cells, each on its read: row 8 for OnlyFans (:145; read 11) and Classplus (:246; read 20),
 row 16 for OnlyFans (read 12), row 19 for Classplus (read 19); and Classplus's heading names the educator's app (read 13). The
@@ -172,8 +177,8 @@ package in `benchmarks/devices.md` when the first run is planned (no such listin
   | 15 | Accessibility | measured, on touchable pages | measured |
   | 16 | Language coverage | measured, on touchable pages; the language list is not documented (read 12) | measured |
   | 17 | Privacy (permissions, trackers) | measured, web method: the site's permission prompts and the third-party hosts in Chrome's network log on touchable pages | measured |
-  | 18 | API speed and correctness | never: not comparable, as for YouTube and Instagram | never: as for YouTube and Instagram |
-  | 19 | Live class join time and delay | never: not a class rival; its live streams are creator content | measured: join time on a free live class as a learner; the delay needs a host account, so documents, not documented (read 19) |
+  | 18 | API speed and correctness | never: its load and chaos tests need the rival's servers, which no run may touch (no rival's API) | never: as OnlyFans |
+  | 19 | Live class join time and delay | never: not a class rival; its live streams are creator content | measured: join time only, on a free live class as a learner; the delay needs a host account and is not documented (read 19) |
 
   *Success:* every cell of the 38 has one of the three words and, for *never* or *documents*, its reason; T003 changes a cell only
   on a line of `evidence/P001-A.RIV/sources.txt`.
@@ -239,7 +244,7 @@ package in `benchmarks/devices.md` when the first run is planned (no such listin
   compares capabilities, never content, and never messages (C-115)."; :14 and :15 change "both rivals" to "every rival"; :19 and
   :20 gain the columns OnlyFans and Classplus before Status; :21-:39 gain R1's two cells, written `not measured` (measured),
   `documents` with the answer's facts, their `sources.txt` lines and the read date (documents) or `not comparable: <reason>`
-  (never). Appended after :41: a section "Creator-economy and class
+  (never); row 19's Classplus cell is `not measured: <reason>`, its delay not documented. Appended after :41: a section "Creator-economy and class
   metrics (compared from documents)" with R7's rule and R2's rows, numbered 20 to 30, in the columns of :19 (How to measure is
   Tribe's test or measurement; Owning phases from the guide's roadmap, as :41 says; each rival's documents cell as above; Status
   `not won`). *Success:* `git diff` of the
