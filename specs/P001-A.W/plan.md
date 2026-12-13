@@ -98,7 +98,7 @@ K2 rows of plan 04 move to Opus (:224). The output goes into `evidence/P001-A.W/
 
 Two Opus 5.5 reviewers, each alone, on `<base>..<D>`, typed and graded (Rule 72) in `evidence/P001-A.W/review.md`; the head rules.
 - **Reviewer 1, correctness:** the 18 paths against `git ls-tree -r --name-only 4be918d -- evidence/P001-A.I/spike-project`;
-  18 files and 3,839 lines re-measured at `<D>^`; each last commit (`git log -1 --format=%h -- <path>`); R6's `git cat-file -e`
+  18 files, 3,682 text lines and one binary re-measured at `<D>^`; each last commit (`git log -1 --format=%h -- <path>`); R6's `git cat-file -e`
   for every row of both tables; each keep-list proof; the references table against a fresh `rg -n spike-project`.
 - **Reviewer 2, evasion and break it:** any other change (R5); a test, check, script or config that reads a deleted path (`rg`;
   run R3's suite and R4's three checks); a kept file that is spike code, or a deleted one with a live user; the rebuild route
