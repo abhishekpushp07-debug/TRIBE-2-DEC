@@ -41,12 +41,12 @@ A third reader runs on this second fix, since the fix check found new majors (D-
 
 | Finding | Severity | Type | Answer | Commit |
 |---|---|---|---|---|
-| P-T1: "pending retries a failed charge" cited s380, which holds only the failed charge | major | wrong citation | The retries cited at s330 and s382 | THIRD |
-| P-T2: on hold "not entitled (s161)" read as documented, though s161 holds only a past expiry time | major | wrong label | Labelled inferred, from s161 with s165 | THIRD |
-| P-T3: `startAt` made a required body field the create page's lines do not name | minor | label | Optional, labelled inferred | THIRD |
-| P-T4: authenticated mapped not entitled with no reason | minor | missing reason | Its billing cycle starts only at active (s378) | THIRD |
-| P-T5: a token setting any state did not say later moves obey s384 to s388 | minor | design gap | The token sets the starting state; every later move obeys the rules | THIRD |
-| P-T6: the India paragraph rendered inside the bullet above it | minor | layout | A blank line before it | THIRD |
+| P-T1: "pending retries a failed charge" cited s380, which holds only the failed charge | major | wrong citation | The retries cited at s330 and s382 | b740401 |
+| P-T2: on hold "not entitled (s161)" read as documented, though s161 holds only a past expiry time | major | wrong label | Labelled inferred, from s161 with s165 | b740401 |
+| P-T3: `startAt` made a required body field the create page's lines do not name | minor | label | Optional, labelled inferred | b740401 |
+| P-T4: authenticated mapped not entitled with no reason | minor | missing reason | Its billing cycle starts only at active (s378) | b740401 |
+| P-T5: a token setting any state did not say later moves obey s384 to s388 | minor | design gap | The token sets the starting state; every later move obeys the rules | b740401 |
+| P-T6: the India paragraph rendered inside the bullet above it | minor | layout | A blank line before it | b740401 |
 
 The head's ruling: no fourth reader. Both majors are a citation and a label, each checked by hand against its `sources.txt` line
 (s330, s382, s161, s165), and the reader found no route against Google's or Razorpay's words.
