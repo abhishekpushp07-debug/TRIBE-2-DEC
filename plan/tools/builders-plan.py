@@ -196,7 +196,8 @@ L = {"A": ("Freeze scope", "doc", "L3", "overview", 1, 3, ""), "B": ("Full regre
      "V": ("Fix loop", "ordinary code", "L2", "head-band", 8, 30, "The widest band of the launch."),
      "W": ("Decision record", "doc", "L3", "overview", 1, 3, ""), "X": ("Owner visit packet", "doc", "L3", "overview", 1.5, 4, ""),
      "Y": ("The go or no-go decision is recorded", "doc", "L3", "overview", 1, 3, ""),
-     "Z": ("Tag the release candidate", "mechanical edit", "L3", "k2", 0.5, 1.5, "")}
+     "Z": ("Tag the release candidate", "mechanical edit", "L3", "k2", 0.5, 1.5, ""),
+     "SMS": ("Real SMS and the Play review login", "crucial code", "L1", "head", 4, 10, "Sends sign-in codes through the supplier (kinds 2, 9; D-196).")}
 for s, (t, k, lv, tg, lo, hi, w) in L.items():
     rule("L-" + s, "P100 A." + s + " " + t, k, lv, tg, lo, hi, (hi + 1 if tg == "k2" else None), w or "Launch step.")
 LAUNCH_SLOT = {**{s: "L-" + s for s in L}, "H": "L-G", "I": "L-G"}
@@ -277,7 +278,7 @@ def build():
             else: code = "B-4"
         elif ph == "P005": code = "P5-" + slot[-1]
         elif ph == "P006": code = "P6-" + slot[2:]
-        elif ph == "P100": code = LAUNCH_SLOT[slot[-1]]
+        elif ph == "P100": code = LAUNCH_SLOT.get(slot[2:]) or LAUNCH_SLOT[slot[-1]]
         elif ph in GATES: code = GATE_SLOT[slot[-1]]
         else: code = feature_rule(slot, ucru)
         a, kind, level, tag, b, t, rv, lo, hi, mx, why = RULES[code]

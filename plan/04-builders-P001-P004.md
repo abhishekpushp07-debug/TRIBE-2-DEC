@@ -57,7 +57,7 @@ Scope: the 109 open rows of `plan/progress.csv`: P001 (19 of 35), P002 (30), P00
 
 P001: $198 to $450. Opus 14, Sonnet 5, retire candidates 1. P001-A.CRUCIAL has no row of its own; it is the rest of GP.
 
-## P002: 30 open pockets (a crucial unit: shared contracts and errors)
+## P002: 31 open pockets (a crucial unit: shared contracts and errors)
 
 | Pocket | Title | Kind | Level | Builder | Trial and fallback | Reviewer | Cost | Reason |
 |---|---|---|---|---|---|---|---|---|
@@ -77,6 +77,7 @@ P001: $198 to $450. Opus 14, Sonnet 5, retire candidates 1. P001-A.CRUCIAL has n
 | A.N | Rate-limit primitive | crucial code | L1 | Opus 5.5 (xhigh) | no | Opus 5.5, both lens pairs | $18-38 | IP from `do-connecting-ip`, a sent value replaced (D-183, kind 9). |
 | A.O | Security headers | crucial code | L1 | Opus 5.5 (xhigh) | no | Opus 5.5, both lens pairs | $12-28 | CORS allowlist, no-store and body limits are security (kind 9). |
 | A.P | Dependency approval files | documented read | L3 | Opus 5.5 (xhigh) | no | Opus 5.5 | $6-15 | Licences read from sources (D-224); first-build notes are reference. |
+| A.STORE | The storage file | crucial code | L1 | Opus 5.5 (xhigh) | no | Opus 5.5, both lens pairs | $25-55 | D-225's owner: private reads, per-bucket keys, the public copy, the mint counter and its alert (kinds 3, 6, 9). |
 | A.Q | Preview wiring | crucial code | L1 | Opus 5.5 (xhigh) | no | Opus 5.5, both lens pairs | $12-28 | Becomes `.do/app.yaml` (D-190, register :1155); deploys nothing. |
 | A.R | Shim fallback | retire candidate | L3 | Opus 5.5 (xhigh) | no | Opus 5.5 | $1-3 | D-190 already retired it (register :633); only the note is left. |
 | A.S | Recovery rehearsal | tool script | L2 | Opus 5.5 (xhigh) | no | Opus 5.5 | $8-18 | No shim or child (D-190); re-aim to database loss and reconnect. |
@@ -92,7 +93,7 @@ P001: $198 to $450. Opus 14, Sonnet 5, retire candidates 1. P001-A.CRUCIAL has n
 | B.3 | Independent review | doc or spike | L3 | Opus 5.5 (xhigh) | no | Opus 5.5 | $8-18 | A crucial unit: both lens pairs over the whole phase. |
 | B.4 | Device regression | mechanical edit | L3 | Sonnet 5.5 (xhigh) | after K2 passes; else Opus | Opus 5.5 | $1-3 | No app yet; a short note (Rule 8). |
 
-P002: $290 to $643. Opus 22, Sonnet 5, retire candidates 3.
+P002: $315 to $698. Opus 23, Sonnet 5, retire candidates 3.
 
 ## P003: 30 open pockets (a crucial unit: migrations and row security)
 
@@ -175,12 +176,12 @@ Superseded on 13 Dec by D-226. The rulings on A.S4 and P004-A.R, Rule 69's two r
 | Phase | Open | Opus 5.5 | Sonnet 5.5 | Retire candidates | Low | High |
 |---|---|---|---|---|---|---|
 | P001 | 20 | 14 | 5 | 1 | $198 | $450 |
-| P002 | 30 | 22 | 5 | 3 | $290 | $643 |
+| P002 | 31 | 23 | 5 | 3 | $315 | $698 |
 | P003 | 30 | 24 | 5 | 1 | $272 | $604 |
 | P004 | 30 | 15 | 5 | 10 | $178 | $404 |
-| All rows | 110 | 75 | 20 | 15 | $938 | $2,101 |
+| All rows | 111 | 76 | 20 | 15 | $963 | $2,156 |
 | Head's work outside the rows | | | | | $40 | $90 |
-| **Grand total** | | | | | **$978** | **$2,191** |
+| **Grand total** | | | | | **$1,003** | **$2,246** |
 
 - The head's work outside the rows: writing D-226, rulings, and the follow-ups E T014, FU-N1, PROG T077 to T079 and C-127.
 - If the head keeps every retire candidate and builds it now: add about $130 to $330.
