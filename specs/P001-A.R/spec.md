@@ -124,3 +124,6 @@ for measured load (P084).
 - **Q3. Who creates the cluster?** A: the owner, in the control panel, at 18 in BLR1 by name (`OWNER-ACTIONS.md:54`), and the app
   spec's database block attaches it as a production cluster; B: the app spec's block creates it; C: the owner with doctl. Default A,
   unless R4 shows the block creates a production cluster at a named major and region [inferred].
+- **The head's rulings (13 Dec 2026):** each question takes its default: Q1 A, turning to B if R3's limit for the smallest plan
+  leaves no room for 10 plus 1; Q2 A; Q3 A, unless R4 shows what the default names. The brief's "P002-A.S" was a slip: the
+  pocket that turns on pg_stat_statements is P003-A.S, as this spec says.
