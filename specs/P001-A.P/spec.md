@@ -75,8 +75,9 @@ Precedent [legacy]: the Emergent-era design (`memory/product/try/P001/findings.m
   razorpay_payment_id, secret)` on the server before fulfilment (s246, s249). `verifyWebhook(rawBody, signatureHeader, eventId)`:
   `X-Razorpay-Signature`, HMAC SHA256 of the raw body with the webhook secret (s255, s257); a duplicate is known by
   `x-razorpay-event-id` (s260). `refund(paymentId, amountPaise, idempotencyKey)`: whole or part (s291). `createSubscription(planId,
-  totalCount, startAt)`: a plan first (s344), then `POST /v1/subscriptions` with `plan_id` and `total_count` (s356, s358, s360) and a
-  `start_at` time, past which an unauthenticated subscription expires (s390; the clock rule above); the customer's
+  totalCount, startAt?)`: a plan first (s344), then `POST /v1/subscriptions` with `plan_id` and `total_count` (s356, s358, s360);
+  `startAt` is optional, a request field [inferred: the create page's lines read do not name it], and once set an unauthenticated
+  subscription expires at it (s390; the clock rule above); the customer's
   authentication returns the payment id, the subscription id and a signature (s347, s350). `cancelSubscription(subscriptionId,
   atCycleEnd)`: `POST /v1/subscriptions/:id/cancel` with `cancel_at_cycle_end` (s366, s368). `fetchStatus(ref)` stands in for no
   step read here [inferred].
@@ -99,12 +100,12 @@ Precedent [legacy]: the Emergent-era design (`memory/product/try/P001/findings.m
   to s338); only an active one can be paused, a paused authenticated one is cancelled, and a cancelled one cannot restart (s384 to
   s388). Play's active, in grace period, on hold, paused, canceled, expired and revoked (s157 to s173), with its events purchased,
   renewed, canceled and expired (s140 to s146); a canceled one keeps access to the end of its cycle (s167, s97). Play's notifications
-  for grace period, hold, pause, revocation, recovery and restart were not read, so the double sets any listed state of either
-  provider directly per test token [inferred]; the adapter's pocket reads the rest. Each of the 16 states maps to one
-  supplier-neutral entitlement. Razorpay: active and pending entitled (pending retries a failed charge, s380) [inferred]; created,
-  authenticated, halted, paused, expired and completed not entitled [inferred]; cancelled not entitled, since a cancel at the end of
+  for grace period, hold, pause, revocation, recovery and restart were not read, so a test token may set any listed state of either
+  provider as its starting state, and every later move obeys the rules above (s384 to s388) [inferred]; the adapter's pocket reads the rest. Each of the 16 states maps to one
+  supplier-neutral entitlement. Razorpay: active and pending entitled (pending follows a failed auto-charge, s380, and retries follow until halted, s330, s382) [inferred]; created,
+  authenticated (its billing cycle starts only at active, s378), halted, paused, expired and completed not entitled [inferred]; cancelled not entitled, since a cancel at the end of
   the cycle keeps it active until then (s368) [inferred]. Play: active and in grace period entitled [inferred]; canceled entitled
-  until its expiry time (s165, s167); on hold and paused not entitled (s161, s163); expired and revoked not entitled (s169, s173).
+  until its expiry time (s165, s167); paused not entitled (s163); on hold not entitled [inferred from s161's past expiry time with s165]; expired and revoked not entitled (s169, s173).
 - **Events, scripted per test token:** order created; pending, authorized, then paid; pending then failed; failed; one order paid
   twice, the second payment refunded once (14:271); a refund pending then processed; a refund failed, the six-month case by moving
   the clock; a refund after a payout (14:276); a duplicate and an out-of-order webhook (s260, s262; 14:275); a webhook before the
@@ -143,6 +144,7 @@ P001-A.X) [inferred].
 - **Server-side checks:** real-time developer notifications through Pub/Sub in the owner's own Google Cloud project (s133), and a
   service account for the Play Developer API; their costs are not documented in the reads, so the fold names them as unknown. Phase:
   the Play adapter's pocket.
+
 India's alternative billing is not a visit item (ruling Q2 A). If it is chosen later, its eligibility (s56), a fee 4% lower (s54)
 and reporting within 24 hours (s64) are the start, and its enrolment steps are read then.
 

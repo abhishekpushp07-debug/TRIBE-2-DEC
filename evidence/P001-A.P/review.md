@@ -29,10 +29,24 @@ and the routes holding on the live pages.
 
 | Finding | Severity | Type | Answer | Commit |
 |---|---|---|---|---|
-| P-F1: Play's grace period, hold and pause had no event (only four notification types read), and Razorpay's expired needs a `start_at` the call lacked | major | design gap | The double sets any listed state per token [inferred]; the adapter's pocket reads the other notification types; `createSubscription` takes `startAt` (s390), on the clock | T008 fix |
-| P-F2: Razorpay's created, authenticated and cancelled had no entitlement | major | design gap | All 16 states mapped, each labelled | T008 fix |
-| P-F3: s307 does not say "an account without instant refunds" | major | wrong citation | "an account where the refund pending state is not enabled" | T008 fix |
-| P-F4: live mode had no cost; India enrolment had no steps or phase | major | missing fact | Live mode's cost unknown (not read); India is not a visit item (Q2 A) | T008 fix |
-| P-F5: the order chain and the capture step had no label | minor | label | The order labelled inferred; capture named as not read | T008 fix |
+| P-F1: Play's grace period, hold and pause had no event (only four notification types read), and Razorpay's expired needs a `start_at` the call lacked | major | design gap | The double sets any listed state per token [inferred]; the adapter's pocket reads the other notification types; `createSubscription` takes `startAt` (s390), on the clock | 63b8f0e |
+| P-F2: Razorpay's created, authenticated and cancelled had no entitlement | major | design gap | All 16 states mapped, each labelled | 63b8f0e |
+| P-F3: s307 does not say "an account without instant refunds" | major | wrong citation | "an account where the refund pending state is not enabled" | 63b8f0e |
+| P-F4: live mode had no cost; India enrolment had no steps or phase | major | missing fact | Live mode's cost unknown (not read); India is not a visit item (Q2 A) | 63b8f0e |
+| P-F5: the order chain and the capture step had no label | minor | label | The order labelled inferred; capture named as not read | 63b8f0e |
 
 A third reader runs on this second fix, since the fix check found new majors (D-213).
+
+## The third reader (one new Opus reviewer, on 776444e..63b8f0e): 2 majors, 4 minors, all fixed
+
+| Finding | Severity | Type | Answer | Commit |
+|---|---|---|---|---|
+| P-T1: "pending retries a failed charge" cited s380, which holds only the failed charge | major | wrong citation | The retries cited at s330 and s382 | THIRD |
+| P-T2: on hold "not entitled (s161)" read as documented, though s161 holds only a past expiry time | major | wrong label | Labelled inferred, from s161 with s165 | THIRD |
+| P-T3: `startAt` made a required body field the create page's lines do not name | minor | label | Optional, labelled inferred | THIRD |
+| P-T4: authenticated mapped not entitled with no reason | minor | missing reason | Its billing cycle starts only at active (s378) | THIRD |
+| P-T5: a token setting any state did not say later moves obey s384 to s388 | minor | design gap | The token sets the starting state; every later move obeys the rules | THIRD |
+| P-T6: the India paragraph rendered inside the bullet above it | minor | layout | A blank line before it | THIRD |
+
+The head's ruling: no fourth reader. Both majors are a citation and a label, each checked by hand against its `sources.txt` line
+(s330, s382, s161, s165), and the reader found no route against Google's or Razorpay's words.
