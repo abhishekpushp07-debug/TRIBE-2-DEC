@@ -3,7 +3,7 @@
 import { after, afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { appendFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { withoutGit } from "../hardened-git.mjs";
@@ -1643,4 +1643,41 @@ test("crucial: a LF in a new tasks path shifts no answer of X23's question, so a
   ]);
   assert.deepEqual(quotedByGit(r.d), [lf]);
   expect(check(r.d), [adds(r.id("c2"), lf)]);
+});
+
+// X51 (T007 review E1): the check judges commits, so a change not yet committed passes it. It warns of each change a commit of
+// the working tree would make on a path that HEAD's list or X2 matches: a file new (staged or untracked), changed or deleted
+// (staged or not), or with its mode changed where core.fileMode is on. The paths are read as bytes, as the gate reads them (R50
+// of P001-A.GP); ignored files, unchanged files and paths no entry matches are not named, and a warning fails nothing.
+const pending = (p, e) => `warning: ${p} is not committed and matches ${e}; it is judged once committed`;
+test("crucial: a change not committed on a listed path is a warning, and fails nothing", () => {
+  const r = repo([["base", [], { [L]: "scripts/\nCLAUDE.md\n", "scripts/a.mjs": "a\n", "scripts/b.mjs": "b\n", "scripts/c.sh": "c\n", "CLAUDE.md": "rules\n", "src/x.ts": "x\n", ".gitignore": "*.log\n" }]]), d = r.d;
+  let c = check(d);
+  expect(c, []); assert.deepEqual(c.warnings, []);
+  writeFileSync(join(d, "scripts", "new.mjs"), "n\n"); git(d, ["add", "scripts/new.mjs"]);
+  writeFileSync(join(d, "scripts", "untracked.mjs"), "u\n");
+  writeFileSync(join(d, "scripts", "x\ny.mjs"), "q\n");
+  writeFileSync(Buffer.concat([Buffer.from(join(d, "scripts", "")), Buffer.from([0xff, 0x2e, 0x6d, 0x6a, 0x73])]), "latin\n");
+  writeFileSync(join(d, "scripts", "a.mjs"), "a2\n");
+  rmSync(join(d, "scripts", "b.mjs"));
+  chmodSync(join(d, "scripts", "c.sh"), 0o755);
+  writeFileSync(join(d, "CLAUDE.md"), "rules2\n"); git(d, ["add", "CLAUDE.md"]);
+  writeFileSync(join(d, A), `${"0".repeat(40)}\n`); git(d, ["add", A]);
+  writeFileSync(join(d, "scripts", "run.log"), "ignored\n");
+  writeFileSync(join(d, "src", "x.ts"), "x2\n");
+  writeFileSync(join(d, "notes.md"), "untracked, no entry\n");
+  c = check(d);
+  expect(c, []);
+  assert.match(c.out, /^crucial_ok true /);
+  assert.deepEqual(c.warnings, [pending("CLAUDE.md", "CLAUDE.md"), pending(A, A), pending("scripts/a.mjs", "scripts/"), pending("scripts/b.mjs", "scripts/"),
+    pending("scripts/c.sh", "scripts/"), pending("scripts/new.mjs", "scripts/"), pending("scripts/untracked.mjs", "scripts/"),
+    pending('"scripts/x\\ny.mjs"', "scripts/"), pending("scripts/�.mjs", "scripts/")]);
+  // Where core.fileMode is off, a mode git would not record is no change; the bytes still are.
+  git(d, ["config", "core.fileMode", "false"]);
+  assert.ok(!check(d).warnings.includes(pending("scripts/c.sh", "scripts/")));
+  assert.ok(check(d).warnings.includes(pending("scripts/a.mjs", "scripts/")));
+  // Back at HEAD (the untracked files gone, the ignored one kept), nothing is named.
+  git(d, ["reset", "-q", "--hard"]); git(d, ["clean", "-qf", "--", "scripts", "notes.md"]);
+  c = check(d);
+  expect(c, []); assert.deepEqual(c.warnings, []);
 });

@@ -1049,6 +1049,9 @@ test("gate: a crucial-check failure fails the gate", () => {
   const warning = "warning: plan/crucial-paths.txt line 4: docs/none.md matches no tracked file";
   let r = gateRun(d);
   assert.equal(r.status, 0, r.problems.join("\n")); assert.deepEqual(r.problems, []); assert.deepEqual(r.crucial_warnings, [warning]);
+  // The check runs from the root the gate judges, not from the caller's folder (T007 review C1).
+  const away = spawnSync(process.execPath, [join(S, "gate.mjs"), "check"], { cwd: tmp(), encoding: "utf8", env: { ...process.env, GATE_ROOT: d } });
+  assert.equal(away.status, 0, away.stdout + away.stderr); assert.deepEqual(JSON.parse(away.stdout).crucial_warnings, [warning]);
   // A task line with no builder tag and a [hands] line that names a listed path: each failure is a problem of its own, and the
   // warning stays a warning.
   put(d, "specs/PX/tasks.md", "- [ ] T001 Write `src/a.ts`\n- [ ] T002 [hands] Write `scripts/b.mjs`\n"); commit(d, "2026-03-02T10:00:00Z");
@@ -1057,6 +1060,23 @@ test("gate: a crucial-check failure fails the gate", () => {
   assert.deepEqual(r.problems, [crucialFailed(1, "specs/PX/tasks.md:1: carries 0 builder tags, not one"), crucialFailed(1, "specs/PX/tasks.md:2: [hands] names scripts/b.mjs, which matches scripts/")]);
   assert.deepEqual(r.crucial_warnings, [warning]);
   assert.deepEqual(gate(d).crucial_warnings, [warning]);
+});
+
+// X51 (T007 review E1, E3): the check judges commits. Before the commit, a change on a crucial path is a warning and the gate
+// passes; once a hands commit holds it, the gate fails, naming the commit.
+test("gate: a change on a crucial path is a warning until it is committed, and a hands commit of it fails the gate", () => {
+  const { d } = repo(), A = "plan/crucial-anchor.txt";
+  const pending = (p, e) => `warning: ${p} is not committed and matches ${e}; it is judged once committed`;
+  put(d, "scripts/x.mjs", "x\n"); put(d, A, `${"0".repeat(40)}\n`); execFileSync("git", ["add", "-A"], { cwd: d });
+  let r = gateRun(d);
+  assert.equal(r.status, 0, r.problems.join("\n")); assert.deepEqual(r.problems, []);
+  assert.deepEqual(r.crucial_warnings, [pending(A, A), pending("scripts/x.mjs", "scripts/")]);
+  execFileSync("git", ["checkout", "HEAD", "--", A], { cwd: d });
+  execFileSync("git", ["commit", "-qm", "x\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"], { cwd: d, env: on("2026-03-01T10:00:00Z") });
+  const x = execFileSync("git", ["rev-parse", "HEAD"], { cwd: d, encoding: "utf8" }).slice(0, 7);
+  r = gateRun(d);
+  assert.equal(r.status, 1); assert.equal(r.gate_ok, false);
+  assert.deepEqual(r.problems, [crucialFailed(1, `${x}: scripts/x.mjs matches scripts/ (a hands commit)`)]); assert.deepEqual(r.crucial_warnings, []);
 });
 
 test("gate: a crucial-check crash fails the gate", () => {
