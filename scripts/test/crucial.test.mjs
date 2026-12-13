@@ -1817,3 +1817,12 @@ test("crucial: X51 puts X2's paths first however the list names them, and staged
   assert.deepEqual(c.warnings, [pending(A, "plan/"), ...[...variants].sort().slice(0, 49).map((v) => pending(v, "plan/")),
     "warning: 2 more changes not committed on listed paths are not named"]);
 });
+
+// The check ends by setting its exit code, never by process.exit, so a reader that waits before it reads, and lets the pipe fill,
+// still gets every line (the concurrent read above cannot tell the two apart: defect x51-exit-forced survived it).
+test("crucial: every line reaches a reader that waits before it reads", () => {
+  const d = repo([["base", [], { [L]: "scripts/\n", "scripts/a.mjs": "a\n" }]]).d;
+  commit(d, { "specs/PX/tasks.md": Array.from({ length: 3000 }, (_, i) => `- [ ] T${i} Write it\n`).join("") });
+  const r = spawnSync("bash", ["-c", '"$0" "$1" check 2>&1 >/dev/null | { sleep 3; wc -l; }', process.execPath, SCRIPT], { cwd: d, encoding: "utf8" });
+  assert.equal(r.stdout.trim(), "3000");
+});
