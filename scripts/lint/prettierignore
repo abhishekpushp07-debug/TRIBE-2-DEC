@@ -1,0 +1,2 @@
+# P001-A.LINT 1a (D-200 M13): prettier reads only this ignore file (--ignore-path), so a stray .prettierignore changes
+# no verdict. It ignores nothing: lint.mk gives prettier the own TS and JS files, already net of skip.txt.
