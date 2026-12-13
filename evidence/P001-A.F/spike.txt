@@ -1,0 +1,106 @@
+# P001-A.F spike at a3c9a79; the tool: git show a3c9a79:evidence/P001-A.F/spike.mjs
+# 2026-12-13T09:12:32.072Z, node v24.22.3, nproc 4, starts 10, N 1000, builds 10
+$ test -w /proc/sys/vm/drop_caches   # read only, never written (R5)
+writable
+# R1 · versions
+# loadavg start: 0.97 0.82 0.54
+$ npm ci --no-audit --no-fund
+exit 0, 5.117 s
+component	installed	published	publish date	behind
+@nestjs/core	11.2.12	12.6.3	2026-11-26	1 major
+@nestjs/common	11.2.12	12.6.3	2026-11-26	1 major
+@nestjs/platform-express	11.2.12	12.6.3	2026-11-26	1 major
+express	5.2.1	5.3.0	2026-10-09	1 minor
+typescript	5.9.3	7.0.2	2026-07-08	2 major
+pg	8.23.1	8.23.1	2026-09-30	current
+node	v24.22.3	v24.24.0 (latest 24.x)	2026-12-07	2 minor
+node	v24.22.3	v26.15.0 (latest LTS, Lithium)	2026-12-07	2 major
+# loadavg end: 1.05 0.84 0.55
+# R4 · build: tsc -b --clean, then tsc -b of apps/api (with its three references), peak RSS as ru_maxrss of RUSAGE_CHILDREN, KiB
+# loadavg start: 1.05 0.84 0.55
+run	seconds	peak KiB
+1	3.67	450368
+2	4.17	431900
+3	4.06	435276
+4	3.77	444432
+5	3.46	462844
+6	3.38	482056
+7	3.30	458000
+8	3.52	484432
+9	3.21	463476
+10	3.32	469748
+build seconds: median 3.49, min 3.21, max 4.17 (10 runs)
+build peak KiB: median 460422, min 431900, max 484432 (10 runs)
+build median peak against C's headroom of 9303008 KiB (D-221): 4.95%
+# loadavg end: 1.43 0.97 0.61
+# R2, R4, R5 · 10 cold starts on :8002 against the shared cluster. Cold: a new Node process, no compile cache, a new pool, a warm disk cache.
+$ bash scripts/pg-bootstrap.sh   # the shared cluster: a no-op when it runs
+exit 0, 2.022 s
+# loadavg start: 1.43 0.97 0.61
+poll interval 2 ms; N 1000, 10 at a time; RSS and HWM read by name from /proc/<pid>/status, KiB
+run	to listening s	to healthy s	rss start	hwm start	rss N	hwm N	rss 2N	hwm 2N
+1	0.391	0.422	97048	97048	129180	129180	132068	132068
+2	0.510	0.553	97800	97800	129560	129560	131936	131936
+3	0.295	0.317	97664	97664	129276	129276	131544	131544
+4	0.387	0.414	97692	97692	129564	129564	132668	132668
+5	0.406	0.432	96984	96984	128924	128924	131856	131856
+6	0.375	0.401	97340	97340	129044	129044	131972	131972
+7	0.387	0.413	97684	97684	129684	129684	132260	132260
+8	0.356	0.386	97448	97448	128976	128976	132108	132108
+9	0.349	0.370	97728	97728	130040	132532	132408	132532
+10	0.534	0.577	97828	97828	129068	129068	131928	131928
+to listening s: median 0.387, min 0.295, max 0.534 (10 runs)
+to healthy s: median 0.414, min 0.317, max 0.577 (10 runs)
+rss start: median 97674, min 96984, max 97828 (10 runs)
+hwm start: median 97674, min 96984, max 97828 (10 runs)
+rss N: median 129228, min 128924, max 130040 (10 runs)
+hwm N: median 129228, min 128924, max 132532 (10 runs)
+rss 2N: median 132020, min 131544, max 132668 (10 runs)
+hwm 2N: median 132020, min 131544, max 132668 (10 runs)
+rss 2N minus rss N at the medians: 2792 KiB (2.2%)
+# loadavg end: 1.52 1.01 0.62
+# R3 · PostgreSQL stopped: a private throwaway 18 cluster as E's restarts made it; the shared cluster never stops
+# loadavg start: 1.52 1.01 0.62
+$ PGDATA=<pgtmp>/data PGPORT=<free port> bash scripts/pg-bootstrap.sh
+exit 0, 1.635 s
+$ curl -si http://<loopback>:8002/api/health   # database up
+HTTP/1.1 200 OK
+x-correlation-id: <uuid>
+cache-control: no-store
+x-content-type-options: nosniff
+referrer-policy: no-referrer
+Content-Type: application/json; charset=utf-8
+Content-Length: 21
+ETag: W/"15-Jb4r5CLjBll0/3QQpbZDzQszalY"
+Date: Sun, 13 Dec 2026 09:13:37 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"ok":true,"db":true}
+$ PGDATA=<pgtmp>/data PGPORT=<free port> bash scripts/pg-bootstrap.sh stop
+exit 0, 0.121 s
+stopped 1: status 503, content-type application/problem+json; charset=utf-8, retry-after 5, keys code,correlationId,status,title,type, code DB_UNAVAILABLE, 6.2 ms
+stopped 2: status 503, content-type application/problem+json; charset=utf-8, retry-after 5, keys code,correlationId,status,title,type, code DB_UNAVAILABLE, 2.2 ms
+stopped 3: status 503, content-type application/problem+json; charset=utf-8, retry-after 5, keys code,correlationId,status,title,type, code DB_UNAVAILABLE, 1.8 ms
+$ curl -si http://<loopback>:8002/api/health   # database stopped
+HTTP/1.1 503 Service Unavailable
+x-correlation-id: <uuid>
+cache-control: no-store
+x-content-type-options: nosniff
+referrer-policy: no-referrer
+retry-after: 5
+Content-Type: application/problem+json; charset=utf-8
+Content-Length: 186
+ETag: W/"ba-0s0UgKD9ThsCx8rV6OmWz2PXwBc"
+Date: Sun, 13 Dec 2026 09:13:38 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"type":"https://tribe.invalid/problems/db-unavailable","title":"The database is unavailable","status":503,"code":"DB_UNAVAILABLE","correlationId":"<uuid>"}
+$ PGDATA=<pgtmp>/data PGPORT=<free port> bash scripts/pg-bootstrap.sh   # start again
+exit 0, 0.532 s
+same pid alive throughout: yes; healthy again after 0.015 s; db_idle_error lines: 1
+SIGTERM: exit 0; API log lines other than request: listening, db_idle_error:57P01, draining, stopped
+# loadavg end: 1.47 1.01 0.63
+# private cluster stopped and removed
+# loadavg end of run: 1.47 1.01 0.63
