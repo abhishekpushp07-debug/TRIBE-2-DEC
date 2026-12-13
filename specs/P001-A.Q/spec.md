@@ -1,0 +1,129 @@
+# P001-A.Q · Sign-in: the cost of hashing a PIN
+
+Phase P001-A (Build), pocket Q, a doc pocket (D-167) with one throwaway measuring tool, run the way P001-A.F ran its spike: the
+tool is committed alone under `evidence/P001-A.Q/`, then its output, then the tool is deleted in the closing commit (D-170,
+register :250; D-195 :722). No production code, no tests. L3 under D-226 (register :1255): one agent, one Opus review. Guide
+source: `memory/product/TRIBE-BUILD-GUIDE/phases/P001.md:69-71`, re-aimed. Changes a screen: no. Version 1, 13 Dec 2026.
+
+## Restatement
+
+The guide's Q spikes a local OIDC issuer double (P001.md:69-71). D-195 re-aims it (register :713): sign-in is a mobile number and
+a PIN, so there is no issuer. Its proof is "argon2id and scrypt time per PIN check here, 10 runs; no issuer; at most 2 hashes in
+flight: hashes a second and other thread-pool delay (D-196)" (`reports/P001-A.md:26`). D-196 (register :733) gives Q two of its
+measurements, "10 runs each on the API's instance size if known" (:736), and its measured figures of 9 Dec are "not yet in the
+repository; P001-A.Q and P007-A.PIN re-run it and commit it" (:738). The instance size is not chosen yet: V and P002-A.Q choose it
+(D-221, register :1176). So Q measures on this machine, prints what the machine is, and labels every figure "here".
+
+Q changes no code (D15, D16). The PIN's hash in the API, its limiter and its pepper are P007-A.PIN's.
+
+**A person can:** quote what one PIN check costs with Argon2id at D-196's parameters, against scrypt at OWASP's, with the spread
+(P007-A.PIN's builder); see how many PIN checks a second one Node process serves with at most 2 hashes in flight, and how long
+other thread-pool work waits with and without that cap (the head; V and P002-A.Q, when they size the instance); re-run every
+number from the tool's commit (a reviewer).
+
+**Restatement for the owner (Hinglish, Rule 51; it goes into the next report, and work does not wait):** Sign-in mobile number
+aur PIN se hoga (D-196). Server PIN ko seedha save nahi karta: uska hash banata hai, jo jaan-boojh kar dheema hai, taaki chori
+hua data kisi kaam ka na ho. Ye pocket naapta hai ki is machine par ek PIN check mein kitna time lagta hai, ek second mein kitne
+check hote hain jab ek saath sirf 2 chalein, aur us waqt server ka baaki kaam kitna rukta hai. App ka koi code nahi badalta. Asli
+server ka size abhi tay nahi hai, isliye numbers isi machine ke hain.
+
+## What is known (read at the tribe base 4ed1a81)
+
+- [documented] D-196's choice (:761): a 6-digit PIN, Argon2id (m=19456, t=2, p=1), "with a pepper kept outside the database",
+  "at most 2 hashes in flight per instance". Production exits 78 without `AUTH_PEPPER` (:763).
+- [documented] OWASP's Password Storage Cheat Sheet (D-196 :742 cites it), read once for this aim on 13 Dec 2026 at 10:25 UTC
+  from its source, `cheatsheets/Password_Storage_Cheat_Sheet.md` on the master branch of
+  https://github.com/OWASP/CheatSheetSeries (published at https://cheatsheetseries.owasp.org):
+  - Argon2id: "m=19456 (19 MiB), t=2, p=1 (Do not use with Argon2i)" (:113), one of five equal minimum settings.
+  - scrypt: "If Argon2id is not available, use scrypt with a minimum CPU/memory cost parameter of (2^17), a minimum block size
+    of 8 (1024 bytes), and a parallelization parameter of 1." (:12), listed as "N=2^17 (128 MiB), r=8 (1024 bytes), p=1" (:126),
+    the first of five settings that "provide a similar minimal level of defense" (:132).
+  - "Benchmark the chosen parameters on the target system" (:110), and a pepper added before hashing is "a random value
+    generated securely" (:73).
+- [measured, not in the repository] D-196 :748, one run on 9 Dec 2026 (Node v24.22.3, 4 CPUs): Argon2id "23.37 and 38.69 ms
+  median per hash (40 runs each)"; "With 64 hashes queued and no cap, an unrelated dns.lookup took 580.4 ms median; with at most
+  2 in flight, 0.21 ms, at 62.7 hashes a second." The register does not say what separates its two Argon2id series.
+- [documented] `crypto.argon2` was "Added in: v24.7.0" (D-196 :747). [measured] `package.json:15` still allows ">=24 <25"; D-196
+  says it becomes ">=24.7 <25", a change of P007-A.PIN, the first code that calls it. `/opt/node24/bin/node` here is v24.22.3,
+  and `typeof crypto.argon2` is "function" (one check on 13 Dec, no timing); `nproc` is 4.
+- To be read once at T002 and cited with link and date, or the claim dropped: in https://nodejs.org/api/crypto.html, the
+  parameters of `crypto.argon2` (memory in KiB, `passes`, `parallelism`, `nonce`, `secret`, `tagLength`) and the `maxmem` of
+  `crypto.scrypt` (N=2^17, r=8 needs about 128 MiB, above its default [inferred]); in https://nodejs.org/api/cli.html,
+  `UV_THREADPOOL_SIZE` and its default; in https://nodejs.org/api/dns.html, that `dns.lookup` runs on libuv's thread pool.
+
+## Requirements
+
+- **R1. Time per hash** (`evidence/P001-A.Q/spike.txt`, section R1): Argon2id with `crypto.argon2("argon2id", ...)`, memory
+  19456 KiB, passes 2, parallelism 1, a 16-byte random nonce per hash, a 32-byte tag, and as `secret` a 32-byte pepper made in
+  memory by `crypto.randomBytes(32)` at the start of the run, never written or printed. scrypt with `crypto.scrypt` at the cheat
+  sheet's N=2^17, r=8, p=1, a 16-byte random salt, a 32-byte key and a `maxmem` that fits; its input is HMAC-SHA-256 of the PIN
+  under the same pepper (the cheat sheet's pre-hashing pepper, :71-73), timed with the hash. 10 runs of each, one hash in flight
+  and nothing else running, each timed from the call to its callback. Success: the 10 values in ms, their median (10 runs and
+  the median: `docs/CLAUDE-DETAIL.md:160-161`) and spread (minimum, maximum), and the first run named apart.
+- **R2. PIN checks a second** (section R2): a PIN check is one Argon2id hash at R1's parameters, compared with
+  `crypto.timingSafeEqual` to a stored hash made before the run. A limiter lets at most 2 hashes run and holds the rest in a queue
+  of 64: each run puts 64 checks into it at once, 32 with the right test PIN and 32 with a wrong one, and times them to the last
+  answer. 10 runs. A run counts only if the limiter's largest number in flight is exactly 2 and every check answers right; a run
+  that fails a guard stops the tool (it is re-run, never edited). Success: per run the seconds and 64 divided by them; median
+  and spread of checks a second; the first run named apart.
+- **R3. Delay of other thread-pool work** (section R3): one `dns.lookup("localhost")`, timed from the call to its callback, in
+  three series of 10 runs: idle (nothing else queued); no cap (64 Argon2id hashes handed to `crypto.argon2` at once just before
+  it); and the cap (the same 64 through R2's limiter). Each run waits for its 64 hashes before the next. A lookup that fails or
+  returns a non-loopback address stops the tool. `UV_THREADPOOL_SIZE` is left at Node's default: the tool refuses to run if it
+  is set and prints that it is unset. Success: median and spread of each series in ms, the first run named apart.
+- **R4. A quiet machine, honestly:** the run makes CPU load and is timed, so it runs only on the head's word when no other heavy
+  job runs here (a mutation run is going on as this is written). The tool prints `nproc`, the CPU model name from
+  `/proc/cpuinfo` and `node --version`, and `/proc/loadavg` at the start and end of each part. Each series runs in a new child
+  Node process with only `PATH` in its environment (no `NODE_OPTIONS`, no `UV_THREADPOOL_SIZE`), so each first run is a first in
+  its process. Success: every part prints its load average at both ends, and the note labels every figure "here, not the
+  instance" with the machine's CPU count.
+- **R5. The prototype's life** (D-195 :722, D-170): the tool `evidence/P001-A.Q/spike.mjs` lands alone in the tool commit; the
+  output's first line names that commit and `git show <commit>:evidence/P001-A.Q/spike.mjs`; a fix that changes the tool is a
+  new tool commit and a full re-run, never an edit of the output. The closing commit deletes only the tool. Success: after it,
+  `git ls-files evidence/P001-A.Q` lists only `spike.txt` and `review.md`, and the `git show` on the output's first line prints
+  the tool. No `record` step: a doc pocket has no test run to record.
+- **R6. Labels and hygiene:** every claim labelled measured, documented or inferred (D-195); every command a `$ ` line followed
+  by its output; the output masks scratch paths as `<scratch>`, loopback addresses as `<loopback>` and each UUID as `<uuid>`.
+  The PINs are test values made from a counter; no PIN, pepper, salt, nonce or hash is ever printed or written. The plan's
+  hygiene block prints clean on the staged files.
+- **R7. Records at the fold:** Q's section in `reports/P001-A.md` of at most 5 lines, naming its evidence files and the simplify
+  pass's numbers, ending "Next: " and the next pocket; its report line of at most 160 characters (D-177, register :376); one line
+  for `HANDOFF.md` naming who re-runs at the instance size. Whether D-196's numbers hold, by these lines: Argon2id's median per
+  hash inside 17.5 to 48.4 ms (0.75 times 23.37 to 1.25 times 38.69); R2's median within 25% of 62.7 a second (47.0 to 78.4);
+  R3's median with the cap under 5 ms and with no cap over 100 ms. If all hold, no register entry, and the report line says
+  "D-196's numbers hold here". If one does not, one entry (the next free id at the fold) gives the committed figures and says
+  whether the cap of 2 still stands. The engines finding goes to P001-A.X with its reason line: decided by D-196 :747, owned by
+  P007-A.PIN.
+
+## Out of scope (what Q must not do)
+
+- Any code in `apps/` or `packages/`, `package.json`'s engines field included; no new production code in `scripts/`; no CI.
+- The sign-in flow itself, its limiter, pepper and endpoints (P007-A.PIN); codes and SMS (P007-A.OTP, P100-A.SMS).
+- Choosing or tuning the parameters, the cap or `UV_THREADPOOL_SIZE`; the instance size (V, P002-A.Q); bcrypt; load tests.
+
+## Tests
+
+None: a doc pocket (CLAUDE.md section 4; D-167). The tool is checked by the review (re-run, guard by guard), not by tests.
+
+## How success is measured
+
+A reviewer brings the tool back with the `git show` on the output's first line, re-runs it in a new worktree of that commit and
+gets the same pass or fail of every guard, with figures inside the stated spread or explained by load; `git diff --name-only
+tribe...` lists only `specs/P001-A.Q/` and `evidence/P001-A.Q/` before the fold.
+
+## Measured
+
+Filled by T004 from `evidence/P001-A.Q/spike.txt`.
+
+## Open questions (each default applies unless the head rules otherwise)
+
+- D-195 :722 names F, O and S as throwaway prototypes, not Q. Default: the head's brief for this aim asks for the exception (set
+  C, TRY_02_Engineering_V3, p. 23), and Q's report section says so; no entry.
+- R7's lines for "hold" (25%, 5 ms, 100 ms) are Q's own. Default: as written.
+- The re-run at the instance size. Default: P007-A.PIN, once V or P002-A.Q names it (D-196 :738; D-221 :1176).
+- scrypt's setting. Default: N=2^17, r=8, p=1, the cheat sheet's summary line; its four other settings are not measured.
+
+## Assumptions
+
+`/opt/node24/bin/node` stays at v24.7.0 or later; the machine is quiet when the head gives the word; `localhost` resolves from
+`/etc/hosts` to a loopback address.
