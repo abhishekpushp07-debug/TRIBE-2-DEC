@@ -30,7 +30,8 @@ import {
 
 const BAD = "scripts/zz/bad.ts";
 const CLEAN_PY = '"""A clean module."""\n\nANSWER = 42\n';
-const UNQUOTED = "x=${1:-}\necho $x\n";
+// An unquoted variable (ShellCheck's SC2086) on line 3, and a line of 101 columns (budget.sh's width) on line 4.
+const UNQUOTED = `x=\${1:-}\necho $x\necho "${"x".repeat(94)}"\n`;
 
 test("a failing file listed in skip.txt passes; once its line goes, it fails and is named", (t) => {
   const { dir, base } = tempRepo(t, {
@@ -70,7 +71,7 @@ test("a fake tool first on PATH is never called, and a failing file still fails"
     writeFileSync(join(fake, name), `#!/bin/sh\necho ${name} >> "${called}"\nexit 0\n`);
     chmodSync(join(fake, name), 0o755);
   }
-  const r = makeLint(dir, base, { ...process.env, PATH: `${fake}:${process.env.PATH}` });
+  const r = makeLint(dir, base, { ...process.env, PATH: `${fake}:${process.env.PATH ?? ""}` });
   assert.notEqual(r.code, 0, `the failing file passed:\n${r.out.slice(0, 3000)}`);
   assert.equal(
     existsSync(called) ? readFileSync(called, "utf8") : "",
@@ -123,7 +124,7 @@ test("when git ls-files fails, make lint fails and says so: an unreadable reposi
   assert.match(r.out, /git ls-files failed/);
 });
 
-test("an own .bash file and an own file with no extension and a sh or bash shebang are linted as shell", (t) => {
+test("an own .bash file and an own file with no extension and a sh or bash shebang are linted as shell, width included", (t) => {
   const files = {
     "scripts/zz/a.bash": `#!/usr/bin/env bash\n${UNQUOTED}`,
     "scripts/zz/tool": `#!/usr/bin/env bash\n${UNQUOTED}`,
@@ -133,7 +134,9 @@ test("an own .bash file and an own file with no extension and a sh or bash sheba
   const r = makeLint(dir, base);
   assert.notEqual(r.code, 0, `make lint passed unquoted shell:\n${r.out.slice(0, 3000)}`);
   const unnamed = Object.keys(files).filter(
-    (f) => !new RegExp(`${f}:3:\\d+: .*SC2086`).test(r.out),
+    (f) =>
+      !new RegExp(`${f}:3:\\d+: .*SC2086`).test(r.out) ||
+      !r.out.includes(`${f}:4: 101 columns > 100`),
   );
   assert.deepEqual(unnamed, [], r.out.slice(0, 3000));
 });
