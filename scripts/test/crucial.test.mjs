@@ -3,7 +3,7 @@
 import { after, afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { appendFileSync, chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { withoutGit } from "../hardened-git.mjs";
@@ -1689,39 +1689,67 @@ test("crucial: a change not committed on a listed path is a warning, and fails n
   expect(c, []); assert.deepEqual(c.warnings, []);
 });
 
-// X51, after the T007 fix check (FC1 to FC6, FE1 to FE2): a listed path that cannot be read is a warning, never a crash; a change
-// only the index holds is a change (what a plain commit records); a skip-worktree entry and a gitlink's folder are not read; an
-// unmerged path takes stage 2's mode, as git add does; a gitlink a staged file replaces is a change.
-const unreadable = (p, e, code) => `warning: ${p} matches ${e} and could not be read (${code})`;
-test("crucial: X51 reads the index too, never throws, and reads no file a commit would not take", () => {
+// X51, after the T007 fix check and its third review: X51 asks git what a commit would take (git status, with the user's
+// excludes file). A change only the index holds, a path taken out of the index with its file kept, a gitlink replaced by a
+// staged file, a socket where a tracked file was, an untracked nested repository, a folder replaced by a link, a link replaced
+// by a file under core.fileMode off, and an unmerged path are each a change; an assume-unchanged entry and a skip-worktree
+// entry are not, as a commit does not take them.
+test("crucial: X51 takes git's view of what a commit would record", () => {
   const r = repo([["base", [], { [L]: "scripts/\n", "scripts/a.mjs": "a\n", "scripts/b.mjs": "b\n", "scripts/c.mjs": "c\n", "scripts/m.sh": "m\n",
-    "scripts/sub": ["160000", "0123456789abcdef0123456789abcdef01234567"] }],
+    "scripts/q.mjs": "q\n", "scripts/p/x.sh": "x\n", "scripts/l": { mode: "120000", text: "a.mjs" }, "scripts/sub": ["160000", "0123456789abcdef0123456789abcdef01234567"] }],
   ["theirs", ["base"], { "scripts/m.sh": "t\n" }], ["ours", ["base"], { "scripts/m.sh": { mode: "100755", text: "o\n" } }]], "ours", "base"), d = r.d;
   let c = check(d);
   expect(c, []); assert.deepEqual(c.warnings, []);
-  // An unmerged path, put back to ours: with core.fileMode off its mode is stage 2's, HEAD's, so it is no change.
+  // An unmerged path, even put back to ours, is a change until it is resolved.
   const merge = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@x", "merge", "-q", r.id("theirs")], { cwd: d, env: ENV, encoding: "utf8" });
   assert.equal(merge.status, 1, merge.stderr);
-  git(d, ["checkout", "--ours", "--", "scripts/m.sh"]); git(d, ["config", "core.fileMode", "false"]);
+  git(d, ["checkout", "--ours", "--", "scripts/m.sh"]);
   c = check(d);
-  expect(c, []); assert.deepEqual(c.warnings, []);
-  git(d, ["merge", "--abort"]); git(d, ["config", "core.fileMode", "true"]);
-  // A change the working tree hides, a path taken out of the index with its file kept, a gitlink replaced by a staged file, and a
-  // socket where a tracked file was.
+  expect(c, []); assert.deepEqual(c.warnings, [pending("scripts/m.sh", "scripts/")]);
+  git(d, ["merge", "--abort"]);
   writeFileSync(join(d, "scripts", "a.mjs"), "a2\n"); git(d, ["add", "scripts/a.mjs"]); git(d, ["restore", "--source=HEAD", "--worktree", "scripts/a.mjs"]);
   git(d, ["rm", "-q", "--cached", "scripts/c.mjs"]);
   git(d, ["rm", "-q", "--cached", "scripts/sub"]); rmSync(join(d, "scripts", "sub"), { recursive: true, force: true }); writeFileSync(join(d, "scripts", "sub"), "s\n"); git(d, ["add", "scripts/sub"]);
   rmSync(join(d, "scripts", "b.mjs"));
   const sock = spawnSync("python3", ["-c", "import socket, sys; socket.socket(socket.AF_UNIX).bind(sys.argv[1])", join(d, "scripts", "b.mjs")], { encoding: "utf8" });
   assert.equal(sock.status, 0, sock.stderr);
+  git(d, ["init", "-q", join(d, "scripts", "emb")]);
+  mkdirSync(join(d, "lib")); renameSync(join(d, "scripts", "p"), join(d, "lib", "p")); symlinkSync(join("..", "lib", "p"), join(d, "scripts", "p"));
+  git(d, ["update-index", "--assume-unchanged", "scripts/q.mjs"]); writeFileSync(join(d, "scripts", "q.mjs"), "q2\n");
+  git(d, ["config", "core.fileMode", "false"]); rmSync(join(d, "scripts", "l")); writeFileSync(join(d, "scripts", "l"), "a.mjs");
   c = check(d);
   expect(c, []); assert.match(c.out, /^crucial_ok true /);
-  assert.deepEqual(c.warnings, [pending("scripts/a.mjs", "scripts/"), unreadable("scripts/b.mjs", "scripts/", "ENXIO"), pending("scripts/c.mjs", "scripts/"), pending("scripts/sub", "scripts/")]);
+  assert.deepEqual(c.warnings, [pending("scripts/a.mjs", "scripts/"), pending("scripts/b.mjs", "scripts/"), pending("scripts/c.mjs", "scripts/"), pending("scripts/emb/", "scripts/"),
+    pending("scripts/l", "scripts/"), pending("scripts/p", "scripts/"), pending("scripts/p/x.sh", "scripts/"), pending("scripts/sub", "scripts/")]);
   // Back at HEAD, then a sparse checkout without plan/: the list and the anchor file are skip-worktree entries, not deleted.
-  rmSync(join(d, "scripts", "b.mjs")); git(d, ["reset", "-q", "--hard"]); git(d, ["clean", "-qfd", "--", "scripts"]);
+  rmSync(join(d, "scripts", "b.mjs")); rmSync(join(d, "scripts", "p")); git(d, ["update-index", "--no-assume-unchanged", "scripts/q.mjs"]);
+  git(d, ["config", "core.fileMode", "true"]); git(d, ["reset", "-q", "--hard"]); git(d, ["clean", "-qffd", "--", "scripts", "lib"]);
   assert.deepEqual(check(d).warnings, []);
   git(d, ["sparse-checkout", "set", "--no-cone", "/*", "!/plan/"]);
   assert.ok(!readdirSync(d).includes("plan"));
   c = check(d);
   expect(c, []); assert.deepEqual(c.warnings, []);
+});
+
+// X51 (third review TC1): at most 50 changes are named, then one line counts the rest; a git status that fails is one warning,
+// never a crash. The check ends by setting its exit code, so every line it wrote reaches the reader, however many.
+test("crucial: X51 names at most 50 changes and never throws, and every failure line reaches the reader", () => {
+  const r = repo([["base", [], { [L]: "scripts/\n", "scripts/a.mjs": "a\n", "scripts/sub": ["160000", "0123456789abcdef0123456789abcdef01234567"] }]]), d = r.d;
+  mkdirSync(join(d, "scripts", "many"));
+  for (let i = 0; i < 60; i++) writeFileSync(join(d, "scripts", "many", `f${String(i).padStart(2, "0")}.mjs`), `${i}\n`);
+  let c = check(d);
+  expect(c, []);
+  assert.deepEqual(c.warnings, [...Array.from({ length: 50 }, (_, i) => pending(`scripts/many/f${String(i).padStart(2, "0")}.mjs`, "scripts/")),
+    "warning: 10 more changes not committed on listed paths are not named"]);
+  // A submodule folder whose .git names no repository makes git status fail: one warning, and the check still judges.
+  rmSync(join(d, "scripts", "many"), { recursive: true });
+  writeFileSync(join(d, "scripts", "sub", ".git"), "gitdir: /nonexistent/x\n");
+  c = check(d);
+  expect(c, []); assert.match(c.out, /^crucial_ok true /);
+  assert.equal(c.warnings.length, 1); assert.match(c.warnings[0], /^warning: git status failed \(fatal: not a git repository: \/nonexistent\/x\); changes not committed are not named$/);
+  rmSync(join(d, "scripts", "sub", ".git"));
+  // 3,000 untagged task lines written since the anchor: 3,000 failure lines, all of them read (about 150 KB).
+  commit(d, { "specs/PX/tasks.md": Array.from({ length: 3000 }, (_, i) => `- [ ] T${i} Write it\n`).join("") });
+  c = check(d);
+  assert.equal(c.status, 1); assert.equal(c.failures.length, 3000); assert.match(c.out, /^crucial_ok false /);
 });
