@@ -64,10 +64,12 @@ NestJS is one major behind, TypeScript two, Node 24 two minors. F records each g
   documented" means unknown, not "no security fixes" (ruling G1).
 - **R2. Start** (section R2): 10 cold starts of the built `apps/api/dist/src/main.js` on :8002 against the shared cluster, each a
   new process. For each: the seconds from just before the spawn to the `listening` line, and to the first `GET /api/health`
-  that answers 200 with `db: true`; the poll interval (at most 5 ms) is printed as the resolution. A run counts only if :8002
+  that answers 200 with `db: true`; the largest gap between the starts of two health tries is printed per run, and its maximum
+  over the runs as the resolution (the 2 ms sleep after a refused try is a setting; review F-E3). A run counts only if :8002
   refused a connection before the spawn, the spawned process logged `listening` before that answer and is alive after it, and
   it exits 0 within 5 s of SIGTERM; a run that fails a guard stops the tool (it is re-run, never edited). Success: the 10 values,
-  their median and spread (minimum, maximum) for both times (CLAUDE.md:160), and the first run named apart.
+  their median (10 runs and the median: `docs/CLAUDE-DETAIL.md:160-161`) and spread (minimum, maximum; F's own addition) for
+  both times, and the first run named apart.
 - **R3. PostgreSQL stopped** (section R3): on a private throwaway 18 cluster made by the bootstrap with its own data dir and port,
   as E's restarts were (`evidence/P001-A.E/restarts.txt:2-3`). Stopping the shared cluster is forbidden: other worktrees use it
   (ruling F2). An idle drop on the shared cluster would add nothing: it is the same server binary and the same API code path.
