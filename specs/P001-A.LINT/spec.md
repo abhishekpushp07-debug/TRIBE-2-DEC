@@ -292,6 +292,18 @@ Each file runs alone with `node --test`; the record command names them all (prog
 5. Whether `lint.mk`, `.githooks/` and `package.json` join `gate.config.json`'s production list, so the red-log gate covers them.
    *Default:* no change in version 1 (D-200 does not ask); the register tie (R5) and the kind 11 review cover them.
 
+## The head's rulings (13 Dec 2026)
+
+Q1 to Q5 take their defaults, with these words. Q1: `scripts/p001/platform-facts.sh` gets a skip line owned by P001-A.A; D-216 is
+the later entry and stands for that file only until P001-A.A's next version rewrites it to pass ShellCheck with no directive
+(choice 14), when the line goes. Q2: one round per sub-version, each a slice; under D-226 L1 a round is two independent Opus 5.5
+reviewers (one per lens pair, Rule 69), and a fix check only after a blocker or major. Q3: version 1 plans about $95 of the $110;
+`progress.py mark` follows 1c; version 2 is a named follow-up whose cap is set in P006-A.1B's change plan. Q4: every local branch
+not merged into `tribe` whose ledger row is not done at T002, LINT's own excepted, each with its commit in `base.txt`. Q5: no
+change in version 1. Machine: T002 and the tests-first steps run now; `npm ci`, the venv and every mutation run wait until no
+other heavy or timing job runs here (the head's word). Hygiene: `bash scripts/secret-scan.sh` takes no `--staged` flag (it reads
+any argument as a path); run it with no argument.
+
 ## Assumptions
 
 - [assumed] git stays at 2.43 and Node at 24.22.3, the versions the lab measured; T002 prints both.
