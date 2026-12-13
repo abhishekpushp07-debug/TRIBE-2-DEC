@@ -94,7 +94,7 @@ Q1 to Q3 take their defaults. Q1: the row's words, C to W, plus COST and the HAN
 review's to question, not T003's. Q3: a new row; T003 sets its phase from what the storage file needs, read in the guide's P002
 and P004 texts, and states the reason in the row's words. The slice T002 to T005 starts only after W merges.
 
-## Answers (T003, draft; the head rules `### For the head`)
+## Answers (T003; the head ruled `### For the head` on 13 Dec)
 
 Read in full at 2eb3786 (`evidence/P001-A.X/ids.txt:1`): the X1 sources of Q1's ruling. The reviews of COST, J, K and U leave
 no open finding; COST has no report section, row or tasks file. "register" is
@@ -281,3 +281,5 @@ runs included) and N's facts not documented (X-26).
     :1148-1166). Recommended: yes.
 14. X-74: row G's "P004-A.H-M" becomes "P004-A.J-L in P007-A.P" at `reports/P001-A.md:17` (:108; `specs/P001-A.G/spec.md`, R2).
     Recommended: yes.
+
+**The head's rulings (13 Dec 2026):** items 1 to 14 take their recommendations; each proposal row above stands as its home. Item 2 brings the ledger to 3,738 pockets at the fold (`progress.py add`, four rows with item 1). Each is within D-230: no item adds work outside a decision that already promised it.
