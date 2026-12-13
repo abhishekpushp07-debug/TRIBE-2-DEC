@@ -5,4 +5,4 @@
 - [X] T004 [head] Test for R7 in `scripts/test/budget.test.mjs`, red log P001-A.CRUCIAL.r3, then `scripts/budget.py`
 - [X] T005 [head] Defect list `specs/P001-A.CRUCIAL/defects/crucial.json` for `scripts/crucial.mjs`, the gate call and the budget change; mutate.mjs run to 0 survivors; evidence saved
 - [X] T006 [overview] Card `specs/P001-A.CRUCIAL/CARD.md`, the row in `plan/MAP.md` and `plan/decisions-index.md`; gate green
-- [ ] T007 [overview] Review (Rule 70, crucial; D-213: one reviewer per lens on the build, then one new reviewer per lens on the fixed code as the fix check, a third only on a new blocker or major), fixes test-first, merge into tribe; the reviews summed up in `evidence/P001-A.CRUCIAL/review.md`
+- [X] T007 [overview] Review (Rule 70, crucial; D-213: one reviewer per lens on the build, then one new reviewer per lens on the fixed code as the fix check, a third only on a new blocker or major), fixes test-first, merge into tribe; the reviews summed up in `evidence/P001-A.CRUCIAL/review.md`
