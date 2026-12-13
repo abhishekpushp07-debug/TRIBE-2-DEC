@@ -31,13 +31,13 @@ on a throwaway clone printed clean; every figure in the spec, this file and the 
 
 | Finding | Severity | Type | Answer | Commit |
 |---|---|---|---|---|
-| Q8-1: T005's done line still named an entry D-NNN | minor | stale line | Says the head ruled no entry | FIX8 |
-| Q8-2: the success test gave no pass condition; R7 had no case for two runs that split | minor | missing rule | R7 gains the "not settled here" case; a re-run passes on its guards | FIX8 |
-| Q8-3: "R1's fastest equals R2's interval" (they differ by 0.79 and 0.98 ms) | minor | overclaim | "within about 1 ms of", here and in the spec | FIX8 |
-| Q8-4: a bare ":62" meant rerun:62 | minor | ambiguous citation | "rerun:62" | FIX8 |
-| Q8-5: "the patterns miss any value in base64url" is too strong (built) | minor | overclaim | Narrowed to a value whose every 40 characters hold a `-` or `_` | FIX8 |
-| Q8-6: the re-run's 5- and 15-minute loads were higher than the committed run's | minor | missing context | Stated, measured, cause not known | FIX8 |
+| Q8-1: T005's done line still named an entry D-NNN | minor | stale line | Says the head ruled no entry | dcedac7 |
+| Q8-2: the success test gave no pass condition; R7 had no case for two runs that split | minor | missing rule | R7 gains the "not settled here" case; a re-run passes on its guards | dcedac7 |
+| Q8-3: "R1's fastest equals R2's interval" (they differ by 0.79 and 0.98 ms) | minor | overclaim | "within about 1 ms of", here and in the spec | dcedac7 |
+| Q8-4: a bare ":62" meant rerun:62 | minor | ambiguous citation | "rerun:62" | dcedac7 |
+| Q8-5: "the patterns miss any value in base64url" is too strong (built) | minor | overclaim | Narrowed to a value whose every 40 characters hold a `-` or `_` | dcedac7 |
+| Q8-6: the re-run's 5- and 15-minute loads were higher than the committed run's | minor | missing context | Stated, measured, cause not known | dcedac7 |
 | Q8-7 to Q8-10: the proposals gave an inferred figure as the reason for no entry, an unlabelled vCPU claim, "1 to 3 ms", a 155-character report line, a wrong refresh note, a stale commit id and a stale note | minor | stale or overclaiming text (not committed) | The head corrected the proposals; the fold pastes them | not committed |
-| Q8-11: "once V or P002-A.Q names it" against "V and P002-A.Q" elsewhere | minor | inconsistent wording | "once V and P002-A.Q choose it" | FIX8 |
+| Q8-11: "once V or P002-A.Q names it" against "V and P002-A.Q" elsewhere | minor | inconsistent wording | "once V and P002-A.Q choose it" | dcedac7 |
 
 The head's ruling: no third reader (no blocker or major, D-213); every minor is answered here.
