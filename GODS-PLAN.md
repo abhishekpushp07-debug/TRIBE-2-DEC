@@ -1,6 +1,8 @@
 # GOD'S PLAN
 
-**The one rulebook for building Tribe · 100 rules · version 2 · 10 Dec 2026**
+**The one rulebook for building Tribe · 100 rules · version 4 · 13 Dec 2026**
+
+*Version 3 (11 Dec): the app is dark only (D-218, Rules 7 and 92). Version 4 (13 Dec): Rules 21 and 22 amended by D-226 (caps from `plan/05-builders-all.md`, a cap on every pocket, a budget stop).*
 
 **What this is.** Every rule for building Tribe, in one place. The owner's own rules come first (Rules 1 to 18), and nothing below them may weaken them. The other rules say how to build the best platform for at most $10,000 of model usage, with no drop in quality. Decision D-204 puts this plan in force.
 
@@ -23,7 +25,7 @@
   8. App ka background hamesha dark rahega (aapka hukm, 12 Dec). Aapki 11 videos ka har element `GALAXY-GLASS.md` ke §12 mein likha hai: kaunsa element, kis screen aur kis component mein (Rule 7).
 - **Aap kaise use karein:** har naye session mein ye PDF dein, ya likhein "God's Plan follow karo". Koi rule toot-ta dikhe to rule number bol dein. Roz ke kaam ke liye session ka model Opus 5.5 rakhein.
 - **Aapke kaam:** sirf `OWNER-ACTIONS.md` ki ready-to-sign sheets (accounts, payment, phones).
-- **Imaandari:** $10,000 ki table abhi andaaze se bani hai: 118 features aur 9 gates apne target par $8,922, aur $1,078 bachat (reserve) mein. Wave 0 aur wave 1 ke baad asli naap se theek hogi. Har unit ke baad forecast niklega; $10,000 ke paar dikhe to aapko agli report mein number aur wajah milegi. Har report mein kharcha dikhega.
+- **Imaandari (13 Dec, D-226):** pehli $10,000 wali table ($8,922 kaam ke liye aur $1,078 bachat) andaaze se bani thi. Ab har pocket ka builder aur kharcha `plan/05-builders-all.md` mein hai. Minimum $11,302, practical $19,662 aur maximum $30,795, jabki $8,997 bacha hai. Har pocket ki apni limit hai. Wave 0 aur wave 1 ke baad asli naap se ye number theek honge. Normal kaam $8,922 ke kharche par rukega. Usse aage paisa lagana aapka faisla hai. Har report mein teen number dikhenge: minimum, practical, maximum.
 
 ---
 
@@ -89,6 +91,8 @@
 
 **Rule 21 · Each wave has a cap.** The caps below add up to $8,922, and $1,078 is held in reserve (Rule 25). Each cap is a count: the wave's units from the roadmap, at the typical targets of Rule 22 ($52 for an ordinary unit, $80 for a unit with crucial pockets, $70 for the wave's gate). Which units have crucial pockets is a first reading of the roadmap's feature names, kept in `plan/crucial-units.csv` (57 of 118) [inferred]. Code re-computes the caps from the units' own plans and from measured costs, once after wave 0 and once after wave 1. The $10,000 total does not move, and the reserve is never moved into a cap. If the re-computed caps pass $8,922, Rule 24 applies before the next wave starts.
 
+*Amended on 13 Dec by D-226.* Each wave's cap is now its practical sum in `plan/05-builders-all.md` (the "Wave wise" sheet of `plan/05-builders-all.xlsx`), written by `plan/tools/builders-plan.py`. Its bands are corrected from `plan/cost-ledger.csv` after wave 0 and after wave 1. The table below is the first reading of 10 Dec, kept for the record. When a wave passes its cap, no new unit in it starts until three things are done: the reason is recorded, the method is changed where it can be (Rule 20), and the owner has the new minimum, practical and maximum. Ordinary work stops at $8,922 of spend since 10 Dec. The $1,078 above it stays Rule 25's reserve. Before a unit whose cap would cross $8,922, the head stops and reports to the owner.
+
 | Wave | Guide phases | Units: with crucial pockets + ordinary | Cap |
 |---|---|---|---|
 | 0 · Foundation, and the tools this plan needs | P001 to P006 | 3 + 4, and $410 for the tools, trials and measurements | $858 |
@@ -113,6 +117,8 @@
 - the unit's fixed work: $21 (the brief, the spec, the checks of fixes, converge, the card, and its shares of the Prove half and of the orchestrator).
 
 A typical ordinary unit comes to $52, a typical unit with crucial pockets to $80, and a wave gate to $70. At 1.5 times its target a unit stops; the orchestrator records why and changes the method (Rule 20). Other units go on.
+
+*Amended on 13 Dec by D-226.* A unit's target is now the sum of its rows' practical cost in `plan/05-builders-all.csv`, plus the head's work for its phase. The stop at 1.5 times stands. Each pocket also has its own cap, its high end in that file, or its max when it is promoted to Opus or built by Opus after a failed trial. At its cap a pocket stops for the head's ruling. The prices above are the first reading of 10 Dec.
 
 Where a typical ordinary unit's $52 goes [inferred]. It has 20 build pockets, 3 of them built by the head to keep the band of Rule 32, and about 2,000 changed production lines, so 5 review slices:
 
