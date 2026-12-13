@@ -70,7 +70,7 @@ A run that fails a guard is fixed in the tool (a new tool commit) and run again 
 ```bash
 O='specs/P001-A.F evidence/P001-A.F/spike.txt evidence/P001-A.F/review.md'   # the outputs and the spec, not the tool's source
 git diff --cached --name-only -- $O | xargs node scripts/scan-logs.mjs
-git diff --cached -U0 -- $O | grep -nE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|/[t]mp/|/[h]ome/|[Pp][Rr][Oo][Xx][Yy]=|postgres(ql)?://|([0-9]{1,3}\.){3}[0-9]{1,3}' || echo clean
+git diff --cached -U0 -- $O | grep -niE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|/[t]mp/|/[h]ome/|/[r]oot/|[Pp][Rr][Oo][Xx][Yy]=|postgres(ql)?://|([0-9]{1,3}\.){3}[0-9]{1,3}' || echo clean
 bash scripts/secret-scan.sh specs/P001-A.F evidence/P001-A.F
 ```
 
