@@ -13,10 +13,9 @@ ready-to-sign steps (D-190 :635; CLAUDE-DETAIL.md:239): the role model of `scrip
 and the app spec wires the connection strings (:241). The expected monthly cost goes into `OWNER-ACTIONS.md` before the owner starts
 (:242), and R reads the sizes first (D-221, register :1176). D-195's proof: "what the managed host allows and limits; which files
 mismatch" (`reports/P001-A.md:27`).
-R answers, from DigitalOcean's own docs, each read once with link and read date, Bangalore (BLR1) first: what the host offers,
-allows and limits for versions, sizes and cost, connections, roles, extensions, reach and safety; and which repository files claim
-what a documented fact contradicts. R writes a register entry only if a fact forces a decision (D-195 :721). R opens no account,
-uses no key, calls no DigitalOcean API, spends nothing and writes no code (CLAUDE.md:104; Rule 86).
+R answers, from DigitalOcean's own docs, each read once with link and read date, Bangalore (BLR1) first: what the host offers, allows
+and limits for versions, sizes and cost, connections, roles, extensions, reach and safety; and which repository files claim what a
+documented fact contradicts.
 
 **A person can:** see the database's monthly cost before signing (the owner, OA-08); write OA-08's database steps and the database
 block of `.do/app.yaml` from documented facts (the pocket that writes them); know whether the host gives pg_stat_statements (P003-A.S,
@@ -25,7 +24,7 @@ block of `.do/app.yaml` from documented facts (the pocket that writes them); kno
 No restatement for the owner: D-195 asks one of M to Q only (:724). The cost line carries its own Hinglish text at the fold, as
 OA-08 does (`OWNER-ACTIONS.md:91`) [inferred].
 
-## What the repository assumes (measured at 4ed1a81; R checks each row against the docs; answered at T003)
+## What the repository assumes (measured at 4ed1a81; answered at T003)
 
 | # | Assumption | Where | Answer (T003; `:n` here is a line of `evidence/P001-A.R/sources.txt`) |
 |---|---|---|---|
@@ -51,24 +50,21 @@ is the answer. "Not documented" means unknown: a later pocket checks it on the l
 
 ## Answers (T003: documented from `evidence/P001-A.R/sources.txt`, read 13 Dec 2026, unless labelled)
 
-Each `:n` in this section is a line of `evidence/P001-A.R/sources.txt`, where the quote, its page's link and the read date stand.
-Pages' "Last verified" dates: regional availability 4 Dec 2026 (:16); limits 18 Nov (:25); create 8 Dec (:56); version support
-29 Oct (:63); major upgrade 12 Nov (:72); pricing in the docs 30 Sep (:84); standby nodes 18 Nov (:99); resize 7 Dec (:108);
-connection pools 18 Nov (:130); users and databases 26 Oct (:150); user privileges 26 Oct (:160); App Platform databases 4 Dec
-(:179); app spec 5 Nov (:192); extensions 6 Oct (:200); reconfigure 4 Dec (:224); connect 18 Nov (:236); secure 4 Dec (:247);
-App Platform variables 6 Nov (:261); App Platform VPC 27 Nov (:283); restore 4 Dec (:295); fork 5 Dec (:309); updates 6 Nov
-(:317); the pricing page on www.digitalocean.com shows none (:115).
+Each `:n` here is a line of that file. Pages' "Last verified" dates: regional availability 4 Dec 2026 (:16); limits 18 Nov (:25);
+create 8 Dec (:56); version support 29 Oct (:63); major upgrade 12 Nov (:72); pricing in the docs 30 Sep (:84); standby nodes 18 Nov
+(:99); resize 7 Dec (:108); connection pools 18 Nov (:130); users and databases 26 Oct (:150); user privileges 26 Oct (:160); App
+Platform databases 4 Dec (:179); app spec 5 Nov (:192); extensions 6 Oct (:200); reconfigure 4 Dec (:224); connect 18 Nov (:236);
+secure 4 Dec (:247); App Platform variables 6 Nov (:261); App Platform VPC 27 Nov (:283); restore 4 Dec (:295); fork 5 Dec (:309);
+updates 6 Nov (:317); the pricing page on www.digitalocean.com shows none (:115).
 
-- **R1. Versions.** PostgreSQL is available in BLR1 (:18, :20). New Standard Edition clusters take v15 to v18 and default to v18
-  (:27, :58); Advanced takes v16 to v18 and defaults to v18 (:29, :58). The version pages name no region, so 18 is offered in BLR1
-  [inferred] and D-201 stands. A new cluster gets "the latest supported minor release within a major version" (:60); how minors
-  are applied: not documented (:331). Maintenance updates build a new cluster with "OS-level or db_engine updates applied",
-  replicate it and switch DNS (:319); they cannot be turned off but can be started by hand (:323), begin within a four-hour window
-  (:327) and may run past it (:329). A major upgrade runs in place on the primary, with downtime longer than a maintenance update
-  (:74); fork and test it first (:76); there is no undo once it starts (:78), and past backups no longer serve PITR (:80). 18 on
-  Standard: end of availability 7 May 2030, end of life 7 Nov 2030 (:67); on Advanced none announced (:69). End of availability is
-  the date after which no new cluster can be made at the version (:65), so `OWNER-ACTIONS.md:54`'s "upgrade by 7 May 2030" is the
-  earlier of the two dates and not contradicted; what end of life means was not read [inferred].
+- **R1. Versions.** PostgreSQL is available in BLR1 (:18, :20). New Standard Edition clusters take v15 to v18 and default to v18 (:27,
+  :58); Advanced takes v16 to v18 and defaults to v18 (:29, :58). The version pages name no region, so 18 is offered in BLR1
+  [inferred] and D-201 stands. A new cluster gets "the latest supported minor release within a major version" (:60); how minors are
+  applied: not documented (:331), beyond R7's maintenance updates. A major upgrade runs in place on the primary, with downtime longer
+  than a maintenance update (:74); fork and test it first (:76); there is no undo once it starts (:78), and past backups no longer
+  serve PITR (:80). 18 on Standard: end of availability 7 May 2030, end of life 7 Nov 2030 (:67); on Advanced none announced (:69).
+  End of availability is the date after which no new cluster can be made at the version (:65), so `OWNER-ACTIONS.md:54`'s "upgrade by
+  7 May 2030" is the earlier of the two dates and not contradicted; what end of life means was not read [inferred].
 - **R2. Sizes and cost.** Standard plans on the pricing page (its table without JavaScript, :118): 1 GiB, 1 vCPU, 10 to 30 GiB,
   $15.15 a month (:120); 2 GiB, 1 vCPU, 30 to 60 GiB, $30.45 (:122); 4 GiB, 2 vCPUs, 60 to 120 GiB, $60.90 (:124); 8 GiB, 4 vCPUs,
   140 to 280 GiB, $122.10 (:126). The docs' pricing page says single nodes "begin at $15.00" for 1 GiB (:86) and high availability
@@ -84,11 +80,10 @@ App Platform variables 6 Nov (:261); App Platform VPC 27 Nov (:283); restore 4 D
     the pricing page's figure over the docs' "begin at $15.00", :86]; backups unpriced (:96).
   - **Line 2, Advanced with one standby:** $130.00 for the primary plus $130.00 for one standby at the primary's rate (:92) =
     $260.00 a month [inferred]; the pricing page's table shows no Advanced or standby price (:118-126): not found there.
-  - **The standby fact (the head's ruling, 13 Dec 2026):** new Standard clusters are capped at 4 GiB and cannot add standby nodes
-    (:31); Advanced begins at $130.00 with standby nodes at the same rate (:92). No file of the repository assumes a standby (the
-    head's grep of `standby`, `failover` and `high availability` outside the product memory) [measured], so the fact forces no
-    decision now and R writes no register entry for it. It is the fact the launch database's pocket must read; neither the register
-    nor OA-08 names that pocket, so it is the pocket that writes OA-08's steps.
+  - **The standby fact (:31, :92; the head's ruling, 13 Dec 2026):** no file of the repository assumes a standby (the head's grep of
+    `standby`, `failover` and `high availability` outside the product memory) [measured], so it forces no decision now and R writes no
+    register entry for it. The launch database's pocket must read it; neither the register nor OA-08 names that pocket, so it is the
+    pocket that writes OA-08's steps.
 - **R3. Connections.** Backend connections by plan: 1 GiB 22, 2 GiB 47, 4 GiB 97, 8 GiB 197, 16 GiB 397 (:37); clusters give 25
   per GiB and reserve 3 for maintenance (:132), so 1 GiB gives 25 less 3 = 22 [inferred]. The table is not split by edition, so
   line 2's 8 GiB primary gives 197 [inferred]. A cluster takes 21 PgBouncer pools and up to 1,000 connections by plan (:39); a
@@ -101,24 +96,23 @@ App Platform variables 6 Nov (:261); App Platform VPC 27 Nov (:283); restore 4 D
   [inferred]; the migration's session advisory lock (`db/migrate.mjs:55`) needs session mode or a direct connection (:138), and A
   is direct.
 - **R4. Roles and privileges.** A cluster comes with `defaultdb` and the admin user `doadmin`, which cannot be deleted (:43, :152);
-  doadmin has "full access to every database you create" (:162) and the attributes "Create role, Create DB, Replication, Bypass
-  RLS" (:166); users cannot access superuser (:41), which the page lists only for `_dodb` (:168); some superuser permissions cannot
-  be granted (:156). Event triggers: not documented (:176). A user made in the control panel gets "minimal permissions", and
-  CREATEDB on Advanced (:154); its privileges are set only with psql (:164). GRANT and REVOKE do not change role attributes, and
-  ALTER ROLE removes one (:172). So a role doadmin creates gets BYPASSRLS only if given that attribute [inferred from :154, :172;
-  in PostgreSQL attributes do not pass through membership], and `app_user`, made NOBYPASSRLS (row 2), does not bypass row
-  security. Under FORCE ROW LEVEL SECURITY the policies bind the table's owner too, and only superusers and BYPASSRLS roles skip
-  them [inferred from PostgreSQL's own rules; no line says it], so `owner_migrator`, owning the tables, keeps row security, and
-  doadmin skips it on every table (:166) [inferred]. Rows: 2 allowed [inferred, :166], except the ALTER ROLE re-assert (R8); 3
-  allowed, pg_read_all_stats granted as doadmin, cluster-wide (:170), the two memberships from Create role (:166) [inferred]; 4 not
-  documented (:174); 5 not documented (Create DB, :166; a database given to another role was not read); 9 not documented. The role
-  model can be made as written except the re-assert [inferred]; rows 4, 5 and 9 are checked on the cluster by the pocket that
+  doadmin has "full access to every database you create" (:162) and the attributes "Create role, Create DB, Replication, Bypass RLS"
+  (:166); users cannot access superuser (:41), which the page lists only for `_dodb` (:168); some superuser permissions cannot be
+  granted (:156). Event triggers: not documented (:176). A user made in the control panel gets "minimal permissions", and CREATEDB on
+  Advanced (:154); its privileges are set only with psql (:164). GRANT and REVOKE do not change role attributes, and ALTER ROLE
+  removes one (:172). So a role doadmin creates gets BYPASSRLS only if given that attribute [inferred from :154, :172; in PostgreSQL
+  attributes do not pass through membership], and `app_user`, made NOBYPASSRLS (row 2), does not bypass row security. Under FORCE ROW
+  LEVEL SECURITY the policies bind the table's owner too, and only superusers and BYPASSRLS roles skip them [inferred from
+  PostgreSQL's own rules; no line says it], so `owner_migrator`, owning the tables, keeps row security, and doadmin skips it on every
+  table (:166) [inferred]. Rows: 2 allowed [inferred, :166], except the ALTER ROLE re-assert (R8); 3 allowed (:170, :166) [inferred];
+  4 not documented (:174); 5 not documented (Create DB, :166; a database given to another role was not read); 9 not documented. The
+  role model can be made as written except the re-assert [inferred]; rows 4, 5 and 9 are checked on the cluster by the pocket that
   writes OA-08's steps. On Advanced a control-panel `app_user` would carry CREATEDB (:154), which ALTER ROLE removes (:172). An app
   spec's database block: `production`, and `cluster_name`, "required for production databases", a new cluster being made only for a
   dev database without one (:194); `db_name` and `db_user`, "to configure" (:196); what privileges it gives: not documented. Dev
-  databases carry no database creation permissions (:183); managed databases are the ones for production (:181). **Q2 holds at
-  A** and no register entry: `app_user` does not bypass row security, and nothing read says `owner_migrator` cannot own the schema
-  (row 5 is checked on the cluster). **Q3 holds at A:** a production block attaches the owner's named cluster (:194).
+  databases carry no database creation permissions (:183); managed databases are the ones for production (:181). **Q2 holds at A** and
+  no register entry: `app_user` does not bypass row security, and nothing read says `owner_migrator` cannot own the schema (row 5 is
+  checked on the cluster). **Q3 holds at A:** a production block attaches the owner's named cluster (:194).
 - **R5. Extensions.** The 18 Standard list carries pg_stat_statements (:207), pgcrypto (:209), btree_gist (:211; D-201 :894) and
   aiven_extras (:213); not every extension in `pg_available_extensions` installs on Standard (:202). On Advanced, an extension
   marked Pre-installed is already enabled (:216); pg_stat_statements is Pre-installed (:218), pgcrypto Available (:220). The
@@ -145,13 +139,13 @@ App Platform variables 6 Nov (:261); App Platform VPC 27 Nov (:283); restore 4 D
   API, CLAUDE-DETAIL.md:240-241): not documented, for the pocket that writes `.do/app.yaml` (P002-A.Q,
   `plan/04-builders-P001-P004.md:79`).
 - **R7. Safety.** Backups run once a day and are kept seven days (:297), at a time DigitalOcean sets (:299); their price: not
-  documented (:96). Point-in-time recovery covers the last 7 days (:45), to the latest transaction or a chosen point (:301); a
-  restore makes a new cluster (:303), on a new node, with standby and read-only nodes added again (:47). A fork is a new cluster
-  from a point in time or the latest transaction (:311), within the same 7 days (:313). Updates build a new cluster and switch DNS
-  (:319), and clients must reconnect (:321); they cannot be disabled, but the window can be changed or an update started by hand
-  (:323); the window is four hours (:327), updates may run past it (:329), and it covers standby nodes too (:325); who sets the
-  first window: not documented. At failover a standby is promoted automatically (:101); what else changes (host, DNS, reconnects):
-  not documented.
+  documented (:96). Point-in-time recovery covers the last 7 days (:45), to the latest transaction or a chosen point (:301); a restore
+  makes a new cluster (:303), on a new node, with standby and read-only nodes added again (:47). A fork is a new cluster from a point
+  in time or the latest transaction (:311), within the same 7 days (:313). Maintenance updates build a new cluster with "OS-level or
+  db_engine updates applied", replicate it and switch DNS (:319), and clients must reconnect (:321); they cannot be disabled, but the
+  window can be changed or an update started by hand (:323); the window is four hours (:327), updates may run past it (:329), and it
+  covers standby nodes too (:325); who sets the first window: not documented. At failover a standby is promoted automatically (:101);
+  what else changes (host, DNS, reconnects): not documented.
 - **R8. Mismatches.** Rows 11 to 13 fit R3 under Q1 A, and `plan/04-builders-P001-P004.md:118` waits on R5 without a claim of its
   own, so neither is a row.
 
@@ -210,9 +204,10 @@ owning the schema (R4, Q2); the standby fact (:31) meets no file of the reposito
 ## Out of scope and must not
 
 No account, key, control-panel visit, DigitalOcean API call or spend; no code, no `.do/app.yaml`, no change to
-`scripts/pg-bootstrap.sh`, the migrations or `OWNER-ACTIONS.md` before the fold (Rule 86). Measured facts on a live cluster
-(`select version()`, D-201 :903; load, P084) wait for the owner's cluster and the pocket that first connects to it. The owner's
-steps for OA-08 are the pocket that writes them; R gives it facts, not steps. Pages other than DigitalOcean's own are not sources.
+`scripts/pg-bootstrap.sh`, the migrations or `OWNER-ACTIONS.md` before the fold (CLAUDE.md:104; Rule 86). Measured facts on a live
+cluster (`select version()`, D-201 :903; load, P084) wait for the owner's cluster and the pocket that first connects to it. The
+owner's steps for OA-08 are the pocket that writes them; R gives it facts, not steps. Pages other than DigitalOcean's own are not
+sources.
 
 ## Tests
 
@@ -220,15 +215,13 @@ None: a doc pocket (CLAUDE.md section 4; D-167).
 
 ## How success is measured
 
-A reviewer re-runs `evidence/P001-A.R/sources.txt` and gets the same quotes, except where a page changed after the read date; every
-question of R1 to R7 has a quote or "not documented" with the pages searched; every row of the assumptions table is matched,
-contradicted or not documented; R8's table names a pocket per mismatch; the cost lines follow from quoted prices.
+A reviewer re-runs `evidence/P001-A.R/sources.txt` and gets the same quotes, except where a page changed after the read date; each
+requirement's *Success* holds, and every row of the assumptions table is matched, contradicted or not documented.
 
 ## Assumptions
 
-Docs as read at T002; a later read wins. The default admin user's name and privileges are DigitalOcean's, read, not guessed. Prices
-are list prices in US dollars without tax, as the pricing page writes them. The preview needs one cluster; production sizing waits
-for measured load (P084).
+Docs as read at T002; a later read wins. Prices are list prices in US dollars without tax, as the pricing page writes them. The
+preview needs one cluster; production sizing waits for measured load (P084).
 
 ## Open questions (each with a default, Rule 14)
 
@@ -242,6 +235,5 @@ for measured load (P084).
 - **Q3. Who creates the cluster?** A: the owner, in the control panel, at 18 in BLR1 by name (`OWNER-ACTIONS.md:54`), and the app
   spec's database block attaches it as a production cluster; B: the app spec's block creates it; C: the owner with doctl. Default A,
   unless R4 shows the block creates a production cluster at a named major and region [inferred].
-- **The head's rulings (13 Dec 2026):** each question takes its default: Q1 A, turning to B if R3's limit for the smallest plan
-  leaves no room for 10 plus 1; Q2 A; Q3 A, unless R4 shows what the default names. The brief's "P002-A.S" was a slip: the
-  pocket that turns on pg_stat_statements is P003-A.S, as this spec says.
+- **The head's rulings (13 Dec 2026):** each question takes its default, on its own condition: Q1 A, Q2 A, Q3 A. The brief's
+  "P002-A.S" was a slip for P003-A.S, the pocket that turns on pg_stat_statements.
