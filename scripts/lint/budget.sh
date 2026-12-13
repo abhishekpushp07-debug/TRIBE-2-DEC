@@ -7,10 +7,10 @@ fail() {
   echo "$1"
   status=1
 }
-m1='no[q]a|type:[[:space:]]*[i]gnore|m[y]py:|p[y]right:|r[u]ff:|[f]mt:[[:space:]]*(off|on|skip)'
-m2='prettier-[i]gnore|jscpd:[i]gnore|lizard [f]orgive|shellcheck[[:space:]]+[d]isable'
-m3='eslint-[d]isable|eslint-[e]nable|@ts-([i]gnore|[e]xpect-error|[n]ocheck)'
-marker="(#|//|/\\*|\\*)[[:space:]]*($m1|$m2|$m3)"
+words='no[q]a|type:[[:space:]]*[i]gnore|m[y]py:|p[y]right:|r[u]ff:|[f]mt:[[:space:]]*(off|on|skip)'
+words+='|prettier-[i]gnore|jscpd:[i]gnore|lizard [f]orgive|shellcheck[[:space:]]+[d]isable'
+words+='|eslint-[d]isable|eslint-[e]nable|@ts-([i]gnore|[e]xpect-error|[n]ocheck)'
+marker="(#|//|/\\*|\\*)[[:space:]]*($words)"
 inline="an inline exception, whatever D-number it names (choice 14). Fix: change the code; an"
 inline+=" exception is a per-file entry in scripts/lint/ naming its D-NNN, with its register line."
 for f in "$@"; do

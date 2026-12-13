@@ -126,3 +126,37 @@ At the cap the agent stops and commits what it has (D-226). Wall time: one npm i
 - `HANDOFF.md`: "run `make lint-tools` once in each checkout" after 1a and 1b.
 
 Skills (rule 17, D-198): spec-kit (spec, plan and tasks first), lean-context (bulk reads and checks in scripts).
+
+## Simplify pass 1a
+
+T007, over `lint.mk`, `scripts/lint/` and `scripts/test/lint/*.mjs` (D15, D16). Every test and number of R1 is unchanged;
+`make lint` exits 0 and L1 to L4 pass after it.
+- `scripts/lint/eslint.config.mjs`: the 20 `...on(prefix, [...])` spreads are one list `ON` of the same 50 full rule ids, and
+  the helper `on` goes: one place to read, and a search for a rule id such as `unicorn/no-useless-else` finds its line. The
+  resolved config is the same block for block; the file has 217 lines, was 235.
+- `scripts/lint/eslint.config.mjs`: the `ignores` block is cut: lint.mk's list already leaves out `dist/`, ESLint skips
+  `node_modules/` by default, and no test lints a folder that holds either.
+- `scripts/lint/eslint.config.mjs`: `reportUnusedDisableDirectives: "error"` is cut: under `noInlineConfig` ESLint applies no
+  directive, so none is ever unused (measured: an unused `eslint-disable-line` gives only the noInlineConfig warning).
+- `lint.mk`: `--no-warn-ignored` is cut with the ignores block: no own file is ignored, and if one were, its warning would fail
+  `--max-warnings 0` (closed, not open).
+- `lint.mk`: names say what they hold: `PY`, the venv's bin beside `PYF`, the files, is `VENV`; `TSJS`, `PYF` and `SHF` are
+  `OWN_TS_JS`, `OWN_PY` and `OWN_SH`; `ADDED` and `NEWJS` are `ADDED_JS` and `NEW_JS`; `.lint/none.json` is
+  `.lint/no-suppressions.json`.
+- `scripts/lint/budget.sh`: the marker parts `m1`, `m2` and `m3` are one list `words`, built with `+=` as `inline` is.
+- `scripts/test/lint/lint-run.mjs`: the planted-file reader (`lab` in L2, and `complex` in L2, L3 and L4) is one `planted(p)`
+  and one `complex()`; `VENV` and `pytool`, used only in that file, are no longer exported.
+
+Kept, because:
+- `numbers.test.mjs` repeats the skip fix text of `eslint.config.mjs`: a test that imported the text it checks would prove
+  nothing.
+- `typeRoots` in `scripts/lint/tsconfig.json`: a generated project outside the root (L1's tsc test writes one in the OS temp
+  folder) finds `@types/node` only through it.
+- lint.mk's stop on a missing `skip.txt`: without it awk prints nothing, the own list is empty, and `make lint` passes with
+  nothing linted.
+- both suppression defences: `--suppressions-location .lint/no-suppressions.json` keeps an untracked `eslint-suppressions.json`,
+  which `git ls-files` cannot see, from hiding a problem; the `git ls-files` check fails a tracked one (R2).
+- `L` in lint.mk, one letter for `scripts/lint`, used 19 times beside `BIN` and `VENV`: a longer name only lengthens recipe
+  lines.
+- skip.sh's rounds and its `importers` step: L4's test and the real list need both (tsc fails a file through what it imports).
+- the JS-only block and `local/no-jsdoc-cast`: own `.mjs` files remain until choice 6's end.

@@ -5,9 +5,8 @@ import assert from "node:assert/strict";
 import { readFileSync, renameSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { PLANTED, ROOT, git, makeLint, need, plant, run, tempRepo } from "./lint-run.mjs";
+import { ROOT, complex, git, makeLint, need, plant, run, tempRepo } from "./lint-run.mjs";
 
-const complex = () => readFileSync(join(ROOT, PLANTED, "ts/c-complexity.ts"), "utf8");
 const CLEAN = "export const x = 1;\n";
 const TEST =
   'import assert from "node:assert/strict";\nimport { test } from "node:test";\n\n' +

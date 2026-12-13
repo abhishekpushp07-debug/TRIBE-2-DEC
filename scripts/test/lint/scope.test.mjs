@@ -14,9 +14,8 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { PLANTED, ROOT, git, makeLint, plant, scratch, tempRepo } from "./lint-run.mjs";
+import { PLANTED, ROOT, complex, git, makeLint, plant, scratch, tempRepo } from "./lint-run.mjs";
 
-const complex = () => readFileSync(join(ROOT, PLANTED, "ts/c-complexity.ts"), "utf8");
 const BAD = "scripts/zz/bad.ts";
 
 test("a failing file listed in skip.txt passes; once its line goes, it fails and is named", (t) => {

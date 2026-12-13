@@ -46,8 +46,6 @@ const TEST = "/^(test|it|describe|suite)$/";
 const call = (prop) =>
   `CallExpression[callee.object.name=${TEST}][callee.property.name=${prop}], ` +
   `CallExpression[callee.name=${TEST}] > ObjectExpression > Property[key.name=${prop}]`;
-/** @param {string} prefix @param {string[]} names */
-const on = (prefix, names) => Object.fromEntries(names.map((n) => [`${prefix}${n}`, "error"]));
 /** @param {string} selector @param {string} message */
 const ban = (selector, message) => ({ selector, message });
 /** @param {string} node @param {string} nullish */
@@ -120,9 +118,32 @@ const CROSS_APP = {
   ],
 };
 
+// The rules on at their defaults, by full id so a search for one finds it (choices 6, 17).
+const ON = `
+  no-nested-ternary no-lonely-if no-unneeded-ternary no-useless-return no-useless-rename
+  no-useless-computed-key no-useless-concat no-eval no-useless-call arrow-body-style
+  object-shorthand no-implicit-coercion
+  unicorn/no-useless-else unicorn/no-lonely-if unicorn/prefer-early-return unicorn/prefer-continue
+  unicorn/prefer-combined-guards unicorn/prefer-hoisting-branch-code unicorn/prefer-switch
+  unicorn/prefer-boolean-return unicorn/prefer-simplified-conditions unicorn/no-array-reduce
+  unicorn/no-negated-condition unicorn/no-declarations-before-early-exit
+  unicorn/prefer-logical-operator-over-ternary unicorn/no-unnecessary-parameters
+  unicorn/no-useless-spread unicorn/no-useless-undefined unicorn/no-useless-fallback-in-spread
+  unicorn/no-useless-promise-resolve-reject unicorn/no-useless-switch-case
+  unicorn/no-useless-length-check unicorn/no-useless-override unicorn/no-useless-logical-operand
+  unicorn/no-useless-re-export unicorn/prefer-export-from unicorn/no-useless-recursion
+  unicorn/no-useless-continue
+  sonarjs/no-small-switch sonarjs/no-nested-switch sonarjs/no-inverted-boolean-check
+  sonarjs/no-gratuitous-expressions sonarjs/no-all-duplicated-branches
+  sonarjs/no-duplicated-branches sonarjs/no-identical-expressions sonarjs/prefer-immediate-return
+  sonarjs/no-identical-functions sonarjs/no-commented-code sonarjs/no-selector-parameter
+  sonarjs/redundant-type-aliases
+`
+  .trim()
+  .split(/\s+/);
+
 export default [
-  { ignores: ["**/dist/**", "**/node_modules/**"] },
-  { linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: "error" } },
+  { linterOptions: { noInlineConfig: true } },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   ...tseslint.configs.stylisticTypeChecked,
@@ -146,46 +167,7 @@ export default [
         "error",
         { "ts-expect-error": true, "ts-ignore": true, "ts-nocheck": true },
       ],
-      ...on("", ["no-nested-ternary", "no-lonely-if", "no-unneeded-ternary", "no-useless-return"]),
-      ...on("", ["no-useless-rename", "no-useless-computed-key", "no-useless-concat", "no-eval"]),
-      ...on("", [
-        "no-useless-call",
-        "arrow-body-style",
-        "object-shorthand",
-        "no-implicit-coercion",
-      ]),
-      ...on("unicorn/", [
-        "no-useless-else",
-        "no-lonely-if",
-        "prefer-early-return",
-        "prefer-continue",
-      ]),
-      ...on("unicorn/", ["prefer-combined-guards", "prefer-hoisting-branch-code", "prefer-switch"]),
-      ...on("unicorn/", [
-        "prefer-boolean-return",
-        "prefer-simplified-conditions",
-        "no-array-reduce",
-      ]),
-      ...on("unicorn/", ["no-negated-condition", "no-declarations-before-early-exit"]),
-      ...on("unicorn/", ["prefer-logical-operator-over-ternary"]),
-      ...on("unicorn/", ["no-unnecessary-parameters", "no-useless-spread", "no-useless-undefined"]),
-      ...on("unicorn/", ["no-useless-fallback-in-spread", "no-useless-promise-resolve-reject"]),
-      ...on("unicorn/", [
-        "no-useless-switch-case",
-        "no-useless-length-check",
-        "no-useless-override",
-      ]),
-      ...on("unicorn/", [
-        "no-useless-logical-operand",
-        "no-useless-re-export",
-        "prefer-export-from",
-      ]),
-      ...on("unicorn/", ["no-useless-recursion", "no-useless-continue"]),
-      ...on("sonarjs/", ["no-small-switch", "no-nested-switch", "no-inverted-boolean-check"]),
-      ...on("sonarjs/", ["no-gratuitous-expressions", "no-all-duplicated-branches"]),
-      ...on("sonarjs/", ["no-duplicated-branches", "no-identical-expressions"]),
-      ...on("sonarjs/", ["prefer-immediate-return", "no-identical-functions", "no-commented-code"]),
-      ...on("sonarjs/", ["no-selector-parameter", "redundant-type-aliases"]),
+      ...Object.fromEntries(ON.map((id) => [id, "error"])),
       "no-warning-comments": [
         "error",
         { terms: ["todo", "fixme", "xxx", "hack"], location: "start" },

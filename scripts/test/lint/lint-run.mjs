@@ -12,6 +12,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -29,7 +30,7 @@ import { fileURLToPath } from "node:url";
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 export const PLANTED = "scripts/test/lint/planted";
-export const VENV = ".venv-lint";
+const VENV = ".venv-lint";
 const LINT_FILES = ["lint.mk", "scripts/lint", "package.json", "package-lock.json", ".gitignore"];
 
 /**
@@ -40,6 +41,14 @@ export function need(...paths) {
   for (const p of paths)
     assert.ok(existsSync(join(ROOT, p)), `${p} does not exist yet (P001-A.LINT 1a)`);
 }
+
+/**
+ * A planted fixture's text.
+ * @param {string} p its path under the planted folder
+ */
+export const planted = (p) => readFileSync(join(ROOT, PLANTED, p), "utf8");
+/** The planted file that fails complexity, the failing file most cases start from. */
+export const complex = () => planted("ts/c-complexity.ts");
 
 /**
  * @param {string} cmd
@@ -56,7 +65,7 @@ export function run(cmd, args, opts = {}) {
 /** @param {string} name */
 export const tool = (name) => join(ROOT, "node_modules/.bin", name);
 /** @param {string} name */
-export const pytool = (name) => join(ROOT, VENV, "bin", name);
+const pytool = (name) => join(ROOT, VENV, "bin", name);
 
 /**
  * A tool's JSON report: an array, whose fields the typedefs above name.
