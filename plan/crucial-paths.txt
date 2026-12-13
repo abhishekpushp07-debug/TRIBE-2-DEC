@@ -71,6 +71,7 @@ scripts/briefing-check.mjs
 scripts/mobile-lint.mjs
 scripts/pg-bootstrap.sh
 scripts/test-db.sh
+scripts/pg-install.sh
 packages/contracts/scripts/check.mjs
 
 # Budget code and the money it counts (kinds 8 and 1)
@@ -130,6 +131,7 @@ scripts/test/p001-make-test.test.mjs
 scripts/test/e2e/auth.e2e.mjs
 scripts/test/known-red.json
 scripts/test/test-names.json
+scripts/test/pg/
 
 # Defect lists
 specs/P001-A.GP-tools/defects/gate.json
@@ -138,6 +140,7 @@ specs/P001-A.GP-tools/defects/summaries.json
 specs/P001-A.SUITE/defects/
 specs/P001-A.B/defects/
 specs/P001-A.CRUCIAL/defects/
+specs/P001-A.E/defects/
 
 # Crucial evidence: red logs, mutation runs and test records
 evidence/redlogs/P001-A.GP.r*
@@ -146,12 +149,14 @@ evidence/redlogs/P001-A.CRUCIAL.*
 evidence/redlogs/P001-A.B.*
 evidence/redlogs/P001-A.COST.*
 evidence/redlogs/P001-A.I.*
+evidence/redlogs/P001-A.E.*
 evidence/P001-A.GP.mut-gate/
 evidence/P001-A.GP.mut-budget/
 evidence/P001-A.GP.mut-summaries/
 evidence/P001-A.SUITE.mut-*/
 evidence/P001-A.CRUCIAL.mut-*/
 evidence/P001-A.B.mut-*/
+evidence/P001-A.E.mut-*/
 evidence/P001-A.GP/gate-tests.txt
 evidence/P001-A.GP/mutate-tests.txt
 evidence/P001-A.GP/budget-tests.txt
@@ -161,6 +166,7 @@ evidence/P001-A.CRUCIAL/
 evidence/P001-A.B/
 evidence/P001-A.COST/
 evidence/P001-A.I/
+evidence/P001-A.E/
 
 # App code and its tests
 apps/api/
