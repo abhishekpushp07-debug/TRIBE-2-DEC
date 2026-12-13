@@ -42,10 +42,21 @@ const SKIP_FIX =
   "make the test pass now; if it cannot pass in this pocket, delete it, set the pocket's ledger status to " +
   "`blocked` and write what blocks it (D13, D-177)";
 const TEST = "/^(test|it|describe|suite)$/";
+const TEST_CALL = `CallExpression:matches([callee.name=${TEST}], [callee.property.name=${TEST}])`;
+// A test method (test.skip), an option of a test or a subtest (t.test), a call inside a test's callback (t.skip()), and,
+// in a file that imports node:test, an options object held in a variable.
 /** @param {string} prop */
 const call = (prop) =>
   `CallExpression[callee.object.name=${TEST}][callee.property.name=${prop}], ` +
-  `CallExpression[callee.name=${TEST}] > ObjectExpression > Property[key.name=${prop}]`;
+  `${TEST_CALL} > ObjectExpression > Property[key.name=${prop}], ` +
+  `${TEST_CALL} > :function CallExpression[callee.property.name=${prop}], ` +
+  `Program:has(ImportDeclaration[source.value='node:test']) ` +
+  `VariableDeclarator > ObjectExpression > Property[key.name=${prop}]`;
+const THROWN = "ThrowStatement > :matches(NewExpression, CallExpression)[callee.name='Error']";
+const CATCH_RETURN = "CatchClause > BlockStatement > ReturnStatement";
+const EMPTY =
+  ":matches(ArrayExpression[elements.length=0], ObjectExpression[properties.length=0], Literal[value=''], " +
+  "Literal[raw='null'], Identifier[name='undefined'])";
 /** @param {string} selector @param {string} message */
 const ban = (selector, message) => ({ selector, message });
 /** @param {string} node @param {string} nullish */
@@ -68,7 +79,8 @@ const AGENT = [
   ),
   ban(call("'only'"), "Focused test. Fix: remove `.only`."),
   ban(
-    "ThrowStatement > NewExpression[callee.name='Error'] > Literal[value=/not implemented/i]",
+    `${THROWN} > Literal[value=/not implemented/i], ` +
+      `${THROWN} > TemplateLiteral > TemplateElement[value.raw=/not implemented/i]`,
     `Stub body. Fix: ${SKIP_FIX.replace("make the test pass now", "write the implementation now")}.`,
   ),
   ban(
@@ -84,9 +96,8 @@ const AGENT = [
     "Abstract base class: an abstraction needs two real users (D15). Fix: inline it into its one user.",
   ),
   ban(
-    "CatchClause > BlockStatement > ReturnStatement[argument=null], " +
-      "CatchClause > BlockStatement > ReturnStatement > Literal[raw='null'], " +
-      "CatchClause > BlockStatement > ReturnStatement > Identifier[name='undefined']",
+    `${CATCH_RETURN}[argument=null], ${CATCH_RETURN} > ${EMPTY}, ` +
+      `CallExpression[callee.property.name='catch'] > ArrowFunctionExpression > :matches(Literal, ${EMPTY})`,
     "Catch hides the failure behind an empty return. Fix: let it propagate, or rethrow with { cause }.",
   ),
   ban(
@@ -97,7 +108,8 @@ const AGENT = [
 ];
 const SCALE = [
   ban(
-    "CallExpression[callee.name=/Sync$/], CallExpression[callee.property.name=/Sync$/]",
+    "CallExpression[callee.name=/Sync$/], CallExpression[callee.property.name=/Sync$/], " +
+      "ImportSpecifier[imported.name=/Sync$/]",
     "A *Sync call blocks every request on this instance. Fix: the async API (D-194).",
   ),
   ban(
@@ -162,7 +174,7 @@ export default [
       "@typescript-eslint/max-params": ["error", { max: 3 }],
       "max-nested-callbacks": ["error", 3],
       "sonarjs/expression-complexity": ["error", { max: 2 }],
-      "import-x/max-dependencies": ["error", { max: 8, ignoreTypeImports: true }],
+      "import-x/max-dependencies": ["error", { max: 8 }],
       "@typescript-eslint/ban-ts-comment": [
         "error",
         { "ts-expect-error": true, "ts-ignore": true, "ts-nocheck": true },
@@ -184,7 +196,17 @@ export default [
       "@typescript-eslint/explicit-module-boundary-types": "error",
       "@typescript-eslint/strict-boolean-expressions": ["error", { allowNumber: false }],
       "@typescript-eslint/no-floating-promises": ["error", { allowForKnownSafeCalls: [NODE_TEST] }],
-      "@typescript-eslint/restrict-template-expressions": ["error", { allowNumber: true }],
+      "@typescript-eslint/restrict-template-expressions": [
+        "error",
+        {
+          allowAny: false,
+          allowBoolean: false,
+          allowNever: false,
+          allowNullish: false,
+          allowNumber: true,
+          allowRegExp: false,
+        },
+      ],
       "@typescript-eslint/prefer-readonly": "error",
       "@typescript-eslint/no-useless-empty-export": "error",
       "@typescript-eslint/no-unused-vars": [
@@ -211,7 +233,7 @@ export default [
     },
   },
   {
-    files: ["**/eslint.config.mjs", "**/*.config.{js,mjs,ts}", "scripts/lint/agent-format.ts"],
+    files: ["scripts/lint/eslint.config.mjs", "scripts/lint/agent-format.ts"],
     rules: { "import-x/no-default-export": "off" },
   },
 ];

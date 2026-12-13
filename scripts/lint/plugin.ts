@@ -2,7 +2,8 @@
 // eslint.config.mjs turns it on until the last own .mjs converts.
 import type { Rule } from "eslint";
 
-const JSDOC_CAST = /^\*\s*@type\s*\{\s*(?!const\s*\})(.+?)\s*\}\s*$/su;
+// A JSDoc block holding `@type {…}` anywhere, described or over several lines; followed by `(`, tsc reads it as a cast.
+const JSDOC_CAST = /^\*.*?@type\s*\{\s*(?!const\s*\})(.+?)\s*\}/su;
 
 const noJsdocCast: Rule.RuleModule = {
   meta: {

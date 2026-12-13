@@ -7,7 +7,7 @@ line-length = 100
 preview = true
 explicit-preview-rules = true
 extend-select = ["C90", "PL", "PLR0914", "PLR0916", "PLR1702", "ANN", "RET", "SIM", "PIE", "C4", "PERF", "UP",
-  "ERA001", "FBT", "ARG", "TRY", "S", "PGH"]
+  "ERA001", "FBT", "ARG", "TRY", "S", "PGH", "TID251"]
 ignore = ["PLR0911", "PLR0912", "PLR0917", "PLR2004", "TRY003"]
 
 [lint.mccabe]
@@ -19,3 +19,8 @@ max-statements = 20
 max-locals = 8
 max-bool-expr = 3
 max-nested-blocks = 3
+
+# T009 (L8E-8): the two escapes no comment shows, each with its fix text.
+[lint.flake8-tidy-imports.banned-api]
+"typing.cast".msg = "typing.cast is a cast, like `as`: it hides a wrong type. Fix: check the value at the boundary (isinstance, or a parser that narrows it), or type the source so no cast is needed."
+"typing.no_type_check".msg = "no_type_check turns mypy --strict off for the function. Fix: type the function; an agreed exception is a mypy override in scripts/lint/mypy.ini naming its D-NNN."

@@ -6,9 +6,9 @@ frontend/
 legacy/
 memory/
 mobile/
-plan/
 test_reports/
 tests/
+apps/api/package.json P002
 apps/api/src/app.module.ts P007
 apps/api/src/auth.ts P007
 apps/api/src/commands.ts P005
@@ -28,8 +28,10 @@ apps/api/test/commands.test.ts P005
 apps/api/test/faults.test.ts P005
 apps/api/test/harness.ts P004
 apps/api/test/isolation.test.ts P003
+apps/issuer/package.json P007
 apps/issuer/src/main.ts P007
 apps/shim/server.py P007
+apps/worker/package.json P002
 apps/worker/src/a02.ts P007
 apps/worker/src/main.ts P007
 apps/worker/src/ops.ts P005
@@ -45,29 +47,34 @@ db/sql-helpers.mjs P003
 db/test/accounts.test.mjs P007
 db/test/spine.test.mjs P007
 db/testdb.mjs P003
+packages/contracts/package.json P002
 packages/contracts/scripts/check.mjs P002
 packages/contracts/scripts/check.test.mjs P002
 packages/contracts/scripts/gen.mjs P002
 packages/contracts/scripts/lib.mjs P007
 packages/contracts/src/client.gen.ts P007
 packages/contracts/src/index.ts P002
+packages/fixtures/package.json P002
 packages/fixtures/src/concurrency.ts P005
 packages/fixtures/src/expiry.ts P005
 packages/fixtures/src/faults.ts P005
 packages/fixtures/src/index.ts P005
 packages/fixtures/src/spine.test.ts P005
 packages/fixtures/src/standard.ts P005
+packages/policy/package.json P002
 packages/policy/src/clock.ts P004
 packages/policy/src/config.ts P007
 packages/policy/src/guard.ts P004
 packages/policy/src/index.ts P007
 packages/policy/src/limiter.ts P004
+packages/validators/package.json P002
 packages/validators/src/auth.test.ts P007
 packages/validators/src/auth.ts P007
 packages/validators/src/index.ts P007
 packages/validators/src/latest.test.ts P005
 packages/validators/src/latest.ts P005
 packages/validators/src/validators.test.ts P002
+plan/tools/builders-plan.py none
 scripts/briefing-check.mjs P005
 scripts/budget.py P001-A.GP
 scripts/context-overhead.mjs P003

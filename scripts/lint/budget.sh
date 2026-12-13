@@ -8,17 +8,21 @@ fail() {
   status=1
 }
 words='no[q]a|type:[[:space:]]*[i]gnore|m[y]py:|p[y]right:|r[u]ff:|[f]mt:[[:space:]]*(off|on|skip)'
-words+='|prettier-[i]gnore|jscpd:[i]gnore|lizard [f]orgive|shellcheck[[:space:]]+[d]isable'
-words+='|eslint-[d]isable|eslint-[e]nable|@ts-([i]gnore|[e]xpect-error|[n]ocheck)'
-marker="(#|//|/\\*|\\*)[[:space:]]*($words)"
+words+='|[y]apf:[[:space:]]*(disable|enable)|prettier-[i]gnore|jscpd:[i]gnore|lizard [f]orgive'
+words+='|shellcheck[[:space:]].*[d]isable|eslint-[d]isable|eslint-[e]nable'
+words+='|@ts-([i]gnore|[e]xpect-error|[n]ocheck)'
+# A directive anywhere after a comment sign, in any letter case, with keys before it or not.
+marker="(#|//|/\\*|\\*).*($words)"
 inline="an inline exception, whatever D-number it names (choice 14). Fix: change the code; an"
 inline+=" exception is a per-file entry in scripts/lint/ naming its D-NNN, with its register line."
 for f in "$@"; do
   while IFS=: read -r n _; do
     fail "$f:$n: $inline"
-  done < <(grep -n -E "$marker" "$f")
-  case "$f" in
-  *.sh)
+  done < <(grep -n -i -E "$marker" "$f")
+  name=${f##*/}
+  # lint.mk lists a file with no dot in its name only for its sh or bash shebang.
+  case "$name" in
+  *.sh | *.bash | "${name%%.*}")
     wide=$(awk -v f="$f" 'length > 100 { print f ":" FNR ": " length " columns > 100" }' "$f")
     [[ -z "$wide" ]] || fail "$wide (choice 3). Fix: break the line; shfmt has no width."
     ;;

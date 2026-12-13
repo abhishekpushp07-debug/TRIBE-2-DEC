@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
 # P001-A.LINT 1a (D-200 choices 7-9; spec R4): writes scripts/lint/skip.txt. Folder lines: the
-# top-level folders with lintable files outside scripts, apps, packages and db. File lines: each own
-# file that `make lint` names at the base (git merge-base HEAD tribe) or at a commit given, with the
-# pocket its last commit there names. Usage: bash scripts/lint/skip.sh [COMMIT...]
+# top-level folders with lintable files outside scripts, apps, packages, db and plan (the head's
+# ruling on L8C-21). File lines: each own file, a package.json among them, that `make lint` names at
+# the base (git merge-base HEAD tribe) or at a commit given, with the pocket its last commit there
+# names. Usage: bash scripts/lint/skip.sh [COMMIT...]
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 here=$PWD
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-lintable='\.(ts|mts|cts|js|mjs|cjs|py|sh)$'
+lintable='\.(ts|mts|cts|tsx|js|mjs|cjs|jsx|py|pyi|sh|bash)$|(^|/)package\.json$'
 revs=("$(git merge-base HEAD tribe)" "$@")
 
 folders() {
   git ls-tree -r --name-only "$1" | grep -E "$lintable" |
-    grep -v -E '^(scripts|apps|packages|db)/' | grep / | cut -d/ -f1 | sed 's|$|/|' || true
+    grep -v -E '^(scripts|apps|packages|db|plan)/' | grep / | cut -d/ -f1 | sed 's|$|/|' || true
 }
 
 # The pocket the latest commit naming one names, else the phase the latest commit names.
@@ -27,7 +28,7 @@ pocket() {
 
 # The files of commit $1 that log $2 names (never LINT's own files, which commit $1 lacks).
 failing() {
-  git ls-tree -r --name-only "$1" -- scripts apps packages db | grep -E "$lintable" |
+  git ls-tree -r --name-only "$1" -- scripts apps packages db plan | grep -E "$lintable" |
     while read -r f; do
       re=${f//./\\.}
       if grep -q -E "(^|[[:space:]])$re([:( ]|\\.orig|$)" "$2"; then
@@ -48,12 +49,13 @@ importers() {
       }' "$2" -
 }
 
-# The list that makes `make lint` pass at commit $1: its four folders in a new repository,
-# LINT's files from here; each round adds the files the last run named and their importers.
+# The list that makes `make lint` pass at commit $1: its scripts, apps, packages, db and plan in a
+# new repository, LINT's files from here; each round adds the files the last run named and their
+# importers.
 named() {
   local tree="$work/$1" log="$work/$1.log" list="$work/$1/scripts/lint/skip.txt" top round
   mkdir -p "$tree/scripts/lint"
-  mapfile -t top < <(git ls-tree --name-only "$1" -- scripts apps packages db)
+  mapfile -t top < <(git ls-tree --name-only "$1" -- scripts apps packages db plan)
   git archive "$1" -- "${top[@]}" | tar -x -C "$tree"
   cp lint.mk package.json "$tree/"
   cp -r scripts/lint/. "$tree/scripts/lint/"
