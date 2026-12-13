@@ -1,0 +1,15 @@
+# P001-A.V · Tasks
+
+A doc pocket: no code, so no test, red log or defect list. Level L3 (D-226). Each line carries one tag (D-208,
+`plan/crucial-test.md`).
+
+- [x] T001 [head] Aim, version 1: the restatement with its Hinglish text, what is known (K1 to K17), R1 to R9, five open questions with defaults, and the plan with its page list, entry outline and cost estimate: `specs/P001-A.V/spec.md`, `specs/P001-A.V/plan.md`, `specs/P001-A.V/tasks.md`.
+- [ ] T002 [head-band] Reads, only if Q1 A, kind "documented read with quote" (D-224): run the page list of `specs/P001-A.V/plan.md` exactly as its reads section says, confirming each link, and write the whole output unchanged to `evidence/P001-A.V/sources.txt`, with the commit on its first line; each fact its own grep with its own not-found line; two runs byte-identical. DigitalOcean's and node-postgres's own pages only; no login, account, key or API call.
+- [ ] T003 [head] Answers and the entry: answer R1 to R8 in `specs/P001-A.V/spec.md` from K1 to K17 and `evidence/P001-A.V/sources.txt`, each with its line and label, or "not documented" with the pocket that checks it; check Q1 to Q5's defaults against the facts; write the register entry in the scratch folder as the plan's outline says.
+- [ ] T004 [head] Simplify pass on `specs/P001-A.V/spec.md` and the entry: cut what no requirement needs; keep the line and word counts before and after (measured with `wc`) for the report line.
+- [ ] T005 [overview] Proposals in the scratch folder, not committed: V's section of at most 5 lines, its report line of at most 160 characters and row V for `reports/P001-A.md`; one line for `HANDOFF.md`; the API's cost line under `OWNER-ACTIONS.md:54-56` with its Hinglish text (Q3 A); D-220's three amended lines (Q4 A).
+- [ ] T006 [overview] Review as `specs/P001-A.V/plan.md` says (D-226 L3): one Opus reviewer with both pairs of lenses, typed and graded (Rule 72) in `evidence/P001-A.V/review.md`; the head rules on each finding.
+- [ ] T007 [head] Fix pass: answer each blocker and major once in `evidence/P001-A.V/review.md`, changing the spec or the entry; a fix to `sources.txt` is T002 run again. Minors go to a follow-up pocket. Not needed if there is no blocker or major.
+- [ ] T008 [overview] Fix check, only after a fix pass: one new Opus reviewer on the fix diff, typed in `evidence/P001-A.V/review.md`. A third reader runs only for a new blocker or major (D-213).
+- [ ] T009 [overview] Fold and merge: paste the entry under the next free id (D-228 unless taken) into `plan/02-decision-register.md`, V's section and row V into `reports/P001-A.md`, the line into `HANDOFF.md`, the cost line into `OWNER-ACTIONS.md` (Q3 A) and D-220's lines (Q4 A), and compare each paste with T005's text; run the hygiene block, `node scripts/gate.mjs check`, `node scripts/summaries.mjs stale` and `node scripts/summaries.mjs check`; merge into tribe with `--no-ff`, and check again after the commit.
+- [ ] T010 [overview] After the merge, from the main checkout: `python3 scripts/progress.py mark P001-A.V done`, which updates `plan/progress.csv`; commit. A doc pocket has no `record` run.
