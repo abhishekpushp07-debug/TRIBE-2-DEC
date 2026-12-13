@@ -148,3 +148,6 @@ Policy pages as read at T002; Play's rules can change, and the newer read wins. 
   sale of digital goods, the web only. Default A.
 - **Q3. One double or two?** A: one per capability file (payments, store billing), sharing one table of scripted outcomes; B: one
   double behind both; C: Razorpay only, with Play tested only by license testing. Default A (D-186: one file per capability).
+
+The head's rulings on the aim (13 Dec 2026): Q1 A, Q2 A and Q3 A, the defaults. T003 checks Q2's A against the reads: if
+Google's own pages forbid Play Billing alone for a row, that row's answer wins and the ruling is reopened at the fold.
