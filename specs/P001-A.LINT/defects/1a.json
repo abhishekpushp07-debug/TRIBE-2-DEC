@@ -1,0 +1,369 @@
+{
+ "id": "P001-A.LINT.mut-1a",
+ "test": [
+  "node",
+  "--test",
+  "--test-concurrency=1",
+  "--test-reporter=spec",
+  "scripts/test/lint/numbers.test.mjs",
+  "scripts/test/lint/escapes.test.mjs",
+  "scripts/test/lint/scope.test.mjs",
+  "scripts/test/lint/skip.test.mjs"
+ ],
+ "binds": [
+  "scripts/test/lint/lint-run.mjs"
+ ],
+ "timeout_s": 600,
+ "defects": [
+  {
+   "id": "marker-loses-prettier-ignore",
+   "file": "scripts/lint/budget.sh",
+   "find": "|prettier-[i]gnore",
+   "replace": "",
+   "covers": "K18, R2: the marker grep loses prettier-ignore"
+  },
+  {
+   "id": "marker-loses-fmt-off",
+   "file": "scripts/lint/budget.sh",
+   "find": "|[f]mt:[[:space:]]*(off|on|skip)",
+   "replace": "",
+   "covers": "K18, R2: the marker grep loses fmt: off"
+  },
+  {
+   "id": "marker-loses-jscpd-ignore",
+   "file": "scripts/lint/budget.sh",
+   "find": "|jscpd:[i]gnore",
+   "replace": "",
+   "covers": "K18, R2: the marker grep loses jscpd:ignore"
+  },
+  {
+   "id": "marker-loses-lizard-forgive",
+   "file": "scripts/lint/budget.sh",
+   "find": "|lizard [f]orgive",
+   "replace": "",
+   "covers": "K18, R2: the marker grep loses lizard forgive"
+  },
+  {
+   "id": "marker-accepts-d-number",
+   "file": "scripts/lint/budget.sh",
+   "find": "done < <(grep -n -E \"$marker\" \"$f\")",
+   "replace": "done < <(grep -n -E \"$marker\" \"$f\" | grep -v -E 'D-[0-9]+')",
+   "covers": "K18, R2: the marker grep accepts a marker that names a D-number (the draft's budget.sh)"
+  },
+  {
+   "id": "no-inline-config-dropped",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "  { linterOptions: { noInlineConfig: true } },\n",
+   "replace": "",
+   "covers": "K18, R2: noInlineConfig is dropped, so an eslint-disable comment works"
+  },
+  {
+   "id": "ban-ts-comment-allows-description",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "{ \"ts-expect-error\": true,",
+   "replace": "{ \"ts-expect-error\": \"allow-with-description\",",
+   "covers": "K18, R2: ban-ts-comment allows a described @ts-expect-error"
+  },
+  {
+   "id": "suppressions-file-honoured",
+   "file": "lint.mk",
+   "find": " --suppressions-location .lint/no-suppressions.json",
+   "replace": "",
+   "covers": "K18, R2: ESLint reads an eslint-suppressions.json"
+  },
+  {
+   "id": "suppressions-file-passes",
+   "file": "lint.mk",
+   "find": "for f in $$(git ls-files '*eslint-suppressions.json'); do rc=1;",
+   "replace": "for f in $$(git ls-files '*eslint-suppressions.json'); do",
+   "covers": "K18, R2: a tracked eslint-suppressions.json is named but does not fail"
+  },
+  {
+   "id": "ruff-by-discovery",
+   "file": "lint.mk",
+   "find": "$(VENV)/ruff check --no-cache --ignore-noqa --config $(L)/ruff.toml",
+   "replace": "$(VENV)/ruff check --no-cache --ignore-noqa",
+   "covers": "K18, R2: Ruff runs by discovery, so a stray sub/ruff.toml with ignore ALL counts"
+  },
+  {
+   "id": "prettier-reads-stray-ignore",
+   "file": "lint.mk",
+   "find": " --ignore-path $(L)/prettierignore",
+   "replace": "",
+   "covers": "K18, R2: prettier loses --ignore-path, so a stray .prettierignore counts"
+  },
+  {
+   "id": "shfmt-reads-editorconfig",
+   "file": "lint.mk",
+   "find": "$(VENV)/shfmt -d -i 2",
+   "replace": "$(VENV)/shfmt -d",
+   "covers": "R2: shfmt gets no flags, so it reads a stray .editorconfig"
+  },
+  {
+   "id": "eslint-from-path",
+   "file": "lint.mk",
+   "find": "$(BIN)/eslint -c",
+   "replace": "eslint -c",
+   "covers": "R3: ESLint runs from PATH, not node_modules/.bin"
+  },
+  {
+   "id": "jscpd-from-npx",
+   "file": "lint.mk",
+   "find": "$(BIN)/jscpd -c",
+   "replace": "npx jscpd -c",
+   "covers": "R3: jscpd runs through npx"
+  },
+  {
+   "id": "shellcheck-from-path",
+   "file": "lint.mk",
+   "find": "$(VENV)/shellcheck --rcfile",
+   "replace": "shellcheck --rcfile",
+   "covers": "R3: ShellCheck runs from PATH, not the venv"
+  },
+  {
+   "id": "complexity-9",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "complexity: [\"error\", { max: 8, variant: \"modified\" }]",
+   "replace": "complexity: [\"error\", { max: 9, variant: \"modified\" }]",
+   "covers": "R1: complexity 8 becomes 9"
+  },
+  {
+   "id": "max-depth-4",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "\"max-depth\": [\"error\", 3]",
+   "replace": "\"max-depth\": [\"error\", 4]",
+   "covers": "R1: max-depth 3 becomes 4"
+  },
+  {
+   "id": "max-lines-per-function-41",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "\"max-lines-per-function\": [\"error\", { max: 40,",
+   "replace": "\"max-lines-per-function\": [\"error\", { max: 41,",
+   "covers": "R1: max-lines-per-function 40 becomes 41"
+  },
+  {
+   "id": "max-lines-251",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "\"max-lines\": [\"error\", { max: 250,",
+   "replace": "\"max-lines\": [\"error\", { max: 251,",
+   "covers": "R1: max-lines 250 becomes 251"
+  },
+  {
+   "id": "max-params-4",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "\"@typescript-eslint/max-params\": [\"error\", { max: 3 }]",
+   "replace": "\"@typescript-eslint/max-params\": [\"error\", { max: 4 }]",
+   "covers": "R1: max-params 3 becomes 4"
+  },
+  {
+   "id": "max-nested-callbacks-4",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "\"max-nested-callbacks\": [\"error\", 3]",
+   "replace": "\"max-nested-callbacks\": [\"error\", 4]",
+   "covers": "R1: max-nested-callbacks 3 becomes 4"
+  },
+  {
+   "id": "expression-complexity-3",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "\"sonarjs/expression-complexity\": [\"error\", { max: 2 }]",
+   "replace": "\"sonarjs/expression-complexity\": [\"error\", { max: 3 }]",
+   "covers": "R1: sonarjs/expression-complexity 2 becomes 3"
+  },
+  {
+   "id": "max-dependencies-9",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "\"import-x/max-dependencies\": [\"error\", { max: 8,",
+   "replace": "\"import-x/max-dependencies\": [\"error\", { max: 9,",
+   "covers": "R1: import-x/max-dependencies 8 becomes 9"
+  },
+  {
+   "id": "fnlen-test-override",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "  {\n    files: [\"**/*.{js,mjs,cjs}\"],",
+   "replace": "  { files: [\"**/*.test.*\"], rules: { \"max-lines-per-function\": [\"error\", { max: 80 }] } },\n  {\n    files: [\"**/*.{js,mjs,cjs}\"],",
+   "covers": "R1 (choices 2, 15): max-lines-per-function gets a test override"
+  },
+  {
+   "id": "max-statements-on",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "  no-nested-ternary ",
+   "replace": "  max-statements no-nested-ternary ",
+   "covers": "R1: a dropped rule, max-statements, comes back on"
+  },
+  {
+   "id": "c901-9",
+   "file": "scripts/lint/ruff.toml",
+   "find": "max-complexity = 8",
+   "replace": "max-complexity = 9",
+   "covers": "R1: C901 8 becomes 9"
+  },
+  {
+   "id": "max-args-4",
+   "file": "scripts/lint/ruff.toml",
+   "find": "max-args = 3",
+   "replace": "max-args = 4",
+   "covers": "R1: max-args 3 becomes 4"
+  },
+  {
+   "id": "max-statements-21",
+   "file": "scripts/lint/ruff.toml",
+   "find": "max-statements = 20",
+   "replace": "max-statements = 21",
+   "covers": "R1: PLR0915 20 becomes 21"
+  },
+  {
+   "id": "max-locals-9",
+   "file": "scripts/lint/ruff.toml",
+   "find": "max-locals = 8",
+   "replace": "max-locals = 9",
+   "covers": "R1: max-locals 8 becomes 9"
+  },
+  {
+   "id": "max-bool-expr-4",
+   "file": "scripts/lint/ruff.toml",
+   "find": "max-bool-expr = 3",
+   "replace": "max-bool-expr = 4",
+   "covers": "R1: PLR0916 3 becomes 4"
+  },
+  {
+   "id": "max-nested-blocks-4",
+   "file": "scripts/lint/ruff.toml",
+   "find": "max-nested-blocks = 3",
+   "replace": "max-nested-blocks = 4",
+   "covers": "R1: PLR1702 3 becomes 4"
+  },
+  {
+   "id": "plr0911-on",
+   "file": "scripts/lint/ruff.toml",
+   "find": "ignore = [\"PLR0911\", ",
+   "replace": "ignore = [",
+   "covers": "R1: a dropped rule, PLR0911, comes back on"
+  },
+  {
+   "id": "ruff-width-101",
+   "file": "scripts/lint/ruff.toml",
+   "find": "line-length = 100",
+   "replace": "line-length = 101",
+   "covers": "R1: ruff format's width 100 becomes 101"
+  },
+  {
+   "id": "prettier-width-101",
+   "file": "scripts/lint/prettier.json",
+   "find": "{ \"printWidth\": 100 }",
+   "replace": "{ \"printWidth\": 101 }",
+   "covers": "R1: prettier's printWidth 100 becomes 101"
+  },
+  {
+   "id": "shell-width-101",
+   "file": "scripts/lint/budget.sh",
+   "find": "'length > 100 {",
+   "replace": "'length > 101 {",
+   "covers": "R1: budget.sh's shell width 100 becomes 101"
+  },
+  {
+   "id": "python-cap-251",
+   "file": "scripts/lint/budget.sh",
+   "find": "cap=250 why=\"D-200\"",
+   "replace": "cap=251 why=\"D-200\"",
+   "covers": "R1: budget.sh's Python file cap 250 becomes 251"
+  },
+  {
+   "id": "progress-cap-421",
+   "file": "scripts/lint/budget.sh",
+   "find": "cap=420 why=",
+   "replace": "cap=421 why=",
+   "covers": "R1: scripts/progress.py's cap 420 becomes 421"
+  },
+  {
+   "id": "jscpd-tokens-51",
+   "file": "scripts/lint/jscpd.json",
+   "find": "\"minTokens\": 50,",
+   "replace": "\"minTokens\": 51,",
+   "covers": "R1: jscpd -k 50 becomes 51"
+  },
+  {
+   "id": "jscpd-lines-5",
+   "file": "scripts/lint/jscpd.json",
+   "find": "\"minLines\": 4,",
+   "replace": "\"minLines\": 5,",
+   "covers": "R1: jscpd -l 4 becomes 5"
+  },
+  {
+   "id": "tsc-skipped-when-missing",
+   "file": "lint.mk",
+   "find": "$(BIN)/tsc -p .lint/tsconfig.json --pretty false || rc=1;",
+   "replace": "if [[ -x $(BIN)/tsc ]]; then $(BIN)/tsc -p .lint/tsconfig.json --pretty false || rc=1; fi;",
+   "covers": "K18, R3: the tsc step passes when tsc cannot run"
+  },
+  {
+   "id": "tsc-status-ignored",
+   "file": "lint.mk",
+   "find": "--pretty false || rc=1;",
+   "replace": "--pretty false || true;",
+   "covers": "R3: tsc's exit status does not decide"
+  },
+  {
+   "id": "tsc-output-filtered",
+   "file": "lint.mk",
+   "find": "$(BIN)/tsc -p .lint/tsconfig.json --pretty false ||",
+   "replace": "$(BIN)/tsc -p .lint/tsconfig.json --pretty false | grep -v -E '^node_modules/' ||",
+   "covers": "R3: tsc's output is filtered, and the filter's status decides"
+  },
+  {
+   "id": "tsc-hand-kept-include",
+   "file": "lint.mk",
+   "find": "\"files\":['; printf '\"../%s\",' $(OWN_TS_JS) | sed 's/,$$//'; \\",
+   "replace": "\"include\":[\"../scripts/**/*\"'; \\",
+   "covers": "R3: the tsc project has a hand-kept include instead of the own list"
+  },
+  {
+   "id": "own-list-built-twice",
+   "file": "lint.mk",
+   "find": "--suppressions-location .lint/no-suppressions.json $(OWN_TS_JS) || rc=1;",
+   "replace": "--suppressions-location .lint/no-suppressions.json $$(git ls-files -- '*.ts' '*.mjs') || rc=1;",
+   "covers": "R3 (M4): ESLint builds its own file list, so skip.txt and the planted folder do not count"
+  },
+  {
+   "id": "skip-line-as-regex",
+   "file": "lint.mk",
+   "find": "if ($$0 == p ||",
+   "replace": "if ($$0 ~ p ||",
+   "covers": "R4: a skip.txt line is read as a pattern, so a glob or a folder line hides a whole folder"
+  },
+  {
+   "id": "skip-line-as-prefix",
+   "file": "lint.mk",
+   "find": "(p ~ /\\/$$/ && index($$0, p) == 1)",
+   "replace": "index($$0, p) == 1",
+   "covers": "R4: any skip.txt line is a prefix, so a folder named without its slash hides the folder"
+  },
+  {
+   "id": "skip-folder-unanchored",
+   "file": "lint.mk",
+   "find": "index($$0, p) == 1)",
+   "replace": "index($$0, p) > 0)",
+   "covers": "R4: a folder line hides the same folder name deeper down"
+  },
+  {
+   "id": "new-mjs-not-listed",
+   "file": "lint.mk",
+   "find": "-- '*.js' '*.mjs' '*.cjs')",
+   "replace": "-- '*.js' '*.cjs')",
+   "covers": "R4 (choice 6): an added own .mjs passes"
+  },
+  {
+   "id": "new-js-passes",
+   "file": "lint.mk",
+   "find": "for f in $(NEW_JS); do rc=1;",
+   "replace": "for f in $(NEW_JS); do",
+   "covers": "R4 (choice 6): an added own .js is named but does not fail"
+  },
+  {
+   "id": "new-js-base-ignored",
+   "file": "lint.mk",
+   "find": "--diff-filter=A $(BASE) --",
+   "replace": "--diff-filter=A HEAD --",
+   "covers": "R4 (choice 6): new files are counted since HEAD, not BASE, so a committed .mjs passes"
+  }
+ ]
+}

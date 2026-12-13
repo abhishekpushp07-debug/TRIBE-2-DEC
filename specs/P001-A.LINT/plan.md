@@ -161,3 +161,49 @@ Kept, because:
   lines.
 - skip.sh's rounds and its `importers` step: L4's test and the real list need both (tsc fails a file through what it imports).
 - the JS-only block and `local/no-jsdoc-cast`: own `.mjs` files remain until choice 6's end.
+
+Defects list `specs/P001-A.LINT/defects/1a.json`: 50 defects at this code, from the outline's 1a items, run once into
+`evidence/P001-A.LINT.mut-1a/` (50 planted, 50 caught, 0 survived). By group: K18's escapes 9; the stray configs 3 (Ruff by
+discovery, prettier without `--ignore-path`, shfmt with no flags); a tool from PATH or npx 3; a number drifts 24 (R1's 14
+lint numbers each one looser, prettier's and ruff format's widths, the shell width, the two Python caps, jscpd's `-k` and
+`-l`, a test override of `max-lines-per-function`, and `max-statements` and PLR0911 back on); fail-open 5 (tsc skipped when
+missing, its status ignored, its output filtered, a hand-kept include, ESLint's own file list); the list 6 (a skip line read
+as a regex, as a prefix, a folder line unanchored; an added `.mjs` not listed, an added JS file named but passing, new files
+counted from HEAD). Its command names the four test files: Node 24.22.3 reads `node --test scripts/test/lint/` as a module
+path and fails.
+
+A trial first planted each defect alone against the test file meant to catch it; 14 survived, each because a second defence
+still failed the planted file or no case sat at the number's edge. Each got a test first, recorded red with its defect planted
+by hand (`evidence/redlogs/P001-A.LINT.r1` to `.r7`), then joined the list:
+- the marker grep losing lizard forgive or jscpd:ignore, or passing a marker that names a D-number: L2's cases still failed on
+  ruff's C901, on `--ignore-noqa` and noInlineConfig, and on tsc's `noUncheckedIndexedAccess` errors in the jscpd pair
+  (jscpd 5.4.3 does honour the markers); now budget.sh must name each of choice 14's 16 markers alone in a clean file (r1).
+- `ban-ts-comment` allowing a described directive: the marker grep still failed the case; now ESLint alone must (r2).
+- a tracked `eslint-suppressions.json` named but passing: ESLint still failed `c.ts`; now the file alone must fail (r3).
+- a test override of `max-lines-per-function`: no test file had a long function; the 40 and 41 cases now run as `.test.ts`
+  too (r4).
+- prettier's and ruff format's widths at 101: the planted wide lines had 111 to 122 columns; now 100 passes and 101 fails
+  (r5).
+- jscpd at `-k 51` or `-l 5`: no case sat at the edge; now its smallest reported clone fails (measured: jscpd 5.4.3 reports a
+  clone of T tokens at `-k` T - 1 and below), and one a token or a line short passes (r6).
+- a skip line read as a regex or a prefix, or a folder line unanchored: no case had a line that is not exact; now
+  `scripts/zz`, `scripts/zz/*.ts` and `zz/` hide nothing (r7).
+
+Named, not planted:
+- `sonarjs/cognitive-complexity` back on (a gap, accepted): at its default, 15, it fires on no planted case (measured), and no
+  case is known that reaches 15 while passing complexity 8 and max-depth 3. `max-statements` and PLR0911 stand for "a dropped
+  rule comes back on".
+- PLR0912 and PLR0917 back on (a gap, accepted): no planted Python case reaches their defaults (12 branches, 5 positional
+  arguments); 1c's `rules.md` gives each rule's planted case.
+- "the preflight passes a missing or unpinned tool": 1a has no preflight (R5, 1b). A missing tool fails where it is called,
+  planted as `tsc-skipped-when-missing`; `lint-tools`' install has no 1a test (L5 covers it), so its defects are for 1b.
+- "a file under a listed folder passes": in 1a a folder line hides its folder by choice 7; the rule that fails a new file
+  there is 1b's (L4's todo test). 1a's folder matching is planted (`skip-folder-unanchored`).
+
+For 1b/1c, left out of this list:
+- 1b: `.githooks/pre-merge-commit` missing or exiting 0; `make lint-tools` leaving `core.hooksPath` unset; the preflight
+  passing a missing or unpinned tool; `lint-tools` installing unpinned (`npm install`, pip without `--require-hashes`) or
+  following the `node_modules` link and deleting its target; skip.txt growing after BASE has `.githooks/`; a file added
+  under a listed folder passing; the register tie ignoring `lint.mk` or `package.json`; the switch check missing
+  `continue-on-error`.
+- 1c: `make size` counting raw lines; `#lizard forgive` honoured by lizard.
