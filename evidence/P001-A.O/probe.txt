@@ -1,0 +1,282 @@
+P001-A.O probe, tool commit 3406694: git show 3406694:evidence/P001-A.O/probe.mjs
+$ git rev-parse --short HEAD
+3406694
+$ git status --porcelain -- evidence/P001-A.O/probe.mjs
+(clean)
+$ git show HEAD:evidence/P001-A.O/probe.mjs | cmp - evidence/P001-A.O/probe.mjs
+same
+
+## Header
+$ date -u +%Y-%m-%dT%H:%M:%SZ
+2026-12-13T12:39:25Z
+$ nproc
+4
+$ cat /proc/loadavg
+0.92 1.54 1.76 1/191 1882
+$ node --version
+v24.22.3
+$ /usr/local/go/bin/go version
+go version go1.24.7 linux/amd64
+$ stat -c '%n %y' /usr/local /root/go /root/.cache/go-build
+/usr/local 1980-01-02 00:00:00.000000000 +0000
+stat: cannot statx '/root/go': No such file or directory
+stat: cannot statx '/root/.cache/go-build': No such file or directory
+
+## Reachability (ruling O3; HTTP code only)
+$ curl -s -o /dev/null -w '%{http_code}' --max-time 30 https://proxy.golang.org/github.com/livekit/livekit-server/@v/v1.14.0.info
+HTTP 200
+$ curl -s -o /dev/null -w '%{http_code}' --max-time 30 https://proxy.golang.org/golang.org/toolchain/@v/v0.0.1-go1.26.9.linux-amd64.info
+HTTP 200
+$ curl -s -o /dev/null -w '%{http_code}' --max-time 30 https://sum.golang.org/lookup/github.com/livekit/livekit-server@v1.14.0
+HTTP 200
+
+## R1 the server from a verified source (route B, ruling O1)
+$ # the Go child's environment: GOENV off; GOPATH <scratch>/o-work/gopath; GOMODCACHE <scratch>/o-work/gopath/pkg/mod; GOCACHE <scratch>/o-work/gocache; HOME <scratch>/o-work/home;
+$ #   GOTOOLCHAIN go1.26.9; GOPROXY https://proxy.golang.org (the only source); removed: GOFLAGS GONOSUMDB GONOPROXY GOPRIVATE GOINSECURE GOSUMDB (set before: none)
+$ go version
+go version go1.26.9 linux/amd64
+$ go env GOROOT
+<scratch>/o-work/gopath/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.9.linux-amd64
+$ go mod download -json github.com/livekit/livekit-server@v1.14.0
+Path: github.com/livekit/livekit-server
+Version: v1.14.0
+Sum: h1:FlFHve58hdEIcQ/UHiPH3sXcXMAr0N/BzILbmezc4cU=
+GoModSum: h1:sg5VBFhsyKBpEj9Iw1fvwAq/WOJMrSkPCHW25qI/xzc=
+Dir: <scratch>/o-work/gopath/pkg/mod/github.com/livekit/livekit-server@v1.14.0
+$ curl -s --max-time 30 https://sum.golang.org/lookup/github.com/livekit/livekit-server@v1.14.0
+github.com/livekit/livekit-server v1.14.0 h1:FlFHve58hdEIcQ/UHiPH3sXcXMAr0N/BzILbmezc4cU=
+github.com/livekit/livekit-server v1.14.0/go.mod h1:sg5VBFhsyKBpEj9Iw1fvwAq/WOJMrSkPCHW25qI/xzc=
+Sum equal, GoModSum equal (before the build) [measured]
+$ cp -R <scratch>/o-work/gopath/pkg/mod/github.com/livekit/livekit-server@v1.14.0 <scratch>/o-work/src
+$ chmod -R u+w <scratch>/o-work/src
+$ go build -trimpath -o <scratch>/o-work/bin/livekit-server ./cmd/server
+exit 0, 83.4 s
+$ go mod verify
+all modules verified
+$ sha256sum <scratch>/o-work/bin/livekit-server
+fac6fcf88886774115f5ecd3f57083c065b488e8f40c802a7b9305fc75469993  <scratch>/o-work/bin/livekit-server
+$ <scratch>/o-work/bin/livekit-server --version
+livekit-server version 1.14.0
+$ <scratch>/o-work/bin/livekit-server --help | grep -E -- '--(dev|bind|node-ip)'
+   --bind string [ --bind string ]  IP address to listen on, use flag multiple times to specify multiple addresses
+   --node-ip string                 IP address of the current node, used to advertise to clients. Automatically determined by default [$NODE_IP]
+   --dev                            sets log-level to debug, console formatter, and /debug/pprof. insecure for production
+$ stat -c '%n %y' /usr/local /root/go /root/.cache/go-build
+/usr/local 1980-01-02 00:00:00.000000000 +0000
+stat: cannot statx '/root/go': No such file or directory
+stat: cannot statx '/root/.cache/go-build': No such file or directory
+R1: pass [measured] v1.14.0 built from the proxy, sums equal to sum.golang.org, modules verified, sha256 fac6fcf88886774115f5ecd3f57083c065b488e8f40c802a7b9305fc75469993
+
+## R3 install (livekit-server-sdk and @livekit/rtc-node)
+$ npm install --save-exact --no-audit --no-fund --loglevel=error livekit-server-sdk@2.20.2 @livekit/rtc-node@1.2.4
+exit 0, 2.3 s
+$ npm ls --all --json   (cut to name and version)
+@livekit/rtc-node@1.2.4
+  @datastructures-js/deque@1.0.8
+  @livekit/mutex@1.1.1
+  @livekit/rtc-ffi-bindings@0.18.0
+    @bufbuild/protobuf@1.10.1
+    @livekit/rtc-ffi-bindings-darwin-arm64@undefined
+    @livekit/rtc-ffi-bindings-darwin-x64@undefined
+    @livekit/rtc-ffi-bindings-linux-arm64-gnu@undefined
+    @livekit/rtc-ffi-bindings-linux-x64-gnu@0.18.0
+    @livekit/rtc-ffi-bindings-win32-x64-msvc@undefined
+  @livekit/typed-emitter@3.0.0
+  pino-pretty@13.2.0
+    colorette@2.0.20
+    dateformat@4.6.3
+    fast-copy@4.3.4
+    fast-safe-stringify@2.1.1
+    help-me@5.0.0
+    joycon@3.1.1
+    minimist@1.2.8
+    on-exit-leak-free@2.1.2
+    pino-abstract-transport@3.0.0
+      split2@4.2.0
+    pump@3.0.4
+      end-of-stream@1.4.5
+        once@1.4.0
+      once@1.4.0
+        wrappy@1.0.2
+    secure-json-parse@4.1.1
+    sonic-boom@5.0.2
+      atomic-sleep@1.0.0
+    strip-json-comments@5.1.0
+  pino@9.14.0
+    @pinojs/redact@0.4.0
+    atomic-sleep@1.0.0
+    on-exit-leak-free@2.1.2
+    pino-abstract-transport@2.0.0
+      split2@4.2.0
+    pino-std-serializers@7.1.0
+    process-warning@5.1.1
+    quick-format-unescaped@4.0.4
+    real-require@0.2.0
+    safe-stable-stringify@2.5.0
+    sonic-boom@4.2.1
+      atomic-sleep@1.0.0
+    thread-stream@3.2.0
+      real-require@0.2.0
+livekit-server-sdk@2.20.2
+  @bufbuild/protobuf@1.10.1
+  @livekit/protocol@1.56.0
+    @bufbuild/protobuf@1.10.1
+  jose@5.10.0
+$ # integrity from <scratch>/o-work/node/package-lock.json, beside sources.txt (read 7)
+livekit-server-sdk@2.20.2 sha512-kknRU5x0UZioSeMImKPba0yej53yYUH71QOisIJkLdLEOORamAtRhdaTV/z9cdO8FexmaMYwOxFr2VtPf19tAg== (same as sources.txt) [measured]
+@livekit/rtc-node@1.2.4 sha512-ZbiajLstDz6nz2h1baaqqFAvfc58T37tto8CnmjQtXU1xRcFmtqKRkLe+4KbXDQ/L7vY4nwpheTSIanyuo3bCQ== (same as sources.txt) [measured]
+@livekit/rtc-ffi-bindings-linux-x64-gnu@0.18.0 sha512-nNW1uTKhscU0bMQwmaw5igOeqPeKKYrFo02riHG2782pEBAJcfVR1z2YR1qHPq6PTUCigramP/iArSmr3NMiXg== (same as sources.txt) [measured]
+
+## R2 the dev server on loopback
+$ # port guards before the start: TCP <loopback>:7880 and :7881 must refuse; UDP <loopback>:7882 must bind and release (R2)
+7880/tcp refused, 7881/tcp refused, 7882/udp bound and released
+$ sha256sum <scratch>/o-work/bin/livekit-server
+fac6fcf88886774115f5ecd3f57083c065b488e8f40c802a7b9305fc75469993  <scratch>/o-work/bin/livekit-server
+$ <scratch>/o-work/bin/livekit-server --dev --bind <loopback> --node-ip <loopback> > <scratch>/o-work/server.log 2>&1 &
+PID 7771
+$ # GET http://<loopback>:7880/ every 50 ms for up to 10 s
+200 after 58 ms
+$ # sockets of PID 7771, from /proc/7771/fd and /proc/net/{tcp,tcp6,udp,udp6} (ss is not installed); no /proc/net/tcp6 or udp6 here, so IPv4 only
+tcp	LISTEN	<any>:7881	<any>:0
+tcp	LISTEN	<loopback>:7880	<any>:0
+udp	UNCONN	<ipv4>:7882	<any>:0
+R2 start: pass [measured] GET / 200; the 7880 listener is owned by PID 7771
+
+## R3 tokens (TTL 60 s; decoded; the signed string is never printed)
+$ # sub-A: new AccessToken(<dev-key>, <dev-secret>, { identity: 'sub-A', ttl: 60 }).addGrant({"roomJoin":true,"room":"o-room-a","canSubscribe":true,"canPublish":false,"canPublishData":false}).toJwt(), decoded
+header {"alg":"HS256"}
+payload {"video":{"roomJoin":true,"room":"o-room-a","canSubscribe":true,"canPublish":false,"canPublishData":false},"iss":"<dev-key>","exp":1797165719,"nbf":1797165659,"sub":"sub-A"}
+sub-A: grants equal field by field (roomJoin, room, canSubscribe, canPublish, canPublishData); exp - the mint second = 60.0 s (TTL 60) [measured]
+$ # sub-A-min: new AccessToken(<dev-key>, <dev-secret>, { identity: 'sub-A-min', ttl: 60 }).addGrant({"roomJoin":true,"room":"o-room-a","canSubscribe":true,"canPublish":false}).toJwt(), decoded
+header {"alg":"HS256"}
+payload {"video":{"roomJoin":true,"room":"o-room-a","canSubscribe":true,"canPublish":false},"iss":"<dev-key>","exp":1797165719,"nbf":1797165659,"sub":"sub-A-min"}
+sub-A-min: grants equal field by field (roomJoin, room, canSubscribe, canPublish); exp - the mint second = 60.0 s (TTL 60) [measured]
+$ # pub-A: new AccessToken(<dev-key>, <dev-secret>, { identity: 'pub-A', ttl: 60 }).addGrant({"roomJoin":true,"room":"o-room-a","canPublish":true}).toJwt(), decoded
+header {"alg":"HS256"}
+payload {"video":{"roomJoin":true,"room":"o-room-a","canPublish":true},"iss":"<dev-key>","exp":1797165719,"nbf":1797165659,"sub":"pub-A"}
+pub-A: grants equal field by field (roomJoin, room, canPublish); exp - the mint second = 60.0 s (TTL 60) [measured]
+$ # sub-B: new AccessToken(<dev-key>, <dev-secret>, { identity: 'sub-B', ttl: 60 }).addGrant({"roomJoin":true,"room":"o-room-b","canSubscribe":true,"canPublish":false,"canPublishData":false}).toJwt(), decoded
+header {"alg":"HS256"}
+payload {"video":{"roomJoin":true,"room":"o-room-b","canSubscribe":true,"canPublish":false,"canPublishData":false},"iss":"<dev-key>","exp":1797165719,"nbf":1797165659,"sub":"sub-B"}
+sub-B: grants equal field by field (roomJoin, room, canSubscribe, canPublish, canPublishData); exp - the mint second = 60.0 s (TTL 60) [measured]
+R3: pass [measured] four tokens decoded; grants and TTL as asked
+
+## R4 subscribe works
+$ # rtc-node's logger set to info (it logs at debug unless NODE_ENV is production, dist/log.cjs)
+$ # pub-A joined and publishes the tone; sub-A joins and counts frames for 10 s
+track-subscribed: 1 event(s), the publisher's track named; frames in 10 s: 999
+R4: pass [measured] 999 frames
+$ # the transport R4 used: the server log's selected candidate pair, else the PID's sockets
+selected ICE candidate pair changed: udp [measured, from the server log]
+
+## R5 publish refused
+$ # sub-A: localParticipant.publishTrack(its own synthetic audio track), 10 s at most
+rejected: room error engine: internal error: track o-sub-tone rejected by the server: NOT_ALLOWED: 
+$ # RoomServiceClient.listParticipants('o-room-a') with the dev key
+pub-A: 1 published track(s)
+sub-A: 0 published track(s)
+the publisher's room shows 0 track(s) from sub-A; sub-A connected: true; its frames 1002 -> 1203 in 2 s after the refusal
+R5 publish: pass [measured] the call rejected
+sub-A-min join: accepted
+$ # sub-A: publishData x5
+completed
+$ # sub-A-min: publishData x5
+completed
+$ # pub-A: publishData x5
+completed
+the publisher received 0 from sub-A and 0 from sub-A-min; sub-A received 5 from pub-A (the control)
+R5 data: pass [measured] subscribers send nothing through; the control arrives
+
+## R6 another room's token
+sub-B join: accepted (151 ms); read after 2 s
+$ # RoomServiceClient.listParticipants('o-room-a') with the dev key
+pub-A: 1 published track(s)
+sub-A: 0 published track(s)
+sub-A-min: 0 published track(s)
+$ # RoomServiceClient.listParticipants('o-room-b') with the dev key
+sub-B: 0 published track(s)
+R6 room: pass [measured] another room's token cannot reach room A: sub-B not in o-room-a, is in o-room-b
+$ # a token with roomJoin and no room
+rejected: engine: signal failure: client error: 400 Bad Request - no room name
+$ # a token signed with another key
+rejected: engine: signal failure: client error: 401 Unauthorized - invalid authorization token: token signature is invalid: signature is invalid
+R6 refusals: pass [measured] both refused at join
+
+## R7 expiry and leeway (10 runs, TTL 2 s, runs 5 s apart; seconds after exp; leeway = the first refusal)
+run	last_accepted_s	its_join_ms	first_refused_s	its_join_ms	leeway_s
+1	59.00	370	60.00	212	60.0
+2	59.00	210	60.00	135	60.0
+3	59.00	653	60.00	194	60.0
+4	59.00	240	60.00	133	60.0
+5	59.00	633	60.00	63	60.0
+6	59.00	207	60.00	195	60.0
+7	59.00	213	60.00	50	60.0
+8	59.00	211	60.00	40	60.0
+9	59.00	105	60.00	41	60.0
+10	59.00	108	60.00	29	60.0
+leeway median 60.0 s, minimum 60.0 s, maximum 60.0 s; resolution 1 s plus a join (longest refused join 212 ms)
+the first refusal's error text: rejected: engine: signal failure: client error: 401 Unauthorized - invalid authorization token: token has invalid claims: token is expired
+$ grep -A1 -E "^\$ (zsrc .*verifier|qn 'leeway (comment|constant|applied)')" evidence/P001-A.O/sources.txt
+$ zsrc https://proxy.golang.org/github.com/livekit/protocol/@v/v1.56.1-0.20261208141146-21c02abf2b6c.zip github.com/livekit/protocol@v1.56.1-0.20261208141146-21c02abf2b6c/auth/verifier.go
+$ qn 'JWT import' '"github.com/golang-jwt/jwt/v5"'
+$ qn 'leeway comment' 'DefaultLeeway'
+25:// matches go-jose's previous DefaultLeeway for validation tolerance.
+$ qn 'leeway constant' 'const tokenLeeway'
+26:const tokenLeeway = time.Minute
+$ qn 'leeway applied' 'jwt.WithLeeway\('
+143:		jwt.WithLeeway(tokenLeeway),
+documented leeway 60 s (read 6, the protocol module's auth/verifier.go) beside measured median 60.0 s: no mismatch within the resolution
+R7: pass [measured] 10 of 10 runs with a refusal
+
+## R8 expiry during a session (sub-A-shaped, identity sub-A-r8, TTL 10 s)
+token events rtc-node exposes: tokenRefreshed
+$ # stays joined until exp + 60.0 s + 30 s
+event tokenRefreshed: the new token's exp is 590 s after the first exp (read from Room.token, an internal getter; the token is not printed) [measured]
+$ # RoomServiceClient.listParticipants('o-room-a') with the dev key
+pub-A: 1 published track(s)
+sub-A-min: 0 published track(s)
+sub-A-r8: 0 published track(s)
+sub-A: 0 published track(s)
+at the end: listed true; frames 9475 -> 9976 in the last 5 s
+[documented] Expiration time only impacts the initial connection, and not subsequent reconnects
+[documented] LiveKit server proactively issues refreshed tokens to connected clients, ensuring they can reconnect if disconnected
+[documented] Refreshed tokens expire after 10 minutes or the remaining lifetime of the original token, whichever is longer
+R8: pass [measured] stays joined past exp, as the docs say
+
+## End (R10)
+$ # RoomServiceClient.listParticipants('o-room-a') with the dev key
+pub-A: 1 published track(s)
+sub-A-min: 0 published track(s)
+sub-A-r8: 0 published track(s)
+sub-A: 0 published track(s)
+R6 at the end: pass [measured] sub-B never in o-room-a
+$ # disconnect and dispose every room (5)
+$ kill -TERM 7771   (SIGKILL after 5 s)
+exit code 0, signal null
+$ ps -p 7771 -o pid=,comm=
+gone
+$ ps --ppid 1860 -o pid=,comm=
+no child of the tool alive
+$ # port guards after the stop: TCP <loopback>:7880 and :7881 must refuse; UDP <loopback>:7882 must bind and release (R2)
+7880/tcp refused, 7881/tcp refused, 7882/udp bound and released
+$ grep -ciE 'permission|denied|refus|unauthori[sz]ed|not allowed|forbidden|expired' <scratch>/o-work/server.log   (then cut to the message field, counted)
+10341
+4537	sent signal response
+625	sending initial response
+3289	sending participant update
+623	resolved track
+623	sending subscription permission update
+623	sending signal response
+1	no permission to publish track
+20	error handling request
+$ stat -c '%n %y' /usr/local /root/go /root/.cache/go-build
+/usr/local 1980-01-02 00:00:00.000000000 +0000
+stat: cannot statx '/root/go': No such file or directory
+stat: cannot statx '/root/.cache/go-build': No such file or directory
+$ du -sh <scratch>/o-work
+1.8G	<scratch>/o-work
+$ cat /proc/loadavg
+0.27 1.48 1.79 1/184 3510
+R1 folders: pass [measured] /usr/local, /root/go, /root/.cache/go-build as before
+R10 end: pass [measured] server PID gone, no child alive, 7880 to 7882 free
+summary: 13 checks, all passed
