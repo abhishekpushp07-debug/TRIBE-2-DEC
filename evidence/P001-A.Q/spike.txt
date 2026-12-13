@@ -1,0 +1,110 @@
+# P001-A.Q spike at 8197022; the tool: git show 8197022:evidence/P001-A.Q/spike.mjs
+$ git rev-parse --short HEAD
+8197022
+$ git rev-parse --show-toplevel
+<scratch>/q-run
+$ git status --porcelain -uall
+# 2026-12-13T12:23:11.152Z, 10 runs per series
+$ /opt/node24/bin/node --version
+v24.22.3
+$ nproc
+4
+$ grep -m1 'model name' /proc/cpuinfo
+model name	: Intel(R) Xeon(R) Processor @ 2.10GHz
+UV_THREADPOOL_SIZE: unset (Node's default)
+# loadavg start: 0.42 1.14 1.36 1/185 20885
+# R1 · time per hash, one at a time, from the call to its callback. argon2id: memory 19456 KiB, passes 2, parallelism 1, 16-byte nonce,
+# 32-byte tag, a 32-byte pepper as secret. scrypt: N=2^17, r=8, p=1, maxmem 256 MiB, 16-byte salt, 32-byte key, input HMAC-SHA-256 of the PIN under the pepper
+$ env -i PATH="$PATH" /opt/node24/bin/node <scratch>/q-run/evidence/P001-A.Q/spike.mjs --series argon2id
+# loadavg argon2id start: 0.42 1.14 1.36 1/185 20885
+run	ms
+1	47.77
+2	55.87
+3	49.02
+4	48.75
+5	57.21
+6	64.10
+7	38.48
+8	56.66
+9	28.01
+10	48.72
+argon2id: median 48.88, min 28.01, max 64.10 ms (10 runs); first run 47.77
+# loadavg argon2id end: 0.42 1.14 1.36 1/185 20896
+$ env -i PATH="$PATH" /opt/node24/bin/node <scratch>/q-run/evidence/P001-A.Q/spike.mjs --series scrypt
+# loadavg scrypt start: 0.42 1.14 1.36 1/185 20896
+run	ms
+1	510.83
+2	408.22
+3	401.26
+4	364.64
+5	413.74
+6	391.96
+7	369.37
+8	335.09
+9	290.43
+10	355.90
+scrypt: median 380.67, min 290.43, max 510.83 ms (10 runs); first run 510.83
+# loadavg scrypt end: 0.42 1.14 1.36 1/182 20907
+# R2 · PIN checks a second: 64 argon2id checks at once (half right, half wrong PINs) through the limiter, at most 2 in flight
+$ env -i PATH="$PATH" /opt/node24/bin/node <scratch>/q-run/evidence/P001-A.Q/spike.mjs --series checks
+# loadavg checks start: 0.42 1.14 1.36 1/182 20907
+run	seconds	checks a second	largest in flight	wrong answers
+1	1.050	60.9	2	0
+2	0.879	72.8	2	0
+3	0.866	73.9	2	0
+4	0.911	70.2	2	0
+5	0.875	73.1	2	0
+6	0.880	72.7	2	0
+7	0.930	68.8	2	0
+8	0.993	64.5	2	0
+9	0.977	65.5	2	0
+10	1.013	63.2	2	0
+checks: median 69.5, min 60.9, max 73.9 checks a second (10 runs); first run 60.9
+# loadavg checks end: 0.66 1.17 1.37 1/184 20922
+# R3 · dns.lookup("localhost") from the call to its callback: idle; just after 64 argon2id hashes with no cap; just after 64 through the limiter
+$ env -i PATH="$PATH" /opt/node24/bin/node <scratch>/q-run/evidence/P001-A.Q/spike.mjs --series idle
+# loadavg idle start: 0.66 1.17 1.37 1/184 20922
+run	lookup ms
+1	4.42
+2	1.06
+3	0.18
+4	0.21
+5	0.08
+6	0.09
+7	0.08
+8	0.06
+9	0.07
+10	0.09
+idle: median 0.09, min 0.06, max 4.42 ms (10 runs); first run 4.42
+# loadavg idle end: 0.66 1.17 1.37 1/184 20933
+$ env -i PATH="$PATH" /opt/node24/bin/node <scratch>/q-run/evidence/P001-A.Q/spike.mjs --series nocap
+# loadavg nocap start: 0.66 1.17 1.37 1/184 20933
+run	lookup ms
+1	450.24
+2	429.24
+3	426.74
+4	443.07
+5	475.38
+6	420.13
+7	399.82
+8	400.24
+9	404.56
+10	376.07
+nocap: median 423.43, min 376.07, max 475.38 ms (10 runs); first run 450.24
+# loadavg nocap end: 0.93 1.22 1.38 1/184 20944
+$ env -i PATH="$PATH" /opt/node24/bin/node <scratch>/q-run/evidence/P001-A.Q/spike.mjs --series cap
+# loadavg cap start: 0.93 1.22 1.38 1/184 20944
+run	lookup ms
+1	4.89
+2	1.49
+3	3.24
+4	0.30
+5	3.99
+6	2.97
+7	4.43
+8	1.17
+9	5.15
+10	0.35
+cap: median 3.11, min 0.30, max 5.15 ms (10 runs); first run 4.89
+# loadavg cap end: 1.10 1.24 1.39 1/182 20956
+# loadavg end of run: 1.10 1.24 1.39 1/182 20956
