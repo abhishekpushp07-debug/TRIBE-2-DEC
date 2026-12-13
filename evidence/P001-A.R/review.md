@@ -21,8 +21,21 @@ found; two runs byte-identical; every old line unchanged but the first (the comm
 | R-C4 (1): row 2's ":122" read as a `sources.txt` line | minor | wording | `scripts/pg-bootstrap.sh:122` | T007 |
 | R-C4 (2): the `OWNER-ACTIONS.md:88` row is "not read", not a contradiction, and the fold does not change :88 | minor | wrong row | Out of R8's table (five rows now), into R8's text | T007 |
 | R-E3: the clients pass only a connection string, so DigitalOcean's CA needs CA_CERT wired | minor | missing fact | R6: `apps/api/src/db.ts:6`, `db/migrate.mjs:50` [measured]; CA_CERT (s299) if node-postgres verifies the server [inferred], for P001-A.V | T007 |
-| R-E4: a deploy overlaps the pools, 10 + 10 + 1 = 21 of 22; the 4 GiB cap (97 connections) bounds later sizing | minor | missing fact | Both in R3 and row 13 [inferred]; the cap's bound is P002-A.Q's, since no row of `plan/05-builders-all.csv` or the register gives the sizing to P084 | T007 |
+| R-E4: a deploy overlaps the pools, 10 + 10 + 1 = 21 of 22; the 4 GiB cap (97 connections) bounds later sizing | minor | missing fact | The overlap in R3 and row 13, the cap's bound in R3 and the inheritors paragraph [inferred]; the cap's bound is P002-A.Q's, since no row of `plan/05-builders-all.csv` or the register gives the sizing to P084 | T007 |
 | R-E5: "backups have no published price" overstated one pattern on one page; a Hinglish restatement R does not owe; R5 missed the PMM step | minor | overstated fact | Backups "not found on the two pricing pages read" (s96, s117); the restatement dropped from the proposals (D-195 :724); R5 quotes "CREATE EXTENSION IF NOT EXISTS pg_stat_statements", run by doadmin in each database on Standard (s190, s192) | 9449805 (T002 again), T007 |
 
 The head's ruling: R is a doc pocket whose minors sit in the same reads and text as its majors, so all nine are fixed in this pass
 rather than handed to a follow-up pocket; T002 ran again for the new facts (138 of 148 found).
+
+## T008: the fix check, one new Opus reviewer on c83ca4d..11d4a6b (13 Dec 2026): no blocker or major, 1 minor
+
+It found all nine answered in the spec's own text, every `sources.txt:N` the fix added or re-mapped holding its words, the
+repository citations holding, sources.txt unchanged but line 1 and the 13 added lines, both cost sums right with each term's line,
+the BLR1 caveat in both owner lines, both inheritors cited, "Forces a decision: none" still holding, and the report line at 156
+characters. It re-ran the 13 added lines with their helpers: byte-identical.
+
+| Finding | Severity | Type | Answer | Commit |
+|---|---|---|---|---|
+| R-FC1: R-E4's answer put the cap's bound in row 13, which holds only the overlap | minor | wording | The answer names where each point is | T008 |
+
+No new blocker or major, so no third reader runs (D-213).
