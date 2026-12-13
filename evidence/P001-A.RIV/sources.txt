@@ -1,4 +1,4 @@
-made at 92fe51d
+made at 627a413
 $ # one bash shell runs every $ line in order: page puts a page in P as text (P's page, &nbsp; read as a space); q prints one fact of P, or "not found"
 $ # every page below is read on the date the next line prints, under curl's default agent; a page that answers 403 or only a "Just a moment" shell is refused, and its facts end "(page refused)"
 $ date -u +%F
@@ -172,7 +172,7 @@ The Creator Interaction Licence permits a Fan access to Relevant Content for a F
 $ q 'no ownership for the fan (read 7)' 'Ownership of Content: The Creator Interaction Licence does not grant any Fan ownership rights to the Relevant Content\.'
 Ownership of Content: The Creator Interaction Licence does not grant any Fan ownership rights to the Relevant Content.
 $ # ===== Classplus (reads 13 to 20)
-$ # read 13: Play's search for "classplus" lists two com.classplus packages; their listing is "ClassPlus Giáo viên", a school app for teachers, not Classplus of Noida
+$ # read 13: Play's search for "classplus" and the listing of its com.classplus packages (the packages and the developer are grepped in the T008 block at the end)
 $ curl -s -o /dev/null -w '%{http_code}\n' 'https://play.google.com/store/apps/developer?id=Classplus'
 404
 $ curl -s -o /dev/null -w '%{http_code}\n' 'https://play.google.com/store/search?q=classplus&c=apps'
@@ -193,7 +193,7 @@ $ q 'page date' 'Updated on ?[0-9]{1,2} [A-Z][a-z]{2} [0-9]{4}'
 Updated on14 Oct 2026
 $ q 'install count (read 13)' '[0-9.]+[KMB]?\+ ?Downloads'
 10+Downloads
-$ # Classplus's site: the old classplus.co does not answer; classplusapp.com is its site. Its home is a script-only page; /features moved to /app-features.html
+$ # Classplus's site: classplusapp.com (the old classplus.co: its status line is in the T008 block). Its home is a script-only page; /features moved to /app-features.html
 $ curl -s -o /dev/null -w '%{http_code}\n' https://classplusapp.com/features
 301
 $ curl -s -o /dev/null -w '%{http_code}\n' https://classplusapp.com/app-features.html
@@ -350,7 +350,7 @@ $ q 'private videos seen only by chosen people (read 24)' 'Private videos and pl
 Private videos and playlists can only be seen by you and whomever you choose.
 $ q 'unlisted videos seen by link only (read 24)' 'Unlisted videos and playlists can be seen and shared by anyone with the link\.'
 Unlisted videos and playlists can be seen and shared by anyone with the link.
-$ # ===== Instagram (reads 25 to 28). help.instagram.com articles render only with JavaScript (every article's title is "Help Center"), so the reads use Instagram for Creators; no updated date on these pages
+$ # ===== Instagram (reads 25 to 28). help.instagram.com articles carry no text without JavaScript (the T008 block at the end greps one), so the reads use Instagram for Creators; no updated date on these pages
 $ curl -s -o /dev/null -w '%{http_code}\n' https://help.instagram.com/
 200
 $ curl -s -o /dev/null -w '%{http_code}\n' https://creators.instagram.com/earn-money/subscriptions
@@ -401,3 +401,46 @@ $ q 'badges payout: payout info at onboarding (read 27)' 'Make sure you first en
 Make sure you first enter your payout info during onboarding.
 $ q 'content protection, privacy controls, identity checks for monetisation (read 28)' '[^.]*([Ww]atermark|verify your identity|identity verification|government ID)[^.]*\.'
 not found: content protection, privacy controls, identity checks for monetisation (read 28)
+$ # ===== T008: facts added by the fix pass (review RIV-C1, C2, C3, E1); every line above is unchanged but this file's first line and three comments that point here
+$ # read 24 (RIV-C1): YouTube Help on hiding a user from a channel, exporting uploads with Google Takeout, and deleting a channel
+$ curl -s -o /dev/null -w '%{http_code}\n' https://support.google.com/youtube/answer/9482361
+200
+$ page https://support.google.com/youtube/answer/9482361
+$ q 'block: a creator hides a user from the channel (read 24)' 'Hide a user To hide someone from your channel: Sign in to YouTube\.'
+Hide a user To hide someone from your channel: Sign in to YouTube.
+$ curl -s -o /dev/null -w '%{http_code}\n' https://support.google.com/youtube/answer/56100
+200
+$ page https://support.google.com/youtube/answer/56100
+$ q 'export: Google Takeout downloads every uploaded video (read 24)' 'You can also use Google Takeout to download all the videos you.ve uploaded\.'
+You can also use Google Takeout to download all the videos you've uploaded.
+$ curl -s -o /dev/null -w '%{http_code}\n' https://support.google.com/youtube/answer/18261435
+200
+$ page https://support.google.com/youtube/answer/18261435
+$ q 'deletion: closing a channel permanently deletes its content (read 24)' 'Closing your YouTube channel will permanently delete your content, including videos, comments, messages, playlists, and history\.'
+Closing your YouTube channel will permanently delete your content, including videos, comments, messages, playlists, and history.
+$ # reads 25 to 28 (RIV-C2, E1): a help.instagram.com article fetched without JavaScript: its HTML, then its text
+$ curl -s -o /dev/null -w '%{http_code}\n' https://help.instagram.com/426700567389543
+200
+$ P=$(curl -sSL https://help.instagram.com/426700567389543)
+$ q 'the article HTML: the title "Help Center" and a one-line description (reads 25 to 28)' '<title>[^<]*</title>|<meta name="meta-description" content="[^"]*"'
+<meta name="meta-description" content="Learn about blocking or unblocking people on Instagram."
+<title>Help Center</title>
+$ page https://help.instagram.com/426700567389543
+$ q 'the article text on blocking, without JavaScript (reads 25 to 28)' '[^.;{}]*\b[Bb]lock(ing)? (someone|people|a person|an account)\b[^.;{}]*\.'
+not found: the article text on blocking, without JavaScript (reads 25 to 28)
+$ # read 9 (RIV-C3): when a creator is checked, in the terms
+$ curl -s -o /dev/null -w '%{http_code}\n' https://onlyfans.com/terms
+200
+$ page https://onlyfans.com/terms
+$ q 'a creator checked before the first post or payout (read 9)' '[^.]*(before|prior to|until)[^.]*(verif|identity)[^.]*\.|[^.]*(verif|identity)[^.]*(before|prior to|until)[^.]*\.'
+not found: a creator checked before the first post or payout (read 9)
+$ # read 13 (RIV-E1): the com.classplus packages in Play search, the listing's developer, and Classplus's old domain (status and proxy CONNECT code)
+$ page 'https://play.google.com/store/search?q=classplus&c=apps'
+$ q 'com.classplus packages in Play search for classplus (read 13)' 'com\.classplus\.[A-Za-z0-9_]+' | sort -u
+com.classplus.classplus_parent
+com.classplus.teacher_app
+$ page 'https://play.google.com/store/apps/details?id=com.classplus.teacher_app&hl=en_IN'
+$ q 'Classplus of Noida as the developer of the listing (read 13)' 'Noida|BUNCH MICROTECHNOLOGIES|Bunch Microtechnologies'
+not found: Classplus of Noida as the developer of the listing (read 13)
+$ curl -s -o /dev/null -w '%{http_code} %{http_connect}\n' https://classplus.co/
+000 502
