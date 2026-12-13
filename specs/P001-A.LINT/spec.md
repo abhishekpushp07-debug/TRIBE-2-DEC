@@ -304,6 +304,23 @@ change in version 1. Machine: T002 and the tests-first steps run now; `npm ci`, 
 other heavy or timing job runs here (the head's word). Hygiene: `bash scripts/secret-scan.sh` takes no `--staged` flag (it reads
 any argument as a path); run it with no argument.
 
+Rulings after T004 (13 Dec 2026, from the builder's stop at 558d7cf). R-a, gate: two known problems may stand on commits until
+the merge: SUITE's mutation evidence and SUITE's card (`specs/P001-A.SUITE/CARD.md` older than `package.json`, and later
+`Makefile`); after the last change to both files the head re-runs SUITE's list and refreshes the card, and commits both before any
+merge. Any third problem stops the builder. R-b, size (M14, register :883): 1a measured 534 authored lines (479 code) over 13
+files; it splits by language as M14 says, 1a1 TS and JS with the shared scope (about 460) and 1a2 Python and shell (about 77),
+each its own commit; M14 gives no further split, so T007's simplify pass works on `scripts/lint/eslint.config.mjs`. Q2 is amended
+for 1a only: one review round covers 1a1 and 1a2 together, since 1a2 alone is too small to pay for a round. R-c, fixtures and
+tests: D-200 is the later and higher source than the lab set restored from 1395554 (K17), so a fixture or test that contradicts
+a choice is corrected to it, each change named in the commit with its choice, and every changed test file is recorded red again
+(config absent) before 1a lands: the no-inline-config cases assert ESLint 10's message and a failing exit, not a rule id (ESLint
+10 gives none); `o-overrides` expects `max-nested-callbacks` 3 (choices 2 and 15: no test override); `t38-narrate` and
+`t40-trivial` leave the bad-case loop for a named review-only list (D-200 leaves them to review); `t41-disable.ok.ts` becomes a
+bad case (choice 14); `planted/agent/tsconfig.json` names its type roots by a relative path, never `<scratch>`; with no D-200
+setting for `consistent-type-definitions`, the preset's default stands and the fixture that contradicts it changes. R-d, own
+files: LINT's own files get no skip line (choices 8 and 9 give lines only to files failing at the base or on the named tips):
+they pass at the switch; files under `scripts/test/` are test code under choice 6 and stay `.mjs`.
+
 ## Assumptions
 
 - [assumed] git stays at 2.43 and Node at 24.22.3, the versions the lab measured; T002 prints both.
