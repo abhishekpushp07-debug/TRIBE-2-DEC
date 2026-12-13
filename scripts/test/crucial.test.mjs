@@ -1739,18 +1739,32 @@ test("crucial: X51 takes git's view of what a commit would record", () => {
 test("crucial: X51 names at most 50 changes and never throws, and every failure line reaches the reader", () => {
   const r = repo([["base", [], { [L]: "scripts/\nlib/*\n", "scripts/a.mjs": "a\n", "lib/x": "x\n", "scripts/sub": ["160000", "0123456789abcdef0123456789abcdef01234567"] }]]), d = r.d;
   mkdirSync(join(d, "scripts", "many"));
-  for (let i = 0; i < 60; i++) writeFileSync(join(d, "scripts", "many", `f${String(i).padStart(2, "0")}.mjs`), `${i}\n`);
+  const file = (i) => `scripts/many/f${String(i).padStart(2, "0")}.mjs`;
+  for (let i = 0; i < 50; i++) writeFileSync(join(d, file(i)), `${i}\n`);
   let c = check(d);
+  expect(c, []); assert.deepEqual(c.warnings, Array.from({ length: 50 }, (_, i) => pending(file(i), "scripts/")));
+  for (let i = 50; i < 60; i++) writeFileSync(join(d, file(i)), `${i}\n`);
+  c = check(d);
   expect(c, []);
   assert.deepEqual(c.warnings, [...Array.from({ length: 50 }, (_, i) => pending(`scripts/many/f${String(i).padStart(2, "0")}.mjs`, "scripts/")),
     "warning: 10 more changes not committed on listed paths are not named"]);
   // A submodule folder whose .git names no repository makes git status fail: one warning, and the check still judges.
   rmSync(join(d, "scripts", "many"), { recursive: true });
-  writeFileSync(join(d, "scripts", "sub", ".git"), "gitdir: /nonexistent/x\n");
+  writeFileSync(join(d, "scripts", "sub", ".git"), "gitdir: /nonexistent/caf\u00e9\n");
   c = check(d);
   expect(c, []); assert.match(c.out, /^crucial_ok true /);
-  assert.equal(c.warnings.length, 1); assert.match(c.warnings[0], /^warning: git status failed \(fatal: not a git repository: \/nonexistent\/x\); changes not committed are not named$/);
+  assert.deepEqual(c.warnings, ["warning: git status failed (fatal: not a git repository: /nonexistent/caf\u00e9); changes not committed are not named"]);
   rmSync(join(d, "scripts", "sub", ".git"));
+  // A user config git cannot read: the excludes file is not known, so X51 names nothing, in one warning (v3 review V3C1).
+  const home = tmp(); writeFileSync(join(home, ".gitconfig"), "[core\n");
+  c = check(d, { HOME: home });
+  expect(c, []); assert.match(c.out, /^crucial_ok true /);
+  assert.equal(c.warnings.length, 1); assert.match(c.warnings[0], /^warning: the user's excludes file could not be read \(git config failed: fatal: bad config line 1 in file .*\); changes not committed are not named$/);
+  // A path of 2,000 bytes, which only the index can hold, is named cut at 1,000 characters, so 50 lines stay small (V3C2).
+  const blob = git(d, ["hash-object", "-w", "--stdin"], "x\n").trim(), long = `scripts/${"a".repeat(2000)}`;
+  git(d, ["update-index", "--add", "--index-info"], `100644 ${blob}\t${long}\n`);
+  assert.deepEqual(check(d).warnings, [pending(`scripts/${"a".repeat(992)}... (cut, 2008 characters)`, "scripts/")]);
+  git(d, ["rm", "-q", "--cached", "--", long]);
   // An untracked nested repository under a * entry: git names its folder with a final /, matched without it.
   git(d, ["init", "-q", join(d, "lib", "emb")]);
   assert.deepEqual(check(d).warnings, [pending("lib/emb/", "lib/*")]);
