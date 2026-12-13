@@ -20,12 +20,12 @@ byte-identical output. The kind stays with Opus (D-224).
 Pages, as best known at T001 (no web read here; T002 confirms each link, a moved page under its new link), under
 `https://docs.digitalocean.com/products/` unless a full link is given; `pg/` is `databases/postgresql/`:
 - R1: `pg/details/limits/`, `pg/how-to/create/`, `databases/version-support-policy/`, `pg/how-to/upgrade-version/` (the four
-  D-201 read on 9 Dec, :899), `platform/availability-matrix/` (BLR1). R2: `pg/details/pricing/`, `pg/how-to/add-standby-nodes/`,
+  D-201 read on 9 Dec, :899), `platform/regional-availability/` (BLR1; the plan's `platform/availability-matrix/` gives 404). R2: `pg/details/pricing/`, `pg/how-to/add-standby-nodes/`,
   `pg/how-to/resize/`, `https://www.digitalocean.com/pricing/managed-databases`. R3: `pg/how-to/manage-connection-pools/`.
-- R4: `pg/how-to/manage-users-and-databases/`, `app-platform/how-to/manage-databases/`, `app-platform/reference/app-spec/`. R5:
-  `pg/details/supported-extensions/`, the advanced configuration page. R6: `pg/how-to/connect/`, `pg/how-to/secure/` (trusted
-  sources), `app-platform/how-to/use-environment-variables/`, App Platform's VPC page. R7: `pg/how-to/restore-from-backups/`,
-  `pg/how-to/fork/`, the maintenance window page. What the quotes mean, and every mismatch, stays with the head (T003).
+- R4: `pg/how-to/manage-users-and-databases/`, `app-platform/how-to/manage-databases/`, `app-platform/reference/app-spec/`, `pg/how-to/modify-user-privileges/`. R5:
+  `pg/details/supported-extensions/`, `pg/how-to/reconfigure/` (advanced configuration). R6: `pg/how-to/connect/`, `pg/how-to/secure/` (trusted
+  sources), `app-platform/how-to/use-environment-variables/`, `app-platform/how-to/enable-vpc/`. R7: `pg/how-to/restore-from-backups/`,
+  `pg/how-to/fork-clusters/` (`pg/how-to/fork/` gives 404), `pg/how-to/schedule-updates/` (the maintenance window). What the quotes mean, and every mismatch, stays with the head (T003).
 
 ## Crucial test (D-208, `plan/crucial-test.md`)
 
