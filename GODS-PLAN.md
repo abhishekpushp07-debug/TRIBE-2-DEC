@@ -13,7 +13,7 @@
 ## Malik ke liye saar (Hinglish)
 
 - **Ye kya hai:** Tribe banane ki ek hi rulebook, 100 rules. Aapke Ruby, Diamond aur golden rules sabse upar hain (Rules 1 se 18). Aapke shabd jaise ke taise Annex A mein hain.
-- **Vaada:** 10 Dec 2026 se poori app ka model kharcha $10,000 ke andar (Rule 19). Quality kabhi nahi giregi (Rule 1, Rule 20). Dono takrayein to quality jeetegi, aur aapko number agli report mein mil jayega.
+- **Vaada (13 Dec, D-230):** 10 Dec 2026 se poori app ka model kharcha $17,000 ki pakki seema ke andar, aur 4 January 2027 tak; normal kaam $15,300 par rukega, $1,700 sirf defects ke liye. Pehle ka vaada: $10,000 (Rule 19). Quality kabhi nahi giregi (Rule 1, Rule 20). Dono takrayein to quality jeetegi, aur aapko number agli report mein mil jayega.
 - **Kaise:**
   1. Opus 5.5 "dimaag" hai: plan, crucial code (paisa, sign-in, security) aur har review.
   2. Code ka 28% se 32% Opus 5.5 banata hai (saara crucial code, phir sabse mushkil hissa); baaki Sonnet 5.5 "haath" banata hai, exact task se, tests pehle. Opus upar se plan aur har review bhi karta hai. Sonnet ko har tarah ka kaam pehle trial pass karke milta hai.
@@ -86,6 +86,8 @@
 ## Part B · The budget: $10,000 for the whole build (Rules 19 to 28)
 
 **Rule 19 · The whole build costs at most $10,000.** *(Owner, the night of 9 Dec 2026)* The count starts on 10 Dec 2026; what was spent before is not counted. The meter is model usage at API list prices, for the orchestrator and every subagent, computed by `scripts/cost-report.py` from the session logs. Suppliers' monthly bills are running costs, not build cost; each is written in `OWNER-ACTIONS.md` before the owner signs up.
+
+*Amended on 13 Dec by D-230 (the owner's order).* The limit is $17,000, a hard limit, and the date is 4 Jan 2027. Ordinary work stops at $15,300; the reserve of Rule 25 is $1,700; at $17,000 every model call stops. Rule 20 allows no overrun: the method changes first, then the order (the first release first, at full quality), and the rest waits for the owner's word.
 
 **Rule 20 · The budget never buys a quality cut.** When the budget collides with a test, check, review or reviewer count that these rules require, the method changes: a smaller pack, fewer turns, better batching, a new tool. If no method fits, quality is kept, the overrun is recorded, and the owner is told the number in the next report.
 
