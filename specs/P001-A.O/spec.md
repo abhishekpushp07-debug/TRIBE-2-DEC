@@ -247,9 +247,12 @@ run's verdict: 13 checks, all passed (:282). Two earlier runs were not committed
   The closing commit is T010's, so R9's `git ls-files` check is not measured yet.
 - **R10, pass [measured, here, not the instance].** At the end the server PID is gone after SIGTERM, exit code 0 (:254 to :257),
   no child of the tool is alive (:259), and 7880 to 7882 are free again (:261). The masks seen are `<scratch>`, `<loopback>`,
-  `<any>`, `<ipv4>`, `<dev-key>` and `<dev-secret>`; no UUID or id appears. The JWT check never fired, so this run does not
-  exercise it; the review plants a token (plan, Review). The server log's matching lines, cut to their message (:262 to :271),
-  include 20 "error handling request" lines the output does not break down.
+  `<any>`, `<ipv4>` and `<dev-key>`; `<dev-secret>` appears only in the tool's own command lines (:146, :150, :154, :158), not
+  as a masked value. No UUID or id appears. The JWT check never fired, so this run does not exercise it; the review planted a
+  token and the run stopped (`evidence/P001-A.O/review.md`). The server log's matching lines, cut to their message (:262 to
+  :271), include 20 "error handling request" lines: R7's 10 expiry refusals, each logged for `GET /rtc/v1` and then
+  `/rtc/v1/validate`, 5 s apart [read in the review's re-run log, not in this output]. The pattern counts mostly routine debug
+  lines and misses R6's 6 refusal lines (a known limit of the deleted tool, review O-C5).
 - **R11:** not measured; the records at the fold are T006's.
 
 **Not run or not measured here**, beyond What cannot run here (the release binary, `lk`, LiveKit Cloud) and Out of scope: IPv6
