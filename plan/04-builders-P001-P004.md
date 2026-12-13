@@ -204,6 +204,7 @@ What is left of the budget:
 - Flag for D-226: Rule 21's wave 0 cap is $858 for P001 to P006, below even the low end here. Rule 22 targets a crucial unit at $80; P002 alone is $287 to $635.
 
 ## Trial plan (Rule 2, Rules 33 and 34)
+The sums in this section, and the phase lines under each table, predate D-226. The generated sums in `plan/05-builders-all.md` supersede them.
 Machine checks come first in both kinds (the judge's change 3).
 
 **K1, test-pinned ordinary code.**
@@ -212,7 +213,7 @@ Machine checks come first in both kinds (the judge's change 3).
 - Machine checks: the red log recorder, the gate's crucial path check (a Sonnet commit may not touch a listed path), the defect list at 0 survivors.
 - Jobs: P002-A.M, P003-A.T and P006-A.1F (i18n). D-226 ruled P004-A.R crucial (the clock, kind 5), and P005 is all tool scripts (D-210), so job 3 is P006's first test-pinned pocket.
 - If it passes: $30 to $66 for the three jobs.
-- If it fails at job 1: Opus redoes A.M's code (add $5 to $10); A.T and A.R go to Opus at L2. Total $31 to $68.
+- If it fails at job 1: Opus redoes A.M's code (add $5 to $10); A.T and P006-A.1F go to Opus at L2. Total $31 to $68.
 
 **K2, mechanical edit from exact text** (GODS-PLAN's step 2 names this kind).
 - The head gives the exact text or file list. Sonnet applies it.

@@ -9,6 +9,7 @@ The owner's workbook is the same plan with formulas: `python3 plan/tools/builder
 - Minimum, everything right the first time: $11,302. It reaches P074 (W7) within the budget.
 - Practical, the most likely cost: $19,662. It reaches P043 (W4) within the budget.
 - Maximum, every cap reached and the Sonnet trials failed: $30,795.
+- Keeping Rule 25's $1,078 reserve for defects only (D-226's budget stop), ordinary work at the practical cost reaches P039 (W4).
 - Practical sits at 0.50 of the way from low to cap in every row [guessed; wave 0 measures it].
 
 ## Who builds

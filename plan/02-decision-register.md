@@ -1255,7 +1255,7 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 ## D-226 · Checking scaled to risk, a cap on every pocket, one unit per phase, and plans 04 and 05 as the builder and cost plan (owner, 12 Dec; the independent judge; amends Rules 21 and 22, D-213 and D-224)
 - **Status:** decided, 2026-12-13, by the head. It answers the owner's order of 12 Dec (every pocket's builder, Sonnet 5.5 or Opus 5.5 at extra effort, and its cost range) and the independent judge's report (`evidence/paused-2026-12-12/notes/judge-fable.md`, 1,047 of 2,000). It was reviewed once by Opus 5.5 (1 blocker, 8 majors and 4 minors, all taken; `evidence/D-226/review.md`).
 - **Evidence:**
-  - [measured] The session meter stood $1,003.38 above its 10 Dec start on 12 Dec at 16:41 IST, for 16 of 3,733 pockets (0.42%; `evidence/D-226/meter-12dec.txt`, `plan/progress.csv`).
+  - [measured] The session meter stood $1,003.38 above its 10 Dec start on 12 Dec at 16:41 IST, for 16 of 3,733 pockets (0.43%; `evidence/D-226/meter-12dec.txt`, `plan/progress.csv`).
   - [measured, meter deltas] This week's pockets cost about $25 (P001-A.C), $70 (P001-A.E), $45 (P001-A.N) and $19 (M and T together). Each ran one full ceremony for one pocket, and most needed at least one fix round.
   - [documented] The judge scored cost efficiency 15, speed 8 and budget fit 5: at that pace the budget ends at about 4% of the plan. It names all-Opus building as a risk. Its three changes: (1) checking scaled to risk; (2) units with a dollar cap and a forecast; (3) machine checks, then a Sonnet trial on test-pinned code.
   - [documented] Prices per million tokens (claude-api skill, read 12 Dec 2026):
@@ -1265,8 +1265,8 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
     | Opus 5.5 | $4 | $20 |
     | Sonnet 5.5 | $2 | $10 |
 
-    - [inferred] In P001 to P004 the model choice moves the total by about 1% (`plan/04-builders-P001-P004.md`, trial plan).
-    - [inferred] From P005 on, failed trials raise the maximum by about 12.5% (`plan/05-builders-all.csv`).
+    - [inferred, `plan/05-builders-all.csv`] In P001 to P004, failed trials raise the maximum by about 1.5% ($2,126 against $2,095).
+    - [inferred, same file] From P005 on, failed trials raise it by about 10.9% ($27,811 against $25,070).
   - [inferred] Shares of the session's cost to 12 Dec (`evidence/D-226/meter-12dec.txt`):
 
     | Part | Share |
@@ -1307,7 +1307,7 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
     - A pocket fixes only blockers and majors, and minors go to follow-ups (D-213's convergence, register :1064).
   - **Slices.** A slice is reviewed at the level of its highest pocket. It holds at most 400 changed production lines with their tests (Rule 68).
   - **Caps.**
-    - Each pocket's cap is its `high` in `plan/05-builders-all.csv`, which copies plan 04's rows for P001 to P004.
+    - Each pocket's cap is its `high` in `plan/05-builders-all.csv`. For P001 to P004 the file takes plan 04's rows and adds UP-L2 to the open L2 code rows.
     - A pocket promoted to Opus, or built by Opus after a failed trial, takes its `max`.
     - Every brief states the cap.
     - At the cap the agent stops and commits what it has. The head then narrows the pocket, changes the method, or records the overrun and tells the owner (Rule 20).
@@ -1321,7 +1321,10 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
     - A wave's cap is its practical sum in plan 05 (sheet "Wave wise").
     - After wave 0 and wave 1, the head corrects the bands from `plan/cost-ledger.csv` and runs `plan/tools/builders-plan.py` again.
     - When a wave passes its cap, the head starts no new unit in it until three things are done: the reason is recorded, the method is changed where it can be (Rule 20), and the owner has the new minimum, practical and maximum.
-    - **Budget stop.** The meter never passes the owner's $10,000. Before a unit whose cap would cross it, the head stops and reports, because spending more is the owner's decision.
+    - **Budget stop.**
+      - Spend since 10 Dec 00:00 IST is the meter less $3,085.86.
+      - Ordinary work stops at $8,922. The $1,078 above that is Rule 25's reserve, for defects only.
+      - Before a unit whose cap would cross $8,922, the head stops and reports, because spending more is the owner's decision.
   - **Rule 100.** `GODS-PLAN.md` version 4, with Rules 21 and 22 as amended here, and its PDF are made before P002 starts (follow-up FU-D226-GP).
   - **Units.**
     - From P002 on, a phase is one unit. A phase with two features is one unit per feature.

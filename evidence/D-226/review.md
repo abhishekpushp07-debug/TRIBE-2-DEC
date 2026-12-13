@@ -15,3 +15,11 @@
 11. Minor. "Fix only blockers and majors" was cited to Rule 70. Fixed: cited to D-213's convergence bullet (register :1064).
 12. Minor. D-224 was listed under Keeps though FU-N1 becomes a precondition. Fixed: moved to Amends, citing the pause README :33.
 13. Minor. "Returns to D-213's ceremony" named no ordinary ceremony. Fixed: Rule 69's two reviewers, D-213's convergence and planted defects.
+
+## The fix check of version 2 (1e28a7a..7591ff0, 13 Dec; one new Opus 5.5 reviewer): all 13 fixed, no blocker or major, 5 minors
+These are record errors, so they were fixed at the fold:
+1. Plan 04's trial-plan sums and phase lines were stale. Fixed: a note marks them superseded by plan 05, and K1's fallback now names P006-A.1F.
+2. "About 12.5%" was not in the source. Fixed: 10.9% from P005 on, and 1.5% for P001 to P004, both from `plan/05-builders-all.csv`.
+3. 16 of 3,733 was given as 0.42%. Fixed: 0.43%.
+4. "Copies plan 04's rows" left out UP-L2. Fixed: the open L2 code rows add UP-L2.
+5. The budget stop named the meter's total and left out Rule 25's reserve. Fixed: spend is counted since 10 Dec, ordinary work stops at $8,922, and the $1,078 reserve is for defects only. Plan 05 shows the reach with the reserve kept (P039).

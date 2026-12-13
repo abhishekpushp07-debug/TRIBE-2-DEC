@@ -462,6 +462,7 @@ def write_xlsx(out, path, budget, spent, pp):
     rows_in = [(5, "Total budget $", budget, money, "The owner's budget (GODS-PLAN.md)."),
                (6, "Spent so far $", spent, money2, "Measured: the session meter at 16:41 IST, 12 Dec 2026, less the 10 Dec starting reading."),
                (7, "Budget left $", "=C5-C6", money, ""),
+               (8, "Of which Rule 25's reserve, for defects only $", 1078, money, "D-226's budget stop: ordinary work stops at $8,922 of spend; the reserve is never for a method that wandered."),
                (9, "Practical point (0 = low, 1 = cap)", pp, "0.00", "Inferred: this week nearly every pocket had one major finding and one fix round, so the middle of each band is the honest guess.")]
     for r_, lab, v, fmt, note in rows_in:
         s.cell(row=r_, column=2, value=lab).font = f_norm
@@ -479,7 +480,8 @@ def write_xlsx(out, path, budget, spent, pp):
            (19, "Last phase paid for at the practical cost", f'=IF(C18=0,"none",INDEX({pcol("A")},C18))', "@", ""),
            (20, "Its wave", f'=IF(C18=0,"-",INDEX({pcol("B")},C18))', "@", ""),
            (21, "Phases fully paid for at the minimum cost", f'=COUNTIF({pcol("R")},">=0")', num, ""),
-           (22, "Last phase paid for at the minimum cost", f'=IF(C21=0,"none",INDEX({pcol("A")},C21))', "@", "")]
+           (22, "Last phase paid for at the minimum cost", f'=IF(C21=0,"none",INDEX({pcol("A")},C21))', "@", ""),
+           (23, "Last phase paid for at the practical cost, reserve kept", f'=IF(COUNTIF({pcol("O")},"<="&(C7-C8))=0,"none",INDEX({pcol("A")},COUNTIF({pcol("O")},"<="&(C7-C8))))', "@", "Ordinary work only, as D-226's budget stop allows.")]
     for r_, lab, v, fmt, note in tot:
         s.cell(row=r_, column=2, value=lab).font = f_bold if r_ in (12, 13, 14) else f_norm
         c = s.cell(row=r_, column=3, value=v); c.number_format = fmt; c.font = f_link
@@ -527,11 +529,11 @@ def write_md(out, tt, budget, spent, pp, share):
     n_opus = sum(r["builder"].startswith("Opus") and r["kind"] != "retire candidate" for r in opn)
     n_son = sum(r["builder"].startswith("Sonnet") for r in opn)
     n_ret = sum(r["kind"] == "retire candidate" for r in opn)
-    def last_paid(key):
+    def last_paid(key, limit=None):
         run, last = 0, "none"
         for t in tt:
             run += t[key]
-            if run > left: break
+            if run > (left if limit is None else limit): break
             last = t["phase"] + " (" + t["wave"] + ")"
         return last
     L = ["# Who builds every pocket, and what the whole build costs (12 Dec 2026)", "",
@@ -543,6 +545,7 @@ def write_md(out, tt, budget, spent, pp, share):
          f"- Minimum, everything right the first time: ${lo:,.0f}. It reaches {last_paid('low')} within the budget.",
          f"- Practical, the most likely cost: ${pr:,.0f}. It reaches {last_paid('practical')} within the budget.",
          f"- Maximum, every cap reached and the Sonnet trials failed: ${mx:,.0f}.",
+         f"- Keeping Rule 25's $1,078 reserve for defects only (D-226's budget stop), ordinary work at the practical cost reaches {last_paid('practical', left - 1078)}.",
          f"- Practical sits at {pp:.2f} of the way from low to cap in every row [guessed; wave 0 measures it].", "",
          "## Who builds",
          f"- Open pockets: {len(opn):,}. Opus 5.5 (extra effort): {n_opus:,}. Sonnet 5.5 (extra effort), after its trial: {n_son:,}. Retire candidates: {n_ret}.",
