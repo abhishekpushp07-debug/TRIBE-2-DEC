@@ -62,6 +62,8 @@ fix pass. At most 2 versions. Minors go to a follow-up pocket.
 
 ```bash
 O='specs/P001-A.V evidence/P001-A.V'
+# At T009, O also lists the fold's files: plan/02-decision-register.md plan/04-builders-P001-P004.md plan/05-builders-all.csv
+# plan/05-builders-all.md reports/P001-A.md HANDOFF.md OWNER-ACTIONS.md (fix check V8-14).
 git diff --cached --name-only -- $O | xargs -r node scripts/scan-logs.mjs
 git diff --cached -U0 -- $O | grep -niE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|/[t]mp/|/[h]ome/|/[r]oot/|[Pp][Rr][Oo][Xx][Yy]=|[0-9a-f]{32,}|[A-Za-z0-9+/]{40,}={0,2}|([0-9]{1,3}\.){3}[0-9]{1,3}|[c]laude-(opus|sonnet|haiku)' || echo clean
 bash scripts/secret-scan.sh --staged   # total hits 0

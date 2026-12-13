@@ -75,14 +75,16 @@ kharch karta hai, na kuch deploy karta hai. Aapko abhi kuch karna nahi hai.
 - K13 [documented and inferred, R3: `specs/P001-A.R/spec.md:93-110`, ruling :267] The API's pool of 10 and the job's 1 connect
   straight to the cluster, no DigitalOcean pool (Q1 A); the 1 GiB plan gives 22; a deploy that overlaps the old and new API with
   the job reaches 10 + 10 + 1 = 21 [inferred; overlap not documented, src:56].
-- K14 [documented, R6: `specs/P001-A.R/spec.md:137-154`] Every connection string DigitalOcean binds carries `sslmode=require`
-  (:137), which encrypts but does not verify the server; verify-full adds the CA certificate, which an app spec binds as
-  `CA_CERT`; an app spec also binds HOSTNAME, PORT, USERNAME, PASSWORD and DATABASE (:148-150), each carrying the database block's
-  one `db_user` (:152-154). The API and the migrator pass only a connection string (`apps/api/src/db.ts:6`, `db/migrate.mjs:50`)
-  [measured]; whether node-postgres 8.23.1 then verifies the server was not read. Trusted sources admit an attached app, and with
-  them on, the app's VPC egress private IP must first be added to them (:145, from `evidence/P001-A.R/sources.txt:311`);
-  `DATABASE_PRIVATE_URL` works only inside the VPC; idle connections through the platform's NAT expire after a few minutes;
-  whether one app spec binds two users of one cluster is not documented.
+- K14 [documented, R6: `specs/P001-A.R/spec.md:137-154`] Connection details read from the Control Panel, API or CLI carry
+  `sslmode=require` unless verify-full is on (:137), which encrypts but does not verify the server; that the strings an app spec
+  binds carry it too is inferred. Verify-full adds the CA certificate, which an app spec binds as `CA_CERT`; an app spec also
+  binds HOSTNAME ("Fully qualified database hostname"; a cluster has a public and a private one, :146-147), PORT, USERNAME,
+  PASSWORD and DATABASE (:148-150), each carrying the database block's one `db_user` (:152-154). The API and the migrator pass
+  only a connection string (`apps/api/src/db.ts:6`, `db/migrate.mjs:50`) [measured]; whether node-postgres 8.23.1 then verifies
+  the server was not read. Trusted sources admit an attached app, and with them on, the app's VPC egress private IP must first be
+  added to them (:145, from `evidence/P001-A.R/sources.txt:311`); `DATABASE_PRIVATE_URL` works only inside the VPC; idle
+  connections through the platform's NAT expire after a few minutes; whether one app spec binds two users of one cluster is not
+  documented.
 - K15 [documented, R7: `specs/P001-A.R/spec.md:155-162`] Maintenance updates switch DNS to a new cluster and clients must
   reconnect; a standby is promoted at failover; point-in-time restore covers 7 days and makes a new cluster.
 
@@ -129,7 +131,8 @@ The answers follow the requirements; the entry (R9) carries the choices.
   the secrets, the public URL and the cost lines; the API instance's monthly cost (Q3); P002-A.Q writes the steps. *Success:*
   each owner act names its OA line and the pocket that writes its step; V does none of them.
 - **R9. One register entry.** D-228, or the next free id at the fold, in the form Status, Evidence, Options, Choice, Reason,
-  Undo, at most 700 words, holding R1 to R8's choices; V's section of at most 5 lines and row V's report line of at most 160
+  Undo, at most 700 words, holding R1 to R8's choices (it may point to an answer by its R-number for detail, each fact its
+  Choice relies on staying in the entry or at that answer); V's section of at most 5 lines and row V's report line of at most 160
   characters in `reports/P001-A.md` (D-177); one `HANDOFF.md` line. *Success:* `node scripts/gate.mjs check` and both checks of
   `node scripts/summaries.mjs` pass after the fold.
 
@@ -156,17 +159,18 @@ not committed, and pasted at T009.
 - Port: the API listens on `PORT` (`apps/api/src/main.ts:30`) [measured]; the platform adds `PORT` with `http_port`'s value
   when none is set (K3) and the health check uses `http_port` (src:39) [documented]; so the app spec sets `http_port` and no `PORT`
   of its own [inferred].
-- `HOST`: a service must bind the IPv4 any-address, not loopback, and apps support no IPv6 (src:114, src:104) [documented]; the
-  API's default is loopback (`packages/policy/src/config.ts:8`) [measured]; so the app spec sets `HOST` to all IPv4 interfaces
-  (src:104, :114), a value for P002-A.Q, no code.
+- `HOST`: a service must bind the IPv4 any-address, not loopback (src:114), and apps cannot connect to IPv6 hosts (src:104)
+  [documented]; the API's default is loopback (`packages/policy/src/config.ts:8`) [measured]; so the app spec sets `HOST` to all
+  IPv4 interfaces (src:114), a value for P002-A.Q, no code.
 - `trust proxy`: traffic comes through Cloudflare's CDN (src:100) [documented]; the hops and the client-address header are not
   documented here (src:102), so `trust proxy` stays "loopback" (`apps/api/src/main.ts:25`) [measured] and `req.ip` is the nearest
   proxy's [inferred] until P002-A.Y reads the headers of a live call. The consequence: the per-IP limiter keys on `req.ip`
   (`apps/api/src/http.ts:55`, :62), so every client behind the router shares one bucket of `RATE_LIMIT_IP_PER_MIN` 1200
-  (`packages/policy/src/config.ts:12`) [inferred], acceptable only on the preview with test data. P002-A.Q (L1, crucial code)
-  makes the trust-proxy setting a config value, the number of proxy hops, default loopback as now, with a test that a spoofed
-  `X-Forwarded-For` does not change the limiter key at the default; P002-A.Y reads a live call's headers and sets the hop count in
-  `.do/app.yaml` (not a production path).
+  (`packages/policy/src/config.ts:12`) [inferred], acceptable only on the preview with test data. One hop too many would make the
+  key the client's own leftmost entry, so the limiter could be spoofed [inferred]. P002-A.Q (L1, crucial code) makes the
+  trust-proxy setting a config value, the number of proxy hops, default loopback as now, with a test at hop counts 0, 1 and 2 that
+  a spoofed `X-Forwarded-For` moves the limiter key only within the trusted hops; P002-A.Y reads a live call's headers, sets the
+  hop count in `.do/app.yaml` (not a production path), then spoofs the header once on the live call.
 - Base URLs: the CI emulator's build uses the host alias (K5; P006-A.1O); the release build uses the owner's public URL
   (`docs/CLAUDE-DETAIL.md:385`) with `/api`, HTTPS only (K5) [inferred]; the client comes from the OpenAPI file
   (`docs/CLAUDE-DETAIL.md:227`; P002-A.I); P006-B makes the first real-phone call.
@@ -231,44 +235,60 @@ not committed, and pasted at T009.
 - The entry: its Undo line.
 - Pod parts (K11): the session's proof is F's plain-process run (`specs/P001-A.F/spec.md:65-70`), App Platform's is P002-A.Y's
   first live check; P002-A.Y deletes them, as D-220's three lines (register :1155, :1157, :1158) will say (Q4 A). V deletes
-  nothing. `apps/shim/server.py`, `scripts/switch-to-engine.sh` and `scripts/rollback-legacy.sh` are on production paths
-  (`gate.config.json` "production"), and a pocket that changes one is L2 at least (D-226, register :1305); so D-229's Status
-  amends P002-A.Y's rows to L2, two reviewers, $9-22 (`plan/04-builders-P001-P004.md:87`; `plan/05-builders-all.csv`, row
-  P002-A.Y). `.emergent` and the supervisor programs are not production paths.
+  nothing. `apps/shim/server.py`, `scripts/switch-to-engine.sh` and `scripts/rollback-legacy.sh` sit under "apps/shim/" and
+  "scripts/" in `gate.config.json`'s production paths, and a pocket that changes one is L2 at least (D-226, register :1305); so
+  D-229's Status amends P002-A.Y's rows (`plan/04-builders-P001-P004.md:87`; `plan/05-builders-all.csv`, row P002-A.Y): kind "doc
+  or spike, then three deletions on production paths", L2, two reviewers, $9-22, the cost being L3's $6-14 plus a second Opus
+  reviewer and the deletion commit. The deletions add no code, so the kind is not "ordinary code" and the tool adds no L2 code
+  uplift [inferred]. `.emergent` and the supervisor programs are not production paths.
 
 **R7. Connections and TLS.**
 - The API's 10 and the job's 1 connect straight to the cluster, no DigitalOcean pool; 22 on the 1 GiB plan; 21 in an overlap
   (K13, `specs/P001-A.R/spec.md:93-110`, ruling :267) [documented; the overlap inferred, src:56].
 - URL: `vpc` connects an app to a VPC for private access to managed databases, in every region (src:34) [documented];
-  `DATABASE_PRIVATE_URL` works only inside it (K14, `specs/P001-A.R/spec.md:137-154`) [documented]; so the app joins the cluster's
-  VPC and the API and the job connect privately [inferred]. The `vpc` field needs the account's VPC id [inferred; src:34 names the
-  field], and with trusted sources on, the app's VPC egress private IP must be added to them (K14), an address that exists only
-  once the app does [inferred]. Both are owner steps that P002-A.Q writes into OA-08, in an order that lets the first PRE_DEPLOY
-  job connect; if no order is documented, the default: a first deploy that runs no job, then the egress IP added, then a deploy
-  with the job.
+  `DATABASE_PRIVATE_URL` works only inside it (K14) [documented]; so the app joins the cluster's VPC and the API and the job
+  connect privately [inferred]. The `vpc` field needs the account's VPC id [inferred; src:34 names the field].
+- The first deploy's order is not documented here. With trusted sources on, the app's VPC egress private IP must first be added to
+  them (K14), and the app's network details reach the trusted sources list only after the app is built (src:106) [documented];
+  whether the egress IP exists before a deploy succeeds was not read. P002-A.Q reads DigitalOcean's pages on trusted sources and
+  VPC egress before it writes OA-08. The default if still unread [inferred]: the database starts with no trusted source (open to
+  any address, password and TLS still required; the preview with test data only, a named risk), the first deploy runs the job, the
+  owner then adds the egress IP and the app as trusted sources, and P002-A.Y checks that a connection from outside the VPC is
+  refused.
 - Users: each binding carries the database block's one `db_user` (K14), so whether one app spec binds two users of one cluster is
-  not documented (P002-A.Q). The API never runs as `owner_migrator` (`docs/CLAUDE-DETAIL.md:240`). The fallback: each component
-  gets its own user through its own bindings from parts, a second database block if one block binds one user.
-- TLS (Q5 A): every connection string DigitalOcean binds carries `sslmode=require` (K14, `specs/P001-A.R/spec.md:137`);
-  node-postgres hands the `ssl` object to Node's TLS socket (src:122), and an `sslmode` in the connection string replaces that
-  object (src:124) [documented]. So the API and the job build their connection from the HOSTNAME, PORT, USERNAME, PASSWORD and
-  DATABASE bindings (`specs/P001-A.R/spec.md:148-150`) with `ssl: { ca: CA_CERT }` and no `sslmode`; a bound URL is never passed
-  with the `ssl` object. The change is to `apps/api/src/db.ts:6` and `db/migrate.mjs:50`; P002-A.Q makes it, not V. How
-  node-postgres 8.23.1 and pg-connection-string 2.14.1 (`package-lock.json:2370`) treat `sslmode=require` is not read here;
-  P002-A.Q reads it in the installed package. P002-A.Y checks that a wrong CA is refused. The page has no date (src:120; P002-A.Q
-  re-reads it for the version it pins).
+  not documented (P002-A.Q). The API never runs as `owner_migrator` (`docs/CLAUDE-DETAIL.md:240`), yet no code checks it:
+  `db/migrate.mjs:54` guards only the migrator and `apps/api/src/main.ts:16` connects as the user it is given [measured]. So
+  P002-A.Q (L1) makes the API refuse to start unless its database user is `app_user`, with a test, and P002-A.Y checks the user on
+  the live call. The fallback: each component gets its own user through its own bindings, a second database block if one block
+  binds one user.
+- TLS (Q5 A): the bound connection strings carry `sslmode=require` [inferred from K14, where the connection details read from the
+  Control Panel, API or CLI carry it unless verify-full is on]; node-postgres hands the `ssl` object to Node's TLS socket
+  (src:122), and an `sslmode` in the connection string replaces that object (src:124) [documented]. So the API and the job take
+  host, port, user, password and database from the bound `${db.DATABASE_PRIVATE_URL}`, the documented private value (K14), parsed
+  in code with `sslmode` dropped, and pass `ssl: { ca: CA_CERT }` with host-name checking on; the bound URL itself is never passed
+  with the `ssl` object. Whether the HOSTNAME binding is the private hostname ("Fully qualified database hostname",
+  `evidence/P001-A.R/sources.txt:285`; a cluster has a public and a private one, `specs/P001-A.R/spec.md:146-147`) and which names
+  the server certificate covers are not documented (P002-A.Q reads them).
+- The change, by P002-A.Q, not V: `apps/api/src/db.ts:6`; `db/migrate.mjs:50` and :20-21 (it exits 2 without `DATABASE_URL`);
+  `packages/policy/src/config.ts:6` (`DATABASE_URL` required, scope both); `apps/api/src/main.ts:16`. The worker's two pools
+  (`apps/worker/src/main.ts:12`, `apps/worker/src/ops.ts:9`) are outside D-229: no worker component runs (D-190, register :633).
+  How node-postgres 8.23.1 and pg-connection-string 2.14.1 (`package-lock.json:2370`) treat `sslmode=require` is not read here;
+  P002-A.Q reads it in the installed package. P002-A.Y checks live that a wrong CA and a wrong host name are both refused and that
+  the database sees the app's private address (`inet_client_addr()`). node-postgres's page has no date (src:120; P002-A.Q re-reads
+  it for the version it pins).
 
 **R8. What stays the owner's.**
 - OA-08 (`OWNER-ACTIONS.md:89`): sign-up, payment method, the database and its two logins, the app from `.do/app.yaml`, the
   supplier keys; nothing deployed until then (:91); OA-09's two secrets from P007 (:92). OA-05: the database and its cost lines
   (:54-56), the Spaces keys (:57), the $100 alert (:58). The public URL is owner-only (`docs/CLAUDE-DETAIL.md:385`). The `vpc`
-  field's VPC id and the app's VPC egress private IP in the cluster's trusted sources are owner steps too, in R7's order. P002-A.Q
-  writes OA-08's steps (`specs/P001-A.R/spec.md:179-182`) [measured].
+  field's VPC id, and the app's VPC egress private IP and the app as the cluster's trusted sources, are owner steps too, in R7's
+  order (its default while the order is unread). P002-A.Q writes OA-08's steps (`specs/P001-A.R/spec.md:179-182`) [measured].
 - The sizes and costs (Q3 A): the API at `apps-s-1vcpu-0.5gb`, 1 shared vCPU, 512 MiB, no scaling, $5.00 a month (src:84)
   [documented], about four times F's 127 MiB (K9) [inferred]; P007-A.PIN re-runs at this size and may raise it (D-221, K17). The
-  job at the same size, not the unset default `basic-xxs`, which the price table lacks (src:45, :84); billed per second, a job
-  only while it runs (src:86); a build gets 15 GiB against F's 458 MiB peak (src:96) [documented]. BLR1's own price (src:88) and
-  the static site's price are not documented here (P002-A.Q). The line goes under OA-05 at the fold. V does none of these acts.
+  job at the same size, not the unset default `basic-xxs` [inferred from the service's default, src:45], which the price table
+  lacks (src:84); billed per second, a job only while it runs (src:86); a build gets 15 GiB against F's 458 MiB peak (src:96)
+  [documented]. BLR1's own price is not documented here (src:88), and the static site's was not read (P002-A.Q). The line goes
+  under OA-05 at the fold. V does none of these acts.
 
 **The defaults against the read.**
 - Q1 A stands: T002 read 8 pages.
@@ -276,7 +296,7 @@ not committed, and pasted at T009.
   as the readiness check makes no restart loop; it must not be the liveness check.
 - Q3 A stands: the table gives sizes and monthly prices (src:84); V names `apps-s-1vcpu-0.5gb` at $5.00 (R8).
 - Q4 A stands: nothing read bears on who deletes the pod parts.
-- Q5 A stands, on a private connection built from the bindings' parts (R7): the app can join the cluster's VPC (src:34).
+- Q5 A stands, on a private connection from `DATABASE_PRIVATE_URL`'s parts (R7): the app can join the cluster's VPC (src:34).
 
 ## Out of scope (what V must not do)
 
