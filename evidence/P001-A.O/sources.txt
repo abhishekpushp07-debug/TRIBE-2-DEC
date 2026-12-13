@@ -1,0 +1,192 @@
+made at c0820ef
+$ # one bash shell runs every $ line in order: page puts a page in P as text; q prints one fact of P, or "not found"; npmpage puts a package's README in P; raw puts a file in F with its lines; zsrc puts one file of a module zip in F; qn prints one fact of F with its line number, or "not found"
+$ date -u +%F
+2026-12-12
+$ curl --version | head -1 | cut -d' ' -f1-2
+curl 8.5.0
+$ npm --version
+11.19.1
+$ page() { P=$(curl -sSL "$1" | sed -E 's/<[^>]+>//g; s/&(rsquo|#x27|#39);/\x27/g; s/&amp;/\&/g; s/&lt;/</g; s/&gt;/>/g; s/&#34;|&quot;/"/g' | tr -s ' \n' ' '); }
+$ q() { grep -o -E "$2" <<<"$P" || echo "not found: $1"; }; npmpage() { P=$(npm view "$1" readme 2>/dev/null | tr -s ' \n' ' '); }
+$ raw() { F=$(curl -sSL "$1"); }; zsrc() { F=$(curl -sSL "$1" | python3 -I -c 'import io,sys,zipfile; print(zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read())).read(sys.argv[1]).decode(), end="")' "$2"); }; qn() { grep -n -E "$2" <<<"$F" || echo "not found: $1"; }
+$ # 1. tokens and grants
+$ page https://docs.livekit.io/frontends/reference/tokens-grants.md
+$ q 'expiry refuses connections' 'Access tokens also carry an expiration time, after which the server rejects connections with that token'
+Access tokens also carry an expiration time, after which the server rejects connections with that token
+$ q 'expiry and reconnects' 'Expiration time only impacts the initial connection, and not subsequent reconnects'
+Expiration time only impacts the initial connection, and not subsequent reconnects
+$ q 'exp claim' '\| `exp` \| Expiration time of token \|'
+| `exp` | Expiration time of token |
+$ q 'nbf claim' '\| `nbf` \| Start time that the token becomes valid \|'
+| `nbf` | Start time that the token becomes valid |
+$ q 'roomJoin default' '\| `roomJoin` \| boolean \| `false` \| Permission to join a room \|'
+| `roomJoin` | boolean | `false` | Permission to join a room |
+$ q 'room field' '\| `room` \| string \|[^|]*\|[^|]*\|'
+| `room` | string | | Name of the room, required if join or admin is set |
+$ q 'canPublish default' '\| `canPublish` \| boolean \| `true` \|[^|]*\|'
+| `canPublish` | boolean | `true` | Allow participant to publish tracks |
+$ q 'canPublishData default' '\| `canPublishData` \| boolean \| Value of `canPublish` \|[^|]*\|'
+| `canPublishData` | boolean | Value of `canPublish` | Allow participant to publish data to the room |
+$ q 'canSubscribe default' '\| `canSubscribe` \| boolean \| `true` \|[^|]*\|'
+| `canSubscribe` | boolean | `true` | Allow participant to subscribe to tracks |
+$ q 'left-out grants are granted' 'The server evaluates `canPublish`, `canSubscribe`, and `canPublishData` separately, and grants each one that the token leaves out'
+The server evaluates `canPublish`, `canSubscribe`, and `canPublishData` separately, and grants each one that the token leaves out
+$ q 'subscribe-only rule' 'A subscribe-only token must set both `canPublish` and `canPublishData` to `false`'
+A subscribe-only token must set both `canPublish` and `canPublishData` to `false`
+$ q 'canSubscribe alone' 'Setting `canSubscribe: true` alone doesn.t deny publishing'
+Setting `canSubscribe: true` alone doesn't deny publishing
+$ q 'canPublish false and data' 'If you set only `canPublish: false`, the server also denies data publishing, because `canPublishData` defaults to the value of `canPublish`'
+If you set only `canPublish: false`, the server also denies data publishing, because `canPublishData` defaults to the value of `canPublish`
+$ q 'token refresh' 'LiveKit server proactively issues refreshed tokens to connected clients, ensuring they can reconnect if disconnected'
+LiveKit server proactively issues refreshed tokens to connected clients, ensuring they can reconnect if disconnected
+$ q 'refreshed token lifetime' 'Refreshed tokens expire after 10 minutes or the remaining lifetime of the original token, whichever is longer'
+Refreshed tokens expire after 10 minutes or the remaining lifetime of the original token, whichever is longer
+$ q 'revocation' 'When a participant.s permissions are updated or they are removed from a room, their existing token is automatically revoked'
+When a participant's permissions are updated or they are removed from a room, their existing token is automatically revoked
+$ q 'leeway or clock skew' '[^.]*([Ll]eeway|[Cc]lock skew)[^.]*'
+not found: leeway or clock skew
+$ # 2. running locally, ports
+$ page https://docs.livekit.io/transport/self-hosting/local.md
+$ q 'install with Homebrew' 'brew update && brew install livekit'
+brew update && brew install livekit
+$ q 'install script' 'curl -sSL https://get.livekit.io \| bash'
+curl -sSL https://get.livekit.io | bash
+$ q 'release download' 'Download the latest release \[here\]\(https://github.com/livekit/livekit/releases/latest\)'
+Download the latest release [here](https://github.com/livekit/livekit/releases/latest)
+$ q 'dev mode' 'You can start LiveKit in development mode by running: ```text livekit-server --dev'
+You can start LiveKit in development mode by running: ```text livekit-server --dev
+$ q 'dev key pair (masked)' 'API key: [a-z]+ API secret: [a-z]+' | sed -E 's/(API key: )[a-z]+/\1<dev-key>/; s/(API secret: )[a-z]+/\1<dev-secret>/'
+API key: <dev-key> API secret: <dev-secret>
+$ q 'signal bind default' 'By default LiveKit.s signal server binds to `127\.0\.0\.1:7880`' | sed 's/127\.0\.0\.1/<loopback>/'
+By default LiveKit's signal server binds to `<loopback>:7880`
+$ q 'bind to all' 'pass in `--bind 0\.0\.0\.0`' | sed 's/0\.0\.0\.0/<any>/'
+pass in `--bind <any>`
+$ page https://docs.livekit.io/transport/self-hosting/ports-firewall.md
+$ q 'API port' '\| API, WebSocket \| 7880 \| `port` \|'
+| API, WebSocket | 7880 | `port` |
+$ q 'ICE over UDP range' '\| ICE/UDP \| 50000-60000 \| `rtc.port_range_start`, `rtc.port_range_end` \| yes \|[^|]*\|'
+| ICE/UDP | 50000-60000 | `rtc.port_range_start`, `rtc.port_range_end` | yes | LiveKit advertises these ports as WebRTC host candidates (each participant in the room will use two ports) |
+$ q 'ICE over TCP' '\| ICE/TCP \| 7881 \| `rtc.tcp_port` \| yes \|[^|]*\|'
+| ICE/TCP | 7881 | `rtc.tcp_port` | yes | Used when the client could not connect via UDP (e.g. VPN, corporate firewalls) |
+$ q 'UDP mux' '\| ICE/UDP Mux \| 7882 \| `rtc.udp_port` \| yes \|[^|]*\|'
+| ICE/UDP Mux | 7882 | `rtc.udp_port` | yes | (optional) It's possible to handle all UDP traffic on a single port. When this is set, rtc.port_range_start/end are not used |
+$ q 'ports in dev mode' '[^.|]*(--dev|dev mode|development mode)[^.|]*'
+not found: ports in dev mode
+$ # 3. the Node client's README (the docs' Markdown copy of the reference answers 404)
+$ npmpage @livekit/rtc-node@1.2.4
+$ q 'connect' 'await room.connect\(url, token, \{ autoSubscribe: true, dynacast: true \}\)'
+await room.connect(url, token, { autoSubscribe: true, dynacast: true })
+$ q 'audio source' 'const source = new AudioSource\(16000, 1\)'
+const source = new AudioSource(16000, 1)
+$ q 'audio track' "const track = LocalAudioTrack.createAudioTrack\('audio', source\)"
+const track = LocalAudioTrack.createAudioTrack('audio', source)
+$ q 'track source' 'options.source = TrackSource.SOURCE_MICROPHONE'
+options.source = TrackSource.SOURCE_MICROPHONE
+$ q 'publish' 'await room.localParticipant.publishTrack\(track, options\)'
+await room.localParticipant.publishTrack(track, options)
+$ q 'capture' 'await source.captureFrame\(new AudioFrame\(buffer, 16000, 1, buffer.byteLength / 2\)\)'
+await source.captureFrame(new AudioFrame(buffer, 16000, 1, buffer.byteLength / 2))
+$ q 'cleanup' 'await room.disconnect\(\); await dispose\(\);'
+await room.disconnect(); await dispose();
+$ q 'data publish' '[^.]*publishData[^.]*'
+not found: data publish
+$ q 'token refresh event' '[^.]*[Tt]oken ?[Rr]efresh[^.]*'
+not found: token refresh event
+$ # 4. the server SDK's README
+$ npmpage livekit-server-sdk@2.20.2
+$ q 'mint a token' "at.addGrant\(\{ roomJoin: true, room: roomName \}\); const token = await at.toJwt\(\); console.log\('access token', token\);"
+at.addGrant({ roomJoin: true, room: roomName }); const token = await at.toJwt(); console.log('access token', token);
+$ q 'default TTL' 'By default, the token expires after 6 hours'
+By default, the token expires after 6 hours
+$ q 'TTL unit' '`ttl` is expressed in seconds \(as number\) or a string describing a time span'
+`ttl` is expressed in seconds (as number) or a string describing a time span
+$ q 'room service' '`RoomServiceClient`, reached via `api.room`, gives you APIs to list, create, and delete rooms and to moderate their participants'
+`RoomServiceClient`, reached via `api.room`, gives you APIs to list, create, and delete rooms and to moderate their participants
+$ q 'the API entry point' 'const api = new LiveKitAPI\(\{' | head -1
+const api = new LiveKitAPI({
+$ # 5. the CLI's join and publish flags
+$ page https://docs.livekit.io/reference/developer-tools/livekit-cli/rooms.md
+$ q 'join usage' 'lk room join \[options\] ROOM_NAME'
+lk room join [options] ROOM_NAME
+$ q 'identity option' '`--identity ID, -i ID`: Participant identity \(supports templates\)' | head -1
+`--identity ID, -i ID`: Participant identity (supports templates)
+$ q 'publish option' '`--publish FILES`: `.h264`, `.ivf`, or `.ogg` file, or a \[socket\]\(#room-join-sockets\), to publish'
+`--publish FILES`: `.h264`, `.ivf`, or `.ogg` file, or a [socket](#room-join-sockets), to publish
+$ q 'credentials' 'The `--url`, `--api-key`, and `--api-secret` options, or the `LIVEKIT_URL`, `LIVEKIT_API_KEY`, and `LIVEKIT_API_SECRET` environment variables'
+The `--url`, `--api-key`, and `--api-secret` options, or the `LIVEKIT_URL`, `LIVEKIT_API_KEY`, and `LIVEKIT_API_SECRET` environment variables
+$ grep -o -E 'Options for `room join`:.*#### Publishing from a socket' <<<"$P" | grep -o -E -- '- `--[a-z0-9-]+' | tr -d '`' | tr '\n' ' '; echo
+- --room - --identity - --metadata - --attribute - --attribute-file - --auto-subscribe - --publish-demo - --publish - --fps - --h26x-streaming-format - --attach-frame-metadata - --exit-after-publish - --publish-data - --publish-dtmf - --open 
+$ grep -o -E 'Options for `room join`:.*#### Publishing from a socket' <<<"$P" | grep -o -E -- '`--token[^`]*`' || echo "not found: a token option among room join's options"
+not found: a token option among room join's options
+$ # 6. the Go module proxy, the token verifier, Go's rules
+$ raw https://proxy.golang.org/github.com/livekit/livekit-server/@v/v1.14.0.info
+$ qn 'version and time' '"Version":"v1\.14\.0","Time":"[^"]*"'
+1:{"Version":"v1.14.0","Time":"2026-12-10T08:39:45Z","Origin":{"VCS":"git","URL":"https://github.com/livekit/livekit-server","Hash":"d9e5f945b954786e9885ae439c4ce7da3eac1185","Ref":"refs/tags/v1.14.0"}}
+$ raw https://proxy.golang.org/github.com/livekit/livekit-server/@v/v1.14.0.mod
+$ qn 'module' '^module '
+1:module github.com/livekit/livekit-server
+$ qn 'go line' '^go '
+3:go 1.26.9
+$ qn 'toolchain line' '^toolchain '
+not found: toolchain line
+$ qn 'replace lines' '^replace '
+184:replace github.com/pion/webrtc/v4 => github.com/livekit/webrtc-pion/v4 v4.2.25-warp.5
+186:replace github.com/pion/ice/v4 => github.com/livekit/ice/v4 v4.4.8-warp.5
+$ qn 'protocol version' 'github.com/livekit/protocol '
+25:	github.com/livekit/protocol v1.56.1-0.20261208141146-21c02abf2b6c
+$ qn 'JWT library' 'github.com/golang-jwt/jwt'
+15:	github.com/golang-jwt/jwt/v5 v5.3.1
+$ qn 'go-jose' 'go-jose'
+not found: go-jose
+$ zsrc https://proxy.golang.org/github.com/livekit/protocol/@v/v1.56.1-0.20261208141146-21c02abf2b6c.zip github.com/livekit/protocol@v1.56.1-0.20261208141146-21c02abf2b6c/auth/verifier.go
+$ qn 'JWT import' '"github.com/golang-jwt/jwt/v5"'
+22:	"github.com/golang-jwt/jwt/v5"
+$ qn 'leeway comment' 'DefaultLeeway'
+25:// matches go-jose's previous DefaultLeeway for validation tolerance.
+$ qn 'leeway constant' 'const tokenLeeway'
+26:const tokenLeeway = time.Minute
+$ qn 'leeway applied' 'jwt.WithLeeway\('
+143:		jwt.WithLeeway(tokenLeeway),
+$ qn 'issuer checked' 'jwt.WithIssuer\('
+142:		jwt.WithIssuer(v.apiKey),
+$ qn 'expiry required' 'jwt.WithExpirationRequired\('
+148:		jwt.WithExpirationRequired(),
+$ page https://go.dev/ref/mod
+$ q 'checked on first use' 'the go command verifies its hash using the checksum database \(unless the module path is matched by GOPRIVATE or GONOSUMDB\)'
+the go command verifies its hash using the checksum database (unless the module path is matched by GOPRIVATE or GONOSUMDB)
+$ q 'checksum database off' 'GOSUMDB environment variable may also be set to off to disable requests to the checksum database entirely'
+GOSUMDB environment variable may also be set to off to disable requests to the checksum database entirely
+$ q 'go install and replace' 'it must not contain directives \(replace and exclude\) that would cause it to be interpreted differently if it were the main module'
+it must not contain directives (replace and exclude) that would cause it to be interpreted differently if it were the main module
+$ q 'replace in the main module' 'replace directives only apply in the main module.s go\.mod file and are ignored in other modules'
+replace directives only apply in the main module's go.mod file and are ignored in other modules
+$ page https://go.dev/doc/toolchain
+$ q 'toolchain module' 'These toolchains are packaged as special modules with module path golang\.org/toolchain and version v0\.0\.1-goVERSION\.GOOS-GOARCH'
+These toolchains are packaged as special modules with module path golang.org/toolchain and version v0.0.1-goVERSION.GOOS-GOARCH
+$ q 'proxied and checked' 'toolchain downloads can be proxied by setting GOPROXY and have their checksums checked by the Go checksum database'
+toolchain downloads can be proxied by setting GOPROXY and have their checksums checked by the Go checksum database
+$ q 'no download without the database' 'toolchain downloads fail for lack of verification if GOSUMDB=off'
+toolchain downloads fail for lack of verification if GOSUMDB=off
+$ q 'downloads as needed' 'When using GOTOOLCHAIN=auto or GOTOOLCHAIN=<name>\+auto, the Go command downloads newer toolchains as needed'
+When using GOTOOLCHAIN=auto or GOTOOLCHAIN=<name>+auto, the Go command downloads newer toolchains as needed
+$ q 'a named toolchain' 'GOTOOLCHAIN=[a-z0-9.]+\), the go command always runs that specific Go toolchain'
+GOTOOLCHAIN=go1.21.0), the go command always runs that specific Go toolchain
+$ # 7. the npm registry
+$ npm view livekit-server-sdk@2.20.2 version license dist.integrity
+version = '2.20.2'
+license = 'Apache-2.0'
+dist.integrity = 'sha512-kknRU5x0UZioSeMImKPba0yej53yYUH71QOisIJkLdLEOORamAtRhdaTV/z9cdO8FexmaMYwOxFr2VtPf19tAg=='
+$ npm view livekit-server-sdk@2.20.2 time --json | grep -E '"2\.20\.2":' || echo "not found: publish date of 2.20.2"
+  "2.20.2": "2026-12-09T11:40:02.937Z"
+$ npm view @livekit/rtc-node@1.2.4 version license dist.integrity
+version = '1.2.4'
+license = 'Apache-2.0'
+dist.integrity = 'sha512-ZbiajLstDz6nz2h1baaqqFAvfc58T37tto8CnmjQtXU1xRcFmtqKRkLe+4KbXDQ/L7vY4nwpheTSIanyuo3bCQ=='
+$ npm view @livekit/rtc-node@1.2.4 time --json | grep -E '"1\.2\.4":' || echo "not found: publish date of 1.2.4"
+  "1.2.4": "2026-12-09T11:40:01.457Z"
+$ npm view @livekit/rtc-ffi-bindings-linux-x64-gnu@0.18.0 version license dist.integrity
+version = '0.18.0'
+license = 'Apache-2.0'
+dist.integrity = 'sha512-nNW1uTKhscU0bMQwmaw5igOeqPeKKYrFo02riHG2782pEBAJcfVR1z2YR1qHPq6PTUCigramP/iArSmr3NMiXg=='
+$ npm view @livekit/rtc-ffi-bindings-linux-x64-gnu@0.18.0 time --json | grep -E '"0\.18\.0":' || echo "not found: publish date of 0.18.0"
+  "0.18.0": "2026-12-07T05:52:28.312Z"
