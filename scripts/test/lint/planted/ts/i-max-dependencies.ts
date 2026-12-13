@@ -1,0 +1,10 @@
+import * as m0 from "node:fs";
+import * as m1 from "node:path";
+import * as m2 from "node:os";
+import * as m3 from "node:url";
+import * as m4 from "node:util";
+import * as m5 from "node:crypto";
+import * as m6 from "node:events";
+import * as m7 from "node:stream";
+import * as m8 from "node:zlib";
+export const all = [m0, m1, m2, m3, m4, m5, m6, m7, m8];

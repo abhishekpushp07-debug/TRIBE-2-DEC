@@ -1,0 +1,235 @@
+✖ the planted TS and JS cases: each expected rule fires, no absent or dropped rule does (2.243772ms)
+✖ the agent-pattern files: each .bad. file gets a finding, each .ok. file none, t05-fnlen.ok.ts among them (0.321848ms)
+✖ the skip and focus rules name their fix in D-200's words (0.192507ms)
+✖ the agent formatter prints one line per problem with its fix: complexity names a switch over a union or an early return (0.229787ms)
+✖ TS and JS numbers: each passes at its value and fails one past it (3.310762ms)
+✖ Python numbers: each passes at its value and fails one past it (3.672657ms)
+✖ Python matches: a 7-variant match and a 6-variant one ending in assert_never pass; the lab's 8-variant ones fail C901 (2.103255ms)
+✖ the boundary zones: with two part folders, a cross-part import fails and one through api.ts passes (0.373359ms)
+✖ tsc with scripts/lint/tsconfig.json fails the unreachable code ESLint misses (0.489068ms)
+✖ budget.sh: a shell line of 100 columns passes and 101 fails; a Python file of 250 lines passes and 251 fails (0.554113ms)
+✖ budget.sh: scripts/progress.py has its own cap, 420 lines, naming D-166 (0.404968ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 0
+ℹ fail 11
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 94.271132
+
+✖ failing tests:
+
+test at scripts/test/lint/numbers.test.mjs:18:1
+✖ the planted TS and JS cases: each expected rule fires, no absent or dropped rule does (2.243772ms)
+  AssertionError [ERR_ASSERTION]: scripts/lint/eslint.config.mjs does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at eslint (file://<repo>/scripts/test/lint/lint-run.mjs:34:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/numbers.test.mjs:20:25)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/numbers.test.mjs:31:1
+✖ the agent-pattern files: each .bad. file gets a finding, each .ok. file none, t05-fnlen.ok.ts among them (0.321848ms)
+  AssertionError [ERR_ASSERTION]: scripts/lint/eslint.config.mjs does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at eslint (file://<repo>/scripts/test/lint/lint-run.mjs:34:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/numbers.test.mjs:32:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/numbers.test.mjs:39:1
+✖ the skip and focus rules name their fix in D-200's words (0.192507ms)
+  AssertionError [ERR_ASSERTION]: scripts/lint/eslint.config.mjs does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at eslint (file://<repo>/scripts/test/lint/lint-run.mjs:34:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/numbers.test.mjs:40:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/numbers.test.mjs:45:1
+✖ the agent formatter prints one line per problem with its fix: complexity names a switch over a union or an early return (0.229787ms)
+  AssertionError [ERR_ASSERTION]: scripts/lint/agent-format.ts does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/numbers.test.mjs:46:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/numbers.test.mjs:55:1
+✖ TS and JS numbers: each passes at its value and fails one past it (3.310762ms)
+  AssertionError [ERR_ASSERTION]: scripts/lint/eslint.config.mjs does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at eslint (file://<repo>/scripts/test/lint/lint-run.mjs:34:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/numbers.test.mjs:61:26)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/numbers.test.mjs:66:1
+✖ Python numbers: each passes at its value and fails one past it (3.672657ms)
+  AssertionError [ERR_ASSERTION]: scripts/lint/ruff.toml does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at ruff (file://<repo>/scripts/test/lint/lint-run.mjs:43:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/numbers.test.mjs:72:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/numbers.test.mjs:84:1
+✖ Python matches: a 7-variant match and a 6-variant one ending in assert_never pass; the lab's 8-variant ones fail C901 (2.103255ms)
+  AssertionError [ERR_ASSERTION]: scripts/lint/ruff.toml does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at ruff (file://<repo>/scripts/test/lint/lint-run.mjs:43:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/numbers.test.mjs:88:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/numbers.test.mjs:93:1
+✖ the boundary zones: with two part folders, a cross-part import fails and one through api.ts passes (0.373359ms)
+  AssertionError [ERR_ASSERTION]: scripts/lint/eslint.config.mjs does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at eslint (file://<repo>/scripts/test/lint/lint-run.mjs:34:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/numbers.test.mjs:95:26)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/numbers.test.mjs:100:1
+✖ tsc with scripts/lint/tsconfig.json fails the unreachable code ESLint misses (0.489068ms)
+  AssertionError [ERR_ASSERTION]: scripts/lint/tsconfig.json does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/numbers.test.mjs:101:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/numbers.test.mjs:110:1
+✖ budget.sh: a shell line of 100 columns passes and 101 fails; a Python file of 250 lines passes and 251 fails (0.554113ms)
+  AssertionError [ERR_ASSERTION]: scripts/lint/budget.sh does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/numbers.test.mjs:111:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/numbers.test.mjs:119:1
+✖ budget.sh: scripts/progress.py has its own cap, 420 lines, naming D-166 (0.404968ms)
+  AssertionError [ERR_ASSERTION]: scripts/lint/budget.sh does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/numbers.test.mjs:120:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
