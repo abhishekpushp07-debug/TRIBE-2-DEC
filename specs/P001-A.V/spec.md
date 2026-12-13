@@ -178,6 +178,13 @@ and R's rulings, or says which it amends; T002's transcript, run twice, is byte-
   to `apps/api/src/db.ts:6` and `db/migrate.mjs:50` made by P002-A.Q; B: `sslmode` require only, as the connection string gives.
   Default A (K14: require does not verify), on the private URL if T002 shows the app joins the cluster's VPC.
 
+## The head's rulings (13 Dec 2026)
+
+Q1 to Q5 take their defaults (A each). Q1: T002 reads the plan's page list, Opus (D-224), DigitalOcean's and node-postgres's own
+pages only. Q2: `/api/health`, switching to B only on T002's evidence. Q3: V names the size and its cost line, which goes to the
+owner under OA-05 at the fold. Q4: V deletes nothing. Q5: verify-full with `CA_CERT`, the change made by P002-A.Q. The entry
+takes the next free id at the fold: P001-A.O proposes D-228, so V's is D-229 if O folds first.
+
 ## Assumptions
 
 - [documented] H's and J's App Platform and Android facts (K3, K5) and R's DigitalOcean facts (K13 to K15) as those pockets read
