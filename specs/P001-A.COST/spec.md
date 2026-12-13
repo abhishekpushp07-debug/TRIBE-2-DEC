@@ -21,8 +21,11 @@ log and test, so it is recorded and marked done rather than retired.
 
 ## Tests
 
-`scripts/test/cost-report.test.mjs`: 2 tests, red before the build (`evidence/redlogs/P001-A.COST.log`: 2 of 2 failed, the script
-missing) and green at HEAD (`evidence/P001-A.COST/tests/`, recorded 13 Dec by `scripts/progress.py record`).
+Test file: `scripts/test/cost-report.test.mjs`, red before the build (`evidence/redlogs/P001-A.COST.log`: 2 of 2 failed, the
+script missing) and green at HEAD (`evidence/P001-A.COST/tests/`, recorded 13 Dec by `scripts/progress.py record`):
+
+- `prices every call once, 1-hour cache writes at twice the input price` (R1)
+- `--since drops earlier days` (R2)
 
 ## Known gap
 
