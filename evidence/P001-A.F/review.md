@@ -30,12 +30,12 @@ from spike.txt's rows; the hygiene grep, scan-logs and the secret scan printed c
 | Finding | Severity | Type | Answer | Commit |
 |---|---|---|---|---|
 | F8-1: the T005 proposals (not committed; T010 pastes them) still gave the a3c9a79 run's figures | major, normal work | stale evidence | The head refreshed them from the run at c2b16e1 and the spec; the fold compares the paste with that text | not committed (proposals) |
-| F8-2: the plan's tool section still said "at most 5 ms between tries" and "refuses with an uncommitted tool"; step 5 left out the warm-up and the gap; spike.txt's source named only T003 | minor | stale text | Updated | FIX_COMMIT |
-| F8-3: F-E3's commit cell named only c2b16e1 | minor | stale commit id | c2b16e1, 7172d94, 30bb862 | FIX_COMMIT |
-| F8-4: the T006 reviewer's re-run figures had no label; "memory ranges wider" is not true of the build peak; R1's and R2's guard claims had no label | minor | wrong label | Labelled; the RSS ranges are wider, the build peak's is not | FIX_COMMIT |
-| F8-5: R7's "every command a `$ ` line" overclaims (polls, signals, cleanup; npm and the bootstrap print theirs after they end) | minor | output gap | R7 narrowed to what the tool prints | FIX_COMMIT |
+| F8-2: the plan's tool section still said "at most 5 ms between tries" and "refuses with an uncommitted tool"; step 5 left out the warm-up and the gap; spike.txt's source named only T003 | minor | stale text | Updated | fdb2a4e |
+| F8-3: F-E3's commit cell named only c2b16e1 | minor | stale commit id | c2b16e1, 7172d94, 30bb862 | fdb2a4e |
+| F8-4: the T006 reviewer's re-run figures had no label; "memory ranges wider" is not true of the build peak; R1's and R2's guard claims had no label | minor | wrong label | Labelled; the RSS ranges are wider, the build peak's is not | fdb2a4e |
+| F8-5: R7's "every command a `$ ` line" overclaims (polls, signals, cleanup; npm and the bootstrap print theirs after they end) | minor | output gap | R7 narrowed to what the tool prints | fdb2a4e |
 | F8-6: a file marked assume-unchanged passes the clean-tree check (built; deliberate-only) | minor, deliberate-only | missing guard | Known limit: it needs a deliberate act, and the tool is deleted in the closing commit | - |
-| F8-7: the spec's version line and T004's done line were stale | minor | stale text | Updated; the simplify numbers stay T004's, with the refilled count beside them in the proposals | FIX_COMMIT |
+| F8-7: the spec's version line and T004's done line were stale | minor | stale text | Updated; the simplify numbers stay T004's, with the refilled count beside them in the proposals | fdb2a4e |
 
 The head's ruling: no third reader. The one major was in an uncommitted text, not in the fix diff; its fix is mechanical, checked
 by the head against the spec, and the fold compares the paste with it (D-213: a third reader only for a new blocker or major in
