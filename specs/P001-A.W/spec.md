@@ -146,7 +146,7 @@ References that must change: none.
 - **R6** Every spike path is listed with its last commit and comes back: for each row of both tables above, `git cat-file -e
   <commit>:<path>` exits 0 at its last or tool commit; the deletion commit's message names 4be918d and the `git show` route.
 
-Each commit passes the hygiene block of `specs/P001-A.W/plan.md` (`bash scripts/secret-scan.sh --staged`: total hits 0).
+Each commit passes the hygiene block of `specs/P001-A.W/plan.md` (`bash scripts/secret-scan.sh` with no argument: total hits 0).
 
 ## Out of scope and must not
 

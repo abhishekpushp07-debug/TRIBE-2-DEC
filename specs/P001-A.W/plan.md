@@ -68,7 +68,7 @@ The head fills O's and S's rows of the spec's second table (tool commit, line co
 >
 > 3. `git diff --cached --name-only | wc -l` prints 18, and `test ! -e evidence/P001-A.I/spike-project && echo gone` prints
 >    `gone`.
-> 4. `bash scripts/secret-scan.sh --staged` reports total hits 0.
+> 4. `bash scripts/secret-scan.sh` (no argument: it reads any argument as a path) reports total hits 0.
 > 5. Commit with this message, then the attribution lines your session's instructions give, and nothing else:
 >
 > ```
@@ -112,7 +112,7 @@ A blocker or major in the deletion commit is a miss (open question 4). One fix p
 ```bash
 git diff --cached --name-only --diff-filter=AM | xargs -r node scripts/scan-logs.mjs
 git diff --cached -U0 --diff-filter=AM | grep -niE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|/[t]mp/|/[h]ome/|/[r]oot/|[Pp][Rr][Oo][Xx][Yy]=|claude-[a-z]+-[0-9]' || echo clean
-bash scripts/secret-scan.sh --staged                                                                 # total hits 0
+bash scripts/secret-scan.sh                                                                          # total hits 0
 ```
 
 No scratch path, UUID, model id or secret goes into a commit; write "Opus 5.5" and "Sonnet 5.5". The deletion commit adds no
