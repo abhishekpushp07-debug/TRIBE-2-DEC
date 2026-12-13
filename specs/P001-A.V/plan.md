@@ -9,7 +9,7 @@ fold's texts.
 | `evidence/P001-A.V/sources.txt` | new, if Q1 A: T002's reads, in the format of `evidence/P001-A.R/sources.txt` |
 | `evidence/P001-A.V/review.md` | new: the review's typed findings and their answers (Rule 72) |
 | proposals in the scratch folder (not committed) | the register entry; V's section, report line and row V for `reports/P001-A.md`; the `HANDOFF.md` line; the API's cost line for `OWNER-ACTIONS.md` with its Hinglish text (Q3 A); D-220's three amended lines (Q4 A) |
-| at the fold | `plan/02-decision-register.md` (the entry; D-220 :1155, :1157, :1158 if Q4 A), `reports/P001-A.md`, `HANDOFF.md`, `OWNER-ACTIONS.md` under :54-56 (Q3 A) |
+| at the fold | `plan/02-decision-register.md` (the entry; D-220 :1155, :1157, :1158 if Q4 A), `reports/P001-A.md`, `HANDOFF.md`, `OWNER-ACTIONS.md` under :54-56 (Q3 A); P002-A.Y's rows, `plan/04-builders-P001-P004.md:87` and `plan/05-builders-all.csv` (D-229: L2, $9-22), and the totals `plan/tools/builders-plan.py` writes from them |
 
 ## The reads (T002, if Q1 A; kind "documented read with quote")
 

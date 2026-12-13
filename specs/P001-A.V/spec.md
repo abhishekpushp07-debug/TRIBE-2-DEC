@@ -75,12 +75,14 @@ kharch karta hai, na kuch deploy karta hai. Aapko abhi kuch karna nahi hai.
 - K13 [documented and inferred, R3: `specs/P001-A.R/spec.md:93-110`, ruling :267] The API's pool of 10 and the job's 1 connect
   straight to the cluster, no DigitalOcean pool (Q1 A); the 1 GiB plan gives 22; a deploy that overlaps the old and new API with
   the job reaches 10 + 10 + 1 = 21 [inferred; overlap not documented, src:56].
-- K14 [documented, R6: `specs/P001-A.R/spec.md:137-154`] DigitalOcean's connection details use `sslmode` require, which encrypts
-  but does not verify the server; verify-full adds the CA certificate, which an app spec binds as `CA_CERT`; the API and the
-  migrator pass only a connection string (`apps/api/src/db.ts:6`, `db/migrate.mjs:50`) [measured]; whether node-postgres 8.23.1
-  then verifies the server was not read. Trusted sources admit an attached app; `DATABASE_PRIVATE_URL` works only inside the
-  VPC; idle connections through the platform's NAT expire after a few minutes; whether one app spec binds two users of one
-  cluster is not documented.
+- K14 [documented, R6: `specs/P001-A.R/spec.md:137-154`] Every connection string DigitalOcean binds carries `sslmode=require`
+  (:137), which encrypts but does not verify the server; verify-full adds the CA certificate, which an app spec binds as
+  `CA_CERT`; an app spec also binds HOSTNAME, PORT, USERNAME, PASSWORD and DATABASE (:148-150), each carrying the database block's
+  one `db_user` (:152-154). The API and the migrator pass only a connection string (`apps/api/src/db.ts:6`, `db/migrate.mjs:50`)
+  [measured]; whether node-postgres 8.23.1 then verifies the server was not read. Trusted sources admit an attached app, and with
+  them on, the app's VPC egress private IP must first be added to them (:145, from `evidence/P001-A.R/sources.txt:311`);
+  `DATABASE_PRIVATE_URL` works only inside the VPC; idle connections through the platform's NAT expire after a few minutes;
+  whether one app spec binds two users of one cluster is not documented.
 - K15 [documented, R7: `specs/P001-A.R/spec.md:155-162`] Maintenance updates switch DNS to a new cluster and clients must
   reconnect; a standby is promoted at failover; point-in-time restore covers 7 days and makes a new cluster.
 
@@ -89,7 +91,7 @@ kharch karta hai, na kuch deploy karta hai. Aapko abhi kuch karna nahi hai.
   the supplier keys (`OWNER-ACTIONS.md:89`); nothing is deployed until then (:91); from P007 the server needs two secrets from
   OA-09 (:92). OA-05 holds the database's line and cost lines (:54-56), the Spaces keys as app secrets (:57; D-225 adds no
   component, register :1252) and a $100 spend alert (:58). P002-A.Q writes `.do/app.yaml` and OA-08's steps
-  (`specs/P001-A.R/spec.md:181-186`). An agent never does an owner-only act (`CLAUDE.md:104`).
+  (`specs/P001-A.R/spec.md:179-182`). An agent never does an owner-only act (`CLAUDE.md:104`).
 - K17 [measured] D-221: App Platform instance sizes and build limits are read by V and P002-A.Q before `.do/app.yaml` names a
   size (register :1176); P007-A.PIN re-runs at the size V and P002-A.Q choose (`HANDOFF.md`, progress line).
 
@@ -111,7 +113,7 @@ The answers follow the requirements; the entry (R9) carries the choices.
   (Q2), and the platform's stop grace against `SHUTDOWN_GRACE_MS`. *Success:* each behaviour quoted, measured or "not documented".
 - **R4. Migrations: at start or as a job.** The entry states that migrations run as the PRE_DEPLOY job (D-190), `node
   db/migrate.mjs up` without `--with-test`, as `owner_migrator`, on a direct connection (K12, K13), and never at the API's start;
-  what a failed job does to the deploy; that a migration keeps the old API working while both run during an overlap [inferred].
+  what a failed job does to the deploy; that a migration keeps the old API working on the new schema until cutover [inferred].
   Here: who runs `up` and when. *Success:* each with its source; the reason the API does not migrate at start.
 - **R5. Crash recovery.** One line per failure: the API process exits (here; on App Platform); the database stops or restarts
   (K9); a maintenance DNS switch or failover (K15) against the pool's 30 s idle close and the NAT's expiry (K10, K14); the job
@@ -154,11 +156,17 @@ not committed, and pasted at T009.
 - Port: the API listens on `PORT` (`apps/api/src/main.ts:30`) [measured]; the platform adds `PORT` with `http_port`'s value
   when none is set (K3) and the health check uses `http_port` (src:39) [documented]; so the app spec sets `http_port` and no `PORT`
   of its own [inferred].
-- `HOST`: a service must bind all interfaces, not loopback (src:114, src:104) [documented]; the API's default is loopback
-  (`packages/policy/src/config.ts:8`) [measured]; so the app spec sets `HOST` to all interfaces, a value for P002-A.Q, no code.
+- `HOST`: a service must bind the IPv4 any-address, not loopback, and apps support no IPv6 (src:114, src:104) [documented]; the
+  API's default is loopback (`packages/policy/src/config.ts:8`) [measured]; so the app spec sets `HOST` to all IPv4 interfaces
+  (src:104, :114), a value for P002-A.Q, no code.
 - `trust proxy`: traffic comes through Cloudflare's CDN (src:100) [documented]; the hops and the client-address header are not
-  documented here (src:102), so `trust proxy` stays "loopback" (`apps/api/src/main.ts:25`) [measured] and `req.ip` is the
-  nearest proxy's [inferred] until P002-A.Y reads the headers of a live call.
+  documented here (src:102), so `trust proxy` stays "loopback" (`apps/api/src/main.ts:25`) [measured] and `req.ip` is the nearest
+  proxy's [inferred] until P002-A.Y reads the headers of a live call. The consequence: the per-IP limiter keys on `req.ip`
+  (`apps/api/src/http.ts:55`, :62), so every client behind the router shares one bucket of `RATE_LIMIT_IP_PER_MIN` 1200
+  (`packages/policy/src/config.ts:12`) [inferred], acceptable only on the preview with test data. P002-A.Q (L1, crucial code)
+  makes the trust-proxy setting a config value, the number of proxy hops, default loopback as now, with a test that a spoofed
+  `X-Forwarded-For` does not change the limiter key at the default; P002-A.Y reads a live call's headers and sets the hop count in
+  `.do/app.yaml` (not a production path).
 - Base URLs: the CI emulator's build uses the host alias (K5; P006-A.1O); the release build uses the owner's public URL
   (`docs/CLAUDE-DETAIL.md:385`) with `/api`, HTTPS only (K5) [inferred]; the client comes from the OpenAPI file
   (`docs/CLAUDE-DETAIL.md:227`; P002-A.I); P006-B makes the first real-phone call.
@@ -174,7 +182,9 @@ not committed, and pasted at T009.
   it a TCP check (src:37, :39) [documented].
 - Choice (Q2 A): `health_check.http_path` `/api/health`. A database outage makes it answer 503 (K9): traffic stops after 9
   failures, about 90 s, and returns after one success; nothing restarts [inferred from src:37]. No liveness check at
-  `/api/health`; if P002-A.Q sets one, it is TCP, so only a dead listener restarts [inferred].
+  `/api/health`; if P002-A.Q sets one, it is TCP, so only a dead listener restarts [inferred]. `timeout_seconds` (default 1 s,
+  src:37) must be above the pool's 1 s wait (`apps/api/src/db.ts:6`), a value for P002-A.Q, or a saturated pool fails the check;
+  with one instance and no scaling (src:84) a readiness failure is a full outage that comes and goes [inferred].
 - A replaced instance gets `termination`: 15 s drain before TERM, 120 s from TERM to KILL (src:43) [documented]; the API's 10 s
   drain ends inside it [inferred]. Whether old and new instances overlap (src:56) and what a process exit does are not
   documented here (P002-A.Y).
@@ -185,10 +195,13 @@ not committed, and pasted at T009.
   under the advisory lock (:55), each migration in one transaction with its ledger row (:78, :83) [measured], on a direct
   connection (K13) [documented].
 - Not at the API's start: the API runs as `app_user`, which the migrator refuses (`docs/CLAUDE-DETAIL.md:240`;
-  `db/migrate.mjs:54`) [measured]; a build cannot reach a database behind trusted sources (src:106) [documented]; D-190 names the
-  job (register :628-633).
-- What a failed PRE_DEPLOY job does to the deploy is not documented here (src:76; P002-A.Y). In an overlap (src:56) the old API
-  runs on the new schema, so a migration only adds while an old release can run [inferred].
+  `db/migrate.mjs:54`) [measured]; every instance start would take the lock (:55) and need owner rights, while the job runs once
+  before traffic [inferred]; D-190 names the job (register :628-633). Nor in the build: a build cannot reach a database behind
+  trusted sources (src:106) [documented].
+- What a failed PRE_DEPLOY job does to the deploy is not documented here (src:76; P002-A.Y). The job "runs before an app
+  deployment" (src:48), so the old release serves on the new schema from the job's end until cutover, and for good if the new
+  release never passes readiness; so a migration only adds while an old release can run [inferred from src:48]. An overlap
+  (src:56, not documented) would be one more such case [inferred].
 - Here: whoever starts the session runs `up` after `make testdb` and before the API (K7, K12) [inferred].
 
 **R5. Crash recovery.**
@@ -200,8 +213,9 @@ not committed, and pasted at T009.
 - A maintenance DNS switch or failover: clients must reconnect (K15) [documented]; the pool closes idle connections after 30 s
   (`apps/api/src/db.ts:6`), inside the NAT's few minutes (K14), and logs a dropped idle connection as `db_idle_error`, not a
   crash (:7-8) [measured]; new connections find the new cluster [inferred]; P002-A.Y.
-- The job dies mid-run: the migration in flight rolls back (`db/migrate.mjs:78`), the lock ends with its session (:55), and
-  the next `up` starts from the ledger [measured; the next run inferred].
+- The job dies mid-run: the migration in flight rolls back (`db/migrate.mjs:78`) [measured]; the session lock (:55) ends with its
+  session, PostgreSQL's behaviour not read here [inferred]; `pg_advisory_lock` blocks, so if a dead job's backend lingers the next
+  `up` waits instead of failing [inferred; P002-A.Y]; the next `up` starts from the ledger [inferred].
 - A new container here: `make testdb` and the bootstrap bring 18 back (K7) [measured]. A replaced instance loses its local
   disk (src:98) [documented]; the API keeps nothing there [inferred].
 
@@ -210,35 +224,51 @@ not committed, and pasted at T009.
   deployment duplicating the old one (src:62) and restores code, configuration and app spec, not database data (src:60)
   [documented]. What it does to the PRE_DEPLOY job is not documented here (src:64; P002-A.Y). A rollback runs on the new
   schema, a second reason R4's migrations only add [inferred].
-- A migration: `node db/migrate.mjs down [n]` as `owner_migrator` (`db/migrate.mjs:6`, :93), each with its pair (:33)
-  [measured]; once real data exists, a `down` that drops a column or table loses its rows [inferred]; point-in-time restore,
-  7 days, makes a new cluster (K15) [documented].
+- A migration: `node db/migrate.mjs down [n]` as `owner_migrator` (`db/migrate.mjs:6`, :93), each with its pair (:33) [measured];
+  once real data exists, a `down` that drops a column or table loses its rows [inferred]; point-in-time restore, 7 days, makes a
+  new cluster (K15) [documented]. Who runs `down` on App Platform, and how, is not documented (P002-A.Y): the job runs only `up`
+  and the database sits in the VPC behind trusted sources; the default is a deploy whose PRE_DEPLOY job runs `down 1`.
 - The entry: its Undo line.
 - Pod parts (K11): the session's proof is F's plain-process run (`specs/P001-A.F/spec.md:65-70`), App Platform's is P002-A.Y's
   first live check; P002-A.Y deletes them, as D-220's three lines (register :1155, :1157, :1158) will say (Q4 A). V deletes
-  nothing.
+  nothing. `apps/shim/server.py`, `scripts/switch-to-engine.sh` and `scripts/rollback-legacy.sh` are on production paths
+  (`gate.config.json` "production"), and a pocket that changes one is L2 at least (D-226, register :1305); so D-229's Status
+  amends P002-A.Y's rows to L2, two reviewers, $9-22 (`plan/04-builders-P001-P004.md:87`; `plan/05-builders-all.csv`, row
+  P002-A.Y). `.emergent` and the supervisor programs are not production paths.
 
 **R7. Connections and TLS.**
 - The API's 10 and the job's 1 connect straight to the cluster, no DigitalOcean pool; 22 on the 1 GiB plan; 21 in an overlap
   (K13, `specs/P001-A.R/spec.md:93-110`, ruling :267) [documented; the overlap inferred, src:56].
 - URL: `vpc` connects an app to a VPC for private access to managed databases, in every region (src:34) [documented];
-  `DATABASE_PRIVATE_URL` works only inside it (K14, `specs/P001-A.R/spec.md:137-154`) [documented]; so the app joins the
-  cluster's VPC and the API and the job use the private URL [inferred]. Whether one app spec binds two users of one cluster is
-  not documented (K14; P002-A.Q).
-- TLS (Q5 A): node-postgres hands the `ssl` object to Node's TLS socket (src:122), and an `sslmode` in the connection string
-  replaces that object (src:124) [documented]. The change: `apps/api/src/db.ts:6` and `db/migrate.mjs:50` pass `ssl` with
-  `ca` from `CA_CERT` and a connection string without `sslmode`; P002-A.Q makes it, not V. The page has no date (src:120;
-  P002-A.Q re-reads it for the version it pins).
+  `DATABASE_PRIVATE_URL` works only inside it (K14, `specs/P001-A.R/spec.md:137-154`) [documented]; so the app joins the cluster's
+  VPC and the API and the job connect privately [inferred]. The `vpc` field needs the account's VPC id [inferred; src:34 names the
+  field], and with trusted sources on, the app's VPC egress private IP must be added to them (K14), an address that exists only
+  once the app does [inferred]. Both are owner steps that P002-A.Q writes into OA-08, in an order that lets the first PRE_DEPLOY
+  job connect; if no order is documented, the default: a first deploy that runs no job, then the egress IP added, then a deploy
+  with the job.
+- Users: each binding carries the database block's one `db_user` (K14), so whether one app spec binds two users of one cluster is
+  not documented (P002-A.Q). The API never runs as `owner_migrator` (`docs/CLAUDE-DETAIL.md:240`). The fallback: each component
+  gets its own user through its own bindings from parts, a second database block if one block binds one user.
+- TLS (Q5 A): every connection string DigitalOcean binds carries `sslmode=require` (K14, `specs/P001-A.R/spec.md:137`);
+  node-postgres hands the `ssl` object to Node's TLS socket (src:122), and an `sslmode` in the connection string replaces that
+  object (src:124) [documented]. So the API and the job build their connection from the HOSTNAME, PORT, USERNAME, PASSWORD and
+  DATABASE bindings (`specs/P001-A.R/spec.md:148-150`) with `ssl: { ca: CA_CERT }` and no `sslmode`; a bound URL is never passed
+  with the `ssl` object. The change is to `apps/api/src/db.ts:6` and `db/migrate.mjs:50`; P002-A.Q makes it, not V. How
+  node-postgres 8.23.1 and pg-connection-string 2.14.1 (`package-lock.json:2370`) treat `sslmode=require` is not read here;
+  P002-A.Q reads it in the installed package. P002-A.Y checks that a wrong CA is refused. The page has no date (src:120; P002-A.Q
+  re-reads it for the version it pins).
 
 **R8. What stays the owner's.**
 - OA-08 (`OWNER-ACTIONS.md:89`): sign-up, payment method, the database and its two logins, the app from `.do/app.yaml`, the
   supplier keys; nothing deployed until then (:91); OA-09's two secrets from P007 (:92). OA-05: the database and its cost lines
-  (:54-56), the Spaces keys (:57), the $100 alert (:58). The public URL is owner-only (`docs/CLAUDE-DETAIL.md:385`). P002-A.Q
-  writes OA-08's steps (`specs/P001-A.R/spec.md:181-186`) [measured].
-- The API's size and cost (Q3 A): `apps-s-1vcpu-0.5gb`, 1 shared vCPU, 512 MiB, $5.00 a month (src:84) [documented], about four
-  times F's 127 MiB (K9) [inferred]; billed per second, a job only while it runs (src:86); a build gets 15 GiB against F's
-  458 MiB peak (src:96) [documented]. BLR1's own price is not documented here (src:88; P002-A.Q). The line goes under OA-05 at
-  the fold. V does none of these acts.
+  (:54-56), the Spaces keys (:57), the $100 alert (:58). The public URL is owner-only (`docs/CLAUDE-DETAIL.md:385`). The `vpc`
+  field's VPC id and the app's VPC egress private IP in the cluster's trusted sources are owner steps too, in R7's order. P002-A.Q
+  writes OA-08's steps (`specs/P001-A.R/spec.md:179-182`) [measured].
+- The sizes and costs (Q3 A): the API at `apps-s-1vcpu-0.5gb`, 1 shared vCPU, 512 MiB, no scaling, $5.00 a month (src:84)
+  [documented], about four times F's 127 MiB (K9) [inferred]; P007-A.PIN re-runs at this size and may raise it (D-221, K17). The
+  job at the same size, not the unset default `basic-xxs`, which the price table lacks (src:45, :84); billed per second, a job
+  only while it runs (src:86); a build gets 15 GiB against F's 458 MiB peak (src:96) [documented]. BLR1's own price (src:88) and
+  the static site's price are not documented here (P002-A.Q). The line goes under OA-05 at the fold. V does none of these acts.
 
 **The defaults against the read.**
 - Q1 A stands: T002 read 8 pages.
@@ -246,7 +276,7 @@ not committed, and pasted at T009.
   as the readiness check makes no restart loop; it must not be the liveness check.
 - Q3 A stands: the table gives sizes and monthly prices (src:84); V names `apps-s-1vcpu-0.5gb` at $5.00 (R8).
 - Q4 A stands: nothing read bears on who deletes the pod parts.
-- Q5 A stands, on the private URL: the app can join the cluster's VPC (src:34).
+- Q5 A stands, on a private connection built from the bindings' parts (R7): the app can join the cluster's VPC (src:34).
 
 ## Out of scope (what V must not do)
 
@@ -306,4 +336,5 @@ takes the next free id at the fold: P001-A.O proposes D-228, so V's is D-229 if 
   container's, not an instance's.
 - [inferred] K4's need to keep the prefix; that the release build speaks HTTPS only (K5); that one App Platform region, Bangalore,
   hosts the API beside the database (D-190).
-- [inferred] V's entry decides methods; the values in `.do/app.yaml` (names, sizes, variables) are P002-A.Q's.
+- [inferred] V's entry decides methods and the API's and the job's size (Q3 A); the other values in `.do/app.yaml` (names,
+  variables) are P002-A.Q's.
