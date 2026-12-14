@@ -1,0 +1,396 @@
+{
+ "id": "P001-A.LINT.mut-1a-numbers",
+ "test": [
+  "node",
+  "--test",
+  "--test-concurrency=1",
+  "--test-reporter=spec",
+  "scripts/test/lint/numbers.test.mjs"
+ ],
+ "binds": [
+  "scripts/test/lint/lint-run.mjs",
+  "scripts/test/lint/planted/fix-texts.json",
+  "scripts/test/lint/planted/expected.json"
+ ],
+ "timeout_s": 600,
+ "defects": [
+  {
+   "id": "complexity-9",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "complexity: [\"error\", { max: 8, variant: \"modified\" }]",
+   "replace": "complexity: [\"error\", { max: 9, variant: \"modified\" }]",
+   "covers": "R1: complexity 8 becomes 9"
+  },
+  {
+   "id": "max-depth-4",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "\"max-depth\": [\"error\", 3]",
+   "replace": "\"max-depth\": [\"error\", 4]",
+   "covers": "R1: max-depth 3 becomes 4"
+  },
+  {
+   "id": "max-lines-per-function-41",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "\"max-lines-per-function\": [\"error\", { max: 40,",
+   "replace": "\"max-lines-per-function\": [\"error\", { max: 41,",
+   "covers": "R1: max-lines-per-function 40 becomes 41"
+  },
+  {
+   "id": "max-lines-251",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "\"max-lines\": [\"error\", { max: 250,",
+   "replace": "\"max-lines\": [\"error\", { max: 251,",
+   "covers": "R1: max-lines 250 becomes 251"
+  },
+  {
+   "id": "max-params-4",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "\"@typescript-eslint/max-params\": [\"error\", { max: 3 }]",
+   "replace": "\"@typescript-eslint/max-params\": [\"error\", { max: 4 }]",
+   "covers": "R1: max-params 3 becomes 4"
+  },
+  {
+   "id": "max-nested-callbacks-4",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "\"max-nested-callbacks\": [\"error\", 3]",
+   "replace": "\"max-nested-callbacks\": [\"error\", 4]",
+   "covers": "R1: max-nested-callbacks 3 becomes 4"
+  },
+  {
+   "id": "expression-complexity-3",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "\"sonarjs/expression-complexity\": [\"error\", { max: 2 }]",
+   "replace": "\"sonarjs/expression-complexity\": [\"error\", { max: 3 }]",
+   "covers": "R1: sonarjs/expression-complexity 2 becomes 3"
+  },
+  {
+   "id": "max-dependencies-9",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "\"import-x/max-dependencies\": [\"error\", { max: 8 }]",
+   "replace": "\"import-x/max-dependencies\": [\"error\", { max: 9 }]",
+   "covers": "R1: import-x/max-dependencies 8 becomes 9"
+  },
+  {
+   "id": "fnlen-test-override",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "  {\n    files: [\"**/*.{js,mjs,cjs}\"],",
+   "replace": "  { files: [\"**/*.test.*\"], rules: { \"max-lines-per-function\": [\"error\", { max: 80 }] } },\n  {\n    files: [\"**/*.{js,mjs,cjs}\"],",
+   "covers": "R1 (choices 2, 15): max-lines-per-function gets a test override"
+  },
+  {
+   "id": "max-statements-on",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "  no-nested-ternary ",
+   "replace": "  max-statements no-nested-ternary ",
+   "covers": "R1: a dropped rule, max-statements, comes back on"
+  },
+  {
+   "id": "c901-9",
+   "file": "scripts/lint/ruff.toml",
+   "find": "max-complexity = 8",
+   "replace": "max-complexity = 9",
+   "covers": "R1: C901 8 becomes 9"
+  },
+  {
+   "id": "max-args-4",
+   "file": "scripts/lint/ruff.toml",
+   "find": "max-args = 3",
+   "replace": "max-args = 4",
+   "covers": "R1: max-args 3 becomes 4"
+  },
+  {
+   "id": "max-statements-21",
+   "file": "scripts/lint/ruff.toml",
+   "find": "max-statements = 20",
+   "replace": "max-statements = 21",
+   "covers": "R1: PLR0915 20 becomes 21"
+  },
+  {
+   "id": "max-locals-9",
+   "file": "scripts/lint/ruff.toml",
+   "find": "max-locals = 8",
+   "replace": "max-locals = 9",
+   "covers": "R1: max-locals 8 becomes 9"
+  },
+  {
+   "id": "max-bool-expr-4",
+   "file": "scripts/lint/ruff.toml",
+   "find": "max-bool-expr = 3",
+   "replace": "max-bool-expr = 4",
+   "covers": "R1: PLR0916 3 becomes 4"
+  },
+  {
+   "id": "max-nested-blocks-4",
+   "file": "scripts/lint/ruff.toml",
+   "find": "max-nested-blocks = 3",
+   "replace": "max-nested-blocks = 4",
+   "covers": "R1: PLR1702 3 becomes 4"
+  },
+  {
+   "id": "plr0911-on",
+   "file": "scripts/lint/ruff.toml",
+   "find": "ignore = [\"PLR0911\", ",
+   "replace": "ignore = [",
+   "covers": "R1: a dropped rule, PLR0911, comes back on"
+  },
+  {
+   "id": "ruff-width-101",
+   "file": "scripts/lint/ruff.toml",
+   "find": "line-length = 100",
+   "replace": "line-length = 101",
+   "covers": "R1: ruff format's width 100 becomes 101"
+  },
+  {
+   "id": "prettier-width-101",
+   "file": "scripts/lint/prettier.json",
+   "find": "{ \"printWidth\": 100 }",
+   "replace": "{ \"printWidth\": 101 }",
+   "covers": "R1: prettier's printWidth 100 becomes 101"
+  },
+  {
+   "id": "shell-width-101",
+   "file": "scripts/lint/budget.sh",
+   "find": "'length > 100 {",
+   "replace": "'length > 101 {",
+   "covers": "R1: budget.sh's shell width 100 becomes 101"
+  },
+  {
+   "id": "python-cap-251",
+   "file": "scripts/lint/budget.sh",
+   "find": "cap=250 why=\"D-200\"",
+   "replace": "cap=251 why=\"D-200\"",
+   "covers": "R1: budget.sh's Python file cap 250 becomes 251"
+  },
+  {
+   "id": "progress-cap-421",
+   "file": "scripts/lint/budget.sh",
+   "find": "cap=420 why=",
+   "replace": "cap=421 why=",
+   "covers": "R1: scripts/progress.py's cap 420 becomes 421"
+  },
+  {
+   "id": "jscpd-tokens-51",
+   "file": "scripts/lint/jscpd.json",
+   "find": "\"minTokens\": 50,",
+   "replace": "\"minTokens\": 51,",
+   "covers": "R1: jscpd -k 50 becomes 51"
+  },
+  {
+   "id": "jscpd-lines-5",
+   "file": "scripts/lint/jscpd.json",
+   "find": "\"minLines\": 4,",
+   "replace": "\"minLines\": 5,",
+   "covers": "R1: jscpd -l 4 becomes 5"
+  },
+  {
+   "id": "skip-context-call-missed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": ", ${SKIP_CALL}`",
+   "replace": "`",
+   "covers": "T009 L8C-4, L8E-2, T010 L10E-1, choice 17: t.skip() and t.todo() in a test file pass"
+  },
+  {
+   "id": "skip-subtest-option-missed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "`${TEST_CALL} > ObjectExpression > Property[key.name=${prop}]`",
+   "replace": "`CallExpression[callee.name=${TEST}] > ObjectExpression > Property[key.name=${prop}]`",
+   "covers": "T009 L8C-4, choice 17: a subtest's skip option passes"
+  },
+  {
+   "id": "skip-held-options-missed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "[source.value='node:test']",
+   "replace": "[source.value='node:none']",
+   "covers": "T009 L8E-2, T010 L10E-1, choice 17: the test-file rules leave every file, so options held in a variable and a helper's t.skip() pass"
+  },
+  {
+   "id": "skip-loses-expectfailure",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "call(\"/^(skip|todo|expectFailure)$/\")",
+   "replace": "call(\"/^(skip|todo)$/\")",
+   "covers": "T009 L8E-16, choice 17: expectFailure leaves the skip selector"
+  },
+  {
+   "id": "stub-call-missed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "ThrowStatement > :matches(NewExpression, CallExpression)[callee.name=/Error$/]",
+   "replace": "ThrowStatement > NewExpression[callee.name=/Error$/]",
+   "covers": "T009 L8E-3, choice 17: throw Error(\"not implemented\") passes"
+  },
+  {
+   "id": "stub-template-missed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "TemplateElement[value.raw=${STUB}]",
+   "replace": "TemplateElement[value.raw=/^never$/]",
+   "covers": "T009 L8E-3, choice 17: a stub's message in a template string passes"
+  },
+  {
+   "id": "stub-fix-text-changed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "\"write the implementation now\"",
+   "replace": "\"remove the stub\"",
+   "covers": "T009 L8C-13, choice 17: the stub text loses D-200's words"
+  },
+  {
+   "id": "catch-empty-literal-missed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "ArrayExpression[elements.length=0], ObjectExpression[properties.length=0], Literal[value=''], \" +\n  \"Literal[raw='null']",
+   "replace": "Literal[raw='null']",
+   "covers": "T009 L8E-4: catch returning [], {} or \"\" passes"
+  },
+  {
+   "id": "catch-arrow-literal-missed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "CallExpression[callee.property.name='catch'] > :function",
+   "replace": "CallExpression[callee.property.name='never'] > :function",
+   "covers": "T009 L8E-4, T010 L10E-3: a .catch callback returning a literal or an empty value passes"
+  },
+  {
+   "id": "sync-import-missed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "ImportSpecifier[imported.name=/Sync$/]",
+   "replace": "ImportSpecifier[imported.name=/^never$/]",
+   "covers": "T009 L8E-22, M9: an aliased *Sync import passes in apps/api/src"
+  },
+  {
+   "id": "no-await-in-loop-off",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "rules: { \"no-await-in-loop\": \"error\",",
+   "replace": "rules: { \"no-await-in-loop\": \"off\",",
+   "covers": "T009 L8C-14, L8E-15, M9: no-await-in-loop is off in apps/api/src"
+  },
+  {
+   "id": "module-let-ban-dropped",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "VariableDeclaration[kind=/^(let|var)$/]",
+   "replace": "VariableDeclaration[kind=/^(var)$/]",
+   "covers": "T009 L8C-14, L8E-15, M9: a module-level let passes in apps/api/src"
+  },
+  {
+   "id": "cognitive-complexity-on",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "      complexity: [\"error\", { max: 8, variant: \"modified\" }],\n",
+   "replace": "      complexity: [\"error\", { max: 8, variant: \"modified\" }],\n      \"sonarjs/cognitive-complexity\": \"error\",\n",
+   "covers": "T009 L8C-17, L8E-19, choice 2: sonarjs/cognitive-complexity comes back on at its default"
+  },
+  {
+   "id": "template-options-replaced",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "\"@typescript-eslint/restrict-template-expressions\": [\n        \"error\",\n        {\n          allowAny: false,\n          allowBoolean: false,\n          allowNever: false,\n          allowNullish: false,\n          allowNumber: true,\n          allowRegExp: false,\n        },\n      ],",
+   "replace": "\"@typescript-eslint/restrict-template-expressions\": [\"error\", { allowNumber: true }],",
+   "covers": "T009 L8E-17, choice 1: the override drops the preset's options (nullish and boolean pass in a template)"
+  },
+  {
+   "id": "max-dependencies-ignores-types",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "\"import-x/max-dependencies\": [\"error\", { max: 8 }],",
+   "replace": "\"import-x/max-dependencies\": [\"error\", { max: 8, ignoreTypeImports: true }],",
+   "covers": "T009 L8C-16, choice 2: max-dependencies stops counting type imports"
+  },
+  {
+   "id": "config-pattern-exempt",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "files: [\"scripts/lint/eslint.config.mjs\", \"scripts/lint/agent-format.ts\"],",
+   "replace": "files: [\"**/eslint.config.mjs\", \"**/*.config.{js,mjs,ts}\", \"scripts/lint/agent-format.ts\"],",
+   "covers": "T009 L8E-23: any *.config.* file keeps a default export"
+  },
+  {
+   "id": "jsdoc-cast-one-line-only",
+   "file": "scripts/lint/plugin.ts",
+   "find": "/^\\*.*?@type\\s*\\{\\s*(?!const\\s*\\})(.+?)\\s*\\}/su",
+   "replace": "/^\\*\\s*@type\\s*\\{\\s*(?!const\\s*\\})(.+?)\\s*\\}\\s*$/su",
+   "covers": "T009 L8E-9, choice 6: a described or multi-line JSDoc cast passes"
+  },
+  {
+   "id": "catch-arrow-literal-narrowed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "${CALLBACK} > :matches(Literal, ${EMPTY})",
+   "replace": "${CALLBACK} > ${EMPTY}",
+   "covers": "T010 L10C-1 (plant P3): .catch(() => false) and .catch(() => 0) pass"
+  },
+  {
+   "id": "catch-arrow-empty-narrowed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "${CALLBACK} > :matches(Literal, ${EMPTY})",
+   "replace": "${CALLBACK} > Literal",
+   "covers": "T010 L10E-9 (plant B): .catch(() => []), () => ({}) and () => undefined pass"
+  },
+  {
+   "id": "catch-block-return-missed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "${CALLBACK} > BlockStatement > ${LAST_RETURN} > :matches(Literal, ${EMPTY})",
+   "replace": "${CALLBACK} > BlockStatement > ${LAST_RETURN} > Never",
+   "covers": "T010 L10E-3: a .catch callback whose block ends in return [] passes"
+  },
+  {
+   "id": "then-reject-missed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "CallExpression[callee.property.name='then'] > :function:nth-child(2)",
+   "replace": "CallExpression[callee.property.name='then'] > :function:nth-child(9)",
+   "covers": "T010 L10E-3: .then(undefined, () => \"\") passes"
+  },
+  {
+   "id": "skip-callback-arrow-only",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "${IN_TEST} CallExpression[callee.property.name=",
+   "replace": "${IN_TEST} ArrowFunctionExpression CallExpression[callee.property.name=",
+   "covers": "T010 L10C-4, L10E-8 (plants P6, C): t.skip() in a function-expression callback passes"
+  },
+  {
+   "id": "skip-helper-missed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "${IN_TEST} CallExpression[callee.property.name=",
+   "replace": "${IN_TEST} ${TEST_CALL} CallExpression[callee.property.name=",
+   "covers": "T010 L10E-1: a helper's t.skip(), outside any test call, passes"
+  },
+  {
+   "id": "skip-options-held-pass",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "    HELD_OPTIONS,\n",
+   "replace": "    \"Never\",\n",
+   "covers": "T010 L10E-1: test options held in a variable, a member, a call, as const or satisfies pass"
+  },
+  {
+   "id": "skip-options-two-args-missed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": ", ` +\n  `${IN_TEST} ${TEST_CALL}[arguments.length=2] > ${HELD}:nth-child(2)`",
+   "replace": "`",
+   "covers": "T010 L10E-1: test(\"x\", LATER), options held with no callback, passes"
+  },
+  {
+   "id": "skip-options-cast-pass",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": ":not(ObjectExpression, :function,",
+   "replace": ":not(ObjectExpression, TSAsExpression, TSSatisfiesExpression, :function,",
+   "covers": "T010 L10E-1: options written in place as const or satisfies pass"
+  },
+  {
+   "id": "node-test-imports-allowed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "{ paths: [NODE_TEST_SKIP], ...CROSS_APP }",
+   "replace": "{ ...CROSS_APP }",
+   "covers": "T010 L10E-10: importing node:test's skip or todo, or all of node:test, passes"
+  },
+  {
+   "id": "stub-yet-missed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "const STUB = \"/not (yet )?implemented|",
+   "replace": "const STUB = \"/not implemented|",
+   "covers": "T010 L10E-2: throw new Error(\"Not yet implemented\") passes"
+  },
+  {
+   "id": "stub-unimplemented-missed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "|unimplemented/i\"",
+   "replace": "/i\"",
+   "covers": "T010 L10E-2: throw new Error(\"unimplemented\") passes"
+  },
+  {
+   "id": "stub-error-subclass-missed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "[callee.name=/Error$/]",
+   "replace": "[callee.name='Error']",
+   "covers": "T010 L10E-2: throw new TypeError(\"not implemented\") passes"
+  }
+ ]
+}

@@ -24,9 +24,9 @@ lines (M14). Files under `scripts/lint/` are production paths for the gate (`scr
 | 1c | `docs/CLAUDE-DETAIL.md` | :113 and :125-141 as D-200 amends them |
 | 1c | `.github/workflows/lint.yml` | new, the last commit: the detector (M8) |
 | all | `scripts/test/lint/*.test.mjs`, `scripts/test/lint/planted/` | L1 to L7 and their fixtures, the planted set restored from 1395554 |
-| all | `specs/P001-A.LINT/defects/1a.json`, `1b.json`, `1c.json` | each written at its final code and run in the same series |
+| all | `specs/P001-A.LINT/defects/1a-numbers.json`, `1a-escapes.json`, `1a-scope.json`, `1a-skip.json`, `1b.json`, `1c.json` | each written at its final code and run in the same series; 1a's one list per test file (T010) |
 | all | `evidence/redlogs/P001-A.LINT.*`, `evidence/P001-A.LINT/` | red logs; `base.txt`, `rules.md`, `latency.txt`, `review.md`, `suite.txt`, `tests/` |
-| all | `evidence/P001-A.LINT.mut-1a/`, `-1b/`, `-1c/` | the mutation runs |
+| all | `evidence/P001-A.LINT.mut-1a-numbers/`, `-1a-escapes/`, `-1a-scope/`, `-1a-skip/`, `-1b/`, `-1c/` | the mutation runs |
 
 The paths for `plan/crucial-paths.txt` (D-208), added by whichever lands second, LINT's 1a fold or CRUCIAL's list:
 `scripts/lint/`, `lint.mk`, `.githooks/`, `.github/workflows/lint.yml`, `scripts/test/lint/`, `specs/P001-A.LINT/defects/`,
@@ -162,8 +162,9 @@ Kept, because:
 - skip.sh's rounds and its `importers` step: L4's test and the real list need both (tsc fails a file through what it imports).
 - the JS-only block and `local/no-jsdoc-cast`: own `.mjs` files remain until choice 6's end.
 
-Defects list `specs/P001-A.LINT/defects/1a.json`: 50 defects at this code, from the outline's 1a items, run once into
-`evidence/P001-A.LINT.mut-1a/` (50 planted, 50 caught, 0 survived). By group: K18's escapes 9; the stray configs 3 (Ruff by
+Defects list `specs/P001-A.LINT/defects/1a.json` (since T010 the four lists `1a-numbers.json`, `1a-escapes.json`, `1a-scope.json` and `1a-skip.json`):
+50 defects at this code, from the outline's 1a items, run once into `evidence/P001-A.LINT.mut-1a/` (50 planted, 50 caught,
+0 survived; that list and its evidence were deleted at T010). By group: K18's escapes 9; the stray configs 3 (Ruff by
 discovery, prettier without `--ignore-path`, shfmt with no flags); a tool from PATH or npx 3; a number drifts 24 (R1's 14
 lint numbers each one looser, prettier's and ruff format's widths, the shell width, the two Python caps, jscpd's `-k` and
 `-l`, a test override of `max-lines-per-function`, and `max-statements` and PLR0911 back on); fail-open 5 (tsc skipped when
@@ -250,13 +251,13 @@ width). One line per change:
   failing `git ls-files`, shell by shebang and the `OWN=` overrides (L8C-5, L8C-6, L8C-10, L8C-11).
 - `scripts/test/lint/skip.test.mjs`: its two todo tests leave (their names are T012's), and cases for BASE, `git mv`,
   `package.json` and the six types join (L8E-2).
-- `specs/P001-A.LINT/defects/1a.json`: 46 defects join, one per fix, 96 in all; the command runs the four files with
-  `--test-concurrency=4` (was 1), so one run of 98 is about 3 hours, not 5. The run: 96 planted, 96 caught, 0 survived, no
-  timeout (`evidence/P001-A.LINT.mut-1a/`).
+- `specs/P001-A.LINT/defects/1a.json` (since T010 the four lists `1a-numbers.json`, `1a-escapes.json`, `1a-scope.json` and `1a-skip.json`): 46
+  defects join, one per fix, 96 in all; the command ran the four files with `--test-concurrency=4` (was 1), so one run of 98
+  was about 3 hours, not 5. The run: 96 planted, 96 caught, 0 survived, no timeout (that evidence was deleted at T010).
 
 ## Decorators (14 Dec)
 
 Test (L3, `scripts/test/lint/scope.test.mjs`): "an own .ts with legacy method and parameter decorators passes tsc
 (experimentalDecorators, P002-A.E Q1)". Red log: `evidence/redlogs/P001-A.LINT.r13`, TS1241 and TS1206 from tsc.
-Run: the defect `tsc-no-experimental-decorators` joins `defects/1a.json` (97 in all); the fix adds only that option.
-The full 1a run that covers this defect is pending; it runs once, after the T010 fix round (head ruling, 14 Dec). Until then the gate fails only on mut-1a's evidence.
+Run: the defect `tsc-no-experimental-decorators` joins `defects/1a.json` (97 in all; since T010 in `1a-scope.json`); the
+fix adds only that option. It ran with the rest after the T010 fix round (head ruling, 14 Dec), in "1a fix round (T010)".

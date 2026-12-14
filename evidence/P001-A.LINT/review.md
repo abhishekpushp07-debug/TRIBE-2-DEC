@@ -7,14 +7,14 @@ linked. Both ran L1 to L4 one file at a time (green: 14, 18, 6, and 6 with 2 tod
 Each planted its own defects alone against the four test files (17 plants: 13 lived; 7 plants: 6 lived), walked K18's escapes by
 hand through `make lint` (each still fails its file), and asked D-200's question 16 (1a fixes no other pocket's file, so no
 skip line was due). Their "No finding" lines stand: R1's numbers at their edges, the rules D-200 turns off, every tool's
-config by path, the stray configs, the one own list, 1a.json against cdecc0a, and the simplify pass. Eight findings are one
+config by path, the stray configs, the one own list, 1a.json against cdecc0a (since T010 the four lists `1a-numbers.json`, `1a-escapes.json`, `1a-scope.json` and `1a-skip.json`), and the simplify pass. Eight findings are one
 defect seen by both lenses; each pair has one answer.
 
 The head's brief for T009 (14 Dec) grades L8E-1 major, rules on every major, has the minors that are cheap and make a rule
 stricter or closed fixed now, and gives the other five a follow-up line below. Each fix is test first: a red log in
 `evidence/redlogs/` (P001-A.LINT.r8 to .r11, one per test file, and .r12 for L3's shell width, recorded with the fixed list
 and only budget.sh's width line put back), then the code, then a defect in
-`specs/P001-A.LINT/defects/1a.json`, run once with the rest. The commits on lint-v1 after cdecc0a: the record (`rec`), the
+`specs/P001-A.LINT/defects/1a.json` (since T010 the four lists `1a-numbers.json`, `1a-escapes.json`, `1a-scope.json` and `1a-skip.json`), run once with the rest. The commits on lint-v1 after cdecc0a: the record (`rec`), the
 tests first and their red logs (`tests`), the code (`code`), and the list with its run (`list`); the hashes are in the
 last section.
 
@@ -96,7 +96,7 @@ last section.
   place of the `plan/` folder line.
 - **Minors to follow-ups:** L8C-15, L8C-18, L8E-18 (until D-200's "formatted lines" is read), L8E-20 (review-only), L8E-24
   (measure the noise first).
-- Each fix gets a defect in `specs/P001-A.LINT/defects/1a.json` (K4: the list and its evidence in one commit), then one full
+- Each fix gets a defect in `specs/P001-A.LINT/defects/1a.json` (since T010 the four lists `1a-numbers.json`, `1a-escapes.json`, `1a-scope.json` and `1a-skip.json`; K4: the list and its evidence in one commit), then one full
   run with 0 survivors; each change gets a line in `specs/P001-A.LINT/plan.md` under "1a fix pass (T009)".
 
 ## Follow-ups
@@ -131,8 +131,8 @@ last section.
 - `rec`: 49408b5, this file with the head's rulings.
 - `tests`: f162a43 (L1 to L4 with their fixtures, red logs r8 to r11) and 1de3b0d (L3's shell width, red log r12).
 - `code`: cd59218.
-- `list`: the commit that adds this section: 1a.json's 46 new defects with the run's evidence in
-  `evidence/P001-A.LINT.mut-1a/` (96 planted, 96 caught, 0 survived, no timeout; about 3 hours), plan.md's "1a fix pass
+- `list`: the commit that adds this section: 1a.json's 46 new defects (since T010 in the four lists `1a-numbers.json`, `1a-escapes.json`, `1a-scope.json` and `1a-skip.json`) with
+  the run's evidence in `evidence/P001-A.LINT.mut-1a/`, deleted at T010 (96 planted, 96 caught, 0 survived, no timeout; about 3 hours), plan.md's "1a fix pass
   (T009)", and T008 and T009 ticked.
 
 ## T010: the fix check (two new Opus 5.5 reviewers) and the head's rulings (14 Dec 2026, on cdecc0a..74f3da8): 0 blockers, 13 majors, 7 minors

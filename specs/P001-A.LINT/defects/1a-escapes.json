@@ -1,0 +1,184 @@
+{
+ "id": "P001-A.LINT.mut-1a-escapes",
+ "test": [
+  "node",
+  "--test",
+  "--test-concurrency=1",
+  "--test-reporter=spec",
+  "scripts/test/lint/escapes.test.mjs"
+ ],
+ "binds": [
+  "scripts/test/lint/lint-run.mjs"
+ ],
+ "timeout_s": 600,
+ "defects": [
+  {
+   "id": "marker-loses-prettier-ignore",
+   "file": "scripts/lint/budget.sh",
+   "find": "|prettier-[i]gnore",
+   "replace": "",
+   "covers": "K18, R2: the marker grep loses prettier-ignore"
+  },
+  {
+   "id": "marker-loses-fmt-off",
+   "file": "scripts/lint/budget.sh",
+   "find": "|[f]mt:[[:space:]]*(off|on|skip)",
+   "replace": "",
+   "covers": "K18, R2: the marker grep loses fmt: off"
+  },
+  {
+   "id": "marker-loses-jscpd-ignore",
+   "file": "scripts/lint/budget.sh",
+   "find": "|jscpd:[i]gnore",
+   "replace": "",
+   "covers": "K18, R2: the marker grep loses jscpd:ignore"
+  },
+  {
+   "id": "marker-loses-lizard-forgive",
+   "file": "scripts/lint/budget.sh",
+   "find": "|lizard [f]orgive",
+   "replace": "",
+   "covers": "K18, R2: the marker grep loses lizard forgive"
+  },
+  {
+   "id": "marker-accepts-d-number",
+   "file": "scripts/lint/budget.sh",
+   "find": "done < <(grep -n -i -E \"$marker\" \"$f\")",
+   "replace": "done < <(grep -n -i -E \"$marker\" \"$f\" | grep -v -E 'D-[0-9]+')",
+   "covers": "K18, R2: the marker grep accepts a marker that names a D-number (the draft's budget.sh)"
+  },
+  {
+   "id": "no-inline-config-dropped",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "  { linterOptions: { noInlineConfig: true } },\n",
+   "replace": "",
+   "covers": "K18, R2: noInlineConfig is dropped, so an eslint-disable comment works"
+  },
+  {
+   "id": "ban-ts-comment-allows-description",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "{ \"ts-expect-error\": true,",
+   "replace": "{ \"ts-expect-error\": \"allow-with-description\",",
+   "covers": "K18, R2: ban-ts-comment allows a described @ts-expect-error"
+  },
+  {
+   "id": "suppressions-file-honoured",
+   "file": "lint.mk",
+   "find": " --suppressions-location .lint/no-suppressions.json",
+   "replace": "",
+   "covers": "K18, R2: ESLint reads an eslint-suppressions.json"
+  },
+  {
+   "id": "suppressions-file-passes",
+   "file": "lint.mk",
+   "find": "for f in $$(git ls-files '*eslint-suppressions.json'); do rc=1;",
+   "replace": "for f in $$(git ls-files '*eslint-suppressions.json'); do",
+   "covers": "K18, R2: a tracked eslint-suppressions.json is named but does not fail"
+  },
+  {
+   "id": "ruff-by-discovery",
+   "file": "lint.mk",
+   "find": "$(VENV)/ruff check --no-cache --ignore-noqa --config $(L)/ruff.toml",
+   "replace": "$(VENV)/ruff check --no-cache --ignore-noqa",
+   "covers": "K18, R2: Ruff runs by discovery, so a stray sub/ruff.toml with ignore ALL counts"
+  },
+  {
+   "id": "prettier-reads-stray-ignore",
+   "file": "lint.mk",
+   "find": " --ignore-path $(L)/prettierignore",
+   "replace": "",
+   "covers": "K18, R2: prettier loses --ignore-path, so a stray .prettierignore counts"
+  },
+  {
+   "id": "shfmt-reads-editorconfig",
+   "file": "lint.mk",
+   "find": "$(VENV)/shfmt -d -i 2",
+   "replace": "$(VENV)/shfmt -d",
+   "covers": "R2: shfmt gets no flags, so it reads a stray .editorconfig"
+  },
+  {
+   "id": "ruff-no-ignore-noqa",
+   "file": "lint.mk",
+   "find": " --ignore-noqa",
+   "replace": "",
+   "covers": "T009 L8C-12, L8E-12: ruff honours a noqa the marker grep missed"
+  },
+  {
+   "id": "prettier-reads-editorconfig",
+   "file": "lint.mk",
+   "find": "--no-editorconfig ",
+   "replace": "",
+   "covers": "T009 L8C-9, L8E-14, R2: prettier reads a stray .editorconfig"
+  },
+  {
+   "id": "shellcheck-no-rcfile",
+   "file": "lint.mk",
+   "find": " --rcfile $(L)/shellcheckrc",
+   "replace": "",
+   "covers": "T009 L8C-7, R2: ShellCheck runs without its rc file (a stray .shellcheckrc counts, the optional checks go)"
+  },
+  {
+   "id": "jscpd-no-config",
+   "file": "lint.mk",
+   "find": "$(BIN)/jscpd -c $(L)/jscpd.json",
+   "replace": "$(BIN)/jscpd",
+   "covers": "T009 L8C-8, R2: jscpd runs on its defaults (exit code 0 on a clone)"
+  },
+  {
+   "id": "marker-loses-yapf",
+   "file": "scripts/lint/budget.sh",
+   "find": "|[y]apf:[[:space:]]*(disable|enable)",
+   "replace": "",
+   "covers": "T009 L8C-3, L8E-5, choice 14: the marker grep loses yapf: disable"
+  },
+  {
+   "id": "marker-shellcheck-keyed-missed",
+   "file": "scripts/lint/budget.sh",
+   "find": "shellcheck[[:space:]].*[d]isable",
+   "replace": "shellcheck[[:space:]]+[d]isable",
+   "covers": "T009 L8C-2, L8E-6, choice 14: a ShellCheck directive with a key before disable= passes the grep"
+  },
+  {
+   "id": "marker-case-sensitive",
+   "file": "scripts/lint/budget.sh",
+   "find": "grep -n -i -E \"$marker\"",
+   "replace": "grep -n -E \"$marker\"",
+   "covers": "T009 L8C-12, L8E-12, choice 14: the marker grep heeds letter case (NoQA passes)"
+  },
+  {
+   "id": "marker-word-first",
+   "file": "scripts/lint/budget.sh",
+   "find": ".*($words)\"",
+   "replace": "[[:space:]]*($words)\"",
+   "covers": "T009 L8E-12, choice 14: the marker grep wants the directive first in its comment (flake8: noqa passes)"
+  },
+  {
+   "id": "banned-api-dropped",
+   "file": "scripts/lint/ruff.toml",
+   "find": "\"PGH\", \"TID251\"]",
+   "replace": "\"PGH\"]",
+   "covers": "T009 L8E-8: typing.cast and typing.no_type_check pass"
+  },
+  {
+   "id": "jscpd-loses-ts-js",
+   "file": "lint.mk",
+   "find": "$(BIN)/jscpd -c $(L)/jscpd.json $(OWN_TS_JS) $(OWN_PY) $(OWN_SH)",
+   "replace": "$(BIN)/jscpd -c $(L)/jscpd.json $(OWN_PY) $(OWN_SH)",
+   "covers": "T010 L10E-6 (plant A): jscpd reads no own TS or JS through make lint"
+  },
+  {
+   "id": "jscpd-loses-sh",
+   "file": "lint.mk",
+   "find": "$(BIN)/jscpd -c $(L)/jscpd.json $(OWN_TS_JS) $(OWN_PY) $(OWN_SH)",
+   "replace": "$(BIN)/jscpd -c $(L)/jscpd.json $(OWN_TS_JS) $(OWN_PY)",
+   "covers": "T010 L10C-2: jscpd reads no own shell through make lint"
+  },
+  {
+   "id": "jscpd-py-only",
+   "file": "lint.mk",
+   "find": "$(BIN)/jscpd -c $(L)/jscpd.json $(OWN_TS_JS) $(OWN_PY) $(OWN_SH)",
+   "replace": "$(BIN)/jscpd -c $(L)/jscpd.json $(OWN_PY)",
+   "covers": "T010 L10C-2 (plant P2): jscpd reads only the own Python through make lint"
+  }
+ ]
+}
