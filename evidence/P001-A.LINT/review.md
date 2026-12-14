@@ -134,3 +134,78 @@ last section.
 - `list`: the commit that adds this section: 1a.json's 46 new defects with the run's evidence in
   `evidence/P001-A.LINT.mut-1a/` (96 planted, 96 caught, 0 survived, no timeout; about 3 hours), plan.md's "1a fix pass
   (T009)", and T008 and T009 ticked.
+
+## T010: the fix check (two new Opus 5.5 reviewers) and the head's rulings (14 Dec 2026, on cdecc0a..74f3da8): 0 blockers, 13 majors, 7 minors
+
+Correctness (L10C-1 to L10C-9) and evasion in normal work (L10E-1 to L10E-11), each in its own worktree at 74f3da8 with the
+tools linked. Both ran L1 to L4 one file at a time (green: 14, 25, 11, 10) and `make lint` on the real tree (exit 0), checked
+every T008 finding against its answer (each closed, partly closed or a follow-up as ruled), and planted their own defects (six
+plants: 1 caught, 5 lived; seven plants: 2 caught, 5 lived). Their "No finding" lines stand: the 46 T009 defects each find
+once, the run's 16 blobs equal 74f3da8's, red logs r8 to r12 each fail on their own assertion, BASE and ls-files fail closed,
+concurrency 4 cannot make a defect read as caught for the wrong reason, and open point 1 is no lint gap. Four findings are one
+defect seen by both lenses; each pair has one answer. The commits on lint-v1 after 615a800: this record (`rec`), the tests
+first and their red logs (`tests`), the code (`code`), the four lists and the doc edits (`lists`), and the run (`run`).
+
+| Finding | Grade | Type | Answer | Commit |
+|---|---|---|---|---|
+| L10C-1: the `.catch` arrow's literal boundary is pinned only for `""`; narrowing it passes every file | major | unpinned rule | One answer with L10E-9: t16b plants `.catch(() => false)`, `() => 0`, `() => []`, `() => ({})` and `() => undefined`, each line asserted with its text | tests, lists |
+| L10C-2: jscpd's TS, JS and shell input is unpinned through `make lint` since T009 split `$(OWN)` | major | untested defence | One answer with L10E-6: L2's jscpd case adds a TS pair and a `.sh` pair, each file named | tests, lists |
+| L10C-3: a sh or bash shebang with flags is unpinned | major | untested defence | One answer with L10E-7: L3's shell case adds `#!/bin/bash -e`, `#! /bin/sh -eu` and `#!/usr/bin/env -S bash -e` scripts | tests, lists |
+| L10C-4: `t.skip()` in a callback is pinned only with arrow callbacks | major | unpinned rule | One answer with L10E-8: t51b plants `test("x", async function (t) { t.skip(); })` | tests, lists |
+| L10E-1: options held as `as const`, `satisfies`, a table row, and a helper's `t.skip()` pass | major | escape | Ruling 2: in a test file the options argument is an object literal written in place, and any call of a member named skip or todo fails wherever it sits | tests, code, lists |
+| L10E-2: the stub ban misses "not yet implemented", `TypeError` and "unimplemented" | major | escape | Ruling 3: `/not (yet )?implemented\|unimplemented/i` under any callee whose name ends in `Error`; t37b plants each | tests, code, lists |
+| L10E-3: `.catch((e) => { log(e); return []; })` and `.then(undefined, () => "")` pass | major | escape | Ruling 4: a `.catch` callback, and `.then`'s second argument, fail when their block's last statement returns a literal or an empty value; t16b plants both | tests, code, lists |
+| L10E-4: an extensionless python3 or node script, or a `.zsh` file, is in no list and the marker grep skips it | major | scope gap | Ruling 5: a shebang file must be a type a linter reads; any other fails with its fix text, and the grep reads every own shebang file. L4 case | tests, code, lists |
+| L10E-5: `hop: Any = raw; out: int = hop` is a cast mypy --strict passes | major | escape | Ruling 6: `disallow_any_explicit = True`, with an L3 case | tests, code, lists |
+| L10E-6: jscpd's own TS and JS list is unpinned through `make lint` | major | untested defence | L10C-2's answer | tests, lists |
+| L10E-7: a shebang with flags is unpinned | major | untested defence | L10C-3's answer | tests, lists |
+| L10E-8: a `function` callback's `t.skip()` is unpinned | major | unpinned rule | L10C-4's answer | tests, lists |
+| L10E-9: `.catch(() => [])`, `() => ({})` and `() => undefined` are unpinned | major | unpinned rule | L10C-1's answer | tests, lists |
+| L10C-5: no case holds `"type": "commonjs"` | minor | unpinned rule | Ruling 8: L4's package.json case adds one, failing with the same fix text | tests, lists |
+| L10C-6: a CRLF shebang (`#!/bin/bash\r`) leaves the script in no list | minor | scope gap | Ruling 8: the shebang line loses its `\r` before the test; L3 case | tests, code, lists |
+| L10C-7: on make older than 4.2 every run stops with "git ls-files failed", the wrong cause | minor | wrong message | Ruling 8: a guard on `MAKE_VERSION` stops with "GNU make 4.2 or newer is needed"; L3 case | tests, code, lists |
+| L10C-8: banned-mts-allowed's covers says the `.mts` passes; it goes to the shell tools | minor | wrong record | Ruling 8: the covers text reads as the reviewer wrote it | lists |
+| L10C-9: skip.sh cannot name a failing extensionless shell script (open point 2) | minor | fails closed | Ruling 8: a follow-up for 1b | follow-up |
+| L10E-10: node:test's own `skip`, `todo`, `only` and `expectFailure` exports, and a namespace import, pass | minor | deliberate-only | Ruling 2: `no-restricted-imports` with importNames bans the four, and a namespace import of node:test fails | tests, code, lists |
+| L10E-11: `override` is pinned only for OWN and OWN_TS_JS; `make lint SHELL=/bin/true` passes | minor | deliberate-only | Ruling 7: `override` on OWN_PY, OWN_SH and SHELL, with L3 cases for `OWN_PY=`, `OWN_SH=` and `SHELL=/bin/true` | tests, code, lists |
+
+## The head's rulings (14 Dec 2026, the brief for the T010 fix round)
+
+- **Pins (L10C-1 = L10E-9, L10C-2 = L10E-6, L10C-3 = L10E-7, L10C-4 = L10E-8):** t16b gets `.catch(() => false)`, `() => 0`,
+  `() => []`, `() => ({})` and `() => undefined`; L2's jscpd case adds a TS pair and a `.sh` pair, each file named; L3's shell
+  case adds `#!/bin/bash -e`, `#! /bin/sh -eu` and `#!/usr/bin/env -S bash -e` scripts; t51b adds
+  `test("x", async function (t) { t.skip(); })`. Each reviewer plant that lived becomes a defect in its file's list.
+- **Skip and todo, one simpler rule (L10E-1, L10E-10):** in a test file, the options argument of test, it, describe and suite
+  is an object literal written in place (an identifier, member, call, `as const` or `satisfies` there fails), and any call of
+  a member named skip or todo fails wherever it sits (a helper's `t.skip()`, `describe.skip`, `it.todo`). It replaces the
+  held-options forms. The fix texts name the fix: write the options in place without skip or todo; make the test pass or
+  delete it, as D-200 choice 17 says. Importing `skip`, `todo`, `only` or `expectFailure` from node:test fails
+  (`no-restricted-imports` importNames), and so does a namespace import of node:test in a test file.
+- **Stubs (L10E-2):** the ban reads `/not (yet )?implemented|unimplemented/i`, under any callee whose name ends in `Error`.
+- **Catch (L10E-3):** a `.catch` callback, and the second argument of `.then`, fail when their block's last statement returns
+  a literal or an empty value, as the catch-clause rule does for `catch (e) { ...; return []; }`.
+- **Shebangs (L10E-4):** a file whose first line is a shebang must be a type a linter reads: sh or bash (no extension, `.sh`,
+  `.bash`), `.py` with python, `.ts` with node. Any other shebang file fails with a fix text (an extensionless python3 or node
+  script: give it `.py` or `.ts`; a `.zsh` or other shell: write it for bash). The marker grep reads every own file that has a
+  shebang, whatever its name.
+- **Any (L10E-5):** `disallow_any_explicit = True` in `scripts/lint/mypy.ini`, with an L3 case.
+- **Override (L10E-11):** `override` on OWN_PY, OWN_SH and SHELL, with L3 cases for `make lint OWN_PY=` and
+  `make lint SHELL=/bin/true`, each failing on a failing probe.
+- **Minors fixed now, each with its case:** L10C-5 (`"type": "commonjs"` fails with the same fix text), L10C-6 (a CRLF shebang
+  still lists the script), L10C-7 (make older than 4.2 stops with "GNU make 4.2 or newer is needed"), L10C-8 (the covers
+  text). L10C-9 (open point 2) is a follow-up for 1b: it fails closed. Open point 1 is closed: nothing reads the owner.
+- **R-f, the evasion bar from here on:** after this round, a new spelling of a family already pinned (skip, todo, stub, empty
+  catch, cast, marker, shebang) is a minor and a 1b follow-up, unless it is a common normal-work form shown by an example in
+  this repo or in a mainstream library's documentation. The Opus review on every pocket is the backstop for deliberate
+  evasion (D-226).
+- **Rule 20, the run's method:** `specs/P001-A.LINT/defects/1a.json` splits into four lists by the test file that catches each
+  defect, `1a-numbers.json`, `1a-escapes.json`, `1a-scope.json` and `1a-skip.json` (ids `P001-A.LINT.mut-1a-numbers` and so
+  on), each with a command that runs only its file, `--test-concurrency=1`, and the binds it needs; a new defect goes in the
+  list of the file that catches it. 1a.json and `evidence/P001-A.LINT.mut-1a/` are deleted, and every reference names the
+  four lists.
+
+## Follow-ups (T010)
+
+6. **L10C-9, skip.sh and extensionless scripts (open point 2 of T009).** skip.sh's `lintable` cannot name a failing
+   extensionless shell script, so skip.sh stops with "still fails after round N" (closed). It takes lint.mk's own list (a
+   target that prints OWN) in place of its own pattern, in 1b.
