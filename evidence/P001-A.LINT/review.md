@@ -209,6 +209,13 @@ first and their red logs (`tests`), the code (`code`), the four lists and the do
 6. **L10C-9, skip.sh and extensionless scripts (open point 2 of T009).** skip.sh's `lintable` cannot name a failing
    extensionless shell script, so skip.sh stops with "still fails after round N" (closed). It takes lint.mk's own list (a
    target that prints OWN) in place of its own pattern, in 1b.
+7. **L11-7, `.SHELLFLAGS` from the command line (round 3).** `make lint '.SHELLFLAGS=-c true'` exits 0: with `override
+   SHELL`, every `$(shell)` then returns empty with status 0 and the recipe exits 0. The head ruled it a caller's opt-out,
+   like `make -i lint` (the narrow check's ruling (d)); in 1b, `override .SHELLFLAGS := -c` and a `.SHELLFLAGS=` row in L3's
+   override case.
+8. **L11-9, skip destructured from test (round 3).** In a test file `const { skip: later } = test; void later("x", fn);`
+   passes (R-f: a new spelling of skip). In 1b, a skip, todo, only or expectFailure key in an object pattern destructured
+   from test, it, describe or suite fails in a test file.
 
 ## Commits (T010, on lint-v1 after 615a800)
 
@@ -222,3 +229,57 @@ first and their red logs (`tests`), the code (`code`), the four lists and the do
 - `run`: the commit that adds this section: the four lists' evidence in `evidence/P001-A.LINT.mut-1a-numbers/` (55
   planted, 55 caught), `-1a-escapes/` (23, 23), `-1a-scope/` (31, 31) and `-1a-skip/` (17, 17), 0 survived, no timeout,
   and plan.md's "1a fix round (T010)". T010 stays unticked in tasks.md until the head's narrow check.
+
+## T010 round 3: the narrow check (one new Opus 5.5 reviewer) and the head's rulings (14 Dec 2026, on 615a800..f35fbf2): 0 blockers, 5 majors, 4 minors
+
+One new reviewer, both lenses, in its own detached worktree at f35fbf2 with the tools linked. Baselines one file at a time
+(L1 14 of 14, L3 13 of 13, L4 11 of 11); ESLint probes on untracked files with a generated project, as lint.mk makes it. Of
+the ten rulings of the T010 fix round, eight are closed; ruling 2 is partly closed (L11-1, L11-2), and ruling 3's new spellings
+are L11-6. All 126 old and new defects find once, each list's evidence matches its list, and the gate, both summaries
+checks and the secret scan are clean at f35fbf2. Twelve plants on the new code, each alone (P1 to P12), all lived: P1, P4 and
+P6 open a pass, P11 changes a fix text, the rest fail closed. The commits on lint-v1 after f35fbf2: this record (`rec`), the
+tests first and their red logs (`tests`), the code (`code`), the lists and the doc edits (`lists`), and the run (`run`).
+
+| Finding | Grade | Type | Answer | Commit |
+|---|---|---|---|---|
+| L11-1: in a test file, options held in a variable and written first (`test(o, fn)`, `describe(o, fn)`, `t.test(o, fn)`), spread into the inline object (`{ ...o }`) or followed by a 4th argument pass; 615a800 failed each at the declaration | major | regression | Ruling 1: 615a800's declaration selector comes back beside T010's call-side rules; a spread in inline options and a call with more than 3 arguments fail; the table-driven first argument still passes | tests, code, lists |
+| L11-2: the ruled member and call option forms and the `only` and `expectFailure` imports have no case (P1, P4 lived); t51b:26's "member" is a `??` | major | unpinned rule | Ruling 2: t51b plants `CASES.slow` and `options()` and line 26 reads "logical"; t51c imports `only` and `expectFailure` | tests, lists |
+| L11-3: the pass side of "in a test file", "the last statement" and `.then`'s second argument is unpinned (P2, P3, P5 lived) | major | unpinned rule | Ruling 3: `.skip()` and `.todo()` member calls in a non-test `.ok` file; the narrowing `.catch` and `p.then(() => [])` in a t16b `.ok` file | tests, lists |
+| L11-4: lint.mk's version guard, dotted folders, shebang flags and versions, the first-line reset and the shebang fix text are pinned on one side (P7 to P12 lived) | major | unpinned rule | Ruling 4: L3 rows for make 4.1, 4.1.x and 4.2 and a `.githooks/pre-commit` script; L4 passes `-S node --experimental-strip-types` on a `.ts`, `python3.13` and `python3 -u` on a `.py` and an empty file after a shebang file, and holds the whole fix text | tests, lists |
+| L11-5: `/Error$/` is pinned only by `TypeError` (P6 lived) | major | unpinned rule | Ruling 5: t37b plants `RangeError` and a local `NotImplementedError`, each with "not implemented" | tests, lists |
+| L11-6: `throw new NotImplementedException()` (NestJS's 501) and a message-less `NotImplementedError()` pass | minor | escape (normal work) | Ruling 6: a thrown callee named `/NotImplemented\|Unimplemented/i` fails with or without a message, and a callee ending in `Exception` reads the message as one ending in `Error` does; `BadRequestException("bad input")` passes | tests, code, lists |
+| L11-7: `make lint '.SHELLFLAGS=-c true'` exits 0 | minor | deliberate-only | Follow-up 7: a caller's opt-out, like `make -i lint` | follow-up |
+| L11-8: `.catch(() => -1)`, `.then(f, () => -1)` and `.catch(() => void 0)` pass | minor | escape (normal work) | Ruling 7: a negative number literal and any `void` expression are empty values in the `.catch` and `.then` rule; `.catch((e) => handle(e))` passes | tests, code, lists |
+| L11-9: `const { skip: later } = test; void later("x", fn);` passes | minor | deliberate-only | Follow-up 8 | follow-up |
+
+## The head's rulings (14 Dec 2026, the brief for fix round 3)
+
+1. **L11-1 (major, a regression from 615a800):** 615a800's declaration-side selector comes back next to T010's call-side
+   rules, so the union fails everything either version failed: options held in a variable written first (`test(o, fn)`,
+   `describe(o, fn)`, `t.test(o, fn)`), a spread in an inline options object (`{ ...o }`), and a 4th argument (any test, it,
+   describe, suite or `t.test` call with more than 3 arguments fails). Pass side, pinned: table-driven
+   `test(c.name, () => {})` and `for (const name of names) test(name, () => {})` keep passing.
+2. **L11-2:** planted cases for the ruled member and call forms (`test("x", cfg.slow, fn)`, `test("x", opts(), fn)`), t51b:26's
+   mislabelled "member" case fixed, and cases for the `only` and `expectFailure` imports.
+3. **L11-3:** pass-side cases: `.skip()` and `.todo()` member calls in a non-test file pass;
+   `.catch((e) => { if (gone(e)) return null; throw e; })` passes; `p.then(() => [])` (the success callback) passes.
+4. **L11-4:** both sides of each lint.mk boundary: make 4.1 and 4.1.x hit the guard's message, 4.2 does not; an sh script in a
+   dotted folder (`.githooks/pre-commit` style) passes; `#!/usr/bin/env -S node --experimental-strip-types` on a `.ts`
+   passes; `#!/usr/bin/env python3.13` and `python3 -u` on a `.py` pass; an empty file after a shebang file does not inherit
+   its shebang; the shebang message carries its whole fix text.
+5. **L11-5:** `throw new RangeError("not implemented")` and a local `NotImplementedError("not implemented")` fail.
+6. **L11-6 (normal work: apps/api is NestJS):** a stub fails when the thrown callee's name matches
+   `/NotImplemented|Unimplemented/i`, with or without a message (`NotImplementedException()`, `NotImplementedError()`); a
+   callee ending in `Exception` gets the same message regex as one ending in `Error`. Pass side:
+   `throw new BadRequestException("bad input")` passes.
+7. **L11-8 (normal work: `-1` is a common sentinel):** in L10E-3's `.catch` and `.then` rule, a negative number literal and
+   any `void` expression count as empty values. Pass side: `.catch((e) => handle(e))` passes.
+8. **L11-7 and L11-9:** 1b follow-ups 7 and 8 (L11-7 a caller's opt-out, like the narrow check's ruling (d) on `make -i lint`).
+9. **R-g (rule 20: change the method):** every rule this round adds or changes ships with a pass-side and a fail-side case,
+   and its list plants a defect against each side. Each of P1 to P12 becomes a defect in the list of the test file that
+   catches it.
+10. **The run:** after the last code commit, only the lists the gate calls stale run again, each at `--test-concurrency=1`,
+    two at a time in their own detached worktrees; every list reads N planted, N caught, 0 survived. A survivor: fix the case
+    or the list's file mapping, then run only that list again.
+11. **The closure bar:** after this round the fix check is closure only: a new reviewer re-applies P1 to P12 and checks each
+    L11 ruling against the diff and the run; it plants nothing else.
