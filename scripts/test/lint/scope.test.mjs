@@ -102,6 +102,47 @@ test("a type error in a file a hand-kept include would miss fails, with tsc's ow
   assert.ok(r.out.includes(odd), r.out.slice(0, 3000));
 });
 
+// P002-A.E's ruling Q1 (14 Dec): NestJS's decorators are legacy ones, which tsc reads as TC39 decorators (TS1241, TS1206)
+// unless experimentalDecorators is set; erasableSyntaxOnly stays, so a parameter property still fails (TS1294).
+const DECORATED = `const seen: string[] = [];
+
+export function route(target: object, key: string | symbol, descriptor: PropertyDescriptor): void {
+  seen.push(\`\${typeof target} \${String(key)} \${typeof descriptor.value}\`);
+}
+
+export function query(target: object, key: string | symbol | undefined, index: number): void {
+  seen.push(\`\${typeof target} \${String(key)} \${String(index)}\`);
+}
+
+export class Health {
+  @route
+  public check(@query name: string): string {
+    return \`\${name} \${String(seen.length)}\`;
+  }
+}
+`;
+const PARAMETER_PROPERTY = `export class Box {
+  public constructor(private readonly x: number) {}
+
+  public get value(): number {
+    return this.x;
+  }
+}
+`;
+
+test("an own .ts with legacy method and parameter decorators passes tsc (experimentalDecorators, P002-A.E Q1)", (t) => {
+  const decorated = "scripts/zz/health.ts",
+    property = "scripts/zz/box.ts";
+  const ok = tempRepo(t, { [decorated]: DECORATED });
+  const r = makeLint(ok.dir, ok.base);
+  assert.doesNotMatch(r.out, /health\.ts\(\d+,\d+\): error TS\d+/, r.out.slice(0, 3000));
+  assert.equal(r.code, 0, r.out.slice(0, 3000));
+  const bad = tempRepo(t, { [property]: PARAMETER_PROPERTY });
+  const p = makeLint(bad.dir, bad.base);
+  assert.notEqual(p.code, 0, `make lint passed a parameter property:\n${p.out.slice(0, 3000)}`);
+  assert.match(p.out, /scripts\/zz\/box\.ts\(2,\d+\): error TS1294/, p.out.slice(0, 3000));
+});
+
 test("a skip.txt line hides the file it names or a folder line's own folder, never a pattern's matches", (t) => {
   const lines = ["scripts/zz P001-A.Z", "scripts/zz/*.ts P001-A.Z", "zz/"];
   const { dir, base } = tempRepo(t, {
