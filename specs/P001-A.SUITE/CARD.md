@@ -3,7 +3,7 @@
 **Files and interface:**
 - `scripts/suite.mjs [--dir d] [--list f] [--names f] [--no-build] [--write-names]` prints the spec output and one JSON line. Exit 0: clean. Exit 1: a new failure, a listed test that did not fail as expected, a skip or todo, no tests, an exit code no known failure explains, a repeated path, or a name not listed or not run. Exit 2: the list, the names or the build. It sets its exit code, so a pipe gets all its output (V1).
 - `scripts/suite-events.mjs`: the node test reporter that writes one JSON line per test or suite.
-- `scripts/test/known-red.json` (two P007-A02 items, each with its expected message) and `scripts/test/test-names.json` (written by `--write-names`).
+- `scripts/test/known-red.json` (two P007-A02 items, each with its expected message) and `scripts/test/test-names.json` (written by `--write-names`; rewritten on 14 Dec with the six tests CRUCIAL added, 489 tests).
 - `scripts/mobile-lint.mjs <app>`: the session rule (R3, F4, G1, SN1 to SN5, V2 to V4); the output names the reader.
 - `legacy/tribe-21-final.json` (R4), `scripts/ui-runner.mjs` (R5), `Makefile` (R6), `scripts/test/p007-issuer.test.mjs` (R7), and `package.json` (`test:harness`, F6).
 **Tests:** `scripts/test/suite.test.mjs` and `scripts/test/mobile-lint.test.mjs`, with the R4 to R7 cases in their own files; red logs `evidence/redlogs/P001-A.SUITE.r1.json` to `evidence/redlogs/P001-A.SUITE.r28.json`.
