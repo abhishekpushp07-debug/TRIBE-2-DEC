@@ -1,0 +1,119 @@
+✖ the planted TS and JS cases: each expected rule fires, no absent or dropped rule does (7637.750071ms)
+✔ the inline config cases fail with ESLint 10's message and a failing exit, not a rule id (8697.46507ms)
+✖ the agent-pattern files: each .bad. file gets a finding, each .ok. file none, t05-fnlen.ok.ts among them (2889.758788ms)
+✖ each custom rule fails each planted line with its exact fix text, D-194's scale rules among them; the allowed forms pass (3503.707155ms)
+✔ the agent formatter prints one line per problem with its fix: complexity names a switch over a union or an early return (1764.916146ms)
+✔ TS and JS numbers: each passes at its value and fails one past it, max-lines-per-function in a test too (3529.379272ms)
+✔ Python numbers: each passes at its value and fails one past it (262.949988ms)
+✔ Python matches: a 7-variant match and a 6-variant one ending in assert_never pass; the lab's 8-variant ones fail C901 (18.031825ms)
+✔ the boundary zones: with two part folders, a cross-part import fails with its fix text and one through api.ts passes (1838.483722ms)
+✔ tsc with scripts/lint/tsconfig.json fails the unreachable code ESLint misses (550.979525ms)
+✔ budget.sh: a shell line of 100 columns passes and 101 fails; a Python file of 250 lines passes and 251 fails (35.713971ms)
+✔ budget.sh: scripts/progress.py has its own cap, 420 lines, naming D-166 (21.022125ms)
+✔ the format width: prettier and ruff format keep a line of 100 columns and break one of 101 (191.43247ms)
+✔ jscpd -k 50 -l 4: the smallest clone it reports fails; one a token or a line short of it passes (358.091865ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 11
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31370.41363
+
+✖ failing tests:
+
+test at scripts/test/lint/numbers.test.mjs:69:1
+✖ the planted TS and JS cases: each expected rule fires, no absent or dropped rule does (7637.750071ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'scripts/test/lint/planted/ts/i-named.config.ts: import-x/no-default-export did not fire',
+  +   'scripts/test/lint/planted/ts/i-max-dependencies-types.ts: import-x/max-dependencies did not fire',
+  +   'scripts/test/lint/planted/ts/s-cognitive-complexity-19.ts: sonarjs/cognitive-complexity fired',
+  +   'scripts/test/lint/planted/ts/t-restrict-template-expressions-nullish.ts: @typescript-eslint/restrict-template-expressions did not fire',
+  +   'scripts/test/lint/planted/ts/l-no-jsdoc-cast-forms.mjs: local/no-jsdoc-cast did not fire'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/numbers.test.mjs:76:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'scripts/test/lint/planted/ts/i-named.config.ts: import-x/no-default-export did not fire', 'scripts/test/lint/planted/ts/i-max-dependencies-types.ts: import-x/max-dependencies did not fire', 'scripts/test/lint/planted/ts/s-cognitive-complexity-19.ts: sonarjs/cognitive-complexity fired', 'scripts/test/lint/planted/ts/t-restrict-template-expressions-nullish.ts: @typescript-eslint/restrict-template-expressions did not fire', 'scripts/test/lint/planted/ts/l-no-jsdoc-cast-forms.mjs: local/no-jsdoc-cast did not fire' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/numbers.test.mjs:94:1
+✖ the agent-pattern files: each .bad. file gets a finding, each .ok. file none, t05-fnlen.ok.ts among them (2889.758788ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      flagged: [],
+  +   uncaught: [
+  +     't16b-catchempty.bad.ts',
+  +     't37b-stubforms.bad.ts'
+  +   ]
+  -   uncaught: []
+    }
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/numbers.test.mjs:106:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { uncaught: [ 't16b-catchempty.bad.ts', 't37b-stubforms.bad.ts' ], flagged: [] },
+    expected: { uncaught: [], flagged: [] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/numbers.test.mjs:109:1
+✖ each custom rule fails each planted line with its exact fix text, D-194's scale rules among them; the allowed forms pass (3503.707155ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'scripts/test/lint/planted/agent/ts/t51-skiptests.bad.test.ts:8: no-restricted-syntax: ',
+  +   'scripts/test/lint/planted/agent/ts/t51b-skipforms.bad.test.ts:3: no-restricted-syntax: ',
+  +   'scripts/test/lint/planted/agent/ts/t51b-skipforms.bad.test.ts:6: no-restricted-syntax: ',
+  +   'scripts/test/lint/planted/agent/ts/t51b-skipforms.bad.test.ts:8: no-restricted-syntax: ',
+  +   'scripts/test/lint/planted/agent/ts/t37-artifacts.bad.ts:6: no-restricted-syntax: ',
+  +   'scripts/test/lint/planted/agent/ts/t37b-stubforms.bad.ts:2: no-restricted-syntax: ',
+  +   'scripts/test/lint/planted/agent/ts/t37b-stubforms.bad.ts:5: no-restricted-syntax: ',
+  +   'scripts/test/lint/planted/agent/ts/t16b-catchempty.bad.ts:6: no-restricted-syntax: ',
+  +   'scripts/test/lint/planted/agent/ts/t16b-catchempty.bad.ts:13: no-restricted-syntax: ',
+  +   'scripts/test/lint/planted/agent/ts/t16b-catchempty.bad.ts:20: no-restricted-syntax: ',
+  +   'scripts/test/lint/planted/agent/ts/t16b-catchempty.bad.ts:23: no-restricted-syntax: ',
+  +   'scripts/test/lint/planted/ts/l-no-jsdoc-cast-forms.mjs:2: local/no-jsdoc-cast: ',
+  +   'scripts/test/lint/planted/ts/l-no-jsdoc-cast-forms.mjs:3: local/no-jsdoc-cast: ',
+  +   'scripts/test/lint/planted/probes/bnd/apps/api/src/scale/sync-import.ts:1: no-restricted-syntax: ',
+  +   'scripts/test/lint/planted/probes/bnd/apps/api/src/scale/await-loop.ts:4: no-await-in-loop: '
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/numbers.test.mjs:119:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'scripts/test/lint/planted/agent/ts/t51-skiptests.bad.test.ts:8: no-restricted-syntax: ', 'scripts/test/lint/planted/agent/ts/t51b-skipforms.bad.test.ts:3: no-restricted-syntax: ', 'scripts/test/lint/planted/agent/ts/t51b-skipforms.bad.test.ts:6: no-restricted-syntax: ', 'scripts/test/lint/planted/agent/ts/t51b-skipforms.bad.test.ts:8: no-restricted-syntax: ', 'scripts/test/lint/planted/agent/ts/t37-artifacts.bad.ts:6: no-restricted-syntax: ', 'scripts/test/lint/planted/agent/ts/t37b-stubforms.bad.ts:2: no-restricted-syntax: ', 'scripts/test/lint/planted/agent/ts/t37b-stubforms.bad.ts:5: no-restricted-syntax: ', 'scripts/test/lint/planted/agent/ts/t16b-catchempty.bad.ts:6: no-restricted-syntax: ', 'scripts/test/lint/planted/agent/ts/t16b-catchempty.bad.ts:13: no-restricted-syntax: ', 'scripts/test/lint/planted/agent/ts/t16b-catchempty.bad.ts:20: no-restricted-syntax: ', 'scripts/test/lint/planted/agent/ts/t16b-catchempty.bad.ts:23: no-restricted-syntax: ', 'scripts/test/lint/planted/ts/l-no-jsdoc-cast-forms.mjs:2: local/no-jsdoc-cast: ', 'scripts/test/lint/planted/ts/l-no-jsdoc-cast-forms.mjs:3: local/no-jsdoc-cast: ', 'scripts/test/lint/planted/probes/bnd/apps/api/src/scale/sync-import.ts:1: no-restricted-syntax: ', 'scripts/test/lint/planted/probes/bnd/apps/api/src/scale/await-loop.ts:4: no-await-in-loop: ' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

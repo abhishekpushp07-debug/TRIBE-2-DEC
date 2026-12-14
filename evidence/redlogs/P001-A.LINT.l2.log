@@ -1,0 +1,323 @@
+✖ the temporary tree with no planted file passes, so each failure below is the plant's (1.401871ms)
+✖ // prettier-ignore leaves scripts/zz/p.ts failing (0.204504ms)
+✖ # fmt: off leaves scripts/zz/f.py failing (0.093028ms)
+✖ jscpd's markers leaves scripts/zz/b.ts failing (0.15053ms)
+✖ #lizard forgive leaves scripts/zz/m.py failing (0.10211ms)
+✖ a stray sub/ruff.toml with ignore ALL leaves scripts/zz/sub/a.py failing (0.091736ms)
+✖ a stray .prettierignore leaves scripts/zz/sub/p.ts failing (0.093786ms)
+✖ a stray .prettierrc leaves scripts/zz/sub/p.ts failing (0.066642ms)
+✖ a stray ESLint config leaves scripts/zz/c.ts failing (0.35938ms)
+✖ a stray .editorconfig for shfmt leaves scripts/zz/s.sh failing (0.44688ms)
+✖ /* eslint-disable */ leaves scripts/zz/c.ts failing (0.169136ms)
+✖ an eslint-disable naming D-99999 leaves scripts/zz/c.ts failing (0.155288ms)
+✖ a noqa naming D-99999 leaves scripts/zz/n.py failing (0.082775ms)
+✖ a described @ts-expect-error leaves scripts/zz/e.ts failing (0.0534ms)
+✖ an eslint-suppressions.json leaves scripts/zz/c.ts failing (0.218746ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 0
+ℹ fail 15
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 82.805743
+
+✖ failing tests:
+
+test at scripts/test/lint/escapes.test.mjs:34:1
+✖ the temporary tree with no planted file passes, so each failure below is the plant's (1.401871ms)
+  AssertionError [ERR_ASSERTION]: lint.mk does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at tempRepo (file://<repo>/scripts/test/lint/lint-run.mjs:73:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/escapes.test.mjs:35:25)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/escapes.test.mjs:41:3
+✖ // prettier-ignore leaves scripts/zz/p.ts failing (0.204504ms)
+  AssertionError [ERR_ASSERTION]: lint.mk does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at tempRepo (file://<repo>/scripts/test/lint/lint-run.mjs:73:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/escapes.test.mjs:42:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/escapes.test.mjs:41:3
+✖ # fmt: off leaves scripts/zz/f.py failing (0.093028ms)
+  AssertionError [ERR_ASSERTION]: lint.mk does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at tempRepo (file://<repo>/scripts/test/lint/lint-run.mjs:73:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/escapes.test.mjs:42:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/escapes.test.mjs:41:3
+✖ jscpd's markers leaves scripts/zz/b.ts failing (0.15053ms)
+  AssertionError [ERR_ASSERTION]: lint.mk does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at tempRepo (file://<repo>/scripts/test/lint/lint-run.mjs:73:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/escapes.test.mjs:42:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/escapes.test.mjs:41:3
+✖ #lizard forgive leaves scripts/zz/m.py failing (0.10211ms)
+  AssertionError [ERR_ASSERTION]: lint.mk does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at tempRepo (file://<repo>/scripts/test/lint/lint-run.mjs:73:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/escapes.test.mjs:42:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/escapes.test.mjs:41:3
+✖ a stray sub/ruff.toml with ignore ALL leaves scripts/zz/sub/a.py failing (0.091736ms)
+  AssertionError [ERR_ASSERTION]: lint.mk does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at tempRepo (file://<repo>/scripts/test/lint/lint-run.mjs:73:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/escapes.test.mjs:42:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/escapes.test.mjs:41:3
+✖ a stray .prettierignore leaves scripts/zz/sub/p.ts failing (0.093786ms)
+  AssertionError [ERR_ASSERTION]: lint.mk does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at tempRepo (file://<repo>/scripts/test/lint/lint-run.mjs:73:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/escapes.test.mjs:42:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/escapes.test.mjs:41:3
+✖ a stray .prettierrc leaves scripts/zz/sub/p.ts failing (0.066642ms)
+  AssertionError [ERR_ASSERTION]: lint.mk does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at tempRepo (file://<repo>/scripts/test/lint/lint-run.mjs:73:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/escapes.test.mjs:42:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/escapes.test.mjs:41:3
+✖ a stray ESLint config leaves scripts/zz/c.ts failing (0.35938ms)
+  AssertionError [ERR_ASSERTION]: lint.mk does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at tempRepo (file://<repo>/scripts/test/lint/lint-run.mjs:73:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/escapes.test.mjs:42:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/escapes.test.mjs:41:3
+✖ a stray .editorconfig for shfmt leaves scripts/zz/s.sh failing (0.44688ms)
+  AssertionError [ERR_ASSERTION]: lint.mk does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at tempRepo (file://<repo>/scripts/test/lint/lint-run.mjs:73:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/escapes.test.mjs:42:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/escapes.test.mjs:41:3
+✖ /* eslint-disable */ leaves scripts/zz/c.ts failing (0.169136ms)
+  AssertionError [ERR_ASSERTION]: lint.mk does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at tempRepo (file://<repo>/scripts/test/lint/lint-run.mjs:73:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/escapes.test.mjs:42:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/escapes.test.mjs:41:3
+✖ an eslint-disable naming D-99999 leaves scripts/zz/c.ts failing (0.155288ms)
+  AssertionError [ERR_ASSERTION]: lint.mk does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at tempRepo (file://<repo>/scripts/test/lint/lint-run.mjs:73:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/escapes.test.mjs:42:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/escapes.test.mjs:41:3
+✖ a noqa naming D-99999 leaves scripts/zz/n.py failing (0.082775ms)
+  AssertionError [ERR_ASSERTION]: lint.mk does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at tempRepo (file://<repo>/scripts/test/lint/lint-run.mjs:73:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/escapes.test.mjs:42:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/escapes.test.mjs:41:3
+✖ a described @ts-expect-error leaves scripts/zz/e.ts failing (0.0534ms)
+  AssertionError [ERR_ASSERTION]: lint.mk does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at tempRepo (file://<repo>/scripts/test/lint/lint-run.mjs:73:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/escapes.test.mjs:42:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/escapes.test.mjs:41:3
+✖ an eslint-suppressions.json leaves scripts/zz/c.ts failing (0.218746ms)
+  AssertionError [ERR_ASSERTION]: lint.mk does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at tempRepo (file://<repo>/scripts/test/lint/lint-run.mjs:73:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/escapes.test.mjs:42:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

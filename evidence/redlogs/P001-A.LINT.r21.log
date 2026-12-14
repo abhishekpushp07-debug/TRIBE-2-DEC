@@ -1,0 +1,112 @@
+✔ a failing file listed in skip.txt passes; once its line goes, it fails and is named (7887.664772ms)
+✔ a failing file in the planted folder is left out of the own-file list by name (3993.43373ms)
+✔ a fake tool first on PATH is never called, and a failing file still fails (4922.022082ms)
+✔ with tsc removed from node_modules/.bin, make lint exits non-zero (2904.800719ms)
+✔ a type error in a file a hand-kept include would miss fails, with tsc's own output (3728.778338ms)
+✔ an own .ts with legacy method and parameter decorators passes tsc (experimentalDecorators, P002-A.E Q1) (7390.634226ms)
+✔ a skip.txt line hides the file it names or a folder line's own folder, never a pattern's matches (3844.851918ms)
+✔ when git ls-files fails, make lint fails and says so: an unreadable repository never empties the list (46.801928ms)
+✖ an own .bash file, with a shebang or none, and an own file with no extension and a sh or bash shebang, flags, CRLF or a dotted folder too, are linted as shell, width included (4078.01081ms)
+✔ no OWN, OWN_TS_JS, OWN_PY, OWN_SH or SHELL on the command line, and no OWN in MAKEFLAGS, changes the verdict (23175.120363ms)
+✖ a make older than 4.2 (3.81, 4.1, 4.1.1) stops and names the version it needs, not a failing git; 4.2 runs lint (7028.566074ms)
+✔ an own .test.mjs is checked by ESLint, by tsc with checkJs, and by prettier, each naming it (3711.366475ms)
+✔ mypy runs from the venv with its config by path, strict, no explicit Any: a list with no item type and an Any hop fail (4284.60208ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 11
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 77063.864945
+
+✖ failing tests:
+
+test at scripts/test/lint/scope.test.mjs:171:1
+✖ an own .bash file, with a shebang or none, and an own file with no extension and a sh or bash shebang, flags, CRLF or a dotted folder too, are linted as shell, width included (4078.01081ms)
+  AssertionError [ERR_ASSERTION]: .githooks/pre-commit: a shebang no linter here reads for this file's type (D-200 choice 6). Fix: give a python3 script .py and a node script .ts; write a zsh or other shell script for bash.
+  .githooks/pre-commit:4: 101 columns > 100 (choice 3). Fix: break the line; shfmt has no width.
+  scripts/zz/a.bash:4: 101 columns > 100 (choice 3). Fix: break the line; shfmt has no width.
+  scripts/zz/b.bash:4: 101 columns > 100 (choice 3). Fix: break the line; shfmt has no width.
+  scripts/zz/tool:4: 101 columns > 100 (choice 3). Fix: break the line; shfmt has no width.
+  scripts/zz/tool-crlf:4: 101 columns > 100 (choice 3). Fix: break the line; shfmt has no width.
+  scripts/zz/tool-e:4: 101 columns > 100 (choice 3). Fix: break the line; shfmt has no width.
+  scripts/zz/tool-env:4: 101 columns > 100 (choice 3). Fix: break the line; shfmt has no width.
+  scripts/zz/tool-eu:4: 101 columns > 100 (choice 3). Fix: break the line; shfmt has no width.
+  scripts/zz/tool-sh:4: 101 columns > 100 (choice 3). Fix: break the line; shfmt has no width.
+  scripts/zz/a.bash:3:6: note: Double quote to prevent globbing and word splitting. [SC2086]
+  scripts/zz/b.bash:3:6: note: Double quote to prevent globbing and word splitting. [SC2086]
+  scripts/zz/tool:3:6: note: Double quote to prevent globbing and word splitting. [SC2086]
+  scripts/zz/tool-crlf:1:12: error: Literal carriage return. Run script through tr -d '\r' . [SC1017]
+  scripts/zz/tool-crlf:3:6: note: Double quote to prevent globbing and word splitting. [SC2086]
+  scripts/zz/tool-e:3:6: note: Double quote to prevent globbing and word splitting. [SC2086]
+  scripts/zz/tool-env:3:6: note: Double quote to prevent globbing and word splitting. [SC2086]
+  scripts/zz/tool-eu:3:6: note: Double quote to prevent globbing and word splitting. [SC2086]
+  scripts/zz/tool-sh:3:6: note: Double quote to prevent globbing and word splitting. [SC2086]
+  diff scripts/zz/tool-crlf.orig scripts/zz/tool-crlf
+  --- scripts/zz/tool-crlf.orig
+  +++ scripts/zz/tool-crlf
+  @@ -1,4 +1,4 @@
+  -#!/bin/bash
+  +#!/bin/bash
+   x=${1:-}
+   echo $x
+   echo "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  [90mNo duplicates found.[39m
+  [90m┌────────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐[39m
+  [90m│[39m[31m Format     [39m[90m│[39m[31m Files analyzed [39m[90m│[39m[31m Total lines [39m[90m│[39m[31m Total tokens [39m[90m│[39m[31m Clones found [39m[90m│[39m[31m Duplicated lines [39m[90m│[39m[31m Duplicated tokens [39m[90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m bash       [90m│[39m 2              [90m│[39m 132         [90m│[39m 822          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [9
+  + actual - expected
+  
+  + [
+  +   '.githooks/pre-commit'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/scope.test.mjs:191:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ '.githooks/pre-commit' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/scope.test.mjs:229:1
+✖ a make older than 4.2 (3.81, 4.1, 4.1.1) stops and names the version it needs, not a failing git; 4.2 runs lint (7028.566074ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      '3.81: exit 2, guard',
+  +   '4.1: exit 0, no guard',
+  +   '4.1.1: exit 0, no guard',
+  +   '4.2: exit 2, guard'
+  -   '4.1: exit 2, guard',
+  -   '4.1.1: exit 2, guard',
+  -   '4.2: exit 0, no guard'
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/scope.test.mjs:237:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '3.81: exit 2, guard', '4.1: exit 0, no guard', '4.1.1: exit 0, no guard', '4.2: exit 2, guard' ],
+    expected: [ '3.81: exit 2, guard', '4.1: exit 2, guard', '4.1.1: exit 2, guard', '4.2: exit 0, no guard' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

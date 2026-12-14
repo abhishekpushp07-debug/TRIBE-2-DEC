@@ -1,0 +1,54 @@
+{
+ "pocket": "P001-A.LINT.l1",
+ "recorded_at": "2026-12-13T14:12:01.953Z",
+ "head": "4b734ce9ceec835862e51218151f4255c5a36ea9",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? scripts/test/lint/"
+ ],
+ "command": "node --test --test-concurrency=1 scripts/test/lint/numbers.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/lint/eslint.config.mjs",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/lint/ruff.toml",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/lint/mypy.ini",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/lint/budget.sh",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/lint/plugin.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/lint/agent-format.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/lint/tsconfig.json",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "lint.mk",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P001-A.LINT.l1.log"
+}

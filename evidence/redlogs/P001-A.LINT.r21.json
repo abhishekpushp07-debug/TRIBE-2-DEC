@@ -1,0 +1,37 @@
+{
+ "pocket": "P001-A.LINT.r21",
+ "recorded_at": "2026-12-14T04:24:24.696Z",
+ "head": "336adce654973642b00f7aec875fc87cc0ffb769",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "A  evidence/redlogs/P001-A.LINT.r19.json",
+  "A  evidence/redlogs/P001-A.LINT.r19.log",
+  "A  evidence/redlogs/P001-A.LINT.r20.json",
+  "A  evidence/redlogs/P001-A.LINT.r20.log",
+  "A  evidence/redlogs/P001-A.LINT.r22.json",
+  "A  evidence/redlogs/P001-A.LINT.r22.log",
+  " M lint.mk",
+  "M  scripts/test/lint/numbers.test.mjs",
+  "M  scripts/test/lint/planted/agent/ts/t16b-catchempty.bad.ts",
+  "A  scripts/test/lint/planted/agent/ts/t16b-catchempty.ok.ts",
+  "M  scripts/test/lint/planted/agent/ts/t37b-stubforms.bad.ts",
+  "A  scripts/test/lint/planted/agent/ts/t37b-stubforms.ok.ts",
+  "M  scripts/test/lint/planted/agent/ts/t51b-skipforms.bad.test.ts",
+  "M  scripts/test/lint/planted/agent/ts/t51c-nodetest.bad.test.ts",
+  "A  scripts/test/lint/planted/agent/ts/t51d-tables.ok.test.ts",
+  "A  scripts/test/lint/planted/agent/ts/t51e-pagination.ok.ts",
+  "M  scripts/test/lint/planted/fix-texts.json",
+  "MM scripts/test/lint/scope.test.mjs",
+  "M  scripts/test/lint/skip.test.mjs"
+ ],
+ "command": "node --test --test-concurrency=1 --test-reporter=spec scripts/test/lint/scope.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "lint.mk",
+   "at_base": null,
+   "at_record": "d0a9d8cfee8bdf2c9c709a08cf45d4c69a5c3374"
+  }
+ ],
+ "log": "P001-A.LINT.r21.log"
+}

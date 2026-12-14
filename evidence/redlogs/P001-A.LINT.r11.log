@@ -1,0 +1,183 @@
+✔ the root package.json has "type": "module" (1.020622ms)
+✖ skip.sh writes a folder line for a folder outside the four and plan/, and a <path> <pocket> line for each failing own file, a package.json among them (7936.378616ms)
+✔ an own .mjs file added since BASE fails (3420.3906ms)
+✔ an own .js file added since BASE fails (3400.774569ms)
+✔ an own .cjs file added since BASE fails (3522.499128ms)
+✔ an own *.test.mjs added since BASE passes (3237.641075ms)
+✖ an own .mjs moved since BASE from a listed folder counts as added and fails (3272.310627ms)
+✖ a BASE git cannot resolve fails, and with no tribe branch BASE never falls back to HEAD (6895.40524ms)
+✖ an own package.json without "type": "module" fails and is named; with it, or under a skip.txt line, it passes (3551.119067ms)
+✖ an own .mts, .cts, .cjs, .tsx, .jsx or .pyi fails as a type choice 6 does not allow; a skip.txt line covers it (3062.771408ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 5
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 38369.19528
+
+✖ failing tests:
+
+test at scripts/test/lint/skip.test.mjs:25:1
+✖ skip.sh writes a folder line for a folder outside the four and plan/, and a <path> <pocket> line for each failing own file, a package.json among them (7936.378616ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^packages\/zz\/package\.json P001-A\.Z$/m. Input:
+  
+  'backend/\nplan/\nscripts/zz/bad.ts P001-A.Z\n'
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/skip.test.mjs:40:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'backend/\nplan/\nscripts/zz/bad.ts P001-A.Z\n',
+    expected: /^packages\/zz\/package\.json P001-A\.Z$/m,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/skip.test.mjs:69:1
+✖ an own .mjs moved since BASE from a listed folder counts as added and fails (3272.310627ms)
+  AssertionError [ERR_ASSERTION]: a moved .mjs passed:
+  [90mNo duplicates found.[39m
+  [90m┌────────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐[39m
+  [90m│[39m[31m Format     [39m[90m│[39m[31m Files analyzed [39m[90m│[39m[31m Total lines [39m[90m│[39m[31m Total tokens [39m[90m│[39m[31m Clones found [39m[90m│[39m[31m Duplicated lines [39m[90m│[39m[31m Duplicated tokens [39m[90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m bash       [90m│[39m 2              [90m│[39m 126         [90m│[39m 798          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m javascript [90m│[39m 1              [90m│[39m 217         [90m│[39m 1093         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m typescript [90m│[39m 2              [90m│[39m 82          [90m│[39m 437          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m [1mTotal:[22m     [90m│[39m 5              [90m│[39m 425         [90m│[39m 2328         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m└────────────┴────────────────┴─────────────┴──────────────┴──────────────┴──────────────────┴───────────────────┘[39m
+  [90mFound 0 clones.[39m
+  [90mtime: 12.268ms[39m
+  Using config from scripts/lint/jscpd.json
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/skip.test.mjs:78:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 0,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/skip.test.mjs:82:1
+✖ a BASE git cannot resolve fails, and with no tribe branch BASE never falls back to HEAD (6895.40524ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'typo',
+  +   'unset'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/skip.test.mjs:90:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'typo', 'unset' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/skip.test.mjs:96:1
+✖ an own package.json without "type": "module" fails and is named; with it, or under a skip.txt line, it passes (3551.119067ms)
+  AssertionError [ERR_ASSERTION]: a package.json with no type passed:
+  [90mNo duplicates found.[39m
+  [90m┌────────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐[39m
+  [90m│[39m[31m Format     [39m[90m│[39m[31m Files analyzed [39m[90m│[39m[31m Total lines [39m[90m│[39m[31m Total tokens [39m[90m│[39m[31m Clones found [39m[90m│[39m[31m Duplicated lines [39m[90m│[39m[31m Duplicated tokens [39m[90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m bash       [90m│[39m 2              [90m│[39m 126         [90m│[39m 798          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m javascript [90m│[39m 1              [90m│[39m 217         [90m│[39m 1093         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m typescript [90m│[39m 2              [90m│[39m 82          [90m│[39m 437          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m [1mTotal:[22m     [90m│[39m 5              [90m│[39m 425         [90m│[39m 2328         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m└────────────┴────────────────┴─────────────┴──────────────┴──────────────┴──────────────────┴───────────────────┘[39m
+  [90mFound 0 clones.[39m
+  [90mtime: 9.220ms[39m
+  Using config from scripts/lint/jscpd.json
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/skip.test.mjs:102:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 0,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/skip.test.mjs:115:1
+✖ an own .mts, .cts, .cjs, .tsx, .jsx or .pyi fails as a type choice 6 does not allow; a skip.txt line covers it (3062.771408ms)
+  AssertionError [ERR_ASSERTION]: scripts/zz/b.cts(1,1): error TS1287: A top-level 'export' modifier cannot be used on value declarations in a CommonJS module when 'verbatimModuleSyntax' is enabled.
+  scripts/zz/c.cjs(1,1): error TS1287: A top-level 'export' modifier cannot be used on value declarations in a CommonJS module when 'verbatimModuleSyntax' is enabled.
+  [90mNo duplicates found.[39m
+  [90m┌────────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐[39m
+  [90m│[39m[31m Format     [39m[90m│[39m[31m Files analyzed [39m[90m│[39m[31m Total lines [39m[90m│[39m[31m Total tokens [39m[90m│[39m[31m Clones found [39m[90m│[39m[31m Duplicated lines [39m[90m│[39m[31m Duplicated tokens [39m[90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m bash       [90m│[39m 2              [90m│[39m 126         [90m│[39m 798          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m javascript [90m│[39m 1              [90m│[39m 217         [90m│[39m 1093         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m typescript [90m│[39m 2              [90m│[39m 82          [90m│[39m 437          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m [1mTotal:[22m     [90m│[39m 5              [90m│[39m 425         [90m│[39m 2328         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m└────────────┴────────────────┴─────────────┴──────────────┴──────────────┴──────────────────┴───────────────────┘[39m
+  [90mFound 0 clones.[39m
+  [90mtime: 13.736ms[39m
+  Using config from scripts/lint/jscpd.json
+  make: *** [lint.mk:26: lint] Error 1
+  
+  + actual - expected
+  
+  + [
+  +   'scripts/zz/a.mts',
+  +   'scripts/zz/b.cts',
+  +   'scripts/zz/c.cjs',
+  +   'scripts/zz/d.tsx',
+  +   'scripts/zz/e.jsx',
+  +   'scripts/zz/f.pyi'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/skip.test.mjs:128:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'scripts/zz/a.mts', 'scripts/zz/b.cts', 'scripts/zz/c.cjs', 'scripts/zz/d.tsx', 'scripts/zz/e.jsx', 'scripts/zz/f.pyi' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,4 @@
+# P001-A.LINT 1a (D-200 choice 5): ShellCheck 0.11.0 by --rcfile, the report's 8 optional checks on.
+external-sources=true
+enable=add-default-case,avoid-negated-conditions,avoid-nullary-conditions,check-set-e-suppressed
+enable=check-unassigned-uppercase,deprecate-which,require-double-brackets,useless-use-of-cat

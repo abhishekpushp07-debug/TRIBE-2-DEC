@@ -1,0 +1,29 @@
+{
+ "pocket": "P001-A.LINT.r4",
+ "recorded_at": "2026-12-13T16:50:44.739Z",
+ "head": "ea4c3408ded40fe28207645f5b9adedbe97f37ad",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/lint/eslint.config.mjs",
+  " M scripts/test/lint/escapes.test.mjs",
+  " M scripts/test/lint/lint-run.mjs",
+  " M scripts/test/lint/numbers.test.mjs",
+  " M scripts/test/lint/scope.test.mjs",
+  "?? evidence/redlogs/P001-A.LINT.r1.json",
+  "?? evidence/redlogs/P001-A.LINT.r1.log",
+  "?? evidence/redlogs/P001-A.LINT.r2.json",
+  "?? evidence/redlogs/P001-A.LINT.r2.log",
+  "?? evidence/redlogs/P001-A.LINT.r3.json",
+  "?? evidence/redlogs/P001-A.LINT.r3.log"
+ ],
+ "command": "node --test --test-concurrency=1 --test-reporter=spec --test-name-pattern=TS and JS numbers scripts/test/lint/numbers.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/lint/eslint.config.mjs",
+   "at_base": null,
+   "at_record": "66f815ded900aed96233e608a76d04b5876bed7f"
+  }
+ ],
+ "log": "P001-A.LINT.r4.log"
+}

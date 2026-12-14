@@ -1,0 +1,113 @@
+✖ a failing file listed in skip.txt passes; once its line goes, it fails and is named (1.363611ms)
+✖ a failing file in the planted folder is left out of the own-file list by name (0.366162ms)
+✖ a fake tool first on PATH is never called, and a failing file still fails (0.474092ms)
+✖ with tsc removed from node_modules/.bin, make lint exits non-zero (0.58801ms)
+✖ a type error in a file a hand-kept include would miss fails, with tsc's own output (0.24168ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 88.843181
+
+✖ failing tests:
+
+test at scripts/test/lint/scope.test.mjs:13:1
+✖ a failing file listed in skip.txt passes; once its line goes, it fails and is named (1.363611ms)
+  AssertionError [ERR_ASSERTION]: lint.mk does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at tempRepo (file://<repo>/scripts/test/lint/lint-run.mjs:73:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/scope.test.mjs:14:25)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/scope.test.mjs:24:1
+✖ a failing file in the planted folder is left out of the own-file list by name (0.366162ms)
+  AssertionError [ERR_ASSERTION]: lint.mk does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at tempRepo (file://<repo>/scripts/test/lint/lint-run.mjs:73:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/scope.test.mjs:25:25)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/scope.test.mjs:30:1
+✖ a fake tool first on PATH is never called, and a failing file still fails (0.474092ms)
+  AssertionError [ERR_ASSERTION]: lint.mk does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at tempRepo (file://<repo>/scripts/test/lint/lint-run.mjs:73:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/scope.test.mjs:31:25)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/scope.test.mjs:42:1
+✖ with tsc removed from node_modules/.bin, make lint exits non-zero (0.58801ms)
+  AssertionError [ERR_ASSERTION]: lint.mk does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at tempRepo (file://<repo>/scripts/test/lint/lint-run.mjs:73:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/scope.test.mjs:43:25)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/scope.test.mjs:53:1
+✖ a type error in a file a hand-kept include would miss fails, with tsc's own output (0.24168ms)
+  AssertionError [ERR_ASSERTION]: lint.mk does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:21:33)
+      at tempRepo (file://<repo>/scripts/test/lint/lint-run.mjs:73:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/scope.test.mjs:55:25)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

@@ -1,0 +1,38 @@
+{
+ "pocket": "P001-A.LINT.l3b",
+ "recorded_at": "2026-12-13T14:50:47.100Z",
+ "head": "1999c058f892fdf57f5c64b6b85a505c17508a45",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/lint/escapes.test.mjs",
+  " M scripts/test/lint/lint-run.mjs",
+  " M scripts/test/lint/numbers.test.mjs",
+  " M scripts/test/lint/planted/agent/ts/t04-params.ok.ts",
+  " M scripts/test/lint/planted/agent/ts/t25-default.ok.ts",
+  "R  scripts/test/lint/planted/agent/ts/t41-disable.ok.ts -> scripts/test/lint/planted/agent/ts/t41b-disable.bad.ts",
+  " M scripts/test/lint/planted/agent/tsconfig.json",
+  " M scripts/test/lint/planted/expected.json",
+  " M scripts/test/lint/planted/ts/t-consistent-type-definitions.ts",
+  " M scripts/test/lint/scope.test.mjs",
+  " M scripts/test/lint/skip.test.mjs",
+  "?? evidence/redlogs/P001-A.LINT.l1b.json",
+  "?? evidence/redlogs/P001-A.LINT.l1b.log",
+  "?? evidence/redlogs/P001-A.LINT.l2b.json",
+  "?? evidence/redlogs/P001-A.LINT.l2b.log"
+ ],
+ "command": "node --test --test-concurrency=1 scripts/test/lint/scope.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "lint.mk",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/lint/tsconfig.json",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P001-A.LINT.l3b.log"
+}

@@ -111,3 +111,6 @@ backend/exports/
 /spikes/
 /apps/api/dist-prod/
 /.run/
+# P001-A.LINT: the lint tools venv (make lint-tools), and lint.mk's lock stamps and generated tsc project
+/.venv-lint/
+/.lint/

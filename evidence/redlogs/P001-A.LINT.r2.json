@@ -1,0 +1,25 @@
+{
+ "pocket": "P001-A.LINT.r2",
+ "recorded_at": "2026-12-13T16:50:33.408Z",
+ "head": "ea4c3408ded40fe28207645f5b9adedbe97f37ad",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/lint/eslint.config.mjs",
+  " M scripts/test/lint/escapes.test.mjs",
+  " M scripts/test/lint/lint-run.mjs",
+  " M scripts/test/lint/numbers.test.mjs",
+  " M scripts/test/lint/scope.test.mjs",
+  "?? evidence/redlogs/P001-A.LINT.r1.json",
+  "?? evidence/redlogs/P001-A.LINT.r1.log"
+ ],
+ "command": "node --test --test-concurrency=1 --test-reporter=spec --test-name-pattern=ESLint alone fails a described scripts/test/lint/escapes.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/lint/eslint.config.mjs",
+   "at_base": null,
+   "at_record": "868aebfe0fd7905cbb1831163dbff091d06b4ba6"
+  }
+ ],
+ "log": "P001-A.LINT.r2.log"
+}

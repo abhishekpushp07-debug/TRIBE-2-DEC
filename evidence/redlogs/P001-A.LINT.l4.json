@@ -1,0 +1,35 @@
+{
+ "pocket": "P001-A.LINT.l4",
+ "recorded_at": "2026-12-13T14:12:02.671Z",
+ "head": "4b734ce9ceec835862e51218151f4255c5a36ea9",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? evidence/redlogs/P001-A.LINT.l1.json",
+  "?? evidence/redlogs/P001-A.LINT.l1.log",
+  "?? evidence/redlogs/P001-A.LINT.l2.json",
+  "?? evidence/redlogs/P001-A.LINT.l2.log",
+  "?? evidence/redlogs/P001-A.LINT.l3.json",
+  "?? evidence/redlogs/P001-A.LINT.l3.log",
+  "?? scripts/test/lint/"
+ ],
+ "command": "node --test --test-concurrency=1 scripts/test/lint/skip.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/lint/skip.txt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/lint/skip.sh",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "package.json",
+   "at_base": "4a3db3f38f23ffa2a0bd2aeb17de40690e960fa4",
+   "at_record": "dc5fba09e8843d9e7113c821aad8512525fdbd7c"
+  }
+ ],
+ "log": "P001-A.LINT.l4.log"
+}

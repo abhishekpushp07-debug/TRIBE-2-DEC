@@ -1,0 +1,9 @@
+{
+  "minTokens": 50,
+  "minLines": 4,
+  "threshold": 0,
+  "exitCode": 1,
+  "reporters": ["console"],
+  "format": ["typescript", "javascript", "python", "bash"],
+  "absolute": false
+}

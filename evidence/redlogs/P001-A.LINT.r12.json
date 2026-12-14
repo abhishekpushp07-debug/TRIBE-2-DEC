@@ -1,0 +1,33 @@
+{
+ "pocket": "P001-A.LINT.r12",
+ "recorded_at": "2026-12-13T21:48:01.242Z",
+ "head": "f162a43f0d44f1c52afd81b162a8ae468d7a51ae",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M lint.mk",
+  " M scripts/lint/budget.sh",
+  " M scripts/lint/eslint.config.mjs",
+  " M scripts/lint/jscpd.json",
+  " M scripts/lint/plugin.ts",
+  " M scripts/lint/ruff.toml",
+  " M scripts/lint/skip.sh",
+  " M scripts/lint/skip.txt",
+  " M scripts/test/lint/scope.test.mjs",
+  " M specs/P001-A.LINT/tasks.md"
+ ],
+ "command": "node --test --test-concurrency=1 --test-reporter=spec scripts/test/lint/scope.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/lint/budget.sh",
+   "at_base": null,
+   "at_record": "24e4d7e613b955c7be3b4bb04a05eddbd67c662b"
+  },
+  {
+   "path": "lint.mk",
+   "at_base": null,
+   "at_record": "e5007cb5f726de7ee56d595ad35c59a4b5387fbf"
+  }
+ ],
+ "log": "P001-A.LINT.r12.log"
+}

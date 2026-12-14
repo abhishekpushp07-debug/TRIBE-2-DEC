@@ -1,0 +1,66 @@
+{
+ "pocket": "P001-A.LINT.l2",
+ "recorded_at": "2026-12-13T14:12:02.184Z",
+ "head": "4b734ce9ceec835862e51218151f4255c5a36ea9",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? evidence/redlogs/P001-A.LINT.l1.json",
+  "?? evidence/redlogs/P001-A.LINT.l1.log",
+  "?? scripts/test/lint/"
+ ],
+ "command": "node --test --test-concurrency=1 scripts/test/lint/escapes.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/lint/eslint.config.mjs",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/lint/ruff.toml",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/lint/budget.sh",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/lint/plugin.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/lint/prettier.json",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/lint/prettierignore",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/lint/shellcheckrc",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/lint/jscpd.json",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "eslint.config.mjs",
+   "at_base": "91c6622120b41f7b67520b4b216705c41ddf0444",
+   "at_record": "91c6622120b41f7b67520b4b216705c41ddf0444"
+  },
+  {
+   "path": "lint.mk",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P001-A.LINT.l2.log"
+}

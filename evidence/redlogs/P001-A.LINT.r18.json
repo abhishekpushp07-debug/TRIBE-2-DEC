@@ -1,0 +1,30 @@
+{
+ "pocket": "P001-A.LINT.r18",
+ "recorded_at": "2026-12-14T02:02:19.879Z",
+ "head": "491c9e3a0635c6ba8420bdfe78baffd9232dd12f",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M lint.mk",
+  " M scripts/lint/mypy.ini",
+  " M scripts/test/lint/scope.test.mjs",
+  "?? specs/P001-A.LINT/defects/1a-escapes.json",
+  "?? specs/P001-A.LINT/defects/1a-numbers.json",
+  "?? specs/P001-A.LINT/defects/1a-scope.json",
+  "?? specs/P001-A.LINT/defects/1a-skip.json"
+ ],
+ "command": "node --test --test-concurrency=1 --test-reporter=spec scripts/test/lint/scope.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "lint.mk",
+   "at_base": null,
+   "at_record": "decbd400a5529c8cb8d199ec059cf7c142f45d53"
+  },
+  {
+   "path": "scripts/lint/mypy.ini",
+   "at_base": null,
+   "at_record": "0c2ac7a04a446b2cebc39843c20bc5b110bc0c03"
+  }
+ ],
+ "log": "P001-A.LINT.r18.log"
+}

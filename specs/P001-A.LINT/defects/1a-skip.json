@@ -1,0 +1,163 @@
+{
+ "id": "P001-A.LINT.mut-1a-skip",
+ "test": [
+  "node",
+  "--test",
+  "--test-concurrency=1",
+  "--test-reporter=spec",
+  "scripts/test/lint/skip.test.mjs"
+ ],
+ "binds": [
+  "scripts/test/lint/lint-run.mjs"
+ ],
+ "timeout_s": 600,
+ "defects": [
+  {
+   "id": "new-mjs-not-listed",
+   "file": "lint.mk",
+   "find": "-- '*.js' '*.mjs' '*.cjs')",
+   "replace": "-- '*.js' '*.cjs')",
+   "covers": "R4 (choice 6): an added own .mjs passes"
+  },
+  {
+   "id": "new-js-passes",
+   "file": "lint.mk",
+   "find": "for f in $(NEW_JS); do rc=1;",
+   "replace": "for f in $(NEW_JS); do",
+   "covers": "R4 (choice 6): an added own .js is named but does not fail"
+  },
+  {
+   "id": "new-js-base-ignored",
+   "file": "lint.mk",
+   "find": "--diff-filter=A $(BASE) --",
+   "replace": "--diff-filter=A HEAD --",
+   "covers": "R4 (choice 6): new files are counted since HEAD, not BASE, so a committed .mjs passes"
+  },
+  {
+   "id": "base-not-verified",
+   "file": "lint.mk",
+   "find": ">/dev/null || { rc=1; echo \"BASE",
+   "replace": ">/dev/null || { echo \"BASE",
+   "covers": "T009 L8C-20: a BASE git cannot resolve is named but passes"
+  },
+  {
+   "id": "base-falls-back-to-head",
+   "file": "lint.mk",
+   "find": "BASE ?= $(shell git merge-base HEAD tribe 2>/dev/null)",
+   "replace": "BASE ?= $(shell git merge-base HEAD tribe 2>/dev/null || echo HEAD)",
+   "covers": "T009 L8C-20: with no tribe branch BASE falls back to HEAD and the new-JS rule sees nothing"
+  },
+  {
+   "id": "added-js-renames",
+   "file": "lint.mk",
+   "find": " --no-renames",
+   "replace": "",
+   "covers": "T009 L8E-10, R4: a .mjs moved into own code counts as a rename, not as added"
+  },
+  {
+   "id": "banned-type-passes",
+   "file": "lint.mk",
+   "find": "for f in $(OWN_BANNED); do rc=1;",
+   "replace": "for f in $(OWN_BANNED); do",
+   "covers": "T009 L8E-7, choice 6: a file type choice 6 does not allow is named but passes"
+  },
+  {
+   "id": "banned-mts-allowed",
+   "file": "lint.mk",
+   "find": "$(filter %.mts %.cts",
+   "replace": "$(filter %.cts",
+   "covers": "T009 L8E-1, choice 6: an own .mts goes to the shell tools instead of failing as a type choice 6 forbids"
+  },
+  {
+   "id": "package-type-unchecked",
+   "file": "lint.mk",
+   "find": "for f in $(OWN_PKG); do",
+   "replace": "for f in ; do",
+   "covers": "T009 L8E-1: an own package.json without \"type\": \"module\" is not checked"
+  },
+  {
+   "id": "package-type-passes",
+   "file": "lint.mk",
+   "find": "\"$$f\" || { rc=1; echo \"$$f: no",
+   "replace": "\"$$f\" || { echo \"$$f: no",
+   "covers": "T009 L8E-1: an own package.json without \"type\": \"module\" is named but passes"
+  },
+  {
+   "id": "skip-plan-folder-line",
+   "file": "scripts/lint/skip.sh",
+   "find": "grep -v -E '^(scripts|apps|packages|db|plan)/'",
+   "replace": "grep -v -E '^(scripts|apps|packages|db)/'",
+   "covers": "T009 L8C-21: skip.sh writes a plan/ folder line, hiding plan/'s files"
+  },
+  {
+   "id": "skip-package-json-unlisted",
+   "file": "scripts/lint/skip.sh",
+   "find": "|(^|/)package\\.json$'",
+   "replace": "'",
+   "covers": "T009 L8E-1, R4: skip.sh writes no line for a failing package.json"
+  },
+  {
+   "id": "package-type-commonjs-passes",
+   "file": "lint.mk",
+   "find": ".get(\"type\") != \"module\")",
+   "replace": ".get(\"type\") is None)",
+   "covers": "T010 L10C-5 (plant P1): an own package.json with \"type\": \"commonjs\" passes"
+  },
+  {
+   "id": "shebang-type-unchecked",
+   "file": "lint.mk",
+   "find": "for f in $(OWN_SHEBANG); do",
+   "replace": "for f in ; do",
+   "covers": "T010 L10E-4: a shebang file of a type no linter reads passes"
+  },
+  {
+   "id": "shebang-file-unread",
+   "file": "lint.mk",
+   "find": "override OWN := $(patsubst !%,%,$(OWN_ALL))",
+   "replace": "override OWN := $(filter-out !%,$(OWN_ALL))",
+   "covers": "T010 L10E-4: the marker grep skips a shebang file of a type no linter reads"
+  },
+  {
+   "id": "shebang-python-any-type",
+   "file": "lint.mk",
+   "find": "[\\/ ]python[0-9.]*([ \\t]|$$)/ && /\\.py$$/ {",
+   "replace": "[\\/ ]python[0-9.]*([ \\t]|$$)/ {",
+   "covers": "T010 L10E-4: a python shebang passes on any file type"
+  },
+  {
+   "id": "shebang-node-any-type",
+   "file": "lint.mk",
+   "find": "[\\/ ]node([ \\t]|$$)/ && /\\.ts$$/ {",
+   "replace": "[\\/ ]node([ \\t]|$$)/ {",
+   "covers": "T010 L10E-4: a node shebang passes on any file type"
+  },
+  {
+   "id": "shebang-node-flags-fail",
+   "file": "lint.mk",
+   "find": "[\\/ ]node([ \\t]|$$)/",
+   "replace": "[\\/ ]node$$/",
+   "covers": "T010 round 3 L11-4 (plant P9): a .ts with #!/usr/bin/env -S node --experimental-strip-types fails"
+  },
+  {
+   "id": "shebang-carried-over",
+   "file": "lint.mk",
+   "find": "{ bang = \"\"; if",
+   "replace": "{ if",
+   "covers": "T010 round 3 L11-4 (plant P10): an empty file reads the previous file's shebang and fails"
+  },
+  {
+   "id": "shebang-fix-text-halved",
+   "file": "lint.mk",
+   "find": "; write a zsh or other shell script for bash.\"",
+   "replace": "; or delete it.\"",
+   "covers": "T010 round 3 L11-4 (plant P11): the shebang message loses half its fix"
+  },
+  {
+   "id": "shebang-python-version-fail",
+   "file": "lint.mk",
+   "find": "[\\/ ]python[0-9.]*([ \\t]|$$)/",
+   "replace": "[\\/ ]python3$$/",
+   "covers": "T010 round 3 L11-4 (plant P12): a .py with #!/usr/bin/env python3.13 or #!/usr/bin/python3 -u fails"
+  }
+ ]
+}

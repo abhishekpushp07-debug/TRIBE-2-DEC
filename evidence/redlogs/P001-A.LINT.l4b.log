@@ -1,0 +1,157 @@
+✔ the root package.json has "type": "module" (0.948738ms)
+✖ skip.sh writes a folder line for a folder outside the four and a <path> <pocket> line for each failing own file (4.8349ms)
+✖ an own .mjs file added since BASE fails (0.223913ms)
+✖ an own .js file added since BASE fails (0.207539ms)
+✖ an own .cjs file added since BASE fails (0.873184ms)
+✖ an own *.test.mjs added since BASE passes (0.252395ms)
+⚠ once BASE has .githooks/, a line added to skip.txt fails and a removed line passes (0.282398ms) # 1b: the no-growth and new-file rules land at T013
+⚠ once BASE has .githooks/, a file added under a listed folder fails with D-170's and D-195's fix text; a rename passes (0.150236ms) # 1b: the no-growth and new-file rules land at T013
+ℹ tests 8
+ℹ suites 0
+ℹ pass 1
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 2
+ℹ duration_ms 128.745351
+
+✖ failing tests:
+
+test at scripts/test/lint/skip.test.mjs:24:1
+✖ skip.sh writes a folder line for a folder outside the four and a <path> <pocket> line for each failing own file (4.8349ms)
+  AssertionError [ERR_ASSERTION]: scripts/lint/skip.sh does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:41:12)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/skip.test.mjs:25:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/skip.test.mjs:43:3
+✖ an own .mjs file added since BASE fails (0.223913ms)
+  AssertionError [ERR_ASSERTION]: lint.mk does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:41:12)
+      at tempRepo (file://<repo>/scripts/test/lint/lint-run.mjs:154:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/skip.test.mjs:44:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/skip.test.mjs:43:3
+✖ an own .js file added since BASE fails (0.207539ms)
+  AssertionError [ERR_ASSERTION]: lint.mk does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:41:12)
+      at tempRepo (file://<repo>/scripts/test/lint/lint-run.mjs:154:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/skip.test.mjs:44:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/skip.test.mjs:43:3
+✖ an own .cjs file added since BASE fails (0.873184ms)
+  AssertionError [ERR_ASSERTION]: lint.mk does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:41:12)
+      at tempRepo (file://<repo>/scripts/test/lint/lint-run.mjs:154:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/skip.test.mjs:44:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/skip.test.mjs:54:1
+✖ an own *.test.mjs added since BASE passes (0.252395ms)
+  AssertionError [ERR_ASSERTION]: lint.mk does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:41:12)
+      at tempRepo (file://<repo>/scripts/test/lint/lint-run.mjs:154:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/skip.test.mjs:55:25)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/skip.test.mjs:63:1
+⚠ once BASE has .githooks/, a line added to skip.txt fails and a removed line passes (0.282398ms) # 1b: the no-growth and new-file rules land at T013
+  AssertionError [ERR_ASSERTION]: lint.mk does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:41:12)
+      at tempRepo (file://<repo>/scripts/test/lint/lint-run.mjs:154:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/skip.test.mjs:72:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/skip.test.mjs:94:1
+⚠ once BASE has .githooks/, a file added under a listed folder fails with D-170's and D-195's fix text; a rename passes (0.150236ms) # 1b: the no-growth and new-file rules land at T013
+  AssertionError [ERR_ASSERTION]: lint.mk does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:41:12)
+      at tempRepo (file://<repo>/scripts/test/lint/lint-run.mjs:154:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/skip.test.mjs:102:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

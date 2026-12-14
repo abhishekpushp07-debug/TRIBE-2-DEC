@@ -1,0 +1,48 @@
+{
+ "pocket": "P001-A.LINT.r11",
+ "recorded_at": "2026-12-13T21:36:03.759Z",
+ "head": "49408b5daaf6bbbf131f0e3295d6e7aedc024540",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/lint/escapes.test.mjs",
+  " M scripts/test/lint/lint-run.mjs",
+  " M scripts/test/lint/numbers.test.mjs",
+  " M scripts/test/lint/planted/expected.json",
+  " M scripts/test/lint/scope.test.mjs",
+  " M scripts/test/lint/skip.test.mjs",
+  "?? evidence/redlogs/P001-A.LINT.r10.json",
+  "?? evidence/redlogs/P001-A.LINT.r10.log",
+  "?? evidence/redlogs/P001-A.LINT.r8.json",
+  "?? evidence/redlogs/P001-A.LINT.r8.log",
+  "?? evidence/redlogs/P001-A.LINT.r9.json",
+  "?? evidence/redlogs/P001-A.LINT.r9.log",
+  "?? scripts/test/lint/planted/agent/ts/t16b-catchempty.bad.ts",
+  "?? scripts/test/lint/planted/agent/ts/t37b-stubforms.bad.ts",
+  "?? scripts/test/lint/planted/agent/ts/t51b-skipforms.bad.test.ts",
+  "?? scripts/test/lint/planted/fix-texts.json",
+  "?? scripts/test/lint/planted/probes/bnd/apps/api/src/scale/",
+  "?? scripts/test/lint/planted/ts/l-no-jsdoc-cast-forms.mjs",
+  "?? scripts/test/lint/planted/ts/s-cognitive-complexity-19.ts",
+  "?? scripts/test/lint/planted/ts/t-restrict-template-expressions-nullish.ts"
+ ],
+ "command": "node --test --test-concurrency=1 --test-reporter=spec scripts/test/lint/skip.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "lint.mk",
+   "at_base": null,
+   "at_record": "6ee94a348922fefa08106d699e80de50d952a13e"
+  },
+  {
+   "path": "scripts/lint/skip.sh",
+   "at_base": null,
+   "at_record": "b217076e916f9df55f66cc5d5e1941fb6011d65d"
+  },
+  {
+   "path": "scripts/lint/skip.txt",
+   "at_base": null,
+   "at_record": "74d64bcf3f94d333419d4df8c76f425922fcad07"
+  }
+ ],
+ "log": "P001-A.LINT.r11.log"
+}

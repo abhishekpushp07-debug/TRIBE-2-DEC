@@ -1,0 +1,64 @@
+✔ the planted TS and JS cases: each expected rule fires, no absent or dropped rule does (2785.566942ms)
+✔ the inline config cases fail with ESLint 10's message and a failing exit, not a rule id (8126.63225ms)
+✔ the agent-pattern files: each .bad. file gets a finding, each .ok. file none, t05-fnlen.ok.ts among them (2968.672655ms)
+✖ each custom rule fails each planted line with its exact fix text, D-194's scale rules among them; the allowed forms pass (3556.762875ms)
+✔ the agent formatter prints one line per problem with its fix: complexity names a switch over a union or an early return (1669.186834ms)
+✔ TS and JS numbers: each passes at its value and fails one past it, max-lines-per-function in a test too (3269.181662ms)
+✔ Python numbers: each passes at its value and fails one past it (14.133653ms)
+✔ Python matches: a 7-variant match and a 6-variant one ending in assert_never pass; the lab's 8-variant ones fail C901 (11.947424ms)
+✔ the boundary zones: with two part folders, a cross-part import fails with its fix text and one through api.ts passes (1744.690778ms)
+✔ tsc with scripts/lint/tsconfig.json fails the unreachable code ESLint misses (509.396729ms)
+✔ budget.sh: a shell line of 100 columns passes and 101 fails; a Python file of 250 lines passes and 251 fails (33.118612ms)
+✔ budget.sh: scripts/progress.py has its own cap, 420 lines, naming D-166 (17.702957ms)
+✔ the format width: prettier and ruff format keep a line of 100 columns and break one of 101 (156.701827ms)
+✔ jscpd -k 50 -l 4: the smallest clone it reports fails; one a token or a line short of it passes (141.947539ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 13
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25081.540923
+
+✖ failing tests:
+
+test at scripts/test/lint/numbers.test.mjs:112:1
+✖ each custom rule fails each planted line with its exact fix text, D-194's scale rules among them; the allowed forms pass (3556.762875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'scripts/test/lint/planted/agent/ts/t51b-skipforms.bad.test.ts:8: no-restricted-syntax: ',
+  +   'scripts/test/lint/planted/agent/ts/t51b-skipforms.bad.test.ts:28: no-restricted-syntax: ',
+  +   'scripts/test/lint/planted/agent/ts/t51b-skipforms.bad.test.ts:32: no-restricted-syntax: ',
+  +   'scripts/test/lint/planted/agent/ts/t51b-skipforms.bad.test.ts:37: no-restricted-syntax: ',
+  +   'scripts/test/lint/planted/agent/ts/t51b-skipforms.bad.test.ts:38: no-restricted-syntax: ',
+  +   'scripts/test/lint/planted/agent/ts/t51b-skipforms.bad.test.ts:39: no-restricted-syntax: ',
+  +   'scripts/test/lint/planted/agent/ts/t51b-skipforms.bad.test.ts:30: no-restricted-syntax: ',
+  +   'scripts/test/lint/planted/agent/ts/t37b-stubforms.bad.ts:28: no-restricted-syntax: ',
+  +   'scripts/test/lint/planted/agent/ts/t37b-stubforms.bad.ts:31: no-restricted-syntax: ',
+  +   'scripts/test/lint/planted/agent/ts/t37b-stubforms.bad.ts:34: no-restricted-syntax: ',
+  +   'scripts/test/lint/planted/agent/ts/t16b-catchempty.bad.ts:40: no-restricted-syntax: ',
+  +   'scripts/test/lint/planted/agent/ts/t16b-catchempty.bad.ts:41: no-restricted-syntax: ',
+  +   'scripts/test/lint/planted/agent/ts/t16b-catchempty.bad.ts:42: no-restricted-syntax: ',
+  +   'scripts/test/lint/planted/agent/ts/t16b-catchempty.bad.ts:46: no-restricted-syntax: ',
+  +   'scripts/test/lint/planted/agent/ts/t16b-catchempty.bad.ts:51: no-restricted-syntax: ',
+  +   'scripts/test/lint/planted/agent/ts/t16b-catchempty.bad.ts:55: no-restricted-syntax: '
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/numbers.test.mjs:122:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'scripts/test/lint/planted/agent/ts/t51b-skipforms.bad.test.ts:8: no-restricted-syntax: ', 'scripts/test/lint/planted/agent/ts/t51b-skipforms.bad.test.ts:28: no-restricted-syntax: ', 'scripts/test/lint/planted/agent/ts/t51b-skipforms.bad.test.ts:32: no-restricted-syntax: ', 'scripts/test/lint/planted/agent/ts/t51b-skipforms.bad.test.ts:37: no-restricted-syntax: ', 'scripts/test/lint/planted/agent/ts/t51b-skipforms.bad.test.ts:38: no-restricted-syntax: ', 'scripts/test/lint/planted/agent/ts/t51b-skipforms.bad.test.ts:39: no-restricted-syntax: ', 'scripts/test/lint/planted/agent/ts/t51b-skipforms.bad.test.ts:30: no-restricted-syntax: ', 'scripts/test/lint/planted/agent/ts/t37b-stubforms.bad.ts:28: no-restricted-syntax: ', 'scripts/test/lint/planted/agent/ts/t37b-stubforms.bad.ts:31: no-restricted-syntax: ', 'scripts/test/lint/planted/agent/ts/t37b-stubforms.bad.ts:34: no-restricted-syntax: ', 'scripts/test/lint/planted/agent/ts/t16b-catchempty.bad.ts:40: no-restricted-syntax: ', 'scripts/test/lint/planted/agent/ts/t16b-catchempty.bad.ts:41: no-restricted-syntax: ', 'scripts/test/lint/planted/agent/ts/t16b-catchempty.bad.ts:42: no-restricted-syntax: ', 'scripts/test/lint/planted/agent/ts/t16b-catchempty.bad.ts:46: no-restricted-syntax: ', 'scripts/test/lint/planted/agent/ts/t16b-catchempty.bad.ts:51: no-restricted-syntax: ', 'scripts/test/lint/planted/agent/ts/t16b-catchempty.bad.ts:55: no-restricted-syntax: ' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

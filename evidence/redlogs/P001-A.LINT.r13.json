@@ -1,0 +1,19 @@
+{
+ "pocket": "P001-A.LINT.r13",
+ "recorded_at": "2026-12-14T01:07:06.867Z",
+ "head": "74f3da8faa92a687396da694c0df63d5c6f37ae6",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/lint/scope.test.mjs"
+ ],
+ "command": "node --test --test-concurrency=1 --test-reporter=spec scripts/test/lint/scope.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/lint/tsconfig.json",
+   "at_base": null,
+   "at_record": "2cbc59efe0ba20f4ac46a1b4e161cc53313f99ad"
+  }
+ ],
+ "log": "P001-A.LINT.r13.log"
+}

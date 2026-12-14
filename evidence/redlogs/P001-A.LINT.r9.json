@@ -1,0 +1,45 @@
+{
+ "pocket": "P001-A.LINT.r9",
+ "recorded_at": "2026-12-13T21:34:50.168Z",
+ "head": "49408b5daaf6bbbf131f0e3295d6e7aedc024540",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M lint.mk",
+  " M scripts/test/lint/escapes.test.mjs",
+  " M scripts/test/lint/lint-run.mjs",
+  " M scripts/test/lint/numbers.test.mjs",
+  " M scripts/test/lint/planted/expected.json",
+  " M scripts/test/lint/scope.test.mjs",
+  " M scripts/test/lint/skip.test.mjs",
+  "?? evidence/redlogs/P001-A.LINT.r8.json",
+  "?? evidence/redlogs/P001-A.LINT.r8.log",
+  "?? scripts/test/lint/planted/agent/ts/t16b-catchempty.bad.ts",
+  "?? scripts/test/lint/planted/agent/ts/t37b-stubforms.bad.ts",
+  "?? scripts/test/lint/planted/agent/ts/t51b-skipforms.bad.test.ts",
+  "?? scripts/test/lint/planted/fix-texts.json",
+  "?? scripts/test/lint/planted/probes/bnd/apps/api/src/scale/",
+  "?? scripts/test/lint/planted/ts/l-no-jsdoc-cast-forms.mjs",
+  "?? scripts/test/lint/planted/ts/s-cognitive-complexity-19.ts",
+  "?? scripts/test/lint/planted/ts/t-restrict-template-expressions-nullish.ts"
+ ],
+ "command": "node --test --test-concurrency=1 --test-reporter=spec scripts/test/lint/escapes.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "lint.mk",
+   "at_base": null,
+   "at_record": "c36f0f6147ac657b25692962623a59c1efa6ab93"
+  },
+  {
+   "path": "scripts/lint/budget.sh",
+   "at_base": null,
+   "at_record": "b4d4610ca38dd7df1ccb3b11fb133b4bd307d544"
+  },
+  {
+   "path": "scripts/lint/ruff.toml",
+   "at_base": null,
+   "at_record": "a2f07b2a23235975be0301e73e86d112fd1d6b72"
+  }
+ ],
+ "log": "P001-A.LINT.r9.log"
+}

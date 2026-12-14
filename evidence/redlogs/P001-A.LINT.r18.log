@@ -1,0 +1,176 @@
+✔ a failing file listed in skip.txt passes; once its line goes, it fails and is named (6908.762155ms)
+✔ a failing file in the planted folder is left out of the own-file list by name (3629.920523ms)
+✔ a fake tool first on PATH is never called, and a failing file still fails (4156.386526ms)
+✔ with tsc removed from node_modules/.bin, make lint exits non-zero (2635.268069ms)
+✔ a type error in a file a hand-kept include would miss fails, with tsc's own output (3620.846895ms)
+✔ an own .ts with legacy method and parameter decorators passes tsc (experimentalDecorators, P002-A.E Q1) (7227.988259ms)
+✔ a skip.txt line hides the file it names or a folder line's own folder, never a pattern's matches (3758.934447ms)
+✔ when git ls-files fails, make lint fails and says so: an unreadable repository never empties the list (41.84368ms)
+✖ an own .bash file, with a shebang or none, and an own file with no extension and a sh or bash shebang, flags or CRLF too, are linted as shell, width included (3672.397954ms)
+✖ no OWN, OWN_TS_JS, OWN_PY, OWN_SH or SHELL on the command line, and no OWN in MAKEFLAGS, changes the verdict (19762.707769ms)
+✖ a make older than 4.2 stops and names the version it needs, not a failing git (3910.105318ms)
+✔ an own .test.mjs is checked by ESLint, by tsc with checkJs, and by prettier, each naming it (3811.274133ms)
+✖ mypy runs from the venv with its config by path, strict, no explicit Any: a list with no item type and an Any hop fail (4559.355113ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 9
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 67764.342356
+
+✖ failing tests:
+
+test at scripts/test/lint/scope.test.mjs:170:1
+✖ an own .bash file, with a shebang or none, and an own file with no extension and a sh or bash shebang, flags or CRLF too, are linted as shell, width included (3672.397954ms)
+  AssertionError [ERR_ASSERTION]: scripts/zz/a.bash:4: 101 columns > 100 (choice 3). Fix: break the line; shfmt has no width.
+  scripts/zz/b.bash:4: 101 columns > 100 (choice 3). Fix: break the line; shfmt has no width.
+  scripts/zz/tool:4: 101 columns > 100 (choice 3). Fix: break the line; shfmt has no width.
+  scripts/zz/tool-sh:4: 101 columns > 100 (choice 3). Fix: break the line; shfmt has no width.
+  scripts/zz/a.bash:3:6: note: Double quote to prevent globbing and word splitting. [SC2086]
+  scripts/zz/b.bash:3:6: note: Double quote to prevent globbing and word splitting. [SC2086]
+  scripts/zz/tool:3:6: note: Double quote to prevent globbing and word splitting. [SC2086]
+  scripts/zz/tool-sh:3:6: note: Double quote to prevent globbing and word splitting. [SC2086]
+  [90mNo duplicates found.[39m
+  [90m┌────────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐[39m
+  [90m│[39m[31m Format     [39m[90m│[39m[31m Files analyzed [39m[90m│[39m[31m Total lines [39m[90m│[39m[31m Total tokens [39m[90m│[39m[31m Clones found [39m[90m│[39m[31m Duplicated lines [39m[90m│[39m[31m Duplicated tokens [39m[90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m bash       [90m│[39m 2              [90m│[39m 132         [90m│[39m 822          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m javascript [90m│[39m 1              [90m│[39m 260         [90m│[39m 1269         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m typescript [90m│[39m 2              [90m│[39m 83          [90m│[39m 437          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m [1mTotal:[22m     [90m│[39m 5              [90m│[39m 475         [90m│[39m 2528         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m└────────────┴────────────────┴─────────────┴──────────────┴──────────────┴──────────────────┴───────────────────┘[39m
+  [90mFound 0 clones.[39m
+  [90mtime: 15.397ms[39m
+  Using config from scripts/lint/jscpd.json
+  make: *** [lint.mk:39: lint] Error 1
+  
+  + actual - expected
+  
+  + [
+  +   'scripts/zz/tool-e',
+  +   'scripts/zz/tool-eu',
+  +   'scripts/zz/tool-env',
+  +   'scripts/zz/tool-crlf'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/scope.test.mjs:189:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'scripts/zz/tool-e', 'scripts/zz/tool-eu', 'scripts/zz/tool-env', 'scripts/zz/tool-crlf' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/scope.test.mjs:192:1
+✖ no OWN, OWN_TS_JS, OWN_PY, OWN_SH or SHELL on the command line, and no OWN in MAKEFLAGS, changes the verdict (19762.707769ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'OWN_PY=',
+  +   'OWN_SH=',
+  +   'SHELL=/bin/true'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/scope.test.mjs:221:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'OWN_PY=', 'OWN_SH=', 'SHELL=/bin/true' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/scope.test.mjs:227:1
+✖ a make older than 4.2 stops and names the version it needs, not a failing git (3910.105318ms)
+  AssertionError [ERR_ASSERTION]: make lint passed as make 3.81:
+  [90mNo duplicates found.[39m
+  [90m┌────────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐[39m
+  [90m│[39m[31m Format     [39m[90m│[39m[31m Files analyzed [39m[90m│[39m[31m Total lines [39m[90m│[39m[31m Total tokens [39m[90m│[39m[31m Clones found [39m[90m│[39m[31m Duplicated lines [39m[90m│[39m[31m Duplicated tokens [39m[90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m bash       [90m│[39m 2              [90m│[39m 132         [90m│[39m 822          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m javascript [90m│[39m 1              [90m│[39m 260         [90m│[39m 1269         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m typescript [90m│[39m 2              [90m│[39m 83          [90m│[39m 437          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m [1mTotal:[22m     [90m│[39m 5              [90m│[39m 475         [90m│[39m 2528         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m└────────────┴────────────────┴─────────────┴──────────────┴──────────────┴──────────────────┴───────────────────┘[39m
+  [90mFound 0 clones.[39m
+  [90mtime: 14.404ms[39m
+  Using config from scripts/lint/jscpd.json
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/scope.test.mjs:232:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 0,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/scope.test.mjs:255:1
+✖ mypy runs from the venv with its config by path, strict, no explicit Any: a list with no item type and an Any hop fail (4559.355113ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /scripts\/zz\/hop\.py:8: error: Explicit "Any" is not allowed +\[explicit-any\]/. Input:
+  
+  'All checks passed!\n' +
+    '2 files already formatted\n' +
+    'scripts/zz/size.py:4: error: Missing type arguments for generic type "list"  [type-arg]\n' +
+    'Found 1 error in 1 file (checked 2 source files)\n' +
+    '\x1B[90mNo duplicates found.\x1B[39m\n' +
+    '\x1B[90m┌────────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐\x1B[39m\n' +
+    '\x1B[90m│\x1B[39m\x1B[31m Format     \x1B[39m\x1B[90m│\x1B[39m\x1B[31m Files analyzed \x1B[39m\x1B[90m│\x1B[39m\x1B[31m Total lines \x1B[39m\x1B[90m│\x1B[39m\x1B[31m Total tokens \x1B[39m\x1B[90m│\x1B[39m\x1B[31m Clones found \x1B[39m\x1B[90m│\x1B[39m\x1B[31m Duplicated lines \x1B[39m\x1B[90m│\x1B[39m\x1B[31m Duplicated tokens \x1B[39m\x1B[90m│\x1B[39m\n' +
+    '\x1B[90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤\x1B[39m\n' +
+    '\x1B[90m│\x1B[39m bash       \x1B[90m│\x1B[39m 2              \x1B[90m│\x1B[39m 132         \x1B[90m│\x1B[39m 822          \x1B[90m│\x1B[39m 0            \x1B[90m│\x1B[39m 0 (0.00%)        \x1B[90m│\x1B[39m 0 (0.00%)         \x1B[90m│\x1B[39m\n' +
+    '\x1B[90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤\x1B[39m\n' +
+    '\x1B[90m│\x1B[39m javascript \x1B[90m│\x1B[39m 1              \x1B[90m│\x1B[39m 260         \x1B[90m│\x1B[39m 1269         \x1B[90m│\x1B[39m 0            \x1B[90m│\x1B[39m 0 (0.00%)        \x1B[90m│\x1B[39m 0 (0.00%)         \x1B[90m│\x1B[39m\n' +
+    '\x1B[90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤\x1B[39m\n' +
+    '\x1B[90m│\x1B[39m typescript \x1B[90m│\x1B[39m 2              \x1B[90m│\x1B[39m 83          \x1B[90m│\x1B[39m 437          \x1B[90m│\x1B[39m 0            \x1B[90m│\x1B[39m 0 (0.00%)        \x1B[90m│\x1B[39m 0 (0.00%)         \x1B[90m│\x1B[39m\n' +
+    '\x1B[90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤\x1B[39m\n' +
+    '\x1B[90m│\x1B[39m \x1B[1mTotal:\x1B[22m     \x1B[90m│\x1B[39m 5              \x1B[90m│\x1B[39m 475         \x1B[90m│\x1B[39m 2528         \x1B[90m│\x1B[39m 0            \x1B[90m│\x1B[39m 0 (0.00%)        \x1B[90m│\x1B[39m 0 (0.00%)         \x1B[90m│\x1B[39m\n' +
+    '\x1B[90m└────────────┴────────────────┴─────────────┴──────────────┴──────────────┴──────────────────┴───────────────────┘\x1B[39m\n' +
+    '\x1B[90mFound 0 clones.\x1B[39m\n' +
+    '\x1B[90mtime: 13.217ms\x1B[39m\n' +
+    'Using config from scripts/lint/jscpd.json\n' +
+    'make: *** [lint.mk:39: lint] Error 1\n'
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/scope.test.mjs:271:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'All checks passed!\n2 files already formatted\nscripts/zz/size.py:4: error: Missing type arguments for generic type "list"  [type-arg]\nFound 1 error in 1 file (checked 2 source files)\n\x1B[90mNo duplicates found.\x1B[39m\n\x1B[90m┌────────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐\x1B[39m\n\x1B[90m│\x1B[39m\x1B[31m Format     \x1B[39m\x1B[90m│\x1B[39m\x1B[31m Files analyzed \x1B[39m\x1B[90m│\x1B[39m\x1B[31m Total lines \x1B[39m\x1B[90m│\x1B[39m\x1B[31m Total tokens \x1B[39m\x1B[90m│\x1B[39m\x1B[31m Clones found \x1B[39m\x1B[90m│\x1B[39m\x1B[31m Duplicated lines \x1B[39m\x1B[90m│\x1B[39m\x1B[31m Duplicated tokens \x1B[39m\x1B[90m│\x1B[39m\n\x1B[90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤\x1B[39m\n\x1B[90m│\x1B[39m bash       \x1B[90m│\x1B[39m 2              \x1B[90m│\x1B[39m 132         \x1B[90m│\x1B[39m 822          \x1B[90m│\x1B[39m 0            \x1B[90m│\x1B[39m 0 (0.00%)        \x1B[90m│\x1B[39m 0 (0.00%)         \x1B[90m│\x1B[39m\n\x1B[90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤\x1B[39m\n\x1B[90m│\x1B[39m javascript \x1B[90m│\x1B[39m 1              \x1B[90m│\x1B[39m 260         \x1B[90m│\x1B[39m 1269         \x1B[90m│\x1B[39m 0            \x1B[90m│\x1B[39m 0 (0.00%)        \x1B[90m│\x1B[39m 0 (0.00%)         \x1B[90m│\x1B[39m\n\x1B[90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤\x1B[39m\n\x1B[90m│\x1B[39m typescript \x1B[90m│\x1B[39m 2              \x1B[90m│\x1B[39m 83          \x1B[90m│\x1B[39m 437          \x1B[90m│\x1B[39m 0            \x1B[90m│\x1B[39m 0 (0.00%)        \x1B[90m│\x1B[39m 0 (0.00%)         \x1B[90m│\x1B[39m\n\x1B[90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤\x1B[39m\n\x1B[90m│\x1B[39m \x1B[1mTotal:\x1B[22m     \x1B[90m│\x1B[39m 5              \x1B[90m│\x1B[39m 475         \x1B[90m│\x1B[39m 2528         \x1B[90m│\x1B[39m 0            \x1B[90m│\x1B[39m 0 (0.00%)        \x1B[90m│\x1B[39m 0 (0.00%)         \x1B[90m│\x1B[39m\n\x1B[90m└────────────┴────────────────┴─────────────┴──────────────┴──────────────┴──────────────────┴───────────────────┘\x1B[39m\n\x1B[90mFound 0 clones.\x1B[39m\n\x1B[90mtime: 13.217ms\x1B[39m\nUsing config from scripts/lint/jscpd.json\nmake: *** [lint.mk:39: lint] Error 1\n',
+    expected: /scripts\/zz\/hop\.py:8: error: Explicit "Any" is not allowed +\[explicit-any\]/,
+    operator: 'match',
+    diff: 'simple'
+  }

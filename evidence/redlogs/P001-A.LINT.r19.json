@@ -1,0 +1,30 @@
+{
+ "pocket": "P001-A.LINT.r19",
+ "recorded_at": "2026-12-14T04:17:41.591Z",
+ "head": "336adce654973642b00f7aec875fc87cc0ffb769",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/lint/numbers.test.mjs",
+  " M scripts/test/lint/planted/agent/ts/t16b-catchempty.bad.ts",
+  " M scripts/test/lint/planted/agent/ts/t37b-stubforms.bad.ts",
+  " M scripts/test/lint/planted/agent/ts/t51b-skipforms.bad.test.ts",
+  " M scripts/test/lint/planted/agent/ts/t51c-nodetest.bad.test.ts",
+  " M scripts/test/lint/planted/fix-texts.json",
+  " M scripts/test/lint/scope.test.mjs",
+  " M scripts/test/lint/skip.test.mjs",
+  "?? scripts/test/lint/planted/agent/ts/t16b-catchempty.ok.ts",
+  "?? scripts/test/lint/planted/agent/ts/t37b-stubforms.ok.ts",
+  "?? scripts/test/lint/planted/agent/ts/t51d-tables.ok.test.ts",
+  "?? scripts/test/lint/planted/agent/ts/t51e-pagination.ok.ts"
+ ],
+ "command": "node --test --test-concurrency=1 --test-reporter=spec scripts/test/lint/numbers.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/lint/eslint.config.mjs",
+   "at_base": null,
+   "at_record": "1923619d8250835f32f84260bafa9e17c8dfae3c"
+  }
+ ],
+ "log": "P001-A.LINT.r19.log"
+}

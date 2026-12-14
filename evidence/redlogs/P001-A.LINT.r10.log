@@ -1,0 +1,238 @@
+✔ a failing file listed in skip.txt passes; once its line goes, it fails and is named (6788.564267ms)
+✔ a failing file in the planted folder is left out of the own-file list by name (3426.31198ms)
+✖ a fake tool first on PATH is never called, and a failing file still fails (4201.463888ms)
+✔ with tsc removed from node_modules/.bin, make lint exits non-zero (2720.897986ms)
+✔ a type error in a file a hand-kept include would miss fails, with tsc's own output (3223.703519ms)
+✔ a skip.txt line hides the file it names or a folder line's own folder, never a pattern's matches (3483.981677ms)
+✖ when git ls-files fails, make lint fails and says so: an unreadable repository never empties the list (95.104494ms)
+✖ an own .bash file and an own file with no extension and a sh or bash shebang are linted as shell (3332.949856ms)
+✖ no OWN or OWN_TS_JS on the command line, and no OWN in MAKEFLAGS, changes the verdict (335.066425ms)
+✖ an own .test.mjs is checked by ESLint, by tsc with checkJs, and by prettier, each naming it (3275.730719ms)
+✖ mypy runs from the venv with its config by path, strict: a list with no item type fails with type-arg (3937.444037ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 5
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34887.816087
+
+✖ failing tests:
+
+test at scripts/test/lint/scope.test.mjs:55:1
+✖ a fake tool first on PATH is never called, and a failing file still fails (4201.463888ms)
+  AssertionError [ERR_ASSERTION]: a tool on PATH was called
+  
+  'ruff\n' !== ''
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/scope.test.mjs:75:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'ruff\n',
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/scope.test.mjs:115:1
+✖ when git ls-files fails, make lint fails and says so: an unreadable repository never empties the list (95.104494ms)
+  AssertionError [ERR_ASSERTION]: make lint passed with git unable to list files:
+  [90mNo duplicates found.[39m
+  [90m┌────────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐[39m
+  [90m│[39m[31m Format     [39m[90m│[39m[31m Files analyzed [39m[90m│[39m[31m Total lines [39m[90m│[39m[31m Total tokens [39m[90m│[39m[31m Clones found [39m[90m│[39m[31m Duplicated lines [39m[90m│[39m[31m Duplicated tokens [39m[90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m bash       [90m│[39m 2              [90m│[39m 126         [90m│[39m 798          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m javascript [90m│[39m 1              [90m│[39m 217         [90m│[39m 1093         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m typescript [90m│[39m 3              [90m│[39m 115         [90m│[39m 562          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m [1mTotal:[22m     [90m│[39m 6              [90m│[39m 458         [90m│[39m 2453         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m└────────────┴────────────────┴─────────────┴──────────────┴──────────────┴──────────────────┴───────────────────┘[39m
+  [90mFound 0 clones.[39m
+  [90mtime: 3.838ms[39m
+  fatal: not a git repository: '<tmp>/lint-test-mk0fCY/no-such-git-dir'
+  error: unknown option `cached'
+  usage: git diff --no-index [<options>] <path> <path>
+  
+  Diff output format options
+      -p, --patch           generate patch
+      -s, --no-patch        suppress diff output
+      -u                    generate patch
+      -U, --unified[=<n>]   generate diffs with <n> lines context
+      -W, --[no-]function-context
+                            generate diffs with <n> lines context
+      --raw                 generate the diff in raw format
+      --patch-with-raw      synonym for '-p --raw'
+      --patch-with-stat     synonym for '-p --stat'
+      --numstat             machine friendly --stat
+      --shortstat           output only the last line of --stat
+      -X, --dirstat[=<param1,param2>...]
+                            output the distribution of relative amount of changes for each sub-directory
+      --cumulative          synonym for --dirstat=cumulative
+      --dirstat-by-file[=<param1,param2>...]
+                            synonym for --dirstat=files,param1,param2...
+      --check               warn if changes introduce conflict 
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/scope.test.mjs:118:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 0,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/scope.test.mjs:126:1
+✖ an own .bash file and an own file with no extension and a sh or bash shebang are linted as shell (3332.949856ms)
+  AssertionError [ERR_ASSERTION]: make lint passed unquoted shell:
+  [90mNo duplicates found.[39m
+  [90m┌────────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐[39m
+  [90m│[39m[31m Format     [39m[90m│[39m[31m Files analyzed [39m[90m│[39m[31m Total lines [39m[90m│[39m[31m Total tokens [39m[90m│[39m[31m Clones found [39m[90m│[39m[31m Duplicated lines [39m[90m│[39m[31m Duplicated tokens [39m[90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m bash       [90m│[39m 2              [90m│[39m 126         [90m│[39m 798          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m javascript [90m│[39m 1              [90m│[39m 217         [90m│[39m 1093         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m typescript [90m│[39m 2              [90m│[39m 82          [90m│[39m 437          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m [1mTotal:[22m     [90m│[39m 5              [90m│[39m 425         [90m│[39m 2328         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m└────────────┴────────────────┴─────────────┴──────────────┴──────────────┴──────────────────┴───────────────────┘[39m
+  [90mFound 0 clones.[39m
+  [90mtime: 9.400ms[39m
+  Using config from scripts/lint/jscpd.json
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/scope.test.mjs:134:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 0,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/scope.test.mjs:141:1
+✖ no OWN or OWN_TS_JS on the command line, and no OWN in MAKEFLAGS, changes the verdict (335.066425ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'OWN=',
+  +   'OWN_TS_JS=',
+  +   'MAKEFLAGS=OWN='
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/scope.test.mjs:150:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'OWN=', 'OWN_TS_JS=', 'MAKEFLAGS=OWN=' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/scope.test.mjs:156:1
+✖ an own .test.mjs is checked by ESLint, by tsc with checkJs, and by prettier, each naming it (3275.730719ms)
+  AssertionError [ERR_ASSERTION]: scripts/test/zz.test.mjs:3:15 @typescript-eslint/no-unsafe-assignment: Unsafe assignment of an `any` value. Fix: the value is any: give it a type at its source, or parse it at the boundary.
+  scripts/test/zz.test.mjs:3:19 no-eval: `eval` can be harmful.
+  [90mNo duplicates found.[39m
+  [90m┌────────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐[39m
+  [90m│[39m[31m Format     [39m[90m│[39m[31m Files analyzed [39m[90m│[39m[31m Total lines [39m[90m│[39m[31m Total tokens [39m[90m│[39m[31m Clones found [39m[90m│[39m[31m Duplicated lines [39m[90m│[39m[31m Duplicated tokens [39m[90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m bash       [90m│[39m 2              [90m│[39m 126         [90m│[39m 798          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m javascript [90m│[39m 1              [90m│[39m 217         [90m│[39m 1093         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m typescript [90m│[39m 2              [90m│[39m 82          [90m│[39m 437          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m [1mTotal:[22m     [90m│[39m 5              [90m│[39m 425         [90m│[39m 2328         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m└────────────┴────────────────┴─────────────┴──────────────┴──────────────┴──────────────────┴───────────────────┘[39m
+  [90mFound 0 clones.[39m
+  [90mtime: 11.681ms[39m
+  [warn] scripts/test/zz.test.mjs
+  [warn] Code style issues found in the above file. Run Prettier with --write to fix.
+  Using config from scripts/lint/jscpd.json
+  make: *** [lint.mk:26: lint] Error 1
+  
+  + actual - expected
+  
+  + [
+  +   'tsc'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/scope.test.mjs:168:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'tsc' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/scope.test.mjs:175:1
+✖ mypy runs from the venv with its config by path, strict: a list with no item type fails with type-arg (3937.444037ms)
+  AssertionError [ERR_ASSERTION]: All checks passed!
+  1 file already formatted
+  Success: no issues found in 1 source file
+  [90mNo duplicates found.[39m
+  [90m┌────────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐[39m
+  [90m│[39m[31m Format     [39m[90m│[39m[31m Files analyzed [39m[90m│[39m[31m Total lines [39m[90m│[39m[31m Total tokens [39m[90m│[39m[31m Clones found [39m[90m│[39m[31m Duplicated lines [39m[90m│[39m[31m Duplicated tokens [39m[90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m bash       [90m│[39m 2              [90m│[39m 126         [90m│[39m 798          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m javascript [90m│[39m 1              [90m│[39m 217         [90m│[39m 1093         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m typescript [90m│[39m 2              [90m│[39m 82          [90m│[39m 437          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m [1mTotal:[22m     [90m│[39m 5              [90m│[39m 425         [90m│[39m 2328         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m└────────────┴────────────────┴─────────────┴──────────────┴──────────────┴──────────────────┴───────────────────┘[39m
+  [90mFound 0 clones.[39m
+  [90mtime: 12.452ms[39m
+  Using config from scripts/lint/jscpd.json
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/scope.test.mjs:182:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 0,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
