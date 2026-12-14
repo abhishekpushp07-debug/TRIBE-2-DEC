@@ -3,6 +3,8 @@
 // or npx; tsc runs on a project generated from that list and its exit status decides. Red before 1a: lint.mk does not exist.
 // T009 (the 1a fix pass): a failing git ls-files stops make; shell by shebang or .bash is linted; no command-line or
 // MAKEFLAGS variable empties a list; an own .mjs reaches ESLint, tsc (with checkJs) and prettier; mypy runs --strict.
+// T010 (the fix check): a sh or bash shebang with flags, or ending in CRLF, is shell; no OWN_PY, OWN_SH or SHELL from
+// outside changes the verdict; mypy fails an explicit Any; a make older than 4.2 stops by its name.
 import assert from "node:assert/strict";
 import {
   chmodSync,
@@ -165,11 +167,16 @@ test("when git ls-files fails, make lint fails and says so: an unreadable reposi
   assert.match(r.out, /git ls-files failed/);
 });
 
-test("an own .bash file and an own file with no extension and a sh or bash shebang are linted as shell, width included", (t) => {
+test("an own .bash file, with a shebang or none, and an own file with no extension and a sh or bash shebang, flags or CRLF too, are linted as shell, width included", (t) => {
   const files = {
     "scripts/zz/a.bash": `#!/usr/bin/env bash\n${UNQUOTED}`,
+    "scripts/zz/b.bash": `# no shebang: ShellCheck reads the extension\n${UNQUOTED}`,
     "scripts/zz/tool": `#!/usr/bin/env bash\n${UNQUOTED}`,
     "scripts/zz/tool-sh": `#!/bin/sh\n${UNQUOTED}`,
+    "scripts/zz/tool-e": `#!/bin/bash -e\n${UNQUOTED}`,
+    "scripts/zz/tool-eu": `#! /bin/sh -eu\n${UNQUOTED}`,
+    "scripts/zz/tool-env": `#!/usr/bin/env -S bash -e\n${UNQUOTED}`,
+    "scripts/zz/tool-crlf": `#!/bin/bash\r\n${UNQUOTED}`,
   };
   const { dir, base } = tempRepo(t, files);
   const r = makeLint(dir, base);
@@ -182,19 +189,47 @@ test("an own .bash file and an own file with no extension and a sh or bash sheba
   assert.deepEqual(unnamed, [], r.out.slice(0, 3000));
 });
 
-test("no OWN or OWN_TS_JS on the command line, and no OWN in MAKEFLAGS, changes the verdict", (t) => {
-  const { dir, base } = tempRepo(t, { [BAD]: complex() });
+test("no OWN, OWN_TS_JS, OWN_PY, OWN_SH or SHELL on the command line, and no OWN in MAKEFLAGS, changes the verdict", (t) => {
+  const py = "scripts/zz/bad.py",
+    sh = "scripts/zz/bad.sh";
+  const { dir, base } = tempRepo(t, {
+    [BAD]: complex(),
+    [py]: '"""An unused import."""\n\nimport os\n',
+    [sh]: "#!/usr/bin/env bash\necho $1\n",
+  });
   const make = ["-s", "-f", "lint.mk", "lint", `BASE=${base}`];
+  /** @param {string} v */
+  const set = (v) => run("make", [...make, v], { cwd: dir });
+  // Each run must fail with the tool's own line for the file its list would lose: ESLint's, Ruff's F401, ShellCheck's SC2086.
+  const ts = /scripts\/zz\/bad\.ts:\d+:\d+ complexity:/,
+    ruffs = /scripts\/zz\/bad\.py:3:\d+: F401/,
+    sc = /scripts\/zz\/bad\.sh:2:\d+: .*SC2086/;
+  /** @type {Record<string, [import("./lint-run.mjs").Run, RegExp]>} */
   const runs = {
-    "OWN=": run("make", [...make, "OWN="], { cwd: dir }),
-    "OWN_TS_JS=": run("make", [...make, "OWN_TS_JS="], { cwd: dir }),
-    "MAKEFLAGS=OWN=": run("make", make, { cwd: dir, env: { ...process.env, MAKEFLAGS: "OWN=" } }),
+    "OWN=": [set("OWN="), ts],
+    "OWN_TS_JS=": [set("OWN_TS_JS="), ts],
+    "OWN_PY=": [set("OWN_PY="), ruffs],
+    "OWN_SH=": [set("OWN_SH="), sc],
+    "SHELL=/bin/true": [set("SHELL=/bin/true"), ts],
+    "MAKEFLAGS=OWN=": [
+      run("make", make, { cwd: dir, env: { ...process.env, MAKEFLAGS: "OWN=" } }),
+      ts,
+    ],
   };
-  const passed = Object.entries(runs).filter(([, r]) => r.code === 0 || !r.out.includes(BAD));
+  const passed = Object.entries(runs).filter(([, [r, line]]) => r.code === 0 || !line.test(r.out));
   assert.deepEqual(
     passed.map(([how]) => how),
     [],
   );
+});
+
+test("a make older than 4.2 stops and names the version it needs, not a failing git", (t) => {
+  const { dir, base } = tempRepo(t);
+  const r = run("make", ["-s", "-f", "lint.mk", "lint", `BASE=${base}`, "MAKE_VERSION=3.81"], {
+    cwd: dir,
+  });
+  assert.notEqual(r.code, 0, `make lint passed as make 3.81:\n${r.out.slice(0, 3000)}`);
+  assert.match(r.out, /GNU make 4\.2 or newer is needed/, r.out.slice(0, 3000));
 });
 
 test("an own .test.mjs is checked by ESLint, by tsc with checkJs, and by prettier, each naming it", (t) => {
@@ -216,16 +251,24 @@ test("an own .test.mjs is checked by ESLint, by tsc with checkJs, and by prettie
   );
 });
 
-test("mypy runs from the venv with its config by path, strict: a list with no item type fails with type-arg", (t) => {
-  const file = "scripts/zz/size.py";
+test("mypy runs from the venv with its config by path, strict, no explicit Any: a list with no item type and an Any hop fail", (t) => {
+  const file = "scripts/zz/size.py",
+    hop = "scripts/zz/hop.py";
   const { dir, base } = tempRepo(t, {
     [file]:
       '"""A list with no item type."""\n\n\ndef size(items: list) -> int:\n    """Count the items."""\n    return len(items)\n',
+    [hop]:
+      '"""Any as a cast."""\n\nfrom typing import Any\n\n\ndef as_int(raw: object) -> int:\n' +
+      '    """Pass the value through Any."""\n    hop: Any = raw\n    out: int = hop\n    return out\n',
   });
   const r = makeLint(dir, base);
   assert.notEqual(r.code, 0, r.out.slice(0, 3000));
   assert.match(
     r.out,
     /scripts\/zz\/size\.py:4: error: Missing type arguments for generic type "list" +\[type-arg\]/,
+  );
+  assert.match(
+    r.out,
+    /scripts\/zz\/hop\.py:8: error: Explicit "Any" is not allowed +\[explicit-any\]/,
   );
 });

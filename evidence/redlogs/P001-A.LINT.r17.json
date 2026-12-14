@@ -1,0 +1,34 @@
+{
+ "pocket": "P001-A.LINT.r17",
+ "recorded_at": "2026-12-14T01:55:33.446Z",
+ "head": "8880b3f27ec804fe46481a182a9e084cffc116c4",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M lint.mk",
+  " M scripts/test/lint/escapes.test.mjs",
+  " M scripts/test/lint/numbers.test.mjs",
+  " M scripts/test/lint/planted/agent/ts/t16b-catchempty.bad.ts",
+  " M scripts/test/lint/planted/agent/ts/t37b-stubforms.bad.ts",
+  " M scripts/test/lint/planted/agent/ts/t51b-skipforms.bad.test.ts",
+  " M scripts/test/lint/planted/fix-texts.json",
+  " M scripts/test/lint/scope.test.mjs",
+  " M scripts/test/lint/skip.test.mjs",
+  "?? evidence/redlogs/P001-A.LINT.r14.json",
+  "?? evidence/redlogs/P001-A.LINT.r14.log",
+  "?? evidence/redlogs/P001-A.LINT.r15.json",
+  "?? evidence/redlogs/P001-A.LINT.r15.log",
+  "?? evidence/redlogs/P001-A.LINT.r16.json",
+  "?? evidence/redlogs/P001-A.LINT.r16.log",
+  "?? scripts/test/lint/planted/agent/ts/t51c-nodetest.bad.test.ts"
+ ],
+ "command": "node --test --test-concurrency=1 --test-reporter=spec scripts/test/lint/skip.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "lint.mk",
+   "at_base": null,
+   "at_record": "e16ce324385cd69263606759296b435170e15e03"
+  }
+ ],
+ "log": "P001-A.LINT.r17.log"
+}

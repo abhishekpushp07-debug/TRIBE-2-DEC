@@ -3,6 +3,7 @@
 // planted tree with two part folders fails a cross-part import and passes one through api.ts. Red before 1a: no config.
 // T003b (the head's ruling R-c): the planted set follows D-200 where the lab set contradicts it.
 // T009 (the 1a fix pass): each custom message is held per planted line (planted/fix-texts.json), the scale rules among them.
+// T010 (the fix check): the skip, stub and catch lines of t16b, t37b, t51b and t51c, and the options and node:test import texts.
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { basename, join } from "node:path";

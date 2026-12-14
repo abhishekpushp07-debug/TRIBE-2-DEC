@@ -5,6 +5,7 @@
 // file passes LINT's own marker grep while the planted files carry the real markers.
 // T009 (the 1a fix pass): a directive anywhere in a comment and in any letter case, yapf's, and the flags each verdict
 // needs (Ruff's flag that ignores its markers, prettier's --no-editorconfig, ShellCheck's --rcfile, jscpd's -c) have cases.
+// T010 (the fix check): jscpd through make lint reads the own TS, Python and shell lists, a clone pair in each named.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { basename, join } from "node:path";
@@ -40,6 +41,14 @@ const CLONE =
   '"""Score a list of values."""\n\n\ndef score(values: list[int]) -> int:\n    """Weigh each value by its place."""\n' +
   "    total = 0\n    for i, v in enumerate(values):\n        total += v * (i + 1) + max(v, i) - min(v, i)\n" +
   "        total += abs(v - i) * 2 + (v % 3) * (i % 5)\n    return total\n";
+const CLONE_TS =
+  "export function score(values: readonly number[]): number {\n  let total = 0;\n" +
+  "  for (const [i, v] of values.entries()) {\n    total += v * (i + 1) + Math.max(v, i) - Math.min(v, i);\n" +
+  "    total += Math.abs(v - i) * 2 + (v % 3) * (i % 5);\n  }\n  return total;\n}\n";
+const CLONE_SH =
+  '#!/usr/bin/env bash\nset -euo pipefail\ntotal=0\nfor v in "$@"; do\n  if [[ "$v" -gt 10 ]]; then\n' +
+  "    total=$((total + v * 2 + v % 3))\n  else\n    total=$((total + v + 1))\n  fi\ndone\n" +
+  'echo "total: $total, count: $#, first: ${1:-none}"\n';
 
 /** Each case: the files to plant, and the planted file that must stay failing. @type {Record<string, [Record<string, string>, string]>} */
 const CASES = {
@@ -198,13 +207,22 @@ test("ruff's --ignore-noqa still reports an unused import that a mixed-case noqa
   assert.match(r.out, /scripts\/zz\/n\.py:3:\d+: (F401|unused-import)/, r.out.slice(0, 3000));
 });
 
-test("jscpd through make lint fails a clean clone pair and names both files", (t) => {
-  const { dir, base } = tempRepo(t, { [`${z}/a.py`]: CLONE, [`${z}/b.py`]: CLONE });
+test("jscpd through make lint fails a clean clone pair in Python, TS and shell, and names each file by its name", (t) => {
+  const pairs = { py: CLONE, ts: CLONE_TS, sh: CLONE_SH };
+  const files = Object.fromEntries(
+    Object.entries(pairs).flatMap(([ext, text]) => [
+      [`${z}/a.${ext}`, text],
+      [`${z}/b.${ext}`, text],
+    ]),
+  );
+  const { dir, base } = tempRepo(t, files);
   const r = makeLint(dir, base),
     out = stripVTControlCharacters(r.out);
   assert.notEqual(r.code, 0, `make lint passed a clone pair:\n${out.slice(0, 3000)}`);
-  assert.match(out, /a\.py \[\d+:\d+ - \d+:\d+\]/, out.slice(0, 3000));
-  assert.match(out, /b\.py \[\d+:\d+ - \d+:\d+\]/, out.slice(0, 3000));
+  const unnamed = Object.keys(files).filter(
+    (f) => !new RegExp(` ${basename(f).replace(".", "\\.")} \\[\\d+:\\d+ - \\d+:\\d+\\]`).test(out),
+  );
+  assert.deepEqual(unnamed, [], out.slice(0, 3000));
 });
 
 test("ESLint alone fails a described @ts-expect-error with ban-ts-comment, not only the marker grep", (t) => {

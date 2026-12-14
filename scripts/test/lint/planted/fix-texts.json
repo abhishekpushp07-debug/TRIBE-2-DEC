@@ -24,12 +24,36 @@
   "lines": [
    3,
    6,
-   8,
    10,
-   11
+   11,
+   13,
+   20,
+   25
   ],
   "rule": "no-restricted-syntax",
   "text": "Skipped, todo or expectFailure test. Fix: make the test pass now; if it cannot pass in this pocket, delete it, set the pocket's ledger status to `blocked` and write what blocks it (D13, D-177)."
+ },
+ {
+  "file": "agent/ts/t51b-skipforms.bad.test.ts",
+  "lines": [
+   9,
+   16,
+   17,
+   18,
+   26,
+   27
+  ],
+  "rule": "no-restricted-syntax",
+  "text": "Test options not written in place, where a skip or todo hides. Fix: write the options as an object literal in the call, without skip or todo."
+ },
+ {
+  "file": "agent/ts/t51c-nodetest.bad.test.ts",
+  "lines": [
+   1,
+   2
+  ],
+  "rule": "no-restricted-imports",
+  "text": "A skipped, todo, focused or expectFailure test. Fix: import test, it, describe or suite by name; make the test pass now; if it cannot pass in this pocket, delete it, set the pocket's ledger status to `blocked` and write what blocks it (D13, D-177)."
  },
  {
   "file": "agent/ts/t37-artifacts.bad.ts",
@@ -43,7 +67,10 @@
   "file": "agent/ts/t37b-stubforms.bad.ts",
   "lines": [
    2,
-   5
+   5,
+   8,
+   11,
+   14
   ],
   "rule": "no-restricted-syntax",
   "text": "Stub body. Fix: write the implementation now; if it cannot pass in this pocket, delete it, set the pocket's ledger status to `blocked` and write what blocks it (D13, D-177)."
@@ -64,7 +91,15 @@
    6,
    13,
    20,
-   23
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   32,
+   34,
+   38
   ],
   "rule": "no-restricted-syntax",
   "text": "Catch hides the failure behind an empty return. Fix: let it propagate, or rethrow with { cause }."

@@ -1,0 +1,28 @@
+{
+ "pocket": "P001-A.LINT.r14",
+ "recorded_at": "2026-12-14T01:50:23.436Z",
+ "head": "8880b3f27ec804fe46481a182a9e084cffc116c4",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/lint/eslint.config.mjs",
+  " M scripts/test/lint/escapes.test.mjs",
+  " M scripts/test/lint/numbers.test.mjs",
+  " M scripts/test/lint/planted/agent/ts/t16b-catchempty.bad.ts",
+  " M scripts/test/lint/planted/agent/ts/t37b-stubforms.bad.ts",
+  " M scripts/test/lint/planted/agent/ts/t51b-skipforms.bad.test.ts",
+  " M scripts/test/lint/planted/fix-texts.json",
+  " M scripts/test/lint/scope.test.mjs",
+  " M scripts/test/lint/skip.test.mjs",
+  "?? scripts/test/lint/planted/agent/ts/t51c-nodetest.bad.test.ts"
+ ],
+ "command": "node --test --test-concurrency=1 --test-reporter=spec scripts/test/lint/numbers.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/lint/eslint.config.mjs",
+   "at_base": null,
+   "at_record": "2b8c0636519e4369bedbb64badcd0eec64b84ec0"
+  }
+ ],
+ "log": "P001-A.LINT.r14.log"
+}

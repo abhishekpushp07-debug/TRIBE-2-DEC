@@ -3,6 +3,8 @@
 // before 1a: there is no list, no generator and no "type": "module".
 // T009 (the 1a fix pass): a moved .mjs counts as added; BASE must resolve; an own package.json needs "type": "module"; a
 // file type choice 6 does not allow fails; skip.sh writes file lines for a package.json and under plan/.
+// T010 (the fix check): "type": "commonjs" fails as no type does; a shebang file of a type no linter reads fails, and
+// the marker grep reads it.
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -93,9 +95,10 @@ test("a BASE git cannot resolve fails, and with no tribe branch BASE never falls
   );
 });
 
-test('an own package.json without "type": "module" fails and is named; with it, or under a skip.txt line, it passes', (t) => {
+test('an own package.json without "type": "module", or with "commonjs", fails and is named; with it, or under a skip.txt line, it passes', (t) => {
   const { dir, base } = tempRepo(t, {
     "packages/zz/package.json": NO_TYPE,
+    "packages/cj/package.json": '{ "name": "cj", "type": "commonjs" }\n',
     "packages/ok/package.json": '{ "name": "ok", "type": "module" }\n',
   });
   const missing = makeLint(dir, base);
@@ -105,8 +108,12 @@ test('an own package.json without "type": "module" fails and is named; with it, 
     `a package.json with no type passed:\n${missing.out.slice(0, 3000)}`,
   );
   assert.match(missing.out, /packages\/zz\/package\.json: no "type": "module"/);
+  assert.match(missing.out, /packages\/cj\/package\.json: no "type": "module"/);
   assert.doesNotMatch(missing.out, /packages\/ok\/package\.json/);
-  plant(dir, { "scripts/lint/skip.txt": "packages/zz/package.json P001-A.Z\n" });
+  plant(dir, {
+    "scripts/lint/skip.txt":
+      "packages/zz/package.json P001-A.Z\npackages/cj/package.json P001-A.Z\n",
+  });
   git(dir, "commit", "-q", "-am", "P001-A.Z: its line");
   const listed = makeLint(dir, base);
   assert.equal(listed.code, 0, listed.out.slice(0, 3000));
@@ -130,4 +137,28 @@ test("an own .mts, .cts, .cjs, .tsx, .jsx or .pyi fails as a type choice 6 does 
   git(dir, "commit", "-q", "-am", "P001-A.Z: their lines");
   const listed = makeLint(dir, base);
   assert.equal(listed.code, 0, listed.out.slice(0, 3000));
+});
+
+test("a shebang file of a type no linter reads fails with its fix and the marker grep reads it; a sh, python or node shebang on its own type passes", (t) => {
+  const odd = {
+    "scripts/zz/hook": "#!/usr/bin/env python3\nimport os  # no\x71a\n",
+    "scripts/zz/hook-node":
+      "#!/usr/bin/env -S node --experimental-strip-types\nexport const x = 1;\n",
+    "scripts/zz/z.zsh": "#!/bin/zsh\necho hi\n",
+    "scripts/zz/py.sh": "#!/usr/bin/env python3\nprint(1)\n",
+  };
+  const fits = {
+    "scripts/zz/ok.py": '#!/usr/bin/env python3\n"""A clean script."""\n\nANSWER = 42\n',
+    "scripts/zz/ok.ts": "#!/usr/bin/env node\nexport const answer = 42;\n",
+    "scripts/zz/ok": "#!/bin/sh\necho ok\n",
+  };
+  const { dir, base } = tempRepo(t, { ...odd, ...fits });
+  const r = makeLint(dir, base);
+  assert.notEqual(r.code, 0, r.out.slice(0, 3000));
+  const text =
+    "a shebang no linter here reads for this file's type (D-200 choice 6). Fix: give a python3";
+  const unnamed = Object.keys(odd).filter((f) => !r.out.includes(`${f}: ${text}`));
+  const named = Object.keys(fits).filter((f) => r.out.includes(`${f}: a shebang`));
+  assert.deepEqual({ unnamed, named }, { unnamed: [], named: [] }, r.out.slice(0, 3000));
+  assert.match(r.out, /scripts\/zz\/hook:2: an inline exception/, r.out.slice(0, 3000));
 });

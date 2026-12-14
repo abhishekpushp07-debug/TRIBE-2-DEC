@@ -1,0 +1,81 @@
+✔ the temporary tree with no planted file passes, so each failure below is the plant's (3477.859207ms)
+✔ // prettier-ignore leaves scripts/zz/p.ts failing (3464.848515ms)
+✔ # fmt: off leaves scripts/zz/f.py failing (3966.890223ms)
+✔ jscpd's markers leaves scripts/zz/b.ts failing (3578.136175ms)
+✔ #lizard forgive leaves scripts/zz/m.py failing (4041.641245ms)
+✔ a stray sub/ruff.toml with ignore ALL leaves scripts/zz/sub/a.py failing (3994.283134ms)
+✔ a stray .prettierignore leaves scripts/zz/sub/p.ts failing (3295.497183ms)
+✔ a stray .prettierrc leaves scripts/zz/sub/p.ts failing (3231.518108ms)
+✔ a stray ESLint config leaves scripts/zz/c.ts failing (3516.059885ms)
+✔ a stray .editorconfig for shfmt leaves scripts/zz/s.sh failing (3301.743311ms)
+✔ a stray .editorconfig for prettier leaves scripts/zz/i.ts failing (3395.471998ms)
+✔ a stray .shellcheckrc with disable=all leaves scripts/zz/t.sh failing (3554.57556ms)
+✔ a trailing # yapf: disable leaves scripts/zz/y.py failing (4603.160166ms)
+✔ # shellcheck source=/dev/null disable=SC2086 leaves scripts/zz/s.sh failing (3316.181943ms)
+✔ /* eslint-disable */ leaves scripts/zz/c.ts failing (3342.482786ms)
+✔ an eslint-disable naming D-99999 leaves scripts/zz/c.ts failing (3238.164306ms)
+✔ a noqa naming D-99999 leaves scripts/zz/n.py failing (3868.88452ms)
+✔ a described @ts-expect-error leaves scripts/zz/e.ts failing (3320.141361ms)
+✔ an eslint-suppressions.json alone leaves eslint-suppressions.json failing (3376.296483ms)
+✔ an eslint-suppressions.json leaves scripts/zz/c.ts failing (3539.125442ms)
+✔ budget.sh fails each marker of choice 14 alone in a clean file, whatever D-number it names (45.738776ms)
+✔ ruff's --ignore-noqa still reports an unused import that a mixed-case noqa names (3922.752621ms)
+✖ jscpd through make lint fails a clean clone pair in Python, TS and shell, and names each file by its name (3710.374306ms)
+✔ ESLint alone fails a described @ts-expect-error with ban-ts-comment, not only the marker grep (1690.064026ms)
+✔ Ruff's banned-api fails typing.cast and typing.no_type_check, the escapes no comment shows, with their fix text (11.349845ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 24
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 80891.078445
+
+✖ failing tests:
+
+test at scripts/test/lint/escapes.test.mjs:210:1
+✖ jscpd through make lint fails a clean clone pair in Python, TS and shell, and names each file by its name (3710.374306ms)
+  AssertionError [ERR_ASSERTION]: All checks passed!
+  2 files already formatted
+  Success: no issues found in 2 source files
+  Clone found (python)
+   - a.py [1:1 - 10:17] (10 lines, 82 tokens)
+     b.py [1:1 - 10:17]
+  ┌────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐
+  │ Format │ Files analyzed │ Total lines │ Total tokens │ Clones found │ Duplicated lines │ Duplicated tokens │
+  ├────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤
+  │ python │ 2              │ 20          │ 164          │ 1            │ 10 (50.00%)      │ 82 (50.00%)       │
+  ├────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤
+  │ Total: │ 2              │ 20          │ 164          │ 1            │ 10 (50.00%)      │ 82 (50.00%)       │
+  └────────┴────────────────┴─────────────┴──────────────┴──────────────┴──────────────────┴───────────────────┘
+  Found 1 clones.
+  time: 5.050ms
+  Using config from scripts/lint/jscpd.json
+  ERROR: jscpd found too many duplicates (50.0%) over threshold (0.0%)
+  make: *** [lint.mk:39: lint] Error 1
+  
+  + actual - expected
+  
+  + [
+  +   'scripts/zz/a.ts',
+  +   'scripts/zz/b.ts',
+  +   'scripts/zz/a.sh',
+  +   'scripts/zz/b.sh'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/escapes.test.mjs:225:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'scripts/zz/a.ts', 'scripts/zz/b.ts', 'scripts/zz/a.sh', 'scripts/zz/b.sh' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
