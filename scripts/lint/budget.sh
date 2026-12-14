@@ -20,7 +20,7 @@ for f in "$@"; do
     fail "$f:$n: $inline"
   done < <(grep -n -i -E "$marker" "$f")
   name=${f##*/}
-  # lint.mk lists a file with no dot in its name only for its sh or bash shebang.
+  # A file with no dot in its name is shell here: lint.mk fails any other shebang on it.
   case "$name" in
   *.sh | *.bash | "${name%%.*}")
     wide=$(awk -v f="$f" 'length > 100 { print f ":" FNR ": " length " columns > 100" }' "$f")

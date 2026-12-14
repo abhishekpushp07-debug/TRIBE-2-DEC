@@ -2,9 +2,13 @@
 # tool from node_modules/.bin or .venv-lint with its config passed by path (M13); `make lint-tools` installs the pinned
 # tools once per checkout and does nothing while both locks' stamps match. 1a1: TS and JS with the shared scope;
 # 1a2: the Python and shell tools and budget.sh (M14); 1b: the hooks path and the preflight.
-SHELL := /bin/bash
 # Only BASE may be set from outside (`make lint BASE=<commit>`): a command-line or MAKEFLAGS value overrides any other
-# variable unless it is `override`. BASE is never HEAD by default: the recipe fails when git cannot resolve it.
+# variable unless it is `override`, SHELL among them (T010). BASE is never HEAD by default: the recipe fails when git
+# cannot resolve it.
+override SHELL := /bin/bash
+# The own list's check reads .SHELLSTATUS, which GNU make has from 4.2 (L10C-7): an older make stops here, by its name.
+$(if $(filter 1.% 2.% 3.% 4.0 4.0.% 4.1 4.1.%,$(MAKE_VERSION)),$(error GNU make 4.2 or newer is needed (this is \
+  $(MAKE_VERSION)). Fix: install it (on macOS, brew install make) and run gmake lint))
 override L := scripts/lint
 override BIN := node_modules/.bin
 override VENV := .venv-lint/bin
@@ -12,21 +16,29 @@ BASE ?= $(shell git merge-base HEAD tribe 2>/dev/null)
 # skip.txt must exist, so a missing list never empties the scope (fail closed).
 $(if $(wildcard $(L)/skip.txt),,$(error $(L)/skip.txt is missing: run bash $(L)/skip.sh))
 # The own-file list, once (M4): tracked files, minus skip.txt's lines, minus the planted folder and dist/; of these, the
-# code files and package.json by name, and a file with no extension whose first line is a sh or bash shebang (shell).
-override OWN := $(shell set -o pipefail; git ls-files | { grep -v -E '^scripts/test/lint/planted/|(^|/)dist/' || true; } \
+# code files and package.json by name, and every file whose first line is a shebang (CRLF or not). A shebang must fit a
+# type a linter reads (T010, L10E-4): sh or bash with no extension, .sh or .bash; python with .py; node with .ts. A file
+# whose shebang does not fit is printed with a leading "!": it fails below, and the marker grep still reads it.
+override OWN_ALL := $(shell set -o pipefail; git ls-files | { grep -v -E '^scripts/test/lint/planted/|(^|/)dist/' || true; } \
   | awk 'FILENAME == ARGV[1] { s[$$1] = 1; next } \
     { for (p in s) if ($$0 == p || (p ~ /\/$$/ && index($$0, p) == 1)) next } \
-    /\.(ts|mts|cts|tsx|js|mjs|cjs|jsx|py|pyi|sh|bash)$$|(^|\/)package\.json$$/ { print; next } \
-    !/\.[^\/]*$$/ { if ((getline line < $$0) > 0 && line ~ /^#!.*[\/ ](ba)?sh([ \t]|$$)/) print; close($$0) }' \
+    { bang = ""; if ((getline bang < $$0) > 0) sub(/\r$$/, "", bang); close($$0) } \
+    bang !~ /^#!/ { if (/\.(ts|mts|cts|tsx|js|mjs|cjs|jsx|py|pyi|sh|bash)$$|(^|\/)package\.json$$/) print; next } \
+    bang ~ /^#!.*[\/ ](ba)?sh([ \t]|$$)/ && (/\.(sh|bash)$$/ || !/\.[^\/]*$$/) { print; next } \
+    bang ~ /^#!.*[\/ ]python[0-9.]*([ \t]|$$)/ && /\.py$$/ { print; next } \
+    bang ~ /^#!.*[\/ ]node([ \t]|$$)/ && /\.ts$$/ { print; next } \
+    { print "!" $$0 }' \
   $(L)/skip.txt -)
 # A failing git ls-files (no repository, one git does not trust) stops make: an empty list would pass everything.
 $(if $(filter 0,$(.SHELLSTATUS)),,$(error git ls-files failed, so the own-file list is unknown. Fix: run make lint \
   where git can read this repository (git status shows why it cannot)))
+override OWN := $(patsubst !%,%,$(OWN_ALL))
+override OWN_SHEBANG := $(patsubst !%,%,$(filter !%,$(OWN_ALL)))
 override OWN_PKG := $(filter package.json %/package.json,$(OWN))
 override OWN_BANNED := $(filter %.mts %.cts %.cjs %.tsx %.jsx %.pyi,$(OWN))
 override OWN_TS_JS := $(filter %.ts %.js %.mjs,$(OWN))
 override OWN_PY := $(filter %.py,$(OWN))
-override OWN_SH := $(filter-out $(OWN_PKG) $(OWN_BANNED) $(OWN_TS_JS) $(OWN_PY),$(OWN))
+override OWN_SH := $(filter-out $(OWN_PKG) $(OWN_BANNED) $(OWN_TS_JS) $(OWN_PY) $(OWN_SHEBANG),$(OWN))
 # Own JavaScript added since BASE (choice 6), a moved or renamed file included: only test code (*.test.mjs,
 # scripts/test/) and the ESLint config stay JS.
 override ADDED_JS := $(shell git diff --cached --name-only --no-renames --diff-filter=A $(BASE) -- '*.js' '*.mjs' '*.cjs')
@@ -43,6 +55,8 @@ lint:
 	  "which Node runs by type stripping; only *.test.mjs tests stay .mjs."; done; \
 	for f in $(OWN_BANNED); do rc=1; echo "$$f: a file type D-200 choice 6 does not allow. Fix: write it as .ts" \
 	  "(not .mts, .cts or .tsx), as .py with its types inline, or as a *.test.mjs test."; done; \
+	for f in $(OWN_SHEBANG); do rc=1; echo "$$f: a shebang no linter here reads for this file's type (D-200 choice 6)." \
+	  "Fix: give a python3 script .py and a node script .ts; write a zsh or other shell script for bash."; done; \
 	for f in $(OWN_PKG); do $(VENV)/python -c '$(MODULE_TYPE)' "$$f" || { rc=1; echo "$$f: no \"type\": \"module\"" \
 	  "(D-200 choice 6), so tsc reads each .ts below it as CommonJS (TS1287). Fix: set \"type\": \"module\" in it."; }; done; \
 	for f in $$(git ls-files '*eslint-suppressions.json'); do rc=1; echo "$$f: ESLint bulk suppressions are" \

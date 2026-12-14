@@ -43,20 +43,36 @@ const SKIP_FIX =
   "`blocked` and write what blocks it (D13, D-177)";
 const TEST = "/^(test|it|describe|suite)$/";
 const TEST_CALL = `CallExpression:matches([callee.name=${TEST}], [callee.property.name=${TEST}])`;
-// A test method (test.skip), an option of a test or a subtest (t.test), a call inside a test's callback (t.skip()), and,
-// in a file that imports node:test, an options object held in a variable.
+// A test method (test.skip) and an option of a test or a subtest (t.test) written in place, anywhere.
 /** @param {string} prop */
 const call = (prop) =>
   `CallExpression[callee.object.name=${TEST}][callee.property.name=${prop}], ` +
-  `${TEST_CALL} > ObjectExpression > Property[key.name=${prop}], ` +
-  `${TEST_CALL} > :function CallExpression[callee.property.name=${prop}], ` +
-  `Program:has(ImportDeclaration[source.value='node:test']) ` +
-  `VariableDeclarator > ObjectExpression > Property[key.name=${prop}]`;
-const THROWN = "ThrowStatement > :matches(NewExpression, CallExpression)[callee.name='Error']";
+  `${TEST_CALL} > ObjectExpression > Property[key.name=${prop}]`;
+// T010 (L10E-1): in a test file (one that imports node:test), any call of a member named skip, todo or expectFailure,
+// wherever it sits (a helper's t.skip(), it.todo), and an options argument that is not an object literal written in place
+// (a variable, a member, a call, `as const`, `satisfies`), where a skip or todo would hide.
+const IN_TEST = "Program:has(ImportDeclaration[source.value='node:test'])";
+const SKIP_CALL = `${IN_TEST} CallExpression[callee.property.name=/^(skip|todo|expectFailure)$/]`;
+const HELD = ":not(ObjectExpression, :function, Literal, TemplateLiteral)";
+const HELD_OPTIONS =
+  `${IN_TEST} ${TEST_CALL}[arguments.length=3] > ${HELD}:nth-child(2), ` +
+  `${IN_TEST} ${TEST_CALL}[arguments.length=2] > ${HELD}:nth-child(2)`;
+const NODE_TEST_SKIP = {
+  name: "node:test",
+  importNames: ["skip", "todo", "only", "expectFailure"],
+  message: `A skipped, todo, focused or expectFailure test. Fix: import test, it, describe or suite by name; ${SKIP_FIX}.`,
+};
+const STUB = "/not (yet )?implemented|unimplemented/i";
+const THROWN = "ThrowStatement > :matches(NewExpression, CallExpression)[callee.name=/Error$/]";
 const CATCH_RETURN = "CatchClause > BlockStatement > ReturnStatement";
 const EMPTY =
   ":matches(ArrayExpression[elements.length=0], ObjectExpression[properties.length=0], Literal[value=''], " +
   "Literal[raw='null'], Identifier[name='undefined'])";
+// T010 (L10E-3): a .catch callback and .then's second argument, by an arrow's body or by their block's last return.
+const CALLBACK =
+  ":matches(CallExpression[callee.property.name='catch'] > :function, " +
+  "CallExpression[callee.property.name='then'] > :function:nth-child(2))";
+const LAST_RETURN = "ReturnStatement:last-child";
 /** @param {string} selector @param {string} message */
 const ban = (selector, message) => ({ selector, message });
 /** @param {string} node @param {string} nullish */
@@ -74,13 +90,17 @@ const NODE_TEST = {
 const STATE = "Fix: keep state in the database or the request (D-194).";
 const AGENT = [
   ban(
-    call("/^(skip|todo|expectFailure)$/"),
+    `${call("/^(skip|todo|expectFailure)$/")}, ${SKIP_CALL}`,
     `Skipped, todo or expectFailure test. Fix: ${SKIP_FIX}.`,
+  ),
+  ban(
+    HELD_OPTIONS,
+    "Test options not written in place, where a skip or todo hides. Fix: write the options as an object literal in the " +
+      "call, without skip or todo.",
   ),
   ban(call("'only'"), "Focused test. Fix: remove `.only`."),
   ban(
-    `${THROWN} > Literal[value=/not implemented/i], ` +
-      `${THROWN} > TemplateLiteral > TemplateElement[value.raw=/not implemented/i]`,
+    `${THROWN} > Literal[value=${STUB}], ${THROWN} > TemplateLiteral > TemplateElement[value.raw=${STUB}]`,
     `Stub body. Fix: ${SKIP_FIX.replace("make the test pass now", "write the implementation now")}.`,
   ),
   ban(
@@ -97,7 +117,8 @@ const AGENT = [
   ),
   ban(
     `${CATCH_RETURN}[argument=null], ${CATCH_RETURN} > ${EMPTY}, ` +
-      `CallExpression[callee.property.name='catch'] > ArrowFunctionExpression > :matches(Literal, ${EMPTY})`,
+      `${CALLBACK} > :matches(Literal, ${EMPTY}), ${CALLBACK} > BlockStatement > ${LAST_RETURN}[argument=null], ` +
+      `${CALLBACK} > BlockStatement > ${LAST_RETURN} > :matches(Literal, ${EMPTY})`,
     "Catch hides the failure behind an empty return. Fix: let it propagate, or rethrow with { cause }.",
   ),
   ban(
@@ -217,7 +238,7 @@ export default [
       "import-x/no-default-export": "error",
       "import-x/no-unresolved": "error",
       ...(zones.length > 0 ? { "import-x/no-restricted-paths": ["error", { zones }] } : {}),
-      "no-restricted-imports": ["error", CROSS_APP],
+      "no-restricted-imports": ["error", { paths: [NODE_TEST_SKIP], ...CROSS_APP }],
       "no-restricted-syntax": ["error", ...AGENT],
     },
   },
