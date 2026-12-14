@@ -228,6 +228,27 @@
    "find": "disallow_any_explicit = True",
    "replace": "disallow_any_explicit = False",
    "covers": "T010 L10E-5: hop: Any = raw; out: int = hop passes mypy"
+  },
+  {
+   "id": "make-41-unchecked",
+   "file": "lint.mk",
+   "find": "4.0 4.0.% 4.1 4.1.%,",
+   "replace": "4.0 4.0.%,",
+   "covers": "T010 round 3 L11-4 (plant P7): make 4.1 and 4.1.x pass the guard and stop with \"git ls-files failed\""
+  },
+  {
+   "id": "make-42-stopped",
+   "file": "lint.mk",
+   "find": "4.1 4.1.%,$(MAKE_VERSION)",
+   "replace": "4.1 4.1.% 4.2,$(MAKE_VERSION)",
+   "covers": "T010 round 3 L11-4, pass side: make 4.2 stops at the guard"
+  },
+  {
+   "id": "shebang-dotted-folder",
+   "file": "lint.mk",
+   "find": "!/\\.[^\\/]*$$/",
+   "replace": "!/\\./",
+   "covers": "T010 round 3 L11-4 (plant P8): an sh script under a dotted folder (.githooks/pre-commit) counts as having an extension and fails as a shebang mismatch"
   }
  ]
 }

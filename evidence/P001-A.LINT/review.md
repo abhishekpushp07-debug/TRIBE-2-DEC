@@ -283,3 +283,18 @@ tests first and their red logs (`tests`), the code (`code`), the lists and the d
     or the list's file mapping, then run only that list again.
 11. **The closure bar:** after this round the fix check is closure only: a new reviewer re-applies P1 to P12 and checks each
     L11 ruling against the diff and the run; it plants nothing else.
+
+## Points found while applying the round 3 rulings
+
+1. **P3 changes nothing a pass case can hold.** The callback rule reads a return written directly in the callback's block
+   (`${CALLBACK} > BlockStatement > ReturnStatement`); the ruled `.catch((e) => { if (gone(e)) return null; throw e; })`
+   keeps its return under an `if`, so it passes with `:last-child` and without it (measured with P3 applied: exit 0). A
+   return written directly in the block and not last is followed only by code that never runs (ESLint's no-unreachable) or
+   by declarations (`return null; function f() {}`), and it always swallows the failure, so `:last-child` only let that
+   pass. The code drops it (P3 is the code now); the defect
+   `catch-return-last-only` puts it back and t16b:55 catches it, and `catch-return-any-depth` (a return read at any depth)
+   is the plant the ruled `.ok` case catches.
+2. **The declaration selector's scope.** As at 615a800, it reads `VariableDeclarator > ObjectExpression` directly: a key one
+   level deeper (`const ROWS = [{ skip: true }]`) is not read at the declaration, and t51b:16 fails it at the call instead.
+   615a800's callback form (`${TEST_CALL} > :function CallExpression[...]`, in any file) stays out, as T010 ruled; in a test
+   file `SKIP_CALL` covers it.

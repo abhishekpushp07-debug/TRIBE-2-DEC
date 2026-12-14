@@ -192,8 +192,8 @@
   {
    "id": "skip-subtest-option-missed",
    "file": "scripts/lint/eslint.config.mjs",
-   "find": "`${TEST_CALL} > ObjectExpression > Property[key.name=${prop}]`",
-   "replace": "`CallExpression[callee.name=${TEST}] > ObjectExpression > Property[key.name=${prop}]`",
+   "find": "`${TEST_CALL} > ObjectExpression > Property[key.name=${prop}], `",
+   "replace": "`CallExpression[callee.name=${TEST}] > ObjectExpression > Property[key.name=${prop}], `",
    "covers": "T009 L8C-4, choice 17: a subtest's skip option passes"
   },
   {
@@ -213,8 +213,8 @@
   {
    "id": "stub-call-missed",
    "file": "scripts/lint/eslint.config.mjs",
-   "find": "ThrowStatement > :matches(NewExpression, CallExpression)[callee.name=/Error$/]",
-   "replace": "ThrowStatement > NewExpression[callee.name=/Error$/]",
+   "find": "ThrowStatement > :matches(NewExpression, CallExpression)[callee.name=/(Error|Exception)$/]",
+   "replace": "ThrowStatement > NewExpression[callee.name=/(Error|Exception)$/]",
    "covers": "T009 L8E-3, choice 17: throw Error(\"not implemented\") passes"
   },
   {
@@ -304,22 +304,22 @@
   {
    "id": "catch-arrow-literal-narrowed",
    "file": "scripts/lint/eslint.config.mjs",
-   "find": "${CALLBACK} > :matches(Literal, ${EMPTY})",
-   "replace": "${CALLBACK} > ${EMPTY}",
+   "find": "`:matches(Literal, ${EMPTY}, ",
+   "replace": "`:matches(${EMPTY}, ",
    "covers": "T010 L10C-1 (plant P3): .catch(() => false) and .catch(() => 0) pass"
   },
   {
    "id": "catch-arrow-empty-narrowed",
    "file": "scripts/lint/eslint.config.mjs",
-   "find": "${CALLBACK} > :matches(Literal, ${EMPTY})",
-   "replace": "${CALLBACK} > Literal",
+   "find": "`:matches(Literal, ${EMPTY}, ",
+   "replace": "`:matches(Literal, ",
    "covers": "T010 L10E-9 (plant B): .catch(() => []), () => ({}) and () => undefined pass"
   },
   {
    "id": "catch-block-return-missed",
    "file": "scripts/lint/eslint.config.mjs",
-   "find": "${CALLBACK} > BlockStatement > ${LAST_RETURN} > :matches(Literal, ${EMPTY})",
-   "replace": "${CALLBACK} > BlockStatement > ${LAST_RETURN} > Never",
+   "find": "${CALLBACK} > BlockStatement > ReturnStatement > ${VALUE}",
+   "replace": "${CALLBACK} > BlockStatement > ReturnStatement > Never",
    "covers": "T010 L10E-3: a .catch callback whose block ends in return [] passes"
   },
   {
@@ -353,8 +353,8 @@
   {
    "id": "skip-options-two-args-missed",
    "file": "scripts/lint/eslint.config.mjs",
-   "find": ", ` +\n  `${IN_TEST} ${TEST_CALL}[arguments.length=2] > ${HELD}:nth-child(2)`",
-   "replace": "`",
+   "find": "  `${IN_TEST} ${TEST_CALL}[arguments.length=2] > ${HELD}:nth-child(2), ` +\n",
+   "replace": "",
    "covers": "T010 L10E-1: test(\"x\", LATER), options held with no callback, passes"
   },
   {
@@ -388,7 +388,7 @@
   {
    "id": "stub-error-subclass-missed",
    "file": "scripts/lint/eslint.config.mjs",
-   "find": "[callee.name=/Error$/]",
+   "find": "[callee.name=/(Error|Exception)$/]",
    "replace": "[callee.name='Error']",
    "covers": "T010 L10E-2: throw new TypeError(\"not implemented\") passes"
   },
@@ -398,6 +398,153 @@
    "find": "  { linterOptions: { noInlineConfig: true } },\n",
    "replace": "",
    "covers": "K18, R2: noInlineConfig is dropped, so an eslint-disable comment works"
+  },
+  {
+   "id": "held-member-call-pass",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "const HELD = \":not(ObjectExpression, :function, Literal, TemplateLiteral)\";",
+   "replace": "const HELD = \":not(ObjectExpression, :function, Literal, TemplateLiteral, MemberExpression, CallExpression)\";",
+   "covers": "T010 round 3 L11-2 (plant P1): test(\"x\", CASES.slow, fn) and test(\"x\", options(), fn) pass"
+  },
+  {
+   "id": "skip-call-any-file",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "const SKIP_CALL = `${IN_TEST} CallExpression",
+   "replace": "const SKIP_CALL = `CallExpression",
+   "covers": "T010 round 3 L11-3 (plant P2), pass side: a .skip() or .todo() member call in a file that is no test fails"
+  },
+  {
+   "id": "node-test-imports-two",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "importNames: [\"skip\", \"todo\", \"only\", \"expectFailure\"],",
+   "replace": "importNames: [\"skip\", \"todo\"],",
+   "covers": "T010 round 3 L11-2 (plant P4): importing node:test's only or expectFailure passes"
+  },
+  {
+   "id": "then-success-callback-fails",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "\"CallExpression[callee.property.name='then'] > :function:nth-child(2))\"",
+   "replace": "\"CallExpression[callee.property.name='then'] > :function)\"",
+   "covers": "T010 round 3 L11-3 (plant P5), pass side: .then's success callback is read too, so p.then(() => []) fails"
+  },
+  {
+   "id": "stub-callee-narrowed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "[callee.name=/(Error|Exception)$/]",
+   "replace": "[callee.name=/^(Error|TypeError)$/]",
+   "covers": "T010 round 3 L11-5 (plant P6): throw new RangeError(\"not implemented\") passes, and so does an HttpException's"
+  },
+  {
+   "id": "catch-return-any-depth",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "${CALLBACK} > BlockStatement > ReturnStatement > ${VALUE}",
+   "replace": "${CALLBACK} > BlockStatement ReturnStatement > ${VALUE}",
+   "covers": "T010 round 3 L11-3 (in place of plant P3, which the code now is), pass side: a return at any depth is read, so .catch((e) => { if (gone(e)) return null; throw e; }) fails"
+  },
+  {
+   "id": "catch-return-last-only",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "${CALLBACK} > BlockStatement > ReturnStatement > ${VALUE}",
+   "replace": "${CALLBACK} > BlockStatement > ReturnStatement:last-child > ${VALUE}",
+   "covers": "T010 round 3 (plant P3 undone): only the block's last return is read, so return \"\" before a declaration passes"
+  },
+  {
+   "id": "skip-declaration-dropped",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "Property[key.name=${prop}], ` +\n  `${IN_TEST} VariableDeclarator > ObjectExpression > Property[key.name=${prop}]`",
+   "replace": "Property[key.name=${prop}]`",
+   "covers": "T010 round 3 L11-1: a skip, todo, only or expectFailure key held in a variable passes when the test reads it first, as in test(o, fn), describe(o, fn) and t.test(o, fn)"
+  },
+  {
+   "id": "skip-declaration-any-file",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "`${IN_TEST} VariableDeclarator",
+   "replace": "`VariableDeclarator",
+   "covers": "T010 round 3 L11-1, pass side: a held skip key fails in a file that is no test ({ skip: 10, take: 20 })"
+  },
+  {
+   "id": "options-spread-missed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "  `${IN_TEST} ${TEST_CALL} > ObjectExpression > SpreadElement, ` +\n",
+   "replace": "",
+   "covers": "T010 round 3 L11-1: a spread in inline options ({ ...SLOW }) passes"
+  },
+  {
+   "id": "options-spread-any-key",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "ObjectExpression > SpreadElement",
+   "replace": "ObjectExpression > *",
+   "covers": "T010 round 3 L11-1, pass side: any key of inline options fails, so test(\"x\", { timeout: 1000 }, fn) does"
+  },
+  {
+   "id": "options-fourth-missed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": ", ` +\n  `${IN_TEST} ${TEST_CALL}[arguments.length>3]`",
+   "replace": "`",
+   "covers": "T010 round 3 L11-1: a test call with a 4th argument (test(\"x\", SLOW, fn, 0)) passes"
+  },
+  {
+   "id": "options-three-args-fail",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "[arguments.length>3]",
+   "replace": "[arguments.length>2]",
+   "covers": "T010 round 3 L11-1, pass side: a 3-argument test call with options in place fails"
+  },
+  {
+   "id": "held-first-argument-fails",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "[arguments.length=2] > ${HELD}:nth-child(2)",
+   "replace": "[arguments.length=2] > ${HELD}:first-child",
+   "covers": "T010 round 3 L11-1, pass side: a 2-argument call's first argument is read as options, so test(c.name, fn) fails"
+  },
+  {
+   "id": "stub-name-missed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": ", ${STUB_NAME}`",
+   "replace": "`",
+   "covers": "T010 round 3 L11-6: throw new NotImplementedException() and throw new NotImplementedError() pass"
+  },
+  {
+   "id": "stub-name-any-exception",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "[callee.name=/NotImplemented|Unimplemented/i]",
+   "replace": "[callee.name=/Exception$/]",
+   "covers": "T010 round 3 L11-6, pass side: any thrown Exception fails, throw new BadRequestException(\"bad input\") too"
+  },
+  {
+   "id": "stub-exception-missed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "[callee.name=/(Error|Exception)$/]",
+   "replace": "[callee.name=/Error$/]",
+   "covers": "T010 round 3 L11-6: throw new HttpException(\"not implemented\", 501) passes"
+  },
+  {
+   "id": "stub-message-any",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "`${THROWN} > Literal[value=${STUB}], ",
+   "replace": "`${THROWN} > Literal, ",
+   "covers": "T010 round 3 L11-6, pass side: any message of a thrown Error or Exception fails, \"bad input\" too"
+  },
+  {
+   "id": "catch-negative-missed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "UnaryExpression[operator='-'][argument.type='Literal'], ",
+   "replace": "",
+   "covers": "T010 round 3 L11-8: .catch(() => -1), .then(f, () => -1) and a block's return -1 pass"
+  },
+  {
+   "id": "catch-void-missed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "UnaryExpression[operator='void'])",
+   "replace": "Never)",
+   "covers": "T010 round 3 L11-8: .catch(() => void 0) and a block's return void e pass"
+  },
+  {
+   "id": "catch-call-counts-empty",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "`${CALLBACK} > ${VALUE}, ",
+   "replace": "`${CALLBACK} > :matches(${VALUE}, CallExpression), ",
+   "covers": "T010 round 3 L11-8, pass side: a call in the arrow's body counts as empty, so .catch((e) => handle(e)) fails"
   }
  ]
 }

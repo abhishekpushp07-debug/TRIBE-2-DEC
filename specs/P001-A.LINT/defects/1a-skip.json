@@ -130,6 +130,34 @@
    "find": "[\\/ ]node([ \\t]|$$)/ && /\\.ts$$/ {",
    "replace": "[\\/ ]node([ \\t]|$$)/ {",
    "covers": "T010 L10E-4: a node shebang passes on any file type"
+  },
+  {
+   "id": "shebang-node-flags-fail",
+   "file": "lint.mk",
+   "find": "[\\/ ]node([ \\t]|$$)/",
+   "replace": "[\\/ ]node$$/",
+   "covers": "T010 round 3 L11-4 (plant P9): a .ts with #!/usr/bin/env -S node --experimental-strip-types fails"
+  },
+  {
+   "id": "shebang-carried-over",
+   "file": "lint.mk",
+   "find": "{ bang = \"\"; if",
+   "replace": "{ if",
+   "covers": "T010 round 3 L11-4 (plant P10): an empty file reads the previous file's shebang and fails"
+  },
+  {
+   "id": "shebang-fix-text-halved",
+   "file": "lint.mk",
+   "find": "; write a zsh or other shell script for bash.\"",
+   "replace": "; or delete it.\"",
+   "covers": "T010 round 3 L11-4 (plant P11): the shebang message loses half its fix"
+  },
+  {
+   "id": "shebang-python-version-fail",
+   "file": "lint.mk",
+   "find": "[\\/ ]python[0-9.]*([ \\t]|$$)/",
+   "replace": "[\\/ ]python3$$/",
+   "covers": "T010 round 3 L11-4 (plant P12): a .py with #!/usr/bin/env python3.13 or #!/usr/bin/python3 -u fails"
   }
  ]
 }

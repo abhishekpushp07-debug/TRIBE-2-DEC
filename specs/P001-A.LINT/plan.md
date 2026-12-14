@@ -316,3 +316,46 @@ by the move below), two lists at a time, each in its own detached worktree: `1a-
 ESLint would honour, so L2 passes; L1's inline config case asserts ESLint's own message (as in the T007 run), so the defect
 moved to `1a-numbers.json` and only escapes and numbers ran again (the numbers run on the old list, and skip, had just
 started; both were stopped and restarted). Evidence: `evidence/P001-A.LINT.mut-1a-numbers/`, `-1a-escapes/`, `-1a-scope/`, `-1a-skip/`.
+
+## 1a fix round 3 (T010)
+
+The narrow check (one new Opus 5.5 reviewer, `evidence/P001-A.LINT/review.md`, "T010 round 3") found 5 majors and 4 minors,
+and its twelve plants on the new code (P1 to P12) all lived; the head ruled on 14 Dec. Each change, test first (red logs
+`evidence/redlogs/P001-A.LINT.r19` to `.r22`, recorded against f35fbf2's code: r19 with no plant, for the new rules' fail
+cases; r20 to r22 with the narrow check's plants applied by hand, for the pins of code that already held, as each log's
+uncommitted list shows):
+- `scripts/lint/eslint.config.mjs` (ruling 1, L11-1): 615a800's declaration selector is back in `call()`: in a test file, a
+  skip, todo, only or expectFailure key in an object held in a variable fails at the declaration, so `test(o, fn)`,
+  `describe(o, fn)` and `t.test(o, fn)` fail wherever the call reads it. In a test file, a spread in inline options and a
+  test, it, describe, suite or `t.test` call with more than 3 arguments fail with the options text. The held check still
+  reads only a 2- or 3-argument call's second argument, so `test(c.name, fn)` and `for (const name of names) test(name, fn)`
+  pass.
+- `scripts/lint/eslint.config.mjs` (ruling 6, L11-6): a thrown callee ending in `Exception` reads its message as one ending
+  in `Error` does, and one named `/NotImplemented|Unimplemented/i` fails with or without a message;
+  `throw new BadRequestException("bad input")` passes.
+- `scripts/lint/eslint.config.mjs` (ruling 7, L11-8): in the `.catch` and `.then` rule, a negative number literal and any
+  `void` expression are empty values, by arrow body and by return; `.catch((e) => handle(e))` passes.
+- `scripts/lint/eslint.config.mjs` (found while applying ruling 3): the callback rule reads any return written in the block,
+  not only the last one. `:last-child` let only `return null; function f() {}` pass, and plant P3 (dropping it) changed
+  nothing a pass case can hold: the ruled `.catch((e) => { if (gone(e)) return null; throw e; })` keeps its return under an
+  `if`, which the rule never reads, so it passes with P3 applied and without (measured). The defect
+  `catch-return-last-only` puts `:last-child` back and t16b:55 catches it; `catch-return-any-depth` reads a return at any
+  depth and the ruled `.ok` case catches it.
+- `scripts/test/lint/`: L1's t51b, t51c, t37b and t16b gain the ruled fail cases, each line held in `planted/fix-texts.json`
+  (t51b:8 fails at the declaration again, t51b:26 reads "logical"), and four `.ok` files hold the pass sides:
+  `t16b-catchempty.ok.ts` (the narrowing `.catch`, `.then`'s success callback, `.catch((e) => handle(e))`),
+  `t37b-stubforms.ok.ts` (`BadRequestException("bad input")`), `t51d-tables.ok.test.ts` (table-driven names, options in
+  place in a 3-argument call) and `t51e-pagination.ok.ts` (`.skip()`, `.todo()` and `{ skip: 10, take: 20 }` in a file that
+  is no test). L3's version case runs make 3.81, 4.1, 4.1.1 (each stops with the guard's message) and 4.2 (runs lint, exit
+  0), and its shell case adds `.githooks/pre-commit`. L4's shebang case passes `-S node --experimental-strip-types` on a
+  `.ts`, `python3.13` and `/usr/bin/python3 -u` on a `.py` and an empty `.gitkeep` that git lists right after a shebang
+  file, and holds the whole fix text.
+- `lint.mk` and `scripts/lint/mypy.ini` are unchanged. L11-7 and L11-9 are follow-ups 7 and 8 for 1b.
+
+The lists (R-g): each rule this round adds or changes has a pass-side and a fail-side case and a defect against each, and
+each of P1 to P12 is a defect in the list of the file that catches it (P3 as above). `1a-numbers.json` gains 21 (P1, P2,
+P4, P5, P6; the declaration, spread and 4th-argument rules, each both sides; the held check on a first argument; the stub
+name and the `Exception` message, each both sides; `-1`, `void` and a call counted as empty; the return at any depth and the
+last return only), `1a-scope.json` 3 (P7, the guard taking 4.2, P8) and `1a-skip.json` 4 (P9 to P12): 76, 23, 34 and 21.
+Seven numbers defects whose code moved read the new code (the subtest option, the stub call and subclass forms, both arrow
+narrowings, the block return, the two-argument held options).
