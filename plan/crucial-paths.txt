@@ -72,6 +72,10 @@ scripts/mobile-lint.mjs
 scripts/pg-bootstrap.sh
 scripts/test-db.sh
 scripts/pg-install.sh
+lint.mk
+scripts/lint/
+.githooks/
+.github/workflows/lint.yml
 packages/contracts/scripts/check.mjs
 
 # Budget code and the money it counts (kinds 8 and 1)
@@ -108,6 +112,7 @@ scripts/p001/platform-facts.sh
 **/AGENTS.md
 
 # Their tests
+scripts/test/lint/
 scripts/test/gate.test.mjs
 scripts/test/mutate.test.mjs
 scripts/test/planted.test.mjs
@@ -141,6 +146,7 @@ specs/P001-A.SUITE/defects/
 specs/P001-A.B/defects/
 specs/P001-A.CRUCIAL/defects/
 specs/P001-A.E/defects/
+specs/P001-A.LINT/defects/
 
 # Crucial evidence: red logs, mutation runs and test records
 evidence/redlogs/P001-A.GP.r*
@@ -157,6 +163,7 @@ evidence/P001-A.SUITE.mut-*/
 evidence/P001-A.CRUCIAL.mut-*/
 evidence/P001-A.B.mut-*/
 evidence/P001-A.E.mut-*/
+evidence/P001-A.LINT.mut-*/
 evidence/P001-A.GP/gate-tests.txt
 evidence/P001-A.GP/mutate-tests.txt
 evidence/P001-A.GP/budget-tests.txt
@@ -167,6 +174,8 @@ evidence/P001-A.B/
 evidence/P001-A.COST/
 evidence/P001-A.I/
 evidence/P001-A.E/
+evidence/P001-A.LINT/
+evidence/redlogs/P001-A.LINT.*
 
 # App code and its tests
 apps/api/
