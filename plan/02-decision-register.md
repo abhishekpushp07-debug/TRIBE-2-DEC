@@ -1449,3 +1449,11 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Keeps:** `scripts/progress.py`'s six lines are still written to PROGRESS.md and committed every 3 hours; only the message to the owner changes. Rule 96 (spend reported against $17,000) stays as the spend line.
 - **Reason:** the owner's order: shorter reports that show the count, the work and an honest score.
 - **Undo:** the owner's word.
+
+## D-233 · The factory plan: the unit is the build unit, five lanes, one checklist (owner, 14 Dec; amends D-213, D-226)
+- **Status:** decided, 2026-12-14, by the head, on the owner's order, verbatim: "रोको सभी काम को और new plan बनाओ, जो world best हो। ... खुश नहीं हो तो हर pocket के आदमी better क्यों नहीं करने का plan करते?"
+- **Evidence:** 27 of 3,738 done, about $55 and 1 to 2 pockets a day against a plan of about $5 and 80 a day; the first release is 1,653 pockets in 100 units of about 26 (`plan/05-builders-all.csv`); reading context is most of the bill.
+- **Choice:** `plan/06-factory-plan.md`: one spec, review and fold per unit in three stages; a golden unit and a generator; five lanes from `plan/queue.md`; review by risk once, one fix round, a closure check (R-g, R-f); `plan/builder-checklist.md` in every brief; a context pack per stage; mutation by sample except crucial money, auth and row security; Sonnet trials now. LINT 1c moves to a new W8 row. A pocket may build before its phase's gate and merges after it.
+- **Amends:** D-213 (a fix check is a closure check after one fix round), D-226 (levels apply per unit stage, not per pocket). Where God's Plan says pocket for review, mutation run and fold, read unit stage.
+- **Reason:** the owner's order; the bill is context read per agent run, so fewer, better-fed runs.
+- **Undo:** the checkpoint after three units, or the owner's word.
