@@ -43,36 +43,47 @@ const SKIP_FIX =
   "`blocked` and write what blocks it (D13, D-177)";
 const TEST = "/^(test|it|describe|suite)$/";
 const TEST_CALL = `CallExpression:matches([callee.name=${TEST}], [callee.property.name=${TEST}])`;
-// A test method (test.skip) and an option of a test or a subtest (t.test) written in place, anywhere.
+const IN_TEST = "Program:has(ImportDeclaration[source.value='node:test'])";
+// A test method (test.skip) and an option of a test or a subtest (t.test) written in place, anywhere, and, in a test file
+// (one that imports node:test), the same key in an object held in a variable, however the test reads it (T010 round 3).
 /** @param {string} prop */
 const call = (prop) =>
   `CallExpression[callee.object.name=${TEST}][callee.property.name=${prop}], ` +
-  `${TEST_CALL} > ObjectExpression > Property[key.name=${prop}]`;
-// T010 (L10E-1): in a test file (one that imports node:test), any call of a member named skip, todo or expectFailure,
-// wherever it sits (a helper's t.skip(), it.todo), and an options argument that is not an object literal written in place
-// (a variable, a member, a call, `as const`, `satisfies`), where a skip or todo would hide.
-const IN_TEST = "Program:has(ImportDeclaration[source.value='node:test'])";
+  `${TEST_CALL} > ObjectExpression > Property[key.name=${prop}], ` +
+  `${IN_TEST} VariableDeclarator > ObjectExpression > Property[key.name=${prop}]`;
+// T010 (L10E-1): in a test file, any call of a member named skip, todo or expectFailure, wherever it sits (a helper's
+// t.skip(), it.todo), and an options argument that is not an object literal written in place (a variable, a member, a call,
+// `as const`, `satisfies`), where a skip or todo would hide; round 3 (L11-1): nor one with a spread, nor a 4th argument.
 const SKIP_CALL = `${IN_TEST} CallExpression[callee.property.name=/^(skip|todo|expectFailure)$/]`;
 const HELD = ":not(ObjectExpression, :function, Literal, TemplateLiteral)";
 const HELD_OPTIONS =
   `${IN_TEST} ${TEST_CALL}[arguments.length=3] > ${HELD}:nth-child(2), ` +
-  `${IN_TEST} ${TEST_CALL}[arguments.length=2] > ${HELD}:nth-child(2)`;
+  `${IN_TEST} ${TEST_CALL}[arguments.length=2] > ${HELD}:nth-child(2), ` +
+  `${IN_TEST} ${TEST_CALL} > ObjectExpression > SpreadElement, ` +
+  `${IN_TEST} ${TEST_CALL}[arguments.length>3]`;
 const NODE_TEST_SKIP = {
   name: "node:test",
   importNames: ["skip", "todo", "only", "expectFailure"],
   message: `A skipped, todo, focused or expectFailure test. Fix: import test, it, describe or suite by name; ${SKIP_FIX}.`,
 };
 const STUB = "/not (yet )?implemented|unimplemented/i";
-const THROWN = "ThrowStatement > :matches(NewExpression, CallExpression)[callee.name=/Error$/]";
+// Round 3 (L11-6): an Exception (NestJS) reads its message as an Error does; a callee named for a stub fails, message or not.
+const THROWN =
+  "ThrowStatement > :matches(NewExpression, CallExpression)[callee.name=/(Error|Exception)$/]";
+const STUB_NAME =
+  "ThrowStatement > :matches(NewExpression, CallExpression)[callee.name=/NotImplemented|Unimplemented/i]";
 const CATCH_RETURN = "CatchClause > BlockStatement > ReturnStatement";
 const EMPTY =
   ":matches(ArrayExpression[elements.length=0], ObjectExpression[properties.length=0], Literal[value=''], " +
   "Literal[raw='null'], Identifier[name='undefined'])";
-// T010 (L10E-3): a .catch callback and .then's second argument, by an arrow's body or by their block's last return.
+// T010 (L10E-3): a .catch callback and .then's second argument, by an arrow's body or by a return written in their block,
+// not under an if (round 3: any such return, last or not); round 3 (L11-8): a negative number and any void count as empty.
 const CALLBACK =
   ":matches(CallExpression[callee.property.name='catch'] > :function, " +
   "CallExpression[callee.property.name='then'] > :function:nth-child(2))";
-const LAST_RETURN = "ReturnStatement:last-child";
+const VALUE =
+  `:matches(Literal, ${EMPTY}, UnaryExpression[operator='-'][argument.type='Literal'], ` +
+  "UnaryExpression[operator='void'])";
 /** @param {string} selector @param {string} message */
 const ban = (selector, message) => ({ selector, message });
 /** @param {string} node @param {string} nullish */
@@ -100,7 +111,7 @@ const AGENT = [
   ),
   ban(call("'only'"), "Focused test. Fix: remove `.only`."),
   ban(
-    `${THROWN} > Literal[value=${STUB}], ${THROWN} > TemplateLiteral > TemplateElement[value.raw=${STUB}]`,
+    `${THROWN} > Literal[value=${STUB}], ${THROWN} > TemplateLiteral > TemplateElement[value.raw=${STUB}], ${STUB_NAME}`,
     `Stub body. Fix: ${SKIP_FIX.replace("make the test pass now", "write the implementation now")}.`,
   ),
   ban(
@@ -117,8 +128,8 @@ const AGENT = [
   ),
   ban(
     `${CATCH_RETURN}[argument=null], ${CATCH_RETURN} > ${EMPTY}, ` +
-      `${CALLBACK} > :matches(Literal, ${EMPTY}), ${CALLBACK} > BlockStatement > ${LAST_RETURN}[argument=null], ` +
-      `${CALLBACK} > BlockStatement > ${LAST_RETURN} > :matches(Literal, ${EMPTY})`,
+      `${CALLBACK} > ${VALUE}, ${CALLBACK} > BlockStatement > ReturnStatement[argument=null], ` +
+      `${CALLBACK} > BlockStatement > ReturnStatement > ${VALUE}`,
     "Catch hides the failure behind an empty return. Fix: let it propagate, or rethrow with { cause }.",
   ),
   ban(
