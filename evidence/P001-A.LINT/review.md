@@ -298,3 +298,14 @@ tests first and their red logs (`tests`), the code (`code`), the lists and the d
    level deeper (`const ROWS = [{ skip: true }]`) is not read at the declaration, and t51b:16 fails it at the call instead.
    615a800's callback form (`${TEST_CALL} > :function CallExpression[...]`, in any file) stays out, as T010 ruled; in a test
    file `SKIP_CALL` covers it.
+
+## Commits (T010 round 3, on lint-v1 after f35fbf2)
+
+- `rec`: 336adce, the round 3 section, the head's rulings, and follow-ups 7 and 8.
+- `tests`: 2b2ab5c (L1, L3 and L4, red logs r19 to r22).
+- `code`: 5402bb3.
+- `lists`: e1f7ac9 (28 defects, seven finds moved to the new code, plan.md's "1a fix round 3 (T010)", the points found
+  while applying the rulings).
+- `run`: the commit that adds this section: the four lists' evidence in `evidence/P001-A.LINT.mut-1a-numbers/` (76
+  planted, 76 caught), `-1a-escapes/` (23, 23), `-1a-scope/` (34, 34) and `-1a-skip/` (21, 21), 0 survived, no timeout
+  (38.3, 43.3, 50.0 and 25.2 min). T010 stays unticked in tasks.md for the head.

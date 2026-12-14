@@ -359,3 +359,9 @@ name and the `Exception` message, each both sides; `-1`, `void` and a call count
 last return only), `1a-scope.json` 3 (P7, the guard taking 4.2, P8) and `1a-skip.json` 4 (P9 to P12): 76, 23, 34 and 21.
 Seven numbers defects whose code moved read the new code (the subtest option, the stub call and subclass forms, both arrow
 narrowings, the block return, the two-argument held options).
+
+The run, once, at e1f7ac9 (code at 5402bb3), only the four lists the gate called stale (each binds a file this round changed),
+two at a time, each in its own detached worktree, each at `--test-concurrency=1`: `1a-escapes.json` 23 planted, 23 caught,
+0 survived (43.3 min, then skip in the same worktree), `1a-scope.json` 34, 34, 0 (50.0 min, then numbers), `1a-skip.json`
+21, 21, 0 (25.2 min) and `1a-numbers.json` 76, 76, 0 (38.3 min), no timeout. Evidence: `evidence/P001-A.LINT.mut-1a-numbers/`,
+`-1a-escapes/`, `-1a-scope/`, `-1a-skip/`.
