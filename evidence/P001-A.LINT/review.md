@@ -309,3 +309,34 @@ tests first and their red logs (`tests`), the code (`code`), the lists and the d
 - `run`: the commit that adds this section: the four lists' evidence in `evidence/P001-A.LINT.mut-1a-numbers/` (76
   planted, 76 caught), `-1a-escapes/` (23, 23), `-1a-scope/` (34, 34) and `-1a-skip/` (21, 21), 0 survived, no timeout
   (38.3, 43.3, 50.0 and 25.2 min). T010 stays unticked in tasks.md for the head.
+
+## T010 closure check (one new Opus 5.5 reviewer, closure only, on f35fbf2..a7c79b9) and the head's decisions (14 Dec 2026)
+
+Result: 0 blockers, 0 open. Rulings 1 to 9 of round 3 are closed, each changed rule with a pass case, a fail case and a
+defect on each side; P1 to P12 are each the same change at the same place, in the list of the test file that catches it,
+and caught (numbers 76 of 76, escapes 23 of 23, scope 34 of 34, skip 21 of 21; the evidence's blobs match a7c79b9); the
+gate, both checks of `scripts/summaries.mjs` and the secret scan pass at a7c79b9.
+
+The head's decisions on the points found while applying round 3:
+1. Point 1 confirmed: dropping `:last-child` is stricter. Any literal or empty return written directly in a `.catch` callback's
+   block, or in `.then`'s second callback, fails; a return nested under an `if` passes. T010's "last statement" reads "a
+   statement written directly in the callback's block".
+2. Point 2: 615a800's callback form stays out. A `.skip()` in a helper module that does not import node:test is follow-up 9
+   (R-f; failing it in any file would contradict L11-3's pass side).
+3. Re-doing the tests commit before anything was pushed: accepted.
+
+## Follow-ups (T010 closure)
+
+9. **A `.skip()` in a helper module.** A helper that does not import node:test and calls `t.skip()` on the context it is
+   given passes. For 1b: a runtime count of skipped tests, or a rule on helpers that take the test context.
+10. **The bare `return;` branch has no planted case.** The `.catch` and `.then` rule's bare `return;` branch
+    (`scripts/lint/eslint.config.mjs`, the callback rule) has no case and no defect (the narrow check's ruling (c)). For 1b: a
+    case and a defect.
+11. **The numbers list's evidence does not record its planted `agent/ts` files.** A later edit to one would not make the gate
+    call the list stale; it is correct at a7c79b9. For 1b: bind those files in the list.
+
+## T011 (the fold)
+
+Tribe merged into lint-v1 at 75a94cb (clean). The fold's texts at 0ad80b9: D-200 amended, HANDOFF's `make lint-tools` line,
+LINT's nine entries in `plan/crucial-paths.txt`, tasks.md:19's `.githooks/` in backticks, and the CRUCIAL card. `make lint`
+on the merged tree exits 0; the gate, both checks of `scripts/summaries.mjs` and the secret scan pass.
