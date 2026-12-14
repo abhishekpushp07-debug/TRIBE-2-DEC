@@ -209,3 +209,16 @@ first and their red logs (`tests`), the code (`code`), the four lists and the do
 6. **L10C-9, skip.sh and extensionless scripts (open point 2 of T009).** skip.sh's `lintable` cannot name a failing
    extensionless shell script, so skip.sh stops with "still fails after round N" (closed). It takes lint.mk's own list (a
    target that prints OWN) in place of its own pattern, in 1b.
+
+## Commits (T010, on lint-v1 after 615a800)
+
+- `rec`: 8880b3f, the T010 section and the head's rulings.
+- `tests`: 5ccd11e (L1 to L4, red logs r14 to r17) and 3dd2e8e (L3's override case reads Ruff's rule by code or name, red
+  log r18).
+- `code`: 491c9e3.
+- `lists`: 6cb6959 (1a.json split into `1a-numbers.json`, `1a-escapes.json`, `1a-scope.json` and `1a-skip.json`, 29 new
+  defects, the doc edits) and a38fd37 (`no-inline-config-dropped` moves from escapes to numbers after the run read it as
+  survived).
+- `run`: the commit that adds this section: the four lists' evidence in `evidence/P001-A.LINT.mut-1a-numbers/` (55
+  planted, 55 caught), `-1a-escapes/` (23, 23), `-1a-scope/` (31, 31) and `-1a-skip/` (17, 17), 0 survived, no timeout,
+  and plan.md's "1a fix round (T010)". T010 stays unticked in tasks.md until the head's narrow check.

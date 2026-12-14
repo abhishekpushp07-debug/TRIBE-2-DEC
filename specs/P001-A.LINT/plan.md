@@ -261,3 +261,58 @@ Test (L3, `scripts/test/lint/scope.test.mjs`): "an own .ts with legacy method an
 (experimentalDecorators, P002-A.E Q1)". Red log: `evidence/redlogs/P001-A.LINT.r13`, TS1241 and TS1206 from tsc.
 Run: the defect `tsc-no-experimental-decorators` joins `defects/1a.json` (97 in all; since T010 in `1a-scope.json`); the
 fix adds only that option. It ran with the rest after the T010 fix round (head ruling, 14 Dec), in "1a fix round (T010)".
+
+## 1a fix round (T010)
+
+The fix check (two new Opus 5.5 reviewers, `evidence/P001-A.LINT/review.md`, "T010") found 13 majors and 7 minors; the head
+ruled on 14 Dec. Each change, test first (red logs `evidence/redlogs/P001-A.LINT.r14` to `.r18`, recorded against 615a800's
+code; for the pins of code that already held, with the reviewers' plants applied by hand, as each log's uncommitted list
+shows):
+- `scripts/lint/eslint.config.mjs`: in a test file (one that imports `node:test`), any call of a member named skip, todo or
+  expectFailure fails wherever it sits, and the options argument of test, it, describe or suite must be an object literal
+  written in place (an identifier, member, call, `as const` or `satisfies` there fails, with its own fix text); this
+  replaces the held-options forms, and the callback form it covers leaves (L10E-1, L10C-4, L10E-8).
+- `scripts/lint/eslint.config.mjs`: `no-restricted-imports` bans node:test's `skip`, `todo`, `only` and `expectFailure`;
+  ESLint 10 reports a namespace import of node:test under the same importNames, so it fails too (L10E-10).
+- `scripts/lint/eslint.config.mjs`: the stub ban reads `/not (yet )?implemented|unimplemented/i` under any callee whose name
+  ends in `Error` (L10E-2).
+- `scripts/lint/eslint.config.mjs`: a `.catch` callback and `.then`'s second argument fail by an arrow's literal or empty
+  body, or by their block's last return of one (L10E-3, L10C-1, L10E-9).
+- `lint.mk`: every own file whose first line is a shebang is listed, its `\r` dropped first (L10C-6); a shebang that does
+  not fit its type (sh or bash with no extension, `.sh` or `.bash`; python with `.py`; node with `.ts`) fails with its fix
+  text, and the marker grep still reads the file (L10E-4). The awk prints such a file with a leading `!`; `OWN` drops the
+  mark and `OWN_SHEBANG` keeps the marked ones, which leave `OWN_SH`.
+- `lint.mk`: `override SHELL` (L10E-11; OWN_PY and OWN_SH already were). A make older than 4.2 stops with "GNU make 4.2 or
+  newer is needed" (L10C-7): make sets `.SHELLSTATUS` as an override variable, so no test can take it away; the guard reads
+  `MAKE_VERSION`, which a command line can set, and L3 runs `make lint MAKE_VERSION=3.81`.
+- `lint.mk` (a line T009 owed, L10C-2): jscpd reads `$(OWN_TS_JS) $(OWN_PY) $(OWN_SH)`, not `$(OWN)`, since T009, so a
+  package.json or a banned type never reaches it; L2 now names a TS, a Python and a `.sh` clone pair.
+- `scripts/lint/mypy.ini`: `disallow_any_explicit = True` (L10E-5).
+- `scripts/lint/budget.sh`: its comment on dotless files follows lint.mk (no code change).
+- `scripts/test/lint/`: L1's t16b, t37b and t51b gain the ruled lines and t51c holds the node:test imports, each asserted
+  with its text in `planted/fix-texts.json` (t51b's held variable line now fails at the call, line 9, not at line 8); L2's
+  jscpd case adds a TS pair and a `.sh` pair; L3's shell case adds three shebangs with flags, a CRLF one and a `.bash` with
+  no shebang, its override case adds `OWN_PY=`, `OWN_SH=` and `SHELL=/bin/true`, each read by the tool's own line, and it
+  adds the make version case and an explicit Any; L4 adds `"type": "commonjs"` and a shebang case. r18 re-records L3 after
+  its `OWN_PY=` run learnt that Ruff's concise format names the rule (`unused-import`), not its code.
+- L10C-9 (skip.sh and extensionless scripts) is follow-up 6 for 1b; it fails closed.
+
+The lists (rule 20): `specs/P001-A.LINT/defects/1a.json` split into `1a-numbers.json`, `1a-escapes.json`, `1a-scope.json`
+and `1a-skip.json`, one per test file that catches each defect, each run alone with only its file, `--test-concurrency=1`,
+and the binds it reads (`lint-run.mjs`; for L1 also `planted/fix-texts.json` and `planted/expected.json`). Measured reason:
+the four files take 34.7 s, 119.3 s, 76.6 s and 71.2 s alone (load 4 to 6), so one file per defect is about 1.8 hours of
+work against 3.1 hours for all four per defect, and a later change re-runs only the lists whose files it touches. This
+round's 29 defects join the list of their file: numbers 13 (both reviewer `.catch` plants, the arrow-only skip plant, a
+helper's skip, the options rule three ways, the node:test imports, three stub forms, the block return and `.then`), escapes
+3 (jscpd without the TS and JS list, without the shell list, with Python alone), scope 8 (shebang flags, a `.bash` shebang,
+CRLF, `override` on OWN_PY, OWN_SH and SHELL, the make version, explicit Any), skip 5 (`"commonjs"`, the shebang check, the
+marker grep on a marked file, a python and a node shebang on any type). Eight defects whose code moved read the new code,
+and banned-mts-allowed's covers reads as L10C-8 has it.
+
+The run, once, at the final code (code at 491c9e3; scope at 6cb6959, the other three at a38fd37, whose lists differ only
+by the move below), two lists at a time, each in its own detached worktree: `1a-scope.json` 31 planted, 31 caught, 0 survived (41.5 min, beside escapes); `1a-numbers.json` 55, 55, 0
+(30.6 min); `1a-escapes.json` 23, 23, 0 (43.0 min); `1a-skip.json` 17, 17, 0 (18.7 min, beside escapes). The first escapes run read
+`no-inline-config-dropped` as survived: through `make lint` the marker grep still names the file whose eslint-disable
+ESLint would honour, so L2 passes; L1's inline config case asserts ESLint's own message (as in the T007 run), so the defect
+moved to `1a-numbers.json` and only escapes and numbers ran again (the numbers run on the old list, and skip, had just
+started; both were stopped and restarted). Evidence: `evidence/P001-A.LINT.mut-1a-numbers/`, `-1a-escapes/`, `-1a-scope/`, `-1a-skip/`.
