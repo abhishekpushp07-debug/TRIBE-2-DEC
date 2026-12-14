@@ -25,5 +25,5 @@
 - Android: `bash scripts/p001/android-sdk.sh` (it prints the SDK terms' link; the CLI leaves an empty `/tmp/hsperfdata_<user>` and needs a writable java.io.tmpdir, R7). Java ignores `$HOME`: builds set `ANDROID_USER_HOME`, `GRADLE_USER_HOME`, `-Duser.home` and `-Djava.io.tmpdir` in scratch (D-161, D-162). No emulator here (D-157).
 - Maven Central rate-limits this container; Gradle uses Google's mirror first and verifies checksums (D-158).
 - Lint (D-200): `make lint-tools` once per checkout (pinned tools into `node_modules` and `.venv-lint`; it does nothing while both locks' stamps match, and it replaces a linked `node_modules` with its own `npm ci`), then `make lint` before a commit.
-- Progress: `python3 scripts/progress.py status`. Every 3 hours and at a pause: `update --now --blocked --next`, then paste its 6 lines unchanged.
+- Progress: `python3 scripts/progress.py status`. Every 3 hours and at a pause: `update --now --blocked --next` and commit; the owner gets only D-232's format (pockets, work done, satisfaction out of 2,000, spend).
 - Books by page: `pdftotext -f N -l M <pdf> -`. Book index: `docs/books/CROSSWALK.md` (phases, features and units by page; D-192).
