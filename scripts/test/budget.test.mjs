@@ -425,3 +425,82 @@ test("cost-report: the current Haiku's higher price covers 1-hour writes", () =>
   const r = rows(transcript([], [call("m1", "claude-haiku-5-5", u)]));
   assert.deepEqual(r.map((x) => Math.round(x.dollars * 1e6) / 1e6), [0.15]); // $0.05 of input and $0.10 of 1-hour writes
 });
+
+// P001-A.CRUCIAL R7 (D-208): the band reads the four builder tags. [head-band] is the head's work; [overview] is not a
+// builder's task, so share and target skip it, even when its text names another tag.
+const unitOf = (lines) => {
+  const d = join(tmp(), "P900-X"); put(join(d, "tasks.md"), `# Tasks\n${lines}`); put(join(d, "plan.md"), "Slices: 0 ordinary, 0 crucial\n"); return d;
+};
+test("budget: share skips overview lines and counts head-band as head", () => {
+  const r = budget(repo({
+    "specs/P001-X/tasks.md": "- [X] T1 [head] a\n- [X] T2 [head-band] b\n- [X] T3 [hands] c\n- [X] T4 [overview] review the [hands] work\n",
+    "specs/P002-Y/tasks.md": "- [X] T1 [hands] a\n- [x] T2 [overview] the card\n- [ ] T3 [head-band] open\n",
+    "plan/cost-ledger.csv": LEDGER_HEAD,
+  }), "share");
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^built tasks: head 2 of 4 \(50%\) OUT$/m);
+});
+test("budget: target skips overview lines", () => {
+  const r = budget(repo(), "target", unitOf("- [ ] T1 [head] a\n- [ ] T2 [overview] check the [hands] work\n- [X] T3 [overview] the card\n"));
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^target \$22\.40$/m); // 21 + one head task at 1.40
+});
+test("budget: target prices head-band at the head's rate", () => {
+  const r = budget(repo(), "target", unitOf("- [ ] T1 [head-band] a\n- [x] T2 [hands] b\n- [ ] T3 [head-band] check the [hands] work\n"));
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^target \$24\.50$/m); // 21 + 2 * 1.40 + 0.70
+});
+
+// P001-A.CRUCIAL X5 (C1-5, A1-5): share and target read task lines with scripts/task-lines.mjs, as the crucial check does.
+test("budget: share counts only task lines whose tags follow the id", () => {
+  const r = budget(repo({
+    "specs/P001-X/tasks.md": "- [x] T7a [head] a\n- [x] T7b [hands] b\n- [x] note about [head] work\n- [x] T8 see [head]\n- [X] T9 [P] [hands] c\n- [x] T10 [head] [hands] two\n",
+    "plan/cost-ledger.csv": LEDGER_HEAD,
+  }), "share");
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^built tasks: head 1 of 3 \(33%\) OUT$/m);
+});
+test("budget: target reads task lines as the crucial check does", () => {
+  const ok = budget(repo(), "target", unitOf("- [ ] T7a [head] a\n- [ ] T7b [head-band] b\n- [ ] T8 [hands] c\n"));
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.match(ok.stdout, /^target \$24\.50$/m); // 21 + 2 * 1.40 + 0.70
+  for (const [line, why] of [["- [ ] T9 see [head] later\n", /untagged task line: T9$/m], ["- [ ] T7a untagged\n", /untagged task line: T7a$/m], ["- [ ] T5 [head] [hands] x\n", /task line T5 carries 2 builder tags, not one/]]) {
+    const bad = budget(repo(), "target", unitOf(line));
+    assert.equal(bad.status, 2, line);
+    assert.match(bad.stderr, why);
+  }
+});
+test("budget: target without a tasks file stops, and share with none counts nothing", () => {
+  const d = join(tmp(), "P900-X"); put(join(d, "plan.md"), "Slices: 0 ordinary, 0 crucial\n");
+  const r = budget(repo(), "target", d);
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /tasks\.md: ENOENT/);
+  const s = budget(repo({ "plan/cost-ledger.csv": LEDGER_HEAD }), "share");
+  assert.equal(s.status, 0, s.stderr);
+  assert.match(s.stdout, /^built tasks: head 0 of 0 \(0%\) OUT$/m);
+});
+
+// P001-A.CRUCIAL X15 (C2-2): a task line that holds a lone CR, U+2028 or U+2029 is still one task line, so share and target
+// count it (the crucial check fails it); X19: two blanks after the dash make no task line, for either reader.
+test("budget: share and target count a task line that holds a lone CR, U+2028 or U+2029", () => {
+  const lines = "- [x] T1 [hands] a\u2028b\n- [x] T2 [hands] c\rd\n- [x] T3 [head] e\u2029f\n-  [x] T4 [head] two blanks\n";
+  const s = budget(repo({ "specs/P001-X/tasks.md": lines, "plan/cost-ledger.csv": LEDGER_HEAD }), "share");
+  assert.equal(s.status, 0, s.stderr);
+  assert.match(s.stdout, /^built tasks: head 1 of 3 \(33%\) OUT$/m);
+  const t = budget(repo(), "target", unitOf(lines));
+  assert.equal(t.status, 0, t.stderr);
+  assert.match(t.stdout, /^target \$23\.80$/m); // 21 + 2 * 0.70 + 1.40
+  const bad = budget(repo(), "target", unitOf("- [ ] T5 untagged\u2028[head] later\n"));
+  assert.equal(bad.status, 2);
+  assert.match(bad.stderr, /untagged task line: T5$/m);
+});
+
+// P001-A.CRUCIAL X17 (C2-4): without node on PATH, target and share stop with exit 2 and a message, not a traceback.
+test("budget: without node on PATH, target and share stop with exit 2", () => {
+  const python = spawnSync("python3", ["-c", "import sys; print(sys.executable)"], { encoding: "utf8" }).stdout.trim();
+  const run = (root, ...a) => spawnSync(python, ["scripts/budget.py", ...a], { encoding: "utf8", env: { PATH: tmp(), BUDGET_ROOT: root } });
+  for (const r of [run(repo(), "target", unitOf("- [ ] T1 [head] a\n")), run(repo({ "specs/P001-X/tasks.md": "- [x] T1 [head] a\n", "plan/cost-ledger.csv": LEDGER_HEAD }), "share")]) {
+    assert.equal(r.status, 2);
+    assert.equal(r.stderr, "budget.py: node is not on PATH, and scripts/task-lines.mjs needs it to read the task lines\n");
+  }
+});

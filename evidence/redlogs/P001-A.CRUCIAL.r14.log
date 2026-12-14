@@ -1,0 +1,159 @@
+✔ crucial: a bad list line fails the check (111.640146ms)
+✔ crucial: exact, folder and pattern entries match as written (134.540111ms)
+✔ crucial: a/**/b matches a/b and a/x/y/b, and apps/** matches below apps (105.659153ms)
+✔ crucial: CRLF entries match and unmatched entries warn (197.787953ms)
+✔ crucial: a missing list fails the check (63.347071ms)
+✔ crucial: commits the anchor reaches are not judged (109.172327ms)
+✔ crucial: a hands commit on a branch forked before the anchor fails (112.010771ms)
+✔ crucial: a list added on a side branch does not move the anchor (105.70903ms)
+✔ crucial: the list in force at the parent is used (122.506376ms)
+✔ crucial: a hands commit to a crucial path fails (102.796603ms)
+✔ crucial: the failure names the commit, the path and the entry (109.284665ms)
+✔ crucial: all failures are reported (110.255924ms)
+✔ crucial: a head commit to a crucial path passes (200.607899ms)
+✔ crucial: a hands commit to an ordinary path passes (107.90586ms)
+✔ crucial: a hands delete of a crucial path fails (103.547229ms)
+✔ crucial: a hands rename out of a crucial path fails (105.593679ms)
+✔ crucial: a hands change to the list itself fails (108.605738ms)
+✔ crucial: trailers in any letter case, Sonnet or Haiku, are hands (111.542157ms)
+✔ crucial: a hands merge of tribe that brings crucial changes passes (120.126941ms)
+✔ crucial: a hands merge that keeps an old crucial file fails (275.94355ms)
+✔ crucial: a hands merge that changes a crucial file neither side changed fails (289.396596ms)
+✔ crucial: a hands merge with two merge bases fails on a crucial path that differs from any parent (138.729965ms)
+✔ crucial: an untagged new task line fails (109.109925ms)
+✔ crucial: a task line with two builder tags fails (109.854104ms)
+✔ crucial: an old untagged task line is exempt (124.827266ms)
+✔ crucial: an old untagged line fails once its box is ticked (112.720999ms)
+✔ crucial: an untagged line from a branch forked before the anchor fails (120.927797ms)
+✔ crucial: an uncommitted edit of the anchor, the list or a tasks file changes nothing (143.162888ms)
+✔ crucial: a sparse checkout without plan/ and specs/ changes nothing (135.212207ms)
+✔ crucial: a CRLF working tree and a clean filter change nothing (127.48429ms)
+✔ crucial: a list, anchor or tasks path that is not a file fails, naming it (424.311269ms)
+✔ crucial: a [head] task naming an unlisted path fails, except under evidence/ and specs/ (125.973285ms)
+✔ crucial: a [hands] task naming a crucial path fails (180.048503ms)
+✔ crucial: a builder line with no path fails (137.390279ms)
+✔ crucial: a path outside backticks fails (134.109037ms)
+✔ crucial: a backticked command is not a path (139.879019ms)
+✔ crucial: user diff settings do not hide a path (170.43253ms)
+✔ crucial: repo settings and replace refs do not hide a change (198.498285ms)
+✔ crucial: a graft file does not hide a commit (251.998325ms)
+✔ crucial: a shallow clone that holds the anchor's history passes, and one that does not fails, naming the fetch (824.788456ms)
+✔ crucial: the anchor's list judges a commit whose first parent holds none (170.407826ms)
+✔ crucial: a folder at the list's path in a parent holds no list, so the anchor's applies (152.226007ms)
+✔ crucial: a hands merge where both sides changed a crucial file differently fails (175.494287ms)
+✔ crucial: a hands octopus merge is judged against the base of all its parents (378.06123ms)
+✔ crucial: a CRLF task line is judged (108.947778ms)
+✔ crucial: a git error stops the check (83.576494ms)
+✔ crucial: any command but check is refused (139.912868ms)
+✔ crucial: tags are case-sensitive, and a word with more than tags ends them (111.741774ms)
+✔ crucial: the caller's GIT_ variables reach neither a merge nor the shallow check (307.781738ms)
+✔ crucial: blame.ignoreRevsFile does not give a changed line to an older commit (115.745643ms)
+✔ crucial: a pre-anchor hands branch that merges main and then changes a crucial file fails, on the branch and after main fast-forwards to it (251.254019ms)
+✔ crucial: a rebase that rewrites the anchor fails, naming the anchor (167.143057ms)
+✔ crucial: an anchor id that names a tree or a file, not a commit, fails (180.737806ms)
+✔ crucial: a missing or malformed anchor file fails the check (818.40482ms)
+✔ crucial: a hands commit that adds or changes the list fails (120.56197ms)
+✔ crucial: a hands merge keeps a path main newly listed only as main changed it (133.738035ms)
+✔ crucial: a hands merge is judged against every parent's list (286.859609ms)
+✔ crucial: a hands merge's own change to the list fails (121.836071ms)
+✔ crucial: a hands merge with no merge base fails on every crucial path (252.480571ms)
+✔ crucial: a hands octopus merge that drops a third parent's crucial change fails (142.633236ms)
+✔ crucial: a hands merge that adds a crucial file neither parent has fails (151.271151ms)
+✔ crucial: a/**/ matches every path below a (143.415655ms)
+✔ crucial: a folder entry matches the bare path, as a symlink would be (121.820068ms)
+✔ crucial: a final ** matches its folder written with a slash (124.925649ms)
+✔ crucial: * matches zero characters (118.787822ms)
+✔ crucial: list entries are normalized, and one that leaves the repository is refused (117.901956ms)
+✔ crucial: task-line paths are normalized before matching (124.272875ms)
+✔ crucial: the evidence and specs exemption needs the slash (124.876527ms)
+✔ crucial: a tab inside backticks is not a path (132.711465ms)
+✔ crucial: a comment after an entry, or an indented one, is refused (107.974811ms)
+✔ crucial: task paths are judged against HEAD's list (223.021116ms)
+✔ crucial: a linked worktree of a shallow clone reads the clone's shallow file (173.273413ms)
+✔ crucial: SUITE's T7a to T7e task lines pass (299.758191ms)
+✔ crucial: a hands commit that changes the anchor file fails (136.706195ms)
+✔ crucial: an absolute path on a task line leaves the repository (169.573019ms)
+✔ crucial: task-lines.mjs refuses no file, and a file it cannot read (93.451845ms)
+✔ crucial: a pinned pre-D-208 branch is not judged, but a later change to its task line is (398.781863ms)
+✔ crucial: a pin that is malformed or names no commit fails, naming its line; one git does not have is skipped (1220.559577ms)
+✔ crucial: a hands commit that adds a pin fails, though the pin hides the commit before it (273.148212ms)
+✔ crucial: a commit whose message is not UTF-8 fails, and its trailer is read from its bytes (286.389518ms)
+✔ crucial: a hands merge keeps a listed path only as a parent that lists it has it (526.81853ms)
+✔ crucial: entries match in any letter case (153.723207ms)
+✔ crucial: a name that an entry matches is a path, though no file has it (158.729329ms)
+✔ crucial: a tasks file moved into place after the anchor is judged whole (133.397359ms)
+✔ crucial: a tasks-file line with a lone CR, U+2028 or U+2029 fails (118.177277ms)
+✔ crucial: T7A has no tags, a tab separates tags, and two blanks after the dash make no task line (130.354854ms)
+✔ crucial: a tab before a # in an entry is refused like a blank (122.010716ms)
+✔ crucial: with two merge bases, a hands merge that keeps a crucial file one parent deleted fails (151.348731ms)
+✔ crucial: a trailer with a tab inside, none after the colon, or a line after it is the hands' (154.538099ms)
+✔ crucial: a path that holds a slash only before it is normalized is a path (168.590406ms)
+✔ crucial: a hands octopus merge is judged by its third parent's list (175.417945ms)
+✔ crucial: GIT_COMMON_DIR, GIT_INDEX_FILE and the caller's other GIT_ variables do not reach the check's git (188.066791ms)
+✔ crucial: a tasks path with a LF shifts no cat-file answer, and the commit that adds it fails (173.730377ms)
+✔ crucial: a commit that adds or renames to a path holding a LF or CR fails, naming it as git quotes it (195.971021ms)
+✔ crucial: a judged root commit that adds a LF path fails, as does the merge that brings it in (122.142119ms)
+✔ crucial: a merge that brings in a LF path from a pinned branch fails, whichever parent comes first (305.682363ms)
+✔ crucial: a hands merge that keeps a mode change made before main listed the path fails on X25 (181.010807ms)
+✔ crucial: a pin on the anchor's line fails, naming its line, and is not applied (175.820306ms)
+✔ crucial: a tasks-file line with VT, FF, FS, GS, RS or U+0085 fails, as Python's splitlines() breaks there (165.853472ms)
+✔ crucial: a repository with no commit fails with a message (53.307441ms)
+✔ crucial: two pins in one file are both applied (282.364738ms)
+✔ crucial: a tasks file older than a side branch's fork is not created by the branch or its merge (136.87357ms)
+✔ crucial: a name staged but not committed is no path (249.017934ms)
+✔ crucial: a hands commit on a pinned branch that a head merge brings into main is judged against main's list (157.050468ms)
+✔ crucial: a hands branch forked from an older list fails when a head merge brings it in, whichever parent comes first (280.964015ms)
+✔ crucial: a head merge of a hands branch that touches only ordinary paths passes, and listing them later changes nothing (287.321705ms)
+✔ crucial: a hands merge that a head merge brings in is judged against the list where it enters (172.263048ms)
+✔ crucial: a hands merge with no merge base that a head merge brings in fails on the paths listed where it enters (165.116413ms)
+✔ crucial: a bad line in the list where a hands commit enters fails it (148.475397ms)
+✔ crucial: entries match under Unicode case folding (132.011223ms)
+✔ crucial: a specs entry that is not a folder fails, naming it (269.645039ms)
+✔ crucial: old lines that a hands merge moves into an old tasks file by a rename are judged (151.189342ms)
+✖ crucial: a line's origin path holds in a blame group that does not repeat it (164.514886ms)
+✔ crucial: lines a rename before the anchor brought into a tasks file stay exempt (121.361913ms)
+✔ crucial: an old file moved where a folder stood at a tasks path before the anchor is judged (137.046035ms)
+✔ crucial: a path with #L or several :<n> groups after it is matched without them (120.860238ms)
+✔ crucial: a tasks file a judged commit adds where its parent has a folder is created (121.06607ms)
+✔ crucial: a commit that changes a LF path it did not add passes (111.342064ms)
+✔ crucial: a failure quotes ESC and DEL in a path as git does (131.398941ms)
+ℹ tests 119
+ℹ suites 0
+ℹ pass 118
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22364.340763
+
+✖ failing tests:
+
+test at scripts/test/crucial.test.mjs:1414:1
+✖ crucial: a line's origin path holds in a blame group that does not repeat it (164.514886ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'specs/new/tasks.md:1: carries 0 builder tags, not one',
+      'specs/new/tasks.md:2: carries 0 builder tags, not one',
+  -   'specs/new/tasks.md:4: carries 0 builder tags, not one',
+  -   'specs/new/tasks.md:5: carries 0 builder tags, not one',
+  -   'specs/new/tasks.md:6: carries 0 builder tags, not one',
+  -   'specs/new/tasks.md:7: carries 0 builder tags, not one'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:74:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:1428:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'specs/new/tasks.md:1: carries 0 builder tags, not one', 'specs/new/tasks.md:2: carries 0 builder tags, not one' ],
+    expected: [ 'specs/new/tasks.md:1: carries 0 builder tags, not one', 'specs/new/tasks.md:2: carries 0 builder tags, not one', 'specs/new/tasks.md:4: carries 0 builder tags, not one', 'specs/new/tasks.md:5: carries 0 builder tags, not one', 'specs/new/tasks.md:6: carries 0 builder tags, not one', 'specs/new/tasks.md:7: carries 0 builder tags, not one' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

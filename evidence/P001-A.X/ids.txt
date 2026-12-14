@@ -1,0 +1,162 @@
+Made at 2eb37866c8163618a9e4e0c58ab94149b0dd86b1
+$ # one bash shell runs every $ line in order, from the checkout's root, with LC_ALL=C; line 1 is git rev-parse HEAD
+$ # owner prints an id's plan/progress.csv line (with its number) or "missing: <id>"; entry prints a D-n's heading in plan/02-decision-register.md, or a C-n's row in plan/conflicts.md cut to its first two cells, with its number, or "missing: <id>"
+$ owner() { awk -F, -v i="$1" '$1==i{print "plan/progress.csv:" FNR ":" $0; f=1; exit} END{if(!f) print "missing: " i}' plan/progress.csv; }
+$ entry() { case $1 in D-*) awk -v i="$1" 'index($0, "## " i " ")==1{print "plan/02-decision-register.md:" FNR ":" $0; f=1; exit} END{if(!f) print "missing: " i}' plan/02-decision-register.md ;; C-*) awk -F'|' -v i="$1" '$2==" " i " "{print "plan/conflicts.md:" FNR ":|" $2 "|" $3 "|"; f=1; exit} END{if(!f) print "missing: " i}' plan/conflicts.md ;; esac; }
+$ # X3. The X1 sources: the rows and sections of C to W in reports/P001-A.md (COST has neither), the review.md of C to W and COST, the tasks.md of the pockets that have one, and the HANDOFF.md open follow-ups line
+$ src() { awk '/^## /{k=($0 ~ /^## P001-A\.([C-W]|COST) /)} k || /^\| [C-W] \|/' reports/P001-A.md; cat evidence/P001-A.{C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,COST}/review.md specs/P001-A.{C,D,E,F,I,N,O,P,Q,R,S,V,W}/tasks.md; grep '^- Open follow-ups' HANDOFF.md; }
+$ ids() { src | grep -o -h -E 'P0[0-9]{2}-[AB]\.[A-Z0-9]+|\b[DC]-[0-9]+\b' | sort -u; }
+$ src | wc -l
+1947
+$ ids | wc -l
+107
+$ for i in $(ids); do case $i in P*) owner "$i" ;; *) entry "$i" ;; esac; done
+plan/conflicts.md:25:| C-011 | The books' media workers, tusd and Sharp vs CLAUDE.md section 3 |
+plan/conflicts.md:28:| C-014 | The guide's per-feature artifacts vs CLAUDE.md's records |
+plan/conflicts.md:33:| C-019 | Books set G (TRY_02_Engineering_Focused_V3 p. 951) and the guide (phases/P001.md:61-62, P017.md:31) vs CLAUDE.md:263 and Mux's SDK |
+plan/conflicts.md:140:| C-126 | Guide P001.md:35, V-20 (GUIDE.md:706) and the first build's D-132 (GUIDE.md:563-567) vs D-201 |
+missing: C-128
+missing: D-132
+plan/02-decision-register.md:39:## D-157 · The build platform is a Claude Code cloud container (P001-A.A facts)
+plan/02-decision-register.md:52:## D-158 · Maven Central through Google's mirror, with checksum verification
+plan/02-decision-register.md:75:## D-161 · Android SDK through the Android CLI, pinned and checked, metrics off
+plan/02-decision-register.md:97:## D-162 · The Android toolchain (versions)
+plan/02-decision-register.md:129:## D-163 · The tests-first gate, from P001-A on
+plan/02-decision-register.md:199:## D-167 · The done-check depends on the pocket's kind, and the script computes the kind
+plan/02-decision-register.md:214:## D-168 · The full-suite proof compares test names, without verify-steps or compare-steps
+plan/02-decision-register.md:250:## D-170 · evidence/ holds outputs only
+plan/02-decision-register.md:286:## D-172 · An independent review per unit, with a carve-out
+plan/02-decision-register.md:303:## D-173 · One planted-defect runner
+plan/02-decision-register.md:334:## D-175 · One scanner, pointed at this build's files
+plan/02-decision-register.md:376:## D-177 · Records: one report line per pocket, one session note, no BLOCKERS.md
+plan/02-decision-register.md:442:## D-181 · One server process; the outbox only for remote calls
+plan/02-decision-register.md:502:## D-184 · Contracts and packages
+plan/02-decision-register.md:542:## D-186 · Suppliers: one file per capability
+plan/02-decision-register.md:578:## D-188 · No extra self-run services or trackers
+plan/02-decision-register.md:620:## D-190 · DigitalOcean: one API, one migration job, one database, one static site
+plan/02-decision-register.md:639:## D-191 · P001-A.PROG version 4: what it builds now, and what waits for its first user
+plan/02-decision-register.md:658:## D-192 · On pause, the deep-read maps are committed (amends D-178)
+plan/02-decision-register.md:686:## D-194 · Target load: 1 million concurrent users (the owner, 9 Dec 2026)
+plan/02-decision-register.md:703:## D-195 · P001-A pockets C to Z re-aimed
+plan/02-decision-register.md:733:## D-196 · Sign-in: a mobile number and a PIN the user sets, forgot PIN, codes by SMS (supersedes D-185)
+plan/02-decision-register.md:773:## D-197 · A finding shown wrong is answered "refuted", with its proof (amends D-172)
+plan/02-decision-register.md:786:## D-198 · The owner's rules of 9 Dec evening: saved skills, lean context and specs, the world's best against YouTube, Instagram and OnlyFans; measures against forgetting
+plan/02-decision-register.md:891:## D-201 · PostgreSQL 18 for the session, CI and DigitalOcean
+plan/02-decision-register.md:916:## D-202 · The cost plan: the best platform for the fewest credits (plan/03-cost-plan.md)
+plan/02-decision-register.md:971:## D-206 · CLAUDE.md becomes the always-on core; the old text is docs/CLAUDE-DETAIL.md with the same line numbers (GODS-PLAN.md Rule 45, Annex B)
+plan/02-decision-register.md:997:## D-208 · How crucial work is found, split and kept with Opus 5.5 (the owner's order of 10 Dec)
+plan/02-decision-register.md:1019:## D-210 · The Sonnet trial of the kind "tool script" did not pass; tool scripts stay with Opus 5.5 (Rule 33)
+plan/02-decision-register.md:1058:## D-213 · Smart expense: the cheapest path that still proves quality; reviews stop when they run dry (amends Rule 70's fixed count; Rules 21, 22, 44)
+plan/02-decision-register.md:1073:## D-214 · The owner's article of 11 Dec ("Opus plans, a cheaper model types") weighed against God's Plan: nothing in D-208 changes, and its band is judged on the finished build; no advisor mode, no Haiku; the hands boundary guards against accident and drift, not a hostile agent (Rules 21, 22, 32, 33, 70; D-208, D-211, D-213)
+plan/02-decision-register.md:1130:## D-219 · P001-A.B version 3 is cut to what has a user now: the full-suite XML, `names` and `comm` move to P001-A.S4, and the full-suite clause of check 3 waits for a pocket that needs it (amends D-168 and D-191)
+plan/02-decision-register.md:1148:## D-220 · The template parts to remove, each once its replacement is proven (the Lightness list of plan/repo-map.md; D-178)
+plan/02-decision-register.md:1169:## D-221 · Resource budget: the session's Avail and its memory cgroup's limit are the budget; no per-consumer budget; each later place's size is read by the pocket that first uses it (P001-A.C)
+plan/02-decision-register.md:1184:## D-222 · Retired notes are reviewed in two passes (amends D-195)
+plan/02-decision-register.md:1196:## D-223 · PostgreSQL 18 here: one shared cluster in the main checkout's root, reached through git's common dir, with a lock and a reach check (P001-A.E)
+plan/02-decision-register.md:1211:## D-224 · The Sonnet trial of the kind "documented read with quote" did not pass at its first job; documented reads stay with Opus 5.5 (Rule 33)
+plan/02-decision-register.md:1227:## D-225 · Images and files: DigitalOcean Spaces in BLR1, two buckets; private images by short presigned reads from the origin, public ones as server-made copies through the Spaces CDN; Cloudflare R2 with edge tokens is the way out (P001-A.N; D-186, D-188)
+plan/02-decision-register.md:1258:## D-226 · Checking scaled to risk, a cap on every pocket, one unit per phase, and plans 04 and 05 as the builder and cost plan (owner, 12 Dec; the independent judge; amends Rules 21 and 22, D-213 and D-224)
+plan/02-decision-register.md:1365:## D-227 · Payments: Play Billing in the app for digital purchases, Razorpay for physical goods and unrecorded live 1:1 calls; the test double's design
+plan/02-decision-register.md:1379:## D-228 · Live rooms: access is cut by removal with a revocation time, never by expiry; tokens we mint last at most 10 minutes
+plan/02-decision-register.md:1397:## D-229 · Wiring: how the session and App Platform reach, start, migrate, recover and undo the API (P001-A.V)
+plan/progress.csv:3:P001-A.B,Map the Emergent template,done,dc4fdb878ff9d7ea7933e4e63bacf2ce8a336e75
+plan/progress.csv:4:P001-A.C,Resource budget,done,feb755e3c8929aed978a9698e6245d19599e6bdd
+plan/progress.csv:31:P001-A.COST,Cost per unit at API list prices: scripts/cost-report.py and plan/cost-ledger.csv (D-202),done,32dbe3087a5a3323c06d6dbfd34cce90e688befc
+plan/progress.csv:5:P001-A.D,PostgreSQL install spike,done,666fba62322b659a6738a142ed145b05a27fd443
+plan/progress.csv:6:P001-A.E,PostgreSQL survives a restart,done,c22e564c8a8cf7f35e3ffb4704b24d08408885bc
+plan/progress.csv:7:P001-A.F,NestJS spike,done,4b087cc9385033c439a544cd080d3797c4f7f3ad
+plan/progress.csv:8:P001-A.G,Worker spike,done,32f95608be379544b840227267c639952f429a82
+plan/progress.csv:32:P001-A.GP,"God's Plan tools: budget and band, packs, summaries and card checks, the mutation runner, the gate (D-204)",todo,
+plan/progress.csv:9:P001-A.H,Preview routing,done,32f95608be379544b840227267c639952f429a82
+plan/progress.csv:10:P001-A.I,Expo spike,done,c537434aa456979f9feffb6aa59e96d7752c7da1
+plan/progress.csv:11:P001-A.J,App calls the API,done,32f95608be379544b840227267c639952f429a82
+plan/progress.csv:12:P001-A.K,Media edge spike,done,32f95608be379544b840227267c639952f429a82
+plan/progress.csv:13:P001-A.L,FFmpeg spike,done,32f95608be379544b840227267c639952f429a82
+plan/progress.csv:14:P001-A.M,Signed playback spike,done,708e5f06d4395a4729f4523ff6b7dd8b9efc4aec
+plan/progress.csv:15:P001-A.N,Emergent Object Storage as a private origin,done,8281900622054a67f01394624d040a3980013265
+plan/progress.csv:16:P001-A.O,LiveKit feasibility,done,63e8ddaa331f04e543edc51667e3ac1345ba1779
+plan/progress.csv:17:P001-A.P,Payment sandbox feasibility,done,b544b1cef94507191d166501af9fa45efefb9843
+plan/progress.csv:29:P001-A.PROG,"Progress ledger and scripts/progress.py with the anti-hallucination checks (owner's rule, 8 Dec)",done,4302493a452f3afacac8838dbb19e297c2383d6b
+plan/progress.csv:18:P001-A.Q,Identity issuer feasibility,done,062924b745b1e8e738d0ee4e9b8a721dce435868
+plan/progress.csv:19:P001-A.R,Supabase,done,1881d0ed4eafef17e826b42c3dbf8d6bf1f7188e
+plan/progress.csv:20:P001-A.S,Android build path,done,01c06d86b8a87b6143849e8c6a46bf29eb8f5fb3
+missing: P001-A.SUITE
+plan/progress.csv:21:P001-A.T,Baseline numbers,done,708e5f06d4395a4729f4523ff6b7dd8b9efc4aec
+plan/progress.csv:22:P001-A.U,Findings report,done,32f95608be379544b840227267c639952f429a82
+plan/progress.csv:23:P001-A.V,Wiring ADR,done,6a4c793c4d809a7410ca4f6946ab3f43af82ae00
+plan/progress.csv:24:P001-A.W,Delete the spike code,done,d755e2e5ab85129922aff15e9ff86a8a65a6469a
+plan/progress.csv:25:P001-A.X,Decision register,todo,
+plan/progress.csv:41:P002-A.E,RED→GREEN: the health endpoint,todo,
+plan/progress.csv:42:P002-A.F,RED→GREEN: /api/openapi.json,todo,
+plan/progress.csv:45:P002-A.I,RED→GREEN: the generated typed client,todo,
+plan/progress.csv:48:P002-A.L,RED→GREEN: the worker skeleton,todo,
+plan/progress.csv:51:P002-A.O,Security headers,todo,
+plan/progress.csv:53:P002-A.Q,Preview wiring per the P001 ADR,todo,
+plan/progress.csv:54:P002-A.R,Shim fallback,todo,
+plan/progress.csv:57:P002-A.U,CI-style run on a fresh clone,todo,
+plan/progress.csv:61:P002-A.Y,The tester,todo,
+plan/progress.csv:70:P003-A.D,"Up, down, up harness",todo,
+plan/progress.csv:85:P003-A.S,pg_stat_statements on,todo,
+plan/progress.csv:87:P003-A.U,Disposable database per test file,todo,
+plan/progress.csv:88:P003-A.V,Backup and restore smoke,todo,
+plan/progress.csv:104:P004-A.H,outbox_events table,todo,
+plan/progress.csv:106:P004-A.J,Worker claim,todo,
+plan/progress.csv:107:P004-A.K,Re-read hook,todo,
+plan/progress.csv:108:P004-A.L,At-least-once,todo,
+plan/progress.csv:147:P005-A.U,Secrets scanner,todo,
+plan/progress.csv:158:P006-A.1B,Fresh Expo app,todo,
+plan/progress.csv:171:P006-A.1O,Typed API client,todo,
+missing: P007-A.OTP
+plan/progress.csv:228:P007-A.P,A02: Outbox effects,todo,
+missing: P007-A.PIN
+plan/progress.csv:332:P010-A.2D,A06: Contracts first,todo,
+plan/progress.csv:420:P013-A.B,B04: Build or adopt,todo,
+plan/progress.csv:430:P013-A.L,"B04: RED→GREEN, test 5 (Lost connection)",todo,
+plan/progress.csv:510:P016-A.B,B08: Build or adopt,todo,
+plan/progress.csv:539:P017-A.A,B09: Read and restate,todo,
+plan/progress.csv:552:P017-A.N,"B09: RED→GREEN, test 7 (Race)",todo,
+plan/progress.csv:553:P017-A.O,B09: V3 adversarial cases,todo,
+plan/progress.csv:686:P021-A.B,C04: Build or adopt,todo,
+plan/progress.csv:729:P022-A.O,C06: V3 adversarial cases,todo,
+$ ids | while read -r i; do case $i in P*) owner "$i" ;; *) entry "$i" ;; esac; done | grep -c '^missing: '
+5
+$ # X4. C-008's row, then one grep of P001's own outputs (the register from D-196 on), sorted by file and line
+$ entry C-008
+plan/conflicts.md:22:| C-008 | Books A02 and the guide vs the owner (OA-07) and CLAUDE.md section 3 |
+$ X4='issuer|keycloak|pkce|oidc|google sign|age in the token'; { grep -r -n -i -E "$X4" reports HANDOFF.md OWNER-ACTIONS.md plan/progress.csv specs/P001-A.*/ evidence/P001-A.*/review.md; awk '/^## D-196 /{f=1} f{print FILENAME ":" FNR ":" $0}' plan/02-decision-register.md | grep -i -E "$X4"; } | sort -t: -k1,1 -k2,2n
+OWNER-ACTIONS.md:80:- **Your answer, verbatim (8 Dec 2026):** "Login bas mobile number pin banao forget pin. Otp launch se phle lagayenge pipeline bna lena". In English: sign-in is only a mobile number and a PIN that the user sets, with forgot PIN; OTP by SMS goes live before launch, and its pipeline is built now. This replaces D-185 (Google sign-in).
+plan/02-decision-register.md:740:  - Books: A02 assumes one issuer with PKCE (memory/product/TRIBE-BUILD-GUIDE/phases/P007.md:26, :31, :76). "Avoid building a custom credential protocol." (GE p157). "A new owner of an old phone number should gain no automatic right to the previous profile. Hold sensitive changes while a trained reviewer checks available recovery evidence." (CP p58). "Return a uniform 202 response across valid and unknown accounts. Control abuse without exposing whether a user exists." (GE p158), where CE p60 lists "409 REQUEST_OPEN". "A missing value must never default to adult." (CE p65). "Redact codes and credentials from all logs." (CE p58). "The proposed adult pilot stops account creation" (CP p64). "Signing out of all sessions must end access from the original phone." (CP p59).
+plan/02-decision-register.md:753:  - (b) The books' issuer (Keycloak) with phone codes. It is one more service to run (D-190), and the owner's PIN does not fit an issuer login.
+plan/02-decision-register.md:771:- **Undo:** D-185's Google design and the first build's OIDC path are in git. The down migration removes the PIN columns, otp_challenges, the sessions changes and the new recovery_requests columns.
+plan/progress.csv:18:P001-A.Q,Identity issuer feasibility,done,062924b745b1e8e738d0ee4e9b8a721dce435868
+specs/P001-A.CRUCIAL/spec.md:122:    - `scripts/test/gate.test.mjs`, `mutate.test.mjs`, `planted.test.mjs`, `evidence.test.mjs`, `tools.test.mjs`, `summaries.test.mjs`, `suite.test.mjs`, `mobile-lint.test.mjs`, `budget.test.mjs`, `cost-report.test.mjs`, `crucial.test.mjs`, `p001-verify-steps.test.mjs`, `p007-contract.test.mjs` and `p007-issuer.test.mjs`, each under `scripts/test/`;
+specs/P001-A.CRUCIAL/spec.md:131:  - **App code and its tests:** `apps/api/`, `apps/worker/`, `apps/issuer/`, `apps/shim/server.py`, `packages/policy/`, `packages/contracts/`, `packages/validators/`, `db/`.
+specs/P001-A.Q/spec.md:11:The guide's Q spikes a local OIDC issuer double (P001.md:69-71). D-195 re-aims it (register :713): sign-in is a mobile number and
+specs/P001-A.Q/spec.md:12:a PIN, so there is no issuer. Its proof is "argon2id and scrypt time per PIN check here, 10 runs; no issuer; at most 2 hashes in
+specs/P001-A.SUITE/CARD.md:2:**Does:** `make test` runs the harness layer through `scripts/suite.mjs`. It builds what the harness reads, runs `node --test` on `scripts/test/*.test.mjs` and judges node's own events against the known-red list and the expected test names. `scripts/mobile-lint.mjs` follows session keys across files and re-exports, with the TypeScript parser or line by line. Five other harness items are fixed: the legacy commit, the browser fallback, `make scans` alone, the issuer test's .env read, and the build the harness needs.
+specs/P001-A.SUITE/CARD.md:8:- `legacy/tribe-21-final.json` (R4), `scripts/ui-runner.mjs` (R5), `Makefile` (R6), `scripts/test/p007-issuer.test.mjs` (R7), and `package.json` (`test:harness`, F6).
+specs/P001-A.SUITE/CARD.md:16:**Decisions:** D-208 and D-210, D-211. Tags (T34): the reporter, its event reporter, the lint, the known-red list, the issuer test, `Makefile`, `package.json` and the defect lists are `[head]` (CRUCIAL's first list, kind 8); the legacy record and the browser runner are `[head-band]`.
+specs/P001-A.SUITE/defects/suite.json:60:   "find": "const BUILD = [\"packages/fixtures\", \"apps/api\", \"apps/issuer\"];",
+specs/P001-A.SUITE/defects/suite.json:61:   "replace": "const BUILD = [\"apps/api\", \"apps/issuer\"];",
+specs/P001-A.SUITE/plan.md:17:| `scripts/test/p007-issuer.test.mjs` | R7: `mobile/.env` read inside the preview test. |
+specs/P001-A.SUITE/spec.md:6:- **R1 Reporter.** `node scripts/suite.mjs` builds what the harness reads (`tsc -b packages/fixtures apps/api apps/issuer`; with no `node_modules` it exits 2 and says to run `npm ci`), runs `node --test` on `scripts/test/*.test.mjs`, prints the spec output and one JSON line, and judges the run (F1).
+specs/P001-A.SUITE/spec.md:12:- **R7 Issuer file, item 5.** `p007-issuer.test.mjs` reads `mobile/.env` inside the preview test, so each of its tests reports by name.
+specs/P001-A.SUITE/spec.md:19:5. p007-issuer: the load crash hid both tests (R7). The production-refusal test passes after the build; the preview test needs a running preview and the untracked `mobile/.env`. Known red, P007-A02.
+specs/P001-A.SUITE/spec.md:26:- R4: `A legacy/mobile is byte-identical to mobile/ at the tag legacy/tribe-21-final, file for file`. R5: `H/I when Playwright's own browser build is missing, the runner uses the chromium at $PLAYWRIGHT_BROWSERS_PATH/chromium`. R6: `X planted failures: …`. R7: `the issuer double refuses a production build`.
+specs/P001-A.SUITE/spec.md:49:- **Tags (D-208).** The reporter, its event reporter, the lint, the known-red list, the issuer test and their tests are proof scripts on P001-A.CRUCIAL's first list (kind 8), so `[head]` (T34); `legacy/tribe-21-final.json`, `scripts/ui-runner.mjs` and their tests are tool work on no crucial list, `[head-band]` (D-210). `Makefile` and `package.json` are configuration the build reads (kind 11) and the defect lists are the proof system (kind 8): `[head]`. Evidence, spec text, the merge and the tags are `[overview]`. T7 is split into T7a..T7e, one pocket each.
+specs/P001-A.SUITE/spec.md:50:- **Defect lists** (Rule 63, run by `scripts/mutate.mjs`): `specs/P001-A.SUITE/defects/suite.json` (80 defects on `scripts/suite.mjs`, `scripts/suite-events.mjs` and `package.json`) and `specs/P001-A.SUITE/defects/lint.json` (80 on `scripts/mobile-lint.mjs`): every rule from R1 to SN5 and V1 to V4, each branch, and the reviewers' plants on these files in their present form (S-1 to S-3, T2-1 to T2-5, T2-7, G1 to G4, SN1 to SN5). `specs/P001-A.SUITE/defects/rest.json` (5 on `legacy/tribe-21-final.json` and `scripts/ui-runner.mjs`) covers R4 and R5. Two rules are proven by their red logs, not by a list: R6 (`make scans` creates `.run/`) is caught only where `.run/` is absent, and a run in place cannot remove `.run/` without deleting the logs it holds, so its proof is red log `r5`, taken in a checkout without `.run/`; R7 (the issuer test reads `mobile/.env` inside the preview test) breaks by a crash when the file loads, which fails no assertion, so `scripts/mutate.mjs` counts it as a setup error; its proof is the reporter's names check (F2), which reports a file that names no tests. T2-6's browser-folder plant keeps its killing test, r15. Each defect names what it breaks in `covers`. Evidence: `evidence/P001-A.SUITE.mut-suite/mutations.json`, `evidence/P001-A.SUITE.mut-lint/mutations.json`, `evidence/P001-A.SUITE.mut-rest/mutations.json`, all caught.
+specs/P001-A.SUITE/tasks.md:14:- [x] T8 [head] Read `mobile/.env` inside the preview test in `scripts/test/p007-issuer.test.mjs` (R7).
+specs/P001-A.SUITE/tasks.md:51:- [x] T34 [head] Retag under CRUCIAL's first list (kind 8, proof scripts): every line that writes or tests `scripts/suite.mjs`, `scripts/suite-events.mjs`, `scripts/mobile-lint.mjs`, `scripts/test/known-red.json` or `scripts/test/p007-issuer.test.mjs` moves from `[head-band]` to `[head]` (T2, T3, T7a, T7b, T8 to T14, T16, T18 to T20, T22 to T24, T28 to T30). T4, T5, T7c and T7d (`legacy/tribe-21-final.json`, `scripts/ui-runner.mjs` and their tests) are on no crucial list and stay `[head-band]`.
+specs/P001-A.X/plan.md:34:hand-off to a pocket whose title cannot hold the work; a C-008 hit labelled history that still plans an issuer; a new row no
+specs/P001-A.X/spec.md:20:| 2 | `plan/conflicts.md:22` (C-008) | the owner's PIN sign-in replaces the books' issuer; "P001-A.X checks this fix (D-195)" | X4 |
+specs/P001-A.X/spec.md:42:  issuer, Keycloak, PKCE, OIDC, "Google sign" and age in the token. Each hit is history (it names C-008, D-196 or the old plan as
+$ X4='issuer|keycloak|pkce|oidc|google sign|age in the token'; { grep -r -n -i -E "$X4" reports HANDOFF.md OWNER-ACTIONS.md plan/progress.csv specs/P001-A.*/ evidence/P001-A.*/review.md; awk '/^## D-196 /{f=1} f{print FILENAME ":" FNR ":" $0}' plan/02-decision-register.md | grep -i -E "$X4"; } | wc -l
+26
+$ # X5. The guide phases that name an object store, presigned or signed URLs, or buckets
+$ grep -l -i -E 'presign|object stor|bucket|signed url' memory/product/TRIBE-BUILD-GUIDE/phases/P0*.md
+memory/product/TRIBE-BUILD-GUIDE/phases/P001.md
+memory/product/TRIBE-BUILD-GUIDE/phases/P024.md
+memory/product/TRIBE-BUILD-GUIDE/phases/P032.md
+memory/product/TRIBE-BUILD-GUIDE/phases/P062.md
+memory/product/TRIBE-BUILD-GUIDE/phases/P063.md
+memory/product/TRIBE-BUILD-GUIDE/phases/P071.md

@@ -4,7 +4,7 @@ P001-A.B,P001,W0,P001,no,Map the Emergent template,done,done,-,done,done (Opus 5
 P001-A.C,P001,W0,P001,no,Resource budget,done,done,-,done,done (Opus 5.5),-,-,done,0.0,0.0,0.0,Already built; its cost is in the meter.
 P001-A.D,P001,W0,P001,no,PostgreSQL install spike,done,done,-,done,done (Opus 5.5),-,-,done,0.0,0.0,0.0,Already built; its cost is in the meter.
 P001-A.E,P001,W0,P001,no,PostgreSQL survives a restart,done,done,-,done,done (Opus 5.5),-,-,done,0.0,0.0,0.0,Already built; its cost is in the meter.
-P001-A.F,P001,W0,P001,no,NestJS spike,todo,doc or spike,L3,head-band,Opus 5.5 (xhigh),no,Opus 5.5,plan 04,8.0,18.0,18.0,"Left: the measuring run on a quiet machine, review, fold."
+P001-A.F,P001,W0,P001,no,NestJS spike,done,done,-,done,done (Opus 5.5),-,-,done,0.0,0.0,0.0,Already built; its cost is in the meter.
 P001-A.G,P001,W0,P001,no,Worker spike,done,done,-,done,done (Opus 5.5),-,-,done,0.0,0.0,0.0,Already built; its cost is in the meter.
 P001-A.H,P001,W0,P001,no,Preview routing,done,done,-,done,done (Opus 5.5),-,-,done,0.0,0.0,0.0,Already built; its cost is in the meter.
 P001-A.I,P001,W0,P001,no,Expo spike,done,done,-,done,done (Opus 5.5),-,-,done,0.0,0.0,0.0,Already built; its cost is in the meter.
@@ -13,22 +13,22 @@ P001-A.K,P001,W0,P001,no,Media edge spike,done,done,-,done,done (Opus 5.5),-,-,d
 P001-A.L,P001,W0,P001,no,FFmpeg spike,done,done,-,done,done (Opus 5.5),-,-,done,0.0,0.0,0.0,Already built; its cost is in the meter.
 P001-A.M,P001,W0,P001,no,Signed playback spike,done,done,-,done,done (Opus 5.5),-,-,done,0.0,0.0,0.0,Already built; its cost is in the meter.
 P001-A.N,P001,W0,P001,no,Emergent Object Storage as a private origin,done,done,-,done,done (Opus 5.5),-,-,done,0.0,0.0,0.0,Already built; its cost is in the meter.
-P001-A.O,P001,W0,P001,no,LiveKit feasibility,todo,doc or spike,L3,head-band,Opus 5.5 (xhigh),no,Opus 5.5,plan 04,12.0,28.0,28.0,"Left: probe, Go build, runs R2 to R8 on a quiet machine."
-P001-A.P,P001,W0,P001,no,Payment sandbox feasibility,todo,documented read,L3,head-band,Opus 5.5 (xhigh),no,Opus 5.5,plan 04,12.0,25.0,25.0,"Razorpay and Play test modes; the double is designed, not built."
-P001-A.Q,P001,W0,P001,no,Identity issuer feasibility,todo,doc or spike,L3,head-band,Opus 5.5 (xhigh),no,Opus 5.5,plan 04,15.0,30.0,30.0,Re-aimed to number and PIN; D-196 adds two 10-run measurements.
-P001-A.R,P001,W0,P001,no,Supabase,todo,documented read,L3,head-band,Opus 5.5 (xhigh),no,Opus 5.5,plan 04,10.0,22.0,22.0,Re-aimed to the managed PostgreSQL host's facts and limits (D-195).
-P001-A.S,P001,W0,P001,no,Android build path,todo,doc or spike,L3,head-band,Opus 5.5 (xhigh),no,Opus 5.5,plan 04,15.0,35.0,35.0,Throwaway Gradle spike; peak build memory moved here (D-221).
+P001-A.O,P001,W0,P001,no,LiveKit feasibility,done,done,-,done,done (Opus 5.5),-,-,done,0.0,0.0,0.0,Already built; its cost is in the meter.
+P001-A.P,P001,W0,P001,no,Payment sandbox feasibility,done,done,-,done,done (Opus 5.5),-,-,done,0.0,0.0,0.0,Already built; its cost is in the meter.
+P001-A.Q,P001,W0,P001,no,Identity issuer feasibility,done,done,-,done,done (Opus 5.5),-,-,done,0.0,0.0,0.0,Already built; its cost is in the meter.
+P001-A.R,P001,W0,P001,no,Supabase,done,done,-,done,done (Opus 5.5),-,-,done,0.0,0.0,0.0,Already built; its cost is in the meter.
+P001-A.S,P001,W0,P001,no,Android build path,done,done,-,done,done (Opus 5.5),-,-,done,0.0,0.0,0.0,Already built; its cost is in the meter.
 P001-A.T,P001,W0,P001,no,Baseline numbers,done,done,-,done,done (Opus 5.5),-,-,done,0.0,0.0,0.0,Already built; its cost is in the meter.
 P001-A.U,P001,W0,P001,no,Findings report,done,done,-,done,done (Opus 5.5),-,-,done,0.0,0.0,0.0,Already built; its cost is in the meter.
-P001-A.V,P001,W0,P001,no,Wiring ADR,todo,doc or spike,L3,overview,Opus 5.5 (xhigh),no,Opus 5.5,plan 04,8.0,16.0,16.0,Records how a phone reaches the API; no shim (D-190).
-P001-A.W,P001,W0,P001,no,Delete the spike code,todo,mechanical edit,L3,hands,Sonnet 5.5 (xhigh),K2 job 1; Opus fallback,two Opus 5.5,plan 04,4.0,9.0,11.25,Deletes I's spike tree from the head's exact file list.
+P001-A.V,P001,W0,P001,no,Wiring ADR,done,done,-,done,done (Opus 5.5),-,-,done,0.0,0.0,0.0,Already built; its cost is in the meter.
+P001-A.W,P001,W0,P001,no,Delete the spike code,done,done,-,done,done (Opus 5.5),-,-,done,0.0,0.0,0.0,Already built; its cost is in the meter.
 P001-A.X,P001,W0,P001,no,Decision register,todo,doc or spike,L3,overview,Opus 5.5 (xhigh),no,Opus 5.5,plan 04,6.0,14.0,14.0,"The head writes decisions (Rule 29): D-225's owner, ruling G1."
 P001-A.Y,P001,W0,P001,no,Update try/STATUS.md and HANDOFF.md,todo,mechanical edit,L3,hands,Sonnet 5.5 (xhigh),K2 job 2; Opus fallback,two Opus 5.5,plan 04,4.0,9.0,11.25,Edits from exact text the head gives.
 P001-A.Z,P001,W0,P001,no,Close,todo,mechanical edit,L3,hands,Sonnet 5.5 (xhigh),K2 job 3; Opus fallback,two Opus 5.5,plan 04,4.0,9.0,11.25,Close commit; the review checks every claimed number.
 P001-A.S4,P001,W0,P001,no,"Move backend, frontend, mobile and test_reports to legacy/emergent-v1 (CLAUDE.md section 10 step 4)",todo,mechanical edit,L1,head,Opus 5.5 (xhigh),no,"Opus 5.5, both lens pairs",plan 04,14.0,30.0,30.0,"Lint and the gate read its paths (kinds 8, 11; ruled L1 by D-226)."
 P001-A.PROG,P001,W0,P001,no,"Progress ledger and scripts/progress.py with the anti-hallucination checks (owner's rule, 8 Dec)",done,done,-,done,done (Opus 5.5),-,-,done,0.0,0.0,0.0,Already built; its cost is in the meter.
 P001-A.LINT,P001,W0,P001,no,"Lint is the law: one number per concern, one meter, no inline exceptions (D-176, D-200)",todo,tool script,L1,head,Opus 5.5 (xhigh),no,"Opus 5.5, both lens pairs",plan 04,45.0,110.0,110.0,Lint config is crucial (kind 11); D-200 plans three versions.
-P001-A.COST,P001,W0,P001,no,Cost per unit at API list prices: scripts/cost-report.py and plan/cost-ledger.csv (D-202),todo,retire candidate,L3,retire,Opus 5.5 (xhigh),no,Opus 5.5,plan 04,2.0,6.0,6.0,`scripts/cost-report.py` (D-202) and `scripts/budget.py` (GP) meet it.
+P001-A.COST,P001,W0,P001,no,Cost per unit at API list prices: scripts/cost-report.py and plan/cost-ledger.csv (D-202),done,done,-,done,done (Opus 5.5),-,-,done,0.0,0.0,0.0,Already built; its cost is in the meter.
 P001-A.GP,P001,W0,P001,no,"God's Plan tools: budget and band, packs, summaries and card checks, the mutation runner, the gate (D-204)",todo,tool script,L1,head,Opus 5.5 (xhigh),no,"Opus 5.5, both lens pairs",plan 04,20.0,45.0,45.0,"Left: CRUCIAL's defect re-run, T006, T007, merge; G1 to G7."
 P001-B.1,P001,W0,P001,no,Benchmark run,todo,doc or spike,L3,head-band,Opus 5.5 (xhigh),no,Opus 5.5,plan 04,5.0,12.0,12.0,"Re-runs the spikes' numbers, 10 runs each, on the closed base."
 P001-B.2,P001,W0,P001,no,Design gate,todo,mechanical edit,L3,hands,Sonnet 5.5 (xhigh),after K2 passes; else Opus,Opus 5.5,plan 04,1.0,3.0,3.75,"No screen in P001; a short note, never skipped (Rule 8)."
@@ -58,7 +58,7 @@ P002-A.U,P002,W0,P002,yes,CI-style run on a fresh clone,todo,crucial code,L1,hea
 P002-A.V,P002,W0,P002,yes,Speed baseline,todo,doc or spike,L3,head-band,Opus 5.5 (xhigh),no,Opus 5.5,plan 04,6.0,14.0,14.0,p95 of health and one route; no runtime openapi (D-184).
 P002-A.W,P002,W0,P002,yes,Converge,todo,doc or spike,L3,overview,Opus 5.5 (xhigh),no,Opus 5.5,plan 04,3.0,7.0,7.0,The head appends any missing task.
 P002-A.X,P002,W0,P002,yes,Evidence pack,todo,mechanical edit,L3,hands,Sonnet 5.5 (xhigh),after K2 passes; else Opus,Opus 5.5,plan 04,2.0,5.0,6.25,"`scripts/evidence-pack.mjs` output, from exact steps."
-P002-A.Y,P002,W0,P002,yes,The tester,todo,doc or spike,L3,overview,Opus 5.5 (xhigh),no,Opus 5.5,plan 04,6.0,14.0,14.0,The live check needs the first deploy after OA-08 (D-195).
+P002-A.Y,P002,W0,P002,yes,The tester,todo,"doc or spike, then three deletions on production paths",L2,overview,Opus 5.5 (xhigh),no,"Opus 5.5, two reviewers (D-226 L2)",plan 04,9.0,22.0,22.0,The live check needs the first deploy after OA-08 (D-195); then deletes the shim and two scripts (D-229): L3's $6-14 plus a second Opus reviewer and the deletion commit.
 P002-A.Z,P002,W0,P002,yes,Close,todo,mechanical edit,L3,hands,Sonnet 5.5 (xhigh),after K2 passes; else Opus,Opus 5.5,plan 04,2.0,5.0,6.25,Commit and STATUS from exact text.
 P002-B.1,P002,W0,P002,yes,Benchmark run,todo,doc or spike,L3,head-band,Opus 5.5 (xhigh),no,Opus 5.5,plan 04,4.0,10.0,10.0,Reuses A.V's tool on the closed phase.
 P002-B.2,P002,W0,P002,yes,Design gate,todo,mechanical edit,L3,hands,Sonnet 5.5 (xhigh),after K2 passes; else Opus,Opus 5.5,plan 04,1.0,3.0,3.75,No screen; a short note (Rule 8).
@@ -3732,3 +3732,8 @@ P100-B.1,P100,Launch,phase,yes,Benchmark run,todo,mechanical edit,L3,hands,Sonne
 P100-B.2,P100,Launch,phase,yes,Design gate,todo,review,L3,overview,Opus 5.5 (xhigh),no,Opus 5.5,B-2,1.5,4.0,4.0,Judged against GALAXY-GLASS.md.
 P100-B.3,P100,Launch,phase,yes,Independent review,todo,review,L3,overview,Opus 5.5 (xhigh),no,Opus 5.5,B-3C,6.0,14.0,14.0,Both lens pairs over the whole phase.
 P100-B.4,P100,Launch,phase,yes,Device regression,todo,mechanical edit,L3,hands,Sonnet 5.5 (xhigh),after K2 passes; else Opus 5.5,Opus 5.5,B-4,1.0,3.0,4.0,Runs the regression on the device from exact steps.
+P001-A.RIV,P001,W0,P001,no,"Rival metrics: OnlyFans and Classplus columns, creator-economy and class rows (D-198)",done,done,-,done,done (Opus 5.5),-,-,done,0.0,0.0,0.0,Already built; its cost is in the meter.
+P002-A.STORE,P002,W0,P002,yes,"The storage file: two Spaces buckets, presigned reads and writes, the mint counter and its alert (D-225)",todo,crucial code,L1,head,Opus 5.5 (xhigh),no,"Opus 5.5, both lens pairs",plan 04,25.0,55.0,55.0,"D-225's owner: private reads, per-bucket keys, the public copy, the mint counter and its alert (kinds 3, 6, 9)."
+P007-A.OTP,P007,W1,A02,yes,"A02: The code pipeline: otp_challenges, the per-number lock and limits, sends through the outbox, the test sender (D-196)",todo,crucial code,L1,head,Opus 5.5 (xhigh),no,"Opus 5.5, both lens pairs",F-RULE-C,4.0,10.0,10.0,Inside a unit with crucial pockets (Rule 32).
+P007-A.PIN,P007,W1,A02,yes,"A02: The PIN: Argon2id with the pepper, refusals, 5-try locks, change and forgot PIN; the hashing re-run at the instance size (D-196)",todo,crucial code,L1,head,Opus 5.5 (xhigh),no,"Opus 5.5, both lens pairs",F-RULE-C,4.0,10.0,10.0,Inside a unit with crucial pockets (Rule 32).
+P100-A.SMS,P100,Launch,P100,no,"Real SMS and the Play review login: the supplier's sender, DLT template ids, REVIEW_PHONE and REVIEW_CODE (D-196)",todo,crucial code,L1,head,Opus 5.5 (xhigh),no,"Opus 5.5, both lens pairs",L-SMS,4.0,10.0,10.0,"Sends sign-in codes through the supplier (kinds 2, 9; D-196)."

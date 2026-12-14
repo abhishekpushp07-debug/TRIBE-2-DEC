@@ -1,0 +1,19 @@
+{
+ "pocket": "P001-A.CRUCIAL.r5",
+ "recorded_at": "2026-12-10T20:50:05.647Z",
+ "head": "b3494290185b50b261e4f2d2996c99ab59261a99",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/crucial.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec scripts/test/crucial.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/crucial.mjs",
+   "at_base": null,
+   "at_record": "1d5e157cf9162dcc5590a47cf9b27c9a258b9965"
+  }
+ ],
+ "log": "P001-A.CRUCIAL.r5.log"
+}

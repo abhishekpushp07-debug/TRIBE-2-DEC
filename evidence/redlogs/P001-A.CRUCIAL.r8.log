@@ -1,0 +1,186 @@
+✔ cost-report: a model with no price stops the report (316.753941ms)
+✔ cost-report: --since takes a time (195.372056ms)
+✔ cost-report: a unit:job description names the unit and the job (39.47855ms)
+✔ budget: log appends one row per unit, model and job (247.058604ms)
+✔ budget: a typical ordinary unit is $52 (65.282776ms)
+✔ budget: a typical crucial unit is $80 (67.978454ms)
+✔ budget: an untagged task line is refused (53.256169ms)
+✔ budget: caps match the plan's table (88.922266ms)
+✔ budget: the forecast scales remaining targets by the measured ratio (187.495602ms)
+✔ budget: share counts checked head and hands tasks (47.384974ms)
+✔ budget: log keeps cents (90.862767ms)
+✔ budget: one crucial slice adds the fix-diff reviews (43.292908ms)
+✔ budget: caps prints wave 9 (92.675398ms)
+✔ budget: a forecast of exactly $10,000 exits 0 (117.93894ms)
+✔ budget: share band edges (102.448189ms)
+✔ budget: a done unit without ledger rows stays out of the ratio (163.737535ms)
+✔ budget: W0-tools spend reduces what is left (216.750384ms)
+✔ budget: two logs at once append one row (213.655236ms)
+✔ budget: the same window from another folder is logged (503.162918ms)
+✔ budget: a failed report logs nothing (97.553773ms)
+✔ cost-report: an unknown unit id is unassigned (140.694914ms)
+✔ cost-report: each current model has its exact price (277.716173ms)
+✔ cost-report: a bare date is midnight in India (433.78519ms)
+✔ budget: target and share read the same tag (111.951855ms)
+✔ budget: a lowercase x is done (143.593325ms)
+✔ budget: a time without a zone is UTC in a logged window (282.154339ms)
+✔ cost-report: the current Haiku's higher price covers 1-hour writes (49.615036ms)
+✔ budget: share skips overview lines and counts head-band as head (71.496677ms)
+✔ budget: target skips overview lines (59.085931ms)
+✔ budget: target prices head-band at the head's rate (51.891461ms)
+✖ budget: share counts only task lines whose tags follow the id (52.410637ms)
+✖ budget: target reads task lines as the crucial check does (126.229553ms)
+✔ crucial: a bad list line fails the check (169.346632ms)
+✔ crucial: exact, folder and pattern entries match as written (150.979241ms)
+✔ crucial: a/**/b matches a/b and a/x/y/b, and apps/** matches below apps (170.201176ms)
+✔ crucial: CRLF entries match and unmatched entries warn (277.159984ms)
+✔ crucial: a missing list fails the check (95.915684ms)
+✔ crucial: commits the anchor reaches are not judged (120.132822ms)
+✔ crucial: a hands commit on a branch forked before the anchor fails (126.242028ms)
+✔ crucial: a list added on a side branch does not move the anchor (105.4436ms)
+✔ crucial: the list in force at the parent is used (132.763601ms)
+✔ crucial: a hands commit to a crucial path fails (136.423841ms)
+✔ crucial: the failure names the commit, the path and the entry (119.168438ms)
+✔ crucial: all failures are reported (147.521746ms)
+✔ crucial: a head commit to a crucial path passes (241.143245ms)
+✔ crucial: a hands commit to an ordinary path passes (120.456573ms)
+✔ crucial: a hands delete of a crucial path fails (149.438809ms)
+✔ crucial: a hands rename out of a crucial path fails (156.677743ms)
+✔ crucial: a hands change to the list itself fails (130.024945ms)
+✔ crucial: trailers in any letter case, Sonnet or Haiku, are hands (131.555799ms)
+✔ crucial: a hands merge of tribe that brings crucial changes passes (138.41383ms)
+✔ crucial: a hands merge that keeps an old crucial file fails (282.67114ms)
+✔ crucial: a hands merge that changes a crucial file neither side changed fails (348.932999ms)
+✔ crucial: a hands merge with two merge bases fails on a crucial path that differs from any parent (156.994975ms)
+✔ crucial: an untagged new task line fails (125.823639ms)
+✔ crucial: a task line with two builder tags fails (146.15521ms)
+✔ crucial: an old untagged task line is exempt (129.436831ms)
+✔ crucial: an old untagged line fails once its box is ticked (181.810112ms)
+✔ crucial: an untagged line from a branch forked before the anchor fails (164.191561ms)
+✔ crucial: an uncommitted untagged task line fails (141.37073ms)
+✔ crucial: a [head] task naming an unlisted path fails, except under evidence/ and specs/ (151.997423ms)
+✔ crucial: a [hands] task naming a crucial path fails (147.33367ms)
+✔ crucial: a builder line with no path fails (126.418941ms)
+✔ crucial: a path outside backticks fails (114.454188ms)
+✔ crucial: a backticked command is not a path (120.274913ms)
+✔ crucial: user diff settings do not hide a path (155.511151ms)
+✔ crucial: repo settings and replace refs do not hide a change (203.466571ms)
+✔ crucial: a graft file does not hide a commit (250.894796ms)
+✔ crucial: a shallow clone that holds the anchor's history passes, and one that does not fails, naming the fetch (683.210907ms)
+✔ crucial: the anchor's list judges a commit whose first parent holds none (123.977183ms)
+✔ crucial: a hands merge where both sides changed a crucial file differently fails (146.395416ms)
+✔ crucial: a hands octopus merge is judged against the base of all its parents (324.841459ms)
+✔ crucial: a CRLF task line is judged (127.359484ms)
+✔ crucial: a git error stops the check (100.988447ms)
+✔ crucial: any command but check is refused (199.289712ms)
+✔ crucial: tags are case-sensitive, and a word with more than tags ends them (127.48941ms)
+✔ crucial: the caller's GIT_ variables reach neither a merge nor the shallow check (376.053065ms)
+✔ crucial: blame.ignoreRevsFile does not give a changed line to an older commit (134.234243ms)
+✔ crucial: a pre-anchor hands branch that merges main and then changes a crucial file fails, on the branch and after main fast-forwards to it (367.582981ms)
+✔ crucial: a rebase that rewrites the anchor fails, naming the anchor (195.090668ms)
+✔ crucial: a missing or malformed anchor file fails the check (711.751697ms)
+✔ crucial: a hands commit that adds or changes the list fails (154.118225ms)
+✔ crucial: a hands merge keeps a path main newly listed only as main changed it (156.619255ms)
+✔ crucial: a hands merge is judged against every parent's list (362.518063ms)
+✔ crucial: a hands merge's own change to the list fails (139.621182ms)
+✔ crucial: a hands merge with no merge base fails on every crucial path (251.617363ms)
+✔ crucial: a hands octopus merge that drops a third parent's crucial change fails (196.940714ms)
+✔ crucial: a hands merge that adds a crucial file neither parent has fails (148.332013ms)
+✔ crucial: a/**/ matches every path below a (136.1051ms)
+✔ crucial: a folder entry matches the bare path, as a symlink would be (129.852059ms)
+✔ crucial: a final ** matches its folder written with a slash (122.228995ms)
+✔ crucial: * matches zero characters (111.591672ms)
+✔ crucial: list entries are normalized, and one that leaves the repository is refused (135.118008ms)
+✔ crucial: task-line paths are normalized before matching (118.393957ms)
+✔ crucial: the evidence and specs exemption needs the slash (113.325813ms)
+✔ crucial: a tab inside backticks is not a path (116.906626ms)
+✔ crucial: a comment after an entry, or an indented one, is refused (103.392928ms)
+✔ crucial: task paths are judged against the working-tree list (109.62188ms)
+✔ crucial: a linked worktree of a shallow clone reads the clone's shallow file (174.81828ms)
+✖ crucial: SUITE's T7a to T7e task lines pass (112.864401ms)
+ℹ tests 100
+ℹ suites 0
+ℹ pass 97
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12485.171009
+
+✖ failing tests:
+
+test at scripts/test/budget.test.mjs:455:1
+✖ budget: share counts only task lines whose tags follow the id (52.410637ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^built tasks: head 1 of 3 \(33%\) OUT$/m. Input:
+  
+  'built tasks: head 4 of 6 (67%) OUT\n' +
+    'builder tokens: head 0 of 0 (0%) OUT\n' +
+    'dollars: \n'
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/budget.test.mjs:461:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'built tasks: head 4 of 6 (67%) OUT\nbuilder tokens: head 0 of 0 (0%) OUT\ndollars: \n',
+    expected: /^built tasks: head 1 of 3 \(33%\) OUT$/m,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/test/budget.test.mjs:463:1
+✖ budget: target reads task lines as the crucial check does (126.229553ms)
+  AssertionError [ERR_ASSERTION]: - [ ] T9 see [head] later
+  
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/budget.test.mjs:469:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:795:1
+✖ crucial: SUITE's T7a to T7e task lines pass (112.864401ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'specs/P001-A.SUITE/tasks.md:2: carries 0 builder tags, not one',
+  +   'specs/P001-A.SUITE/tasks.md:3: carries 0 builder tags, not one',
+  +   'specs/P001-A.SUITE/tasks.md:4: carries 0 builder tags, not one',
+  +   'specs/P001-A.SUITE/tasks.md:5: carries 0 builder tags, not one',
+  +   'specs/P001-A.SUITE/tasks.md:6: carries 0 builder tags, not one'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:805:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'specs/P001-A.SUITE/tasks.md:2: carries 0 builder tags, not one', 'specs/P001-A.SUITE/tasks.md:3: carries 0 builder tags, not one', 'specs/P001-A.SUITE/tasks.md:4: carries 0 builder tags, not one', 'specs/P001-A.SUITE/tasks.md:5: carries 0 builder tags, not one', 'specs/P001-A.SUITE/tasks.md:6: carries 0 builder tags, not one' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

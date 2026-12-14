@@ -1,0 +1,37 @@
+{
+ "pocket": "P001-A.CRUCIAL.r8",
+ "recorded_at": "2026-12-10T20:56:54.024Z",
+ "head": "b3494290185b50b261e4f2d2996c99ab59261a99",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/crucial.mjs",
+  " M scripts/test/budget.test.mjs",
+  " M scripts/test/crucial.test.mjs",
+  "?? evidence/redlogs/P001-A.CRUCIAL.r5.json",
+  "?? evidence/redlogs/P001-A.CRUCIAL.r5.log",
+  "?? evidence/redlogs/P001-A.CRUCIAL.r6.json",
+  "?? evidence/redlogs/P001-A.CRUCIAL.r6.log",
+  "?? evidence/redlogs/P001-A.CRUCIAL.r7.json",
+  "?? evidence/redlogs/P001-A.CRUCIAL.r7.log"
+ ],
+ "command": "node --test --test-reporter=spec scripts/test/crucial.test.mjs scripts/test/budget.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/crucial.mjs",
+   "at_base": null,
+   "at_record": "393d377e33b7fe7d58025e9e581c6a4f74f926ed"
+  },
+  {
+   "path": "scripts/budget.py",
+   "at_base": null,
+   "at_record": "0e812754c72628b9eb0e004676073bc25374ec92"
+  },
+  {
+   "path": "scripts/task-lines.mjs",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P001-A.CRUCIAL.r8.log"
+}
