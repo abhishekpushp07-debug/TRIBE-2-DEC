@@ -1,10 +1,10 @@
 # GOD'S PLAN
 
-**The one rulebook for building Tribe · 100 rules · version 4 · 13 Dec 2026**
+**The one rulebook for building Tribe · 100 rules · version 5 · 14 Dec 2026**
 
-*Version 3 (11 Dec): the app is dark only (D-218, Rules 7 and 92). Version 4 (13 Dec): Rules 21 and 22 amended by D-226 (caps from `plan/05-builders-all.md`, a cap on every pocket, a budget stop).*
+*Version 3 (11 Dec): the app is dark only (D-218, Rules 7 and 92). Version 4 (13 Dec): Rules 21 and 22 amended by D-226 (caps from `plan/05-builders-all.md`, a cap on every pocket, a budget stop). Version 5 (14 Dec): D-230, the owner's order of 13 Dec (a hard limit of $17,000 and the date 4 Jan 2027), written under Rules 19, 20, 21, 25 and 96 and in the Hinglish summary's promise; the PDF rebuilt.*
 
-**What this is.** Every rule for building Tribe, in one place. The owner's own rules come first (Rules 1 to 18), and nothing below them may weaken them. The other rules say how to build the best platform for at most $10,000 of model usage, with no drop in quality. Decision D-204 puts this plan in force.
+**What this is.** Every rule for building Tribe, in one place. The owner's own rules come first (Rules 1 to 18), and nothing below them may weaken them. The other rules say how to build the best platform within $17,000 of model usage, a hard limit (D-230; the first promise was $10,000), with no drop in quality. Decision D-204 puts this plan in force.
 
 **How to use it.** Every session reads this file first. The owner can hold any session to it by rule number.
 
@@ -83,7 +83,7 @@
 
 ---
 
-## Part B · The budget: $10,000 for the whole build (Rules 19 to 28)
+## Part B · The budget: $17,000 for the whole build (Rules 19 to 28; D-230)
 
 **Rule 19 · The whole build costs at most $10,000.** *(Owner, the night of 9 Dec 2026)* The count starts on 10 Dec 2026; what was spent before is not counted. The meter is model usage at API list prices, for the orchestrator and every subagent, computed by `scripts/cost-report.py` from the session logs. Suppliers' monthly bills are running costs, not build cost; each is written in `OWNER-ACTIONS.md` before the owner signs up.
 
@@ -91,7 +91,11 @@
 
 **Rule 20 · The budget never buys a quality cut.** When the budget collides with a test, check, review or reviewer count that these rules require, the method changes: a smaller pack, fewer turns, better batching, a new tool. If no method fits, quality is kept, the overrun is recorded, and the owner is told the number in the next report.
 
+*Amended on 13 Dec by D-230 (the owner's order).* No overrun is allowed: the method changes first, then the order, as Rule 19's note says.
+
 **Rule 21 · Each wave has a cap.** The caps below add up to $8,922, and $1,078 is held in reserve (Rule 25). Each cap is a count: the wave's units from the roadmap, at the typical targets of Rule 22 ($52 for an ordinary unit, $80 for a unit with crucial pockets, $70 for the wave's gate). Which units have crucial pockets is a first reading of the roadmap's feature names, kept in `plan/crucial-units.csv` (57 of 118) [inferred]. Code re-computes the caps from the units' own plans and from measured costs, once after wave 0 and once after wave 1. The $10,000 total does not move, and the reserve is never moved into a cap. If the re-computed caps pass $8,922, Rule 24 applies before the next wave starts.
+
+*Amended on 13 Dec by D-230.* Ordinary work may spend $15,300, not $8,922, and the reserve is $1,700, not $1,078 (Rule 19's note).
 
 *Amended on 13 Dec by D-226.* Each wave's cap is now its practical sum in `plan/05-builders-all.md` (the "Wave wise" sheet of `plan/05-builders-all.xlsx`), written by `plan/tools/builders-plan.py`. Its bands are corrected from `plan/cost-ledger.csv` after wave 0 and after wave 1. The table below is the first reading of 10 Dec, kept for the record. When a wave passes its cap, no new unit in it starts until three things are done: the reason is recorded, the method is changed where it can be (Rule 20), and the owner has the new minimum, practical and maximum. Ordinary work stops at $8,922 of spend since 10 Dec. The $1,078 above it stays Rule 25's reserve. Before a unit whose cap would cross $8,922, the head stops and reports to the owner.
 
@@ -144,6 +148,8 @@ Two numbers here are measured: a capped Opus review of one document on a pack us
 **Rule 24 · A forecast after every unit.** Code computes it: the amount spent so far, plus every remaining unit at its target, scaled by how measured costs have compared with targets so far. Every report prints it. If it passes $10,000, the method levers come first (Rules 26, 42 to 48 and 57), then the order of work (Rule 28), and the owner is told the forecast and its cause in the next report.
 
 **Rule 25 · The reserve is for defects only.** The $1,078 reserve pays for escapes, benchmark gaps and rework that these rules require. Every use is a ledger line with its reason. It never pays for a method that wandered.
+
+*Amended on 13 Dec by D-230.* The reserve is $1,700.
 
 **Rule 26 · Waste is never paid for.** Never: a second agent repeating what one did; a re-run to get a different answer; a review round that hunts minor wording; a document about a document; reading a source that has a current summary; an agent waiting on a long command; an experiment that no decision needs.
 
@@ -345,6 +351,8 @@ The unit at a glance:
 **Rule 95 · Something to see.** Every pocket that changes a screen saves its screenshots. Every phase ends with an installable demo build. `PREVIEW.md` links the newest of both.
 
 **Rule 96 · Money and truth in every report.** Each report gives the unit's cost and the total spent against $10,000. Losses, blockers and overruns are stated plainly, with their cause.
+
+*Amended on 13 Dec by D-230.* The total is reported against $17,000.
 
 ---
 
