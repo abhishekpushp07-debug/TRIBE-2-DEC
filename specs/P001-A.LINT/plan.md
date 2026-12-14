@@ -253,3 +253,10 @@ width). One line per change:
 - `specs/P001-A.LINT/defects/1a.json`: 46 defects join, one per fix, 96 in all; the command runs the four files with
   `--test-concurrency=4` (was 1), so one run of 98 is about 3 hours, not 5. The run: 96 planted, 96 caught, 0 survived, no
   timeout (`evidence/P001-A.LINT.mut-1a/`).
+
+## Decorators (14 Dec)
+
+Test (L3, `scripts/test/lint/scope.test.mjs`): "an own .ts with legacy method and parameter decorators passes tsc
+(experimentalDecorators, P002-A.E Q1)". Red log: `evidence/redlogs/P001-A.LINT.r13`, TS1241 and TS1206 from tsc.
+Run: the defect `tsc-no-experimental-decorators` joins `defects/1a.json` (97 in all); the fix adds only that option.
+The full 1a run that covers this defect is pending; it runs once, after the T010 fix round (head ruling, 14 Dec). Until then the gate fails only on mut-1a's evidence.

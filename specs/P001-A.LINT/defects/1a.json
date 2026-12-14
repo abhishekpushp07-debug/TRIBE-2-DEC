@@ -686,6 +686,13 @@
    "find": "|(^|/)package\\.json$'",
    "replace": "'",
    "covers": "T009 L8E-1, R4: skip.sh writes no line for a failing package.json"
+  },
+  {
+   "id": "tsc-no-experimental-decorators",
+   "file": "scripts/lint/tsconfig.json",
+   "find": "    \"experimentalDecorators\": true,\n",
+   "replace": "",
+   "covers": "P002-A.E Q1, R3: tsc loses experimentalDecorators, so a legacy method or parameter decorator fails (TS1241, TS1206)"
   }
  ]
 }
