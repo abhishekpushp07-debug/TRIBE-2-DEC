@@ -200,9 +200,10 @@ test("no OWN, OWN_TS_JS, OWN_PY, OWN_SH or SHELL on the command line, and no OWN
   const make = ["-s", "-f", "lint.mk", "lint", `BASE=${base}`];
   /** @param {string} v */
   const set = (v) => run("make", [...make, v], { cwd: dir });
-  // Each run must fail with the tool's own line for the file its list would lose: ESLint's, Ruff's F401, ShellCheck's SC2086.
+  // Each run must fail with the tool's own line for the file its list would lose: ESLint's, Ruff's F401 (by code or name),
+  // ShellCheck's SC2086.
   const ts = /scripts\/zz\/bad\.ts:\d+:\d+ complexity:/,
-    ruffs = /scripts\/zz\/bad\.py:3:\d+: F401/,
+    ruffs = /scripts\/zz\/bad\.py:3:\d+: (F401|unused-import)/,
     sc = /scripts\/zz\/bad\.sh:2:\d+: .*SC2086/;
   /** @type {Record<string, [import("./lint-run.mjs").Run, RegExp]>} */
   const runs = {
