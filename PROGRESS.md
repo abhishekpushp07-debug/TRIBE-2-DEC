@@ -2,8 +2,18 @@
 
 The newest update is first. Every percent here is the output of `python3 scripts/progress.py update`, pasted unchanged (CLAUDE.md, the owner's progress rule). Ledger: `plan/progress.csv`.
 
+## 2026-12-14 10:31 IST
+<!-- progress {"at":"2026-12-14T10:31+05:30","bp":72,"total":3738,"done":["P001-A.A","P001-A.B","P001-A.C","P001-A.D","P001-A.E","P001-A.F","P001-A.G","P001-A.H","P001-A.I","P001-A.J","P001-A.K","P001-A.L","P001-A.M","P001-A.N","P001-A.O","P001-A.P","P001-A.Q","P001-A.R","P001-A.S","P001-A.T","P001-A.U","P001-A.V","P001-A.W","P001-A.X","P001-A.PROG","P001-A.COST","P001-A.RIV"]} -->
+```text
+PROGRESS 0.72%  (27 / 3,738 pockets)   scripts/progress.py at 10:31 IST
+Pichhle 3 ghante 0 min (07:31 IST se): +0.00% (0 pockets)
+Abhi chal raha: P001-A.LINT 1a fix round 3 (the narrow check's 5 majors: one restored options rule, the pass side of each new rule pinned, NestJS stubs and -1 returns; every rule now tested on both sides, so the next check only confirms closure)
+Atka hua: none
+Jaanch: 3 random done pockets dobara test kiye: 3/3 pass
+Agla: LINT 1a run, a closure-only check, merge 1a; then S4 (brief ready), LINT 1b and P002-A.E's build
+```
+
 ## 2026-12-14 07:31 IST
-<!-- progress {"at":"2026-12-14T07:31+05:30","bp":72,"total":3738,"done":["P001-A.A","P001-A.B","P001-A.C","P001-A.D","P001-A.E","P001-A.F","P001-A.G","P001-A.H","P001-A.I","P001-A.J","P001-A.K","P001-A.L","P001-A.M","P001-A.N","P001-A.O","P001-A.P","P001-A.Q","P001-A.R","P001-A.S","P001-A.T","P001-A.U","P001-A.V","P001-A.W","P001-A.X","P001-A.PROG","P001-A.COST","P001-A.RIV"]} -->
 ```text
 PROGRESS 0.72%  (27 / 3,738 pockets)   scripts/progress.py at 07:31 IST
 Pichhle 3 ghante 0 min (04:31 IST se): +0.00% (0 pockets)
