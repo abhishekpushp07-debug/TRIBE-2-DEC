@@ -3,7 +3,7 @@
  "test": [
   "node",
   "--test",
-  "--test-concurrency=1",
+  "--test-concurrency=4",
   "--test-reporter=spec",
   "scripts/test/lint/numbers.test.mjs",
   "scripts/test/lint/escapes.test.mjs",
@@ -46,8 +46,8 @@
   {
    "id": "marker-accepts-d-number",
    "file": "scripts/lint/budget.sh",
-   "find": "done < <(grep -n -E \"$marker\" \"$f\")",
-   "replace": "done < <(grep -n -E \"$marker\" \"$f\" | grep -v -E 'D-[0-9]+')",
+   "find": "done < <(grep -n -i -E \"$marker\" \"$f\")",
+   "replace": "done < <(grep -n -i -E \"$marker\" \"$f\" | grep -v -E 'D-[0-9]+')",
    "covers": "K18, R2: the marker grep accepts a marker that names a D-number (the draft's budget.sh)"
   },
   {
@@ -172,8 +172,8 @@
   {
    "id": "max-dependencies-9",
    "file": "scripts/lint/eslint.config.mjs",
-   "find": "\"import-x/max-dependencies\": [\"error\", { max: 8,",
-   "replace": "\"import-x/max-dependencies\": [\"error\", { max: 9,",
+   "find": "\"import-x/max-dependencies\": [\"error\", { max: 8 }]",
+   "replace": "\"import-x/max-dependencies\": [\"error\", { max: 9 }]",
    "covers": "R1: import-x/max-dependencies 8 becomes 9"
   },
   {
@@ -364,6 +364,328 @@
    "find": "--diff-filter=A $(BASE) --",
    "replace": "--diff-filter=A HEAD --",
    "covers": "R4 (choice 6): new files are counted since HEAD, not BASE, so a committed .mjs passes"
+  },
+  {
+   "id": "ls-files-failure-ignored",
+   "file": "lint.mk",
+   "find": "$(if $(filter 0,$(.SHELLSTATUS)),,",
+   "replace": "$(if ok,,",
+   "covers": "T009 L8C-1, R3: a failing git ls-files empties the own list and make lint passes"
+  },
+  {
+   "id": "base-not-verified",
+   "file": "lint.mk",
+   "find": ">/dev/null || { rc=1; echo \"BASE",
+   "replace": ">/dev/null || { echo \"BASE",
+   "covers": "T009 L8C-20: a BASE git cannot resolve is named but passes"
+  },
+  {
+   "id": "base-falls-back-to-head",
+   "file": "lint.mk",
+   "find": "BASE ?= $(shell git merge-base HEAD tribe 2>/dev/null)",
+   "replace": "BASE ?= $(shell git merge-base HEAD tribe 2>/dev/null || echo HEAD)",
+   "covers": "T009 L8C-20: with no tribe branch BASE falls back to HEAD and the new-JS rule sees nothing"
+  },
+  {
+   "id": "added-js-renames",
+   "file": "lint.mk",
+   "find": " --no-renames",
+   "replace": "",
+   "covers": "T009 L8E-10, R4: a .mjs moved into own code counts as a rename, not as added"
+  },
+  {
+   "id": "own-list-overridable",
+   "file": "lint.mk",
+   "find": "override OWN := ",
+   "replace": "OWN := ",
+   "covers": "T009 L8E-21: make lint OWN= (or MAKEFLAGS=OWN=) empties the own list"
+  },
+  {
+   "id": "shell-shebang-not-listed",
+   "file": "lint.mk",
+   "find": "!/\\.[^\\/]*$$/ { if ((getline line < $$0) > 0 && line ~ /^#!.*[\\/ ](ba)?sh([ \\t]|$$)/) print; close($$0) }",
+   "replace": "",
+   "covers": "T009 L8E-7: an own file with no extension and a sh or bash shebang is not linted"
+  },
+  {
+   "id": "bash-not-listed",
+   "file": "lint.mk",
+   "find": "|sh|bash)$$",
+   "replace": "|sh)$$",
+   "covers": "T009 L8E-7: an own .bash file is not linted"
+  },
+  {
+   "id": "banned-type-passes",
+   "file": "lint.mk",
+   "find": "for f in $(OWN_BANNED); do rc=1;",
+   "replace": "for f in $(OWN_BANNED); do",
+   "covers": "T009 L8E-7, choice 6: a file type choice 6 does not allow is named but passes"
+  },
+  {
+   "id": "banned-mts-allowed",
+   "file": "lint.mk",
+   "find": "$(filter %.mts %.cts",
+   "replace": "$(filter %.cts",
+   "covers": "T009 L8E-1, choice 6: an own .mts passes as a type choice 6 allows"
+  },
+  {
+   "id": "package-type-unchecked",
+   "file": "lint.mk",
+   "find": "for f in $(OWN_PKG); do",
+   "replace": "for f in ; do",
+   "covers": "T009 L8E-1: an own package.json without \"type\": \"module\" is not checked"
+  },
+  {
+   "id": "package-type-passes",
+   "file": "lint.mk",
+   "find": "\"$$f\" || { rc=1; echo \"$$f: no",
+   "replace": "\"$$f\" || { echo \"$$f: no",
+   "covers": "T009 L8E-1: an own package.json without \"type\": \"module\" is named but passes"
+  },
+  {
+   "id": "ruff-no-ignore-noqa",
+   "file": "lint.mk",
+   "find": " --ignore-noqa",
+   "replace": "",
+   "covers": "T009 L8C-12, L8E-12: ruff honours a noqa the marker grep missed"
+  },
+  {
+   "id": "prettier-reads-editorconfig",
+   "file": "lint.mk",
+   "find": "--no-editorconfig ",
+   "replace": "",
+   "covers": "T009 L8C-9, L8E-14, R2: prettier reads a stray .editorconfig"
+  },
+  {
+   "id": "shellcheck-no-rcfile",
+   "file": "lint.mk",
+   "find": " --rcfile $(L)/shellcheckrc",
+   "replace": "",
+   "covers": "T009 L8C-7, R2: ShellCheck runs without its rc file (a stray .shellcheckrc counts, the optional checks go)"
+  },
+  {
+   "id": "shellcheck-step-dropped",
+   "file": "lint.mk",
+   "find": "\t  $(VENV)/shellcheck --rcfile $(L)/shellcheckrc -f gcc $(OWN_SH) || rc=1; \\\n",
+   "replace": "",
+   "covers": "T009 L8C-7, R1: the ShellCheck step is gone"
+  },
+  {
+   "id": "jscpd-no-config",
+   "file": "lint.mk",
+   "find": "$(BIN)/jscpd -c $(L)/jscpd.json",
+   "replace": "$(BIN)/jscpd",
+   "covers": "T009 L8C-8, R2: jscpd runs on its defaults (exit code 0 on a clone)"
+  },
+  {
+   "id": "ruff-from-path",
+   "file": "lint.mk",
+   "find": "$(VENV)/ruff check",
+   "replace": "ruff check",
+   "covers": "T009 L8C-6, R3: ruff check runs from PATH"
+  },
+  {
+   "id": "mypy-from-path",
+   "file": "lint.mk",
+   "find": "$(VENV)/mypy --config-file",
+   "replace": "mypy --config-file",
+   "covers": "T009 L8C-6, R3: mypy runs from PATH"
+  },
+  {
+   "id": "mjs-not-linted",
+   "file": "lint.mk",
+   "find": "$(filter %.ts %.js %.mjs,$(OWN))",
+   "replace": "$(filter %.ts %.js,$(OWN))",
+   "covers": "T009 L8C-10, R3: own .mjs files leave the ESLint, tsc and prettier list"
+  },
+  {
+   "id": "marker-loses-yapf",
+   "file": "scripts/lint/budget.sh",
+   "find": "|[y]apf:[[:space:]]*(disable|enable)",
+   "replace": "",
+   "covers": "T009 L8C-3, L8E-5, choice 14: the marker grep loses yapf: disable"
+  },
+  {
+   "id": "marker-shellcheck-keyed-missed",
+   "file": "scripts/lint/budget.sh",
+   "find": "shellcheck[[:space:]].*[d]isable",
+   "replace": "shellcheck[[:space:]]+[d]isable",
+   "covers": "T009 L8C-2, L8E-6, choice 14: a ShellCheck directive with a key before disable= passes the grep"
+  },
+  {
+   "id": "marker-case-sensitive",
+   "file": "scripts/lint/budget.sh",
+   "find": "grep -n -i -E \"$marker\"",
+   "replace": "grep -n -E \"$marker\"",
+   "covers": "T009 L8C-12, L8E-12, choice 14: the marker grep heeds letter case (NoQA passes)"
+  },
+  {
+   "id": "marker-word-first",
+   "file": "scripts/lint/budget.sh",
+   "find": ".*($words)\"",
+   "replace": "[[:space:]]*($words)\"",
+   "covers": "T009 L8E-12, choice 14: the marker grep wants the directive first in its comment (flake8: noqa passes)"
+  },
+  {
+   "id": "shell-width-skips-bash",
+   "file": "scripts/lint/budget.sh",
+   "find": "*.sh | *.bash | \"${name%%.*}\")",
+   "replace": "*.sh)",
+   "covers": "T009 L8E-7, choice 3: an own .bash or shebang shell file escapes the width"
+  },
+  {
+   "id": "skip-context-call-missed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "  `${TEST_CALL} > :function CallExpression[callee.property.name=${prop}], ` +\n",
+   "replace": "",
+   "covers": "T009 L8C-4, L8E-2, choice 17: t.skip() and t.todo() in a test's callback pass"
+  },
+  {
+   "id": "skip-subtest-option-missed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "  `${TEST_CALL} > ObjectExpression > Property[key.name=${prop}], ` +",
+   "replace": "  `CallExpression[callee.name=${TEST}] > ObjectExpression > Property[key.name=${prop}], ` +",
+   "covers": "T009 L8C-4, choice 17: a subtest's skip option passes"
+  },
+  {
+   "id": "skip-held-options-missed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "[source.value='node:test']",
+   "replace": "[source.value='node:none']",
+   "covers": "T009 L8E-2, choice 17: test options held in a variable pass"
+  },
+  {
+   "id": "skip-loses-expectfailure",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "call(\"/^(skip|todo|expectFailure)$/\")",
+   "replace": "call(\"/^(skip|todo)$/\")",
+   "covers": "T009 L8E-16, choice 17: expectFailure leaves the skip selector"
+  },
+  {
+   "id": "stub-call-missed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "ThrowStatement > :matches(NewExpression, CallExpression)[callee.name='Error']",
+   "replace": "ThrowStatement > NewExpression[callee.name='Error']",
+   "covers": "T009 L8E-3, choice 17: throw Error(\"not implemented\") passes"
+  },
+  {
+   "id": "stub-template-missed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "TemplateElement[value.raw=/not implemented/i]",
+   "replace": "TemplateElement[value.raw=/^never$/]",
+   "covers": "T009 L8E-3, choice 17: a stub's message in a template string passes"
+  },
+  {
+   "id": "stub-fix-text-changed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "\"write the implementation now\"",
+   "replace": "\"remove the stub\"",
+   "covers": "T009 L8C-13, choice 17: the stub text loses D-200's words"
+  },
+  {
+   "id": "catch-empty-literal-missed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "ArrayExpression[elements.length=0], ObjectExpression[properties.length=0], Literal[value=''], \" +\n  \"Literal[raw='null']",
+   "replace": "Literal[raw='null']",
+   "covers": "T009 L8E-4: catch returning [], {} or \"\" passes"
+  },
+  {
+   "id": "catch-arrow-literal-missed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "CallExpression[callee.property.name='catch'] > ArrowFunctionExpression",
+   "replace": "CallExpression[callee.property.name='never'] > ArrowFunctionExpression",
+   "covers": "T009 L8E-4: .catch(() => \"\") passes"
+  },
+  {
+   "id": "sync-import-missed",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "ImportSpecifier[imported.name=/Sync$/]",
+   "replace": "ImportSpecifier[imported.name=/^never$/]",
+   "covers": "T009 L8E-22, M9: an aliased *Sync import passes in apps/api/src"
+  },
+  {
+   "id": "no-await-in-loop-off",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "rules: { \"no-await-in-loop\": \"error\",",
+   "replace": "rules: { \"no-await-in-loop\": \"off\",",
+   "covers": "T009 L8C-14, L8E-15, M9: no-await-in-loop is off in apps/api/src"
+  },
+  {
+   "id": "module-let-ban-dropped",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "VariableDeclaration[kind=/^(let|var)$/]",
+   "replace": "VariableDeclaration[kind=/^(var)$/]",
+   "covers": "T009 L8C-14, L8E-15, M9: a module-level let passes in apps/api/src"
+  },
+  {
+   "id": "cognitive-complexity-on",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "      complexity: [\"error\", { max: 8, variant: \"modified\" }],\n",
+   "replace": "      complexity: [\"error\", { max: 8, variant: \"modified\" }],\n      \"sonarjs/cognitive-complexity\": \"error\",\n",
+   "covers": "T009 L8C-17, L8E-19, choice 2: sonarjs/cognitive-complexity comes back on at its default"
+  },
+  {
+   "id": "template-options-replaced",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "\"@typescript-eslint/restrict-template-expressions\": [\n        \"error\",\n        {\n          allowAny: false,\n          allowBoolean: false,\n          allowNever: false,\n          allowNullish: false,\n          allowNumber: true,\n          allowRegExp: false,\n        },\n      ],",
+   "replace": "\"@typescript-eslint/restrict-template-expressions\": [\"error\", { allowNumber: true }],",
+   "covers": "T009 L8E-17, choice 1: the override drops the preset's options (nullish and boolean pass in a template)"
+  },
+  {
+   "id": "max-dependencies-ignores-types",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "\"import-x/max-dependencies\": [\"error\", { max: 8 }],",
+   "replace": "\"import-x/max-dependencies\": [\"error\", { max: 8, ignoreTypeImports: true }],",
+   "covers": "T009 L8C-16, choice 2: max-dependencies stops counting type imports"
+  },
+  {
+   "id": "config-pattern-exempt",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "files: [\"scripts/lint/eslint.config.mjs\", \"scripts/lint/agent-format.ts\"],",
+   "replace": "files: [\"**/eslint.config.mjs\", \"**/*.config.{js,mjs,ts}\", \"scripts/lint/agent-format.ts\"],",
+   "covers": "T009 L8E-23: any *.config.* file keeps a default export"
+  },
+  {
+   "id": "jsdoc-cast-one-line-only",
+   "file": "scripts/lint/plugin.ts",
+   "find": "/^\\*.*?@type\\s*\\{\\s*(?!const\\s*\\})(.+?)\\s*\\}/su",
+   "replace": "/^\\*\\s*@type\\s*\\{\\s*(?!const\\s*\\})(.+?)\\s*\\}\\s*$/su",
+   "covers": "T009 L8E-9, choice 6: a described or multi-line JSDoc cast passes"
+  },
+  {
+   "id": "banned-api-dropped",
+   "file": "scripts/lint/ruff.toml",
+   "find": "\"PGH\", \"TID251\"]",
+   "replace": "\"PGH\"]",
+   "covers": "T009 L8E-8: typing.cast and typing.no_type_check pass"
+  },
+  {
+   "id": "mypy-not-strict",
+   "file": "scripts/lint/mypy.ini",
+   "find": "strict = True",
+   "replace": "strict = False",
+   "covers": "T009 L8C-5, L8E-11, R1: mypy is not strict"
+  },
+  {
+   "id": "tsc-no-checkjs",
+   "file": "scripts/lint/tsconfig.json",
+   "find": "\"checkJs\": true",
+   "replace": "\"checkJs\": false",
+   "covers": "T009 L8C-11, L8E-13, R3: tsc stops checking own JS"
+  },
+  {
+   "id": "skip-plan-folder-line",
+   "file": "scripts/lint/skip.sh",
+   "find": "grep -v -E '^(scripts|apps|packages|db|plan)/'",
+   "replace": "grep -v -E '^(scripts|apps|packages|db)/'",
+   "covers": "T009 L8C-21: skip.sh writes a plan/ folder line, hiding plan/'s files"
+  },
+  {
+   "id": "skip-package-json-unlisted",
+   "file": "scripts/lint/skip.sh",
+   "find": "|(^|/)package\\.json$'",
+   "replace": "'",
+   "covers": "T009 L8E-1, R4: skip.sh writes no line for a failing package.json"
   }
  ]
 }

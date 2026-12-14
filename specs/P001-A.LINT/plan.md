@@ -190,9 +190,8 @@ by hand (`evidence/redlogs/P001-A.LINT.r1` to `.r7`), then joined the list:
   `scripts/zz`, `scripts/zz/*.ts` and `zz/` hide nothing (r7).
 
 Named, not planted:
-- `sonarjs/cognitive-complexity` back on (a gap, accepted): at its default, 15, it fires on no planted case (measured), and no
-  case is known that reaches 15 while passing complexity 8 and max-depth 3. `max-statements` and PLR0911 stand for "a dropped
-  rule comes back on".
+- `sonarjs/cognitive-complexity` back on: the reviewers' case reaches 19 inside complexity 8 and depth 3, so T009 plants it
+  (`cognitive-complexity-on`, below). `max-statements` and PLR0911 also stand for "a dropped rule comes back on".
 - PLR0912 and PLR0917 back on (a gap, accepted): no planted Python case reaches their defaults (12 branches, 5 positional
   arguments); 1c's `rules.md` gives each rule's planted case.
 - "the preflight passes a missing or unpinned tool": 1a has no preflight (R5, 1b). A missing tool fails where it is called,
@@ -207,3 +206,50 @@ For 1b/1c, left out of this list:
   under a listed folder passing; the register tie ignoring `lint.mk` or `package.json`; the switch check missing
   `continue-on-error`.
 - 1c: `make size` counting raw lines; `#lizard forgive` honoured by lizard.
+
+## 1a fix pass (T009)
+
+The answers to T008's findings, as the head ruled (`evidence/P001-A.LINT/review.md`). Tests first: red logs
+`evidence/redlogs/P001-A.LINT.r8` to `.r11` (one per test file, the untested defences planted by hand) and `.r12` (L3's shell
+width). One line per change:
+- `lint.mk`: the own list stops make when `git ls-files` fails (`.SHELLSTATUS`), naming the failure and its fix (L8C-1).
+- `lint.mk`: BASE is `git merge-base HEAD tribe` with no fallback to HEAD, and the recipe fails a BASE git cannot resolve
+  (L8C-20).
+- `lint.mk`: the added-JS list runs with `--no-renames`, so a `.mjs` moved into own code counts as added (L8E-10).
+- `lint.mk`: `override` on `L`, `BIN`, `VENV`, `OWN` and every list made from it; only BASE is settable (L8E-21).
+- `lint.mk`: an own `.bash` file, or one with no dot in its name and a sh or bash shebang, joins `OWN_SH` (L8E-7).
+- `lint.mk`: an own `.mts`, `.cts`, `.cjs`, `.tsx`, `.jsx` or `.pyi` fails as a type choice 6 does not allow (L8E-7, L8E-1).
+- `lint.mk`: an own `package.json` without `"type": "module"` fails, with the TS1287 reason and its fix (L8E-1).
+- `scripts/lint/budget.sh`: the marker grep ignores letter case and finds a directive anywhere after a comment sign (L8C-12).
+- `scripts/lint/budget.sh`: `yapf: disable`, `yapf: enable` and ShellCheck's `disable` with keys before it join the words
+  (L8C-2, L8C-3).
+- `scripts/lint/budget.sh`: the shell width also reads `.bash` files and the extensionless scripts lint.mk lists (L8E-7).
+- `scripts/lint/eslint.config.mjs`: the skip ban adds `t.skip()`, `t.todo()`, `.expectFailure()` in a test's callback, a
+  subtest's options and, in a file importing `node:test`, an options object held in a variable (L8C-4, L8E-2, L8E-16).
+- `scripts/lint/eslint.config.mjs`: the stub ban catches `Error(...)` without `new` and a template string (L8E-3).
+- `scripts/lint/eslint.config.mjs`: the catch rule fails an empty array, string or object return and `.catch(() => <literal>)`
+  (L8E-4).
+- `scripts/lint/eslint.config.mjs`: an import specifier ending in `Sync` fails in apps/api/src (L8E-22).
+- `scripts/lint/eslint.config.mjs`: `max-dependencies` counts type imports again (no `ignoreTypeImports`) (L8C-16).
+- `scripts/lint/eslint.config.mjs`: `restrict-template-expressions` gets the preset's six options, `allowNumber` true (L8E-17).
+- `scripts/lint/eslint.config.mjs`: the default-export exemption names `eslint.config.mjs` and `agent-format.ts`, not
+  `*.config.*` (L8E-23).
+- `scripts/lint/plugin.ts`: `local/no-jsdoc-cast` finds `@type {…}` anywhere in a JSDoc block, over lines (L8E-9).
+- `scripts/lint/ruff.toml`: TID251 bans `typing.cast` and `typing.no_type_check`, each with its fix text (L8E-8).
+- `scripts/lint/jscpd.json`: `gitignore` and `noSymlinks`, which jscpd 5.4.3 does not read, are deleted (L8C-19).
+- `scripts/lint/skip.sh`: `plan/` is read like the four own folders, so `plan/tools/builders-plan.py` gets a file line
+  (`none`: no commit touching it at the base names a pocket) in place of the folder line (L8C-21).
+- `scripts/lint/skip.sh`: it lists the new types and own `package.json` files; skip.txt gains the seven workspace
+  `package.json` lines (L8E-1).
+- `scripts/test/lint/`: L1 asserts every custom fix text per planted line (`planted/fix-texts.json`), D-194's scale rules
+  among them (`planted/probes/bnd/apps/api/src/scale/`), with planted cases for each new form (L8C-13, L8C-14).
+- `scripts/test/lint/`: L1 plants `s-cognitive-complexity-19.ts` with nothing expected, so the rule back on fails (L8C-17).
+- `scripts/test/lint/`: L2 pins `--ignore-noqa`, `--no-editorconfig`, ShellCheck's `--rcfile` and its step, jscpd's `-c`, the
+  banned-api and the new marker forms (L8C-7, L8C-8, L8C-9, L8C-12).
+- `scripts/test/lint/`: L3 adds a `.py` to the fake-PATH case and cases for mypy strict, `checkJs`, `.mjs` in each list, a
+  failing `git ls-files`, shell by shebang and the `OWN=` overrides (L8C-5, L8C-6, L8C-10, L8C-11).
+- `scripts/test/lint/skip.test.mjs`: its two todo tests leave (their names are T012's), and cases for BASE, `git mv`,
+  `package.json` and the six types join (L8E-2).
+- `specs/P001-A.LINT/defects/1a.json`: 46 defects join, one per fix, 96 in all; the command runs the four files with
+  `--test-concurrency=4` (was 1), so one run of 98 is about 3 hours, not 5. The run: 96 planted, 96 caught, 0 survived, no
+  timeout (`evidence/P001-A.LINT.mut-1a/`).

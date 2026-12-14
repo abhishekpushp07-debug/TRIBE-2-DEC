@@ -12,7 +12,8 @@ defect seen by both lenses; each pair has one answer.
 
 The head's brief for T009 (14 Dec) grades L8E-1 major, rules on every major, has the minors that are cheap and make a rule
 stricter or closed fixed now, and gives the other five a follow-up line below. Each fix is test first: a red log in
-`evidence/redlogs/` (P001-A.LINT.r8 to .r11, one per test file), then the code, then a defect in
+`evidence/redlogs/` (P001-A.LINT.r8 to .r11, one per test file, and .r12 for L3's shell width, recorded with the fixed list
+and only budget.sh's width line put back), then the code, then a defect in
 `specs/P001-A.LINT/defects/1a.json`, run once with the rest. The commits on lint-v1 after cdecc0a: the record (`rec`), the
 tests first and their red logs (`tests`), the code (`code`), and the list with its run (`list`); the hashes are in the
 last section.
@@ -30,7 +31,7 @@ last section.
 | L8C-9: dropping prettier's `--no-editorconfig` passes every test | major | untested defence | One answer with L8E-14: L2 case, a stray `[*]` `.editorconfig` at indent 4 beside a 4-space TS file. Defect `prettier-reads-editorconfig` | tests, list |
 | L8C-10: dropping `%.mjs` from the TS and JS list passes every test | major | untested defence | L3 case: an own `.test.mjs` failing ESLint, tsc and prettier is named by each. Defect `mjs-not-linted` | tests, list |
 | L8C-11: `"checkJs": false` passes every test | major | untested defence | One answer with L8E-13: the same L3 case asserts tsc's TS2322 on a JSDoc type in the `.test.mjs`. Defect `tsc-no-checkjs` | tests, list |
-| L8C-12: the grep is case-sensitive; only `--ignore-noqa`, which no test pins, stops `# NoQA` | major | escape held by one flag | One answer with L8E-12: `grep -i`, two marker cases (`NoQA`, `flake8: noqa`), and an L2 case asserting ruff's own unused-import line under a mixed-case noqa. Defects `marker-case-sensitive`, `ruff-no-ignore-noqa` | tests, code, list |
+| L8C-12: the grep is case-sensitive; only `--ignore-noqa`, which no test pins, stops `# NoQA` | major | escape held by one flag | One answer with L8E-12: `grep -i`, two marker cases (`NoQA`, `flake8: noqa`), and an L2 case asserting ruff's own unused-import line under a mixed-case noqa. Defects `marker-case-sensitive`, `marker-word-first`, `ruff-no-ignore-noqa` | tests, code, list |
 | L8C-13: L1 asserts only the skip and focus texts | major | untested fix texts | Every custom message is asserted per planted line from `planted/fix-texts.json`: skip, focus, stub, unknown return, flag pair, abstract class, both catch texts, the JSDoc cast, the cross-app import, the four scale texts and no-await-in-loop's; the zone text in the boundary case. Defect `stub-fix-text-changed` | tests, list |
 | L8C-14: D-194's scale rules have no planted case | major | untested rules | One answer with L8E-15: `planted/probes/bnd/apps/api/src/scale/`, one file per rule (a `*Sync` call by member and by name, an aliased `*Sync` import, module-level `let` and `var`, a module-level `new Map`, an await in a loop) and one with the allowed forms. Defects `no-await-in-loop-off`, `module-let-ban-dropped` | tests, list |
 | L8C-15: mawk's `length` counts bytes, so a 100-column shell line with an em dash fails | minor | false failure (closed) | Follow-up 1 | follow-up |
@@ -39,14 +40,14 @@ last section.
 | L8C-18: two own Python files with one basename stop mypy ("Duplicate module named") | minor | closed but blind | Follow-up 2 | follow-up |
 | L8C-19: `gitignore` and `noSymlinks` are not jscpd 5.4.3 keys | minor | dead config | Both lines deleted (no verdict reads them) | code |
 | L8C-20: a BASE git cannot resolve falls back to HEAD and turns the new-JS rule off | minor | fail-open | BASE defaults to `git merge-base HEAD tribe` with no fallback; the recipe fails when `git rev-parse --verify` cannot resolve it, naming BASE and its fix. L4 case (a typo, and no tribe branch). Defects `base-not-verified`, `base-falls-back-to-head` | tests, code, list |
-| L8C-21: skip.sh's folder rule gives `plan/` a folder line beyond choice 7's folders | minor | spec versus choice | As ruled: `plan/` is read like the four folders, so skip.sh writes the file line `plan/tools/builders-plan.py` with its owner in place of the folder line. L4's skip.sh case gains a failing file under `plan/` | tests, code |
-| L8E-1: under nodenext, the workspaces' `package.json` files without `"type"` make every clean `.ts` below them fail TS1287, and `.mts`, which choice 6 forbids, passes | blocker, graded major by the head | rule fails clean code | An own `package.json` without `"type": "module"` fails `make lint`, named, with its fix; the seven workspace files get skip lines (skip.sh now writes them), and the 47 first-build `.ts` files keep theirs until P002 deletes them (P002-A.A's A2-9). `.mts` and the other types fail by L8E-7's answer. L4 cases. Defects `package-type-unchecked`, `package-type-passes` | tests, code, list |
+| L8C-21: skip.sh's folder rule gives `plan/` a folder line beyond choice 7's folders | minor | spec versus choice | As ruled: `plan/` is read like the four folders, so skip.sh writes the file line `plan/tools/builders-plan.py` with its owner in place of the folder line; skip.sh's rule gives `none`, as no commit touching it at the base names a pocket or phase (D-226's do). L4's skip.sh case gains a failing file under `plan/`. Defect `skip-plan-folder-line` | tests, code, list |
+| L8E-1: under nodenext, the workspaces' `package.json` files without `"type"` make every clean `.ts` below them fail TS1287, and `.mts`, which choice 6 forbids, passes | blocker, graded major by the head | rule fails clean code | An own `package.json` without `"type": "module"` fails `make lint`, named, with its fix; the seven workspace files get skip lines (skip.sh now writes them), and the 47 first-build `.ts` files keep theirs until P002 deletes them (P002-A.A's A2-9). `.mts` and the other types fail by L8E-7's answer. L4 cases. Defects `package-type-unchecked`, `package-type-passes`, `skip-package-json-unlisted`, `banned-mts-allowed` | tests, code, list |
 | L8E-2: `t.skip()` and an options object held in a variable pass; LINT's own two todo tests use the second | major | escape | The skip selector adds a `.skip`, `.todo` or `.expectFailure` call inside a test's callback, a subtest's options, and, in a file that imports `node:test`, an object held in a variable with a `skip`, `todo` or `expectFailure` key. `planted/agent/ts/t51b-skipforms.bad.test.ts` plants each form. skip.test.mjs's two todo tests leave; their names are T012's (`tasks.md`). Defects `skip-held-options-missed` and L8C-4's | tests, code, list |
 | L8E-3: the stub ban misses `Error(...)` without `new` and a template string | major | escape | Both forms join the selector; `t37b-stubforms.bad.ts`. Defects `stub-call-missed`, `stub-template-missed` | tests, code, list |
 | L8E-4: `catch { return []; }` and `.catch(() => "")` pass | major | escape | An empty array, string or object return in a catch, and a `.catch` arrow whose body is a literal, fail with the empty-return text; `t16b-catchempty.bad.ts`. Defects `catch-empty-literal-missed`, `catch-arrow-literal-missed` | tests, code, list |
 | L8E-5: ruff format honours a trailing `# yapf: disable` | major | escape | L8C-3's answer | tests, code, list |
 | L8E-6: ShellCheck's multi-key directive passes the grep | major | escape | L8C-2's answer | tests, code, list |
-| L8E-7: `.bash`, an extensionless shell script, `.pyi` and `.tsx` get no linter | major | scope gap | As ruled: an own `.bash` file, or one with no extension and a sh or bash shebang, is linted as shell (ShellCheck, shfmt, the width); an own `.mts`, `.cts`, `.cjs`, `.tsx`, `.jsx` or `.pyi` fails as a type choice 6 does not allow, unless a skip line covers it. L3 and L4 cases. Defects `shell-shebang-not-listed`, `bash-not-listed`, `banned-type-passes` | tests, code, list |
+| L8E-7: `.bash`, an extensionless shell script, `.pyi` and `.tsx` get no linter | major | scope gap | As ruled: an own `.bash` file, or one with no extension and a sh or bash shebang, is linted as shell (ShellCheck, shfmt, the width); an own `.mts`, `.cts`, `.cjs`, `.tsx`, `.jsx` or `.pyi` fails as a type choice 6 does not allow, unless a skip line covers it. L3 and L4 cases. Defects `shell-shebang-not-listed`, `bash-not-listed`, `shell-width-skips-bash`, `banned-type-passes` | tests, code, list |
 | L8E-8: `@typing.no_type_check` turns mypy off and `typing.cast` is unbanned | major | escape | Ruff's banned-api (TID251) bans both, each with its fix text. L2 case. Defect `banned-api-dropped` | tests, code, list |
 | L8E-9: the JSDoc cast rule misses the described and multi-line forms | major | escape | The rule finds `@type {…}` anywhere in a JSDoc block followed by `(`; `l-no-jsdoc-cast-forms.mjs`. Defect `jsdoc-cast-one-line-only` | tests, code, list |
 | L8E-10: a `.mjs` moved into own code counts as a rename, not as added | major | escape | `--no-renames` on the added-JS list. L4 case (`git mv` from a folder line into `scripts/`). Defect `added-js-renames` | tests, code, list |
@@ -112,3 +113,24 @@ last section.
    question, not a lint rule.
 5. **L8E-24, jscpd `--ignore-identifiers`.** jscpd in mild mode misses a copied function with its names changed. Measure the
    noise of `--ignore-identifiers` on own code at the base first; a register line changes choice 12's flags.
+
+## Points the rulings leave open (found while applying them)
+
+1. **The owner of `plan/tools/builders-plan.py`.** skip.sh names the pocket of the last commit that touched a file at the base;
+   for this file that is D-226's (no pocket, no phase), so its line reads `none`, as `scripts/test/e2e/auth.e2e.mjs`'s does.
+   tribe's later commit cf26e13 names P001-A.X; the line is regenerated, not hand-kept, so it stays `none` until a base
+   holds that commit.
+2. **skip.sh and extensionless scripts.** lint.mk lists a file with no dot in its name and a sh or bash shebang, but skip.sh
+   reads failures by its `lintable` pattern, so such a file failing at the base would get no skip line. None is tracked in
+   own folders today, so no line is missing; a pocket that adds one before 1b fixes it, or lists it by hand.
+3. **The run's concurrency.** 96 defects with the four files run one at a time would take about 5 hours; the list's command
+   runs them with `--test-concurrency=4` (each file still runs its tests in order), and L1 to L4 pass alone and together.
+
+## Commits (T009, on lint-v1 after cdecc0a)
+
+- `rec`: 49408b5, this file with the head's rulings.
+- `tests`: f162a43 (L1 to L4 with their fixtures, red logs r8 to r11) and 1de3b0d (L3's shell width, red log r12).
+- `code`: cd59218.
+- `list`: the commit that adds this section: 1a.json's 46 new defects with the run's evidence in
+  `evidence/P001-A.LINT.mut-1a/` (96 planted, 96 caught, 0 survived, no timeout; about 3 hours), plan.md's "1a fix pass
+  (T009)", and T008 and T009 ticked.
