@@ -13,3 +13,23 @@ export function typed(): number {
 export function rust(): number {
   throw new Error("unimplemented");
 }
+class NotImplementedError extends Error {}
+declare class NotImplementedException extends Error {}
+declare class HttpException extends Error {
+  constructor(message: string, status: number);
+}
+export function ranged(): number {
+  throw new RangeError("not implemented");
+}
+export function local(): number {
+  throw new NotImplementedError("not implemented");
+}
+export function nest(): number {
+  throw new NotImplementedException();
+}
+export function bare(): number {
+  throw new NotImplementedError();
+}
+export function http(): number {
+  throw new HttpException("not implemented", 501);
+}

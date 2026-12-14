@@ -5,6 +5,7 @@
 // MAKEFLAGS variable empties a list; an own .mjs reaches ESLint, tsc (with checkJs) and prettier; mypy runs --strict.
 // T010 (the fix check): a sh or bash shebang with flags, or ending in CRLF, is shell; no OWN_PY, OWN_SH or SHELL from
 // outside changes the verdict; mypy fails an explicit Any; a make older than 4.2 stops by its name.
+// T010 round 3 (the narrow check): an sh script under a dotted folder is shell; make 4.1 and 4.1.x stop, 4.2 runs.
 import assert from "node:assert/strict";
 import {
   chmodSync,
@@ -167,7 +168,7 @@ test("when git ls-files fails, make lint fails and says so: an unreadable reposi
   assert.match(r.out, /git ls-files failed/);
 });
 
-test("an own .bash file, with a shebang or none, and an own file with no extension and a sh or bash shebang, flags or CRLF too, are linted as shell, width included", (t) => {
+test("an own .bash file, with a shebang or none, and an own file with no extension and a sh or bash shebang, flags, CRLF or a dotted folder too, are linted as shell, width included", (t) => {
   const files = {
     "scripts/zz/a.bash": `#!/usr/bin/env bash\n${UNQUOTED}`,
     "scripts/zz/b.bash": `# no shebang: ShellCheck reads the extension\n${UNQUOTED}`,
@@ -177,6 +178,7 @@ test("an own .bash file, with a shebang or none, and an own file with no extensi
     "scripts/zz/tool-eu": `#! /bin/sh -eu\n${UNQUOTED}`,
     "scripts/zz/tool-env": `#!/usr/bin/env -S bash -e\n${UNQUOTED}`,
     "scripts/zz/tool-crlf": `#!/bin/bash\r\n${UNQUOTED}`,
+    ".githooks/pre-commit": `#!/bin/sh\n${UNQUOTED}`,
   };
   const { dir, base } = tempRepo(t, files);
   const r = makeLint(dir, base);
@@ -224,13 +226,20 @@ test("no OWN, OWN_TS_JS, OWN_PY, OWN_SH or SHELL on the command line, and no OWN
   );
 });
 
-test("a make older than 4.2 stops and names the version it needs, not a failing git", (t) => {
-  const { dir, base } = tempRepo(t);
-  const r = run("make", ["-s", "-f", "lint.mk", "lint", `BASE=${base}`, "MAKE_VERSION=3.81"], {
-    cwd: dir,
+test("a make older than 4.2 (3.81, 4.1, 4.1.1) stops and names the version it needs, not a failing git; 4.2 runs lint", (t) => {
+  const { dir, base } = tempRepo(t),
+    guard = "GNU make 4.2 or newer is needed";
+  const make = ["-s", "-f", "lint.mk", "lint", `BASE=${base}`];
+  const said = ["3.81", "4.1", "4.1.1", "4.2"].map((v) => {
+    const r = run("make", [...make, `MAKE_VERSION=${v}`], { cwd: dir });
+    return `${v}: exit ${String(r.code)}, ${r.out.includes(guard) ? "guard" : "no guard"}`;
   });
-  assert.notEqual(r.code, 0, `make lint passed as make 3.81:\n${r.out.slice(0, 3000)}`);
-  assert.match(r.out, /GNU make 4\.2 or newer is needed/, r.out.slice(0, 3000));
+  assert.deepEqual(said, [
+    "3.81: exit 2, guard",
+    "4.1: exit 2, guard",
+    "4.1.1: exit 2, guard",
+    "4.2: exit 0, no guard",
+  ]);
 });
 
 test("an own .test.mjs is checked by ESLint, by tsc with checkJs, and by prettier, each naming it", (t) => {

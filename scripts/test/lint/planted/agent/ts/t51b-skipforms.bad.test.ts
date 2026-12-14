@@ -1,4 +1,4 @@
-import { it, test, type TestContext, type TestOptions } from "node:test";
+import { describe, it, test, type TestContext, type TestOptions } from "node:test";
 test("context todo", (t) => {
   t.todo("later");
 });
@@ -23,5 +23,21 @@ test("helper", (t) => {
   later(t);
 });
 it.todo("later");
-test("member", ROWS[0] ?? {}, () => {});
+test("logical", ROWS[0] ?? {}, () => {});
 test("held, no callback", LATER);
+const NO_DB = { skip: "no db" };
+test(NO_DB, () => {});
+const FOCUS = { only: true };
+describe(FOCUS, () => {});
+const XFAIL = { expectFailure: true };
+test("subtest, options first", async (t) => {
+  await t.test(XFAIL, () => {});
+});
+const SLOW = { timeout: 1000 };
+test("spread", { ...SLOW }, () => {});
+test("spread and key", { ...SLOW, concurrency: 1 }, () => {});
+test("fourth argument", SLOW, () => {}, 0);
+const CASES = { slow: { timeout: 1000 } };
+test("member", CASES.slow, () => {});
+const options = (): TestOptions => ({ timeout: 1000 });
+test("call", options(), () => {});

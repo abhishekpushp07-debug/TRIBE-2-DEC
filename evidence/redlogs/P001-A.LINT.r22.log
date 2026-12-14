@@ -1,0 +1,80 @@
+✔ the root package.json has "type": "module" (1.029191ms)
+✔ skip.sh writes a folder line for a folder outside the four and plan/, and a <path> <pocket> line for each failing own file, a package.json among them (12624.276104ms)
+✔ an own .mjs file added since BASE fails (3543.368309ms)
+✔ an own .js file added since BASE fails (3579.013314ms)
+✔ an own .cjs file added since BASE fails (3944.701005ms)
+✔ an own *.test.mjs added since BASE passes (3623.816203ms)
+✔ an own .mjs moved since BASE from a listed folder counts as added and fails (3559.935795ms)
+✔ a BASE git cannot resolve fails, and with no tribe branch BASE never falls back to HEAD (7795.148254ms)
+✔ an own package.json without "type": "module", or with "commonjs", fails and is named; with it, or under a skip.txt line, it passes (7600.943666ms)
+✔ an own .mts, .cts, .cjs, .tsx, .jsx or .pyi fails as a type choice 6 does not allow; a skip.txt line covers it (7853.66306ms)
+✖ a shebang file of a type no linter reads fails with its whole fix and the marker grep reads it; a sh, python or node shebang on its own type passes, flags and versions too, and an empty file reads no shebang (4275.425566ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 10
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58484.101157
+
+✖ failing tests:
+
+test at scripts/test/lint/skip.test.mjs:144:1
+✖ a shebang file of a type no linter reads fails with its whole fix and the marker grep reads it; a sh, python or node shebang on its own type passes, flags and versions too, and an empty file reads no shebang (4275.425566ms)
+  AssertionError [ERR_ASSERTION]: scripts/zz/hook: a shebang no linter here reads for this file's type (D-200 choice 6). Fix: give a python3 script .py and a node script .ts; or delete it.
+  scripts/zz/hook-node: a shebang no linter here reads for this file's type (D-200 choice 6). Fix: give a python3 script .py and a node script .ts; or delete it.
+  scripts/zz/ok-flags.ts: a shebang no linter here reads for this file's type (D-200 choice 6). Fix: give a python3 script .py and a node script .ts; or delete it.
+  scripts/zz/ok.d/.gitkeep: a shebang no linter here reads for this file's type (D-200 choice 6). Fix: give a python3 script .py and a node script .ts; or delete it.
+  scripts/zz/ok313.py: a shebang no linter here reads for this file's type (D-200 choice 6). Fix: give a python3 script .py and a node script .ts; or delete it.
+  scripts/zz/oku.py: a shebang no linter here reads for this file's type (D-200 choice 6). Fix: give a python3 script .py and a node script .ts; or delete it.
+  scripts/zz/py.sh: a shebang no linter here reads for this file's type (D-200 choice 6). Fix: give a python3 script .py and a node script .ts; or delete it.
+  scripts/zz/z.zsh: a shebang no linter here reads for this file's type (D-200 choice 6). Fix: give a python3 script .py and a node script .ts; or delete it.
+  scripts/zz/hook:2: an inline exception, whatever D-number it names (choice 14). Fix: change the code; an exception is a per-file entry in scripts/lint/ naming its D-NNN, with its register line.
+  scripts/zz/ok.py:1:1: shebang-not-executable: Shebang is present but file is not executable
+  scripts/zz/ok313.py:1:1: shebang-not-executable: Shebang is present but file is not executable
+  scripts/zz/oku.py:1:1: shebang-not-executable: Shebang is present but file is not executable
+  Found 3 errors.
+  3 files already formatted
+  Success: no issues found in 3 source files
+  [90mNo duplicates found.[39m
+  [90m┌────────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐[39m
+  [90m│[39m[31m Format     [39m[90m│[39m[31m Files analyzed [39m[90m│[39m[31m Total lines [39m[90m│[39m[31m Total tokens [39m[90m│[39m[31m Clones found [39m[90m│[39m[31m Duplicated lines [39m[90m│[39m[31m Duplicated tokens [39m[90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m bash       [90m│[39m 2              [90m│[39m 132         [90m│[39m 822          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m javascript [90m│[39m 1              [90m│[39m 260         [90m│[39m 1269         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼────────────
+  + actual - expected
+  
+    {
+  +   named: [
+  +     'scripts/zz/ok-flags.ts',
+  +     'scripts/zz/ok313.py',
+  +     'scripts/zz/oku.py',
+  +     'scripts/zz/ok.d/.gitkeep'
+  +   ],
+  +   unnamed: [
+  +     'scripts/zz/hook',
+  +     'scripts/zz/hook-node',
+  +     'scripts/zz/z.zsh',
+  +     'scripts/zz/py.sh'
+  +   ]
+  -   named: [],
+  -   unnamed: []
+    }
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/skip.test.mjs:171:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { unnamed: [ 'scripts/zz/hook', 'scripts/zz/hook-node', 'scripts/zz/z.zsh', 'scripts/zz/py.sh' ], named: [ 'scripts/zz/ok-flags.ts', 'scripts/zz/ok313.py', 'scripts/zz/oku.py', 'scripts/zz/ok.d/.gitkeep' ] },
+    expected: { unnamed: [], named: [] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

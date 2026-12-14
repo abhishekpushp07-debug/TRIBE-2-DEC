@@ -5,6 +5,8 @@
 // file type choice 6 does not allow fails; skip.sh writes file lines for a package.json and under plan/.
 // T010 (the fix check): "type": "commonjs" fails as no type does; a shebang file of a type no linter reads fails, and
 // the marker grep reads it.
+// T010 round 3 (the narrow check): node with flags on a .ts, python3.13 and python3 -u on a .py, and an empty file after a
+// shebang file pass; the message holds its whole fix.
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -139,7 +141,7 @@ test("an own .mts, .cts, .cjs, .tsx, .jsx or .pyi fails as a type choice 6 does 
   assert.equal(listed.code, 0, listed.out.slice(0, 3000));
 });
 
-test("a shebang file of a type no linter reads fails with its fix and the marker grep reads it; a sh, python or node shebang on its own type passes", (t) => {
+test("a shebang file of a type no linter reads fails with its whole fix and the marker grep reads it; a sh, python or node shebang on its own type passes, flags and versions too, and an empty file reads no shebang", (t) => {
   const odd = {
     "scripts/zz/hook": "#!/usr/bin/env python3\nimport os  # no\x71a\n",
     "scripts/zz/hook-node":
@@ -151,12 +153,19 @@ test("a shebang file of a type no linter reads fails with its fix and the marker
     "scripts/zz/ok.py": '#!/usr/bin/env python3\n"""A clean script."""\n\nANSWER = 42\n',
     "scripts/zz/ok.ts": "#!/usr/bin/env node\nexport const answer = 42;\n",
     "scripts/zz/ok": "#!/bin/sh\necho ok\n",
+    "scripts/zz/ok-flags.ts":
+      "#!/usr/bin/env -S node --experimental-strip-types\nexport const flags = 42;\n",
+    "scripts/zz/ok313.py": '#!/usr/bin/env python3.13\n"""A clean script."""\n\nVERSION = 313\n',
+    "scripts/zz/oku.py": '#!/usr/bin/python3 -u\n"""A clean script."""\n\nUNBUFFERED = 1\n',
+    // Empty, and git lists it right after ok-flags.ts: it must not read that file's shebang.
+    "scripts/zz/ok.d/.gitkeep": "",
   };
   const { dir, base } = tempRepo(t, { ...odd, ...fits });
   const r = makeLint(dir, base);
   assert.notEqual(r.code, 0, r.out.slice(0, 3000));
   const text =
-    "a shebang no linter here reads for this file's type (D-200 choice 6). Fix: give a python3";
+    "a shebang no linter here reads for this file's type (D-200 choice 6). Fix: give a python3 script .py and a node " +
+    "script .ts; write a zsh or other shell script for bash.";
   const unnamed = Object.keys(odd).filter((f) => !r.out.includes(`${f}: ${text}`));
   const named = Object.keys(fits).filter((f) => r.out.includes(`${f}: a shebang`));
   assert.deepEqual({ unnamed, named }, { unnamed: [], named: [] }, r.out.slice(0, 3000));
