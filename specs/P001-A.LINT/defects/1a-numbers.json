@@ -391,6 +391,13 @@
    "find": "[callee.name=/Error$/]",
    "replace": "[callee.name='Error']",
    "covers": "T010 L10E-2: throw new TypeError(\"not implemented\") passes"
+  },
+  {
+   "id": "no-inline-config-dropped",
+   "file": "scripts/lint/eslint.config.mjs",
+   "find": "  { linterOptions: { noInlineConfig: true } },\n",
+   "replace": "",
+   "covers": "K18, R2: noInlineConfig is dropped, so an eslint-disable comment works"
   }
  ]
 }

@@ -48,13 +48,6 @@
    "covers": "K18, R2: the marker grep accepts a marker that names a D-number (the draft's budget.sh)"
   },
   {
-   "id": "no-inline-config-dropped",
-   "file": "scripts/lint/eslint.config.mjs",
-   "find": "  { linterOptions: { noInlineConfig: true } },\n",
-   "replace": "",
-   "covers": "K18, R2: noInlineConfig is dropped, so an eslint-disable comment works"
-  },
-  {
    "id": "ban-ts-comment-allows-description",
    "file": "scripts/lint/eslint.config.mjs",
    "find": "{ \"ts-expect-error\": true,",
