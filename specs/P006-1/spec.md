@@ -135,3 +135,12 @@ R23. Unavailable optional language settings or network status must not
 block Home. Keep an in-memory language change if writing it fails. Preserve
 cancellation and let credential failures follow the protected path.
 Low-memory device launch evidence is still required.
+
+## 1O · Localized request failures
+
+R24 (REQ-1515). Turn only a recognized status and code pair into specific
+English or Hindi copy. Give transport failure its own message and use a
+generic message for an invalid response or an unknown or inconsistent
+pair. Never retain or display a server title, detail, identifier or raw
+error text. A problem cannot supply an action or trigger a retry.
+Keep the existing local Home failure and retry behavior.

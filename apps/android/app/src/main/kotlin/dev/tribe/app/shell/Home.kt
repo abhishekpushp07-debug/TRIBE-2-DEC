@@ -113,8 +113,8 @@ private fun HomePanel(state: ScreenState<String>) {
                 Detail(state.data)
             }
             is ScreenState.Failed -> {
-                Title(stringResource(R.string.failed))
-                Action(stringResource(R.string.retry), onClick = state.retry)
+                Title(stringResource(state.text))
+                state.retry?.let { Action(stringResource(R.string.retry), onClick = it) }
             }
             ScreenState.AccessChanged -> Title(stringResource(R.string.access_changed))
         }

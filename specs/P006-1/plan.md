@@ -98,3 +98,14 @@ bytes. Check the same limit on replacement before starting the atomic
 write. Keep the display fallback outside the phone storage code. The
 256 KiB local ceiling is a defensive implementation limit. It has not
 been measured on a low-memory phone.
+
+## Request failures
+
+Use the resource ID in Failed at render time so a language change applies
+to the current error. The generated client owns parsing under D-184.
+At integration pass only HealthResult.Problem.status and .code to
+ScreenState.Failed.problem, map Invalid to invalidResponse and a transport
+failure to network. Preserve coroutine cancellation. The 429 and 503 cases
+use the status as well as the code. Do not guess a wait duration.
+Keep Home offline. The generated client and emulator call await P002-A.I
+integration and the CI target described in D-195.

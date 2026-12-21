@@ -34,3 +34,7 @@
 - [x] T032 [head] Test damaged startup state in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/StartupTest.kt` and `apps/android/test/shell.test.mjs`.
 - [x] T033 [head] Bound encrypted reads and writes in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneStore.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneRecord.kt`.
 - [x] T034 [head-band] Isolate optional local settings in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/DisplayOption.kt`, `apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt`.
+- [x] T035 [head] Check failure messages and local retry in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/FailureTest.kt` and `apps/android/test/shell.test.mjs`.
+- [x] T036 [head] Limit the failed state to local resource IDs in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/ScreenState.kt`.
+- [x] T037 [head-band] Resolve the message in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt` with `apps/android/app/src/main/res/values/strings.xml` and `apps/android/app/src/main/res/values-hi/strings.xml`.
+- [ ] T038 [overview] Exercise the generated client against the health service on the CI emulator after P002-A.I integration.

@@ -1,0 +1,40 @@
+{
+ "pocket": "P006-A.1O.r1",
+ "recorded_at": "2026-12-21T23:36:58.155Z",
+ "head": "6869da48bb26c7eb1a7e4a5bec52ee74d35d59b3",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/android/test/shell.test.mjs",
+  " M plan/crucial-paths.txt",
+  " M specs/P001-A.CRUCIAL/CARD.md",
+  " M specs/P006-1/plan.md",
+  " M specs/P006-1/spec.md",
+  " M specs/P006-1/tasks.md",
+  "?? apps/android/app/src/test/kotlin/dev/tribe/app/shell/FailureTest.kt"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern state kit|problem mapping|problem responses apps/android/test/shell.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/ScreenState.kt",
+   "at_base": null,
+   "at_record": "d7aae0fcfce781b4185278091abf1b8bdc105fc0"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt",
+   "at_base": null,
+   "at_record": "0666daeb04831b37e14018e756a6d1df74238e77"
+  },
+  {
+   "path": "apps/android/app/src/main/res/values/strings.xml",
+   "at_base": null,
+   "at_record": "4f6b3f56ae35fcbcd3cb3e1b9282c5b80e0917d1"
+  },
+  {
+   "path": "apps/android/app/src/main/res/values-hi/strings.xml",
+   "at_base": null,
+   "at_record": "61af33674744fc02428bbc2bf35a6449390eb8a7"
+  }
+ ],
+ "log": "P006-A.1O.r1.log"
+}

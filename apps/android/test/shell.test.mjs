@@ -63,10 +63,15 @@ test("P006 state kit covers all five states and keeps data on Ready only", async
   for (const tag of ["Loading", "Empty", "AccessChanged"]) {
     assert.ok(kit.includes("data object " + tag + " : ScreenState<Nothing>"), tag);
   }
-  assert.ok(kit.includes("class Failed(val retry: () -> Unit) : ScreenState<Nothing>"));
+  assert.ok(kit.includes("class Failed private constructor("));
+  assert.ok(kit.includes("val retry: (() -> Unit)?"));
+  assert.ok(kit.includes("constructor(retry: () -> Unit) : this(R.string.failed, retry)"));
+  assert.ok(kit.includes(") : ScreenState<Nothing> {"));
   assert.match(kit, /data class Ready<T>\(val data: T\)/u);
   const home = await read("kotlin/dev/tribe/app/shell/Home.kt");
-  for (const key of ["loading", "empty", "ready", "failed", "access_changed"]) {
+  assert.ok(home.includes("Title(stringResource(state.text))"));
+  assert.ok(home.includes("state.retry?.let"));
+  for (const key of ["loading", "empty", "ready", "access_changed"]) {
     assert.ok(home.includes("R.string." + key + ")"), key);
   }
 });
@@ -174,4 +179,43 @@ test("P006 unavailable optional settings cannot prevent a local Home", async () 
   assert.match(activity, /displayOption \{ getPreferences\(MODE_PRIVATE\) \}/u);
   assert.match(activity, /displayOption \{ settings\?\.edit\(\)/u);
   assert.match(network, /displayOption \{ service\.unregisterNetworkCallback/u);
+});
+
+test("P006 problem responses yield local copy only in both languages", async () => {
+  /** @type {[string, string, string][]} */
+  const copy = [
+    [
+      "limit",
+      "Too many tries. Wait a little and try again.",
+      "बहुत ज़्यादा कोशिशें हुईं। थोड़ी देर बाद फिर कोशिश करें।",
+    ],
+    [
+      "unavailable",
+      "Tribe is temporarily unavailable. Try again shortly.",
+      "अभी ट्राइब नहीं खुल रहा है। थोड़ी देर में फिर कोशिश करें।",
+    ],
+    ["sign_in", "Please sign in again.", "फिर से साइन इन करें।"],
+    ["forbidden", "You don’t have access to this.", "आप इसे नहीं देख सकते।"],
+    ["missing", "This is no longer available.", "यह अब उपलब्ध नहीं है।"],
+    ["invalid", "Check the details you entered.", "भरी हुई जानकारी जाँचें।"],
+    ["size", "This is too large to send.", "आकार बहुत बड़ा है। इसे भेज नहीं सकते।"],
+    ["generic", "Something went wrong. Try again later.", "कुछ गड़बड़ हुई। बाद में फिर कोशिश करें।"],
+    ["network", "Check your connection and try again.", "अपना कनेक्शन जाँचें और फिर कोशिश करें।"],
+  ];
+  const en = await read("res/values/strings.xml");
+  const hi = await read("res/values-hi/strings.xml");
+  for (const [key, english, hindi] of copy) {
+    const start = '<string name="problem_' + key + '">';
+    assert.ok(en.includes(start + english + "</string>"), english);
+    assert.ok(hi.includes(start + hindi + "</string>"), hindi);
+  }
+});
+
+test("P006 problem mapping accepts no server copy and stores no raw problem fields", async () => {
+  const kit = await read("kotlin/dev/tribe/app/shell/ScreenState.kt");
+  assert.ok(kit.includes("fun problem(status: Int, code: String): Failed"));
+  const fields = kit.split("class Failed private constructor(")[1]?.split(") : ScreenState")[0];
+  assert.deepEqual(fields?.match(/val \w+/gu), ["val text", "val retry"]);
+  assert.ok(fields.includes("@StringRes val text: Int"));
+  assert.doesNotMatch(kit, /Log\.|println\(|printStackTrace|correlationId|Throwable/u);
 });

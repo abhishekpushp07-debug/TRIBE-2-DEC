@@ -9,4 +9,13 @@
     <string name="other_language">English</string>
     <string name="change_language">अंग्रेज़ी में देखें</string>
     <string name="offline">आप ऑफ़लाइन हैं</string>
+    <string name="problem_limit">बहुत ज़्यादा कोशिशें हुईं। थोड़ी देर बाद फिर कोशिश करें।</string>
+    <string name="problem_unavailable">अभी ट्राइब नहीं खुल रहा है। थोड़ी देर में फिर कोशिश करें।</string>
+    <string name="problem_sign_in">फिर से साइन इन करें।</string>
+    <string name="problem_forbidden">आप इसे नहीं देख सकते।</string>
+    <string name="problem_missing">यह अब उपलब्ध नहीं है।</string>
+    <string name="problem_invalid">भरी हुई जानकारी जाँचें।</string>
+    <string name="problem_size">आकार बहुत बड़ा है। इसे भेज नहीं सकते।</string>
+    <string name="problem_generic">कुछ गड़बड़ हुई। बाद में फिर कोशिश करें।</string>
+    <string name="problem_network">अपना कनेक्शन जाँचें और फिर कोशिश करें।</string>
 </resources>
