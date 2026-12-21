@@ -44,7 +44,7 @@ private fun NetworkCapabilities?.usable() =
 
 /** Collected on Main only while Home is started. No traffic and no periodic tasks. */
 internal fun offlineStatus(context: Context): Flow<Boolean> = callbackFlow {
-    val service = context.getSystemService(ConnectivityManager::class.java) ?: run {
+    val service = displayOption { context.getSystemService(ConnectivityManager::class.java) } ?: run {
         close()
         return@callbackFlow
     }
@@ -69,21 +69,24 @@ internal fun offlineStatus(context: Context): Flow<Boolean> = callbackFlow {
             trySend(state.offline)
         }
     }
-    try {
+    val registered = displayOption {
         service.registerDefaultNetworkCallback(listener, Handler(Looper.getMainLooper()))
-    } catch (_: RuntimeException) {
+    }
+    if (registered == null) {
         // A missing system service or an exhausted callback quota must not break Home.
         close()
         return@callbackFlow
     }
     try {
-        service.activeNetwork?.let { network ->
-            state.available(network)
-            state.capabilities(network, service.getNetworkCapabilities(network).usable())
+        displayOption {
+            service.activeNetwork?.let { network ->
+                state.available(network)
+                state.capabilities(network, service.getNetworkCapabilities(network).usable())
+            }
+            trySend(state.offline)
         }
-        trySend(state.offline)
         awaitClose()
     } finally {
-        service.unregisterNetworkCallback(listener)
+        displayOption { service.unregisterNetworkCallback(listener) }
     }
 }.distinctUntilChanged()

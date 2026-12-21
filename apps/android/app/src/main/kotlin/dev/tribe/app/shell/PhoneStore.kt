@@ -22,7 +22,7 @@ internal object PhoneStore {
         check(Looper.myLooper() != Looper.getMainLooper())
         val file = AtomicFile(File(context.noBackupFilesDir, "phone"))
         val saved = try {
-            file.readFully()
+            read(file)
         } catch (missing: FileNotFoundException) {
             if (file.baseFile.exists()) throw missing
             null
@@ -62,6 +62,8 @@ internal object PhoneStore {
         }
     }
 
+    private fun read(file: AtomicFile) = file.openRead().use(PhoneRecord::readBounded)
+
     private fun write(file: AtomicFile, encrypted: ByteArray) {
         val stream = file.startWrite()
         try {
@@ -71,6 +73,6 @@ internal object PhoneStore {
             file.failWrite(stream)
             throw failure
         }
-        check(file.readFully().contentEquals(encrypted))
+        check(read(file).contentEquals(encrypted))
     }
 }

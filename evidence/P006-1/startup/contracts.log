@@ -1,0 +1,37 @@
+✔ P006-A.1B keeps one native client and one profile producer (19.999574ms)
+✔ P006-A.1B pins the wrapper, dependencies and metadata verification (64.424686ms)
+✔ P006-A.1B shrinks release builds without a debug signing key (12.18309ms)
+✔ P006-A.1Q records useful content and excludes the loading frame (2.203126ms)
+✔ P006-A.1Q the baseline and five cold launches require the localized Home (5.542814ms)
+✔ P006 query records use evictable app storage and their own Keystore alias (64.730188ms)
+✔ P006 a switch invalidates the active account before clearing its disk data (19.495914ms)
+✔ P006 binds one session owner to the app across activity recreation (20.860648ms)
+✔ P006 draft storage has its own disposable AndroidKeyStore key and no backup (44.06636ms)
+✔ P006 the app invalidates the old account before clearing its drafts (11.095779ms)
+✔ P006 reconnect uses the active session work and its own pending draft queue (8.346443ms)
+✔ P006 notification routing requires a delivery session and an eligibility check (13.935876ms)
+✔ P006 local launcher allows no backup, cleartext or external link (39.697593ms)
+✔ P006 every Home state and action has English and Hindi copy (6.194324ms)
+✔ P006 the dark launch window matches the static sky (6.59465ms)
+✔ P006 state kit covers all five states and keeps data on Ready only (2.068622ms)
+✔ P006 both text colours meet 4.5 to 1 over the brightest glass fill (2.55558ms)
+✔ P006 private landing IDs expose no URL, action or personal data (1.320471ms)
+✔ P006 launcher uses an adaptive orbit on the same dark background (1.685068ms)
+✔ P006 phone data uses AndroidKeyStore and app-private atomic storage (1.832636ms)
+✔ P006 first launch initializes the device off the UI thread and allows retry (0.870603ms)
+✔ P006 large type can extend the panel past a short viewport (0.928903ms)
+✔ P006 an obsolete language preference cannot crash Home (1.01775ms)
+✔ P006 offline status follows Home visibility and changes without polling (1.647588ms)
+✔ P006 bounded phone reads include the post-write verification (0.817953ms)
+✔ P006 unavailable optional settings cannot prevent a local Home (3.204746ms)
+✔ P006 the app drops the personal login off the UI thread without deleting the phone (12.477646ms)
+✔ P006 the identity verifier has no production default and precedes session activation (3.264647ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 984.724292
+{"suite_ok":true,"tests":28,"pass":28,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}

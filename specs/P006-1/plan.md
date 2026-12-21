@@ -89,3 +89,12 @@ the HomeStartup class on the benchmark variant to collect five cold starts.
 Record the device, API level, compilation mode, startup timings and median
 time to fully drawn. Keep launch failure and missing metric counts. Do not
 substitute build duration, a debug APK or an emulator run for that result.
+
+## Startup resilience
+
+Use the open file's channel size to bound the encrypted record before
+allocating the read buffer. Require the complete record and no trailing
+bytes. Check the same limit on replacement before starting the atomic
+write. Keep the display fallback outside the phone storage code. The
+256 KiB local ceiling is a defensive implementation limit. It has not
+been measured on a low-memory phone.

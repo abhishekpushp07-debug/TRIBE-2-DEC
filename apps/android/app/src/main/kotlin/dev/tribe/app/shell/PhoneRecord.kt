@@ -3,6 +3,8 @@ package dev.tribe.app.shell
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
+import java.io.FileInputStream
+import java.io.InputStream
 import java.security.SecureRandom
 import javax.crypto.Cipher
 import javax.crypto.SecretKey
@@ -46,15 +48,28 @@ internal class PhoneRecord private constructor(
             }
             numbers.forEach(out::writeUTF)
         }
+        require(bytes.size() <= MAX_BYTES - IV_BYTES - TAG_BITS / 8)
         return cipher.iv + cipher.doFinal(bytes.toByteArray())
     }
 
     companion object {
+        private const val MAX_BYTES = 256 * 1024
         private const val VERSION = 1
         private const val DEVICE_BYTES = 32
         private const val IV_BYTES = 12
         private const val TAG_BITS = 128
         private const val TRANSFORMATION = "AES/GCM/NoPadding"
+
+        fun readBounded(input: FileInputStream): ByteArray = readBounded(input, input.channel.size())
+
+        internal fun readBounded(input: InputStream, size: Long): ByteArray {
+            val minimum = IV_BYTES + TAG_BITS / 8 + DEVICE_BYTES + 2L
+            require(size in minimum..MAX_BYTES.toLong())
+            val bytes = ByteArray(size.toInt())
+            DataInputStream(input).readFully(bytes)
+            require(input.read() == -1)
+            return bytes
+        }
 
         fun create(): PhoneRecord =
             PhoneRecord(ByteArray(DEVICE_BYTES).also(SecureRandom()::nextBytes), emptySet(), null)

@@ -160,3 +160,18 @@ test("P006 offline status follows Home visibility and changes without polling", 
   assert.match(network, /NET_CAPABILITY_VALIDATED/u);
   assert.doesNotMatch(network, /Thread\.sleep|delay\(/u);
 });
+
+test("P006 bounded phone reads include the post-write verification", async () => {
+  const phone = await read("kotlin/dev/tribe/app/shell/PhoneStore.kt");
+  assert.doesNotMatch(phone, /file\.readFully\(/u);
+  assert.match(phone, /file\.openRead\(\)\.use\(PhoneRecord::readBounded\)/u);
+  assert.match(phone, /read\(file\)\.contentEquals\(encrypted\)/u);
+});
+
+test("P006 unavailable optional settings cannot prevent a local Home", async () => {
+  const activity = await read("kotlin/dev/tribe/app/MainActivity.kt");
+  const network = await read("kotlin/dev/tribe/app/shell/NetworkStatus.kt");
+  assert.match(activity, /displayOption \{ getPreferences\(MODE_PRIVATE\) \}/u);
+  assert.match(activity, /displayOption \{ settings\?\.edit\(\)/u);
+  assert.match(network, /displayOption \{ service\.unregisterNetworkCallback/u);
+});

@@ -21,6 +21,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.tribe.app.shell.Home
 import dev.tribe.app.shell.PhoneStore
 import dev.tribe.app.shell.ScreenState
+import dev.tribe.app.shell.displayOption
 import dev.tribe.app.shell.offlineStatus
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
@@ -39,7 +40,7 @@ class MainActivity : ComponentActivity() {
     private fun Tribe() {
         val network = remember { offlineStatus(applicationContext) }
         val offline by network.collectAsStateWithLifecycle(initialValue = false)
-        val settings = remember { getPreferences(MODE_PRIVATE) }
+        val settings = remember { displayOption { getPreferences(MODE_PRIVATE) } }
         var choice by remember { mutableStateOf<String?>(null) }
         var attempt by remember { mutableIntStateOf(0) }
         var state by remember { mutableStateOf<ScreenState<String>>(ScreenState.Loading) }
@@ -47,7 +48,10 @@ class MainActivity : ComponentActivity() {
         LaunchedEffect(attempt) {
             state = ScreenState.Loading
             val saved = withContext(Dispatchers.IO) {
-                (settings.all["language"] as? String)?.takeIf { it == "hi" || it == "en" }
+                displayOption {
+                    val language = if (settings == null) null else settings.all["language"] as? String
+                    language?.takeIf { it == "hi" || it == "en" }
+                }
             }
             if (choice == null) choice = saved
             state = try {
@@ -76,8 +80,8 @@ class MainActivity : ComponentActivity() {
         CompositionLocalProvider(LocalContext provides localized, LocalConfiguration provides config) {
             Home(state, offline) {
                 val next = if (config.locales[0].language == "hi") "en" else "hi"
-                settings.edit().putString("language", next).apply()
                 choice = next
+                displayOption { settings?.edit()?.putString("language", next)?.apply() }
             }
         }
     }

@@ -124,3 +124,14 @@ size and permissions. Keep the local application ID and keys out of release
 signing. Do not distribute or publish this build. Debug remains the
 installable local preview. No Android release size limit is inferred from
 the retired Expo JavaScript budget.
+
+## 1R · Startup with damaged local state
+
+R22. A damaged phone record cannot make startup allocate an arbitrary
+amount of memory. Bound the encrypted record at 256 KiB before allocating
+or replacing it. Reject short, growing and partial records. Never treat
+unreadable credentials as a fresh phone. Retain the existing retry screen.
+R23. Unavailable optional language settings or network status must not
+block Home. Keep an in-memory language change if writing it fails. Preserve
+cancellation and let credential failures follow the protected path.
+Low-memory device launch evidence is still required.

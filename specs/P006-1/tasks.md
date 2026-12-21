@@ -31,3 +31,6 @@
 - [x] T029 [head-band] Exercise Home in `apps/android/baselineprofile/src/main/kotlin/dev/tribe/app/baselineprofile/Startup.kt` and build `apps/android/baselineprofile/build.gradle.kts`.
 - [x] T030 [overview] Record local export results separately from device evidence in `evidence/P006-1/export/`.
 - [ ] T031 [overview] Collect the Home profile and five cold launches on a physical phone. Compare the median with Q-1502.
+- [x] T032 [head] Test damaged startup state in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/StartupTest.kt` and `apps/android/test/shell.test.mjs`.
+- [x] T033 [head] Bound encrypted reads and writes in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneStore.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneRecord.kt`.
+- [x] T034 [head-band] Isolate optional local settings in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/DisplayOption.kt`, `apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt`.
