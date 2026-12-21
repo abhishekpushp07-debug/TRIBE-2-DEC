@@ -1,0 +1,25 @@
+{
+ "pocket": "P003-A.D.r1",
+ "recorded_at": "2026-12-21T22:06:01.238Z",
+ "head": "73ae061abc9cb2e4c606f342a310aa9e5d6ed704",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M plan/crucial-paths.txt",
+  "?? specs/P003/"
+ ],
+ "command": "docker --host=unix:///var/run/docker.sock exec -w /project tribe-pg18-api node --test --test-reporter=spec --test-name-pattern ^(D rehearsal|S pg_stat) db/test/spine.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/rehearse.mjs",
+   "at_base": "f27c60440173e81c56b4bf7203a233c9ccd36e67",
+   "at_record": "f27c60440173e81c56b4bf7203a233c9ccd36e67"
+  },
+  {
+   "path": "scripts/slow-query-report.sh",
+   "at_base": "38eb048035508b2989a7df14db184dee5845d495",
+   "at_record": "38eb048035508b2989a7df14db184dee5845d495"
+  }
+ ],
+ "log": "P003-A.D.r1.log"
+}

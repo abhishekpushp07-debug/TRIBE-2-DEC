@@ -1,0 +1,32 @@
+{
+ "pocket": "P003-A.U.r1",
+ "recorded_at": "2026-12-21T22:10:27.290Z",
+ "head": "73ae061abc9cb2e4c606f342a310aa9e5d6ed704",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "M  db/rehearse.mjs",
+  "A  evidence/P003.mut-local/mutations.json",
+  "A  evidence/redlogs/P003-A.D.r1.json",
+  "A  evidence/redlogs/P003-A.D.r1.log",
+  "A  evidence/redlogs/P003-A.S.r1.json",
+  "A  evidence/redlogs/P003-A.S.r1.log",
+  "MM plan/crucial-paths.txt",
+  "A  scripts/pg-local.sh",
+  "M  scripts/slow-query-report.sh",
+  "AM scripts/test/p003-local.test.mjs",
+  "AM specs/P003/defects/local.json",
+  "AM specs/P003/plan.md",
+  "AM specs/P003/spec.md",
+  "AM specs/P003/tasks.md"
+ ],
+ "command": "node --test --test-reporter=spec scripts/test/p003-local.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/testdb.mjs",
+   "at_base": "812f342b1eccf3b6263a1fe634e0dda4c8ef4ba2",
+   "at_record": "812f342b1eccf3b6263a1fe634e0dda4c8ef4ba2"
+  }
+ ],
+ "log": "P003-A.U.r1.log"
+}

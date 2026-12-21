@@ -1,0 +1,9 @@
+# P003 · A.D and A.S plan
+
+- D-201, D-223, D-233 lane 3, lean-context and the builder checklist apply.
+- Plan 05 caps A.D at $38 (L1), A.S at $18 (L2). Codex spend is unavailable.
+- Use the bootstrap's directory and port rules in one local client launcher.
+- Rehearsal uses pg_dump and psql. Reporting uses psql. Keep peer login local.
+- Test argument handling without privileges and both callers on a real PostgreSQL 18 cluster.
+- Do not change role grants, seed SQL, connection strings or the schema comparison.
+- A.U ($22, L2) aligns db/testdb.mjs with the bootstrap. The scripts/test harness runs the path checks.

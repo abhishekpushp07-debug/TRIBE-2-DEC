@@ -6,14 +6,22 @@
 import { createHash, randomBytes } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import pg from "pg";
 
 const ROOT = join(import.meta.dirname, "..");
 const TEMPLATE = "tribe_template";
+// D-223: pg-bootstrap.sh writes one file for all linked worktrees.
+function envFile() {
+  if (process.env.PGAPP_ENV) return process.env.PGAPP_ENV;
+  const data = process.env.PGDATA || execFileSync("git",
+    ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: ROOT, encoding: "utf8" }).trimEnd();
+  return join(dirname(data), ".pgdata-app.env");
+}
+
 export function env() {
   const out = {};
-  for (const l of readFileSync(process.env.PGAPP_ENV || "/app/.pgdata-app.env", "utf8").split("\n")) { const i = l.indexOf("="); if (i > 0) out[l.slice(0, i)] = l.slice(i + 1); }
+  for (const l of readFileSync(envFile(), "utf8").split("\n")) { const i = l.indexOf("="); if (i > 0) out[l.slice(0, i)] = l.slice(i + 1); }
   return out;
 }
 const withDb = (url, db) => { const u = new URL(url); u.pathname = `/${db}`; return u.toString(); };

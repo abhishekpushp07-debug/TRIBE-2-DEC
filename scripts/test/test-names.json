@@ -409,6 +409,14 @@
   "R9 record: no hook, replaced object or fsmonitor command of the repository changes what runs",
   "R9 the caller's GIT_ variables reach no git call: another repository's GIT_DIR changes no verdict, and GIT_INDEX_FILE no index"
  ],
+ "scripts/test/p003-local.test.mjs": [
+  "disposable databases resolve the shared configuration and both overrides",
+  "local tools forward overrides and arguments without splitting them",
+  "local tools refuse an unknown command",
+  "local tools use the main checkout from a linked worktree",
+  "slow query limits are positive decimal integers",
+  "the report uses the configured cluster and database"
+ ],
  "scripts/test/p007-contract.test.mjs": [
   "D the A02 endpoints are in the contract with their operation ids, Idempotency-Key, bearer auth and exact refusal codes"
  ],

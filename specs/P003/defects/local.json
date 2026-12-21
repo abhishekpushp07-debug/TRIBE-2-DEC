@@ -1,0 +1,145 @@
+{
+ "id": "P003.mut-local",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "scripts/test/p003-local.test.mjs"
+ ],
+ "timeout_s": 30,
+ "defects": [
+  {
+   "id": "old-server",
+   "file": "scripts/pg-local.sh",
+   "find": "/18/bin",
+   "replace": "/15/bin",
+   "covers": "R1 default server version"
+  },
+  {
+   "id": "worktree",
+   "file": "scripts/pg-local.sh",
+   "find": "--git-common-dir",
+   "replace": "--git-dir",
+   "covers": "R1 find the shared cluster in a linked checkout"
+  },
+  {
+   "id": "socket",
+   "file": "scripts/pg-local.sh",
+   "find": "\"$PGDATA/run\"",
+   "replace": "\"$PGDATA\"",
+   "covers": "R1 socket subdirectory"
+  },
+  {
+   "id": "default-port",
+   "file": "scripts/pg-local.sh",
+   "find": "PGPORT:-5432",
+   "replace": "PGPORT:-5433",
+   "covers": "R1 default port"
+  },
+  {
+   "id": "explicit-port",
+   "file": "scripts/pg-local.sh",
+   "find": "${PGPORT:-5432}",
+   "replace": "5432",
+   "covers": "R1 configured port"
+  },
+  {
+   "id": "explicit-bin",
+   "file": "scripts/pg-local.sh",
+   "find": "${PGBIN:-/usr/lib/postgresql/18/bin}",
+   "replace": "/usr/lib/postgresql/18/bin",
+   "covers": "R1 configured tools"
+  },
+  {
+   "id": "both-tools",
+   "file": "scripts/pg-local.sh",
+   "find": "psql | pg_dump)",
+   "replace": "psql)",
+   "covers": "R1 permit a schema dump"
+  },
+  {
+   "id": "bad-tool",
+   "file": "scripts/pg-local.sh",
+   "find": "psql | pg_dump)",
+   "replace": "*)",
+   "covers": "R1 reject an unknown program"
+  },
+  {
+   "id": "lost-arg",
+   "file": "scripts/pg-local.sh",
+   "find": "\"$@\"",
+   "replace": "\"$*\"",
+   "covers": "R1 preserve separate arguments"
+  },
+  {
+   "id": "wrong-user",
+   "file": "scripts/pg-local.sh",
+   "find": "-U postgres",
+   "replace": "-U app_user",
+   "covers": "R1 keep local peer login"
+  },
+  {
+   "id": "limit-zero",
+   "file": "scripts/slow-query-report.sh",
+   "find": "^[1-9][0-9]*$",
+   "replace": "^[0-9]+$",
+   "covers": "R3 reject zero"
+  },
+  {
+   "id": "drop-end",
+   "file": "scripts/slow-query-report.sh",
+   "find": "^[1-9][0-9]*$",
+   "replace": "^[1-9][0-9]*",
+   "covers": "R3 reject a nonnumeric suffix"
+  },
+  {
+   "id": "reject-valid",
+   "file": "scripts/slow-query-report.sh",
+   "find": "if [[ ! $N",
+   "replace": "if [[ $N",
+   "covers": "R3 accept a valid limit"
+  },
+  {
+   "id": "default-limit",
+   "file": "scripts/slow-query-report.sh",
+   "find": "${1:-10}",
+   "replace": "${1:-5}",
+   "covers": "R3 default rows"
+  },
+  {
+   "id": "wrong-db",
+   "file": "scripts/slow-query-report.sh",
+   "find": "${2:-tribe_dev}",
+   "replace": "tribe_dev",
+   "covers": "R3 configured database"
+  },
+  {
+   "id": "ignore-explicit-file",
+   "file": "db/testdb.mjs",
+   "find": "if (process.env.PGAPP_ENV)",
+   "replace": "if (false)",
+   "covers": "R4 explicit path takes precedence"
+  },
+  {
+   "id": "ignore-custom-data",
+   "file": "db/testdb.mjs",
+   "find": "process.env.PGDATA || execFileSync",
+   "replace": "execFileSync",
+   "covers": "R4 config follows the custom data directory"
+  },
+  {
+   "id": "local-not-shared",
+   "file": "db/testdb.mjs",
+   "find": "\"--git-common-dir\"",
+   "replace": "\"--git-dir\"",
+   "covers": "R4 linked checkouts share the main configuration"
+  },
+  {
+   "id": "inside-data-dir",
+   "file": "db/testdb.mjs",
+   "find": "join(dirname(data), \".pgdata-app.env\")",
+   "replace": "join(data, \".pgdata-app.env\")",
+   "covers": "R4 config is beside the data directory"
+  }
+ ]
+}

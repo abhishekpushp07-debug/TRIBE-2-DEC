@@ -1,0 +1,16 @@
+$ node --test --test-reporter=spec scripts/test/p003-local.test.mjs
+✔ local tools use the main checkout from a linked worktree (29.488648ms)
+✔ local tools forward overrides and arguments without splitting them (15.869201ms)
+✔ local tools refuse an unknown command (33.9158ms)
+✔ slow query limits are positive decimal integers (114.067924ms)
+✔ the report uses the configured cluster and database (151.016252ms)
+✔ disposable databases resolve the shared configuration and both overrides (888.997935ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1516.549148
+exit 0

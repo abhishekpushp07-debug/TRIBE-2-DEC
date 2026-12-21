@@ -4,15 +4,18 @@
 //   5. down all → must equal S0; 6. up all → must equal S1. Any non-empty diff fails and is printed.
 //   node db/rehearse.mjs            (MIGRATE_DIRS may point at a planted chain)
 import { execFileSync } from "node:child_process";
+import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { emptyDb, migrate } from "./testdb.mjs";
 
-const dump = (db) => execFileSync("runuser", ["-u", "postgres", "--", "/usr/lib/postgresql/15/bin/pg_dump", "-h", "/app/.pgdata/run", "-U", "postgres", "-s", "--exclude-table=public.schema_migrations", "-d", db], { encoding: "utf8" })
+const local = (tool, ...args) => execFileSync("bash",
+  [join(import.meta.dirname, "../scripts/pg-local.sh"), tool, ...args], { encoding: "utf8" });
+const dump = (db) => local("pg_dump", "-s", "--exclude-table=public.schema_migrations", "-d", db)
   .split("\n").filter((l) => l.trim() && !l.startsWith("--") && !/^SET |^SELECT pg_catalog.set_config/.test(l) && !/^\\(un)?restrict /.test(l)).join("\n");
 // P005 Q: row counts of every table, read as the superuser so forced RLS does not hide rows.
-const rowCounts = (db) => Object.fromEntries(execFileSync("runuser", ["-u", "postgres", "--", "/usr/lib/postgresql/15/bin/psql", "-h", "/app/.pgdata/run", "-U", "postgres", "-At", "-F", "\t", "-d", db, "-c",
-  "select n.nspname || '.' || c.relname, (xpath('/row/c/text()', query_to_xml(format('select count(*) c from %I.%I', n.nspname, c.relname), false, true, '')))[1]::text from pg_class c join pg_namespace n on n.oid = c.relnamespace where c.relkind in ('r', 'p') and n.nspname in ('app', 'platform', '_spine_probe') order by 1"], { encoding: "utf8" })
+const rowCounts = (db) => Object.fromEntries(local("psql", "-At", "-F", "\t", "-d", db, "-c",
+  "select n.nspname || '.' || c.relname, (xpath('/row/c/text()', query_to_xml(format('select count(*) c from %I.%I', n.nspname, c.relname), false, true, '')))[1]::text from pg_class c join pg_namespace n on n.oid = c.relnamespace where c.relkind in ('r', 'p') and n.nspname in ('app', 'platform', '_spine_probe') order by 1")
   .split("\n").filter(Boolean).map((l) => { const [t, n] = l.split("\t"); return [t, Number(n)]; }));
 function diff(a, b) {
   const A = new Set(a.split("\n")), B = new Set(b.split("\n"));
