@@ -7,3 +7,8 @@
 - Keep the existing real database and unavailable-server checks as independent evidence.
 - Run targeted tests, mutation checks, full harness and API, lint, scans and gate.
 - P001-A must close before the unit merges. Track the remaining P002 work separately.
+
+## A.Q · Ingress
+Use the existing registry and Express trust proxy setting (L1, $28 cap). Reject
+test identities before session resolution. Preserve the default and check each
+boundary in the built API. Defer provider-specific hop counts to live evidence.

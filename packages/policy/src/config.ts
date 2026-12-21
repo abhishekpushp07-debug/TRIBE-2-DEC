@@ -6,6 +6,7 @@ export const REGISTRY = {
   DATABASE_URL: { scope: "both", required: true, secret: true },
   PORT: { scope: "api", default: "8002" },
   HOST: { scope: "api", default: "127.0.0.1" },
+  TRUST_PROXY_HOPS: { scope: "api", default: "" },
   CORS_ALLOWLIST: { scope: "api", default: "" },
   RATE_LIMIT_PER_MIN: { scope: "api", default: "300" },
   RATE_LIMIT_MAX_KEYS: { scope: "api", default: "10000" },
@@ -43,6 +44,16 @@ export const REGISTRY = {
 } as const satisfies Record<string, Key>;
 export type ConfigKey = keyof typeof REGISTRY;
 export type Config = Record<ConfigKey, string>;
+// An unset count preserves local forwarding. Never pass an arbitrary environment string to Express.
+export function proxyTrust(value: string): number | "loopback" {
+  if (value === "") return "loopback";
+  const hops = Number(value);
+  if (!Number.isSafeInteger(hops) || hops < 0 || String(hops) !== value) {
+    throw new Error("Invalid TRUST_PROXY_HOPS");
+  }
+  return hops;
+}
+
 export function loadConfig(scope: "api" | "worker", env: Record<string, string | undefined> = process.env): Config {
   const out = {} as Config; const missing: string[] = [];
   for (const [k, d] of Object.entries(REGISTRY) as [ConfigKey, Key][]) {

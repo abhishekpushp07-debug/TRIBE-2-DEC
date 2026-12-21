@@ -32,6 +32,9 @@ export function headers(cfg: Config): Mw {
     res.setHeader("cache-control", "no-store");
     res.setHeader("x-content-type-options", "nosniff");
     res.setHeader("referrer-policy", "no-referrer");
+    if (cfg.API_ENABLE_TEST_PROBE !== "1" && req.headers["x-probe-actor"] !== undefined) {
+      return sendProblem(res, "VALIDATION_FAILED");
+    }
     const origin = req.headers.origin;
     if (origin && allow.has(origin)) {
       res.setHeader("access-control-allow-origin", origin); res.setHeader("access-control-allow-credentials", "true"); res.vary("Origin");
@@ -55,7 +58,7 @@ export function rateLimit(cfg: Config, clock: Clock = systemClock): Mw {
   const ip = new SlidingLimiter(Number(cfg.RATE_LIMIT_IP_PER_MIN), 60_000, max, clock);
   limiters.push(actor, ip);
   return (req, res, next) => {
-    if (req.path === "/api/health") return next();  // liveness checks (the shim polls it) are not rate-limited
+    if (req.path === "/api/health") return next();  // Readiness checks do not consume a request budget.
     // P007 (REQ-1620, V-33): the actor is the validated session's account, so every token of one account shares a budget.
     const s = res.locals.session as { accountId: string } | undefined;
     const who = s ? `account:${s.accountId}` : req.headers["x-probe-actor"];

@@ -4,3 +4,5 @@
 - [x] T002 [head] Fix `apps/api/src/health.controller.ts` with the existing response contract.
 - [x] T003 [head] Exercise `specs/P002/defects/health.json` and regenerate `scripts/test/test-names.json`.
 - [ ] T004 [overview] Update `specs/P001-A.SUITE/CARD.md`, verify the unit and save results in `evidence/P002-A.E/`. Review before integration.
+- [x] T005 [head] Record R4–R6 red in `apps/api/test/api.test.ts`.
+- [x] T006 [head] Configure trust in `packages/policy/src/config.ts` and `apps/api/src/main.ts`. Refuse test identities in `apps/api/src/http.ts`.

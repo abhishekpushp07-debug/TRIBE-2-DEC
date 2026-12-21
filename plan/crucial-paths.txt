@@ -178,6 +178,8 @@ evidence/P001-A.I/
 evidence/P001-A.E/
 evidence/P001-A.LINT/
 evidence/redlogs/P002-A.E.*
+evidence/redlogs/P002-A.Q.*
+evidence/P002-A.Q/
 evidence/P002-A.E.mut-*/
 evidence/P002-A.E/
 evidence/redlogs/P001-A.LINT.*

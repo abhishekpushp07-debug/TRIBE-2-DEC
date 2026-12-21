@@ -30,3 +30,20 @@ P002-A.E · apps/api/test/api.test.ts (existing process and database tests)
 - R1: E health: 200 {ok, db:true} with a correlation id and no-store
 - R2: E health: 503 DB_UNAVAILABLE when PostgreSQL is unreachable
 - R3: X API: PostgreSQL dropping its connections does not crash it; health recovers
+
+## A.Q · Request handling at the proxy (D-229, P001-A.V R2 and V3-12)
+
+- R4. Refuse the test actor header, even if empty, unless the probe is explicitly enabled.
+  Respond with a 400 validation problem without echoing the value. Keep test requests working.
+- R5. Preserve loopback trust when TRUST_PROXY_HOPS is absent. Otherwise use the configured
+  nonnegative integer hop count. Only the address at the trusted boundary sets the IP budget.
+- R6. Refuse an invalid count at startup with the key name only.
+
+### Tests for A.Q in apps/api/test/api.test.ts
+
+- Q ingress refuses the test actor header outside test mode
+- Q ingress keeps the test actor header available in probe mode
+- Q ingress limits requests by the trusted boundary at zero, one and two hops
+- Q ingress rejects invalid hop counts without logging their values
+
+Live hop selection belongs to A.Y. This change does not deploy infrastructure.

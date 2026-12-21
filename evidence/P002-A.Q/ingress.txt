@@ -1,0 +1,17 @@
+$ node_modules/.bin/tsc -b apps/api && node --test --test-reporter=spec --test-name-pattern "^Q ingress|^O CORS|^H validation|^K config" apps/api/dist/test/api.test.js
+✔ H validation: 400 VALIDATION_FAILED with field paths and no echoed values; the probe is off without the flag (1895.446967ms)
+✔ O CORS: the allowlisted origin is echoed (never *); another origin gets no CORS grant and its preflight is refused (1095.141562ms)
+✔ K config: a missing required key stops the boot and names the key, without printing any value (474.588816ms)
+✔ Q ingress refuses the test actor header outside test mode (775.978255ms)
+✔ Q ingress keeps the test actor header available in probe mode (1072.822647ms)
+✔ Q ingress limits requests by the trusted boundary at zero, one and two hops (3738.545787ms)
+✔ Q ingress rejects invalid hop counts without logging their values (2720.344963ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15768.994245
+exit 0

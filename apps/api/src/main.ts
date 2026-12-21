@@ -3,7 +3,7 @@ import "reflect-metadata";
 import type { Type } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import { loadConfig, systemClock } from "@tribe/policy";
+import { loadConfig, proxyTrust, systemClock } from "@tribe/policy";
 import { AppModule } from "./app.module";
 import { closeDb, db } from "./db";
 import { ProblemFilter } from "./filter";
@@ -13,6 +13,7 @@ import { sessions } from "./session";
 
 async function main(): Promise<void> {
   const cfg = loadConfig("api");
+  const trust = proxyTrust(cfg.TRUST_PROXY_HOPS);
   db(cfg.DATABASE_URL);
   const extra: Type[] = [];
   let probe: { probeApp: { app?: unknown } } | null = null;
@@ -22,7 +23,7 @@ async function main(): Promise<void> {
     probe = m; extra.push(m.ProbeModule);
   }
   const app = await NestFactory.create<NestExpressApplication>(AppModule.register(extra), { bodyParser: false, logger: false });
-  app.set("trust proxy", "loopback");
+  app.set("trust proxy", trust);
   app.disable("x-powered-by");
   app.use(correlation, drain, headers(cfg), sessions(() => db()), rateLimit(cfg), body);  // the limiter keys on the resolved session (P007)
   app.useGlobalFilters(new ProblemFilter());

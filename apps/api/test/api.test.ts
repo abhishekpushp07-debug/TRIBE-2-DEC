@@ -177,3 +177,51 @@ test("X API: PostgreSQL dropping its connections does not crash it; health recov
   assert.equal(a.proc.exitCode, null, "API still running");
   assert.equal((await fetch(`${a.url}/api/health`)).status, 200);
 });
+
+test("Q ingress refuses the test actor header outside test mode", async () => {
+  const a = await api({ API_ENABLE_TEST_PROBE: undefined });
+  for (const value of ["test-only-marker", ""]) {
+    const response = await fetch(`${a.url}/api/health`, { headers: { "x-probe-actor": value } });
+    const problem = await body(response);
+    isProblem(response, problem, 400, "VALIDATION_FAILED");
+    assert.equal(JSON.stringify(problem).includes("test-only-marker"), false);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+  }
+  assert.equal((await fetch(`${a.url}/api/health`)).status, 200);
+});
+
+test("Q ingress keeps the test actor header available in probe mode", async () => {
+  const a = await api({ API_ENABLE_TEST_PROBE: "1" });
+  const response = await fetch(`${a.url}/api/health`, { headers: { "x-probe-actor": "fixture" } });
+  assert.equal(response.status, 200);
+});
+
+test("Q ingress limits requests by the trusted boundary at zero, one and two hops", async () => {
+  const expected = [
+    ["0", [200, 429, 429, 429]],
+    ["1", [200, 429, 429, 200]],
+    ["2", [200, 429, 200, 429]],
+    [undefined, [200, 429, 429, 200]],
+  ] as const;
+  for (const [hops, statuses] of expected) {
+    const a = await api({ TRUST_PROXY_HOPS: hops, RATE_LIMIT_IP_PER_MIN: "1" });
+    const actual: number[] = [];
+    for (const chain of ["1, 2, 3", "4, 2, 3", "4, 5, 3", "4, 2, 6"]) {
+      const forwarded = chain.split(", ").map((n) => `192.0.2.${n}`).join(", ");
+      const r = await fetch(`${a.url}/api/openapi.json`, { headers: { "x-forwarded-for": forwarded } });
+      actual.push(r.status);
+      await r.body?.cancel();
+    }
+    assert.deepEqual(actual, statuses, `trust boundary: ${hops ?? "loopback"}`);
+  }
+});
+
+test("Q ingress rejects invalid hop counts without logging their values", async () => {
+  for (const value of ["invalid-setting", "-1", "1.5", "9007199254740992"]) {
+    const a = await api({ TRUST_PROXY_HOPS: value });
+    assert.equal(a.proc.exitCode, 1);
+    const logs = a.logs.join("\n");
+    assert.match(logs, /TRUST_PROXY_HOPS/);
+    assert.equal(logs.includes("invalid-setting"), false);
+  }
+});

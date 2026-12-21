@@ -1,0 +1,34 @@
+{
+ "pocket": "P002-A.Q.r1",
+ "recorded_at": "2026-12-21T22:18:05.421Z",
+ "head": "2533c967318a1ead390c13abd09a29775c7b039d",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/api.test.ts",
+  " M plan/crucial-paths.txt",
+  " M specs/P001-A.CRUCIAL/CARD.md",
+  " M specs/P002/plan.md",
+  " M specs/P002/spec.md",
+  " M specs/P002/tasks.md"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern ^Q ingress apps/api/dist/test/api.test.js",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "packages/policy/src/config.ts",
+   "at_base": "0431ed6caf1747a4095914d07bf58c839c610dc9",
+   "at_record": "0431ed6caf1747a4095914d07bf58c839c610dc9"
+  },
+  {
+   "path": "apps/api/src/main.ts",
+   "at_base": "0b2ccde0fc23b855c3c49089c5851acac80932b4",
+   "at_record": "0b2ccde0fc23b855c3c49089c5851acac80932b4"
+  },
+  {
+   "path": "apps/api/src/http.ts",
+   "at_base": "bb136b53d7e000761e7bd4114d70f0a0de546a2a",
+   "at_record": "bb136b53d7e000761e7bd4114d70f0a0de546a2a"
+  }
+ ],
+ "log": "P002-A.Q.r1.log"
+}
