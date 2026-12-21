@@ -24,6 +24,7 @@
   "P006 large type can extend the panel past a short viewport",
   "P006 launcher uses an adaptive orbit on the same dark background",
   "P006 local launcher allows no backup, cleartext or external link",
+  "P006 offline status follows Home visibility and changes without polling",
   "P006 phone data uses AndroidKeyStore and app-private atomic storage",
   "P006 private landing IDs expose no URL, action or personal data",
   "P006 state kit covers all five states and keeps data on Ready only",

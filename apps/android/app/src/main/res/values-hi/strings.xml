@@ -8,4 +8,5 @@
     <string name="retry">फिर कोशिश करें</string>
     <string name="other_language">English</string>
     <string name="change_language">अंग्रेज़ी में देखें</string>
+    <string name="offline">आप ऑफ़लाइन हैं</string>
 </resources>

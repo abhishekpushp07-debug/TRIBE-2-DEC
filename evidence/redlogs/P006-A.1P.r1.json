@@ -1,0 +1,48 @@
+{
+ "pocket": "P006-A.1P.r1",
+ "recorded_at": "2026-12-21T23:11:24.902Z",
+ "head": "e15ebc2e61a774c180a219a608520d654962a981",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/android/test/shell.test.mjs",
+  " M plan/crucial-paths.txt",
+  " M specs/P001-A.CRUCIAL/CARD.md",
+  " M specs/P006-1/spec.md",
+  " M specs/P006-1/tasks.md"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern local launcher|state and action|offline status apps/android/test/shell.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/main/AndroidManifest.xml",
+   "at_base": null,
+   "at_record": "c55c3a8bc8e4d086e2eefdd13aecc277b30f8c31"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt",
+   "at_base": null,
+   "at_record": "15e7f375886225486b6cacdead7e22a2fa4b4de6"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt",
+   "at_base": null,
+   "at_record": "ec5a93d0cc842a26f5215be948b2c0fe5e499027"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/res/values/strings.xml",
+   "at_base": null,
+   "at_record": "88db6112bea3932c822294ebcd952df1448ac682"
+  },
+  {
+   "path": "apps/android/app/src/main/res/values-hi/strings.xml",
+   "at_base": null,
+   "at_record": "c8910fce2ce65107fa44c91e004adda718adda2b"
+  }
+ ],
+ "log": "P006-A.1P.r1.log"
+}

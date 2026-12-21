@@ -57,3 +57,12 @@ activation memory. Forget both on revocation. Drop the saved login on the IO
 dispatcher before switching, retaining the existing phone binding. Record
 persistent authentication only after revalidation in P007. Tests use fixture
 identities and a local phone record. No provider calls or deliveries run here.
+
+## Offline Home
+
+Observe the default network on started screens through the Android framework
+and lifecycle-runtime-compose. Initial state comes from the current network.
+After handoff, ignore loss, block and capability updates for the old network.
+Only a validated route with Internet capability can clear the offline message.
+The launcher now declares ACCESS_NETWORK_STATE. It makes no external request.
+Check the system status change and TalkBack on a real phone at integration.

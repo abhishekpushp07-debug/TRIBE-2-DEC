@@ -9,4 +9,5 @@
     <string name="retry">Try again</string>
     <string name="other_language">हिन्दी</string>
     <string name="change_language">Switch to Hindi</string>
+    <string name="offline">You’re offline</string>
 </resources>

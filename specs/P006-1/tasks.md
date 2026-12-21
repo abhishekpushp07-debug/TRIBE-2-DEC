@@ -20,3 +20,7 @@
 - [x] T018 [head] Specify cancellation and delayed identity checks in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/SwitchTest.kt` and `apps/android/test/switch.test.mjs`.
 - [x] T019 [head] Guard account changes in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt` and in-flight work in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionWork.kt`.
 - [x] T020 [head] Clear the saved token from `apps/android/app/src/main/kotlin/dev/tribe/app/TribeApplication.kt` using `apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneRecord.kt`.
+- [x] T021 [head] Limit `apps/android/app/src/main/AndroidManifest.xml` to network state and update `apps/android/test/shell.test.mjs`.
+- [x] T022 [head-band] Observe the default network with `apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt`.
+- [x] T023 [head-band] Add a polite status message to `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt` and `apps/android/app/src/main/res/values/strings.xml` and `apps/android/app/src/main/res/values-hi/strings.xml`.
+- [x] T024 [head] Check connection changes in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/NetworkStatusTest.kt`.

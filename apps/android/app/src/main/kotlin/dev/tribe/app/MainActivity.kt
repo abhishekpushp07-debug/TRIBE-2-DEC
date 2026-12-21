@@ -16,9 +16,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.tribe.app.shell.Home
 import dev.tribe.app.shell.PhoneStore
 import dev.tribe.app.shell.ScreenState
+import dev.tribe.app.shell.offlineStatus
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +36,8 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     private fun Tribe() {
+        val network = remember { offlineStatus(applicationContext) }
+        val offline by network.collectAsStateWithLifecycle(initialValue = false)
         val settings = remember { getPreferences(MODE_PRIVATE) }
         var choice by remember { mutableStateOf<String?>(null) }
         var attempt by remember { mutableIntStateOf(0) }
@@ -67,7 +71,7 @@ class MainActivity : ComponentActivity() {
         }
         val config = localized.resources.configuration
         CompositionLocalProvider(LocalContext provides localized, LocalConfiguration provides config) {
-            Home(state) {
+            Home(state, offline) {
                 val next = if (config.locales[0].language == "hi") "en" else "hi"
                 settings.edit().putString("language", next).apply()
                 choice = next

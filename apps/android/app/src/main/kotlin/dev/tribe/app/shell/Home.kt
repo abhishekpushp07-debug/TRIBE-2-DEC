@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.sp
 import dev.tribe.app.R
 
 @Composable
-internal fun Home(state: ScreenState<String>, changeLanguage: () -> Unit) {
+internal fun Home(state: ScreenState<String>, offline: Boolean, changeLanguage: () -> Unit) {
     BoxWithConstraints(
         Modifier.fillMaxSize().nightSky().windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
@@ -68,6 +68,15 @@ internal fun Home(state: ScreenState<String>, changeLanguage: () -> Unit) {
                     label = stringResource(R.string.other_language),
                     description = stringResource(R.string.change_language),
                     onClick = changeLanguage,
+                )
+            }
+            if (offline) {
+                BasicText(
+                    text = stringResource(R.string.offline),
+                    modifier = Modifier
+                        .padding(top = 12.dp)
+                        .semantics { liveRegion = LiveRegionMode.Polite },
+                    style = TextStyle(color = Galaxy.Star, fontSize = 16.sp, textAlign = TextAlign.Center),
                 )
             }
             Spacer(Modifier.weight(1f))

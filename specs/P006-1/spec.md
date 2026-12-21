@@ -92,3 +92,12 @@ still needs the device harness. Push delivery and provider setup come later.
 - R17. Keep temporary reference data in the activation only. Drop it at
   revocation. This shell never persists a signed link or push token.
   P007 owns server revocation and the shared-phone lifecycle timer.
+
+## 1P · Offline Home
+
+R18 (REQ-1516, JRN-1504). Show an accessible, bilingual offline status
+without blocking the five Home states. Remove it when the default network
+is usable again. A captive portal or blocked connection is offline. Ignore
+changes from an older network and stop observing when the screen stops.
+Use the Android connectivity service only. No polling, Internet permission,
+outbound connection or external network library. Taps cannot start an upload.

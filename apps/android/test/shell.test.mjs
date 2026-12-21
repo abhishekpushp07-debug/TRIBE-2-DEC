@@ -18,7 +18,10 @@ test("P006 local launcher allows no backup, cleartext or external link", async (
   assert.match(manifest, /android:usesCleartextTraffic="false"/u);
   assert.match(manifest, /android:name="\.MainActivity"/u);
   assert.match(manifest, /android\.intent\.category\.LAUNCHER/u);
-  assert.doesNotMatch(manifest, /android\.intent\.action\.VIEW|<uses-permission/u);
+  assert.doesNotMatch(manifest, /android\.intent\.action\.VIEW/u);
+  assert.deepEqual(manifest.match(/<uses-permission[^>]*>/gu), [
+    '<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />',
+  ]);
 });
 
 test("P006 every Home state and action has English and Hindi copy", async () => {
@@ -32,6 +35,7 @@ test("P006 every Home state and action has English and Hindi copy", async () => 
     "access_changed",
     "retry",
     "change_language",
+    "offline",
   ];
   for (const key of keys) {
     const pattern = new RegExp('<string name="' + key + '">([^<]+)</string>', "u");
@@ -142,4 +146,17 @@ test("P006 an obsolete language preference cannot crash Home", async () => {
   const activity = await read("kotlin/dev/tribe/app/MainActivity.kt");
   assert.doesNotMatch(activity, /settings\.getString\("language"/u);
   assert.match(activity, /settings\.all\["language"\] as\? String/u);
+});
+
+test("P006 offline status follows Home visibility and changes without polling", async () => {
+  const activity = await read("kotlin/dev/tribe/app/MainActivity.kt");
+  const home = await read("kotlin/dev/tribe/app/shell/Home.kt");
+  const network = await read("kotlin/dev/tribe/app/shell/NetworkStatus.kt");
+  assert.match(activity, /collectAsStateWithLifecycle/u);
+  assert.match(home, /if \(offline\)/u);
+  assert.match(home, /stringResource\(R\.string\.offline\)/u);
+  assert.match(network, /registerDefaultNetworkCallback/u);
+  assert.match(network, /unregisterNetworkCallback/u);
+  assert.match(network, /NET_CAPABILITY_VALIDATED/u);
+  assert.doesNotMatch(network, /Thread\.sleep|delay\(/u);
 });
