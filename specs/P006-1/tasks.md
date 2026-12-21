@@ -27,3 +27,7 @@
 - [x] T025 [head] Cover reconnect and authorization races in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/UploadTest.kt` and `apps/android/test/drafts.test.mjs`.
 - [x] T026 [head] Bind the single-attempt uploader in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftUploads.kt` to `apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftStore.kt`.
 - [x] T027 [head] Track disk, memory and stale completion separately in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/DraftStoreTest.kt` and `apps/android/app/src/test/kotlin/dev/tribe/app/shell/QueryCacheTest.kt`.
+- [x] T028 [head-band] Cover launch measurement in `apps/android/test/build.test.mjs` and instrument useful frames in `apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt`.
+- [x] T029 [head-band] Exercise Home in `apps/android/baselineprofile/src/main/kotlin/dev/tribe/app/baselineprofile/Startup.kt` and build `apps/android/baselineprofile/build.gradle.kts`.
+- [x] T030 [overview] Record local export results separately from device evidence in `evidence/P006-1/export/`.
+- [ ] T031 [overview] Collect the Home profile and five cold launches on a physical phone. Compare the median with Q-1502.

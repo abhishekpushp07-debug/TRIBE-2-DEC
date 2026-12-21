@@ -1,0 +1,31 @@
+{
+ "pocket": "P006-A.1Q.r1",
+ "recorded_at": "2026-12-21T23:17:22.462Z",
+ "head": "dcb7032307daa056a940f60e20bf80e3438bd6a8",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/android/test/build.test.mjs",
+  " M specs/P006-1/spec.md",
+  " M specs/P006-1/tasks.md"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern P006-A.1Q apps/android/test/build.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt",
+   "at_base": null,
+   "at_record": "0d36a1332dae654ebdf080ebcc07fb6310704741"
+  },
+  {
+   "path": "apps/android/baselineprofile/src/main/kotlin/dev/tribe/app/baselineprofile/Startup.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/baselineprofile/build.gradle.kts",
+   "at_base": null,
+   "at_record": "d4a7b35603eaf4be49a8d2302bcaac12346f7b02"
+  }
+ ],
+ "log": "P006-A.1Q.r1.log"
+}

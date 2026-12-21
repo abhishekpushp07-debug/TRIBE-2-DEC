@@ -1,0 +1,26 @@
+$ ./gradlew --console=plain --max-workers=2 :baselineprofile:assembleNonMinifiedRelease :baselineprofile:assembleBenchmarkRelease :app:assembleRelease
+Unable to strip the following libraries, packaging them as they are: libbenchmarkNative.so, libtracing_perfetto.so. Run with --info option to learn more.
+> Task :baselineprofile:assembleNonMinifiedRelease
+Unable to strip the following libraries, packaging them as they are: libbenchmarkNative.so, libtracing_perfetto.so. Run with --info option to learn more.
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+> Task :baselineprofile:assembleBenchmarkRelease
+> Task :app:packageReleaseResources
+> Task :app:minifyReleaseWithR8
+> Task :app:lintVitalRelease
+> Task :app:packageRelease
+> Task :app:assembleRelease
+BUILD SUCCESSFUL in 5m 18s
+$ ./gradlew --offline --console=plain --max-workers=2 :app:assembleDebug :app:tasks --all
+> Task :app:assembleDebug
+BUILD SUCCESSFUL in 10s
+apksigner verified the debug APK. Release remains unsigned.
+Release passed zipalign -c -P 16 4.
+package: name='dev.tribe.local' versionCode='1' versionName='0.1.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+sdkVersion:'26'
+targetSdkVersion:'37'
+launchable-activity: name='dev.tribe.app.MainActivity'  label='' icon=''
+ 9887569 apps/android/app/build/outputs/apk/debug/app-debug.apk
+  858702 apps/android/app/build/outputs/apk/release/app-release-unsigned.apk
+10746271 total
+f7c753d8fa3eb3ca072ceadf77aca36443e1e5d6759b0930a663d4eab919c440  apps/android/app/build/outputs/apk/debug/app-debug.apk
+2cc991a9a278cd7c0c9a847b5f3300442019fe18fd6507ed6a3e9f9dba47ddd4  apps/android/app/build/outputs/apk/release/app-release-unsigned.apk

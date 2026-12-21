@@ -74,3 +74,18 @@ one attempt per session. Recheck the object after the identity decision and
 again when recording its result. Drop a denied operation while keeping the
 draft. Preserve the idempotency key on a connection loss or a missing reply.
 The JVM checks inject those responses. No upload transport is enabled.
+
+## Home startup and export
+
+Use the existing D-162 AndroidX benchmark and UI Automator pins. Call
+ReportDrawnWhen after the phone record opens. Wait for the visible empty
+Home label in either language and package dev.tribe.local. A loading title
+or system dialog cannot count as a successful launch. The profile code
+and test runner stay in the baselineprofile module.
+
+Prepare a dedicated local build on a supported physical test phone. Collect
+a baseline profile for launch with the Gradle baseline profile plugin. Use
+the HomeStartup class on the benchmark variant to collect five cold starts.
+Record the device, API level, compilation mode, startup timings and median
+time to fully drawn. Keep launch failure and missing metric counts. Do not
+substitute build duration, a debug APK or an emulator run for that result.

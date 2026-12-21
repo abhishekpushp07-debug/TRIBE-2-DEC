@@ -110,3 +110,17 @@ revision. Recheck the account, operation and connection after a delayed
 decision. A denial removes only the queued operation. Keep the editable
 body. A lost reply or connection preserves the operation ID for retry.
 An obsolete acknowledgement can never overwrite a later edit.
+
+## 1Q and 1T · First useful frame and Android export
+
+R20 (Q-1502). Report fully drawn only after Home can show content or an
+empty state. Build a separate AndroidX profile producer and measure five
+cold launches from a stopped process. On each launch require the public
+empty Home in English or Hindi. A loading frame or a failed start does
+not count as a usable screen. Measure on a physical phone before acceptance.
+
+R21. Assemble the R8 release APK without signing. Record the actual package,
+size and permissions. Keep the local application ID and keys out of release
+signing. Do not distribute or publish this build. Debug remains the
+installable local preview. No Android release size limit is inferred from
+the retired Expo JavaScript budget.

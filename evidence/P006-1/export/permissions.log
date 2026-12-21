@@ -1,0 +1,4 @@
+package: dev.tribe.local
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+permission: dev.tribe.local.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission: name='dev.tribe.local.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'

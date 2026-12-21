@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.ReportDrawnWhen
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
@@ -62,6 +63,8 @@ class MainActivity : ComponentActivity() {
                 ScreenState.Failed { attempt++ }
             }
         }
+
+        ReportDrawnWhen { state is ScreenState.Empty || state is ScreenState.Ready }
 
         val system = LocalConfiguration.current
         val localized = remember(system, choice) {

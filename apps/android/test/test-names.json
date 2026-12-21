@@ -2,7 +2,9 @@
  "apps/android/test/build.test.mjs": [
   "P006-A.1B keeps one native client and one profile producer",
   "P006-A.1B pins the wrapper, dependencies and metadata verification",
-  "P006-A.1B shrinks release builds without a debug signing key"
+  "P006-A.1B shrinks release builds without a debug signing key",
+  "P006-A.1Q records useful content and excludes the loading frame",
+  "P006-A.1Q the baseline and five cold launches require the localized Home"
  ],
  "apps/android/test/cache.test.mjs": [
   "P006 a switch invalidates the active account before clearing its disk data",
