@@ -101,3 +101,10 @@ Inspect compiled Nest metadata without starting the service or loading real
 configuration. Test route changes in a child process and schema changes in a
 temporary contract copy. Keep the production database probe unchanged. The
 existing A.E checks exercise the matching HTTP response bodies on loopback.
+
+### A.G · Framework exception boundary
+
+Use the current problem catalogue and central responder. Exercise the built
+global filter on an ephemeral loopback Nest app with request correlation,
+controlled exceptions and a missing route. Observe the log arguments before
+redaction. No real user, database or external request is needed.

@@ -1,0 +1,103 @@
+✔ P002-A.G public catalogue response for NOT_FOUND (116.221239ms)
+✖ P002-A.G public catalogue response for VALIDATION_FAILED (10.423891ms)
+✖ P002-A.G public catalogue response for NOT_AUTHENTICATED (6.691301ms)
+✖ P002-A.G public catalogue response for FORBIDDEN (5.203145ms)
+✖ P002-A.G hides exception content from the response and logs for /internal (7.506018ms)
+✖ P002-A.G hides exception content from the response and logs for /other (5.606685ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 1
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1393.324759
+
+✖ failing tests:
+
+test at apps/api/test/problem.test.mjs:55:3
+✖ P002-A.G public catalogue response for VALIDATION_FAILED (10.423891ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  500 !== 400
+  
+      at problem (file://<repo>/apps/api/test/problem.test.mjs:35:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/apps/api/test/problem.test.mjs:57:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/problem.test.mjs:55:3
+✖ P002-A.G public catalogue response for NOT_AUTHENTICATED (6.691301ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  500 !== 401
+  
+      at problem (file://<repo>/apps/api/test/problem.test.mjs:35:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/apps/api/test/problem.test.mjs:57:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 401,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/problem.test.mjs:55:3
+✖ P002-A.G public catalogue response for FORBIDDEN (5.203145ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  500 !== 403
+  
+      at problem (file://<repo>/apps/api/test/problem.test.mjs:35:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/apps/api/test/problem.test.mjs:57:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 403,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/problem.test.mjs:66:3
+✖ P002-A.G hides exception content from the response and logs for /internal (7.506018ms)
+  AssertionError [ERR_ASSERTION]: Private exception text reached a log field
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/problem.test.mjs:73:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/api/test/problem.test.mjs:66:3
+✖ P002-A.G hides exception content from the response and logs for /other (5.606685ms)
+  AssertionError [ERR_ASSERTION]: Private exception text reached a log field
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/problem.test.mjs:73:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

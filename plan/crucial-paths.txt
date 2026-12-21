@@ -220,3 +220,5 @@ evidence/redlogs/P002-A.I.*
 evidence/P002-A.I/
 evidence/redlogs/P002-A.F.*
 evidence/P002-A.F/
+evidence/redlogs/P002-A.G.*
+evidence/P002-A.G/

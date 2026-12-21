@@ -21,3 +21,5 @@
 - [x] T019 [head] Record R19 to R21 in `packages/contracts/test/readiness.test.mjs` and `packages/contracts/test/kotlin.test.mjs`.
 - [x] T020 [head] Match the 200 and 503 responses in `apps/api/src/openapi.ts`, `packages/contracts/openapi.json` and `scripts/contracts/kotlin.ts`.
 - [x] T021 [head] Guard the compiled route in `packages/contracts/scripts/check.mjs` and save results in `evidence/P002-A.F/`.
+- [x] T022 [head] Exercise framework errors and logs in `apps/api/test/problem.test.mjs`.
+- [x] T023 [head] Map known framework exceptions in `apps/api/src/filter.ts` and record scoped results in `evidence/P002-A.G/`.

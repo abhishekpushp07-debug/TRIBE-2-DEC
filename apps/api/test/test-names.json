@@ -1,0 +1,10 @@
+{
+ "apps/api/test/problem.test.mjs": [
+  "P002-A.G hides exception content from the response and logs for /internal",
+  "P002-A.G hides exception content from the response and logs for /other",
+  "P002-A.G public catalogue response for FORBIDDEN",
+  "P002-A.G public catalogue response for NOT_AUTHENTICATED",
+  "P002-A.G public catalogue response for NOT_FOUND",
+  "P002-A.G public catalogue response for VALIDATION_FAILED"
+ ]
+}

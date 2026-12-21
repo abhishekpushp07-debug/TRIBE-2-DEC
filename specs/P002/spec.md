@@ -146,3 +146,19 @@ has no provider dependency. P006-A.1O supplies one OkHttp transport.
 This slice keeps the existing document pipeline. Choosing the schema source,
 retiring the runtime document route and replacing legacy consumers still belong
 to the wider D-184 migration.
+
+## A.G · Framework exceptions (REQ-1105, REQ-1106, REQ-1110 and REQ-1111)
+
+- R22. Return the same five RFC 9457 fields as the generated client expects.
+  Translate framework HTTP 400, 401, 403 and 404 failures into the established
+  VALIDATION_FAILED, NOT_AUTHENTICATED, FORBIDDEN and NOT_FOUND problems.
+  The catalogue supplies code, title, type and status. The request middleware
+  supplies the correlation ID. Never copy a framework message, response
+  object, submitted value or status override into the problem.
+- R23. Other failures, including ordinary errors with a status field, return
+  INTERNAL. Log only the stable classification and request correlation ID.
+  A thrown exception may contain arbitrary private input.
+
+The validator's existing safe field issues still go through sendProblem
+directly. This change does not reinterpret arbitrary framework messages as
+field paths or change the handling of an explicit application refusal.

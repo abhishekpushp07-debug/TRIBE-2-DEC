@@ -1,0 +1,15 @@
+✔ P002-A.G public catalogue response for NOT_FOUND (228.333825ms)
+✔ P002-A.G public catalogue response for VALIDATION_FAILED (57.165474ms)
+✔ P002-A.G public catalogue response for NOT_AUTHENTICATED (17.685287ms)
+✔ P002-A.G public catalogue response for FORBIDDEN (17.769547ms)
+✔ P002-A.G hides exception content from the response and logs for /internal (16.335903ms)
+✔ P002-A.G hides exception content from the response and logs for /other (11.278423ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1357.583544
+{"suite_ok":true,"tests":6,"pass":6,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}
