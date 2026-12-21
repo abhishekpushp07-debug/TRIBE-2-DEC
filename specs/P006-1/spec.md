@@ -166,3 +166,9 @@ installations from a split app bundle. The language switch must work offline.
 Save only the selected language with an asynchronous preferences edit.
 R28. Provide the same orbit silhouette for a themed Android launcher.
 Retain the dark background and foreground on other launchers.
+
+## 1G · Line height
+
+R29. Every Home label uses at least 1.5 times the font size for line
+height, including the offline message and multi-line headings. Keep
+font scaling enabled and preserve the approved type sizes in both scripts.

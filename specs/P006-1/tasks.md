@@ -47,3 +47,5 @@
 - [x] T045 [head-band] Keep both languages in `apps/android/app/build.gradle.kts` and save a change in `apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt`.
 - [x] T046 [head-band] Reuse the orbit in `apps/android/app/src/main/res/mipmap-anydpi/ic_launcher.xml` for themed icons.
 - [x] T047 [head] Disable legacy full backup explicitly in `apps/android/app/src/main/AndroidManifest.xml` for Android 8 through 11.
+- [x] T048 [head] Check the line height of all Home text styles in `apps/android/test/shell.test.mjs`.
+- [x] T049 [head-band] Set accessible line heights in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt`.

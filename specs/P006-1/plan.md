@@ -140,3 +140,7 @@ Use AndroidX Core's existing preferences extension. Keep the language
 selection available if settings fail. Use the foreground vector for
 the adaptive icon's monochrome layer. Check the two resource sets,
 manifest, app lint and local bundle. Leave Play distribution out of scope.
+
+Follow Galaxy Glass section 8 for Hindi ascenders and vowel marks. Use
+the same line heights for both languages. Recheck 200% type on the
+device under T006, especially a long Hindi failure title when offline.

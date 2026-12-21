@@ -65,7 +65,7 @@ internal fun Home(state: ScreenState<String>, offline: Boolean, changeLanguage: 
                 BasicText(
                     text = stringResource(R.string.app_name),
                     modifier = Modifier.padding(end = 12.dp),
-                    style = TextStyle(color = Galaxy.Star, fontSize = 26.sp, fontWeight = FontWeight.Bold),
+                    style = TextStyle(color = Galaxy.Star, fontSize = 26.sp, lineHeight = 39.sp, fontWeight = FontWeight.Bold),
                 )
                 Action(
                     label = stringResource(R.string.other_language),
@@ -79,7 +79,7 @@ internal fun Home(state: ScreenState<String>, offline: Boolean, changeLanguage: 
                     modifier = Modifier
                         .padding(top = 12.dp)
                         .semantics { liveRegion = LiveRegionMode.Polite },
-                    style = TextStyle(color = Galaxy.Star, fontSize = 16.sp, textAlign = TextAlign.Center),
+                    style = TextStyle(color = Galaxy.Star, fontSize = 16.sp, lineHeight = 24.sp, textAlign = TextAlign.Center),
                 )
             }
             Spacer(Modifier.weight(1f))
@@ -132,7 +132,7 @@ private fun Title(text: String) {
         style = TextStyle(
             color = Galaxy.Star,
             fontSize = 26.sp,
-            lineHeight = 36.sp,
+            lineHeight = 39.sp,
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center,
         ),

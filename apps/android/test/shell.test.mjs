@@ -12,6 +12,10 @@ async function read(path) {
   }
 }
 
+const home = await read("kotlin/dev/tribe/app/shell/Home.kt");
+
+const activity = await read("kotlin/dev/tribe/app/MainActivity.kt");
+
 test("P006 local launcher allows no backup, cleartext or external link", async () => {
   const manifest = await read("AndroidManifest.xml");
   assert.match(manifest, /android:allowBackup="false"/u);
@@ -42,9 +46,7 @@ test("P006 the dark launch window matches the static sky", async () => {
   assert.match(theme, /name="space">#05060F</u);
   assert.match(theme, /android:windowBackground">@color\/space</u);
   assert.match(theme, /android:windowLightStatusBar">false</u);
-  const activity = await read("kotlin/dev/tribe/app/MainActivity.kt");
   assert.match(activity, /setContent\s*\{/u);
-  const home = await read("kotlin/dev/tribe/app/shell/Home.kt");
   assert.match(home, /verticalScroll\(/u);
 });
 
@@ -58,7 +60,6 @@ test("P006 state kit covers all five states and keeps data on Ready only", async
   assert.ok(kit.includes("constructor(retry: () -> Unit) : this(R.string.failed, retry)"));
   assert.ok(kit.includes(") : ScreenState<Nothing> {"));
   assert.match(kit, /data class Ready<T>\(val data: T\)/u);
-  const home = await read("kotlin/dev/tribe/app/shell/Home.kt");
   assert.ok(home.includes("Title(stringResource(state.text))"));
   assert.ok(home.includes("state.retry?.let"));
   for (const key of ["loading", "empty", "ready", "access_changed"]) {
@@ -121,8 +122,7 @@ test("P006 phone data uses AndroidKeyStore and app-private atomic storage", asyn
   assert.doesNotMatch(record, /sharedToken|data class PhoneRecord/u);
 });
 
-test("P006 first launch initializes the device off the UI thread and allows retry", async () => {
-  const activity = await read("kotlin/dev/tribe/app/MainActivity.kt");
+test("P006 first launch initializes the device off the UI thread and allows retry", () => {
   assert.match(
     activity,
     /withContext\(Dispatchers\.IO\)\s*\{\s*PhoneStore\.update\(applicationContext\)/u,
@@ -131,21 +131,21 @@ test("P006 first launch initializes the device off the UI thread and allows retr
   assert.doesNotMatch(activity, /\.personalToken|\.device|printStackTrace|Log\./u);
 });
 
-test("P006 large type can extend the panel past a short viewport", async () => {
-  const home = await read("kotlin/dev/tribe/app/shell/Home.kt");
+test("P006 large type can extend the panel past a short viewport", () => {
+  const styles = [...home.matchAll(/fontSize = (\d+)\.sp,\s*lineHeight = (\d+)\.sp/gu)];
+  assert.equal(styles.length, home.match(/TextStyle\(/gu)?.length);
+  assert.ok(styles.length > 0);
+  for (const [, size, height] of styles) assert.ok(Number(height) >= 1.5 * Number(size));
   assert.doesNotMatch(home, /Box\(Modifier\.weight\(/u);
   assert.match(home, /verticalScroll\(rememberScrollState\(\)\)\s*\.heightIn\(min = maxHeight\)/u);
 });
 
-test("P006 an obsolete language preference cannot crash Home", async () => {
-  const activity = await read("kotlin/dev/tribe/app/MainActivity.kt");
+test("P006 an obsolete language preference cannot crash Home", () => {
   assert.doesNotMatch(activity, /settings\.getString\("language"/u);
   assert.match(activity, /settings\.all\["language"\] as\? String/u);
 });
 
 test("P006 offline status follows Home visibility and changes without polling", async () => {
-  const activity = await read("kotlin/dev/tribe/app/MainActivity.kt");
-  const home = await read("kotlin/dev/tribe/app/shell/Home.kt");
   const network = await read("kotlin/dev/tribe/app/shell/NetworkStatus.kt");
   assert.match(activity, /collectAsStateWithLifecycle/u);
   assert.match(home, /if \(offline\)/u);
@@ -164,7 +164,6 @@ test("P006 bounded phone reads include the post-write verification", async () =>
 });
 
 test("P006 unavailable optional settings cannot prevent a local Home", async () => {
-  const activity = await read("kotlin/dev/tribe/app/MainActivity.kt");
   const network = await read("kotlin/dev/tribe/app/shell/NetworkStatus.kt");
   assert.match(activity, /displayOption \{ getPreferences\(MODE_PRIVATE\) \}/u);
   assert.match(activity, /displayOption \{ settings\?\.edit \{/u);
@@ -210,8 +209,7 @@ test("P006 problem mapping accepts no server copy and stores no raw problem fiel
   assert.doesNotMatch(kit, /Log\.|println\(|printStackTrace|correlationId|Throwable/u);
 });
 
-test("P006 the language action wraps before it can squeeze the brand", async () => {
-  const home = await read("kotlin/dev/tribe/app/shell/Home.kt");
+test("P006 the language action wraps before it can squeeze the brand", () => {
   const header = home.slice(home.indexOf("internal fun Home("), home.indexOf("if (offline)"));
   assert.ok(header.includes("FlowRow("), "use measured wrapping for the language action");
   assert.match(header, /verticalArrangement = Arrangement\.spacedBy\([1-9]\d*\.dp\)/u);
@@ -222,8 +220,7 @@ test("P006 the language action wraps before it can squeeze the brand", async () 
   );
 });
 
-test("P006 a touch target has one spoken label and keeps its click action", async () => {
-  const home = await read("kotlin/dev/tribe/app/shell/Home.kt");
+test("P006 a touch target has one spoken label and keeps its click action", () => {
   const action = home.slice(home.indexOf("private fun Action("));
   assert.ok(action.includes("sizeIn(minWidth = 48.dp, minHeight = 48.dp)"));
   const click = action.indexOf(".clickable(role = Role.Button, onClick = onClick)");
@@ -256,7 +253,6 @@ test("P006 no app data domain is eligible for backup or device transfer", async 
 test("P006 both languages install together and switching uses a nonblocking edit", async () => {
   const build = await readFile(new URL("../app/build.gradle.kts", import.meta.url), "utf8");
   assert.ok(build.includes("bundle.language.enableSplit = false"));
-  const activity = await read("kotlin/dev/tribe/app/MainActivity.kt");
   assert.ok(activity.includes("import androidx.core.content.edit"));
   assert.ok(activity.includes('displayOption { settings?.edit { putString("language", next) } }'));
 });
