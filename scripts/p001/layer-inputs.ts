@@ -53,7 +53,7 @@ function command(layer: string, rules: Group[]) {
   return "node --test" + flags + " " + patterns.join(" ") + lint;
 }
 
-async function git(...args: string[]) {
+export async function git(...args: string[]): Promise<string> {
   const options = ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null"];
   const env = {
     PATH: process.env.PATH,

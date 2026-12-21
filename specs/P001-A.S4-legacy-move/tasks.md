@@ -15,3 +15,6 @@ supersedes its retired runner and keeps the move separate from the comparator.
 - [x] T005e [head] Read the tracked tests and bind their runtime bytes in `scripts/p001/layer-inputs.ts`.
 - [x] T005f [head] Bind an automatic capture in `scripts/p001/capture-layer.ts` and verify both revisions in `scripts/p001/compare-layers.ts`.
 - [x] T005g [head] Add fixture names to `scripts/test/s4/test-names.json` and results to `evidence/P001-A.S4/revisions.log`.
+- [x] T005h [head] Specify the archived tree in `scripts/test/s4/archive.test.mjs` before moving any files.
+- [x] T005i [head] Check the move from Git objects in `scripts/p001/archive.ts` using `scripts/p001/layer-inputs.ts`.
+- [x] T005j [head] Record `scripts/test/s4/test-names.json` and `evidence/P001-A.S4/archive.log` from the focused fixture run.

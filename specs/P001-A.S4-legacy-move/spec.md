@@ -69,3 +69,17 @@ two revisions requires a full, distinct commit ID for each side and the
 same ID across all layers on that side. An ordinary fixture receipt must
 not be accepted in revision mode. The input check is not proof of a clean
 TypeScript rebuild. Build both revisions from fresh checkouts before use.
+
+## R1, R4 and R7 · Check the archived tree
+
+Given the move commit and its sole parent, verify that the four tracked
+folders and the six app-only files from the 8 December classification
+changed location exactly once. Require the same relative paths, object IDs
+and modes. The destination must have been empty. After the move it must
+contain only the expected files. Require the tracked root Git configuration
+before and its absence after. Keep unrelated legacy folders out of scope.
+
+Use committed snapshots only. Do not read the contents of any moved file.
+Return counts on success and a fixed diagnostic on rejection. Never print
+paths or Git command output on failure. Plumbing and active references
+remain separate reviews.

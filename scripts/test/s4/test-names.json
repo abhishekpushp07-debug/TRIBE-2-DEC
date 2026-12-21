@@ -1,4 +1,9 @@
 {
+ "scripts/test/s4/archive.test.mjs": [
+  "R1 R4 R7 accept the exact rename and ignore unrelated worktree edits",
+  "R1 R4 R7 refuse missing or retained paths and an occupied destination",
+  "R1 refuses altered bytes, file mode changes and extra archive entries"
+ ],
  "scripts/test/s4/capture-layer.test.mjs": [
   "R5d complete layer keeps full paths, drops output and refuses replacement",
   "R5d detects lost whole records and altered names",

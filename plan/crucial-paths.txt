@@ -212,3 +212,5 @@ scripts/p001/capture-layer.ts
 evidence/redlogs/P001-A.S4.capture.*
 scripts/p001/layer-inputs.ts
 evidence/redlogs/P001-A.S4.inputs.*
+scripts/p001/archive.ts
+evidence/redlogs/P001-A.S4.archive.*

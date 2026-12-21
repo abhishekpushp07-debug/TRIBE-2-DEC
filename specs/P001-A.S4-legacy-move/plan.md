@@ -76,3 +76,16 @@ is still required. They cannot prove where the build came from or validate
 unrelated untracked files. Record the build and run exits separately.
 Keep the shared known-red judge, harness inventory check and mobile lint.
 The move and its real before and after evidence remain pending.
+
+## T005i · Verify archived paths
+
+Run `node scripts/p001/archive.ts PARENT MOVE` with full commit IDs.
+Check direct ancestry and compare the scoped Git tree entries, splitting
+on NUL and only the first tab. Reject ambiguous filename decoding.
+Compare the four folders and the six files below scripts classified in
+the old plan at d4ed0ff. Include the tracked root configuration only
+on the parent side. A match returns the counts. Any mismatch exits 2.
+
+This check reads objects only. It must also run against the real move
+commit before acceptance. Review changes outside the selected paths
+separately for R2 and R3. The fixture counts do not describe the real tree.
