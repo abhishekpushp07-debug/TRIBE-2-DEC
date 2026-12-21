@@ -52,3 +52,20 @@ Discard test output and failure bodies. Refuse a name the log scanner flags.
 - Tests cover nested records, a complete failure, interruption, truncation
   and checked reuse in the five-layer comparator. Only synthetic test files
   are in this checkpoint. It never chooses the real file list for a move.
+
+## R5e · Choose the test files from a revision
+
+Capture a layer by name from a clean checkout, with no caller-supplied file
+list. Use the exact supported npm command. Match the direct test sources
+tracked in Git to every selected runtime file, including all emitted tests.
+Reject missing or extra tests, aliases, unknown commands and dirty tracked
+files. Preserve the five-layer order and distinguish a nested fixture from
+a top-level harness test. A committed change in command shape requires an
+explicit update to the mapping. Do not interpret shell code.
+
+Bind the revision, ordered file list and a digest of the runtime test bytes
+to each receipt. Verify the selection again at completion. The reader for
+two revisions requires a full, distinct commit ID for each side and the
+same ID across all layers on that side. An ordinary fixture receipt must
+not be accepted in revision mode. The input check is not proof of a clean
+TypeScript rebuild. Build both revisions from fresh checkouts before use.

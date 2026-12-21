@@ -27,3 +27,4 @@
 **Cost:** see `plan/cost-ledger.csv`, unit W0-tools.
 - P001-A.S4 registers the five-layer comparator, its focused tests and evidence.
 - P001-A.S4 adds the private capture and completion checks for a single test layer.
+- P001-A.S4 records the layer input and revision checks with their red logs.

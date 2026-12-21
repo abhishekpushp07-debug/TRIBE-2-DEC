@@ -42,7 +42,7 @@ the file arguments in the same order as the corresponding npm command.
 
 Each receipt has an S4/1 header with the layer, test, suite and failure counts
 and the SHA-256 digest of the remaining JSON lines. The reader checks the
-header against those lines. Use `--captured` for the move so that a missing
+header against those lines. Use `--captured` for explicit file fixtures so that a missing
 header is rejected. Raw reporter files remain readable for comparison fixtures.
 Names can contain private data, so the scanner must pass before publication.
 Keep the raw test output elsewhere under the existing harness policy.
@@ -51,3 +51,28 @@ The check detects incomplete reports and accidental edits. It cannot prove
 the caller selected every intended file, the revision under test, or the
 origin of the file. Bind those to the two clean checkout runs before moving.
 Keep the shared suite judge and the mobile lint step when wiring those runs.
+
+
+## R5e · Select inputs for each revision
+
+Start from two fresh worktrees. Install the locked dependencies and build
+the test outputs in each one. Use the full commit ID from each checkout.
+For each of the five layers run the first two commands at the relevant root.
+Use separate private directories outside Git. Compare after checking both.
+
+    node scripts/p001/capture-layer.ts --revision COMMIT DIR LAYER
+    node scripts/p001/capture-layer.ts --check-revision COMMIT DIR LAYER
+    node scripts/p001/compare-layers.ts --revisions BEFORE AFTER BEFORE_DIR AFTER_DIR
+
+An S4/2 receipt includes the selected revision, ordered paths and SHA-256
+digest of the runtime test inputs. Both ends of a run must see the same
+tracked checkout and selected files. The selector supports the current
+npm shapes only. For shell globs it rejects hidden tests. The harness reads
+the directory directly and includes those files. A changed command during
+the move requires explicit review and a revised mapping on that side.
+
+The checks detect accidental changes and mixed receipts. A clean rebuild
+is still required. They cannot prove where the build came from or validate
+unrelated untracked files. Record the build and run exits separately.
+Keep the shared known-red judge, harness inventory check and mobile lint.
+The move and its real before and after evidence remain pending.

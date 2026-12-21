@@ -11,3 +11,7 @@ supersedes its retired runner and keeps the move separate from the comparator.
 - [x] T005a [head] Specify capture with `scripts/test/s4/capture-layer.test.mjs` and `scripts/test/s4/test-names.json`.
 - [x] T005b [head] Capture `scripts/p001/capture-layer.ts` receipts and check them with `scripts/p001/compare-layers.ts`.
 - [x] T005c [head] Save the targeted report in `evidence/P001-A.S4/capture.log`.
+- [x] T005d [head] Test the selected files and missing or changed inputs in `scripts/test/s4/revisions.test.mjs`.
+- [x] T005e [head] Read the tracked tests and bind their runtime bytes in `scripts/p001/layer-inputs.ts`.
+- [x] T005f [head] Bind an automatic capture in `scripts/p001/capture-layer.ts` and verify both revisions in `scripts/p001/compare-layers.ts`.
+- [x] T005g [head] Add fixture names to `scripts/test/s4/test-names.json` and results to `evidence/P001-A.S4/revisions.log`.

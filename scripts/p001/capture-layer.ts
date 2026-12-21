@@ -1,13 +1,12 @@
 // S4 R5d. Node emits an individual summary per completed file and one overall.
 // A process that just exits 0 can look like a pass yet supplies no file summary.
 import assert from "node:assert/strict";
-import { execFile } from "node:child_process";
-import { link, mkdir, mkdtemp, readdir, realpath, rm, writeFile } from "node:fs/promises";
-import { join, relative, resolve } from "node:path";
+import { mkdir, readdir, realpath } from "node:fs/promises";
+import { relative, resolve } from "node:path";
 import { run, type EventData } from "node:test";
 import type { TestEvent } from "node:test/reporters";
-import { promisify } from "node:util";
 import { layers, receipt, seal } from "./compare-layers.ts";
+import { inputs, publish, type Inputs } from "./layer-inputs.ts";
 
 function lineage(file: string, id: number | undefined) {
   return JSON.stringify([file, id]);
@@ -57,7 +56,7 @@ function track(event: TestEvent, names: Map<string, string[]>, lines: string[]) 
   names.delete(id);
 }
 
-async function collect(layer: string, files: string[]) {
+async function collect(layer: string, files: string[], selection?: Inputs) {
   const pending = new Set(files);
   assert.ok(pending.size > 0 && pending.size === files.length);
   const serial = layer === "api-integration" || layer === "worker";
@@ -81,41 +80,46 @@ async function collect(layer: string, files: string[]) {
   }
   assert.ok(summary);
   assert.equal(names.size + pending.size, 0);
-  const result = seal(layer, lines.join("\n") + "\n");
+  const result = seal(layer, lines.join("\n") + "\n", selection);
   checkCounts(summary, result);
   return result;
 }
 
-async function publish(dir: string, layer: string, text: string) {
-  const scratch = await mkdtemp(join(dir, ".capture-"));
-  const file = join(scratch, "layer.jsonl");
-  try {
-    await writeFile(file, text, { mode: 0o600, flag: "wx" });
-    const scan = resolve(import.meta.dirname, "../scan-logs.mjs");
-    await promisify(execFile)(process.execPath, [scan, file]);
-    await link(file, join(dir, layer + ".jsonl"));
-  } finally {
-    await rm(scratch, { recursive: true, force: true });
-  }
-}
-
-async function capture(dir: string, layer: string, paths: string[]) {
+async function capture(dir: string, layer: string, plan: { paths: string[]; selection?: Inputs }) {
+  const { paths, selection } = plan;
   await mkdir(dir, { mode: 0o700, recursive: true });
   assert.ok(!(await readdir(dir)).includes(layer + ".jsonl"));
   const files = await Promise.all(paths.map((path) => realpath(path)));
-  const result = await collect(layer, files);
+  const result = await collect(layer, files, selection);
+  if (selection) assert.deepEqual(await inputs(layer, selection.commit), selection);
   await publish(dir, layer, result.text);
   return result;
 }
 
+async function revision(args: string[]) {
+  const [mode, commit, dir, layer] = args;
+  assert.equal(args.length, 4);
+  assert.ok(commit !== undefined && layer !== undefined && dir !== undefined);
+  const selection = await inputs(layer, commit);
+  if (mode === "--revision") return capture(dir, layer, { paths: selection.files, selection });
+  const saved = await receipt(dir, layer, { commit });
+  assert.deepEqual(saved.selection, selection);
+  return saved;
+}
+
+async function runCapture(args: string[]) {
+  if (args[0] === "--revision" || args[0] === "--check-revision") return revision(args);
+  const verify = args[0] === "--check";
+  const [dir, layer, ...paths] = verify ? args.slice(1) : args;
+  assert.ok(dir !== undefined && layer !== undefined);
+  assert.ok(layers.includes(layer));
+  if (verify) assert.equal(paths.length, 0);
+  return verify ? receipt(dir, layer, "captured") : capture(dir, layer, { paths });
+}
+
 async function main(args: string[]) {
   try {
-    const verify = args[0] === "--check";
-    const [dir, layer, ...paths] = verify ? args.slice(1) : args;
-    assert.ok(dir !== undefined && layer !== undefined);
-    assert.ok(layers.includes(layer));
-    if (verify) assert.equal(paths.length, 0);
-    const result = verify ? await receipt(dir, layer, true) : await capture(dir, layer, paths);
+    const result = await runCapture(args);
     console.log(JSON.stringify(result.totals));
     return Number(result.totals.failed > 0);
   } catch (failure) {

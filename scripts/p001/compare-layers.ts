@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile, realpath } from "node:fs/promises";
 import { join } from "node:path";
+import { validCommit, type Inputs } from "./layer-inputs.ts";
 
 export const layers: readonly string[] = [
   "harness",
@@ -68,9 +69,10 @@ interface Receipt {
   totals: Totals;
   text: string;
   records: Results;
+  selection: Inputs | undefined;
 }
 
-export function seal(layer: string, body: string): Receipt {
+export function seal(layer: string, body: string, selection?: Inputs): Receipt {
   assert.ok(layers.includes(layer) && body.endsWith("\n"));
   const records: Results = new Map();
   const totals = { layer, tests: 0, suites: 0, failed: 0 };
@@ -87,30 +89,47 @@ export function seal(layer: string, body: string): Receipt {
     }
   }
   assert.ok(totals.tests > 0);
-  const digest = createHash("sha256").update(body).digest("hex");
-  const header = JSON.stringify({ format: "S4/1", ...totals, digest });
-  return { totals, text: header + "\n" + body, records };
+  const format = selection ? "S4/2" : "S4/1";
+  const context = selection ? JSON.stringify([layer, selection]) : "";
+  const digest = createHash("sha256").update(context).update(body).digest("hex");
+  const header = JSON.stringify({ format, ...totals, selection, digest });
+  return { totals, text: header + "\n" + body, records, selection };
 }
 
-export async function receipt(
-  directory: string,
-  layer: string,
-  captured: boolean,
-): Promise<Receipt> {
+function boundInput(line: string, commit: string): Inputs {
+  const header: unknown = JSON.parse(line);
+  assert.ok(header !== null && typeof header === "object" && "selection" in header);
+  const selected = header.selection;
+  assert.ok(selected !== null && typeof selected === "object");
+  assert.ok("commit" in selected && selected.commit === commit);
+  assert.ok("digest" in selected && typeof selected.digest === "string");
+  assert.match(selected.digest, /^[a-f0-9]{64}$/u);
+  assert.ok("files" in selected && Array.isArray(selected.files));
+  const files = selected.files.filter(fileName);
+  assert.ok(files.length > 0 && new Set(files).size === selected.files.length);
+  return { commit, files, digest: selected.digest };
+}
+
+type Mode = "raw" | "captured" | { commit: string };
+
+export async function receipt(directory: string, layer: string, mode: Mode): Promise<Receipt> {
   assert.ok(layers.includes(layer));
   const bytes = await readFile(join(directory, layer + ".jsonl"));
   const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-  if (!captured && !text.startsWith('{"format":')) return seal(layer, text);
-  const result = seal(layer, text.slice(text.indexOf("\n") + 1));
+  if (mode === "raw" && !text.startsWith('{"format":')) return seal(layer, text);
+  const end = text.indexOf("\n");
+  const selection =
+    typeof mode === "string" ? undefined : boundInput(text.slice(0, end), mode.commit);
+  const result = seal(layer, text.slice(end + 1), selection);
   assert.equal(result.text, text);
   return result;
 }
 
-async function snapshot(directory: string, side: string, captured: boolean): Promise<Results> {
+async function snapshot(directory: string, side: string, mode: Mode): Promise<Results> {
   const reports = await Promise.all(
     layers.map(async (layer) => {
       try {
-        return (await receipt(directory, layer, captured)).records;
+        return (await receipt(directory, layer, mode)).records;
       } catch (cause) {
         throw new Error(`Invalid ${side} ${layer} report. Regenerate this layer.`, { cause });
       }
@@ -146,19 +165,37 @@ async function distinct(left: string, right: string) {
   }
 }
 
-async function main(args: string[]) {
+function usable(value: string | undefined): value is string {
+  return value !== undefined && validCommit(value);
+}
+
+async function revisions([before, after, left, right, extra]: string[]) {
+  if (!usable(before) || !usable(after) || before === after) return 2;
+  const supplied = left !== undefined && right !== undefined;
+  if (!supplied || extra !== undefined) return 2;
+  await distinct(left, right);
+  return compare(
+    await snapshot(left, "before", { commit: before }),
+    await snapshot(right, "after", { commit: after }),
+  );
+}
+
+async function mainImpl(args: string[]) {
+  if (args[0] === "--revisions") return revisions(args.slice(1));
   const captured = args[0] === "--captured";
   const [left, right, extra] = captured ? args.slice(1) : args;
   if (left === undefined || right === undefined || extra !== undefined) {
     console.error("Usage: node scripts/p001/compare-layers.ts [--captured] BEFORE_DIR AFTER_DIR");
     return 2;
   }
+  await distinct(left, right);
+  const mode = captured ? "captured" : "raw";
+  return compare(await snapshot(left, "before", mode), await snapshot(right, "after", mode));
+}
+
+async function main(args: string[]) {
   try {
-    await distinct(left, right);
-    return compare(
-      await snapshot(left, "before", captured),
-      await snapshot(right, "after", captured),
-    );
+    return await mainImpl(args);
   } catch (failure) {
     if (!(failure instanceof Error)) throw failure;
     console.error(failure.message);

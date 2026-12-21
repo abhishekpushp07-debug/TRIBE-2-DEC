@@ -1,0 +1,48 @@
+✔ R5d complete layer keeps full paths, drops output and refuses replacement (1645.149474ms)
+✔ R5d refuses an incomplete or private layer — empty (518.054913ms)
+✔ R5d refuses an incomplete or private layer — earlyExit (529.981562ms)
+✔ R5d refuses an incomplete or private layer — repeated (536.299692ms)
+✔ R5d refuses an incomplete or private layer — skipped (818.648394ms)
+✔ R5d refuses an incomplete or private layer — pending (501.920914ms)
+✔ R5d refuses an incomplete or private layer — sensitive (586.847236ms)
+✔ R5d detects lost whole records and altered names (2144.902965ms)
+✔ R5d verified comparison binds all five receipts to their layers (1468.923039ms)
+✔ R5d existing evidence prevents a second run before any test starts (303.920358ms)
+✔ R5a missing layers are refused on either side (752.951819ms)
+✔ R5a invalid records never pass or leak details — empty (266.090333ms)
+✔ R5a invalid records never pass or leak details — truncated (494.011694ms)
+✔ R5a invalid records never pass or leak details — broken (285.84509ms)
+✔ R5a invalid records never pass or leak details — duplicate (261.119346ms)
+✔ R5a invalid records never pass or leak details — skipped (220.033912ms)
+✔ R5a invalid records never pass or leak details — planned (216.930101ms)
+✔ R5a invalid records never pass or leak details — nameless (253.455267ms)
+✔ R5a invalid records never pass or leak details — absolute (226.07469ms)
+✔ R5a invalid records never pass or leak details — badStatus (241.608638ms)
+✔ R5a invalid records never pass or leak details — parent (399.47271ms)
+✔ R5a invalid records never pass or leak details — directory (433.368589ms)
+✔ R5a invalid records never pass or leak details — invalidName (226.981247ms)
+✔ R5a invalid records never pass or leak details — unknownFailure (243.153154ms)
+✔ R5a invalid records never pass or leak details — badKind (243.220431ms)
+✔ R5a invalid records never pass or leak details — suiteOnly (225.816931ms)
+✔ R5b unchanged runs tolerate order and redact failure messages (503.002317ms)
+✔ R5b name collisions do not hide a lost pass or a replacement at equal counts (910.369638ms)
+✔ R5b fixed failures and new passing tests can proceed (361.704228ms)
+✔ R5b new failures, changed failures and pass to fail all require review (543.378167ms)
+✔ R5c real Node events retain a nested test under its suite (966.013421ms)
+✔ R5a comparing a report directory with itself is invalid (245.415913ms)
+✔ R5e records the tracked source selection and guards the complete runtime input (1516.321282ms)
+✔ R5e refuses caller file lists, abbreviated revisions and tracked edits (848.644868ms)
+✔ R5e refuses a missing built file and a stale extra test (644.436458ms)
+✔ R5e refuses a hidden file outside the npm glob (413.73829ms)
+✔ R5e refuses an aliased test and a command outside the selection rules (956.618942ms)
+✔ R5e rechecks all selected bytes after the tests finish (526.988224ms)
+✔ R5e compares the two full revisions and rejects mixed layer evidence (4061.382246ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9212.675708
+{"suite_ok":true,"tests":39,"pass":39,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}

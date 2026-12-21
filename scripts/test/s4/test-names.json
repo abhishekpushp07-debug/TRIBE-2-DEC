@@ -34,5 +34,14 @@
   "R5b new failures, changed failures and pass to fail all require review",
   "R5b unchanged runs tolerate order and redact failure messages",
   "R5c real Node events retain a nested test under its suite"
+ ],
+ "scripts/test/s4/revisions.test.mjs": [
+  "R5e compares the two full revisions and rejects mixed layer evidence",
+  "R5e rechecks all selected bytes after the tests finish",
+  "R5e records the tracked source selection and guards the complete runtime input",
+  "R5e refuses a hidden file outside the npm glob",
+  "R5e refuses a missing built file and a stale extra test",
+  "R5e refuses an aliased test and a command outside the selection rules",
+  "R5e refuses caller file lists, abbreviated revisions and tracked edits"
  ]
 }
