@@ -1,9 +1,52 @@
-import { Pool } from "pg";
+import { X509Certificate } from "node:crypto";
+import { Pool, type PoolConfig } from "pg";
 import { systemClock } from "@tribe/policy";
+
+function databaseTls(host: string, ca: string) {
+  if (host === "127.0.0.1" || host === "::1") return false;
+  let valid: boolean;
+  try {
+    valid = new X509Certificate(ca).ca;
+  } catch {
+    valid = false;
+  }
+  if (!valid) throw new Error("Invalid CA_CERT");
+  return { ca, rejectUnauthorized: true };
+}
+
+function databaseEndpoint(value: string): URL {
+  const url = URL.parse(value);
+  if (!url || !["postgres:", "postgresql:"].includes(url.protocol) || url.hash ||
+      !url.hostname || url.hostname.includes("%") || url.port === "0" || url.pathname.length < 2) {
+    throw new Error("Invalid DATABASE_URL");
+  }
+  return url;
+}
+
+// D-229: pg parses a connection string after its options, replacing ssl.
+// Only the endpoint and login fields reach the driver, never the bound URL.
+function databaseOptions(value: string, ca: string): PoolConfig {
+  const url = databaseEndpoint(value);
+  if (url.username !== "app_user" || !url.password ||
+      [...url.searchParams.keys()].some((key) => key !== "sslmode")) {
+    throw new Error("Invalid DATABASE_URL");
+  }
+  const host = url.hostname.replace(/^\[|\]$/g, "");
+  const ssl = databaseTls(host, ca);
+  try {
+    return {
+      user: url.username, host, ssl, port: Number(url.port || 5432),
+      database: decodeURIComponent(url.pathname.slice(1)), password: decodeURIComponent(url.password),
+    };
+  } catch {
+    throw new Error("Invalid DATABASE_URL");
+  }
+}
+
 let pool: Pool | null = null;
-export function db(url?: string): Pool {
+export function db(url = "", ca = ""): Pool {
   if (!pool) {
-    pool = new Pool({ connectionString: url, application_name: "tribe-api", max: 10, connectionTimeoutMillis: 1000, idleTimeoutMillis: 30_000, query_timeout: 1000 });
+    pool = new Pool({ ...databaseOptions(url, ca), application_name: "tribe-api", max: 10, connectionTimeoutMillis: 1000, idleTimeoutMillis: 30_000, query_timeout: 1000 });
     // An idle client whose server connection drops emits "error"; unhandled, that would crash the API.
     pool.on("error", (e: Error & { code?: string }) => process.stdout.write(JSON.stringify({ t: systemClock.now().toISOString(), msg: "db_idle_error", code: e.code ?? "error" }) + "\n"));
   }

@@ -1,0 +1,33 @@
+{
+ "pocket": "P002-A.Q.r2",
+ "recorded_at": "2026-12-21T22:24:27.478Z",
+ "head": "fb42df18ace18ca785bbd566968234890f116174",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/api.test.ts",
+  " M scripts/test/p002-health.test.mjs",
+  " M specs/P002/plan.md",
+  " M specs/P002/spec.md",
+  " M specs/P002/tasks.md"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=^Q database apps/api/dist/test/api.test.js",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/db.ts",
+   "at_base": "d810e6c5b524cab315d4fd8b285f926a9576a32f",
+   "at_record": "d810e6c5b524cab315d4fd8b285f926a9576a32f"
+  },
+  {
+   "path": "apps/api/src/main.ts",
+   "at_base": "0b2ccde0fc23b855c3c49089c5851acac80932b4",
+   "at_record": "089e45c2f676ae437122a69016fd74ec95d48ed2"
+  },
+  {
+   "path": "packages/policy/src/config.ts",
+   "at_base": "0431ed6caf1747a4095914d07bf58c839c610dc9",
+   "at_record": "4b63ece6c387a2e41db773c95abda4cbcbd50172"
+  }
+ ],
+ "log": "P002-A.Q.r2.log"
+}

@@ -1,6 +1,8 @@
 // P002 E–O (REQ-1102..1118): black-box tests against the real built API process.
 import { test, after, before } from "node:test";
 import assert from "node:assert/strict";
+import { rootCertificates } from "node:tls";
+import { db, closeDb } from "../src/db";
 import { PLANTED, plantedValues } from "@tribe/fixtures";
 import { startApi, type Api } from "./harness";
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -32,7 +34,7 @@ test("E health: 200 {ok, db:true} with a correlation id and no-store", async () 
 });
 
 test("E health: 503 DB_UNAVAILABLE when PostgreSQL is unreachable", async () => {
-  const a = await api({ DATABASE_URL: "postgresql://nobody:x@127.0.0.1:1/none" });
+  const a = await api({ DATABASE_URL: "postgresql://app_user:x@127.0.0.1:1/none" });
   const r = await fetch(`${a.url}/api/health`);
   isProblem(r, await body(r), 503, "DB_UNAVAILABLE");
 });
@@ -224,4 +226,74 @@ test("Q ingress rejects invalid hop counts without logging their values", async 
     assert.match(logs, /TRUST_PROXY_HOPS/);
     assert.equal(logs.includes("invalid-setting"), false);
   }
+});
+const remoteUrl = "postgresql://app_user:x%40y@db.example.invalid:25060/tribe%2Dtest";
+const ca = rootCertificates[0];
+assert.ok(ca);
+
+async function refusesDatabase(url: string, certificate: string | undefined, key: string) {
+  const a = await api({ DATABASE_URL: url, CA_CERT: certificate });
+  assert.equal(a.proc.exitCode, 1);
+  assert.equal(a.logs.length, 1);
+  assert.ok(a.logs[0]?.endsWith(`"msg":"boot_failed","error":"Invalid ${key}"}`));
+}
+
+test("Q database refuses any binding except an unambiguous app_user login", async () => {
+  for (const url of [
+    "postgresql://owner_migrator:x@127.0.0.1/tribe",
+    "postgresql://localhost/tribe",
+    remoteUrl + "?user=owner_migrator",
+    "malformed-marker",
+    remoteUrl + "%xx",
+  ]) await refusesDatabase(url, ca, "DATABASE_URL");
+});
+
+test("Q database refuses missing, empty and invalid remote CA certificates", async () => {
+  for (const cert of [undefined, "", "   ", "invalid-certificate-marker"]) {
+    await refusesDatabase(remoteUrl + "?sslmode=require", cert, "CA_CERT");
+  }
+});
+
+test("Q database remote boot accepts a CA and the provider sslmode", async () => {
+  const a = await api({ DATABASE_URL: remoteUrl + "?sslmode=require", CA_CERT: ca });
+  assert.equal(a.proc.exitCode, null);
+  assert.ok(a.logs.some((line) => line.includes('"msg":"listening"')));
+  assert.ok(a.logs.every((line) => !line.includes("db.example.invalid") && !line.includes("CERTIFICATE")));
+});
+
+test("Q database supplies verified TLS and decoded fields without a connection string", async () => {
+  for (const mode of ["require", "disable"]) {
+    try {
+      const { options } = db(remoteUrl + "?sslmode=" + mode, ca);
+      assert.ok(options.connectionString === undefined, "URL is never forwarded");
+      assert.equal(options.host, "db.example.invalid");
+      assert.equal(options.port, 25060);
+      assert.equal(options.database, "tribe-test");
+      assert.equal(options.user, "app_user");
+      assert.ok(options.password === "x@y");
+      assert.deepEqual(options.ssl, { ca, rejectUnauthorized: true });
+    } finally { await closeDb(); }
+  }
+});
+
+test("Q database requires explicit configuration and supports local PostgreSQL", async () => {
+  try {
+    assert.throws(() => db(), { message: "Invalid DATABASE_URL" });
+    for (const url of [
+      remoteUrl.replace("app_user", "owner_migrator"),
+      remoteUrl + "?user=owner_migrator",
+      remoteUrl.replace("postgresql:", "https:"),
+      remoteUrl.replace(":25060", ":0"),
+      remoteUrl.replace("x%40y", ""),
+    ]) assert.throws(() => db(url, ca), { message: "Invalid DATABASE_URL" });
+    assert.throws(() => db(remoteUrl), { message: "Invalid CA_CERT" });
+    for (const host of ["127.0.0.1", "[::1]"]) {
+      const { options } = db(`postgresql://app_user:x@${host}/tribe`);
+      assert.equal(options.user, "app_user");
+      assert.equal(options.port, 5432);
+      assert.equal(options.host, host.replace(/[\[\]]/g, ""));
+      assert.equal(options.ssl, false);
+      await closeDb();
+    }
+  } finally { await closeDb(); }
 });

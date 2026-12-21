@@ -26,6 +26,7 @@ class TestModule {
 Logger.overrideLogger(false);
 const app = await NestFactory.create({ module: TestModule, controllers: [HealthController] });
 before(async () => {
+  db("postgresql://app_user:x@127.0.0.1:1/none");
   await app.listen(0, "127.0.0.1");
 });
 after(async () => {

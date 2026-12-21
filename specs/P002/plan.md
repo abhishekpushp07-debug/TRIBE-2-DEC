@@ -12,3 +12,16 @@
 Use the existing registry and Express trust proxy setting (L1, $28 cap). Reject
 test identities before session resolution. Preserve the default and check each
 boundary in the built API. Defer provider-specific hop counts to live evidence.
+
+## A.Q · API database identity and transport
+Check the API binding in the existing pool initializer before listening.
+Keep CA_CERT in the configuration registry. Verify the built API against
+a disposable local database and inspect remote pool options without connecting.
+Use the existing readiness harness with an explicitly initialized test pool.
+
+The installed pg 8.23.1 merges the parsed connection string over explicit
+options (lib/connection-parameters.js, lines 57–60). pg-connection-string
+2.14.1 creates its own ssl object for sslmode=require (index.js, lines 77–79
+and 139–150). With explicit fields, pg keeps host and sets SNI for DNS names
+(lib/connection.js, lines 97–126). The standalone migration job still needs
+its own guard. Live certificate and login verification belong to A.Y.

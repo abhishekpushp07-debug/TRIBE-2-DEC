@@ -14,7 +14,7 @@ import { sessions } from "./session";
 async function main(): Promise<void> {
   const cfg = loadConfig("api");
   const trust = proxyTrust(cfg.TRUST_PROXY_HOPS);
-  db(cfg.DATABASE_URL);
+  db(cfg.DATABASE_URL, cfg.CA_CERT);
   const extra: Type[] = [];
   let probe: { probeApp: { app?: unknown } } | null = null;
   if (cfg.API_ENABLE_TEST_PROBE === "1") {

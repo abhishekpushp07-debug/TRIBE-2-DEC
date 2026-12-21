@@ -4,6 +4,7 @@
 type Key = { scope: "api" | "worker" | "both"; required?: boolean; secret?: boolean; default?: string };
 export const REGISTRY = {
   DATABASE_URL: { scope: "both", required: true, secret: true },
+  CA_CERT: { scope: "api", default: "", secret: true },
   PORT: { scope: "api", default: "8002" },
   HOST: { scope: "api", default: "127.0.0.1" },
   TRUST_PROXY_HOPS: { scope: "api", default: "" },

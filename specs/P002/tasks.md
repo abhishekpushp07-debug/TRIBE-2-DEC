@@ -6,3 +6,6 @@
 - [ ] T004 [overview] Update `specs/P001-A.SUITE/CARD.md`, verify the unit and save results in `evidence/P002-A.E/`. Review before integration.
 - [x] T005 [head] Record R4–R6 red in `apps/api/test/api.test.ts`.
 - [x] T006 [head] Configure trust in `packages/policy/src/config.ts` and `apps/api/src/main.ts`. Refuse test identities in `apps/api/src/http.ts`.
+- [x] T007 [head] Record the R7–R9 failures in `apps/api/test/api.test.ts` and configure the isolated pool in `scripts/test/p002-health.test.mjs`.
+- [x] T008 [head] Enforce the API database guard in `apps/api/src/db.ts` and pass the CA from `packages/policy/src/config.ts` through `apps/api/src/main.ts`.
+- [x] T009 [head] Check the binding and transport rules with `specs/P002/defects/database.json` and rerun `specs/P002/defects/health.json`.
