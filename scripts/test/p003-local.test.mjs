@@ -94,6 +94,12 @@ const psql = [
 ];
 
 test("local tools forward overrides and arguments without splitting them", () => {
+  const restore = invoke(client, ["pg_restore", "--exit-on-error"], custom);
+  assert.equal(restore.status, 0);
+  assert.deepEqual(restore.stdout.trimEnd().split("\n"), [
+    ...psql.map((arg) => arg.replace("/psql", "/pg_restore")),
+    "--exit-on-error",
+  ]);
   const r = invoke(client, ["psql", "-d", "example", "-c", "select 1"], custom);
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(r.stdout.trimEnd().split("\n"), [...psql, "-d", "example", "-c", "select 1"]);
@@ -103,7 +109,7 @@ test("local tools refuse an unknown command", () => {
   const r = invoke(client, ["other"]);
   assert.equal(r.status, 2);
   assert.equal(r.stdout, "");
-  assert.equal(r.stderr, "usage: pg-local.sh {psql|pg_dump} [args...]\n");
+  assert.equal(r.stderr, "usage: pg-local.sh {psql|pg_dump|pg_restore} [args...]\n");
 });
 
 test("slow query limits are positive decimal integers", () => {

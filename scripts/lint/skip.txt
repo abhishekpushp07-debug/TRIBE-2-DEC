@@ -107,7 +107,6 @@ scripts/planted.mjs P005
 scripts/progress.py P001-A.PROG
 scripts/redlog.mjs P001-A.GP
 scripts/rehearsal-report.mjs P005
-scripts/restore-smoke.sh P003
 scripts/rollback-legacy.sh P002
 scripts/scan-logs.mjs P006
 scripts/secret-scan.sh P001-A.E

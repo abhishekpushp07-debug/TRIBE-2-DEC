@@ -1,23 +1,49 @@
 #!/usr/bin/env bash
-# P003 V (REQ-1221): logical backup and restore smoke. A clone is seeded by the isolation suite, dumped with pg_dump -Fc,
-# restored into a spare database with pg_restore (owners, grants and row policies preserved), checked by the database
-# lint (forced RLS everywhere), and the isolation suite runs again against the restore. Deep drills are G22.
+# P003-A.V (REQ-1221). Local only. Run make testdb and make build first.
 set -euo pipefail
+if (($#)); then
+  echo "usage: bash scripts/restore-smoke.sh" >&2
+  exit 2
+fi
 cd "$(dirname "$0")/.."
-PGB=/usr/lib/postgresql/15/bin; SOCK=/app/.pgdata/run
-asp() { runuser -u postgres -- "$@"; }
-SRC=$(node -e 'import("./db/testdb.mjs").then(async t=>{await t.ensureTemplate();console.log((await t.cloneDb("bk")).name)})')
-DST="t_restore_$(head -c4 /dev/urandom | od -An -tx1 | tr -d ' \n')"
-trap 'node -e "import(\"./db/testdb.mjs\").then(t=>Promise.all([t.dropDb(\"$SRC\"),t.dropDb(\"$DST\")]))"' EXIT
-ISOLATION_DB=$SRC node --test --test-reporter=dot apps/api/dist/test/isolation.test.js >/dev/null
-DUMP=$(runuser -u postgres -- mktemp /tmp/restore-smoke.XXXX.dump)
-s=$(date +%s%3N); asp $PGB/pg_dump -h $SOCK -U postgres -Fc -f "$DUMP" "$SRC"; dump_ms=$(( $(date +%s%3N)-s ))
-asp $PGB/createdb -h $SOCK -U postgres -O test_provisioner "$DST"
-s=$(date +%s%3N); asp $PGB/pg_restore -h $SOCK -U postgres -d "$DST" --exit-on-error "$DUMP"; restore_ms=$(( $(date +%s%3N)-s ))
-q() { asp $PGB/psql -h $SOCK -U postgres -qAt -d "$1" -c "$2"; }
-C="select (select count(*) from _spine_probe.accounts)||'/'||(select count(*) from _spine_probe.notes)||'/'||(select count(*) from public.schema_migrations)"
-echo "{\"source\":\"$SRC\",\"restored\":\"$DST\",\"dump_bytes\":$(stat -c %s "$DUMP"),\"dump_ms\":$dump_ms,\"restore_ms\":$restore_ms,\"rows_accounts_notes_ledger_source\":\"$(q "$SRC" "$C")\",\"rows_restored\":\"$(q "$DST" "$C")\"}"
-rm -f "$DUMP"
-node db/lint.mjs db "$DST" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s);console.log(JSON.stringify({restored_lint_ok:r.ok,inventory:r.inventory}));process.exit(r.ok?0:1)})'
-ISOLATION_DB=$DST node --test apps/api/dist/test/isolation.test.js 2>&1 | grep -E '"evidence":"H"|^ℹ (pass|fail)'
-echo "restore-smoke: OK"
+psql=(bash scripts/pg-local.sh psql -X -w -qAt -v ON_ERROR_STOP=1 -d)
+isolation() {
+  ISOLATION_DB=$1 node --test --test-reporter=dot apps/api/dist/test/isolation.test.js >/dev/null
+}
+counts() {
+  "${psql[@]}" "$1" -c 'SELECT (SELECT count(*) FROM _spine_probe.accounts),
+                     (SELECT count(*) FROM _spine_probe.notes),
+                     (SELECT count(*) FROM public.schema_migrations)'
+}
+
+# Only drop databases this invocation created. Never rebuild the shared template.
+created=()
+cleanup() {
+  local rc=$? db
+  for db in "${created[@]}"; do
+    "${psql[@]}" postgres -c "DROP DATABASE $db" || rc=1
+  done
+  if ((rc == 0)); then
+    echo "restore-smoke: OK (accounts|notes|migrations: $before)"
+  fi
+  exit "$rc"
+}
+trap cleanup EXIT
+id=$(od -An -N 8 -tx1 /dev/urandom | tr -d ' \n')
+src=t_backup_$id
+dst=t_restore_$id
+"${psql[@]}" postgres -c "CREATE DATABASE $src TEMPLATE tribe_template OWNER test_provisioner"
+created+=("$src")
+"${psql[@]}" postgres -c "CREATE DATABASE $dst TEMPLATE template0 OWNER test_provisioner"
+created+=("$dst")
+isolation "$src"
+before=$(counts "$src")
+bash scripts/pg-local.sh pg_dump -Fc "$src" |
+  bash scripts/pg-local.sh pg_restore --exit-on-error -d "$dst"
+restored=$(counts "$dst")
+if [[ ! $before =~ ^[1-9][0-9]*\|[1-9][0-9]*\|[1-9][0-9]*$ || $before != "$restored" ]]; then
+  echo "restore-smoke: empty or mismatched account, note or migration counts" >&2
+  exit 1
+fi
+node db/lint.mjs db "$dst" >/dev/null
+isolation "$dst"

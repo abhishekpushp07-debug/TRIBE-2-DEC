@@ -53,14 +53,14 @@
   {
    "id": "both-tools",
    "file": "scripts/pg-local.sh",
-   "find": "psql | pg_dump)",
-   "replace": "psql)",
+   "find": "psql | pg_dump | pg_restore)",
+   "replace": "psql | pg_restore)",
    "covers": "R1 permit a schema dump"
   },
   {
    "id": "bad-tool",
    "file": "scripts/pg-local.sh",
-   "find": "psql | pg_dump)",
+   "find": "psql | pg_dump | pg_restore)",
    "replace": "*)",
    "covers": "R1 reject an unknown program"
   },
@@ -140,6 +140,13 @@
    "find": "join(dirname(data), \".pgdata-app.env\")",
    "replace": "join(data, \".pgdata-app.env\")",
    "covers": "R4 config is beside the data directory"
+  },
+  {
+   "id": "restore-tool",
+   "file": "scripts/pg-local.sh",
+   "find": "psql | pg_dump | pg_restore)",
+   "replace": "psql | pg_dump)",
+   "covers": "R5 allow restore with separate arguments"
   }
  ]
 }

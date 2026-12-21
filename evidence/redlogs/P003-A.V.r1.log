@@ -1,0 +1,123 @@
+✖ V smoke streams a private clone to a spare database and checks the restored data (64.563642ms)
+✖ V smoke refuses caller-selected databases and leaves failed creates alone (318.393613ms)
+✖ V smoke fails closed on archive, data, lint and isolation errors and cleans both databases (72.851643ms)
+✔ local tools use the main checkout from a linked worktree (43.619754ms)
+✖ local tools forward overrides and arguments without splitting them (23.133648ms)
+✖ local tools refuse an unknown command (11.231938ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 1
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 816.077682
+
+✖ failing tests:
+
+test at db/test/restore.test.mjs:57:1
+✖ V smoke streams a private clone to a spare database and checks the restored data (64.563642ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/restore.test.mjs:59:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/restore.test.mjs:73:1
+✖ V smoke refuses caller-selected databases and leaves failed creates alone (318.393613ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/restore.test.mjs:75:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/restore.test.mjs:84:1
+✖ V smoke fails closed on archive, data, lint and isolation errors and cleans both databases (72.851643ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /DROP DATABASE t_backup_/. Input:
+  
+  'node  -e import("./db/testdb.mjs").then(async t=>{await t.ensureTemplate();console.log((await t.cloneDb("bk")).name)})\n' +
+    'node  --test --test-reporter=dot apps/api/dist/test/isolation.test.js\n' +
+    'node  -e import("./db/testdb.mjs").then(t=>Promise.all([t.dropDb(""),t.dropDb("t_restore_b1caaff4")]))\n'
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/restore.test.mjs:89:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'node  -e import("./db/testdb.mjs").then(async t=>{await t.ensureTemplate();console.log((await t.cloneDb("bk")).name)})\nnode  --test --test-reporter=dot apps/api/dist/test/isolation.test.js\nnode  -e import("./db/testdb.mjs").then(t=>Promise.all([t.dropDb(""),t.dropDb("t_restore_b1caaff4")]))\n',
+    expected: /DROP DATABASE t_backup_/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/test/p003-local.test.mjs:96:1
+✖ local tools forward overrides and arguments without splitting them (23.133648ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/p003-local.test.mjs:98:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p003-local.test.mjs:108:1
+✖ local tools refuse an unknown command (11.231938ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'usage: pg-local.sh {psql|pg_dump} [args...]\n'
+  - 'usage: pg-local.sh {psql|pg_dump|pg_restore} [args...]\n'
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/p003-local.test.mjs:112:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'usage: pg-local.sh {psql|pg_dump} [args...]\n',
+    expected: 'usage: pg-local.sh {psql|pg_dump|pg_restore} [args...]\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

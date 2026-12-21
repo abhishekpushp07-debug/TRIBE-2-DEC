@@ -2,9 +2,9 @@
 # Local development only. Match pg-bootstrap.sh across linked worktrees (D-201, D-223).
 set -euo pipefail
 case ${1:-} in
-psql | pg_dump) tool=$1 ;;
+psql | pg_dump | pg_restore) tool=$1 ;;
 *)
-  echo "usage: pg-local.sh {psql|pg_dump} [args...]" >&2
+  echo "usage: pg-local.sh {psql|pg_dump|pg_restore} [args...]" >&2
   exit 2
   ;;
 esac

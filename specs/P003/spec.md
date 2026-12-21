@@ -22,6 +22,17 @@ the same disposable development cluster that the bootstrap prepared.
 
 Deployment, migrations themselves and production roles are outside this stage. The runtime uses no local administrator command.
 
+## A.V · Backup and restore smoke (REQ-1221)
+
+- R5. Only accept a no-argument run. Use the shared local PostgreSQL 18 launcher.
+  Seed a unique clone of the migrated test template with the isolation suite.
+  Stream pg_dump's custom archive to pg_restore in a fresh spare database.
+  A failure on either side stops the check.
+- R6. Require matching, positive counts of probe accounts, notes and migration
+  records. Run database lint and the isolation suite on the restored database.
+- R7. Remove only the databases this run created. Attempt both drops on failure.
+  Report success only after cleanup succeeds. Print aggregate counts only.
+
 ## Tests
 
 In scripts/test/p003-local.test.mjs
@@ -38,3 +49,9 @@ In db/test/spine.test.mjs
 - R2: D rehearsal: up, down, up on a seeded database gives empty schema diffs and intact seeded rows
 - R2: D rehearsal: a rollback that forgets an object fails with the diff
 - R3: S pg_stat_statements is on and the slow-query report prints the top statements
+
+In db/test/restore.test.mjs
+
+- R5: V smoke streams a private clone to a spare database and checks the restored data
+- R5, R7: V smoke refuses caller-selected databases and leaves failed creates alone
+- R6, R7: V smoke fails closed on archive, data, lint and isolation errors and cleans both databases

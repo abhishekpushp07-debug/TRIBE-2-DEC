@@ -7,3 +7,11 @@
 - Test argument handling without privileges and both callers on a real PostgreSQL 18 cluster.
 - Do not change role grants, seed SQL, connection strings or the schema comparison.
 - A.U ($22, L2) aligns db/testdb.mjs with the bootstrap. The scripts/test harness runs the path checks.
+
+## A.V · Restore smoke (L2, $20 cap, REQ-1221)
+
+Use the local PostgreSQL 18 launcher and the migrated test template created by
+make testdb. Stream one custom archive between two unique databases. Verify the
+seeded counts before running the restored isolation suite, which adds rows.
+Keep admin clients on the bootstrap socket. The integration run needs make build.
+P001-A.R's managed-cluster recovery and the G22 drill stay separate.
