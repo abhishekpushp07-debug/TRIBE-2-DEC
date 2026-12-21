@@ -39,10 +39,11 @@ being changed. Do not repeat unchanged suites or start duplicate long runs.
 
 | Unit | Local work | Next |
 |---|---|---|
-| P001 | p001-platform covers cgroup v2. p001-lint-1b has local hook changes. | Finish the existing lint evidence. S4 has scoped capture and comparison under fc234ae. Bind real revisions and review before moving anything. |
-| P002 | p002-health validates readiness and proxy settings. API and migration code check separate roles and TLS. | 9fc2b8b has the offline preview and 9ef54f7 generates the Kotlin health client. Provider checks and review remain open. No deployment. |
-| P003 | p003-pg18 uses shared v18 tools and verifies data and isolation on a disposable restore. | Complete A.N INCLUDE-column evidence, then the S1 role and migration review. |
-| P006-1 | p006-android builds the native dark Home, Hindi and English, secure phone record and account-bound route checks. | Query storage, local drafts, notifications, verified switching and the offline banner have JVM or source checks. Live integrations, Kotlin lint, phone timings, accessibility and Keystore remain open. |
+| P001 | p001-platform covers cgroup v2. p001-lint-1b has local hook changes. | Finish the existing lint evidence. S4 under 5771328 checks revision selection and the archive. Verify real before and after runs, review and close. |
+| P002 | p002-health covers readiness, proxy and DB guards and offline preview. 76b00fb aligns six command inputs, the public schema and generated Kotlin. | Confirm D-184, contract integration and provider settings. No deployment. |
+| P003 | p003-pg18 verified a disposable restore. p003-epoch stages a reversible migration to a single session epoch. | Finish A.N and A.J defect evidence independently. Reconcile both branches before S1 review. |
+| P006-1 | p006-android at c30da38 adds a wrapping bilingual Home, local errors and explicit transfer exclusions. | Phone startup, TalkBack, actual key storage and the generated client remain open. |
+| P006-2 | p006-glass at 3e7d116 records the references, baseline source audit and ten directions. | Keep the comparison in debug sources. C-056 requires feed, player, class, club and paywall. No winner before scoring. |
 | P007 A02 | p007-a02 contains the first feature spec and the Node 24 generator in `scripts/unit-new.ts` (D-200). | Implement sign-in after P002 and P003 S1. Keep SMS off. |
 
 P006-1 uses one session owner across activities.
@@ -52,19 +53,19 @@ actual transfer. The 200 interleavings are local fixtures only. Pending live
 checks remain recorded in the unit. The launcher observes network status
 while visible. It does not have Android Internet permission.
 
-The Android debug build used a local application ID. Its first launch has no
-live account, external destination or network dependency. Reproduce the build
-from `apps/android` on the Android branch with the SDK and JVM isolation above,
-JDK 21, and `./gradlew :app:assembleDebug :app:testDebugUnitTest`. The offline
-rerun with cached dependencies passed 47 JVM cases. See evidence/P006-1/startup on the Android branch. The launcher,
-resources, palette and build checks run under `node --test --test-reporter=spec
-apps/android/test/*.test.mjs` at the repo root. All 28 passed. These checks do not replace a
-real device pass. See the unit evidence on the respective local branches.
+The signed Android debug build uses a local application ID. Reproduce it in
+`apps/android` with the pinned SDK, isolated JVM, JDK 21 and
+`./gradlew :app:assembleDebug :app:lintDebug :app:bundleDebug`.
+The 1R checkpoint passed 47 JVM cases. Four more checked local problem
+mapping in 1O. The latest Home update passed 21 shell source checks.
+The debug bundle disables language splitting. Its APK contains Hindi
+and English. See `evidence/P006-1/header/` on the Android branch.
+Keep T006 open until a real phone has been checked.
 
 The 1Q startup code compiles. Device timing is still open.
 The R8 export is unsigned. The installable APK is a debug build. The reconnect
 guard in dcb7032 uses an injected sender. The Android client in P002 needs
 the approved transport and contract integration before a live request.
 The two historical P001 lint validations are distinct from the 1b receipt.
-Avoid starting duplicate runs. The next database check is the staged A.N list.
+Avoid starting duplicate runs. The A.N and A.J defect runs are queued in that order.
 Keep current local evidence and queued work separate from accepted pockets.
