@@ -39,17 +39,24 @@ being changed. Do not repeat unchanged suites or start duplicate long runs.
 
 | Unit | Local work | Next |
 |---|---|---|
-| P001 | p001-platform covers cgroup v2. p001-lint-1b has local hook changes. | Finish the existing lint evidence. Compare the old s4 bundle with D-219 before moving anything. |
-| P002 | p002-health validates readiness and proxy settings. API and migration code check separate roles and TLS. | Finish review and prepare the app spec. No deployment. |
-| P003 | p003-pg18 uses shared v18 tools and verifies data and isolation on a disposable restore. | Complete the S1 role and migration review. |
-| P006-1 | p006-android builds the native dark Home, Hindi and English, secure phone record and account-bound route checks. | Finish Kotlin lint integration, scoped query storage and late response handling. Phone timings, accessibility and Keystore remain unverified on a device. |
+| P001 | p001-platform covers cgroup v2. p001-lint-1b has local hook changes. | Finish the existing lint evidence. Adapt S4 comparison to D-219 before moving anything. |
+| P002 | p002-health validates readiness and proxy settings. API and migration code check separate roles and TLS. | The offline preview spec is on 9fc2b8b. Provider checks and review remain open. No deployment. |
+| P003 | p003-pg18 uses shared v18 tools and verifies data and isolation on a disposable restore. | Complete A.N INCLUDE-column evidence, then the S1 role and migration review. |
+| P006-1 | p006-android builds the native dark Home, Hindi and English, secure phone record and account-bound route checks. | Query storage, local drafts, notifications, verified switching and the offline banner have JVM or source checks. Live integrations, Kotlin lint, phone timings, accessibility and Keystore remain open. |
 | P007 A02 | p007-a02 contains the first feature spec and the Node 24 generator in `scripts/unit-new.ts` (D-200). | Implement sign-in after P002 and P003 S1. Keep SMS off. |
+
+P006-1 commits 0f6d845, 67064fb, 417f420 and e15ebc2 use one session owner.
+Account switches revoke calls before cleanup. The upload queue contains
+whole-draft revisions. P007 must verify identity and P012 must perform the
+actual transfer. The 200 interleavings are local fixtures only. Pending live
+checks remain recorded in the unit. The launcher observes network status
+while visible. It does not have Android Internet permission.
 
 The Android debug build used a local application ID. Its first launch has no
 live account, external destination or network dependency. Reproduce the build
 from `apps/android` on the Android branch with the SDK and JVM isolation above,
 JDK 21, and `./gradlew :app:assembleDebug :app:testDebugUnitTest`. The offline
-rerun with cached dependencies passed all eleven JVM cases. The launcher,
+rerun with cached dependencies passed 39 JVM cases. See evidence/P006-1/offline on the Android branch. The launcher,
 resources, palette and build checks run under `node --test --test-reporter=spec
 apps/android/test/*.test.mjs` at the repo root. These checks do not replace a
 real device pass. See the unit evidence on the respective local branches.
