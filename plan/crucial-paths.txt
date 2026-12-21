@@ -212,3 +212,11 @@ evidence/redlogs/P006-A.1I.*
 apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneRecord.kt
 apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneStore.kt
 evidence/redlogs/P006-A.1H.*
+apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryCache.kt
+apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryFiles.kt
+apps/android/test/cache.test.mjs
+evidence/redlogs/P006-A.1J.*
+evidence/redlogs/P006-A.1N.*
+evidence/P006-1/queries/
+apps/android/app/src/main/kotlin/dev/tribe/app/TribeApplication.kt
+apps/android/app/src/main/AndroidManifest.xml

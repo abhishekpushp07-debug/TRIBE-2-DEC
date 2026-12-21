@@ -7,3 +7,7 @@
 - [x] T005 [head] Bind navigation requests to in-memory sessions in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt`.
 - [ ] T006 [overview] Check device startup, type at 200%, Hindi and English, and TalkBack before review.
 - [x] T007 [head] Protect the local device record in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneRecord.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneStore.kt`.
+- [x] T008 [head] Cover the cache and interrupted writes in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/QueryCacheTest.kt`.
+- [x] T009 [head] Bind `apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryCache.kt` to `apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt`.
+- [x] T010 [head] Connect `apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryFiles.kt` to `apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneStore.kt`.
+- [x] T011 [head] Keep a single session owner in `apps/android/app/src/main/kotlin/dev/tribe/app/TribeApplication.kt` and `apps/android/app/src/main/AndroidManifest.xml`.

@@ -1,0 +1,25 @@
+{
+ "apps/android/test/build.test.mjs": [
+  "P006-A.1B keeps one native client and one profile producer",
+  "P006-A.1B pins the wrapper, dependencies and metadata verification",
+  "P006-A.1B shrinks release builds without a debug signing key"
+ ],
+ "apps/android/test/cache.test.mjs": [
+  "P006 a switch invalidates the active account before clearing its disk data",
+  "P006 binds one session owner to the app across activity recreation",
+  "P006 query records use evictable app storage and their own Keystore alias"
+ ],
+ "apps/android/test/shell.test.mjs": [
+  "P006 an obsolete language preference cannot crash Home",
+  "P006 both text colours meet 4.5 to 1 over the brightest glass fill",
+  "P006 every Home state and action has English and Hindi copy",
+  "P006 first launch initializes the device off the UI thread and allows retry",
+  "P006 large type can extend the panel past a short viewport",
+  "P006 launcher uses an adaptive orbit on the same dark background",
+  "P006 local launcher allows no backup, cleartext or external link",
+  "P006 phone data uses AndroidKeyStore and app-private atomic storage",
+  "P006 private landing IDs expose no URL, action or personal data",
+  "P006 state kit covers all five states and keeps data on Ready only",
+  "P006 the dark launch window matches the static sky"
+ ]
+}

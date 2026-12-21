@@ -27,3 +27,25 @@ The storage API accepts personal sessions only. A shared session stays in memory
 Signing out forgets the personal token while retaining the phone binding.
 Losing a binding removes only that number and its own login. A damaged record must fail closed.
 See docs/design/sign-in.md sections 1, 2.8, 2.9 and 8.
+
+## 1J and 1N · Session queries
+
+The native shell inherits REQ-1507 through REQ-1511 and Q-1501 from
+memory/product/try/P006/requirement.md. The J and N cases in
+mobile/src/core/core.test.ts describe the original behaviors.
+
+- R7. One encrypted record per landing. Bind its schema version, account,
+  generation, activation and destination. A fresh process cannot recover
+  cached data by repeating the same account and counter. Reload while the
+  verified activation is live. Drop expired or unreadable entries.
+- R8. Persist only an explicit public summary on a personal phone and only
+  with an unambiguous public freshness lifetime. A shared phone, a private
+  response or a no-store directive must leave no saved result. Neither the
+  private response nor the login token is an input to the disk encoder.
+- R9. Invalidate the account before clearing. Serialize I/O off the main
+  thread. Reject stale results before storage and again before rendering.
+  A switch during a write must leave no data behind for the next account.
+  Exercise 200 seeded A/B timings and a write paused across a switch.
+
+The server currently sends no-store. A cached summary never grants access.
+Native device and live revalidation evidence are still required at integration.

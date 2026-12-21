@@ -1,5 +1,7 @@
 package dev.tribe.app.shell
 
+import java.util.UUID
+
 /** Only local landing IDs. A link cannot carry private content or authorize an action. */
 internal enum class Landing(val id: String) {
     LIBRARY("library"),
@@ -8,32 +10,49 @@ internal enum class Landing(val id: String) {
 }
 
 /** The UI thread owns this state. Pass elapsedRealtime for the monotonic clock. */
-internal class SessionRoutes(private val nowMillis: () -> Long) {
-    class Session(val accountId: String, val generation: Long)
+internal class SessionRoutes(files: QueryFiles? = null, private val nowMillis: () -> Long) {
+    class Session(val accountId: String, val generation: Long, val personal: Boolean) {
+        internal val activation: String = UUID.randomUUID().toString()
+    }
+
     class Request(val session: Session, val landing: Landing)
 
+    @Volatile
     var session: Session? = null
         private set
+
+    val queries = QueryCache(files, nowMillis) { session }
 
     private var generation = 0L
     private var waiting: Landing? = null
     private var queuedAt = 0L
     private var active: Request? = null
 
-    fun signIn(accountId: String): Request? {
+    suspend fun signIn(accountId: String, personal: Boolean = false): Request? {
         require(accountId.isNotBlank())
         val deferred = waiting
-        val age = nowMillis() - queuedAt
-        signOut()
-        session = Session(accountId, generation)
-        return if (deferred != null && age in 0L until 60_000L) request(deferred.id) else null
+        val started = queuedAt
+        val expected = reset()
+        if (generation != expected) return null
+        val next = waiting ?: deferred
+        val age = nowMillis() - (if (waiting == null) started else queuedAt)
+        waiting = null
+        session = Session(accountId, generation, personal)
+        return if (next != null && age in 0L until 60_000L) request(next.id) else null
     }
 
-    fun signOut() {
-        generation++
+    suspend fun signOut() {
+        val expected = reset()
+        if (generation == expected) waiting = null
+    }
+
+    private suspend fun reset(): Long {
+        val next = ++generation
         session = null
         active = null
         waiting = null
+        queries.clear()
+        return next
     }
 
     fun isCurrent(captured: Session): Boolean = captured === session

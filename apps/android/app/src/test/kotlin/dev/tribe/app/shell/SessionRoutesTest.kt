@@ -1,5 +1,6 @@
 package dev.tribe.app.shell
 
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -12,7 +13,7 @@ class SessionRoutesTest {
     private val routes = SessionRoutes { time }
 
     @Test
-    fun authenticationStartsOneFreshCheckWithoutOpeningTheRoute() {
+    fun authenticationStartsOneFreshCheckWithoutOpeningTheRoute() = runBlocking {
         assertNull(routes.request("library"))
         assertNull(routes.session)
         val request = checkNotNull(routes.signIn("one"))
@@ -23,7 +24,7 @@ class SessionRoutesTest {
     }
 
     @Test
-    fun pendingIntentExpiresAndNeverCrossesSignOut() {
+    fun pendingIntentExpiresAndNeverCrossesSignOut() = runBlocking {
         routes.request("studio")
         time += 60_000L
         assertNull(routes.signIn("one"))
@@ -34,7 +35,7 @@ class SessionRoutesTest {
     }
 
     @Test
-    fun onlyCanonicalRouteIdsCanStartACheck() {
+    fun onlyCanonicalRouteIdsCanStartACheck() = runBlocking {
         routes.signIn("one")
         for (id in listOf("", "STUDIO", " library", "library?enrol=1", "https://example.org", "buy", "studio/")) {
             assertNull(routes.request(id))
@@ -47,7 +48,7 @@ class SessionRoutesTest {
     }
 
     @Test
-    fun latestTapWinsEvenForTheSameDestination() {
+    fun latestTapWinsEvenForTheSameDestination() = runBlocking {
         routes.signIn("one")
         val old = checkNotNull(routes.request("studio"))
         val latest = checkNotNull(routes.request("studio"))
@@ -56,7 +57,7 @@ class SessionRoutesTest {
     }
 
     @Test
-    fun returningToTheSameAccountCannotReviveOldWork() {
+    fun returningToTheSameAccountCannotReviveOldWork() = runBlocking {
         routes.signIn("one")
         val old = checkNotNull(routes.request("account_notices"))
         routes.signIn("two")
@@ -72,7 +73,7 @@ class SessionRoutesTest {
     }
 
     @Test
-    fun anUnrelatedInstanceCannotCompleteAnIdenticalRequest() {
+    fun anUnrelatedInstanceCannotCompleteAnIdenticalRequest() = runBlocking {
         routes.signIn("one")
         val actual = checkNotNull(routes.request("library"))
         val other = SessionRoutes { time }

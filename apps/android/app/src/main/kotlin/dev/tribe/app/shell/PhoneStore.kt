@@ -33,13 +33,19 @@ internal object PhoneStore {
         return next
     }
 
-    private fun key(create: Boolean): SecretKey {
+    fun queryFiles(context: Context): QueryFiles {
+        val directory = context.cacheDir
+        return QueryFiles(directory) { key(create = true, alias = "tribe.queries.v1") }
+    }
+
+    @Synchronized
+    private fun key(create: Boolean, alias: String = ALIAS): SecretKey {
         val store = KeyStore.getInstance(PROVIDER).apply { load(null) }
-        val existing = store.getKey(ALIAS, null)
+        val existing = store.getKey(alias, null)
         if (existing is SecretKey) return existing
         check(create && existing == null)
         val purposes = KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
-        val spec = KeyGenParameterSpec.Builder(ALIAS, purposes)
+        val spec = KeyGenParameterSpec.Builder(alias, purposes)
             .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
             .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
             .setKeySize(256)
