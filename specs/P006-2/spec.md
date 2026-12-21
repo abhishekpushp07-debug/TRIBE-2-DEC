@@ -119,3 +119,7 @@ resources. A segmented bar and a count express the same progress. Keep
 the cover decorative, the title readable, each action labelled and at
 least 48 dp high. All content can scroll. Test the exercise transitions,
 the two resource sets and the absence of any release call into the demo.
+
+R14. The design control has a minimum 48 dp interactive height independent
+of the font metrics. Center its text vertically and provide one localized
+spoken name. Changing the selection must not restart the exercise.

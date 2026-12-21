@@ -63,3 +63,12 @@ test("P006 CLASS has the same localized actions and prompts in both scripts", as
     assert.deepEqual(hindi.match(/%\d\$[ds]/gu)?.sort(), english.match(/%\d\$[ds]/gu)?.sort(), key);
   }
 });
+
+test("P006 CLASS gives the design button a minimum 48 dp hit area", async () => {
+  const scene = await text(folder + "ClassScene.kt");
+  const selector = scene.slice(scene.indexOf("val description"), scene.indexOf("Spacer("));
+  assert.ok(selector.includes(".clickable(role = Role.Button, onClick = changeDirection)"));
+  assert.ok(selector.includes(".sizeIn(minWidth = 48.dp, minHeight = 48.dp)"));
+  assert.ok(selector.includes("contentAlignment = Alignment.Center"));
+  assert.ok(selector.includes("clearAndSetSemantics { contentDescription = description }"));
+});

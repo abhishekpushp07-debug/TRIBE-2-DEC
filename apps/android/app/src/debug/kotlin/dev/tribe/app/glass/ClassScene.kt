@@ -63,15 +63,20 @@ internal fun ClassScene(direction: Direction, changeDirection: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             val description = stringResource(R.string.lesson_change, direction.label)
-            BasicText(
-                stringResource(R.string.lesson_demo, direction.label),
-                modifier = Modifier.clip(CircleShape).background(Glass.Scrim)
+            Box(
+                modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                    .clip(CircleShape).background(Glass.Scrim)
                     .border(1.dp, direction.rim, CircleShape)
                     .clickable(role = Role.Button, onClick = changeDirection)
                     .clearAndSetSemantics { contentDescription = description }
-                    .padding(horizontal = 20.dp, vertical = 14.dp),
-                style = Glass.Label.copy(textAlign = TextAlign.Center),
-            )
+                    .padding(horizontal = 20.dp, vertical = 10.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                BasicText(
+                    stringResource(R.string.lesson_demo, direction.label),
+                    style = Glass.Label.copy(textAlign = TextAlign.Center),
+                )
+            }
             Spacer(Modifier.weight(1f))
             Box(Modifier.fillMaxWidth().height(coverHeight).recordCover(direction))
             LessonPanel(direction, lesson) { lesson = it }

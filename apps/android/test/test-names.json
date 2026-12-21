@@ -21,6 +21,7 @@
   "P006 the app invalidates the old account before clearing its drafts"
  ],
  "apps/android/test/lesson.test.mjs": [
+  "P006 CLASS gives the design button a minimum 48 dp hit area",
   "P006 CLASS has the same localized actions and prompts in both scripts",
   "P006 CLASS keeps practice local while changing the sky"
  ],
