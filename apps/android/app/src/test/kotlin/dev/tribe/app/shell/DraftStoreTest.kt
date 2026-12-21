@@ -62,11 +62,11 @@ class DraftStoreTest {
         assertEquals(put.operation, retry.operation)
         assertEquals(match, retry.ifMatch)
         assertEquals(body, reloaded.get(a, id)?.body)
-        assertTrue(reloaded.acknowledge(a, retry, "\"v2\""))
+        assertEquals(Saved.DISK, reloaded.settle(a, retry, "\"v2\""))
         assertTrue(reloaded.pending(a).isEmpty())
         assertEquals("\"v2\"", reloaded.get(a, id)?.ifMatch)
         assertEquals(null, files.readAll(a).single().operation)
-        assertFalse(reloaded.acknowledge(a, retry, "\"v3\""))
+        assertEquals(Saved.STALE, reloaded.settle(a, retry, "\"v3\""))
     }
 
     @Test
@@ -77,14 +77,14 @@ class DraftStoreTest {
         drafts.save(a, id, "after", match, enqueue = true)
         val latest = drafts.pending(a).single()
         assertNotEquals(old.operation, latest.operation)
-        assertFalse(drafts.acknowledge(a, old, "\"other\""))
+        assertEquals(Saved.STALE, drafts.settle(a, old, "\"other\""))
         assertEquals("after", drafts.pending(a).single().body)
         val b = login("reader")
         assertNull(secret)
         assertNull(drafts.get(b, id))
         assertNull(drafts.get(a, id))
         assertTrue(drafts.pending(b).isEmpty())
-        assertFalse(drafts.acknowledge(b, latest, match))
+        assertEquals(Saved.STALE, drafts.settle(b, latest, match))
         assertEquals(Saved.STALE, drafts.save(a, id, "late", match, enqueue = true))
         assertTrue(directory.listFiles().orEmpty().isEmpty())
         val again = login("author")
@@ -159,7 +159,7 @@ class DraftStoreTest {
         val b = login("reader")
         assertNull(old.get(b, id))
         assertTrue(old.pending(b).isEmpty())
-        assertFalse(old.acknowledge(b, sent, match))
+        assertEquals(Saved.STALE, old.settle(b, sent, match))
         assertEquals(Saved.STALE, old.save(b, id, "another", match))
     }
 
@@ -183,7 +183,7 @@ class DraftStoreTest {
         val sent = drafts.pending(a).single { it.id == other }
         unavailable = true
         assertEquals(Saved.MEMORY, drafts.save(a, id, "replaced", match))
-        assertFalse(drafts.acknowledge(a, sent, "\"v2\""))
+        assertEquals(Saved.MEMORY, drafts.settle(a, sent, "\"v2\""))
         unavailable = false
         assertTrue(drafts.pending(a).isEmpty())
         assertEquals("replaced", drafts.get(a, id)?.body)

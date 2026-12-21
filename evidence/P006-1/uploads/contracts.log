@@ -1,0 +1,33 @@
+✔ P006-A.1B keeps one native client and one profile producer (26.086063ms)
+✔ P006-A.1B pins the wrapper, dependencies and metadata verification (36.822434ms)
+✔ P006-A.1B shrinks release builds without a debug signing key (12.724912ms)
+✔ P006 query records use evictable app storage and their own Keystore alias (16.384554ms)
+✔ P006 a switch invalidates the active account before clearing its disk data (9.84544ms)
+✔ P006 binds one session owner to the app across activity recreation (11.468623ms)
+✔ P006 draft storage has its own disposable AndroidKeyStore key and no backup (22.517522ms)
+✔ P006 the app invalidates the old account before clearing its drafts (7.367336ms)
+✔ P006 reconnect uses the active session work and its own pending draft queue (30.915352ms)
+✔ P006 notification routing requires a delivery session and an eligibility check (25.629745ms)
+✔ P006 local launcher allows no backup, cleartext or external link (28.616777ms)
+✔ P006 every Home state and action has English and Hindi copy (9.791799ms)
+✔ P006 the dark launch window matches the static sky (21.393812ms)
+✔ P006 state kit covers all five states and keeps data on Ready only (2.548607ms)
+✔ P006 both text colours meet 4.5 to 1 over the brightest glass fill (2.702226ms)
+✔ P006 private landing IDs expose no URL, action or personal data (2.40184ms)
+✔ P006 launcher uses an adaptive orbit on the same dark background (2.142681ms)
+✔ P006 phone data uses AndroidKeyStore and app-private atomic storage (1.768386ms)
+✔ P006 first launch initializes the device off the UI thread and allows retry (1.379301ms)
+✔ P006 large type can extend the panel past a short viewport (1.797099ms)
+✔ P006 an obsolete language preference cannot crash Home (1.148646ms)
+✔ P006 offline status follows Home visibility and changes without polling (1.754459ms)
+✔ P006 the app drops the personal login off the UI thread without deleting the phone (20.103209ms)
+✔ P006 the identity verifier has no production default and precedes session activation (3.356822ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 595.807555
+{"suite_ok":true,"tests":24,"pass":24,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}

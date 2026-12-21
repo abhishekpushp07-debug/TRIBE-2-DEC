@@ -39,6 +39,9 @@ internal class DraftStore(
     fun pending(tag: SessionRoutes.Session): List<Draft> =
         if (owns(tag)) local.values.filter { it.operation != null } else emptyList()
 
+    fun next(tag: SessionRoutes.Session): Draft? =
+        if (owns(tag)) local.values.firstOrNull { it.operation != null } else null
+
     suspend fun save(
         tag: SessionRoutes.Session,
         id: UUID,
@@ -51,11 +54,11 @@ internal class DraftStore(
         put(tag, Draft(id, body, ifMatch, operation))
     }
 
-    /** True only when the acknowledged revision is durable. Check pending before retrying. */
-    suspend fun acknowledge(tag: SessionRoutes.Session, sent: Draft, nextMatch: String): Boolean =
+    /** A denial keeps the previous version. A successful PUT supplies its new version. */
+    suspend fun settle(tag: SessionRoutes.Session, sent: Draft, nextMatch: String): Saved =
         writer.withLock {
-            if (sent.operation == null || get(tag, sent.id) !== sent) return@withLock false
-            put(tag, Draft(sent.id, sent.body, nextMatch, null)) == Saved.DISK
+            if (sent.operation == null || get(tag, sent.id) !== sent) return@withLock Saved.STALE
+            put(tag, Draft(sent.id, sent.body, nextMatch, null))
         }
 
     private suspend fun put(tag: SessionRoutes.Session, draft: Draft): Saved {

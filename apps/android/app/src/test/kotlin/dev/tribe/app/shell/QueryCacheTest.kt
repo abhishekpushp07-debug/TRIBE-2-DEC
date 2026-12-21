@@ -256,7 +256,7 @@ class QueryCacheTest {
             assertNull(user.queries.read(b, target))
             assertNull(user.drafts.get(b, id))
             assertTrue(user.drafts.pending(b).isEmpty())
-            assertFalse(user.drafts.acknowledge(a, put, "\"v2\""))
+            assertEquals(Saved.STALE, user.drafts.settle(a, put, "\"v2\""))
             assertEquals(SessionRoutes.Notice.Neutral, user.notification(a, messages))
             assertEquals(SessionRoutes.Notice.Neutral, user.notification(b, messages))
         }

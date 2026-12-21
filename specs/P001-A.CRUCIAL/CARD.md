@@ -27,4 +27,4 @@
 **Cost:** see `plan/cost-ledger.csv`, unit W0-tools.
 - P006-1 registers session and screen state, encrypted phone, query and draft storage, notification routing, tests and evidence.
 - P006-1 lists account cancellation, identity checks and sign-out evidence.
-- P006-1 covers the network-state-only permission and launcher checks.
+- P006-1 covers the network-state-only permission, launcher checks and reconnect handling.

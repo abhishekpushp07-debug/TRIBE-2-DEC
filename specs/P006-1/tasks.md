@@ -24,3 +24,6 @@
 - [x] T022 [head-band] Observe the default network with `apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt`.
 - [x] T023 [head-band] Add a polite status message to `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt` and `apps/android/app/src/main/res/values/strings.xml` and `apps/android/app/src/main/res/values-hi/strings.xml`.
 - [x] T024 [head] Check connection changes in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/NetworkStatusTest.kt`.
+- [x] T025 [head] Cover reconnect and authorization races in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/UploadTest.kt` and `apps/android/test/drafts.test.mjs`.
+- [x] T026 [head] Bind the single-attempt uploader in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftUploads.kt` to `apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftStore.kt`.
+- [x] T027 [head] Track disk, memory and stale completion separately in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/DraftStoreTest.kt` and `apps/android/app/src/test/kotlin/dev/tribe/app/shell/QueryCacheTest.kt`.

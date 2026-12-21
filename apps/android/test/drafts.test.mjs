@@ -19,3 +19,8 @@ test("P006 the app invalidates the old account before clearing its drafts", asyn
   const revoke = routes.indexOf("session = null");
   assert.ok(revoke >= 0 && routes.indexOf("drafts.clear()") > revoke);
 });
+
+test("P006 reconnect uses the active session work and its own pending draft queue", async () => {
+  const routes = await readFile(new URL("shell/SessionRoutes.kt", root), "utf8");
+  assert.match(routes, /val uploads = DraftUploads\(drafts, work\)/u);
+});

@@ -101,3 +101,12 @@ is usable again. A captive portal or blocked connection is offline. Ignore
 changes from an older network and stop observing when the screen stops.
 Use the Android connectivity service only. No polling, Internet permission,
 outbound connection or external network library. Taps cannot start an upload.
+
+## 1P · Reconnect
+
+R19. Attempt at most one pending revision at a time for each session.
+Check the current connection and require authorization for that exact
+revision. Recheck the account, operation and connection after a delayed
+decision. A denial removes only the queued operation. Keep the editable
+body. A lost reply or connection preserves the operation ID for retry.
+An obsolete acknowledgement can never overwrite a later edit.

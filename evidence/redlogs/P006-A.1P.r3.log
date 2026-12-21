@@ -1,0 +1,164 @@
+✖ P006 reconnect uses the active session work and its own pending draft queue (17.302326ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 280.037316
+
+✖ failing tests:
+
+test at apps/android/test/drafts.test.mjs:23:1
+✖ P006 reconnect uses the active session work and its own pending draft queue (17.302326ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /val uploads = DraftUploads\(drafts, work\)/u. Input:
+  
+  'package dev.tribe.app.shell\n' +
+    '\n' +
+    'import java.util.UUID\n' +
+    'import kotlinx.coroutines.NonCancellable\n' +
+    'import kotlinx.coroutines.currentCoroutineContext\n' +
+    'import kotlinx.coroutines.ensureActive\n' +
+    'import kotlinx.coroutines.sync.Mutex\n' +
+    'import kotlinx.coroutines.sync.withLock\n' +
+    'import kotlinx.coroutines.withContext\n' +
+    '\n' +
+    '/** Only local landing IDs. A link cannot carry private content or authorize an action. */\n' +
+    'internal enum class Landing(val id: String) {\n' +
+    '    LIBRARY("library"),\n' +
+    '    STUDIO("studio"),\n' +
+    '    ACCOUNT_NOTICES("account_notices"),\n' +
+    '}\n' +
+    '\n' +
+    '/** The UI thread owns this state. Pass elapsedRealtime for the monotonic clock. */\n' +
+    'internal class SessionRoutes(\n' +
+    '    files: QueryFiles? = null,\n' +
+    '    draftFiles: DraftFiles? = null,\n' +
+    '    private val forgetLogin: suspend () -> Unit = {},\n' +
+    '    private val nowMillis: () -> Long,\n' +
+    ') {\n' +
+    '    class Session(val accountId: String, val generation: Long, val personal: Boolean) {\n' +
+    '        internal var canRecoverDrafts = true\n' +
+    '        internal val activation: String = UUID.randomUUID().toString()\n' +
+    '    }\n' +
+    '\n' +
+    '    class Request(val session: Session, val landing: Landing)\n' +
+    '\n' +
+    '    sealed interface Notice {\n' +
+    '        data object Neutral : Notice\n' +
+    '        class Check(val request: Request) : Notice\n' +
+    '    }\n' +
+    '\n' +
+    '    @Volatile\n' +
+    '    var session: Session? = null\n' +
+    '        private set\n' +
+    '\n' +
+    '    private val cleanup = Mutex()\n' +
+    '    val drafts = DraftStore(draftFiles) { session }\n' +
+    '    val work = SessionWork { session }\n' +
+    '    val queries = QueryCache(files, nowMillis) { session }\n' +
+    '\n' +
+    '    private var generation = 0L\n' +
+    '    private var waiting: Landing? = null\n' +
+    '    private var queuedAt = 0L\n' +
+    '    private var active: Request? = null\n' +
+    '\n' +
+    '    suspend fun signIn(\n' +
+    '        accountId: String,\n' +
+    '        personal: Boolean = false,\n' +
+    '        verify: suspend () -> String?,\n' +
+    '    ): Request? {\n' +
+    '        require(accountId.isNotBlank())\n' +
+    '        val expected = reset(keepLink = true)\n' +
+    '        if (generation != expected) return null\n' +
+    '        var verified = false\n' +
+    '        try {\n' +
+    '            currentCoroutineContext().ensureActive()\n' +
+    '            val identity = verify()\n' +
+    '            currentCoroutineContext().ensureActive()\n' +
+    '            verified = generation == expected && identity == accountId\n' +
+    '            if (!verified) return null\n' +
+    '        } finally {\n' +
+    '            if (!verified && generation == expected) waiting = null\n' +
+    '        }\n' +
+    '        val next = waiting\n' +
+    '        val age = nowMillis() - queuedAt\n' +
+    '        waiting = null\n' +
+    '        session = Session(accountId, generation, personal)\n' +
+    '        return if (next != null && age in 0L until 60_000L) request(next.id) else null\n' +
+    '    }\n' +
+    '\n' +
+    '    suspend fun signOut() {\n' +
+    '        val expected = reset()\n' +
+    '        if (generation == expected) waiting = null\n' +
+    '    }\n' +
+    '\n' +
+    '    private suspend fun reset(keepLink: Boolean = false): Long? {\n' +
+    '        val next = ++generation\n' +
+    '        session = null\n' +
+    '        active = null\n' +
+    '        work.revoke()\n' +
+    '        if (!keepLink) waiting = null\n' +
+    '        var safe = false\n' +
+    '        try {\n' +
+    '            withContext(NonCancellable) {\n' +
+    '                cleanup.withLock {\n' +
+    '                    try {\n' +
+    '                        forgetLogin()\n' +
+    '                    } finally {\n' +
+    '                        val cleared = drafts.clear()\n' +
+    '                        queries.clear()\n' +
+    '                        if (!cleared && generation == next) waiting = null\n' +
+    '                        safe = cleared\n' +
+    '                    }\n' +
+    '                }\n' +
+    '            }\n' +
+    '        } catch (failure: Exception) {\n' +
+    '            if (generation == next) waiting = null\n' +
+    '            throw failure\n' +
+    '        }\n' +
+    '        return next.takeIf { safe }\n' +
+    '    }\n' +
+    '\n' +
+    '    fun isCurrent(captured: Session): Boolean = captured === session\n' +
+    '\n' +
+    '    /** Never turn a stale tap into a link for the next person to sign in. */\n' +
+    '    fun notification(delivered: Session?, fields: Map<String, String>): Notice {\n' +
+    '        active = null\n' +
+    '        waiting = null\n' +
+    '        if (delivered == null || !isCurrent(delivered)) return Notice.Neutral\n' +
+    '        if (fields.size != 2 || fields["account"] != delivered.accountId) return Notice.Neutral\n' +
+    '        val target = fields["route"] ?: return Notice.Neutral\n' +
+    '        return request(target)?.let { Notice.Check(it) } ?: Notice.Neutral\n' +
+    '    }\n' +
+    '\n' +
+    '    fun request(id: String): Request? {\n' +
+    '        val target = Landing.entries.firstOrNull { it.id == id } ?: return null\n' +
+    '        val current = session\n' +
+    '        if (current == null) {\n' +
+    '            waiting = target\n' +
+    '            queuedAt = nowMillis()\n' +
+    '            return null\n' +
+    '        }\n' +
+    '        return Request(current, target).also { active = it }\n' +
+    '    }\n' +
+    '\n' +
+    '    /** Only the latest eligibility response may navigate. A denial consumes it too. */\n' +
+    '    fun complete(request: Request, allowed: Boolean): Landing? {\n' +
+    '        if (request !== active || !isCurrent(request.session)) return null\n' +
+    '        active = null\n' +
+    '        return request.landing.takeIf { allowed }\n' +
+    '    }\n' +
+    '}\n'
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/drafts.test.mjs:25:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'package dev.tribe.app.shell\n\nimport java.util.UUID\nimport kotlinx.coroutines.NonCancellable\nimport kotlinx.coroutines.currentCoroutineContext\nimport kotlinx.coroutines.ensureActive\nimport kotlinx.coroutines.sync.Mutex\nimport kotlinx.coroutines.sync.withLock\nimport kotlinx.coroutines.withContext\n\n/** Only local landing IDs. A link cannot carry private content or authorize an action. */\ninternal enum class Landing(val id: String) {\n    LIBRARY("library"),\n    STUDIO("studio"),\n    ACCOUNT_NOTICES("account_notices"),\n}\n\n/** The UI thread owns this state. Pass elapsedRealtime for the monotonic clock. */\ninternal class SessionRoutes(\n    files: QueryFiles? = null,\n    draftFiles: DraftFiles? = null,\n    private val forgetLogin: suspend () -> Unit = {},\n    private val nowMillis: () -> Long,\n) {\n    class Session(val accountId: String, val generation: Long, val personal: Boolean) {\n        internal var canRecoverDrafts = true\n        internal val activation: String = UUID.randomUUID().toString()\n    }\n\n    class Request(val session: Session, val landing: Landing)\n\n    sealed interface Notice {\n        data object Neutral : Notice\n        class Check(val request: Request) : Notice\n    }\n\n    @Volatile\n    var session: Session? = null\n        private set\n\n    private val cleanup = Mutex()\n    val drafts = DraftStore(draftFiles) { session }\n    val work = SessionWork { session }\n    val queries = QueryCache(files, nowMillis) { session }\n\n    private var generation = 0L\n    private var waiting: Landing? = null\n    private var queuedAt = 0L\n    private var active: Request? = null\n\n    suspend fun signIn(\n        accountId: String,\n        personal: Boolean = false,\n        verify: suspend () -> String?,\n    ): Request? {\n        require(accountId.isNotBlank())\n        val expected = reset(keepLink = true)\n        if (generation != expected) return null\n        var verified = false\n        try {\n            currentCoroutineContext().ensureActive()\n            val identity = verify()\n            currentCoroutineContext().ensureActive()\n            verified = generation == expected && identity == accountId\n            if (!verified) return null\n        } finally {\n            if (!verified && generation == expected) waiting = null\n        }\n        val next = waiting\n        val age = nowMillis() - queuedAt\n        waiting = null\n        session = Session(accountId, generation, personal)\n        return if (next != null && age in 0L until 60_000L) request(next.id) else null\n    }\n\n    suspend fun signOut() {\n        val expected = reset()\n        if (generation == expected) waiting = null\n    }\n\n    private suspend fun reset(keepLink: Boolean = false): Long? {\n        val next = ++generation\n        session = null\n        active = null\n        work.revoke()\n        if (!keepLink) waiting = null\n        var safe = false\n        try {\n            withContext(NonCancellable) {\n                cleanup.withLock {\n                    try {\n                        forgetLogin()\n                    } finally {\n                        val cleared = drafts.clear()\n                        queries.clear()\n                        if (!cleared && generation == next) waiting = null\n                        safe = cleared\n                    }\n                }\n            }\n        } catch (failure: Exception) {\n            if (generation == next) waiting = null\n            throw failure\n        }\n        return next.takeIf { safe }\n    }\n\n    fun isCurrent(captured: Session): Boolean = captured === session\n\n    /** Never turn a stale tap into a link for the next person to sign in. */\n    fun notification(delivered: Session?, fields: Map<String, String>): Notice {\n        active = null\n        waiting = null\n        if (delivered == null || !isCurrent(delivered)) return Notice.Neutral\n        if (fields.size != 2 || fields["account"] != delivered.accountId) return Notice.Neutral\n        val target = fields["route"] ?: return Notice.Neutral\n        return request(target)?.let { Notice.Check(it) } ?: Notice.Neutral\n    }\n\n    fun request(id: String): Request? {\n        val target = Landing.entries.firstOrNull { it.id == id } ?: return null\n        val current = session\n        if (current == null) {\n            waiting = target\n            queuedAt = nowMillis()\n            return null\n        }\n        return Request(current, target).also { active = it }\n    }\n\n    /** Only the latest eligibility response may navigate. A denial consumes it too. */\n    fun complete(request: Request, allowed: Boolean): Landing? {\n        if (request !== active || !isCurrent(request.session)) return null\n        active = null\n        return request.landing.takeIf { allowed }\n    }\n}\n',
+    expected: /val uploads = DraftUploads\(drafts, work\)/u,
+    operator: 'match',
+    diff: 'simple'
+  }

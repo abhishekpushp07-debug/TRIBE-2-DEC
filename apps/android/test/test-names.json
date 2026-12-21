@@ -11,6 +11,7 @@
  ],
  "apps/android/test/drafts.test.mjs": [
   "P006 draft storage has its own disposable AndroidKeyStore key and no backup",
+  "P006 reconnect uses the active session work and its own pending draft queue",
   "P006 the app invalidates the old account before clearing its drafts"
  ],
  "apps/android/test/notifications.test.mjs": [

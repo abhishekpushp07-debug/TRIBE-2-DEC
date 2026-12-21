@@ -1,0 +1,33 @@
+{
+ "pocket": "P006-A.1P.r3",
+ "recorded_at": "2026-12-21T23:15:02.227Z",
+ "head": "d206f6615a93f745a282d87484a48bd0b0022079",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/android/test/drafts.test.mjs",
+  " M plan/crucial-paths.txt",
+  " M specs/P001-A.CRUCIAL/CARD.md",
+  " M specs/P006-1/spec.md",
+  " M specs/P006-1/tasks.md"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern reconnect apps/android/test/drafts.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftUploads.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt",
+   "at_base": null,
+   "at_record": "a7f3dfd7ff4fccbdde253ac835043a9bbc1aef95"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftStore.kt",
+   "at_base": null,
+   "at_record": "7890fef9a188bd4b7ddd3dceacb14e04db17b97c"
+  }
+ ],
+ "log": "P006-A.1P.r3.log"
+}

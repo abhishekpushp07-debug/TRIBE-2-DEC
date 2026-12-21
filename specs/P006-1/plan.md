@@ -66,3 +66,11 @@ After handoff, ignore loss, block and capability updates for the old network.
 Only a validated route with Internet capability can clear the offline message.
 The launcher now declares ACCESS_NETWORK_STATE. It makes no external request.
 Check the system status change and TalkBack on a real phone at integration.
+
+## Upload resumption
+
+The caller supplies connectivity, an authorization check and a PUT. Permit
+one attempt per session. Recheck the object after the identity decision and
+again when recording its result. Drop a denied operation while keeping the
+draft. Preserve the idempotency key on a connection loss or a missing reply.
+The JVM checks inject those responses. No upload transport is enabled.

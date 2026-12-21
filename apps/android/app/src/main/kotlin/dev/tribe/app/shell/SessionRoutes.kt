@@ -41,6 +41,7 @@ internal class SessionRoutes(
     private val cleanup = Mutex()
     val drafts = DraftStore(draftFiles) { session }
     val work = SessionWork { session }
+    val uploads = DraftUploads(drafts, work)
     val queries = QueryCache(files, nowMillis) { session }
 
     private var generation = 0L
