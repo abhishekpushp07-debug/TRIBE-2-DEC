@@ -150,6 +150,7 @@ specs/P001-A.E/defects/
 specs/P001-A.LINT/defects/
 specs/P002/defects/health.json
 specs/P002/defects/database.json
+specs/P002/defects/migration.json
 
 # Crucial evidence: red logs, mutation runs and test records
 evidence/redlogs/P001-A.GP.r*

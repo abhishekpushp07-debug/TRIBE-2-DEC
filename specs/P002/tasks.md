@@ -9,3 +9,6 @@
 - [x] T007 [head] Record the R7–R9 failures in `apps/api/test/api.test.ts` and configure the isolated pool in `scripts/test/p002-health.test.mjs`.
 - [x] T008 [head] Enforce the API database guard in `apps/api/src/db.ts` and pass the CA from `packages/policy/src/config.ts` through `apps/api/src/main.ts`.
 - [x] T009 [head] Check the binding and transport rules with `specs/P002/defects/database.json` and rerun `specs/P002/defects/health.json`.
+- [x] T010 [head] Record migration failures in `db/test/binding.test.mjs` with `db/test/postgres-probe.ts`.
+- [x] T011 [head] Share `apps/api/src/postgres/api.ts` and `apps/api/src/postgres/package.json` across `apps/api/src/db.ts` and `db/migrate.mjs`.
+- [x] T012 [head] Exercise `specs/P002/defects/database.json` and `specs/P002/defects/migration.json` and verify migration on disposable PostgreSQL.

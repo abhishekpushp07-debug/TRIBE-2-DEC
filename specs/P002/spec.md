@@ -69,5 +69,27 @@ Live hop selection belongs to A.Y. This change does not deploy infrastructure.
 - Q database supplies verified TLS and decoded fields without a connection string
 - Q database requires explicit configuration and supports local PostgreSQL
 
-The migration job has its own bootstrap and user check. Its TLS wiring and
-the live DigitalOcean checks are separate from this API-only change.
+Live DigitalOcean checks belong to A.Y.
+
+## A.Q · Standalone migration connection (D-229, P001-A.V R4 and R7)
+
+- R10. The migration CLI runs on Node 24 before any API build. It accepts
+  owner_migrator exclusively and verifies current_user on the connected session
+  before taking the advisory lock. A missing URL still exits 2. A different
+  login or effective role exits 1 and says "only as owner_migrator".
+- R11. Share the API's URL parser and TLS policy. A nonlocal endpoint requires
+  the configured CA and server verification, regardless of the URL's sslmode.
+  Reject extra URL options and malformed values before creating a client.
+- R12. A failed connection, role lookup or disconnect exits 1 with a fixed diagnostic. Never echo the URL,
+  credentials, CA, unexpected server role or raw connection exception.
+  Keep migration file and ledger diagnostics intact.
+
+### Tests for A.Q in db/test/binding.test.mjs
+
+- Q migration retains the missing URL exit and refuses a different login
+- Q migration rejects malformed bindings and overriding options
+- Q migration requires a valid remote CA before creating a client
+- Q migration forwards verified TLS and decoded fields without a URL
+- Q migration verifies the session role before taking the lock
+- Q migration conceals driver connection errors
+- Q migration keeps failed role checks and disconnect details private

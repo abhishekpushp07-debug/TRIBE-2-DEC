@@ -23,5 +23,17 @@ The installed pg 8.23.1 merges the parsed connection string over explicit
 options (lib/connection-parameters.js, lines 57–60). pg-connection-string
 2.14.1 creates its own ssl object for sslmode=require (index.js, lines 77–79
 and 139–150). With explicit fields, pg keeps host and sets SNI for DNS names
-(lib/connection.js, lines 97–126). The standalone migration job still needs
-its own guard. Live certificate and login verification belong to A.Y.
+(lib/connection.js, lines 97–126). Live certificate and login verification
+belong to A.Y.
+
+## A.Q · Standalone migration connection
+
+Place the dependency-free parser inside the API source tree. A leaf package
+declares ES modules for Node 24's direct TypeScript import, while the existing
+API build emits CommonJS into dist. Use a test-only preload in separate CLI
+processes to inspect pg.Client inputs without network access. Exercise the
+existing C runner tests on disposable PostgreSQL databases for the real path.
+
+The migration job must include the source parser and its leaf package manifest.
+Use Node 24.22.3 for the direct import. Keep both files in any later image or
+source filter, including the test that starts the CLI before compiling the API.

@@ -9,6 +9,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import pg from "pg";
+import { databaseOptions, migrationRoleError } from "../apps/api/src/postgres/api.ts";
 
 const args = process.argv.slice(2);
 const withTest = args.includes("--with-test");
@@ -46,17 +47,41 @@ function known() {
   return new Set(dirs.flatMap((d) => readdirSync(d)).filter((f) => f.endsWith(".sql") && !f.endsWith(".down.sql")).map((f) => f.slice(0, -4)));
 }
 
-async function withDb(fn) {
-  const c = new pg.Client({ connectionString: url, application_name: "tribe-migrate" });
-  await c.connect();
+async function connect() {
+  const options = databaseOptions(url, process.env.CA_CERT ?? "", "owner_migrator");
   try {
-    const who = (await c.query("select current_user u")).rows[0].u;
-    if (who !== "owner_migrator") throw new Error(`refusing: migrations run only as owner_migrator (connected as ${who})`);
+    const client = new pg.Client({ ...options, application_name: "tribe-migrate" });
+    await client.connect();
+    return client;
+  } catch {
+    throw new Error("database connection failed");
+  }
+}
+
+async function sessionRole(client) {
+  try {
+    const result = await client.query("select current_user u");
+    return result.rows[0]?.u;
+  } catch {
+    throw new Error("database role check failed");
+  }
+}
+
+async function withDb(fn) {
+  const c = await connect();
+  let locked = false;
+  try {
+    const who = await sessionRole(c);
+    if (who !== "owner_migrator") throw new Error(migrationRoleError);
     await c.query("select pg_advisory_lock(727001)");
+    locked = true;
     await c.query("create table if not exists public.schema_migrations (version text primary key, checksum text, applied_at timestamptz not null default now())");
     await c.query("alter table public.schema_migrations add column if not exists checksum text");
     return await fn(c);
-  } finally { await c.query("select pg_advisory_unlock(727001)").catch(() => {}); await c.end(); }
+  } finally {
+    if (locked) await c.query("select pg_advisory_unlock(727001)").catch(() => {});
+    try { await c.end(); } catch { throw new Error("database disconnect failed"); }
+  }
 }
 const ledger = async (c) => (await c.query("select version, checksum from public.schema_migrations order by version")).rows;
 

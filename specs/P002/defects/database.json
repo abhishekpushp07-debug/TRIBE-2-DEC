@@ -12,77 +12,77 @@
  "defects": [
   {
    "id": "unrestricted-user",
-   "file": "apps/api/src/db.ts",
-   "find": "url.username !== \"app_user\"",
+   "file": "apps/api/src/postgres/api.ts",
+   "find": "url.username !== role",
    "replace": "false",
    "covers": "R7 refuse the migrator login"
   },
   {
    "id": "query-overrides",
-   "file": "apps/api/src/db.ts",
+   "file": "apps/api/src/postgres/api.ts",
    "find": "key !== \"sslmode\"",
    "replace": "false",
    "covers": "R7 reject additional binding options"
   },
   {
    "id": "remote-user",
-   "file": "apps/api/src/db.ts",
+   "file": "apps/api/src/postgres/api.ts",
    "find": "user: url.username",
    "replace": "user: \"owner_migrator\"",
    "covers": "R7 only app_user reaches the pool"
   },
   {
    "id": "remote-unverified",
-   "file": "apps/api/src/db.ts",
+   "file": "apps/api/src/postgres/api.ts",
    "find": "rejectUnauthorized: true",
    "replace": "rejectUnauthorized: false",
    "covers": "R8 verify the remote certificate and host"
   },
   {
    "id": "missing-ca",
-   "file": "apps/api/src/db.ts",
+   "file": "apps/api/src/postgres/api.ts",
    "find": "valid = false;",
    "replace": "valid = true;",
    "covers": "R8 refuse invalid remote CA material"
   },
   {
    "id": "local-remote",
-   "file": "apps/api/src/db.ts",
+   "file": "apps/api/src/postgres/api.ts",
    "find": "host === \"127.0.0.1\"",
    "replace": "host === \"db.example.invalid\"",
    "covers": "R8 plaintext must remain local"
   },
   {
    "id": "forward-url",
-   "file": "apps/api/src/db.ts",
-   "find": "user: url.username, host, ssl,",
-   "replace": "user: url.username, host, ssl, connectionString: value,",
+   "file": "apps/api/src/postgres/api.ts",
+   "find": "      ssl,",
+   "replace": "      ssl, connectionString: value,",
    "covers": "R8 no connection string can replace ssl"
   },
   {
    "id": "drop-port",
-   "file": "apps/api/src/db.ts",
+   "file": "apps/api/src/postgres/api.ts",
    "find": "Number(url.port || 5432)",
    "replace": "5432",
    "covers": "R8 keep the configured port"
   },
   {
    "id": "raw-password",
-   "file": "apps/api/src/db.ts",
+   "file": "apps/api/src/postgres/api.ts",
    "find": "decodeURIComponent(url.password)",
    "replace": "url.password",
    "covers": "R8 decode the password once"
   },
   {
    "id": "raw-database",
-   "file": "apps/api/src/db.ts",
+   "file": "apps/api/src/postgres/api.ts",
    "find": "decodeURIComponent(url.pathname.slice(1))",
    "replace": "url.pathname.slice(1)",
    "covers": "R8 decode the database name"
   },
   {
    "id": "wrong-default",
-   "file": "apps/api/src/db.ts",
+   "file": "apps/api/src/postgres/api.ts",
    "find": "Number(url.port || 5432)",
    "replace": "Number(url.port || 5433)",
    "covers": "R9 local default port"

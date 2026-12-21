@@ -1,0 +1,143 @@
+✖ Q migration retains the missing URL exit and refuses a different login (1265.282812ms)
+✖ Q migration rejects malformed bindings and overriding options (614.055842ms)
+✖ Q migration requires a valid remote CA before creating a client (772.672173ms)
+✖ Q migration forwards verified TLS and decoded fields without a URL (832.483798ms)
+✖ Q migration verifies the session role before taking the lock (576.508984ms)
+✖ Q migration conceals driver connection errors (670.761887ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5221.598857
+
+✖ failing tests:
+
+test at db/test/binding.test.mjs:38:1
+✖ Q migration retains the missing URL exit and refuses a different login (1265.282812ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'migrate status refused: Unexpected client options\n'
+  - 'migrate status refused: refusing: migrations run only as owner_migrator\n'
+  
+      at refused (file://<repo>/db/test/binding.test.mjs:35:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/db/test/binding.test.mjs:44:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'migrate status refused: Unexpected client options\n',
+    expected: 'migrate status refused: refusing: migrations run only as owner_migrator\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/binding.test.mjs:50:1
+✖ Q migration rejects malformed bindings and overriding options (614.055842ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'migrate status refused: Unexpected client options\n'
+  - 'migrate status refused: Invalid DATABASE_URL\n'
+  
+      at refused (file://<repo>/db/test/binding.test.mjs:35:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Promise.all (index 0)
+      at async TestContext.<anonymous> (file://<repo>/db/test/binding.test.mjs:51:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'migrate status refused: Unexpected client options\n',
+    expected: 'migrate status refused: Invalid DATABASE_URL\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/binding.test.mjs:58:1
+✖ Q migration requires a valid remote CA before creating a client (772.672173ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'migrate status refused: Unexpected client options\n'
+  - 'migrate status refused: Invalid CA_CERT\n'
+  
+      at refused (file://<repo>/db/test/binding.test.mjs:35:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Promise.all (index 3)
+      at async TestContext.<anonymous> (file://<repo>/db/test/binding.test.mjs:59:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'migrate status refused: Unexpected client options\n',
+    expected: 'migrate status refused: Invalid CA_CERT\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/binding.test.mjs:66:1
+✖ Q migration forwards verified TLS and decoded fields without a URL (832.483798ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at file://<repo>/db/test/binding.test.mjs:70:14
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Promise.all (index 1)
+      at async TestContext.<anonymous> (file://<repo>/db/test/binding.test.mjs:67:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/binding.test.mjs:77:1
+✖ Q migration verifies the session role before taking the lock (576.508984ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'migrate status refused: refusing: migrations run only as owner_migrator (connected as private-role)\n'
+  - 'migrate status refused: refusing: migrations run only as owner_migrator\n'
+  
+      at refused (file://<repo>/db/test/binding.test.mjs:35:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/db/test/binding.test.mjs:78:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'migrate status refused: refusing: migrations run only as owner_migrator (connected as private-role)\n',
+    expected: 'migrate status refused: refusing: migrations run only as owner_migrator\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/binding.test.mjs:81:1
+✖ Q migration conceals driver connection errors (670.761887ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'migrate status refused: private driver detail\n'
+  - 'migrate status refused: database connection failed\n'
+  
+      at refused (file://<repo>/db/test/binding.test.mjs:35:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/db/test/binding.test.mjs:82:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'migrate status refused: private driver detail\n',
+    expected: 'migrate status refused: database connection failed\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
