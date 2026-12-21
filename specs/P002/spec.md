@@ -162,3 +162,16 @@ to the wider D-184 migration.
 The validator's existing safe field issues still go through sendProblem
 directly. This change does not reinterpret arbitrary framework messages as
 field paths or change the handling of an explicit application refusal.
+
+## A.H · Shared command header validator (D-184, D-187 and REQ-1107)
+
+- R24. Use one API-owned rule for the existing Idempotency-Key header and
+  publish the same constraints on all six current command operations. Accept
+  only 8 to 128 ASCII letters, digits, hyphens or underscores. No coercion,
+  whitespace stripping, case conversion or echoed values.
+- R25. Generate a Kotlin validator from the declared command headers. Reject
+  inconsistent declarations or unsupported patterns. An edited or missing
+  validator must fail the existing contract check.
+- R26. Exercise short, long, absent, punctuation, whitespace, non-ASCII and
+  mixed-case keys in both languages. The existing login and retry behavior
+  remains unchanged. The header is a request identifier, never an identity.

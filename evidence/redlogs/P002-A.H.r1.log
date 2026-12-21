@@ -1,0 +1,96 @@
+✖ P002-A.H all six command inputs publish the API header rule (5.876487ms)
+✖ P002-A.H the API validates original values without coercion or trimming (4.956363ms)
+✖ P002-A.H the Kotlin validator is generated from consistent command headers (13.875462ms)
+✖ P002-A.H a missing or edited Kotlin key validator fails the contract check (1041.450218ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1181.66555
+
+✖ failing tests:
+
+test at packages/contracts/test/keys.test.mjs:9:1
+✖ P002-A.H all six command inputs publish the API header rule (5.876487ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      {
+        in: 'header',
+        name: 'Idempotency-Key',
+        required: true,
+  ...
+          minLength: 8,
+  -       pattern: '^[A-Za-z0-9_-]+$',
+          type: 'string'
+        }
+      }
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/packages/contracts/test/keys.test.mjs:18:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { name: 'Idempotency-Key', in: 'header', required: true, schema: [Object] } ],
+    expected: [ { name: 'Idempotency-Key', in: 'header', required: true, schema: [Object] } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at packages/contracts/test/keys.test.mjs:24:1
+✖ P002-A.H the API validates original values without coercion or trimming (4.956363ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(schema && "pattern" in schema)
+  
+      at TestContext.<anonymous> (file://<repo>/packages/contracts/test/keys.test.mjs:26:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at packages/contracts/test/keys.test.mjs:37:1
+✖ P002-A.H the Kotlin validator is generated from consistent command headers (13.875462ms)
+  AssertionError [ERR_ASSERTION]: Generate the Kotlin header validator
+      at file://<repo>/packages/contracts/test/keys.test.mjs:40:12
+      at async TestContext.<anonymous> (file://<repo>/packages/contracts/test/keys.test.mjs:39:18)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at packages/contracts/test/kotlin.test.mjs:90:1
+✖ P002-A.H a missing or edited Kotlin key validator fails the contract check (1041.450218ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file://<repo>/packages/contracts/test/kotlin.test.mjs:99:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { code: 1, stdout: '["src/kotlin/IdempotencyKey.kt differs from openapi.json. Run npm run contract:gen"]\n' },
+    operator: 'rejects',
+    diff: 'simple'
+  }

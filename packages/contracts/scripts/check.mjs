@@ -5,7 +5,7 @@ import { METHOD_METADATA, PATH_METADATA } from "@nestjs/common/constants.js";
 import { HealthController } from "../../../apps/api/dist/src/health.controller.js";
 import { existsSync, readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { generateHealth } from "../../../scripts/contracts/kotlin.ts";
+import { generateHealth, generateKeyValidator } from "../../../scripts/contracts/kotlin.ts";
 import { join } from "node:path";
 import { ROOT, currentDoc, genClient, stable } from "./lib.mjs";
 const dir = process.env.CONTRACT_DIR ?? ROOT;
@@ -27,14 +27,18 @@ for (const o of ops(committed)) if (!ops(code).includes(o)) drift.push(`in opena
 if (!drift.length && stable(committed) !== stable(code)) drift.push("openapi.json differs from the code's document (schemas or metadata); run npm run contract:gen");
 const clientFile = join(dir, "src", "client.gen.ts");
 if (!existsSync(clientFile) || readFileSync(clientFile, "utf8") !== genClient(committed)) drift.push("client.gen.ts is not generated from openapi.json; run npm run contract:gen");
-const kotlin = "src/kotlin/HealthClient.kt";
-const artifact = join(dir, kotlin);
-try {
-  if (!existsSync(artifact) || (await readFile(artifact, "utf8")) !== generateHealth(committed)) {
-    drift.push(kotlin + " differs from openapi.json. Run npm run contract:gen");
+async function checkKotlin(fileName, generate) {
+  const kotlin = "src/kotlin/" + fileName;
+  const artifact = join(dir, kotlin);
+  try {
+    if (!existsSync(artifact) || (await readFile(artifact, "utf8")) !== generate(committed)) {
+      drift.push(kotlin + " differs from openapi.json. Run npm run contract:gen");
+    }
+  } catch (error) {
+    drift.push(kotlin + " generation failed. " + error.message);
   }
-} catch (error) {
-  drift.push(kotlin + " generation failed. " + error.message);
 }
+await checkKotlin("HealthClient.kt", generateHealth);
+await checkKotlin("IdempotencyKey.kt", generateKeyValidator);
 console.log(JSON.stringify(drift));
 process.exit(drift.length ? 1 : 0);

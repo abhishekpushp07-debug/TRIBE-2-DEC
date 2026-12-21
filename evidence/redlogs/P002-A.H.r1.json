@@ -1,0 +1,66 @@
+{
+ "pocket": "P002-A.H.r1",
+ "recorded_at": "2026-12-21T23:40:53.825Z",
+ "head": "73fab85c553d7917a2b3844e8e659d61c5787d09",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M packages/contracts/test/kotlin.test.mjs",
+  " M plan/crucial-paths.txt",
+  " M specs/P001-A.CRUCIAL/CARD.md",
+  " M specs/P002/plan.md",
+  " M specs/P002/spec.md",
+  " M specs/P002/tasks.md",
+  "?? packages/contracts/test/IdempotencyKeyTest.kt",
+  "?? packages/contracts/test/keys.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=P002-A.H packages/contracts/test/keys.test.mjs packages/contracts/test/kotlin.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/inputs/api.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/inputs/package.json",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/auth.ts",
+   "at_base": "d0ac82c837018052ce9d6a39ff012fcf8d755bc3",
+   "at_record": "d0ac82c837018052ce9d6a39ff012fcf8d755bc3"
+  },
+  {
+   "path": "apps/api/src/openapi.ts",
+   "at_base": "6df894c500d63367505efb2db07d54863397e95a",
+   "at_record": "23c48e520a247069f39bd4284705875078a3b996"
+  },
+  {
+   "path": "packages/contracts/openapi.json",
+   "at_base": "8d57c6d18ba82f198f119d7c5e30b2b5c465a3ae",
+   "at_record": "2a85019aaf62e7c3ba7d76db38842d89badfeef6"
+  },
+  {
+   "path": "scripts/contracts/kotlin.ts",
+   "at_base": null,
+   "at_record": "f110b8b7cb83a0fc9baf028ce82b3d59512856df"
+  },
+  {
+   "path": "packages/contracts/scripts/gen.mjs",
+   "at_base": "6dc636d66b2959f38eea3b94a344b504d1061419",
+   "at_record": "1b3d6e2f558079f19a95dcd53fc5f68aa075e12b"
+  },
+  {
+   "path": "packages/contracts/scripts/check.mjs",
+   "at_base": "e76e619b9055394033d14d2cb80b0e7b74ce2fac",
+   "at_record": "2781fe320e8f826dc6406ebcd60649ddca51c8ba"
+  },
+  {
+   "path": "packages/contracts/src/kotlin/IdempotencyKey.kt",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P002-A.H.r1.log"
+}

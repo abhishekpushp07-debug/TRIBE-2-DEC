@@ -108,3 +108,9 @@ Use the current problem catalogue and central responder. Exercise the built
 global filter on an ephemeral loopback Nest app with request correlation,
 controlled exceptions and a missing route. Observe the log arguments before
 redaction. No real user, database or external request is needed.
+
+### A.H · Command header
+
+Keep the input definition under the API in D-184's direction. Share it across
+the existing command handlers and OpenAPI. Generate only a header validator for
+Kotlin. The HTTP transport and future operations remain in their own pockets.

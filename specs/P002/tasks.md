@@ -23,3 +23,6 @@
 - [x] T021 [head] Guard the compiled route in `packages/contracts/scripts/check.mjs` and save results in `evidence/P002-A.F/`.
 - [x] T022 [head] Exercise framework errors and logs in `apps/api/test/problem.test.mjs`.
 - [x] T023 [head] Map known framework exceptions in `apps/api/src/filter.ts` and record scoped results in `evidence/P002-A.G/`.
+- [x] T024 [head] Specify R24 to R26 in `packages/contracts/test/keys.test.mjs`, `packages/contracts/test/kotlin.test.mjs` and `packages/contracts/test/IdempotencyKeyTest.kt`.
+- [x] T025 [head] Share `apps/api/src/inputs/api.ts` and `apps/api/src/inputs/package.json` in `apps/api/src/auth.ts` and `apps/api/src/openapi.ts`.
+- [x] T026 [head] Update `scripts/contracts/kotlin.ts`, `packages/contracts/scripts/gen.mjs` and `packages/contracts/scripts/check.mjs` for `packages/contracts/openapi.json` and `packages/contracts/src/kotlin/IdempotencyKey.kt`.

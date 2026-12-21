@@ -1,6 +1,12 @@
 {
+ "packages/contracts/test/keys.test.mjs": [
+  "P002-A.H all six command inputs publish the API header rule",
+  "P002-A.H the API validates original values without coercion or trimming",
+  "P002-A.H the Kotlin validator is generated from consistent command headers"
+ ],
  "packages/contracts/test/kotlin.test.mjs": [
   "P002-A.F changed response metadata fails even if client output has not changed",
+  "P002-A.H a missing or edited Kotlin key validator fails the contract check",
   "P002-A.I edited and missing Kotlin files are named in the drift report",
   "P002-A.I generated response cases follow the contract and reject unsupported input",
   "P002-A.I the committed Kotlin client is reproducible and public only"

@@ -146,3 +146,51 @@ ${error.arguments}
 }
 `;
 }
+
+function invalidHeader(): never {
+  throw new Error("Inconsistent or unsupported Idempotency-Key header contract.");
+}
+
+function commandHeaders(document: unknown): JsonObject[] {
+  if (!isJson(document)) invalidHeader();
+  const paths = record(record(document).paths);
+  const operations = Object.values(paths).flatMap((item) => Object.values(record(item)));
+  const headers: JsonObject[] = [];
+  for (const operation of operations) {
+    const parameters = record(operation).parameters ?? [];
+    if (!Array.isArray(parameters)) invalidHeader();
+    const matches = parameters.map(record).filter((p) => p.name === "Idempotency-Key");
+    if (matches.length > 1) invalidHeader();
+    headers.push(...matches);
+  }
+  return headers;
+}
+
+function bound(value: Json | undefined): number {
+  if (typeof value !== "number" || !Number.isSafeInteger(value)) invalidHeader();
+  if (value < 1 || value > 1024) invalidHeader();
+  return value;
+}
+
+export function generateKeyValidator(document: unknown): string {
+  const headers = commandHeaders(document);
+  const first = headers[0];
+  if (first === undefined || !headers.every((item) => isDeepStrictEqual(item, first))) {
+    invalidHeader();
+  }
+  if (first.in !== "header" || first.required !== true) invalidHeader();
+  const shape = record(first.schema);
+  const min = bound(shape.minLength);
+  const max = bound(shape.maxLength);
+  if (min > max || shape.type !== "string") invalidHeader();
+  // Never interpolate a schema's regular expression into Kotlin without checking the dialect.
+  if (shape.pattern !== "^[A-Za-z0-9_-]+$") invalidHeader();
+  return `// Generated from openapi.json by npm run contract:gen.
+package dev.tribe.contracts
+
+private val keyAlphabet = Regex("${shape.pattern}")
+
+fun isIdempotencyKey(value: String?): Boolean =
+    value != null && value.length in ${min}..${max} && keyAlphabet.matches(value)
+`;
+}

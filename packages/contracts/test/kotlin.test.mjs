@@ -38,19 +38,27 @@ test("P002-A.I the committed Kotlin client is reproducible and public only", asy
   assert.equal(result.stdout, "[]\n");
 });
 
-test("P002-A.I edited and missing Kotlin files are named in the drift report", async (t) => {
-  const dir = await copyContract(t);
-  const target = join(dir, client);
-  const error = {
-    code: 1,
-    stdout:
-      JSON.stringify([`${client} differs from openapi.json. Run npm run contract:gen`]) + "\n",
-  };
-  await rm(target, { force: true });
-  await assert.rejects(check(dir), error);
-  await writeFile(target, "// edited\n");
-  await assert.rejects(check(dir), error);
-});
+for (const { title, file } of [
+  { title: "P002-A.I edited and missing Kotlin files are named in the drift report", file: client },
+  {
+    title: "P002-A.H a missing or edited Kotlin key validator fails the contract check",
+    file: "src/kotlin/IdempotencyKey.kt",
+  },
+]) {
+  test(title, async (t) => {
+    const dir = await copyContract(t);
+    const target = join(dir, file);
+    const error = {
+      code: 1,
+      stdout:
+        JSON.stringify([`${file} differs from openapi.json. Run npm run contract:gen`]) + "\n",
+    };
+    await rm(target, { force: true });
+    await assert.rejects(check(dir), error);
+    await writeFile(target, "// edited\n");
+    await assert.rejects(check(dir), error);
+  });
+}
 
 test("P002-A.I generated response cases follow the contract and reject unsupported input", async () => {
   const output = await readFile(join(root, client), "utf8").catch(() => {

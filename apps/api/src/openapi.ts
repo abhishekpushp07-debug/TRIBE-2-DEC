@@ -1,6 +1,7 @@
 // The contract (P002 F, I): one operation per endpoint and method. packages/contracts generates the typed client from
 // this document, and `contract check` compares the two.
 import { Controller, Get } from "@nestjs/common";
+import { idempotencyHeader as idem } from "./inputs/api";
 const ready = { type: "boolean", const: true };
 const retry = { required: true, schema: { type: "integer", const: 5 } };
 const Problem = { $ref: "#/components/schemas/Problem" };
@@ -15,7 +16,6 @@ export const OPERATIONS = [
   ...authOperations(),
 ] as const;
 function authOperations() {
-  const idem = { name: "Idempotency-Key", in: "header", required: true, schema: { type: "string", minLength: 8, maxLength: 128 } };
   const json = (schema: Record<string, unknown>) => ({ content: { "application/json": { schema } } });
   const obj = (props: Record<string, unknown>, required = Object.keys(props)) => ({ type: "object", required, additionalProperties: false, properties: props });
   const str = { type: "string" };
