@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,6 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -54,14 +55,16 @@ internal fun Home(state: ScreenState<String>, offline: Boolean, changeLanguage: 
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Row(
+            // Let the control wrap as a unit when a large label no longer fits.
+            FlowRow(
                 modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 BasicText(
                     text = stringResource(R.string.app_name),
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.padding(end = 12.dp),
                     style = TextStyle(color = Galaxy.Star, fontSize = 26.sp, fontWeight = FontWeight.Bold),
                 )
                 Action(
@@ -153,7 +156,7 @@ private fun Action(label: String, description: String = label, onClick: () -> Un
             .background(Galaxy.Glass)
             .border(1.dp, Galaxy.Rim, CircleShape)
             .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = description }
+            .clearAndSetSemantics { contentDescription = description }
             .padding(horizontal = 18.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) {

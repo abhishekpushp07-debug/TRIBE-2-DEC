@@ -38,3 +38,6 @@
 - [x] T036 [head] Limit the failed state to local resource IDs in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/ScreenState.kt`.
 - [x] T037 [head-band] Resolve the message in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt` with `apps/android/app/src/main/res/values/strings.xml` and `apps/android/app/src/main/res/values-hi/strings.xml`.
 - [ ] T038 [overview] Exercise the generated client against the health service on the CI emulator after P002-A.I integration.
+- [x] T039 [head] Cover the large-text header and spoken action in `apps/android/test/shell.test.mjs`.
+- [x] T040 [head-band] Wrap the language control without squeezing the brand in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt`.
+- [ ] T041 [overview] Resolve the debug lint findings for device transfer, launcher theming and offline language changes. Keep T006 open for the device assessment.

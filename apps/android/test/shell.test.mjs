@@ -219,3 +219,24 @@ test("P006 problem mapping accepts no server copy and stores no raw problem fiel
   assert.ok(fields.includes("@StringRes val text: Int"));
   assert.doesNotMatch(kit, /Log\.|println\(|printStackTrace|correlationId|Throwable/u);
 });
+
+test("P006 the language action wraps before it can squeeze the brand", async () => {
+  const home = await read("kotlin/dev/tribe/app/shell/Home.kt");
+  const header = home.slice(home.indexOf("internal fun Home("), home.indexOf("if (offline)"));
+  assert.ok(header.includes("FlowRow("), "use measured wrapping for the language action");
+  assert.match(header, /verticalArrangement = Arrangement\.spacedBy\([1-9]\d*\.dp\)/u);
+  assert.doesNotMatch(header, /weight\(|maxLines|ellipsis|autoSize/iu);
+  assert.match(
+    header,
+    /R\.string\.app_name[\s\S]+R\.string\.other_language[\s\S]+R\.string\.change_language/u,
+  );
+});
+
+test("P006 a touch target has one spoken label and keeps its click action", async () => {
+  const home = await read("kotlin/dev/tribe/app/shell/Home.kt");
+  const action = home.slice(home.indexOf("private fun Action("));
+  assert.ok(action.includes("sizeIn(minWidth = 48.dp, minHeight = 48.dp)"));
+  const click = action.indexOf(".clickable(role = Role.Button, onClick = onClick)");
+  const spoken = action.indexOf(".clearAndSetSemantics { contentDescription = description }");
+  assert.ok(click >= 0 && spoken > click, "keep the click and replace the child label");
+});

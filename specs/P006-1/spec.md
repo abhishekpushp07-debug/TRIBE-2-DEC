@@ -144,3 +144,10 @@ generic message for an invalid response or an unknown or inconsistent
 pair. Never retain or display a server title, detail, identifier or raw
 error text. A problem cannot supply an action or trigger a retry.
 Keep the existing local Home failure and retry behavior.
+
+## 1G · Header at large text sizes
+
+R25 (REQ-1514). At narrow widths or larger type the language control must
+yield to a new line before it squeezes the Tribe label. Keep the app name
+first and use the natural text sizes, a visible gap, a 48 dp minimum target
+and a single accessible button label. Both languages must still scroll.

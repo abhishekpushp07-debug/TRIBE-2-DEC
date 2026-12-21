@@ -1,0 +1,22 @@
+{
+ "pocket": "P006-A.1G.r2",
+ "recorded_at": "2026-12-21T23:41:24.887Z",
+ "head": "124846e1290e4a2270dc8c0ea77e2e8c9d09a512",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/android/test/shell.test.mjs",
+  " M specs/P006-1/plan.md",
+  " M specs/P006-1/spec.md",
+  " M specs/P006-1/tasks.md"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern wraps before|spoken label apps/android/test/shell.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt",
+   "at_base": null,
+   "at_record": "17ed04b39c65856726c0394cbcf889ed37c85d9d"
+  }
+ ],
+ "log": "P006-A.1G.r2.log"
+}

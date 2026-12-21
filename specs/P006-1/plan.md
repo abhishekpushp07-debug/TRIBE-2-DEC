@@ -109,3 +109,16 @@ failure to network. Preserve coroutine cancellation. The 429 and 503 cases
 use the status as well as the code. Do not guess a wait duration.
 Keep Home offline. The generated client and emulator call await P002-A.I
 integration and the CI target described in D-195.
+
+## Header at large sizes
+
+Measure the title and language button at natural width using Compose
+Foundation. Let a second row appear when both no longer fit. Keep space
+between the two rows. Use the existing action description as the spoken
+name and retain button semantics. Keep the original vertical scrolling.
+
+For T006 on device, check English and Hindi at normal and 200% font sizes,
+including split widths from 240 to 280 dp. Read the brand, language control
+and panel in order using TalkBack. Activate the button, check that it
+remains a single action in the other language and scroll to all content.
+A build and source checks do not substitute for this pass.
