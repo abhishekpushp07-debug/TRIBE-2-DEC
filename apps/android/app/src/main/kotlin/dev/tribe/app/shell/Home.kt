@@ -1,0 +1,156 @@
+package dev.tribe.app.shell
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import dev.tribe.app.R
+
+@Composable
+internal fun Home(state: ScreenState<String>, changeLanguage: () -> Unit) {
+    BoxWithConstraints(
+        Modifier.fillMaxSize().nightSky().windowInsetsPadding(WindowInsets.safeDrawing),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .heightIn(min = maxHeight)
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Row(
+                modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                BasicText(
+                    text = stringResource(R.string.app_name),
+                    modifier = Modifier.weight(1f),
+                    style = TextStyle(color = Galaxy.Star, fontSize = 26.sp, fontWeight = FontWeight.Bold),
+                )
+                Action(
+                    label = stringResource(R.string.other_language),
+                    description = stringResource(R.string.change_language),
+                    onClick = changeLanguage,
+                )
+            }
+            Spacer(Modifier.weight(1f))
+            Box(Modifier.padding(vertical = 32.dp)) { HomePanel(state) }
+            Spacer(Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun HomePanel(state: ScreenState<String>) {
+    val shape = RoundedCornerShape(24.dp)
+    Column(
+        modifier = Modifier
+            .widthIn(max = 400.dp)
+            .fillMaxWidth()
+            .background(Galaxy.Deep.copy(alpha = 0.85f), shape)
+            .background(Galaxy.Glass, shape)
+            .border(1.dp, Galaxy.Rim, shape)
+            .padding(24.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        when (state) {
+            ScreenState.Loading -> Title(stringResource(R.string.loading))
+            ScreenState.Empty -> {
+                Orbit()
+                Title(stringResource(R.string.empty))
+                Detail(stringResource(R.string.empty_detail))
+            }
+            is ScreenState.Ready -> {
+                Title(stringResource(R.string.ready))
+                Detail(state.data)
+            }
+            is ScreenState.Failed -> {
+                Title(stringResource(R.string.failed))
+                Action(stringResource(R.string.retry), onClick = state.retry)
+            }
+            ScreenState.AccessChanged -> Title(stringResource(R.string.access_changed))
+        }
+    }
+}
+
+@Composable
+private fun Title(text: String) {
+    BasicText(
+        text = text,
+        modifier = Modifier.semantics { heading() },
+        style = TextStyle(
+            color = Galaxy.Star,
+            fontSize = 26.sp,
+            lineHeight = 36.sp,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+        ),
+    )
+}
+
+@Composable
+private fun Detail(text: String) {
+    BasicText(
+        text = text,
+        style = TextStyle(color = Galaxy.Muted, fontSize = 16.sp, lineHeight = 26.sp, textAlign = TextAlign.Center),
+    )
+}
+
+@Composable
+private fun Action(label: String, description: String = label, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+            .clip(CircleShape)
+            .background(Galaxy.Glass)
+            .border(1.dp, Galaxy.Rim, CircleShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description }
+            .padding(horizontal = 18.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        BasicText(
+            text = label,
+            style = TextStyle(color = Galaxy.Star, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium),
+        )
+    }
+}

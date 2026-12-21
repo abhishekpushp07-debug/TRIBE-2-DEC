@@ -1,0 +1,61 @@
+✖ P006 local launcher allows no backup, cleartext or external link (16.883665ms)
+✖ P006 every Home state and action has English and Hindi copy (11.308459ms)
+✖ P006 the dark launch window matches the static sky (6.24515ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 377.009447
+
+✖ failing tests:
+
+test at apps/android/test/shell.test.mjs:14:1
+✖ P006 local launcher allows no backup, cleartext or external link (16.883665ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /android:allowBackup="false"/u. Input:
+  
+  ''
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/shell.test.mjs:16:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /android:allowBackup="false"/u,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at apps/android/test/shell.test.mjs:23:1
+✖ P006 every Home state and action has English and Hindi copy (11.308459ms)
+  AssertionError [ERR_ASSERTION]: loading
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/shell.test.mjs:29:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /[A-Za-z]/u,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at apps/android/test/shell.test.mjs:36:1
+✖ P006 the dark launch window matches the static sky (6.24515ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /android:windowBackground">#05060F</u. Input:
+  
+  ''
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/shell.test.mjs:38:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /android:windowBackground">#05060F</u,
+    operator: 'match',
+    diff: 'simple'
+  }

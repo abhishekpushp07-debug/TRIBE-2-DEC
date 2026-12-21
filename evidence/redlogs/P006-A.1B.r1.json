@@ -1,0 +1,69 @@
+{
+ "pocket": "P006-A.1B.r1",
+ "recorded_at": "2026-12-21T22:22:38.083Z",
+ "head": "73ae061abc9cb2e4c606f342a310aa9e5d6ed704",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? apps/android/"
+ ],
+ "command": "node --test --test-reporter=spec apps/android/test/build.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/.gitignore",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/settings.gradle.kts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/build.gradle.kts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/gradle.properties",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/gradle/libs.versions.toml",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/gradle/verification-metadata.xml",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/gradlew",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/gradle/wrapper/gradle-wrapper.jar",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/gradle/wrapper/gradle-wrapper.properties",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/build.gradle.kts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/baselineprofile/build.gradle.kts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P006-A.1B.r1.log"
+}

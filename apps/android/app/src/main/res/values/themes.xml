@@ -1,0 +1,8 @@
+<resources>
+    <color name="space">#05060F</color>
+    <style name="Tribe" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/space</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:colorAccent">#59BEFD</item>
+    </style>
+</resources>

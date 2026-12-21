@@ -1,0 +1,28 @@
+✖ P006 phone data uses AndroidKeyStore and app-private atomic storage (36.50534ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 360.83903
+
+✖ failing tests:
+
+test at apps/android/test/shell.test.mjs:113:1
+✖ P006 phone data uses AndroidKeyStore and app-private atomic storage (36.50534ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /"AndroidKeyStore"/u. Input:
+  
+  ''
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/shell.test.mjs:115:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /"AndroidKeyStore"/u,
+    operator: 'match',
+    diff: 'simple'
+  }

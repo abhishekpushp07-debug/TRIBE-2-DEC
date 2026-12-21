@@ -1,0 +1,77 @@
+package dev.tribe.app
+
+import android.content.res.Configuration
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import dev.tribe.app.shell.Home
+import dev.tribe.app.shell.PhoneStore
+import dev.tribe.app.shell.ScreenState
+import java.util.Locale
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val dark = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        enableEdgeToEdge(statusBarStyle = dark, navigationBarStyle = dark)
+        setContent { Tribe() }
+    }
+
+    @Composable
+    private fun Tribe() {
+        val settings = remember { getPreferences(MODE_PRIVATE) }
+        var choice by remember { mutableStateOf<String?>(null) }
+        var attempt by remember { mutableIntStateOf(0) }
+        var state by remember { mutableStateOf<ScreenState<String>>(ScreenState.Loading) }
+
+        LaunchedEffect(attempt) {
+            state = ScreenState.Loading
+            val saved = withContext(Dispatchers.IO) {
+                (settings.all["language"] as? String)?.takeIf { it == "hi" || it == "en" }
+            }
+            if (choice == null) choice = saved
+            state = try {
+                withContext(Dispatchers.IO) {
+                    PhoneStore.update(applicationContext)
+                    Unit
+                }
+                // Opening the local record grants no account access.
+                ScreenState.Empty
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                ScreenState.Failed { attempt++ }
+            }
+        }
+
+        val system = LocalConfiguration.current
+        val localized = remember(system, choice) {
+            val config = Configuration(system)
+            choice?.let { config.setLocale(Locale.forLanguageTag(it)) }
+            createConfigurationContext(config)
+        }
+        val config = localized.resources.configuration
+        CompositionLocalProvider(LocalContext provides localized, LocalConfiguration provides config) {
+            Home(state) {
+                val next = if (config.locales[0].language == "hi") "en" else "hi"
+                settings.edit().putString("language", next).apply()
+                choice = next
+            }
+        }
+    }
+}

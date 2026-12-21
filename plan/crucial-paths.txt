@@ -202,3 +202,13 @@ docs/events/
 docs/storage/
 docs/approvals/
 docs/evidence/
+
+# P006-1 shared state and session enforcement
+apps/android/app/src/main/kotlin/dev/tribe/app/shell/ScreenState.kt
+apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt
+apps/android/app/src/test/kotlin/dev/tribe/app/shell/
+evidence/redlogs/P006-A.1E.*
+evidence/redlogs/P006-A.1I.*
+apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneRecord.kt
+apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneStore.kt
+evidence/redlogs/P006-A.1H.*

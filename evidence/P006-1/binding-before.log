@@ -1,0 +1,13 @@
+JUnit version 4.13.2
+.........E..
+Time: 1.159
+There was 1 failure:
+1) losingAnotherBindingKeepsTheActiveLogin(dev.tribe.app.shell.PhoneRecordTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at dev.tribe.app.shell.PhoneRecordTest.losingAnotherBindingKeepsTheActiveLogin(PhoneRecordTest.kt:45)
+
+FAILURES!!!
+Tests run: 11,  Failures: 1

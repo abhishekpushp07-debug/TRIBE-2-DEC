@@ -1,0 +1,145 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+
+/** @param {string} path */
+async function read(path) {
+  try {
+    return await readFile(new URL("../app/src/main/" + path, import.meta.url), "utf8");
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") return "";
+    throw error;
+  }
+}
+
+test("P006 local launcher allows no backup, cleartext or external link", async () => {
+  const manifest = await read("AndroidManifest.xml");
+  assert.match(manifest, /android:allowBackup="false"/u);
+  assert.match(manifest, /android:usesCleartextTraffic="false"/u);
+  assert.match(manifest, /android:name="\.MainActivity"/u);
+  assert.match(manifest, /android\.intent\.category\.LAUNCHER/u);
+  assert.doesNotMatch(manifest, /android\.intent\.action\.VIEW|<uses-permission/u);
+});
+
+test("P006 every Home state and action has English and Hindi copy", async () => {
+  const en = await read("res/values/strings.xml");
+  const hi = await read("res/values-hi/strings.xml");
+  const keys = [
+    "loading",
+    "empty",
+    "ready",
+    "failed",
+    "access_changed",
+    "retry",
+    "change_language",
+  ];
+  for (const key of keys) {
+    const pattern = new RegExp('<string name="' + key + '">([^<]+)</string>', "u");
+    assert.match(en.match(pattern)?.[1] ?? "", /[A-Za-z]/u, key);
+    assert.match(hi.match(pattern)?.[1] ?? "", /\p{Script=Devanagari}/u, key);
+  }
+  assert.match(en, /<string name="app_name" translatable="false">Tribe<\/string>/u);
+  assert.doesNotMatch(hi, /name="app_name"/u);
+});
+
+test("P006 the dark launch window matches the static sky", async () => {
+  const theme = await read("res/values/themes.xml");
+  assert.match(theme, /name="space">#05060F</u);
+  assert.match(theme, /android:windowBackground">@color\/space</u);
+  assert.match(theme, /android:windowLightStatusBar">false</u);
+  const activity = await read("kotlin/dev/tribe/app/MainActivity.kt");
+  assert.match(activity, /setContent\s*\{/u);
+  const home = await read("kotlin/dev/tribe/app/shell/Home.kt");
+  assert.match(home, /verticalScroll\(/u);
+  assert.match(home, /sizeIn\(minWidth = 48\.dp, minHeight = 48\.dp\)/u);
+});
+
+test("P006 state kit covers all five states and keeps data on Ready only", async () => {
+  const kit = await read("kotlin/dev/tribe/app/shell/ScreenState.kt");
+  for (const tag of ["Loading", "Empty", "AccessChanged"]) {
+    assert.ok(kit.includes("data object " + tag + " : ScreenState<Nothing>"), tag);
+  }
+  assert.ok(kit.includes("class Failed(val retry: () -> Unit) : ScreenState<Nothing>"));
+  assert.match(kit, /data class Ready<T>\(val data: T\)/u);
+  const home = await read("kotlin/dev/tribe/app/shell/Home.kt");
+  for (const key of ["loading", "empty", "ready", "failed", "access_changed"]) {
+    assert.ok(home.includes("R.string." + key + ")"), key);
+  }
+});
+
+test("P006 both text colours meet 4.5 to 1 over the brightest glass fill", async () => {
+  const palette = await read("kotlin/dev/tribe/app/shell/Galaxy.kt");
+  /** @param {string} key */
+  function rgb(key) {
+    const match = new RegExp("val " + key + " = Color\\(0xFF([A-F0-9]{6})\\)", "u").exec(palette);
+    assert.ok(match?.[1] !== undefined, key);
+    const hex = match[1];
+    return [0, 2, 4].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255);
+  }
+  /** @param {number[]} channels */
+  function luminance(channels) {
+    const [r = NaN, g = NaN, b = NaN] = channels.map((c) =>
+      c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4,
+    );
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+  const tint = rgb("Cloud");
+  const opacity = Number(/const val GlassAlpha = ([\d.]+)f/u.exec(palette)?.[1]);
+  assert.ok(opacity >= 0.08 && opacity <= 0.14);
+  const glass = rgb("Nebula").map((c, i) => c * (1 - opacity) + (tint[i] ?? NaN) * opacity);
+  for (const ink of ["Star", "Muted"]) {
+    assert.ok((luminance(rgb(ink)) + 0.05) / (luminance(glass) + 0.05) >= 4.5, ink);
+  }
+});
+
+test("P006 private landing IDs expose no URL, action or personal data", async () => {
+  const routes = await read("kotlin/dev/tribe/app/shell/SessionRoutes.kt");
+  const ids = [...routes.matchAll(/^ +[A-Z_]+\("([^"]+)"\)/gmu)].map(([, id]) => id);
+  assert.deepEqual(ids, ["library", "studio", "account_notices"]);
+});
+
+test("P006 launcher uses an adaptive orbit on the same dark background", async () => {
+  const manifest = await read("AndroidManifest.xml");
+  assert.match(manifest, /android:icon="@mipmap\/ic_launcher"/u);
+  const icon = await read("res/mipmap-anydpi/ic_launcher.xml");
+  assert.match(icon, /<adaptive-icon/u);
+  assert.match(icon, /@drawable\/orbit/u);
+  assert.match(icon, /@color\/space/u);
+  const planet = await read("res/drawable/orbit.xml");
+  assert.match(planet, /android:viewportWidth="108"/u);
+  assert.match(planet, /android:viewportHeight="108"/u);
+});
+
+test("P006 phone data uses AndroidKeyStore and app-private atomic storage", async () => {
+  const store = await read("kotlin/dev/tribe/app/shell/PhoneStore.kt");
+  assert.match(store, /"AndroidKeyStore"/u);
+  assert.match(store, /KeyProperties\.BLOCK_MODE_GCM/u);
+  assert.match(store, /context\.noBackupFilesDir/u);
+  assert.match(store, /AtomicFile\(/u);
+  assert.doesNotMatch(store, /SharedPreferences|Log\.|println\(/u);
+  const record = await read("kotlin/dev/tribe/app/shell/PhoneRecord.kt");
+  assert.match(record, /"AES\/GCM\/NoPadding"/u);
+  assert.doesNotMatch(record, /sharedToken|data class PhoneRecord/u);
+});
+
+test("P006 first launch initializes the device off the UI thread and allows retry", async () => {
+  const activity = await read("kotlin/dev/tribe/app/MainActivity.kt");
+  assert.match(
+    activity,
+    /withContext\(Dispatchers\.IO\)\s*\{\s*PhoneStore\.update\(applicationContext\)/u,
+  );
+  assert.match(activity, /ScreenState\.Failed/u);
+  assert.doesNotMatch(activity, /\.personalToken|\.device|printStackTrace|Log\./u);
+});
+
+test("P006 large type can extend the panel past a short viewport", async () => {
+  const home = await read("kotlin/dev/tribe/app/shell/Home.kt");
+  assert.doesNotMatch(home, /Box\(Modifier\.weight\(/u);
+  assert.match(home, /verticalScroll\(rememberScrollState\(\)\)\s*\.heightIn\(min = maxHeight\)/u);
+});
+
+test("P006 an obsolete language preference cannot crash Home", async () => {
+  const activity = await read("kotlin/dev/tribe/app/MainActivity.kt");
+  assert.doesNotMatch(activity, /settings\.getString\("language"/u);
+  assert.match(activity, /settings\.all\["language"\] as\? String/u);
+});

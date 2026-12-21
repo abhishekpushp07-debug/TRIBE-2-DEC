@@ -1,0 +1,34 @@
+✖ P006 private landing IDs expose no URL, action or personal data (12.582133ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 133.261652
+
+✖ failing tests:
+
+test at apps/android/test/shell.test.mjs:83:1
+✖ P006 private landing IDs expose no URL, action or personal data (12.582133ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'library',
+  -   'studio',
+  -   'account_notices'
+  - ]
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/shell.test.mjs:86:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'library', 'studio', 'account_notices' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

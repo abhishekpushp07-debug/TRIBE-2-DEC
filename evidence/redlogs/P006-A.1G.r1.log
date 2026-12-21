@@ -1,0 +1,274 @@
+✖ P006 large type can extend the panel past a short viewport (75.929134ms)
+✖ P006 an obsolete language preference cannot crash Home (20.261711ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 563.017331
+
+✖ failing tests:
+
+test at apps/android/test/shell.test.mjs:135:1
+✖ P006 large type can extend the panel past a short viewport (75.929134ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /Box\(Modifier\.weight\(/u. Input:
+  
+  'package dev.tribe.app.shell\n' +
+    '\n' +
+    'import androidx.compose.foundation.background\n' +
+    'import androidx.compose.foundation.border\n' +
+    'import androidx.compose.foundation.clickable\n' +
+    'import androidx.compose.foundation.layout.Arrangement\n' +
+    'import androidx.compose.foundation.layout.Box\n' +
+    'import androidx.compose.foundation.layout.BoxWithConstraints\n' +
+    'import androidx.compose.foundation.layout.Column\n' +
+    'import androidx.compose.foundation.layout.Row\n' +
+    'import androidx.compose.foundation.layout.WindowInsets\n' +
+    'import androidx.compose.foundation.layout.fillMaxSize\n' +
+    'import androidx.compose.foundation.layout.fillMaxWidth\n' +
+    'import androidx.compose.foundation.layout.heightIn\n' +
+    'import androidx.compose.foundation.layout.padding\n' +
+    'import androidx.compose.foundation.layout.safeDrawing\n' +
+    'import androidx.compose.foundation.layout.sizeIn\n' +
+    'import androidx.compose.foundation.layout.widthIn\n' +
+    'import androidx.compose.foundation.layout.windowInsetsPadding\n' +
+    'import androidx.compose.foundation.rememberScrollState\n' +
+    'import androidx.compose.foundation.shape.CircleShape\n' +
+    'import androidx.compose.foundation.shape.RoundedCornerShape\n' +
+    'import androidx.compose.foundation.text.BasicText\n' +
+    'import androidx.compose.foundation.verticalScroll\n' +
+    'import androidx.compose.runtime.Composable\n' +
+    'import androidx.compose.ui.Alignment\n' +
+    'import androidx.compose.ui.Modifier\n' +
+    'import androidx.compose.ui.draw.clip\n' +
+    'import androidx.compose.ui.res.stringResource\n' +
+    'import androidx.compose.ui.semantics.LiveRegionMode\n' +
+    'import androidx.compose.ui.semantics.Role\n' +
+    'import androidx.compose.ui.semantics.contentDescription\n' +
+    'import androidx.compose.ui.semantics.heading\n' +
+    'import androidx.compose.ui.semantics.liveRegion\n' +
+    'import androidx.compose.ui.semantics.semantics\n' +
+    'import androidx.compose.ui.text.TextStyle\n' +
+    'import androidx.compose.ui.text.font.FontWeight\n' +
+    'import androidx.compose.ui.text.style.TextAlign\n' +
+    'import androidx.compose.ui.unit.dp\n' +
+    'import androidx.compose.ui.unit.sp\n' +
+    'import dev.tribe.app.R\n' +
+    '\n' +
+    '@Composable\n' +
+    'internal fun Home(state: ScreenState<String>, changeLanguage: () -> Unit) {\n' +
+    '    BoxWithConstraints(\n' +
+    '        Modifier.fillMaxSize().nightSky().windowInsetsPadding(WindowInsets.safeDrawing),\n' +
+    '    ) {\n' +
+    '        Column(\n' +
+    '            modifier = Modifier\n' +
+    '                .fillMaxWidth()\n' +
+    '                .verticalScroll(rememberScrollState())\n' +
+    '                .heightIn(min = maxHeight)\n' +
+    '                .padding(horizontal = 20.dp, vertical = 16.dp),\n' +
+    '            horizontalAlignment = Alignment.CenterHorizontally,\n' +
+    '        ) {\n' +
+    '            Row(\n' +
+    '                modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth(),\n' +
+    '                verticalAlignment = Alignment.CenterVertically,\n' +
+    '                horizontalArrangement = Arrangement.spacedBy(12.dp),\n' +
+    '            ) {\n' +
+    '                BasicText(\n' +
+    '                    text = stringResource(R.string.app_name),\n' +
+    '                    modifier = Modifier.weight(1f),\n' +
+    '                    style = TextStyle(color = Galaxy.Star, fontSize = 26.sp, fontWeight = FontWeight.Bold),\n' +
+    '                )\n' +
+    '                Action(\n' +
+    '                    label = stringResource(R.string.other_language),\n' +
+    '                    description = stringResource(R.string.change_language),\n' +
+    '                    onClick = changeLanguage,\n' +
+    '                )\n' +
+    '            }\n' +
+    '            Box(Modifier.weight(1f).padding(vertical = 32.dp), contentAlignment = Alignment.Center) {\n' +
+    '                HomePanel(state)\n' +
+    '            }\n' +
+    '        }\n' +
+    '    }\n' +
+    '}\n' +
+    '\n' +
+    '@Composable\n' +
+    'private fun HomePanel(state: ScreenState<String>) {\n' +
+    '    val shape = RoundedCornerShape(24.dp)\n' +
+    '    Column(\n' +
+    '        modifier = Modifier\n' +
+    '            .widthIn(max = 400.dp)\n' +
+    '            .fillMaxWidth()\n' +
+    '            .background(Galaxy.Deep.copy(alpha = 0.85f), shape)\n' +
+    '            .background(Galaxy.Glass, shape)\n' +
+    '            .border(1.dp, Galaxy.Rim, shape)\n' +
+    '            .padding(24.dp)\n' +
+    '            .semantics { liveRegion = LiveRegionMode.Polite },\n' +
+    '        horizontalAlignment = Alignment.CenterHorizontally,\n' +
+    '        verticalArrangement = Arrangement.spacedBy(12.dp),\n' +
+    '    ) {\n' +
+    '        when (state) {\n' +
+    '            ScreenState.Loading -> Title(stringResource(R.string.loading))\n' +
+    '            ScreenState.Empty -> {\n' +
+    '                Orbit()\n' +
+    '                Title(stringResource(R.string.empty))\n' +
+    '                Detail(stringResource(R.string.empty_detail))\n' +
+    '            }\n' +
+    '            is ScreenState.Ready -> {\n' +
+    '                Title(stringResource(R.string.ready))\n' +
+    '                Detail(state.data)\n' +
+    '            }\n' +
+    '            is ScreenState.Failed -> {\n' +
+    '                Title(stringResource(R.string.failed))\n' +
+    '                Action(stringResource(R.string.retry), onClick = state.retry)\n' +
+    '            }\n' +
+    '            ScreenState.AccessChanged -> Title(stringResource(R.string.access_changed))\n' +
+    '        }\n' +
+    '    }\n' +
+    '}\n' +
+    '\n' +
+    '@Composable\n' +
+    'private fun Title(text: String) {\n' +
+    '    BasicText(\n' +
+    '        text = text,\n' +
+    '        modifier = Modifier.semantics { heading() },\n' +
+    '        style = TextStyle(\n' +
+    '            color = Galaxy.Star,\n' +
+    '            fontSize = 26.sp,\n' +
+    '            lineHeight = 36.sp,\n' +
+    '            fontWeight = FontWeight.SemiBold,\n' +
+    '            textAlign = TextAlign.Center,\n' +
+    '        ),\n' +
+    '    )\n' +
+    '}\n' +
+    '\n' +
+    '@Composable\n' +
+    'private fun Detail(text: String) {\n' +
+    '    BasicText(\n' +
+    '        text = text,\n' +
+    '        style = TextStyle(color = Galaxy.Muted, fontSize = 16.sp, lineHeight = 26.sp, textAlign = TextAlign.Center),\n' +
+    '    )\n' +
+    '}\n' +
+    '\n' +
+    '@Composable\n' +
+    'private fun Action(label: String, description: String = label, onClick: () -> Unit) {\n' +
+    '    Box(\n' +
+    '        modifier = Modifier\n' +
+    '            .sizeIn(minWidth = 48.dp, minHeight = 48.dp)\n' +
+    '            .clip(CircleShape)\n' +
+    '            .background(Galaxy.Glass)\n' +
+    '            .border(1.dp, Galaxy.Rim, CircleShape)\n' +
+    '            .clickable(role = Role.Button, onClick = onClick)\n' +
+    '            .semantics { contentDescription = description }\n' +
+    '            .padding(horizontal = 18.dp, vertical = 8.dp),\n' +
+    '        contentAlignment = Alignment.Center,\n' +
+    '    ) {\n' +
+    '        BasicText(\n' +
+    '            text = label,\n' +
+    '            style = TextStyle(color = Galaxy.Star, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium),\n' +
+    '        )\n' +
+    '    }\n' +
+    '}\n'
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/shell.test.mjs:137:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'package dev.tribe.app.shell\n\nimport androidx.compose.foundation.background\nimport androidx.compose.foundation.border\nimport androidx.compose.foundation.clickable\nimport androidx.compose.foundation.layout.Arrangement\nimport androidx.compose.foundation.layout.Box\nimport androidx.compose.foundation.layout.BoxWithConstraints\nimport androidx.compose.foundation.layout.Column\nimport androidx.compose.foundation.layout.Row\nimport androidx.compose.foundation.layout.WindowInsets\nimport androidx.compose.foundation.layout.fillMaxSize\nimport androidx.compose.foundation.layout.fillMaxWidth\nimport androidx.compose.foundation.layout.heightIn\nimport androidx.compose.foundation.layout.padding\nimport androidx.compose.foundation.layout.safeDrawing\nimport androidx.compose.foundation.layout.sizeIn\nimport androidx.compose.foundation.layout.widthIn\nimport androidx.compose.foundation.layout.windowInsetsPadding\nimport androidx.compose.foundation.rememberScrollState\nimport androidx.compose.foundation.shape.CircleShape\nimport androidx.compose.foundation.shape.RoundedCornerShape\nimport androidx.compose.foundation.text.BasicText\nimport androidx.compose.foundation.verticalScroll\nimport androidx.compose.runtime.Composable\nimport androidx.compose.ui.Alignment\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.draw.clip\nimport androidx.compose.ui.res.stringResource\nimport androidx.compose.ui.semantics.LiveRegionMode\nimport androidx.compose.ui.semantics.Role\nimport androidx.compose.ui.semantics.contentDescription\nimport androidx.compose.ui.semantics.heading\nimport androidx.compose.ui.semantics.liveRegion\nimport androidx.compose.ui.semantics.semantics\nimport androidx.compose.ui.text.TextStyle\nimport androidx.compose.ui.text.font.FontWeight\nimport androidx.compose.ui.text.style.TextAlign\nimport androidx.compose.ui.unit.dp\nimport androidx.compose.ui.unit.sp\nimport dev.tribe.app.R\n\n@Composable\ninternal fun Home(state: ScreenState<String>, changeLanguage: () -> Unit) {\n    BoxWithConstraints(\n        Modifier.fillMaxSize().nightSky().windowInsetsPadding(WindowInsets.safeDrawing),\n    ) {\n        Column(\n            modifier = Modifier\n                .fillMaxWidth()\n                .verticalScroll(rememberScrollState())\n                .heightIn(min = maxHeight)\n                .padding(horizontal = 20.dp, vertical = 16.dp),\n            horizontalAlignment = Alignment.CenterHorizontally,\n        ) {\n            Row(\n                modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth(),\n                verticalAlignment = Alignment.CenterVertically,\n                horizontalArrangement = Arrangement.spacedBy(12.dp),\n            ) {\n                BasicText(\n                    text = stringResource(R.string.app_name),\n                    modifier = Modifier.weight(1f),\n                    style = TextStyle(color = Galaxy.Star, fontSize = 26.sp, fontWeight = FontWeight.Bold),\n                )\n                Action(\n                    label = stringResource(R.string.other_language),\n                    description = stringResource(R.string.change_language),\n                    onClick = changeLanguage,\n                )\n            }\n            Box(Modifier.weight(1f).padding(vertical = 32.dp), contentAlignment = Alignment.Center) {\n                HomePanel(state)\n            }\n        }\n    }\n}\n\n@Composable\nprivate fun HomePanel(state: ScreenState<String>) {\n    val shape = RoundedCornerShape(24.dp)\n    Column(\n        modifier = Modifier\n            .widthIn(max = 400.dp)\n            .fillMaxWidth()\n            .background(Galaxy.Deep.copy(alpha = 0.85f), shape)\n            .background(Galaxy.Glass, shape)\n            .border(1.dp, Galaxy.Rim, shape)\n            .padding(24.dp)\n            .semantics { liveRegion = LiveRegionMode.Polite },\n        horizontalAlignment = Alignment.CenterHorizontally,\n        verticalArrangement = Arrangement.spacedBy(12.dp),\n    ) {\n        when (state) {\n            ScreenState.Loading -> Title(stringResource(R.string.loading))\n            ScreenState.Empty -> {\n                Orbit()\n                Title(stringResource(R.string.empty))\n                Detail(stringResource(R.string.empty_detail))\n            }\n            is ScreenState.Ready -> {\n                Title(stringResource(R.string.ready))\n                Detail(state.data)\n            }\n            is ScreenState.Failed -> {\n                Title(stringResource(R.string.failed))\n                Action(stringResource(R.string.retry), onClick = state.retry)\n            }\n            ScreenState.AccessChanged -> Title(stringResource(R.string.access_changed))\n        }\n    }\n}\n\n@Composable\nprivate fun Title(text: String) {\n    BasicText(\n        text = text,\n        modifier = Modifier.semantics { heading() },\n        style = TextStyle(\n            color = Galaxy.Star,\n            fontSize = 26.sp,\n            lineHeight = 36.sp,\n            fontWeight = FontWeight.SemiBold,\n            textAlign = TextAlign.Center,\n        ),\n    )\n}\n\n@Composable\nprivate fun Detail(text: String) {\n    BasicText(\n        text = text,\n        style = TextStyle(color = Galaxy.Muted, fontSize = 16.sp, lineHeight = 26.sp, textAlign = TextAlign.Center),\n    )\n}\n\n@Composable\nprivate fun Action(label: String, description: String = label, onClick: () -> Unit) {\n    Box(\n        modifier = Modifier\n            .sizeIn(minWidth = 48.dp, minHeight = 48.dp)\n            .clip(CircleShape)\n            .background(Galaxy.Glass)\n            .border(1.dp, Galaxy.Rim, CircleShape)\n            .clickable(role = Role.Button, onClick = onClick)\n            .semantics { contentDescription = description }\n            .padding(horizontal = 18.dp, vertical = 8.dp),\n        contentAlignment = Alignment.Center,\n    ) {\n        BasicText(\n            text = label,\n            style = TextStyle(color = Galaxy.Star, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium),\n        )\n    }\n}\n',
+    expected: /Box\(Modifier\.weight\(/u,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at apps/android/test/shell.test.mjs:141:1
+✖ P006 an obsolete language preference cannot crash Home (20.261711ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /settings\.getString\("language"/u. Input:
+  
+  'package dev.tribe.app\n' +
+    '\n' +
+    'import android.content.res.Configuration\n' +
+    'import android.os.Bundle\n' +
+    'import androidx.activity.ComponentActivity\n' +
+    'import androidx.activity.SystemBarStyle\n' +
+    'import androidx.activity.compose.setContent\n' +
+    'import androidx.activity.enableEdgeToEdge\n' +
+    'import androidx.compose.runtime.Composable\n' +
+    'import androidx.compose.runtime.CompositionLocalProvider\n' +
+    'import androidx.compose.runtime.LaunchedEffect\n' +
+    'import androidx.compose.runtime.getValue\n' +
+    'import androidx.compose.runtime.mutableIntStateOf\n' +
+    'import androidx.compose.runtime.mutableStateOf\n' +
+    'import androidx.compose.runtime.remember\n' +
+    'import androidx.compose.runtime.setValue\n' +
+    'import androidx.compose.ui.platform.LocalConfiguration\n' +
+    'import androidx.compose.ui.platform.LocalContext\n' +
+    'import dev.tribe.app.shell.Home\n' +
+    'import dev.tribe.app.shell.PhoneStore\n' +
+    'import dev.tribe.app.shell.ScreenState\n' +
+    'import java.util.Locale\n' +
+    'import kotlinx.coroutines.CancellationException\n' +
+    'import kotlinx.coroutines.Dispatchers\n' +
+    'import kotlinx.coroutines.withContext\n' +
+    '\n' +
+    'class MainActivity : ComponentActivity() {\n' +
+    '    override fun onCreate(savedInstanceState: Bundle?) {\n' +
+    '        super.onCreate(savedInstanceState)\n' +
+    '        val dark = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)\n' +
+    '        enableEdgeToEdge(statusBarStyle = dark, navigationBarStyle = dark)\n' +
+    '        setContent { Tribe() }\n' +
+    '    }\n' +
+    '\n' +
+    '    @Composable\n' +
+    '    private fun Tribe() {\n' +
+    '        val settings = remember { getPreferences(MODE_PRIVATE) }\n' +
+    '        var choice by remember { mutableStateOf<String?>(null) }\n' +
+    '        var attempt by remember { mutableIntStateOf(0) }\n' +
+    '        var state by remember { mutableStateOf<ScreenState<String>>(ScreenState.Loading) }\n' +
+    '\n' +
+    '        LaunchedEffect(attempt) {\n' +
+    '            state = ScreenState.Loading\n' +
+    '            val saved = withContext(Dispatchers.IO) { settings.getString("language", null) }\n' +
+    '            if (choice == null) choice = saved\n' +
+    '            state = try {\n' +
+    '                withContext(Dispatchers.IO) {\n' +
+    '                    PhoneStore.update(applicationContext)\n' +
+    '                    Unit\n' +
+    '                }\n' +
+    '                // Opening the local record grants no account access.\n' +
+    '                ScreenState.Empty\n' +
+    '            } catch (cancelled: CancellationException) {\n' +
+    '                throw cancelled\n' +
+    '            } catch (_: Exception) {\n' +
+    '                ScreenState.Failed { attempt++ }\n' +
+    '            }\n' +
+    '        }\n' +
+    '\n' +
+    '        val system = LocalConfiguration.current\n' +
+    '        val localized = remember(system, choice) {\n' +
+    '            val config = Configuration(system)\n' +
+    '            choice?.let { config.setLocale(Locale.forLanguageTag(it)) }\n' +
+    '            createConfigurationContext(config)\n' +
+    '        }\n' +
+    '        val config = localized.resources.configuration\n' +
+    '        CompositionLocalProvider(LocalContext provides localized, LocalConfiguration provides config) {\n' +
+    '            Home(state) {\n' +
+    '                val next = if (config.locales[0].language == "hi") "en" else "hi"\n' +
+    '                settings.edit().putString("language", next).apply()\n' +
+    '                choice = next\n' +
+    '            }\n' +
+    '        }\n' +
+    '    }\n' +
+    '}\n'
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/shell.test.mjs:143:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'package dev.tribe.app\n\nimport android.content.res.Configuration\nimport android.os.Bundle\nimport androidx.activity.ComponentActivity\nimport androidx.activity.SystemBarStyle\nimport androidx.activity.compose.setContent\nimport androidx.activity.enableEdgeToEdge\nimport androidx.compose.runtime.Composable\nimport androidx.compose.runtime.CompositionLocalProvider\nimport androidx.compose.runtime.LaunchedEffect\nimport androidx.compose.runtime.getValue\nimport androidx.compose.runtime.mutableIntStateOf\nimport androidx.compose.runtime.mutableStateOf\nimport androidx.compose.runtime.remember\nimport androidx.compose.runtime.setValue\nimport androidx.compose.ui.platform.LocalConfiguration\nimport androidx.compose.ui.platform.LocalContext\nimport dev.tribe.app.shell.Home\nimport dev.tribe.app.shell.PhoneStore\nimport dev.tribe.app.shell.ScreenState\nimport java.util.Locale\nimport kotlinx.coroutines.CancellationException\nimport kotlinx.coroutines.Dispatchers\nimport kotlinx.coroutines.withContext\n\nclass MainActivity : ComponentActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        val dark = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)\n        enableEdgeToEdge(statusBarStyle = dark, navigationBarStyle = dark)\n        setContent { Tribe() }\n    }\n\n    @Composable\n    private fun Tribe() {\n        val settings = remember { getPreferences(MODE_PRIVATE) }\n        var choice by remember { mutableStateOf<String?>(null) }\n        var attempt by remember { mutableIntStateOf(0) }\n        var state by remember { mutableStateOf<ScreenState<String>>(ScreenState.Loading) }\n\n        LaunchedEffect(attempt) {\n            state = ScreenState.Loading\n            val saved = withContext(Dispatchers.IO) { settings.getString("language", null) }\n            if (choice == null) choice = saved\n            state = try {\n                withContext(Dispatchers.IO) {\n                    PhoneStore.update(applicationContext)\n                    Unit\n                }\n                // Opening the local record grants no account access.\n                ScreenState.Empty\n            } catch (cancelled: CancellationException) {\n                throw cancelled\n            } catch (_: Exception) {\n                ScreenState.Failed { attempt++ }\n            }\n        }\n\n        val system = LocalConfiguration.current\n        val localized = remember(system, choice) {\n            val config = Configuration(system)\n            choice?.let { config.setLocale(Locale.forLanguageTag(it)) }\n            createConfigurationContext(config)\n        }\n        val config = localized.resources.configuration\n        CompositionLocalProvider(LocalContext provides localized, LocalConfiguration provides config) {\n            Home(state) {\n                val next = if (config.locales[0].language == "hi") "en" else "hi"\n                settings.edit().putString("language", next).apply()\n                choice = next\n            }\n        }\n    }\n}\n',
+    expected: /settings\.getString\("language"/u,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
