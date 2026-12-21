@@ -151,3 +151,10 @@ R25 (REQ-1514). At narrow widths or larger type the language control must
 yield to a new line before it squeezes the Tribe label. Keep the app name
 first and use the natural text sizes, a visible gap, a 48 dp minimum target
 and a single accessible button label. Both languages must still scroll.
+
+## 1H · Local data stays on this phone
+
+R26. Keep Android backups disabled. Explicitly exclude every app data
+domain from cloud backup, Android device transfer and cross-platform iOS
+transfer, including device-protected storage. Do not export preferences
+or depend on another device having the same AndroidKeyStore key.

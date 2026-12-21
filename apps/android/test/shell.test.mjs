@@ -240,3 +240,34 @@ test("P006 a touch target has one spoken label and keeps its click action", asyn
   const spoken = action.indexOf(".clearAndSetSemantics { contentDescription = description }");
   assert.ok(click >= 0 && spoken > click, "keep the click and replace the child label");
 });
+
+test("P006 no app data domain is eligible for backup or device transfer", async () => {
+  const manifest = await read("AndroidManifest.xml");
+  assert.ok(manifest.includes('android:allowBackup="false"'));
+  assert.ok(manifest.includes('android:dataExtractionRules="@xml/data_extraction_rules"'));
+  assert.doesNotMatch(manifest, /android:backupAgent/u);
+  const rules = await read("res/xml/data_extraction_rules.xml");
+  const domains = [
+    "root",
+    "file",
+    "database",
+    "sharedpref",
+    "external",
+    "device_root",
+    "device_file",
+    "device_database",
+    "device_sharedpref",
+  ];
+  const modes = ["cloud-backup", "device-transfer", 'cross-platform-transfer platform="ios"'];
+  const blocks = modes.map((mode) =>
+    [
+      "<" + mode + ">",
+      ...domains.map((name) => '<exclude domain="' + name + '" path="." />'),
+      "</" + mode.replace(' platform="ios"', "") + ">",
+    ].join(""),
+  );
+  assert.equal(
+    rules.trim().replace(/>\s+</gu, "><"),
+    "<data-extraction-rules>" + blocks.join("") + "</data-extraction-rules>",
+  );
+});

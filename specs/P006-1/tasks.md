@@ -41,3 +41,5 @@
 - [x] T039 [head] Cover the large-text header and spoken action in `apps/android/test/shell.test.mjs`.
 - [x] T040 [head-band] Wrap the language control without squeezing the brand in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt`.
 - [ ] T041 [overview] Resolve the debug lint findings for device transfer, launcher theming and offline language changes. Keep T006 open for the device assessment.
+- [x] T042 [head] Verify complete transfer exclusions in `apps/android/test/shell.test.mjs`.
+- [x] T043 [head] Connect `apps/android/app/src/main/AndroidManifest.xml` and `apps/android/app/src/main/res/xml/data_extraction_rules.xml`.

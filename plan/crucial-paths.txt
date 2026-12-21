@@ -237,3 +237,4 @@ evidence/redlogs/P006-A.1P.*
 apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftUploads.kt
 evidence/redlogs/P006-A.1R.*
 evidence/redlogs/P006-A.1O.*
+apps/android/app/src/main/res/xml/data_extraction_rules.xml

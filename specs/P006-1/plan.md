@@ -122,3 +122,13 @@ including split widths from 240 to 280 dp. Read the brand, language control
 and panel in order using TalkBack. Activate the button, check that it
 remains a single action in the other language and scroll to all content.
 A build and source checks do not substitute for this pass.
+
+## Backup and transfer
+
+Use the Android 12 data extraction rules alongside allowBackup=false.
+Keep the switch for older installations. The rules cover all nine storage
+domains for each transfer type. Cache and no-backup remain local by
+platform default. Do not register a custom backup agent.
+See [Android Auto Backup](https://developer.android.com/identity/data/autobackup)
+under “Control backup on Android 12 or higher”. An omitted mode may
+permit transfer. Device transfer behavior still needs a physical check.
