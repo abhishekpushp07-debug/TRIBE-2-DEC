@@ -9,6 +9,10 @@
   "P006 binds one session owner to the app across activity recreation",
   "P006 query records use evictable app storage and their own Keystore alias"
  ],
+ "apps/android/test/drafts.test.mjs": [
+  "P006 draft storage has its own disposable AndroidKeyStore key and no backup",
+  "P006 the app invalidates the old account before clearing its drafts"
+ ],
  "apps/android/test/shell.test.mjs": [
   "P006 an obsolete language preference cannot crash Home",
   "P006 both text colours meet 4.5 to 1 over the brightest glass fill",

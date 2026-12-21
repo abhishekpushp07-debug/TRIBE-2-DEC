@@ -1,0 +1,116 @@
+package dev.tribe.app.shell
+
+import java.util.UUID
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+internal class Draft(val id: UUID, val body: String, val ifMatch: String, val operation: UUID?) {
+    init {
+        require(ifMatch.isNotBlank() && ifMatch.none { it.isISOControl() })
+    }
+}
+
+internal enum class Saved { DISK, MEMORY, STALE }
+
+/** UI-thread state for a single activation. A retry reuses the original operation ID. */
+internal class DraftStore(
+    private val files: DraftFiles?,
+    private val current: () -> SessionRoutes.Session?,
+) {
+    private val writer = Mutex()
+    private var owner: SessionRoutes.Session? = null
+    private val local = mutableMapOf<UUID, Draft>()
+    private var durable = files != null
+
+    private fun owns(tag: SessionRoutes.Session) = current() === tag && owner === tag
+
+    private fun bind(tag: SessionRoutes.Session): Boolean {
+        if (current() !== tag) return false
+        if (owner == null) owner = tag
+        return owner === tag
+    }
+
+    fun get(tag: SessionRoutes.Session, id: UUID) = if (owns(tag)) local[id] else null
+
+    fun pending(tag: SessionRoutes.Session): List<Draft> =
+        if (owns(tag)) local.values.filter { it.operation != null } else emptyList()
+
+    suspend fun save(
+        tag: SessionRoutes.Session,
+        id: UUID,
+        body: String,
+        ifMatch: String,
+        enqueue: Boolean = false,
+    ): Saved = writer.withLock {
+        if (!bind(tag)) return@withLock Saved.STALE
+        val operation = if (enqueue) UUID.randomUUID() else null
+        put(tag, Draft(id, body, ifMatch, operation))
+    }
+
+    /** True only when the acknowledged revision is durable. Check pending before retrying. */
+    suspend fun acknowledge(tag: SessionRoutes.Session, sent: Draft, nextMatch: String): Boolean =
+        writer.withLock {
+            if (sent.operation == null || get(tag, sent.id) !== sent) return@withLock false
+            put(tag, Draft(sent.id, sent.body, nextMatch, null)) == Saved.DISK
+        }
+
+    private suspend fun put(tag: SessionRoutes.Session, draft: Draft): Saved {
+        local[draft.id] = draft
+        if (!tag.personal || files == null) return Saved.MEMORY
+        val saved = withContext(NonCancellable) {
+            if (durable && tag.canRecoverDrafts && disk { files.write(tag, draft) } != null) {
+                true
+            } else {
+                // The previous queued PUT is obsolete even when we could not replace it.
+                tag.canRecoverDrafts = false
+                disk { files.discard(draft.id) }
+                false
+            }
+        }
+        if (!owns(tag)) return Saved.STALE
+        return if (saved) Saved.DISK else Saved.MEMORY
+    }
+
+    /** Only an empty owner may reload the same verified activation. Never queue a partial set. */
+    suspend fun restore(tag: SessionRoutes.Session): Boolean = writer.withLock {
+        if (!tag.personal || !tag.canRecoverDrafts || !durable || files == null || local.isNotEmpty() || !bind(tag)) {
+            return@withLock false
+        }
+        val restored = disk { files.readAll(tag) } ?: run {
+            tag.canRecoverDrafts = false
+            return@withLock false
+        }
+        if (!owns(tag)) return@withLock false
+        restored.associateByTo(local) { it.id }
+        true
+    }
+
+    suspend fun clear(): Boolean {
+        owner = null
+        local.clear()
+        val storage = files ?: return true
+        return withContext(NonCancellable) {
+            writer.withLock {
+                val clean = disk { storage.clear() }
+                durable = clean == true
+                clean != null
+            }
+        }
+    }
+
+    private suspend fun <T> disk(operation: () -> T): T? {
+        return try {
+            withContext(Dispatchers.IO) { operation() }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            // Storage failures disable durable drafts only. Never print private data.
+            durable = false
+            null
+        }
+    }
+}

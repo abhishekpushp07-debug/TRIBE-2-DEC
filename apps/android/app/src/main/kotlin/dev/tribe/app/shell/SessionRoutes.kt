@@ -1,6 +1,10 @@
 package dev.tribe.app.shell
 
 import java.util.UUID
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /** Only local landing IDs. A link cannot carry private content or authorize an action. */
 internal enum class Landing(val id: String) {
@@ -10,8 +14,13 @@ internal enum class Landing(val id: String) {
 }
 
 /** The UI thread owns this state. Pass elapsedRealtime for the monotonic clock. */
-internal class SessionRoutes(files: QueryFiles? = null, private val nowMillis: () -> Long) {
+internal class SessionRoutes(
+    files: QueryFiles? = null,
+    draftFiles: DraftFiles? = null,
+    private val nowMillis: () -> Long,
+) {
     class Session(val accountId: String, val generation: Long, val personal: Boolean) {
+        internal var canRecoverDrafts = true
         internal val activation: String = UUID.randomUUID().toString()
     }
 
@@ -21,6 +30,8 @@ internal class SessionRoutes(files: QueryFiles? = null, private val nowMillis: (
     var session: Session? = null
         private set
 
+    private val cleanup = Mutex()
+    val drafts = DraftStore(draftFiles) { session }
     val queries = QueryCache(files, nowMillis) { session }
 
     private var generation = 0L
@@ -46,13 +57,19 @@ internal class SessionRoutes(files: QueryFiles? = null, private val nowMillis: (
         if (generation == expected) waiting = null
     }
 
-    private suspend fun reset(): Long {
+    private suspend fun reset(): Long? {
         val next = ++generation
         session = null
         active = null
         waiting = null
-        queries.clear()
-        return next
+        val safe = withContext(NonCancellable) {
+            cleanup.withLock {
+                val cleared = drafts.clear()
+                queries.clear()
+                cleared
+            }
+        }
+        return next.takeIf { safe }
     }
 
     fun isCurrent(captured: Session): Boolean = captured === session

@@ -11,3 +11,7 @@
 - [x] T009 [head] Bind `apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryCache.kt` to `apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt`.
 - [x] T010 [head] Connect `apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryFiles.kt` to `apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneStore.kt`.
 - [x] T011 [head] Keep a single session owner in `apps/android/app/src/main/kotlin/dev/tribe/app/TribeApplication.kt` and `apps/android/app/src/main/AndroidManifest.xml`.
+- [x] T012 [head] Specify the draft outbox in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/DraftStoreTest.kt` and `apps/android/test/drafts.test.mjs`.
+- [x] T013 [head] Store one encrypted revision in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftFiles.kt` with `apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneStore.kt`.
+- [x] T014 [head] Fence pending writes in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftStore.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt`.
+- [x] T015 [head] Install the store in `apps/android/app/src/main/kotlin/dev/tribe/app/TribeApplication.kt`.

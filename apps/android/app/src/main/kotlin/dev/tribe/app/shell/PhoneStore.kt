@@ -14,6 +14,7 @@ import javax.crypto.SecretKey
 /** One writer per app process. Invoke on an IO dispatcher, never during composition. */
 internal object PhoneStore {
     private const val PROVIDER = "AndroidKeyStore"
+    private const val DRAFT_ALIAS = "tribe.drafts.v1"
     private const val ALIAS = "tribe.phone.v1"
 
     @Synchronized
@@ -32,6 +33,11 @@ internal object PhoneStore {
         if (saved == null || next !== current) write(file, next.seal(key))
         return next
     }
+
+    fun draftFiles(context: Context) = DraftFiles(
+        File(context.noBackupFilesDir, "drafts"),
+        forgetKey = { KeyStore.getInstance(PROVIDER).apply { load(null) }.deleteEntry(DRAFT_ALIAS) },
+    ) { create -> key(create, DRAFT_ALIAS) }
 
     fun queryFiles(context: Context): QueryFiles {
         val directory = context.cacheDir

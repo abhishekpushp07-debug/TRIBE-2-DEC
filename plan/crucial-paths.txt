@@ -220,3 +220,8 @@ evidence/redlogs/P006-A.1N.*
 evidence/P006-1/queries/
 apps/android/app/src/main/kotlin/dev/tribe/app/TribeApplication.kt
 apps/android/app/src/main/AndroidManifest.xml
+apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftFiles.kt
+apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftStore.kt
+apps/android/test/drafts.test.mjs
+evidence/redlogs/P006-A.1K.*
+evidence/P006-1/drafts/

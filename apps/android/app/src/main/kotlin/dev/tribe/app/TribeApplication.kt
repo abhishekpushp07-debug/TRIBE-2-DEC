@@ -7,6 +7,6 @@ import dev.tribe.app.shell.SessionRoutes
 
 class TribeApplication : Application() {
     internal val sessions by lazy {
-        SessionRoutes(PhoneStore.queryFiles(this), SystemClock::elapsedRealtime)
+        SessionRoutes(PhoneStore.queryFiles(this), PhoneStore.draftFiles(this), SystemClock::elapsedRealtime)
     }
 }

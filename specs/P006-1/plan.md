@@ -22,3 +22,19 @@ publish once. Treat a denial as final even when an older success arrives.
 Keep the session owner on the Application and serialize disk access. If one
 file cannot be removed, try the other slots and disable disk until a full
 clear succeeds. See evidence/P006-1/queries for the local build and cases.
+
+## Drafts
+
+Use local random IDs and one atomic file per whole draft. Keep the queued
+operation inside that record. Serialize writers and guard reads by session
+identity. The uploaded revision must still be current on acknowledgement.
+Expose whether a save survived to disk. Leave authorization and transfer to
+P007 and P012. Do not introduce a journal, a provider SDK or a new dependency.
+
+The local encrypted record is capped at 1 MiB to bound a damaged file read.
+Report memory-only for larger drafts or unreliable storage. The older PUT is
+removed on a failed replacement and recovery is then disabled for the activation.
+A file or key cleanup failure disables durable storage. If both fail, withhold
+the next account and allow cleanup to retry. Tests exercise a late writer,
+a retired store, interrupted replacement, old acknowledgements and direct lookup.
+A restart still requires P007 to revalidate the personal session.

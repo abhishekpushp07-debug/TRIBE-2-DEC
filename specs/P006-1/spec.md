@@ -49,3 +49,20 @@ mobile/src/core/core.test.ts describe the original behaviors.
 
 The server currently sends no-store. A cached summary never grants access.
 Native device and live revalidation evidence are still required at integration.
+
+## 1K · Local drafts and pending uploads
+
+Use D-187, REQ-1507 to REQ-1510 and REQ-1516. This stage owns the
+local whole-draft outbox. P012 owns the network PUT.
+
+- R10. Save one authenticated, versioned file per local draft in the
+  no-backup directory. Encrypt the body and pending PUT together under
+  a separate AndroidKeyStore key. A shared phone remains memory-only.
+  Neither filenames nor object logs disclose text or account identifiers.
+- R11. A queued revision keeps the same If-Match and Idempotency-Key on
+  every retry. Editing produces a different operation. An acknowledgement
+  cannot clear a replacement or a different account's pending revision.
+- R12. A new login or sign-out invalidates access immediately. Await old
+  writes, erase the draft key and clear the folder before activating the
+  next account. Recovery requires the same verified session. On unavailable
+  storage, a broken key or invalid recovery, keep edits in memory only.

@@ -27,3 +27,4 @@
 **Cost:** see `plan/cost-ledger.csv`, unit W0-tools.
 - P006-1 adds its shared state and session files, tests and red logs to the list.
 - P006-1 adds the account-scoped query cache, its disk adapter, checks and evidence.
+- P006-1 adds the encrypted draft files and pending uploads with their local evidence.
