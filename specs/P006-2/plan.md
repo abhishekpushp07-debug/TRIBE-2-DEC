@@ -17,3 +17,13 @@ Reuse the provisional shell colours by value. The debug package owns
 or direction change and keep motion off. Check the 2D table against the
 source and run the debug JVM typography and contrast tests. Leave the
 demo entry, resources, scenes and golden files to their own task lines.
+
+## CLASS fixture
+
+Render ClassScene with a supplied Direction and a callback to advance
+the comparison. Keep lesson state in remember without a direction key.
+Draw a stylized record, grooves and radial light on a cached static canvas.
+The background and text treatments use Direction and Glass. Give the
+progress count its own spoken label, without announcing each segment.
+Use a short exercise with a check-off action. Nothing plays or records.
+Keep the shared navigation and capture host for the next slice.

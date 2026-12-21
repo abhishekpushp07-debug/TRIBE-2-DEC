@@ -11,10 +11,18 @@
   "P006 binds one session owner to the app across activity recreation",
   "P006 query records use evictable app storage and their own Keystore alias"
  ],
+ "apps/android/test/directions.test.mjs": [
+  "P006 debug directions match the ten written recipes",
+  "P006 static skies cache every direction without frame scheduling"
+ ],
  "apps/android/test/drafts.test.mjs": [
   "P006 draft storage has its own disposable AndroidKeyStore key and no backup",
   "P006 reconnect uses the active session work and its own pending draft queue",
   "P006 the app invalidates the old account before clearing its drafts"
+ ],
+ "apps/android/test/lesson.test.mjs": [
+  "P006 CLASS has the same localized actions and prompts in both scripts",
+  "P006 CLASS keeps practice local while changing the sky"
  ],
  "apps/android/test/notifications.test.mjs": [
   "P006 notification routing requires a delivery session and an eligibility check"

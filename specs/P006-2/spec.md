@@ -104,3 +104,18 @@ bound the brightest possible image by placing white underneath.
 - R10 — P006 static skies cache every direction without frame scheduling
 - R11 — DirectionTest.readableAcrossAllDirections
 - R11 — DirectionTest.textSupportsBothScripts
+
+## 2E · CLASS
+
+R12. A local lesson starts with two of five exercises complete. The round
+play action opens the next practice instruction. Completion advances once.
+After the last exercise offer a reset. A reader can close a lesson without
+credit, undo completion and start over. Changing the direction cannot reset
+progress. Leaving this scene destroys its state. No audio, account or
+persistent course changes occur.
+
+R13. All words and spoken instructions come from English and Hindi debug
+resources. A segmented bar and a count express the same progress. Keep
+the cover decorative, the title readable, each action labelled and at
+least 48 dp high. All content can scroll. Test the exercise transitions,
+the two resource sets and the absence of any release call into the demo.

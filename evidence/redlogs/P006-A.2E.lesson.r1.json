@@ -1,0 +1,44 @@
+{
+ "pocket": "P006-A.2E.lesson.r1",
+ "recorded_at": "2026-12-21T23:54:00.084Z",
+ "head": "554a3024b4fda7469a77ba1bf2a7cb90fd736234",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M specs/P006-2/plan.md",
+  " M specs/P006-2/spec.md",
+  " M specs/P006-2/tasks.md",
+  "?? .venv-lint",
+  "?? apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Lesson.test.kt",
+  "?? apps/android/test/lesson.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/android/test/lesson.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClassScene.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/RecordCover.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/Lesson.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/debug/res/values/lesson.xml",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/debug/res/values-hi/lesson.xml",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P006-A.2E.lesson.r1.log"
+}

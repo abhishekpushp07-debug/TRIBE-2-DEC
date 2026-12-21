@@ -1,0 +1,20 @@
+✔ P006 debug directions match the ten written recipes (7.996914ms)
+✔ P006 static skies cache every direction without frame scheduling (4.519785ms)
+✔ P006 CLASS keeps practice local while changing the sky (17.615667ms)
+✔ P006 CLASS has the same localized actions and prompts in both scripts (8.396156ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 168.036337
+{"suite_ok":true,"tests":4,"pass":4,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}
+
+$ ./gradlew --offline --console=plain --max-workers=2 :app:testDebugUnitTest --tests dev.tribe.app.glass.LessonTest
+> Task :app:testDebugUnitTest
+BUILD SUCCESSFUL in 6s
+<testsuite name="dev.tribe.app.glass.LessonTest" tests="2" skipped="0" failures="0" errors="0">
+  <testcase name="creditIsBoundedAndReversible" classname="dev.tribe.app.glass.LessonTest" time="0.003"/>
+  <testcase name="practiceCanCloseWithoutCredit" classname="dev.tribe.app.glass.LessonTest" time="0.001"/>

@@ -9,3 +9,7 @@
 - [x] T007 [head-band] Pin R10 and R11 in `apps/android/test/directions.test.mjs` and `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Direction.test.kt` before code.
 - [x] T008 [head-band] Implement the static comparison in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/Direction.kt` and `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/GalaxyBackdrop.kt`.
 - [x] T009 [overview] Record 2E recipe, type, contrast and debug compilation checks in `evidence/P006-2/directions.log`.
+- [x] T010 [head-band] Pin the demo lesson in `apps/android/test/lesson.test.mjs` and `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Lesson.test.kt`.
+- [x] T011 [head-band] Build the local fixture and reversible lesson flow in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/Lesson.kt`.
+- [x] T012 [head-band] Render the class in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClassScene.kt` and the cached record art in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/RecordCover.kt`.
+- [x] T013 [head-band] Localize `apps/android/app/src/debug/res/values/lesson.xml` and `apps/android/app/src/debug/res/values-hi/lesson.xml`. Record the scoped result in `evidence/P006-2/lesson.log`.

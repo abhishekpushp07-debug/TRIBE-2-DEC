@@ -1,0 +1,40 @@
+✖ P006 CLASS keeps practice local while changing the sky (21.123944ms)
+✖ P006 CLASS has the same localized actions and prompts in both scripts (45.524097ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 420.487348
+
+✖ failing tests:
+
+test at apps/android/test/lesson.test.mjs:18:1
+✖ P006 CLASS keeps practice local while changing the sky (21.123944ms)
+  AssertionError [ERR_ASSERTION]: missing debug class scene
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/lesson.test.mjs:22:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/android/test/lesson.test.mjs:39:1
+✖ P006 CLASS has the same localized actions and prompts in both scripts (45.524097ms)
+  AssertionError [ERR_ASSERTION]: demo
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/lesson.test.mjs:61:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /[a-z]/iu,
+    operator: 'match',
+    diff: 'simple'
+  }

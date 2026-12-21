@@ -1,0 +1,15 @@
+<resources>
+    <string name="lesson_demo">डेमो · %1$s</string>
+    <string name="lesson_change">डिज़ाइन बदलें, अभी %1$s</string>
+    <string name="lesson_title">संगीत की क्लास</string>
+    <string name="lesson_progress">%2$d में से %1$d पाठ पूरे</string>
+    <string name="lesson_open">अगला पाठ</string>
+    <string name="lesson_finish">पाठ पूरा करें</string>
+    <string name="lesson_close">क्लास में लौटें</string>
+    <string name="lesson_undo">पिछले पाठ को अधूरा करें</string>
+    <string name="lesson_reset">डेमो फिर शुरू करें</string>
+    <string name="lesson_done">पाँचों पाठ पूरे हुए</string>
+    <string name="lesson_pulse">चार तक गिनें। पहली और तीसरी गिनती पर ताली बजाएँ।</string>
+    <string name="lesson_pause">तीन बार ताली बजाएँ। चौथी गिनती पर रुकें।</string>
+    <string name="lesson_rhythm">चार बार बराबर अंतर से थाप दें। हर दो थापों के बीच दो बार ताली बजाएँ।</string>
+</resources>
