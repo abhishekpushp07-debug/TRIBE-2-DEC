@@ -86,3 +86,21 @@ Physical hardware still has to demonstrate 60 fps on the budget phone and
 feedback under 100 ms. Use the lower quality tier whenever that evidence is
 missing. Track the design layer's 350 KB limit separately from the entire APK.
 No shipping theme, supplier integration, data model or login change is in scope.
+
+## 2E · Static sky and type
+
+R10. The debug comparison starts with one cached sky per selected direction
+and size. Drawing uses a fixed seed. A change of direction refreshes the
+composition. Each candidate has its own shape, even with all motion disabled.
+The normal app has no dependency on the comparison.
+
+R11. Each direction uses the named action and glass opacities from 2D.
+Display, body and label line heights are at least 1.5 times the font size.
+Test the darkest ink on the bright action and light ink on a dark scrim
+under the most transparent and most opaque tints. For the scrim test,
+bound the brightest possible image by placing white underneath.
+
+- R10, R11 — P006 debug directions match the ten written recipes
+- R10 — P006 static skies cache every direction without frame scheduling
+- R11 — DirectionTest.readableAcrossAllDirections
+- R11 — DirectionTest.textSupportsBothScripts

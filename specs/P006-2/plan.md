@@ -9,3 +9,11 @@
 7. Use the existing app module. Render five Compose screens from the same local data, starting with Static.
 8. Select Roborazzi or Paparazzi after checking compatibility and dependency verification. Save both sizes and locales.
 9. Compare releases for leaked demo data. Leave real-phone timing and 2F scoring open until their evidence exists.
+
+### 2E · First slice
+
+Reuse the provisional shell colours by value. The debug package owns
+`Direction.kt` and `GalaxyBackdrop.kt`. Cache drawing in Compose on size
+or direction change and keep motion off. Check the 2D table against the
+source and run the debug JVM typography and contrast tests. Leave the
+demo entry, resources, scenes and golden files to their own task lines.

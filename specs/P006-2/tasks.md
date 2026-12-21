@@ -5,4 +5,7 @@
 - [x] T003 [overview] Record 2C source observations at the P006-1 checkpoint in `evidence/P006-2/home-source.md`.
 - [ ] T004 [head-band] Complete 2C after captures and phone evidence with the native audit in `evidence/P006-2/home-review.md`.
 - [x] T005 [head-band] Write 2D's ten proposals, common screen content and motion targets in `specs/P006-2/directions.md`.
-- [ ] T006 [overview] Name the exact 2E debug, resource, test and capture paths in `specs/P006-2/tasks.md` before implementing the comparison.
+- [x] T006 [overview] Record the first 2E slice in `specs/P006-2/spec.md`, `specs/P006-2/plan.md` and `specs/P006-2/tasks.md`.
+- [x] T007 [head-band] Pin R10 and R11 in `apps/android/test/directions.test.mjs` and `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Direction.test.kt` before code.
+- [x] T008 [head-band] Implement the static comparison in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/Direction.kt` and `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/GalaxyBackdrop.kt`.
+- [x] T009 [overview] Record 2E recipe, type, contrast and debug compilation checks in `evidence/P006-2/directions.log`.
