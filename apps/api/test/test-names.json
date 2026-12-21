@@ -1,4 +1,12 @@
 {
+ "apps/api/test/logging.test.mjs": [
+  "P002-A.J PIN and device fields are dropped at every depth without hiding public facts",
+  "P002-A.J a six digit code or international phone is masked while trace IDs stay intact",
+  "P002-A.J depth limits discard private branches, including cycles and hooks",
+  "P002-A.J each current account event propagates the response ID",
+  "P002-A.J request logs only name registered routes and match response IDs",
+  "P002-A.J startup failures only report the known configuration classifications"
+ ],
  "apps/api/test/problem.test.mjs": [
   "P002-A.G hides exception content from the response and logs for /internal",
   "P002-A.G hides exception content from the response and logs for /other",

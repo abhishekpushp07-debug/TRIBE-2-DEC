@@ -1,7 +1,8 @@
 import { systemClock } from "@tribe/policy";
 // Structured logs with redaction (P002 J, REQ-1110/1111). Every line is one JSON object. Sensitive keys are dropped
 // and sensitive patterns in free text are masked before anything is written.
-const KEY = /authorization|cookie|token|secret|password|passwd|otp|^code$|email|phone|mobile|card|upi|vpa|link|url|signature/i;
+const KEY =
+  /authorization|cookie|token|secret|password|passwd|otp|pin|device|^code$|email|phone|mobile|card|upi|vpa|link|url|signature/i;
 const PATTERNS: [RegExp, string][] = [
   [/bearer\s+[a-z0-9._~+/=-]+/gi, "Bearer [redacted]"],
   [/https?:\/\/[^\s"'<>]+/gi, "[url]"],
@@ -9,27 +10,40 @@ const PATTERNS: [RegExp, string][] = [
   [/[a-z0-9._-]{2,}@[a-z]{2,}\b/gi, "[upi]"],
   [/\b(?:\d[ -]?){13,19}\b/g, "[card]"],
   [/(?:\+?91[ -]?)?\b[6-9]\d{9}\b/g, "[phone]"],
-  [/\+\d{10,15}/g, "[phone]"],
-  [/\d{10,15}/g, "[number]"], // bare phone or card-like digit runs anywhere, e.g. a path segment
+  [/\+\d{6,15}/g, "[phone]"],
+  [/\d{6,}/g, "[number]"],
   [/([?&](?:t|token|code|otp|sig|signature|key)=)[^&\s]+/gi, "$1[redacted]"],
 ];
-// UUIDs (correlation ids, row ids) carry no personal data; they are set aside first so the digit-run masks cannot
-// mangle them and a log line still matches its x-correlation-id header.
-const UUID = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi;
+// Keep standalone correlation IDs intact. Bearer values and URLs must be masked even if they contain UUIDs.
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function redactText(s: string): string {
-  const kept: string[] = [];
-  let o = s.replace(UUID, (m) => `\uE000${kept.push(m) - 1}\uE001`);
+  if (UUID.test(s)) return s;
+  let o = s;
   for (const [re, by] of PATTERNS) o = o.replace(re, by);
-  return o.replace(/\uE000(\d+)\uE001/g, (_, i: string) => kept[Number(i)] ?? "");
-}
-export function redact(v: unknown, depth = 0): unknown {
-  if (typeof v === "string") return redactText(v);
-  if (depth > 5 || v === null || typeof v !== "object") return v;
-  if (Array.isArray(v)) return v.map((x) => redact(x, depth + 1));
-  const o: Record<string, unknown> = {};
-  for (const [k, x] of Object.entries(v as Record<string, unknown>)) o[k] = KEY.test(k) ? "[redacted]" : redact(x, depth + 1);
   return o;
 }
+export function redact(v: unknown, depth = 0): unknown {
+  if (depth > 5 || typeof v === "bigint" || typeof v === "function") return "[redacted]";
+  if (typeof v === "string") return redactText(v);
+  if (v === null || typeof v !== "object") return v;
+  if (Array.isArray(v)) return v.map((x) => redact(x, depth + 1));
+  return Object.fromEntries(
+    Object.entries(v).map(([key, value]) => [
+      key,
+      KEY.test(key) ? "[redacted]" : redact(value, depth + 1),
+    ]),
+  );
+}
 export function log(msg: string, fields: Record<string, unknown> = {}): void {
-  process.stdout.write(JSON.stringify({ t: systemClock.now().toISOString(), msg, ...(redact(fields) as object) }) + "\n");
+  process.stdout.write(
+    JSON.stringify({ t: systemClock.now().toISOString(), msg, ...(redact(fields) as object) }) +
+      "\n",
+  );
+}
+
+const BOOT_ERRORS = ["Invalid DATABASE_URL", "Invalid TRUST_PROXY_HOPS", "Invalid CA_CERT"];
+export function bootFailure(error: unknown): void {
+  const reason =
+    error instanceof Error ? BOOT_ERRORS.find((message) => message === error.message) : undefined;
+  log("boot_failed", { error: reason ?? "INTERNAL" });
 }

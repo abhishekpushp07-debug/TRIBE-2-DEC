@@ -17,7 +17,7 @@ export const correlation: Mw = (req, res, next) => {
   const t0 = process.hrtime.bigint(); state.inflight++;
   res.on("close", () => {
     state.inflight--;
-    log("request", { correlationId: id, method: req.method, route: req.route?.path ?? req.path, status: res.statusCode, ms: Number(process.hrtime.bigint() - t0) / 1e6 });
+    log("request", { correlationId: id, method: req.method, route: req.route?.path ?? "[unmatched]", status: res.statusCode, ms: Number(process.hrtime.bigint() - t0) / 1e6 });
   });
   next();
 };

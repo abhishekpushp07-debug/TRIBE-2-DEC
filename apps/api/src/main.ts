@@ -8,7 +8,7 @@ import { AppModule } from "./app.module";
 import { closeDb, db } from "./db";
 import { ProblemFilter } from "./filter";
 import { body, correlation, drain, headers, rateLimit, state } from "./http";
-import { log } from "./log";
+import { bootFailure, log } from "./log";
 import { sessions } from "./session";
 
 async function main(): Promise<void> {
@@ -41,4 +41,4 @@ async function main(): Promise<void> {
   };
   process.on("SIGTERM", () => void stop()); process.on("SIGINT", () => void stop());
 }
-void main().catch((e) => { log("boot_failed", { error: e instanceof Error ? e.message : String(e) }); process.exit(1); });
+void main().catch((e) => { bootFailure(e); process.exit(1); });

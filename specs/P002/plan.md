@@ -114,3 +114,10 @@ redaction. No real user, database or external request is needed.
 Keep the input definition under the API in D-184's direction. Share it across
 the existing command handlers and OpenAPI. Generate only a header validator for
 Kotlin. The HTTP transport and future operations remain in their own pockets.
+
+### A.J · Structured logging
+
+Use synthetic child-process logs and request/response doubles without a
+listener. Keep this pocket on the API producer side. The P005 scanner remains
+a separate consumer. Explicitly pass the response correlation ID to account
+events. Avoid per-request global registries.

@@ -26,3 +26,6 @@
 - [x] T024 [head] Specify R24 to R26 in `packages/contracts/test/keys.test.mjs`, `packages/contracts/test/kotlin.test.mjs` and `packages/contracts/test/IdempotencyKeyTest.kt`.
 - [x] T025 [head] Share `apps/api/src/inputs/api.ts` and `apps/api/src/inputs/package.json` in `apps/api/src/auth.ts` and `apps/api/src/openapi.ts`.
 - [x] T026 [head] Update `scripts/contracts/kotlin.ts`, `packages/contracts/scripts/gen.mjs` and `packages/contracts/scripts/check.mjs` for `packages/contracts/openapi.json` and `packages/contracts/src/kotlin/IdempotencyKey.kt`.
+- [x] T027 [head] Reproduce unsafe request and nested data logging in `apps/api/test/logging.test.mjs`.
+- [x] T028 [head] Bound and redact log values in `apps/api/src/log.ts` and omit unregistered paths in `apps/api/src/http.ts`.
+- [x] T029 [head] Preserve IDs in `apps/api/src/auth.ts` and limit boot errors in `apps/api/src/main.ts`. Record evidence in `evidence/P002-A.J/`.

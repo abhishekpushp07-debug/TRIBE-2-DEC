@@ -73,14 +73,14 @@ export class AuthController {
       const row = (await db().query("select expires_at from app.session_actor($1)", [tokenHash(token)])).rows[0];
       return void res.status(200).json({ ...sessionBody(token, { account_id: s.accountId, generation: s.generation, created: false, expires_at: row.expires_at }), separateFromExisting: false });
     }
-    if (tx.outcome !== "consumed") { log("auth_refused", { reason: tx.outcome }); return sendProblem(res, "STATE_CONSUMED"); }
+    if (tx.outcome !== "consumed") { log("auth_refused", { correlationId: res.locals.correlationId, reason: tx.outcome }); return sendProblem(res, "STATE_CONSUMED"); }
     if (b64(createHash("sha256").update(codeVerifier).digest()) !== tx.code_challenge) return sendProblem(res, "TOKEN_INVALID");
     const t = await issuer("/token", { method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ grant_type: "authorization_code", code, code_verifier: codeVerifier, client_id: tx.client_id, redirect_uri: tx.return_route }) });
     if (!t) return sendProblem(res, "ISSUER_UNAVAILABLE", {}, { "retry-after": "5" });
     if (!t.ok) return sendProblem(res, "TOKEN_INVALID");
     const claims = verify(String(((await t.json()) as { id_token?: string }).id_token ?? ""), tx.client_id, tx.nonce_hash);
-    if (!claims) { log("auth_refused", { reason: "token_invalid" }); return sendProblem(res, "TOKEN_INVALID"); }
+    if (!claims) { log("auth_refused", { correlationId: res.locals.correlationId, reason: "token_invalid" }); return sendProblem(res, "TOKEN_INVALID"); }
     const verdict = ["adult", "minor", "pending"].includes(String(claims.age_verdict)) ? String(claims.age_verdict) : "pending";
     const at = new Date(Number(claims.verdict_at ?? 0) * 1000);
     const ttl = Number(shared ? cfg.SHARED_SESSION_TTL_S : cfg.SESSION_TTL_S);
@@ -88,7 +88,7 @@ export class AuthController {
       [claims.iss, claims.sub, claims.email ?? null, tokenHash(token), shared, ttl, tx.id, verdict, at])).rows[0];
     if (r.outcome === "not_eligible") return sendProblem(res, "NOT_ELIGIBLE");
     if (!r.session_id) return sendProblem(res, "FORBIDDEN");
-    log("signed_in", { created: r.created, shared });
+    log("signed_in", { correlationId: res.locals.correlationId, created: r.created, shared });
     // Only the call that created the account asks; it is a yes/no about the caller's own email (Product p060).
     const separate = r.created ? Boolean((await db().query("select app.email_seen_elsewhere($1) v", [r.account_id])).rows[0].v) : false;
     res.status(200).json({ ...sessionBody(token, r), separateFromExisting: separate });

@@ -1,0 +1,151 @@
+✖ P002-A.J request logs only name registered routes and match response IDs (378.441359ms)
+✖ P002-A.J PIN and device fields are dropped at every depth without hiding public facts (4.611238ms)
+✖ P002-A.J depth limits discard private branches, including cycles and hooks (1.664809ms)
+✖ P002-A.J a six digit code or international phone is masked while trace IDs stay intact (2.000353ms)
+✖ P002-A.J startup failures only report the known configuration classifications (0.67887ms)
+✖ P002-A.J each current account event propagates the response ID (24.908461ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 570.131779
+
+✖ failing tests:
+
+test at apps/api/test/logging.test.mjs:21:1
+✖ P002-A.J request logs only name registered routes and match response IDs (378.441359ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/logging.test.mjs:43:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/logging.test.mjs:52:1
+✖ P002-A.J PIN and device fields are dropped at every depth without hiding public facts (4.611238ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      metadata: [
+        {
+          code: '[redacted]',
+          cookie: '[redacted]',
+  +       currentPin: 'private-synthetic-value',
+  +       device: 'private-synthetic-value',
+  -       currentPin: '[redacted]',
+  -       device: '[redacted]',
+          deviceSecret: '[redacted]',
+  +       newPin: 'private-synthetic-value',
+  +       pin: 'private-synthetic-value',
+  -       newPin: '[redacted]',
+  -       pin: '[redacted]',
+          token: '[redacted]'
+        }
+      ],
+      ok: true
+    }
+  
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/logging.test.mjs:66:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { metadata: [ [Object] ], ok: true },
+    expected: { metadata: [ [Object] ], ok: true },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/logging.test.mjs:69:1
+✖ P002-A.J depth limits discard private branches, including cycles and hooks (1.664809ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/logging.test.mjs:72:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/logging.test.mjs:79:1
+✖ P002-A.J a six digit code or international phone is masked while trace IDs stay intact (2.000353ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/logging.test.mjs:84:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/logging.test.mjs:90:1
+✖ P002-A.J startup failures only report the known configuration classifications (0.67887ms)
+  AssertionError [ERR_ASSERTION]: Startup errors need safe classifications
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/logging.test.mjs:92:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/api/test/logging.test.mjs:117:1
+✖ P002-A.J each current account event propagates the response ID (24.908461ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /correlationId: res\.locals\.correlationId/u. Input:
+  
+  'log("auth_refused", { reason: tx.outcome }'
+  
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/logging.test.mjs:122:38)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'log("auth_refused", { reason: tx.outcome }',
+    expected: /correlationId: res\.locals\.correlationId/u,
+    operator: 'match',
+    diff: 'simple'
+  }

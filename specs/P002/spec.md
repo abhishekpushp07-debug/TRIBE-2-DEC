@@ -175,3 +175,16 @@ field paths or change the handling of an explicit application refusal.
 - R26. Exercise short, long, absent, punctuation, whitespace, non-ASCII and
   mixed-case keys in both languages. The existing login and retry behavior
   remains unchanged. The header is a request identifier, never an identity.
+
+## A.J · Request logs (REQ-1110, REQ-1111 and sign-in design §7)
+
+- R27. Only the registered route template reaches a request log. Use a neutral
+  label when there is no match. Preserve a valid correlation ID across the
+  response and request events. Replace an invalid ID before logging it.
+- R28. Redact PIN, code and device fields including nested values, six-digit
+  strings and international phone numbers. Bound traversal by dropping deeper
+  branches. Preserve safe fields and avoid evaluating serialization hooks.
+- R29. Include the request ID in account activity events. Allow startup
+  diagnostics to name the three known invalid configuration keys. Replace
+  other boot failures with a stable classification. Never pass exception
+  messages or submitted values through to the startup event.
