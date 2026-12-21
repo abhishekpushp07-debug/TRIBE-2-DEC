@@ -78,6 +78,13 @@ scripts/lint/
 .github/workflows/lint.yml
 packages/contracts/scripts/check.mjs
 
+# P007 A02 factory tool (D-210, D-233)
+scripts/unit-new.ts
+scripts/test/unit-new.test.mjs
+evidence/redlogs/P007-A02.unit-new.*
+evidence/P007-A02/
+specs/P007-A02/defects/
+
 # Budget code and the money it counts (kinds 8 and 1)
 scripts/budget.py
 scripts/cost-report.py

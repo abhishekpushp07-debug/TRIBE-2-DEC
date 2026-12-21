@@ -7,6 +7,7 @@
   - Each `warning: ` line is a warning and fails nothing.
   - A change not yet committed on a listed path is a warning too (X51): the check judges commits, so the gate runs again after the commit.
   - Git calls follow the hardened practice of P001-A.GP and D-211.
+- D-233 adds the P007 A02 generator, its test, defects list, red logs and evidence to the list.
 - `scripts/task-lines.mjs` (X5): the one task-line reader of R4 and R7.
 - `scripts/gate.mjs` (R5): runs the check from the root and fails closed on a non-zero exit, a signal, a crash or a missing script. The check's warnings go under `crucial_warnings`.
 - `scripts/budget.py` (R7): `share` counts `[head]` and `[head-band]` as the head's pockets and skips `[overview]`. `target` stops on a line without exactly one tag.

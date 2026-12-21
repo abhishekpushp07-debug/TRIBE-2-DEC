@@ -1,0 +1,89 @@
+{
+ "id": "P007-A02",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "scripts/test/unit-new.test.mjs"
+ ],
+ "timeout_s": 45,
+ "defects": [
+  {
+   "id": "source",
+   "file": "scripts/unit-new.ts",
+   "find": "sources.join(\"\")",
+   "replace": "\"\"",
+   "covers": "G1 checks A06 page references"
+  },
+  {
+   "id": "slots",
+   "file": "scripts/unit-new.ts",
+   "find": "row.level, row.tag, title.slice",
+   "replace": "row.tag, row.level, title.slice",
+   "covers": "G1 checks level and builder for a quoted title"
+  },
+  {
+   "id": "s2",
+   "file": "scripts/unit-new.ts",
+   "find": "Array.from(\"HIJKLMNOP\")",
+   "replace": "Array.from(\"IHJKLMNOP\")",
+   "covers": "G1 preserves S2 start"
+  },
+  {
+   "id": "s3",
+   "file": "scripts/unit-new.ts",
+   "find": "Array.from(\"RSTUVWX\")",
+   "replace": "Array.from(\"SRTUVWX\")",
+   "covers": "G1 preserves S3 start"
+  },
+  {
+   "id": "extra",
+   "file": "scripts/unit-new.ts",
+   "find": "server.push(\"OTP\", \"PIN\")",
+   "replace": "server.push(\"PIN\", \"OTP\")",
+   "covers": "G2 enforces the A02 outbox sequence"
+  },
+  {
+   "id": "strict",
+   "file": "scripts/unit-new.ts",
+   "find": "extra.length > 0",
+   "replace": "extra.length > 1",
+   "covers": "G3 rejects extra inputs"
+  },
+  {
+   "id": "duplicate",
+   "file": "scripts/unit-new.ts",
+   "find": "folder + \" already exists\"",
+   "replace": "folder + \" exists\"",
+   "covers": "G4 reports duplicate targets exactly"
+  },
+  {
+   "id": "links",
+   "file": "scripts/unit-new.ts",
+   "find": "lstat, mkdir",
+   "replace": "stat as lstat, mkdir",
+   "covers": "G5 refuses a linked parent directory"
+  },
+  {
+   "id": "progress",
+   "file": "scripts/unit-new.ts",
+   "find": "if (title === undefined || title !== row?.title) stop(inconsistent);",
+   "replace": "if (row === undefined) stop(inconsistent);",
+   "covers": "G5 requires a matching ledger row"
+  },
+  {
+   "id": "pages",
+   "file": "scripts/unit-new.ts",
+   "find": "sources.length !== 1",
+   "replace": "sources.length > 1",
+   "covers": "G6 rejects missing sources"
+  },
+  {
+   "id": "builder",
+   "file": "scripts/unit-new.ts",
+   "find": "head-band|hands|overview",
+   "replace": "head-band|hands|overview|unknown",
+   "covers": "G6 rejects unknown assignments"
+  }
+ ]
+}

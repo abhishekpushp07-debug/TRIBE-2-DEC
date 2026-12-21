@@ -1,0 +1,17 @@
+$ node scripts/suite.mjs --dir .lint/unit-only --no-build --write-names
+✔ creates the four draft files for exactly one feature, with source pages and ledger stages (321.396083ms)
+✔ keeps both additional A02 pockets after the outbox and before convergence (308.321728ms)
+✔ refuses malformed, unknown and ambiguous requests before writes (821.41431ms)
+✔ protects an existing unit on repeat or simultaneous requests (1104.666146ms)
+✔ refuses inconsistent ledgers and unsafe parent folders before writes (835.248153ms)
+✔ refuses a missing source reference or a broken builder assignment (898.340637ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4486.348207
+{"suite_ok":true,"tests":6,"pass":6,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}
+exit code: 0
