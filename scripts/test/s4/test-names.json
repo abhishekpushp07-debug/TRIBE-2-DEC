@@ -1,4 +1,16 @@
 {
+ "scripts/test/s4/capture-layer.test.mjs": [
+  "R5d complete layer keeps full paths, drops output and refuses replacement",
+  "R5d detects lost whole records and altered names",
+  "R5d existing evidence prevents a second run before any test starts",
+  "R5d refuses an incomplete or private layer — earlyExit",
+  "R5d refuses an incomplete or private layer — empty",
+  "R5d refuses an incomplete or private layer — pending",
+  "R5d refuses an incomplete or private layer — repeated",
+  "R5d refuses an incomplete or private layer — sensitive",
+  "R5d refuses an incomplete or private layer — skipped",
+  "R5d verified comparison binds all five receipts to their layers"
+ ],
  "scripts/test/s4/compare-layers.test.mjs": [
   "R5a comparing a report directory with itself is invalid",
   "R5a invalid records never pass or leak details — absolute",

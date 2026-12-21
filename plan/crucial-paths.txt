@@ -208,3 +208,5 @@ scripts/p001/compare-layers.ts
 scripts/test/s4/
 evidence/redlogs/P001-A.S4.names.*
 evidence/P001-A.S4/
+scripts/p001/capture-layer.ts
+evidence/redlogs/P001-A.S4.capture.*

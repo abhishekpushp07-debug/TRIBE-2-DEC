@@ -8,3 +8,6 @@ supersedes its retired runner and keeps the move separate from the comparator.
 - [x] T003 [head] Compare the five reports in `scripts/p001/compare-layers.ts`.
 - [x] T004 [head] Record the targeted inventory in `scripts/test/s4/test-names.json` and results in `evidence/P001-A.S4/`.
 - [ ] T005 [overview] Plan the full capture, move and review in `specs/P001-A.S4-legacy-move/plan.md` before moving the first folder.
+- [x] T005a [head] Specify capture with `scripts/test/s4/capture-layer.test.mjs` and `scripts/test/s4/test-names.json`.
+- [x] T005b [head] Capture `scripts/p001/capture-layer.ts` receipts and check them with `scripts/p001/compare-layers.ts`.
+- [x] T005c [head] Save the targeted report in `evidence/P001-A.S4/capture.log`.

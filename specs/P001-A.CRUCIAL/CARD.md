@@ -26,3 +26,4 @@
 **Open:** follow-ups, all minor: C2 (the spawn-error branch has no test), C3 (a warning is pinned only at a line's start), C4 with V3E2 (the gate's call and X51's git status have no timeout), E2 (23 list entries match nothing, so a mistyped entry's warning is one line among 23), E4 (the gate's JSON line does not name the root it judged), and the gate itself ends by process.exit after its JSON line, so on a pipe a line longer than the pipe's buffer can be cut, the effect TC1 measured in the check (set the exit code instead, as the check now does). Known limit: git status names an untracked file outside the sparse patterns, which `git add -A` refuses, so X51 warns on it (a warning; it fails nothing).
 **Cost:** see `plan/cost-ledger.csv`, unit W0-tools.
 - P001-A.S4 registers the five-layer comparator, its focused tests and evidence.
+- P001-A.S4 adds the private capture and completion checks for a single test layer.

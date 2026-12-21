@@ -1,9 +1,16 @@
 // S4 R5 (D-219). Consume scripts/suite-events.mjs JSON lines without retaining error text.
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFile, realpath } from "node:fs/promises";
 import { join } from "node:path";
 
-const layers = ["harness", "api-unit", "mobile-unit", "worker", "api-integration"];
+export const layers: readonly string[] = [
+  "harness",
+  "api-unit",
+  "mobile-unit",
+  "worker",
+  "api-integration",
+];
 type Key = [string, string, "test" | "suite", string[]];
 interface Entry {
   key: Key;
@@ -50,27 +57,65 @@ function entry(layer: string, line: string): Entry {
   };
 }
 
-async function readLayer(directory: string, side: string, layer: string): Promise<Results> {
-  try {
-    const bytes = await readFile(join(directory, layer + ".jsonl"));
-    const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-    assert.ok(text.endsWith("\n"));
-    const records: Results = new Map();
-    for (const line of text.slice(0, -1).split("\n")) {
-      const item = entry(layer, line);
-      const id = JSON.stringify(item.key);
-      assert.ok(!records.has(id));
-      records.set(id, item);
-    }
-    assert.ok([...records.values()].some((item) => item.key[2] === "test"));
-    return records;
-  } catch (cause) {
-    throw new Error(`Invalid ${side} ${layer} report. Regenerate this layer.`, { cause });
-  }
+interface Totals {
+  layer: string;
+  tests: number;
+  suites: number;
+  failed: number;
 }
 
-async function snapshot(directory: string, side: string): Promise<Results> {
-  const reports = await Promise.all(layers.map((layer) => readLayer(directory, side, layer)));
+interface Receipt {
+  totals: Totals;
+  text: string;
+  records: Results;
+}
+
+export function seal(layer: string, body: string): Receipt {
+  assert.ok(layers.includes(layer) && body.endsWith("\n"));
+  const records: Results = new Map();
+  const totals = { layer, tests: 0, suites: 0, failed: 0 };
+  for (const line of body.slice(0, -1).split("\n")) {
+    const item = entry(layer, line);
+    const id = JSON.stringify(item.key);
+    assert.ok(!records.has(id));
+    records.set(id, item);
+    if (item.key[2] === "suite") {
+      totals.suites++;
+    } else {
+      totals.tests++;
+      if (item.outcome !== "pass") totals.failed++;
+    }
+  }
+  assert.ok(totals.tests > 0);
+  const digest = createHash("sha256").update(body).digest("hex");
+  const header = JSON.stringify({ format: "S4/1", ...totals, digest });
+  return { totals, text: header + "\n" + body, records };
+}
+
+export async function receipt(
+  directory: string,
+  layer: string,
+  captured: boolean,
+): Promise<Receipt> {
+  assert.ok(layers.includes(layer));
+  const bytes = await readFile(join(directory, layer + ".jsonl"));
+  const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  if (!captured && !text.startsWith('{"format":')) return seal(layer, text);
+  const result = seal(layer, text.slice(text.indexOf("\n") + 1));
+  assert.equal(result.text, text);
+  return result;
+}
+
+async function snapshot(directory: string, side: string, captured: boolean): Promise<Results> {
+  const reports = await Promise.all(
+    layers.map(async (layer) => {
+      try {
+        return (await receipt(directory, layer, captured)).records;
+      } catch (cause) {
+        throw new Error(`Invalid ${side} ${layer} report. Regenerate this layer.`, { cause });
+      }
+    }),
+  );
   return new Map(reports.flatMap((report) => [...report]));
 }
 
@@ -101,14 +146,19 @@ async function distinct(left: string, right: string) {
   }
 }
 
-async function main([left, right, extra]: string[]) {
+async function main(args: string[]) {
+  const captured = args[0] === "--captured";
+  const [left, right, extra] = captured ? args.slice(1) : args;
   if (left === undefined || right === undefined || extra !== undefined) {
-    console.error("Usage: node scripts/p001/compare-layers.ts BEFORE_DIR AFTER_DIR");
+    console.error("Usage: node scripts/p001/compare-layers.ts [--captured] BEFORE_DIR AFTER_DIR");
     return 2;
   }
   try {
     await distinct(left, right);
-    return compare(await snapshot(left, "before"), await snapshot(right, "after"));
+    return compare(
+      await snapshot(left, "before", captured),
+      await snapshot(right, "after", captured),
+    );
   } catch (failure) {
     if (!(failure instanceof Error)) throw failure;
     console.error(failure.message);
@@ -116,4 +166,4 @@ async function main([left, right, extra]: string[]) {
   }
 }
 
-process.exitCode = await main(process.argv.slice(2));
+if (import.meta.main) process.exitCode = await main(process.argv.slice(2));

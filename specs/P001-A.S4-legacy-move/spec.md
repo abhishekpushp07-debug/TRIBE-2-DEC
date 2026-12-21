@@ -32,3 +32,23 @@ Assume clean, separate runs from the move's parent and the move commit. The
 collector must prove each layer completed. These fixtures prove only the reader.
 The real runs, review of each deliberate removal, scanner adoption (P005-A.U),
 D-233 review and the move itself are outside this checkpoint.
+
+## R5d · Capture one layer and check completion
+
+A reviewer can run an explicit list of test files for one of the five layers
+into a fresh directory. Capture only test identity, kind, status and failure
+type. Preserve nested and Unicode names without splitting on punctuation.
+Discard test output and failure bodies. Refuse a name the log scanner flags.
+
+- Capture a receipt only after every requested file and the overall runner
+  report completion. Match actual tests, passes and suites to Node's counts.
+  Missing files, early exits, duplicate names, skips, cancellations and todo
+  cases cannot count as complete. Record completed assertion failures as
+  failures so that an inherited failure can be compared.
+- Publish atomically with private permissions and refuse replacement. A
+  receipt can be checked independently for lost or altered records before a
+  comparison. A matching run exits 0, a complete failing run exits 1 and
+  an invalid or incomplete run exits 2. Diagnostics never include raw errors.
+- Tests cover nested records, a complete failure, interruption, truncation
+  and checked reuse in the five-layer comparator. Only synthetic test files
+  are in this checkpoint. It never chooses the real file list for a move.
