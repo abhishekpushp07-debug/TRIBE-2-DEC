@@ -40,6 +40,10 @@
 - [ ] T038 [overview] Exercise the generated client against the health service on the CI emulator after P002-A.I integration.
 - [x] T039 [head] Cover the large-text header and spoken action in `apps/android/test/shell.test.mjs`.
 - [x] T040 [head-band] Wrap the language control without squeezing the brand in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt`.
-- [ ] T041 [overview] Resolve the debug lint findings for device transfer, launcher theming and offline language changes. Keep T006 open for the device assessment.
+- [x] T041 [overview] Resolve the debug lint findings for device transfer, launcher theming and offline language changes. Keep T006 open for the device assessment.
 - [x] T042 [head] Verify complete transfer exclusions in `apps/android/test/shell.test.mjs`.
 - [x] T043 [head] Connect `apps/android/app/src/main/AndroidManifest.xml` and `apps/android/app/src/main/res/xml/data_extraction_rules.xml`.
+- [x] T044 [head] Verify the offline language setting and launcher resources in `apps/android/test/shell.test.mjs`.
+- [x] T045 [head-band] Keep both languages in `apps/android/app/build.gradle.kts` and save a change in `apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt`.
+- [x] T046 [head-band] Reuse the orbit in `apps/android/app/src/main/res/mipmap-anydpi/ic_launcher.xml` for themed icons.
+- [x] T047 [head] Disable legacy full backup explicitly in `apps/android/app/src/main/AndroidManifest.xml` for Android 8 through 11.

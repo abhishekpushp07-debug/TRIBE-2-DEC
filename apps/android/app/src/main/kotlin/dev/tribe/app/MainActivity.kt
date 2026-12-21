@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.edit
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.tribe.app.shell.Home
 import dev.tribe.app.shell.PhoneStore
@@ -81,7 +82,7 @@ class MainActivity : ComponentActivity() {
             Home(state, offline) {
                 val next = if (config.locales[0].language == "hi") "en" else "hi"
                 choice = next
-                displayOption { settings?.edit()?.putString("language", next)?.apply() }
+                displayOption { settings?.edit { putString("language", next) } }
             }
         }
     }

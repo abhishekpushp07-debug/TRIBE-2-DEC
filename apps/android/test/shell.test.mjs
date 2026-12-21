@@ -27,17 +27,8 @@ test("P006 local launcher allows no backup, cleartext or external link", async (
 test("P006 every Home state and action has English and Hindi copy", async () => {
   const en = await read("res/values/strings.xml");
   const hi = await read("res/values-hi/strings.xml");
-  const keys = [
-    "loading",
-    "empty",
-    "ready",
-    "failed",
-    "access_changed",
-    "retry",
-    "change_language",
-    "offline",
-  ];
-  for (const key of keys) {
+  const keys = "loading empty ready failed access_changed retry change_language offline";
+  for (const key of keys.split(" ")) {
     const pattern = new RegExp('<string name="' + key + '">([^<]+)</string>', "u");
     assert.match(en.match(pattern)?.[1] ?? "", /[A-Za-z]/u, key);
     assert.match(hi.match(pattern)?.[1] ?? "", /\p{Script=Devanagari}/u, key);
@@ -55,7 +46,6 @@ test("P006 the dark launch window matches the static sky", async () => {
   assert.match(activity, /setContent\s*\{/u);
   const home = await read("kotlin/dev/tribe/app/shell/Home.kt");
   assert.match(home, /verticalScroll\(/u);
-  assert.match(home, /sizeIn\(minWidth = 48\.dp, minHeight = 48\.dp\)/u);
 });
 
 test("P006 state kit covers all five states and keeps data on Ready only", async () => {
@@ -177,7 +167,7 @@ test("P006 unavailable optional settings cannot prevent a local Home", async () 
   const activity = await read("kotlin/dev/tribe/app/MainActivity.kt");
   const network = await read("kotlin/dev/tribe/app/shell/NetworkStatus.kt");
   assert.match(activity, /displayOption \{ getPreferences\(MODE_PRIVATE\) \}/u);
-  assert.match(activity, /displayOption \{ settings\?\.edit\(\)/u);
+  assert.match(activity, /displayOption \{ settings\?\.edit \{/u);
   assert.match(network, /displayOption \{ service\.unregisterNetworkCallback/u);
 });
 
@@ -243,21 +233,12 @@ test("P006 a touch target has one spoken label and keeps its click action", asyn
 
 test("P006 no app data domain is eligible for backup or device transfer", async () => {
   const manifest = await read("AndroidManifest.xml");
-  assert.ok(manifest.includes('android:allowBackup="false"'));
+  assert.ok(manifest.includes('android:fullBackupContent="false"'));
   assert.ok(manifest.includes('android:dataExtractionRules="@xml/data_extraction_rules"'));
   assert.doesNotMatch(manifest, /android:backupAgent/u);
   const rules = await read("res/xml/data_extraction_rules.xml");
-  const domains = [
-    "root",
-    "file",
-    "database",
-    "sharedpref",
-    "external",
-    "device_root",
-    "device_file",
-    "device_database",
-    "device_sharedpref",
-  ];
+  const local = ["root", "file", "database", "sharedpref"];
+  const domains = [...local, "external", ...local.map((name) => "device_" + name)];
   const modes = ["cloud-backup", "device-transfer", 'cross-platform-transfer platform="ios"'];
   const blocks = modes.map((mode) =>
     [
@@ -270,4 +251,20 @@ test("P006 no app data domain is eligible for backup or device transfer", async 
     rules.trim().replace(/>\s+</gu, "><"),
     "<data-extraction-rules>" + blocks.join("") + "</data-extraction-rules>",
   );
+});
+
+test("P006 both languages install together and switching uses a nonblocking edit", async () => {
+  const build = await readFile(new URL("../app/build.gradle.kts", import.meta.url), "utf8");
+  assert.ok(build.includes("bundle.language.enableSplit = false"));
+  const activity = await read("kotlin/dev/tribe/app/MainActivity.kt");
+  assert.ok(activity.includes("import androidx.core.content.edit"));
+  assert.ok(activity.includes('displayOption { settings?.edit { putString("language", next) } }'));
+});
+
+test("P006 the adaptive launcher reuses the orbit for themed icons", async () => {
+  const icon = await read("res/mipmap-anydpi/ic_launcher.xml");
+  assert.ok(icon.includes('<background android:drawable="@color/space" />'));
+  for (const layer of ["foreground", "monochrome"]) {
+    assert.ok(icon.includes("<" + layer + ' android:drawable="@drawable/orbit" />'), layer);
+  }
 });

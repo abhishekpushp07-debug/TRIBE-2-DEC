@@ -132,3 +132,11 @@ platform default. Do not register a custom backup agent.
 See [Android Auto Backup](https://developer.android.com/identity/data/autobackup)
 under “Control backup on Android 12 or higher”. An omitted mode may
 permit transfer. Device transfer behavior still needs a physical check.
+
+## Offline language and launcher support
+
+Disable only the language split. Keep the default splits for density and ABI.
+Use AndroidX Core's existing preferences extension. Keep the language
+selection available if settings fail. Use the foreground vector for
+the adaptive icon's monochrome layer. Check the two resource sets,
+manifest, app lint and local bundle. Leave Play distribution out of scope.

@@ -22,6 +22,7 @@
  "apps/android/test/shell.test.mjs": [
   "P006 a touch target has one spoken label and keeps its click action",
   "P006 an obsolete language preference cannot crash Home",
+  "P006 both languages install together and switching uses a nonblocking edit",
   "P006 both text colours meet 4.5 to 1 over the brightest glass fill",
   "P006 bounded phone reads include the post-write verification",
   "P006 every Home state and action has English and Hindi copy",
@@ -36,6 +37,7 @@
   "P006 problem mapping accepts no server copy and stores no raw problem fields",
   "P006 problem responses yield local copy only in both languages",
   "P006 state kit covers all five states and keeps data on Ready only",
+  "P006 the adaptive launcher reuses the orbit for themed icons",
   "P006 the dark launch window matches the static sky",
   "P006 the language action wraps before it can squeeze the brand",
   "P006 unavailable optional settings cannot prevent a local Home"

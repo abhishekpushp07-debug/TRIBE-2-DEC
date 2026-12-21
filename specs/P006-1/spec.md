@@ -158,3 +158,11 @@ R26. Keep Android backups disabled. Explicitly exclude every app data
 domain from cloud backup, Android device transfer and cross-platform iOS
 transfer, including device-protected storage. Do not export preferences
 or depend on another device having the same AndroidKeyStore key.
+
+## 1F and 1B · Localized install and launcher
+
+R27. Ship English and Hindi together in every local installation, including
+installations from a split app bundle. The language switch must work offline.
+Save only the selected language with an asynchronous preferences edit.
+R28. Provide the same orbit silhouette for a themed Android launcher.
+Retain the dark background and foreground on other launchers.

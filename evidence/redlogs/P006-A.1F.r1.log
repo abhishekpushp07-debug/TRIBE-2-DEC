@@ -1,0 +1,130 @@
+✖ P006 unavailable optional settings cannot prevent a local Home (16.707863ms)
+✖ P006 both languages install together and switching uses a nonblocking edit (5.490877ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 149.48113
+
+✖ failing tests:
+
+test at apps/android/test/shell.test.mjs:176:1
+✖ P006 unavailable optional settings cannot prevent a local Home (16.707863ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /displayOption \{ settings\?\.edit \{/u. Input:
+  
+  'package dev.tribe.app\n' +
+    '\n' +
+    'import android.content.res.Configuration\n' +
+    'import android.os.Bundle\n' +
+    'import androidx.activity.ComponentActivity\n' +
+    'import androidx.activity.SystemBarStyle\n' +
+    'import androidx.activity.compose.ReportDrawnWhen\n' +
+    'import androidx.activity.compose.setContent\n' +
+    'import androidx.activity.enableEdgeToEdge\n' +
+    'import androidx.compose.runtime.Composable\n' +
+    'import androidx.compose.runtime.CompositionLocalProvider\n' +
+    'import androidx.compose.runtime.LaunchedEffect\n' +
+    'import androidx.compose.runtime.getValue\n' +
+    'import androidx.compose.runtime.mutableIntStateOf\n' +
+    'import androidx.compose.runtime.mutableStateOf\n' +
+    'import androidx.compose.runtime.remember\n' +
+    'import androidx.compose.runtime.setValue\n' +
+    'import androidx.compose.ui.platform.LocalConfiguration\n' +
+    'import androidx.compose.ui.platform.LocalContext\n' +
+    'import androidx.lifecycle.compose.collectAsStateWithLifecycle\n' +
+    'import dev.tribe.app.shell.Home\n' +
+    'import dev.tribe.app.shell.PhoneStore\n' +
+    'import dev.tribe.app.shell.ScreenState\n' +
+    'import dev.tribe.app.shell.displayOption\n' +
+    'import dev.tribe.app.shell.offlineStatus\n' +
+    'import java.util.Locale\n' +
+    'import kotlinx.coroutines.CancellationException\n' +
+    'import kotlinx.coroutines.Dispatchers\n' +
+    'import kotlinx.coroutines.withContext\n' +
+    '\n' +
+    'class MainActivity : ComponentActivity() {\n' +
+    '    override fun onCreate(savedInstanceState: Bundle?) {\n' +
+    '        super.onCreate(savedInstanceState)\n' +
+    '        val dark = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)\n' +
+    '        enableEdgeToEdge(statusBarStyle = dark, navigationBarStyle = dark)\n' +
+    '        setContent { Tribe() }\n' +
+    '    }\n' +
+    '\n' +
+    '    @Composable\n' +
+    '    private fun Tribe() {\n' +
+    '        val network = remember { offlineStatus(applicationContext) }\n' +
+    '        val offline by network.collectAsStateWithLifecycle(initialValue = false)\n' +
+    '        val settings = remember { displayOption { getPreferences(MODE_PRIVATE) } }\n' +
+    '        var choice by remember { mutableStateOf<String?>(null) }\n' +
+    '        var attempt by remember { mutableIntStateOf(0) }\n' +
+    '        var state by remember { mutableStateOf<ScreenState<String>>(ScreenState.Loading) }\n' +
+    '\n' +
+    '        LaunchedEffect(attempt) {\n' +
+    '            state = ScreenState.Loading\n' +
+    '            val saved = withContext(Dispatchers.IO) {\n' +
+    '                displayOption {\n' +
+    '                    val language = if (settings == null) null else settings.all["language"] as? String\n' +
+    '                    language?.takeIf { it == "hi" || it == "en" }\n' +
+    '                }\n' +
+    '            }\n' +
+    '            if (choice == null) choice = saved\n' +
+    '            state = try {\n' +
+    '                withContext(Dispatchers.IO) {\n' +
+    '                    PhoneStore.update(applicationContext)\n' +
+    '                    Unit\n' +
+    '                }\n' +
+    '                // Opening the local record grants no account access.\n' +
+    '                ScreenState.Empty\n' +
+    '            } catch (cancelled: CancellationException) {\n' +
+    '                throw cancelled\n' +
+    '            } catch (_: Exception) {\n' +
+    '                ScreenState.Failed { attempt++ }\n' +
+    '            }\n' +
+    '        }\n' +
+    '\n' +
+    '        ReportDrawnWhen { state is ScreenState.Empty || state is ScreenState.Ready }\n' +
+    '\n' +
+    '        val system = LocalConfiguration.current\n' +
+    '        val localized = remember(system, choice) {\n' +
+    '            val config = Configuration(system)\n' +
+    '            choice?.let { config.setLocale(Locale.forLanguageTag(it)) }\n' +
+    '            createConfigurationContext(config)\n' +
+    '        }\n' +
+    '        val config = localized.resources.configuration\n' +
+    '        CompositionLocalProvider(LocalContext provides localized, LocalConfiguration provides config) {\n' +
+    '            Home(state, offline) {\n' +
+    '                val next = if (config.locales[0].language == "hi") "en" else "hi"\n' +
+    '                choice = next\n' +
+    '                displayOption { settings?.edit()?.putString("language", next)?.apply() }\n' +
+    '            }\n' +
+    '        }\n' +
+    '    }\n' +
+    '}\n'
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/shell.test.mjs:180:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'package dev.tribe.app\n\nimport android.content.res.Configuration\nimport android.os.Bundle\nimport androidx.activity.ComponentActivity\nimport androidx.activity.SystemBarStyle\nimport androidx.activity.compose.ReportDrawnWhen\nimport androidx.activity.compose.setContent\nimport androidx.activity.enableEdgeToEdge\nimport androidx.compose.runtime.Composable\nimport androidx.compose.runtime.CompositionLocalProvider\nimport androidx.compose.runtime.LaunchedEffect\nimport androidx.compose.runtime.getValue\nimport androidx.compose.runtime.mutableIntStateOf\nimport androidx.compose.runtime.mutableStateOf\nimport androidx.compose.runtime.remember\nimport androidx.compose.runtime.setValue\nimport androidx.compose.ui.platform.LocalConfiguration\nimport androidx.compose.ui.platform.LocalContext\nimport androidx.lifecycle.compose.collectAsStateWithLifecycle\nimport dev.tribe.app.shell.Home\nimport dev.tribe.app.shell.PhoneStore\nimport dev.tribe.app.shell.ScreenState\nimport dev.tribe.app.shell.displayOption\nimport dev.tribe.app.shell.offlineStatus\nimport java.util.Locale\nimport kotlinx.coroutines.CancellationException\nimport kotlinx.coroutines.Dispatchers\nimport kotlinx.coroutines.withContext\n\nclass MainActivity : ComponentActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        val dark = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)\n        enableEdgeToEdge(statusBarStyle = dark, navigationBarStyle = dark)\n        setContent { Tribe() }\n    }\n\n    @Composable\n    private fun Tribe() {\n        val network = remember { offlineStatus(applicationContext) }\n        val offline by network.collectAsStateWithLifecycle(initialValue = false)\n        val settings = remember { displayOption { getPreferences(MODE_PRIVATE) } }\n        var choice by remember { mutableStateOf<String?>(null) }\n        var attempt by remember { mutableIntStateOf(0) }\n        var state by remember { mutableStateOf<ScreenState<String>>(ScreenState.Loading) }\n\n        LaunchedEffect(attempt) {\n            state = ScreenState.Loading\n            val saved = withContext(Dispatchers.IO) {\n                displayOption {\n                    val language = if (settings == null) null else settings.all["language"] as? String\n                    language?.takeIf { it == "hi" || it == "en" }\n                }\n            }\n            if (choice == null) choice = saved\n            state = try {\n                withContext(Dispatchers.IO) {\n                    PhoneStore.update(applicationContext)\n                    Unit\n                }\n                // Opening the local record grants no account access.\n                ScreenState.Empty\n            } catch (cancelled: CancellationException) {\n                throw cancelled\n            } catch (_: Exception) {\n                ScreenState.Failed { attempt++ }\n            }\n        }\n\n        ReportDrawnWhen { state is ScreenState.Empty || state is ScreenState.Ready }\n\n        val system = LocalConfiguration.current\n        val localized = remember(system, choice) {\n            val config = Configuration(system)\n            choice?.let { config.setLocale(Locale.forLanguageTag(it)) }\n            createConfigurationContext(config)\n        }\n        val config = localized.resources.configuration\n        CompositionLocalProvider(LocalContext provides localized, LocalConfiguration provides config) {\n            Home(state, offline) {\n                val next = if (config.locales[0].language == "hi") "en" else "hi"\n                choice = next\n                displayOption { settings?.edit()?.putString("language", next)?.apply() }\n            }\n        }\n    }\n}\n',
+    expected: /displayOption \{ settings\?\.edit \{/u,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at apps/android/test/shell.test.mjs:275:1
+✖ P006 both languages install together and switching uses a nonblocking edit (5.490877ms)
+  AssertionError [ERR_ASSERTION]: package both languages offline
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/shell.test.mjs:277:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

@@ -8,6 +8,8 @@ android {
     namespace = "dev.tribe.app"
     compileSdk = 37
     compileSdkMinor = 2
+    // The in-app switch must work on a split install without a download.
+    bundle.language.enableSplit = false
 
     defaultConfig {
         applicationId = "dev.tribe.local" // Local builds only, pending OA-04.
