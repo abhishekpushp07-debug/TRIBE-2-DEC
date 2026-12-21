@@ -1,0 +1,88 @@
+# P006-2 · Comparing Galaxy Glass directions
+
+The owner should be able to compare the same five offline screens in ten
+directions, in either language, without changing the public Home screen.
+These are acceptance checks for the first part of the unit. Their names
+describe the evidence to collect. No renderer or device run is claimed here.
+
+## 2A · Read the references
+
+**R1 — Reference coverage.** Account for images 01–07, written references
+8–9 and V1–V11 in the brief. Keep the staff and creator dashboards distinct
+(C-059). Preserve all 16 Sky colours with C-054's two corrections. The only
+theme is dark (D-218). Check **Trace each design choice to its reference** by
+comparing the brief and palette to the sources, including the excluded controls.
+
+## 2B · Research
+
+**R2 — Sources for decisions.** Check **Separate published findings from
+hypotheses**. For Apple Liquid Glass, Material 3 Expressive, native Android
+blur cost and cropping, Skia shaders and Instagram and YouTube feed and tap
+latency, record the primary source, read date, supported claim and consequence
+for Compose. Mark missing evidence and rival implementation details unknown.
+Only measured runs can support a performance comparison.
+
+## 2C · Shell baseline
+
+**R3 — Reproducible baseline.** Check **Review Home before the new material**
+on the P006-1 shell. Record the source revision, renderer or device, locale,
+dimensions, state and font scale. Include beauty, hierarchy, contrast, motion
+and observed frame rate. Keep unsupported scores blank. Follow the native
+audit in the design-review guide with the D-218 dark-only amendment.
+Record source facts separately from pixels, gestures and timing.
+
+## 2D · Ten recipes
+
+**R4 — Independent variations.** Check **Ten directions keep one set of
+controls**. Every row has a unique identifier, palette, sky geometry, glass
+recipe, type pairing and motion target. Keep screen content and actions
+identical across directions. A text label alone cannot distinguish two skies.
+
+## 2E · Real screens with local data
+
+**R5 — Isolation.** Check **Only debug can open the comparison**. All demo
+routes, data and translations live in the debug source set. A release build
+has no entry point or demo strings. Normal launch still opens P006-1 Home.
+No network requests, account lookup, purchase, entitlement or device prompt.
+
+**R6 — Same task in every direction.** Check **Each direction reaches the
+same five screens**. Compare FEED, PLAYER, CLASS, CLUB and PAYWALL (C-056).
+Preserve the selected screen and fixture when switching direction. A demo
+action is reversible locally. Leaving the demo forgets its state. The
+paywall always shows the amount on a solid surface with a way to back out.
+
+**R7 — Language and size.** Check **Both languages fit each phone**.
+Use Android resources for English and Hindi. Base captures use 320 × 640
+and 412 × 915 dp portrait viewports at normal text scale. These dimensions
+are comparison defaults. Exercise large text separately through 200%.
+Labels wrap, Devanagari stays joined, targets are at least 48 dp and all
+actions remain reachable by scrolling. Every control has a single spoken
+name and its actual role. Reject clipped labels and fallback English copy
+where the screen needs a Hindi translation.
+
+**R8 — Visual evidence.** Check **Every capture names one unique case**.
+Require 10 directions × 5 screens × 2 locales × 2 sizes = 200 distinct
+base cases in the dark theme. Keep screenshots from a Compose renderer in
+the screen's own test folder. Link them from the report and PREVIEW.md
+when available. Reject duplicate case IDs or a missing case. Separate
+the static comparison from later Full, Lite and Static tier evidence.
+
+**R9 — Legibility and motion.** Check **Glass preserves reading and control**.
+Test body text at 4.5:1 and large text at 3:1 against the worst composited
+background. Keep at most two accents and two live blur layers per screen,
+including an active lens. No live full-screen blur. Player controls use no
+blur over video and never sample its pixels (C-057). Use a still sky and
+a plain control with tint, rim and shadow for reduced motion. Confirm the
+fallback still shows the control, its label and selection.
+
+## Deferred evidence
+
+The candidate sheets define targets. In 2F record readability, budget-phone
+frame rate, tap response, English and Hindi, the dark theme and beauty in
+`design/scorecard.md`. Include size, Hindi typography and distinctness from
+the guide. C-055 gives the owner 48 hours to override a documented choice.
+Keep working during that window.
+Physical hardware still has to demonstrate 60 fps on the budget phone and
+feedback under 100 ms. Use the lower quality tier whenever that evidence is
+missing. Track the design layer's 350 KB limit separately from the entire APK.
+No shipping theme, supplier integration, data model or login change is in scope.

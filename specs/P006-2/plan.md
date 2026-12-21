@@ -1,0 +1,11 @@
+# P006-2 · First comparison
+
+1. Use lean-context and the reference map in `specs/P006-2/brief.md`. P006-2A–2E have no crucial pockets in plan 05.
+2. Record dated primary sources in `specs/P006-2/research.md` for 2B. Keep unresolved questions explicit.
+3. Preserve `evidence/P006-2/home-source.md` at the P006-1 revision. Use design-review for the 2C visual pass.
+4. Use `specs/P006-2/directions.md` as the common fixture and recipe list. No tables, endpoints or permissions.
+5. Before 2E code, list exact implementation and test files in `specs/P006-2/tasks.md` and capture failing checks.
+6. Keep the comparison under `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/` and translations in debug resources.
+7. Use the existing app module. Render five Compose screens from the same local data, starting with Static.
+8. Select Roborazzi or Paparazzi after checking compatibility and dependency verification. Save both sizes and locales.
+9. Compare releases for leaked demo data. Leave real-phone timing and 2F scoring open until their evidence exists.
