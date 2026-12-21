@@ -38,3 +38,12 @@ A file or key cleanup failure disables durable storage. If both fail, withhold
 the next account and allow cleanup to retry. Tests exercise a late writer,
 a retired store, interrupted replacement, old acknowledgements and direct lookup.
 A restart still requires P007 to revalidate the personal session.
+
+## Notification handling
+
+Use the exact activation captured when a notification arrived. A tap clears
+older requests and deferred links. A matching tap yields a new eligibility
+request. All other taps yield Neutral, including one that arrives mid-switch.
+This is the local resolver only. No receiver, push SDK or public link is enabled.
+The combined JVM sweep uses a single seed and alternates the second account's
+phone mode. See evidence/P006-1/notifications for build and contract results.

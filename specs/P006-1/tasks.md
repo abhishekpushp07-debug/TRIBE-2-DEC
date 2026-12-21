@@ -15,3 +15,5 @@
 - [x] T013 [head] Store one encrypted revision in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftFiles.kt` with `apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneStore.kt`.
 - [x] T014 [head] Fence pending writes in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftStore.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt`.
 - [x] T015 [head] Install the store in `apps/android/app/src/main/kotlin/dev/tribe/app/TribeApplication.kt`.
+- [x] T016 [head] Handle notification taps in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt` with `apps/android/app/src/test/kotlin/dev/tribe/app/shell/NotificationTest.kt`.
+- [x] T017 [head] Extend the seeded sweep in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/QueryCacheTest.kt` and verify `apps/android/test/notifications.test.mjs`.

@@ -13,6 +13,9 @@
   "P006 draft storage has its own disposable AndroidKeyStore key and no backup",
   "P006 the app invalidates the old account before clearing its drafts"
  ],
+ "apps/android/test/notifications.test.mjs": [
+  "P006 notification routing requires a delivery session and an eligibility check"
+ ],
  "apps/android/test/shell.test.mjs": [
   "P006 an obsolete language preference cannot crash Home",
   "P006 both text colours meet 4.5 to 1 over the brightest glass fill",

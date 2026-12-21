@@ -1,6 +1,7 @@
 package dev.tribe.app.shell
 
 import java.io.File
+import java.util.UUID
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import javax.crypto.KeyGenerator
@@ -222,25 +223,42 @@ class QueryCacheTest {
     @Test
     fun twoHundredSeededSwitchTimingsRejectEveryLateResponse() = runBlocking {
         val random = Random(11)
+        val cache = folder.newFolder("queries")
+        val records = folder.newFolder("drafts")
+        val user = SessionRoutes(QueryFiles(cache) { key }, DraftFiles(records, {}) { key }) { clock }
+        val messages = mapOf("account" to "one", "route" to "studio")
+        val id = UUID.randomUUID()
         var early = 0
-        repeat(200) {
-            val a = login("one")
+        repeat(200) { trial ->
+            user.signIn("one", personal = true)
+            val a = checkNotNull(user.session)
             val late = random.nextInt(1000) > random.nextInt(1000)
-            val sent = checkNotNull(queries.begin(a, target))
-            if (late) login("two")
+            val sent = checkNotNull(user.queries.begin(a, target))
+            user.drafts.save(a, id, "draft", "\"v1\"", enqueue = true)
+            val put = user.drafts.pending(a).single()
+            val personal = trial % 2 == 0
+            if (late) user.signIn("two", personal)
             var rendered = false
-            val accepted = queries.publish(sent, ScreenState.Ready("a"), "public-summary", fresh) { rendered = true }
+            val accepted = user.queries.publish(sent, ScreenState.Ready("a"), "public-summary", fresh) {
+                rendered = true
+            }
             assertEquals(!late, accepted)
             assertEquals(!late, rendered)
             if (!late) {
                 early++
-                assertEquals("public-summary", queries.read(a, target))
-                login("two")
+                assertEquals("public-summary", user.queries.read(a, target))
+                user.signIn("two", personal)
             }
-            assertTrue(folder.root.listFiles().orEmpty().isEmpty())
-            assertNull(queries.read(a, target))
-            assertNull(queries.read(checkNotNull(routes.session), target))
-            assertTrue(folder.root.listFiles().orEmpty().isEmpty())
+            val b = checkNotNull(user.session)
+            assertTrue(records.listFiles().orEmpty().isEmpty())
+            assertTrue(cache.listFiles().orEmpty().isEmpty())
+            assertNull(user.queries.read(a, target))
+            assertNull(user.queries.read(b, target))
+            assertNull(user.drafts.get(b, id))
+            assertTrue(user.drafts.pending(b).isEmpty())
+            assertFalse(user.drafts.acknowledge(a, put, "\"v2\""))
+            assertEquals(SessionRoutes.Notice.Neutral, user.notification(a, messages))
+            assertEquals(SessionRoutes.Notice.Neutral, user.notification(b, messages))
         }
         assertTrue(early in 1..199)
     }

@@ -1,0 +1,29 @@
+✔ P006-A.1B keeps one native client and one profile producer (33.06028ms)
+✔ P006-A.1B pins the wrapper, dependencies and metadata verification (37.96887ms)
+✔ P006-A.1B shrinks release builds without a debug signing key (16.053491ms)
+✔ P006 query records use evictable app storage and their own Keystore alias (10.948182ms)
+✔ P006 a switch invalidates the active account before clearing its disk data (3.347344ms)
+✔ P006 binds one session owner to the app across activity recreation (3.050965ms)
+✔ P006 draft storage has its own disposable AndroidKeyStore key and no backup (36.012664ms)
+✔ P006 the app invalidates the old account before clearing its drafts (12.82439ms)
+✔ P006 notification routing requires a delivery session and an eligibility check (10.643867ms)
+✔ P006 local launcher allows no backup, cleartext or external link (15.89875ms)
+✔ P006 every Home state and action has English and Hindi copy (25.135593ms)
+✔ P006 the dark launch window matches the static sky (8.91206ms)
+✔ P006 state kit covers all five states and keeps data on Ready only (1.86049ms)
+✔ P006 both text colours meet 4.5 to 1 over the brightest glass fill (3.152267ms)
+✔ P006 private landing IDs expose no URL, action or personal data (2.749176ms)
+✔ P006 launcher uses an adaptive orbit on the same dark background (4.0213ms)
+✔ P006 phone data uses AndroidKeyStore and app-private atomic storage (3.389073ms)
+✔ P006 first launch initializes the device off the UI thread and allows retry (2.476086ms)
+✔ P006 large type can extend the panel past a short viewport (1.688856ms)
+✔ P006 an obsolete language preference cannot crash Home (0.830657ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 460.747536
+{"suite_ok":true,"tests":20,"pass":20,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}

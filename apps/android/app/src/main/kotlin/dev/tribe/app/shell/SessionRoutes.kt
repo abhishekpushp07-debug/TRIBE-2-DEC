@@ -26,6 +26,11 @@ internal class SessionRoutes(
 
     class Request(val session: Session, val landing: Landing)
 
+    sealed interface Notice {
+        data object Neutral : Notice
+        class Check(val request: Request) : Notice
+    }
+
     @Volatile
     var session: Session? = null
         private set
@@ -41,12 +46,10 @@ internal class SessionRoutes(
 
     suspend fun signIn(accountId: String, personal: Boolean = false): Request? {
         require(accountId.isNotBlank())
-        val deferred = waiting
-        val started = queuedAt
-        val expected = reset()
+        val expected = reset(keepLink = true)
         if (generation != expected) return null
-        val next = waiting ?: deferred
-        val age = nowMillis() - (if (waiting == null) started else queuedAt)
+        val next = waiting
+        val age = nowMillis() - queuedAt
         waiting = null
         session = Session(accountId, generation, personal)
         return if (next != null && age in 0L until 60_000L) request(next.id) else null
@@ -57,11 +60,11 @@ internal class SessionRoutes(
         if (generation == expected) waiting = null
     }
 
-    private suspend fun reset(): Long? {
+    private suspend fun reset(keepLink: Boolean = false): Long? {
         val next = ++generation
         session = null
         active = null
-        waiting = null
+        if (!keepLink) waiting = null
         val safe = withContext(NonCancellable) {
             cleanup.withLock {
                 val cleared = drafts.clear()
@@ -69,10 +72,21 @@ internal class SessionRoutes(
                 cleared
             }
         }
+        if (!safe && generation == next) waiting = null
         return next.takeIf { safe }
     }
 
     fun isCurrent(captured: Session): Boolean = captured === session
+
+    /** Never turn a stale tap into a link for the next person to sign in. */
+    fun notification(delivered: Session?, fields: Map<String, String>): Notice {
+        active = null
+        waiting = null
+        if (delivered == null || !isCurrent(delivered)) return Notice.Neutral
+        if (fields.size != 2 || fields["account"] != delivered.accountId) return Notice.Neutral
+        val target = fields["route"] ?: return Notice.Neutral
+        return request(target)?.let { Notice.Check(it) } ?: Notice.Neutral
+    }
 
     fun request(id: String): Request? {
         val target = Landing.entries.firstOrNull { it.id == id } ?: return null

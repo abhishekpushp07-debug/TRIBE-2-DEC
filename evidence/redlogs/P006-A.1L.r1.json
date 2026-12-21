@@ -1,0 +1,23 @@
+{
+ "pocket": "P006-A.1L.r1",
+ "recorded_at": "2026-12-21T23:05:32.969Z",
+ "head": "67064fb19cbf84ac3588745f26c9c18a6fb742c1",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M plan/crucial-paths.txt",
+  " M specs/P001-A.CRUCIAL/CARD.md",
+  " M specs/P006-1/spec.md",
+  " M specs/P006-1/tasks.md",
+  "?? apps/android/test/notifications.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/android/test/notifications.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt",
+   "at_base": null,
+   "at_record": "0c4f503525855b38c6ba6cae0fec87b7ddb780ce"
+  }
+ ],
+ "log": "P006-A.1L.r1.log"
+}

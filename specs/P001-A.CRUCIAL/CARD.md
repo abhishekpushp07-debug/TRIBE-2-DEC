@@ -25,6 +25,4 @@
 - The mutation run at c2f5b61 caught 330 of 331: `x51-exit-forced` lived, since TC1's test read the pipe while the check wrote. The test "crucial: every line reaches a reader that waits before it reads" starts reading 3 s late and kills it (1,183 of 3,000 lines with the defect, 3,000 without); the list, run again in full at that test's commit (4532ec1), caught 331 of 331.
 **Open:** follow-ups, all minor: C2 (the spawn-error branch has no test), C3 (a warning is pinned only at a line's start), C4 with V3E2 (the gate's call and X51's git status have no timeout), E2 (23 list entries match nothing, so a mistyped entry's warning is one line among 23), E4 (the gate's JSON line does not name the root it judged), and the gate itself ends by process.exit after its JSON line, so on a pipe a line longer than the pipe's buffer can be cut, the effect TC1 measured in the check (set the exit code instead, as the check now does). Known limit: git status names an untracked file outside the sparse patterns, which `git add -A` refuses, so X51 warns on it (a warning; it fails nothing).
 **Cost:** see `plan/cost-ledger.csv`, unit W0-tools.
-- P006-1 adds its shared state and session files, tests and red logs to the list.
-- P006-1 adds the account-scoped query cache, its disk adapter, checks and evidence.
-- P006-1 adds the encrypted draft files and pending uploads with their local evidence.
+- P006-1 registers session and screen state, encrypted phone, query and draft storage, notification routing, tests and evidence.

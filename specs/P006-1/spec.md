@@ -66,3 +66,16 @@ local whole-draft outbox. P012 owns the network PUT.
   writes, erase the draft key and clear the folder before activating the
   next account. Recovery requires the same verified session. On unavailable
   storage, a broken key or invalid recovery, keep edits in memory only.
+
+## 1L and 1V · Notification taps on a shared device
+
+R13. A notification carries an opaque account reference and an allowlisted
+route only. Bind the tap to the session captured at delivery. Missing, foreign,
+expired or malformed messages show a neutral destination, invalidate older
+navigation and never wait for the next login. A current message only starts a
+fresh eligibility check. It cannot grant access. See REQ-1512 and JRN-1506.
+
+R14. Extend JRN-1505 and Q-1501 to include draft lookup, pending uploads,
+a cached summary, a delayed callback and a notification in the same switch.
+Use both personal and shared second accounts. Physical device acceptance
+still needs the device harness. Push delivery and provider setup come later.
