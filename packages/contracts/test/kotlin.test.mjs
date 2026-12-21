@@ -17,6 +17,15 @@ function check(directory) {
   });
 }
 
+/** @param {import("node:test").TestContext} t */
+async function copyContract(t) {
+  const dir = await mkdtemp(join(tmpdir(), "kotlin-check-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await cp(join(root, "openapi.json"), join(dir, "openapi.json"));
+  await cp(join(root, "src"), join(dir, "src"), { recursive: true });
+  return dir;
+}
+
 test("P002-A.I the committed Kotlin client is reproducible and public only", async () => {
   const path = join(root, client);
   const text = await readFile(path, "utf8").catch(() => {
@@ -30,10 +39,7 @@ test("P002-A.I the committed Kotlin client is reproducible and public only", asy
 });
 
 test("P002-A.I edited and missing Kotlin files are named in the drift report", async (t) => {
-  const dir = await mkdtemp(join(tmpdir(), "kotlin-check-"));
-  t.after(() => rm(dir, { recursive: true, force: true }));
-  await cp(join(root, "openapi.json"), join(dir, "openapi.json"));
-  await cp(join(root, "src"), join(dir, "src"), { recursive: true });
+  const dir = await copyContract(t);
   const target = join(dir, client);
   const error = {
     code: 1,
@@ -66,4 +72,17 @@ test("P002-A.I generated response cases follow the contract and reject unsupport
   ]) {
     assert.throws(() => generateHealth(JSON.parse(modified)), { message });
   }
+});
+
+test("P002-A.F changed response metadata fails even if client output has not changed", async (t) => {
+  const dir = await copyContract(t);
+  const raw = await readFile(join(root, "openapi.json"), "utf8");
+  const edited = raw.replace('"const": 5', '"const": 6');
+  assert.notEqual(raw, edited, "Expected a constant retry interval");
+  await writeFile(join(dir, "openapi.json"), edited);
+  await assert.rejects(check(dir), {
+    code: 1,
+    stdout:
+      '["openapi.json differs from the code\'s document (schemas or metadata); run npm run contract:gen"]\n',
+  });
 });

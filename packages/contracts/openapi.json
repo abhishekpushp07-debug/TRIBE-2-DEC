@@ -13,7 +13,7 @@
     "/api/health": {
       "get": {
         "operationId": "getHealth",
-        "summary": "Liveness with a real PostgreSQL round-trip",
+        "summary": "Readiness after a PostgreSQL round-trip",
         "responses": {
           "200": {
             "description": "Up",
@@ -28,10 +28,12 @@
                   "additionalProperties": false,
                   "properties": {
                     "ok": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "const": true
                     },
                     "db": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "const": true
                     }
                   }
                 }
@@ -54,6 +56,15 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "const": 5
                 }
               }
             }

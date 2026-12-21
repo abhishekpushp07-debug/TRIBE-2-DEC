@@ -1,7 +1,13 @@
 {
  "packages/contracts/test/kotlin.test.mjs": [
+  "P002-A.F changed response metadata fails even if client output has not changed",
   "P002-A.I edited and missing Kotlin files are named in the drift report",
   "P002-A.I generated response cases follow the contract and reject unsupported input",
   "P002-A.I the committed Kotlin client is reproducible and public only"
+ ],
+ "packages/contracts/test/readiness.test.mjs": [
+  "P002-A.F a changed controller root, handler path or verb fails contract check",
+  "P002-A.F the public readiness response documents the two proven facts and retry interval",
+  "P002-A.F weakening either readiness property prevents Kotlin generation"
  ]
 }

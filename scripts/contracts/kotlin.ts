@@ -54,7 +54,7 @@ function readiness(response: Json | undefined): string {
   equal(shape.additionalProperties, false);
   const properties = record(shape.properties);
   equal(Object.keys(properties).toSorted(), keys.toSorted());
-  for (const key of keys) equal(properties[key], { type: "boolean" });
+  for (const key of keys) equal(properties[key], { type: "boolean", const: true });
   return keys.map((key) => `fields["${key}"] == true`).join(" && ");
 }
 

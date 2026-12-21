@@ -94,3 +94,10 @@ Generate the selected public GET with its declared status codes and required
 fields. Keep a transport boundary for the app's sole HTTP stack. Exercise
 generation and drift in the contract tests, then run a Kotlin smoke program
 on synthetic replies with the pinned compiler. No app source changes.
+
+### A.F · Readiness contract
+
+Inspect compiled Nest metadata without starting the service or loading real
+configuration. Test route changes in a child process and schema changes in a
+temporary contract copy. Keep the production database probe unchanged. The
+existing A.E checks exercise the matching HTTP response bodies on loopback.

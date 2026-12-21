@@ -18,3 +18,6 @@
 - [x] T016 [head] Check Kotlin generation and drift in `packages/contracts/test/kotlin.test.mjs` and replies in `packages/contracts/test/HealthClientTest.kt`.
 - [x] T017 [head] Generate `packages/contracts/src/kotlin/HealthClient.kt` via `scripts/contracts/kotlin.ts` and `packages/contracts/scripts/gen.mjs`.
 - [x] T018 [head] Integrate the drift guard in `packages/contracts/scripts/check.mjs` and store the local evidence under `evidence/P002-A.I/`.
+- [x] T019 [head] Record R19 to R21 in `packages/contracts/test/readiness.test.mjs` and `packages/contracts/test/kotlin.test.mjs`.
+- [x] T020 [head] Match the 200 and 503 responses in `apps/api/src/openapi.ts`, `packages/contracts/openapi.json` and `scripts/contracts/kotlin.ts`.
+- [x] T021 [head] Guard the compiled route in `packages/contracts/scripts/check.mjs` and save results in `evidence/P002-A.F/`.

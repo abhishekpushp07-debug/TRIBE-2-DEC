@@ -1,0 +1,16 @@
+✔ contract check: clean prints [] and exits 0 (635.099299ms)
+✔ contract check: a planted operation in openapi.json is named and fails (541.139631ms)
+✔ contract check: a hand-edited client fails (540.606582ms)
+✔ readiness checks PostgreSQL on every request and recovers after a query error (211.459917ms)
+✔ readiness refuses an empty result (5.791213ms)
+✔ readiness refuses a wrong value (6.032929ms)
+✔ readiness refuses a string value (5.057559ms)
+✔ readiness refuses extra rows (4.110323ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2136.705918

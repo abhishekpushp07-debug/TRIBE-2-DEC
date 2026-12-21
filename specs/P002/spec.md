@@ -131,3 +131,18 @@ Live DigitalOcean checks belong to A.Y.
 
 The F schema-source decision and G error inventory remain open. This slice
 has no provider dependency. P006-A.1O supplies one OkHttp transport.
+
+## A.F · Readiness contract (D-184, D-229 and REQ-1108 to REQ-1109)
+
+- R19. GET /api/health describes readiness. Its 200 schema requires exactly
+  ok and db, both literal true. The 503 problem documents the five-second
+  Retry-After header for database failure and shutdown.
+- R20. After the API build, contract check compares the declared operation
+  with the compiled Nest controller path and method. It fails if those drift
+  even when both committed clients still agree with the document.
+- R21. Weakening either success property must fail Kotlin generation. Check
+  edited response metadata against the server contract in a disposable copy.
+
+This slice keeps the existing document pipeline. Choosing the schema source,
+retiring the runtime document route and replacing legacy consumers still belong
+to the wider D-184 migration.
