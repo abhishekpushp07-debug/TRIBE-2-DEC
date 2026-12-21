@@ -27,3 +27,29 @@
 - Lint (D-200): `make lint-tools` once per checkout (pinned tools into `node_modules` and `.venv-lint`; it does nothing while both locks' stamps match, and it replaces a linked `node_modules` with its own `npm ci`), then `make lint` before a commit.
 - Progress: `python3 scripts/progress.py status`. Every 3 hours and at a pause: `update --now --blocked --next` and commit; the owner gets only D-232's format (pockets, work done, satisfaction out of 2,000, spend).
 - Books by page: `pdftotext -f N -l M <pdf> -`. Book index: `docs/books/CROSSWALK.md` (phases, features and units by page; D-192).
+
+## Local work after D-233 · 21 December 2026 UTC
+
+Use the five lanes in `plan/queue.md`. The sections above are historical.
+The newer rulebook is GODS-PLAN.md v5. Read current branch tips and uncommitted
+edits before starting work. These are local checkpoints based on tribe at
+73ae061. No additional unit has passed its integration review. The accepted
+count is 27 of 3,738. The owner requests checks scoped to the pocket or phase
+being changed. Do not repeat unchanged suites or start duplicate long runs.
+
+| Unit | Local work | Next |
+|---|---|---|
+| P001 | p001-platform covers cgroup v2. p001-lint-1b has local hook changes. | Finish the existing lint evidence. Compare the old s4 bundle with D-219 before moving anything. |
+| P002 | p002-health validates readiness and proxy settings. API and migration code check separate roles and TLS. | Finish review and prepare the app spec. No deployment. |
+| P003 | p003-pg18 uses shared v18 tools and verifies data and isolation on a disposable restore. | Complete the S1 role and migration review. |
+| P006-1 | p006-android builds the native dark Home, Hindi and English, secure phone record and account-bound route checks. | Finish Kotlin lint integration, scoped query storage and late response handling. Phone timings, accessibility and Keystore remain unverified on a device. |
+| P007 A02 | p007-a02 contains the first feature spec and the Node 24 generator in `scripts/unit-new.ts` (D-200). | Implement sign-in after P002 and P003 S1. Keep SMS off. |
+
+The Android debug build used a local application ID. Its first launch has no
+live account, external destination or network dependency. Reproduce the build
+from `apps/android` on the Android branch with the SDK and JVM isolation above,
+JDK 21, and `./gradlew :app:assembleDebug :app:testDebugUnitTest`. The offline
+rerun with cached dependencies passed all eleven JVM cases. The launcher,
+resources, palette and build checks run under `node --test --test-reporter=spec
+apps/android/test/*.test.mjs` at the repo root. These checks do not replace a
+real device pass. See the unit evidence on the respective local branches.
