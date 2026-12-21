@@ -2,6 +2,8 @@ package dev.tribe.app.shell
 
 import java.util.UUID
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -17,6 +19,7 @@ internal enum class Landing(val id: String) {
 internal class SessionRoutes(
     files: QueryFiles? = null,
     draftFiles: DraftFiles? = null,
+    private val forgetLogin: suspend () -> Unit = {},
     private val nowMillis: () -> Long,
 ) {
     class Session(val accountId: String, val generation: Long, val personal: Boolean) {
@@ -37,6 +40,7 @@ internal class SessionRoutes(
 
     private val cleanup = Mutex()
     val drafts = DraftStore(draftFiles) { session }
+    val work = SessionWork { session }
     val queries = QueryCache(files, nowMillis) { session }
 
     private var generation = 0L
@@ -44,10 +48,24 @@ internal class SessionRoutes(
     private var queuedAt = 0L
     private var active: Request? = null
 
-    suspend fun signIn(accountId: String, personal: Boolean = false): Request? {
+    suspend fun signIn(
+        accountId: String,
+        personal: Boolean = false,
+        verify: suspend () -> String?,
+    ): Request? {
         require(accountId.isNotBlank())
         val expected = reset(keepLink = true)
         if (generation != expected) return null
+        var verified = false
+        try {
+            currentCoroutineContext().ensureActive()
+            val identity = verify()
+            currentCoroutineContext().ensureActive()
+            verified = generation == expected && identity == accountId
+            if (!verified) return null
+        } finally {
+            if (!verified && generation == expected) waiting = null
+        }
         val next = waiting
         val age = nowMillis() - queuedAt
         waiting = null
@@ -64,15 +82,26 @@ internal class SessionRoutes(
         val next = ++generation
         session = null
         active = null
+        work.revoke()
         if (!keepLink) waiting = null
-        val safe = withContext(NonCancellable) {
-            cleanup.withLock {
-                val cleared = drafts.clear()
-                queries.clear()
-                cleared
+        var safe = false
+        try {
+            withContext(NonCancellable) {
+                cleanup.withLock {
+                    try {
+                        forgetLogin()
+                    } finally {
+                        val cleared = drafts.clear()
+                        queries.clear()
+                        if (!cleared && generation == next) waiting = null
+                        safe = cleared
+                    }
+                }
             }
+        } catch (failure: Exception) {
+            if (generation == next) waiting = null
+            throw failure
         }
-        if (!safe && generation == next) waiting = null
         return next.takeIf { safe }
     }
 

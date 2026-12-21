@@ -47,3 +47,13 @@ request. All other taps yield Neutral, including one that arrives mid-switch.
 This is the local resolver only. No receiver, push SDK or public link is enabled.
 The combined JVM sweep uses a single seed and alternates the second account's
 phone mode. See evidence/P006-1/notifications for build and contract results.
+
+## Account changes
+
+Only the test source set supplies a fixture login. The production caller must
+revalidate the account. Use SessionWork.run for requests so that revocation
+cancels only their child scopes. Keep the last push token and temporary link in
+activation memory. Forget both on revocation. Drop the saved login on the IO
+dispatcher before switching, retaining the existing phone binding. Record
+persistent authentication only after revalidation in P007. Tests use fixture
+identities and a local phone record. No provider calls or deliveries run here.

@@ -28,5 +28,9 @@
   "P006 private landing IDs expose no URL, action or personal data",
   "P006 state kit covers all five states and keeps data on Ready only",
   "P006 the dark launch window matches the static sky"
+ ],
+ "apps/android/test/switch.test.mjs": [
+  "P006 the app drops the personal login off the UI thread without deleting the phone",
+  "P006 the identity verifier has no production default and precedes session activation"
  ]
 }

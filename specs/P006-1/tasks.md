@@ -17,3 +17,6 @@
 - [x] T015 [head] Install the store in `apps/android/app/src/main/kotlin/dev/tribe/app/TribeApplication.kt`.
 - [x] T016 [head] Handle notification taps in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt` with `apps/android/app/src/test/kotlin/dev/tribe/app/shell/NotificationTest.kt`.
 - [x] T017 [head] Extend the seeded sweep in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/QueryCacheTest.kt` and verify `apps/android/test/notifications.test.mjs`.
+- [x] T018 [head] Specify cancellation and delayed identity checks in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/SwitchTest.kt` and `apps/android/test/switch.test.mjs`.
+- [x] T019 [head] Guard account changes in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt` and in-flight work in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionWork.kt`.
+- [x] T020 [head] Clear the saved token from `apps/android/app/src/main/kotlin/dev/tribe/app/TribeApplication.kt` using `apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneRecord.kt`.

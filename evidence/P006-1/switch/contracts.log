@@ -1,0 +1,31 @@
+✔ P006-A.1B keeps one native client and one profile producer (19.332695ms)
+✔ P006-A.1B pins the wrapper, dependencies and metadata verification (8.476508ms)
+✔ P006-A.1B shrinks release builds without a debug signing key (3.959829ms)
+✔ P006 query records use evictable app storage and their own Keystore alias (15.042373ms)
+✔ P006 a switch invalidates the active account before clearing its disk data (21.762818ms)
+✔ P006 binds one session owner to the app across activity recreation (4.166769ms)
+✔ P006 draft storage has its own disposable AndroidKeyStore key and no backup (14.376897ms)
+✔ P006 the app invalidates the old account before clearing its drafts (11.810126ms)
+✔ P006 notification routing requires a delivery session and an eligibility check (60.712445ms)
+✔ P006 local launcher allows no backup, cleartext or external link (12.093531ms)
+✔ P006 every Home state and action has English and Hindi copy (4.590459ms)
+✔ P006 the dark launch window matches the static sky (4.672493ms)
+✔ P006 state kit covers all five states and keeps data on Ready only (1.964956ms)
+✔ P006 both text colours meet 4.5 to 1 over the brightest glass fill (2.302694ms)
+✔ P006 private landing IDs expose no URL, action or personal data (2.71475ms)
+✔ P006 launcher uses an adaptive orbit on the same dark background (1.370495ms)
+✔ P006 phone data uses AndroidKeyStore and app-private atomic storage (1.631277ms)
+✔ P006 first launch initializes the device off the UI thread and allows retry (0.829134ms)
+✔ P006 large type can extend the panel past a short viewport (0.900779ms)
+✔ P006 an obsolete language preference cannot crash Home (0.779921ms)
+✔ P006 the app drops the personal login off the UI thread without deleting the phone (14.118069ms)
+✔ P006 the identity verifier has no production default and precedes session activation (2.305749ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 408.223684
+{"suite_ok":true,"tests":22,"pass":22,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}

@@ -228,3 +228,7 @@ evidence/P006-1/drafts/
 apps/android/test/notifications.test.mjs
 evidence/redlogs/P006-A.1L.*
 evidence/P006-1/notifications/
+apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionWork.kt
+apps/android/test/switch.test.mjs
+evidence/redlogs/P006-A.1M.*
+evidence/P006-1/switch/

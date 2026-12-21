@@ -24,7 +24,7 @@ internal class PhoneRecord private constructor(
         return PhoneRecord(secret, numbers + number, Login(number, token))
     }
 
-    fun signOut(): PhoneRecord = PhoneRecord(secret, numbers, null)
+    fun signOut(): PhoneRecord = if (login == null) this else PhoneRecord(secret, numbers, null)
 
     fun unbind(number: String): PhoneRecord {
         if (number !in numbers) return this

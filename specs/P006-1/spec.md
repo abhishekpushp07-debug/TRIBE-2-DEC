@@ -79,3 +79,16 @@ R14. Extend JRN-1505 and Q-1501 to include draft lookup, pending uploads,
 a cached summary, a delayed callback and a notification in the same switch.
 Use both personal and shared second accounts. Physical device acceptance
 still needs the device harness. Push delivery and provider setup come later.
+
+## 1M · Sign-out and account changes
+
+- R15. Revoke the old session synchronously and cancel its running calls.
+  Forget the saved personal login on the IO dispatcher. Keep the phone's
+  binding. Clear the draft queue and query cache even on a credential error.
+- R16. Run one fresh identity check before exposing a new session. The result
+  must name the requested account and still belong to the same transition.
+  A failure, cancellation or newer transition must not install that account.
+  No fixture identity provider is included in production.
+- R17. Keep temporary reference data in the activation only. Drop it at
+  revocation. This shell never persists a signed link or push token.
+  P007 owns server revocation and the shared-phone lifecycle timer.
