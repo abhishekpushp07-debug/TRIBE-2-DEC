@@ -1,2 +1,5 @@
-# apps/web (deferred placeholder, D-126)
-The Next.js web app is deferred: the owner asked for Android first. Nothing here is built or installed.
+# apps/web
+
+The Next.js web app remains deferred (Android first, D-126). The only static
+output for the P002-A.Q template is `public/index.html`. Its contents can
+be public. Include no account data, API calls, sign-in links or credentials.

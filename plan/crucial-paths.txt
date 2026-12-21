@@ -151,6 +151,7 @@ specs/P001-A.LINT/defects/
 specs/P002/defects/health.json
 specs/P002/defects/database.json
 specs/P002/defects/migration.json
+specs/P002/defects/preview.json
 
 # Crucial evidence: red logs, mutation runs and test records
 evidence/redlogs/P001-A.GP.r*
@@ -189,6 +190,8 @@ evidence/redlogs/P001-A.LINT.*
 
 # App code and its tests
 apps/api/
+.do/app.yaml
+apps/web/public/
 apps/worker/
 apps/issuer/
 apps/shim/

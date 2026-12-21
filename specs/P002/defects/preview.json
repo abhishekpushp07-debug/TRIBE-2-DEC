@@ -1,0 +1,136 @@
+{
+ "id": "P002-A.Q.mut-preview",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "db/test/preview.test.mjs"
+ ],
+ "binds": [
+  "db/test/preview.test.mjs",
+  "apps/api/package.json",
+  "package-lock.json"
+ ],
+ "timeout_s": 20,
+ "defects": [
+  {
+   "id": "another-region",
+   "file": ".do/app.yaml",
+   "find": "region: blr",
+   "replace": "region: nyc",
+   "covers": "R13 Bangalore"
+  },
+  {
+   "id": "omit-vpc",
+   "file": ".do/app.yaml",
+   "find": "vpc:\n  id: REPLACE_VPC_UUID",
+   "replace": "vpc: {}",
+   "covers": "R13 VPC required"
+  },
+  {
+   "id": "dev-database",
+   "file": ".do/app.yaml",
+   "find": "production: true",
+   "replace": "production: false",
+   "covers": "R13 preexisting managed cluster"
+  },
+  {
+   "id": "auto-deploy",
+   "file": ".do/app.yaml",
+   "find": "branch: tribe\n      deploy_on_push: false\n    environment_slug: html",
+   "replace": "branch: tribe\n      deploy_on_push: true\n    environment_slug: html",
+   "covers": "R13 no automatic deployment"
+  },
+  {
+   "id": "strip-api-prefix",
+   "file": ".do/app.yaml",
+   "find": "preserve_path_prefix: true",
+   "replace": "preserve_path_prefix: false",
+   "covers": "R14 retain API prefix"
+  },
+  {
+   "id": "publish-web-root",
+   "file": ".do/app.yaml",
+   "find": "output_dir: public",
+   "replace": "output_dir: .",
+   "covers": "R14 exact static output"
+  },
+  {
+   "id": "publish-form",
+   "file": "apps/web/public/index.html",
+   "find": "<main>",
+   "replace": "<main><form></form>",
+   "covers": "R14 inert landing page"
+  },
+  {
+   "id": "test-build",
+   "file": ".do/app.yaml",
+   "find": "run_command: node apps/api/dist-prod/src/main.js",
+   "replace": "run_command: node apps/api/dist/src/main.js",
+   "covers": "R14 production entry point"
+  },
+  {
+   "id": "one-second-readiness",
+   "file": ".do/app.yaml",
+   "find": "timeout_seconds: 3",
+   "replace": "timeout_seconds: 1",
+   "covers": "R14 pool wait allowance"
+  },
+  {
+   "id": "restart-for-database",
+   "file": ".do/app.yaml",
+   "find": "liveness_health_check:\n      port: 8002",
+   "replace": "liveness_health_check:\n      http_path: /api/health",
+   "covers": "R14 TCP liveness"
+  },
+  {
+   "id": "post-deploy",
+   "file": ".do/app.yaml",
+   "find": "kind: PRE_DEPLOY",
+   "replace": "kind: POST_DEPLOY",
+   "covers": "R15 migration order"
+  },
+  {
+   "id": "test-schema",
+   "file": ".do/app.yaml",
+   "find": "node db/migrate.mjs up",
+   "replace": "node db/migrate.mjs up --with-test",
+   "covers": "R15 production migrations only"
+  },
+  {
+   "id": "privileged-api",
+   "file": ".do/app.yaml",
+   "find": "type: SECRET\n      - key: SMS_API_KEY",
+   "replace": "value: ${db.DATABASE_PRIVATE_URL}\n      - key: SMS_API_KEY",
+   "covers": "R15 privileged binding only on job"
+  },
+  {
+   "id": "public-database",
+   "file": ".do/app.yaml",
+   "find": "value: ${db.DATABASE_PRIVATE_URL}",
+   "replace": "value: ${db.DATABASE_URL}",
+   "covers": "R15 private database URL only"
+  },
+  {
+   "id": "build-secret",
+   "file": ".do/app.yaml",
+   "find": "- key: DATABASE_URL\n        scope: RUN_TIME\n        type: SECRET",
+   "replace": "- key: DATABASE_URL\n        scope: RUN_AND_BUILD_TIME\n        type: SECRET",
+   "covers": "R15 no build access"
+  },
+  {
+   "id": "global-secret",
+   "file": ".do/app.yaml",
+   "find": "region: blr",
+   "replace": "region: blr\nenvs:\n  - key: DATABASE_URL\n    value: ${db.DATABASE_PRIVATE_URL}",
+   "covers": "R15 no shared credentials"
+  },
+  {
+   "id": "include-probes",
+   "file": "apps/api/package.json",
+   "find": "tsc -p tsconfig.prod.json",
+   "replace": "tsc -p tsconfig.json",
+   "covers": "R14 compile only the production configuration"
+  }
+ ]
+}

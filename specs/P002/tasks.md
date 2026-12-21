@@ -12,3 +12,6 @@
 - [x] T010 [head] Record migration failures in `db/test/binding.test.mjs` with `db/test/postgres-probe.ts`.
 - [x] T011 [head] Share `apps/api/src/postgres/api.ts` and `apps/api/src/postgres/package.json` across `apps/api/src/db.ts` and `db/migrate.mjs`.
 - [x] T012 [head] Exercise `specs/P002/defects/database.json` and `specs/P002/defects/migration.json` and verify migration on disposable PostgreSQL.
+- [x] T013 [head] Cover R13–R15 in `db/test/preview.test.mjs` before adding any deployment configuration.
+- [x] T014 [head] Wire `.do/app.yaml`, `apps/web/public/index.html`, `apps/api/package.json` and `package-lock.json` for the offline preview check.
+- [x] T015 [head] Build only the preview API and exercise `specs/P002/defects/preview.json`.

@@ -1,0 +1,48 @@
+P002-A.Q · DigitalOcean public documentation read 2026-12-21 UTC
+Paraphrases of the reference. No account or API operations.
+
+1. https://docs.digitalocean.com/products/app-platform/reference/app-spec/
+The vpc.id field takes a UUID. Each database object has a single db_user
+and db_name. A production database requires cluster_name. The environment
+scope RUN_TIME is distinct from build time. A SECRET value is encrypted
+on submission. A later submission should preserve the encrypted value.
+The reference does not establish that the same cluster can be bound twice
+as different users or that an unset SECRET will pass submission.
+See also P001-A.V/sources.txt lines 32–48 for ingress, TCP and PRE_DEPLOY.
+
+2. https://docs.digitalocean.com/products/app-platform/how-to/use-environment-variables/
+The database component exposes DATABASE_PRIVATE_URL in the same VPC.
+DATABASE_URL defaults to public. CA_CERT provides the managed database CA.
+HOSTNAME is called a fully qualified hostname. The listed bindings give
+no separate PRIVATE_HOSTNAME or documented way to remove credentials from
+DATABASE_PRIVATE_URL before injecting it. The API cannot take that binding
+from the migration component without also receiving privileged credentials.
+
+3. https://docs.digitalocean.com/products/app-platform/how-to/enable-vpc/
+The region table maps blr to blr1. For a database restricting trusted sources,
+first add the app's VPC egress private IP. It appears on Apps > Networking >
+Private Network as Private IP. Egress addresses are available after app creation.
+
+4. https://docs.digitalocean.com/products/app-platform/how-to/manage-databases/
+A database can be attached after app creation. Attaching an existing cluster
+with trusted sources enabled automatically adds the app as a trusted source.
+This does not establish the ordering for an initial PRE_DEPLOY job.
+
+5. https://docs.digitalocean.com/products/app-platform/reference/buildpacks/nodejs/
+The Node buildpack reads the engines field, supports Node 24, uses npm ci
+for a lockfile and installs devDependencies by default for the build before
+pruning them. Buildpack execution has not been verified on the provider.
+
+6. https://docs.digitalocean.com/products/app-platform/how-to/manage-static-sites/
+The output directory is relative to the build context. Limit it to public.
+
+7. https://docs.digitalocean.com/products/app-platform/details/pricing/
+The shared 512 MiB plan lists $5 per month. No separate Bangalore price
+was given. The free tier explicitly discusses apps with static sites only.
+A free mixed-app site or an exact incremental price cannot be inferred.
+The proposal endpoint can estimate an app's monthly cost. No quote sought.
+
+8. https://docs.digitalocean.com/products/databases/postgresql/how-to/secure/
+The guidance covers trusted sources and TLS server verification. We found
+no guarantee of a particular private hostname in the server certificate.
+Keep host verification on. Live refusal and identity checks belong to A.Y.

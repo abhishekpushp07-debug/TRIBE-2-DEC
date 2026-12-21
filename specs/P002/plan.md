@@ -37,3 +37,52 @@ existing C runner tests on disposable PostgreSQL databases for the real path.
 The migration job must include the source parser and its leaf package manifest.
 Use Node 24.22.3 for the direct import. Keep both files in any later image or
 source filter, including the test that starts the CLI before compiling the API.
+
+### A.Q · Preview file
+
+Use the existing Node workspaces and the production tsconfig. Add a short
+build command for the API and its dependencies. The job uses the existing
+standalone CLI. Read the template as YAML in a local regression test and
+check the component boundaries without credentials, network or deployment.
+
+#### Before any live preview
+
+References 1–8 in `evidence/P002-A.Q/preview-sources.txt` record what the
+provider documents. The checked-in template is deliberately incomplete.
+It does not provide access control for a public web service. No one should
+put real user data here or publish this template as an invitation-only app.
+
+1. OA-08 and OA-09 remain owner actions. Confirm pricing for the mixed app
+   and Bangalore region. Only after authorization, prepare the managed
+   PostgreSQL 18 cluster in BLR1 and its two restricted logins according
+   to D-190. Keep trusted sources restricted. Work on a private copy and
+   replace the VPC UUID, cluster and database placeholders there.
+2. **Owner only.** Select the same database's private connection details
+   for app_user. Put its full private URL in the API component's encrypted
+   runtime DATABASE_URL. This is a manual extension to D-229's password
+   fallback. The documented private URL for the single db binding contains
+   owner_migrator's password, and the reference does not promise a private
+   host-only binding or two users on one cluster. Only the job may use
+   that binding. Recheck the host, role and database whenever rotating.
+   Never put these details in the repo, shell history, evidence or chat.
+3. For the future owner sheet, stage the app in the same VPC without
+   attaching the database or starting the API or migration job. Verify
+   this creation order with the provider before proceeding. From Networking,
+   add the app's private egress IP to the database's trusted sources first.
+   Then attach the database and verify the app is also trusted. If staging
+   is unavailable, keep the app offline until this order is resolved.
+4. OA-09 supplies SMS_API_KEY and AUTH_PEPPER. OA-10 supplies the review
+   pair together later. Defer other supplier slots until their adapters
+   name the keys. Confirm the encrypted settings and remove unused empty
+   slots from the private submission. Validate the rendered spec and
+   access restrictions before enabling any externally reachable service.
+   This file does not implement P007 authentication.
+5. The live A.Y checks still include the verified private hostname, network
+   and database roles, ingress priority, readiness, measured hop count,
+   job ordering, failure and rollback. Never bypass certificate checks.
+   Keep the existing shim and rollback scripts until A.Y passes.
+
+Local check after installing the locked dependencies with Node 24.22.3:
+`npm run build:preview --workspace @tribe/api`, then `node --test db/test/preview.test.mjs`.
+This verifies the local contract. Provider validation and independent
+review are pending.

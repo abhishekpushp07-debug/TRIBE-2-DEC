@@ -1,0 +1,99 @@
+# Offline template only. See specs/P002/plan.md before preparing a private copy.
+# OA-08 and OA-09 are prerequisites. Never commit account IDs or secret values.
+name: tribe-preview
+region: blr
+vpc:
+  id: REPLACE_VPC_UUID
+databases:
+  - name: db
+    engine: PG
+    version: "18"
+    production: true
+    cluster_name: REPLACE_CLUSTER_NAME
+    db_name: REPLACE_DATABASE_NAME
+    db_user: owner_migrator
+
+services:
+  - name: api
+    github:
+      repo: abhishekpushp07-debug/TRIBE-2-DEC
+      branch: tribe
+      deploy_on_push: false
+    environment_slug: node-js
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    build_command: npm run build:preview --workspace @tribe/api
+    run_command: node apps/api/dist-prod/src/main.js
+    http_port: 8002
+    health_check:
+      http_path: /api/health
+      timeout_seconds: 3
+    liveness_health_check:
+      port: 8002
+    envs:
+      - key: HOST
+        scope: RUN_TIME
+        value: "0.0.0.0"
+      - key: CA_CERT
+        scope: RUN_TIME
+        value: ${db.CA_CERT}
+      # Owner supplies app_user's private URL. The database binding is privileged.
+      - key: DATABASE_URL
+        scope: RUN_TIME
+        type: SECRET
+      - key: SMS_API_KEY
+        scope: RUN_TIME
+        type: SECRET
+      - key: AUTH_PEPPER
+        scope: RUN_TIME
+        type: SECRET
+      - key: REVIEW_PHONE
+        scope: RUN_TIME
+        type: SECRET
+      - key: REVIEW_CODE
+        scope: RUN_TIME
+        type: SECRET
+
+jobs:
+  - name: migrate
+    github:
+      repo: abhishekpushp07-debug/TRIBE-2-DEC
+      branch: tribe
+      deploy_on_push: false
+    environment_slug: node-js
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    kind: PRE_DEPLOY
+    build_command: node --check db/migrate.mjs
+    run_command: node db/migrate.mjs up
+    envs:
+      - key: DATABASE_URL
+        scope: RUN_TIME
+        value: ${db.DATABASE_PRIVATE_URL}
+      - key: CA_CERT
+        scope: RUN_TIME
+        value: ${db.CA_CERT}
+
+static_sites:
+  - name: website
+    github:
+      repo: abhishekpushp07-debug/TRIBE-2-DEC
+      branch: tribe
+      deploy_on_push: false
+    environment_slug: html
+    source_dir: apps/web
+    output_dir: public
+
+ingress:
+  rules:
+    - match:
+        path:
+          prefix: /api
+      component:
+        name: api
+        preserve_path_prefix: true
+    - match:
+        path:
+          prefix: /
+      component:
+        name: website

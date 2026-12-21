@@ -1,0 +1,29 @@
+P002-A.Q local preview. No deployment, account access or database connection.
+$ node --version
+v24.22.3
+$ node --test --test-reporter=spec db/test/preview.test.mjs
+✔ Q preview requires a private managed database and explicit deployment (98.09563ms)
+✔ Q preview preserves the API path and limits static output to the landing page (17.304971ms)
+✔ Q preview runs the production API with separate readiness and liveness (4.89334ms)
+✔ Q preview keeps migration credentials exclusive to the pre-deploy job (11.057907ms)
+✔ Q preview builds the API workspace with its production configuration (5.929704ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 405.59483
+$ npm run build:preview --workspace @tribe/api
+
+> @tribe/api@0.0.0 build:preview
+> tsc -b ../../packages/validators ../../packages/policy && tsc -p tsconfig.prod.json
+
+$ test -f apps/api/dist-prod/src/main.js && test ! -e apps/api/dist-prod/src/testing && test ! -e apps/api/dist-prod/test
+$ node --check db/migrate.mjs
+$ env -i node apps/api/dist-prod/src/main.js (expected exit 78, empty environment)
+{"msg":"config_missing","keys":["DATABASE_URL"],"note":"refusing to start; values are never printed"}
+exit 78
+$ node scripts/mutate.mjs specs/P002/defects/preview.json (summary from saved evidence)
+{"planted":17,"caught":17,"survived":[]}

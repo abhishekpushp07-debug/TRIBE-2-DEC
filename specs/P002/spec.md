@@ -93,3 +93,26 @@ Live DigitalOcean checks belong to A.Y.
 - Q migration verifies the session role before taking the lock
 - Q migration conceals driver connection errors
 - Q migration keeps failed role checks and disconnect details private
+
+## A.Q · App Platform preview file (D-190, D-229, P001-A.V R2–R4, R7–R8)
+
+- R13. The unfilled template describes one API, one pre-deploy job, one
+  static site and a managed PostgreSQL 18 cluster in Bangalore's VPC. Build
+  from tribe only, never automatically on push. Keep account identifiers
+  unset. The VPC UUID is required and the template cannot be applied as is.
+- R14. Preserve /api at ingress. Serve only a public placeholder from the
+  static component. Build the production API without the probe, listen on
+  the injected port and check /api/health with more than one second for
+  readiness. Keep liveness on TCP and leave proxy trust at its default.
+- R15. Only the migration job receives the private owner_migrator binding,
+  only at runtime. Run up with no test migrations. The API has an empty
+  encrypted DATABASE_URL slot for app_user's private connection details.
+  Both processes use the cluster CA. No global or build secrets.
+
+### Tests for A.Q in db/test/preview.test.mjs
+
+- Q preview requires a private managed database and explicit deployment
+- Q preview preserves the API path and limits static output to the landing page
+- Q preview runs the production API with separate readiness and liveness
+- Q preview keeps migration credentials exclusive to the pre-deploy job
+- Q preview builds the API workspace with its production configuration
