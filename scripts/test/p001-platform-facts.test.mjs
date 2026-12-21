@@ -108,19 +108,66 @@ test("R6 curl reads no config file, and HOME, CURL_HOME and TMPDIR stay as they 
   assert.ok(isDeepStrictEqual(snapshot({ ...dirs, out }), [[".curlrc"], [".curlrc"], [], []]), "a file was created");
 });
 
+/** Derive expected mount and limit lines independently of the reporter.
+ * @param {string} cgroup
+ */
+function liveLimits(cgroup) {
+  const limits = [];
+  for (const row of cgroup.trimEnd().split("\n")) {
+    const [, controller, path] = row.match(/^\d+:([^:]*):(.*)$/) ?? [];
+    assert.ok(controller !== undefined && path !== undefined, "invalid cgroup entry");
+    const mount = join("/sys/fs/cgroup", controller);
+    const files = controller ? ["memory.limit_in_bytes", "cpu.cfs_quota_us", "cpu.cfs_period_us"] : ["memory.max", "cpu.max"];
+    for (const file of files) {
+      let dir = join(mount, path);
+      if (!existsSync(join(dir, file))) continue;
+      const values = [];
+      while (dir === mount || dir.startsWith(mount + "/")) {
+        const entry = join(dir, file);
+        values.push(existsSync(entry) ? readFileSync(entry, "utf8").trim() : "-");
+        dir = dirname(dir);
+      }
+      limits.push(`${controller}/${file}: ${values.join(" ")}`);
+    }
+  }
+  return limits;
+}
+
+// Feed the real script a nested hierarchy without changing the host's cgroup.
+function checkNestedLimits() {
+  const root = folder();
+  const leaf = "fixture-leaf";
+  const hierarchy = join(root, "hierarchy");
+  writeFileSync(hierarchy, `2:memory:/${leaf}\n1:cpu:/${leaf}\n0::/\n`);
+  for (const controller of ["memory", "cpu"]) mkdirSync(join(root, controller, leaf), { recursive: true });
+  writeFileSync(join(root, "memory", leaf, "memory.limit_in_bytes"), "1024");
+  writeFileSync(join(root, "memory", "memory.limit_in_bytes"), "2048");
+  writeFileSync(join(root, "cpu", leaf, "cpu.cfs_quota_us"), "40000");
+  writeFileSync(join(root, "cpu", leaf, "cpu.cfs_period_us"), "100000");
+  writeFileSync(join(root, "memory.max"), "max");
+  writeFileSync(join(root, "cpu.max"), "max 100000");
+  const script = readFileSync(join(import.meta.dirname, "../p001/platform-facts.sh"), "utf8")
+    .replaceAll("/sys/fs/cgroup", root).replaceAll("/proc/self/cgroup", hierarchy);
+  const r = spawnSync("bash", ["-s", "--", "--no-network"], { input: script, encoding: "utf8", timeout: 120_000 });
+  assert.ok(r.status === 0 && !r.stdout.includes(leaf), "the fixture failed or exposed a cgroup path");
+  const expected = ["memory/memory.limit_in_bytes: 1024 2048", "cpu/cpu.cfs_quota_us: 40000 -",
+    "cpu/cpu.cfs_period_us: 100000 -", "/memory.max: max", "/cpu.max: max 100000"];
+  assert.ok(isDeepStrictEqual(r.stdout.split("\n").filter((l) => /^[\w,=]*\/[\w.]+: /.test(l)), expected),
+    "the reporter must retain each limit in order, even with a missing parent file");
+}
+
 test("R7 the cgroup mounts and each v1 limit file from this process's own cgroup up to its mount point are printed, and no cgroup path or UUID appears", () => {
   const r = run(["--no-network"]);
   const cgroup = readFileSync("/proc/self/cgroup", "utf8");
-  /** @type {[string, string][]} */
-  const files = [["memory", "memory.limit_in_bytes"], ["cpu", "cpu.cfs_quota_us"], ["cpu", "cpu.cfs_period_us"]];
-  const limits = files.map(([c, f]) => {
-    const mount = join("/sys/fs/cgroup", c), values = [];
-    let d = join(mount, cgroup.match(new RegExp(`^\\d+:${c}:(.*)$`, "m"))?.[1] ?? "");
-    for (; d.startsWith(mount); d = dirname(d)) values.push(readFileSync(join(d, f), "utf8").trim());
-    return `${c}/${f}: ${values.join(" ")}`;
-  });
-  assert.ok(r.lines.includes("/sys/fs/cgroup/memory cgroup") && r.lines.some((l) => l.endsWith(" cgroup2")) === / - cgroup2 /.test(readFileSync("/proc/self/mountinfo", "utf8")), "a cgroup mount is not printed with its type");
-  assert.ok(isDeepStrictEqual(r.lines.filter((l) => /^[\w,=]*\/[\w.]+: /.test(l)), limits), "a v1 limit is not printed from the process's own cgroup up to the mount, or a file that cannot be read is printed");
+  const mounts = readFileSync("/proc/self/mountinfo", "utf8").split("\n")
+    .filter((line) => / - cgroup2? /.test(line))
+    .map((line) => line.split(" ")[4] + " " + line.split(" - ")[1]?.split(" ")[0]);
+  const limits = liveLimits(cgroup);
+  assert.ok(mounts.length > 0 && isDeepStrictEqual(r.lines.filter((l) => / cgroup2?$/.test(l)), mounts),
+    "a cgroup mount is not printed with its type");
+  assert.ok(limits.length > 0 && isDeepStrictEqual(r.lines.filter((l) => /^[\w,=]*\/[\w.]+: /.test(l)), limits),
+    "a live cgroup limit is missing, out of order or unexpected");
+  checkNestedLimits();
   // Path parts of 8 or more characters: identifiers are long, and a short part such as "user" can appear for other reasons.
   const parts = cgroup.split("\n").flatMap((l) => l.split(":").slice(2).join(":").split("/")).filter((s) => s.length >= 8);
   assert.ok(!parts.some((s) => r.out.includes(s)), "a cgroup path is printed");

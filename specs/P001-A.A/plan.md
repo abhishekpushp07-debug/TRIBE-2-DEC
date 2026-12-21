@@ -31,3 +31,8 @@ Deleted in version 4 (D-170), each brought back by `git show <commit>:<path>`: `
 - `timeout -s KILL` runs each command in its own process group and kills the group: a tool that ignores SIGTERM, or leaves a child holding standard output, cannot hang the run (R9). The network deadline is one variable, printed in the section header and given to `show`, so the printed number is the one applied (R10); R10's test reads every deadline through a fake `timeout` that hands over to `/usr/bin/timeout`.
 - Cgroups (R7): the limits are read from the process's own cgroup up to the mount point. On this machine the memory limit is set three levels below the mount point, whose file says "no limit"; reading the mount point alone would report no memory limit. The path is used to open the folder and never printed. A file that cannot be read in the own cgroup is left out, with no fallback to the mount point: that happens when the mount does not contain the process's cgroup (a mount root other than `/`, or a path that starts with `/..`, cgroup_namespaces(7)), and nothing produces it here (D15).
 - npm, yarn and pnpm: `node -p` prints the name and version of the `package.json` two folders above the resolved command (R5), with no check; they are never run.
+
+## T087 · Portability check
+The new Cloud checkout uses cgroup v2. Recheck the existing R7 test against the actual
+mounts and controller values, then exercise the reporter on a synthetic nested tree.
+Keep both path privacy assertions and the prior R7 test name for comparison.
