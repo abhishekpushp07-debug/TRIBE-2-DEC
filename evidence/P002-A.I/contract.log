@@ -1,0 +1,14 @@
+✔ contract check: clean prints [] and exits 0 (827.898379ms)
+✔ contract check: a planted operation in openapi.json is named and fails (384.628259ms)
+✔ contract check: a hand-edited client fails (345.33233ms)
+✔ P002-A.I the committed Kotlin client is reproducible and public only (872.949323ms)
+✔ P002-A.I edited and missing Kotlin files are named in the drift report (726.811419ms)
+✔ P002-A.I generated response cases follow the contract and reject unsupported input (67.793137ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1865.285183

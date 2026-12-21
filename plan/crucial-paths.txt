@@ -215,3 +215,6 @@ docs/events/
 docs/storage/
 docs/approvals/
 docs/evidence/
+scripts/contracts/kotlin.ts
+evidence/redlogs/P002-A.I.*
+evidence/P002-A.I/

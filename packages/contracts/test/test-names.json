@@ -1,0 +1,7 @@
+{
+ "packages/contracts/test/kotlin.test.mjs": [
+  "P002-A.I edited and missing Kotlin files are named in the drift report",
+  "P002-A.I generated response cases follow the contract and reject unsupported input",
+  "P002-A.I the committed Kotlin client is reproducible and public only"
+ ]
+}

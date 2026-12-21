@@ -86,3 +86,11 @@ Local check after installing the locked dependencies with Node 24.22.3:
 `npm run build:preview --workspace @tribe/api`, then `node --test db/test/preview.test.mjs`.
 This verifies the local contract. Provider validation and independent
 review are pending.
+
+### A.I · Kotlin readiness client
+
+Read the committed operation irrespective of the later D1 schema-source choice.
+Generate the selected public GET with its declared status codes and required
+fields. Keep a transport boundary for the app's sole HTTP stack. Exercise
+generation and drift in the contract tests, then run a Kotlin smoke program
+on synthetic replies with the pinned compiler. No app source changes.

@@ -116,3 +116,18 @@ Live DigitalOcean checks belong to A.Y.
 - Q preview runs the production API with separate readiness and liveness
 - Q preview keeps migration credentials exclusive to the pre-deploy job
 - Q preview builds the API workspace with its production configuration
+
+## A.I · First Kotlin operation (D-180, D-184, REQ-1102, 1103, 1108 and 1109)
+
+- R16. Generate a suspend getHealth operation from the public GET operation
+  in packages/contracts/openapi.json. Do not expose the legacy auth, probe or
+  contract endpoints. Refuse incompatible schemas and private operations.
+- R17. Accept readiness only on 200 with both booleans true. A declared error
+  needs problem+json, the required Problem members and matching HTTP status.
+  Return an invalid result for malformed data. Never include a response in logs.
+- R18. Contract generation writes the Kotlin artifact beside the existing TS
+  output. The current check names missing or edited Kotlin output and fails.
+  Matching output prints an empty drift list. Check the generated diff too.
+
+The F schema-source decision and G error inventory remain open. This slice
+has no provider dependency. P006-A.1O supplies one OkHttp transport.

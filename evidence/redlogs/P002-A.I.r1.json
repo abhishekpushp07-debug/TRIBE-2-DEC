@@ -1,0 +1,39 @@
+{
+ "pocket": "P002-A.I.r1",
+ "recorded_at": "2026-12-21T23:12:25.228Z",
+ "head": "9fc2b8b028fcd3538b7915ffe5b5df56798bdd24",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M plan/crucial-paths.txt",
+  " M specs/P001-A.CRUCIAL/CARD.md",
+  " M specs/P002/plan.md",
+  " M specs/P002/spec.md",
+  " M specs/P002/tasks.md",
+  "?? packages/contracts/test/"
+ ],
+ "command": "node --test --test-reporter=spec packages/contracts/test/kotlin.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/contracts/kotlin.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/contracts/src/kotlin/HealthClient.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/contracts/scripts/gen.mjs",
+   "at_base": "6dc636d66b2959f38eea3b94a344b504d1061419",
+   "at_record": "6dc636d66b2959f38eea3b94a344b504d1061419"
+  },
+  {
+   "path": "packages/contracts/scripts/check.mjs",
+   "at_base": "e76e619b9055394033d14d2cb80b0e7b74ce2fac",
+   "at_record": "e76e619b9055394033d14d2cb80b0e7b74ce2fac"
+  }
+ ],
+ "log": "P002-A.I.r1.log"
+}

@@ -15,3 +15,6 @@
 - [x] T013 [head] Cover R13–R15 in `db/test/preview.test.mjs` before adding any deployment configuration.
 - [x] T014 [head] Wire `.do/app.yaml`, `apps/web/public/index.html`, `apps/api/package.json` and `package-lock.json` for the offline preview check.
 - [x] T015 [head] Build only the preview API and exercise `specs/P002/defects/preview.json`.
+- [x] T016 [head] Check Kotlin generation and drift in `packages/contracts/test/kotlin.test.mjs` and replies in `packages/contracts/test/HealthClientTest.kt`.
+- [x] T017 [head] Generate `packages/contracts/src/kotlin/HealthClient.kt` via `scripts/contracts/kotlin.ts` and `packages/contracts/scripts/gen.mjs`.
+- [x] T018 [head] Integrate the drift guard in `packages/contracts/scripts/check.mjs` and store the local evidence under `evidence/P002-A.I/`.
