@@ -49,3 +49,4 @@
 - [x] T047 [head] Disable legacy full backup explicitly in `apps/android/app/src/main/AndroidManifest.xml` for Android 8 through 11.
 - [x] T048 [head] Check the line height of all Home text styles in `apps/android/test/shell.test.mjs`.
 - [x] T049 [head-band] Set accessible line heights in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt`.
+- [x] T050 [overview] Record the initial 1X English and Hindi Home goldens in `apps/android/app/src/test/screenshots/home/`, `reports/P006-1.md`, `evidence/P006-1/header/home.log` and `PREVIEW.md`. Retain T006 and the additional screen states for device work.

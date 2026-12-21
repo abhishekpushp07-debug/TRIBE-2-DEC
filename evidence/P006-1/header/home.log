@@ -1,0 +1,7 @@
+dev.tribe.app.shell.HomeRender.compactHindi passed
+dev.tribe.app.shell.HomeRender.largeEnglish passed
+dev.tribe.app.shell.HomeRender.compactEnglish passed
+dev.tribe.app.shell.HomeRender.compactHindiDouble passed
+dev.tribe.app.shell.HomeRender.compactEnglishDouble passed
+dev.tribe.app.shell.HomeRender.largeHindi passed
+6 passed without skips, failures or errors

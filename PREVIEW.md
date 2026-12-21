@@ -1,9 +1,24 @@
-# Preview
+# Tribe Android preview
 
-## Newest screens
+Ab Home par Hindi aur English bina download ke badal sakte hain.
+Bade font par heading aur button ko alag jagah milti hai. Phone ki
+local files backup aur transfer se bahar rakhi gayi hain.
 
-none yet
+## Home
 
-## Newest demo build
+| Screen | हिन्दी | English |
+|---|---|---|
+| Small | [देखें](apps/android/app/src/test/screenshots/home/hi-small.png) | [View](apps/android/app/src/test/screenshots/home/en-small.png) |
+| Large | [देखें](apps/android/app/src/test/screenshots/home/hi-large.png) | [View](apps/android/app/src/test/screenshots/home/en-large.png) |
+| Small at 200% | [देखें](apps/android/app/src/test/screenshots/home/hi-small-200.png) | [View](apps/android/app/src/test/screenshots/home/en-small-200.png) |
 
-none yet
+[Capture details](reports/P006-1.md)
+
+## Local debug build
+
+APK ka naam `Tribe-P006-debug.apk` hai. Yeh offline Home kholta hai.
+Public download abhi publish nahi hua hai.
+
+1. Chat se APK ko apne Android test phone par download karein.
+2. File kholein aur zaroorat ho to isi file manager ko install ki permission dein.
+3. Install karke Tribe kholein. Permission di thi to kaam ke baad hata dein.
