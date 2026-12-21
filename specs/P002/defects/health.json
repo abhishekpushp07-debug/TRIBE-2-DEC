@@ -1,0 +1,106 @@
+{
+ "id": "P002-A.E.mut-health",
+ "test": [
+  "bash",
+  "-c",
+  "node_modules/.bin/tsc -b apps/api && node --test --test-reporter=spec scripts/test/p002-health.test.mjs"
+ ],
+ "binds": [
+  "scripts/test/p002-health.test.mjs",
+  "apps/api/src/problem.ts"
+ ],
+ "timeout_s": 40,
+ "defects": [
+  {
+   "id": "wrong-query",
+   "file": "apps/api/src/health.controller.ts",
+   "find": "select 1 as one",
+   "replace": "select 2 as one",
+   "covers": "R1 issue the exact sentinel query"
+  },
+  {
+   "id": "skip-database",
+   "file": "apps/api/src/health.controller.ts",
+   "find": "if (await databaseReady())",
+   "replace": "if (true)",
+   "covers": "R1 query once per request"
+  },
+  {
+   "id": "reject-healthy",
+   "file": "apps/api/src/health.controller.ts",
+   "find": "rows.length === 1",
+   "replace": "rows.length === 0",
+   "covers": "R1 accept the normal response"
+  },
+  {
+   "id": "wrong-status",
+   "file": "apps/api/src/health.controller.ts",
+   "find": "res.json({ ok:",
+   "replace": "res.status(201).json({ ok:",
+   "covers": "R1 readiness success is 200"
+  },
+  {
+   "id": "false-success-db",
+   "file": "apps/api/src/health.controller.ts",
+   "find": "db: true",
+   "replace": "db: false",
+   "covers": "R1 report both flags as true"
+  },
+  {
+   "id": "missing-row",
+   "file": "apps/api/src/health.controller.ts",
+   "find": "rows.length === 1 && rows[0]?.one === 1",
+   "replace": "rows.length === 0 || rows[0]?.one === 1",
+   "covers": "R2 reject an empty result"
+  },
+  {
+   "id": "wrong-number",
+   "file": "apps/api/src/health.controller.ts",
+   "find": "rows[0]?.one === 1",
+   "replace": "typeof rows[0]?.one === \"number\"",
+   "covers": "R2 reject a different number"
+  },
+  {
+   "id": "coerce-string",
+   "file": "apps/api/src/health.controller.ts",
+   "find": "rows[0]?.one === 1",
+   "replace": "Number(rows[0]?.one) === 1",
+   "covers": "R2 do not coerce the sentinel"
+  },
+  {
+   "id": "extra-rows",
+   "file": "apps/api/src/health.controller.ts",
+   "find": "rows.length === 1 && ",
+   "replace": "",
+   "covers": "R2 require exactly one row"
+  },
+  {
+   "id": "silence-failure",
+   "file": "apps/api/src/health.controller.ts",
+   "find": "return false;",
+   "replace": "return true;",
+   "covers": "R3 query failure after a healthy probe"
+  },
+  {
+   "id": "wrong-problem",
+   "file": "apps/api/src/health.controller.ts",
+   "find": "\"DB_UNAVAILABLE\"",
+   "replace": "\"SHUTTING_DOWN\"",
+   "covers": "R2 preserve the problem code, type and title"
+  },
+  {
+   "id": "retry-delay",
+   "file": "apps/api/src/health.controller.ts",
+   "find": "\"retry-after\": \"5\"",
+   "replace": "\"retry-after\": \"1\"",
+   "covers": "R2 retain the five second delay"
+  },
+  {
+   "id": "leak-details",
+   "file": "apps/api/src/health.controller.ts",
+   "find": "\"DB_UNAVAILABLE\", {},",
+   "replace": "\"DB_UNAVAILABLE\", { detail: \"driver\" },",
+   "covers": "R2 do not add driver details"
+  }
+ ]
+}

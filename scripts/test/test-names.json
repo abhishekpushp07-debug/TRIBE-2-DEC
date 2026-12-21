@@ -409,6 +409,13 @@
   "R9 record: no hook, replaced object or fsmonitor command of the repository changes what runs",
   "R9 the caller's GIT_ variables reach no git call: another repository's GIT_DIR changes no verdict, and GIT_INDEX_FILE no index"
  ],
+ "scripts/test/p002-health.test.mjs": [
+  "readiness checks PostgreSQL on every request and recovers after a query error",
+  "readiness refuses a string value",
+  "readiness refuses a wrong value",
+  "readiness refuses an empty result",
+  "readiness refuses extra rows"
+ ],
  "scripts/test/p007-contract.test.mjs": [
   "D the A02 endpoints are in the contract with their operation ids, Idempotency-Key, bearer auth and exact refusal codes"
  ],

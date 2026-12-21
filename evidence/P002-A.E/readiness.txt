@@ -1,0 +1,15 @@
+$ node_modules/.bin/tsc -b apps/api && node --test --test-reporter=spec scripts/test/p002-health.test.mjs
+✔ readiness checks PostgreSQL on every request and recovers after a query error (360.493451ms)
+✔ readiness refuses an empty result (12.442398ms)
+✔ readiness refuses a wrong value (15.166837ms)
+✔ readiness refuses a string value (8.577199ms)
+✔ readiness refuses extra rows (5.33342ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1609.454089
+exit 0

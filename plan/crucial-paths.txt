@@ -125,6 +125,7 @@ scripts/test/budget.test.mjs
 scripts/test/cost-report.test.mjs
 scripts/test/crucial.test.mjs
 scripts/test/p001-verify-steps.test.mjs
+scripts/test/p002-health.test.mjs
 scripts/test/p007-contract.test.mjs
 scripts/test/p007-issuer.test.mjs
 scripts/test/p001-android-sdk.test.mjs
@@ -147,6 +148,7 @@ specs/P001-A.B/defects/
 specs/P001-A.CRUCIAL/defects/
 specs/P001-A.E/defects/
 specs/P001-A.LINT/defects/
+specs/P002/defects/health.json
 
 # Crucial evidence: red logs, mutation runs and test records
 evidence/redlogs/P001-A.GP.r*
@@ -175,6 +177,9 @@ evidence/P001-A.COST/
 evidence/P001-A.I/
 evidence/P001-A.E/
 evidence/P001-A.LINT/
+evidence/redlogs/P002-A.E.*
+evidence/P002-A.E.mut-*/
+evidence/P002-A.E/
 evidence/redlogs/P001-A.LINT.*
 
 # App code and its tests
