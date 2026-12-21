@@ -1,0 +1,118 @@
+✖ R5a invalid records never pass or leak details — parent (183.579652ms)
+✖ R5a invalid records never pass or leak details — directory (149.17482ms)
+✖ R5a invalid records never pass or leak details — invalidName (153.6647ms)
+✖ R5a comparing a report directory with itself is invalid (217.891619ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 802.4653
+
+✖ failing tests:
+
+test at scripts/test/s4/compare-layers.test.mjs:86:3
+✖ R5a invalid records never pass or leak details — parent (183.579652ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   code: 1,
+  +   stderr: '',
+  +   stdout: '{"before":10,"after":10,"inherited":[["harness","layer.test.mjs","test",["old"]],["api-unit","layer.test.mjs","test",["old"]],["mobile-unit","layer.test.mjs","test",["old"]],["worker","layer.test.mjs","test",["old"]],["api-integration","layer.test.mjs","test",["old"]]],"changes":[{"key":["mobile-unit","layer.test.mjs","test",["green"]],"before":"pass","after":"absent"},{"key":["mobile-unit","..","test",["green"]],"before":"absent","after":"pass"}]}\n'
+  -   code: 2,
+  -   stderr: 'Invalid after mobile-unit report. Regenerate this layer.\n',
+  -   stdout: ''
+    }
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/s4/compare-layers.test.mjs:89:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { code: 1, stdout: '{"before":10,"after":10,"inherited":[["harness","layer.test.mjs","test",["old"]],["api-unit","layer.test.mjs","test",["old"]],["mobile-unit","layer.test.mjs","test",["old"]],["worker","layer.test.mjs","test",["old"]],["api-integration","layer.test.mjs","test",["old"]]],"changes":[{"key":["mobile-unit","layer.test.mjs","test",["green"]],"before":"pass","after":"absent"},{"key":["mobile-unit","..","test",["green"]],"before":"absent","after":"pass"}]}\n', stderr: '' },
+    expected: { code: 2, stdout: '', stderr: 'Invalid after mobile-unit report. Regenerate this layer.\n' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/s4/compare-layers.test.mjs:86:3
+✖ R5a invalid records never pass or leak details — directory (149.17482ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   code: 1,
+  +   stderr: '',
+  +   stdout: '{"before":10,"after":10,"inherited":[["harness","layer.test.mjs","test",["old"]],["api-unit","layer.test.mjs","test",["old"]],["mobile-unit","layer.test.mjs","test",["old"]],["worker","layer.test.mjs","test",["old"]],["api-integration","layer.test.mjs","test",["old"]]],"changes":[{"key":["mobile-unit","layer.test.mjs","test",["green"]],"before":"pass","after":"absent"},{"key":["mobile-unit","nested/","test",["green"]],"before":"absent","after":"pass"}]}\n'
+  -   code: 2,
+  -   stderr: 'Invalid after mobile-unit report. Regenerate this layer.\n',
+  -   stdout: ''
+    }
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/s4/compare-layers.test.mjs:89:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { code: 1, stdout: '{"before":10,"after":10,"inherited":[["harness","layer.test.mjs","test",["old"]],["api-unit","layer.test.mjs","test",["old"]],["mobile-unit","layer.test.mjs","test",["old"]],["worker","layer.test.mjs","test",["old"]],["api-integration","layer.test.mjs","test",["old"]]],"changes":[{"key":["mobile-unit","layer.test.mjs","test",["green"]],"before":"pass","after":"absent"},{"key":["mobile-unit","nested/","test",["green"]],"before":"absent","after":"pass"}]}\n', stderr: '' },
+    expected: { code: 2, stdout: '', stderr: 'Invalid after mobile-unit report. Regenerate this layer.\n' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/s4/compare-layers.test.mjs:86:3
+✖ R5a invalid records never pass or leak details — invalidName (153.6647ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   code: 1,
+  +   stderr: '',
+  +   stdout: '{"before":10,"after":10,"inherited":[["harness","layer.test.mjs","test",["old"]],["api-unit","layer.test.mjs","test",["old"]],["mobile-unit","layer.test.mjs","test",["old"]],["worker","layer.test.mjs","test",["old"]],["api-integration","layer.test.mjs","test",["old"]]],"changes":[{"key":["mobile-unit","layer.test.mjs","test",["green"]],"before":"pass","after":"absent"},{"key":["mobile-unit","bad\\nname","test",["green"]],"before":"absent","after":"pass"}]}\n'
+  -   code: 2,
+  -   stderr: 'Invalid after mobile-unit report. Regenerate this layer.\n',
+  -   stdout: ''
+    }
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/s4/compare-layers.test.mjs:89:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { code: 1, stdout: '{"before":10,"after":10,"inherited":[["harness","layer.test.mjs","test",["old"]],["api-unit","layer.test.mjs","test",["old"]],["mobile-unit","layer.test.mjs","test",["old"]],["worker","layer.test.mjs","test",["old"]],["api-integration","layer.test.mjs","test",["old"]]],"changes":[{"key":["mobile-unit","layer.test.mjs","test",["green"]],"before":"pass","after":"absent"},{"key":["mobile-unit","bad\\nname","test",["green"]],"before":"absent","after":"pass"}]}\n', stderr: '' },
+    expected: { code: 2, stdout: '', stderr: 'Invalid after mobile-unit report. Regenerate this layer.\n' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/s4/compare-layers.test.mjs:196:1
+✖ R5a comparing a report directory with itself is invalid (217.891619ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   code: 0,
+  +   stderr: '',
+  +   stdout: '{"before":10,"after":10,"inherited":[["harness","layer.test.mjs","test",["old"]],["api-unit","layer.test.mjs","test",["old"]],["mobile-unit","layer.test.mjs","test",["old"]],["worker","layer.test.mjs","test",["old"]],["api-integration","layer.test.mjs","test",["old"]]],"changes":[]}\n'
+  -   code: 2,
+  -   stderr: 'Supply separate before and after directories.\n',
+  -   stdout: ''
+    }
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/s4/compare-layers.test.mjs:198:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { code: 0, stdout: '{"before":10,"after":10,"inherited":[["harness","layer.test.mjs","test",["old"]],["api-unit","layer.test.mjs","test",["old"]],["mobile-unit","layer.test.mjs","test",["old"]],["worker","layer.test.mjs","test",["old"]],["api-integration","layer.test.mjs","test",["old"]]],"changes":[]}\n', stderr: '' },
+    expected: { code: 2, stdout: '', stderr: 'Supply separate before and after directories.\n' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

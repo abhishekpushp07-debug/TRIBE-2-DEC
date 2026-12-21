@@ -1,0 +1,26 @@
+{
+ "scripts/test/s4/compare-layers.test.mjs": [
+  "R5a comparing a report directory with itself is invalid",
+  "R5a invalid records never pass or leak details — absolute",
+  "R5a invalid records never pass or leak details — badKind",
+  "R5a invalid records never pass or leak details — badStatus",
+  "R5a invalid records never pass or leak details — broken",
+  "R5a invalid records never pass or leak details — directory",
+  "R5a invalid records never pass or leak details — duplicate",
+  "R5a invalid records never pass or leak details — empty",
+  "R5a invalid records never pass or leak details — invalidName",
+  "R5a invalid records never pass or leak details — nameless",
+  "R5a invalid records never pass or leak details — parent",
+  "R5a invalid records never pass or leak details — planned",
+  "R5a invalid records never pass or leak details — skipped",
+  "R5a invalid records never pass or leak details — suiteOnly",
+  "R5a invalid records never pass or leak details — truncated",
+  "R5a invalid records never pass or leak details — unknownFailure",
+  "R5a missing layers are refused on either side",
+  "R5b fixed failures and new passing tests can proceed",
+  "R5b name collisions do not hide a lost pass or a replacement at equal counts",
+  "R5b new failures, changed failures and pass to fail all require review",
+  "R5b unchanged runs tolerate order and redact failure messages",
+  "R5c real Node events retain a nested test under its suite"
+ ]
+}

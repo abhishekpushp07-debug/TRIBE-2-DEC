@@ -1,0 +1,31 @@
+✔ R5a missing layers are refused on either side (659.982559ms)
+✔ R5a invalid records never pass or leak details — empty (222.386009ms)
+✔ R5a invalid records never pass or leak details — truncated (288.207915ms)
+✔ R5a invalid records never pass or leak details — broken (214.894542ms)
+✔ R5a invalid records never pass or leak details — duplicate (363.808678ms)
+✔ R5a invalid records never pass or leak details — skipped (436.88128ms)
+✔ R5a invalid records never pass or leak details — planned (289.829503ms)
+✔ R5a invalid records never pass or leak details — nameless (293.328803ms)
+✔ R5a invalid records never pass or leak details — absolute (361.021984ms)
+✔ R5a invalid records never pass or leak details — badStatus (317.571639ms)
+✔ R5a invalid records never pass or leak details — parent (327.365856ms)
+✔ R5a invalid records never pass or leak details — directory (354.316812ms)
+✔ R5a invalid records never pass or leak details — invalidName (366.209165ms)
+✔ R5a invalid records never pass or leak details — unknownFailure (325.071225ms)
+✔ R5a invalid records never pass or leak details — badKind (419.878148ms)
+✔ R5a invalid records never pass or leak details — suiteOnly (448.378274ms)
+✔ R5b unchanged runs tolerate order and redact failure messages (286.947727ms)
+✔ R5b name collisions do not hide a lost pass or a replacement at equal counts (203.107269ms)
+✔ R5b fixed failures and new passing tests can proceed (174.188762ms)
+✔ R5b new failures, changed failures and pass to fail all require review (468.418592ms)
+✔ R5c real Node events retain a nested test under its suite (543.960391ms)
+✔ R5a comparing a report directory with itself is invalid (318.194387ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8075.630892
+{"suite_ok":true,"tests":22,"pass":22,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}

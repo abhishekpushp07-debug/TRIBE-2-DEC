@@ -202,3 +202,9 @@ docs/events/
 docs/storage/
 docs/approvals/
 docs/evidence/
+
+# P001-A.S4 · D-219 comparison by test name
+scripts/p001/compare-layers.ts
+scripts/test/s4/
+evidence/redlogs/P001-A.S4.names.*
+evidence/P001-A.S4/
