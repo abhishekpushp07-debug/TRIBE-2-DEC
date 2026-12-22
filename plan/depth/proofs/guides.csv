@@ -1,6 +1,9 @@
 id,file,test,open
-VD-624.01,,,"list test: 25 guides in 2 languages under 450 words, each with a picture that has a spoken text (being built in this seat)"
-VD-624.02,packages/policy/test/guides.test.mjs,"every reason code of uploads, checks, releases, codes and strikes has its guide, and every guide a name of its own",test: each of these reasons opens its guide in both languages with the fix as its first line (needs the 50 files of VD-624.01)
+VD-624.01,scripts/test/drama/help-guides.test.mjs,"the 25 guides of the list stand there in Hindi and in English, each under 450 words and with a picture that has a spoken text",
+VD-624.01,scripts/test/drama/help-guides.test.mjs,at 200% letters on a narrow phone no guide breaks a word or runs over the edge,
+VD-624.01,scripts/test/drama/help-guides.test.mjs,"a screen reader hears the fix, the title, the text, the picture's words and then the parts, each language in its own voice",
+VD-624.02,packages/policy/test/guides.test.mjs,"every reason code of uploads, checks, releases, codes and strikes has its guide, and every guide a name of its own",
+VD-624.02,scripts/test/drama/help-guides.test.mjs,"each reason opens its own guide in both languages, and the fix is the first line on the glass; without a reason there is none",
 VD-624.03,,,set of 100 questions with answers written before the test (being built in this seat)
 VD-624.05,,,run on the edge double over 50 guide files (being built in this seat)
 VD-624.06,apps/api/test/tickets.test.mjs,"from a held episode: a number after the save, drama and episode filled in, open, due in 24 hours; a second send makes no second ticket",

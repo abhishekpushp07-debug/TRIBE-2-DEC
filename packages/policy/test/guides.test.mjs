@@ -17,7 +17,7 @@ const found = (text, form) => [...text.matchAll(form)].map(([, code]) => String(
 
 const THROWN = /new Refus(?:ed|al)\(\s*"([A-Z_]+)"/gu;
 const api = (/** @type {string} */ lane) => texts(`apps/api/src/drama/${lane}`, /\.ts$/u);
-const notices = readFileSync(new URL("apps/api/src/drama/safety/notice-texts.ts", root), "utf8");
+const notices = readFileSync(new URL("apps/api/src/drama/safety/notice-words.ts", root), "utf8");
 const RULES = notices.slice(notices.indexOf("const RULES"), notices.indexOf("const OTHER"));
 const media = texts("apps/worker/src/media", /\.ts$/u);
 const migrations = texts("db/migrations", /\.sql$/u);
@@ -42,6 +42,7 @@ const SOURCES = [
   ["checks of its content", found(migrations, /'(SAFETY_[A-Z]+|JUDGE_AWAY)'/gu), 4],
   ["strikes, holds and notices", found(RULES, /^ {2}([a-z_]+): both/gmu), 14],
   ["cases", found(CLOCKS, /^ {2}\('([a-z_]+)'/gmu), 18],
+  ["the Studio's home", [...Object.keys(policy.MENDS), ...policy.WAITS], 25],
   ["the Studio's own calls", found(api("studio"), THROWN), 0],
 ];
 /** What tells a program and not a creator, or is answered where it stands: a form, a page to load again, a pause to wait. And the
