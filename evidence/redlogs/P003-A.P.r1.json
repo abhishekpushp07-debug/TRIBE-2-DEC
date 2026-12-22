@@ -1,0 +1,22 @@
+{
+ "pocket": "P003-A.P.r1",
+ "recorded_at": "2026-12-22T01:45:11.544Z",
+ "head": "2a6b4678b5323de5e996f94fd8cc3d278b25a729",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M specs/P003/plan.md",
+  " M specs/P003/spec.md",
+  " M specs/P003/tasks.md",
+  "?? db/test/constraints.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec db/test/constraints.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/sql-helpers.mjs",
+   "at_base": "7e3ecbd8b8fef2f4a6e8d902d5b3bdef5b64cc00",
+   "at_record": "7e3ecbd8b8fef2f4a6e8d902d5b3bdef5b64cc00"
+  }
+ ],
+ "log": "P003-A.P.r1.log"
+}

@@ -1,0 +1,68 @@
+{
+ "id": "P003.mut-constraints",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "db/test/constraints.test.mjs"
+ ],
+ "timeout_s": 20,
+ "defects": [
+  {
+   "id": "qualified-check",
+   "file": "db/sql-helpers.mjs",
+   "find": "if (!matches(table, TABLE) || !matches(name, NAME))",
+   "replace": "if (!matches(table, TABLE) || !matches(name, TABLE))",
+   "covers": "R11 only a simple CHECK name"
+  },
+  {
+   "id": "qualified-key",
+   "file": "db/sql-helpers.mjs",
+   "find": "!matches(name, NAME) ||",
+   "replace": "!matches(name, TABLE) ||",
+   "covers": "R11 only a simple FK name"
+  },
+  {
+   "id": "qualified-column",
+   "file": "db/sql-helpers.mjs",
+   "find": "!matches(column, NAME)",
+   "replace": "!matches(column, TABLE)",
+   "covers": "R11 only a simple local column"
+  },
+  {
+   "id": "two-parent-columns",
+   "file": "db/sql-helpers.mjs",
+   "find": "\\([a-z_][a-z0-9_]*\\)$",
+   "replace": "\\([a-z_][a-z0-9_]*(, ?[a-z_][a-z0-9_]*)*\\)$",
+   "covers": "R11 one referenced column"
+  },
+  {
+   "id": "qualified-parent-column",
+   "file": "db/sql-helpers.mjs",
+   "find": "\\([a-z_][a-z0-9_]*\\)$",
+   "replace": "\\([a-z_][a-z0-9_.]*\\)$",
+   "covers": "R11 only a simple referenced column"
+  },
+  {
+   "id": "no-schema",
+   "file": "db/sql-helpers.mjs",
+   "find": "!matches(table, TABLE) || !matches(name, NAME)",
+   "replace": "!matches(table, NAME) || !matches(name, NAME)",
+   "covers": "R11 allow a qualified child table"
+  },
+  {
+   "id": "reject-spaced-ref",
+   "file": "db/sql-helpers.mjs",
+   "find": "? ?\\(",
+   "replace": "?\\(",
+   "covers": "R11 allow an optional space after the referenced table"
+  },
+  {
+   "id": "coerce-array",
+   "file": "db/sql-helpers.mjs",
+   "find": "typeof value === \"string\" && pattern.test(value)",
+   "replace": "pattern.test(value)",
+   "covers": "R11 reject array coercion"
+  }
+ ]
+}

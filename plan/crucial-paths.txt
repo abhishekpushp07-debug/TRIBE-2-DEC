@@ -155,6 +155,7 @@ specs/P003/defects/restore.json
 specs/P003/defects/indexes.json
 specs/P003/defects/types.json
 specs/P003/defects/explain.json
+specs/P003/defects/constraints.json
 
 # Crucial evidence: red logs, mutation runs and test records
 evidence/redlogs/P001-A.GP.r*

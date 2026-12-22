@@ -39,3 +39,12 @@ Accept trusted fixture SQL only. ANALYZE executes it. Verify current_user and
 the test clone name on the caller's connection. Check both owners with a
 parameterized read, then use synthetic connection metadata for refusal cases.
 Use the API build and only the T cases on a local clone. No CLI or schema edits.
+
+## A.P · Staged constraints (L1, $22 cap)
+
+Keep both helper signatures and existing diagnostic text. Distinguish a
+relation name from a column or constraint name. Keep CHECK expressions
+as trusted migration input. This is a single-column helper. No general
+SQL parser, migration, role change or database connection change.
+Use a separate contract test file and verify the two SQL steps on local
+PostgreSQL 18. Integration waits for independent review.

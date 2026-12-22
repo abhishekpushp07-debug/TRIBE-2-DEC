@@ -99,3 +99,22 @@ In apps/api/test/isolation.test.ts
 - R10: T EXPLAIN (ANALYZE, BUFFERS) under app_user: the policy sub-selects run once (InitPlan), the plan reads buffers
 - R10: T EXPLAIN is absent from the runtime adapter
 - R10: T EXPLAIN refuses the wrong role or database before running the statement
+
+## A.P · Staged constraints (REQ-1217)
+
+- R11. Preserve the two separate NOT VALID and VALIDATE statements. A table
+  on either side may have a schema prefix. A constraint name, the local
+  foreign key column and the referenced column must be simple snake_case
+  identifiers. Accept exactly one referenced column for the one local
+  column. Leave the optional space before its opening parenthesis intact.
+  Invalid input must fail before returning SQL.
+
+In db/test/constraints.test.mjs
+
+- R11: P CHECK only permits a schema prefix on the table
+- R11: P foreign keys keep schema prefixes on tables only
+- R11: P one local column requires one referenced column
+
+In db/test/spine.test.mjs
+
+- R11: P NOT VALID then VALIDATE: the constraint is added without checking old rows, VALIDATE then fails until they are fixed

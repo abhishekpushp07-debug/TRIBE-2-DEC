@@ -17,3 +17,6 @@
 - [x] T015 [head] Record R10 in `apps/api/test/isolation.test.ts` and `evidence/redlogs/P003-A.T.r1.log` with `evidence/redlogs/P003-A.T.r1.json`.
 - [x] T016 [head] Move the helper from `apps/api/src/db.ts` to `apps/api/test/explain/api.ts` with `apps/api/test/explain/package.json`. Save the focused run in `evidence/P003/explain.txt`.
 - [x] T017 [head] Register the A.T cases in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Run `specs/P003/defects/explain.json` into `evidence/P003.mut-explain/mutations.json`.
+- [x] T018 [head] Pin R11 in `db/test/constraints.test.mjs` and record the failures in `evidence/redlogs/P003-A.P.r1.log` and `evidence/redlogs/P003-A.P.r1.json`.
+- [x] T019 [head] Limit identifier positions and foreign key arity in `db/sql-helpers.mjs`. Save the local PostgreSQL run in `evidence/P003/constraints.txt`.
+- [x] T020 [head] Register `specs/P003/defects/constraints.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Record `evidence/P003.mut-constraints/mutations.json`.
