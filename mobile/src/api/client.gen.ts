@@ -663,6 +663,26 @@ export interface SignUploadPartsPart {
   url: string;
   headers: Record<string, string>;
 }
+export interface StartTicketFileBody {
+  type: StartTicketFileBodyType;
+  bytes: number;
+  checksum: string;
+}
+export type StartTicketFileBodyType = "image/jpeg" | "image/png" | "image/webp" | "video/mp4" | "video/quicktime" | "video/webm";
+export interface StartTicketFileAnswer {
+  id: string;
+  url: string;
+  headers: Record<string, string>;
+}
+export interface FinishTicketFileAnswer {
+  id: string;
+  state: FinishTicketFileState;
+}
+export type FinishTicketFileState = "checking" | "ready" | "refused" | (string & {});
+export interface GetMyTicketFileAnswer {
+  url: string;
+  type: string;
+}
 export type CreatePassDownload = "1";
 export interface CreatePassAnswer {
   file: string;
@@ -1579,7 +1599,7 @@ export interface AskStaffRoleBody {
   role: AskStaffRoleBodyRole;
   days: number;
 }
-export type AskStaffRoleBodyRole = "reviewer" | "senior" | "child_safety" | "admin";
+export type AskStaffRoleBodyRole = "reviewer" | "senior" | "child_safety" | "admin" | "support";
 export interface ListAppealsAnswer {
   items: ListAppealsItem[];
 }
@@ -1823,6 +1843,123 @@ export interface DeclareDramaRightsBody {
 }
 export type DeclareDramaRightsBodyPicture = "own" | "licensed" | "unsure";
 export type DeclareDramaRightsBodyMusic = "own" | "licensed" | "library" | "none" | "unsure";
+export interface ListMyTicketsAnswer {
+  items: ListMyTicketsItem[];
+}
+export interface ListMyTicketsItem {
+  id: string;
+  number: number;
+  reason: string;
+  language: ListMyTicketsItemLanguage;
+  state: ListMyTicketsItemState;
+  openedAt: string;
+  dueAt: string;
+  dramaId: string | null;
+  drama: string | null;
+  episodeId: string | null;
+  episode: number | null;
+}
+export type ListMyTicketsItemLanguage = "en" | "hi" | (string & {});
+export type ListMyTicketsItemState = "open" | "answered" | (string & {});
+export interface OpenTicketBody {
+  kind: OpenTicketBodyKind;
+  id: string;
+  reason?: string;
+  text: string;
+  language: SetConsentBodyLocale;
+}
+export type OpenTicketBodyKind = "episode" | "drama" | "channel";
+export interface OpenTicketAnswer {
+  id: string;
+  number: number;
+  reason: string;
+  language: ListMyTicketsItemLanguage;
+  state: ListMyTicketsItemState;
+  openedAt: string;
+  dueAt: string;
+  dramaId: string | null;
+  drama: string | null;
+  episodeId: string | null;
+  episode: number | null;
+  lines: OpenTicketLine[];
+  files: OpenTicketFile[];
+}
+export interface OpenTicketLine {
+  from: OpenTicketLineFrom;
+  language: ListMyTicketsItemLanguage;
+  text: string;
+  at: string;
+}
+export type OpenTicketLineFrom = "creator" | "staff" | (string & {});
+export interface OpenTicketFile {
+  id: string;
+  kind: OpenTicketFileKind;
+  state: OpenTicketFileState;
+  reason: string | null;
+}
+export type OpenTicketFileKind = "picture" | "clip" | (string & {});
+export type OpenTicketFileState = "sending" | "checking" | "ready" | "refused" | (string & {});
+export interface AddToTicketBody {
+  text: string;
+  language: SetConsentBodyLocale;
+}
+export interface ListTicketsAnswer {
+  items: ListTicketsItem[];
+}
+export interface ListTicketsItem {
+  id: string;
+  number: number;
+  reason: string;
+  language: ListMyTicketsItemLanguage;
+  openedAt: string;
+  dueAt: string;
+  version: number;
+  taken: boolean;
+  mine: boolean;
+}
+export interface GetTicketTimesAnswer {
+  from: string;
+  to: string;
+  lines: GetTicketTimesLine[];
+}
+export interface GetTicketTimesLine {
+  language: GetTicketTimesLineLanguage;
+  asked: number;
+  answered: number;
+  inDay: number;
+  late: number;
+  waiting: number;
+  medianMinutes: number | null;
+  slowestMinutes: number | null;
+}
+export type GetTicketTimesLineLanguage = "all" | "en" | "hi" | (string & {});
+export interface ReadTicketAnswer {
+  id: string;
+  number: number;
+  reason: string;
+  language: ListMyTicketsItemLanguage;
+  state: ListMyTicketsItemState;
+  openedAt: string;
+  dueAt: string;
+  dramaId: string | null;
+  drama: string | null;
+  episodeId: string | null;
+  episode: number | null;
+  version: number;
+  taken: boolean;
+  mine: boolean;
+  lines: OpenTicketLine[];
+  files: ReadTicketFile[];
+}
+export interface ReadTicketFile {
+  id: string;
+  kind: OpenTicketFileKind;
+}
+export interface AnswerTicketBody {
+  version: number;
+  text: string;
+  language: SetConsentBodyLocale;
+}
 export type SignInAnswer = SignUpAnswer;
 export type CreateDraftProbeAnswer = ListDraftProbesItem;
 export type GetDraftProbeAnswer = ListDraftProbesItem;
@@ -2046,6 +2183,41 @@ export type CounterClaimBodyContact = FileClaimBodyClaimant;
 export type CounterClaimAnswer = KeepDeviceAnswer;
 export type DeclareDramaRightsBodyStory = DeclareDramaRightsBodyPicture;
 export type DeclareDramaRightsAnswer = GetDramaRightsAnswer;
+export type OpenTicketBodyLanguage = SetConsentBodyLocale;
+export type OpenTicketLanguage = ListMyTicketsItemLanguage;
+export type OpenTicketState = ListMyTicketsItemState;
+export type OpenTicketLineLanguage = ListMyTicketsItemLanguage;
+export type GetMyTicketAnswer = OpenTicketAnswer;
+export type GetMyTicketLanguage = ListMyTicketsItemLanguage;
+export type GetMyTicketState = ListMyTicketsItemState;
+export type GetMyTicketLine = OpenTicketLine;
+export type GetMyTicketLineFrom = OpenTicketLineFrom;
+export type GetMyTicketLineLanguage = ListMyTicketsItemLanguage;
+export type GetMyTicketFile = OpenTicketFile;
+export type GetMyTicketFileKind = OpenTicketFileKind;
+export type GetMyTicketFileState = OpenTicketFileState;
+export type AddToTicketBodyLanguage = SetConsentBodyLocale;
+export type AddToTicketAnswer = OpenTicketAnswer;
+export type AddToTicketLanguage = ListMyTicketsItemLanguage;
+export type AddToTicketState = ListMyTicketsItemState;
+export type AddToTicketLine = OpenTicketLine;
+export type AddToTicketLineFrom = OpenTicketLineFrom;
+export type AddToTicketLineLanguage = ListMyTicketsItemLanguage;
+export type AddToTicketFile = OpenTicketFile;
+export type AddToTicketFileKind = OpenTicketFileKind;
+export type AddToTicketFileState = OpenTicketFileState;
+export type ListTicketsItemLanguage = ListMyTicketsItemLanguage;
+export type ReadTicketLanguage = ListMyTicketsItemLanguage;
+export type ReadTicketState = ListMyTicketsItemState;
+export type ReadTicketLine = OpenTicketLine;
+export type ReadTicketLineFrom = OpenTicketLineFrom;
+export type ReadTicketLineLanguage = ListMyTicketsItemLanguage;
+export type ReadTicketFileKind = OpenTicketFileKind;
+export type ClaimTicketBody = ClaimCaseBody;
+export type ClaimTicketAnswer = ClaimCaseBody;
+export type AnswerTicketBodyLanguage = SetConsentBodyLocale;
+export type AnswerTicketAnswer = ClaimCaseBody;
+export type SeeTicketFileAnswer = GetMyTicketFileAnswer;
 
 export function createClient(base: string, options: Options = {}) {
   const client = clientOf(base, options);
@@ -2200,6 +2372,15 @@ export function createClient(base: string, options: Options = {}) {
     /** Join the parts and queue the video; safe to repeat */
     finishUpload: (input: { id: string }, init?: Init) =>
       call<StartUploadUpload>(client, { method: "POST", path: `/api/v1/uploads/${part(input.id)}/finish`, session: true }, init),
+    /** An address for one picture or clip of at most 20 MB, for these exact bytes; five to a question */
+    startTicketFile: (input: { id: string; body: StartTicketFileBody }, init?: Init) =>
+      call<StartTicketFileAnswer>(client, { method: "POST", path: `/api/v1/me/studio/tickets/${part(input.id)}/files`, session: true, body: input.body }, init),
+    /** The file has been sent: it is looked at next, and drawn again without its place */
+    finishTicketFile: (input: { id: string; file: string }, init?: Init) =>
+      call<FinishTicketFileAnswer>(client, { method: "POST", path: `/api/v1/me/studio/tickets/${part(input.id)}/files/${part(input.file)}/finish`, session: true }, init),
+    /** An address that shows the file for a minute */
+    getMyTicketFile: (input: { id: string; file: string }, init?: Init) =>
+      call<GetMyTicketFileAnswer>(client, { method: "GET", path: `/api/v1/me/studio/tickets/${part(input.id)}/files/${part(input.file)}`, session: true }, init),
     /** Signed addresses for the episodes the caller may play; ask again after renew_after */
     createPass: (input: { viewerTicket?: string; id: string; download?: CreatePassDownload; from?: number }, init?: Init) =>
       call<CreatePassAnswer>(client, { method: "POST", path: `/api/v1/dramas/${part(input.id)}/pass`, session: true, query: { "download": input.download, "from": input.from }, headers: { "X-Viewer-Ticket": input.viewerTicket } }, init),
@@ -2623,5 +2804,35 @@ export function createClient(base: string, options: Options = {}) {
     /** Whose picture, story and music it is; a release waits until all three are answered */
     declareDramaRights: (input: { id: string; body: DeclareDramaRightsBody }, init?: Init) =>
       call<GetDramaRightsAnswer>(client, { method: "PUT", path: `/api/v1/dramas/${part(input.id)}/rights`, session: true, body: input.body }, init),
+    /** The questions of one channel to our staff: what waits first, by its due time */
+    listMyTickets: (input: { channel: string }, init?: Init) =>
+      call<ListMyTicketsAnswer>(client, { method: "GET", path: `/api/v1/me/studio/tickets`, session: true, query: { "channel": input.channel } }, init),
+    /** Ask our staff about an episode, a drama or the channel. Due in 24 hours, or before a planned release that is nearer; ten may be open */
+    openTicket: (input: { retryKey: string; body: OpenTicketBody }, init?: Init) =>
+      call<OpenTicketAnswer>(client, { method: "POST", path: `/api/v1/me/studio/tickets`, session: true, headers: { "Idempotency-Key": input.retryKey }, body: input.body }, init),
+    /** One question with its lines, its files, its state and its due time */
+    getMyTicket: (input: { id: string }, init?: Init) =>
+      call<OpenTicketAnswer>(client, { method: "GET", path: `/api/v1/me/studio/tickets/${part(input.id)}`, session: true }, init),
+    /** One more line; after an answer it opens the question again */
+    addToTicket: (input: { id: string; retryKey: string; body: AddToTicketBody }, init?: Init) =>
+      call<OpenTicketAnswer>(client, { method: "POST", path: `/api/v1/me/studio/tickets/${part(input.id)}/lines`, session: true, headers: { "Idempotency-Key": input.retryKey }, body: input.body }, init),
+    /** Staff: open questions of creators, what is due first on top, without their words */
+    listTickets: (init?: Init) =>
+      call<ListTicketsAnswer>(client, { method: "GET", path: `/api/v1/staff/tickets`, session: true }, init),
+    /** Staff: how long the first answer took over the last 30 days, in each language */
+    getTicketTimes: (init?: Init) =>
+      call<GetTicketTimesAnswer>(client, { method: "GET", path: `/api/v1/staff/tickets/times`, session: true }, init),
+    /** Staff: one question with its lines and files; every reading is written down */
+    readTicket: (input: { id: string }, init?: Init) =>
+      call<ReadTicketAnswer>(client, { method: "GET", path: `/api/v1/staff/tickets/${part(input.id)}`, session: true }, init),
+    /** Staff: take a question; the version stops a second one on the same page */
+    claimTicket: (input: { id: string; body: ClaimCaseBody }, init?: Init) =>
+      call<ClaimCaseBody>(client, { method: "POST", path: `/api/v1/staff/tickets/${part(input.id)}/claim`, session: true, body: input.body }, init),
+    /** Staff: the answer to the creator, by whoever took the question */
+    answerTicket: (input: { id: string; body: AnswerTicketBody }, init?: Init) =>
+      call<ClaimCaseBody>(client, { method: "POST", path: `/api/v1/staff/tickets/${part(input.id)}/answer`, session: true, body: input.body }, init),
+    /** Staff: the same address for whoever has taken the question; each look is written down */
+    seeTicketFile: (input: { id: string; file: string }, init?: Init) =>
+      call<GetMyTicketFileAnswer>(client, { method: "GET", path: `/api/v1/staff/tickets/${part(input.id)}/files/${part(input.file)}`, session: true }, init),
   };
 }
