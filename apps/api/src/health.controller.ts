@@ -1,24 +1,29 @@
 import { Controller, Get, Res } from "@nestjs/common";
 import type { Response } from "express";
-import { openPool } from "./db";
+import type { Pool } from "pg";
 import { sendProblem } from "./problem";
 import { Readiness } from "./readiness/api";
 
 let readiness: Readiness | undefined;
-/** One connection of its own: readiness never waits behind user traffic. Returns after the first check. */
-export async function watchDatabase(url: string, ca: string): Promise<() => Promise<void>> {
-  const own = openPool(url, ca, { max: 1, connectionTimeoutMillis: 1000, query_timeout: 1000, allowExitOnIdle: true });
+/** The pool has one connection of its own (db.ts watchPool): readiness never waits behind user traffic. Returns after the first check. */
+export async function watchDatabase(own: Pool): Promise<() => void> {
   const watching = readiness = new Readiness(own);
   await watching.start();
-  return async () => { watching.stop(); await own.end().catch(() => {}); };
+  return () => watching.stop();
 }
 
 @Controller("api")
 export class HealthController {
-  // REQ-1102/1103: the host routes traffic by status alone. The answer is the last check's, at once.
+  // REQ-1102/1103: for people, monitors and the app. The answer is the last check's, at once.
   @Get("health")
   health(@Res() res: Response): void {
-    if (readiness?.ready) res.json({ ok: true, db: true });
+    if (readiness?.answering) res.json({ ok: true, db: true });
+    else sendProblem(res, "DB_UNAVAILABLE", {}, { "retry-after": "5" });
+  }
+  // VD-907.07: the host routes traffic by this status alone.
+  @Get("health/machine")
+  machine(@Res() res: Response): void {
+    if (readiness?.ready) res.json({ ok: true });
     else sendProblem(res, "DB_UNAVAILABLE", {}, { "retry-after": "5" });
   }
 }

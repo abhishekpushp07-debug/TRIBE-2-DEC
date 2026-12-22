@@ -1,6 +1,8 @@
 // D-241. The ten-minute access token: checked in memory, so a signed-in read needs no session lookup.
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
+export { EndedSessions } from "./ended.ts";
+
 const LIFE_MS = 600_000;
 const MIN_KEY = 32;
 // A loopback process without a setting signs for itself alone; its tokens end with it.

@@ -91,20 +91,30 @@ export function network(ip: string): string {
   return [...left, ...gap, ...right].slice(0, 4).map((part) => Number.parseInt(part, 16)).join(":");
 }
 
+// A whole mobile network can stand behind one address, so sign-in is not refused at this many an hour: somebody is told, once.
+const ALARM_PER_HOUR = 3_000;
 /** One budget per account and one per address, for this process. */
 export function requestLimits(cfg: Config, clock = systemClock) {
-  const perMinute = (limit: number) => new WindowLimiter(limit, 60_000, whole(cfg, "RATE_LIMIT_MAX_KEYS"), clock);
-  return { account: perMinute(whole(cfg, "RATE_LIMIT_PER_MIN")), address: perMinute(whole(cfg, "RATE_LIMIT_IP_PER_MIN")) };
+  const keys = whole(cfg, "RATE_LIMIT_MAX_KEYS");
+  const perMinute = (limit: number) => new WindowLimiter(limit, 60_000, keys, clock);
+  const perHour = (limit: number) => new WindowLimiter(limit, 3_600_000, keys, clock);
+  return { account: perMinute(whole(cfg, "RATE_LIMIT_PER_MIN")), address: perMinute(whole(cfg, "RATE_LIMIT_IP_PER_MIN")),
+    busy: perHour(ALARM_PER_HOUR), told: perHour(1) };
 }
+type Limits = ReturnType<typeof requestLimits>;
 const limited = (res: Response, next: NextFunction, wait: number): void =>
   wait ? sendProblem(res, "RATE_LIMITED", {}, { "retry-after": String(wait) }) : next();
 /**
  * Runs before identity. Many people share one mobile address, so an address is counted only on the routes above and for a
  * bearer that costs a database lookup: a flood of random tokens ends here. Everything else is the edge's to stop.
  */
-export const addressLimit = (limiter: WindowLimiter): Mw => (req, res, next) => {
-  const counted = !isPublic(req) && (BY_ADDRESS.test(req.path) || isOpaque(req));
-  limited(res, next, counted ? limiter.hit(network(req.ip ?? "")) : 0);
+export const addressLimit = ({ address, busy, told }: Pick<Limits, "address" | "busy" | "told">): Mw => (req, res, next) => {
+  const guarded = BY_ADDRESS.test(req.path);
+  if (isPublic(req) || !(guarded || isOpaque(req))) return next();
+  const from = network(req.ip ?? "");
+  // No address in the log: the edge's own log has it, at the time of this line.
+  if (guarded && busy.hit(from) && !told.hit(from)) log("address_alarm", { perHour: ALARM_PER_HOUR });
+  limited(res, next, address.hit(from));
 };
 /** Runs after identity (V-33): every token of one account shares one budget, whatever address it comes from. */
 export const accountLimit = (limiter: WindowLimiter): Mw => (_req, res, next) => {

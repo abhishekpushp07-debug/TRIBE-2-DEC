@@ -5,7 +5,9 @@ import { startApi } from "../dist/test/harness.js";
 
 const DATABASE_URL = "postgresql://app_user:x@127.0.0.1:1/none";
 const key = "k".repeat(40);
-const open = { DATABASE_URL, HOST: "0.0.0.0", TRUST_PROXY_HOPS: "1", ACCESS_TOKEN_KEYS: key };
+const review = { REVIEW_PHONE: "+919000000001", REVIEW_CODE: "246810" };
+const keys = { ACCESS_TOKEN_KEYS: key, AUTH_PEPPER: key, SMS_PROVIDER: "test", ...review };
+const open = { DATABASE_URL, HOST: "0.0.0.0", TRUST_PROXY_HOPS: "1", ...keys };
 
 /** @param {string} setting @param {Record<string, string | undefined>} env */
 async function refuses(setting, env) {
@@ -33,6 +35,16 @@ test("pool, limit and log settings are whole numbers above zero", async () => {
     await refuses(setting, { [setting]: "private-synthetic" });
     await refuses(setting, { [setting]: "0" });
   }
+});
+
+test("a public listener needs the pepper and a sender, and the test sender only serves the review phone", async () => {
+  await refuses("AUTH_PEPPER", { AUTH_PEPPER: "private-synthetic" });
+  await refuses("AUTH_PEPPER", { AUTH_PEPPER: undefined });
+  await refuses("SMS_PROVIDER", { SMS_PROVIDER: undefined });
+  await refuses("SMS_PROVIDER", { SMS_PROVIDER: "private-synthetic" });
+  await refuses("SMS_PROVIDER", { REVIEW_PHONE: undefined, REVIEW_CODE: undefined });
+  await refuses("REVIEW_CODE", { REVIEW_CODE: undefined });
+  await refuses("REVIEW_PHONE", { REVIEW_PHONE: "private-synthetic" });
 });
 
 test("a complete public setting starts", async () => {

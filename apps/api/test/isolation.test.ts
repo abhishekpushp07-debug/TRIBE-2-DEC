@@ -186,10 +186,10 @@ async function caughtError(c: PoolClient) {
   await assert.rejects(c.query("select 1/0"), { code: "22012" });
 }
 
-test("E a rejected recovery write cannot be reported as saved", async () => {
+test("E a rejected write cannot be reported as saved", async () => {
   const ctx = await signedIn();
-  const insert = "insert into app.recovery_requests(account_id,email) values ($1,'test@example.invalid')";
-  const count = (c: PoolClient) => c.query("select account_id from app.recovery_requests");
+  const insert = "insert into app.draft_probes(account_id,title) values ($1,'synthetic')";
+  const count = (c: PoolClient) => c.query("select account_id from app.draft_probes");
   let attempts = 0;
   await assert.rejects(withActor(pool, ctx, async (c) => {
     attempts++;

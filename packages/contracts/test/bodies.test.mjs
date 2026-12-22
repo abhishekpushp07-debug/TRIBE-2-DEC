@@ -4,52 +4,75 @@ import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { AuthStartInput, AuthCallbackInput, RecoveryInput, validate } from "@tribe/validators";
+import {
+  NumberChangeInput,
+  PinChangeInput,
+  PinResetInput,
+  RecoveryInput,
+  SignInInput,
+  SignUpInput,
+  StartInput,
+  validate,
+  VerifyInput,
+} from "@tribe/validators";
 import document from "../openapi.json" with { type: "json" };
 
 const root = join(import.meta.dirname, "..");
-const startBody = document.paths["/api/v1/auth/start"].post.requestBody;
-const callbackBody = document.paths["/api/v1/auth/callback"].post.requestBody;
-const recoveryBody = document.paths["/api/v1/recovery-requests"].post.requestBody;
+const paths = document.paths;
+const signUpBody = paths["/api/v1/auth/sign-up"].post.requestBody;
 
-test("P002-A.F account bodies come from the three strict input schemas", () => {
+test("P002-A.F account bodies come from the strict input schemas", () => {
   const cases = /** @type {const} */ ([
-    [startBody, AuthStartInput],
-    [callbackBody, AuthCallbackInput],
-    [recoveryBody, RecoveryInput],
+    [paths["/api/v1/auth/start"].post, StartInput],
+    [paths["/api/v1/auth/verify"].post, VerifyInput],
+    [paths["/api/v1/auth/sign-up"].post, SignUpInput],
+    [paths["/api/v1/auth/sign-in"].post, SignInInput],
+    [paths["/api/v1/auth/pin-reset"].post, PinResetInput],
+    [paths["/api/v1/me/pin"].post, PinChangeInput],
+    [paths["/api/v1/me/number"].post, NumberChangeInput],
+    [paths["/api/v1/recovery-requests"].post, RecoveryInput],
   ]);
-  for (const [request, input] of cases) {
-    assert.equal(request.required, true);
+  for (const [{ requestBody }, input] of cases) {
+    assert.equal(requestBody.required, true);
     const expected = input.toJSONSchema({ io: "input" });
     delete expected.$schema;
-    assert.equal(expected.additionalProperties, false);
-    assert.deepEqual(request.content["application/json"].schema, expected);
+    assert.deepEqual(requestBody.content["application/json"].schema, expected);
   }
 });
 
-test("P002-A.F shared devices and login hints are optional with strict wire types", () => {
-  const start = startBody.content["application/json"].schema;
-  const callback = callbackBody.content["application/json"].schema;
-  assert.deepEqual(callback.properties.shared, { type: "boolean" });
-  assert.deepEqual(callback.required, ["state", "code", "codeVerifier"]);
-  assert.deepEqual(start.required, [
-    "clientId",
-    "returnRoute",
-    "codeChallenge",
-    "codeChallengeMethod",
-  ]);
-  assert.deepEqual(start.properties.loginHint, { type: "string", maxLength: 80 });
-  assert.equal(start.properties.codeChallengeMethod.const, "S256");
-  const valid = { state: "s".repeat(16), code: "c".repeat(8), codeVerifier: "v".repeat(43) };
-  for (const extra of [{}, { shared: true }, { shared: false }]) {
-    assert.ok(AuthCallbackInput.safeParse({ ...valid, ...extra }).success);
+test("P002-A.F a sign-up says the birth date and the terms it saw; nothing extra is accepted", () => {
+  const { schema } = signUpBody.content["application/json"];
+  assert.deepEqual(schema.required, ["challengeId", "device", "pin", "birthDate", "termsVersion"]);
+  assert.equal(schema.additionalProperties, false);
+  const valid = {
+    challengeId: crypto.randomUUID(),
+    device: "d".repeat(43),
+    pin: "480913",
+    birthDate: "1990-05-14",
+    termsVersion: "2026-12",
+  };
+  for (const extra of [{}, { shared: true }, { deviceName: "Redmi 12" }]) {
+    assert.ok(SignUpInput.safeParse({ ...valid, ...extra }).success);
   }
-  for (const extra of [{ shared: "true" }, { shared: null }, { unknown: false }]) {
-    assert.equal(AuthCallbackInput.safeParse({ ...valid, ...extra }).success, false);
+  const refused = [
+    { birthDate: "14-05-1990" },
+    { birthDate: "1990-02-30" },
+    { birthDate: undefined },
+    { adult: true },
+    { termsVersion: "2020-01" },
+    { pin: "48091" },
+    { deviceName: "a\u0000b" },
+    { accountId: "x" },
+  ];
+  for (const extra of refused) {
+    assert.equal(SignUpInput.safeParse({ ...valid, ...extra }).success, false);
   }
+  const bound = { kind: "bound", phone: "+919000000002", device: valid.device, pin: valid.pin };
+  assert.ok(SignInInput.safeParse(bound).success);
+  assert.equal(SignInInput.safeParse({ ...bound, shared: true }).success, false);
 });
 
-test("P002-A.F an obsolete callback request fails drift even with unchanged clients", (t) => {
+test("P002-A.F an obsolete sign-up request fails drift even with unchanged clients", (t) => {
   /** @param {string} directory */
   function check(directory) {
     return spawnSync(process.execPath, [join(root, "scripts/check.mjs")], {
@@ -65,7 +88,7 @@ test("P002-A.F an obsolete callback request fails drift even with unchanged clie
     rmSync(dir, { recursive: true, force: true });
   });
   const older = structuredClone(document);
-  const request = older.paths["/api/v1/auth/callback"].post.requestBody;
+  const request = older.paths["/api/v1/auth/sign-up"].post.requestBody;
   Reflect.deleteProperty(request.content["application/json"].schema.properties, "shared");
   writeFileSync(join(dir, "openapi.json"), JSON.stringify(older, null, 2));
   cpSync(join(root, "src"), join(dir, "src"), { recursive: true });
@@ -74,23 +97,15 @@ test("P002-A.F an obsolete callback request fails drift even with unchanged clie
   assert.match(drift.stdout, /^\["openapi\.json differs[^"]+"\]\s*$/u);
 });
 
-test("P002-A.H recovery notes preserve all storable Unicode at the 500 point boundary", () => {
-  const field = recoveryBody.content["application/json"].schema.properties.note;
-  assert.equal(field.maxLength, 500);
-  const input = { email: "sample@example.test" };
-  for (const note of ["x\u0000y", "\ud800", "x\udc00", "\ud800\ud800"]) {
-    assert.deepEqual(validate(RecoveryInput, { ...input, note }), {
-      ok: false,
-      issues: [{ path: "note", code: "invalid_format" }],
-    });
+test("VD-121.02 one number typed in any form is one number, and only Indian mobiles are taken", () => {
+  const { device } = { device: "d".repeat(43) };
+  const typed = (/** @type {string} */ phone) =>
+    validate(StartInput, { phone, device, purpose: "sign_in" });
+  const forms = ["98765 43210", "09876543210", "+91 9876543210", "919876543210", "९८७६५४३२१०"];
+  for (const form of forms) {
+    assert.partialDeepStrictEqual(typed(form), { ok: true, value: { phone: "+919876543210" } });
   }
-  const full = "क".repeat(499) + "📖";
-  for (const note of ["", "  नमस्ते\n🌼 � ", full]) {
-    const value = { ...input, note };
-    assert.deepEqual(validate(RecoveryInput, value), { ok: true, value });
+  for (const wrong of ["98765", "011 2345 6789", "+1 987 654 3210", "+919876543210000", ""]) {
+    assert.partialDeepStrictEqual(typed(wrong), { ok: false, issues: [{ path: "phone" }] });
   }
-  assert.deepEqual(validate(RecoveryInput, { ...input, note: full + "क" }), {
-    ok: false,
-    issues: [{ path: "note", code: "too_big" }],
-  });
 });

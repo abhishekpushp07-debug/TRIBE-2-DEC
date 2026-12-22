@@ -9,6 +9,9 @@ export function openPool(url: string, ca: string, limits: PoolConfig = {}): Pool
   opened.on("error", (e: Error & { code?: string }) => process.stdout.write(JSON.stringify({ t: systemClock.now().toISOString(), msg: "db_idle_error", code: e.code ?? "error" }) + "\n"));
   return opened;
 }
+/** One connection beside the shared pool, for the two small reads each process makes every three seconds. */
+export const watchPool = (url: string, ca: string): Pool =>
+  openPool(url, ca, { max: 1, connectionTimeoutMillis: 1000, query_timeout: 1000, allowExitOnIdle: true });
 let pool: Pool | null = null;
 /** The pool every request shares. main.ts opens it once with the configured limits. */
 export const db = (url = "", ca = "", limits: PoolConfig = {}): Pool => (pool ??= openPool(url, ca, limits));

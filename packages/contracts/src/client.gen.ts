@@ -2,13 +2,20 @@
 
 export type Problem = { type: string; title: string; status: number; code: string; correlationId: string; issues?: { path: string; code: string }[] };
 export type GetHealthOk = { ok: boolean; db: boolean };
-export type StartAuthOk = { transactionId: string; authorizeUrl: string; state: string; expiresAt: string };
-export type AuthCallbackOk = { sessionToken: string; accountId: string; generation: number; created: boolean; expiresAt: string; separateFromExisting: boolean; accessToken: string; accessExpiresAt: string };
+export type GetMachineOk = { ok: boolean };
+export type StartSignInOk = { challengeId: string; resendAfterS: number };
+export type VerifyCodeOk = { kind: string };
+export type SignUpOk = { sessionToken: string; accountId: string; expiresAt: string; accessToken: string; accessExpiresAt: string };
+export type SignInOk = { sessionToken: string; accountId: string; expiresAt: string; accessToken: string; accessExpiresAt: string };
+export type ResetPinOk = unknown;
 export type RefreshAccessOk = { accessToken: string; accessExpiresAt: string };
 export type RevokeSessionsOk = { revoked: number; generation: number; accessToken: string; accessExpiresAt: string };
 export type GetMeOk = { accountId: string; generation: number; shared: boolean };
-export type OpenRecoveryRequestOk = { id: string; state: string; requestedAt: string; expiresAt: string };
-export type GetRecoveryRequestOk = { id: string; state: string; requestedAt: string; expiresAt: string };
+export type ChangePinOk = { generation: number; accessToken: string; accessExpiresAt: string };
+export type ChangeNumberOk = unknown;
+export type ListSessionsOk = { items: { id: string; device: Record<string, unknown>; shared: boolean; current: boolean; createdAt: string; lastSeenOn: string }[] };
+export type EndOneSessionOk = unknown;
+export type OpenRecoveryRequestOk = { requestId: string; state: string };
 export type EndSessionOk = { ended: boolean };
 export type ListDraftProbesOk = { items: { id: string; title: string; createdAt: string }[] };
 export type CreateDraftProbeOk = { id: string; title: string; createdAt: string };
@@ -20,17 +27,24 @@ async function call<T>(base: string, method: string, path: string, init?: Reques
   const body = await r.json();
   return r.ok ? { ok: true, status: r.status, data: body as T } : { ok: false, status: r.status, problem: body as Problem };
 }
-export const OPERATION_IDS = ["getHealth","startAuth","authCallback","refreshAccess","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe"] as const;
+export const OPERATION_IDS = ["getHealth","getMachine","startSignIn","verifyCode","signUp","signIn","resetPin","refreshAccess","revokeSessions","getMe","changePin","changeNumber","listSessions","endOneSession","openRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe"] as const;
 export function createClient(base: string) {
   return {
   getHealth: (init?: RequestInit) => call<GetHealthOk>(base, "GET", "/api/health", init),
-  startAuth: (init?: RequestInit) => call<StartAuthOk>(base, "POST", "/api/v1/auth/start", init),
-  authCallback: (init?: RequestInit) => call<AuthCallbackOk>(base, "POST", "/api/v1/auth/callback", init),
+  getMachine: (init?: RequestInit) => call<GetMachineOk>(base, "GET", "/api/health/machine", init),
+  startSignIn: (init?: RequestInit) => call<StartSignInOk>(base, "POST", "/api/v1/auth/start", init),
+  verifyCode: (init?: RequestInit) => call<VerifyCodeOk>(base, "POST", "/api/v1/auth/verify", init),
+  signUp: (init?: RequestInit) => call<SignUpOk>(base, "POST", "/api/v1/auth/sign-up", init),
+  signIn: (init?: RequestInit) => call<SignInOk>(base, "POST", "/api/v1/auth/sign-in", init),
+  resetPin: (init?: RequestInit) => call<ResetPinOk>(base, "POST", "/api/v1/auth/pin-reset", init),
   refreshAccess: (init?: RequestInit) => call<RefreshAccessOk>(base, "POST", "/api/v1/auth/refresh", init),
   revokeSessions: (init?: RequestInit) => call<RevokeSessionsOk>(base, "POST", "/api/v1/me/sessions/revoke", init),
   getMe: (init?: RequestInit) => call<GetMeOk>(base, "GET", "/api/v1/me", init),
+  changePin: (init?: RequestInit) => call<ChangePinOk>(base, "POST", "/api/v1/me/pin", init),
+  changeNumber: (init?: RequestInit) => call<ChangeNumberOk>(base, "POST", "/api/v1/me/number", init),
+  listSessions: (init?: RequestInit) => call<ListSessionsOk>(base, "GET", "/api/v1/me/sessions", init),
+  endOneSession: (path: { id: string }, init?: RequestInit) => call<EndOneSessionOk>(base, "DELETE", "/api/v1/me/sessions/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   openRecoveryRequest: (init?: RequestInit) => call<OpenRecoveryRequestOk>(base, "POST", "/api/v1/recovery-requests", init),
-  getRecoveryRequest: (path: { id: string }, init?: RequestInit) => call<GetRecoveryRequestOk>(base, "GET", "/api/v1/recovery-requests/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   endSession: (init?: RequestInit) => call<EndSessionOk>(base, "POST", "/api/v1/me/session/end", init),
   listDraftProbes: (init?: RequestInit) => call<ListDraftProbesOk>(base, "GET", "/api/v1/me/draft-probes", init),
   createDraftProbe: (init?: RequestInit) => call<CreateDraftProbeOk>(base, "POST", "/api/v1/me/draft-probes", init),

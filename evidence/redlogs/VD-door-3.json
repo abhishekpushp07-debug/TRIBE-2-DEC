@@ -1,0 +1,140 @@
+{
+ "pocket": "VD-door-3",
+ "recorded_at": "2026-12-22T12:25:54.422Z",
+ "head": "5fc4ad9dbb9a59b95f668d68733e0d7af1994506",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/src/auth.ts",
+  " M apps/api/src/http.ts",
+  " M apps/api/src/main.ts",
+  " M apps/api/src/openapi.ts",
+  " M apps/api/test/account-limit.test.mjs",
+  "D  apps/api/test/auth.test.ts",
+  " M apps/api/test/boot.test.mjs",
+  " M apps/api/test/door.test.mjs",
+  " M apps/api/test/harness.ts",
+  " M apps/api/test/isolation.test.ts",
+  "D  apps/issuer/package.json",
+  "D  apps/issuer/src/main.ts",
+  "D  apps/issuer/tsconfig.json",
+  " M apps/shim/server.py",
+  " M apps/worker/src/a02.ts",
+  " M apps/worker/src/main.ts",
+  " M apps/worker/test/a02.test.ts",
+  " M db/lint.mjs",
+  " M db/test/accounts.test.mjs",
+  " M db/test/preview.test.mjs",
+  " M db/test/roles.test.mjs",
+  " M gate.config.json",
+  " M package.json",
+  " M packages/contracts/openapi.json",
+  " M packages/contracts/src/client.gen.ts",
+  " M packages/contracts/test/bodies.test.mjs",
+  " M packages/policy/src/config.ts",
+  " M packages/policy/src/index.ts",
+  " M packages/policy/test/config.test.mjs",
+  "D  packages/validators/src/auth.test.ts",
+  " M packages/validators/src/auth.ts",
+  " M scripts/lint/skip.txt",
+  " M scripts/suite.mjs",
+  "D  scripts/test/e2e/auth.e2e.mjs",
+  " M scripts/test/p002-health.test.mjs",
+  " M scripts/test/p007-contract.test.mjs",
+  "D  scripts/test/p007-issuer.test.mjs",
+  " M scripts/test/suite.test.mjs",
+  "?? .venv-lint",
+  "?? apps/api/src/identity/",
+  "?? apps/api/test/ended.test.mjs",
+  "?? apps/api/test/forgot-pin.test.mjs",
+  "?? apps/api/test/identity.test.mjs",
+  "?? apps/api/test/sessions.test.mjs",
+  "?? apps/api/test/sign-in-load.test.mjs",
+  "?? apps/api/test/sign-in-privacy.test.mjs",
+  "?? apps/api/test/sign-in.test.mjs",
+  "?? apps/worker/src/sms/",
+  "?? apps/worker/test/sms.test.mjs",
+  "?? db/migrations/0026_phone_accounts.down.sql",
+  "?? db/migrations/0026_phone_accounts.sql",
+  "?? db/migrations/0027_phone_sign_in.down.sql",
+  "?? db/migrations/0027_phone_sign_in.sql",
+  "?? db/test-migrations/9004_member.down.sql",
+  "?? db/test-migrations/9004_member.sql",
+  "?? db/test/sign-in-rollback.test.mjs",
+  "?? db/test/sign-in.test.mjs",
+  "?? evidence/redlogs/VD-door-1.log",
+  "?? evidence/redlogs/VD-door-2.json",
+  "?? evidence/redlogs/VD-door-2.log",
+  "?? packages/policy/src/seal/",
+  "?? scripts/test/describe-check.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec --test-timeout=60000 scripts/test/p002-health.test.mjs scripts/test/describe-check.test.mjs db/test/preview.test.mjs db/test/roles.test.mjs apps/api/test/door.test.mjs apps/worker/test/sms.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/access/ended.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/drama/describe-check.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/session.ts",
+   "at_base": "73b45f2854505f16a1f8b7eb67ea2bcb937d5ddf",
+   "at_record": "e495ec534a3aa442d8dd9eb6f2c0e0b84d6df7db"
+  },
+  {
+   "path": "apps/api/src/health.controller.ts",
+   "at_base": "92c210bb96488477cdf81b8e9b3a1038460c5d11",
+   "at_record": "9217bacf267a5a630e407ced4dd8309a2767da96"
+  },
+  {
+   "path": "apps/api/src/readiness/api.ts",
+   "at_base": null,
+   "at_record": "7a2cb589d583b26393a576432fc9b16c3863d0ff"
+  },
+  {
+   "path": "apps/api/src/access/api.ts",
+   "at_base": null,
+   "at_record": "232fd03a225d6a76244b8b19e5b7482972dc40bc"
+  },
+  {
+   "path": "db/provision/roles.sql",
+   "at_base": null,
+   "at_record": "44a6fbab93d3aefd83fc3b51491d7cd9de4c5ad0"
+  },
+  {
+   "path": "scripts/pg-bootstrap.sh",
+   "at_base": "2bfeb46b2d4e10d230678d2c626971f61f7d1a44",
+   "at_record": "e6e86c2b2fdb74439673694d55b0dafb97375dbb"
+  },
+  {
+   "path": ".do/app.yaml",
+   "at_base": null,
+   "at_record": "9e5959b73b4f85fd7ff97ff9d9e0033ae4e2d30c"
+  },
+  {
+   "path": "apps/api/src/identity/api.ts",
+   "at_base": null,
+   "at_record": "40e47a0f4712d75d288bb5357b0ae945c705a412"
+  },
+  {
+   "path": "packages/policy/src/seal/api.ts",
+   "at_base": null,
+   "at_record": "20aed835c2ec8b083900fac8eb426f4a18ed0c38"
+  },
+  {
+   "path": "apps/worker/src/a02.ts",
+   "at_base": "7541cb19069b45184baa54736c1e4dcd8acadd43",
+   "at_record": "5132763aa1ee770bc6fdee6f20348dd9d9021943"
+  },
+  {
+   "path": "apps/worker/src/sms/api.ts",
+   "at_base": null,
+   "at_record": "153a2ba5654039e011207d117398418c62a6f578"
+  }
+ ],
+ "log": "VD-door-3.log"
+}

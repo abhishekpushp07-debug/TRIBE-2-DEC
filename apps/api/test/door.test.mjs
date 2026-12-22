@@ -70,11 +70,8 @@ test("a flood of random tokens stops at the address limit, before the database",
     Promise.all(Array.from({ length: n }, () => call("/api/v1/me", { token: random(), from })));
   assert.deepEqual(new Set((await flood(LIMIT)).map((r) => r.status)), new Set([401]));
   await withoutSessions(async () => {
-    const started = performance.now();
-    const refused = await flood(200);
-    const took = performance.now() - started;
-    assert.deepEqual(new Set(refused.map((r) => r.status)), new Set([429]));
-    assert.ok(took < 900, `200 refusals took ${String(Math.round(took))} ms`);
+    // The table is locked: a call that asked it would wait, and end as a 503.
+    assert.deepEqual(new Set((await flood(200)).map((r) => r.status)), new Set([429]));
   });
   const { token } = await member(user);
   assert.equal((await call("/api/v1/me", { token })).status, 200, "another address is served");
@@ -101,7 +98,7 @@ test("a refresh gives a ten-minute access token that is checked without the data
   assert.equal(api.logs.join("\n").includes(access), false);
 });
 
-test("an ended phone: strict commands refuse at once, reads end with the access token", async () => {
+test("an ended phone: strict commands refuse at once, reads within five seconds", async () => {
   const name = randomUUID();
   const kept = await member(user, name);
   const lost = await member(user, name);
@@ -116,11 +113,8 @@ test("an ended phone: strict commands refuse at once, reads end with the access 
   assert.equal(strict.status, 401);
   assert.equal(strict.field("code"), "SESSION_EXPIRED");
   assert.equal((await refresh(lost.token)).status, 401);
-  assert.equal(
-    (await call("/api/v1/me", { token: access })).status,
-    200,
-    "for ten minutes at most",
-  );
+  await new Promise((resolve) => setTimeout(resolve, 3_500));
+  assert.equal((await call("/api/v1/me", { token: access })).status, 401);
 
   const others = await call("/api/v1/me/sessions/revoke", { token: kept.token, method: "POST" });
   assert.equal(others.status, 200);

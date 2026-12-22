@@ -1,9 +1,10 @@
 // Black-box harness: spawn the built API as a real process on a free port and capture every log line.
 import { spawn, type ChildProcess } from "node:child_process";
-import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import { createServer } from "node:net";
 import { join } from "node:path";
-import type { Pool } from "pg";
+import { Pool } from "pg";
+import * as policy from "@tribe/policy";
 export const MAIN = join(__dirname, "..", "src", "main.js");
 export async function freePort(): Promise<number> {
   return new Promise((ok) => { const s = createServer(); s.listen(0, "127.0.0.1", () => { const a = s.address(); s.close(() => ok(typeof a === "object" && a ? a.port : 0)); }); });
@@ -13,7 +14,7 @@ export async function startApi(env: Record<string, string | undefined> = {}, wai
   const port = await freePort();
   const full: Record<string, string> = {};
   for (const [k, v] of Object.entries({ ...process.env, PORT: String(port), HOST: "127.0.0.1", API_ENABLE_TEST_PROBE: "1",
-    CORS_ALLOWLIST: "https://allowed.example.invalid", RATE_LIMIT_PER_MIN: "600", RATE_LIMIT_IP_PER_MIN: "2400", RATE_LIMIT_MAX_KEYS: "1000", ...env })) if (v !== undefined) full[k] = v;
+    CORS_ALLOWLIST: "https://allowed.example.invalid", AUTH_PEPPER: PEPPER, RATE_LIMIT_PER_MIN: "600", RATE_LIMIT_IP_PER_MIN: "2400", RATE_LIMIT_MAX_KEYS: "1000", ...env })) if (v !== undefined) full[k] = v;
   // This compatibility option belongs to the parent test harness only.
   const entry = full.API_ENABLE_TEST_PROBE === "1" ? join(__dirname, "..", "src", "testing", "probe.module.js") : MAIN;
   delete full.API_ENABLE_TEST_PROBE;
@@ -39,6 +40,70 @@ export async function member(user: Pool, name = randomUUID()): Promise<{ token: 
   const row = (await user.query("select account_id, session_id from app.sign_in('https://issuer.test',$1,null,$2,false,3600)",
     [name, createHash("sha256").update(token).digest()])).rows[0];
   return { token, accountId: row.account_id, sessionId: row.session_id };
+}
+
+/** Synthetic: signs nothing real. The API and the reader of the sealed SMS row share it. */
+export const PEPPER = "synthetic-pepper-for-tests-only-0000";
+/** Every field a sign-in answer can carry. A test reads the ones its own answer has. */
+type Said = Record<"code" | "title" | "reason" | "state" | "kind" | "opensAt" | "challengeId" | "accountId" | "sessionToken" | "accessToken", string> & { triesLeft: number; revoked: number;
+  items: { id: string; current: boolean; lastSeenOn: string }[] };
+type Reply = { status: number; wait: string | null; text: string; body: Said };
+/** The answer without its correlation id, so two answers can be compared. */
+export async function readAnswer(r: globalThis.Response): Promise<Reply> {
+  const text = await r.text(), { correlationId: _id, ...body } = JSON.parse(text || "{}");
+  return { status: r.status, wait: r.headers.get("retry-after"), text, body };
+}
+/** One phone in someone's hand, talking to one API process. The worker pool reads the sealed row an SMS would be sent from. */
+export function handset(url: string, worker: Pool, phone = `+919${String(randomInt(1e9)).padStart(9, "0")}`) {
+  const device = randomBytes(32).toString("base64url");
+  const post = async (path: string, body: unknown, token?: string, to = url): Promise<Reply> =>
+    readAnswer(await fetch(to + path, { method: "POST", body: JSON.stringify(body),
+      headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) } }));
+  const start = (purpose = "sign_in", to = phone) => post("/api/v1/auth/start", { phone: to, device, purpose });
+  const codeOf = async (challengeId: string): Promise<string> => {
+    const c = await worker.connect();
+    try {
+      await c.query("begin"); await c.query("select set_config('try.worker_id','test-reader',true)");
+      const row = (await c.query("select payload from app.outbox_events where topic = 'code.send' and subject_id = $1", [challengeId])).rows[0];
+      await c.query("commit");
+      return JSON.parse(policy.unseal(PEPPER, "sms", row.payload.sealed)).code;
+    } finally { c.release(); }
+  };
+  const verify = (challengeId: string, code: string) => post("/api/v1/auth/verify", { challengeId, code, device });
+  /** Asks for a code, reads it and enters it: the challenge id is now the proof for the next step. */
+  const prove = async (purpose = "sign_in", to = phone): Promise<{ challengeId: string; kind: string }> => {
+    const asked = await start(purpose, to); if (asked.status !== 202) throw new Error(`start ${asked.status}`);
+    const { challengeId } = asked.body;
+    return { challengeId, kind: (await verify(challengeId, await codeOf(challengeId))).body.kind };
+  };
+  const signUp = (challengeId: string, pin: string, more = {}) =>
+    post("/api/v1/auth/sign-up", { challengeId, device, pin, birthDate: "1990-05-14", termsVersion: "2026-12", ...more });
+  const join = async (pin: string, more = {}) => signUp((await prove()).challengeId, pin, more);
+  const enter = (pin: string, to = url) => post("/api/v1/auth/sign-in", { kind: "bound", phone, device, pin }, undefined, to);
+  /** On a phone the account does not know: the PIN after a code. */
+  const enterCode = (challengeId: string, pin: string, to = url) =>
+    post("/api/v1/auth/sign-in", { kind: "code", challengeId, device, pin }, undefined, to);
+  const resetPin = (challengeId: string, newPin: string) => post("/api/v1/auth/pin-reset", { challengeId, device, newPin });
+  return { phone, device, post, start, codeOf, verify, prove, signUp, join, enter, enterCode, resetPin };
+}
+
+type TestDb = { urls: { app_user: string; app_worker: string; migrator: string }; drop: () => Promise<unknown> };
+/** API processes on one database, phones that talk to the first, and the owner's view of rows no application role can see. */
+export async function stage(db: TestDb, count: number, env: Record<string, string> = {}) {
+  const worker = new Pool({ connectionString: db.urls.app_worker, max: 2 });
+  const migrator = new Pool({ connectionString: db.urls.migrator, max: 1 });
+  const apis = await Promise.all(Array.from({ length: count }, () => startApi({ DATABASE_URL: db.urls.app_user, ...env })));
+  const secrets: string[] = [];
+  const phone = (number?: string) => { const made = handset(apis[0]!.url, worker, number); secrets.push(made.phone.slice(3), made.device); return made; };
+  const owner = async (sql: string, values: unknown[] = []): Promise<Record<string, unknown>[]> => {
+    await migrator.query("begin");
+    try {
+      await migrator.query("select set_config('try.auth_op','sign_in',true)");
+      const { rows } = await migrator.query(sql, values); await migrator.query("commit"); return rows;
+    } catch (e) { await migrator.query("rollback"); throw e; }
+  };
+  const close = async () => { await Promise.all(apis.map((one) => one.stop())); await Promise.all([worker.end(), migrator.end()]); await db.drop(); };
+  return { apis, urls: apis.map((one) => one.url), worker, phone, owner, secrets, close };
 }
 
 // TEST-DOUBLE(provider=payments-webhook, paid=yes): the provider is paid; its signature scheme is reproduced here.

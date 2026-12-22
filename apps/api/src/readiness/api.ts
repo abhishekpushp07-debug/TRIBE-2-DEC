@@ -1,4 +1,6 @@
 // REQ-1102. Readiness asks the database on its own connection from a timer, so a busy pool never reads as a dead one.
+// VD-907.07: one database serves every machine, so when it is away the host would take all of them out, and the shared pages
+// with them. Two answers, then: is the database there, and may this machine serve.
 const EVERY_MS = 3_000;
 const FAILURES = 3;
 
@@ -18,6 +20,7 @@ async function answers(database: Database): Promise<boolean> {
 
 export class Readiness {
   #ready = false;
+  #answering = false;
   #failures = 0;
   #timer: ReturnType<typeof setTimeout> | undefined;
   readonly #database: Database;
@@ -26,16 +29,21 @@ export class Readiness {
     this.#database = database;
   }
 
-  /** The last result. Not ready until the first good answer; then only three failures in a row say down. */
+  /** True from the first good answer on: this machine is set up right. */
   get ready(): boolean {
     return this.#ready;
+  }
+  /** Is the database there? Three failures in a row say no. */
+  get answering(): boolean {
+    return this.#answering;
   }
 
   /** Resolves after the first check, so a listener that opens next already knows. */
   async start(): Promise<void> {
     const good = await answers(this.#database);
     this.#failures = good ? 0 : this.#failures + 1;
-    this.#ready = good || (this.#ready && this.#failures < FAILURES);
+    this.#ready ||= good;
+    this.#answering = good || (this.#answering && this.#failures < FAILURES);
     this.#timer = setTimeout(() => void this.start(), EVERY_MS);
     this.#timer.unref();
   }

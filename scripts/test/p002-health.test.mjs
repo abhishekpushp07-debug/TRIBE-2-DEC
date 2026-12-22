@@ -4,6 +4,7 @@ import { after, before, test } from "node:test";
 import { Logger } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import pg from "pg";
+import { watchPool } from "../../apps/api/dist/src/db.js";
 import { HealthController, watchDatabase } from "../../apps/api/dist/src/health.controller.js";
 
 /**
@@ -27,7 +28,8 @@ Logger.overrideLogger(false);
 const app = await NestFactory.create({ module: TestModule, controllers: [HealthController] });
 before(() => app.listen(0, "127.0.0.1"));
 after(() => app.close());
-const dead = "postgresql://app_user:x@127.0.0.1:1/none";
+const own = watchPool("postgresql://app_user:x@127.0.0.1:1/none", "");
+after(() => own.end());
 
 async function probe() {
   return fetch(`${await app.getUrl()}/api/health`);
@@ -54,6 +56,11 @@ async function ready() {
   assert.deepEqual(await response.json(), { ok: true, db: true });
 }
 
+/** What the host sees of this machine. */
+async function machine() {
+  return (await fetch(`${await app.getUrl()}/api/health/machine`)).status;
+}
+
 /** Let the check that the timer started finish. */
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
@@ -68,8 +75,9 @@ test("readiness checks every three seconds and says down after three failures in
     t.mock.timers.tick(3000);
     await settle();
   };
-  const stop = await watchDatabase(dead, "");
+  const stop = await watchDatabase(own);
   await unavailable();
+  assert.equal(await machine(), 503, "a machine that never saw the database does not serve");
   await next(true);
   await ready();
   await next(false);
@@ -81,6 +89,8 @@ test("readiness checks every three seconds and says down after three failures in
   await ready();
   await next(false);
   await unavailable();
+  for (let i = 0; i < 200; i++) await next(false);
+  assert.equal(await machine(), 200, "ten minutes without a database take no machine out");
   await next(true);
   await ready();
   const checks = query.mock.callCount();
@@ -90,7 +100,7 @@ test("readiness checks every three seconds and says down after three failures in
     new Set(query.mock.calls.map((call) => String(call.arguments[0]))),
     new Set(["select 1 as one"]),
   );
-  await stop();
+  stop();
   await next(true);
   assert.equal(query.mock.callCount(), checks, "a stopped check stays stopped");
 });
@@ -103,8 +113,8 @@ for (const [reason, rows] of Object.entries({
 })) {
   test(`readiness refuses ${reason}`, async (t) => {
     t.mock.method(pg.Pool.prototype, "query", () => Promise.resolve({ rows }));
-    const stop = await watchDatabase(dead, "");
+    const stop = await watchDatabase(own);
     await unavailable();
-    await stop();
+    stop();
   });
 }
