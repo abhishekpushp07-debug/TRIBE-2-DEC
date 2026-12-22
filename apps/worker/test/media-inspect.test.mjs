@@ -1,11 +1,10 @@
 // VD-208: every file gets one answer, the facts of a good one or the one reason of a bad one.
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
-import { createServer } from "node:http";
 import { join } from "node:path";
 import { test } from "node:test";
 import { inspect } from "../dist/src/media/inspect.js";
-import { clip, ffmpeg, run, scratch } from "../dist/test/media/files.js";
+import { clip, ffmpeg, lure, run, scratch } from "../dist/test/media/files.js";
 import { nextCall } from "./media/trouble.mjs";
 
 const dir = await scratch("inspect");
@@ -238,18 +237,7 @@ test("VD-208 the length comes from the pictures: 31 minutes under a header of 90
 });
 
 test("VD-209 a playlist, a joining script or a call description that names other files is no video, and nothing opens it", async () => {
-  let calls = 0;
-  const server = createServer((_, res) => {
-    calls++;
-    res.end("x");
-  });
-  await new Promise((ok) =>
-    server.listen(0, "127.0.0.1", () => {
-      ok(null);
-    }),
-  );
-  const address = server.address();
-  const web = `http://127.0.0.1:${String(typeof address === "object" ? address?.port : 0)}`;
+  const { url: web, calls, close } = await lure();
   const lists = {
     hls: `#EXTM3U\n#EXT-X-TARGETDURATION:1\n#EXTINF:1,\n/etc/hostname\n#EXTINF:1,\n${web}/a.ts\n#EXT-X-ENDLIST\n`,
     concat: `ffconcat version 1.0\nfile /etc/hostname\nfile ${web}/b.mp4\n`,
@@ -261,6 +249,6 @@ test("VD-209 a playlist, a joining script or a call description that names other
     await assert.rejects(inspect(file, at("nowhere")), { reason: "NOT_VIDEO" }, kind);
     assert.equal(await look(file), "NOT_VIDEO", kind);
   }
-  assert.equal(calls, 0);
-  server.close();
+  assert.equal(calls(), 0);
+  close();
 });
