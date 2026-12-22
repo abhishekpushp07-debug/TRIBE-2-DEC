@@ -25,6 +25,9 @@ const CONSTRAINTS: Readonly<Record<string, ErrorCode | undefined>> = {
   channels_owner_id_key: "CHANNEL_EXISTS",
   handles_pkey: "HANDLE_TAKEN",
   handles_reserved: "HANDLE_TAKEN",
+  dramas_details_check: "DETAILS_MISSING",
+  episodes_drama_id_number_key: "EPISODE_NUMBER_TAKEN",
+  grants_drama_id_fkey: "MOVE_REFUSED", // someone holds access to it
 };
 const ROW_SECURITY = "42501"; // the owner's own row, so the channel is suspended
 
@@ -60,6 +63,13 @@ export function pathId(req: Request, name = "id"): string {
   const value: unknown = req.params[name];
   if (!isId(value)) throw new Refused("NOT_FOUND");
   return value;
+}
+
+/** Where the page before ended in a list by id, or null for the first page. */
+export function pageAfter(req: Request): string | null {
+  const { after } = req.query;
+  if (after === undefined || isId(after)) return after ?? null;
+  throw new Refused("VALIDATION_FAILED", { issues: [{ path: "after", code: "invalid" }] });
 }
 
 /** The revision the caller last read. */

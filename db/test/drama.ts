@@ -79,7 +79,7 @@ export class Stage {
     await this.seed(
       `with m as (insert into app.media_assets (owner_id, drama_id, episode_id, kind, bytes, checksums, object_key,
           state, sha256, duration_ms, package, digest, manifest)
-        select owner_id, drama_id, id, 'episode', 1, '{x}', 'k/' || id, 'ready', repeat('a', 64), 90000,
+        select owner_id, drama_id, id, 'episode', 1, '{x}', 'k/' || gen_random_uuid(), 'ready', repeat('a', 64), 90000,
           replace(gen_random_uuid()::text, '-', ''), repeat('b', 64), '{"v":1,"card":"card.jpg"}'
         from app.episodes where drama_id = $1 and media_id is null returning id, episode_id)
       update app.episodes e set media_id = m.id from m where m.episode_id = e.id`,
@@ -115,57 +115,3 @@ export function only<T>(rows: readonly T[]): T {
   if (row === undefined || rest.length > 0) throw new Error(`expected 1 row, got ${rows.length}`);
   return row;
 }
-
-/** Every member a drama answer may have; a test reads the ones its route returns. */
-export interface Body {
-  id: string;
-  code: string;
-  issues: { path: string; code: string }[];
-  handle: string;
-  name: string;
-  title: string;
-  state: string;
-  revision: number;
-  next: string | null;
-  dramas: Body[];
-}
-export interface Answer {
-  status: number;
-  headers: Headers;
-  text: string;
-  body: Body;
-}
-export interface Call {
-  as?: Account | undefined;
-  key?: string;
-  match?: number;
-  body?: object;
-}
-export type Caller = (route: string, call?: Call) => Promise<Answer>;
-
-const isBody = (value: unknown): value is Body => typeof value === "object" && value !== null;
-
-function headersOf({ as, key: once, match, body }: Call): Headers {
-  const headers = new Headers();
-  if (as) headers.set("authorization", `Bearer ${as.token}`);
-  if (once !== undefined) headers.set("idempotency-key", once);
-  if (match !== undefined) headers.set("if-match", `"${match}"`);
-  if (body) headers.set("content-type", "application/json");
-  return headers;
-}
-
-/** `caller(url)("POST /api/v1/…", { as, key, match, body })`: one request, its answer read to the end. */
-export function caller(base: string): Caller {
-  return async (route, call = {}) => {
-    const [method = "GET", path = ""] = route.split(" ");
-    const body = call.body ? JSON.stringify(call.body) : null;
-    const response = await fetch(base + path, { method, headers: headersOf(call), body });
-    const text = await response.text();
-    const parsed: unknown = JSON.parse(text || "{}");
-    if (!isBody(parsed)) throw new Error("not a JSON object");
-    return { status: response.status, headers: response.headers, text, body: parsed };
-  };
-}
-
-/** A fresh Idempotency-Key. */
-export const key = (): string => `k-${randomUUID()}`;

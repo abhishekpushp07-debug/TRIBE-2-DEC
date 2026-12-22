@@ -1,0 +1,36 @@
+// VD-115 (plan 07): what a creator scheduled goes out at its time, lowest number first. An episode whose video is not
+// ready, or whose drama still lacks one of the first five, stays scheduled; its owner's list says why (rows.ts in the API).
+import type { Pool } from "pg";
+
+const DRAMAS = `update app.dramas set state = 'published' where id in (
+  select id from app.dramas where state = 'scheduled' and release_at <= now()
+  order by release_at limit 100 for update skip locked)`;
+// The two conditions are those of the triggers guard_media and guard_episode, so one row can never stop the batch.
+const EPISODES = `update app.episodes set state = 'published' where id in (
+  select e.id from app.episodes e join app.dramas d on d.id = e.drama_id
+  where e.state = 'scheduled' and e.release_at <= now()
+    and exists (select from app.media_assets m where m.id = e.media_id and m.state = 'ready')
+    and (e.number <= d.free_episodes or 5 <= (select count(*) from app.episodes f
+      where f.drama_id = e.drama_id and f.number <= 5 and f.published_at is not null))
+  order by e.release_at, e.drama_id, e.number limit 100 for update of e skip locked)`;
+
+/** One batch, safe beside other workers. Answers how many went out; more may be due until it answers 0. */
+export async function releaseDue(pool: Pool, worker: string): Promise<number> {
+  const client = await pool.connect();
+  let broken = false;
+  try {
+    await client.query("begin");
+    await client.query("select set_config('try.worker_id', $1, true)", [worker]);
+    const dramas = await client.query(DRAMAS);
+    const episodes = await client.query(EPISODES);
+    await client.query("commit");
+    return (dramas.rowCount ?? 0) + (episodes.rowCount ?? 0);
+  } catch (error) {
+    await client.query("rollback").catch(() => {
+      broken = true;
+    });
+    throw error;
+  } finally {
+    client.release(broken);
+  }
+}

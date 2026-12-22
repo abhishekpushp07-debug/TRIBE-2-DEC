@@ -68,3 +68,9 @@ end $$;
 create trigger raise_revision before update of title, synopsis, language, genres, rating, descriptors, ai_made, free_episodes, completed, state, release_at
   on app.dramas for each row execute function app.raise_revision();
 create trigger raise_revision before update of number, season, title, state, release_at on app.episodes for each row execute function app.raise_revision();
+
+-- A drama that never went out can be deleted with its slots and files; the API queues drama.deleted for the stored bytes.
+alter table app.episodes drop constraint episodes_drama_id_fkey,
+  add constraint episodes_drama_id_fkey foreign key (drama_id) references app.dramas (id) on delete cascade;
+alter table app.media_assets drop constraint media_assets_drama_id_fkey,
+  add constraint media_assets_drama_id_fkey foreign key (drama_id) references app.dramas (id) on delete cascade;

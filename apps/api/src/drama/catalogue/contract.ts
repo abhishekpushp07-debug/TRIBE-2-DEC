@@ -1,103 +1,8 @@
-// The contract of the catalogue: one line per endpoint. What follows from the route alone (path members, the session, the
-// Idempotency-Key of a POST, the If-Match of a PATCH or DELETE and their refusals) is added here once.
-import { ERROR_CODES, type ErrorCode } from "@tribe/policy";
-import { ChannelEdit, ChannelInput } from "@tribe/validators";
-import { idempotencyHeader } from "../../inputs/api";
+// The contract of channels and dramas: one line per endpoint. Episodes and the public pages have their own files.
+import { ChannelEdit, ChannelInput, DramaEdit, DramaInput, DramaSchedule } from "@tribe/validators";
 import type { Operation } from "../shared";
-
-type Schema = Record<string, unknown>;
-interface Line {
-  readonly id: string;
-  readonly summary: string;
-  readonly ok: Schema;
-  readonly status?: "200" | "201";
-  readonly body?: { toJSONSchema(options: { io: "input" }): Schema };
-  /** The query member that continues a list. */
-  readonly after?: Schema;
-  readonly refuses?: readonly ErrorCode[];
-}
-
-const str = { type: "string" };
-const int = { type: "integer" };
-const bool = { type: "boolean" };
-const time = { type: "string", format: "date-time" };
-const orNull = (schema: { type: string }): Schema => ({ ...schema, type: [schema.type, "null"] });
-const list = (items: Schema): Schema => ({ type: "array", items });
-const object = (properties: Record<string, Schema>): { type: string } & Schema => ({
-  type: "object",
-  required: Object.keys(properties),
-  additionalProperties: false,
-  properties,
-});
-const json = (schema: Schema): Schema => ({ content: { "application/json": { schema } } });
-
-function refusals(codes: readonly ErrorCode[]): Operation["responses"] {
-  const schema = { $ref: "#/components/schemas/Problem" };
-  const answers: Operation["responses"] = {};
-  for (const { status } of codes.map((code) => ERROR_CODES[code])) {
-    const same = codes.filter((code) => ERROR_CODES[code].status === status);
-    const description = [...new Set(same)].join(" or ");
-    answers[status] = { description, content: { "application/problem+json": { schema } } };
-  }
-  return answers;
-}
-
-type Method = "get" | "post" | "patch" | "delete";
-interface Standard {
-  readonly parameters: readonly unknown[];
-  readonly refuses: readonly ErrorCode[];
-}
-const ifMatch: Standard = {
-  parameters: [{ name: "If-Match", in: "header", required: true, schema: str }],
-  refuses: ["PRECONDITION_REQUIRED", "REVISION_CHANGED"],
-};
-const STANDARD: Readonly<Record<Method, Standard>> = {
-  get: { parameters: [], refuses: [] },
-  post: {
-    parameters: [idempotencyHeader],
-    refuses: ["IDEMPOTENCY_KEY_REQUIRED", "IDEMPOTENCY_CONFLICT"],
-  },
-  patch: ifMatch,
-  delete: ifMatch,
-};
-const SIGNED_IN: readonly ErrorCode[] = ["NOT_AUTHENTICATED", "SESSION_EXPIRED"];
-
-/** What the caller sends beside the path and the standard headers. */
-function sent({ body, after }: Line) {
-  const parameters = after ? [{ name: "after", in: "query", required: false, schema: after }] : [];
-  const refuses: ErrorCode[] = (body ?? after) ? ["VALIDATION_FAILED"] : [];
-  if (!body) return { parameters, refuses };
-  const schema = body.toJSONSchema({ io: "input" });
-  delete schema.$schema; // the surrounding document supplies the dialect
-  return { parameters, refuses, requestBody: { required: true, ...json(schema) } };
-}
-
-function operation(method: Method, path: string, line: Line): Operation {
-  const members = [...path.matchAll(/\{(\w+)\}/gu)].map(([, name]) => ({
-    name,
-    in: "path",
-    required: true,
-    schema: str,
-  }));
-  const { parameters, refuses, ...request } = sent(line);
-  const standard = STANDARD[method];
-  const open = path.startsWith("/api/v1/public/");
-  const identity = open ? [] : SIGNED_IN;
-  const codes = [refuses, standard.refuses, identity, line.refuses ?? []].flat();
-  return {
-    method,
-    path,
-    operationId: line.id,
-    summary: line.summary,
-    parameters: [...members, ...standard.parameters, ...parameters],
-    ...(open ? {} : { security: [{ session: [] }] }),
-    ...request,
-    responses: {
-      [line.status ?? "200"]: { description: line.summary, ...json(line.ok) },
-      ...refusals([...codes, "RATE_LIMITED", "DB_UNAVAILABLE"]),
-    },
-  };
-}
+import { EPISODES } from "./contract-episodes";
+import { bool, int, list, object, operation, orNull, str, time } from "./operation";
 
 const Channel = object({
   id: str,
@@ -165,4 +70,86 @@ const channels = [
   }),
 ];
 
-export const OPERATIONS: readonly Operation[] = channels;
+const Drama = object({
+  id: str,
+  title: str,
+  synopsis: str,
+  language: str,
+  genres: list(str),
+  rating: orNull(str),
+  descriptors: list(str),
+  ai_made: orNull(bool),
+  free_episodes: int,
+  completed: bool,
+  state: { type: "string", enum: ["draft", "scheduled", "published", "hidden", "removed"] },
+  held: bool,
+  release_at: orNull(time),
+  published_at: orNull(time),
+  revision: int,
+  created_at: time,
+  updated_at: time,
+});
+const ONE = "/api/v1/dramas/{id}";
+const MOVES = ["NOT_FOUND", "MOVE_REFUSED", "REMOVED_BY_PLATFORM"] as const;
+const dramas = [
+  operation("post", "/api/v1/dramas", {
+    id: "createDrama",
+    summary: "Make a draft",
+    body: DramaInput,
+    status: "201",
+    ok: Drama,
+    refuses: ["CHANNEL_REQUIRED", "REMOVED_BY_PLATFORM"],
+  }),
+  operation("get", "/api/v1/me/dramas", {
+    id: "listMyDramas",
+    summary: "The caller's dramas in every state, newest first, 30 to a page",
+    after: str,
+    ok: object({ dramas: list(Drama), next: orNull(str) }),
+  }),
+  operation("get", ONE, {
+    id: "getDrama",
+    summary: "One of the caller's dramas",
+    ok: Drama,
+    refuses: ["NOT_FOUND"],
+  }),
+  operation("patch", ONE, {
+    id: "editDrama",
+    summary: "Change the details named in the body",
+    body: DramaEdit,
+    ok: Drama,
+    refuses: ["NOT_FOUND", "DETAILS_MISSING", "REMOVED_BY_PLATFORM"],
+  }),
+  operation("delete", ONE, {
+    id: "deleteDrama",
+    summary: "Delete a drama that never went out, with its slots and files",
+    ok: object({ deleted: bool }),
+    refuses: MOVES,
+  }),
+  operation("post", `${ONE}/release`, {
+    id: "releaseDrama",
+    summary: "Release a drama now",
+    ok: Drama,
+    refuses: [...MOVES, "DETAILS_MISSING"],
+  }),
+  operation("post", `${ONE}/schedule`, {
+    id: "scheduleDrama",
+    summary: "Release a drama at a time, or take the plan back with null",
+    body: DramaSchedule,
+    ok: Drama,
+    refuses: [...MOVES, "DETAILS_MISSING"],
+  }),
+  operation("post", `${ONE}/hide`, {
+    id: "hideDrama",
+    summary: "Take a released drama out of sight",
+    ok: Drama,
+    refuses: MOVES,
+  }),
+  operation("post", `${ONE}/show`, {
+    id: "showDrama",
+    summary: "Show a hidden drama again",
+    ok: Drama,
+    refuses: [...MOVES, "DETAILS_MISSING"],
+  }),
+];
+
+export const OPERATIONS: readonly Operation[] = [...channels, ...dramas, ...EPISODES];

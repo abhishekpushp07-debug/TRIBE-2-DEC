@@ -1,46 +1,15 @@
 // VD-106, VD-107, VD-108 (plan 07): a creator's channel, its handles for life, and its public page.
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
-import { after, before, test } from "node:test";
-import { Stage, caller, key, only } from "../../../db/test/drama.ts";
+import { after, test } from "node:test";
+import { only } from "../../../db/test/drama.ts";
+import { creator, freshHandle as fresh, key, openApi } from "../../../db/test/drama-api.ts";
 import { startApi } from "../dist/test/harness.js";
 
-/** @type {Stage} */
-let s;
-/** @type {import("../dist/test/harness.js").Api} */
-let api;
-/** @type {import("../../../db/test/drama.ts").Caller} */
-let call;
-before(async () => {
-  s = await Stage.open("channel");
-  api = await startApi({
-    DATABASE_URL: s.url,
-    RATE_LIMIT_IP_PER_MIN: "1000000",
-    RATE_LIMIT_PER_MIN: "100000",
-  });
-  call = caller(api.url);
-});
-after(async () => {
-  await api.stop();
-  await s.close();
-});
+const { s, call, close } = await openApi("channel", startApi);
+after(close);
 
 const MINE = "/api/v1/me/channel";
 const PUBLIC = "/api/v1/public/channels";
-const fresh = () => `c${randomUUID().replaceAll("-", "").slice(0, 16)}`;
-
-/** An account with a channel. */
-async function creator() {
-  const handle = fresh();
-  const account = await s.account();
-  const made = await call(`POST ${MINE}`, {
-    as: account,
-    key: key(),
-    body: { handle, name: "Rang Manch", bio: "Short plays" },
-  });
-  assert.equal(made.status, 201, made.text);
-  return { account, handle, channel: made.body };
-}
 
 test("VD-106 one channel for each account; the same key answers again and makes nothing", async () => {
   const account = await s.account();
@@ -59,13 +28,13 @@ test("VD-106 one channel for each account; the same key answers again and makes 
 });
 
 test("VD-106 no session and an ended session are refused, and a second account finds nothing of the first", async () => {
-  const { handle } = await creator();
-  const [stranger, ended] = [await s.account(), await creator()];
+  const { handle } = await creator(s, call);
+  const [stranger, ended] = [await s.account(), await creator(s, call)];
   await s.seed("update app.sessions set revoked_at = now() where account_id = $1", [
     ended.account.id,
   ]);
   const body = { handle: fresh(), name: "X" };
-  /** @type {Record<string, import("../../../db/test/drama.ts").Call>} */
+  /** @type {Record<string, import("../../../db/test/drama-api.ts").Call>} */
   const routes = {
     [`GET ${MINE}`]: {},
     [`POST ${MINE}`]: { key: key(), body },
@@ -122,7 +91,7 @@ test("VD-107 a reserved handle is taken and a malformed one is not valid", async
 });
 
 test("VD-107 a rename keeps the old handle pointing home, and nobody else can ever take it", async () => {
-  const { account: as, handle: old } = await creator();
+  const { account: as, handle: old } = await creator(s, call);
   const next = fresh();
   const none = await call(`PATCH ${MINE}`, { as, body: { handle: next } });
   assert.deepEqual([none.status, none.body.code], [428, "PRECONDITION_REQUIRED"]);
@@ -145,7 +114,7 @@ test("VD-107 a rename keeps the old handle pointing home, and nobody else can ev
 });
 
 test("VD-107 a rename that fails changes nothing, and one channel cannot hoard handles", async () => {
-  const [mine, other] = [await creator(), await creator()];
+  const [mine, other] = [await creator(s, call), await creator(s, call)];
   const lost = await call(`PATCH ${MINE}`, {
     as: mine.account,
     match: 1,
@@ -170,7 +139,7 @@ test("VD-107 a rename that fails changes nothing, and one channel cannot hoard h
 });
 
 test("VD-108 the public page is the same bytes for guest and member and holds only the allowed fields", async () => {
-  const { account, handle } = await creator();
+  const { account, handle } = await creator(s, call);
   const [guest, member] = [
     await call(`GET ${PUBLIC}/${handle}`),
     await call(`GET ${PUBLIC}/${handle.toUpperCase()}`, { as: account }),
@@ -200,7 +169,7 @@ const release = (channel, owner, count) =>
   );
 
 test("VD-108 released dramas page by 30 without a gap or repeat; drafts, hidden and held ones never show", async () => {
-  const { account, handle, channel } = await creator();
+  const { account, handle, channel } = await creator(s, call);
   const made = await release(channel.id, account.id, 68);
   await s.seed("update app.dramas set state = 'hidden' where id = $1", [made[0]?.id]);
   await s.seed("update app.dramas set held = true where id = $1", [made[1]?.id]);
@@ -234,7 +203,7 @@ test("VD-108 released dramas page by 30 without a gap or repeat; drafts, hidden 
 });
 
 test("VD-106 a suspended channel, an unknown and a malformed handle are the same 404 bytes", async () => {
-  const { account, handle } = await creator();
+  const { account, handle } = await creator(s, call);
   const id = only(await s.seed("select id from app.channels where owner_id = $1", [account.id])).id;
   await s.asWorker("update app.channels set state = 'suspended' where id = $1", [id]);
   const answers = await Promise.all(
@@ -251,7 +220,7 @@ test("VD-106 a suspended channel, an unknown and a malformed handle are the same
 });
 
 test("VD-104 1,000 public reads with a session token make no session query", async () => {
-  const { account, handle } = await creator();
+  const { account, handle } = await creator(s, call);
   // With the lookup gone from the database, a request that looks its session up cannot be answered.
   await s.seed("alter function app.session_actor(bytea) rename to session_actor_away");
   const statuses = new Set();

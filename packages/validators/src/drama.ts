@@ -30,3 +30,59 @@ const channel = {
 };
 export const ChannelInput = z.strictObject({ ...channel, bio: channel.bio.optional() });
 export const ChannelEdit = z.strictObject(channel).partial().refine(some);
+
+export const LANGUAGES = "hi en bn te mr ta ur gu kn or ml pa as bho".split(" ");
+export const GENRES =
+  "romance family revenge thriller crime mystery comedy horror fantasy action youth history devotional social".split(
+    " ",
+  );
+export const DESCRIPTORS = ["violence", "language", "fear", "substance", "themes"];
+export const RATINGS = ["U", "UA7", "UA13", "UA16"];
+
+const distinct = (values: readonly string[]) => new Set(values).size === values.length;
+const drama = {
+  title: line(120),
+  language: z.enum(LANGUAGES),
+  synopsis: text(2000),
+  genres: z.array(z.enum(GENRES)).max(3).refine(distinct),
+  rating: z.enum(RATINGS),
+  descriptors: z.array(z.enum(DESCRIPTORS)).refine(distinct),
+  ai_made: z.boolean(),
+  free_episodes: z.int().min(5).max(500),
+};
+const { title, language, ...details } = drama;
+export const DramaInput = z.strictObject({
+  title,
+  language,
+  ...z.object(details).partial().shape,
+});
+export const DramaEdit = z
+  .strictObject({ ...drama, completed: z.boolean() })
+  .partial()
+  .refine(some);
+export type DramaInput = z.infer<typeof DramaInput>;
+export type DramaEdit = z.infer<typeof DramaEdit>;
+
+const BATCH = 100;
+const number = z.int().min(1).max(500);
+const label = { title: text(120), season: z.int().min(1).max(50) };
+const slot = z.strictObject({ ...label, number }).partial();
+export const EpisodesInput = z.strictObject({ episodes: z.array(slot).min(1).max(BATCH) });
+export const EpisodeEdit = slot.refine(some);
+const renamed = z.strictObject({ id: z.uuid(), ...z.object(label).partial().shape });
+export const EpisodesRename = z.strictObject({ episodes: z.array(renamed).min(1).max(BATCH) });
+/** Draft episodes in their new order; they share out the numbers they hold now. */
+export const EpisodesOrder = z.strictObject({
+  ids: z.array(z.uuid()).min(2).max(500).refine(distinct),
+});
+export type EpisodesInput = z.infer<typeof EpisodesInput>;
+export type EpisodeEdit = z.infer<typeof EpisodeEdit>;
+export type EpisodesRename = z.infer<typeof EpisodesRename>;
+
+const ends = { from: number, to: number.optional() };
+const forward = ({ from, to = from }: { from: number; to?: number | undefined }) => to >= from;
+/** Null takes the plan back. */
+const release_at = z.iso.datetime({ offset: true }).nullable();
+export const EpisodeRange = z.strictObject(ends).refine(forward);
+export const EpisodeSchedule = z.strictObject({ ...ends, release_at }).refine(forward);
+export const DramaSchedule = z.strictObject({ release_at });
