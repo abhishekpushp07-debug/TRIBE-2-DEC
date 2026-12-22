@@ -23,16 +23,14 @@ const shown = (drama: string, file: Nullable<File>): Nullable<Shown> =>
 const playable = (rating: string, drama: string, files: Nullable<string>): Nullable<Play> =>
   rating === "UA16" || files === null ? null : freePlay(drama, files);
 
-const LEFT = "where x.id = $1";
+export const AWAY = "select x.drama_id, x.reason from app.departures x where x.id = $1";
 /** The drama's own reason comes before its episode's. */
-const LEFT_BY_CODE = `join app.share_codes s on x.id in (s.drama_id, s.episode_id) where s.code = $1
-  order by x.id = s.drama_id desc limit 1`;
+export const AWAY_CODE = `select x.drama_id, x.reason
+  from app.share_codes s join app.departures x on x.id in (s.drama_id, s.episode_id)
+  where s.code = $1 order by x.id = s.drama_id desc limit 1`;
 /** Why something is not on show any more, or null for what never went out. */
-async function departed(from: string, value: string): Promise<Nullable<Gone>> {
-  const found = await db().query<{ drama_id: string; reason: Reason }>(
-    `select x.drama_id, x.reason from app.departures x ${from}`,
-    [value],
-  );
+async function departed(statement: string, value: string): Promise<Nullable<Gone>> {
+  const found = await db().query<{ drama_id: string; reason: Reason }>(statement, [value]);
   const left = found.rows[0];
   return left ? new Gone(left.reason, [left.drama_id]) : null;
 }
@@ -163,7 +161,7 @@ export const DRAMA = `
 export async function dramaPage(id: string): Promise<Nullable<Page>> {
   const found = await db().query<DramaPage>(DRAMA, [id, 0]);
   const drama = found.rows[0];
-  if (!drama) return departed(LEFT, id);
+  if (!drama) return departed(AWAY, id);
   const { until, cover, trailer, ...page } = drama;
   const play = playable(page.rating, id, trailer?.package ?? null);
   const files = { cover: shown(id, cover), trailer: trailer && { ...shown(id, trailer), play } };
@@ -180,7 +178,7 @@ export const EPISODES = `select d.id, d.rating, ${CHANNEL_CARD} as channel, app.
 export async function moreEpisodes(id: string, after: number): Promise<Nullable<Page>> {
   const found = await db().query<DramaPage>(EPISODES, [id, after]);
   const page = found.rows[0];
-  if (!page) return departed(LEFT, id);
+  if (!page) return departed(AWAY, id);
   return new Page(episodePage(page), { about: [id, page.channel.id], until: page.until });
 }
 
@@ -201,7 +199,7 @@ export const SHARE = `
 export async function sharePage(code: string): Promise<Nullable<Page>> {
   const found = await db().query<SharePage>(SHARE, [code]);
   const page = found.rows[0];
-  if (!page) return departed(LEFT_BY_CODE, code);
+  if (!page) return departed(AWAY_CODE, code);
   const about = [page.drama_id, page.channel.id];
   return new Page({ ...page, cover: shown(page.drama_id, page.cover) }, { about });
 }
