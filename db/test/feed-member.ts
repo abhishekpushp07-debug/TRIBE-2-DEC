@@ -86,20 +86,24 @@ export interface Watched {
 }
 
 /**
- * The parts of other lanes, as plain tables of this disposable copy: who said yes to suggestions from history, and likes,
- * follows and searches.
+ * The parts of other lanes, as a plain table of this disposable copy: likes, follows and searches.
  */
 export async function standInTaste(s: Stage): Promise<void> {
   for (const sql of [
-    "create table app.stand_yes (account_id uuid primary key)",
     "create table app.stand_signals (account_id uuid, kind text, drama_id uuid, channel_id uuid, made_at timestamptz default now())",
-    "grant select on app.stand_yes, app.stand_signals to app_user",
-    `create or replace function app.history_allowed() returns boolean language sql stable set search_path = '' as $$
-       select exists (select from app.stand_yes where account_id = app.me()) $$`,
+    "grant select on app.stand_signals to app_user",
     "create or replace view app.taste_signals with (security_invoker = true) as select * from app.stand_signals",
   ])
     await s.seed(sql);
 }
+
+/** Suggestions from somebody's own history: yes or no, from now on. */
+export const sayHistory = (s: Stage, account: string, given: boolean): Promise<Row[]> =>
+  s.seed(
+    `insert into app.consents (account_id, purpose, given, edition, locale, said_at)
+     values ($1, 'suggestions', $2, 1, 'hi', clock_timestamp())`,
+    [account, given],
+  );
 
 export class Member {
   readonly account: Account;
@@ -112,11 +116,11 @@ export class Member {
   /** A new account; with `yes` its history may steer its feed. */
   static async join(app: FeedApp, yes = false): Promise<Member> {
     const member = new Member(app, await app.s.account());
-    if (yes) await member.agree();
+    if (yes) await member.say(true);
     return member;
   }
-  agree(): Promise<Row[]> {
-    return this.app.s.seed("insert into app.stand_yes values ($1)", [this.account.id]);
+  say(given: boolean): Promise<Row[]> {
+    return sayHistory(this.app.s, this.account.id, given);
   }
 
   ask(route: string, body?: object): Promise<OwnAnswer> {

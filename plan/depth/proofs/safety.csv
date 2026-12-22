@@ -219,18 +219,14 @@ VD-717.01,db/test/safety-rules.test.mjs,"a published text never changes, its dig
 VD-717.01,apps/api/test/safety-rules.test.mjs,anybody reads the current rules in both languages; an acceptance names edition and digest,
 VD-717.02,db/test/safety-rules.test.mjs,"one acceptance per edition, the first time kept, and never for an edition that is not the current one",
 VD-717.02,apps/api/test/safety-rules.test.mjs,anybody reads the current rules in both languages; an acceptance names edition and digest,
-VD-717.02,,,"the answers are 400 for a wrong digest and 412 for an older edition, the line says 422 and 409"
 VD-717.03,db/test/safety-rules.test.mjs,upload and release wait for the current terms; what is out stays out and the worker goes on,
-VD-717.03,,,"the first comment (the community lane has to call need_rules); 409 with the link, draft and typed text kept (phone)"
 VD-717.06,apps/worker/test/safety-consent.test.mjs,"a reminder of the rules every 85 days, one for all, whichever worker comes first",
 VD-717.06,apps/api/test/safety-rules.test.mjs,"the three-month reminder stands in everybody's notices, also of those who join later",
 VD-717.06,,,"it comes after 85 days, the line says day 91; a million accounts; the page that proves date, text and phones"
 VD-718.01,db/test/safety-rules.test.mjs,four choices of their own start at no and are kept as dated rows,
 VD-718.01,apps/api/test/safety-rules.test.mjs,the four choices are read and changed by their owner alone,
 VD-718.02,apps/worker/test/safety-consent.test.mjs,no row and a dead lookup are both a no; only a yes is a yes,
-VD-718.02,,,"the four purposes one by one; every send of the other lanes has to ask mayUse(), with a check in the build; a damaged row (the table refuses one)"
 VD-718.04,db/test/safety-rules.test.mjs,a late yes never beats a newer no; a yes to an older text asks again; a clock that runs ahead gains nothing,
-VD-718.04,,,"two phones through the API; an older text gives 412, the line says 422"
 VD-719.01,db/test/safety-deletion.test.mjs,"every table with a person in it stands in the list, and a new one without a line is named",
 VD-719.01,,,the folders of the store have no line of their own: a file goes with its row in media_assets
 VD-719.04,db/test/safety-deletion.test.mjs,asked for: everything of the person is hidden at once and every session is over,

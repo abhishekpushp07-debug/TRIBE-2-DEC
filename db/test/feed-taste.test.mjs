@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { Stage } from "./drama.ts";
-import { standInTaste } from "./feed-member.ts";
+import { sayHistory, standInTaste } from "./feed-member.ts";
 import { fillCatalogue, timing } from "./feed-scale.ts";
 import { TASTE } from "../../apps/api/dist/src/drama/feed/taste.js";
 
@@ -31,7 +31,7 @@ async function read(who) {
 
 test("VD-405.01 5,000 watched episodes, 500 follows and 1,000 hides in one query by his own keys; another account has none", async (t) => {
   const [a, b] = [await s.account(), await s.account()];
-  await s.seed("insert into app.stand_yes values ($1), ($2)", [a.id, b.id]);
+  for (const who of [a, b]) await sayHistory(s, who.id, true);
   await s.seed("create index on app.stand_signals (account_id)");
   await s.seed(
     `insert into app.watch_state (viewer_id, episode_id, position_ms, finished, seq)

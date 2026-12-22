@@ -1,5 +1,6 @@
 // Drama safety inputs (plan 07, phase 7). Strict: an unknown member, an attachment for one, is a validation failure.
 import { z } from "zod";
+import { NOTICE_LANGUAGES } from "./languages";
 
 const id = z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
 // PostgreSQL text cannot contain NUL. Unicode mode treats a valid surrogate pair as a single scalar.
@@ -132,21 +133,30 @@ export const OrderInput = z.strictObject({
 // Rules and consents
 const scope = z.enum(["community", "creator", "privacy"]);
 const edition = z.int().min(1).max(100_000);
+const digest = z.string().regex(/^[0-9a-f]{64}$/);
+const language = z.enum(Object.keys(NOTICE_LANGUAGES));
 export const AcceptInput = z.strictObject({
   scope,
   edition,
-  digest: z.string().regex(/^[0-9a-f]{64}$/),
+  digest,
 });
-export const PublishInput = z.strictObject({
-  scope,
-  en: words(100_000).min(1),
-  hi: words(100_000).min(1),
+/** A text as it goes out: a blank that the owner has not filled, [[like this]], may not be in it. */
+const published = words(100_000)
+  .min(1)
+  .refine((body) => !body.includes("[["));
+export const PublishInput = z.strictObject({ scope, en: published, hi: published });
+export const NoticeInput = z.strictObject({ edition, locale: language, body: published });
+export const SignatureInput = z.strictObject({
+  digest,
+  role: z.enum(["lawyer", "reader"]),
+  name: line,
+  signedOn: z.iso.date(),
 });
 export const ConsentInput = z.strictObject({
   purpose: z.enum(["messages", "suggestions", "research", "offers"]),
   given: z.boolean(),
   edition,
-  locale: z.enum(["en", "hi"]),
+  locale: language,
   at: z.iso.datetime({ offset: true }),
 });
 

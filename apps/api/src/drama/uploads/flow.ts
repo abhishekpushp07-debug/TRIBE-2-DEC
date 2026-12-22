@@ -6,7 +6,7 @@ import * as s3 from "@tribe/store";
 import * as limits from "@tribe/validators";
 import { command } from "../../commands";
 import { type ActorContext, db, withActor } from "../../db";
-import { isIdempotencyKey } from "../../inputs/api";
+import { refusal } from "../shared";
 import * as rows from "./rows";
 import { Refusal, type Upload } from "./rows";
 
@@ -19,7 +19,8 @@ export const configuredStore = (): s3.Store | null => s3.openStore(loadConfig("a
 /** What the caller is told when the work ended early; undefined for a fault of our own. */
 export function refusalOf(error: unknown): Refusal | undefined {
   if (error instanceof Refusal) return error;
-  return error instanceof s3.StoreUnavailable ? new Refusal("STORE_UNAVAILABLE") : undefined;
+  const code = error instanceof s3.StoreUnavailable ? "STORE_UNAVAILABLE" : refusal(error);
+  return code === undefined ? undefined : new Refusal(code);
 }
 
 /** What a creator sees of an upload. The store's key and ids stay here. */
@@ -158,16 +159,16 @@ interface Start {
   key: unknown;
   files: limits.UploadFile[];
 }
-/** One to a hundred files, all or none. No store call: what is never sent costs nothing there. */
+/** One to a hundred files, all or none; the receipt refuses a missing key. No store call: what is never sent costs nothing there. */
 export async function start(
   { actor }: Desk,
   drama: string,
   { key, files }: Start,
 ): Promise<Started> {
-  if (!isIdempotencyKey(key)) throw new Refusal("IDEMPOTENCY_KEY_REQUIRED");
   const large = files.find((file) => file.bytes > limits.uploadMax(file.kind));
   if (large) throw new Refusal("UPLOAD_TOO_LARGE", { max_bytes: limits.uploadMax(large.kind) });
-  const request = { operation: "upload.start", key, body: { drama, files } };
+  const receipt = typeof key === "string" ? key : undefined;
+  const request = { operation: "upload.start", key: receipt, body: { drama, files } };
   return command(actor, request, {
     effect: async (c) => ({ status: 201, ref: { id: await rows.reserve(c, drama, files) } }),
     render: async (c, ref) => {

@@ -5,11 +5,14 @@ import { AccountController, accountOperations } from "./account";
 import { ConsentsController, consentOperations } from "./consents";
 import { ExportFileController } from "./export-file";
 import { NoticesController, noticeOperations } from "./notices";
-import { RulesController, rulesOperations } from "./rules";
+import { PrivacyController } from "./privacy";
+import { RulesController } from "./rules";
+import { rulesOperations } from "./rules-contract";
 
 export const MINE: Controllers = [
   NoticesController,
   RulesController,
+  PrivacyController,
   ConsentsController,
   AccountController,
   ExportFileController,

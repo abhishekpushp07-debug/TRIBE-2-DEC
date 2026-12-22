@@ -48,6 +48,6 @@ export const consentOperations: readonly Operation[] = [
     summary: "One choice; a no always counts, a yes only if it is newer and saw the current text",
     input: ConsentInput,
     output: CHOICES,
-    refuses: ["VALIDATION_FAILED", "REVISION_CHANGED", "MOVE_REFUSED"],
+    refuses: ["VALIDATION_FAILED", "REVISION_CHANGED"],
   }),
 ];

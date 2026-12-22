@@ -4,6 +4,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
 import { pushPage } from "../../apps/worker/dist/src/social/push.js";
 import type { PushMessage, PushSender } from "../../apps/worker/dist/src/social/sender.js";
+import { sealAddress } from "../../packages/policy/dist/address.js";
 import { type Person, word, World } from "./social-world.ts";
 
 /** "new,old", as PUSH_TOKEN_KEYS holds them. */
@@ -23,6 +24,26 @@ export function supplier(ms = 0): { sent: PushMessage[]; send: PushSender } {
     return { dead: [] };
   };
   return { sent, send };
+}
+
+/** People with a phone who follow a drama and said yes to messages, all made at once. */
+export async function followers(w: World, keys: string, crowd: [string, number]): Promise<void> {
+  const kept = sealAddress(keys, "test-address");
+  assert.ok(kept);
+  await w.admin.query("set session_replication_role = replica");
+  await w.admin.query(
+    `with people as (insert into app.accounts (id) select gen_random_uuid() from generate_series(1, $2::int) returning id),
+       epochs as (insert into app.session_epochs (actor_id, epoch) select id, 1 from people),
+       live as (insert into app.sessions (account_id, generation, token_hash, device_hash, expires_at)
+         select id, 1, sha256(uuid_send(id)), sha256(uuid_send(id)), now() + interval '10 years' from people returning id, account_id),
+       phones as (insert into app.devices (account_id, session_id, token_hash, token_sealed, key_id, zone)
+         select account_id, id, sha256(uuid_send(account_id)), $3, $4, 'Asia/Kolkata' from live),
+       said as (insert into app.consents (account_id, purpose, given, edition, locale, said_at) select id, 'messages', true, 1, 'hi', now() from people)
+     insert into app.marks (account_id, target_id, kind, alerts) select id, $1::uuid, 'follow', 'all' from people`,
+    [...crowd, kept.sealed, kept.key_id],
+  );
+  await w.admin.query("set session_replication_role = origin");
+  await w.admin.query("analyze app.marks, app.devices, app.sessions, app.consents");
 }
 
 export class Phones {
@@ -47,6 +68,10 @@ export class Phones {
   /** Someone who follows dramas, with a phone. */
   async fan(dramas: string[], zone?: string): Promise<{ me: Person; id: string; token: string }> {
     const me = await this.w.person();
+    await this.w.admin.query(
+      "insert into app.consents (account_id, purpose, given, edition, locale, said_at) values ($1, 'messages', true, 1, 'hi', now())",
+      [me.id],
+    );
     for (const id of dramas) await this.w.call(`PUT /api/v1/me/dramas/${id}/follow`, me);
     return { me, ...(await this.phone(me, zone)) };
   }

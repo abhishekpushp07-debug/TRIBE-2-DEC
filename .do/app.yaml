@@ -228,9 +228,9 @@ static_sites:
       repo: abhishekpushp07-debug/TRIBE-2-DEC
       branch: tribe
       deploy_on_push: false
-    environment_slug: html
-    source_dir: apps/web
-    output_dir: public
+    environment_slug: node-js
+    build_command: npx tsc -p apps/web
+    output_dir: apps/web/public
 
 ingress:
   rules:
