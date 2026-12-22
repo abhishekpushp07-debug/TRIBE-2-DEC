@@ -77,6 +77,25 @@ test("VD-217.02 forty broken files are refused with the row and one reason, and 
   assert.equal(await kept(place), 1);
 });
 
+const OVERLAP = "00:00:07,393 --> 00:00:09,893";
+const UNREAD = "00:00:0x,137 --> 00:00:11,893";
+const LONG = "न".repeat(1001);
+/** The fault to name, its row, and rows of the good file that are wrong. @type {[string, number, Record<number, string>][]} */
+const TWICE = [
+  ["OVERLAP", 18, { 18: OVERLAP, 22: UNREAD }],
+  ["BAD_TIME", 14, { 14: UNREAD, 18: OVERLAP }],
+  ["LINE_TOO_LONG", 11, { 11: LONG, 14: UNREAD }],
+  ["NO_TEXT", 6, { 7: " ", 11: LONG }],
+];
+test("VD-217.02 of several faults the first in the file is the one that is named", async () => {
+  const place = await scene();
+  for (const [reason, line, rows] of TWICE) {
+    const file = GOOD.map((row, i) => rows[i + 1] ?? row).join("\n");
+    const { body } = await captions(place, "PUT /hi", { body: file });
+    assert.deepEqual([body.reason, body.line], [reason, line]);
+  }
+});
+
 /** A zip as a computer makes one, cut in its middle. @param {string} text */
 function cutZip(text) {
   const packed = deflateRawSync(Buffer.from(text));
