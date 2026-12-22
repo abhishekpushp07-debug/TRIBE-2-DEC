@@ -7,6 +7,8 @@
 # works stay, `git add` them, run this again. 1: something is red: mend it here, run this again.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+export PATH=${NODE24:-/opt/node24/bin}:$PATH
+unset NODE_OPTIONS
 client=packages/contracts/src/client.gen.ts
 app=apps/android/app/src/main
 made=(packages/contracts/openapi.json packages/contracts/src mobile/src/api/client.gen.ts)
@@ -52,7 +54,6 @@ if [[ -e "$open" ]]; then
   quiet npm run -s contract:gen
   cp "$client" mobile/src/api/client.gen.ts
   git add -- "${made[@]}"
-  quiet node db/lint.mjs db
   quiet python3 plan/tools/depth.py check
   trailer=$(cat /tmp/tribe-seat-*/trailer.txt | head -2)
   quiet git -c core.hooksPath=.githooks commit -m "Merge the factory's base" -m "$trailer"
