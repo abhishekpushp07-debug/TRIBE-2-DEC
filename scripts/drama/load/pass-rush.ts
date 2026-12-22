@@ -115,9 +115,13 @@ function report(phones: readonly Phone[], seconds: number, { stats }: Edge): voi
   });
 }
 async function run([holders = 1_000, seconds = 60]: number[]): Promise<void> {
-  const [site, folder] = [await open(0), await mkdtemp(join(tmpdir(), "rush-"))];
+  const site = await open(0);
+  lab.atEnd(() => site.close());
+  const folder = await mkdtemp(join(tmpdir(), "rush-"));
+  lab.atEnd(() => rm(folder, { recursive: true }));
   const env = await lab.edgeEnv();
   const edge = await startEdge(env, folder);
+  lab.atEnd(() => edge.close());
   const api = await lab.openApi({ ...env, DATABASE_URL: site.links.app_user });
   const [owner, ...all] = await lab.people(site.links.app_user, 1 + Math.round(holders * 1.1));
   const made = await show(site.admin, owner?.account ?? "", folder);
@@ -133,10 +137,6 @@ async function run([holders = 1_000, seconds = 60]: number[]): Promise<void> {
     if (phone) await watch(rush, phone);
   });
   report(phones, seconds, edge);
-  await api.stop();
-  await edge.close();
-  await rm(folder, { recursive: true });
-  await site.close();
 }
 
-await run(process.argv.slice(2).map(Number));
+await lab.drive(run);

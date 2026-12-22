@@ -18,9 +18,23 @@ export const edgeEnv = async (): Promise<Record<`EDGE_${string}`, string>> => ({
   EDGE_KEY_ID: "K2LOADTEST",
   EDGE_SIGNING_KEY: privateKey,
 });
+const closers: (() => Promise<unknown>)[] = [];
+/** What a run has opened is closed at its end, the last thing first. */
+export const atEnd = (close: () => Promise<unknown>): void => {
+  closers.unshift(close);
+};
+/** Runs a driver with the numbers of its command line. Whatever happens, no process and no database stays behind. */
+export async function drive(run: (given: number[]) => Promise<void>): Promise<void> {
+  try {
+    await run(process.argv.slice(2).map(Number));
+  } finally {
+    for (const close of closers) await close();
+  }
+}
+
 /** One API process. All phones here share one address, and only the entry for tests lets its limit be changed. */
-export const openApi = (env: Record<string, string>): Promise<Api> =>
-  startApi({
+export async function openApi(env: Record<string, string>): Promise<Api> {
+  const api = await startApi({
     ...env,
     ACCESS_TOKEN_KEYS: TOKENS,
     API_ENABLE_TEST_PROBE: "1",
@@ -28,6 +42,9 @@ export const openApi = (env: Record<string, string>): Promise<Api> =>
     RATE_LIMIT_IP_PER_MIN: "10000000",
     LOG_SAMPLE: "100",
   });
+  atEnd(() => api.stop());
+  return api;
+}
 
 export interface Person {
   account: string;

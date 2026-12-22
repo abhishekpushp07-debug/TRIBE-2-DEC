@@ -143,6 +143,7 @@ async function beside({ site, pid, ask, tell }: Work, [seconds = 0, ...rates]: n
 }
 async function run([seconds = 600, passes = 100, records = 1_665]: number[]): Promise<void> {
   const site = await open();
+  lab.atEnd(() => site.close());
   await site.admin.query("create extension if not exists pg_stat_statements");
   const all = await holders(site);
   const key = randomBytes(32).toString("hex");
@@ -153,8 +154,6 @@ async function run([seconds = 600, passes = 100, records = 1_665]: number[]): Pr
   const work = { site, pid: api.proc.pid ?? 0, ...calls };
   await alone(work);
   await beside(work, [seconds, passes, records]);
-  await api.stop();
-  await site.close();
 }
 
-await run(process.argv.slice(2).map(Number));
+await lab.drive(run);
