@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# VD-212: proves with nothing but the shell that a stored package is the one that was judged and released.
+# VD-212: proves with nothing but the shell that a stored package is the one that was judged and
+# released.
 #   check-package.sh <folder> <list> <digest>
 # <list> holds one line "name:sha256" for each file, in any order. It comes from the row:
 #   select key || ':' || (value ->> 1) from app.media_assets, jsonb_each(files) where id = '...'
