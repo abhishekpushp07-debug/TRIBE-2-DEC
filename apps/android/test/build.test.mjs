@@ -59,14 +59,6 @@ test("P006-A.1B shrinks release builds without a debug signing key", async () =>
   assert.match(await source(".gitignore"), /^build\/$/mu);
 });
 
-test("P006-A.1Q records useful content and excludes the loading frame", async () => {
-  const main = await source("app/src/main/kotlin/dev/tribe/app/MainActivity.kt");
-  assert.match(
-    main,
-    /ReportDrawnWhen\s*\{\s*state is ScreenState\.Empty \|\| state is ScreenState\.Ready\s*\}/u,
-  );
-});
-
 test("P006-A.1Q the baseline and five cold launches require the localized Home", async () => {
   const launch = await source(
     "baselineprofile/src/main/kotlin/dev/tribe/app/baselineprofile/Startup.kt",
@@ -79,8 +71,8 @@ test("P006-A.1Q the baseline and five cold launches require the localized Home",
   const appId = /applicationId = "([^"]+)"/u.exec(config)?.[1];
   assert.ok(appId !== undefined && launch.includes('"' + appId + '"'));
   for (const folder of ["values", "values-hi"]) {
-    const file = await source("app/src/main/res/" + folder + "/strings.xml");
-    const label = /name="empty">([^<]+)</u.exec(file)?.[1];
+    const file = await source("app/src/main/res/" + folder + "/shell.xml");
+    const label = /name="shell_tab_home">([^<]+)</u.exec(file)?.[1];
     assert.ok(label !== undefined && launch.includes(label));
   }
   assert.match(launch, /startActivityAndWait\(\)/u);

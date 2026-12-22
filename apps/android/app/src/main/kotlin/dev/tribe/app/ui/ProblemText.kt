@@ -58,7 +58,7 @@ internal fun ProblemCode.text(): Int = when (this) {
     ProblemCode.STORE_UNAVAILABLE -> R.string.problem_store_unavailable
     ProblemCode.PLAYBACK_UNAVAILABLE -> R.string.problem_playback_unavailable
     ProblemCode.TICKET_INVALID -> R.string.problem_ticket_invalid
-    ProblemCode.UNKNOWN -> R.string.problem_generic
+    ProblemCode.UNKNOWN -> R.string.ui_fault_unknown
 }
 
 /** Why a drama that was public once cannot be opened. */
