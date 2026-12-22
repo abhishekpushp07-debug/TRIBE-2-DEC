@@ -114,6 +114,29 @@ test("N lint: a partial or invalid index does not count as covering a foreign ke
   await q(d.urls.migrator, "create table app.links2 (id uuid primary key, note_id uuid not null references _spine_probe.notes(id)); create index links2_partial_idx on app.links2 (note_id) where false; alter table app.links2 enable row level security; alter table app.links2 force row level security; create policy p on app.links2 using (false) with check (false);");
   const r = lint(d); assert.equal(r.status, 1); assert.match(r.out, /app\.links2\.note_id.*no index/);
 });
+test("N lint: INCLUDE cannot complete a composite foreign key but reversed leading keys can", async () => {
+  const d = await clone("lintkeys");
+  await q(d.urls.migrator, `
+    create table app.targets (a uuid, b uuid, primary key (a, b));
+    create table app.links (x uuid, y uuid, rank int, note text,
+      constraint links_target_fk foreign key (x, y) references app.targets (a, b));
+    alter table app.targets enable row level security;
+    alter table app.targets force row level security;
+    create policy protected on app.targets using (false) with check (false);
+    alter table app.links enable row level security;
+    alter table app.links force row level security;
+    create policy protected on app.links using (false) with check (false);
+    create index links_payload on app.links (y) include (x);
+    create index links_nonleading on app.links (rank, x, y);
+  `);
+  const rejected = lint(d);
+  assert.deepEqual(JSON.parse(rejected.out).problems, ["app.links.x,y: foreign key links_target_fk has no index"]);
+  assert.equal(rejected.status, 1);
+  await q(d.urls.migrator, "create index links_lookup on app.links (y, x, rank) include (note)");
+  const accepted = lint(d);
+  assert.deepEqual(JSON.parse(accepted.out).problems, []);
+  assert.equal(accepted.status, 0);
+});
 test("L lint: a policy that is simply true for everyone is refused", async () => {
   const d = await clone("lintt");
   await q(d.urls.migrator, "create table app.open_probe (id uuid primary key); alter table app.open_probe enable row level security; alter table app.open_probe force row level security; create policy wide on app.open_probe for all to app_user using (true) with check (true);");

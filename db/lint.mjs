@@ -77,7 +77,11 @@ export async function lintDb(url) {
 
     const fks = (await c.query(`select n.nspname||'.'||c.relname rel, co.conname, co.conkey,
         (select string_agg(a.attname, ',' order by a.attnum) from pg_attribute a where a.attrelid=c.oid and a.attnum = any(co.conkey)) cols,
-        exists (select 1 from pg_index i where i.indrelid=c.oid and i.indisvalid and i.indpred is null and (i.indkey::int2[])[0:cardinality(co.conkey)-1] @> co.conkey and (i.indkey::int2[])[0:cardinality(co.conkey)-1] <@ co.conkey) indexed
+        exists (select 1 from pg_index i where i.indrelid=c.oid and i.indisvalid and i.indpred is null
+          -- indkey ends with INCLUDE payload, which cannot serve a lookup.
+          and i.indnkeyatts >= cardinality(co.conkey)
+          and (i.indkey::int2[])[0:cardinality(co.conkey)-1] @> co.conkey
+          and (i.indkey::int2[])[0:cardinality(co.conkey)-1] <@ co.conkey) indexed
       from pg_constraint co join pg_class c on c.oid=co.conrelid join pg_namespace n on n.oid=c.relnamespace where co.contype='f' and ${USER_SCHEMAS}`)).rows;
     for (const f of fks) if (!f.indexed) problems.push(`${f.rel}.${f.cols}: foreign key ${f.conname} has no index`);
     return { ok: problems.length === 0, database: (await c.query("select current_database() d")).rows[0].d, roles, inventory, foreign_keys: fks.length, problems };

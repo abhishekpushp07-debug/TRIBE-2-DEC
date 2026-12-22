@@ -1,0 +1,55 @@
+{
+ "id": "P003.mut-indexes",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "--test-name-pattern=^(N lint:|L/M/N lint:)",
+  "db/test/spine.test.mjs"
+ ],
+ "timeout_s": 40,
+ "defects": [
+  {
+   "id": "includes-as-keys",
+   "file": "db/lint.mjs",
+   "find": "i.indnkeyatts >= cardinality(co.conkey)",
+   "replace": "i.indnatts >= cardinality(co.conkey)",
+   "covers": "R8 Reject INCLUDE as a search key"
+  },
+  {
+   "id": "no-longer-prefix",
+   "file": "db/lint.mjs",
+   "find": "i.indnkeyatts >= cardinality(co.conkey)",
+   "replace": "i.indnkeyatts = cardinality(co.conkey)",
+   "covers": "R8 Allow search keys after a complete prefix"
+  },
+  {
+   "id": "reject-all-includes",
+   "file": "db/lint.mjs",
+   "find": "i.indnkeyatts >= cardinality(co.conkey)",
+   "replace": "i.indnatts = i.indnkeyatts and i.indnkeyatts >= cardinality(co.conkey)",
+   "covers": "R8 Allow payload after a complete prefix"
+  },
+  {
+   "id": "reject-reversed",
+   "file": "db/lint.mjs",
+   "find": "@> co.conkey",
+   "replace": "= co.conkey",
+   "covers": "R8 Allow reversed search key order"
+  },
+  {
+   "id": "accept-partial",
+   "file": "db/lint.mjs",
+   "find": "and i.indpred is null",
+   "replace": "",
+   "covers": "R8 Reject a partial index"
+  },
+  {
+   "id": "short-message",
+   "file": "db/lint.mjs",
+   "find": "${f.rel}.${f.cols}: foreign key ${f.conname} has no index",
+   "replace": "${f.rel}: foreign key ${f.conname} has no index",
+   "covers": "R8 Name the relation, columns and foreign key"
+  }
+ ]
+}

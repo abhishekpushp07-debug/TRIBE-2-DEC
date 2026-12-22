@@ -1,0 +1,14 @@
+$ node --test --test-reporter=spec --test-name-pattern='^(N lint:|L/M/N lint:)' db/test/spine.test.mjs
+✔ L/M/N lint: the clean chain passes and the inventory lists every protected relation as enabled and forced (413.492383ms)
+✔ N lint: a foreign key without an index fails and names the column (821.780143ms)
+✔ N lint: a partial or invalid index does not count as covering a foreign key (401.458889ms)
+✔ N lint: INCLUDE cannot complete a composite foreign key but reversed leading keys can (670.444482ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4271.335716
+exit 0

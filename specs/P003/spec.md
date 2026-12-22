@@ -55,3 +55,18 @@ In db/test/restore.test.mjs
 - R5: V smoke streams a private clone to a spare database and checks the restored data
 - R5, R7: V smoke refuses caller-selected databases and leaves failed creates alone
 - R6, R7: V smoke fails closed on archive, data, lint and isolation errors and cleans both databases
+
+## A.N · Foreign key indexes (REQ-1215)
+
+- R8. Every column in a composite foreign key must be a leading search key
+  of the same valid, non-partial index, in any order. PostgreSQL stores
+  INCLUDE columns as payload. These cannot fill a missing search key.
+  Report the full relation, column list and constraint name on failure.
+  Additional index keys and payload after a complete prefix are allowed.
+
+In db/test/spine.test.mjs
+
+- R8: N lint: INCLUDE cannot complete a composite foreign key but reversed leading keys can
+- R8: N lint: a foreign key without an index fails and names the column
+- R8: N lint: a partial or invalid index does not count as covering a foreign key
+- R8: L/M/N lint: the clean chain passes and the inventory lists every protected relation as enabled and forced

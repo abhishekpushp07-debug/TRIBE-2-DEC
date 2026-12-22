@@ -15,3 +15,9 @@ make testdb. Stream one custom archive between two unique databases. Verify the
 seeded counts before running the restored isolation suite, which adds rows.
 Keep admin clients on the bootstrap socket. The integration run needs make build.
 P001-A.R's managed-cluster recovery and the G22 drill stay separate.
+
+## A.N · Index lint (L1, $18 cap)
+
+Read the key count from pg_index in db/lint.mjs before comparing the leading
+columns. Use a disposable PostgreSQL 18 clone with a two-column foreign key.
+Verify both the failure text and a passing replacement index. No migrations.

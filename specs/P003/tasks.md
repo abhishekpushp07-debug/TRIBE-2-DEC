@@ -8,3 +8,6 @@
 - [x] T006 [head] Record the restore failures from `db/test/restore.test.mjs` and `scripts/test/p003-local.test.mjs`.
 - [x] T007 [head] Run `scripts/restore-smoke.sh` through `scripts/pg-local.sh`, enable lint for it in `scripts/lint/skip.txt`, and verify both database isolation runs.
 - [x] T008 [head] Run `specs/P003/defects/local.json` and `specs/P003/defects/restore.json`. Save the local run in `evidence/P003/restore.txt`.
+- [x] T009 [head] Record the composite index regression in `db/test/spine.test.mjs` and its failure in `evidence/redlogs/P003-A.N.r1.log`.
+- [x] T010 [head] Check search key count in `db/lint.mjs`. Verify the PostgreSQL lint cases in `evidence/P003/indexes.txt`.
+- [x] T011 [head] Exercise the A.N defect list in `specs/P003/defects/indexes.json` when a mutation slot is available.
