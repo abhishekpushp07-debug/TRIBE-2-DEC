@@ -75,7 +75,7 @@ async function loop() {
   clearInterval(hb);
 }
 // ---- P004 outbox loop (runs beside the platform.jobs loop) ----
-const SWEEP = 200;  // rows of one deletion
+const SWEEP = 50;  // rows of one deletion
 async function outboxLoop() {
   const handlers: Record<string, Handler> = { ...a02Handlers() };  // P007: account.created, session.revoked, recovery.opened
   if (process.env.OUTBOX_PROBE_HANDLERS === "1") {
@@ -85,7 +85,7 @@ async function outboxLoop() {
   const outbox = new Outbox(pool, clock, me.toLowerCase().replace(/[^a-z0-9._-]/g, "-").slice(0, 80), handlers, { leaseMs: Number(cfg.OUTBOX_LEASE_MS), batch: Number(cfg.OUTBOX_BATCH),
     maxAttempts: Number(cfg.OUTBOX_MAX_ATTEMPTS), backoffMs: Number(cfg.OUTBOX_BACKOFF_MS), crashAfterRemote: cfg.WORKER_CRASH_AFTER_REMOTE === "1",
     remoteTimeoutMs: Number(cfg.OUTBOX_REMOTE_TIMEOUT_MS) });
-  every("sweep", 60_000, async () => { const n = await outbox.sweep(SWEEP); if (n === SWEEP) await pause(100); return n === SWEEP; });  // small batches with a breath between
+  every("sweep", 10_000, async () => { const n = await outbox.sweep(SWEEP); if (n === SWEEP) await pause(100); return n === SWEEP; });  // small batches with a breath between
   await outbox.run(stop.signal, Number(cfg.OUTBOX_POLL_MS), log);
 }
 const outboxDone = outboxLoop().catch((e) => { log("fatal", { error: e instanceof Error ? e.message : "error" }); process.exit(1); });

@@ -133,12 +133,17 @@ export class Outbox {
    * Deletes up to `n` events that finished more than a week ago and says how many went; dead ones stay until a person looked.
    * The row's op_key stops a double for that week. A resend that can come later needs a row of its own that stays: a supplier's
    * event has app.provider_inbox, a command its receipt (24 hours), and each effect its own unique op_key.
+   * It gives way to everything else: after 40 ms the database ends the deletion (57014) and the next round tries again, and the
+   * commit waits for no disk, because a deletion that a crash undoes is simply done again.
    */
   sweep(n: number): Promise<number> {
-    return this.tx(null, async (c) => (await c.query(
-      `delete from app.outbox_events where id = any(array(select id from app.outbox_events
-        where state in ('done', 'skipped_stale') and done_at < $1 order by done_at limit $2 for update skip locked))`,
-      [new Date(this.clock.now().getTime() - KEEP_MS), n])).rowCount ?? 0);
+    return this.tx(null, async (c) => {
+      await c.query("select set_config('statement_timeout', '40', true), set_config('synchronous_commit', 'off', true)");
+      return (await c.query(
+        `delete from app.outbox_events where id = any(array(select id from app.outbox_events
+          where state in ('done', 'skipped_stale') and done_at < $1 order by done_at limit $2 for update skip locked))`,
+        [new Date(this.clock.now().getTime() - KEEP_MS), n])).rowCount ?? 0;
+    });
   }
   /** The audited replay command: a dead job is queued again and the operator and reason are recorded. */
   replay(jobId: string, operator: string, reason: string): Promise<boolean> {

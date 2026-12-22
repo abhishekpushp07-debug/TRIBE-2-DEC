@@ -22,6 +22,15 @@ const seed = (days) =>
      from unnest(array['queued', 'leased', 'done', 'skipped_stale', 'dead']) s, (select now() - $1 * interval '1 day' as at) t`,
     [days],
   );
+/** One sweep; on a crowded machine the database may end it after its 40 ms, then it is tried again. @param {number} n @returns {Promise<number>} */
+async function swept(n) {
+  try {
+    return await engine().sweep(n);
+  } catch (e) {
+    if (!(e instanceof Error && "code" in e && e.code === "57014")) throw e;
+    return swept(n);
+  }
+}
 const left = async () =>
   (await db.sql("select op_key from app.outbox_events where topic like 'sweep.%' order by 1")).map(
     (r) => r.op_key,
@@ -41,9 +50,9 @@ test("a sweep takes finished events older than a week, a batch at a time, and no
   await seed(8);
   await seed(6);
   assert.equal(typeof engine().sweep, "function", "the outbox has a sweep");
-  assert.equal(await engine().sweep(1), 1);
-  assert.equal(await engine().sweep(10), 1);
-  assert.equal(await engine().sweep(10), 0);
+  assert.equal(await swept(1), 1);
+  assert.equal(await swept(10), 1);
+  assert.equal(await swept(10), 0);
   assert.deepEqual(await left(), KEPT);
 });
 
@@ -60,4 +69,18 @@ test("a running worker sweeps by itself", async (t) => {
   const w = startWorker(t, db.url);
   assert.equal(await until(async () => (await left()).length === 3), true, w.out().slice(-600));
   assert.equal(await w.stop(), 0);
+});
+
+test("a deletion that is slow gives way instead of holding its rows", async () => {
+  await db.sql("delete from app.outbox_events");
+  await seed(8);
+  await db.sql(`create function app.slow_delete() returns trigger language plpgsql as
+    $$ begin perform pg_sleep(0.3); return old; end $$`);
+  await db.sql(
+    "create trigger slow_delete before delete on app.outbox_events for each row execute function app.slow_delete()",
+  );
+  await assert.rejects(engine().sweep(10), { code: "57014" });
+  assert.equal((await left()).length, 5);
+  await db.sql("drop trigger slow_delete on app.outbox_events");
+  assert.equal(await swept(10), 2);
 });
