@@ -27,7 +27,7 @@ export async function startApi(env: Record<string, string | undefined> = {}, wai
   const exited = new Promise<number | null>((ok) => proc.on("exit", (c) => ok(c)));
   const url = `http://127.0.0.1:${port}`;
   if (waitReady) {
-    for (let i = 0; i < 200; i++) {
+    for (let i = 0; i < 1200; i++) {  // a minute: on a crowded machine ten seconds were not enough, and the test then talked to nobody
       if (logs.some((l) => l.includes('"msg":"listening"'))) break;
       if (proc.exitCode !== null) break;
       await new Promise((r) => setTimeout(r, 50));
