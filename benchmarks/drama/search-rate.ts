@@ -13,6 +13,7 @@ export interface Measured {
   failed: number;
   p50_ms: number;
   p95_ms: number;
+  p99_ms: number;
   slowest_ms: number;
   /** What the first call that broke off said. */
   broke: string | undefined;
@@ -70,6 +71,7 @@ class Calls {
       broke: this.broke,
       p50_ms: tenth(sorted[Math.floor(sorted.length / 2)]),
       p95_ms: tenth(p95(sorted)),
+      p99_ms: tenth(sorted[Math.ceil(sorted.length * 0.99) - 1]),
       slowest_ms: tenth(sorted.at(-1)),
       answered_per_second: tenth((sorted.length * 1000) / (performance.now() - this.start)),
       load: `${loadavg()[0]?.toFixed(1) ?? "?"} on ${cpus().length} processors`,

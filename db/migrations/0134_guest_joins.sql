@@ -42,17 +42,18 @@ create or replace function app.watch_name(p_viewer uuid, p_ms bigint) returns uu
       then app.day_code(p_viewer, app.india_day(p_ms)) else p_viewer end $$;
 
 -- The API has proved the guest by the ticket; the account is the bound actor, never an argument. The first account that joins a guest
--- keeps him: anyone else moves nothing ("taken"). The moment of that join stays, so what somebody watches later under the same
--- ticket is not the account's. My list is taken at that moment and never again, or a repeated call would bring back what the
--- account has thrown out since; places follow whenever they come.
+-- keeps him: anyone else moves nothing ("taken"). All that is there then was his, also what comes in while this runs; the moment is
+-- written down at the end and stays, so what somebody watches later under the same ticket is not the account's. My list is taken at
+-- that moment and never again, or a repeated call would bring back what the account has thrown out since; places follow whenever
+-- they come.
 drop function app.viewer_merge(uuid);
 create function app.viewer_merge(p_guest uuid, p_dramas uuid[] default '{}', p_saved bigint[] default '{}') returns jsonb
 language plpgsql security definer set search_path = '' as $$
-declare v_me uuid := (select app.actor_id()); v_joined bigint := (extract(epoch from clock_timestamp()) * 1000)::bigint;
+declare v_me uuid := (select app.actor_id()); v_joined bigint := (extract(epoch from clock_timestamp()) * 1000)::bigint; v_last bigint := 0;
   v_first boolean; v_paused boolean; v_places app.watch_state[]; v_moved uuid[] := '{}';
 begin
   if v_me is null or v_me = p_guest then raise exception 'no account to move to' using errcode = '22023'; end if;
-  insert into app.watch_joins as j values (p_guest, v_me, greatest(v_joined, (select max(seq) from app.watch_state where viewer_id = p_guest)))
+  insert into app.watch_joins as j values (p_guest, v_me, v_joined)
     on conflict (guest_id) do update set joined_ms = j.joined_ms where j.account_id = v_me returning j.joined_ms, old.guest_id is null into v_joined, v_first;
   if not found then return '{"moved": 0, "listed": 0, "state": "taken"}'; end if;
   v_paused := exists (select from app.watch_spans where viewer_id = v_me and kind = 'pause' and from_ms <= v_joined and until_ms > v_joined);
@@ -65,17 +66,16 @@ begin
     insert into app.marks (account_id, target_id, kind, created_at)
       select v_me, drama, 'save', day from (select s.* from sent s join app.dramas d on d.id = s.drama where d.published_at is not null and s.drama not in (select target_id from known)
         order by n limit (select greatest(0, 5000 - count(*)) from app.marks where account_id = v_me and kind = 'save')) x order by n desc;
-    -- A paused account takes no history: for all that this guest watched it is as if he had cleared it.
-    if v_paused then insert into app.watch_spans (viewer_id, kind, from_ms, until_ms) values (p_guest, 'clear', 0, v_joined + 1); end if;
   end if;
   -- A batch takes its rows by viewer and episode, and so does this, or the two could wait for each other: the smaller id comes first.
   if p_guest < v_me then perform from app.watch_state where viewer_id = p_guest order by episode_id for update; end if;
   loop
-    v_places := array(select g from app.watch_state g where viewer_id = p_guest and seq <= v_joined);
+    v_places := array(select g from app.watch_state g where viewer_id = p_guest and (v_first or seq <= v_joined));
     exit when cardinality(v_places) = 0;
+    v_last := greatest(v_last, (select max(seq) from unnest(v_places)));
     with moved as (insert into app.watch_state as ws (viewer_id, episode_id, position_ms, finished, seq, seen_at)
       select v_me, episode_id, position_ms, finished, seq, seen_at from unnest(v_places) g
-        where not exists (select from app.watch_spans s where s.viewer_id in (p_guest, v_me)
+        where not v_paused and not exists (select from app.watch_spans s where s.viewer_id in (p_guest, v_me)
           and g.seq >= s.from_ms and g.seq < s.until_ms and (s.episodes is null or g.episode_id = any (s.episodes)))
         order by episode_id
       on conflict (viewer_id, episode_id) do update set finished = ws.finished or excluded.finished,
@@ -85,6 +85,11 @@ begin
     perform from app.watch_state where viewer_id = p_guest order by episode_id for update;
     delete from app.watch_state w using unnest(v_places) g where w.viewer_id = p_guest and w.episode_id = g.episode_id and w.seq = g.seq;
   end loop;                                                                -- once more when a batch moved a place on in between
+  if v_first then
+    update app.watch_joins set joined_ms = greatest((extract(epoch from clock_timestamp()) * 1000)::bigint, v_last) where guest_id = p_guest returning joined_ms into v_joined;
+    -- A paused account takes no history: for all that this guest watched it is as if he had cleared it.
+    if v_paused then insert into app.watch_spans (viewer_id, kind, from_ms, until_ms) values (p_guest, 'clear', 0, v_joined + 1); end if;
+  end if;
   return jsonb_build_object('moved', (select count(distinct id) from unnest(v_moved) id), 'state', case when v_paused then 'paused' else 'joined' end,
     'listed', (select count(*) from app.marks where account_id = v_me and kind = 'save' and target_id = any (p_dramas)));
 end $$;

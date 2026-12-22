@@ -150,6 +150,48 @@ for (const [side, guest] of /** @type {const} */ ([
     await admin.query("delete from app.watch_joins where guest_id = $1", [guest]);
   });
 
+test("VD-506.04 a record that is written while the join runs goes to the account, and so does what stood in its place", async (t) => {
+  const [who, guest, [episode = ""]] = [await newAccount(), uuid(), uuids(1)];
+  await put(guest, episode, "100@1!");
+  // Whoever changes a list holds this lock: the join stands still in front of my list.
+  const lock = await adminOf();
+  t.after(() => lock.end());
+  await lock.query("select pg_advisory_lock(hashtextextended($1::text, 31))", [who.id]);
+  const joined = join(who.id, guest);
+  await stuck();
+  const at = Date.now();
+  const record = () => send(1, at, { viewers: [guest], episodes: [episode] });
+  await record();
+  await lock.query("select pg_advisory_unlock_all()");
+  assert.deepEqual(await joined, { moved: 1, listed: 0, state: "joined" });
+  for (let i = 0; i < 2; i++) {
+    const { places } = await held(who.id);
+    assert.deepEqual(places, { [episode]: { position: 1000, finished: true, at } });
+    assert.deepEqual((await held(guest)).places, {});
+    await record();
+  }
+});
+
+test("VD-506.04 a record that began before the join and is written after it comes in with the next call", async (t) => {
+  const [who, guest, other] = [await newAccount(), uuid(), uuid()];
+  const [episode = "", busy = ""] = uuids(2);
+  await put(other, busy, "1@1");
+  const lock = await adminOf();
+  t.after(() => lock.end());
+  await lock.query("begin");
+  await lock.query("select from app.watch_state where viewer_id = $1 for update", [other]);
+  const at = Date.now();
+  const batch = send(2, at, { viewers: [guest, other], episodes: [episode, busy] });
+  await stuck();
+  assert.deepEqual(await join(who.id, guest), { moved: 0, listed: 0, state: "joined" });
+  await lock.query("rollback");
+  await batch;
+  assert.deepEqual(await join(who.id, guest), { moved: 1, listed: 0, state: "joined" });
+  const { places } = await held(who.id);
+  assert.deepEqual(places, { [episode]: { position: 1000, finished: false, at } });
+  assert.deepEqual((await held(guest)).places, {});
+});
+
 /** One record, one signal and one row of cards of a guest at this moment. @param {string} guest @param {number} at */
 async function say(guest, at) {
   await send(1, at, { viewers: [guest] });
