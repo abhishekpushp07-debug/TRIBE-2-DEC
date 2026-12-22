@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# D-246: opens the seats of one machine: the machine itself, then for each seat a worktree, a database cluster and a
+# folder /tmp/tribe-seat-<seat> with env.sh, trailer.txt and tmp/. It may run again at any time.
+#   bash plan/factory/open.sh E1 <link of this session for the commit trailer>
+set -euo pipefail
+machine=${1:?machine} session=${2:?session link}
+cd "$(dirname "$0")/../.."
+mapfile -t seats < <(python3 plan/factory/units.py seats "$machine")
+[ "${#seats[@]}" -gt 0 ] || {
+  echo "open: units.csv has no machine $machine" >&2
+  exit 2
+}
+bash scripts/new-machine.sh
+case "$machine" in P*) bash scripts/new-machine.sh --android ;; esac
+mkdir -p /tmp/tribe-factory
+cp plan/factory/lane.txt /tmp/tribe-factory/lane.js
+python3 plan/factory/units.py args "$machine" >/tmp/tribe-factory/args.json
+port=5461
+for seat in "${seats[@]}"; do
+  place=/tmp/tribe-seat-$seat
+  mkdir -p "$place/tmp"
+  out=$(bash scripts/new-machine.sh lane "$seat" "$port")
+  {
+    grep '^export ' <<<"$out"
+    echo "unset NODE_OPTIONS"
+    echo "export GIT_AUTHOR_NAME=Claude GIT_AUTHOR_EMAIL=noreply@anthropic.com"
+    echo "export GIT_COMMITTER_NAME=Claude GIT_COMMITTER_EMAIL=noreply@anthropic.com"
+    [ ! -d "$HOME/android-sdk" ] || echo "export ANDROID_HOME=$HOME/android-sdk"
+    sed -n 's/^cd /cd /p' <<<"$out"
+  } >"$place/env.sh"
+  printf 'Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: %s\n' "$session" >"$place/trailer.txt"
+  echo "seat $seat: $(sed -n 's/^cd //p' <<<"$out"), port $port, $place"
+  port=$((port + 1))
+done

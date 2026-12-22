@@ -1,0 +1,76 @@
+export const meta = {
+  name: 'factory-machine',
+  description: 'The builders of one machine side by side, each with its own share of the plan; an independent reader only where people can be hurt',
+  phases: [{ title: 'Build' }, { title: 'Read' }, { title: 'Mend' }],
+}
+// Kept as text: args, agent, pipeline and log exist only inside the tool that runs it. open.sh puts it at /tmp/tribe-factory/lane.js.
+const A = typeof args === 'string' ? JSON.parse(args) : args
+const text = { type: 'string' }
+const BUILT = {
+  type: 'object',
+  required: ['commit', 'delivered', 'closed', 'open', 'measured', 'notes', 'refused'],
+  properties: {
+    commit: { ...text, description: 'full id of the last commit of the seat' },
+    delivered: { type: 'boolean', description: 'the last run of deliver.sh said "delivered"' },
+    closed: { type: 'array', items: text, description: 'ids of the pockets whose every clause a named test shows' },
+    open: { type: 'array', items: { type: 'object', required: ['id', 'needs'], properties: { id: text, needs: text } } },
+    measured: { ...text, description: 'numbers with the load of the machine, or "none"' },
+    notes: { ...text, description: 'decisions, replaced functions, faults in the code of others, what the join must know; at most 25 lines' },
+    refused: { ...text, description: 'commands that were refused, or "none"' },
+  },
+}
+const FOUND = {
+  type: 'object',
+  required: ['findings'],
+  properties: {
+    findings: {
+      type: 'array',
+      items: {
+        type: 'object',
+        required: ['severity', 'where', 'what', 'probe', 'mend'],
+        properties: { severity: { enum: ['blocker', 'major'] }, where: text, what: text, probe: { ...text, description: 'what you ran and what it printed' }, mend: text },
+      },
+    },
+  },
+}
+const place = (s) => {
+  const phone = A.machine.startsWith('P')
+  return `Your seat is ${s.seat}: worktree ${A.root}/tribe-${s.seat}, branch ${s.seat}, folder /tmp/tribe-seat-${s.seat} (env.sh, trailer.txt, tmp/). Begin every command with \`. /tmp/tribe-seat-${s.seat}/env.sh\`; it also takes you into the worktree.${phone ? ' Gradle runs with --no-daemon --max-workers=2, one call for many tests; two other seats use the same machine.' : ''}`
+}
+const brief = (s) => `\`python3 plan/factory/units.py brief ${s.seat}\``
+
+const results = await pipeline(
+  A.seats,
+  (s) =>
+    agent(
+      `You are the builder of the unit "${s.unit}" of a vertical drama app. ${place(s)}
+Read plan/factory/builder.md first, all of it: it is your contract. Then ${brief(s)} tells you your sheet, your proofs file and your migrations.
+Work through every pocket of your sheet until each is shown or stands open with what it needs. Of a pocket that needs a phone, a supplier or a part that another seat builds, build and show your half.
+Commit after each step. When a stage of your work stands, bring it in: \`bash plan/factory/deliver.sh ${s.unit}\`; it merges, builds, tests and pushes, and says what to do when it stops. The last thing you do is a delivery that says "delivered", then stop your cluster (\`bash scripts/pg-bootstrap.sh stop\`)${s.read ? ' only if your notes say that you started a second one: the reader still needs the first' : ''}.`,
+      { label: `build:${s.seat}:${s.unit}`, phase: 'Build', schema: BUILT, agentType: 'lean-worker', effort: 'max' },
+    ),
+  async (built, s) => {
+    if (!built) {
+      log(`${s.seat} ${s.unit}: the builder ended without a result`)
+      return { seat: s.seat, unit: s.unit, died: true }
+    }
+    log(`${s.seat} ${s.unit}: ${built.closed.length} closed, ${built.open.length} open`)
+    if (!s.read) return { seat: s.seat, unit: s.unit, built }
+    const read = await agent(
+      `You are the one independent reader of the unit "${s.unit}" of a vertical drama app; nobody reads it after you. ${place(s)} READ ONLY there at ${built.commit}: probes and broken copies go to /tmp/tribe-seat-${s.seat}/tmp/read/ (cp -al the tree, then break the links of the files you change); use databases of your own (cloneDb).
+Look for what can hurt people: ${s.read}.
+What the unit had to do: ${brief(s)}; the change: the commits of this branch that are not on origin/tribe. Report only blockers (a person's data, money, safety or right is broken, or the app stops) and majors (a promise of the plan does not hold in real use), each with a probe that you ran and its output. No style, no missing tests, no guesses, no minors. An empty list is a good result.`,
+      { label: `read:${s.seat}:${s.unit}`, phase: 'Read', schema: FOUND, agentType: 'lean-worker', effort: 'high' },
+    )
+    const findings = read ? read.findings : null
+    if (!findings || findings.length === 0) return { seat: s.seat, unit: s.unit, built, findings }
+    const mended = await agent(
+      `You mend what the reader of the unit "${s.unit}" found. ${place(s)} Read plan/factory/builder.md first; it is your contract. The findings, each with a probe that shows it:
+${JSON.stringify(findings, null, 1)}
+For each: look at the code yourself; when it is right, write the test that is red now, record one honest red log for the step, mend it in the smallest way, and look for the same fault in the neighbouring code. When it is wrong, say why with a probe. Correct the unit's proofs file where a claim was wider than its proof. End with a delivery that says "delivered" (\`bash plan/factory/deliver.sh ${s.unit}\`), then stop the cluster. What the builder left: ${built.notes}`,
+      { label: `mend:${s.seat}:${s.unit}`, phase: 'Mend', schema: BUILT, agentType: 'lean-worker', effort: 'max' },
+    )
+    return { seat: s.seat, unit: s.unit, built, findings, mended }
+  },
+)
+return { machine: A.machine, seats: results }
