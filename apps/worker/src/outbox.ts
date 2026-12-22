@@ -49,7 +49,8 @@ export class Outbox {
 
   /**
    * Up to `n` due jobs of each of `topics`, each topic read in order on its own index. A topic without a consumer here is left
-   * for a worker that has one (a new topic during a roll-out). What a dead worker held goes back to the queue first.
+   * for a worker that has one (a new topic during a roll-out). What a dead worker held goes back to the queue first. This clock
+   * counts whole milliseconds and the database thousandths of them, so all of the present millisecond is due.
    * What `beforeCommit` throws undoes the claim: `run` gives up a slow one with it, the tests hold two open at a barrier.
    */
   claim(n = this.o.batch, beforeCommit?: (rows: Job[]) => Promise<void>, topics = Object.keys(this.handlers)): Promise<Job[]> {
@@ -61,10 +62,10 @@ export class Outbox {
       const rows = (await c.query(
         `update app.outbox_events set state = 'leased', leased_by = $1, lease_until = $2, attempts = attempts + 1
           where id = any(array(select j.id from unnest($5::text[]) t (topic) cross join lateral (
-            select id from app.outbox_events where state = 'queued' and topic = t.topic and run_after <= $3
+            select id from app.outbox_events where state = 'queued' and topic = t.topic and run_after < $3
              order by run_after, id limit $4 for update skip locked) j))
           returning id, topic, payload, op_key, subject_id, actor_id, attempts, lease_until, txid_current() as txid`,
-        [this.workerId, new Date(now.getTime() + this.o.leaseMs), now, n, topics])).rows;
+        [this.workerId, new Date(now.getTime() + this.o.leaseMs), new Date(now.getTime() + 1), n, topics])).rows;
       if (beforeCommit) await beforeCommit(rows);
       return rows;
     });
