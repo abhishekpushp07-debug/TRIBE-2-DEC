@@ -7,7 +7,7 @@ the strongest coding model at the highest effort for all code, and orchestration
 1. `git switch -c <your branch>` when the checkout is not on your session's own branch yet. Never work or push on `tribe` or `main`.
 2. `bash plan/factory/open.sh <MACHINE> <link of your session>` in the background (a server machine is ready in about 3 minutes, a phone machine in about 10). When it stops, it says why in one line:
    mend that and run it again.
-3. Start the builders: the Workflow tool with `scriptPath` = `/tmp/tribe-factory/lane.js` and `args` = the object in `/tmp/tribe-factory/args.json` (given as an object, not as a string). It runs in the background for hours and
+3. Start the builders: the Workflow tool with `scriptPath` = `<checkout>/node_modules/.factory/lane.js` (the full path) and `args` = the object in `node_modules/.factory/args.json` (given as an object, not as a string). It runs in the background for hours and
    wakes you when it ends. Do not look at it in between, do not repeat its work, start no second one. If it dies, start it again with `resumeFromRunId`.
 4. When it has ended: `git log --oneline -20` on your branch shows the deliveries. A seat that did not deliver: go into its worktree, finish the delivery yourself (`bash plan/factory/deliver.sh <unit>`). Then once, on the
    quiet machine: the build, `make lint`, and the test files that the proofs files of your units name, with the output in a file. Mend what is red, commit through the hook, push your branch.
