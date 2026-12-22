@@ -18,6 +18,7 @@ export type Handler = {
 export type OutboxOptions = { leaseMs: number; batch: number; maxAttempts: number; backoffMs: number; crashAfterRemote?: boolean; random?: () => number;
   /** P005 E: a remote call (or reconcile) that has not answered after this long fails the attempt, so a hung provider costs one backoff, not a lease. */
   remoteTimeoutMs?: number };
+const KEEP_MS = 7 * 86_400_000;  // 0029 holds the same week: the database refuses an earlier deletion
 
 export class Outbox {
   constructor(private pool: Pool, private clock: Clock, private workerId: string, private handlers: Record<string, Handler>, private o: OutboxOptions) {}
@@ -96,6 +97,17 @@ export class Outbox {
   /** Drain: hand claimed-but-unstarted jobs back. */
   release(jobs: Job[]): Promise<unknown> {
     return jobs.length ? this.tx(null, (c) => c.query("update app.outbox_events set state = 'queued', leased_by = null, lease_until = null, attempts = greatest(attempts - 1, 0) where id = any($1) and leased_by = $2 and state = 'leased'", [jobs.map((j) => j.id), this.workerId])) : Promise.resolve();
+  }
+  /**
+   * Deletes up to `n` events that finished more than a week ago and says how many went; dead ones stay until a person looked.
+   * The row's op_key stops a double for that week. A resend that can come later needs a row of its own that stays: a supplier's
+   * event has app.provider_inbox, a command its receipt (24 hours), and each effect its own unique op_key.
+   */
+  sweep(n: number): Promise<number> {
+    return this.tx(null, async (c) => (await c.query(
+      `delete from app.outbox_events where id = any(array(select id from app.outbox_events
+        where state in ('done', 'skipped_stale') and done_at < $1 order by done_at limit $2 for update skip locked))`,
+      [new Date(this.clock.now().getTime() - KEEP_MS), n])).rowCount ?? 0);
   }
   /** The audited replay command: a dead job is queued again and the operator and reason are recorded. */
   replay(jobId: string, operator: string, reason: string): Promise<boolean> {

@@ -9,7 +9,9 @@ import { adminClient, cloneDb, ensureTemplate } from "../testdb.mjs";
 
 export interface Lab {
   url: string;
+  /** The worker's login, and the API's. */
   pool: pg.Pool;
+  user: pg.Pool;
   /** The cluster's administrator on this database: row security does not hide a row from it. */
   sql: (text: string, values?: unknown[]) => Promise<pg.QueryResultRow[]>;
   close: () => Promise<void>;
@@ -19,14 +21,16 @@ export async function lab(tag: string): Promise<Lab> {
   const db = await cloneDb(tag);
   const url = db.urls.app_worker;
   const pool = new pg.Pool({ connectionString: url, max: 8 });
+  const user = new pg.Pool({ connectionString: db.urls.app_user, max: 2 });
   const admin = await adminClient(db.name);
   return {
     url,
     pool,
+    user,
     sql: async (text, values = []) => (await admin.query<pg.QueryResultRow>(text, values)).rows,
     close: async () => {
       await admin.end();
-      await pool.end();
+      await Promise.all([pool.end(), user.end()]);
       await db.drop();
     },
   };
