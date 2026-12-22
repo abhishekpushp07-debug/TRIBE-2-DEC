@@ -22,4 +22,4 @@ X8 is the follow-up from the fold. The original X1–X7 document scope stands.
 - [x] T014 [head-band] Update `plan/tools/builders-plan.py`, `scripts/test/builders/test-names.json` and `evidence/P001-A.X/plan-summary.log`.
 - [x] T015 [head-band] Regenerate `plan/05-builders-all.csv`, `plan/05-builders-all.md` and `plan/05-builders-all.xlsx` with matching ID and status evidence in `evidence/P001-A.X/plan-refresh.log`.
 
-- [x] T016 [head-band] Record the five X8 and X9 cases through `scripts/progress.py` in `evidence/P001-A.X/tests/results.xml` and `evidence/P001-A.X/tests/run.txt`. List their names in `specs/P001-A.X/spec.md`.
+- [x] T016 [head] Record the five X8 and X9 cases through `scripts/progress.py` in `evidence/P001-A.X/tests/results.xml` and `evidence/P001-A.X/tests/run.txt`. List their names in `specs/P001-A.X/spec.md`.
