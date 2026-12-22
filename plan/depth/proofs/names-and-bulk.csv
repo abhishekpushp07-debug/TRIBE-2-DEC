@@ -1,0 +1,52 @@
+id,file,test,open
+VD-602.01,packages/validators/test/names.test.mjs,"VD-602.01 of 300 real style names at least 295 are read right, every other one is marked, none is wrong in silence",
+VD-602.01,packages/validators/test/names.test.mjs,"VD-602.01 the drama's own name is no title, and covers and captions stand beside their film without a doubt",
+VD-602.01,packages/validators/test/names.test.mjs,VD-602.01 names that somebody made to be slow are read as fast as any other,
+VD-602.01,apps/api/test/studio-set.test.mjs,"VD-602.01 a doubtful, a missing and a double number are asked for, and nothing is made before the answer",
+VD-602.02,apps/api/test/studio-set.test.mjs,VD-602.02 ep1 to ep100 in any order are 100 drafts with their numbers and titles; the same key again: still 100,
+VD-602.02,apps/api/test/studio-set.test.mjs,VD-602.02 a fault at row 60 leaves no row,
+VD-602.02,apps/api/test/studio-set.test.mjs,"VD-602.02 nobody else makes a set: a stranger 404, no session 401, an ended session 401, a suspended channel 403",
+VD-602.02,apps/api/test/studio-set.test.mjs,"VD-602.02 more than 100 files, a cover and a wrong answer are a 400 that names the row",
+VD-602.03,apps/api/test/studio-places.test.mjs,"VD-602.03 a set of 100 gets 100 places in one call, and never more than four files are open at the store",
+VD-602.03,apps/api/test/studio-places.test.mjs,"VD-602.03 a third set on the same day is a 429 that names the limit of 200 and the hour it opens again, and then it opens",
+VD-602.03,apps/api/test/studio-places.test.mjs,"VD-602.03 a new creator's day holds 100, and a paused one is told until when",
+VD-602.03,apps/api/test/studio-places.test.mjs,VD-602.03 what the database refuses at the door is an answer and no fault: the rules come first,
+VD-708.09,apps/api/test/studio-places.test.mjs,"VD-602.03 a new creator's day holds 100, and a paused one is told until when",
+VD-602.04,apps/api/test/studio-set.test.mjs,VD-602.04 five taken numbers are five questions and no silent change; a released one is not renumbered,
+VD-602.04,apps/api/test/studio-set.test.mjs,"VD-602.04 replace keeps the episode and its number, renumber moves the old draft, skip leaves both alone",
+VD-602.04,,,the questions on the Studio's page; the replacing itself (VD-220)
+VD-602.05,,,"the Studio's page of a set, on the frame of VD-601.03"
+VD-602.06,,,"the Studio's page of a set, on the frame of VD-601.03"
+VD-602.08,,,"the Studio's page of a set, on the frame of VD-601.03"
+VD-602.09,,,"the Studio's page of a set, on the frame of VD-601.03"
+VD-602.10,,,"the Studio's page of a set, on the frame of VD-601.03"
+VD-602.11,,,"the Studio's page of a set, on the frame of VD-601.03"
+VD-602.12,,,"the Studio's page of a set, on the frame of VD-601.03"
+VD-602.07,apps/api/test/studio-form.test.mjs,"VD-602.07 100 drafts, one form, 3 exceptions: 97 and 3 right rows, and no guest finds any of the 100",
+VD-602.07,apps/api/test/studio-form.test.mjs,"VD-602.07 a second set says its own language and rating, and the first hundred stay as they were",
+VD-602.07,apps/api/test/studio-form.test.mjs,"VD-602.07 the last saved form is offered for the next set, without the licence, and to nobody else",
+VD-602.07,apps/api/test/studio-form.test.mjs,VD-602.07 one wrong or foreign episode and nothing of the form is saved,
+VD-603.01,apps/api/test/studio-bulk.test.mjs,"VD-603.01 one save changes title, season, synopsis and language of 100 episodes",
+VD-603.01,apps/api/test/studio-bulk.test.mjs,VD-603.01 one wrong row of 100 and none is changed; a title of 121 letters in row 57 is named,
+VD-603.01,apps/api/test/studio-bulk.test.mjs,VD-603.01 a hundred texts of a thousand Hindi letters fit into one save; other bodies stay small,
+VD-603.02,apps/api/test/studio-language.test.mjs,"VD-603.02 episode 4 in Tamil inside a Hindi drama: page and search say so, and cleared it is Hindi again",
+VD-603.02,apps/api/test/studio-language.test.mjs,"VD-603.02 a private episode's language is in no public answer, and the edge hears of a public one",
+VD-603.02,,,the caption offer that reads the episode's language (VD-217)
+VD-603.03,apps/api/test/studio-bulk.test.mjs,"VD-603.03 one episode of somebody else among 99: 404 that names nothing, and no row changes",
+VD-603.04,apps/api/test/studio-bulk.test.mjs,"VD-603.04 two sessions edit row 12 at once, 50 rounds: 50 are refused and told row 12, and no edit is lost",
+VD-603.04,,,the text box of the page that keeps the refused words
+VD-603.05,apps/api/test/studio-undo.test.mjs,"VD-603.05 edit 100, change 3 on another phone, undo: 97 return and 3 are named; a second undo changes nothing",
+VD-603.05,apps/api/test/studio-undo.test.mjs,"VD-603.05 at minute 11, or after another bulk edit: 409 UNDO_ENDED and no row changes",
+VD-603.05,apps/api/test/studio-undo.test.mjs,"VD-603.05 nobody takes the edit of another back: signed out 401, ended session 401, a stranger 409 as for any other id",
+VD-603.06,,,"the Studio's page of the episodes, on the frame of VD-601.03"
+VD-603.08,apps/api/test/studio-load.test.mjs,"VD-603.08 200 saves of 100 rows, each sent twice: the second changes no revision, 20,000 of 20,000",
+VD-603.08,benchmarks/drama/studio-bulk.csv,bulk save,
+VD-603.09,apps/api/test/studio-load.test.mjs,"VD-603.09 100 creators and two phones on one drama save 100 rows at once, then within ten seconds: 0 deadlocks, no edit is lost",
+VD-603.09,,,"p95 beside 33,300 watch rows a second on a calm machine (VD-904), and two editors of a team instead of two phones of the owner (VD-623)"
+VD-603.10,apps/api/test/studio-dramas.test.mjs,"VD-603.10 40 dramas ticked: genres changes in all 40 with one call, and the undo brings all 40 back",
+VD-603.10,apps/api/test/studio-dramas.test.mjs,"VD-603.10 40 dramas ticked: comments changes in all 40 with one call, and the undo brings all 40 back",
+VD-603.10,apps/api/test/studio-dramas.test.mjs,"VD-603.10 40 dramas ticked: next_drama_id changes in all 40 with one call, and the undo brings all 40 back",
+VD-603.10,apps/api/test/studio-dramas.test.mjs,"VD-603.10 40 dramas ticked: state changes in all 40 with one call, and the undo brings all 40 back",
+VD-603.10,apps/api/test/studio-dramas.test.mjs,VD-603.10 one held by staff or not public stops the save and is named; a foreign one is a 404 that names nothing,
+VD-603.10,apps/api/test/studio-dramas.test.mjs,"VD-603.10 a wrong form changes nothing: 1 or 51 dramas, one twice, no genre, itself as the next; signed out 401",
+VD-603.10,,,hiding asks once with the count (the page); the comment mode Pause (VD-517.01); a next drama that is not public is refused (VD-609.02)
