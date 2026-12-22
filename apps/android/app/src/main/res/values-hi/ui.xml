@@ -15,4 +15,16 @@
     <string name="ui_settings_account">अकाउंट</string>
     <string name="ui_settings_phone">यह फ़ोन</string>
     <string name="ui_settings_help">मदद और नियम</string>
+    <string name="ui_mark_free">मुफ़्त</string>
+    <string name="ui_mark_locked">बंद</string>
+    <string name="ui_mark_watched">देखा हुआ</string>
+    <string name="ui_mark_new">नया</string>
+    <string name="ui_mark_soon">जल्द</string>
+    <string name="ui_mark_gone">उपलब्ध नहीं</string>
+    <string name="ui_count_thousand">%1$s हज़ार</string>
+    <string name="ui_count_lakh">%1$s लाख</string>
+    <string name="ui_count_crore">%1$s करोड़</string>
+    <string name="ui_words_now">अभी</string>
+    <string name="ui_words_seconds">%1$d सेकंड</string>
+    <string name="ui_words_minutes">%1$d मिनट</string>
 </resources>

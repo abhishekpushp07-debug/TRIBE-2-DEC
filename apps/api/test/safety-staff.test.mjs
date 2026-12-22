@@ -196,11 +196,11 @@ const bodies = {
   setLegalHold: { kind: "drama", id, reason: "test", reviewOn: "2099-01-01" },
   inviteStaff: { accountId: id, name: "some.name" },
   askStaffRole: { accountId: id, role: "reviewer", days: 1 },
+  takeOutWord: { text: "naam", reason: "misleads" },
 };
 
 test("every staff route has its line in the table of roles, and each role gets what the line says", async () => {
-  // The picks of the first page have a door of their own (drama/feed).
-  const routes = OPERATIONS.filter((o) => /^\/api\/v1\/staff\/(?!picks)/.test(o.path));
+  const routes = OPERATIONS.filter((o) => o.path.startsWith("/api/v1/staff/"));
   const ids = routes
     .map((o) => o.operationId)
     .filter((id) => id !== "staffLogin" && id !== "staffLogout");
@@ -211,6 +211,7 @@ test("every staff route has its line in the table of roles, and each role gets w
     senior: await db.staff("senior"),
     child_safety: await db.staff("child_safety"),
     admin: await db.staff("admin"),
+    editor: await db.staff("editor"),
   };
   const [ended, viewer] = [await db.staff("senior", "admin"), await db.person()];
   await db.admin("update app.staff_roles set ended_at = now() where account_id = $1", [ended.id]);

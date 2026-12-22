@@ -9,6 +9,9 @@ export const REGISTRY = {
   HOST: { scope: "api", default: "127.0.0.1" },
   TRUST_PROXY_HOPS: { scope: "api", default: "" },
   CORS_ALLOWLIST: { scope: "api", default: "" },
+  // The header in which the edge names the caller's state or city, for the list of phones. The edge must overwrite what a caller
+  // sends in it. Empty: the list names no place.
+  PLACE_HEADER: { scope: "api", default: "" },
   // Connections per API process. Every process also holds one for readiness, so (DB_POOL_MAX + DB_STUDIO_POOL_MAX + 1) x
   // processes, the worker's and the migration's must stay under the database's max_connections less its 3 reserved ones. Behind a
   // transaction-mode pooler the same sum counts against the pooler's client limit instead: this API keeps no state on a
@@ -36,10 +39,14 @@ export const REGISTRY = {
   // Phone and PIN sign-in. The pepper keys every phone, code and PIN hash: losing it loses every account's sign-in. 32
   // characters or more. The first makes, all of them open. It is replaced in three rollouts of the API and the worker:
   // "1:old,2:new", then "2:new,1:old", then "2:new". Going to the second at once gives one number two accounts. The last
-  // waits until no account has phone_key 1: a person who did not sign in since the second is not found without the old one.
+  // waits until no account has phone_key 1: a person who did not sign in since the second is not found without the old one. A
+  // phone that signed in before the second enters its PIN once after the last: its long login shows the old one.
   AUTH_PEPPER: { scope: "both", default: "", secret: true },
   SMS_DAILY_LIMIT: { scope: "api", default: "20000" },                  // codes the whole app sends in a day; then one alert and no more
-  SMS_PROVIDER: { scope: "both", default: "" },                         // "test" sends nothing; a supplier comes with OA-09
+  SMS_PROVIDER: { scope: "both", default: "" },                         // "http", or "test": sends nothing, and never on a public host
+  // The worker's suppliers in the order they are asked, "first,second", each over https, and their keys in the same order.
+  SMS_URL: { scope: "worker", default: "" },
+  SMS_API_KEY: { scope: "worker", default: "", secret: true },
   REVIEW_PHONE: { scope: "api", default: "", secret: true },            // the store reviewer's number …
   REVIEW_CODE: { scope: "api", default: "", secret: true },             // … and its fixed code; no SMS is queued for it
   // VD-201: any S3-type object store. One empty value switches uploads off (503); the API still starts.

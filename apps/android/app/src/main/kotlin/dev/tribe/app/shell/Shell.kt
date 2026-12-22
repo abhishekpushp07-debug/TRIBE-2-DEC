@@ -55,7 +55,8 @@ internal fun Shell(model: ShellModel) {
                 TabBar(model.stacks.tab, model::choose)
             }
         } else {
-            PlayerPage(model.player, PLAYER_PARTS, SheetRoom(height = if (sheet == null) 0 else sheetHeight))
+            val room = sheet?.room?.invoke() ?: SheetRoom()
+            PlayerPage(model.player, PLAYER_PARTS, if (sheet == null) room else room.copy(height = sheetHeight))
         }
         if (sheet != null) {
             Sheet(sheet.title, model::closeSheet, { sheetHeight = it }) { sheet.content(model::closeSheet) }

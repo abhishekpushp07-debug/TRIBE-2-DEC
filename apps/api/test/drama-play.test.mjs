@@ -54,7 +54,7 @@ test("no pass, an expired pass and a changed pass are refused on every kind of f
     const sign = openEdge(site.env);
     const good = sign(root, now + 3600);
     const late = sign(root, now - 1);
-    const bare = { base: `${String(site.env.EDGE_BASE_URL)}/${root}`, query: "" };
+    const bare = { base: `${site.env.EDGE_BASE_URL}/${root}`, query: "" };
     const policy = /Policy=[^&]+/u;
     const longer =
       name === "bunny"
@@ -153,6 +153,6 @@ test("no signed address, key or policy reaches the log", () => {
   for (const { api, env } of Object.values(sites)) {
     const out = api.logs.join("\n");
     assert.ok(!/Policy=|bcdn_token|Signature=|HS256-/u.test(out));
-    assert.ok(!out.includes(String(env.EDGE_SIGNING_KEY)));
+    assert.ok(!out.includes(env.EDGE_SIGNING_KEY));
   }
 });

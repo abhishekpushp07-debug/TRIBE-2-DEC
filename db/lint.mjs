@@ -20,6 +20,9 @@ const REQUIRED = Object.freeze([
   "app.idempotency_keys", "app.inbox", "app.inbox_seen", "app.kept_comments", "app.key_steps", "app.key_words",
   "app.known_files", "app.legal_holds", "app.legal_orders", "app.live_calls", "app.live_days", "app.live_figures",
   "app.live_marks", "app.live_splits", "app.log_links", "app.marks", "app.media_assets",
+  "app.known_files", "app.language_words", "app.legal_holds", "app.legal_orders", "app.log_links", "app.marks", "app.media_assets",
+  "app.media_jobs", "app.notices", "app.open_languages", "app.otp_challenges", "app.outbox_events", "app.outside_lines", "app.paces",
+  "app.pass_blocks", "app.passes", "app.pick_shelves", "app.picks", "app.pin_tries", "app.playlist_items", "app.playlists",
   "app.list_days",
   "app.known_files", "app.legal_holds", "app.legal_orders", "app.log_links", "app.marks", "app.media_assets",
   "app.media_jobs", "app.notices", "app.otp_challenges", "app.outbox_events", "app.outside_lines", "app.paces",
@@ -33,9 +36,10 @@ const REQUIRED = Object.freeze([
   "app.sms_days", "app.spend_days", "app.staff_log", "app.staff_members", "app.staff_roles", "app.staff_sessions", "app.strike_cases",
   "app.strikes", "app.target_counts", "app.velocity_counts", "app.velocity_rules", "app.votes", "app.watch_cards",
   "app.sms_days", "app.staff_log", "app.staff_members", "app.staff_roles", "app.staff_sessions", "app.strike_cases",
+  "app.strikes", "app.target_counts", "app.text_checks", "app.velocity_counts", "app.velocity_rules", "app.votes", "app.watch_cards",
   "app.strikes", "app.target_counts", "app.velocity_counts", "app.velocity_rules", "app.votes", "app.watch_aside", "app.watch_cards",
   "app.watch_events", "app.watch_joins", "app.watch_rolls", "app.watch_salts", "app.watch_signals", "app.watch_spans",
-  "app.watch_state", "app.watch_viewers", "app.word_lists", "app.words", "app.words_out",
+  "app.watch_state", "app.watch_viewers", "app.word_lists", "app.word_state", "app.words", "app.words_out",
 ]);
 const FIXTURES = Object.freeze({
   "_spine_probe.accounts": "9001_spine_probe",
