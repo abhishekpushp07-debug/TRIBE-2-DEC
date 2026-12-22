@@ -9,7 +9,8 @@ await ensureTemplate();
 const db = await cloneDb("logs");
 after(() => db.drop());
 
-test("one fast good answer in LOG_SAMPLE is logged, and every error and slow request", async (t) => {
+/** @param {import("node:test").TestContext} t */
+async function sampled(t) {
   const api = await startApi({
     DATABASE_URL: db.urls.app_user,
     LOG_SAMPLE: "50",
@@ -20,14 +21,29 @@ test("one fast good answer in LOG_SAMPLE is logged, and every error and slow req
     await new Promise((resolve) => setTimeout(resolve, 200));
     return api.logs.filter((line) => line.includes('"msg":"request"'));
   };
+  const post = async (/** @type {string} */ path) => {
+    const headers = { "content-type": "application/json" };
+    await (await fetch(api.url + path, { method: "POST", headers, body: "{}" })).body?.cancel();
+  };
+  return { api, lines, post };
+}
+
+test("a refresh without a bearer has no budget to run out of: one address gets sixty lines a minute, then one in LOG_SAMPLE", async (t) => {
+  const { lines, post } = await sampled(t);
+  for (let i = 0; i < 160; i++) await post("/api/v1/auth/refresh");
+  const refused = await lines();
+  assert.equal(refused.filter((line) => line.includes('"status":401')).length, 62);
+});
+
+test("one fast good answer in LOG_SAMPLE is logged, and every error and slow request", async (t) => {
+  const { api, lines, post } = await sampled(t);
   for (let i = 0; i < 200; i++) await (await fetch(api.url + "/api/health")).body?.cancel();
   assert.equal((await lines()).length, 4);
 
-  // A flood is refused 100 times and fills no log; the five answers before it are errors, each worth a line.
-  for (let i = 0; i < 105; i++)
-    await (await fetch(api.url + "/api/v1/auth/refresh", { method: "POST" })).body?.cancel();
+  // A flood at a sign-in door is refused 100 times and fills no log; the five answers before it are errors, each worth a line.
+  for (let i = 0; i < 105; i++) await post("/api/v1/auth/start");
   const refused = await lines();
-  assert.equal(refused.filter((line) => line.includes('"status":401')).length, 5);
+  assert.equal(refused.filter((line) => line.includes('"status":400')).length, 5);
   assert.equal(refused.filter((line) => line.includes('"status":429')).length, 2);
 
   await fetch(api.url + "/api/_probe/slow?ms=1100");

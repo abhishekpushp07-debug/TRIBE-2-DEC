@@ -12,13 +12,15 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const state = { draining: false, inflight: 0 };
 
 // One line per request is about 2.5 TB a day at full load. Every error and every slow request is logged, and one in
-// `sample` of the rest. A refused flood (429) counts with the rest, or it would fill the log.
+// `sample` of the rest. A refused flood counts with the rest, or it would fill the log: a 429, and what one address is refused
+// without a session past REFUSED_LINES a minute. Not every such call has a budget: a refresh without a bearer has none.
 const SLOW_MS = 1_000;
+const REFUSED_LINES = 60;
 let fast = 0;
-const worthALine = (status: number, ms: number, sample: number) =>
-  (status >= 400 && status !== 429) || ms > SLOW_MS || fast++ % sample === 0;
+const isError = (req: Request, res: Response, lines?: WindowLimiter): boolean => res.statusCode >= 500 ||
+  (res.statusCode >= 400 && res.statusCode !== 429 && (res.locals.session !== undefined || !lines?.hit(network(req.ip ?? ""))));
 
-export const correlation = (sample = 1): Mw => (req, res, next) => {
+export const correlation = (sample = 1, lines?: WindowLimiter): Mw => (req, res, next) => {
   const incoming = String(req.headers["x-correlation-id"] ?? "");
   const id = UUID.test(incoming) ? incoming.toLowerCase() : randomUUID();
   res.locals.correlationId = id; res.setHeader("x-correlation-id", id);
@@ -29,7 +31,7 @@ export const correlation = (sample = 1): Mw => (req, res, next) => {
   res.once("close", () => {
     if (admitted) state.inflight--;
     const ms = Number(process.hrtime.bigint() - t0) / 1e6;
-    if (worthALine(res.statusCode, ms, sample)) log("request", { correlationId: id, method: req.method, route: req.route?.path ?? "[unmatched]", status: res.statusCode, ms });
+    if (isError(req, res, lines) || ms > SLOW_MS || fast++ % sample === 0) log("request", { correlationId: id, method: req.method, route: req.route?.path ?? "[unmatched]", status: res.statusCode, ms });
   });
   next();
 };
@@ -100,7 +102,7 @@ export function requestLimits(cfg: Config, clock = systemClock) {
   const perMinute = (limit: number) => new WindowLimiter(limit, 60_000, keys, clock);
   const perHour = (limit: number) => new WindowLimiter(limit, 3_600_000, keys, clock);
   return { account: perMinute(whole(cfg, "RATE_LIMIT_PER_MIN")), address: perMinute(whole(cfg, "RATE_LIMIT_IP_PER_MIN")),
-    bearer: perMinute(whole(cfg, "RATE_LIMIT_IP_PER_MIN")),
+    bearer: perMinute(whole(cfg, "RATE_LIMIT_IP_PER_MIN")), lines: perMinute(REFUSED_LINES),
     busy: perHour(ALARM_PER_HOUR), told: perHour(1) };
 }
 type Limits = ReturnType<typeof requestLimits>;
