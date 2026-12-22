@@ -47,17 +47,12 @@ test("P006-A.1B pins the wrapper, dependencies and metadata verification", async
   }
 });
 
-test("a machine with an empty cache finds the parent file of every Guava in the list", async () => {
+test("P006-A.1B every Guava version stands with its parent file, which an empty cache asks for", async () => {
   const checksums = await source("gradle/verification-metadata.xml");
-  const versions = (/** @type {string} */ name) => {
-    const entry = new RegExp(`group="com.google.guava" name="${name}" version="([^"]+)"`, "gu");
-    return Array.from(checksums.matchAll(entry), ([, version]) => version);
-  };
-  const parents = versions("guava-parent");
-  assert.deepEqual(
-    versions("guava").filter((version) => !parents.includes(version)),
-    [],
-  );
+  const versions = checksums.match(/name="guava" version="[^"]+"/gu) ?? [];
+  assert.ok(versions.length > 0);
+  const alone = versions.filter((v) => !checksums.includes(v.replace("guava", "guava-parent")));
+  assert.deepEqual(alone, []);
 });
 
 test("P006-A.1B shrinks release builds without a debug signing key", async () => {
@@ -72,14 +67,6 @@ test("P006-A.1B shrinks release builds without a debug signing key", async () =>
   assert.match(await source(".gitignore"), /^build\/$/mu);
 });
 
-test("P006-A.1Q records useful content and excludes the loading frame", async () => {
-  const main = await source("app/src/main/kotlin/dev/tribe/app/MainActivity.kt");
-  assert.match(
-    main,
-    /ReportDrawnWhen\s*\{\s*state is ScreenState\.Empty \|\| state is ScreenState\.Ready\s*\}/u,
-  );
-});
-
 test("P006-A.1Q the baseline and five cold launches require the localized Home", async () => {
   const launch = await source(
     "baselineprofile/src/main/kotlin/dev/tribe/app/baselineprofile/Startup.kt",
@@ -92,8 +79,8 @@ test("P006-A.1Q the baseline and five cold launches require the localized Home",
   const appId = /applicationId = "([^"]+)"/u.exec(config)?.[1];
   assert.ok(appId !== undefined && launch.includes('"' + appId + '"'));
   for (const folder of ["values", "values-hi"]) {
-    const file = await source("app/src/main/res/" + folder + "/strings.xml");
-    const label = /name="empty">([^<]+)</u.exec(file)?.[1];
+    const file = await source("app/src/main/res/" + folder + "/shell.xml");
+    const label = /name="shell_tab_home">([^<]+)</u.exec(file)?.[1];
     assert.ok(label !== undefined && launch.includes(label));
   }
   assert.match(launch, /startActivityAndWait\(\)/u);

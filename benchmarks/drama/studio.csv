@@ -1,0 +1,3 @@
+name,pocket,what,measured,limit,load,result
+home of a big channel,VD-601.08,"2,000 calls of the Studio home, four at once: 100 dramas, 6,000 episodes, 180,000 day rows, 20,000 comments, 50,000 followers",87 ms p95,under 300 ms,2.6,ok
+find in a big channel,VD-601.13,"200 searches in the same channel in Hindi, in Roman letters and by number, sorted by views, four at once",54 ms p95,under 300 ms,2.3,ok
