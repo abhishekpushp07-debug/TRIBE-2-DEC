@@ -1991,7 +1991,13 @@ data class CreatePassAnswer(
     val renewAfter: Moment?,
     val next: Long?,
     val renew: String?,
-)
+    /** Send it back with every watch record while a locked episode is open */
+    val place: String?,
+    /** Not empty: these phones play already, so only the free episodes are here */
+    val phones: List<CreatePassPhone>,
+) {
+    override fun toString(): String = "CreatePassAnswer"
+}
 
 internal object CreatePassAnswerForm : Form<CreatePassAnswer> {
     override fun read(json: Json): CreatePassAnswer {
@@ -2003,6 +2009,8 @@ internal object CreatePassAnswerForm : Form<CreatePassAnswer> {
             renewAfter = from.must("renew_after", MaybeForm(MomentForm)),
             next = from.must("next", MaybeForm(WholeForm)),
             renew = from.must("renew", MaybeForm(TextForm)),
+            place = from.must("place", MaybeForm(TextForm)),
+            phones = from.must("phones", ListForm(CreatePassPhoneForm)),
         )
     }
 
@@ -2013,6 +2021,8 @@ internal object CreatePassAnswerForm : Form<CreatePassAnswer> {
         "renew_after" to MaybeForm(MomentForm).write(value.renewAfter),
         "next" to MaybeForm(WholeForm).write(value.next),
         "renew" to MaybeForm(TextForm).write(value.renew),
+        "place" to MaybeForm(TextForm).write(value.place),
+        "phones" to ListForm(CreatePassPhoneForm).write(value.phones),
     )
 }
 
@@ -2067,6 +2077,26 @@ internal object CreatePassEpisodeForm : Form<CreatePassEpisode> {
         "number" to WholeForm.write(value.number),
         "pass" to WholeForm.write(value.pass),
         "path" to TextForm.write(value.path),
+    )
+}
+
+data class CreatePassPhone(
+    val id: String,
+    val name: String?,
+)
+
+internal object CreatePassPhoneForm : Form<CreatePassPhone> {
+    override fun read(json: Json): CreatePassPhone {
+        val from = json.fields()
+        return CreatePassPhone(
+            id = from.must("id", TextForm),
+            name = from.must("name", MaybeForm(TextForm)),
+        )
+    }
+
+    override fun write(value: CreatePassPhone): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "name" to MaybeForm(TextForm).write(value.name),
     )
 }
 
@@ -2318,6 +2348,8 @@ data class SendWatchRecordsBody(
     val beacons: List<SendWatchRecordsBodyBeacon>? = null,
     val signals: List<SendWatchRecordsBodySignal>? = null,
     val cards: SendWatchRecordsBodyCards? = null,
+    /** While a locked episode is open: the place of the last pass, and what the phone does */
+    val place: SendWatchRecordsBodyPlace? = null,
 ) {
     override fun toString(): String = "SendWatchRecordsBody"
 }
@@ -2334,6 +2366,7 @@ internal object SendWatchRecordsBodyForm : Form<SendWatchRecordsBody> {
             beacons = from.may("beacons", ListForm(SendWatchRecordsBodyBeaconForm)),
             signals = from.may("signals", ListForm(SendWatchRecordsBodySignalForm)),
             cards = from.may("cards", SendWatchRecordsBodyCardsForm),
+            place = from.may("place", SendWatchRecordsBodyPlaceForm),
         )
     }
 
@@ -2346,6 +2379,7 @@ internal object SendWatchRecordsBodyForm : Form<SendWatchRecordsBody> {
         "beacons" to value.beacons?.let { ListForm(SendWatchRecordsBodyBeaconForm).write(it) },
         "signals" to value.signals?.let { ListForm(SendWatchRecordsBodySignalForm).write(it) },
         "cards" to value.cards?.let { SendWatchRecordsBodyCardsForm.write(it) },
+        "place" to value.place?.let { SendWatchRecordsBodyPlaceForm.write(it) },
     )
 }
 
@@ -2523,12 +2557,44 @@ internal object SendWatchRecordsBodyCardsShownForm : Form<SendWatchRecordsBodyCa
     )
 }
 
+data class SendWatchRecordsBodyPlace(
+    val phone: String,
+    val state: SendWatchRecordsBodyPlaceState,
+) {
+    override fun toString(): String = "SendWatchRecordsBodyPlace"
+}
+
+internal object SendWatchRecordsBodyPlaceForm : Form<SendWatchRecordsBodyPlace> {
+    override fun read(json: Json): SendWatchRecordsBodyPlace {
+        val from = json.fields()
+        return SendWatchRecordsBodyPlace(
+            phone = from.must("phone", TextForm),
+            state = from.must("state", SendWatchRecordsBodyPlaceStateForm),
+        )
+    }
+
+    override fun write(value: SendWatchRecordsBodyPlace): Json = fieldsOf(
+        "phone" to TextForm.write(value.phone),
+        "state" to SendWatchRecordsBodyPlaceStateForm.write(value.state),
+    )
+}
+
+enum class SendWatchRecordsBodyPlaceState(override val text: String) : Word {
+    PLAYING("playing"),
+    PAUSED("paused"),
+    LEFT("left"),
+}
+
+internal object SendWatchRecordsBodyPlaceStateForm : Form<SendWatchRecordsBodyPlaceState> by WordForm(SendWatchRecordsBodyPlaceState.entries)
+
 data class SendWatchRecordsAnswer(
     val accepted: Long,
     val late: Long,
     val dropped: Long,
     val reasons: Map<String, Long>,
     val stop: List<String>,
+    /** lost: another phone plays in its place; ask for a pass again to read which */
+    val place: SendWatchRecordsPlace? = null,
 )
 
 internal object SendWatchRecordsAnswerForm : Form<SendWatchRecordsAnswer> {
@@ -2540,6 +2606,7 @@ internal object SendWatchRecordsAnswerForm : Form<SendWatchRecordsAnswer> {
             dropped = from.must("dropped", WholeForm),
             reasons = from.must("reasons", MapForm(WholeForm)),
             stop = from.must("stop", ListForm(TextForm)),
+            place = from.may("place", SendWatchRecordsPlaceForm),
         )
     }
 
@@ -2549,8 +2616,19 @@ internal object SendWatchRecordsAnswerForm : Form<SendWatchRecordsAnswer> {
         "dropped" to WholeForm.write(value.dropped),
         "reasons" to MapForm(WholeForm).write(value.reasons),
         "stop" to ListForm(TextForm).write(value.stop),
+        "place" to value.place?.let { SendWatchRecordsPlaceForm.write(it) },
     )
 }
+
+enum class SendWatchRecordsPlace(override val text: String) : Word {
+    KEPT("kept"),
+    LOST("lost"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object SendWatchRecordsPlaceForm : Form<SendWatchRecordsPlace> by WordForm(SendWatchRecordsPlace.entries, SendWatchRecordsPlace.UNKNOWN)
 
 data class ListHistoryAnswer(
     val items: List<ListHistoryItem>,

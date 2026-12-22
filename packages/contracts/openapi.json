@@ -8640,6 +8640,15 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "name": "instead",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Play here instead: the id of the phone that stops, as a 409 named it"
           }
         ],
         "responses": {
@@ -8655,7 +8664,9 @@
                     "episodes",
                     "renew_after",
                     "next",
-                    "renew"
+                    "renew",
+                    "place",
+                    "phones"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -8739,8 +8750,48 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "place": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Send it back with every watch record while a locked episode is open"
+                    },
+                    "phones": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "name"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        }
+                      },
+                      "description": "Not empty: these phones play already, so only the free episodes are here"
                     }
                   }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -8767,6 +8818,16 @@
           },
           "404": {
             "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "PHONE_LIMIT, with limit and phones: the id and the name of each that plays",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -9509,6 +9570,27 @@
                         }
                       }
                     }
+                  },
+                  "place": {
+                    "type": "object",
+                    "required": [
+                      "phone",
+                      "state"
+                    ],
+                    "properties": {
+                      "phone": {
+                        "type": "string"
+                      },
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "playing",
+                          "paused",
+                          "left"
+                        ]
+                      }
+                    },
+                    "description": "While a locked episode is open: the place of the last pass, and what the phone does"
                   }
                 }
               }
@@ -9551,6 +9633,14 @@
                       "items": {
                         "type": "string"
                       }
+                    },
+                    "place": {
+                      "type": "string",
+                      "enum": [
+                        "kept",
+                        "lost"
+                      ],
+                      "description": "lost: another phone plays in its place; ask for a pass again to read which"
                     }
                   }
                 }

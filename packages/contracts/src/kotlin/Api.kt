@@ -677,12 +677,13 @@ class Api(private val calls: Calls) {
         viewerTicket: String? = null,
         download: CreatePassDownload? = null,
         from: Long? = null,
+        instead: String? = null,
     ): Answer<CreatePassAnswer> = calls.ask(
         Ask(
             "POST",
             "/api/v1/dramas/${part(id)}/pass",
             Signed.IF_POSSIBLE,
-            query = listOf("download" to download?.text, "from" to from?.toString()),
+            query = listOf("download" to download?.text, "from" to from?.toString(), "instead" to instead),
             headers = listOf("X-Viewer-Ticket" to viewerTicket),
         ),
         json(CreatePassAnswerForm),

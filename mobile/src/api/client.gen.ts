@@ -671,6 +671,10 @@ export interface CreatePassAnswer {
   renew_after: string | null;
   next: number | null;
   renew: string | null;
+  /** Send it back with every watch record while a locked episode is open */
+  place: string | null;
+  /** Not empty: these phones play already, so only the free episodes are here */
+  phones: CreatePassPhone[];
 }
 export interface CreatePassPasse {
   base: string;
@@ -683,6 +687,10 @@ export interface CreatePassEpisode {
   number: number;
   pass: number;
   path: string;
+}
+export interface CreatePassPhone {
+  id: string;
+  name: string | null;
 }
 export interface RenewPassBody {
   renew: string;
@@ -743,6 +751,8 @@ export interface SendWatchRecordsBody {
   beacons?: SendWatchRecordsBodyBeacon[];
   signals?: SendWatchRecordsBodySignal[];
   cards?: SendWatchRecordsBodyCards;
+  /** While a locked episode is open: the place of the last pass, and what the phone does */
+  place?: SendWatchRecordsBodyPlace;
 }
 export interface SendWatchRecordsBodyBeacon {
   id: string;
@@ -783,13 +793,21 @@ export interface SendWatchRecordsBodyCardsShown {
   place: number;
   cover?: number;
 }
+export interface SendWatchRecordsBodyPlace {
+  phone: string;
+  state: SendWatchRecordsBodyPlaceState;
+}
+export type SendWatchRecordsBodyPlaceState = "playing" | "paused" | "left";
 export interface SendWatchRecordsAnswer {
   accepted: number;
   late: number;
   dropped: number;
   reasons: Record<string, number>;
   stop: string[];
+  /** lost: another phone plays in its place; ask for a pass again to read which */
+  place?: SendWatchRecordsPlace;
 }
+export type SendWatchRecordsPlace = "kept" | "lost" | (string & {});
 export interface ListHistoryAnswer {
   items: ListHistoryItem[];
   next: string | null;
@@ -2201,8 +2219,8 @@ export function createClient(base: string, options: Options = {}) {
     finishUpload: (input: { id: string }, init?: Init) =>
       call<StartUploadUpload>(client, { method: "POST", path: `/api/v1/uploads/${part(input.id)}/finish`, session: true }, init),
     /** Signed addresses for the episodes the caller may play; ask again after renew_after */
-    createPass: (input: { viewerTicket?: string; id: string; download?: CreatePassDownload; from?: number }, init?: Init) =>
-      call<CreatePassAnswer>(client, { method: "POST", path: `/api/v1/dramas/${part(input.id)}/pass`, session: true, query: { "download": input.download, "from": input.from }, headers: { "X-Viewer-Ticket": input.viewerTicket } }, init),
+    createPass: (input: { viewerTicket?: string; id: string; download?: CreatePassDownload; from?: number; instead?: string }, init?: Init) =>
+      call<CreatePassAnswer>(client, { method: "POST", path: `/api/v1/dramas/${part(input.id)}/pass`, session: true, query: { "download": input.download, "from": input.from, "instead": input.instead }, headers: { "X-Viewer-Ticket": input.viewerTicket } }, init),
     /** While the database is away: the same passes again, from the renew text of the last answer */
     renewPass: (input: { id: string; body: RenewPassBody }, init?: Init) =>
       call<RenewPassAnswer>(client, { method: "POST", path: `/api/v1/dramas/${part(input.id)}/pass/renew`, session: false, body: input.body }, init),
