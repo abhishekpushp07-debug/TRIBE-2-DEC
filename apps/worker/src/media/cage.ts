@@ -43,8 +43,14 @@ const DECODERS =
 /** Fixed arguments, written as one line. Never for a file name. */
 export const words = (line: string): string[] => line.split(" ");
 
+/** The number of threads is ours and not the machine's: every thread takes memory, and on a large machine a tool would run
+ * into its limit. */
+const FILTERS = words("-filter_threads 4 -filter_complex_threads 4");
+
 /** The input arguments for a file from outside. */
-export const source = (demuxer: string, file: string): string[] => [
+export const source = (demuxer: string, file: string, threads = 4): string[] => [
+  "-threads",
+  String(threads),
   "-protocol_whitelist",
   "file",
   "-codec_whitelist",
@@ -85,7 +91,8 @@ function start({ tool, args, dir, limits }: Call): ChildProcess {
     "--core=0",
     "--nofile=256",
   ];
-  const [first = "", ...rest] = [...wrap, ...cage, "nice", "-n", "10", tool, ...args];
+  const own = tool === "ffmpeg" ? FILTERS : [];
+  const [first = "", ...rest] = [...wrap, ...cage, "nice", "-n", "10", tool, ...own, ...args];
   return spawn(first, rest, {
     cwd: dir,
     env: { PATH },

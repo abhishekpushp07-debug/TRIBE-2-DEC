@@ -33,6 +33,15 @@ test("an episode goes in and a proven package goes live", async () => {
   await empty();
 });
 
+test("VD-210 a full-size file goes live in five qualities at the first attempt", async () => {
+  const full = await clip(`${root}/full.mp4`, { seconds: 4, size: "1080x1920" });
+  const s = await put(full);
+  assert.equal(await next(), "ready");
+  const { files } = await row(s);
+  const lists = Object.keys(files ?? {}).filter((name) => name.endsWith("/index.m3u8"));
+  assert.equal(lists.length, 5);
+});
+
 test("VD-212 a second program proves a stored package from its record, and names a swapped file", async () => {
   const s = await put(film);
   await next();

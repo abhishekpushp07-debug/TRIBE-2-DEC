@@ -1,0 +1,20 @@
+{
+ "pocket": "VD-media-12",
+ "recorded_at": "2026-12-22T13:21:05.235Z",
+ "head": "49c6e973edbc4bbe2cfca621b958a2d1540a29e2",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/worker/test/media-convert.test.mjs",
+  " M apps/worker/test/media/converted.ts"
+ ],
+ "command": "node --test --test-timeout=90000 --test-reporter=spec apps/worker/test/media-convert.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/media/convert.ts",
+   "at_base": null,
+   "at_record": "3358a5ae49a4dd151e34c384f77a1c9c8cd9b015"
+  }
+ ],
+ "log": "VD-media-12.log"
+}

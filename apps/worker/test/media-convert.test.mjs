@@ -31,7 +31,7 @@ async function checked(dir, { w, h }) {
 }
 
 test("VD-210 a phone video, turned by 90 degrees: five upright qualities, no trace of the place", async () => {
-  const { dir, seen, renditions, skipped } = await converted(`${root}/phone`, TAG, async (file) => {
+  const { dir, renditions, skipped } = await converted(`${root}/phone`, TAG, async (file) => {
     const flat = await clip(`${root}/flat.mp4`, { size: "1920x1080", rate: "60", seconds: 1 });
     await ffmpeg(
       `-display_rotation 90 -i ${flat} -c copy -metadata location=+28.61+77.20/ ${file}`,
@@ -49,14 +49,10 @@ test("VD-210 a phone video, turned by 90 degrees: five upright qualities, no tra
   assert.ok(!Buffer.concat(all).includes("28.61"), "the place is gone");
   for (const { w } of renditions)
     assert.ok((await readFile(`${dir}/${w}/init.mp4`)).includes(TAG), `${w} carries our AI tag`);
-  assert.ok(
-    seen.length > 0 && seen.every((share) => share >= 0 && share <= 1),
-    "progress is reported",
-  );
 });
 
 test("VD-210 one grid for all: a key frame every 2 s, segments of 6 s, 270 with its sound under 320 kbit/s in each", async () => {
-  const { dir, renditions } = await converted(`${root}/busy`, TAG, (file) =>
+  const { dir, seen, renditions } = await converted(`${root}/busy`, TAG, (file) =>
     clip(file, {
       size: "540x960",
       picture: "testsrc2",
@@ -64,6 +60,10 @@ test("VD-210 one grid for all: a key frame every 2 s, segments of 6 s, 270 with 
       out: "-vf noise=alls=60:allf=t -c:v libx264 -preset ultrafast -c:a aac",
     }),
   );
+  for (const told of seen) {
+    assert.ok(told.every((share, i) => share >= (told[i - 1] ?? 0) && share <= 1));
+    assert.ok(told.filter((share) => share > 0 && share < 0.9).length > 1, `moves: ${told.join()}`);
+  }
   /** @type {Record<number, number>} */
   const most = { 270: 320, 360: 600, 540: 1200 };
   for (const { w } of renditions) {

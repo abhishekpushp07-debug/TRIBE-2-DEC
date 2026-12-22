@@ -41,7 +41,7 @@ export function output({ w, video: most, audio }: Rung, video: Video): string[] 
   const group = GROUP * video.fps;
   const sound = `-map [a${w}] -c:a aac -b:a ${audio}k -ar 48000 `;
   return words(
-    `-map [v${w}] -c:v libx264 -profile:v high -preset fast -crf 23 -maxrate ${most}k -bufsize ${most}k ` +
+    `-map [v${w}] -c:v libx264 -threads 4 -profile:v high -preset fast -crf 23 -maxrate ${most}k -bufsize ${most}k ` +
       `-g ${group} -keyint_min ${group} -sc_threshold 0 -flags +cgop ${video.audio === null ? "" : sound}` +
       `-map_metadata -1 -map_chapters -1 -f hls -hls_time ${SEGMENT} -hls_playlist_type vod -hls_segment_type fmp4 ` +
       `-hls_flags independent_segments -hls_fmp4_init_filename init.mp4 -hls_segment_options frag_interleave=4 -hls_segment_filename ${w}/%03d.m4s`,

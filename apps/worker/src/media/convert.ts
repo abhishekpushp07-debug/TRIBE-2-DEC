@@ -28,6 +28,10 @@ export const SHEET = { columns: 9, rows: 5, w: 120 };
 
 const hasSheets = (rungs: Rung[]): boolean => rungs.some(({ w }) => w === FIRST);
 
+/** One line for every picture of the first quality. ffmpeg's own progress is silent until every output has begun, and the
+ * sheets begin at the very end. */
+const COUNTED = words("-stats_enc_post:v:0 pipe:1 -stats_enc_post_fmt:v:0 {n}");
+
 /** Decode once, scale to the largest quality, and every smaller one from there. */
 function graph(video: Video, { rungs, sound }: Recipe): string {
   const sheets = hasSheets(rungs);
@@ -72,23 +76,29 @@ export async function convert(file: string, video: Video, recipe: Recipe): Promi
   const { seconds } = video;
   await Promise.all(rungs.map(({ w }) => toolFolder(join(dir, String(w)))));
   const label = tag === null ? [] : ["-metadata", `comment=${tag}`];
+  let pictures = 0;
   await caged({
     tool: "ffmpeg",
     args: [
-      ...words("-nostdin -v error -nostats -progress pipe:1 -y -t"),
+      ...words("-nostdin -v error -nostats -y -t"),
       String(seconds),
       ...source(video.demuxer, file),
       "-filter_complex",
       graph(video, recipe),
-      ...rungs.flatMap((rung) => [...output(rung, video), ...label, `${rung.w}/index.m3u8`]),
+      ...rungs.flatMap((rung, i) => [
+        ...output(rung, video),
+        ...label,
+        ...(i === 0 ? COUNTED : []),
+        `${rung.w}/index.m3u8`,
+      ]),
       ...(hasSheets(rungs) ? words("-map [tiles] -fps_mode vfr sheet-%02d.png") : []),
     ],
     dir,
     limits: { cpuS: 120 + 60 * seconds, wallS: 300 + 30 * seconds, memoryMb: 6000, fileMb: 64 },
     signal,
     onOutput: (text) => {
-      const done = Number(/out_time_us=(\d+)/u.exec(text)?.[1] ?? 0) / 1_000_000;
-      onProgress?.(Math.min(1, done / seconds));
+      pictures += text.split("\n").length - 1;
+      onProgress?.(Math.min(1, pictures / (seconds * video.fps)));
     },
   });
   return written(dir, rungs, seconds);

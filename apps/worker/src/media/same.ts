@@ -35,7 +35,7 @@ const printAt = (all: Buffer, i: number): Buffer => all.subarray(i * PRINT, (i +
 export async function shows({ dir, video, renditions, signal }: Work): Promise<boolean> {
   const inputs = renditions.flatMap(({ w }) => [
     ...words("-skip_frame nokey -allowed_extensions ALL"),
-    ...source("hls", `${w}/index.m3u8`),
+    ...source("hls", `${w}/index.m3u8`, 1),
   ]);
   const graph = renditions.map(
     ({ w }, i) => `[${i}:v]scale=${EDGE}:${EDGE}:flags=bicubic,${TINY}[p${w}]`,
