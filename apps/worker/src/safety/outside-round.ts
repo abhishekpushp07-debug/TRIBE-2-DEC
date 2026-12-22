@@ -1,5 +1,5 @@
 // The rounds of the list outside the database. A store that is away stops nothing else: the lines wait, and the log says so.
-import type { Outbox } from "../outbox";
+import type { Outbox } from "./tx";
 import type { Log } from ".";
 import { type Shelf, sendOutside, takeUrgent } from "./outside";
 

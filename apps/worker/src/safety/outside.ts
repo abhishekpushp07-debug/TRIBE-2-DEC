@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Outbox } from "../outbox";
+import type { Outbox } from "./tx";
 
 /** The three calls of the media lane's store that are needed here. */
 export interface Shelf {

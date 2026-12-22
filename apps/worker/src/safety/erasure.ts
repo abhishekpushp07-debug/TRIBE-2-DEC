@@ -1,7 +1,7 @@
 // VD-719. After 14 days every table and the files are erased, each as a task of its own: a killed worker, a dead store or one
 // broken table delays that task alone, and the request closes only when all are done.
 import type { Clock } from "@tribe/policy";
-import type { Outbox } from "../outbox";
+import type { Outbox } from "./tx";
 import type { Log } from ".";
 import { type Remove, removeFiles, type Sealed } from "./sealed";
 

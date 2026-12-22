@@ -1,7 +1,7 @@
 // Cases near their time wake a person (VD-705). The row is the alert; the log line is what the watch on the logs rings on.
 // A case nobody has taken rings again and again; one that somebody took rings only just before its end.
 import type { Clock } from "@tribe/policy";
-import type { Outbox } from "../outbox";
+import type { Outbox } from "./tx";
 import type { Log } from ".";
 
 const DUE = `insert into app.case_alerts (case_id, kind, n, at)

@@ -1,5 +1,5 @@
 // VD-718.02: the one question before every send and every use of a person's data. Anything but a readable yes is a no.
-import type { Outbox } from "../outbox";
+import type { Outbox } from "./tx";
 import type { Log } from ".";
 
 interface Use {

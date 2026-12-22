@@ -1,6 +1,6 @@
 // What was removed stays sealed for 180 days, longer under a legal hold, and is then taken out of the store (VD-704).
 import type { Clock } from "@tribe/policy";
-import type { Outbox } from "../outbox";
+import type { Outbox } from "./tx";
 
 /** Deletes every object under a prefix; answers only when they are gone, and deleting nothing is fine. */
 export type Remove = (prefix: string) => Promise<void>;

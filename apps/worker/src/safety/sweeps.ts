@@ -1,6 +1,6 @@
 // Rounds that keep the safety tables true (VD-703, VD-704, VD-707).
 import type { Clock } from "@tribe/policy";
-import type { Outbox } from "../outbox";
+import type { Outbox } from "./tx";
 import type { Log } from ".";
 
 /** A held mark that is missing is set; one without a reason is only named: this check never makes anything public. */

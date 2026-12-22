@@ -1,6 +1,6 @@
 // The safety lane's part of the worker (VD phase 7): a short round every ten seconds, the rest once a minute.
 import type { Clock } from "@tribe/policy";
-import type { Outbox } from "../outbox";
+import type { Outbox } from "./tx";
 import { alertCases, countReports, keepLog, linkLog } from "./alerts";
 import { eraseAccounts } from "./erasure";
 import { makeExports } from "./export";

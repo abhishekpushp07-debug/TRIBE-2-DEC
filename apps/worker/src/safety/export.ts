@@ -1,6 +1,6 @@
 // VD-720. One zip with everything the list of tables says about a person: a page to read, and CSV and JSON with the same rows.
 import type { Clock } from "@tribe/policy";
-import type { Outbox } from "../outbox";
+import type { Outbox } from "./tx";
 import type { Log } from ".";
 import { zip } from "./zip";
 

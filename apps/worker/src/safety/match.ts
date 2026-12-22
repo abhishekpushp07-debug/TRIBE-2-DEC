@@ -2,7 +2,7 @@
 // An answer is a fact in the database already: the file's episode is held and a person has the case.
 import { readFile } from "node:fs/promises";
 import type { Pool } from "pg";
-import type { Outbox } from "../outbox";
+import type { Outbox } from "./tx";
 import { type Overlap, overlap } from "./overlap";
 import { bands, type Print } from "./print";
 
