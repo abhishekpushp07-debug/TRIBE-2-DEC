@@ -147,6 +147,7 @@ specs/P001-A.B/defects/
 specs/P001-A.CRUCIAL/defects/
 specs/P001-A.E/defects/
 specs/P001-A.LINT/defects/
+specs/P001-A.PROG/defects/atomic.json
 
 # Crucial evidence: red logs, mutation runs and test records
 evidence/redlogs/P001-A.GP.r*
@@ -164,6 +165,7 @@ evidence/P001-A.CRUCIAL.mut-*/
 evidence/P001-A.B.mut-*/
 evidence/P001-A.E.mut-*/
 evidence/P001-A.LINT.mut-*/
+evidence/P001-A.PROG.mut-atomic/
 evidence/P001-A.GP/gate-tests.txt
 evidence/P001-A.GP/mutate-tests.txt
 evidence/P001-A.GP/budget-tests.txt
@@ -176,6 +178,9 @@ evidence/P001-A.I/
 evidence/P001-A.E/
 evidence/P001-A.LINT/
 evidence/redlogs/P001-A.LINT.*
+evidence/redlogs/P001-A.PROG.r53.*
+evidence/P001-A.PROG/atomic.log
+evidence/P001-A.PROG/atomic-plants.log
 
 # App code and its tests
 apps/api/

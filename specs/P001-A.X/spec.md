@@ -62,7 +62,16 @@ D-195 lets R do (register :721).
 
 ## Tests
 
-None: a doc pocket. The transcript runs twice byte-identical (X3, X4), and the review checks the table against the sources.
+The original X1 to X7 document review used a byte-identical transcript
+(X3, X4) and checked the table against its sources. X8 and X9 add code.
+Their checks in scripts/test/builders/plan.test.mjs are recorded under
+evidence/P001-A.X/tests/ for D-167, checks 1 to 3.
+
+- `X8 checks fresh text without touching it or requiring workbook support`
+- `X8 names stale and absent text without repairing either`
+- `X8 checks a workbook without saving and catches formula and sheet edits`
+- `X8 rejects a missing or corrupt workbook and invalid arguments without writes`
+- `X9 counts this ledger and dates the historical budget without changing its inputs`
 
 ## How success is measured
 
@@ -312,3 +321,20 @@ Those three are crucial code at L1, $4-10 each (item 2); P002-A.STORE is $25-55.
 what it needs and what first needs it (X5); item 2's titles carry "A02: " and P100-A.SMS gets a rule, so the plan tool classes all
 four rows as crucial code at L1; the fold appends the rows and the build order is stated (X5). Each answer is in
 `evidence/P001-A.X/review.md`; T008 checks them.
+
+## X8 · Follow-up from the fold, separate from the original document review
+
+An operator can check the generated plan without rewriting it. Compare exact
+CSV and Markdown bytes. With an explicit workbook path, also compare ordered
+sheets and cell values and formulas. Ignore timestamps, cached formula results
+and cosmetic workbook formatting. Missing, invalid or different outputs fail
+and name each affected format. Unknown or incomplete options fail before writes.
+Keep the existing generation commands and historical pricing inputs unchanged.
+
+## X9 · Workbook summary and dated budget
+
+Derive Summary B11 from the generated pocket rows on every run. Count only
+status `done` as complete. Label the 12 Dec 2026 budget snapshot superseded
+by D-230, including the Markdown balance. Keep its amounts and formulas.
+Before committing generated files, match every ID and status to the ledger
+exactly once in order, run the read-only check and preserve every source input.

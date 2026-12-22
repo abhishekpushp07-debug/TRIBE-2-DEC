@@ -5,15 +5,15 @@ Do not edit by hand: change a band in the script's rules and run it again. Every
 The owner's workbook is the same plan with formulas: `python3 plan/tools/builders-plan.py --xlsx <file>`.
 
 ## The three numbers
-- Budget left: $8,997 ($10,000 less $1,003.38 measured on the meter at 16:41 IST, 12 Dec).
-- Minimum, everything right the first time: $11,256. It reaches P075 (W7) within the budget.
-- Practical, the most likely cost: $19,591. It reaches P043 (W4) within the budget.
-- Maximum, every cap reached and the Sonnet trials failed: $30,697.
+- Historical budget snapshot from 12 Dec 2026, superseded by D-230. The balance at 16:41 IST was $8,997 ($10,000 less $1,003.38).
+- Minimum, everything right the first time: $11,250. It reaches P075 (W7) within the budget.
+- Practical, the most likely cost: $19,581. It reaches P043 (W4) within the budget.
+- Maximum, every cap reached and the Sonnet trials failed: $30,683.
 - Keeping Rule 25's $1,078 reserve for defects only (D-226's budget stop), ordinary work at the practical cost reaches P039 (W4).
 - Practical sits at 0.50 of the way from low to cap in every row [guessed; wave 0 measures it].
 
 ## Who builds
-- Open pockets: 3,712. Opus 5.5 (extra effort): 1,762. Sonnet 5.5 (extra effort), after its trial: 1,935. Retire candidates: 15.
+- Open pockets: 3,711. Opus 5.5 (extra effort): 1,761. Sonnet 5.5 (extra effort), after its trial: 1,935. Retire candidates: 15.
 - Opus share of build pockets: 31.7%, inside Rule 32's 28% to 32%. Aim, converge, reviews and retire notes are outside the count.
 - Opus builds every crucial pocket (`plan/crucial-test.md`), every tool script (D-210), every documented read (D-224) and the hardest others.
 - In a feature unit: migration, row security and contracts are always Opus. A unit with crucial pockets adds its rule, second-account, retry, race, adversarial and outbox tests.
@@ -24,7 +24,7 @@ The owner's workbook is the same plan with formulas: `python3 plan/tools/builder
 
 | Wave | God's Plan cap | Low | Practical | Max | Practical ÷ cap |
 |---|---|---|---|---|---|
-| W0 Foundation and tools | $858 | $1,169 | $1,924 | $2,748 | 2.2x |
+| W0 Foundation and tools | $858 | $1,163 | $1,914 | $2,734 | 2.2x |
 | W1 Accounts and the first video | $970 | $1,208 | $2,118 | $3,356 | 2.2x |
 | W2 The paywall and the ledger | $866 | $1,018 | $1,788 | $2,840 | 2.1x |
 | W3 Classes: a recorded course | $726 | $971 | $1,695 | $2,672 | 2.3x |
@@ -35,7 +35,7 @@ The owner's workbook is the same plan with formulas: `python3 plan/tools/builder
 | W8 Safety, privacy and release | $838 | $1,012 | $1,777 | $2,818 | 2.1x |
 | W9 The finish list | $778 | $1,100 | $1,920 | $3,024 | 2.5x |
 | Launch | $150 | $84 | $155 | $234 | 1.0x |
-| Total | $8,922 + $1,078 reserve | $11,256 | $19,591 | $30,697 | |
+| Total | $8,922 + $1,078 reserve | $11,250 | $19,581 | $30,683 | |
 
 ## What this means
 - The low ends sit near God's Plan's own targets (Rule 22) plus Rules 63 and 69 on all code (D-226). Even the minimum is above the budget left, and it has never been reached yet.

@@ -22,7 +22,7 @@ P001-A.T,P001,W0,P001,no,Baseline numbers,done,done,-,done,done (Opus 5.5),-,-,d
 P001-A.U,P001,W0,P001,no,Findings report,done,done,-,done,done (Opus 5.5),-,-,done,0.0,0.0,0.0,Already built; its cost is in the meter.
 P001-A.V,P001,W0,P001,no,Wiring ADR,done,done,-,done,done (Opus 5.5),-,-,done,0.0,0.0,0.0,Already built; its cost is in the meter.
 P001-A.W,P001,W0,P001,no,Delete the spike code,done,done,-,done,done (Opus 5.5),-,-,done,0.0,0.0,0.0,Already built; its cost is in the meter.
-P001-A.X,P001,W0,P001,no,Decision register,todo,doc or spike,L3,overview,Opus 5.5 (xhigh),no,Opus 5.5,plan 04,6.0,14.0,14.0,"The head writes decisions (Rule 29): D-225's owner, ruling G1."
+P001-A.X,P001,W0,P001,no,Decision register,done,done,-,done,done (Opus 5.5),-,-,done,0.0,0.0,0.0,Already built; its cost is in the meter.
 P001-A.Y,P001,W0,P001,no,Update try/STATUS.md and HANDOFF.md,todo,mechanical edit,L3,hands,Sonnet 5.5 (xhigh),K2 job 2; Opus fallback,two Opus 5.5,plan 04,4.0,9.0,11.25,Edits from exact text the head gives.
 P001-A.Z,P001,W0,P001,no,Close,todo,mechanical edit,L3,hands,Sonnet 5.5 (xhigh),K2 job 3; Opus fallback,two Opus 5.5,plan 04,4.0,9.0,11.25,Close commit; the review checks every claimed number.
 P001-A.S4,P001,W0,P001,no,"Move backend, frontend, mobile and test_reports to legacy/emergent-v1 (CLAUDE.md section 10 step 4)",todo,mechanical edit,L1,head,Opus 5.5 (xhigh),no,"Opus 5.5, both lens pairs",plan 04,14.0,30.0,30.0,"Lint and the gate read its paths (kinds 8, 11; ruled L1 by D-226)."

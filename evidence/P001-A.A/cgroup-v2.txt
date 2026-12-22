@@ -1,0 +1,51 @@
+# P001-A.A T087. Cgroup v2 host, reporter unchanged. Previous host measurements remain in facts.txt.
+$ node --version
+v24.22.3
+
+# Mount and limit lines only, from bash scripts/p001/platform-facts.sh --no-network
+/sys/fs/cgroup cgroup2
+/memory.max: 17179869184
+/cpu.max: 400000 100000
+
+# Before the test change. R7 failure excerpt, stopping before the stack.
+✖ R7 the cgroup mounts and each v1 limit file from this process's own cgroup up to its mount point are printed, and no cgroup path or UUID appears (959.290381ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1140.804779
+
+✖ failing tests:
+
+test at scripts/test/p001-platform-facts.test.mjs:111:1
+✖ R7 the cgroup mounts and each v1 limit file from this process's own cgroup up to its mount point are printed, and no cgroup path or UUID appears (959.290381ms)
+  Error: ENOENT: no such file or directory, open '/sys/fs/cgroup/memory/memory.limit_in_bytes'
+
+# After the test change. Reproduce with node --test --test-reporter=spec scripts/test/p001-platform-facts.test.mjs
+✔ R1 any argument other than --no-network exits 2 with the usage line on standard error and nothing on standard output (33.561094ms)
+✔ R2 the four sections in order, the machine commands as listed, the tools no other test checks, and --no-network prints the network command without running it (757.448085ms)
+✔ R3 no value of a secret-bearing variable is printed, even when a tool writes its environment to standard error (678.296048ms)
+✔ R4 java, gradle, mvn, kotlinc and dockerd are located, never started, and Java's version is read from its release file (1318.179126ms)
+✔ R5 npm, yarn and pnpm are never run: each line is the name and version from the package.json two folders above the command (1041.615996ms)
+✔ R6 curl reads no config file, and HOME, CURL_HOME and TMPDIR stay as they were (907.408927ms)
+✔ R7 the cgroup mounts and each v1 limit file from this process's own cgroup up to its mount point are printed, and no cgroup path or UUID appears (2594.830308ms)
+✔ R9 a tool that hangs is killed with its process group after 20 s, and the run goes on to the end (21389.804254ms)
+✔ R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 and a 10 s limit, Google's Maven Central mirror among them, and only the network section has a deadline other than 20 s: 120 s (1416.570723ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30358.650669
+exit 0
+
+$ node_modules/.bin/tsc --allowJs --checkJs --noEmit --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --target ES2023 --module NodeNext --types node --skipLibCheck scripts/test/p001-platform-facts.test.mjs
+exit 0
+
+$ node_modules/.bin/eslint --no-config-lookup --rule '{"complexity":["error",10],"max-depth":["error",3]}' scripts/test/p001-platform-facts.test.mjs
+exit 0

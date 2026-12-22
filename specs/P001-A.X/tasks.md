@@ -1,6 +1,6 @@
 # P001-A.X · Tasks
 
-A doc pocket: no code, so no test, red log or defect list. Level L3 (D-226). Each line carries one tag (D-208,
+The original X1 to X7 were document work. Level L3 (D-226). Each line carries one tag (D-208,
 `plan/crucial-test.md`).
 
 - [x] T001 [head] Aim, version 1: the restatement, the five items sent to X by name, X1 to X7, three open questions with defaults, and the plan with its transcript and cost estimate: `specs/P001-A.X/spec.md`, `specs/P001-A.X/plan.md`, `specs/P001-A.X/tasks.md`.
@@ -13,3 +13,13 @@ A doc pocket: no code, so no test, red log or defect list. Level L3 (D-226). Eac
 - [x] T008 [overview] Fix check by a new reviewer, only after T007: each answer holds; a third reader only for a new blocker or major (D-213). Done: one new Opus 5.5 reviewer, alone, on 11aaee9: 0 blockers, 0 majors, 3 minors (X8-1 to X8-3), so no third reader; each typed and answered once in `evidence/P001-A.X/review.md` and fixed in the fold (the spec, the proposals' version 3, the closing commit's message).
 - [ ] T009 [overview] Fold and merge: paste X's section and row X into `reports/P001-A.md`, the line into `HANDOFF.md`, and each new home (the ledger rows by `python3 scripts/progress.py add`, plan 04's A.STORE row and sums, the P100-A.SMS rule in `plan/tools/builders-plan.py`, corrected words at their file:line), and compare each paste with T005's text; run `python3 plan/tools/builders-plan.py` (exit 0; it rewrites `plan/05-builders-all.csv` and `.md`, which the fold commits) and check the four rows' kind, level and cap in the CSV; run the hygiene block (`bash scripts/secret-scan.sh` with no argument), `node scripts/gate.mjs check`, `node scripts/summaries.mjs stale` and `node scripts/summaries.mjs check`; merge into tribe with `--no-ff`, and check again after the commit.
 - [x] T010 [overview] After the merge, from the main checkout: `python3 scripts/progress.py mark P001-A.X done`, which updates `plan/progress.csv`; commit. A doc pocket has no `record` run.
+
+X8 is the follow-up from the fold. The original X1–X7 document scope stands.
+
+- [x] T011 [head-band] Pin X8 in `scripts/test/builders/plan.test.mjs` and `scripts/test/builders/known-red.json` with failure under `evidence/P001-A.X/P001-A.X.plan.r1.log` and `evidence/P001-A.X/P001-A.X.plan.r1.json`.
+- [x] T012 [head-band] Implement read-only comparison in `plan/tools/builders-plan.py`, record `scripts/test/builders/test-names.json` and `evidence/P001-A.X/plan-check.log`.
+- [x] T013 [head-band] Pin X9 in `scripts/test/builders/plan.test.mjs` and save `evidence/P001-A.X/P001-A.X.plan.r2.log` and `evidence/P001-A.X/P001-A.X.plan.r2.json`.
+- [x] T014 [head-band] Update `plan/tools/builders-plan.py`, `scripts/test/builders/test-names.json` and `evidence/P001-A.X/plan-summary.log`.
+- [x] T015 [head-band] Regenerate `plan/05-builders-all.csv`, `plan/05-builders-all.md` and `plan/05-builders-all.xlsx` with matching ID and status evidence in `evidence/P001-A.X/plan-refresh.log`.
+
+- [x] T016 [head] Record the five X8 and X9 cases through `scripts/progress.py` in `evidence/P001-A.X/tests/results.xml` and `evidence/P001-A.X/tests/run.txt`. List their names in `specs/P001-A.X/spec.md`.

@@ -570,7 +570,13 @@ def since(prev: Entry | None, at: datetime, bp: int, done: list[str], total: int
     return line + (f" · total badla: {prev.total:,} → {total:,}" if prev.total != total else "")
 
 
+def refuse_report_link(root: Path) -> None:
+    if (root / PROGRESS_MD).is_symlink():
+        raise Refused(f"{PROGRESS_MD} is a symbolic link. Use a regular file.")
+
+
 def cmd_update(root: Path, a: argparse.Namespace) -> int:
+    refuse_report_link(root)
     at, prev = now(), previous(root)  # a damaged comment is refused before anything is written
     rows, head = load(root), resolved(root)
     failing, verified, pool = summarize(root, rows, head)
@@ -579,6 +585,7 @@ def cmd_update(root: Path, a: argparse.Namespace) -> int:
     back, moved = {r.id: r.commit for r in rows if r.id in failing or r.id in failed}, []
 
     def move_back(fresh: list[Row]) -> None:  # only rows unchanged since the read: a mark made during the re-check is kept
+        refuse_report_link(root)  # A re-check can run for an hour before this lock is acquired.
         for r in fresh:
             if r.status == "done" and back.get(r.id) == r.commit:
                 r.status = "doing"

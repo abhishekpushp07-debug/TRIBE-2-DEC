@@ -1,0 +1,13 @@
+✔ X8 checks fresh text without touching it or requiring workbook support (227.487114ms)
+✔ X8 names stale and absent text without repairing either (199.76492ms)
+✔ X8 checks a workbook without saving and catches formula and sheet edits (5709.794356ms)
+✔ X8 rejects a missing or corrupt workbook and invalid arguments without writes (1640.600004ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7942.309051
+{"suite_ok":true,"tests":4,"pass":4,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}

@@ -1,0 +1,22 @@
+{
+ "pocket": "P001-A.PROG.r53",
+ "recorded_at": "2026-12-22T02:53:42.451Z",
+ "head": "c7b58c68c46a5923caf108c5ad605be2a57c1b54",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/p001-progress.test.mjs",
+  " M specs/P001-A.PROG/plan.md",
+  " M specs/P001-A.PROG/spec.md",
+  " M specs/P001-A.PROG/tasks.md"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern ^R11 update writes PROGRESS scripts/test/p001-progress.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/progress.py",
+   "at_base": "e65c81b482cbb34ca2b3576481769928fdf5dfa5",
+   "at_record": "6a995d69954bdcafed929c776052647528e4c218"
+  }
+ ],
+ "log": "P001-A.PROG.r53.log"
+}

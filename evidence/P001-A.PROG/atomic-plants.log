@@ -1,0 +1,8 @@
+read-before-refusal: caught
+late-link: caught
+dangling-link: caught
+regular-file-refused: caught
+B-oserror-only: caught
+C-copy-in-place: caught
+D-wrong-device: caught
+{"planted":7,"caught":7,"survived":[],"list":"specs/P001-A.PROG/defects/atomic.json","list_blob":"7fa93903b87d4db95760071f5fd43a6459a8acee","test":["node","--test","--test-reporter=spec","--test-name-pattern","^R11 update writes PROGRESS","scripts/test/p001-progress.test.mjs"],"blobs":{"scripts/test/p001-progress.test.mjs":"cb6c3fd297e7d9ec3e2426da00f2aaea948ac58a","scripts/progress.py":"91e12595d923a4d2cd3cfb09cb3a0e73ae1ce151"}}

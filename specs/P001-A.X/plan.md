@@ -57,3 +57,33 @@ Skills (rule 17, D-198): spec-kit (spec, plan, tasks first), lean-context (the t
 - A finding is worded so no marker finds it; X1 reads every section in full, not by grep, and the review samples 4 pockets.
 - An owner id is right but its pocket's title cannot hold the work; Q2 leaves that to the review's evasion lens.
 - W's fold adds findings after T002; T002 starts only after W merges.
+
+## X8 · Plan 05 verification
+
+Render from the same inputs for writing and checking in `plan/tools/builders-plan.py`.
+Use only in-memory comparisons on the check branch. Load openpyxl only for
+`--xlsx PATH`. Test in an isolated temporary plan tree. No new dependencies,
+budget decisions, changes to plan 05 or updates to progress. The CLI is outside
+the product gate and keeps its existing D-200 file classification.
+
+The unchanged redlog record and output live under `evidence/P001-A.X/`.
+The existing tool was added after the phase base, outside the production paths
+in `gate.config.json`. Its first X8 failure proves the rewrite at the recorded
+parent. It cannot establish the first production edit at the phase base.
+
+## X9 · Refresh after matching IDs
+
+Pin the counts on a small mixed-status ledger first. The generator and fixture
+form one change. Regenerate the CSV, Markdown and workbook together in a
+second commit after checking exact ordered IDs, statuses and historical inputs.
+
+## X8 and X9 · Carry forward the original acceptance
+
+The original fold at cf26e13 had document evidence. Commits b3206ad
+and e469a93 also touched scripts and this pocket. D-167 now requires
+code evidence. Record the five existing generator cases on a clean
+checkout through progress.py record. After committing the receipt,
+use progress.py mark to refresh the already accepted row. Verify that
+only its proof reference changes. The original reviewed scope and the
+number of accepted pockets stay the same. The follow-ups still need
+their own integration review.

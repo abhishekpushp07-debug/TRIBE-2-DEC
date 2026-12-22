@@ -1,0 +1,10 @@
+Source commit e469a93cc51077949049d09daceb17f92326e346
+python3 -IB plan/tools/builders-plan.py --xlsx plan/05-builders-all.xlsx
+pockets 3738 open 3711; low $11,250 practical $19,581 max $30,683; left $8,997; Opus share of build pockets 31.7%
+exit 0
+python3 -IB plan/tools/builders-plan.py --check --xlsx plan/05-builders-all.xlsx
+exit 0
+CSV and workbook match 3738 unique ledger IDs and all statuses in exact order.
+Summary B11 The whole build (3,738 pockets; 27 done)
+Historical inputs and formula in Summary C5 to C9 unchanged [10000, 1003.38, '=C5-C6', 1078, 0.5]
+D-230 labels present. Source inputs unchanged. Check left all output sizes and mtimes untouched.

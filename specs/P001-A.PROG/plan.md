@@ -33,3 +33,13 @@ Skills used (CLAUDE.md D1): spec-kit (spec, plan and tasks before the work), tes
 - The re-check empties the pocket's tests folder in its worktree before the re-run, and links `node_modules` from beside git's common directory, so `update` works the same from any worktree.
 - Ledger writes: `flock` on `progress.lock` in git's common directory, held only around re-read and write; `mkstemp` in the same folder, mode copied, `os.replace`. Rows keep the order they are read in; nothing sorts the ledger.
 - No option without a user: `--root` (the tests run on fixtures), `--json`, `--now`, `--blocked`, `--next`, `--title`. `mark --commit`, `update --seed` and both `--timeout` options go: the newest proof commit is always the right one, the tests need no fixed random choice, and the tests lower the module constant `TIMEOUT` by loading the script with `importlib`. `PROGRESS_NOW` fixes the clock for the tests.
+
+## T077–T079 · Follow-up to version 4j
+
+Extend the existing R11 temporary-file test on disposable repositories. Check
+live and dangling links before the first write and introduce a link during
+the re-check. Use a different device for TMPDIR, compare inodes and inject
+`SystemExit(143)` at replacement in a separate Python process. This represents
+the existing signal handler without a timing race. Plant the three defects
+from table 10 and four link handling errors against temporary copies.
+No real ledger, report or mark changes.
