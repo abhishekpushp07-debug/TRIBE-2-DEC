@@ -15,4 +15,19 @@ VD-713.10,apps/worker/test/ai-files.test.mjs,"VD-713.10 five AI episodes in five
 VD-713.10,apps/worker/test/ai-files.test.mjs,"VD-713.10 five AI episodes in five qualities carry their own number in every start file, part 4 of 4",
 VD-713.10,apps/worker/test/ai-files.test.mjs,VD-713.10 a drama without AI has no tag in any quality,
 VD-713.10,,,"a label on three live episodes: a new package with the tag within 30 minutes, running plays go on"
+VD-714.01,db/test/fake-reports.test.mjs,"VD-714.01 ten reports from the web page, signed out, in both languages: ten tickets due in two hours, the channel hidden first",
+VD-714.01,db/test/fake-reports.test.mjs,"VD-714.01 the reviewer reads whom it concerns, a dump of the table does not, and the page asks for no document",
+VD-714.01,,,"the report sheet of the phone (VD-701.09) sends whom the report concerns, as the web page does"
+VD-714.02,apps/api/test/channel-names.test.mjs,"VD-714.02 of 200 copies of 20 protected names at least 190 are held, of 200 honest names at most 4",
+VD-714.02,apps/api/test/channel-names.test.mjs,"VD-714.02 a name that staff protect with a reason holds at once, for a new channel, a rename and a handle",
+VD-714.02,apps/api/test/channel-names.test.mjs,VD-714.02 a rename and a protection at the same moment never miss each other,
+VD-714.03,apps/api/test/channel-names.test.mjs,"VD-714.03 fifty names with ticks and badge signs are refused, fifty with ordinary signs and Indian letters pass",
+VD-714.03,,,an avatar or a banner with a drawn tick: a channel has no picture yet (VD-106.08 and VD-223.01); names and handles are shown
+VD-714.04,apps/api/test/channel-names.test.mjs,"VD-714.04 a held name keeps the old one public, says waiting and until when, and names nobody; allowed, it is out",
+VD-714.04,apps/api/test/channel-names.test.mjs,"VD-714.04 a refused name stays off, can be appealed once and goes to another person",
+VD-714.05,db/test/channel-mark.test.mjs,"VD-714.05 no creator takes the mark, by the API or by SQL, and one staff member alone cannot give it",
+VD-714.05,db/test/channel-mark.test.mjs,"VD-714.05 given by a second person every place shows it within 60 s, and a new name takes it off until checked",
+VD-714.05,db/test/channel-mark.test.mjs,VD-714.05 a new name and the second yes at the same moment: the mark never stands on a name nobody looked at,
 VD-714.07,apps/api/test/false-report.test.mjs,"VD-714.07 a channel hidden by a false report is told, answers at once and comes back whole without a strike",
+VD-714.08,db/test/channel-mark.test.mjs,"VD-714.08 the older names that look like a newly verified one are listed for a person, and none is hidden",
+VD-714.08,,,"2 million stored names and 1,000 single checks beside the list, measured on a machine with a load under 4"
