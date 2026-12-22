@@ -76,7 +76,7 @@ VD-122.08,apps/api/test/help.test.mjs,"five cases: a receipt and a state each, t
 VD-122.08,apps/api/test/help.test.mjs,"asking for help again from the same phone shows where the case stands, also after the decision",
 VD-122.08,,,"Proof added to the case, and one open case for a number whatever phone asks (ruling 57): VD-702.01 builds both"
 VD-122.09,apps/worker/test/sms-many.test.mjs,"six thousand codes and fifty late ones, two workers, one killed in the middle: each good code is sent once, no late one",
-VD-122.09,,,"6,000 within 60 s: the test asserts it only with a free processor (63 s seen at load 37 and 79 s at load 35, on 4 processors). Needs one run on a calm machine"
+VD-122.09,,,"6,000 within 60 s: 45 s at load 21, 63 s at load 37 and 79 s at load 35 on 4 processors (benchmarks/drama/door.csv); the test asserts it only with a free processor. A time counts from a load under 4: needs one run on a calm machine"
 VD-122.10,apps/api/test/boot.test.mjs,a public listener needs the pepper and a real sender; no setting lets the test sender run there,
 VD-122.10,apps/api/test/boot.test.mjs,half of the review login stops the start,
 VD-122.10,apps/api/test/boot.test.mjs,a complete public setting starts,

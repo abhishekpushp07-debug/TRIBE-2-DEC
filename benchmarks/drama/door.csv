@@ -2,3 +2,4 @@ name,pocket,what,measured,limit,load,result
 ended among 5 million,VD-123.08,"5,000,000 sessions; 1,000 phones ended, a hundred at a time, beside 57 reads a second on three processes","1,000 of 1,000 refused by all three, the slowest after 3.9 s",within 5 s,27,busy
 check among 5 million,VD-123.08,"5,000 sessions from all over the same table, one after another",0.11 ms of processor time and 0.28 ms by the clock for each,under 1 ms,27,busy
 indexes among 5 million,VD-123.08,"every statement of that run; the list of ended phones while it held hundreds",0 reads of the whole table; 302 pages for the list,0 reads of the whole table,27,ok
+"6,000 codes",VD-122.09,"two worker processes, one killed in the middle, 50 codes too old; 6,000 sent, each once, none of the old ones","45.4 s at load 21; 63.2 s at load 37 and 79.3 s at load 35",within 60 s,21 to 37,busy
