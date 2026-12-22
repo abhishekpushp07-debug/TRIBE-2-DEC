@@ -474,13 +474,13 @@ export interface ListEpisodesEpisode {
   state: CreateDramaState;
   held: boolean;
   video_ready: boolean;
-  /** What keeps a scheduled episode from going out */
+  /** What keeps a scheduled episode from going out. DETAILS_MISSING: a new video asks again whether AI made it */
   waiting: ListEpisodesEpisodeWaiting | null;
   release_at: string | null;
   published_at: string | null;
   revision: number;
 }
-export type ListEpisodesEpisodeWaiting = "VIDEO_NOT_READY" | "FREE_EPISODES_FIRST" | "RELEASE_MISSED" | (string & {});
+export type ListEpisodesEpisodeWaiting = "VIDEO_NOT_READY" | "DETAILS_MISSING" | "FREE_EPISODES_FIRST" | "RELEASE_MISSED" | (string & {});
 export interface AddEpisodesBody {
   episodes: AddEpisodesBodyEpisode[];
 }
@@ -912,6 +912,8 @@ export interface GetMyFeedList {
   version: number | null;
   /** The title of a drama the viewer watched that brought this list in */
   because: string | null;
+  /** The language chosen first has fewer than 20 dramas, or none: the cards of this list fill up after them, marked */
+  filled: boolean;
 }
 export interface GetContinueAnswer {
   items: GetContinueItem[];
@@ -1655,10 +1657,9 @@ export interface LabelDramaBody {
 export type LabelDramaBodyReason = "file_mark" | "viewer_report" | "own_look" | "wrong_label";
 export interface RateDramaBody {
   rating: CreateDramaBodyRating;
-  descriptors: RateDramaBodyDescriptor[];
+  descriptors: CreateDramaBodyDescriptor[];
   place?: DecideCaseBodyPlace;
 }
-export type RateDramaBodyDescriptor = "violence" | "language" | "fear" | "substance" | "themes";
 export interface GetGrievanceOfficerAnswer {
   name: string;
   email: string;
@@ -2165,6 +2166,7 @@ export type EnterOrderBodyKind = SetLegalHoldBodyKind;
 export type LabelDramaBodyPlace = DecideCaseBodyPlace;
 export type LabelDramaAnswer = EndStaffSessionsAnswer;
 export type RateDramaBodyRating = CreateDramaBodyRating;
+export type RateDramaBodyDescriptor = CreateDramaBodyDescriptor;
 export type RateDramaBodyPlace = DecideCaseBodyPlace;
 export type RateDramaAnswer = EndStaffSessionsAnswer;
 export type ListMyNoticesItemHi = ListMyNoticesItemEn;

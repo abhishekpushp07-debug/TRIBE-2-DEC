@@ -4628,11 +4628,12 @@
                             ],
                             "enum": [
                               "VIDEO_NOT_READY",
+                              "DETAILS_MISSING",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
                               null
                             ],
-                            "description": "What keeps a scheduled episode from going out"
+                            "description": "What keeps a scheduled episode from going out. DETAILS_MISSING: a new video asks again whether AI made it"
                           },
                           "release_at": {
                             "type": [
@@ -4857,11 +4858,12 @@
                             ],
                             "enum": [
                               "VIDEO_NOT_READY",
+                              "DETAILS_MISSING",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
                               null
                             ],
-                            "description": "What keeps a scheduled episode from going out"
+                            "description": "What keeps a scheduled episode from going out. DETAILS_MISSING: a new video asks again whether AI made it"
                           },
                           "release_at": {
                             "type": [
@@ -5121,11 +5123,12 @@
                             ],
                             "enum": [
                               "VIDEO_NOT_READY",
+                              "DETAILS_MISSING",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
                               null
                             ],
-                            "description": "What keeps a scheduled episode from going out"
+                            "description": "What keeps a scheduled episode from going out. DETAILS_MISSING: a new video asks again whether AI made it"
                           },
                           "release_at": {
                             "type": [
@@ -5366,11 +5369,12 @@
                             ],
                             "enum": [
                               "VIDEO_NOT_READY",
+                              "DETAILS_MISSING",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
                               null
                             ],
-                            "description": "What keeps a scheduled episode from going out"
+                            "description": "What keeps a scheduled episode from going out. DETAILS_MISSING: a new video asks again whether AI made it"
                           },
                           "release_at": {
                             "type": [
@@ -5645,11 +5649,12 @@
                       ],
                       "enum": [
                         "VIDEO_NOT_READY",
+                        "DETAILS_MISSING",
                         "FREE_EPISODES_FIRST",
                         "RELEASE_MISSED",
                         null
                       ],
-                      "description": "What keeps a scheduled episode from going out"
+                      "description": "What keeps a scheduled episode from going out. DETAILS_MISSING: a new video asks again whether AI made it"
                     },
                     "release_at": {
                       "type": [
@@ -5907,11 +5912,12 @@
                             ],
                             "enum": [
                               "VIDEO_NOT_READY",
+                              "DETAILS_MISSING",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
                               null
                             ],
-                            "description": "What keeps a scheduled episode from going out"
+                            "description": "What keeps a scheduled episode from going out. DETAILS_MISSING: a new video asks again whether AI made it"
                           },
                           "release_at": {
                             "type": [
@@ -6165,11 +6171,12 @@
                             ],
                             "enum": [
                               "VIDEO_NOT_READY",
+                              "DETAILS_MISSING",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
                               null
                             ],
-                            "description": "What keeps a scheduled episode from going out"
+                            "description": "What keeps a scheduled episode from going out. DETAILS_MISSING: a new video asks again whether AI made it"
                           },
                           "release_at": {
                             "type": [
@@ -6410,11 +6417,12 @@
                             ],
                             "enum": [
                               "VIDEO_NOT_READY",
+                              "DETAILS_MISSING",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
                               null
                             ],
-                            "description": "What keeps a scheduled episode from going out"
+                            "description": "What keeps a scheduled episode from going out. DETAILS_MISSING: a new video asks again whether AI made it"
                           },
                           "release_at": {
                             "type": [
@@ -6655,11 +6663,12 @@
                             ],
                             "enum": [
                               "VIDEO_NOT_READY",
+                              "DETAILS_MISSING",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
                               null
                             ],
-                            "description": "What keeps a scheduled episode from going out"
+                            "description": "What keeps a scheduled episode from going out. DETAILS_MISSING: a new video asks again whether AI made it"
                           },
                           "release_at": {
                             "type": [
@@ -10937,7 +10946,8 @@
                           "language",
                           "genre",
                           "version",
-                          "because"
+                          "because",
+                          "filled"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -10965,6 +10975,10 @@
                               "null"
                             ],
                             "description": "The title of a drama the viewer watched that brought this list in"
+                          },
+                          "filled": {
+                            "type": "boolean",
+                            "description": "The language chosen first has fewer than 20 dramas, or none: the cards of this list fill up after them, marked"
                           }
                         }
                       }
@@ -23855,14 +23869,16 @@
                     ]
                   },
                   "descriptors": {
-                    "maxItems": 5,
+                    "maxItems": 7,
                     "type": "array",
                     "items": {
                       "type": "string",
                       "enum": [
                         "violence",
+                        "nudity",
+                        "sex",
                         "language",
-                        "fear",
+                        "horror",
                         "substance",
                         "themes"
                       ]

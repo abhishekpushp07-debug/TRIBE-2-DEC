@@ -1141,7 +1141,7 @@ data class ListEpisodesEpisode(
     val state: CreateDramaState,
     val held: Boolean,
     val videoReady: Boolean,
-    /** What keeps a scheduled episode from going out */
+    /** What keeps a scheduled episode from going out. DETAILS_MISSING: a new video asks again whether AI made it */
     val waiting: ListEpisodesEpisodeWaiting?,
     val releaseAt: Moment?,
     val publishedAt: Moment?,
@@ -1191,6 +1191,7 @@ internal object ListEpisodesEpisodeForm : Form<ListEpisodesEpisode> {
 
 enum class ListEpisodesEpisodeWaiting(override val text: String) : Word {
     VIDEO_NOT_READY("VIDEO_NOT_READY"),
+    DETAILS_MISSING("DETAILS_MISSING"),
     FREE_EPISODES_FIRST("FREE_EPISODES_FIRST"),
     RELEASE_MISSED("RELEASE_MISSED"),
 
@@ -3045,6 +3046,8 @@ data class GetMyFeedList(
     val version: Long?,
     /** The title of a drama the viewer watched that brought this list in */
     val because: String?,
+    /** The language chosen first has fewer than 20 dramas, or none: the cards of this list fill up after them, marked */
+    val filled: Boolean,
 )
 
 internal object GetMyFeedListForm : Form<GetMyFeedList> {
@@ -3056,6 +3059,7 @@ internal object GetMyFeedListForm : Form<GetMyFeedList> {
             genre = from.must("genre", MaybeForm(TextForm)),
             version = from.must("version", MaybeForm(WholeForm)),
             because = from.must("because", MaybeForm(TextForm)),
+            filled = from.must("filled", FlagForm),
         )
     }
 
@@ -3065,6 +3069,7 @@ internal object GetMyFeedListForm : Form<GetMyFeedList> {
         "genre" to MaybeForm(TextForm).write(value.genre),
         "version" to MaybeForm(WholeForm).write(value.version),
         "because" to MaybeForm(TextForm).write(value.because),
+        "filled" to FlagForm.write(value.filled),
     )
 }
 
@@ -6548,7 +6553,7 @@ internal object LabelDramaBodyReasonForm : Form<LabelDramaBodyReason> by WordFor
 
 data class RateDramaBody(
     val rating: CreateDramaBodyRating,
-    val descriptors: List<RateDramaBodyDescriptor>,
+    val descriptors: List<CreateDramaBodyDescriptor>,
     val place: DecideCaseBodyPlace? = null,
 )
 
@@ -6557,27 +6562,17 @@ internal object RateDramaBodyForm : Form<RateDramaBody> {
         val from = json.fields()
         return RateDramaBody(
             rating = from.must("rating", CreateDramaBodyRatingForm),
-            descriptors = from.must("descriptors", ListForm(RateDramaBodyDescriptorForm)),
+            descriptors = from.must("descriptors", ListForm(CreateDramaBodyDescriptorForm)),
             place = from.may("place", DecideCaseBodyPlaceForm),
         )
     }
 
     override fun write(value: RateDramaBody): Json = fieldsOf(
         "rating" to CreateDramaBodyRatingForm.write(value.rating),
-        "descriptors" to ListForm(RateDramaBodyDescriptorForm).write(value.descriptors),
+        "descriptors" to ListForm(CreateDramaBodyDescriptorForm).write(value.descriptors),
         "place" to value.place?.let { DecideCaseBodyPlaceForm.write(it) },
     )
 }
-
-enum class RateDramaBodyDescriptor(override val text: String) : Word {
-    VIOLENCE("violence"),
-    LANGUAGE("language"),
-    FEAR("fear"),
-    SUBSTANCE("substance"),
-    THEMES("themes"),
-}
-
-internal object RateDramaBodyDescriptorForm : Form<RateDramaBodyDescriptor> by WordForm(RateDramaBodyDescriptor.entries)
 
 data class GetGrievanceOfficerAnswer(
     val name: String,
@@ -8022,6 +8017,7 @@ typealias EnterOrderBodyKind = SetLegalHoldBodyKind
 typealias LabelDramaBodyPlace = DecideCaseBodyPlace
 typealias LabelDramaAnswer = EndStaffSessionsAnswer
 typealias RateDramaBodyRating = CreateDramaBodyRating
+typealias RateDramaBodyDescriptor = CreateDramaBodyDescriptor
 typealias RateDramaBodyPlace = DecideCaseBodyPlace
 typealias RateDramaAnswer = EndStaffSessionsAnswer
 typealias ListMyNoticesItemHi = ListMyNoticesItemEn
