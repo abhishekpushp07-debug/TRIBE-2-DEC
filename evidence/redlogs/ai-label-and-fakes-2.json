@@ -1,0 +1,179 @@
+{
+ "pocket": "ai-label-and-fakes-2",
+ "recorded_at": "2026-12-22T18:09:17.689Z",
+ "head": "b808e8cf9befa3aefa7cfb6b8b525b01fb7455f5",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/safety-kit.ts",
+  "?? apps/api/test/channel-names.test.mjs",
+  "?? apps/api/test/fake-reports.test.mjs",
+  "?? db/test/channel-mark.test.mjs",
+  "?? db/test/name-lists.ts",
+  "?? evidence/redlogs/ai-label-and-fakes-1.log"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/channel-names.test.mjs apps/api/test/fake-reports.test.mjs db/test/channel-mark.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0219_names.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0219_names.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "895fa209d4b3ee81a5dfb9931b328175ecf03d63"
+  },
+  {
+   "path": "packages/validators/src/drama.ts",
+   "at_base": null,
+   "at_record": "56e0aef5ee9a5f63e913bc11e40b6c57cbc24490"
+  },
+  {
+   "path": "packages/validators/src/safety.ts",
+   "at_base": null,
+   "at_record": "a6438b90bb01ee1a888748bcaf725ce6a1e4359d"
+  },
+  {
+   "path": "packages/validators/src/index.ts",
+   "at_base": "1b68f8e8e52a07521758ba48ff229aaba947d571",
+   "at_record": "3820f58b1f6128eb78b77ff568f31a36aaa8667f"
+  },
+  {
+   "path": "packages/policy/src/index.ts",
+   "at_base": "3da08dae3dd28a54a26a77ed2d0c441cd9f92a75",
+   "at_record": "764e331738d7013b485f0060d17f251c8baa8cef"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/channel.ts",
+   "at_base": null,
+   "at_record": "6e24c3b3c561d90023de0693e3e4318761ccf24b"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/contract.ts",
+   "at_base": null,
+   "at_record": "f54e90f362a1262d919c6aa2704f507a57310181"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/contract-public.ts",
+   "at_base": null,
+   "at_record": "d22fd4e99ef3e90b6599a6a306118fbfdfe6502e"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/operation.ts",
+   "at_base": null,
+   "at_record": "d11170406ae7fece2594ff18d76f332ef9bd989c"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/pages.ts",
+   "at_base": null,
+   "at_record": "7288c5c2ff2224c9b78f63a2b68e2cc14356ec02"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/reply.ts",
+   "at_base": null,
+   "at_record": "1321644c7ec5f8c33f1501bc2df692a04d5d0223"
+  },
+  {
+   "path": "apps/api/src/drama/feed/cards.ts",
+   "at_base": null,
+   "at_record": "8411d59bdc34a445f60f3d86b787ed38437c3f8f"
+  },
+  {
+   "path": "apps/api/src/drama/feed/contract.ts",
+   "at_base": null,
+   "at_record": "e9078fd0e578cdcaed6d841b3095778ae6b048f7"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-sql.ts",
+   "at_base": null,
+   "at_record": "35c33d8192d53fba09a5680d35edccadbc7d8882"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-list.ts",
+   "at_base": null,
+   "at_record": "76c9624111faa9c0ddd34be11362b32ed7caa8c2"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-contract.ts",
+   "at_base": null,
+   "at_record": "38f99469d5a2c331c659a10c3f931eed1d81f3a6"
+  },
+  {
+   "path": "apps/api/src/drama/feed/contract-shelves.ts",
+   "at_base": null,
+   "at_record": "becb38fe78c17f2c550e5343947166181a10f8ee"
+  },
+  {
+   "path": "apps/api/src/drama/social/public-comments.ts",
+   "at_base": null,
+   "at_record": "37e34e18a73b4c6771f9050f77607f3c1e589b6e"
+  },
+  {
+   "path": "apps/api/src/drama/social/comment-routes.ts",
+   "at_base": null,
+   "at_record": "7ee0e5d16f3bf3422ac36f87f9d96ad9b3e1e438"
+  },
+  {
+   "path": "apps/api/src/drama/safety/staff.ts",
+   "at_base": null,
+   "at_record": "1e1a1a614d555fb7d23056eabd5967585c7da5d3"
+  },
+  {
+   "path": "apps/api/src/drama/safety/desk.ts",
+   "at_base": null,
+   "at_record": "1805c70403c1954397781895a5cd7b201b79b7e0"
+  },
+  {
+   "path": "apps/api/src/drama/safety/names.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/safety/names-contract.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/safety/intake.ts",
+   "at_base": null,
+   "at_record": "83669f67368187e7b7d9bb5562d5f834925c309b"
+  },
+  {
+   "path": "apps/api/src/drama/safety/cases.ts",
+   "at_base": null,
+   "at_record": "525c8cecce926332c91bdb3b1e83476441ed70b0"
+  },
+  {
+   "path": "apps/api/src/drama/safety/reports.ts",
+   "at_base": null,
+   "at_record": "8a2149872cd1d75c8cf002700ed93facaba9bfd2"
+  },
+  {
+   "path": "apps/api/src/drama/safety/index.ts",
+   "at_base": null,
+   "at_record": "810e2d3861962cc6145590782eb5a42ee22b4a09"
+  },
+  {
+   "path": "scripts/drama/names.mjs",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/web/public/report.html",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/web/public/report.js",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "ai-label-and-fakes-2.log"
+}
