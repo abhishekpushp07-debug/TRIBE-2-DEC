@@ -998,6 +998,42 @@ class Api(private val calls: Calls) {
         json(GetChoicesAnswerForm),
     )
 
+    /** The language of the app, on every phone of the caller; the newest chosen_at stands */
+    suspend fun setScreenLanguage(
+        body: SetScreenLanguageBody,
+    ): Answer<GetChoicesAnswer> = calls.ask(
+        Ask(
+            "PUT",
+            "/api/v1/me/choices/screen",
+            Signed.ALWAYS,
+            body = SetScreenLanguageBodyForm.write(body),
+        ),
+        json(GetChoicesAnswerForm),
+    )
+
+    /** How many cards of the following feed came after the caller last saw it */
+    suspend fun getFollowingSeen(): Answer<GetFollowingSeenAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/following/seen",
+            Signed.ALWAYS,
+        ),
+        json(GetFollowingSeenAnswerForm),
+    )
+
+    /** The following feed was seen up to this moment; an older one changes nothing */
+    suspend fun setFollowingSeen(
+        body: SetFollowingSeenBody,
+    ): Answer<GetFollowingSeenAnswer> = calls.ask(
+        Ask(
+            "PUT",
+            "/api/v1/me/following/seen",
+            Signed.ALWAYS,
+            body = SetFollowingSeenBodyForm.write(body),
+        ),
+        json(GetFollowingSeenAnswerForm),
+    )
+
     /** Home of one language: its shelves in order with their first ten cards, and the chips with something behind them */
     suspend fun getHome(
         language: String,

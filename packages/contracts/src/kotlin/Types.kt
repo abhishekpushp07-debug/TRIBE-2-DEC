@@ -3295,6 +3295,9 @@ data class GetChoicesAnswer(
     val languages: List<String>,
     val genres: List<String>,
     val chosenAt: Moment?,
+    /** The language of the app, "en" or "hi"; null follows the phone */
+    val screen: String?,
+    val screenAt: Moment?,
 )
 
 internal object GetChoicesAnswerForm : Form<GetChoicesAnswer> {
@@ -3304,6 +3307,8 @@ internal object GetChoicesAnswerForm : Form<GetChoicesAnswer> {
             languages = from.must("languages", ListForm(TextForm)),
             genres = from.must("genres", ListForm(TextForm)),
             chosenAt = from.must("chosen_at", MaybeForm(MomentForm)),
+            screen = from.must("screen", MaybeForm(TextForm)),
+            screenAt = from.must("screen_at", MaybeForm(MomentForm)),
         )
     }
 
@@ -3311,6 +3316,8 @@ internal object GetChoicesAnswerForm : Form<GetChoicesAnswer> {
         "languages" to ListForm(TextForm).write(value.languages),
         "genres" to ListForm(TextForm).write(value.genres),
         "chosen_at" to MaybeForm(MomentForm).write(value.chosenAt),
+        "screen" to MaybeForm(TextForm).write(value.screen),
+        "screen_at" to MaybeForm(MomentForm).write(value.screenAt),
     )
 }
 
@@ -3334,6 +3341,70 @@ internal object SetChoicesBodyForm : Form<SetChoicesBody> {
         "languages" to ListForm(CreateDramaBodyLanguageForm).write(value.languages),
         "genres" to ListForm(CreateDramaBodyGenreForm).write(value.genres),
         "chosen_at" to MomentForm.write(value.chosenAt),
+    )
+}
+
+data class SetScreenLanguageBody(
+    val language: SetScreenLanguageBodyLanguage?,
+    val chosenAt: Moment,
+)
+
+internal object SetScreenLanguageBodyForm : Form<SetScreenLanguageBody> {
+    override fun read(json: Json): SetScreenLanguageBody {
+        val from = json.fields()
+        return SetScreenLanguageBody(
+            language = from.must("language", MaybeForm(SetScreenLanguageBodyLanguageForm)),
+            chosenAt = from.must("chosen_at", MomentForm),
+        )
+    }
+
+    override fun write(value: SetScreenLanguageBody): Json = fieldsOf(
+        "language" to MaybeForm(SetScreenLanguageBodyLanguageForm).write(value.language),
+        "chosen_at" to MomentForm.write(value.chosenAt),
+    )
+}
+
+enum class SetScreenLanguageBodyLanguage(override val text: String) : Word {
+    EN("en"),
+    HI("hi"),
+}
+
+internal object SetScreenLanguageBodyLanguageForm : Form<SetScreenLanguageBodyLanguage> by WordForm(SetScreenLanguageBodyLanguage.entries)
+
+data class GetFollowingSeenAnswer(
+    val new: Long,
+    val seenAt: Moment?,
+)
+
+internal object GetFollowingSeenAnswerForm : Form<GetFollowingSeenAnswer> {
+    override fun read(json: Json): GetFollowingSeenAnswer {
+        val from = json.fields()
+        return GetFollowingSeenAnswer(
+            new = from.must("new", WholeForm),
+            seenAt = from.must("seen_at", MaybeForm(MomentForm)),
+        )
+    }
+
+    override fun write(value: GetFollowingSeenAnswer): Json = fieldsOf(
+        "new" to WholeForm.write(value.new),
+        "seen_at" to MaybeForm(MomentForm).write(value.seenAt),
+    )
+}
+
+data class SetFollowingSeenBody(
+    val seenAt: Moment,
+)
+
+internal object SetFollowingSeenBodyForm : Form<SetFollowingSeenBody> {
+    override fun read(json: Json): SetFollowingSeenBody {
+        val from = json.fields()
+        return SetFollowingSeenBody(
+            seenAt = from.must("seen_at", MomentForm),
+        )
+    }
+
+    override fun write(value: SetFollowingSeenBody): Json = fieldsOf(
+        "seen_at" to MomentForm.write(value.seenAt),
     )
 }
 
@@ -7305,7 +7376,7 @@ data class SetConsentBody(
     val purpose: SetConsentBodyPurpose,
     val given: Boolean,
     val edition: Long,
-    val locale: SetConsentBodyLocale,
+    val locale: SetScreenLanguageBodyLanguage,
     val at: Moment,
 )
 
@@ -7316,7 +7387,7 @@ internal object SetConsentBodyForm : Form<SetConsentBody> {
             purpose = from.must("purpose", SetConsentBodyPurposeForm),
             given = from.must("given", FlagForm),
             edition = from.must("edition", WholeForm),
-            locale = from.must("locale", SetConsentBodyLocaleForm),
+            locale = from.must("locale", SetScreenLanguageBodyLanguageForm),
             at = from.must("at", MomentForm),
         )
     }
@@ -7325,7 +7396,7 @@ internal object SetConsentBodyForm : Form<SetConsentBody> {
         "purpose" to SetConsentBodyPurposeForm.write(value.purpose),
         "given" to FlagForm.write(value.given),
         "edition" to WholeForm.write(value.edition),
-        "locale" to SetConsentBodyLocaleForm.write(value.locale),
+        "locale" to SetScreenLanguageBodyLanguageForm.write(value.locale),
         "at" to MomentForm.write(value.at),
     )
 }
@@ -7338,13 +7409,6 @@ enum class SetConsentBodyPurpose(override val text: String) : Word {
 }
 
 internal object SetConsentBodyPurposeForm : Form<SetConsentBodyPurpose> by WordForm(SetConsentBodyPurpose.entries)
-
-enum class SetConsentBodyLocale(override val text: String) : Word {
-    EN("en"),
-    HI("hi"),
-}
-
-internal object SetConsentBodyLocaleForm : Form<SetConsentBodyLocale> by WordForm(SetConsentBodyLocale.entries)
 
 data class GetDeletionAnswer(
     val state: GetDeletionState,
@@ -8152,6 +8216,8 @@ typealias DeleteChannelHideAnswer = ClearHidesAnswer
 typealias SetChoicesBodyLanguage = CreateDramaBodyLanguage
 typealias SetChoicesBodyGenre = CreateDramaBodyGenre
 typealias SetChoicesAnswer = GetChoicesAnswer
+typealias SetScreenLanguageAnswer = GetChoicesAnswer
+typealias SetFollowingSeenAnswer = GetFollowingSeenAnswer
 typealias GetHomeShelfTitle = GetPublicDramaAwayWords
 typealias GetHomeShelfDrama = GetFeedPageDrama
 typealias GetHomeShelfDramaChannel = GetPublicDramaChannel
@@ -8280,6 +8346,7 @@ typealias GetMyNoticeEn = ListMyNoticesItemEn
 typealias GetMyNoticeHi = ListMyNoticesItemEn
 typealias GetMyNoticeLineAppeal = ListMyNoticesItemAppeal
 typealias PublishRulesBodyScope = AcceptRulesBodyScope
+typealias SetConsentBodyLocale = SetScreenLanguageBodyLanguage
 typealias SetConsentAnswer = GetConsentsAnswer
 typealias DeleteAccountAnswer = GetDeletionAnswer
 typealias DeleteAccountState = GetDeletionState
