@@ -71,8 +71,9 @@ export class Outbox {
   }
 
   /**
-   * Claims and works until `stop`, then lets the jobs in hand finish. Every topic has its own room of `batch` jobs and waits for no
-   * other topic, so no list of urgent ones is needed: ten thousand slow jobs hold back no takedown.
+   * Claims and works until `stop`, then lets the jobs in hand finish. Every topic has its own room of `batch` jobs, so a topic with
+   * ten thousand slow ones holds back no other, as long as the pool has connections left: what may never wait gets an engine on a
+   * pool of its own (main.ts). Inside one topic the order is `run_after`.
    */
   async run(stop: AbortSignal, pollMs: number, log: Log): Promise<void> {
     const inHand = new Map(Object.keys(this.handlers).map((topic) => [topic, new Set<Promise<void>>()]));
