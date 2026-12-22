@@ -753,7 +753,7 @@ class Api(private val calls: Calls) {
         json(ListNextEpisodesAnswerForm),
     )
 
-    /** A ticket for whoever watches: the account, the guest of the old ticket, or a new guest */
+    /** A ticket for whoever watches: the account, the guest of the old ticket, or a new guest. age_confirmed false takes a yes back */
     suspend fun createViewerTicket(
         viewerTicket: String? = null,
         body: CreateViewerTicketBody? = null,
@@ -2059,6 +2059,28 @@ class Api(private val calls: Calls) {
             body = OutsideCaseBodyForm.write(body),
         ),
         json(ClaimCaseBodyForm),
+    )
+
+    /** Child safety: decided cases without a report to the authorities, the oldest first */
+    suspend fun listFilings(): Answer<ListFilingsAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/staff/filings",
+            Signed.ALWAYS,
+        ),
+        json(ListFilingsAnswerForm),
+    )
+
+    /** Child safety: every field the forms ask for; each reading is written down */
+    suspend fun getFiling(
+        id: String,
+    ): Answer<GetFilingAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/staff/cases/${part(id)}/filing",
+            Signed.ALWAYS,
+        ),
+        json(GetFilingAnswerForm),
     )
 
     /** Staff: the sealed files of a case; every look is written down */

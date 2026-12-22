@@ -6246,33 +6246,219 @@ internal object DecideCaseAnswerForm : Form<DecideCaseAnswer> {
     )
 }
 
-data class OutsideCaseBody(
+sealed interface OutsideCaseBody
+
+data class OutsideCaseBodyToFile(
     val version: Long,
-    val state: OutsideCaseBodyState,
-)
+) : OutsideCaseBody
+
+internal object OutsideCaseBodyToFileForm : Form<OutsideCaseBodyToFile> {
+    override fun read(json: Json): OutsideCaseBodyToFile {
+        val from = json.fields()
+        return OutsideCaseBodyToFile(
+            version = from.must("version", WholeForm),
+        )
+    }
+
+    override fun write(value: OutsideCaseBodyToFile): Json = fieldsOf(
+        "version" to WholeForm.write(value.version),
+        "state" to Json.Text("to_file"),
+    )
+}
+
+data class OutsideCaseBodyNotNeeded(
+    val version: Long,
+) : OutsideCaseBody
+
+internal object OutsideCaseBodyNotNeededForm : Form<OutsideCaseBodyNotNeeded> {
+    override fun read(json: Json): OutsideCaseBodyNotNeeded {
+        val from = json.fields()
+        return OutsideCaseBodyNotNeeded(
+            version = from.must("version", WholeForm),
+        )
+    }
+
+    override fun write(value: OutsideCaseBodyNotNeeded): Json = fieldsOf(
+        "version" to WholeForm.write(value.version),
+        "state" to Json.Text("not_needed"),
+    )
+}
+
+data class OutsideCaseBodyFiled(
+    val version: Long,
+    val route: OutsideCaseBodyFiledRoute,
+    val number: String,
+) : OutsideCaseBody {
+    override fun toString(): String = "OutsideCaseBodyFiled"
+}
+
+internal object OutsideCaseBodyFiledForm : Form<OutsideCaseBodyFiled> {
+    override fun read(json: Json): OutsideCaseBodyFiled {
+        val from = json.fields()
+        return OutsideCaseBodyFiled(
+            version = from.must("version", WholeForm),
+            route = from.must("route", OutsideCaseBodyFiledRouteForm),
+            number = from.must("number", TextForm),
+        )
+    }
+
+    override fun write(value: OutsideCaseBodyFiled): Json = fieldsOf(
+        "version" to WholeForm.write(value.version),
+        "state" to Json.Text("filed"),
+        "route" to OutsideCaseBodyFiledRouteForm.write(value.route),
+        "number" to TextForm.write(value.number),
+    )
+}
 
 internal object OutsideCaseBodyForm : Form<OutsideCaseBody> {
     override fun read(json: Json): OutsideCaseBody {
         val from = json.fields()
-        return OutsideCaseBody(
-            version = from.must("version", WholeForm),
-            state = from.must("state", OutsideCaseBodyStateForm),
+        return when (from.may("state", TextForm)) {
+            "to_file" -> OutsideCaseBodyToFileForm.read(json)
+            "not_needed" -> OutsideCaseBodyNotNeededForm.read(json)
+            "filed" -> OutsideCaseBodyFiledForm.read(json)
+            else -> throw Unreadable("no option of the list")
+        }
+    }
+
+    override fun write(value: OutsideCaseBody): Json = when (value) {
+        is OutsideCaseBodyToFile -> OutsideCaseBodyToFileForm.write(value)
+        is OutsideCaseBodyNotNeeded -> OutsideCaseBodyNotNeededForm.write(value)
+        is OutsideCaseBodyFiled -> OutsideCaseBodyFiledForm.write(value)
+    }
+}
+
+enum class OutsideCaseBodyFiledRoute(override val text: String) : Word {
+    CYBERCRIME("cybercrime"),
+    NCMEC("ncmec"),
+}
+
+internal object OutsideCaseBodyFiledRouteForm : Form<OutsideCaseBodyFiledRoute> by WordForm(OutsideCaseBodyFiledRoute.entries)
+
+data class ListFilingsAnswer(
+    val items: List<ListFilingsItem>,
+)
+
+internal object ListFilingsAnswerForm : Form<ListFilingsAnswer> {
+    override fun read(json: Json): ListFilingsAnswer {
+        val from = json.fields()
+        return ListFilingsAnswer(
+            items = from.must("items", ListForm(ListFilingsItemForm)),
         )
     }
 
-    override fun write(value: OutsideCaseBody): Json = fieldsOf(
-        "version" to WholeForm.write(value.version),
-        "state" to OutsideCaseBodyStateForm.write(value.state),
+    override fun write(value: ListFilingsAnswer): Json = fieldsOf(
+        "items" to ListForm(ListFilingsItemForm).write(value.items),
     )
 }
 
-enum class OutsideCaseBodyState(override val text: String) : Word {
-    TO_FILE("to_file"),
-    FILED("filed"),
-    NOT_NEEDED("not_needed"),
+data class ListFilingsItem(
+    val id: String,
+    val kind: String,
+    val targetId: String,
+    val state: ListFilingsItemState,
+    val decidedAt: String?,
+    val dueAt: String,
+    val late: Boolean,
+)
+
+internal object ListFilingsItemForm : Form<ListFilingsItem> {
+    override fun read(json: Json): ListFilingsItem {
+        val from = json.fields()
+        return ListFilingsItem(
+            id = from.must("id", TextForm),
+            kind = from.must("kind", TextForm),
+            targetId = from.must("targetId", TextForm),
+            state = from.must("state", ListFilingsItemStateForm),
+            decidedAt = from.must("decidedAt", MaybeForm(TextForm)),
+            dueAt = from.must("dueAt", TextForm),
+            late = from.must("late", FlagForm),
+        )
+    }
+
+    override fun write(value: ListFilingsItem): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "kind" to TextForm.write(value.kind),
+        "targetId" to TextForm.write(value.targetId),
+        "state" to ListFilingsItemStateForm.write(value.state),
+        "decidedAt" to MaybeForm(TextForm).write(value.decidedAt),
+        "dueAt" to TextForm.write(value.dueAt),
+        "late" to FlagForm.write(value.late),
+    )
 }
 
-internal object OutsideCaseBodyStateForm : Form<OutsideCaseBodyState> by WordForm(OutsideCaseBodyState.entries)
+enum class ListFilingsItemState(override val text: String) : Word {
+    TO_ASSESS("to_assess"),
+    TO_FILE("to_file"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object ListFilingsItemStateForm : Form<ListFilingsItemState> by WordForm(ListFilingsItemState.entries, ListFilingsItemState.UNKNOWN)
+
+data class GetFilingAnswer(
+    val routes: List<GetFilingRoute>,
+)
+
+internal object GetFilingAnswerForm : Form<GetFilingAnswer> {
+    override fun read(json: Json): GetFilingAnswer {
+        val from = json.fields()
+        return GetFilingAnswer(
+            routes = from.must("routes", ListForm(GetFilingRouteForm)),
+        )
+    }
+
+    override fun write(value: GetFilingAnswer): Json = fieldsOf(
+        "routes" to ListForm(GetFilingRouteForm).write(value.routes),
+    )
+}
+
+data class GetFilingRoute(
+    val route: String,
+    val address: String,
+    val fields: List<GetFilingRouteField>,
+)
+
+internal object GetFilingRouteForm : Form<GetFilingRoute> {
+    override fun read(json: Json): GetFilingRoute {
+        val from = json.fields()
+        return GetFilingRoute(
+            route = from.must("route", TextForm),
+            address = from.must("address", TextForm),
+            fields = from.must("fields", ListForm(GetFilingRouteFieldForm)),
+        )
+    }
+
+    override fun write(value: GetFilingRoute): Json = fieldsOf(
+        "route" to TextForm.write(value.route),
+        "address" to TextForm.write(value.address),
+        "fields" to ListForm(GetFilingRouteFieldForm).write(value.fields),
+    )
+}
+
+data class GetFilingRouteField(
+    val field: String,
+    val value: String? = null,
+    val fill: String? = null,
+)
+
+internal object GetFilingRouteFieldForm : Form<GetFilingRouteField> {
+    override fun read(json: Json): GetFilingRouteField {
+        val from = json.fields()
+        return GetFilingRouteField(
+            field = from.must("field", TextForm),
+            value = from.may("value", TextForm),
+            fill = from.may("fill", TextForm),
+        )
+    }
+
+    override fun write(value: GetFilingRouteField): Json = fieldsOf(
+        "field" to TextForm.write(value.field),
+        "value" to value.value?.let { TextForm.write(it) },
+        "fill" to value.fill?.let { TextForm.write(it) },
+    )
+}
 
 data class ListCaseFilesAnswer(
     val items: List<ListCaseFilesItem>,

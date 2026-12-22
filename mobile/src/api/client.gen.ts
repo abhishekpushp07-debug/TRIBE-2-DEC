@@ -1611,11 +1611,48 @@ export interface DecideCaseAnswer {
   version: number;
   waits: boolean;
 }
-export interface OutsideCaseBody {
+export interface OutsideCaseBodyToFile {
   version: number;
-  state: OutsideCaseBodyState;
+  state: "to_file";
 }
-export type OutsideCaseBodyState = "to_file" | "filed" | "not_needed";
+export interface OutsideCaseBodyNotNeeded {
+  version: number;
+  state: "not_needed";
+}
+export interface OutsideCaseBodyFiled {
+  version: number;
+  state: "filed";
+  route: OutsideCaseBodyFiledRoute;
+  number: string;
+}
+export type OutsideCaseBody = OutsideCaseBodyToFile | OutsideCaseBodyNotNeeded | OutsideCaseBodyFiled;
+export type OutsideCaseBodyFiledRoute = "cybercrime" | "ncmec";
+export interface ListFilingsAnswer {
+  items: ListFilingsItem[];
+}
+export interface ListFilingsItem {
+  id: string;
+  kind: string;
+  targetId: string;
+  state: ListFilingsItemState;
+  decidedAt: string | null;
+  dueAt: string;
+  late: boolean;
+}
+export type ListFilingsItemState = "to_assess" | "to_file" | (string & {});
+export interface GetFilingAnswer {
+  routes: GetFilingRoute[];
+}
+export interface GetFilingRoute {
+  route: string;
+  address: string;
+  fields: GetFilingRouteField[];
+}
+export interface GetFilingRouteField {
+  field: string;
+  value?: string;
+  fill?: string;
+}
 export interface ListCaseFilesAnswer {
   items: ListCaseFilesItem[];
 }
@@ -2556,7 +2593,7 @@ export function createClient(base: string, options: Options = {}) {
     /** The next five released episodes after a number; none when the drama is at its end */
     listNextEpisodes: (input: { id: string; after?: number }, init?: Init) =>
       call<ListNextEpisodesAnswer>(client, { method: "GET", path: `/api/v1/public/dramas/${part(input.id)}/next`, session: false, query: { "after": input.after } }, init),
-    /** A ticket for whoever watches: the account, the guest of the old ticket, or a new guest */
+    /** A ticket for whoever watches: the account, the guest of the old ticket, or a new guest. age_confirmed false takes a yes back */
     createViewerTicket: (input: { viewerTicket?: string; body?: CreateViewerTicketBody } = {}, init?: Init) =>
       call<CreateViewerTicketAnswer>(client, { method: "POST", path: `/api/v1/viewer/ticket`, session: true, headers: { "X-Viewer-Ticket": input.viewerTicket }, body: input.body }, init),
     /** Move the history of this phone's guest ticket to the signed-in account; may be repeated */
@@ -2856,6 +2893,12 @@ export function createClient(base: string, options: Options = {}) {
     /** Child safety: the report to the authorities */
     outsideCase: (input: { id: string; body: OutsideCaseBody }, init?: Init) =>
       call<ClaimCaseBody>(client, { method: "POST", path: `/api/v1/staff/cases/${part(input.id)}/outside`, session: true, body: input.body }, init),
+    /** Child safety: decided cases without a report to the authorities, the oldest first */
+    listFilings: (init?: Init) =>
+      call<ListFilingsAnswer>(client, { method: "GET", path: `/api/v1/staff/filings`, session: true }, init),
+    /** Child safety: every field the forms ask for; each reading is written down */
+    getFiling: (input: { id: string }, init?: Init) =>
+      call<GetFilingAnswer>(client, { method: "GET", path: `/api/v1/staff/cases/${part(input.id)}/filing`, session: true }, init),
     /** Staff: the sealed files of a case; every look is written down */
     listCaseFiles: (input: { id: string }, init?: Init) =>
       call<ListCaseFilesAnswer>(client, { method: "GET", path: `/api/v1/staff/cases/${part(input.id)}/files`, session: true }, init),

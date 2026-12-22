@@ -1075,7 +1075,7 @@
             }
           },
           "409": {
-            "description": "HELD_AFTER_RESET with opensAt",
+            "description": "HELD_AFTER_RESET with opensAt, or MOVE_REFUSED: the account stays as it is",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -9515,7 +9515,7 @@
     "/api/v1/viewer/ticket": {
       "post": {
         "operationId": "createViewerTicket",
-        "summary": "A ticket for whoever watches: the account, the guest of the old ticket, or a new guest",
+        "summary": "A ticket for whoever watches: the account, the guest of the old ticket, or a new guest. age_confirmed false takes a yes back",
         "security": [
           {
             "session": []
@@ -22702,27 +22702,78 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "version": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 9007199254740991
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "version": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "state": {
+                        "type": "string",
+                        "const": "to_file"
+                      }
+                    },
+                    "required": [
+                      "version",
+                      "state"
+                    ],
+                    "additionalProperties": false
                   },
-                  "state": {
-                    "type": "string",
-                    "enum": [
-                      "to_file",
-                      "filed",
-                      "not_needed"
-                    ]
+                  {
+                    "type": "object",
+                    "properties": {
+                      "version": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "state": {
+                        "type": "string",
+                        "const": "not_needed"
+                      }
+                    },
+                    "required": [
+                      "version",
+                      "state"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "version": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "state": {
+                        "type": "string",
+                        "const": "filed"
+                      },
+                      "route": {
+                        "type": "string",
+                        "enum": [
+                          "cybercrime",
+                          "ncmec"
+                        ]
+                      },
+                      "number": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9/-]{3,39}$"
+                      }
+                    },
+                    "required": [
+                      "version",
+                      "state",
+                      "route",
+                      "number"
+                    ],
+                    "additionalProperties": false
                   }
-                },
-                "required": [
-                  "version",
-                  "state"
-                ],
-                "additionalProperties": false
+                ]
               }
             }
           }
@@ -22799,6 +22850,232 @@
           },
           "412": {
             "description": "REVISION_CHANGED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/filings": {
+      "get": {
+        "operationId": "listFilings",
+        "summary": "Child safety: decided cases without a report to the authorities, the oldest first",
+        "parameters": [],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "kind",
+                          "targetId",
+                          "state",
+                          "decidedAt",
+                          "dueAt",
+                          "late"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "targetId": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "to_assess",
+                              "to_file"
+                            ]
+                          },
+                          "decidedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "dueAt": {
+                            "type": "string"
+                          },
+                          "late": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/cases/{id}/filing": {
+      "get": {
+        "operationId": "getFiling",
+        "summary": "Child safety: every field the forms ask for; each reading is written down",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "routes"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "routes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "route",
+                          "address",
+                          "fields"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "route": {
+                            "type": "string"
+                          },
+                          "address": {
+                            "type": "string"
+                          },
+                          "fields": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "field"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "field": {
+                                  "type": "string"
+                                },
+                                "value": {
+                                  "type": "string"
+                                },
+                                "fill": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
             "content": {
               "application/problem+json": {
                 "schema": {
