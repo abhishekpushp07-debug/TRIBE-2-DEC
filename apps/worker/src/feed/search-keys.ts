@@ -1,12 +1,13 @@
 // VD-414.12 (plan 07): the search rows after a new key rule, and the rows that are missing. The triggers of 0043 keep every row
-// right from then on, so this only catches up: a few dramas in each transaction, so that nobody who edits one waits for long,
-// and from wherever a stopped run ended.
+// right from then on, so this only catches up, and from wherever a stopped run ended.
 import { setTimeout as sleep } from "node:timers/promises";
 import type { PoolClient } from "pg";
 import { type Desk, inWorker } from "./tx";
 
-const STEP = 10;
 const PAGE = 2_000;
+/** A step takes as many rows as were done in this time before, so that nobody who edits one of them waits for long. */
+const STEP_MS = 20;
+const MOST = 50;
 const PAUSE_MS = 5;
 /** The API knows a new rule 10 s after its migration. A row under a rule it does not know would not be found. */
 export const SETTLE_MS = 15_000;
@@ -27,27 +28,32 @@ interface Run {
   /** Told after each transaction how long it held its rows. */
   readonly step?: (ms: number) => void;
 }
-type Write = (client: PoolClient) => Promise<number>;
+type Write = (client: PoolClient, rows: number) => Promise<number>;
 const stopped = (signal: AbortSignal | undefined): boolean => signal?.aborted === true;
 
-const count = async (client: PoolClient, sql: string, ids: readonly string[] = []) => {
-  const { rows } = await client.query<{ written: number }>(sql, ids.length === 0 ? [] : [ids]);
+const count = async (client: PoolClient, sql: string, values: readonly unknown[] = []) => {
+  const { rows } = await client.query<{ written: number }>(sql, [...values]);
   return rows[0]?.written ?? 0;
 };
-const OLD_DRAMAS = `select app.search_write(array(select drama_id from app.search_dramas
-  where rule < app.search_rule() order by drama_id limit ${STEP})) as written`;
-const OLD_CHANNELS = `select app.search_write_channels(array(select channel_id from app.search_channels
-  where rule < app.search_rule() order by channel_id limit ${STEP})) as written`;
+// The rows are free as soon as they are written, not when the disk says so: a step that a crash undoes is done again.
+const SOON = "set_config('synchronous_commit', 'off', true)";
+const OLD_DRAMAS = `select ${SOON}, app.search_write(array(select drama_id from app.search_dramas
+  where rule < app.search_rule() order by drama_id limit $1)) as written`;
+const OLD_CHANNELS = `select ${SOON}, app.search_write_channels(array(select channel_id from app.search_channels
+  where rule < app.search_rule() order by channel_id limit $1)) as written`;
 
 /** Repeats one small transaction until it finds nothing more to do. */
 async function until(desk: Desk, write: Write, { signal, step }: Run): Promise<number> {
   let written = 0;
+  let size = 1;
   while (!stopped(signal)) {
     const start = performance.now();
-    const now = await inWorker(desk, write);
-    step?.(performance.now() - start);
+    const now = await inWorker(desk, (client) => write(client, size));
+    const ms = performance.now() - start;
+    step?.(ms);
     if (now === 0) break;
     written += now;
+    size = Math.max(1, Math.min(MOST, 2 * size, Math.round((size * STEP_MS) / ms)));
     await sleep(PAUSE_MS);
   }
   return written;
@@ -55,8 +61,8 @@ async function until(desk: Desk, write: Write, { signal, step }: Run): Promise<n
 
 /** Writes every row of an older rule anew, and answers how many it wrote. */
 export async function rewriteKeys(desk: Desk, run: Run = {}): Promise<number> {
-  const channels = await until(desk, (client) => count(client, OLD_CHANNELS), run);
-  return channels + (await until(desk, (client) => count(client, OLD_DRAMAS), run));
+  const rewrite = (sql: string) => until(desk, (client, rows) => count(client, sql, [rows]), run);
+  return (await rewrite(OLD_CHANNELS)) + (await rewrite(OLD_DRAMAS));
 }
 
 /** One page of ids after $1, and those of them that should have a row and have none. */
@@ -69,8 +75,8 @@ const MISSING = {
       where p.open and not exists (select from app.search_channels s where s.channel_id = p.id)) as missing`,
 };
 const WRITE = {
-  dramas: "select app.search_write($1) as written",
-  channels: "select app.search_write_channels($1) as written",
+  dramas: `select ${SOON}, app.search_write($1) as written`,
+  channels: `select ${SOON}, app.search_write_channels($1) as written`,
 };
 const FIRST = "00000000-0000-0000-0000-000000000000";
 interface Page {
@@ -82,15 +88,13 @@ async function pageAfter(desk: Desk, kind: Kind, after: string): Promise<Page> {
   const found = await inWorker(desk, (client) => client.query<Page>(MISSING[kind], [after]));
   return found.rows[0] ?? { page: null, missing: [] };
 }
-async function fill(desk: Desk, kind: Kind, signal?: AbortSignal): Promise<number> {
+async function fill(desk: Desk, kind: Kind, run: Run): Promise<number> {
   let written = 0;
   let after = FIRST;
-  while (after !== "" && !stopped(signal)) {
+  while (after !== "" && !stopped(run.signal)) {
     const { page, missing } = await pageAfter(desk, kind, after);
-    for (let i = 0; i < missing.length && !stopped(signal); i += STEP)
-      written += await inWorker(desk, (client) =>
-        count(client, WRITE[kind], missing.slice(i, i + STEP)),
-      );
+    const next: Write = (client, rows) => count(client, WRITE[kind], [missing.splice(0, rows)]);
+    while (missing.length > 0 && !stopped(run.signal)) written += await until(desk, next, run);
     after = page?.at(-1) ?? "";
     await sleep(PAUSE_MS);
   }
@@ -98,6 +102,6 @@ async function fill(desk: Desk, kind: Kind, signal?: AbortSignal): Promise<numbe
 }
 
 /** Goes once through every drama and channel: those that were public before 0043 get their row here. */
-export async function fillMissing(desk: Desk, signal?: AbortSignal): Promise<number> {
-  return (await fill(desk, "channels", signal)) + (await fill(desk, "dramas", signal));
+export async function fillMissing(desk: Desk, run: Run = {}): Promise<number> {
+  return (await fill(desk, "channels", run)) + (await fill(desk, "dramas", run));
 }

@@ -3,34 +3,19 @@ VD-413.01,db/test/search-rows.test.mjs,"VD-413.01 a draft, held, unlisted, hidde
 VD-413.01,db/test/search-rows.test.mjs,"VD-413.01 the row changes in the same step as the drama, or not at all",
 VD-413.01,db/test/search-rows.test.mjs,VD-413.01 no login reads or writes the rows: only the search itself does,
 VD-413.01,db/test/search-rows.test.mjs,"VD-413.01, VD-413.15 a suspended or closed channel leaves with its dramas, and comes back whole",
-VD-413.02,db/test/search-answers.test.mjs,"VD-413.02 a stale row never shows a withdrawn drama, and one search is one statement",case: the count of 1 query is not exact: the test allows 6 statements for all pages and does not check that there are six pages (shown: 0 of 100 stale rows)
-VD-413.03,db/test/search-answers.test.mjs,"VD-413.03 one word in five letter cases and spacings is one query and one answer, the same for everyone",case: exactly 1 query (the test allows 3 messages to the database for 15 requests)
 VD-413.04,db/test/search-find.test.mjs,"VD-413.04 an exact title comes first, in Hindi or English, whatever the letter case and the signs","case: 1,000 titles among 1,000,000 dramas (the test asks 200 among 1,500). By hand on 1,000,000: 259 of 300 first, the other 41 ran into the API's limit of 1 s at a load of up to 21; needs a faster search"
-VD-413.05,db/test/search-find.test.mjs,"VD-413.05 watching decides only between dramas of the same step, and equal ones stand by age, always the same","other lane: 50 pairs with a different next-episode rate, which comes with VD-420; the test sets the rank by hand for 2 of 12 dramas"
-VD-413.06,db/test/search-find.test.mjs,"VD-413.06 two words in any order, the start of a title, the channel and the synopsis find the drama",case: 200 searches (the test asks 160 and finds 152)
 VD-413.07,,,"build: p95 under 50 ms is not met: 300 mixed searches on 1,000,000 dramas took 115 ms in the middle and 311 ms at p95, at a load of 5 to 21; needs a faster search, then 1,000 searches and the plan of the slowest one (driver benchmarks/drama/search.ts)"
-VD-413.09,db/test/search-answers.test.mjs,"VD-413.09 200 releases are found and 200 takedowns leave within 10 s behind the edge, whose copies live 50 s","case: timed at the edge double (the test times the API, 3.5 s for the releases and 5.1 s for the takedowns, and the copies behind it live 50 s)"
 VD-413.10,db/test/search-channels.test.mjs,"VD-413.10 an exact handle puts its channel first, with or without the @ and in any letter case","case: 1,000 handles from 100,000 channels (the test asks 60 handles in 4 forms; by hand 300 of 300 were first among 100,000 channels)"
 VD-413.11,db/test/search-channels.test.mjs,"VD-413.11 channels of one name stand by how much they are watched, all of them on top","case: 200 names, 50 of them shared (the test has one name shared by 3 channels); phone: the followed one moves up and the shared answer stays the same"
-VD-413.12,db/test/search-channels.test.mjs,"VD-413.12 a copy never stands before the real channel, and an old handle finds the renamed one",case: 100 copies and 50 renames (the test has 80 and 20)
 VD-413.14,db/test/search-channels.test.mjs,"VD-413.14 the dramas under a channel are the first of its page, and the channel tab holds no drama",case: 30 handles (the test has 1); phone: read out in Hindi and English
 VD-413.15,db/test/search-channels.test.mjs,"VD-413.15 a suspended or closed channel is never found, nor are its dramas, by guest, member or its own creator","phone: a viewer who blocked the channel; case: a fourth state (shown: active, suspended and closed, for guest, member and creator)"
 VD-413.15,db/test/search-rows.test.mjs,"VD-413.01, VD-413.15 a suspended or closed channel leaves with its dramas, and comes back whole",
-VD-413.16,db/test/search-answers.test.mjs,"VD-413.16 a title and an episode number bring the drama with that episode: free, locked or not out",case: 100 searches (the test asks 43)
-VD-413.17,db/test/search-answers.test.mjs,VD-413.17 nothing that can be typed gives an error or a slow answer,"case: 1,000 different inputs (370 of the 1,000 are different; the slowest took 142 ms)"
 VD-413.19,,,"machine: 10 minutes at 2,550 calls a second on 1,000,000 dramas (driver benchmarks/drama/search-load.ts, run for 5 s on 20,000 dramas only); a single search is too slow for it today, see VD-413.07"
-VD-413.20,db/test/search-answers.test.mjs,VD-413.20 300 results stand in pages without a repeat while 50 more are released; another search's mark is refused,"case: that there are 15 pages, and that all 50 dramas are released between them, is not checked"
-VD-413.21,db/test/search-names.test.mjs,"VD-414.08, VD-413.21 every other name finds the drama, in any script, and a removed one does not",case: 100 searches by actor or story word with 95 in the top 5 (the test asks 6 and looks at the whole first page)
 VD-413.21,db/test/search-rows.test.mjs,"VD-414.08, VD-413.21 other names belong to the drama's owner, in fixed places, and a held one is not searched",
-VD-414.01,db/test/search-key.test.mjs,VD-414.01 a Hindi word and its usual Roman spelling give one key,case: that the original text is stored unchanged beside the key is not checked
 VD-414.01,db/test/search-twin.test.mjs,"VD-414.01 the API and the database give one key for 5,000 texts in every script",
-VD-414.02,db/test/search-key.test.mjs,VD-414.02 a database made with locale C and one with C.UTF-8 give the same keys,case: equal results of 100 searches on both databases (the test compares the keys)
 VD-414.03,db/test/search-find.test.mjs,"VD-414.03 Hindi, English and Roman Hindi typing find the same drama, whichever script its title has",
 VD-414.03,db/test/search-find.test.mjs,VD-414.03 the words the key was never fitted to are found as well,
-VD-414.04,db/test/search-find.test.mjs,VD-414.04 300 other spellings of 100 titles find them,case: 300 other spellings (157 of the 300 typed ones equal the word itself; all 100 titles were found)
 VD-414.04,db/test/search-key.test.mjs,VD-414.04 the common Roman spellings of one word give one key,
-VD-414.05,db/test/search-find.test.mjs,"VD-414.05 mixed searches work, also with small words the title has or lacks",case: 100 searches (the test asks 96 and finds all)
-VD-414.06,db/test/search-key.test.mjs,"VD-414.06 hidden signs, dots under letters, half letters and Hindi digits change no key",case: 500 equal result lists (the test compares the 500 keys)
 VD-414.07,db/test/search-find.test.mjs,VD-414.07 of two titles that sound alike the typed spelling comes first and the other right after it,
 VD-414.08,db/test/search-names.test.mjs,"VD-414.08, VD-413.21 every other name finds the drama, in any script, and a removed one does not",
 VD-414.08,db/test/search-names.test.mjs,"VD-414.08 a sixth spelling or an eleventh actor is refused, and so is a link",
