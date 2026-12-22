@@ -77,11 +77,20 @@ export function rateLimit(cfg: Config, clock: Clock = systemClock): Mw {
     next();
   };
 }
-// raw bytes are kept for provider signature checks (P004 O); they are never logged.
-const parser = json({ limit: "64kb", verify: (req, _res, buf) => { (req as unknown as { rawBody: Buffer }).rawBody = Buffer.from(buf); } });
-const hasBody = (req: Parameters<Mw>[0]) => Number(req.headers["content-length"] || 0) > 0 || req.headers["transfer-encoding"] !== undefined;
+// One media list for both admission and parsing, including structured JSON (P002 O).
+const jsonTypes = ["application/json", "application/*+json"];
+const parser = json({
+  type: jsonTypes,
+  limit: "64kb",
+  // P004 O needs the original bytes for the provider. Never log them.
+  verify: (req, _res, buf) => {
+    (req as unknown as { rawBody: Buffer }).rawBody = Buffer.from(buf);
+  },
+});
+const hasBody = (req: Request) =>
+  Number(req.headers["content-length"] || 0) > 0 || req.headers["transfer-encoding"] !== undefined;
 export const body: Mw = (req, res, next) => {
-  if (hasBody(req) && !/^application\/(?:[\w.-]+\+)?json\s*(?:;|$)/i.test(String(req.headers["content-type"] || ""))) return sendProblem(res, "UNSUPPORTED_MEDIA_TYPE");
+  if (hasBody(req) && !req.is(jsonTypes)) return sendProblem(res, "UNSUPPORTED_MEDIA_TYPE");
   parseJson(req, res, next);
 };
 const parseJson: Mw = (req, res, next) => parser(req, res, (err?: { type?: string }) => {

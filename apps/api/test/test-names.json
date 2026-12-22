@@ -1,4 +1,9 @@
 {
+ "apps/api/test/body.test.mjs": [
+  "P002-A.O both JSON forms keep the UTF-8 bytes at the exact limit",
+  "P002-A.O both JSON forms report the same limit above 65536 bytes",
+  "P002-A.O invalid JSON stays distinct from a non-JSON media type"
+ ],
  "apps/api/test/drain.test.mjs": [
   "P002-A.M late arrivals cannot prolong the wait for admitted work",
   "P002-A.M the shutdown problem retains privacy, correlation and retry headers"

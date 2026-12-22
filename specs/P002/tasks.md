@@ -33,3 +33,5 @@
 - [x] T031 [head] Enforce R30 and R31 in `packages/policy/src/config.ts` and record the result in `evidence/P002-A.K/`.
 - [x] T032 [head] Pin shutdown admission and the 503 response in `apps/api/test/drain.test.mjs`.
 - [x] T033 [head] Update `apps/api/src/http.ts` and save scoped results in `evidence/P002-A.M/`.
+- [x] T034 [head] Pin R34 and R35 in `apps/api/test/body.test.mjs` and `apps/api/test/test-names.json`.
+- [x] T035 [head] Align media types in `apps/api/src/http.ts` and record scoped results in `evidence/P002-A.O/`.

@@ -1,0 +1,66 @@
+✖ P002-A.O both JSON forms keep the UTF-8 bytes at the exact limit (281.576528ms)
+✖ P002-A.O both JSON forms report the same limit above 65536 bytes (14.915984ms)
+✖ P002-A.O invalid JSON stays distinct from a non-JSON media type (17.04894ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1797.062529
+
+✖ failing tests:
+
+test at apps/api/test/body.test.mjs:40:1
+✖ P002-A.O both JSON forms keep the UTF-8 bytes at the exact limit (281.576528ms)
+  AssertionError [ERR_ASSERTION]: application/vnd.tribe+json; charset=utf-8
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/body.test.mjs:48:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/api/test/body.test.mjs:53:1
+✖ P002-A.O both JSON forms report the same limit above 65536 bytes (14.915984ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 413
+  
+      at checkProblem (file://<repo>/apps/api/test/body.test.mjs:32:10)
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/body.test.mjs:57:27)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 413,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/body.test.mjs:63:1
+✖ P002-A.O invalid JSON stays distinct from a non-JSON media type (17.04894ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 400
+  
+      at checkProblem (file://<repo>/apps/api/test/body.test.mjs:32:10)
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/body.test.mjs:64:35)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

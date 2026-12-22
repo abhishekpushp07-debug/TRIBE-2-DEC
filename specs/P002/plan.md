@@ -137,3 +137,11 @@ responses open across the switch to draining. Check the count at each close
 and inspect the late response as sent. No listener, database or clock is
 needed. D-181 moved A.L to the API and plan 04 defers its first work until
 P004-A.B. Leave the legacy worker and the shutdown timers untouched.
+
+## A.O · One JSON media policy
+
+The middleware currently admits structured JSON but the default parser
+only reads application/json. Share one list between Express media matching
+and the JSON reader. Keep the 64 KiB cap, verification callback and problem
+catalogue unchanged. Check the compiled middleware on a temporary loopback
+listener with a local JSON fixture. Stop the listener after the scoped run.

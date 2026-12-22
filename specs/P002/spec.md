@@ -206,3 +206,14 @@ field paths or change the handling of an explicit application refusal.
 - R33. Late arrivals receive the correlated SHUTTING_DOWN problem with 503,
   Retry-After of 5 seconds and Connection close. Retain no-store, nosniff
   and no-referrer even when normal request processing is skipped.
+
+## A.O · JSON requests
+
+- R34. Apply the same JSON parser, raw-byte capture and 65,536-byte limit
+  to application/json and the accepted application subtypes ending in
+  +json. Honor UTF-8 parameters. Preserve the original bytes of a valid
+  request and the parsed object, including non-ASCII text.
+- R35. Stop an oversized body with BODY_TOO_LARGE and limit_bytes 65536.
+  Stop invalid JSON with BAD_JSON. Reject other nonempty media with
+  UNSUPPORTED_MEDIA_TYPE. Keep the existing problem format and allow an
+  empty request without a content type.
