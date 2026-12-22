@@ -1,0 +1,79 @@
+{
+ "pocket": "VD-uploads-2",
+ "recorded_at": "2026-12-22T11:59:03.798Z",
+ "head": "1efee7eb554e6a48b5c81dec1155b5eb7d3d5357",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? .venv-lint",
+  "?? apps/api/test/studio.ts",
+  "?? apps/api/test/uploads-resume.test.mjs",
+  "?? apps/api/test/uploads-sweep.test.mjs",
+  "?? apps/api/test/uploads.test.mjs",
+  "?? evidence/redlogs/VD-uploads-1.log"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec apps/api/test/uploads.test.mjs apps/api/test/uploads-resume.test.mjs apps/api/test/uploads-sweep.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0022_uploads.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0022_uploads.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/validators/src/uploads.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/validators/src/index.ts",
+   "at_base": "1b68f8e8e52a07521758ba48ff229aaba947d571",
+   "at_record": "1b68f8e8e52a07521758ba48ff229aaba947d571"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/index.ts",
+   "at_base": null,
+   "at_record": "6892f4d58b5814908a2166b0f4b8e4b332e2d130"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/contract.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/uploads/controller.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/uploads/flow.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/uploads/rows.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/uploads/sweep.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/main.ts",
+   "at_base": "0b2ccde0fc23b855c3c49089c5851acac80932b4",
+   "at_record": "3be9887ae4465f86300b32f50073c7e6f7be8a50"
+  },
+  {
+   "path": "packages/contracts/src/client.gen.ts",
+   "at_base": "ed463273cfe462a60d03a4830c6fb09edfa361ec",
+   "at_record": "3e4a18895e40a825465e893ca564a4ccaea168ab"
+  }
+ ],
+ "log": "VD-uploads-2.log"
+}

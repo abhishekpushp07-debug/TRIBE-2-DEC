@@ -1,0 +1,33 @@
+{
+ "pocket": "VD-uploads-1",
+ "recorded_at": "2026-12-22T11:47:56.431Z",
+ "head": "d32811a3c6c6c2ff6fef3edff1603d48b99d7a46",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/package.json",
+  " M package-lock.json",
+  " M package.json",
+  "?? .venv-lint",
+  "?? packages/store/"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec packages/store/test/store.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "packages/store/src/index.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/policy/src/config.ts",
+   "at_base": "0431ed6caf1747a4095914d07bf58c839c610dc9",
+   "at_record": "fdb127b621395bf09ca55cd0d3b41fae104404a3"
+  },
+  {
+   "path": ".do/app.yaml",
+   "at_base": null,
+   "at_record": "a114c4216bdfc5ca0b50fbfac16c8ee9959deb65"
+  }
+ ],
+ "log": "VD-uploads-1.log"
+}

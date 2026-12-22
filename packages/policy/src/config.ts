@@ -41,6 +41,12 @@ export const REGISTRY = {
   SMS_PROVIDER: { scope: "both", default: "" },                         // "test" sends nothing; a supplier comes with OA-09
   REVIEW_PHONE: { scope: "api", default: "", secret: true },            // the store reviewer's number …
   REVIEW_CODE: { scope: "api", default: "", secret: true },             // … and its fixed code; no SMS is queued for it
+  // VD-201: any S3-type object store. One empty value switches uploads off (503); the API still starts.
+  STORE_ENDPOINT: { scope: "both", default: "" },
+  STORE_REGION: { scope: "both", default: "" },
+  STORE_BUCKET: { scope: "both", default: "" },
+  STORE_KEY_ID: { scope: "both", default: "", secret: true },
+  STORE_SECRET: { scope: "both", default: "", secret: true },
   WORKER_ID: { scope: "worker", default: "" },
   WORKER_POLL_MS: { scope: "worker", default: "500" },
   WORKER_HEARTBEAT_MS: { scope: "worker", default: "5000" },

@@ -46,6 +46,8 @@ export const ERROR_CODES = {
   UPLOAD_LIMIT: { status: 429, title: "Too many uploads at once" },
   UPLOAD_INCOMPLETE: { status: 409, title: "Some parts of the file have not arrived" },
   UPLOAD_CLOSED: { status: 409, title: "This upload has ended; start again" },
+  UPLOAD_EXPIRED: { status: 410, title: "This upload waited too long; start again" },
+  UPLOAD_TOO_LARGE: { status: 413, title: "This file is too large" },
   STORE_UNAVAILABLE: { status: 503, title: "Uploads are unavailable; try again shortly" },
   PLAYBACK_UNAVAILABLE: { status: 503, title: "Playback is unavailable; try again shortly" },
   TICKET_INVALID: { status: 401, title: "Get a new viewer ticket" },

@@ -7,6 +7,7 @@
   "workspaces": [
     "packages/validators",
     "packages/policy",
+    "packages/store",
     "packages/fixtures",
     "packages/contracts",
     "apps/api",
@@ -16,8 +17,8 @@
     "node": ">=24 <25"
   },
   "scripts": {
-    "build": "tsc -b packages/validators packages/policy packages/fixtures apps/api apps/worker packages/contracts mobile/tsconfig.core.json",
-    "typecheck": "tsc -b packages/validators packages/policy packages/fixtures apps/api apps/worker packages/contracts --noEmit false",
+    "build": "tsc -b packages/validators packages/policy packages/store packages/fixtures apps/api apps/worker packages/contracts mobile/tsconfig.core.json",
+    "typecheck": "tsc -b packages/validators packages/policy packages/store packages/fixtures apps/api apps/worker packages/contracts --noEmit false",
     "lint": "make -s -f lint.mk lint",
     "test": "make -s test",
     "test:harness": "node scripts/suite.mjs",

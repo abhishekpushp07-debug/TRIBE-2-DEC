@@ -5,9 +5,11 @@ import type { Type } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { isLoopback, loadConfig, proxyTrust, systemClock, whole } from "@tribe/policy";
+import { openStore } from "@tribe/store";
 import { accessKeys, EndedSessions } from "./access/api";
 import { AppModule } from "./app.module";
 import { closeDb, db, watchPool } from "./db";
+import { uploadSweep } from "./drama/uploads/sweep";
 import { ProblemFilter } from "./filter";
 import { watchDatabase } from "./health.controller";
 import { accountLimit, addressLimit, body, correlation, drain, headers, isPublic, refuseReservedIdentity, requestLimits, state } from "./http";
@@ -43,8 +45,10 @@ async function listen(root: Type, ingress: RequestHandler, limits: ReturnType<ty
   app.useGlobalFilters(new ProblemFilter());
   await app.listen(Number(cfg.PORT), cfg.HOST);
   log("listening", { port: Number(cfg.PORT) });
+  const store = openStore(cfg);
+  const recoveries = store ? [uploadSweep(pool, store)] : [];
   const maintenance = root === AppModule
-    ? startMaintenance(pool, { now: () => systemClock.now().getTime(), report: log })
+    ? startMaintenance(pool, { now: () => systemClock.now().getTime(), report: log, recoveries })
     : undefined;
   const sweep = async (): Promise<void> => {
     let removed = SWEEP_BATCH;

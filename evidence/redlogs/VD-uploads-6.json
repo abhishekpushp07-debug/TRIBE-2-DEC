@@ -1,0 +1,53 @@
+{
+ "pocket": "VD-uploads-6",
+ "recorded_at": "2026-12-22T13:50:54.315Z",
+ "head": "df2611e8f4b53aae328bd93d2c46b958bc8e31f4",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/sweeper.ts",
+  " M apps/api/test/uploads-parts.test.mjs",
+  " M apps/api/test/uploads-sweep.test.mjs",
+  " M apps/worker/test/orphans.test.mjs",
+  " M packages/store/test/faults.test.mjs",
+  " M packages/store/test/front.ts",
+  " M packages/store/test/store.test.mjs",
+  "?? apps/api/test/uploads-join.test.mjs",
+  "?? evidence/redlogs/VD-uploads-4.json",
+  "?? evidence/redlogs/VD-uploads-5.json"
+ ],
+ "command": "node --test --test-concurrency=1 --test-timeout=60000 --test-reporter=spec apps/api/test/uploads-join.test.mjs apps/api/test/uploads-parts.test.mjs apps/api/test/uploads-sweep.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/uploads/flow.ts",
+   "at_base": null,
+   "at_record": "56989b8252c04a6af6714f6cf2791ed23e8e8b7a"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/rows.ts",
+   "at_base": null,
+   "at_record": "20ba1279001d615f450bf405657cdcf960e81c06"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/contract.ts",
+   "at_base": null,
+   "at_record": "84938041780175ec279bc83cbfd77e9bf7f9df85"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/sweep.ts",
+   "at_base": null,
+   "at_record": "30dc26995cfdca741c1ed543bd63c9a2f4ea7d2d"
+  },
+  {
+   "path": "db/migrations/0022_uploads.sql",
+   "at_base": null,
+   "at_record": "8260233a06e5555811836fd67675354a6695a094"
+  },
+  {
+   "path": "db/migrations/0022_uploads.down.sql",
+   "at_base": null,
+   "at_record": "f8b82f1a2838ff1becc85b71383922d0a78df760"
+  }
+ ],
+ "log": "VD-uploads-6.log"
+}

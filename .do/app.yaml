@@ -76,6 +76,19 @@ services:
       - key: REVIEW_CODE
         scope: RUN_TIME
         type: SECRET
+      # Any S3-type object store. Uploads stay off until all five have a value.
+      - key: STORE_ENDPOINT
+        scope: RUN_TIME
+      - key: STORE_REGION
+        scope: RUN_TIME
+      - key: STORE_BUCKET
+        scope: RUN_TIME
+      - key: STORE_KEY_ID
+        scope: RUN_TIME
+        type: SECRET
+      - key: STORE_SECRET
+        scope: RUN_TIME
+        type: SECRET
 
 # Owner supplies app_worker's private URL and the API's AUTH_PEPPER. Work for a video never stands before a code or a hide.
 workers:

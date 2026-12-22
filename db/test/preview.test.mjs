@@ -130,6 +130,11 @@ test("Q preview runs two API machines with separate readiness and liveness", () 
           "REVIEW_PHONE",
           "REVIEW_CODE",
         ].map(secret),
+        ...["STORE_ENDPOINT", "STORE_REGION", "STORE_BUCKET"].map((key) => ({
+          key,
+          scope: "RUN_TIME",
+        })),
+        ...["STORE_KEY_ID", "STORE_SECRET"].map(secret),
       ],
     },
   ]);
@@ -179,6 +184,6 @@ test("Q preview builds the API workspace with its production configuration", () 
   assert.ok(typeof scripts === "object" && scripts !== null, "Missing API workspace scripts");
   assert.equal(
     Reflect.get(scripts, "build:preview"),
-    "tsc -b ../../packages/validators ../../packages/policy && tsc -p tsconfig.prod.json",
+    "tsc -b ../../packages/validators ../../packages/policy ../../packages/store && tsc -p tsconfig.prod.json",
   );
 });
