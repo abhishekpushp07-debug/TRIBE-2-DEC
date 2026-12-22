@@ -81,3 +81,4 @@
 - D-232 · The owner's report format: pockets, work done, satisfaction out of 2,000 (owner, 14 Dec) · every report to the owner (the 3-hourly one and any answer to "update?") gives only: (1) pockets done, N of the ledger's
 - D-233 · The factory plan: the unit is the build unit, five lanes, one checklist (owner, 14 Dec; amends D-213, D-226) · `plan/06-factory-plan.md`: one spec, review and fold per unit in three stages; a golden unit and a generator; five lanes
 - D-234 · Rebuild the first command and database controls from their tests (P002-A.A, C-063) · Rebuild the implementation introduced by 2e02d2a and the first P003 role bootstrap, row policies and append-only control
+- D-235 · Separate migration and API logins on fresh installations (P003-A.B, C-068) · Give app_user the sole runtime login and owner_migrator a separate DDL login. Only the latter can assume auth_admin and
