@@ -96,9 +96,10 @@ export class Outbox {
     if (result !== "done") log("outbox_job", { job: job.id, topic: job.topic, result });
   }
 
-  /** False: the job is no longer this worker's, and nothing was written. */
+  /** False: the job is no longer this worker's, and nothing was written. `leased_by` is set only while a job is leased. The state is
+   *  not named, or the planner reads the lease index, which grows with every job while an old snapshot is open. */
   private async finish(c: PoolClient, job: Job, state: "done" | "skipped_stale"): Promise<boolean> {
-    const r = await c.query("update app.outbox_events set state = $3, done_at = $4, leased_by = null, lease_until = null where id = $1 and leased_by = $2 and attempts = $5 and state = 'leased'", [job.id, this.workerId, state, this.clock.now(), job.attempts]);
+    const r = await c.query("update app.outbox_events set state = $3, done_at = $4, leased_by = null, lease_until = null where id = $1 and leased_by = $2 and attempts = $5", [job.id, this.workerId, state, this.clock.now(), job.attempts]);
     return r.rowCount === 1;
   }
   async process(job: Job): Promise<"done" | "skipped_stale" | "retry" | "dead" | "lost"> {
@@ -124,7 +125,7 @@ export class Outbox {
         if (this.o.crashAfterRemote) process.exit(86);  // test-only crash point between the remote call and the commit
       }
       const ok = await this.tx(job.topic, async (c) => {
-        const mine = (await c.query("select 1 from app.outbox_events where id = $1 and leased_by = $2 and attempts = $3 and state = 'leased' for update", [job.id, this.workerId, job.attempts])).rowCount === 1;
+        const mine = (await c.query("select 1 from app.outbox_events where id = $1 and leased_by = $2 and attempts = $3 for update", [job.id, this.workerId, job.attempts])).rowCount === 1;
         if (!mine) return false;
         await h.apply(c, job, remote); await this.finish(c, job, "done"); return true;
       });
@@ -181,10 +182,11 @@ export class Outbox {
   }
   /**
    * REQ-1321: outbox age, queue depth, retries and dead letters, from a few index rows however long the backlog is. A count stops at
-   * 1,001, which reads "more than a thousand". `retries` are events waiting for another try. The age is how long the event that is
-   * most overdue has been due; its topic names what is stuck, also one that no worker here knows.
+   * 1,001, which reads "more than a thousand". `retries` are events waiting for another try. `waiting` has every topic with an
+   * event that is due, also one no worker here knows, and how long its most overdue event has been due, the longest first. The
+   * oldest lease that is over counts too, from its end: nobody works on that job. The two `oldest` fields are the first of them.
    */
-  metrics(): Promise<{ queued: number; leased: number; dead: number; retries: number; oldest_queued_age_s: number; oldest_queued_topic: string | null }> {
+  metrics(): Promise<{ queued: number; leased: number; dead: number; retries: number; oldest_queued_age_s: number; oldest_queued_topic: string | null; waiting: { topic: string; age_s: number }[] }> {
     const upTo = (where: string, order: string) => `(select count(*)::int from (select 1 from app.outbox_events where ${where} order by ${order} limit 1001) q)`;
     return this.tx(null, async (c) => (await c.query(
       `with recursive first (topic, due) as (
@@ -192,10 +194,15 @@ export class Outbox {
          union all
          select n.topic, n.run_after from first f cross join lateral (
            select topic, run_after from app.outbox_events where state = 'queued' and topic > f.topic order by topic, run_after limit 1) n
-       ), oldest as (select topic, due from first where due <= $1 order by due limit 1)
+       ), waiting as (
+         select topic, extract(epoch from $1 - min(due))::float age_s from (
+           select topic, due from first
+           union all (select topic, lease_until from app.outbox_events where state = 'leased' order by lease_until limit 1)) every
+          where due <= $1 group by topic)
        select ${upTo("state = 'queued'", "topic, run_after")} queued, ${upTo("state = 'leased'", "lease_until")} leased,
          ${upTo("state = 'dead'", "run_after")} dead, ${upTo("state = 'queued' and attempts > 0", "run_after")} retries,
-         coalesce((select extract(epoch from $1 - due) from oldest), 0)::float oldest_queued_age_s, (select topic from oldest) oldest_queued_topic`, [this.clock.now()])).rows[0]);
+         coalesce((select max(age_s) from waiting), 0) oldest_queued_age_s, (select topic from waiting order by age_s desc limit 1) oldest_queued_topic,
+         (select coalesce(json_agg(waiting order by age_s desc), '[]') from waiting) waiting`, [this.clock.now()])).rows[0]);
   }
 }
 
