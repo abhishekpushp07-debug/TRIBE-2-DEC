@@ -1,0 +1,16 @@
+id,file,test,open
+VD-711.01,apps/worker/test/copy-prints.test.mjs,"VD-711.01 a 90 second clip has 90 moments with three prints each, from the converter's own frames, the same twice",
+VD-711.02,apps/worker/test/copy-sounds.test.mjs,VD-711.02 twenty sounds at 96 and 64 kbit/s and 6 dB quieter are known over 15 s: 40 of 40; 190 pairs of different songs: none,
+VD-711.03,benchmarks/drama/copies.csv,a hundred thousand prints,
+VD-711.03,benchmarks/drama/copies.csv,the size of the prints,
+VD-711.04,apps/worker/test/copy-stretches.test.mjs,"VD-711.04 fifty clips with a planted stretch of 4 to 40 s: every one of 12 s and more is found at both places to the second, none of 5 s, and a quote of 4 s with new sound passes",
+VD-711.05,apps/worker/test/copy-holds.test.mjs,"VD-711.05 altered copies that a second account uploads are held before release, ten kinds of change",
+VD-711.05,apps/worker/test/copy-pipeline.test.mjs,"VD-711 a file is printed and compared on its way to ready: the first is free, a changed copy of a second account is held with both places",
+VD-711.05,,,the 300 files through the whole line are on their way: scripts/drama/copy-check.ts 30
+VD-711.06,apps/worker/test/copy-holds.test.mjs,"VD-711.06 honest uploads are not held as copies, a creator's own new upload never is; the closest miss is told",
+VD-711.06,benchmarks/drama/copies.csv,two thousand honest uploads,
+VD-711.07,apps/worker/test/copy-holds.test.mjs,VD-711.07 an intro of 8 s and a song that twenty channels share hold nobody; a stolen episode that begins with the intro is held,
+VD-711.07,apps/worker/test/copy-holds.test.mjs,VD-711.07 black pictures and a still card that many share are no match,
+VD-711.12,apps/worker/test/copy-reprint.test.mjs,"VD-711.12 five hundred live episodes without prints, two workers killed: each is printed once",
+VD-711.12,apps/worker/test/copy-versions.test.mjs,"VD-711.12 after a change of the print old and new ones both match, until every old one is printed the new way",
+VD-715.07,apps/worker/test/copy-pipeline.test.mjs,VD-715.07 a file on the list of known abuse is sealed before anything is converted; a person's pass lets it go on,

@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { copies, film } from "../../../db/test/clips.ts";
 import { song, tool, wav } from "../../../db/test/songs.ts";
 import * as dbs from "../../../db/testdb.mjs";
-import { one, openShop } from "../dist/test/media/shop.js";
+import { one, openShop, seed } from "../dist/test/media/shop.js";
 
 const bench = await openShop("copy", dbs);
 const { root, admin, put, next, row, stored, logs } = bench;
@@ -63,4 +63,9 @@ test("VD-715.07 a file on the list of known abuse is sealed before anything is c
     true,
   );
   assert.equal((await one(admin, "select app.frozen($1) as yes", [s.owner])).yes, true);
+  const { owner: person } = await seed(admin, { kind: "cover" });
+  const pass = "select app.decide_media($1, $2, 'pass', $3) as answer";
+  assert.equal((await one(admin, pass, [s.asset, sha, person])).answer, "queued");
+  assert.equal(await next(), "ready", "this time the list does not stop it");
+  assert.equal((await facts(s)).held, true, "the hold is a decision of its own");
 });

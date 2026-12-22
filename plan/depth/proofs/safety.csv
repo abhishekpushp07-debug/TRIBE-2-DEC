@@ -164,15 +164,12 @@ VD-710.04,apps/worker/test/safety-matches.test.mjs,"the true owner answers a mat
 VD-710.04,apps/worker/test/safety-matches.test.mjs,"a removed video stays out for everyone, also for its uploader, until the removal falls",
 VD-710.04,apps/worker/test/safety-matches.test.mjs,a claim that is taken back takes the block with it,
 VD-711.01,apps/worker/test/safety-prints.test.mjs,ten kinds of changed copies are known again,
-VD-711.01,,,"the pictures come from the converter's own frames (media lane); one moment a second with three windows is built, the line says two a second; the same print twice; CPU seconds"
 VD-711.04,apps/worker/test/safety-prints.test.mjs,"a stretch of twelve seconds is found at its place to the second, one of five seconds is not",
-VD-711.04,,,50 clips with 4 to 40 s; the sound print is not built
 VD-711.05,apps/worker/test/safety-prints.test.mjs,ten kinds of changed copies are known again,
 VD-711.05,apps/worker/test/safety-matches.test.mjs,the later upload of another account is held with both places; the first and the owner's own copy are not,
 VD-711.05,,,300 files of a second account through the upload path (media lane); dubbed sound
 VD-711.06,apps/worker/test/safety-prints.test.mjs,different works are not taken for each other,
 VD-711.06,apps/worker/test/safety-matches.test.mjs,the later upload of another account is held with both places; the first and the owner's own copy are not,
-VD-711.06,,,"2,000 clean clips of 40 accounts with 100 own uploads among them; the closest miss printed"
 VD-711.11,apps/worker/test/safety-matches.test.mjs,"two accounts, the same file, the same moment, two workers: exactly one is held, fifty times",
 VD-711.15,apps/worker/test/safety-matches.test.mjs,"the true owner answers a match: his file goes out, the earlier copy goes down as a claim; five times",
 VD-711.15,apps/worker/test/safety-matches.test.mjs,a false proof changes nothing,
@@ -195,7 +192,6 @@ VD-715.05,,,"the five acts one by one (comment, name and sign-up with the number
 VD-715.06,apps/worker/test/safety-alerts.test.mjs,child safety rings within 2 minutes and every 10 minutes until somebody takes it,
 VD-715.06,,,"the person on duty: the duty list and the sender are not built, the alert is one log line"
 VD-715.07,apps/worker/test/safety-matches.test.mjs,a known abuse file is sealed and its account frozen; a damaged list is refused whole,
-VD-715.07,,,the call before the conversion: the media lane has to call known()
 VD-715.08,db/test/safety-cases.test.mjs,"a case that turns into child safety leaves its ordinary reviewer, and closing it never files the outside report",
 VD-715.08,,,listed as overdue after 24 h; the sheet with every field of the portal; the owner's sign-up and one test report per route
 VD-716.02,db/test/safety-appeals.test.mjs,a report that a holder is a child stops posting until a person has decided; what is public plays on,

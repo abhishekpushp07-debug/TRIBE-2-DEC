@@ -14,7 +14,7 @@ test("VD-711.01 a 90 second clip has 90 moments with three prints each, from the
   for (const run of ["one", "two"]) {
     const dir = `${root}/${run}`;
     await mkdir(dir);
-    const master = await clip(`${dir}/in.mp4`, { seconds: 90, rate: "24" });
+    const master = await clip(`${dir}/in.mp4`, { seconds: 90, rate: "12" });
     const video = await inspect(master, dir);
     const plan = await qualities([master, video], { dir, signal: undefined, tag: null });
     await plan.make("first", () => 0);
