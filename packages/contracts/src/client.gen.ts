@@ -23,6 +23,7 @@ export type DecideCaseOk = { version: number };
 export type OutsideCaseOk = { version: number };
 export type ListCaseFilesOk = { items: { id: string; kind: string; episodeId: Record<string, unknown>; state: string; sha256: Record<string, unknown>; objectKey: string; package: Record<string, unknown> }[] };
 export type LiftRestrictionOk = { lifted: boolean };
+export type UndoHidesOk = { lifted: number };
 export type SetLegalHoldOk = { id: string };
 export type EndLegalHoldOk = { ended: boolean };
 export type StaffLoginOk = { token: string };
@@ -69,7 +70,7 @@ async function call<T>(base: string, method: string, path: string, init?: Reques
   const body = await r.json();
   return r.ok ? { ok: true, status: r.status, data: body as T } : { ok: false, status: r.status, problem: body as Problem };
 }
-export const OPERATION_IDS = ["getHealth","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe","fileReport","getReportState","listMyReports","listCases","openCase","getCase","claimCase","decideCase","outsideCase","listCaseFiles","liftRestriction","setLegalHold","endLegalHold","staffLogin","staffLogout","enrolStaff","inviteStaff","endStaffSessions","listStaffRoles","askStaffRole","giveStaffRole","endStaffRole","listAppeals","decideAppeal","enterOrder","labelDrama","rateDrama","getGrievanceOfficer","getMonthlyReport","listMyNotices","appealNotice","getMyStanding","getRules","getOpenRules","acceptRules","publishRules","getConsents","setConsent","getDeletion","deleteAccount","undoDeletion","listExports","askExport","getExportFile","fileClaim","getClaimState","withdrawClaim","counterClaim","getDramaRights","declareDramaRights"] as const;
+export const OPERATION_IDS = ["getHealth","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe","fileReport","getReportState","listMyReports","listCases","openCase","getCase","claimCase","decideCase","outsideCase","listCaseFiles","liftRestriction","undoHides","setLegalHold","endLegalHold","staffLogin","staffLogout","enrolStaff","inviteStaff","endStaffSessions","listStaffRoles","askStaffRole","giveStaffRole","endStaffRole","listAppeals","decideAppeal","enterOrder","labelDrama","rateDrama","getGrievanceOfficer","getMonthlyReport","listMyNotices","appealNotice","getMyStanding","getRules","getOpenRules","acceptRules","publishRules","getConsents","setConsent","getDeletion","deleteAccount","undoDeletion","listExports","askExport","getExportFile","fileClaim","getClaimState","withdrawClaim","counterClaim","getDramaRights","declareDramaRights"] as const;
 export function createClient(base: string) {
   return {
   getHealth: (init?: RequestInit) => call<GetHealthOk>(base, "GET", "/api/health", init),
@@ -94,6 +95,7 @@ export function createClient(base: string) {
   outsideCase: (path: { id: string }, init?: RequestInit) => call<OutsideCaseOk>(base, "POST", "/api/v1/staff/cases/{id}/outside".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   listCaseFiles: (path: { id: string }, init?: RequestInit) => call<ListCaseFilesOk>(base, "GET", "/api/v1/staff/cases/{id}/files".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   liftRestriction: (path: { id: string }, init?: RequestInit) => call<LiftRestrictionOk>(base, "POST", "/api/v1/staff/restrictions/{id}/lift".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  undoHides: (init?: RequestInit) => call<UndoHidesOk>(base, "POST", "/api/v1/staff/hides/undo", init),
   setLegalHold: (init?: RequestInit) => call<SetLegalHoldOk>(base, "POST", "/api/v1/staff/legal-holds", init),
   endLegalHold: (path: { id: string }, init?: RequestInit) => call<EndLegalHoldOk>(base, "DELETE", "/api/v1/staff/legal-holds/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   staffLogin: (init?: RequestInit) => call<StaffLoginOk>(base, "POST", "/api/v1/staff/login", init),

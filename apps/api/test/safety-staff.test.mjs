@@ -164,6 +164,7 @@ const bodies = {
   decideCase: { version: 1, decision: "no_breach" },
   outsideCase: { version: 1, state: "filed" },
   liftRestriction: { why: "TEST" },
+  undoHides: { caseIds: [id] },
   decideAppeal: { outcome: "upheld" },
   enterOrder: { kind: "drama", id, receivedAt: "2026-12-22T10:00:00Z" },
   labelDrama: { ai: true, reason: "own_look" },
@@ -180,6 +181,7 @@ test("every staff route has its line in the table of roles, and each role gets w
     .map((o) => o.operationId)
     .filter((id) => id !== "staffLogin" && id !== "staffLogout");
   assert.deepEqual(ids.sort(), Object.keys(MAY).sort());
+  assert.ok(ids.includes("undoHides"), "an attack's hides are undone in one act");
   const everyone = {
     reviewer: await db.staff("reviewer"),
     senior: await db.staff("senior"),

@@ -1,5 +1,6 @@
 // VD-701, VD-705, VD-723: the database side of a report: clocks, limits that hold across processes, closed tables.
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
 import { lab } from "./safety-kit.ts";
 
@@ -82,4 +83,23 @@ test("the API's login reads no report, no case and no limit but its own", async 
     { code: "42501" },
   );
   await assert.rejects(db.as(a.id, "select * from app.velocity_counts"), { code: "42501" });
+});
+
+test("the sealed files open with a case number for its own staff, and each look is written down", async () => {
+  const [d, staff, child] = [
+    await db.drama(),
+    await db.staff("reviewer"),
+    await db.staff("child_safety"),
+  ];
+  const c = await db.report(d.id, "violence");
+  const files = "select * from app.case_files($1)";
+  assert.equal((await db.as(staff.id, files, [c.id])).length, 6);
+  for (const p of [child.id, d.owner, (await db.person()).id])
+    await assert.rejects(db.as(p, files, [c.id]), { code: "TS001" });
+  await assert.rejects(db.as(staff.id, files, [randomUUID()]), { code: "TS001" });
+  const looks = await db.admin(
+    "select staff_id from app.staff_log where act = 'case.files' and case_id = $1",
+    [c.id],
+  );
+  assert.deepEqual(looks, [{ staff_id: staff.id }]);
 });

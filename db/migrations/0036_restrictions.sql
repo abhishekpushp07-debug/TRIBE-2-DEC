@@ -197,6 +197,18 @@ begin
   perform app.log_act('restriction.lift', (select r.case_id from app.restrictions r where r.id = p_id), p_id, p_why);
   return true;
 end $$;
+-- An attack hid many things: their first hides end in one act, and nothing else does. Each case stays open for its look, and
+-- the same case hides only once. A child's case is looked at first.
+create function app.undo_hides(p_cases uuid[]) returns integer language plpgsql security definer set search_path = '' as $$
+declare r record; v_n integer := 0;
+begin
+  if not app.has_role('senior') then raise exception 'seniors only' using errcode = 'TS003'; end if;
+  for r in select x.id, x.case_id from app.restrictions x join app.cases c on c.id = x.case_id
+      where x.case_id = any (p_cases[1:200]) and x.effect = 'hold' and x.source = 'report' and x.by_id is null and c.category <> 'child_safety' and c.state in ('open', 'acknowledged') order by x.id loop
+    if app.lift(r.id, 'ATTACK') then v_n := v_n + 1; perform app.log_act('restriction.lift', r.case_id, r.id, 'ATTACK'); end if;
+  end loop;
+  return v_n;
+end $$;
 -- The sealed copy: the files of a case, for the staff who may read that case.
 create function app.case_files(p_case uuid) returns table (id uuid, kind text, episode_id uuid, state text, sha256 text, object_key text, package text)
 language plpgsql security definer set search_path = '' as $$
@@ -451,7 +463,7 @@ do $$ declare t text; f text; begin
     execute format('create policy %I on app.%I for select to app_worker using ((select app.worker_id()) is not null)', t || '_worker', t);
     execute format('grant select on app.%I to app_worker', t);
   end loop;
-  foreach f in array array['app.legal_hold(text, uuid, text, date)', 'app.legal_hold_end(uuid)', 'app.restriction_lift(uuid, text)', 'app.case_files(uuid)',
+  foreach f in array array['app.legal_hold(text, uuid, text, date)', 'app.legal_hold_end(uuid)', 'app.restriction_lift(uuid, text)', 'app.undo_hides(uuid[])', 'app.case_files(uuid)',
       'app.case_decide(uuid, integer, text, boolean)', 'app.upload_limit()', 'app.appeal(uuid, text)', 'app.appeal_list()', 'app.appeal_decide(uuid, text)'] loop
     execute format('revoke all on function %s from public', f);
     execute format('grant execute on function %s to app_user', f);

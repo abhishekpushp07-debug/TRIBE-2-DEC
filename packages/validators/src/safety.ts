@@ -48,6 +48,7 @@ export const CaseOpenInput = z.strictObject({
   category: z.string().regex(/^[a-z][a-z_]{2,29}$/),
 });
 export const LiftInput = z.strictObject({ why: z.string().regex(/^[A-Z][A-Z_]{1,40}$/) });
+export const UndoHidesInput = z.strictObject({ caseIds: z.array(id).min(1).max(200) });
 export const LegalHoldInput = z.strictObject({
   kind: z.enum(["drama", "episode", "channel", "account"]),
   id,

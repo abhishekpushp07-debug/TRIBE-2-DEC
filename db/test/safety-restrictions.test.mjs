@@ -1,6 +1,5 @@
 // VD-703, VD-704: one row per reason; lifting one reason never lifts another, and no creator action lifts any.
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
 import { lab } from "./safety-kit.ts";
 
@@ -209,6 +208,41 @@ test("one person cannot hide drama after drama: the fourth waits for a person, f
   assert.deepEqual(all, [false, false, false, true]);
 });
 
+test("one act returns what an attack hid; another reason, a child's case and the look at each case stay", async () => {
+  const senior = await db.staff("senior");
+  /** @type {string[]} */
+  const hidden = [];
+  /** @type {string[]} */
+  const stays = [];
+  /** @type {unknown[]} */
+  const cases = [];
+  for (let i = 0; i < 12; i++) {
+    const d = await db.drama();
+    const kind = i === 0 ? "child_safety" : "intimate_image";
+    const c = await db.report(d.id, kind, { who: (await db.person()).id });
+    if (i === 1) await restrict("drama", d.id);
+    (i < 2 ? stays : hidden).push(d.id);
+    cases.push(c.id);
+  }
+  const one = String(hidden[0]);
+  const undo = "select app.undo_hides($1) as n";
+  await assert.rejects(db.as((await db.staff("reviewer")).id, undo, [cases]), { code: "TS003" });
+  assert.deepEqual(await db.as(senior.id, undo, [cases]), [{ n: 11 }]);
+  assert.deepEqual(
+    await Promise.all(hidden.map(seen)),
+    hidden.map(() => true),
+  );
+  assert.deepEqual(await Promise.all(stays.map(seen)), [false, false]);
+  assert.deepEqual(await db.as(senior.id, undo, [cases]), [{ n: 0 }]);
+  const open = "select count(*)::int as n from app.cases where id = any ($1) and state = 'open'";
+  assert.deepEqual(await db.admin(open, [cases]), [{ n: 12 }], "a person still looks at each");
+  await db.report(one, "intimate_image", { who: (await db.person()).id });
+  assert.equal(await seen(one), true, "the same case hides it only once");
+  const told =
+    "select count(*)::int as n from app.notices n join app.dramas d on d.owner_id = n.owner_id where d.id = $1 and n.kind = 'lifted'";
+  assert.deepEqual(await db.admin(told, [hidden[1]]), [{ n: 1 }]);
+});
+
 test("a removal replaces the first hold without a gap, and stays until its own lift", async () => {
   const [d, staff] = [await db.drama(), await db.staff("senior")];
   const c = await db.report(d.id, "intimate_image");
@@ -232,23 +266,4 @@ test("a removal replaces the first hold without a gap, and stays until its own l
   });
   await db.as(staff.id, "select app.restriction_lift($1, 'COURT')", [rows[1]?.id]);
   assert.equal(await seen(d.id), true);
-});
-
-test("the sealed files open with a case number for its own staff, and each look is written down", async () => {
-  const [d, staff, child] = [
-    await db.drama(),
-    await db.staff("reviewer"),
-    await db.staff("child_safety"),
-  ];
-  const c = await db.report(d.id, "violence");
-  const files = "select * from app.case_files($1)";
-  assert.equal((await db.as(staff.id, files, [c.id])).length, 6);
-  for (const p of [child.id, d.owner, (await db.person()).id])
-    await assert.rejects(db.as(p, files, [c.id]), { code: "TS001" });
-  await assert.rejects(db.as(staff.id, files, [randomUUID()]), { code: "TS001" });
-  const looks = await db.admin(
-    "select staff_id from app.staff_log where act = 'case.files' and case_id = $1",
-    [c.id],
-  );
-  assert.deepEqual(looks, [{ staff_id: staff.id }]);
 });

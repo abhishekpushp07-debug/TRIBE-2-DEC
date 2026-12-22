@@ -1,9 +1,9 @@
 // What staff do to a restriction by hand (VD-703, VD-704): lift one, look at the sealed files, keep something for a court.
 import { Controller, Delete, Get, Param, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { LegalHoldInput, LiftInput } from "@tribe/validators";
+import { LegalHoldInput, LiftInput, UndoHidesInput } from "@tribe/validators";
 import type { Operation } from "../shared";
-import { bodyOf, idAndBody, idParam, listOf, obj, operation, text, yes } from "./kit";
+import { bodyOf, idAndBody, idParam, listOf, obj, operation, text, whole, yes } from "./kit";
 import { allRows, asStaff, oneRow } from "./staff";
 
 const FILES = `select id, kind, episode_id as "episodeId", state, sha256, object_key as "objectKey", package
@@ -30,6 +30,13 @@ export class RestrictionsController {
       "liftRestriction",
       oneRow("select app.restriction_lift($1, $2) as lifted", [id, input.why]),
     );
+  }
+
+  @Post("hides/undo") async undo(@Req() req: Request, @Res() res: Response): Promise<void> {
+    const input = bodyOf(UndoHidesInput, req, res);
+    if (input === null) return;
+    const sql = "select app.undo_hides($1) as lifted";
+    await asStaff(res, "undoHides", oneRow(sql, [input.caseIds]));
   }
 
   @Post("legal-holds") async hold(@Req() req: Request, @Res() res: Response): Promise<void> {
@@ -73,6 +80,14 @@ export const restrictionOperations: readonly Operation[] = [
     input: LiftInput,
     output: obj({ lifted: yes }),
     refuses: ["VALIDATION_FAILED", "FORBIDDEN", "NOT_FOUND", "MOVE_REFUSED"],
+  }),
+  operation({
+    route: "post /api/v1/staff/hides/undo",
+    id: "undoHides",
+    summary: "Seniors: end the first hides of up to 200 cases of one attack; each case stays open",
+    input: UndoHidesInput,
+    output: obj({ lifted: whole }),
+    refuses: ["VALIDATION_FAILED", "FORBIDDEN"],
   }),
   operation({
     route: "post /api/v1/staff/legal-holds",

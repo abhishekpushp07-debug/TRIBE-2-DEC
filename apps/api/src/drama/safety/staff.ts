@@ -33,6 +33,7 @@ export const MAY = lines({
   getMonthlyReport: { roles: ["senior", "admin"] },
   publishRules: { roles: ["admin"], status: 201 },
   liftRestriction: { roles: ["senior"] },
+  undoHides: { roles: ["senior"] },
   setLegalHold: { roles: ["admin"], status: 201 },
   endLegalHold: { roles: ["admin"] },
   inviteStaff: { roles: ["admin"], status: 201 },

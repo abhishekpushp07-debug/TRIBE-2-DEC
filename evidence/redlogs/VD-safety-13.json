@@ -1,0 +1,40 @@
+{
+ "pocket": "VD-safety-13",
+ "recorded_at": "2026-12-22T14:01:36.163Z",
+ "head": "dc8e881e87b4033cf6ebbcb3ccab6bbe1df7dbe5",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/safety-staff.test.mjs",
+  " M db/test/safety-restrictions.test.mjs"
+ ],
+ "command": "node --test --test-force-exit --test-timeout=60000 --test-reporter=spec db/test/safety-restrictions.test.mjs apps/api/test/safety-staff.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0036_restrictions.sql",
+   "at_base": null,
+   "at_record": "4556eeb3d2dde096a388deb84bcd811939ef4b45"
+  },
+  {
+   "path": "db/migrations/0036_restrictions.down.sql",
+   "at_base": null,
+   "at_record": "3dd7578347ddce89cb7f7f60fa453de6242a2e22"
+  },
+  {
+   "path": "apps/api/src/drama/safety/restrictions.ts",
+   "at_base": null,
+   "at_record": "0bf9e5e15d1b79d9d2c5418cb7acf5bdb6b27c60"
+  },
+  {
+   "path": "apps/api/src/drama/safety/staff.ts",
+   "at_base": null,
+   "at_record": "2c77d951adaa4547770ce1ffec7659f3b813bbc8"
+  },
+  {
+   "path": "packages/validators/src/safety.ts",
+   "at_base": null,
+   "at_record": "239c8ad2e952af039443b17d0a72a2256c87a087"
+  }
+ ],
+ "log": "VD-safety-13.log"
+}
