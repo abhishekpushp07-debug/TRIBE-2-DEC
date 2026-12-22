@@ -121,6 +121,10 @@ function bunny(key: string): Check {
   };
 }
 
+/** Covers lie open to everybody; the block list closes them as it closes a package. */
+const coverAt: Check = ({ pathname: path }) =>
+  path.startsWith("/c/") ? { path, number: null } : null;
+
 function checker(env: Settings): Check {
   const key = env.EDGE_SIGNING_KEY ?? "";
   if (env.EDGE_SUPPLIER === "bunny") return bunny(key);
@@ -196,7 +200,8 @@ async function listen(server: Server, base: string): Promise<Edge["close"]> {
 export async function startEdge(env: Settings, folder: string): Promise<Edge> {
   const stats: Stats = { hits: 0, reads: 0, refused: 0, purges: 0 };
   const cache = cacheOf(folder, stats);
-  const check = checker(env);
+  const bySignature = checker(env);
+  const check: Check = (url) => coverAt(url) ?? bySignature(url);
   const blocked = blocker(folder);
   const base = env.EDGE_BASE_URL ?? "";
 
@@ -213,7 +218,7 @@ export async function startEdge(env: Settings, folder: string): Promise<Edge> {
     const url = new URL(base + (req.url ?? "/"));
     if (req.method === "POST") return purge(req, url, res);
     const signed = check(url);
-    if (signed?.path.startsWith("/p/") !== true || (await blocked(signed))) {
+    if (!signed || !/^\/[cp]\//u.test(signed.path) || (await blocked(signed))) {
       stats.refused++;
       return res.writeHead(403).end();
     }
