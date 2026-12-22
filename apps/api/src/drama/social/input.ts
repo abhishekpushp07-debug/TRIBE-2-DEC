@@ -66,6 +66,10 @@ export function paged<T extends { place: string }>(
 const REFUSED = {
   "42501": "NOT_FOUND",
   TR030: "LIST_LIMIT",
+  TR031: "MOVE_REFUSED",
+  TR032: "FORBIDDEN",
+  TR033: "RATE_LIMITED",
+  TR034: "EPISODE_LOCKED",
 } as const satisfies Record<string, ErrorCode>;
 const isRefusal = (code: unknown): code is keyof typeof REFUSED =>
   typeof code === "string" && Object.hasOwn(REFUSED, code);
@@ -73,7 +77,7 @@ const isRefusal = (code: unknown): code is keyof typeof REFUSED =>
 function refused(res: Response, error: unknown): null {
   const code = error instanceof Error && "code" in error ? error.code : undefined;
   if (!isRefusal(code)) throw error;
-  sendProblem(res, REFUSED[code]);
+  sendProblem(res, REFUSED[code], {}, code === "TR033" ? { "retry-after": "60" } : {});
   return null;
 }
 /** Runs one write; the database's refusals become answers, and null means one was sent. */

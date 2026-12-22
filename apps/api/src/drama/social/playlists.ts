@@ -5,6 +5,7 @@ import type { Response } from "express";
 import { PlaylistInput } from "@tribe/validators";
 import { db, withActor } from "../../db";
 import { caller, reply, sentBody, written } from "./input";
+import { myItems } from "./mine";
 
 const SAVE = `insert into app.playlists as p (id, owner_id, title, visibility) values ($1, $2, $3, $4)
   on conflict (id) do update set title = excluded.title, visibility = excluded.visibility, updated_at = now(),
@@ -22,11 +23,8 @@ interface Playlist {
 @Controller("api/v1/me/playlists")
 export class PlaylistsController {
   @Get()
-  async mine(@Res() res: Response): Promise<void> {
-    const session = caller(res);
-    if (!session) return;
-    const read = await withActor(db(), session.ctx, (c) => c.query(MINE, [session.accountId]));
-    res.status(200).json({ items: read.rows });
+  mine(@Res() res: Response): Promise<void> {
+    return myItems(res, MINE);
   }
 
   @Put(":id")

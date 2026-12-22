@@ -6,6 +6,7 @@ import type { PoolClient } from "pg";
 export type Work = <T>(fn: (c: PoolClient) => Promise<T>) => Promise<T>;
 
 const BATCH = 20_000;
+// A comment keeps a copy of its likes and replies, because the order "top" needs them in an index.
 // Rows another folder holds are skipped, and targets are updated in key order, so two folders never deadlock.
 const FOLD = `with taken as (
     delete from app.count_deltas
@@ -14,7 +15,13 @@ const FOLD = `with taken as (
   folded as (
     insert into app.target_counts as t (target_id, metric, n)
       select target_id, metric, sum(delta) from taken group by 1, 2 order by 1, 2
-      on conflict (target_id, metric) do update set n = t.n + excluded.n)
+      on conflict (target_id, metric) do update set n = t.n + excluded.n
+      returning target_id, metric, n),
+  ordered as (
+    update app.comments c set likes = coalesce(x.likes, c.likes), replies = coalesce(x.replies, c.replies)
+      from (select target_id, max(n) filter (where metric = 'likes') as likes, max(n) filter (where metric = 'replies') as replies
+        from folded where metric in ('likes', 'replies') group by 1) x
+      where c.id = x.target_id)
   select count(*)::int as n from taken`;
 const PASSED = `insert into app.count_passes (name, passed_at) values ($1, now())
   on conflict (name) do update set passed_at = greatest(count_passes.passed_at, excluded.passed_at)`;
@@ -36,15 +43,22 @@ export async function foldCounts(work: Work): Promise<number> {
 }
 
 const NEXT = `select target_id, metric from app.target_counts
-  where metric in ('likes', 'saves', 'follows') and (target_id, metric) > ($1::uuid, $2)
+  where metric in ('likes', 'saves', 'follows', 'comments', 'replies') and (target_id, metric) > ($1::uuid, $2)
   order by target_id, metric limit 100 for update`;
 // The rows are locked first and this reads after, so a fold is either wholly in n or wholly still in the deltas.
 const REPAIR = `update app.target_counts t set n = x.n
   from (select k.target_id, k.metric,
-      (select count(*) from app.marks m where m.target_id = k.target_id and m.metric = k.metric)
+      case k.metric
+        when 'comments' then (select count(*) from app.comments c where c.episode_id = k.target_id and c.state = 'shown')
+        when 'replies' then (select count(*) from app.comments c where c.parent_id = k.target_id and c.state = 'shown')
+        else (select count(*) from app.marks m where m.target_id = k.target_id and m.metric = k.metric) end
       - coalesce((select sum(d.delta) from app.count_deltas d where d.target_id = k.target_id and d.metric = k.metric), 0) as n
     from unnest($1::uuid[], $2::text[]) k(target_id, metric)) x
   where t.target_id = x.target_id and t.metric = x.metric and t.n <> x.n`;
+const COPY = `update app.comments c set likes = coalesce(x.likes, c.likes), replies = coalesce(x.replies, c.replies)
+  from (select target_id, max(n) filter (where metric = 'likes') as likes, max(n) filter (where metric = 'replies') as replies
+    from app.target_counts where target_id = any ($1::uuid[]) group by 1) x
+  where c.id = x.target_id and (c.likes, c.replies) is distinct from (coalesce(x.likes, c.likes), coalesce(x.replies, c.replies))`;
 
 /** The nightly recount from the rows themselves. Returns how many counts were wrong. */
 export async function recount(work: Work): Promise<number> {
@@ -55,6 +69,7 @@ export async function recount(work: Work): Promise<number> {
       const page = await c.query<typeof last>(NEXT, [last.target_id, last.metric]);
       const keys = [page.rows.map((r) => r.target_id), page.rows.map((r) => r.metric)];
       const fixed = await c.query(REPAIR, keys);
+      await c.query(COPY, [keys[0]]);
       return { rows: page.rows, repaired: fixed.rowCount ?? 0 };
     });
     wrong += repaired;

@@ -30,6 +30,23 @@ export type PutPlaylistItemOk = { on: boolean };
 export type RemovePlaylistItemOk = { on: boolean };
 export type PublicPlaylistOk = { title: string; items: { drama_id: string; gone: boolean; title: Record<string, unknown>; language: Record<string, unknown>; completed: Record<string, unknown>; channel_id: Record<string, unknown>; channel: Record<string, unknown> }[]; next: Record<string, unknown> };
 export type ChannelPlaylistsOk = { items: { title: string; code: string }[] };
+export type EpisodeCommentsOk = { open: boolean; count: number; items: { id: string; deleted: boolean; text: string; by: Record<string, unknown>; creator: boolean; likes: number; replies: number; pinned: boolean; hearted: boolean; edited: boolean; created_at: string }[]; next: Record<string, unknown> };
+export type CommentRepliesOk = { items: { id: string; deleted: boolean; text: string; by: Record<string, unknown>; creator: boolean; likes: number; replies: number; pinned: boolean; hearted: boolean; edited: boolean; created_at: string }[]; next: Record<string, unknown> };
+export type PostCommentOk = { id: string; parent_id: Record<string, unknown>; text: string; edited: boolean; created_at: string };
+export type MyCommentsOk = { items: { id: string; parent_id: Record<string, unknown>; text: string; edited: boolean; created_at: string }[]; liked: string[] };
+export type EditCommentOk = { id: string; parent_id: Record<string, unknown>; text: string; edited: boolean; created_at: string };
+export type DeleteCommentOk = { on: boolean };
+export type LikeCommentOk = { on: boolean };
+export type UnlikeCommentOk = { on: boolean };
+export type BlockWriterOk = { on: boolean };
+export type MyBlocksOk = { items: { id: string; name: Record<string, unknown>; created_at: string }[] };
+export type UnblockOk = { on: boolean };
+export type WaitingCommentsOk = { items: { id: string; drama_id: string; episode_id: string; parent_id: Record<string, unknown>; text: string; reason: Record<string, unknown>; by: Record<string, unknown>; created_at: string }[]; next: Record<string, unknown> };
+export type UseCommentToolOk = { on: boolean };
+export type UndoCommentToolOk = { on: boolean };
+export type OpenCommentsOk = { open: boolean };
+export type MyWordsOk = { words: string[] };
+export type ReplaceWordsOk = { words: string[] };
 
 export type Result<T> = { ok: true; status: number; data: T } | { ok: false; status: number; problem: Problem };
 async function call<T>(base: string, method: string, path: string, init?: RequestInit): Promise<Result<T>> {
@@ -37,7 +54,7 @@ async function call<T>(base: string, method: string, path: string, init?: Reques
   const body = await r.json();
   return r.ok ? { ok: true, status: r.status, data: body as T } : { ok: false, status: r.status, problem: body as Problem };
 }
-export const OPERATION_IDS = ["getHealth","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe","putMark","removeMark","followChannel","unfollowChannel","myReactions","myFollows","dramaCounts","channelCounts","myList","placeInMyList","myPlaylists","savePlaylist","removePlaylist","playlistItems","putPlaylistItem","removePlaylistItem","publicPlaylist","channelPlaylists"] as const;
+export const OPERATION_IDS = ["getHealth","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe","putMark","removeMark","followChannel","unfollowChannel","myReactions","myFollows","dramaCounts","channelCounts","myList","placeInMyList","myPlaylists","savePlaylist","removePlaylist","playlistItems","putPlaylistItem","removePlaylistItem","publicPlaylist","channelPlaylists","episodeComments","commentReplies","postComment","myComments","editComment","deleteComment","likeComment","unlikeComment","blockWriter","myBlocks","unblock","waitingComments","useCommentTool","undoCommentTool","openComments","myWords","replaceWords"] as const;
 export function createClient(base: string) {
   return {
   getHealth: (init?: RequestInit) => call<GetHealthOk>(base, "GET", "/api/health", init),
@@ -69,5 +86,22 @@ export function createClient(base: string) {
   removePlaylistItem: (path: { id: string; drama: string }, init?: RequestInit) => call<RemovePlaylistItemOk>(base, "DELETE", "/api/v1/me/playlists/{id}/items/{drama}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   publicPlaylist: (path: { code: string }, init?: RequestInit) => call<PublicPlaylistOk>(base, "GET", "/api/v1/public/playlists/{code}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   channelPlaylists: (path: { id: string }, init?: RequestInit) => call<ChannelPlaylistsOk>(base, "GET", "/api/v1/public/channels/{id}/playlists".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  episodeComments: (path: { id: string }, init?: RequestInit) => call<EpisodeCommentsOk>(base, "GET", "/api/v1/public/episodes/{id}/comments".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  commentReplies: (path: { id: string }, init?: RequestInit) => call<CommentRepliesOk>(base, "GET", "/api/v1/public/comments/{id}/replies".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  postComment: (path: { id: string }, init?: RequestInit) => call<PostCommentOk>(base, "POST", "/api/v1/episodes/{id}/comments".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  myComments: (init?: RequestInit) => call<MyCommentsOk>(base, "GET", "/api/v1/me/comments", init),
+  editComment: (path: { id: string }, init?: RequestInit) => call<EditCommentOk>(base, "PATCH", "/api/v1/me/comments/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  deleteComment: (path: { id: string }, init?: RequestInit) => call<DeleteCommentOk>(base, "DELETE", "/api/v1/me/comments/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  likeComment: (path: { id: string }, init?: RequestInit) => call<LikeCommentOk>(base, "PUT", "/api/v1/me/comments/{id}/like".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  unlikeComment: (path: { id: string }, init?: RequestInit) => call<UnlikeCommentOk>(base, "DELETE", "/api/v1/me/comments/{id}/like".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  blockWriter: (path: { id: string }, init?: RequestInit) => call<BlockWriterOk>(base, "PUT", "/api/v1/me/comments/{id}/block".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  myBlocks: (init?: RequestInit) => call<MyBlocksOk>(base, "GET", "/api/v1/me/blocks", init),
+  unblock: (path: { id: string }, init?: RequestInit) => call<UnblockOk>(base, "DELETE", "/api/v1/me/blocks/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  waitingComments: (init?: RequestInit) => call<WaitingCommentsOk>(base, "GET", "/api/v1/creator/comments", init),
+  useCommentTool: (path: { id: string; tool: string }, init?: RequestInit) => call<UseCommentToolOk>(base, "PUT", "/api/v1/creator/comments/{id}/{tool}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  undoCommentTool: (path: { id: string; tool: string }, init?: RequestInit) => call<UndoCommentToolOk>(base, "DELETE", "/api/v1/creator/comments/{id}/{tool}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  openComments: (path: { id: string }, init?: RequestInit) => call<OpenCommentsOk>(base, "PUT", "/api/v1/creator/dramas/{id}/comments".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  myWords: (init?: RequestInit) => call<MyWordsOk>(base, "GET", "/api/v1/creator/words", init),
+  replaceWords: (init?: RequestInit) => call<ReplaceWordsOk>(base, "PUT", "/api/v1/creator/words", init),
   };
 }

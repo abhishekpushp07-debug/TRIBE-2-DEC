@@ -89,6 +89,14 @@ export class MarksController {
   async unfollow(@Param("id") id: string, @Res() res: Response): Promise<void> {
     await answerRemove(res, { target: id, mark: "follow" });
   }
+  @Put("comments/:id/like")
+  async likeComment(@Req() req: Request, @Res() res: Response): Promise<void> {
+    await answerPut(req, res, { target: String(req.params.id), mark: "like" });
+  }
+  @Delete("comments/:id/like")
+  async unlikeComment(@Param("id") id: string, @Res() res: Response): Promise<void> {
+    await answerRemove(res, { target: id, mark: "like" });
+  }
 
   @Get("reactions")
   async reactions(@Query("dramas") dramas: string, @Res() res: Response): Promise<void> {

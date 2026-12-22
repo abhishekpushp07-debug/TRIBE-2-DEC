@@ -17,6 +17,13 @@ const line = (max: number) =>
     .regex(/^\P{Cs}*$/u)
     .refine((value) => !value.includes("\0"));
 
+const comment = line(1000);
+/** The phone makes the id, so a resend is the same comment. */
+export const CommentInput = z.object({ id, text: comment, parent_id: id.optional() }).strict();
+export const CommentEdit = z.object({ text: comment }).strict();
+export const CommentsOpen = z.object({ open: z.boolean() }).strict();
+export const WordsInput = z.object({ words: z.array(line(60)).max(200) }).strict();
+
 /** Where an item goes: behind another one, or on top with null. */
 export const PlaceInput = z.object({ after: id.nullable() }).strict();
 /** Adding to a playlist without a place puts the drama at the end. */
