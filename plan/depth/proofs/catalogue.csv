@@ -151,8 +151,7 @@ VD-117.04,db/test/drama-grants.test.mjs,VD-117.04 three sources taken back in al
 VD-117.05,db/test/drama-grants.test.mjs,VD-117.05 every move adds a dated line with who and why; no line can change,
 VD-117.06,db/test/drama-grants.test.mjs,"VD-117.06 messages twice, late or in the wrong order end in one right state, each written once",
 VD-117.07,apps/api/test/drama-access.test.mjs,"a grant for one episode opens that one, and a drama may give more than five",
-VD-117.13,db/test/drama-grants.test.mjs,"VD-117.13 a closed account leaves its grants and their lines, without the person","other lane: 20 accounts closed through the account's own route, the person told before (sign-in); shown: 1 account deleted in the database"
-VD-117.14,,,"build: no job takes back the grants of a removed drama; machine: 10,000 of them beside full watch intake"
+VD-117.13,db/test/drama-grants.test.mjs,"VD-117.13 a closed account leaves its grants and their lines, without the person",
 VD-118.01,apps/api/test/drama-scale.test.mjs,no public page reads a table from end to end,"machine: SCALE_DRAMAS=100000 was never run (shown: 1,000 dramas), and p95 instead of the median"
 VD-118.01,apps/api/test/drama-scale.test.mjs,"a drama of 100 episodes, measured",
 VD-118.01,apps/api/test/drama-page.test.mjs,"VD-118 a cold page of 100 episodes over HTTP, measured",

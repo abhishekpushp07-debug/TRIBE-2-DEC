@@ -21,6 +21,7 @@ export const MAY = lines({
   listCases: { roles: READERS },
   openCase: { roles: READERS, status: 201 },
   getCase: { roles: READERS },
+  getCaseAccess: { roles: READERS },
   claimCase: { roles: READERS },
   decideCase: { roles: READERS },
   outsideCase: { roles: READERS },
