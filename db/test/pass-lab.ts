@@ -37,6 +37,13 @@ export const played = async (
   assert.ok(place, "the phone has an address");
   return (await get(place.signed, place.path + file)).status;
 };
+/** CloudFront's signed text as it stands in the address and in clear, or null: Bunny signs what the address shows. */
+export function policyOf({ query }: Signed): { coded: string; text: string } | null {
+  const coded = /(?<=Policy=)[^&]+/u.exec(query)?.[0];
+  if (coded === undefined) return null;
+  const plain = coded.replaceAll("-", "+").replaceAll("_", "=").replaceAll("~", "/");
+  return { coded, text: Buffer.from(plain, "base64").toString() };
+}
 /** A waiting episode comes out. */
 export const release = (drama: Json, number: number): Promise<Json> =>
   rowsOf(

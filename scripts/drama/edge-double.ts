@@ -224,8 +224,9 @@ export async function startEdge(env: Settings, folder: string): Promise<Edge> {
     return res.writeHead(200, { "content-type": type }).end(file);
   };
   const server = createServer((req, res) => {
-    serve(req, res).catch((error: unknown) => {
-      res.writeHead(403).end(String(error)); // closed on a fault, never open
+    serve(req, res).catch(() => {
+      stats.refused++; // an address that cannot even be read: closed, and in the same words as every refusal
+      res.writeHead(403).end();
     });
   });
   return { url: base, stats, hold, close: await listen(server, base) };
