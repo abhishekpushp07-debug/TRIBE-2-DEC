@@ -11,6 +11,7 @@ import {
   machine,
   OTHER,
   settle,
+  SHA,
   stand,
 } from "../dist/test/media/verdicts.js";
 
@@ -63,6 +64,20 @@ test("VD-221 no code can make a file ready without a pass on that exact file", a
   assert.equal(await live(admin, good), true, "the episode points at it");
 });
 
+test("VD-221 the file is replaced while the old one is judged: its late pass opens nothing", async () => {
+  const s = await converted();
+  await admin.query(
+    "update app.media_assets set generation = 2, sha256 = $2, state = 'processing' where id = $1",
+    [s.asset, OTHER],
+  );
+  const late = { verdict: "pass", judge: "m", policy: "p", worst: 0, frames: [] };
+  await work("select app.judge_media($1, $2, $3) as answer", [s.asset, SHA, late]);
+  assert.equal(await settle(pool, s), "review");
+  assert.equal(await live(admin, s), false);
+  await machine(admin, s, ["pass", OTHER]);
+  assert.equal(await settle(pool, s), "ready", "a pass on the new bytes counts");
+});
+
 test("VD-213 an older file that finishes late never replaces a newer one", async () => {
   const older = await converted();
   const newer = await converted({ beside: older });
@@ -90,23 +105,31 @@ test("VD-223 a cover in doubt holds the release of the drama; a passed one frees
 test("VD-223 a cover or trailer is a ready file of the right kind of the same drama, whoever writes it", async () => {
   const cover = await converted({ kind: "cover" });
   const film = await converted({ beside: cover });
+  await admin.query("update app.episodes set number = 9 where id = $1", [film.episode]);
+  const trail = await converted({ kind: "trailer", beside: cover });
+  const early = await seed(admin, { kind: "cover", beside: cover });
+  await admin.query("update app.media_assets set state = 'uploading' where id = $1", [early.asset]);
   const other = await converted({ kind: "cover" });
   const point = "update app.dramas set cover_id = $2 where id = $1";
   for (const [why, id] of [
     ["not ready", cover.asset],
+    ["still uploading", early.asset],
     ["an episode", film.asset],
     ["another drama", other.asset],
   ])
     await assert.rejects(as(cover.owner, point, [cover.drama, id]), /ready file/, why);
   await assert.rejects(admin.query(point, [cover.drama, cover.asset]), { code: "TR004" });
-  for (const s of [cover, film, other]) {
+  for (const s of [cover, film, trail, other]) {
     await machine(admin, s, ["pass"]);
     await settle(pool, s);
   }
   await assert.rejects(as(cover.owner, point, [cover.drama, film.asset]), { code: "TR004" });
   await assert.rejects(as(cover.owner, point, [cover.drama, other.asset]));
   const trailer = "update app.dramas set trailer_id = $2 where id = $1";
-  await assert.rejects(as(cover.owner, trailer, [cover.drama, cover.asset]), { code: "TR004" });
+  for (const wrong of [cover.asset, film.asset])
+    await assert.rejects(as(cover.owner, trailer, [cover.drama, wrong]), { code: "TR004" });
+  assert.equal(await as(cover.owner, trailer, [cover.drama, null]), 1);
+  assert.equal(await as(cover.owner, trailer, [cover.drama, trail.asset]), 1);
   assert.equal(await as(cover.owner, point, [cover.drama, null]), 1);
   assert.equal(await as(cover.owner, point, [cover.drama, cover.asset]), 1);
 });

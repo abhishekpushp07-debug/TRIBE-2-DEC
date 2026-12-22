@@ -102,7 +102,9 @@ test("VD-209 a worker that cannot close the cage does not start, unless a settin
 test("VD-206 a worker told to stop gives its file back within 5 s, and it costs no attempt", async () => {
   const s = await put(film);
   const { child, ended } = start("first", { WORKER_ROLE: "media" });
-  await until(inTheMiddle(s.job, "first"), "the first in the middle");
+  const converting = async () =>
+    (await inTheMiddle(s.job, "first")()) && (await row(s.job)).step === "convert";
+  await until(converting, "the first in the middle of a conversion");
   const asked = Date.now();
   child.kill("SIGTERM");
   assert.equal(await ended, 0);
@@ -110,6 +112,12 @@ test("VD-206 a worker told to stop gives its file back within 5 s, and it costs 
   const back = await row(s.job);
   assert.deepEqual([back.state, back.attempt], ["queued", 0]);
   assert.deepEqual([await readdir(work), await tools()], [[], 0]);
+  const other = start("other", { WORKER_ROLE: "media" });
+  await until(async () => (await row(s.job)).leased_by === "other", "another worker has it");
+  assert.ok(Date.now() - asked < 10_000, `taken after ${Date.now() - asked} ms`);
+  assert.equal((await row(s.job)).attempt, 1, "still the first try");
+  other.child.kill("SIGTERM");
+  await other.ended;
   await admin.query("delete from app.media_jobs where id = $1", [s.job]);
 });
 
@@ -136,6 +144,62 @@ test("VD-206 a worker killed in the middle: its tools end with it and the next w
   await third.ended;
   assert.deepEqual(await readdir(work), [], "the killed worker's folder is swept");
 });
+
+/** A worker that takes all the memory it may have when it is told to, as a broken file would make it do. */
+const HUNGRY =
+  "data:text/javascript,process.on('SIGUSR2',()=>{for(const%20all=[];;)all.push(Array(1e6).fill(0))})";
+test(
+  "VD-206 a file that takes a worker's last memory three times is dead, and the next file in the line is made",
+  { timeout: 300_000 },
+  async () => {
+    const bad = await put(film);
+    const good = await put(film, { beside: { ...bad, episode: null } }); // the next episode of the same line
+    for (const name of ["one", "two", "three"]) {
+      const { child, told, ended } = start(name, {
+        WORKER_ROLE: "media",
+        NODE_OPTIONS: `--max-old-space-size=100 --import=${HUNGRY}`,
+      });
+      await until(inTheMiddle(bad.job, name), `${name} in the middle`);
+      child.kill("SIGUSR2");
+      await ended;
+      assert.match(told.text, /heap out of memory/, name);
+      await admin.query("update app.media_jobs set lease_until = now() where id = $1", [bad.job]);
+    }
+    const last = start("last", { WORKER_ROLE: "media" });
+    await until(async () => (await row(good.job)).state === "done", "the next file in the line");
+    const sql = "select state, reason from app.media_assets where id = $1";
+    const { state, reason } = await one(admin, sql, [bad.asset]);
+    assert.deepEqual(
+      [(await row(bad.job)).state, state, reason],
+      ["dead", "failed", "CONVERSION_FAILED"],
+    );
+    last.child.kill("SIGTERM");
+    await last.ended;
+  },
+);
+
+test(
+  "VD-221 with a wrong model file or none the worker runs, holds five of five episodes and tells it once",
+  { timeout: 300_000 },
+  async () => {
+    const short = await clip(`${root}/short.mp4`, { seconds: 1 });
+    for (const [name, model] of Object.entries({ wrong: short, none: "" })) {
+      /** @type {string[]} */
+      const five = [];
+      while (five.length < 5) five.push((await put(short)).asset);
+      const { child, told, ended } = start(name, { WORKER_ROLE: "media", JUDGE_MODEL_PATH: model });
+      const sql =
+        "select count(*)::int as n from app.media_assets where id = any($1) and state = 'review' and reason = 'JUDGE_AWAY'";
+      await until(
+        async () => (await one(admin, sql, [five])).n === 5,
+        `${name}: five of five held`,
+      );
+      assert.equal(told.text.match(/media_judge_away/g)?.length, 1, name);
+      child.kill("SIGTERM");
+      assert.equal(await ended, 0);
+    }
+  },
+);
 
 /** How long one quick job takes from its insert to its end, in ms. */
 async function quickJob() {
@@ -173,7 +237,8 @@ test("VD-207 a hundred videos in the line delay a quick job by under 5 s, and no
     [],
   );
   assert.deepEqual(crossed, { quick: 0, media: 0 });
-  assert.ok(!media.told.text.includes("job_done"));
+  assert.ok(!media.told.text.includes("job_done") && !quick.told.text.includes("media_job"));
+  assert.equal(quick.told.text.match(/job_done/g)?.length, 20);
   for (const one of [quick, media]) one.child.kill("SIGTERM");
   await Promise.all([quick.ended, media.ended]);
 });

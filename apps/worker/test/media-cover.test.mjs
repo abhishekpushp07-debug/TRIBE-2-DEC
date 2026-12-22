@@ -2,12 +2,13 @@
 import assert from "node:assert/strict";
 import { mkdir, readFile, stat, truncate } from "node:fs/promises";
 import { test } from "node:test";
-import { crc32 } from "node:zlib";
+import { constants, crc32, deflateRawSync } from "node:zlib";
+import * as dbs from "../../../db/testdb.mjs";
 import { checkCover, writeCovers } from "../dist/src/media/cover.js";
-import { clip, ffmpeg, save, scratch, standIn } from "../dist/test/media/judged.js";
 import { facts } from "../dist/test/media/probe.js";
+import { clip, ffmpeg, one, openShop, save, standIn } from "../dist/test/media/shop.js";
 
-const root = await scratch("cover");
+const { root, admin, put, next, row, stored } = await openShop("cover", dbs);
 let folders = 0;
 /** @param {string} file @param {(rgb: Uint8Array) => number} [score] */
 async function cover(file, score) {
@@ -72,6 +73,36 @@ test("VD-215 four widths, 9:16, small enough for a feed, nothing left of the cam
   }
 });
 
+const SIZES = ["270x480", "360x640", "720x1280", "1080x1920"];
+const CAMERA = Buffer.from("\xff\xe1\0\0Exif\0\0Make Redmi GPS 28.6139 77.2090 IMG_7", "latin1");
+CAMERA.writeUInt16BE(CAMERA.length - 2, 2);
+/** One photo of a phone through the four widths; answers with the number of right files. @param {number} i */
+async function photo(i) {
+  const jpg = await readFile(await picture(`p${i}.jpg`, `${640 + 40 * i}x${1300 + 20 * i}`));
+  const bytes = Buffer.concat([jpg.subarray(0, 2), CAMERA, jpg.subarray(2)]);
+  const { dir, names } = await cover(await save(`${root}/camera${i}.jpg`, bytes));
+  for (const [n, name] of names.entries()) {
+    const about = await facts(`${dir}/${name}`, "v:0");
+    const [w = "", h = ""] = (SIZES[n] ?? "").split("x");
+    assert.ok(about.includes(`width=${w}`) && about.includes(`height=${h}`), `${i} ${name}`);
+    const made = await readFile(`${dir}/${name}`, "latin1");
+    assert.ok(!/Exif|Redmi|28\.6139|IMG_7/.test(made), `${i} ${name}`);
+  }
+  return names.length;
+}
+test(
+  "VD-215 twenty photos with place and maker data: 80 files of the right size and nothing of the camera in them",
+  { timeout: 300_000 },
+  async () => {
+    let files = 0;
+    for (let i = 0; i < 20; i += 5) {
+      const five = await Promise.all([0, 1, 2, 3, 4].map((k) => photo(i + k)));
+      files += five.reduce((sum, n) => sum + n, 0);
+    }
+    assert.equal(files, 80);
+  },
+);
+
 test("VD-215 a photo that lies on its side stands upright", async () => {
   const jpg = await readFile(
     await picture("side.jpg", "1920x1080", "-vf drawbox=0:0:200:1080:magenta:fill"),
@@ -109,24 +140,52 @@ test("VD-223 the judge sees the whole picture and the part that will be shown", 
   assert.equal(verdict.verdict, "block");
 });
 
-/** A few bytes that promise a picture of 60,000 by 60,000. @param {Buffer} png */
+/** A megabyte that promises a picture of 60,000 by 60,000 and unpacks to a gigabyte. @param {Buffer} png */
 const bomb = (png) => {
   const head = Buffer.alloc(13);
   head.writeUInt32BE(60_000, 0);
   head.writeUInt32BE(60_000, 4);
   head.set([8, 2, 0, 0, 0], 8);
-  const parts = [
-    chunk("IHDR", head),
-    chunk("IDAT", Buffer.alloc(900)),
-    chunk("IEND", Buffer.alloc(0)),
-  ];
+  const zeros = deflateRawSync(Buffer.alloc(2 ** 24), { finishFlush: constants.Z_FULL_FLUSH });
+  const body = Buffer.concat([
+    Buffer.from([0x78, 0x9c]),
+    ...Array.from({ length: 64 }, () => zeros),
+  ]);
+  const parts = [chunk("IHDR", head), chunk("IDAT", body), chunk("IEND", Buffer.alloc(0))];
   return Buffer.concat([png.subarray(0, 8), ...parts]);
 };
+
+test("VD-215 a megabyte that unpacks to 60,000 by 60,000 and a picture cut in the middle: refused in under 5 s, the worker goes on and the old cover stays", async () => {
+  const picked = await picture("live.png", "1080x1920");
+  const good = await put(picked, { kind: "cover" });
+  assert.equal(await next("quick"), "ready");
+  const shown = await stored(`c/${good.drama}`);
+  const sql = "select cover_id from app.dramas where id = $1";
+  const png = await readFile(picked);
+  const large = bomb(png);
+  assert.ok(large.length > 900_000 && large.length < 1_100_000, `${large.length} bytes`);
+  for (const [name, bytes] of Object.entries({ large, cut: png.subarray(0, png.length / 2) })) {
+    const file = await save(`${root}/${name}.png`, bytes);
+    const bad = await put(file, { kind: "cover", beside: good });
+    const from = performance.now();
+    assert.equal(await next("quick"), "refused", name);
+    assert.ok(performance.now() - from < 5000, `${name}: ${performance.now() - from} ms`);
+    const { state, reason } = await row(bad);
+    const { cover_id: cover } = await one(admin, sql, [good.drama]);
+    assert.deepEqual([state, reason, cover], ["rejected", "DAMAGED", good.asset]);
+    assert.deepEqual(await stored(`c/${good.drama}`), shown);
+  }
+  const newer = await put(picked, { kind: "cover", beside: good });
+  assert.equal(await next("quick"), "ready", "the worker goes on");
+  assert.equal((await one(admin, sql, [good.drama])).cover_id, newer.asset);
+});
 
 test("VD-215 anything else gets one plain reason, fast", async () => {
   const good = await readFile(await picture("ok.png", "640x1136"));
   assert.equal(await reason(await save(`${root}/ok2.png`, good)), "taken");
   const heavy = await save(`${root}/heavy.png`, good);
+  await truncate(heavy, 20 * 1024 * 1024);
+  assert.equal(await reason(heavy), "taken", "20 MB to the byte");
   await truncate(heavy, 20 * 1024 * 1024 + 1);
   const started = performance.now();
   const answers = [

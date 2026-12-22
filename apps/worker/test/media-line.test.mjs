@@ -4,6 +4,7 @@ import { beforeEach, test } from "node:test";
 import { Jobs } from "../dist/src/media/jobs.js";
 import { adminClient, cloneDb, ensureTemplate } from "../../../db/testdb.mjs";
 import { asWorker, doors, one, seed } from "../dist/test/media/kit.js";
+import { SHA } from "../dist/test/media/verdicts.js";
 
 await ensureTemplate();
 const { admin, pool } = await doors(await cloneDb("medline"), adminClient);
@@ -114,4 +115,35 @@ test("VD-206 a file whose worker died goes first, three times at most, however l
   assert.equal(await w.claim("long"), null, "a fourth time it is closed instead");
   for (let i = 0; i < 2; i++) others.push((await claimed(w)).id);
   assert.equal(new Set([left.id, ...others]).size, 3, "and the line goes on");
+});
+
+test("VD-207 a set of 40 sent in random order: episodes 1 to 5 are the first five ready", async () => {
+  const first = await seed(admin);
+  const set = [first];
+  while (set.length < 40) set.push(await seed(admin, { beside: { ...first, episode: null } }));
+  await admin.query("delete from app.media_jobs");
+  const sent = set.map((s) => ({ id: s.asset, turn: Math.random() }));
+  for (const { id } of sent.toSorted((a, b) => a.turn - b.turn))
+    await admin.query("insert into app.media_jobs (asset_id, generation) values ($1, 1)", [id]);
+  const w = worker("w");
+  const clean = { verdict: "pass", judge: "t", policy: "p", worst: 0, frames: [] };
+  for (let i = 0; i < 5; i++) {
+    const job = await claimed(w);
+    const { id } = job.asset;
+    await w.finish(job, async (c) => {
+      await c.query(
+        `update app.media_assets set sha256 = $2, digest = $2, package = md5(id::text), manifest = '{}' where id = $1`,
+        [id, SHA],
+      );
+      await c.query("select app.judge_media($1, $2, $3)", [id, SHA, clean]);
+      await c.query("select app.settle_media($1)", [id]);
+    });
+  }
+  const { ready } = await one(
+    admin,
+    `select array_agg(e.number order by e.number) as ready from app.episodes e
+     join app.media_assets m on m.id = e.media_id and m.state = 'ready' where e.drama_id = $1`,
+    [first.drama],
+  );
+  assert.deepEqual(ready, [1, 2, 3, 4, 5]);
 });
