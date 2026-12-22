@@ -1,0 +1,19 @@
+{
+ "pocket": "VD-social-r5",
+ "recorded_at": "2026-12-22T15:16:03.837Z",
+ "head": "c53a1a24f27bc4d5b03f2da3e4b735dc2e3da25f",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/social-words.test.mjs"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec db/test/social-words.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "packages/policy/src/words/api.ts",
+   "at_base": null,
+   "at_record": "5c6db76cc18d383fe3162d9d9710119781238050"
+  }
+ ],
+ "log": "VD-social-r5.log"
+}

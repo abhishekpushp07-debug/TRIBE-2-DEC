@@ -38,11 +38,9 @@ function roman(word: string): string {
     .join("");
 }
 
+const alike = (text: string) => text.replace(/./gu, (letter) => LOOK_ALIKES[letter] ?? letter);
 function fold(word: string): string {
-  const latin = roman(word)
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .replace(/./gu, (letter) => LOOK_ALIKES[letter] ?? letter);
+  const latin = alike(roman(word).normalize("NFD").replace(/\p{M}/gu, ""));
   const spelled = /\p{L}/u.test(latin)
     ? latin.replace(/\d/gu, (digit) => DIGITS[digit] ?? digit)
     : latin;
@@ -83,22 +81,42 @@ export function plain(text: string): string {
   return ` ${[...new Set(readings.map(words))].join(" ")} `;
 }
 
+// Digits of every script stand in tens, from zero to nine.
+const DIGIT = /\p{Nd}/u;
+function ascii(digit: string): string {
+  const code = digit.codePointAt(0) ?? 0;
+  let zero = code;
+  while (DIGIT.test(String.fromCodePoint(zero - 1))) zero -= 1;
+  return String((code - zero) % 10);
+}
+
+// Endings that are no words: after one of these even a written "dot" is a dot. "in", "me" and the like need the sign itself.
+const SURE = "com|net|org|info|xyz|biz|io|co|कॉम|कोम";
+const ENDINGS = `${SURE}|site|shop|club|store|online|live|app|link|top|tv|ly|gl|gg|cc|me|in|win|bet|ru|vip|click|dev|ai`;
+const END = "(?![\\p{L}\\p{M}\\p{N}])";
 // A dot may be a sign of another script, stand in brackets or be written out.
-const DOT = /\s*(?:[[({<]\s*(?:\.|dot|डॉट)\s*[\])}>]|\s(?:dot|डॉट)\s|[。｡․])\s*/gu;
-const ENDINGS =
-  "com|net|org|info|xyz|site|shop|club|store|online|live|app|link|top|biz|tv|ly|gl|gg|io|co|cc|me|in|कॉम|कोम";
+const DOT = new RegExp(
+  `\\s*(?:[[({<]\\s*(?:\\.|dot|डॉट)\\s*[\\])}>]|[。｡․])\\s*|\\s+(?:dot|डॉट)\\s+(?=(?:${SURE})${END})`,
+  "gu",
+);
+// Any ending counts when a path follows; "to" and other words count only so.
 const LINK = new RegExp(
-  `h(?:tt|xx)ps?\\s*:|\\bwww\\s*\\.|[\\p{L}\\p{N}-]{1,63}(?:\\.(?:${ENDINGS})|\\s+\\.\\s*(?:com|net|org|xyz)|\\.\\s+com)(?![\\p{L}\\p{M}\\p{N}])`,
+  `h(?:tt|xx)ps?\\s*:|\\bwww\\s*\\.|[\\p{L}\\p{N}-]{1,63}(?:\\.\\p{L}{2,24}/|(?:\\s*\\.(?:${ENDINGS})|\\s+\\.\\s*(?:com|net|org|xyz)|\\.\\s+com)${END})`,
   "u",
 );
-// Ten digits or more, however they are set apart.
-const NUMBER = /(?:\d[\s().-]*){10}/u;
+// A mobile number of India, with or without its prefix, or any number with a plus; whatever signs stand between the digits.
+// Ten digits alone are no number: scores, times and lists of episodes or years have as many.
+const GAP = "[^\\p{L}\\d]*";
+const NUMBER = new RegExp(
+  `(?<!\\d)(?:91|0)?${GAP}[6-9](?:${GAP}\\d){9}(?!\\d)|\\+(?:${GAP}\\d){10,15}`,
+  "u",
+);
 
 /** What a comment may never carry to others: an outside link or a phone number. */
 export function signOf(text: string): "LINK" | "NUMBER" | null {
-  const clean = tidy(text)
-    .replace(DOT, ".")
-    .replace(/[०-९]/gu, (digit) => VOWELS[digit] ?? digit);
+  const clean = alike(tidy(text))
+    .replace(/\p{Nd}/gu, ascii)
+    .replace(DOT, ".");
   if (LINK.test(clean)) return "LINK";
   return NUMBER.test(clean) ? "NUMBER" : null;
 }
