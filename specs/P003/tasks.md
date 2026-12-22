@@ -23,3 +23,6 @@
 - [x] T021 [head] Pin R12 in `db/test/spine.test.mjs` with `evidence/redlogs/P003-A.L.r1.log` and `evidence/redlogs/P003-A.L.r1.json`. Record the rollback in `evidence/redlogs/P003-A.L.r2.log` and `evidence/redlogs/P003-A.L.r2.json`.
 - [x] T022 [head] Require protected tables in `db/lint.mjs` and record the focused checks in `evidence/P003/inventory.txt`.
 - [x] T023 [head] Register `specs/P003/defects/inventory.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Record `evidence/P003.mut-inventory/mutations.json` and refresh `evidence/P003.mut-indexes/mutations.json` and `evidence/P003.mut-types/mutations.json`.
+- [x] T024 [head] Pin R13 in `db/test/spine.test.mjs` and `evidence/redlogs/P003-A.O.r1.log` with `evidence/redlogs/P003-A.O.r1.json`.
+- [x] T025 [head] Audit permissions in `db/lint.mjs` and save the scoped run in `evidence/P003/history.txt`.
+- [x] T026 [head] Register `specs/P003/defects/history.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Record `evidence/P003.mut-history/mutations.json` and refresh `evidence/P003.mut-inventory/mutations.json`, `evidence/P003.mut-indexes/mutations.json` and `evidence/P003.mut-types/mutations.json`.

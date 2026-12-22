@@ -59,3 +59,13 @@ Compare the existing clean-chain expectation against a clone with renamed
 schemas, then exercise the production-only migration chain on an empty clone.
 Rerun the index and type receipts bound to this lint and test file.
 No changes to the runner, roles, migrations or policy definitions.
+
+## A.O · Append-only history audit (L1, $28 cap)
+
+The existing helper revokes direct permissions at the time of its call.
+Check the resulting permissions during database lint so a later grant
+cannot pass undetected. PostgreSQL can report effective table and column
+permissions without changing the caller's role. Only the two test clones
+receive temporary object grants. No role changes or edits to applied
+migrations. The C-063 replacement of the helper remains a separate migration
+to coordinate with the pending account epoch change.

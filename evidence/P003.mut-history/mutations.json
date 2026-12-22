@@ -1,0 +1,1 @@
+{"planted":6,"caught":6,"survived":[],"list":"specs/P003/defects/history.json","list_blob":"62d262a38da609bfc1ca7f39913e6cd67c1178a4","test":["node","--test","--test-reporter=spec","--test-name-pattern=^O history:","db/test/spine.test.mjs"],"blobs":{"db/test/spine.test.mjs":"e96801c782403435716855ad014d3514e1bea648","db/lint.mjs":"dad11bc455506ac8e284008bcedbe4f44e88d7a4"}}

@@ -223,6 +223,46 @@ test("Q lint: a file that locks a later table before an earlier one fails", () =
   assert.equal(good.status, 0, good.stdout + good.stderr); assert.equal(bad.status, 1); assert.match(bad.stdout + bad.stderr, /bad\.sql.*batch after enrolment/);
 });
 
+test("O history: later table and column grants fail until the helper revokes them", async () => {
+  const d = await clone("history");
+  await q(d.urls.migrator, `
+    grant update (kind) on _spine_probe.events to app_user;
+    grant delete, truncate on app.audit_log to app_worker;
+    grant update on app.recovery_request_history to app_staff;
+    grant truncate on app.recovery_request_history to app_guest;
+  `);
+  const rejected = lint(d);
+  assert.deepEqual(JSON.parse(rejected.out).problems, [
+    "_spine_probe.events: append-only table grants UPDATE to app_user",
+    "app.audit_log: append-only table grants DELETE to app_worker",
+    "app.audit_log: append-only table grants TRUNCATE to app_worker",
+    "app.recovery_request_history: append-only table grants TRUNCATE to app_guest",
+    "app.recovery_request_history: append-only table grants UPDATE to app_staff",
+  ]);
+  assert.equal(rejected.status, 1);
+  await q(d.urls.migrator, `
+    select app.make_append_only('_spine_probe.events');
+    select app.make_append_only('app.audit_log');
+    select app.make_append_only('app.recovery_request_history');
+  `);
+  const accepted = lint(d);
+  assert.deepEqual(JSON.parse(accepted.out).problems, []);
+  assert.equal(accepted.status, 0);
+});
+
+test("O history: a PUBLIC grant counts for each application role", async () => {
+  const d = await clone("historypublic");
+  await q(d.urls.migrator, "grant update (detail) on app.audit_log to public");
+  const rejected = lint(d);
+  assert.deepEqual(JSON.parse(rejected.out).problems,
+    ["app_guest", "app_staff", "app_user", "app_worker"]
+      .map((role) => "app.audit_log: append-only table grants UPDATE to " + role));
+  assert.equal(rejected.status, 1);
+  await q(d.urls.migrator, "revoke update (detail) on app.audit_log from public");
+  const accepted = lint(d);
+  assert.equal(accepted.status, 0, accepted.out);
+});
+
 test("O append-only: app_user cannot UPDATE or DELETE an append-only table, and the helper removes an earlier grant", async () => {
   const d = await clone("append");
   const id = "11111111-1111-4111-8111-111111111111";

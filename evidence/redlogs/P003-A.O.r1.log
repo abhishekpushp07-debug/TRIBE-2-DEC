@@ -1,0 +1,63 @@
+✖ O history: later table and column grants fail until the helper revokes them (559.256344ms)
+✖ O history: a PUBLIC grant counts for each application role (354.322052ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1897.855306
+
+✖ failing tests:
+
+test at db/test/spine.test.mjs:226:1
+✖ O history: later table and column grants fail until the helper revokes them (559.256344ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   '_spine_probe.events: append-only table grants UPDATE to app_user',
+  -   'app.audit_log: append-only table grants DELETE to app_worker',
+  -   'app.audit_log: append-only table grants TRUNCATE to app_worker',
+  -   'app.recovery_request_history: append-only table grants TRUNCATE to app_guest',
+  -   'app.recovery_request_history: append-only table grants UPDATE to app_staff'
+  - ]
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/spine.test.mjs:235:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ '_spine_probe.events: append-only table grants UPDATE to app_user', 'app.audit_log: append-only table grants DELETE to app_worker', 'app.audit_log: append-only table grants TRUNCATE to app_worker', 'app.recovery_request_history: append-only table grants TRUNCATE to app_guest', 'app.recovery_request_history: append-only table grants UPDATE to app_staff' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/spine.test.mjs:253:1
+✖ O history: a PUBLIC grant counts for each application role (354.322052ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'app.audit_log: append-only table grants UPDATE to app_guest',
+  -   'app.audit_log: append-only table grants UPDATE to app_staff',
+  -   'app.audit_log: append-only table grants UPDATE to app_user',
+  -   'app.audit_log: append-only table grants UPDATE to app_worker'
+  - ]
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/spine.test.mjs:257:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'app.audit_log: append-only table grants UPDATE to app_guest', 'app.audit_log: append-only table grants UPDATE to app_staff', 'app.audit_log: append-only table grants UPDATE to app_user', 'app.audit_log: append-only table grants UPDATE to app_worker' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

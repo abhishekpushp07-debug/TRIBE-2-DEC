@@ -1,0 +1,13 @@
+$ node --test --test-reporter=spec '--test-name-pattern=^O (history:|append-only:)' db/test/spine.test.mjs
+✔ O history: later table and column grants fail until the helper revokes them (949.749501ms)
+✔ O history: a PUBLIC grant counts for each application role (768.605944ms)
+✔ O append-only: app_user cannot UPDATE or DELETE an append-only table, and the helper removes an earlier grant (569.72392ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4408.107254
+exit 0

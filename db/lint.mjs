@@ -1,4 +1,4 @@
-// P003 database lints (REQ-1201, 1213, 1214, 1215; Q pocket). Part of `make verify`.
+// P003 database lints (REQ-1201, 1213, 1214, 1215, 1216; Q pocket). Part of `make verify`.
 //   node db/lint.mjs db [name]          catalog lints on database `name` (default: a fresh clone of the template)
 //   node db/lint.mjs lock-order <files>  the one lock order (db/LOCK-ORDER.md)
 // Prints JSON; exits 1 and names every object that breaks a rule.
@@ -21,6 +21,12 @@ const FIXTURES = Object.freeze({
   "_spine_probe.events": "9002_spine_probe_events",
   "_spine_probe.effects": "9003_command_probe",
 });
+// Keep in sync with the relations declared through app.make_append_only.
+const APPEND_ONLY = Object.freeze([
+  "app.audit_log",
+  "app.recovery_request_history",
+  "_spine_probe.events",
+]);
 const ROLES = ["owner_migrator", "app_user", "app_worker", "app_guest", "app_staff", "epoch_admin", "auth_admin"];
 const SNAKE = /^_?[a-z][a-z0-9_]*$/;
 const USER_SCHEMAS = "n.nspname not in ('pg_catalog','information_schema','pg_toast') and n.nspname not like 'pg_temp%' and n.nspname not like 'pg_toast_temp%'";
@@ -68,6 +74,20 @@ export async function lintDb(url) {
       if (!t.policies) problems.push(`${t.relation}: no policy`);
       if (t.writes_without_check) problems.push(`${t.relation}: a write policy has no WITH CHECK`);
     }
+
+    // Recheck effective grants after all migrations. UPDATE may apply to just one column.
+    const history = tables.filter((t) => APPEND_ONLY.includes(t.rel));
+    const apps = ROLES.filter((role) => role.startsWith("app_"));
+    const grants = await c.query(`
+      select t.rel, r.rolname, p.op
+      from unnest($1::text[], $2::oid[]) t(rel, oid) cross join pg_roles r
+      cross join (values ('UPDATE'), ('DELETE'), ('TRUNCATE')) p(op)
+      where r.rolname = any($3) and case when p.op = 'UPDATE'
+        then has_any_column_privilege(r.oid, t.oid, p.op)
+        else has_table_privilege(r.oid, t.oid, p.op) end
+      order by t.rel collate "C", r.rolname, p.op`, [history.map((t) => t.rel), history.map((t) => t.oid), apps]);
+    for (const g of grants.rows)
+      problems.push(`${g.rel}: append-only table grants ${g.op} to ${g.rolname}`);
 
     for (const w of (await c.query(`select n.nspname||'.'||c.relname rel, p.polname from pg_policy p join pg_class c on c.oid=p.polrelid join pg_namespace n on n.oid=c.relnamespace
         where pg_get_expr(p.polqual, p.polrelid) = 'true' or pg_get_expr(p.polwithcheck, p.polrelid) = 'true'`)).rows)

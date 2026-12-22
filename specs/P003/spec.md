@@ -135,3 +135,18 @@ In db/test/spine.test.mjs
 - R12: L inventory: a fixture rollback removes only its own requirement
 - R12: L/M/N lint: the clean chain passes and the inventory lists every protected relation as enabled and forced
 - R12: L lint: a protected table without FORCE fails and is named
+
+## A.O · Append-only history audit (REQ-1216)
+
+- R13. A later migration must not silently restore an application role's
+  ability to update, delete or truncate an append-only table. Check effective
+  table and column permissions for the app roles on the audit log, recovery
+  history and events fixture when present. Name the table, role and operation
+  for every violation. An inherited PUBLIC permission counts. Preserve normal
+  read and insert permissions and the existing checks on other tables.
+
+In db/test/spine.test.mjs
+
+- R13: O history: later table and column grants fail until the helper revokes them
+- R13: O history: a PUBLIC grant counts for each application role
+- R13: O append-only: app_user cannot UPDATE or DELETE an append-only table, and the helper removes an earlier grant

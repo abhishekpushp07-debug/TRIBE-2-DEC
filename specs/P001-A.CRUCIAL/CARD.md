@@ -13,7 +13,7 @@
 - `plan/crucial-paths.txt` (the list) and `plan/crucial-anchor.txt` (the pinned anchor, X1; X52 moved it to `9ce8179`, the branch's tip before the merge into tribe, past 30 problems from before the check reached tribe, and dropped both pins; P001-A.LINT T011 added its nine entries). `evidence/P001-A.CRUCIAL/list-derivation.txt` classes every tracked file. E's six entries (`specs/P001-A.E/plan.md`; `evidence/paused-2026-12-12/notes/E-proposals.md`, section 5) joined the list once tribe was merged in.
 - P003 adds the local PostgreSQL launcher, report, tests, defects and evidence for A.D, A.S and A.U.
 - P003-A.V adds the restore smoke checks and their defect list.
-- P003-A.N, A.M, A.T, A.P and A.L add defect lists for composite indexes, timestamp precision, query plans, staged constraints and the policy inventory.
+- P003-A.N, A.M, A.T, A.P, A.L and A.O add defect lists for composite indexes, timestamp precision, query plans, staged constraints, the policy inventory and append-only history.
 **Tests:**
 - `scripts/test/crucial.test.mjs`, `scripts/test/gate.test.mjs` (R5's four tests: the three "crucial" tests and "a change on a crucial path") and `scripts/test/budget.test.mjs` (R7).
 - Red logs P001-A.CRUCIAL.r1 to .r21: r1 for the check, r2 for the gate call, r3 for the band, r4 to r15 for the five fix passes, and r16 to r21 for X51 across the T007 review rounds (r16 the first build, r17 the fix check, r18 the git-status redesign, r19 and r20 the v3 review's cases and order, r21 the narrow check's cut and order). No red log for "crucial: every line reaches a reader that waits before it reads": it passes at the code it pins and fails with x51-exit-forced planted.
