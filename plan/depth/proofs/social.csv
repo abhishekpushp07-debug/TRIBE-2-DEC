@@ -48,7 +48,6 @@ VD-512.05,,,phone: 100 changes between two open phones and 200 opens on the 4G p
 VD-512.06,,,build: a mark and an entry for new episodes of a listed drama (only followed dramas are told today); phone: the mark clears on both phones
 VD-512.07,db/test/social-lists.test.mjs,"a removed drama stays in my list with one of the fixed reasons and nothing else, and can be taken out","test: restoring the drama brings its card back (the reason without a title and taking it out are shown, a cover field does not exist yet)"
 VD-512.08,db/test/social-lists.test.mjs,"a removed drama stays in my list with one of the fixed reasons and nothing else, and can be taken out","build: a removal for a legal reason says legal, with the cause from lane safety (every removal says rules today); phone: 18 screens"
-VD-512.09,,,"lane catalogue: the drama page answers 410 with the reason, which app.gone_reason gives, and 1,000 calls each that cannot tell unknown from never released"
 VD-512.10,,,"phone and lane play: the line about the kept access, and the locked episode plays after the restore"
 VD-512.11,db/test/social-lists.test.mjs,"my list: the newest save is on top, a move holds, and a stranger moves nothing","phone: a guest's list on the phone, adds made offline and the sign-in (that a second account reads and moves nothing is shown)"
 VD-512.12,,,"load: 10 minutes of 500 changes a second beside 33,300 watch records a second; test: pages 1 and 100 of 5,000 dramas cost one query each"

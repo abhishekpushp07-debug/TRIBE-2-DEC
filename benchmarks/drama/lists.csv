@@ -1,0 +1,2 @@
+name,pocket,what,measured,limit,load,result
+times of an unknown and a never released link,VD-512.09,"1,000 calls each by turns to the drama page, one after the other over HTTP; p50 of each","5.05 ms never released, 5.12 ms unknown",within 5 ms of each other,0.43,ok
