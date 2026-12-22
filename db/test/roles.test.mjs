@@ -1,76 +1,20 @@
 // P003-A.B. Each cluster has a private Unix socket. No project database or password file.
 import assert from "node:assert/strict";
-import { execFile } from "node:child_process";
-import { appendFile, chmod, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
-import { promisify } from "node:util";
 import pg from "pg";
+import { bootstrapped, empty } from "./clusters.ts";
 
-const run = promisify(execFile);
-// PostgreSQL refuses to run as root, so root starts the private server as the postgres user.
-const root = process.getuid?.() === 0;
-/** @param {string} tool @param {string[]} args */
-const server = (tool, args) =>
-  root
-    ? run("runuser", ["-u", "postgres", "--", join(bin, tool), ...args])
-    : run(join(bin, tool), args);
-const bin = process.env.PGBIN ?? "/usr/lib/postgresql/18/bin";
 const db = join(import.meta.dirname, "..");
 const denied = { code: "42501" };
 const reserved = ["app_guest", "app_staff", "auth_admin", "epoch_admin"];
 const logins = ["app_user", "app_worker", "owner_migrator"];
 const expected = [...logins, ...reserved].sort();
 
-/** @param {string} home */
-async function startPrivateServer(home) {
-  if (root) await run("chown", ["postgres:", home]);
-  await server("initdb", [
-    "-D",
-    home,
-    "-U",
-    "postgres",
-    "--locale=C",
-    "-E",
-    "UTF8",
-    "--auth-local=trust",
-    "--auth-host=reject",
-    "--no-sync",
-  ]);
-  await appendFile(
-    join(home, "postgresql.conf"),
-    "\nport = 5432\nlisten_addresses = ''\nunix_socket_directories = '.'\n",
-  );
-  await server("pg_ctl", ["-D", home, "-l", join(home, "startup.log"), "-w", "start"]);
-}
-
 /** @param {import("node:test").TestContext} t */
 async function cluster(t) {
-  const home = await mkdtemp(join(tmpdir(), "roles-"));
-  /** @type {Set<pg.Client>} */
-  const clients = new Set();
-  let started = false;
-  t.after(async () => {
-    await Promise.all(Array.from(clients, (c) => c.end()));
-    if (started) await server("pg_ctl", ["-D", home, "-w", "stop", "-m", "fast"]);
-    await rm(home, { recursive: true, force: true });
-  });
-  await startPrivateServer(home);
-  started = true;
-  /** @param {string} user */
-  async function connect(user) {
-    const c = new pg.Client({
-      host: home,
-      port: 5432,
-      database: "postgres",
-      user,
-      ssl: false,
-    });
-    await c.connect();
-    clients.add(c);
-    return c;
-  }
+  const connect = await empty(t);
   const admin = await connect("postgres");
   const entries = await readdir(db);
   const install = entries.includes("provision")
@@ -184,32 +128,6 @@ async function standing(c) {
   return { waits, made };
 }
 
-/** An empty cluster set up by scripts/pg-bootstrap.sh alone, with the passwords it wrote.
- * @param {import("node:test").TestContext} t */
-async function bootstrapped(t) {
-  const home = await mkdtemp(join(tmpdir(), "bootstrap-"));
-  await chmod(home, 0o755);
-  const file = join(home, "app.env");
-  const port = String(20_000 + (process.pid % 10_000));
-  const env = { ...process.env, PGDATA: join(home, "data"), PGPORT: port, PGAPP_ENV: file };
-  const bootstrap = join(db, "../scripts/pg-bootstrap.sh");
-  /** @type {pg.Client[]} */
-  const clients = [];
-  t.after(async () => {
-    await Promise.all(clients.map((c) => c.end()));
-    await run("bash", [bootstrap, "stop"], { env });
-    await rm(home, { recursive: true, force: true });
-  });
-  await run("bash", [bootstrap], { env });
-  const text = await readFile(file, "utf8");
-  return (/** @type {string} */ user) => {
-    const url = text.split(/=|\n/u).find((word) => word.startsWith(`postgresql://${user}:`));
-    const c = new pg.Client({ connectionString: url });
-    clients.push(c);
-    return c.connect().then(() => c);
-  };
-}
-
 test("VD-101.04 two empty clusters, one per install: equal limits for three logins, and only the migrator makes a table", async (t) => {
   const local = await bootstrapped(t);
   const { admin, connect, install } = await cluster(t);
@@ -218,7 +136,7 @@ test("VD-101.04 two empty clusters, one per install: equal limits for three logi
   const seen = [];
   for (const user of logins) {
     const managed = await standing(await connect(user));
-    assert.deepEqual(await standing(await local(user)), managed, user);
+    assert.deepEqual(await standing(await local.connect(user)), managed, user);
     seen.push([user, managed.made, ...managed.waits.map(({ setting }) => setting)]);
   }
   console.log(JSON.stringify({ evidence: "login, own table, idle, lock, statement (ms)", seen }));
