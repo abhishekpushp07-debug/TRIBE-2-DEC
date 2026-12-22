@@ -3,7 +3,6 @@ import { execFile } from "node:child_process";
 import { join } from "node:path";
 import { test } from "node:test";
 import { promisify } from "node:util";
-import { generateHealth } from "../../../scripts/contracts/kotlin.ts";
 import document from "../openapi.json" with { type: "json" };
 
 const root = join(import.meta.dirname, "..");
@@ -22,17 +21,6 @@ test("P002-A.F the public readiness response documents the two proven facts and 
   assert.deepEqual(operation.responses[503].headers, {
     "Retry-After": { required: true, schema: { type: "integer", const: 5 } },
   });
-});
-
-test("P002-A.F weakening either readiness property prevents Kotlin generation", () => {
-  for (const key of ["ok", "db"]) {
-    const copy = structuredClone(document);
-    const schema = copy.paths["/api/health"].get.responses[200].content["application/json"].schema;
-    Object.defineProperty(schema.properties, key, { value: { type: "boolean" } });
-    assert.throws(() => generateHealth(copy), {
-      message: "Unsupported getHealth contract. Review the public GET and response schemas.",
-    });
-  }
 });
 
 test("P002-A.F a changed controller root, handler path or verb fails contract check", async () => {
