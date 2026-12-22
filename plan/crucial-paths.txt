@@ -140,6 +140,7 @@ scripts/test/known-red.json
 scripts/test/test-names.json
 scripts/test/pg/
 scripts/test/p003-local.test.mjs
+scripts/test/p003-bench.test.mjs
 
 # Defect lists
 specs/P001-A.GP-tools/defects/gate.json
@@ -151,6 +152,7 @@ specs/P001-A.CRUCIAL/defects/
 specs/P001-A.E/defects/
 specs/P001-A.LINT/defects/
 specs/P003/defects/local.json
+specs/P003/defects/bench-count.json
 specs/P003/defects/restore.json
 specs/P003/defects/indexes.json
 specs/P003/defects/types.json

@@ -163,3 +163,17 @@ In db/test/rehearsal.test.mjs
 
 - R14: D seed data: an unchanged rollback preserves every seeded table
 - R14: D seed data: a rollback that alters values without changing counts fails
+
+## A.U · Disposable benchmark inputs (REQ-1220, Q-1204)
+
+- R15. With no argument use 20 clone timings. For a custom count allow
+  positive decimal whole numbers representable exactly as safe integers.
+  Reject missing digits, fractions, signs and non-finite values with a
+  fixed usage message and exit 2 before loading any cluster settings or
+  preparing a template. The typed caller must be able to provision an
+  empty test database without implicit JavaScript types.
+
+In scripts/test/p003-bench.test.mjs
+
+- R15 — disposable benchmark defaults to twenty and allows exact counts
+- R15 — disposable benchmark rejects invalid counts before database setup

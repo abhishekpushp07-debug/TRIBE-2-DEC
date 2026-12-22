@@ -1,0 +1,1 @@
+{"planted":7,"caught":7,"survived":[],"list":"specs/P003/defects/bench-count.json","list_blob":"7b96395c7418454610b38de4ec331a7b6131f9fd","test":["node","--test","--test-reporter=spec","scripts/test/p003-bench.test.mjs"],"blobs":{"scripts/test/p003-bench.test.mjs":"9b26a3348f1cc0bd4fbba7829f46b3a01fb3236f","db/testdb.mjs":"be16902a4289ca3b4db58521d1a1350bd9282ce8"}}

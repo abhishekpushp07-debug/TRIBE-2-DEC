@@ -81,3 +81,11 @@ edits to the migration runner, real migration files, roles or shared data.
 For this run Node used the host checkout. A local relay forwarded the
 launcher's runuser arguments to the disposable PostgreSQL 18 container.
 The container ran its own pg_dump and psql on its local socket.
+
+## A.U · Validate the timing count (L2, $22 cap)
+
+The history helper imports emptyDb in a checked test. Type the existing
+test database module at its source. Validate the optional benchmark count
+before ensureTemplate and round timings after sorting. Use a missing
+configuration file for the invalid CLI path. Run the local launcher
+cases bound to testdb.mjs and the count cases. No cluster access here.

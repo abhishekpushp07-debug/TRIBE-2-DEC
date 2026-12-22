@@ -29,3 +29,6 @@
 - [x] T027 [head] Specify R14 in `db/test/rehearsal.test.mjs`, `evidence/redlogs/P003-A.D.r2.log` and `evidence/redlogs/P003-A.D.r2.json`.
 - [x] T028 [head] Compare seeded data in `db/rehearse.mjs` and save the scoped run in `evidence/P003/rehearsal.txt`.
 - [x] T029 [head] Register `specs/P003/defects/rehearsal.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Record `evidence/P003.mut-rehearsal/mutations.json`.
+- [x] T030 [head] Pin R15 in `scripts/test/p003-bench.test.mjs` and `scripts/test/test-names.json`. Save `evidence/redlogs/P003-A.U.r2.json` and `evidence/redlogs/P003-A.U.r2.log`.
+- [x] T031 [head] Add the count validation and test harness types to `db/testdb.mjs`. Record the cases in `evidence/P003/bench-count.txt`.
+- [x] T032 [head] Register `specs/P003/defects/bench-count.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Save `evidence/P003.mut-bench-count/mutations.json`. Exercise `specs/P003/defects/local.json` and refresh `evidence/P003.mut-local/mutations.json`.

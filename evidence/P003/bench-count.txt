@@ -1,0 +1,13 @@
+$ node scripts/suite.mjs --dir .lint/bench-only --no-build --write-names
+✔ disposable benchmark defaults to twenty and allows exact counts (1.245929ms)
+✔ disposable benchmark rejects invalid counts before database setup (979.97509ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1119.283017
+{"suite_ok":true,"tests":2,"pass":2,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}
+exit 0

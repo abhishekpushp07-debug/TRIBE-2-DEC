@@ -409,6 +409,10 @@
   "R9 record: no hook, replaced object or fsmonitor command of the repository changes what runs",
   "R9 the caller's GIT_ variables reach no git call: another repository's GIT_DIR changes no verdict, and GIT_INDEX_FILE no index"
  ],
+ "scripts/test/p003-bench.test.mjs": [
+  "disposable benchmark defaults to twenty and allows exact counts",
+  "disposable benchmark rejects invalid counts before database setup"
+ ],
  "scripts/test/p003-local.test.mjs": [
   "disposable databases resolve the shared configuration and both overrides",
   "local tools forward overrides and arguments without splitting them",

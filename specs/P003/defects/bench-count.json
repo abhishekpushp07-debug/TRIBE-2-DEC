@@ -1,0 +1,61 @@
+{
+ "id": "P003.mut-bench-count",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "scripts/test/p003-bench.test.mjs"
+ ],
+ "timeout_s": 15,
+ "defects": [
+  {
+   "id": "default",
+   "file": "db/testdb.mjs",
+   "find": "benchmarkRuns(value = \"20\")",
+   "replace": "benchmarkRuns(value = \"19\")",
+   "covers": "R15 Q-1204 default"
+  },
+  {
+   "id": "zero",
+   "file": "db/testdb.mjs",
+   "find": "n > 0",
+   "replace": "n >= 0",
+   "covers": "R15 zero count"
+  },
+  {
+   "id": "one",
+   "file": "db/testdb.mjs",
+   "find": "n > 0",
+   "replace": "n > 1",
+   "covers": "R15 one timing"
+  },
+  {
+   "id": "digits",
+   "file": "db/testdb.mjs",
+   "find": "/^[0-9]+$/u.test(value)",
+   "replace": "true",
+   "covers": "R15 only decimal digits"
+  },
+  {
+   "id": "precision",
+   "file": "db/testdb.mjs",
+   "find": "Number.isSafeInteger(n)",
+   "replace": "Number.isInteger(n)",
+   "covers": "R15 no unsafe counts"
+  },
+  {
+   "id": "input",
+   "file": "db/testdb.mjs",
+   "find": "benchmarkRuns(process.argv[3])",
+   "replace": "benchmarkRuns()",
+   "covers": "R15 check user input before touching a template"
+  },
+  {
+   "id": "failure",
+   "file": "db/testdb.mjs",
+   "find": "process.exitCode = 2",
+   "replace": "process.exitCode = 1",
+   "covers": "R15 fixed usage code"
+  }
+ ]
+}
