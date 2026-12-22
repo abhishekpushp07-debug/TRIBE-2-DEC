@@ -132,3 +132,21 @@ test("imports are joined by name, a start file keeps what both add, and a change
   assert.equal(now("src/x.ts"), code(both, ""));
   assert.equal(now(START), code(both, "startTwo();\nstartOne();\n"));
 });
+
+test("the protected tables of the database lint are joined by name, each once, whatever lines hold them", () => {
+  git("merge", "--abort");
+  const LINT = "db/lint.mjs";
+  /** @param {string} rows @param {string} rule */
+  const lint = (rows, rule) =>
+    `const REQUIRED = Object.freeze([\n${rows}]);\n${rule}const Z = Object.freeze([\n]);\n`;
+  git("switch", "-qC", "base4", "ours~1");
+  save({ [LINT]: lint('  "app.a", "app.c",\n  "app.gone",\n', "") }, "0");
+  git("switch", "-qC", "one");
+  save({ [LINT]: lint('  "app.a", "app.b", "app.c",\n', "const one = 1;\n") }, "1");
+  git("switch", "-qC", "two", "base4");
+  save({ [LINT]: lint('  "app.a", "app.c", "app.d",\n  "app.gone",\n', "const two = 2;\n") }, "2");
+  spawnSync("git", ["merge", "-q", "one"], { cwd: home, env });
+  assert.equal(spawnSync("python3", [MEET], { cwd: home, env }).status, 0);
+  const rows = '  "app.a", "app.b", "app.c", "app.d",\n';
+  assert.equal(now(LINT), lint(rows, "const two = 2;\nconst one = 1;\n"));
+});

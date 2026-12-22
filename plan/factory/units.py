@@ -2,7 +2,7 @@
 
 args MACHINE [SEAT ...] what plan/factory/lane.txt takes as its arguments, as JSON: all seats or these
 seats MACHINE           the names of its seats, one in a line (e1a)
-pockets SEAT            the pocket ids of one seat that are still open
+pockets SEAT ...        the pocket ids of these seats that are still open
 brief SEAT              what the builder of this seat must know besides the contract
 check                   every open pocket has exactly one seat; exit 1 with the faults
 """
@@ -105,10 +105,12 @@ def main(args: list[str]) -> int:
             print(json.dumps({"machine": machine, "root": str(HERE.parents[2]), "seats": work}))
         case ["seats", machine]:
             print(*(called(s) for s in seats if s["machine"] == machine), sep="\n")
-        case [("pockets" | "brief") as what, name]:
+        case ["pockets", *names]:
+            print(*(id for seat in seats if called(seat) in names for id in pockets(seat)))
+        case ["brief", name]:
             for number, seat in enumerate(seats):
-                if called(seat) == name.lower():
-                    print(brief(number, seat) if what == "brief" else " ".join(pockets(seat)))
+                if called(seat) == name:
+                    print(brief(number, seat))
         case ["check"]:
             found = faults(seats)
             print(*(found or [f"units: ok, {len(seats)} seats"]), sep="\n")
