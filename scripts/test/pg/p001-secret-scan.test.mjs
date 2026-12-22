@@ -19,6 +19,7 @@ function scan(withEnv) {
     mkdirSync(join(d, "scripts"));
     copyFileSync(join(root, "scripts/secret-scan.sh"), join(d, "scripts/secret-scan.sh"));
     assert.equal(spawnSync("git", ["init", "-q", d]).status, 0);
+    writeFileSync(join(d, ".gitignore"), "/.pgdata-app.env\n");
     if (withEnv) writeFileSync(join(d, ".pgdata-app.env"), `PG_MIGRATOR_URL=postgresql://owner_migrator:${pw}@127.0.0.1:5432/tribe_dev\n`, { mode: 0o600 });
     writeFileSync(join(d, "leak.txt"), `copied by mistake: ${pw}\n`);
     const r = spawnSync("bash", [join(d, "scripts/secret-scan.sh")], { cwd: d, encoding: "utf8", env: { PATH: "/usr/bin:/bin" } });
