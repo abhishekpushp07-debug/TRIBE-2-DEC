@@ -14,6 +14,9 @@ claims=plan/depth/proofs/$unit.csv
 client=packages/contracts/src/client.gen.ts
 phone_client=mobile/src/api/client.gen.ts
 generated=(packages/contracts/openapi.json packages/contracts/src "$phone_client")
+app=apps/android/app/src/main
+generated+=("$app/res/values/problems.xml" "$app/res/values-hi/problems.xml")
+generated+=("$app/kotlin/dev/tribe/app/shell/ProblemText.kt")
 packages=(packages/validators packages/policy packages/store packages/fixtures)
 packages+=(apps/api apps/worker packages/contracts)
 gradle=(./gradlew --offline --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g)

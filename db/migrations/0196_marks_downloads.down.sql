@@ -1,0 +1,12 @@
+drop function app.free_phone(uuid), app.download_phones(), app.find_play(uuid, text), app.mark_play(uuid, uuid, text[]);
+drop policy blocks_program on app.pass_blocks;
+drop policy lines_program on app.edge_blocks;
+drop policy passes_program on app.passes;
+alter table app.passes drop column download;
+alter table app.data_map no force row level security;
+alter table app.erase_tasks no force row level security;
+delete from app.erase_tasks where relation = 'play_marks';
+delete from app.data_map where relation = 'play_marks';
+alter table app.erase_tasks force row level security;
+alter table app.data_map force row level security;
+drop table app.play_marks;

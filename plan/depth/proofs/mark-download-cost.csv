@@ -1,0 +1,14 @@
+id,file,test,open
+VD-320.01,apps/api/test/drama-mark.test.mjs,"VD-320.01 a thousand plays carry a thousand codes of six clear signs, and each leads staff back to its play",
+VD-320.01,apps/api/test/drama-mark.test.mjs,"VD-320.01 one phone keeps its code for the day, another phone and another day have their own, and a kept code is never given again",
+VD-320.01,apps/api/test/drama-mark.test.mjs,VD-320.01 a play that opens nothing locked has no code and leaves no row,
+VD-320.03,apps/api/test/drama-mark.test.mjs,"VD-320.03 a viewer, a creator, nobody and staff without the case turn no code into a play; each staff try is written down",
+VD-320.03,apps/api/test/drama-mark.test.mjs,"VD-320.03 with the case in hand: the time, the drama and the account id, no number, and one line in the log",
+VD-320.04,apps/worker/test/edge-marks.test.mjs,VD-320.04 with the clock 181 days on no code and nothing it points to is left; until then all of it is,
+VD-320.04,apps/worker/test/edge-marks.test.mjs,"VD-320.04 an account that is erased leaves its plays without a person the same day, and their number stays",
+VD-321.03,apps/api/test/drama-downloads.test.mjs,"VD-321.03 a grant with 3 days, 7 days or no end gives a download 3, 7 and 7 days, said before a byte is loaded; an ended one gives 403",the end date on the phone's own sheet before the start: needs VD-819.02 and VD-819.09
+VD-321.06,apps/api/test/drama-downloads.test.mjs,"VD-321.06 a locked drama of 40 episodes with captions: one call, every file from the edge, and 403 for a stranger",
+VD-321.08,apps/api/test/drama-downloads.test.mjs,"VD-321.08 the fourth phone gets 409 with the three names; one tap frees the first, and the fourth loads at once",the freed phone deletes its copies when it hears the 409: needs VD-819.10
+VD-321.08,apps/api/test/drama-downloads.test.mjs,"VD-321.08 every download of a freed phone is over at the edge or after 7 days, and what it watches goes on",
+VD-321.08,apps/api/test/drama-downloads.test.mjs,VD-321.08 ten phones that ask at the same moment: three get a place,
+VD-321.08,apps/api/test/drama-downloads.test.mjs,VD-321.08 a phone that signs out or whose 7 days are over leaves its place; nobody frees the phone of another person,

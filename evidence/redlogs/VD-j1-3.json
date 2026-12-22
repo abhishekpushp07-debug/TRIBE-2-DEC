@@ -1,0 +1,30 @@
+{
+ "pocket": "VD-j1-3",
+ "recorded_at": "2026-12-22T17:04:39.831Z",
+ "head": "2947824d2d7133b62d4c5b43d500ae38c405e394",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/src/drama/playback/pass.ts",
+  " M apps/api/test/drama-back.test.mjs",
+  " M apps/api/test/drama-cuts.test.mjs",
+  " M apps/api/test/drama-pass.test.mjs",
+  " M apps/api/test/uploads-start.test.mjs",
+  " M apps/worker/test/drama-block.test.mjs",
+  " M packages/fixtures/src/drama.ts"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/uploads-start.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0065_tree_rules.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0065_tree_rules.down.sql",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "VD-j1-3.log"
+}

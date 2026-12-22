@@ -1,9 +1,10 @@
 // Free and locked play addresses (VD-301 to VD-312).
 import type { Controllers, Operation } from "../shared";
+import { findPlay, MarkController } from "./mark";
 import { NextController } from "./next";
 import { PassController } from "./pass";
 
-export const CONTROLLERS: Controllers = [PassController, NextController];
+export const CONTROLLERS: Controllers = [PassController, NextController, MarkController];
 
 type Schema = Record<string, unknown>;
 export const problem = (description: string): Schema => ({
@@ -42,6 +43,10 @@ const PASSES = object({
   renew_after: orNull(time),
   next: orNull(whole),
   renew: orNull(text),
+  mark: {
+    ...orNull(text),
+    description: "The small code to show over a locked episode; null when none is open",
+  },
 });
 const PLAY = object({
   base: text,
@@ -68,6 +73,7 @@ const CARD = {
 const RENEW = { type: "object", required: ["renew"], properties: { renew: text } };
 
 export const OPERATIONS: readonly Operation[] = [
+  findPlay,
   {
     method: "post",
     path: "/api/v1/dramas/{id}/pass",
@@ -78,15 +84,26 @@ export const OPERATIONS: readonly Operation[] = [
       ticketHeader,
       { name: "id", in: "path", required: true, schema: text },
       { name: "download", in: "query", required: false, schema: { type: "string", enum: ["1"] } },
+      {
+        name: "instead",
+        in: "query",
+        required: false,
+        schema: text,
+        description: "With download: the id of a phone that gives up its downloads for this one",
+      },
       { name: "from", in: "query", required: false, schema: whole },
     ],
     responses: {
       "200": answer("The passes", PASSES),
+      "400": problem("VALIDATION_FAILED"),
       "401": problem("NOT_AUTHENTICATED, SESSION_EXPIRED or TICKET_INVALID"),
       "403": problem(
         "EPISODE_LOCKED, AGE_CHECK_REQUIRED, or FORBIDDEN for a viewer who was cut off",
       ),
       "404": problem("NOT_FOUND"),
+      "409": problem(
+        "DOWNLOAD_PHONES: three phones hold downloads; the member phones names each with id and device",
+      ),
       "429": problem("RATE_LIMITED"),
       "503": problem("PLAYBACK_UNAVAILABLE"),
     },
