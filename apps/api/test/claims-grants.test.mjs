@@ -1,6 +1,7 @@
 // VD-709.14: people who hold access to a claimed drama keep it, read an honest line meanwhile, and play again on its return.
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
+import { GONE_REASONS } from "@tribe/policy";
 import { claim, decide, giveBack } from "../../../db/test/claims-kit.ts";
 import { edgeEnv, FILES, openDouble, store } from "../../../db/test/edge-lab.ts";
 import { served } from "../../../db/test/safety-api.ts";
@@ -55,6 +56,7 @@ async function allPlay({ d, people }) {
 async function honest(drama, holder) {
   const { status, body } = await pass(drama, holder);
   assert.deepEqual([status, body.code, body.reason], [410, "GONE", "legal"]);
+  assert.match(GONE_REASONS.legal.hi, /कानूनी/u, "the line every screen shows for this reason");
   assert.doesNotMatch(JSON.stringify(body), /127\.0\.0\.1|passes|base|token/u);
 }
 

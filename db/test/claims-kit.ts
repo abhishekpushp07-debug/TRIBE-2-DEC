@@ -90,6 +90,20 @@ export async function order(db: Lab, staff: string, more: object): Promise<Row> 
   assert.ok(entered);
   return entered;
 }
+/** Gives a drama's channel its handle: without one it has no public page. */
+export const named = (db: Lab, { channel }: Drama): Promise<Row[]> =>
+  db.admin("insert into app.handles (handle, channel_id) values ($1, $2)", [
+    `c${channel.replaceAll("-", "").slice(-20)}`,
+    channel,
+  ]);
+/** Asks until the answer is there: a public page may stand in a process for a few seconds after a change (VD-104). */
+export async function until(right: () => Promise<boolean>): Promise<void> {
+  const last = Date.now() + 15_000;
+  while (!(await right())) {
+    assert.ok(Date.now() < last, `not within 15 seconds: ${String(right)}`);
+    await new Promise((ok) => setTimeout(ok, 200));
+  }
+}
 /** What was written to one side about a claim, oldest first. A guest is nobody. */
 export const told = async (db: Lab, receipt: string, who: string | null): Promise<string[]> => {
   const sql = `select n.kind from app.notices n join app.claim_targets t on t.id = n.claim_target_id
