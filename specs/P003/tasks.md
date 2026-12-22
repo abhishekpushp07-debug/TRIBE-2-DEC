@@ -35,3 +35,6 @@
 - [x] T033 [head] Exercise R16 and R17 in `db/test/history.test.mjs` against an inert predecessor. Record `evidence/redlogs/P003-A.O.r2.log` and `evidence/redlogs/P003-A.O.r2.json`.
 - [x] T034 [head] Implement `db/migrations/0009_history.sql` and `db/migrations/0009_history.down.sql`. Record the checks in `evidence/P003/history-helper.txt`.
 - [x] T035 [head] Register `specs/P003/defects/history-helper.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Record `evidence/P003.mut-history-helper/mutations.json`.
+- [x] T036 [head] Check R18 and R19 first in `db/test/roles.test.mjs`. Save `evidence/redlogs/P003-A.B.r1.log` and `evidence/redlogs/P003-A.B.r1.json`. Record the migration ownership requirement in `evidence/redlogs/P003-A.B.r2.log` and `evidence/redlogs/P003-A.B.r2.json`.
+- [x] T037 [head] Install limited roles with `db/provision/roles.sql` and record the PostgreSQL 18 checks in `evidence/P003/roles.txt`.
+- [x] T038 [head] Add `specs/P003/defects/roles.json` to `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Capture `evidence/P003.mut-roles/mutations.json`.

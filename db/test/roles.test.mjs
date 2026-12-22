@@ -1,0 +1,135 @@
+// P003-A.B. Each cluster has a private Unix socket. No project database or password file.
+import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import { appendFile, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { promisify } from "node:util";
+import pg from "pg";
+
+const run = promisify(execFile);
+const bin = process.env.PGBIN ?? "/usr/lib/postgresql/18/bin";
+const db = join(import.meta.dirname, "..");
+const denied = { code: "42501" };
+const reserved = ["app_guest", "app_staff", "app_worker", "auth_admin", "epoch_admin"];
+const logins = ["app_user", "owner_migrator"];
+const expected = [...logins, ...reserved].sort();
+
+/** @param {string} home */
+async function startPrivateServer(home) {
+  await run(join(bin, "initdb"), [
+    "-D",
+    home,
+    "-U",
+    "postgres",
+    "--locale=C",
+    "-E",
+    "UTF8",
+    "--auth-local=trust",
+    "--auth-host=reject",
+    "--no-sync",
+  ]);
+  await appendFile(
+    join(home, "postgresql.conf"),
+    "\nlisten_addresses = ''\nunix_socket_directories = '.'\n",
+  );
+  await run(join(bin, "pg_ctl"), ["-D", home, "-l", join(home, "startup.log"), "-w", "start"]);
+}
+
+/** @param {import("node:test").TestContext} t */
+async function cluster(t) {
+  const home = await mkdtemp(join(tmpdir(), "roles-"));
+  const ctl = join(bin, "pg_ctl");
+  /** @type {Set<pg.Client>} */
+  const clients = new Set();
+  let started = false;
+  t.after(async () => {
+    await Promise.all(Array.from(clients, (c) => c.end()));
+    if (started) await run(ctl, ["-D", home, "-w", "stop", "-m", "fast"]);
+    await rm(home, { recursive: true, force: true });
+  });
+  await startPrivateServer(home);
+  started = true;
+  /** @param {string} user */
+  async function connect(user) {
+    const c = new pg.Client({
+      host: home,
+      port: 5432,
+      database: "postgres",
+      user,
+      ssl: false,
+    });
+    await c.connect();
+    clients.add(c);
+    return c;
+  }
+  const admin = await connect("postgres");
+  const entries = await readdir(db);
+  const install = entries.includes("provision")
+    ? await readFile(join(db, "provision/roles.sql"), "utf8")
+    : "select 1";
+  return { admin, connect, install };
+}
+
+const roles = `
+  select rolname, rolcanlogin, rolsuper or rolbypassrls or rolreplication or
+         rolcreatedb or rolcreaterole or rolinherit or rolpassword is not null as extra
+  from pg_authid where rolname !~ '^pg_' and rolname <> 'postgres' order by 1`;
+
+/** @param {pg.Client} admin */
+async function checkMemberships(admin) {
+  const memberships = await admin.query(
+    `
+    select pg_get_userbyid(member) as grantee, pg_get_userbyid(roleid) as target,
+           admin_option, inherit_option, set_option
+    from pg_auth_members where pg_get_userbyid(member) = any($1) order by 1,2`,
+    [expected],
+  );
+  assert.deepEqual(
+    memberships.rows,
+    ["auth_admin", "epoch_admin"].map((target) => ({
+      grantee: "owner_migrator",
+      target,
+      admin_option: false,
+      inherit_option: target === "auth_admin",
+      set_option: true,
+    })),
+  );
+}
+
+test("B fresh cluster limits login, membership and DDL to each role", async (t) => {
+  const { admin, connect, install } = await cluster(t);
+  await admin.query(install);
+  assert.deepEqual(
+    (await admin.query(roles)).rows,
+    expected.map((rolname) => ({
+      rolname,
+      rolcanlogin: logins.includes(rolname),
+      extra: false,
+    })),
+  );
+  await checkMemberships(admin);
+  await admin.query("alter database postgres owner to owner_migrator");
+  const migrator = await connect("owner_migrator");
+  await migrator.query("create table public.test_owner (entry int)");
+  const api = await connect("app_user");
+  await assert.rejects(api.query("create table public.invalid (entry int)"), denied);
+  await assert.rejects(api.query("set role owner_migrator"), denied);
+  await assert.rejects(api.query("set role auth_admin"), denied);
+  await assert.rejects(api.query("set role epoch_admin"), denied);
+  assert.deepEqual(
+    (await api.query("select tableowner from pg_tables where tablename='test_owner'")).rows,
+    [{ tableowner: "owner_migrator" }],
+  );
+});
+
+test("B a reserved name collision rolls back the entire installation", async (t) => {
+  const { admin, install } = await cluster(t);
+  await admin.query("create role app_staff login noinherit");
+  await assert.rejects(admin.query(install), { code: "42710" });
+  await admin.query("rollback");
+  assert.deepEqual((await admin.query(roles)).rows, [
+    { rolname: "app_staff", rolcanlogin: true, extra: false },
+  ]);
+});

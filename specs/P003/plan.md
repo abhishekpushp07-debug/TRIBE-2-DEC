@@ -101,3 +101,24 @@ migration can restore its identity without embedding its source. The
 new function acts as the migration owner only when called by that
 owner. Verify a second up and the production chain separately. Leave
 the shared template, existing migrations, roles and policies unchanged.
+
+## A.B · Fresh role installation (L1, $38 cap)
+
+Apply D-181, D-182, D-190, D-234 and the fresh-install part of C-068.
+Use only the role requirements and tests. Do not inspect the first
+bootstrap. Load the proposed SQL in a private PostgreSQL 18 process
+with no TCP listener and a new data directory per case. Read PGBIN
+only for the binary directory. Never load credentials. Check with the
+actual API and DDL logins. Prove that a late name collision leaves
+the original role untouched. Check compatibility separately on an
+empty database with numbered migrations including 0008 and 0009.
+Do not replace the shared bootstrap or retire the old worker tests
+until the worker and inherited test assumptions have been removed.
+
+The D-235 decision on p002-health records both compatibility findings.
+A migrator with SET alone cannot alter an existing account function.
+Inherit only auth_admin through the explicit membership option. Keep
+SET for epoch_admin for the numbered chain. Port the worker URL check
+in spine.test.mjs and the worker outbox read in accounts.test.mjs with
+D-181 before changing the dev setup. Provider provisioning and secret
+issuance remain separate under D-190.

@@ -197,3 +197,25 @@ In db/test/history.test.mjs
 - R16 — O protection removes PUBLIC and app column rights on the exact table
 - R17 — O upgrade protects both histories and limits the invoker routine
 - R17 — O rollback restores the previous routine without reopening writes
+
+## A.B · Provision roles on a fresh installation (C-063, C-068)
+
+- R18. Only app_user signs in for requests. A separate owner_migrator
+  login runs migrations. Both start without a password. No new role
+  may bypass policies, be superuser, replicate, create databases or
+  roles, or inherit privileges by default. Keep auth_admin as a non-login owner
+  and reserve epoch_admin, app_worker, app_guest and app_staff as
+  non-login roles for the historical migration chain. Never install a
+  test provisioner. Only the migrator may explicitly assume the two
+  administrative roles. The migrator must inherit auth_admin rights
+  for existing function DDL. It may not inherit epoch_admin rights.
+  Neither membership allows delegation.
+- R19. Reject a name collision atomically. Existing roles keep their
+  attributes. On a new database the API cannot perform schema DDL,
+  own tables or assume migration or administrator roles. Migrations
+  can create tables. No commands are run against existing clusters.
+
+In db/test/roles.test.mjs
+
+- R18, R19 — B fresh cluster limits login, membership and DDL to each role
+- R19 — B a reserved name collision rolls back the entire installation

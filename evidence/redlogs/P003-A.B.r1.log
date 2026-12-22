@@ -1,0 +1,83 @@
+✖ B fresh cluster limits login, membership and DDL to each role (1272.496389ms)
+✖ B a reserved name collision rolls back the entire installation (1506.729959ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2926.665333
+
+✖ failing tests:
+
+test at db/test/roles.test.mjs:80:1
+✖ B fresh cluster limits login, membership and DDL to each role (1272.496389ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   {
+  -     extra: false,
+  -     rolcanlogin: false,
+  -     rolname: 'app_guest'
+  -   },
+  -   {
+  -     extra: false,
+  -     rolcanlogin: false,
+  -     rolname: 'app_staff'
+  -   },
+  -   {
+  -     extra: false,
+  -     rolcanlogin: true,
+  -     rolname: 'app_user'
+  -   },
+  -   {
+  -     extra: false,
+  -     rolcanlogin: false,
+  -     rolname: 'app_worker'
+  -   },
+  -   {
+  -     extra: false,
+  -     rolcanlogin: false,
+  -     rolname: 'auth_admin'
+  -   },
+  -   {
+  -     extra: false,
+  -     rolcanlogin: false,
+  -     rolname: 'epoch_admin'
+  -   },
+  -   {
+  -     extra: false,
+  -     rolcanlogin: true,
+  -     rolname: 'owner_migrator'
+  -   }
+  - ]
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/roles.test.mjs:83:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ { rolname: 'app_guest', rolcanlogin: false, extra: false }, { rolname: 'app_staff', rolcanlogin: false, extra: false }, { rolname: 'app_user', rolcanlogin: true, extra: false }, { rolname: 'app_worker', rolcanlogin: false, extra: false }, { rolname: 'auth_admin', rolcanlogin: false, extra: false }, { rolname: 'epoch_admin', rolcanlogin: false, extra: false }, { rolname: 'owner_migrator', rolcanlogin: true, extra: false } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/roles.test.mjs:129:1
+✖ B a reserved name collision rolls back the entire installation (1506.729959ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/db/test/roles.test.mjs:132:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { code: '42710' },
+    operator: 'rejects',
+    diff: 'simple'
+  }

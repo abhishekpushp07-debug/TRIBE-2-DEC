@@ -161,6 +161,7 @@ specs/P003/defects/constraints.json
 specs/P003/defects/inventory.json
 specs/P003/defects/history.json
 specs/P003/defects/history-helper.json
+specs/P003/defects/roles.json
 specs/P003/defects/rehearsal.json
 
 # Crucial evidence: red logs, mutation runs and test records
