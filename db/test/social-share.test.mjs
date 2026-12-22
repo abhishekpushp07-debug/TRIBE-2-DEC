@@ -75,7 +75,7 @@ test("one person who shares a drama twenty times does not use up the places of h
   assert.equal(await shown(drama.id), 2);
 });
 
-test("a link leads to its drama and never says who shared it, and after two days we do not know either", async () => {
+test("a link leads to its drama and never says who shared it, and after three days we do not know either", async () => {
   const [me, drama] = [await w.person(), await w.drama(creator)];
   const [episode = ""] = drama.episodes;
   const [one, two] = [link(), link()];
@@ -87,9 +87,17 @@ test("a link leads to its drama and never says who shared it, and after two days
   assert.deepEqual(deep.body, { drama_id: drama.id, episode_id: episode });
   assert.equal((await w.call(`GET /api/v1/public/links/${link()}`)).status, 404);
   await assert.rejects(w.as(me, "select 1 from app.shares"), { code: "42501" });
+  const known = "select count(viewer_id) n from app.shares where link in ($1, $2)";
   await w.admin.query("update app.shares set day = day - 2");
   await sweep.sweepSocial(w.work);
-  assert.equal(await w.count("select count(viewer_id) n from app.shares"), 0);
+  assert.equal(
+    await w.count(known, [one, two]),
+    2,
+    "the ranking still counts that day anew (feed/inputs.ts)",
+  );
+  await w.admin.query("update app.shares set day = day - 1");
+  await sweep.sweepSocial(w.work);
+  assert.equal(await w.count(known, [one, two]), 0);
   assert.equal((await w.call(`GET /api/v1/public/links/${one}`)).status, 200, "the link lives on");
   await w.admin.query("update app.dramas set held = true where id = $1", [drama.id]);
   assert.equal((await w.call(`GET /api/v1/public/links/${one}`)).status, 404);

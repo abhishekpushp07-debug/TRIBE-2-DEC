@@ -1,8 +1,10 @@
 // VD-108, VD-118 to VD-120 (plan 07): what everyone sees. Each page is one statement as app_user with no actor, so row
 // security shows it only what a guest may see, and each member is named here: a new column never becomes public by itself.
+import { awayOf } from "@tribe/validators";
 import { db } from "../../db";
 import { Gone, Page } from "../edge";
 import { type Play, coverPlay, freePlay } from "../playback/play";
+import { type Counts, WALL, wall } from "../wall";
 
 const DRAMAS = 30;
 const CARDS = 50;
@@ -33,7 +35,7 @@ export const AWAY_CODE = `select x.drama_id as about, x.reason
   from app.share_codes s join app.departures x on x.id in (s.drama_id, s.episode_id)
   where s.code = $1 order by x.id = s.drama_id desc limit 1`;
 /** Why something is not on show, "unknown" for what never went out. It ends when anything goes out, for it might be this. */
-export async function departed(statement: string, value: string): Promise<Gone> {
+async function departed(statement: string, value: string): Promise<Gone> {
   const { rows } = await db().query<Pick<Gone, "reason" | "about"> & { until: Nullable<Date> }>(
     `select coalesce(x.reason, 'unknown') as reason, array_remove(array[x.about], null) as about, app.next_release() as until
      from (values (1)) one left join (${statement}) x on true`,
@@ -117,8 +119,8 @@ interface EpisodeCard {
   poster: Nullable<string>;
   package: Nullable<string>;
 }
-/** The released episodes of drama d after number $2, one more than a page. */
-const EPISODE_CARDS = `(select coalesce(json_agg(card), '[]') from (
+/** The released episodes of drama d after number $2. */
+const episodeCards = (limit: number) => `(select coalesce(json_agg(card), '[]') from (
   select e.id, e.number, e.season, e.title, m.duration_ms, free, s.code as share,
     case when free then e.synopsis end as synopsis, case when free then m.manifest ->> 'card' end as poster, case when free then m.package end as package
   from app.episodes e
@@ -126,7 +128,9 @@ const EPISODE_CARDS = `(select coalesce(json_agg(card), '[]') from (
   left join app.media_assets m on m.id = e.media_id and m.state = 'ready'
   left join app.share_codes s on s.drama_id = e.drama_id and s.episode_id = e.id
   where e.drama_id = d.id and e.number > $2 and e.state = 'published' and not e.held
-  order by e.number limit ${CARDS + 1}) card)`;
+  order by e.number limit ${limit}) card)`;
+/** One more than a page, to know whether another follows. */
+const EPISODE_CARDS = episodeCards(CARDS + 1);
 
 interface Cards {
   readonly id: string;
@@ -153,6 +157,8 @@ interface DramaPage extends Cards {
   free_episodes: number;
   runs: [number, number][];
   seasons: [number, number][];
+  away: number[];
+  wall: Counts;
 }
 const OUT = "e.drama_id = d.id and e.state = 'published' and not e.held";
 /** VD-409.03: every number that is out, as runs, and where each season begins: all a phone needs to know what comes next. */
@@ -160,17 +166,21 @@ const RUNS = `(select coalesce(json_agg(json_build_array(first, last) order by f
     select min(number) as first, max(number) as last from (
       select e.number, e.number - row_number() over (order by e.number) as run from app.episodes e where ${OUT}) n group by run) r)`;
 const SEASONS = `(select coalesce(json_agg(json_build_array(season, first) order by first), '[]') from (
-    select e.season, min(e.number) as first from app.episodes e where ${OUT} group by 1) s)`;
-/** `total` is the highest number that went out, so a missing number shows as a gap and a draft is never counted. */
+    select season, min(number) as first from went group by 1) s)`;
+/** Every number that ever went out, once: `total` is the highest of them, `away` those that are gone (0106). No draft is named. */
 export const DRAMA = `
+  with went as (
+    select number, season, true as is_out from app.episodes where drama_id = $1 and state = 'published' and not held
+    union all select number, season, false from app.gaps($1))
   select d.id, d.title, d.synopsis, d.language, d.genres, d.rating, d.descriptors, d.ai_made, d.free_episodes, d.completed,
     d.planned_episodes, d.published_at, d.rating = 'UA16' as age_step, app.next_release(d.id) as until,
-    (select n.id from app.dramas n where n.id = d.next_drama_id and n.state = 'published' and not n.held) as next_drama_id, ${CHANNEL_CARD} as channel, ${file("cover_id")} as cover, ${file("trailer_id")} as trailer,
+    (select n.id from app.dramas n where n.id = d.next_drama_id and n.state = 'published' and not n.held
+      and (d.rating = 'UA16' or n.rating <> 'UA16')) as next_drama_id, ${CHANNEL_CARD} as channel, ${file("cover_id")} as cover, ${file("trailer_id")} as trailer,
     (select s.code from app.share_codes s where s.drama_id = d.id and s.episode_id is null) as share,
-    counts.total, counts.released, ${RUNS} as runs, ${SEASONS} as seasons, ${EPISODE_CARDS} as episodes
+    counts.*, ${WALL} as wall, ${RUNS} as runs, ${SEASONS} as seasons, ${EPISODE_CARDS} as episodes
   from app.dramas d ${CHANNEL_OF_D}
-  cross join lateral (select coalesce(max(e.number), 0) as total, count(*)::int as released
-    from app.episodes e where e.drama_id = d.id and e.state = 'published' and not e.held) counts
+  cross join (select coalesce(max(number), 0) as total, count(*) filter (where is_out)::int as released,
+    coalesce(json_agg(number order by number) filter (where not is_out), '[]') as away from went) counts
   where d.id = $1 and ${VISIBLE}`;
 
 export async function dramaPage(id: string): Promise<Page> {
@@ -185,7 +195,14 @@ export async function dramaPage(id: string): Promise<Page> {
     trailer: trailer && { manifest: trailer.manifest, play },
   };
   return new Page(
-    { ...page, ...files, order, ...episodePage(page) },
+    {
+      ...page,
+      ...files,
+      order,
+      away: page.away.map(awayOf),
+      wall: wall(page.wall),
+      ...episodePage(page),
+    },
     { about: [id, page.channel.id], until },
   );
 }
@@ -201,14 +218,38 @@ export async function moreEpisodes(id: string, after: number): Promise<Page> {
   return new Page(episodePage(page), { about: [id, page.channel.id], until: page.until });
 }
 
+/** VD-312. The five after an episode; none when the drama is at its end. */
+const NEXT = `select d.id, d.rating, d.completed, c.id as channel, app.next_release(d.id) as until, ${WALL} as wall, ${episodeCards(5)} as episodes
+  from app.dramas d join app.channels c on c.id = d.channel_id and c.state = 'active'
+  where d.id = $1 and ${VISIBLE}`;
+interface NextPage extends Cards {
+  completed: boolean;
+  channel: string;
+  until: Nullable<Date>;
+  wall: Counts;
+}
+
+export async function nextEpisodes(id: string, after: number): Promise<Page> {
+  const found = await db().query<NextPage>(NEXT, [id, after]);
+  const page = found.rows[0];
+  if (!page) return departed(AWAY, id);
+  const { completed, rating, channel, until } = page;
+  const body = { completed, age_step: rating === "UA16", wall: wall(page.wall) };
+  return new Page(
+    { episodes: episodePage(page).episodes, ...body },
+    { about: [id, channel], until },
+  );
+}
+
 interface SharePage {
   drama_id: string;
   rating: string;
   channel: { id: string };
   cover: Nullable<File>;
+  wall: Counts;
 }
 export const SHARE = `
-  select d.id as drama_id, d.rating, d.title, ${CHANNEL_CARD} as channel, ${file("cover_id")} as cover,
+  select d.id as drama_id, d.rating, d.title, ${CHANNEL_CARD} as channel, ${file("cover_id")} as cover, ${WALL} as wall,
     case when e.id is not null then
       json_build_object('id', e.id, 'number', e.number, 'title', e.title, 'free', e.number <= d.free_episodes) end as episode
   from app.share_codes s
@@ -222,5 +263,6 @@ export async function sharePage(code: string): Promise<Page> {
   if (!row) return departed(AWAY_CODE, code);
   const { rating, ...page } = row;
   const about = [page.drama_id, page.channel.id];
-  return new Page({ ...page, cover: shown(page.drama_id, page.cover, rating) }, { about });
+  const cover = shown(page.drama_id, page.cover, rating);
+  return new Page({ ...page, cover, wall: wall(page.wall) }, { about });
 }

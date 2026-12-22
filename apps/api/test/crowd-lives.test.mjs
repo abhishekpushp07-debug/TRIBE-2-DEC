@@ -9,7 +9,7 @@ import * as edge from "../dist/src/drama/edge.js";
 
 /** @typedef {keyof typeof edge.RULES} Rule */
 /** @type {Rule[]} */
-const PAGES = ["channel", "drama", "episodes", "share", "feed", "search"];
+const PAGES = ["channel", "drama", "episodes", "share", "feed", "playlists", "search"];
 const EIGHT = Date.parse("2026-12-24T14:30:00Z"); // 20:00:00 in India
 
 /** The seconds that a Cache-Control header gives to one of its parts. @param {string} control @param {string} part */
@@ -132,6 +132,6 @@ test("VD-309.02 every row, a phone and the edge read ten times a second over a r
       if (now >= EIGHT && made < EIGHT) crossed += 1;
     }
   }
-  assert.deepEqual([reads, crossed], [10_500, 0]);
+  assert.deepEqual([reads, crossed], [1_500 * (PAGES.length + 1), 0]);
   assert.ok(near.reads < 500, `${near.reads} calls to the origin`);
 });

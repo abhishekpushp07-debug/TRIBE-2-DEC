@@ -15,6 +15,8 @@ export interface Case {
   call: string;
   body?: Json;
   replies: Reply[];
+  /** The session needs the network for its first token, and there is none. */
+  noToken?: boolean;
   chance?: number;
 }
 export interface Sent {
@@ -79,6 +81,10 @@ const givenOf = ({ inputs }: Operation, full: boolean) =>
 
 const sends = ({ body }: Operation, full: boolean) => body !== undefined && (full || body.required);
 
+/** The body of a case; nothing where its call takes none. */
+const bodyOf = (operation: Operation, one: Case): Pick<Case, "body"> =>
+  sends(operation, isFull(one)) && one.body !== undefined ? { body: one.body } : {};
+
 /** A Kotlin file with two calls of each operation: with everything, and only with what must be given. */
 export function everyCall(document: unknown): string {
   const operations = readContract(document);
@@ -125,7 +131,7 @@ export function webInput(operation: Operation, one: Case): Record<string, Json |
     const plain = input.place === "header" ? camel(input.name) : input.name;
     return [input.name === "Idempotency-Key" ? "retryKey" : plain, inputValue(input)];
   });
-  const sent = sends(operation, isFull(one)) ? { body: one.body } : {};
+  const sent = bodyOf(operation, one);
   return { ...Object.fromEntries(values), ...sent };
 }
 
@@ -147,7 +153,7 @@ export function expected(operation: Operation, one: Case): Sent {
   for (const { name, value } of named("path"))
     path = path.replace(`{${name}}`, encodeURIComponent(value));
   const query = named("query").map(({ name, value }) => `${name}=${encodeURIComponent(value)}`);
-  const body = sends(operation, isFull(one)) ? { body: one.body } : {};
+  const body = bodyOf(operation, one);
   return {
     method: operation.method,
     path: query.length === 0 ? path : `${path}?${query.join("&")}`,

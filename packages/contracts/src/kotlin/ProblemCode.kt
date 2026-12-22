@@ -39,8 +39,11 @@ enum class ProblemCode {
     DETAILS_MISSING,
     EPISODE_NUMBER_TAKEN,
     EPISODE_NUMBER_FROZEN,
+    EPISODES_FULL,
+    SEASON_BACKWARDS,
     FREE_EPISODES_FIRST,
     VIDEO_NOT_READY,
+    RELEASE_HELD,
     MOVE_REFUSED,
     REMOVED_BY_PLATFORM,
     GONE,
@@ -62,8 +65,10 @@ enum class ProblemCode {
     NAME_NEEDED,
     TEXT_REFUSED,
     LIST_LIMIT,
+    LIST_DAY_LIMIT,
     AGE_CHECK_REQUIRED,
     TICKET_INVALID,
+    NOTICE_UNAVAILABLE,
 
     /** Came after this app, or from something in front of the server. */
     UNKNOWN,

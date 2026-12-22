@@ -1,6 +1,7 @@
 // VD-208. What is this file? Either the facts every later step uses, or the one reason it cannot become an episode.
 import { open } from "node:fs/promises";
 import { caged, ToolFailed, type Limits } from "./cage.ts";
+import { listen, type Heard } from "./heard.ts";
 import { Refused } from "./jobs.ts";
 
 export interface Shape {
@@ -21,6 +22,7 @@ export interface Video extends Shape {
   transfer: "sdr" | "smpte2084" | "arib-std-b67";
   /** The colour matrix of the pictures; an untagged file follows its size, as players do. */
   matrix: "bt709" | "smpte170m" | "bt2020nc";
+  heard: Heard;
 }
 
 const LIMITS: Limits = { cpuS: 120, wallS: 180, memoryMb: 1024, fileMb: 1 };
@@ -192,15 +194,18 @@ export async function inspect(file: string, dir: string): Promise<Video> {
   const { picture, sound } = pick(all);
   const { width, height } = shapeOf(picture, 360);
   const video = all.indexOf(picture);
+  const audio = sound ? all.indexOf(sound) : null;
   const time = await timing(file, dir, [demuxer, video]);
+  const seconds = lengthOf(picture, time);
   return {
     demuxer,
     width,
     height,
     video,
-    audio: sound ? all.indexOf(sound) : null,
-    seconds: lengthOf(picture, time),
+    audio,
+    seconds,
     fps: deliveredRate(time.pictures / time.seconds),
     ...colours(picture, width),
+    heard: await listen(file, { demuxer, audio, seconds }, dir),
   };
 }

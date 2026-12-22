@@ -1,0 +1,9 @@
+<resources>
+    <string name="account_signin_title">साइन इन</string>
+    <string name="account_code_title">कोड डालें</string>
+    <string name="account_pin_title">आपका पिन</string>
+    <string name="account_birthdate_title">आपकी जन्म तारीख</string>
+    <string name="account_account_title">अकाउंट</string>
+    <string name="account_phones_title">साइन इन किए हुए फ़ोन</string>
+    <string name="account_signout_title">साइन आउट</string>
+</resources>

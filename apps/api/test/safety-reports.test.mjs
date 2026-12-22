@@ -159,10 +159,11 @@ test("wrong input is refused by name, a file is refused, and a draft looks like 
     got.map((r) => r.status),
     [400, 400, 400, 400, 400],
   );
-  await db.admin("update app.dramas set state = 'draft', published_at = null where id = $1", [
-    d.id,
-  ]);
-  assert.equal((await report(about(d.id))).status, 404);
+  const [draft] = await db.admin(
+    "insert into app.dramas (channel_id, owner_id, title, language) select channel_id, owner_id, 'D', 'hi' from app.dramas where id = $1 returning id",
+    [d.id],
+  );
+  assert.equal((await report(about(String(draft?.id)))).status, 404);
 });
 
 test("a flood from one account stops; 500 people behind one address do not", async () => {

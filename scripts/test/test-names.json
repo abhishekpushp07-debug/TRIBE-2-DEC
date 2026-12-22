@@ -436,10 +436,6 @@
  "scripts/test/p007-contract.test.mjs": [
   "D the A02 endpoints are in the contract with their operation ids, Idempotency-Key, bearer auth and exact refusal codes"
  ],
- "scripts/test/p007-issuer.test.mjs": [
-  "the issuer double refuses a production build",
-  "the preview serves the issuer double's discovery document and a working sign-in start"
- ],
  "scripts/test/pack.test.mjs": [
   "pack: a bad job exits 2",
   "pack: a detail item that is not a number exits 2",

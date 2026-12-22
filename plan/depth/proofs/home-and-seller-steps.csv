@@ -1,0 +1,21 @@
+id,file,test,open
+VD-601.01,apps/api/test/studio-home.test.mjs,44 dramas in 22 known states: each has its state and the first open item its creator can mend; a live one has none,
+VD-601.01,apps/api/test/studio-home.test.mjs,"nobody else opens a channel's home: no session, an ended one, a stranger; without a channel there is none",
+VD-601.01,apps/api/test/studio-home.test.mjs,a short drama that is marked complete asks for its own episodes and no more,
+VD-601.02,apps/api/test/studio-home.test.mjs,"a file with a person and no rating: the rating comes first; once it is set, the wait with its percent and the time left",
+VD-601.02,apps/api/test/studio-home.test.mjs,"a file in the works says its percent, a planned drama the time until it goes out",
+VD-601.02,apps/api/test/studio-home.test.mjs,"the creator rules that nobody accepted yet, and a pause after a strike",
+VD-601.05,,,web: the Studio pages with the frame of VD-601.03 and the fields of VD-601.04: 20 reasons mended one by one with the list open
+VD-601.06,apps/api/test/studio-card.test.mjs,"50 channels: views, watch time, new followers and unanswered comments of the last finished day equal the rows, 200 of 200","build: the pages of views and watch time (VD-610.06, VD-610.08) and of followers (VD-511) to stand beside; today the numbers equal their rows and the page of unanswered comments"
+VD-601.06,apps/api/test/studio-card.test.mjs,"before 2 in the morning in India the card names the day before yesterday, from then on yesterday",
+VD-601.07,apps/api/test/studio-card.test.mjs,"of 30 comments 12 are answered, 3 held, 2 deleted and 1 is the creator's own: the card says 12, and its page lists these 12",build: an answer by an editor counts too: needs the team of VD-623.01 in app.unanswered
+VD-601.08,apps/api/test/studio-home-big.test.mjs,"VD-601.08 the home of 100 dramas and 6,000 episodes reads the episodes once, never drama by drama",
+VD-601.08,apps/api/test/studio-home-big.test.mjs,"VD-601.08 2,000 calls of the home: one statement each, p95 under 300 ms",
+VD-601.08,benchmarks/drama/studio.csv,home of a big channel,
+VD-601.11,apps/api/test/studio-pool.test.mjs,"VD-601.11 20 Studio questions of 5 seconds hold the Studio's own 4 connections; 1,000 other calls go on, all answered","machine: 50 Studio calls a second for 10 minutes beside 33,300 watch rows a second, and the public p99 within 5% (driver of VD-904 on a calm machine)"
+VD-601.13,apps/api/test/studio-find.test.mjs,"VD-601.13 50 searches in Hindi, in Roman letters and by number: the right row comes first in 50, p95 under 300 ms",
+VD-601.13,apps/api/test/studio-find.test.mjs,"VD-601.13 a list is sorted by views, newest or most comments",
+VD-601.13,apps/api/test/studio-find.test.mjs,VD-601.13 a list is filtered by state,
+VD-601.13,apps/api/test/studio-find.test.mjs,"VD-601.13 another account finds none of it, in its own channel or by naming this one",
+VD-601.13,apps/api/test/studio-find.test.mjs,"VD-601.13 a new title is found at once in both scripts, the old one no more",
+VD-601.13,benchmarks/drama/studio.csv,find in a big channel,web: filter and sort stay after going back: needs the Studio pages with the frame of VD-601.03

@@ -87,6 +87,12 @@ test("VD-201 files of 0, 1 and 8 MiB + 1 bytes come back byte for byte; a missin
   await assert.rejects(store.get("p/drama/pack/2.m4s", to), api.StoreUnavailable);
 });
 
+test("VD-208 a long read ends when its caller stops it", async () => {
+  await plant("p/drama/stopped/1", "abc");
+  const stop = AbortSignal.abort();
+  await assert.rejects(store.get("p/drama/stopped/1", folder + "/never", stop));
+});
+
 test("VD-201 list and remove by prefix work past one page and touch nothing beside it", async () => {
   const names = Array.from({ length: 1001 }, (_, i) => `p/drama/many/${i}`);
   await plantAll(["p/drama/many-more/0", ...names]);
@@ -94,8 +100,14 @@ test("VD-201 list and remove by prefix work past one page and touch nothing besi
   await store.remove("p/drama/many");
   assert.deepEqual(await store.list("p/drama/many/"), []);
   assert.equal((await store.list("p/drama/many-more/")).length, 1);
+  await plantAll(["c/drama/cover/640.jpg"]);
+  await assert.doesNotReject(
+    store.remove("c/drama/cover/"),
+    "the pictures everybody may see go too",
+  );
+  assert.deepEqual(await store.list("c/"), []);
   const calls = door.calls.length;
-  for (const short of ["", "m/", "p/x", "p/x/", "x/y/z"]) {
+  for (const short of ["", "m/", "p/x", "p/x/", "c/x", "outside/a/b", "x/y/z"]) {
     await assert.rejects(store.remove(short), /one folder/u);
   }
   assert.equal(door.calls.length, calls, "refused before the store is called");
