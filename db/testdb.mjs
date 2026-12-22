@@ -5,14 +5,16 @@
 //   node db/testdb.mjs sweep         drop the leftover clones of this template (TESTDB_TEMPLATE), never another lane's
 import { createHash, randomBytes } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import pg from "pg";
 
 const ROOT = join(import.meta.dirname, "..");
-// All linked worktrees share one cluster (D-223). A worktree with its own migrations names its own template, so one tree
-// never replaces another's while its tests run.
-const TEMPLATE = /^tribe_template_[a-z0-9]{1,20}$/.test(process.env.TESTDB_TEMPLATE ?? "") ? String(process.env.TESTDB_TEMPLATE) : "tribe_template";
+// All linked worktrees share one cluster (D-223), so each has a template of its own, or one tree would replace another's while
+// its tests run: the name it gives, else one made of its path (VD-101.03). A main checkout has the plain name.
+const linked = statSync(join(ROOT, ".git"), { throwIfNoEntry: false })?.isFile() === true;
+const TEMPLATE = /^tribe_template_[a-z0-9]{1,20}$/.exec(process.env.TESTDB_TEMPLATE ?? "")?.[0]
+  ?? (linked ? `tribe_template_w${createHash("sha256").update(ROOT).digest("hex").slice(0, 12)}` : "tribe_template");
 const DISPOSABLE = /^t_[a-z0-9_]+$/;
 // D-223: pg-bootstrap.sh gives all linked worktrees one cluster, with its env file beside the data folder.
 const dataDir = () => process.env.PGDATA || join(dirname(execFileSync("git",

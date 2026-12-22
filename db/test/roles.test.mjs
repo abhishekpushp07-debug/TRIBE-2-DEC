@@ -1,7 +1,7 @@
 // P003-A.B. Each cluster has a private Unix socket. No project database or password file.
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { appendFile, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { appendFile, chmod, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -40,7 +40,7 @@ async function startPrivateServer(home) {
   ]);
   await appendFile(
     join(home, "postgresql.conf"),
-    "\nlisten_addresses = ''\nunix_socket_directories = '.'\n",
+    "\nport = 5432\nlisten_addresses = ''\nunix_socket_directories = '.'\n",
   );
   await server("pg_ctl", ["-D", home, "-l", join(home, "startup.log"), "-w", "start"]);
 }
@@ -169,6 +169,64 @@ test("B a managed database and a local one give every login the same time limits
     ).sort(),
   );
   assert.equal(managed.rowCount, 5);
+});
+
+const limits = `select name, setting from pg_settings where name in
+  ('statement_timeout', 'idle_in_transaction_session_timeout', 'lock_timeout') order by name`;
+
+/** What a login may wait for, and what the server says when it makes a table. @param {pg.Client} c */
+async function standing(c) {
+  const waits = (await c.query(limits)).rows;
+  const made = await c.query("create table public.mine (entry int)").then(
+    () => "made",
+    (/** @type {unknown} */ e) => (e instanceof pg.DatabaseError ? e.code : String(e)),
+  );
+  return { waits, made };
+}
+
+/** An empty cluster set up by scripts/pg-bootstrap.sh alone, with the passwords it wrote.
+ * @param {import("node:test").TestContext} t */
+async function bootstrapped(t) {
+  const home = await mkdtemp(join(tmpdir(), "bootstrap-"));
+  await chmod(home, 0o755);
+  const file = join(home, "app.env");
+  const port = String(20_000 + (process.pid % 10_000));
+  const env = { ...process.env, PGDATA: join(home, "data"), PGPORT: port, PGAPP_ENV: file };
+  const bootstrap = join(db, "../scripts/pg-bootstrap.sh");
+  /** @type {pg.Client[]} */
+  const clients = [];
+  t.after(async () => {
+    await Promise.all(clients.map((c) => c.end()));
+    await run("bash", [bootstrap, "stop"], { env });
+    await rm(home, { recursive: true, force: true });
+  });
+  await run("bash", [bootstrap], { env });
+  const text = await readFile(file, "utf8");
+  return (/** @type {string} */ user) => {
+    const url = text.split(/=|\n/u).find((word) => word.startsWith(`postgresql://${user}:`));
+    const c = new pg.Client({ connectionString: url });
+    clients.push(c);
+    return c.connect().then(() => c);
+  };
+}
+
+test("VD-101.04 two empty clusters, one per install: equal limits for three logins, and only the migrator makes a table", async (t) => {
+  const local = await bootstrapped(t);
+  const { admin, connect, install } = await cluster(t);
+  await admin.query(install);
+  await admin.query("alter database postgres owner to owner_migrator");
+  const seen = [];
+  for (const user of logins) {
+    const managed = await standing(await connect(user));
+    assert.deepEqual(await standing(await local(user)), managed, user);
+    seen.push([user, managed.made, ...managed.waits.map(({ setting }) => setting)]);
+  }
+  console.log(JSON.stringify({ evidence: "login, own table, idle, lock, statement (ms)", seen }));
+  assert.deepEqual(seen, [
+    ["app_user", "42501", "10000", "0", "900"],
+    ["app_worker", "42501", "30000", "0", "30000"],
+    ["owner_migrator", "made", "0", "5000", "0"],
+  ]);
 });
 
 test("B a reserved name collision rolls back the entire installation", async (t) => {
