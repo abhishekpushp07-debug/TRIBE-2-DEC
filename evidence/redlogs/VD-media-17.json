@@ -1,0 +1,32 @@
+{
+ "pocket": "VD-media-17",
+ "recorded_at": "2026-12-22T15:04:35.190Z",
+ "head": "84141fc269e6dcec70ce937002d4d0c09cae83aa",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/worker/test/media-judge.test.mjs",
+  " M apps/worker/test/media-unsafe.test.mjs",
+  "?? apps/worker/test/media-sample.test.mjs",
+  "?? apps/worker/test/media/leaves.ts"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec apps/worker/test/media-sample.test.mjs apps/worker/test/media-judge.test.mjs apps/worker/test/media-unsafe.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/media/frames.ts",
+   "at_base": null,
+   "at_record": "1ac2063bf9d9d78e1387700f3c3de2ae55beb563"
+  },
+  {
+   "path": "apps/worker/src/media/view.ts",
+   "at_base": null,
+   "at_record": "190ecc627bab0f792037eeb5e93f9379f7164a21"
+  },
+  {
+   "path": "apps/worker/src/media/judge.ts",
+   "at_base": null,
+   "at_record": "2251d5f772735ebb2725a31cd896efd6f7f995ce"
+  }
+ ],
+ "log": "VD-media-17.log"
+}

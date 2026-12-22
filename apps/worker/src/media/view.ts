@@ -1,8 +1,9 @@
-// VD-221 and VD-215. One look at the whole episode: the judge scores every picture, and the best ones become the covers
+// VD-221 and VD-215. One look at the whole episode and its seek preview: the judge scores every picture, and the best ones become the covers
 // we offer. Nothing is offered near a picture the judge doubted, and nothing at all when it did not see everything.
 import { EDGE, sampleFrames } from "./frames.ts";
 import type { Video } from "./inspect.ts";
 import { judging, type Judge, type Verdict } from "./judge.ts";
+import { sampleSheets } from "./sheets.ts";
 
 const CELL = 24;
 const SIDE = EDGE / CELL;
@@ -88,11 +89,12 @@ export async function view(
     signal,
     see: async (rgb) => {
       seen.push(measure(rgb));
-      onProgress?.(Math.min(1, seen.length / (2 * video.seconds + 1)));
+      onProgress?.(Math.min(1, seen.length / (3 * video.seconds + 1)));
       await bench.see(rgb);
     },
   });
-  const verdict = bench.verdict(taken);
+  const small = await sampleSheets(video, { dir, signal, see: bench.see });
+  const verdict = bench.verdict({ ...taken, times: [...taken.times, ...small.times] });
   if (verdict.away) return { verdict, posters: [] };
   const shown = seen.map((quality, i) => ({ ...quality, ms: taken.times[i] ?? 0 }));
   return { verdict, posters: pick(shown, verdict.marked, video.seconds).map(({ ms }) => ms) };

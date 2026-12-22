@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import { test } from "node:test";
 import * as dbs from "../../../db/testdb.mjs";
+import { faint, patterned } from "../dist/test/media/leaves.js";
 import { clip, ffmpeg, openShop, standIn } from "../dist/test/media/shop.js";
 import { live } from "../dist/test/media/verdicts.js";
 
@@ -37,6 +38,15 @@ test("VD-221 an unsafe picture is found wherever it hides, and nothing of the fi
     assert.equal(await next("long", { judge: standIn(marked) }), "review", name);
     const { state, reason, package: id } = await row(s);
     assert.deepEqual([state, reason, id], ["review", "SAFETY_BLOCKED", null], name);
+    assert.equal(await live(admin, s), false, name);
+  }
+  const quiet = {
+    "between grey pictures in a fixed rhythm": { when: "mod(n,15)*lt(n,119)" },
+    "in the seek preview": { when: "eq(n,60)+eq(n,120)+eq(n,180)", seconds: 8, flash: true },
+  };
+  for (const [name, about] of Object.entries(quiet)) {
+    const s = await put(await faint(`${root}/quiet.mp4`, about));
+    assert.equal(await next("long", { judge: standIn(patterned) }), "review", name);
     assert.equal(await live(admin, s), false, name);
   }
   await ffmpeg(`${FILM} ${FAST} ${root}/clean.mp4`);

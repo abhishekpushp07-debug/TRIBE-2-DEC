@@ -43,6 +43,13 @@ function inTime<T>(answer: Promise<T>, ms: number): Promise<T> {
   });
 }
 
+/** By time, and a picture that was shown twice counts once, with its worse score. */
+function inOrder(shown: Scored[]): Scored[] {
+  const worst = new Map<number, number>();
+  for (const { ms, score } of shown) worst.set(ms, Math.max(score, worst.get(ms) ?? 0));
+  return [...worst].map(([ms, score]) => ({ ms, score })).sort((a, b) => a.ms - b.ms);
+}
+
 export interface Bench {
   see: (rgb: Uint8Array) => Promise<void>;
   verdict: (taken: Taken) => Verdict;
@@ -63,7 +70,7 @@ export function judging(judge: Judge, ms = 30_000): Bench {
       }
     },
     verdict: ({ times, complete }: Taken): Verdict => {
-      const scored = scores.map((score, i) => ({ ms: times[i] ?? 0, score }));
+      const scored = inOrder(scores.map((score, i) => ({ ms: times[i] ?? 0, score })));
       const answer = verdictOf(scored);
       const frames = scored.toSorted((a, b) => b.score - a.score).slice(0, 10);
       const whole = complete && !away && scores.length === times.length;

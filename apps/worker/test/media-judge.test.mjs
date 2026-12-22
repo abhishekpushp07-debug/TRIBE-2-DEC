@@ -67,7 +67,6 @@ test("VD-221 two pictures a second, every scene change and the last picture of a
   await ffmpeg(`${parts} -filter_complex concat=n=4 -c:v libx264 -preset ultrafast ${at("f.mp4")}`);
   const { times, pictures, complete } = await shown(at("f.mp4"));
   assert.ok(complete);
-  assert.deepEqual(times.slice(0, 5), [0, 500, 1000, 1500, 2000]);
   assert.ok(
     times.every((ms, i) => i === 0 || ms - Number(times[i - 1]) <= 501),
     String(times),
@@ -88,6 +87,18 @@ test("VD-221 the whole upright picture is judged: a patch in any corner, for hal
     const { pictures } = await shown(at("p.mp4"));
     assert.ok(pictures.some(magenta), `patch at ${String(x)},${String(y)} from ${from} s`);
   }
+});
+
+test("VD-221 a picture shown twice counts once, with its worse score; the order of showing does not matter", async () => {
+  const told = async (/** @type {number[]} */ scores, /** @type {number[]} */ times) => {
+    const bench = judging(scripted(scores));
+    let shownSoFar = 0;
+    while (scores.length > shownSoFar) await bench.see(new Uint8Array([shownSoFar++, 0, 0]));
+    return bench.verdict({ times, complete: true });
+  };
+  const once = await told([0, 0.7, 0, 0.75], [0, 2000, 2500, 2000]);
+  assert.deepEqual([once.verdict, once.worst, once.marked], ["review", 0.75, [2000]]);
+  assert.equal((await told([0, 0.7, 0, 0.75], [0, 2000, 2500, 2033])).verdict, "block");
 });
 
 /** The verdict on pictures shown one by one. @param {import("../dist/src/media/judge.js").Judge} judge */
@@ -121,7 +132,7 @@ test("VD-221 a strobe with more cuts than anyone judges is not complete", async 
     out: "-vf geq=lum='255*mod(N,2)':cb=128:cr=128 -c:v libx264 -preset ultrafast -c:a aac",
   });
   const { complete, times } = await shown(file);
-  assert.deepEqual([complete, times.length], [false, 18]);
+  assert.deepEqual([complete, times.length], [false, 24]);
 });
 
 test("VD-221 the model adapter: planes, scale, output order, and the exact file or nothing", async () => {
