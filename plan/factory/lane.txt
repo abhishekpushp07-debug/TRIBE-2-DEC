@@ -3,7 +3,7 @@ export const meta = {
   description: 'The builders of one machine side by side, each with its own share of the plan; an independent reader only where people can be hurt',
   phases: [{ title: 'Build' }, { title: 'Read' }, { title: 'Mend' }],
 }
-// Kept as text: args, agent, pipeline and log exist only inside the tool that runs it. open.sh puts it at /tmp/tribe-factory/lane.js.
+// Kept as text: args, agent, pipeline and log exist only inside the tool that runs it. open.sh puts it at node_modules/.factory/lane.js.
 const A = typeof args === 'string' ? JSON.parse(args) : args
 const text = { type: 'string' }
 const BUILT = {
@@ -35,7 +35,7 @@ const FOUND = {
 }
 const place = (s) => {
   const phone = A.machine.startsWith('P')
-  return `Your seat is ${s.seat}: worktree ${A.root}/tribe-${s.seat}, branch ${s.seat}, folder /tmp/tribe-seat-${s.seat} (env.sh, trailer.txt, tmp/). Begin every command with \`. /tmp/tribe-seat-${s.seat}/env.sh\`; it also takes you into the worktree.${phone ? ' Gradle runs with --no-daemon --max-workers=2, one call for many tests; two other seats use the same machine.' : ''}`
+  return `Your seat is ${s.seat}: worktree ${A.root}/tribe-${s.seat}, branch ${s.seat}, folder /tmp/tribe-seat-${s.seat} (env.sh, trailer.txt, tmp/). Begin every command with \`. /tmp/tribe-seat-${s.seat}/env.sh\`; it also takes you into the worktree.${phone ? ' Gradle runs with --no-daemon --max-workers=2, one call for many tests; other seats use the same machine.' : ''}`
 }
 const brief = (s) => `\`python3 plan/factory/units.py brief ${s.seat}\``
 
