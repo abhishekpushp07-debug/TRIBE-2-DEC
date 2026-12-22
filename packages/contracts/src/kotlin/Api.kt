@@ -2479,4 +2479,40 @@ class Api(private val calls: Calls) {
         ),
         json(GetDramaRightsAnswerForm),
     )
+
+    /** Opens the live page: one line in the staff log, and a pass for the watcher outside */
+    suspend fun openLive(): Answer<OpenLiveAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/staff/live",
+            Signed.ALWAYS,
+        ),
+        json(OpenLiveAnswerForm),
+    )
+
+    /** The nine figures with their age, their line and the marks on it */
+    suspend fun readLive(
+        range: ReadLiveRange? = null,
+    ): Answer<ReadLiveAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/staff/live",
+            Signed.ALWAYS,
+            query = listOf("range" to range?.text),
+        ),
+        json(ReadLiveAnswerForm),
+    )
+
+    /** The last five minutes split seven ways, for everybody or inside one value */
+    suspend fun splitLive(
+        inside: String? = null,
+    ): Answer<SplitLiveAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/staff/live/splits",
+            Signed.ALWAYS,
+            query = listOf("inside" to inside),
+        ),
+        json(SplitLiveAnswerForm),
+    )
 }

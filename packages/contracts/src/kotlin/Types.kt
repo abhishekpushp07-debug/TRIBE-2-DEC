@@ -7333,6 +7333,211 @@ enum class DeclareDramaRightsBodyMusic(override val text: String) : Word {
 
 internal object DeclareDramaRightsBodyMusicForm : Form<DeclareDramaRightsBodyMusic> by WordForm(DeclareDramaRightsBodyMusic.entries)
 
+data class OpenLiveAnswer(
+    val pass: String?,
+)
+
+internal object OpenLiveAnswerForm : Form<OpenLiveAnswer> {
+    override fun read(json: Json): OpenLiveAnswer {
+        val from = json.fields()
+        return OpenLiveAnswer(
+            pass = from.must("pass", MaybeForm(TextForm)),
+        )
+    }
+
+    override fun write(value: OpenLiveAnswer): Json = fieldsOf(
+        "pass" to MaybeForm(TextForm).write(value.pass),
+    )
+}
+
+enum class ReadLiveRange(override val text: String) : Word {
+    HOUR("hour"),
+    FORTNIGHT("fortnight"),
+    YEAR("year"),
+}
+
+internal object ReadLiveRangeForm : Form<ReadLiveRange> by WordForm(ReadLiveRange.entries)
+
+data class ReadLiveAnswer(
+    val now: String,
+    val range: String,
+    val figures: List<ReadLiveFigure>,
+    val line: List<ReadLiveLine>,
+    val marks: List<ReadLiveMark>,
+)
+
+internal object ReadLiveAnswerForm : Form<ReadLiveAnswer> {
+    override fun read(json: Json): ReadLiveAnswer {
+        val from = json.fields()
+        return ReadLiveAnswer(
+            now = from.must("now", TextForm),
+            range = from.must("range", TextForm),
+            figures = from.must("figures", ListForm(ReadLiveFigureForm)),
+            line = from.must("line", ListForm(ReadLiveLineForm)),
+            marks = from.must("marks", ListForm(ReadLiveMarkForm)),
+        )
+    }
+
+    override fun write(value: ReadLiveAnswer): Json = fieldsOf(
+        "now" to TextForm.write(value.now),
+        "range" to TextForm.write(value.range),
+        "figures" to ListForm(ReadLiveFigureForm).write(value.figures),
+        "line" to ListForm(ReadLiveLineForm).write(value.line),
+        "marks" to ListForm(ReadLiveMarkForm).write(value.marks),
+    )
+}
+
+data class ReadLiveFigure(
+    val figure: String,
+    val value: Double?,
+    val basis: Long?,
+    val at: String?,
+)
+
+internal object ReadLiveFigureForm : Form<ReadLiveFigure> {
+    override fun read(json: Json): ReadLiveFigure {
+        val from = json.fields()
+        return ReadLiveFigure(
+            figure = from.must("figure", TextForm),
+            value = from.must("value", MaybeForm(NumberForm)),
+            basis = from.must("basis", MaybeForm(WholeForm)),
+            at = from.must("at", MaybeForm(TextForm)),
+        )
+    }
+
+    override fun write(value: ReadLiveFigure): Json = fieldsOf(
+        "figure" to TextForm.write(value.figure),
+        "value" to MaybeForm(NumberForm).write(value.value),
+        "basis" to MaybeForm(WholeForm).write(value.basis),
+        "at" to MaybeForm(TextForm).write(value.at),
+    )
+}
+
+data class ReadLiveLine(
+    val at: String,
+    val viewers: Given<Double?>? = null,
+    val success: Given<Double?>? = null,
+    val startP95: Given<Double?>? = null,
+    val stalls: Given<Double?>? = null,
+    val errors: Given<Double?>? = null,
+)
+
+internal object ReadLiveLineForm : Form<ReadLiveLine> {
+    override fun read(json: Json): ReadLiveLine {
+        val from = json.fields()
+        return ReadLiveLine(
+            at = from.must("at", TextForm),
+            viewers = from.given("viewers", MaybeForm(NumberForm)),
+            success = from.given("success", MaybeForm(NumberForm)),
+            startP95 = from.given("start_p95", MaybeForm(NumberForm)),
+            stalls = from.given("stalls", MaybeForm(NumberForm)),
+            errors = from.given("errors", MaybeForm(NumberForm)),
+        )
+    }
+
+    override fun write(value: ReadLiveLine): Json = fieldsOf(
+        "at" to TextForm.write(value.at),
+        "viewers" to value.viewers?.let { MaybeForm(NumberForm).write(it.value) },
+        "success" to value.success?.let { MaybeForm(NumberForm).write(it.value) },
+        "start_p95" to value.startP95?.let { MaybeForm(NumberForm).write(it.value) },
+        "stalls" to value.stalls?.let { MaybeForm(NumberForm).write(it.value) },
+        "errors" to value.errors?.let { MaybeForm(NumberForm).write(it.value) },
+    )
+}
+
+data class ReadLiveMark(
+    val at: String,
+    val kind: String,
+    val what: String,
+    val who: String,
+)
+
+internal object ReadLiveMarkForm : Form<ReadLiveMark> {
+    override fun read(json: Json): ReadLiveMark {
+        val from = json.fields()
+        return ReadLiveMark(
+            at = from.must("at", TextForm),
+            kind = from.must("kind", TextForm),
+            what = from.must("what", TextForm),
+            who = from.must("who", TextForm),
+        )
+    }
+
+    override fun write(value: ReadLiveMark): Json = fieldsOf(
+        "at" to TextForm.write(value.at),
+        "kind" to TextForm.write(value.kind),
+        "what" to TextForm.write(value.what),
+        "who" to TextForm.write(value.who),
+    )
+}
+
+data class SplitLiveAnswer(
+    val minute: String?,
+    val inside: String,
+    val rows: List<SplitLiveRow>,
+)
+
+internal object SplitLiveAnswerForm : Form<SplitLiveAnswer> {
+    override fun read(json: Json): SplitLiveAnswer {
+        val from = json.fields()
+        return SplitLiveAnswer(
+            minute = from.must("minute", MaybeForm(TextForm)),
+            inside = from.must("inside", TextForm),
+            rows = from.must("rows", ListForm(SplitLiveRowForm)),
+        )
+    }
+
+    override fun write(value: SplitLiveAnswer): Json = fieldsOf(
+        "minute" to MaybeForm(TextForm).write(value.minute),
+        "inside" to TextForm.write(value.inside),
+        "rows" to ListForm(SplitLiveRowForm).write(value.rows),
+    )
+}
+
+data class SplitLiveRow(
+    val way: String,
+    val value: String,
+    val title: String?,
+    val people: Long,
+    val tries: Long,
+    val failed: Long,
+    val starts: Long,
+    val slow: Long,
+    val watchedMs: Long,
+    val stallMs: Long,
+)
+
+internal object SplitLiveRowForm : Form<SplitLiveRow> {
+    override fun read(json: Json): SplitLiveRow {
+        val from = json.fields()
+        return SplitLiveRow(
+            way = from.must("way", TextForm),
+            value = from.must("value", TextForm),
+            title = from.must("title", MaybeForm(TextForm)),
+            people = from.must("people", WholeForm),
+            tries = from.must("tries", WholeForm),
+            failed = from.must("failed", WholeForm),
+            starts = from.must("starts", WholeForm),
+            slow = from.must("slow", WholeForm),
+            watchedMs = from.must("watched_ms", WholeForm),
+            stallMs = from.must("stall_ms", WholeForm),
+        )
+    }
+
+    override fun write(value: SplitLiveRow): Json = fieldsOf(
+        "way" to TextForm.write(value.way),
+        "value" to TextForm.write(value.value),
+        "title" to MaybeForm(TextForm).write(value.title),
+        "people" to WholeForm.write(value.people),
+        "tries" to WholeForm.write(value.tries),
+        "failed" to WholeForm.write(value.failed),
+        "starts" to WholeForm.write(value.starts),
+        "slow" to WholeForm.write(value.slow),
+        "watched_ms" to WholeForm.write(value.watchedMs),
+        "stall_ms" to WholeForm.write(value.stallMs),
+    )
+}
+
 typealias SignInAnswer = SignUpAnswer
 typealias CreateDraftProbeAnswer = ListDraftProbesItem
 typealias GetDraftProbeAnswer = ListDraftProbesItem

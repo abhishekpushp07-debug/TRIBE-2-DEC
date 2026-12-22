@@ -1823,6 +1823,54 @@ export interface DeclareDramaRightsBody {
 }
 export type DeclareDramaRightsBodyPicture = "own" | "licensed" | "unsure";
 export type DeclareDramaRightsBodyMusic = "own" | "licensed" | "library" | "none" | "unsure";
+export interface OpenLiveAnswer {
+  pass: string | null;
+}
+export type ReadLiveRange = "hour" | "fortnight" | "year";
+export interface ReadLiveAnswer {
+  now: string;
+  range: string;
+  figures: ReadLiveFigure[];
+  line: ReadLiveLine[];
+  marks: ReadLiveMark[];
+}
+export interface ReadLiveFigure {
+  figure: string;
+  value: number | null;
+  basis: number | null;
+  at: string | null;
+}
+export interface ReadLiveLine {
+  at: string;
+  viewers?: number | null;
+  success?: number | null;
+  start_p95?: number | null;
+  stalls?: number | null;
+  errors?: number | null;
+}
+export interface ReadLiveMark {
+  at: string;
+  kind: string;
+  what: string;
+  who: string;
+}
+export interface SplitLiveAnswer {
+  minute: string | null;
+  inside: string;
+  rows: SplitLiveRow[];
+}
+export interface SplitLiveRow {
+  way: string;
+  value: string;
+  title: string | null;
+  people: number;
+  tries: number;
+  failed: number;
+  starts: number;
+  slow: number;
+  watched_ms: number;
+  stall_ms: number;
+}
 export type SignInAnswer = SignUpAnswer;
 export type CreateDraftProbeAnswer = ListDraftProbesItem;
 export type GetDraftProbeAnswer = ListDraftProbesItem;
@@ -2623,5 +2671,14 @@ export function createClient(base: string, options: Options = {}) {
     /** Whose picture, story and music it is; a release waits until all three are answered */
     declareDramaRights: (input: { id: string; body: DeclareDramaRightsBody }, init?: Init) =>
       call<GetDramaRightsAnswer>(client, { method: "PUT", path: `/api/v1/dramas/${part(input.id)}/rights`, session: true, body: input.body }, init),
+    /** Opens the live page: one line in the staff log, and a pass for the watcher outside */
+    openLive: (init?: Init) =>
+      call<OpenLiveAnswer>(client, { method: "POST", path: `/api/v1/staff/live`, session: true }, init),
+    /** The nine figures with their age, their line and the marks on it */
+    readLive: (input: { range?: ReadLiveRange } = {}, init?: Init) =>
+      call<ReadLiveAnswer>(client, { method: "GET", path: `/api/v1/staff/live`, session: true, query: { "range": input.range } }, init),
+    /** The last five minutes split seven ways, for everybody or inside one value */
+    splitLive: (input: { inside?: string } = {}, init?: Init) =>
+      call<SplitLiveAnswer>(client, { method: "GET", path: `/api/v1/staff/live/splits`, session: true, query: { "inside": input.inside } }, init),
   };
 }
