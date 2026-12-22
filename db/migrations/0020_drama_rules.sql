@@ -117,8 +117,7 @@ begin
   if not v_platform then new.revision := old.revision; end if;
   return new;
 end $$;
-create trigger guard_move before update on app.dramas   for each row execute function app.guard_move();
-create trigger guard_move before update on app.episodes for each row execute function app.guard_move();
+create trigger guard_move before update on app.dramas for each row execute function app.guard_move(); create trigger guard_move before update on app.episodes for each row execute function app.guard_move();
 
 -- What the platform removed is not its creator's to erase, nor the draft around it: the record and its verdicts stay.
 create function app.keep_removed() returns trigger language plpgsql set search_path = '' as $$
@@ -129,8 +128,7 @@ begin
   end if;
   return old;
 end $$;
-create trigger keep_removed before delete on app.dramas   for each row execute function app.keep_removed();
-create trigger keep_removed before delete on app.episodes for each row execute function app.keep_removed();
+create trigger keep_removed before delete on app.dramas for each row execute function app.keep_removed(); create trigger keep_removed before delete on app.episodes for each row execute function app.keep_removed();
 
 -- Rulings 20, 43 and 54: a channel, a drama or an episode that a guest could see and cannot any more says why in one plain
 -- word, and nothing else; what nobody ever saw leaves no row. Hidden or held is "unavailable": nobody is told that something is
@@ -142,8 +140,7 @@ create table app.departures (
   drama_id   uuid references app.dramas (id) on delete cascade,              -- of a drama and of its episodes
   reason     text not null check (reason in ('creator', 'rules', 'legal', 'unavailable')),
   left_at    timestamptz not null default now(),
-  check (num_nonnulls(channel_id, drama_id) = 1)
-);
+  check (num_nonnulls(channel_id, drama_id) = 1));
 create index departures_channel_idx on app.departures (channel_id); create index departures_drama_idx on app.departures (drama_id);
 -- The triggers here and in 0021 run as the migrator, which row security also binds: these policies open only inside a trigger.
 create policy channels_pages on app.channels for select to owner_migrator using (pg_trigger_depth() > 0);
@@ -208,7 +205,6 @@ grant execute on function app.five_missing(uuid) to app_user, app_worker;
 create policy episodes_five on app.episodes for select to owner_migrator
   using (number <= 5 and (session_user <> 'app_user' or owner_id::text = (select current_setting('try.actor_id', true))));
 create policy departures_five on app.departures for select to owner_migrator using (exists (select from app.episodes e where e.id = departures.id));
-
 revoke all on function app.write_departure(app.departures), app.channel_away(), app.drama_away(), app.episode_away() from public;
 
 create or replace function app.guard_episode() returns trigger language plpgsql set search_path = '' as $$
@@ -301,9 +297,3 @@ create trigger raise_revision before update of title, synopsis, language, genres
   planned_episodes, listed, next_drama_id, rating_floor on app.dramas for each row execute function app.raise_revision();
 create trigger raise_revision before update of number, season, title, synopsis, rating, descriptors, state, release_at
   on app.episodes for each row execute function app.raise_revision();
-
--- A drama that never went out can be deleted with its slots and files; the API queues drama.deleted for the stored bytes.
-alter table app.episodes drop constraint episodes_drama_id_fkey,
-  add constraint episodes_drama_id_fkey foreign key (drama_id) references app.dramas (id) on delete cascade;
-alter table app.media_assets drop constraint media_assets_drama_id_fkey,
-  add constraint media_assets_drama_id_fkey foreign key (drama_id) references app.dramas (id) on delete cascade;

@@ -41,4 +41,8 @@ delete from app.grants where account_id is null;
 alter table app.grants force row level security, drop constraint grants_account_id_fkey, alter column account_id set not null,
   add constraint grants_account_id_fkey foreign key (account_id) references app.accounts (id) on delete cascade,
   drop column valid_from, drop column plan_version, drop column why;
+alter table app.media_assets drop constraint media_assets_drama_id_fkey,
+  add constraint media_assets_drama_id_fkey foreign key (drama_id) references app.dramas (id);
+alter table app.episodes drop constraint episodes_drama_id_fkey,
+  add constraint episodes_drama_id_fkey foreign key (drama_id) references app.dramas (id);
 drop table app.season_trailers;

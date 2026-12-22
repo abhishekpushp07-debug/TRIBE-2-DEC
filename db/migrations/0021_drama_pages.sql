@@ -19,6 +19,12 @@ create policy season_trailers_worker on app.season_trailers for all to app_worke
 grant select, delete, insert (drama_id, season, media_id), update (media_id) on app.season_trailers to app_user;
 grant select, insert, update on app.season_trailers to app_worker;
 
+-- A drama that never went out can be deleted with its slots and files; the API queues drama.deleted for the stored bytes.
+alter table app.episodes drop constraint episodes_drama_id_fkey,
+  add constraint episodes_drama_id_fkey foreign key (drama_id) references app.dramas (id) on delete cascade;
+alter table app.media_assets drop constraint media_assets_drama_id_fkey,
+  add constraint media_assets_drama_id_fkey foreign key (drama_id) references app.dramas (id) on delete cascade;
+
 -- A grant has a first moment as well as a last, the version of the offer it was given under, and the reason of its last
 -- move. The record outlives the account, without the person.
 alter table app.grants

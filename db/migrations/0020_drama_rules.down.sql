@@ -1,7 +1,3 @@
-alter table app.media_assets drop constraint media_assets_drama_id_fkey,
-  add constraint media_assets_drama_id_fkey foreign key (drama_id) references app.dramas (id);
-alter table app.episodes drop constraint episodes_drama_id_fkey,
-  add constraint episodes_drama_id_fkey foreign key (drama_id) references app.dramas (id);
 drop trigger raise_revision on app.episodes;
 drop trigger raise_revision on app.dramas;
 drop function app.raise_revision();
