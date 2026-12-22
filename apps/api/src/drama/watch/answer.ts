@@ -7,10 +7,13 @@ export class Refusal extends Error {
   readonly code: ErrorCode;
   /** Seconds until the caller should try again; 0 leaves the header out. */
   readonly retryAfter: number;
-  constructor(code: ErrorCode, retryAfter = 0) {
+  /** More members of the answer, such as why a drama left. */
+  readonly extra: Record<string, unknown>;
+  constructor(code: ErrorCode, retryAfter = 0, extra: Record<string, unknown> = {}) {
     super(code);
     this.code = code;
     this.retryAfter = retryAfter;
+    this.extra = extra;
   }
 }
 
@@ -40,7 +43,7 @@ export async function answer(res: Response, work: () => Promise<unknown>): Promi
     if (value === undefined) res.status(204).end();
     else res.status(200).json(value);
   } catch (error) {
-    const { code, retryAfter } = refusalOf(error);
-    sendProblem(res, code, {}, retryAfter > 0 ? { "retry-after": String(retryAfter) } : {});
+    const { code, retryAfter, extra } = refusalOf(error);
+    sendProblem(res, code, extra, retryAfter > 0 ? { "retry-after": String(retryAfter) } : {});
   }
 }

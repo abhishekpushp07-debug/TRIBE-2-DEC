@@ -1,11 +1,11 @@
 // VD-312: what comes after an episode. One answer for everyone, so it holds the address of a free episode only, and of a locked
-// one neither the package nor anything that lies inside it. A holder's phone lays the own passes over these cards.
+// one nothing that lies inside its package, whose name stands there sealed. A holder's phone lays the own passes over these cards.
 import { Controller, Get, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { db } from "../../db";
 import { sendProblem } from "../../problem";
 import { isId } from "../shared";
-import { freePlay } from "./play";
+import { freePlay, sealFolder } from "./play";
 import { missing, publicJson } from "./shared-answer";
 
 const CARDS = 5;
@@ -24,6 +24,8 @@ interface Card {
   season: number;
   title: string;
   duration_ms: number | null;
+  /** The package of the finished file. It leaves this server inside a free address or sealed, never as it is. */
+  folder: string | null;
   /** Null: the episode is behind the lock. */
   inside: Inside | null;
 }
@@ -35,7 +37,7 @@ interface Found {
 /** Read without an account: row security shows only what a guest may see, and the conditions say it once more. */
 const NEXT = `
   select d.rating, d.completed, (select coalesce(json_agg(card), '[]') from (
-      select e.id, e.number, e.season, e.title, m.duration_ms,
+      select e.id, e.number, e.season, e.title, m.duration_ms, m.package as folder,
         case when e.number <= d.free_episodes then json_build_object('package', m.package, 'poster', m.manifest ->> 'card') end as inside
       from app.episodes e left join app.media_assets m on m.id = e.media_id and m.state = 'ready'
       where e.drama_id = d.id and e.number > $2 and e.state = 'published' and not e.held
@@ -48,8 +50,8 @@ async function nextCards(drama: string, after: number): Promise<object | null> {
   const [found] = rows;
   if (!found) return null;
   const { rating, completed } = found;
-  const episodes = found.episodes.map(({ inside, ...card }) => {
-    if (!inside) return { ...card, free: false, poster: null };
+  const episodes = found.episodes.map(({ inside, folder, ...card }) => {
+    if (!inside) return { ...card, free: false, poster: null, sealed: sealFolder(drama, folder) };
     const play = inside.package === null ? null : freePlay(drama, inside.package, rating);
     return { ...card, free: true, poster: inside.poster, play };
   });

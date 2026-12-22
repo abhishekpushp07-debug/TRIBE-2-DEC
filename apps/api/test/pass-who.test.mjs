@@ -14,9 +14,11 @@ import {
   tokenEnv,
   viewer,
 } from "../../../db/test/play-lab.ts";
+import { numbersOf } from "../../../db/test/pass-lab.ts";
 import {
   admin,
   ask,
+  asWorker,
   boot,
   newAccount,
   newDrama,
@@ -92,7 +94,7 @@ test("VD-303.02 a drama that left says why in the word of its public page, to it
     const drama = await newDrama(maker.id, { released: 6 });
     await grant(viewer, drama.id);
     await know(drama);
-    await rowsOf(`update ${change}`, [drama.id]);
+    await asWorker(`update ${change}`, [drama.id]);
     await know(drama);
     const page = await ask(api, `GET /api/v1/public/dramas/${String(drama.id)}`);
     assert.equal((await read(page)).reason, word, change);
@@ -129,6 +131,37 @@ test("VD-303.02 a grant opens from its first second to its last and not a moment
   assert.equal(await at("0", "1 hour"), 200);
   assert.equal(await at("-1 hour", "1 minute"), 200);
   assert.equal(await at("-1 hour", "-1 millisecond"), 403, "over");
+});
+
+test("VD-303.02 a UA16 drama asks for the age step first; then a guest gets the five free episodes and a holder all", async () => {
+  const drama = await newDrama(creator.id, { released: 7 });
+  const grown = "update app.dramas set rating = 'UA16', descriptors = '{themes}' where id = $1";
+  await rowsOf(grown, [drama.id]);
+  await grant(viewer, drama.id);
+  await know(drama);
+  /** @param {boolean} age_confirmed */
+  const ticket = async (age_confirmed) =>
+    (await read(await ask(api, "POST /api/v1/viewer/ticket", { body: { age_confirmed } }))).ticket;
+  const [before, after] = [await ticket(false), await ticket(true)];
+  const line = `POST /api/v1/dramas/${String(drama.id)}/pass`;
+  const first = [403, "AGE_CHECK_REQUIRED"];
+  assert.deepEqual(await told(await ask(api, line, { ticket: before })), first, "guest");
+  assert.deepEqual(await told(await ask(api, line, { who: viewer, ticket: before })), first);
+  /** @param {any} who */
+  const opened = async (who) => {
+    const answer = await read(await ask(api, line, who));
+    return [numbersOf(answer), answer.folder_key === null];
+  };
+  assert.deepEqual(await opened({ ticket: after }), [[1, 2, 3, 4, 5], true]);
+  assert.deepEqual(await opened({ who: stranger, ticket: after }), [[1, 2, 3, 4, 5], true]);
+  assert.deepEqual(await opened({ who: viewer, ticket: after }), [[1, 2, 3, 4, 5, 6, 7], false]);
+  assert.deepEqual(await opened({ who: creator }), [[1, 2, 3, 4, 5, 6, 7], false]);
+  const noted = "select count(*)::int as n from app.passes where drama_id = $1";
+  assert.equal(
+    (await rowOf(noted, [drama.id])).n,
+    2,
+    "a pass for free episodes alone is not noted",
+  );
 });
 
 test("VD-303.08 two calls with one Idempotency-Key are two fresh passes, private, and no receipt is written", async () => {

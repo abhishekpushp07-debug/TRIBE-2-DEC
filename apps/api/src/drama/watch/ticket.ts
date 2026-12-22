@@ -8,7 +8,7 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 import type { Request, Response } from "express";
-import type { PoolClient } from "pg";
+import type { PoolClient, QueryResultRow } from "pg";
 import { db, withActor, withoutActor } from "../../db";
 import { Refused } from "../../problem";
 import type { Session } from "../../session";
@@ -206,4 +206,13 @@ export function asViewer<T>(
     return fn(c);
   };
   return who.session ? withActor(db(), who.session.ctx, bound) : withoutActor(db(), bound);
+}
+/** One statement without a transaction around it: a function that binds the caller itself, from its first four values. */
+export async function callAs<Row extends QueryResultRow>(
+  { session, viewer }: Omit<Caller, "grown">,
+  text: string,
+  values: readonly unknown[],
+): Promise<Row[]> {
+  const who = [session?.ctx.actorId, session?.ctx.sessionEpoch, session?.sessionId, viewer];
+  return (await db().query<Row>(text, [...who, ...values])).rows;
 }

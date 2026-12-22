@@ -1,6 +1,6 @@
 // What a phone needs to play one package. The edge checks `query` on every file under `base`, so the address of a locked
 // episode is only ever made after the access check (plan 07, VD-301 to VD-304).
-import { randomInt } from "node:crypto";
+import { createCipheriv, createHmac, randomInt } from "node:crypto";
 import { systemClock } from "@tribe/policy";
 import { type EdgeConfig, edgeOrigin, openEdge, type Signed, type Signer } from "./edge";
 
@@ -33,18 +33,33 @@ function cached(sign: Signer): Signer {
   };
 }
 
-const edge: { sign: Signer | null; free: Signer | null; origin: string } = {
+const edge: { sign: Signer | null; free: Signer | null; origin: string; secret: string } = {
   sign: null,
   free: null,
   origin: "",
+  secret: "",
 };
 /** Called once at boot. A bad key or setting throws and the API does not start. */
 export function openPlay(cfg: EdgeConfig): void {
   edge.sign = openEdge(cfg);
   edge.free = edge.sign && cached(edge.sign);
   edge.origin = edge.sign ? edgeOrigin(cfg.EDGE_BASE_URL) : "";
+  edge.secret = cfg.EDGE_SIGNING_KEY;
 }
 export const signer = (): Signer | null => edge.sign;
+
+/**
+ * Opens the folder names in the shared cards of one drama. Only a pass for the whole drama carries it, so its holder plays an
+ * episode that came out after the pass without a new one (VD-303.04). It opens no file: for that the edge asks for the pass.
+ */
+const folderKey = (drama: string): Buffer =>
+  createHmac("sha256", edge.secret).update(`folders of ${drama}`).digest().subarray(0, 16);
+/** The folder of a locked episode for a shared card: one AES block over a random name, the same text from every process. */
+export function sealFolder(drama: string, pack: string | null): string | null {
+  if (!edge.sign || pack === null) return null;
+  const aes = createCipheriv("aes-128-ecb", folderKey(drama), null).setAutoPadding(false);
+  return aes.update(pack, "hex", "base64url") + aes.final("base64url");
+}
 
 /**
  * The shared answer for a free episode: the same text for everyone and from every process within one window of 24 hours, valid
@@ -102,6 +117,8 @@ export interface Passes {
   passes: Pass[];
   /** `pass` is the index of its pass, `path` its folder under that pass's base. */
   episodes: { id: string; number: number; pass: number; path: string }[];
+  /** Opens the member `sealed` of the drama's shared cards. Null: the passes are for single episodes. */
+  folder_key: string | null;
   /** Ask again after this moment; spread out, so that viewers who start together do not come back together. Null: do not. */
   renew_after: string | null;
   next: number | null;
@@ -157,6 +174,7 @@ export function makePasses(
         ? { id: e.id, number: e.number, pass: i, path: "" }
         : { id: e.id, number: e.number, pass: 0, path: `${e.package}/` },
     ),
+    folder_key: whole === null ? null : folderKey(order.drama).toString("base64url"),
     renew_after: renewAfter(
       order.life,
       folders.map(([, end]) => end),

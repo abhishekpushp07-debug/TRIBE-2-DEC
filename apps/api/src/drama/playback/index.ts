@@ -39,6 +39,11 @@ const PASSES = object({
   file: text,
   passes: PASS_LIST,
   episodes: list(object({ id: text, number: whole, pass: whole, path: text })),
+  folder_key: {
+    ...orNull(text),
+    description:
+      "base64url; only when the pass is for the whole drama. A card's sealed is one AES-128 block (no padding) under it: its 32 hex digits and a slash are the episode's path",
+  },
   renew_after: orNull(time),
   next: orNull(whole),
   renew: orNull(text),
@@ -60,10 +65,10 @@ const card = {
   poster: orNull(text),
 };
 const CARD = {
-  ...object({ ...card, play: orNull(PLAY) }),
+  ...object({ ...card, play: orNull(PLAY), sealed: orNull(text) }),
   required: Object.keys(card),
   description:
-    "Only a free episode has the member play; null means ask for a pass after the age step",
+    "Only a free episode has the member play; null means ask for a pass after the age step. Only a locked one has sealed: its folder, for the holder of a pass with a folder_key",
 };
 const RENEW = { type: "object", required: ["renew"], properties: { renew: text } };
 
