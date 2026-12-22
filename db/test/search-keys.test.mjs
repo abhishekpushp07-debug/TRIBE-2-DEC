@@ -1,7 +1,7 @@
 // VD-414.12, VD-417.02 (plan 07): the worker's part: rows under a new key rule while search runs, and the numbers it sorts by.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { times } from "./feed-world.ts";
+import { force, times } from "./feed-world.ts";
 import { openSearch } from "./search-app.ts";
 import { inHindi, inRoman, titleOf } from "./search-titles.ts";
 import { release } from "./search-world.ts";
@@ -76,6 +76,26 @@ test("VD-414.12 a new rule goes in while search runs: nothing is lost, a stopped
   assert.equal(await keys.rewriteKeys(desk), 0, "nothing is left to do");
 });
 
+test("VD-414.12 a step takes fewer rows where each one is slow, so that nobody waits 50 ms for one", async (t) => {
+  const ids = await release(
+    app.s,
+    times(60, (n) => ({ title: `Dheere Dheere ${n}` })),
+  );
+  await force(app.s, "update app.search_dramas set rule = 1 where drama_id = any ($1)", [ids]);
+  await app.s.seed(`create function app.slowly() returns trigger language plpgsql as
+    $$ begin perform pg_sleep(0.01); return new; end $$`);
+  await app.s.seed(
+    "create trigger slowly before insert or update on app.search_dramas for each row execute function app.slowly()",
+  );
+  /** @type {number[]} */
+  const steps = [];
+  const step = (/** @type {number} */ ms) => void steps.push(ms);
+  assert.equal(await keys.rewriteKeys(desk, { step }), 60);
+  await app.s.seed("drop function app.slowly() cascade");
+  t.diagnostic(`${steps.length} steps, the longest took ${Math.round(Math.max(...steps))} ms`);
+  assert.ok(steps.length >= 20, `${steps.length} steps for 60 rows of 10 ms each`);
+});
+
 test("VD-413.01 a public drama or channel without a row gets one, whatever happened to it", async () => {
   const ids = await release(
     app.s,
@@ -110,11 +130,6 @@ test("VD-417.02 most watched counts who kept watching: 10,000 starts with 500 fi
   const kept = ids.filter((_, n) => n % 2 === 1);
   const opened = ids.filter((_, n) => n % 2 === 0);
   assert.deepEqual(await app.ids({ q: "garam chai", sort: "watched" }), kept);
-  assert.deepEqual(
-    await app.ids("garam chai"),
-    kept,
-    "the best match goes the same way among equal ones",
-  );
   assert.deepEqual(
     await app.ids({ q: "garam chai", sort: "newest" }),
     ids.toReversed().slice(0, 20),

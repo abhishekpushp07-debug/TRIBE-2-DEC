@@ -40,8 +40,8 @@ export class Stage {
     this.drop = database.drop;
   }
 
-  static async open(tag: string): Promise<Stage> {
-    const database = await cloneDb(tag);
+  static async open(tag: string, make: typeof cloneDb = cloneDb): Promise<Stage> {
+    const database = await make(tag);
     return new Stage(database, await adminClient(database.name));
   }
 

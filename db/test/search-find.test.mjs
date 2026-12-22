@@ -82,30 +82,52 @@ test("VD-414.03 the words the key was never fitted to are found as well", async 
   assert.ok(missed.length <= 6);
 });
 
-/** Three common ways to write a Roman word, each by a rule. @param {string} word */
-const spelled = (word) => [
-  word.replaceAll(/aa|ee|oo/gu, (two) => ({ aa: "a", ee: "i", oo: "u" })[two] ?? two),
-  word.replace(/[ai](?=[a-z])/u, (one) => (one === "a" ? "aa" : "ee")),
-  word.replaceAll("w", "v").replaceAll("ph", "f").replaceAll("sh", "s"),
+/** @type {Record<string, string>} */
+const LENGTH = { a: "aa", i: "ee", u: "oo", aa: "a", ee: "i", oo: "u" };
+/** @type {[RegExp, string][]} */
+const LETTERS = [
+  [/w/u, "v"],
+  [/v/u, "w"],
+  [/ph/u, "f"],
+  [/f/u, "ph"],
+  [/z/u, "j"],
+  [/(?<=[pk])y/u, "iy"],
+  [/y$/u, "i"],
+  [/(?<=[aeiou])([kgjtdpblmnrs])(?=[aeiouh])/u, "$1$1"],
+  [/([bcdgjklmnprst])\1/u, "$1"],
 ];
-test("VD-414.04 300 other spellings of 100 titles find them", async (t) => {
-  const ids = await plantPairs(WORDS.map(([, roman]) => [`${roman} ek`, ""]));
+const VOWEL = /aa|ee|oo|(?<![aeiou])[aiu](?![aeiou])/gu;
+/** Up to four other ways to write a Roman word: one vowel longer or shorter, or one letter as others write that sound. */
+const spelled = (/** @type {string} */ word) => {
+  const vowels = [...word.matchAll(VOWEL)].map(
+    ({ 0: one, index }) =>
+      word.slice(0, index) + (LENGTH[one] ?? one) + word.slice(index + one.length),
+  );
+  const letters = LETTERS.map(([find, put]) => word.replace(find, put));
+  return [...new Set([...vowels, ...letters])].filter((way) => way !== word).slice(0, 4);
+};
+test("VD-414.04 300 other spellings of 100 titles find them, none of them the title's own", async (t) => {
+  const words = WORDS.map(([, roman]) => ({ roman, typed: spelled(roman) }));
+  const count = words.flatMap(({ typed }) => typed).length;
+  assert.ok(count >= 300, `${count} spellings`);
+  const ids = await plantPairs(words.map(({ roman }) => [`${roman} ek`, ""]));
+  const lost = [];
   let found = 0;
-  for (const [n, [, roman = ""]] of WORDS.entries()) {
-    const typed = spelled(roman).map((word) => `${word} ek`);
+  for (const [n, { typed }] of words.entries()) {
     const missed = await app.near(
-      typed,
+      typed.map((word) => `${word} ek`),
       typed.map(() => ids[n] ?? ""),
       3,
     );
+    lost.push(...missed);
     if (missed.length === 0) found += 1;
   }
   await app.s.seed("update app.dramas set state = 'hidden' where id = any ($1)", [ids]);
-  t.diagnostic(`all three spellings of ${found} of 100 titles`);
+  t.diagnostic(`all ${count} spellings of ${found} of 100 titles, not: ${lost.join(", ")}`);
   assert.ok(found >= 90);
 });
 
-test("VD-414.05 mixed searches work, also with small words the title has or lacks", async (t) => {
+test("VD-414.05 100 mixed searches work, also with small words the title has or lacks, and meri wife ka badla", async (t) => {
   const mixed = [
     ["Meri Wife Ka Badla", "meri वाइफ badla"],
     ["बॉस की दुल्हन", "boss ke dulhan"],
@@ -116,16 +138,20 @@ test("VD-414.05 mixed searches work, also with small words the title has or lack
     ["रात का राजा", "the raat ka raja"],
     ["Billionaire Ki Nakli Biwi", "बिलियनेयर नकली बीवी"],
   ];
-  const typed = times(96, (n) => `${mixed[n % 8]?.[1] ?? ""} ${inRoman(titleOf(9000 + n, 4000))}`);
+  const first = "meri wife ka badla";
+  const typed = times(99, (n) => `${mixed[n % 8]?.[1] ?? ""} ${inRoman(titleOf(9000 + n, 4000))}`);
   const ids = await release(
     app.s,
-    times(96, (n) => ({
-      title: `${mixed[n % 8]?.[0] ?? ""} ${inHindi(titleOf(9000 + n, 4000))}`,
-    })),
+    [
+      "मेरी वाइफ का बदला",
+      ...times(99, (n) => `${mixed[n % 8]?.[0] ?? ""} ${inHindi(titleOf(9000 + n, 4000))}`),
+    ].map((title) => ({ title })),
   );
-  const missed = await app.near(typed, ids, 3);
-  t.diagnostic(`missed ${missed.length} of 96: ${missed.slice(0, 5).join(", ")}`);
-  assert.ok(missed.length <= 9);
+  assert.equal((await app.ids(first))[0], ids[0], first);
+  const missed = await app.near([first, ...typed], ids, 3);
+  t.diagnostic(`missed ${missed.length} of ${ids.length}: ${missed.slice(0, 5).join(", ")}`);
+  assert.equal(new Set([first, ...typed]).size, 100);
+  assert.ok(missed.length <= 10);
 });
 
 test("VD-414.07 of two titles that sound alike the typed spelling comes first and the other right after it", async () => {
@@ -177,22 +203,26 @@ test("VD-414.10, VD-414.14 titles in ten scripts are found by their own text, an
   assert.ok(eight.reduce((sum, n) => sum + n, 0) >= 80);
 });
 
-test("VD-413.06 two words in any order, the start of a title, the channel and the synopsis find the drama", async (t) => {
+test("VD-413.06 200 searches by two words in any order, the start of a title, the channel and the synopsis find the drama", async (t) => {
   const [home = ""] = await channels(app.s, 1);
   await app.s.seed("update app.channels set name = 'Khushboo Talkies' where id = $1", [home]);
-  const plots = times(40, (n) => inRoman(titleOf(30_000 + n, 90_000)));
+  /** 50 titles that start with two words few others have, so that each search has one right answer. @param {number} from */
+  const rare = (from) =>
+    times(500, (n) => titleOf(from + n, 90_000))
+      .filter(([one = 0, two = 0]) => one > 1000 && two > 1000)
+      .slice(0, 50);
+  const [shown, plots] = [rare(40_000), rare(30_000).map(inRoman)];
   const ids = await release(
     app.s,
-    times(40, (n) => ({
+    shown.map((title, n) => ({
       channel: home,
-      title: inHindi(titleOf(40_000 + n, 90_000)),
+      title: inHindi(title),
       synopsis: `Ek kahani ${plots[n] ?? ""} ki`,
     })),
   );
   /** @type {[string, string][]} */
   const asked = ids.flatMap((id, n) => {
-    const words = inRoman(titleOf(40_000 + n, 90_000)).split(" ");
-    const [one = "", two = ""] = words;
+    const [one = "", two = ""] = inRoman(shown[n] ?? []).split(" ");
     const plot = (plots[n] ?? "").split(" ").slice(0, 2).join(" ");
     return [
       [`${two} ${one}`, id],
@@ -207,7 +237,8 @@ test("VD-413.06 two words in any order, the start of a title, the channel and th
     5,
   );
   t.diagnostic(`missed ${missed.length} of ${asked.length}: ${missed.join(", ")}`);
-  assert.ok(missed.length <= asked.length / 20);
+  assert.equal(asked.length, 200);
+  assert.ok(missed.length <= 10);
 });
 
 test("VD-413.05 watching decides only between dramas of the same step, and equal ones stand by age, always the same", async () => {

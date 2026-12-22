@@ -1,6 +1,6 @@
 // VD-417.02, VD-413.05, VD-413.11 (plan 07): the numbers search sorts by. "Most watched" counts who kept watching, so many
-// starts with few finishes weigh little: finishes times the share of starts that were finished, over 30 days. The best match
-// uses the share alone, held back while there are few starts. It stands in for the watch quality of VD-420.
+// starts with few finishes weigh little: finishes times the share of starts that were finished, over 30 days. Among dramas
+// that match alike the best match goes by the feed's own score (VD-420), 0 for a drama nobody watches.
 import { setTimeout as sleep } from "node:timers/promises";
 import { type Desk, inWorker } from "./tx";
 
@@ -12,8 +12,8 @@ const DRAMAS = `
   with page as (select s.drama_id from app.search_dramas s where s.drama_id > $1 order by s.drama_id limit ${PAGE}),
   seen as (select p.drama_id, coalesce(sum(d.starts), 0) as starts, coalesce(sum(least(d.finishes, d.starts)), 0) as kept
     from page p left join app.episode_days d on d.drama_id = p.drama_id and d.day > $2::date - 30 group by p.drama_id),
-  told as (select drama_id, (1000000 * (kept + 5) / (starts + 50))::bigint as quality,
-    (1000 * kept * kept / greatest(starts, 1))::bigint as watched from seen),
+  told as (select s.drama_id, coalesce(1000000 * r.score, 0)::bigint as quality,
+    (1000 * s.kept * s.kept / greatest(s.starts, 1))::bigint as watched from seen s left join app.rank_inputs r on r.drama_id = s.drama_id),
   written as (update app.search_dramas s set quality = t.quality, watched = t.watched from told t
     where s.drama_id = t.drama_id and (s.quality, s.watched) is distinct from (t.quality, t.watched) returning s.drama_id)
   select (select count(*)::int from written) as written, (select drama_id from page order by drama_id desc limit 1) as last`;

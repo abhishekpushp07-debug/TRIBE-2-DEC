@@ -92,17 +92,21 @@ export function asker(url: () => string): SearchApp["ask"] {
   };
 }
 
-export async function openSearch(tag: string): Promise<SearchApp> {
+export async function openSearch(
+  tag: string,
+  make?: Parameters<typeof openApi>[2],
+): Promise<SearchApp> {
   const lines: Wire[] = [];
   let url = "";
   let logs: readonly string[] = [];
-  const app = await openApi(tag, async (env) => {
-    const made = await wire(env.DATABASE_URL ?? "");
+  const start = async (env: Record<string, string>) => {
+    const made = await wire(env.DATABASE_URL ?? "", "");
     lines.push(made);
     const api = await startApi({ ...env, DATABASE_URL: made.url, TRUST_PROXY_HOPS: "1" });
     ({ url, logs } = api);
     return api;
-  });
+  };
+  const app = await openApi(tag, start, make);
   const [line] = lines;
   assert.ok(line);
   const ask = asker(() => url);

@@ -88,12 +88,13 @@ export function caller(base: string): Caller {
 /** A fresh Idempotency-Key. */
 export const key = (): string => `k-${randomUUID()}`;
 
-/** A database, the API on it and a caller. `start` is the harness of apps/api. */
+/** A database, the API on it and a caller. `start` is the harness of apps/api, `make` what makes the database. */
 export async function openApi(
   tag: string,
   start: (env: Record<string, string>) => Promise<{ url: string; stop: () => Promise<void> }>,
+  make?: Parameters<typeof Stage.open>[1],
 ): Promise<{ s: Stage; call: Caller; close: () => Promise<void> }> {
-  const s = await Stage.open(tag);
+  const s = await Stage.open(tag, make);
   const limits = { RATE_LIMIT_IP_PER_MIN: "1000000", RATE_LIMIT_PER_MIN: "100000" };
   const api = await start({ DATABASE_URL: s.url, ...limits });
   const close = async () => {
