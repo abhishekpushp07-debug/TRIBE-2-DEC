@@ -127,6 +127,14 @@ override TS_LINT = NODE_COMPILE_CACHE=.lint/node LINT_TSCONFIG=.lint/$(2) $(BIN)
   $(BIN)/prettier --check --config $(L)/prettier.json --ignore-path $(L)/prettierignore \
   --no-editorconfig --log-level warn $(1) || rc=1
 
+# D-244: the services and packages compile to CommonJS (tsconfig.base.json), where verbatimModuleSyntax refuses every
+# import and export; tsc checks them with that one option off, and all other own files with it on.
+override CJS := apps/% packages/%
+override TS_CHECK = { printf '{"extends":"../$(L)/tsconfig.json","compilerOptions":{"verbatimModuleSyntax":$(3)},"files":['; \
+  printf '"../%s",' $(1) | sed 's/,$$//'; echo ']}'; } > $(2); $(BIN)/tsc -p $(2) --pretty false || rc=1
+override OWN_CJS := $(filter $(CJS),$(OWN_TS_JS))
+override OWN_ESM := $(filter-out $(CJS),$(OWN_TS_JS))
+
 # VD-103: the staged own TS and JS files. ESLint reads the working copy, so a file staged in part is refused.
 override STAGED := $(filter $(OWN_TS_JS),$(shell git diff --cached --name-only --no-renames --diff-filter=ACMT))
 .PHONY: lint-staged
@@ -160,7 +168,9 @@ lint: lint-policy
 	bash $(L)/budget.sh $(OWN) || rc=1; \
 	if [[ -n "$(strip $(OWN_TS_JS))" ]]; then \
 	  $(call TS_PROJECT,$(OWN_TS_JS),tsconfig.json); \
-	  $(BIN)/tsc -p .lint/tsconfig.json --pretty false || rc=1; $(call TS_LINT,$(OWN_TS_JS),tsconfig.json); \
+	  $(if $(OWN_ESM),$(call TS_CHECK,$(OWN_ESM),.lint/esm.json,true),true); \
+	  $(if $(OWN_CJS),$(call TS_CHECK,$(OWN_CJS),.lint/cjs.json,false),true); \
+	  $(call TS_LINT,$(OWN_TS_JS),tsconfig.json); \
 	fi; \
 	if [[ -n "$(strip $(OWN_PY))" ]]; then \
 	  $(VENV)/ruff check --no-cache --ignore-noqa --config $(L)/ruff.toml --output-format concise $(OWN_PY) || rc=1; \

@@ -1525,3 +1525,10 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Choice:** `plan/08-depth-plan.md`. 180 parameters with 100 points each, 1,193 checks, 2,525 pockets. A score is only what `plan/tools/depth.py score` adds up from proven pockets. `plan/depth/rulings.md` binds every pocket and amends D-238 (five qualities), D-240 (two frames a second), D-241 (sessions, ended phones) and the scrypt choice of P001-A.Q (Argon2id from Node's own crypto).
 - **Reason:** the owner's mark is 90 of 100 on all 180; a mark needs a measure that nobody can type in.
 - **Undo:** the owner's word.
+
+## D-244 · Lint reads the services as what they are, and lets a test read untyped rows (amends D-200)
+- **Status:** decided, 2026-12-22, by the head.
+- **Evidence:** the services and packages compile to CommonJS (`tsconfig.base.json`), so `verbatimModuleSyntax` refused every import in them: 439 errors on three joined lanes, all of this one kind or caused by a missing build. In tests, five `no-unsafe-*` rules made nine of ten remaining findings, on database rows that `pg` types as `any`.
+- **Choice:** `make lint` checks `apps/` and `packages/` with that one option off and everything else with it on. The five `no-unsafe-*` rules are off in the test files of `apps/`, `db/` and `packages/` only; every other rule holds there, and all of them hold in product code. Build before lint, because the packages are read from `dist`.
+- **Reason:** a wrong field in a test fails the test; a cast on every row would say nothing more.
+- **Undo:** a fault in a test that one of the five rules would have shown.
