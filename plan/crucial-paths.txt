@@ -245,3 +245,8 @@ apps/android/test/test-names.json
 specs/P006-1/defects/copy.json
 evidence/P006-1/copy/
 evidence/P006-A.1E.mut-copy/
+# P006-A.1C · navigation while waiting for identity or eligibility
+specs/P006-1/defects/navigation.json
+evidence/redlogs/P006-A.1C.*
+evidence/P006-1/navigation/
+evidence/P006-A.1C.mut-navigation/

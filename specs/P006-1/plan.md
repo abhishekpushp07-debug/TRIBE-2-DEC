@@ -168,3 +168,10 @@ state labels require letters in the target script. The language action
 itself names the other language. Android lint still owns build qualifiers
 and format matching. The copy inventory is a fast input to make lint
 and can run alone with make android-copy without an SDK or network.
+
+## Superseded navigation
+
+Retire the pending landing and active eligibility request together before
+looking up a new route. Share that operation with the existing notification
+path. Exercise pre-login, delayed verification and a late positive decision.
+Check that the account and a later valid request are unaffected.

@@ -1,0 +1,42 @@
+{
+ "id": "P006-A.1C.mut-navigation",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "--test-name-pattern",
+  "each tap supersedes",
+  "apps/android/test/notifications.test.mjs"
+ ],
+ "timeout_s": 12,
+ "defects": [
+  {
+   "id": "ignore-replacement",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt",
+   "find": "fun request(id: String): Request? {\n        discardNavigation()",
+   "replace": "fun request(id: String): Request? {",
+   "covers": "R35. An unknown tap must supersede a pending route."
+  },
+  {
+   "id": "reuse-pending",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt",
+   "find": "private fun discardNavigation() {\n        active = null\n        waiting = null",
+   "replace": "private fun discardNavigation() {\n        active = null",
+   "covers": "R35. An old deferred link cannot survive."
+  },
+  {
+   "id": "reuse-active",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt",
+   "find": "private fun discardNavigation() {\n        active = null\n        waiting = null",
+   "replace": "private fun discardNavigation() {\n        waiting = null",
+   "covers": "R35. A late positive decision cannot open a retired destination."
+  },
+  {
+   "id": "ignore-neutral-notice",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt",
+   "find": ": Notice {\n        discardNavigation()",
+   "replace": ": Notice {",
+   "covers": "R35. A neutral notification must also retire the old destination."
+  }
+ ]
+}

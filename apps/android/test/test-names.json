@@ -22,6 +22,7 @@
   "P006 the app invalidates the old account before clearing its drafts"
  ],
  "apps/android/test/notifications.test.mjs": [
+  "P006 each tap supersedes both deferred and in-flight navigation before validation",
   "P006 notification routing requires a delivery session and an eligibility check"
  ],
  "apps/android/test/shell.test.mjs": [

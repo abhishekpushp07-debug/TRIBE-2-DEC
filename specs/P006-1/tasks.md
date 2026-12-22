@@ -67,3 +67,6 @@
 - [x] T065 [head-band] Center multiline action labels in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt`.
 - [x] T066 [overview] Recheck `specs/P006-1/defects/actions.json` and `specs/P006-1/defects/restore.json` against the updated test source.
 - [x] T067 [overview] Record the local split-screen views and APK in `reports/P006-1.md` and `evidence/P006-1/header/`.
+- [x] T068 [head] Exercise superseded taps in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/SessionRoutesTest.kt` and `apps/android/test/notifications.test.mjs`. Update `apps/android/test/test-names.json`.
+- [x] T069 [head] Invalidate older navigation in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt`.
+- [x] T070 [head] Check `specs/P006-1/defects/navigation.json`, save `evidence/P006-1/navigation/` and `evidence/P006-A.1C.mut-navigation/`. Register the new paths in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.

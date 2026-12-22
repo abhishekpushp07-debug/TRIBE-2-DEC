@@ -108,17 +108,23 @@ internal class SessionRoutes(
 
     fun isCurrent(captured: Session): Boolean = captured === session
 
-    /** Never turn a stale tap into a link for the next person to sign in. */
-    fun notification(delivered: Session?, fields: Map<String, String>): Notice {
+    private fun discardNavigation() {
         active = null
         waiting = null
+    }
+
+    /** Never turn a stale tap into a link for the next person to sign in. */
+    fun notification(delivered: Session?, fields: Map<String, String>): Notice {
+        discardNavigation()
         if (delivered == null || !isCurrent(delivered)) return Notice.Neutral
         if (fields.size != 2 || fields["account"] != delivered.accountId) return Notice.Neutral
         val target = fields["route"] ?: return Notice.Neutral
         return request(target)?.let { Notice.Check(it) } ?: Notice.Neutral
     }
 
+    /** An unrecognized tap must not let the previous destination open later. */
     fun request(id: String): Request? {
+        discardNavigation()
         val target = Landing.entries.firstOrNull { it.id == id } ?: return null
         val current = session
         if (current == null) {

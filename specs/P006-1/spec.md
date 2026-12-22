@@ -209,3 +209,11 @@ R34. At 200% text scale in a narrow window, center each line of a
 wrapped action label inside its rounded outline. Keep the existing
 single-line controls and their full 48 dp minimum tap areas. Check
 Retry and language changes with English and Hindi at 240 and 280 dp.
+
+## 1C · The latest tap owns the destination
+
+R35 (R2, REQ-1506). Each new route tap replaces the previous intent, even
+if its ID is rejected. A rejected tap drops a deferred destination before
+or during identity verification and retires an outstanding eligibility
+check. It cannot change the current account. A later valid tap still needs
+its own decision. No external link registration is added.

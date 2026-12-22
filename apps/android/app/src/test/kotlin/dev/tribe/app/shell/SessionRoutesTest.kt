@@ -1,5 +1,8 @@
 package dev.tribe.app.shell
 
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -82,5 +85,36 @@ class SessionRoutesTest {
         assertFalse(routes.isCurrent(unrelated.session))
         assertNull(routes.complete(unrelated, allowed = true))
         assertEquals(Landing.LIBRARY, routes.complete(actual, allowed = true))
+    }
+
+    @Test
+    fun rejectedTapReplacesADeferredLandingWithoutPreventingSignIn() = runBlocking {
+        assertNull(routes.request("library"))
+        assertNull(routes.request("not_a_route"))
+        assertNull(routes.signIn("one"))
+        assertEquals("one", routes.session?.accountId)
+    }
+
+    @Test
+    fun rejectedTapDuringVerificationDropsTheDestinationOnly() = runBlocking {
+        val identity = CompletableDeferred<String?>()
+        routes.request("studio")
+        val pending = async(start = CoroutineStart.UNDISPATCHED) { routes.signIn("one") { identity.await() } }
+        assertNull(routes.request(""))
+        identity.complete("one")
+        assertNull(pending.await())
+        assertEquals("one", routes.session?.accountId)
+    }
+
+    @Test
+    fun rejectedTapRetiresAResponseButAllowsANewRequest() = runBlocking {
+        routes.signIn("one")
+        val before = checkNotNull(routes.request("account_notices"))
+        assertNull(routes.request("library?enrol=1"))
+        assertNull(routes.complete(before, allowed = true))
+        val fresh = checkNotNull(routes.request("library"))
+        assertSame(before.session, fresh.session)
+        assertEquals(Landing.LIBRARY, routes.complete(fresh, allowed = true))
+        assertNull(routes.complete(fresh, allowed = true))
     }
 }
