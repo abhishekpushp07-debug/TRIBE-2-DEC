@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFile, rm } from "node:fs/promises";
 import { after, before, test } from "node:test";
-import { copies, film, folder, pictures, stills } from "../../../db/test/clips.ts";
+import { copies, film, folder, kinds, pictures, stills } from "../../../db/test/clips.ts";
 import { compared, isHeld } from "../../../db/test/copies.ts";
 import { lab } from "../../../db/test/safety-kit.ts";
 import { plain } from "../../../db/test/songs.ts";
@@ -16,19 +16,6 @@ before(async () => {
 });
 after(() => db.close());
 
-/** The ten kinds of the plan. A logo and a line of text take turns; the dubbed one keeps the pictures. @param {number} work */
-const kinds = (work) => ({
-  "re-encoded": "re-encoded",
-  360: "smaller",
-  "10% crop": "cropped",
-  border: "border",
-  "logo or text": work % 2 === 0 ? "text" : "logo",
-  "1.1 speed": "1.1 speed",
-  mirrored: "mirrored",
-  "new intro": "new intro",
-  "30 s part": "30 s part",
-  "dubbed sound": "original",
-});
 /** One film and its ten copies as prints. @param {number} work */
 async function changed(work) {
   const dir = await folder();
@@ -49,7 +36,7 @@ async function changed(work) {
 }
 
 test("VD-711.05 altered copies that a second account uploads are held before release, ten kinds of change", async () => {
-  const works = Number(process.env.COPY_WORKS ?? 6);
+  const works = 6; // scripts/drama/copy-check.ts sends thirty through the whole line
   const [first, thief] = [await db.drama(0, 0), await db.drama(0, 0)];
   /** @type {Record<string, number>} */
   const held = {};

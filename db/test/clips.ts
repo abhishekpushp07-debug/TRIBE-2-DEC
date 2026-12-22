@@ -126,6 +126,20 @@ export const CHANGES: Record<string, { filter: string; crf: number }> = {
   "new intro": { filter: "tpad=start_duration=6:color=gray", crf: 28 },
   "30 s part": { filter: "trim=start=7:duration=30,setpts=PTS-STARTPTS", crf: 28 },
 };
+/** The ten kinds of the plan (VD-711.05) by the change that makes them. A logo and a line of text take turns; the dubbed one
+ * keeps the pictures. */
+export const kinds = (work: number): Record<string, string> => ({
+  "re-encoded": "re-encoded",
+  360: "smaller",
+  "10% crop": "cropped",
+  border: "border",
+  "logo or text": work % 2 === 0 ? "text" : "logo",
+  "1.1 speed": "1.1 speed",
+  mirrored: "mirrored",
+  "new intro": "new intro",
+  "30 s part": "30 s part",
+  "dubbed sound": "original",
+});
 /** Encodes the frames once per change; returns the files. */
 export async function copies(
   dir: string,

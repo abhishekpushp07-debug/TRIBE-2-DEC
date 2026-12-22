@@ -7,8 +7,8 @@ drop function app.print_candidates(uuid, integer[]), app.save_print(uuid, text, 
 drop table app.print_bands;
 
 -- What the index knows of a print: every four bytes of the pictures, and of the sound the first four of each second. An empty
--- picture and a quiet second are zero, and nobody is found by them.
-create function app.print_keys(p_hashes bytea, p_sound bytea) returns integer[] language sql immutable parallel safe set search_path = '' as $$
+-- picture and a quiet second are zero, and nobody is found by them. Its cost is told, so no plan ever asks it of every print.
+create function app.print_keys(p_hashes bytea, p_sound bytea) returns integer[] language sql immutable parallel safe cost 10000 set search_path = '' as $$
   select coalesce(array_agg(w.k), '{}') from (
     select ('x' || encode(substring(p_hashes from 4 * i + 1 for 4), 'hex'))::bit(32)::integer as k from generate_series(0, length(p_hashes) / 4 - 1) i
     union all select ('x' || encode(substring(p_sound from 16 * i + 1 for 4), 'hex'))::bit(32)::integer from generate_series(0, length(p_sound) / 16 - 1) i) w
@@ -105,9 +105,10 @@ begin
       select k as key, x.seq from unnest(p_keys) k cross join lateral (select f.seq from app.fingerprints f
         where app.print_keys(f.hashes, f.sound) @> array[k] and f.version = p_version limit 64) x
       union all select null, f.seq from app.fingerprints f where f.sha256 = me.sha256),
-    rival as (select f.seq, m.owner_id from app.fingerprints f left join app.media_assets m on m.id = f.media_id
-      where f.seq in (select hit.seq from hit) and f.seq <> me.seq and case when f.case_id is null
-        then f.seq < me.seq and m.owner_id <> me.owner_id and not app.is_copy(f.media_id)
+    rival as (select f.seq, f.owner_id from (select distinct hit.seq from hit) h cross join lateral
+        (select f.seq, f.media_id, f.case_id, m.owner_id from app.fingerprints f left join app.media_assets m on m.id = f.media_id where f.seq = h.seq limit 1) f
+      where f.seq <> me.seq and case when f.case_id is null
+        then f.seq < me.seq and f.owner_id <> me.owner_id and not app.is_copy(f.media_id)
         else not exists (select from app.claim_targets t join app.claims c on c.id = t.claim_id where t.case_id = f.case_id and t.state = 'removed' and c.reporter_id = me.owner_id) end)
     select hit.key, hit.seq, rival.owner_id from hit join rival on rival.seq = hit.seq;
 end $$;

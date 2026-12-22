@@ -1,0 +1,4 @@
+name,pocket,what,measured,limit,load,result
+a hundred thousand prints,VD-711.03,"100 uploads of 90 s, each compared with 100,000 stored episodes of 90 s; 50 of 50 mirrored copies found, 0 others; the table was never read whole",834 ms p95,95 of 100 under 60 s,8.1,ok
+the size of the prints,VD-711.03,"100,000 episodes of 90 s in which no second is like another",421 MB and 3.3 GB of index,none set,7.3,ok
+two thousand honest uploads,VD-711.06,"2,000 clean clips by 40 accounts, and 100 of them sent again by their own account, of which 0 held; the closest two were alike in 6 of ten seconds, 9 would hold",0 held,2 or fewer,14,ok
