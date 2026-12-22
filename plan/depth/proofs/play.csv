@@ -10,15 +10,14 @@ VD-302.01,apps/api/test/drama-next.test.mjs,"a free episode of the answer plays 
 VD-302.02,apps/api/test/drama-next.test.mjs,"a free episode of the answer plays at both suppliers with the API stopped, its locked neighbour does not","100 written journeys with the worker and the database stopped too, on a phone (VD-306.06); here only the API is stopped"
 VD-302.03,apps/api/test/play-away.test.mjs,"a free play has the same text in every process, opens one package only, and costs the edge one read per file","3 processes asked 100 times each, and the ETag of the drama page (catalogue lane)"
 VD-302.04,apps/api/test/drama-tries.test.mjs,"a free address asked for at 100 moments of a day lives 48 to 72 hours, and a page of 47 hours still plays all five",the page itself kept on a phone for 23 hours (Android lane): here every file of its five episodes answers 200 when 47 hours have passed
-VD-302.06,apps/api/test/drama-tries.test.mjs,"1,000 tries with free addresses on locked episodes, other dramas, folders and changed paths: not one byte","all 403: a path such as ..%2f stays inside the signed folder and gives 404 there, without a byte; the edge function (apps/edge/check.ts) has to refuse it"
+VD-302.06,apps/api/test/drama-tries.test.mjs,"1,000 tries with free addresses on locked episodes, other dramas, folders and changed paths: not one byte",
 VD-302.07,apps/worker/test/drama-block.test.mjs,"a free episode that goes behind the lock, or a rating raised to UA16, ends the shared address while passes play on",episodes 6 to 8 in one change; the edge function that reads edge/blocked.json (VD-304.02): here the local double reads the list in its place
 VD-302.08,apps/api/test/drama-next.test.mjs,a UA16 drama gives no address and no package before the age step,"the drama page, the feed card and the share answer (catalogue and feed lanes): here the next cards alone"
 VD-302.09,apps/api/test/drama-viewer.test.mjs,"UA16: one age step per device opens the free episodes for a guest, and only then",an age pass that the edge checks by itself: today the phone asks the API for the passes of each UA16 drama
 VD-302.10,apps/worker/test/drama-block.test.mjs,"a free episode that goes behind the lock, or a rating raised to UA16, ends the shared address while passes play on","20 plays, and the age step on the drama page (catalogue lane); the edge function that reads edge/blocked.json (VD-304.02): here the local double reads the list in its place"
 VD-303.01,apps/api/test/drama-play.test.mjs,"a pass opens every kind of file of its own drama and nothing of another, at both suppliers",
-VD-303.02,apps/api/test/drama-play.test.mjs,"who gets a pass: only a live session with a live grant, or the owner",a drama that was public and is gone answers 404 and the line asks for 410: needs the word for it that the catalogue lane uses (ruling 54)
+VD-303.02,apps/api/test/drama-play.test.mjs,"who gets a pass: only a live session with a live grant, or the owner",
 VD-303.03,apps/api/test/drama-grants.test.mjs,a grant for episodes 6 and 8 opens those two and does not grow when episode 9 is released,
-VD-303.04,,,"an episode released during play, opened with the pass in hand, and its card on the phone (Android lane)"
 VD-303.05,apps/api/test/drama-tries.test.mjs,"1,000 passes with their number changed, dropped or swapped: none opens anything",
 VD-303.05,apps/api/test/drama-pass.test.mjs,"every pass has its own number inside the signed part; dropped, changed or swapped it opens nothing",
 VD-303.06,apps/api/test/drama-tries.test.mjs,"10,000 made-up, changed, ended and foreign passes on every kind of file: no byte, and one answer for every cause",
@@ -42,7 +41,7 @@ VD-307.01,apps/worker/test/drama-purge.test.mjs,"commit to refused: a warm playl
 VD-307.01,apps/worker/test/drama-takedown.test.mjs,"a drama of 100 episodes is taken down in one try, with one purge, at 30 ms a store call and 100 ms a purge",
 VD-307.02,apps/worker/test/drama-purge.test.mjs,"every way out of the public state gives the files a new address and one event, in the same transaction","the changes made by the API's own commands and by the worker (studio and safety lanes): here direct SQL as the creator, the worker and the platform"
 VD-307.02,apps/worker/test/drama-purge.test.mjs,a new package on a released episode deletes the old one; other edits and drafts make no event,
-VD-307.02,apps/api/test/drama-back.test.mjs,a channel that is stopped or closed takes every address of its dramas back and gives no new pass but its owner's,
+VD-307.02,apps/api/test/drama-back.test.mjs,"a channel that is stopped or closed takes every address of its dramas back and gives no new pass, its owner's included",
 VD-307.03,apps/worker/test/drama-worker.test.mjs,"a worker killed at any of six points of a takedown: the next one ends it, and every file is there once","a probe as the last step, and a second viewer who tries to fill the edge again after the purge"
 VD-307.03,apps/worker/test/drama-takedown.test.mjs,a purge that is taken but not finished opens nothing: the line goes when the supplier says it is done,
 VD-307.06,apps/worker/test/drama-takedown.test.mjs,a purge that is taken but not finished opens nothing: the line goes when the supplier says it is done,"the probe from outside, with its time stored: the order now waits for the supplier's own word that the purge is done"

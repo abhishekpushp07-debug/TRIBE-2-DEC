@@ -5,7 +5,6 @@ import { test } from "node:test";
 import { clip, openShop } from "../../apps/worker/dist/test/media/shop.js";
 import * as dbs from "../testdb.mjs";
 import { ask, boot, read } from "./drama-lab.ts";
-import { upTo } from "./ticket-lab.ts";
 
 let url = "";
 const shop = await openShop("cards", {
@@ -96,7 +95,7 @@ test("VD-312.06 the cards of 20 episodes name the length, the sizes with the meg
   const cards = pages.flatMap((page) => page.episodes);
   assert.deepEqual(
     cards.map((card) => card.number),
-    upTo(20).map((i) => i + 1),
+    Array.from({ length: 20 }, (_, i) => i + 1),
   );
   for (const [i, card] of cards.entries()) {
     const { folder, heard, seconds } = packages[i % KINDS] ?? assert.fail();

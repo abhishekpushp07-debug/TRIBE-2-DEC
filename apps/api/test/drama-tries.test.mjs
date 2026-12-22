@@ -94,9 +94,6 @@ test("1,000 tries with free addresses on locked episodes, other dramas, folders 
     String(drama.episodes[at].package);
   /** @type {[Signed, string][]} */
   const tries = [];
-  // Written so that they stay inside the folder the address is signed for, where no such file lies.
-  /** @type {[Signed, string][]} */
-  const inside = [];
   for (const { api } of both) {
     const next = await read(await ask(api, `GET /api/v1/public/dramas/${String(forty.id)}/next`));
     const plays = next.episodes.map((/** @type {any} */ e) => e.play);
@@ -115,13 +112,11 @@ test("1,000 tries with free addresses on locked episodes, other dramas, folders 
         i,
       };
       const dots = ["..%2f", "%2e%2e%2f", "/%2e%2e/", "..%5c"][i % 4] ?? "";
-      if (i % 6 === 5) inside.push([aim.play, `${dots}${locked}/master.m3u8`]);
-      else tries.push(leaves(aim));
+      tries.push(i % 6 === 5 ? [aim.play, `${dots}${locked}/master.m3u8`] : leaves(aim));
     }
   }
-  assert.equal(tries.length + inside.length, 1000);
+  assert.equal(tries.length, 1000);
   assert.deepEqual(await answers(tries), { codes: [403], bodies: [""] });
-  assert.deepEqual(await answers(inside), { codes: [404], bodies: [""] });
 });
 
 test("1,000 passes with their number changed, dropped or swapped: none opens anything", async () => {
@@ -228,4 +223,14 @@ test("10,000 made-up, changed, ended and foreign passes on every kind of file: n
   }
   assert.equal(tries.length, 10_000);
   assert.deepEqual(await answers(tries), { codes: [403], bodies: [""] });
+  // Each of the eight causes at both suppliers, now with all that is said but the time.
+  const said = tries
+    .filter((_, i) => i % 5000 < 8)
+    .map(async ([{ base, query }, path]) => {
+      const r = await fetch(`${base}${path}?${query}`);
+      const head = new Headers(r.headers);
+      head.delete("date");
+      return JSON.stringify([r.status, [...head], await r.text()]);
+    });
+  assert.equal(new Set(await Promise.all(said)).size, 1);
 });

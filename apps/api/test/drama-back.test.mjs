@@ -141,7 +141,7 @@ test("a channel that is stopped or closed takes every address of its dramas back
     await asWorker("update app.channels set state = $2 where owner_id = $1", [maker.id, state]);
     await heard(env);
     assert.deepEqual(await statuses(x, old, free), [403, 403], state);
-    for (const one of [who, maker]) assert.equal((await pass(api, x.id, one)).status, 404);
+    for (const one of [who, maker]) assert.equal((await pass(api, x.id, one)).status, 410);
     assert.deepEqual(await toldToStop(api, x), [x.episodes[0].id]);
   }
 });

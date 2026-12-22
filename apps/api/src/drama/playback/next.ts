@@ -1,5 +1,5 @@
 // VD-312: what comes after an episode. One answer for everyone, so it holds the address of a free episode only, and of a locked
-// one neither the package nor anything that lies inside it. A holder's phone lays the own passes over these cards.
+// one nothing that lies inside its package, whose name stands there sealed. A holder's phone lays the own passes over these cards.
 import { Controller, Get, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { db } from "../../db";
@@ -7,16 +7,11 @@ import { sendProblem } from "../../problem";
 import { AWAY, departed } from "../catalogue/pages";
 import { missing, Page, publicJson, Snapshots } from "../edge";
 import { isId } from "../shared";
-import { freePlay } from "./play";
+import { freePlay, sealFolder } from "./play";
 
 const CARDS = 5;
 const NUMBER = /^(?:0|[1-9]\d{0,3})$/u;
 
-/** What lies inside the package of a free episode. */
-interface Inside {
-  package: string | null;
-  poster: string | null;
-}
 interface Card {
   id: string;
   number: number;
@@ -28,8 +23,10 @@ interface Card {
   /** The languages that are really there: none for a silent episode. */
   sound: string[];
   captions: string[];
-  /** Null: the episode is behind the lock. */
-  inside: Inside | null;
+  /** The package of the finished file. It leaves this server inside a free address or sealed, never as it is. */
+  folder: string | null;
+  /** What only a free episode shows: the first picture in the package. Null: the episode is behind the lock. */
+  open: { poster: string | null } | null;
 }
 interface Drama {
   rating: string;
@@ -53,8 +50,8 @@ const SHOWN = `app.dramas d join app.channels c on c.id = d.channel_id and c.sta
 const OUT = "e.drama_id = d.id and e.state = 'published' and not e.held";
 const NEXT = `
   select d.channel_id as channel, d.rating, d.completed, app.next_release(d.id) as until, (select coalesce(json_agg(card), '[]') from (
-      select e.id, e.number, e.season, e.title, ${ABOUT},
-        case when e.number <= d.free_episodes then json_build_object('package', m.package, 'poster', m.manifest -> 'posters' ->> 0) end as inside
+      select e.id, e.number, e.season, e.title, ${ABOUT}, m.package as folder,
+        case when e.number <= d.free_episodes then json_build_object('poster', m.manifest -> 'posters' ->> 0) end as open
       from app.episodes e left join app.media_assets m on m.id = e.media_id and m.state = 'ready'
       where ${OUT} and e.number > $2 order by e.number limit ${CARDS}) card) as episodes
   from ${SHOWN}`;
@@ -68,10 +65,10 @@ async function nextCards(drama: string, after: number): Promise<Page | null> {
   const { rows } = await db().query<Found>(NEXT, [drama, after]);
   const [found] = rows;
   if (!found) return departed(AWAY, drama);
-  const episodes = found.episodes.map(({ inside, ...card }) => {
-    if (!inside) return { ...card, free: false, poster: null };
-    const play = inside.package === null ? null : freePlay(drama, inside.package, found.rating);
-    return { ...card, free: true, poster: inside.poster, play };
+  const episodes = found.episodes.map(({ open, folder, ...card }) => {
+    if (!open) return { ...card, free: false, poster: null, sealed: sealFolder(drama, folder) };
+    const play = folder === null ? null : freePlay(drama, folder, found.rating);
+    return { ...card, free: true, ...open, play };
   });
   const { channel, until } = found;
   return new Page(answerOf(found, episodes), { about: [drama, channel], until });

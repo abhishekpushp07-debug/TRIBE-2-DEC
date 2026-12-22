@@ -1,0 +1,97 @@
+{
+ "pocket": "pass-open-1",
+ "recorded_at": "2026-12-22T17:18:19.175Z",
+ "head": "e7455390b5e8eb44b7c9fe31a4b10cc1545a85fa",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? apps/api/test/pass-scope.test.mjs",
+  "?? apps/api/test/pass-who.test.mjs",
+  "?? db/test/block-grants.test.mjs",
+  "?? db/test/pass-lab.ts"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/pass-who.test.mjs apps/api/test/pass-scope.test.mjs db/test/block-grants.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0180_block_grants.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0180_block_grants.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0181_pass_call.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0181_pass_call.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/playback/pass.ts",
+   "at_base": null,
+   "at_record": "5426bb33fcbc8de73eb46eb4ed3480c9bf0aead6"
+  },
+  {
+   "path": "apps/api/src/drama/playback/play.ts",
+   "at_base": null,
+   "at_record": "b953b1fdf44806d83b92b98d143fb978f3dec3aa"
+  },
+  {
+   "path": "apps/api/src/drama/playback/next.ts",
+   "at_base": null,
+   "at_record": "1ed8090ad4d27f780744a4751f1e44a1a4d9fc18"
+  },
+  {
+   "path": "apps/api/src/drama/playback/index.ts",
+   "at_base": null,
+   "at_record": "a8d7495f83b6b2e276be8ddbb66ddb0b470e4f4a"
+  },
+  {
+   "path": "apps/api/src/drama/playback/folder.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/watch/answer.ts",
+   "at_base": null,
+   "at_record": "54e3dd0652c296d9668427ef26cfd4d3cbf623e6"
+  },
+  {
+   "path": "apps/api/src/drama/watch/ticket.ts",
+   "at_base": null,
+   "at_record": "36729579937fb037a17e407d4af7b6774356d1d5"
+  },
+  {
+   "path": "scripts/drama/load/pass-site.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/drama/load/pass-rate.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/drama/load/pass-rush.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/drama/load-site.ts",
+   "at_base": null,
+   "at_record": "61aee29eef3b5ff90274789774581fc3e70c4f02"
+  },
+  {
+   "path": "scripts/drama/edge-double.ts",
+   "at_base": null,
+   "at_record": "5cfda35193ba93502d37f922c680520ece6cf5d9"
+  }
+ ],
+ "log": "pass-open-1.log"
+}

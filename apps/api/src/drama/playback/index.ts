@@ -39,6 +39,11 @@ const PASSES = object({
   file: text,
   passes: PASS_LIST,
   episodes: list(object({ id: text, number: whole, pass: whole, path: text })),
+  folder_key: {
+    ...orNull(text),
+    description:
+      "base64url; only when the pass is for the whole drama. A card's sealed is one block of AES-128-CBC under it (no padding, the IV all zero): its 32 hex digits and a slash are the episode's path",
+  },
   renew_after: orNull(time),
   next: orNull(whole),
   renew: orNull(text),
@@ -63,10 +68,10 @@ const card = {
   poster: orNull(text),
 };
 const CARD = {
-  ...object({ ...card, play: orNull(PLAY) }),
+  ...object({ ...card, play: orNull(PLAY), sealed: orNull(text) }),
   required: Object.keys(card),
   description:
-    "Only a free episode has the member play; null means ask for a pass after the age step. sizes: each quality by its width, with the megabytes (millions of bytes) a minute of it takes, sound included. sound and captions: the languages that are there",
+    "Only a free episode has the member play; null means ask for a pass after the age step. Only a locked one has sealed: its folder, for the holder of a pass with a folder_key. sizes: each quality by its width, with the megabytes (millions of bytes) a minute of it takes, sound included. sound and captions: the languages that are there",
 };
 const RENEW = { type: "object", required: ["renew"], properties: { renew: text } };
 
@@ -90,6 +95,7 @@ export const OPERATIONS: readonly Operation[] = [
         "EPISODE_LOCKED, AGE_CHECK_REQUIRED, or FORBIDDEN for a viewer who was cut off",
       ),
       "404": problem("NOT_FOUND"),
+      "410": problem("GONE: a drama that left, with the reason its public page gives"),
       "429": problem("RATE_LIMITED"),
       "503": problem("PLAYBACK_UNAVAILABLE"),
     },

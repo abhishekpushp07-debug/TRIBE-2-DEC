@@ -48,7 +48,7 @@ test("the next five after episode 3 of 40: addresses on 4 and 5 only, and nothin
   );
   assert.equal(
     Object.keys(episodes[2]).sort().join(" "),
-    "captions duration_ms free id number poster season sizes sound title",
+    "captions duration_ms free id number poster sealed season sizes sound title",
   );
   assert.equal(episodes[2].poster, null);
   for (const e of forty.episodes.slice(5)) assert.ok(!text.includes(e.package), String(e.number));
