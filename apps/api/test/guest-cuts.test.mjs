@@ -180,6 +180,36 @@ test("VD-506.03 five at once from the first try on are one join", async () => {
   await fiveMore(await twoSides("f"), 3);
 });
 
+test("VD-506.04 five people claim one guest at the same moment: one gets all of it, the others nothing", async (t) => {
+  const lock = await adminOf();
+  t.after(() => lock.end());
+  for (const first of ["0", "f"]) {
+    const { guest, text, list, theirs } = await twoSides(first);
+    const all = await Promise.all(Array.from({ length: 5 }, () => newAccount()));
+    await lock.query("begin");
+    await lock.query(STEPS[0]?.[1] ?? "", [guest, all[0]?.id]);
+    const calls = all.map(async (who) => read(await joining(who, text, { list })));
+    await stuck(5);
+    await lock.query("rollback");
+    const said = await Promise.all(calls);
+    const winner = said.findIndex((x) => x.state === "joined");
+    const taken = { moved: 0, listed: 0, state: "taken" };
+    assert.deepEqual(
+      said,
+      Array(5).fill(taken).with(winner, { moved: 3, listed: 3, state: "joined" }),
+    );
+    const holds = await Promise.all(all.map(async ({ id }) => plain(await held(id))));
+    const nothing = { places: {}, list: [] };
+    assert.deepEqual(
+      holds,
+      Array(5)
+        .fill(nothing)
+        .with(winner, plain({ ...theirs, list })),
+    );
+    assert.deepEqual(await joinsOf(guest), [{ account_id: all[winner]?.id }]);
+  }
+});
+
 test("VD-506.03 a session that ends in the middle keeps nothing, and the guest is still free", async (t) => {
   const lock = await adminOf();
   t.after(() => lock.end());

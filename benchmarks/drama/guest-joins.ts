@@ -2,9 +2,9 @@
 //   node benchmarks/drama/guest-joins.ts <seconds> [<joins a second> [<records a second>]]
 // First the records alone, then the same with the joins. A join goes over HTTP through one API process: 100 places of the guest,
 // 50 of them also the account's, and a list of 10. The records come in batches of 1,000, as the API processes of such a crowd
-// write them: a million pairs of viewer and episode, each told again after 30 seconds and moved on after 90. Every batch also
-// holds a record of each guest who signs in at that moment and one of his account, the pair that could wait in a circle. A phone
-// waits for its own records before it joins; these do not, so some come too late for the join, and a second call brings them in.
+// write them: a million pairs of viewer and episode, each told again after 30 seconds and moved on after 90. A phone waits for its
+// records before it joins; here one person in twenty does not. The batch of that moment holds a record of the guest and one of the
+// account, the pair that could wait in a circle; what comes too late for the join is brought in by a second call.
 // The database, the API and this program share one machine. The API must be built. The database is its own and is dropped.
 import { createHash, randomBytes, randomInt } from "node:crypto";
 import pg from "pg";
@@ -97,7 +97,10 @@ async function tell(n: number): Promise<boolean> {
   const first = Math.floor((n * joins * ROWS) / records);
   const numbers = Array.from({ length: TOGETHER }, (_, i) => (first + i) % signing.length);
   const theirs = numbers.flatMap((one) => [both(one), both(one)]);
-  const who = numbers.flatMap((one) => [signing[one]?.guest ?? "", signing[one]?.account ?? ""]);
+  const who = numbers.flatMap((one) => {
+    const person = one % 20 === 0 ? signing[one] : undefined;
+    return [person?.guest ?? site.viewer(), person?.account ?? site.viewer()];
+  });
   const next = turn + Math.floor(turn / (3 * BATCHES));
   await pool.query({
     name: "batch",

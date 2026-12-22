@@ -20,6 +20,7 @@ VD-506.03,apps/api/test/guest-cuts.test.mjs,VD-506.03 the answer is lost on the 
 VD-506.03,apps/api/test/guest-cuts.test.mjs,VD-506.03 five at once from the first try on are one join,
 VD-506.03,apps/api/test/guest-cuts.test.mjs,"VD-506.03 a session that ends in the middle keeps nothing, and the guest is still free",
 VD-506.03,,,phone: its file of the guest is still there after every cut and goes only after the 200 (VD-302.13)
+VD-506.04,apps/api/test/guest-cuts.test.mjs,"VD-506.04 five people claim one guest at the same moment: one gets all of it, the others nothing",
 VD-506.04,apps/api/test/guest-late.test.mjs,"VD-506.04 20 records made as a guest and sent an hour after the join are 20 places of the account, and the same 20 again change nothing",
 VD-506.04,apps/api/test/guest-late.test.mjs,"VD-506.04 a call that came before the join and again after it counts once, also when the account had paused its history then",
 VD-506.04,apps/api/test/guest-late.test.mjs,"VD-506.04 the second person on a phone gets nothing of the first, and the first nothing of him",
@@ -29,4 +30,4 @@ VD-506.04,db/test/guest-joins.test.mjs,"VD-506.04 the name under which a guest's
 VD-506.06,apps/api/test/guest-late.test.mjs,"VD-506.06 a paused account takes 4 list entries and 0 of 10 places, stays paused, and nothing follows later",
 VD-506.09,db/test/guest-joins.test.mjs,VD-506.09 a batch with records of both and the join never wait in a circle: the guest's id sorts before the account's,
 VD-506.09,db/test/guest-joins.test.mjs,VD-506.09 a batch with records of both and the join never wait in a circle: the guest's id sorts after the account's,
-VD-506.09,,,"load: 10 minutes at 33,300 records and 200 joins a second with the load under 4 (node benchmarks/drama/guest-joins.ts 600): a calm machine; the two tests show that a batch and a join cannot wait in a circle"
+VD-506.09,,,"load: 10 minutes at 33,300 records and 200 joins a second with the load under 4 (node benchmarks/drama/guest-joins.ts 600): a calm machine that carries both; the two tests show that a batch and a join cannot wait in a circle"
