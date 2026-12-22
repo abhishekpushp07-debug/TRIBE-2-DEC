@@ -10,12 +10,9 @@ import { startApi } from "../dist/test/harness.js";
 const PUBLIC = "/api/v1/public/dramas";
 /** @type {Awaited<ReturnType<typeof wire>>} */
 let line;
-let api = "";
-const { s, call, close } = await openApi("walk", async (env) => {
+const { s, url, call, close } = await openApi("walk", async (env) => {
   line = await wire(String(env.DATABASE_URL), "");
-  const started = await startApi({ ...env, DATABASE_URL: line.url });
-  api = started.url;
-  return started;
+  return startApi({ ...env, DATABASE_URL: line.url });
 });
 after(async () => {
   await close();
@@ -143,7 +140,7 @@ test("VD-119.04 10,000 readers of ten pages are ten keys with one query each for
     [131, 500],
   ]);
   await wait(4500); // the API has heard of the release itself
-  const edge = new PageEdge(api);
+  const edge = new PageEdge(url);
   /** @param {string} address */
   const read = async (address) => {
     const { status, body } = await edge.open(address);

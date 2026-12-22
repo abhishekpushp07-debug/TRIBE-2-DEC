@@ -2,17 +2,13 @@
 // without the page's own rule against scripts, so that only its text stands between a title and the reader.
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { after, test } from "node:test";
 import { chromium } from "playwright";
 import { creator, openApi, released } from "../../../db/test/drama-api.ts";
 import { startApi } from "../dist/test/harness.js";
 
-let api = "";
-const { s, call, close } = await openApi("titles", async (env) => {
-  const started = await startApi(env);
-  api = started.url;
-  return started;
-});
+const { s, url, call, close } = await openApi("titles", startApi);
 after(close);
 const { account: as } = await creator(s, call);
 
@@ -58,7 +54,7 @@ async function links(title) {
     "select code from app.share_codes where drama_id = $1 order by episode_id nulls first",
     [id],
   );
-  return codes.map((row) => `${api}/api/v1/public/preview/${row.code}`);
+  return codes.map((row) => `${url}/api/v1/public/preview/${row.code}`);
 }
 
 /** Every element of the page with the names of its attributes, as the browser understood it. */
@@ -66,7 +62,8 @@ const TREE = `[...document.querySelectorAll("*")].map((e) => [e.tagName, ...e.ge
 
 test("VD-120.05 thirty hostile titles are shown as text: no script runs, no tag breaks, nothing is fetched", async (t) => {
   assert.equal(new Set(HOSTILE).size, 30);
-  const installed = "/opt/pw-browsers/chromium"; // where the machine brings one along, it is another build than Playwright's own
+  // Where the machine brings a browser along, it is another build than the one Playwright asks for.
+  const installed = join(process.env.PLAYWRIGHT_BROWSERS_PATH ?? "", "chromium");
   const browser = await chromium.launch(existsSync(installed) ? { executablePath: installed } : {});
   t.after(() => browser.close());
   const page = await (await browser.newContext({ bypassCSP: true })).newPage();
@@ -74,7 +71,7 @@ test("VD-120.05 thirty hostile titles are shown as text: no script runs, no tag 
   const strange = [];
   page.on("dialog", (dialog) => strange.push(dialog.message()));
   page.on("request", (request) => {
-    if (!request.url().startsWith(api)) strange.push(request.url());
+    if (!request.url().startsWith(url)) strange.push(request.url());
   });
   /** @type {unknown[]} */
   const plain = [];

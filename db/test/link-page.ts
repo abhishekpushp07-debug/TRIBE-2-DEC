@@ -9,6 +9,12 @@ export const READERS = [
   "Twitterbot/1.0",
   "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
 ];
+/** The settings of an API whose covers lie at this edge. */
+export const coversAt = (edge: string): Record<string, string> => ({
+  EDGE_SUPPLIER: "bunny",
+  EDGE_BASE_URL: edge,
+  EDGE_SIGNING_KEY: "a-zone-key-for-tests",
+});
 /** What the worker writes for a cover; `share` names its two pictures for link readers (VD-215.08). */
 export const MANIFEST = { v: 1, width: 1080, height: 1920, sizes: [270, 360, 720, 1080] };
 export const SHARED = {

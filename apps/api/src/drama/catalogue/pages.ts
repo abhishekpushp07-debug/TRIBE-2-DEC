@@ -221,7 +221,7 @@ export interface Target {
   title: string;
   channel: { id: string };
   cover: Nullable<File & { manifest: { share?: Picture[] } }>;
-  episode: Nullable<{ number: number; title: string; free: boolean }>;
+  episode: Nullable<{ id: string; number: number; title: string; free: boolean }>;
   synopsis: string;
   language: string;
   free_episodes: number;

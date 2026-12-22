@@ -5,26 +5,18 @@ import { randomUUID } from "node:crypto";
 import { loadavg } from "node:os";
 import { after, test } from "node:test";
 import { creator, openApi, released } from "../../../db/test/drama-api.ts";
-import { READERS, SHARED, newCover, told } from "../../../db/test/link-page.ts";
+import { READERS, SHARED, coversAt, newCover, told } from "../../../db/test/link-page.ts";
 import { PageEdge, listen } from "../../../db/test/page-edge.ts";
 import { calm, freePort, startApi } from "../dist/test/harness.js";
 
 const port = await freePort();
 const EDGE = `http://127.0.0.1:${port}`;
-let api = "";
-const { s, call, close } = await openApi("rush", async (env) => {
-  const edge = {
-    EDGE_SUPPLIER: "bunny",
-    EDGE_BASE_URL: EDGE,
-    EDGE_SIGNING_KEY: "a-zone-key-for-tests",
-  };
-  const started = await startApi({ ...env, ...edge });
-  api = started.url;
-  return started;
-});
+const { s, url, call, close } = await openApi("rush", (env) =>
+  startApi({ ...env, ...coversAt(EDGE) }),
+);
 after(close);
 const { account: as } = await creator(s, call);
-const edge = new PageEdge(api);
+const edge = new PageEdge(url);
 
 /** @param {number} ms */
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -107,7 +99,7 @@ test("VD-120.08 a new title and a new cover are in the previews of every place w
   const second = await cover(id);
   // In real time until the API itself shows both. From then on only the copies at the edge are old, and their clock can run ahead.
   const changed = performance.now();
-  const own = async () => (await fetch(api + link)).text();
+  const own = async () => (await fetch(url + link)).text();
   while (!(await own()).includes(second)) await wait(100);
   const heard = performance.now() - changed;
   let ahead = 0;

@@ -2,28 +2,20 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { creator, openApi, released } from "../../../db/test/drama-api.ts";
-import { MANIFEST, READERS, SHARED, newCover, told } from "../../../db/test/link-page.ts";
+import { MANIFEST, READERS, SHARED, coversAt, newCover, told } from "../../../db/test/link-page.ts";
 import { startApi } from "../dist/test/harness.js";
 
 const EDGE = "https://edge.example";
-let api = "";
-const { s, call, close } = await openApi("preview", async (env) => {
-  const edge = {
-    EDGE_SUPPLIER: "bunny",
-    EDGE_BASE_URL: EDGE,
-    EDGE_SIGNING_KEY: "a-zone-key-for-tests",
-  };
-  const started = await startApi({ ...env, ...edge });
-  api = started.url;
-  return started;
-});
+const { s, url, call, close } = await openApi("preview", (env) =>
+  startApi({ ...env, ...coversAt(EDGE) }),
+);
 after(close);
 const { account: as } = await creator(s, call);
 
 /** @param {string} code @param {string} [reader] */
 async function open(code, reader = "Mozilla/5.0") {
   const headers = { "user-agent": reader };
-  const answer = await fetch(`${api}/api/v1/public/preview/${code}`, { headers });
+  const answer = await fetch(`${url}/api/v1/public/preview/${code}`, { headers });
   return { status: answer.status, headers: answer.headers, text: await answer.text() };
 }
 /** @typedef {{ title: string, synopsis: string, language: string, episode: string }} Words */

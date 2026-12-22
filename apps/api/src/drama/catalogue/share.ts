@@ -29,7 +29,7 @@ const WORDS = {
 };
 type Words = (typeof WORDS)["en"];
 
-function price({ episode, free_episodes: free }: Target, words: Words): string {
+function freeLine({ episode, free_episodes: free }: Target, words: Words): string {
   if (free === 500) return words.all;
   return episode?.free === false ? words.locked(episode.number, free) : words.first(free);
 }
@@ -66,7 +66,7 @@ function preview(target: Target): string {
   const number = episode ? `${words.episode} ${episode.number}` : "";
   const part = [number, episode?.title].filter(Boolean).join(": ");
   const name = joined(title, part);
-  const about = joined(price(target, words), synopsis);
+  const about = joined(freeLine(target, words), synopsis);
   return `<!doctype html>
 <html lang="${language}">
 <head>
