@@ -113,3 +113,23 @@ export async function gate(
   };
   return { url: through.href, shut, open };
 }
+
+/** The 8 kB blocks of the outbox that `work` touches. PostgreSQL counts them when the connection that read them ends. */
+export async function blocksOf(db: Lab, work: (pool: pg.Pool) => Promise<void>): Promise<number> {
+  const count = async (): Promise<number> => {
+    await db.sql("select pg_stat_force_next_flush()");
+    const rows = await db.sql(
+      `select heap_blks_hit + heap_blks_read + idx_blks_hit + idx_blks_read as n
+       from pg_statio_user_tables where relid = 'app.outbox_events'::regclass`,
+    );
+    return Number(rows[0]?.n);
+  };
+  const before = await count();
+  const own = new pg.Pool({ connectionString: db.url, max: 1 });
+  try {
+    await work(own);
+  } finally {
+    await own.end();
+  }
+  return (await count()) - before;
+}

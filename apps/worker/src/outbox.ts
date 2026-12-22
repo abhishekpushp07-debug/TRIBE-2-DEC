@@ -32,15 +32,27 @@ export class Outbox {
     } catch (e) { await c.query("rollback").catch(() => { discard = true; }); throw e; } finally { c.release(discard); }
   }
 
-  /** `beforeCommit` lets the concurrency harness hold the claim transaction open at a barrier (tests only). */
-  claim(n = this.o.batch, beforeCommit?: (rows: Job[]) => Promise<void>): Promise<Job[]> {
+  /**
+   * Up to `n` due jobs of each of `topics`, each topic read in order on its own index. A topic without a consumer here is left
+   * for a worker that has one (a new topic during a roll-out). What a dead worker held goes back to the queue first.
+   * `beforeCommit` lets the concurrency harness hold the claim transaction open at a barrier (tests only).
+   */
+  claim(n = this.o.batch, beforeCommit?: (rows: Job[]) => Promise<void>, topics = Object.keys(this.handlers)): Promise<Job[]> {
     const now = this.clock.now();
-    return this.tx(null, async (c) => { const rows = (await c.query(
-      `update app.outbox_events set state = 'leased', leased_by = $1, lease_until = $2, attempts = attempts + 1
-        where id in (select id from app.outbox_events where (state = 'queued' and run_after <= $3) or (state = 'leased' and lease_until < $3)
-                     order by run_after, id for update skip locked limit $4)
-        returning id, topic, payload, op_key, subject_id, actor_id, attempts, txid_current() as txid`,
-      [this.workerId, new Date(now.getTime() + this.o.leaseMs), now, n])).rows; if (beforeCommit) await beforeCommit(rows); return rows; });
+    return this.tx(null, async (c) => {
+      await c.query(`update app.outbox_events set state = 'queued', leased_by = null, lease_until = null
+        where id = any(array(select id from app.outbox_events where state = 'leased' and lease_until < $1 for update skip locked))`, [now]);
+      // array(…) runs once and gives the planner a handful of ids; as a join it would guess a tenth of the queue and scan the table.
+      const rows = (await c.query(
+        `update app.outbox_events set state = 'leased', leased_by = $1, lease_until = $2, attempts = attempts + 1
+          where id = any(array(select j.id from unnest($5::text[]) t (topic) cross join lateral (
+            select id from app.outbox_events where state = 'queued' and topic = t.topic and run_after <= $3
+             order by run_after, id limit $4 for update skip locked) j))
+          returning id, topic, payload, op_key, subject_id, actor_id, attempts, txid_current() as txid`,
+        [this.workerId, new Date(now.getTime() + this.o.leaseMs), now, n, topics])).rows;
+      if (beforeCommit) await beforeCommit(rows);
+      return rows;
+    });
   }
 
   private finish(c: PoolClient, job: Job, state: "done" | "skipped_stale") {
