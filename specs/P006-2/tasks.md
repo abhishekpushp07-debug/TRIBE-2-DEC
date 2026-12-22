@@ -53,3 +53,7 @@
 - [x] T051 [head-band] Outline the selected screen in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/CompareActivity.kt`.
 - [x] T052 [overview] Update `apps/android/test/test-names.json` and save the focused checks in `evidence/P006-2/screen-outline.log`.
 - [x] T053 [overview] Refresh `apps/android/app/src/test/screenshots/club-picker/`, `reports/P006-2.md` and `PREVIEW.md` with the separate comparison build.
+- [x] T054 [head-band] Specify R30 and R31 in `apps/android/test/guide.test.mjs`.
+- [x] T055 [head-band] Add `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/DesignGuide.kt` to `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/CompareActivity.kt`. Translate `apps/android/app/src/debug/res/values/guide.xml` and `apps/android/app/src/debug/res/values-hi/guide.xml`.
+- [x] T056 [overview] Record the checks in `evidence/P006-2/guide.log` and update `apps/android/test/test-names.json`.
+- [ ] T057 [overview] Refresh `apps/android/app/src/test/screenshots/picker/`, add `apps/android/app/src/test/screenshots/guide/` and document navigation in `PREVIEW.md` and `reports/P006-2.md`.

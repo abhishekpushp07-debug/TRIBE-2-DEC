@@ -37,6 +37,11 @@
   "P006 FEED localizes both tabs, episode and spoken like count",
   "P006 FEED opens the three local scenes with stable item identity"
  ],
+ "apps/android/test/guide.test.mjs": [
+  "P006 both scripts describe the guide and keep matching format arguments",
+  "P006 the guide displays live token values and resets its own timeline",
+  "P006 the guide opens in the picker and returns without pushing a scene"
+ ],
  "apps/android/test/lesson.test.mjs": [
   "P006 CLASS gives the design button a minimum 48 dp hit area",
   "P006 CLASS has the same localized actions and prompts in both scripts",

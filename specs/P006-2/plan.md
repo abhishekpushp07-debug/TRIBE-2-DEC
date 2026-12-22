@@ -89,3 +89,13 @@ inside the rounded edge of the current row. Share its selection flag with
 the radio control. A border preserves the existing space for both scripts
 and needs no new icon or speech. Measure against the actual tinted row
 and the solid sheet. Recheck only the four screen picker captures.
+
+## 2W · Design guide
+
+Mount a full-window debug dialog from the design picker. Keep the picker
+as the return destination so changing a sample cannot rebuild the scene
+behind it. Show colour values from Glass and Direction, actual styles and
+the existing Timeline with a private PlayerState. Reuse the localized
+player title and elapsed time. A fixed Back action keeps the page usable
+at large font scales. Refresh the four design picker images and capture
+the guide on both sizes and languages. Leave the screen picker alone.

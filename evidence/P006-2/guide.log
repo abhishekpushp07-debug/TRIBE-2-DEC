@@ -1,0 +1,28 @@
+✔ P006 normal debug and release installs keep their own launcher (46.834558ms)
+✔ P006 the local picker preserves the lesson and needs no stored identity (29.132313ms)
+✔ P006 the guide opens in the picker and returns without pushing a scene (13.273038ms)
+✔ P006 the guide displays live token values and resets its own timeline (1.437231ms)
+✔ P006 both scripts describe the guide and keep matching format arguments (16.112985ms)
+✔ P006 the demo routes to all five scenes and keeps feed state when returning (21.767056ms)
+✔ P006 scene picker offers localized scene labels and a reachable close action (44.246441ms)
+✔ P006 screen picker outlines only the active radio row (0.82695ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 882.971839
+{"suite_ok":true,"tests":8,"pass":8,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}
+$ ./gradlew --offline --console=plain --max-workers=2 -PtribeCompare=true :app:assembleDebug
+> Task :app:assembleDebug
+BUILD SUCCESSFUL in 15s
+package: name='dev.tribe.local.compare' versionCode='1' versionName='0.1.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+uses-permission: name='dev.tribe.local.compare.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'Tribe Demo'
+application-label-hi:'Tribe डेमो'
+launchable-activity: name='dev.tribe.app.glass.CompareActivity'  label='' icon=''
+APK signature verified. Same signing certificate as the previous local demo.
+74bca80d63b96db34d37f920da6dd2debf1079008e6d37502dd525ad6641657b  Tribe-Design-Demo.apk
+10230229 Tribe-Design-Demo.apk

@@ -1,0 +1,12 @@
+<resources>
+    <string name="guide_title">डिज़ाइन गाइड</string>
+    <string name="guide_back">वापस</string>
+    <string name="guide_colours">रंग</string>
+    <string name="guide_ink">लिखावट</string>
+    <string name="guide_surface">सतह</string>
+    <string name="guide_action">बटन</string>
+    <string name="guide_type">अक्षरों का आकार</string>
+    <string name="guide_sizes">शीर्षक %1$d sp · पाठ %2$d sp</string>
+    <string name="guide_timeline">टाइमलाइन आज़माएँ</string>
+    <string name="guide_reset">रीसेट करें</string>
+</resources>

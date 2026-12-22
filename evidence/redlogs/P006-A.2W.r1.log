@@ -1,0 +1,109 @@
+✖ P006 the guide opens in the picker and returns without pushing a scene (5.532472ms)
+✖ P006 the guide displays live token values and resets its own timeline (0.789539ms)
+✖ P006 both scripts describe the guide and keep matching format arguments (15.758964ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 291.012738
+
+✖ failing tests:
+
+test at apps/android/test/guide.test.mjs:8:1
+✖ P006 the guide opens in the picker and returns without pushing a scene (5.532472ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /DesignGuide\(selected\) \{ guide = false \}/u. Input:
+  
+  'internal fun DesignPicker(\n' +
+    '    selected: Direction,\n' +
+    '    currentScene: Scene,\n' +
+    '    switchScene: (Scene) -> Unit,\n' +
+    '    select: (Direction) -> Unit,\n' +
+    '    toggle: () -> Unit,\n' +
+    '    dismiss: () -> Unit,\n' +
+    ') {\n' +
+    '    Dialog(onDismissRequest = dismiss) {\n' +
+    '        val card = RoundedCornerShape(24.dp)\n' +
+    '        var screens by remember { mutableStateOf(false) }\n' +
+    '        Column(\n' +
+    '            Modifier.widthIn(max = 440.dp).fillMaxWidth().clip(card).background(Glass.Deep)\n' +
+    '                .border(1.dp, selected.rim, card).padding(12.dp),\n' +
+    '        ) {\n' +
+    '            Row(verticalAlignment = Alignment.CenterVertically) {\n' +
+    '                BasicText(\n' +
+    '                    stringResource(if (screens) R.string.scenes_choose else R.string.comparison_title),\n' +
+    '                    Modifier.weight(1f).padding(start = 8.dp).semantics { heading() },\n' +
+    '                    style = Glass.Body.copy(fontWeight = FontWeight.SemiBold),\n' +
+    '                )\n' +
+    '                MenuButton(stringResource(R.string.comparison_close), selected, dismiss, Modifier.weight(0.72f))\n' +
+    '            }\n' +
+    '            if (screens) {\n' +
+    '                ScreenList(currentScene, selected, { screens = false }) {\n' +
+    '                    switchScene(it)\n' +
+    '                    dismiss()\n' +
+    '                }\n' +
+    '            } else {\n' +
+    '                Column(Modifier.verticalScroll(rememberScrollState())) {\n' +
+    '                    MenuButton(stringResource(R.string.scenes_choose), selected, { screens = true })\n' +
+    '                    MenuButton(stringResource(R.string.comparison_locale), selected, {\n' +
+    '                        toggle()\n' +
+    '                        dismiss()\n' +
+    '                    })\n' +
+    '                    DesignList(selected) {\n' +
+    '                        select(it)\n' +
+    '                        dismiss()\n' +
+    '                    }\n' +
+    '                }\n' +
+    '            }\n' +
+    '        }\n' +
+    '    }\n' +
+    '}\n' +
+    '\n' +
+    '@Composable\n'
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/guide.test.mjs:13:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'internal fun DesignPicker(\n    selected: Direction,\n    currentScene: Scene,\n    switchScene: (Scene) -> Unit,\n    select: (Direction) -> Unit,\n    toggle: () -> Unit,\n    dismiss: () -> Unit,\n) {\n    Dialog(onDismissRequest = dismiss) {\n        val card = RoundedCornerShape(24.dp)\n        var screens by remember { mutableStateOf(false) }\n        Column(\n            Modifier.widthIn(max = 440.dp).fillMaxWidth().clip(card).background(Glass.Deep)\n                .border(1.dp, selected.rim, card).padding(12.dp),\n        ) {\n            Row(verticalAlignment = Alignment.CenterVertically) {\n                BasicText(\n                    stringResource(if (screens) R.string.scenes_choose else R.string.comparison_title),\n                    Modifier.weight(1f).padding(start = 8.dp).semantics { heading() },\n                    style = Glass.Body.copy(fontWeight = FontWeight.SemiBold),\n                )\n                MenuButton(stringResource(R.string.comparison_close), selected, dismiss, Modifier.weight(0.72f))\n            }\n            if (screens) {\n                ScreenList(currentScene, selected, { screens = false }) {\n                    switchScene(it)\n                    dismiss()\n                }\n            } else {\n                Column(Modifier.verticalScroll(rememberScrollState())) {\n                    MenuButton(stringResource(R.string.scenes_choose), selected, { screens = true })\n                    MenuButton(stringResource(R.string.comparison_locale), selected, {\n                        toggle()\n                        dismiss()\n                    })\n                    DesignList(selected) {\n                        select(it)\n                        dismiss()\n                    }\n                }\n            }\n        }\n    }\n}\n\n@Composable\n',
+    expected: /DesignGuide\(selected\) \{ guide = false \}/u,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at apps/android/test/guide.test.mjs:26:1
+✖ P006 the guide displays live token values and resets its own timeline (0.789539ms)
+  AssertionError [ERR_ASSERTION]: direction.action
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/guide.test.mjs:38:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/android/test/guide.test.mjs:46:1
+✖ P006 both scripts describe the guide and keep matching format arguments (15.758964ms)
+  AssertionError [ERR_ASSERTION]: title
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/guide.test.mjs:64:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /[a-z]/iu,
+    operator: 'match',
+    diff: 'simple'
+  }

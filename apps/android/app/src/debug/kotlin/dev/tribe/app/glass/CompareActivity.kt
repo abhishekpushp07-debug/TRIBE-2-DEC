@@ -117,6 +117,11 @@ internal fun DesignPicker(
     toggle: () -> Unit,
     dismiss: () -> Unit,
 ) {
+    var guide by remember { mutableStateOf(false) }
+    if (guide) {
+        DesignGuide(selected) { guide = false }
+        return
+    }
     Dialog(onDismissRequest = dismiss) {
         val card = RoundedCornerShape(24.dp)
         var screens by remember { mutableStateOf(false) }
@@ -144,6 +149,7 @@ internal fun DesignPicker(
                         toggle()
                         dismiss()
                     })
+                    MenuButton(stringResource(R.string.guide_title), selected, { guide = true })
                     DesignList(selected) {
                         select(it)
                         dismiss()

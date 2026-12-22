@@ -227,3 +227,18 @@ role. Keep the design list and the scenes unchanged.
 
 - P006 screen picker outlines only the active radio row
 - DirectionTest.screenOutlineContrastsWithRowAndSheet
+
+## 2W · Interactive design guide
+
+R30. In the comparison launcher only, let a reviewer open a design guide
+from the design menu. Use the chosen direction, the current language and
+the same sky, glass, text and controls as the real comparison. The guide
+is separate from the five scenes. Back returns to the menu with the
+underlying scene and its in-memory progress intact.
+
+R31. Show named colours and their actual values, a type specimen with
+the current display and body sizes and a working timeline with Reset.
+Scrubbing changes only the guide sample. Reopening starts with the same
+13 seconds as the player demo. Keep the return action above the scrolling
+content. Localize all copy in English and Hindi. No network, disk or
+session state. No release entry.
