@@ -124,7 +124,7 @@ function hasCount(checksums: readonly string[], count: number): boolean {
 }
 
 /** A grant and its final receipt must refer to the same bytes in the same slot. */
-export function checkedInventory(upload: Upload): Checked | undefined {
+export function checkedInventory(upload: Pick<Upload, "bytes" | "checksums">): Checked | undefined {
   const plan = begin(upload.bytes);
   if (!plan || !hasCount(upload.checksums, plan.totalParts)) return;
   const expected = [...upload.checksums];

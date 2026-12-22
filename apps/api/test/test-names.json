@@ -87,6 +87,13 @@
   "P002-A.STORE multipart resume keeps only gaps in a complete listing",
   "P002-A.STORE multipart resume refuses a partial or inconsistent listing"
  ],
+ "apps/api/test/storage-start.test.mjs": [
+  "P002-A.STORE a fresh private start feeds the same verified record into resume",
+  "P002-A.STORE duplicate and uncertain starts cannot send another request",
+  "P002-A.STORE invalid starts never reserve a target",
+  "P002-A.STORE only a current actor can use a committed start",
+  "P002-A.STORE uncertain starts require reconciliation without a second attempt"
+ ],
  "apps/api/test/storage.test.mjs": [
   "P002-A.STORE alerts on the 400th successful mint across a second boundary",
   "P002-A.STORE counts completed reads while the alert sink is busy",

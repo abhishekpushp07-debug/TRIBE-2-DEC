@@ -16,7 +16,8 @@
   "apps/api/test/storage-finish.test.mjs",
   "apps/api/src/suppliers/part-access.ts",
   "apps/api/src/suppliers/finish.ts",
-  "apps/api/src/inputs/api.ts"
+  "apps/api/src/inputs/api.ts",
+  "apps/api/src/suppliers/start.ts"
  ],
  "timeout_s": 40,
  "defects": [

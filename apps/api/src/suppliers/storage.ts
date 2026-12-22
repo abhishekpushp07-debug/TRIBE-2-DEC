@@ -1,6 +1,7 @@
 // D-186 and D-225. Object references never embed a person, original name or asset ID.
 import { randomBytes } from "node:crypto";
 import { systemClock, type Clock } from "@tribe/policy";
+import { starter } from "./start.ts";
 import * as delivery from "./finish.ts";
 import { liveSigner, type PartHeaders, type Signing, type Sign } from "./part-access.ts";
 
@@ -80,6 +81,8 @@ function mintCounter(monitoring: Monitoring) {
     });
   };
 }
+
+export const startPrivateUpload = starter(privateOrigin, newObjectKey);
 
 const OBJECT_KEY = /^[a-f0-9]{32}$/u;
 

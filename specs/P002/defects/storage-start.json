@@ -1,0 +1,140 @@
+{
+ "id": "P002-A.STORE.mut-storage-start",
+ "test": [
+  "bash",
+  "-c",
+  "node_modules/.bin/tsc -b apps/api && node --test --test-reporter=spec apps/api/test/storage-start.test.mjs"
+ ],
+ "binds": [
+  "apps/api/test/storage-start.test.mjs",
+  "apps/api/src/suppliers/parts.ts",
+  "apps/api/src/suppliers/storage.ts",
+  "apps/api/src/suppliers/part-access.ts",
+  "apps/api/src/suppliers/finish.ts",
+  "apps/api/src/suppliers/package.json",
+  "apps/api/src/inputs/api.ts",
+  "apps/api/tsconfig.json"
+ ],
+ "timeout_s": 40,
+ "defects": [
+  {
+   "id": "bad-bucket",
+   "file": "apps/api/src/suppliers/start.ts",
+   "find": "privateOrigin(bucket);",
+   "replace": "void bucket;",
+   "covers": "R75 use the private origin configuration"
+  },
+  {
+   "id": "bad-key",
+   "file": "apps/api/src/suppliers/start.ts",
+   "find": "!isIdempotencyKey(operationKey)",
+   "replace": "operationKey.length === 0",
+   "covers": "R75 validate the command key"
+  },
+  {
+   "id": "reject-valid",
+   "file": "apps/api/src/suppliers/start.ts",
+   "find": "if (!plan)",
+   "replace": "if (!plan || bytes > 0)",
+   "covers": "R75 permit a valid multipart command"
+  },
+  {
+   "id": "reuse-target",
+   "file": "apps/api/src/suppliers/start.ts",
+   "find": "key: newObjectKey()",
+   "replace": "key: \"f\".repeat(32)",
+   "covers": "R75 allocate an independent target"
+  },
+  {
+   "id": "edit-reservation",
+   "file": "apps/api/src/suppliers/start.ts",
+   "find": "const record = Object.freeze({",
+   "replace": "const record = ({",
+   "covers": "R75 freeze the full reservation"
+  },
+  {
+   "id": "edit-checksums",
+   "file": "apps/api/src/suppliers/start.ts",
+   "find": "Object.freeze(plan.expected)",
+   "replace": "plan.expected",
+   "covers": "R75 freeze every expected digest"
+  },
+  {
+   "id": "repeat-existing",
+   "file": "apps/api/src/suppliers/start.ts",
+   "find": "decision !== \"dispatch\"",
+   "replace": "decision !== \"dispatch\" && decision !== \"existing\"",
+   "covers": "R76 recover existing commands without sending"
+  },
+  {
+   "id": "repeat-uncertain",
+   "file": "apps/api/src/suppliers/start.ts",
+   "find": "decision !== \"dispatch\"",
+   "replace": "decision !== \"dispatch\" && decision !== \"reconcile\"",
+   "covers": "R76 reconcile an indeterminate command first"
+  },
+  {
+   "id": "grant-on-denial",
+   "file": "apps/api/src/suppliers/start.ts",
+   "find": "!Object.is(await current(record), true)",
+   "replace": "!(await current(record))",
+   "covers": "R76 require explicit live approval"
+  },
+  {
+   "id": "block-approval",
+   "file": "apps/api/src/suppliers/start.ts",
+   "find": "!Object.is(await current(record), true)",
+   "replace": "Object.is(await current(record), true)",
+   "covers": "R76 allow the current actor to start"
+  },
+  {
+   "id": "unknown-start",
+   "file": "apps/api/src/suppliers/start.ts",
+   "find": "reply.kind === \"created\"",
+   "replace": "\"uploadId\" in reply",
+   "covers": "R77 require explicit creation confirmation"
+  },
+  {
+   "id": "wrong-bucket",
+   "file": "apps/api/src/suppliers/start.ts",
+   "find": "reply.bucket === bucket",
+   "replace": "true",
+   "covers": "R77 bind the bucket"
+  },
+  {
+   "id": "wrong-object",
+   "file": "apps/api/src/suppliers/start.ts",
+   "find": "reply.key === key",
+   "replace": "true",
+   "covers": "R77 bind the object"
+  },
+  {
+   "id": "blank-id",
+   "file": "apps/api/src/suppliers/start.ts",
+   "find": "value.trim() !== \"\"",
+   "replace": "true",
+   "covers": "R77 require a usable identifier"
+  },
+  {
+   "id": "unsafe-id",
+   "file": "apps/api/src/suppliers/start.ts",
+   "find": "!/\\p{Cc}/u.test(value)",
+   "replace": "true",
+   "covers": "R77 reject control characters in identifiers"
+  },
+  {
+   "id": "discard-uncertainty",
+   "file": "apps/api/src/suppliers/start.ts",
+   "find": "} catch {\n    return { kind: \"reconcile\" };",
+   "replace": "} catch {\n    return { kind: \"unavailable\" };",
+   "covers": "R77 preserve a lost reply as indeterminate"
+  },
+  {
+   "id": "blind-retry",
+   "file": "apps/api/src/suppliers/start.ts",
+   "find": "const reply = await create({ bucket, key, acl: \"private\" });",
+   "replace": "const retry=()=>create({bucket,key,acl:\"private\"}); const reply=await retry().catch(retry);",
+   "covers": "R77 never retry on a lost reply"
+  }
+ ]
+}

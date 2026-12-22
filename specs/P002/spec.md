@@ -569,3 +569,27 @@ field paths or change the handling of an explicit application refusal.
 - R73 — P002-A.STORE authorization and completion share one immutable verified manifest
 - R73 — P002-A.STORE changed access or incomplete inventory prevents completion
 - R74 — P002-A.STORE uncertain completion is reconciled before another attempt
+
+## A.STORE · Start a private multipart upload (P001-A.N R3 step 1)
+
+- R75. Require a valid command key and the R68 size and digest checks
+  before reserving a multipart upload. Ignore caller-supplied keys,
+  ACLs and upload IDs. Propose a fresh opaque object key in the configured
+  private bucket and freeze the exact record, including the digest list.
+- R76. Only an explicit dispatch from the actor-scoped claim and a fresh
+  positive decision on that record can start the upload. A duplicate,
+  conflict or uncertain earlier start cannot call storage. The caller
+  owns the committed reservation, recovery and replay of a stored record.
+- R77. Send only the reserved private target and private ACL. A normalized
+  creation result must match the bucket and key and supply a usable upload
+  ID. Return only the server record needed for resume. Reconcile a lost,
+  unknown or malformed result without retrying. Never release storage
+  responses, credentials or uploads to the phone through this boundary.
+
+### Tests in apps/api/test/storage-start.test.mjs
+
+- R75 — P002-A.STORE a fresh private start feeds the same verified record into resume
+- R75 — P002-A.STORE invalid starts never reserve a target
+- R76 — P002-A.STORE duplicate and uncertain starts cannot send another request
+- R76 — P002-A.STORE only a current actor can use a committed start
+- R77 — P002-A.STORE uncertain starts require reconciliation without a second attempt

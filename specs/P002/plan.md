@@ -432,3 +432,15 @@ the check and the normalized completion call. Return a neutral outcome.
 Keep work behind the storage capability file. Local fixtures model a
 pending duplicate, a previously completed upload and lost confirmation.
 The durable command and outbox remain separate under D-234.
+
+### A.STORE · Private multipart initiation
+
+P001-A.N R3 step 1 precedes part grants. Use D-225's private ACL,
+fresh key and original per-part digests. The feature compares the
+actor, operation and request body before persisting a proposed target.
+Never include that random proposal in the request fingerprint. Commit
+the claim before sending. Re-read current access after the wait.
+The operation can replay an existing server record without sending
+again. An uncertain first attempt requires reconciliation. Exercise
+the port with local callbacks. D-181 keeps durable outbox work with
+the first real supplier. Do not infer any live SDK response format.

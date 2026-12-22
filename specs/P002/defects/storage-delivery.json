@@ -12,7 +12,8 @@
   "apps/api/src/suppliers/part-access.ts",
   "apps/api/src/suppliers/package.json",
   "apps/api/src/inputs/api.ts",
-  "apps/api/tsconfig.json"
+  "apps/api/tsconfig.json",
+  "apps/api/src/suppliers/start.ts"
  ],
  "timeout_s": 40,
  "defects": [
