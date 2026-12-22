@@ -8,6 +8,7 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 import { deriveKey, pepperSecrets, seal, unsealAny } from "@tribe/policy";
+import { COMMON_PINS } from "./common-pins.ts";
 
 // Ruling 23, OWASP's Argon2id setting: 19 MiB and two passes. A process runs at most two at a time.
 const COST = { memory: 19_456, passes: 2, parallelism: 1, tagLength: 32 };
@@ -52,14 +53,15 @@ function birthForms(birthDate = ""): readonly string[] {
     year + day,
   ];
 }
-/** The PINs anybody tries first: one step repeated (111111, 123456), a block repeated (121212), pairs (112233), or own dates and numbers. */
+/** The PINs anybody tries first: own numbers and dates, the most used ones, one step repeated (222222, 890123), a block repeated (383838) and pairs (442299). */
 export function pinRefusal(
   pin: string,
   own: Own,
 ): "common" | "own_number" | "birth_date" | undefined {
   if (pin.includes(own.phone.slice(-4)) || own.phone.includes(pin)) return "own_number";
   if (birthForms(own.birthDate).includes(pin)) return "birth_date";
-  if (/^(?:(\d{1,3})\1+|(\d)\2(\d)\3(\d)\4)$/u.test(pin)) return "common";
+  if (COMMON_PINS.includes(pin) || /^(?:(\d{1,3})\1+|(\d)\2(\d)\3(\d)\4)$/u.test(pin))
+    return "common";
   const steps = Array.from(pin, (digit, i) => (10 + Number(digit) - Number(pin[i - 1])) % 10);
   return new Set(steps.slice(1)).size === 1 ? "common" : undefined;
 }

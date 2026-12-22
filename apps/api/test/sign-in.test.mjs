@@ -144,7 +144,7 @@ test("changing the PIN keeps this phone signed in, ends the others and tells the
     const refused = await mine.post("/api/v1/me/pin", easy, body.accessToken);
     assert.equal(refused.body.code, "PIN_TOO_EASY", "an easy choice is not a wrong PIN");
   }
-  const wrong = { currentPin: NEXT, newPin: "271828" };
+  const wrong = { currentPin: NEXT, newPin: "915372" };
   assert.equal((await mine.post("/api/v1/me/pin", wrong, body.accessToken)).body.code, "PIN_WRONG");
   assert.equal((await mine.post("/api/v1/me/pin", change, body.accessToken)).status, 200);
   assert.equal((await mine.post("/api/v1/auth/refresh", {}, body.sessionToken)).status, 200);

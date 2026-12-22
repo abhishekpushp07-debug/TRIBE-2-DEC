@@ -1,10 +1,11 @@
 // VD-121: the hashes, the PIN rule, the two hashing slots and the hourly alarm, without a database.
 import assert from "node:assert/strict";
-import { argon2Sync, randomBytes, scryptSync } from "node:crypto";
+import { argon2Sync, createHash, randomBytes, randomInt, scryptSync } from "node:crypto";
 import { test } from "node:test";
 import { deriveKey, loadConfig, seal, TestClock, unseal, unsealAny } from "@tribe/policy";
 import { addressLimit, requestLimits } from "../dist/src/http.js";
 import { HashSlots, Identity, isAdult, pinRefusal } from "../dist/src/identity/api.js";
+import { COMMON_PINS } from "../dist/src/identity/common-pins.js";
 import logger from "../dist/src/log.js";
 
 const [pepper, other] = ["p".repeat(32), "q".repeat(32)];
@@ -89,18 +90,34 @@ test("a sealed value opens with its own secret and purpose, unchanged, and never
 
 test("the first PINs anybody tries, the own number and the own birth date are refused", () => {
   const own = { phone: "+919305174862", birthDate: "1990-05-14" };
-  const common = ["111111", "123456", "654321", "121212", "123123", "890123", "024680", "112233"];
-  for (const pin of common) assert.equal(pinRefusal(pin, own), "common", pin);
+  const common = ["000000", "111111", "123456", "654321", "121212", "123123", "890123", "112233"];
+  // No pattern covers these; people type them all the same.
+  const typed = ["159753", "147258", "123654", "789456", "102030", "147852"];
+  for (const pin of [...common, ...typed]) assert.equal(pinRefusal(pin, own), "common", pin);
   for (const pin of ["948623", "930517"]) assert.equal(pinRefusal(pin, own), "own_number", pin);
   for (const pin of ["140590", "900514", "051490", "199005", "141990"]) {
     assert.equal(pinRefusal(pin, own), "birth_date", pin);
   }
-  const random = Array.from({ length: 1000 }, () =>
-    String(randomBytes(4).readUInt32BE() % 1_000_000).padStart(6, "0"),
-  );
-  const refused = random.filter((pin) => pinRefusal(pin, own) !== undefined).length;
-  assert.ok(refused < 10, `${String(refused)} of 1,000 random PINs refused`);
+  // Twenty times the plan's thousand: with 1,000 alone chance moves the share by a third.
+  const any = Array.from({ length: 20_000 }, () => String(randomInt(1_000_000)).padStart(6, "0"));
+  const refused = any.filter((pin) => pinRefusal(pin, own) !== undefined).length;
+  console.log(JSON.stringify({ evidence: "random PINs refused", refused, of: any.length }));
+  assert.ok(refused < any.length / 100, `${String(refused)} of ${String(any.length)} refused`);
   assert.equal(pinRefusal("480913", own), undefined);
+});
+
+test("none of the 3,000 most used PINs of the source is taken", () => {
+  const own = { phone: "+919305174862" };
+  const pins = COMMON_PINS.trim().split(/\s/u);
+  assert.equal(new Set(pins).size, 3000);
+  // Of the source's file: its first 3,000 lines of six digits, unchanged and in their order.
+  const lines = pins.map((pin) => pin + "\n").join("");
+  const source = "128ff95285859c10758139f70a8ac6b6624f0e71f2ce41482a65dc25599dbeeb";
+  assert.equal(createHash("sha256").update(lines).digest("hex"), source);
+  assert.deepEqual(
+    pins.filter((pin) => pinRefusal(pin, own) === undefined),
+    [],
+  );
 });
 
 test("eighteen starts on the birthday at midnight in India", () => {
