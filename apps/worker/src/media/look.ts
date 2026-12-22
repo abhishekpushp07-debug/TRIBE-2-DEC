@@ -7,6 +7,9 @@ export interface Size {
   h: number;
 }
 
+/** An even frame rate from the first moment of the file, so that picture and sound stay together. */
+export const steady = (fps: number): string => `fps=fps=${fps}:start_time=0`;
+
 const TAGS = "setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709";
 
 export function look(video: Pick<Video, "transfer" | "matrix">, { w, h }: Size): string {

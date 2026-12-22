@@ -35,6 +35,9 @@ const DECODERS =
   "h264,hevc,vp8,libvpx,vp9,libvpx-vp9,av1,libdav1d,mpeg4,prores,mjpeg,png,webp,aac,mp3,mp3float,opus,libopus,vorbis," +
   "libvorbis,ac3,eac3,flac,alac,pcm_s16le,pcm_s24le,pcm_s32le,pcm_f32le,pcm_s16be,pcm_s24be";
 
+/** Fixed arguments, written as one line. Never for a file name. */
+export const words = (line: string): string[] => line.split(" ");
+
 /** The input arguments for a file from outside. */
 export const source = (demuxer: string, file: string): string[] => [
   "-protocol_whitelist",

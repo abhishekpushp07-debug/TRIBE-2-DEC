@@ -5,7 +5,7 @@ import { open, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { caged, source } from "./cage.ts";
 import type { Video } from "./inspect.ts";
-import { look } from "./look.ts";
+import { look, steady } from "./look.ts";
 
 export const EDGE = 384;
 const BYTES = EDGE * EDGE * 3;
@@ -45,7 +45,7 @@ export async function sampleFrames(file: string, video: Seen, work: Work): Promi
   const { seconds, fps } = video;
   const most = 4 * Math.ceil(seconds) + 10;
   const size = look(video, { w: EDGE, h: EDGE });
-  const chain = `setpts=PTS-STARTPTS,fps=${fps},${size},${pick(fps)},metadata=add:key=kept:value=1,metadata=print:file=frames.txt`;
+  const chain = `${steady(fps)},${size},${pick(fps)},metadata=add:key=kept:value=1,metadata=print:file=frames.txt`;
   const input = ["-t", String(seconds), ...source(video.demuxer, file), "-map", `0:${video.video}`];
   const output = ["-frames:v", String(most), "-pix_fmt", "rgb24", "-f", "rawvideo", "frames.rgb"];
   await caged({

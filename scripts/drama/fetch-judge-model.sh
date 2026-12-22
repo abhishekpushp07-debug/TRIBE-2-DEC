@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Makes the judge's model file (VD-221): Marqo/nsfw-image-detection-384, Apache-2.0, at one fixed revision. The project
-# publishes weights only, so they are exported to ONNX here, with pinned tools in a throw-away folder.
-# Both files are checked by SHA-256; the worker refuses any other model (apps/worker/src/media/onnx.ts).
+# Makes the judge's model file (VD-221): Marqo/nsfw-image-detection-384, Apache-2.0, at one fixed
+# revision. The project publishes weights only, so they are exported to ONNX here, with pinned
+# tools in a throw-away folder. Both files are checked by SHA-256; the worker refuses any other
+# model (apps/worker/src/media/onnx.ts).
 #   bash scripts/drama/fetch-judge-model.sh <target file>     then set JUDGE_MODEL_PATH to it
 set -euo pipefail
 target=${1:?usage: fetch-judge-model.sh <target file>}
