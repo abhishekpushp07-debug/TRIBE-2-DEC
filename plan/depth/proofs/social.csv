@@ -10,36 +10,28 @@ VD-508.07,,,lane safety (VD-719): erasing an account with 300 marks on 200 drama
 VD-508.08,db/test/social-counts.test.mjs,"while one folder holds changes, another one takes nothing and states no newer time","load: one hour of full load while the worker stands still, then the backlog folded in under 5 minutes, on a calm machine (the test shows that number and time stay as they were while nothing is folded)"
 VD-508.09,,,lane play: the watch count job is its code; load: a day table of 100 million rows
 VD-508.10,,,"lane play: the watch count job is its code; load: one hour at 33,300 records a second on 4 cores"
-VD-509.01,db/test/social-counts.test.mjs,"counts and lists agree after 1,000 random moves while the folder runs","lane play: views; lane safety (VD-723): the list of rows the robot rule leaves out; load: 1 million mixed records with a ring of 200 accounts (here the recount covers likes, saves, follows, shares, comments and votes)"
-VD-509.02,db/test/social-marks.test.mjs,"one counts answer covers 50 cards, is the same bytes for everyone and leaves out what is hidden","phone and lane play: 1,000 records traced from the phone to the public answer within the two limits (the test shows as_of on the counts answer)"
-VD-509.03,,,"lanes catalogue, feed, search and studio, and the phone: the same number in 6 places for one hour, and a code search that finds one counting rule and no bonus"
-VD-509.04,db/test/social-marks.test.mjs,"one counts answer covers 50 cards, is the same bytes for everyone and leaves out what is hidden","lane catalogue: the drama page keeps its ETag after 1,000 likes; test: an answer that holds 50 cards (the test asks for 5 and refuses 51)"
+VD-509.01,db/test/social-counts.test.mjs,"counts and lists agree after 1,000 random moves while the folder runs",
+VD-509.02,db/test/social-marks.test.mjs,"one counts answer covers 50 cards, is the same bytes for everyone and leaves out what is hidden",
+VD-509.04,db/test/social-marks.test.mjs,"one counts answer covers 50 cards, is the same bytes for everyone and leaves out what is hidden",
 VD-509.05,,,"phone: +1 within 100 ms, still +1 after a refresh, never +2"
 VD-509.06,,,phone: 40 values in Hindi and English on 6 screens
 VD-509.07,,,"phone: a number that is not loaded is left out, and the reader says the whole number"
-VD-509.08,,,lane alarms: one alert after 5 minutes with the age of the oldest change and one message that it is over
-VD-509.09,,,"lane catalogue (edge.ts keeps one answer for all): 10,000 cold readers cost one query; lane load (edge double): under 1 percent of 20,000 reads a second reach the API"
-VD-510.01,db/test/social-marks.test.mjs,"any run of taps on an episode, from two phones, ends in the state of the last one","test: the two phones have a session each (the test makes its 200 runs from one session, the rest of the line is shown)"
-VD-510.02,db/test/social-comments.test.mjs,"my own marks and comments on an episode come in one call, and comment counts equal the recount","test: like and unlike a comment 5 times in parallel, and a hidden or deleted comment answers 404 and writes no row (a stranger's 404 on a held one is shown); ruling: the writer may like his own held comment, because a 404 would tell him"
-VD-510.02,db/test/social-blocked.test.mjs,liking and answering his own comment works for a blocked or held writer as for any other,see the first row of this pocket
+VD-510.01,db/test/social-marks.test.mjs,"any run of taps on an episode, from two phones, ends in the state of the last one",
+VD-510.02,db/test/social-comments.test.mjs,"my own marks and comments on an episode come in one call, and comment counts equal the recount",
+VD-510.02,db/test/social-blocked.test.mjs,liking and answering his own comment works for a blocked or held writer as for any other,
 VD-510.03,,,"phone: 200 taps with 3 s delay, lost and doubled answers"
 VD-510.04,,,"phone: a like made offline is kept through a restart, sent once, and taken back with a sentence"
 VD-510.05,,,phone: 20 guest runs through the sign-in
-VD-510.06,,,"build: the list of my liked episodes, newest first, with gone cards; test: 300 likes"
 VD-510.07,,,"phone: the double tap, reduced motion and the labels"
-VD-510.08,,,"load: 10 minutes of 2,000 likes and unlikes a second beside 33,300 watch records a second"
-VD-510.09,db/test/social-marks.test.mjs,"my marks for 50 cards come in one answer, 51 are refused","test: one query for the 50 cards and the no-store header (50 answered, 51 refused and nothing of a second account are shown)"
-VD-510.09,db/test/social-marks.test.mjs,"no session and an ended session are refused, and a second account sees and changes nothing",see the first row of this pocket
-VD-510.10,db/test/social-marks.test.mjs,"one account changes 60 likes a minute, counted over two API processes",test: 300 likes in the minute (the test sends 80 over two processes); lane safety (VD-723): 200 new accounts on 5 phones move the public count by under 1 percent
-VD-511.01,db/test/social-counts.test.mjs,"counts and lists agree after 1,000 random moves while the folder runs",test: two phones of one person and 10 percent of the answers dropped; phone: the button
-VD-511.02,db/test/social-inbox.test.mjs,"a release is one row for all followers: told once, grouped, never twice, never while hidden",test: all four states with list and alert (both followed and nothing followed are shown); phone: the text of the button
+VD-510.09,db/test/social-marks.test.mjs,"my marks for 50 cards come in one answer, 51 are refused",
+VD-510.09,db/test/social-marks.test.mjs,"no session and an ended session are refused, and a second account sees and changes nothing",
+VD-510.10,db/test/social-marks.test.mjs,"one account changes 60 likes a minute, counted over two API processes",
+VD-511.01,db/test/social-counts.test.mjs,"counts and lists agree after 1,000 random moves while the folder runs",
+VD-511.02,db/test/social-inbox.test.mjs,"a release is one row for all followers: told once, grouped, never twice, never while hidden",
 VD-511.03,,,"phone: the button offline, slow and refused, and its words"
-VD-511.04,,,"build: followed dramas by newest episode with the number of unseen ones, from the watch records; phone: the last copy in flight mode"
 VD-511.05,,,phone: 20 guest runs through the sign-in
-VD-511.06,,,"load: 10 minutes of 1,000 follows a second on one drama"
-VD-511.07,,,build: the order by newest episode (a withdrawn drama is marked gone in the list today); phone: the sentence
-VD-511.08,db/test/social-marks.test.mjs,"a creator learns how many follow, never who","lane studio (team roles): an editor as the third reader; test: the other follow addresses (counts, follows, reactions and the table are read by owner and stranger)"
-VD-511.09,db/test/social-inbox.test.mjs,"episodes that come out while a drama is held are news once it is back, the others never again","ruling: what comes out during the hold is told once it ends, the line may mean 0 alerts for those days; test: 1,000 followers with the same bells after 3 days"
+VD-511.08,db/test/social-marks.test.mjs,"a creator learns how many follow, never who",
+VD-511.09,db/test/social-inbox.test.mjs,"episodes that come out while a drama is held are news once it is back, the others never again",
 VD-512.01,db/test/social-marks.test.mjs,"only what the caller can see takes a mark, and a mark on a removed drama can still go","test: 200 random runs of saves (shown for likes, the same statement); phone: card, player and drama page"
 VD-512.02,db/test/social-lists.test.mjs,"my list: the newest save is on top, a move holds, and a stranger moves nothing","build: the order last watched, from the watch records; test: 300 dramas, 3 orders and 100 moves; phone: dragging and the restart"
 VD-512.03,db/test/social-lists.test.mjs,"1,000 moves into the same gap: every place stays different and the order right","test: 300 places (the test holds 40 dramas, the 1,000 moves and the order are shown)"

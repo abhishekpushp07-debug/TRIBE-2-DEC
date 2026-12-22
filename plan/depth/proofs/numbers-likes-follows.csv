@@ -1,0 +1,26 @@
+id,file,test,open
+VD-509.01,db/test/numbers-public.test.mjs,"VD-509.01 mixed records, late, repeated and out of order, robots and a ring of 200: every number is the count of its rows","load: 1 million records (the test sends 20,000)"
+VD-509.02,db/test/numbers-public.test.mjs,"VD-509.02 the counts say when they were made: likes by the last fold, views by what the rollup had counted then","load: 1,000 records traced from the phone to the public answer within the two limits"
+VD-509.03,db/test/numbers-places.test.mjs,"VD-509.03 100 episodes read from page, feed, search and channel, again and again while likes come: no difference",lane studio: the number in Studio (watchtime-and-curve) and in the download (viewers-and-file); phone: the same number on its screens
+VD-509.03,db/test/numbers-source.test.mjs,"VD-509.03 one file reads the counted numbers and one writes them, and nothing starts with a bonus",
+VD-509.04,db/test/numbers-public.test.mjs,"VD-509.04 1,000 likes leave the drama page as it is, and one small answer covers 50 cards for guest and member",
+VD-509.08,db/test/numbers-still.test.mjs,"VD-509.08 counts stand still for five minutes: one alert with the age of the oldest change, and one when it is over",
+VD-509.08,db/test/numbers-still.test.mjs,"VD-509.08 the counting process is stopped: the media process says so once, and once more after the restart",
+VD-509.09,db/test/numbers-crowd.test.mjs,"VD-509.09 10,000 readers of a hit's counts at once, and no copy yet: one query","load: 20,000 reads a second through an edge double, under 1 percent reach the API"
+VD-510.01,db/test/likes-taps.test.mjs,"VD-510.01 200 runs of 1 to 10 taps from two phones: one row or none, as the last tap says",
+VD-510.02,db/test/likes-taps.test.mjs,VD-510.02 a comment takes likes by the same path; what is not shown takes one from its writer alone,
+VD-510.06,db/test/likes-list.test.mjs,"VD-510.06 my liked list: 300 likes, newest first, page after page, only mine, and a gone card for what went",
+VD-510.06,db/test/likes-list.test.mjs,"VD-510.06 a liked episode that went away says why, once more, and never what it was",
+VD-510.08,,,"lane load (VD-902, the driver by the timetable) and a calm machine with room for it: 10 minutes of 2,000 likes and unlikes a second beside 33,300 watch records a second"
+VD-510.09,db/test/likes-taps.test.mjs,"VD-510.09 my marks for 50 cards are one statement in one private answer, and nobody else's",
+VD-510.10,db/test/likes-taps.test.mjs,"VD-510.10 300 likes in a minute over two processes: 60 go through, the rest wait with a time",
+VD-510.10,db/test/likes-ring.test.mjs,VD-510.10 200 new accounts on 5 phones move the public count of a drama by less than one percent,
+VD-510.10,db/test/likes-ring.test.mjs,VD-510.10 a family of five on one phone counts whole,
+VD-511.01,db/test/follows-state.test.mjs,"VD-511.01 1,000 random moves from two phones, one answer in ten lost: list, button and count as the model",
+VD-511.02,db/test/follows-state.test.mjs,"VD-511.02 drama, channel, both or neither: each follows for itself, and one release tells in three of four",phone: the text of the button in the four states
+VD-511.04,db/test/follows-list.test.mjs,"VD-511.04 50 followed dramas and random releases: the newest episode on top, with the number of unseen ones",phone: the last copy with its time in flight mode
+VD-511.06,,,"load: 10 minutes of 1,000 follows a second on one drama"
+VD-511.07,db/test/follows-list.test.mjs,"VD-511.07 a withdrawn drama leaves the list with one line, and a second season brings the oldest to the top",phone: the one line in the app's language
+VD-511.08,apps/api/test/followers-private.test.mjs,"VD-511.08 owner, stranger and guest call every follow address and read the tables: a number, and nobody's id","lane studio (team roles, VD-623): an editor as the third reader"
+VD-511.09,db/test/follows-hold.test.mjs,"VD-511.09 a drama held for three days: 1,000 followers, the same bells, no alert before it is back and one after",
+VD-511.09,db/test/follows-hold.test.mjs,"VD-511.09 a channel suspended for three days: 1,000 followers, the same bells, one push for each after it is back",
