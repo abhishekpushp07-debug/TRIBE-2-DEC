@@ -74,6 +74,19 @@ test("the night gives one message: the newest release that still stands in the m
   assert.equal(await owed(), 0);
 });
 
+test("a drama that rang the day before adds no second message to the night", async () => {
+  const [one = "", two = ""] = await p.follower(2);
+  const { sent, send } = supplier();
+  await p.release(one, india(8, "12:00"));
+  await p.run(send, india(8, "12:00"));
+  await p.release(one, india(9, "02:00"));
+  await p.run(send, india(9, "02:00"));
+  const last = await p.release(two, india(9, "03:00"));
+  await p.run(send, india(9, "03:00"));
+  for (const time of ["08:31", "08:40", "12:00"]) await p.run(send, india(9, time));
+  assert.deepEqual(episodes(sent).slice(1), [last]);
+});
+
 test("a day that was full at night leaves room for the morning, and a retry takes no second place", async () => {
   const dramas = await p.follower(6);
   const { sent, send } = supplier();

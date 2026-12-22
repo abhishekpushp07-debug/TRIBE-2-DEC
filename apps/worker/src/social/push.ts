@@ -85,7 +85,8 @@ const DUE = `with due as (select d as phone, app.quiet_until(d.zone, $1) as quie
     fit as (select (due.phone).id, due.quiet, e.id as episode_id, e.drama_id, o.n, rang.yes as rang,
         row_number() over (partition by (due.phone).id, rang.yes order by o.n desc) as newest
       from due cross join unnest((due.phone).owed) with ordinality o(id, n) join app.episodes e on e.id = o.id
-        cross join lateral (select e.drama_id = any ((due.phone).pushed) as yes) rang
+        join app.releases r on r.episode_id = e.id cross join lateral (select e.drama_id = any ((due.phone).pushed)
+          and (due.phone).pushed_on >= (r.released_at at time zone (due.phone).zone)::date as yes) rang  -- as in push_fit
       where app.push_fit(due.phone, e.id, coalesce(due.quiet, $1::timestamptz))),
     kept as (select id, array_agg(episode_id order by n) as owed, array_agg(drama_id order by n) as dramas
       from fit where rang or newest = 1 or quiet is not null group by id),
