@@ -1,0 +1,57 @@
+{
+ "id": "P001-A.LINT.mut-1a-escapes-configs",
+ "test": [
+  "node",
+  "--test",
+  "--test-concurrency=1",
+  "--test-reporter=spec",
+  "--test-name-pattern=^the temporary tree|^a stray",
+  "scripts/test/lint/escapes.test.mjs"
+ ],
+ "binds": [
+  "scripts/test/lint/lint-run.mjs",
+  "scripts/test/lint/gate-run.mjs",
+  "lint.mk",
+  "scripts/lint/budget.sh",
+  "scripts/lint/eslint.config.mjs",
+  "scripts/lint/ruff.toml"
+ ],
+ "timeout_s": 600,
+ "defects": [
+  {
+   "id": "ruff-by-discovery",
+   "file": "lint.mk",
+   "find": "$(VENV)/ruff check --no-cache --ignore-noqa --config $(L)/ruff.toml",
+   "replace": "$(VENV)/ruff check --no-cache --ignore-noqa",
+   "covers": "K18, R2: Ruff runs by discovery, so a stray sub/ruff.toml with ignore ALL counts"
+  },
+  {
+   "id": "prettier-reads-stray-ignore",
+   "file": "lint.mk",
+   "find": " --ignore-path $(L)/prettierignore",
+   "replace": "",
+   "covers": "K18, R2: prettier loses --ignore-path, so a stray .prettierignore counts"
+  },
+  {
+   "id": "shfmt-reads-editorconfig",
+   "file": "lint.mk",
+   "find": "$(VENV)/shfmt -d -i 2",
+   "replace": "$(VENV)/shfmt -d",
+   "covers": "R2: shfmt gets no flags, so it reads a stray .editorconfig"
+  },
+  {
+   "id": "prettier-reads-editorconfig",
+   "file": "lint.mk",
+   "find": "--no-editorconfig ",
+   "replace": "",
+   "covers": "T009 L8C-9, L8E-14, R2: prettier reads a stray .editorconfig"
+  },
+  {
+   "id": "shellcheck-no-rcfile",
+   "file": "lint.mk",
+   "find": " --rcfile $(L)/shellcheckrc",
+   "replace": "",
+   "covers": "T009 L8C-7, R2: ShellCheck runs without its rc file (a stray .shellcheckrc counts, the optional checks go)"
+  }
+ ]
+}

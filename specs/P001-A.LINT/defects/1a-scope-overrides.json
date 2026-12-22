@@ -1,0 +1,50 @@
+{
+ "id": "P001-A.LINT.mut-1a-scope-overrides",
+ "test": [
+  "node",
+  "--test",
+  "--test-concurrency=1",
+  "--test-reporter=spec",
+  "--test-name-pattern=^no OWN",
+  "scripts/test/lint/scope.test.mjs"
+ ],
+ "binds": [
+  "scripts/test/lint/lint-run.mjs",
+  "scripts/test/lint/gate-run.mjs",
+  "lint.mk",
+  "scripts/lint/budget.sh",
+  "scripts/lint/mypy.ini",
+  "scripts/lint/tsconfig.json"
+ ],
+ "timeout_s": 600,
+ "defects": [
+  {
+   "id": "own-list-overridable",
+   "file": "lint.mk",
+   "find": "override OWN := ",
+   "replace": "OWN := ",
+   "covers": "T009 L8E-21: make lint OWN= (or MAKEFLAGS=OWN=) empties the own list"
+  },
+  {
+   "id": "own-py-overridable",
+   "file": "lint.mk",
+   "find": "override OWN_PY :=",
+   "replace": "OWN_PY :=",
+   "covers": "T010 L10E-11 (plant D): make lint OWN_PY= empties the Python list"
+  },
+  {
+   "id": "own-sh-overridable",
+   "file": "lint.mk",
+   "find": "override OWN_SH :=",
+   "replace": "OWN_SH :=",
+   "covers": "T010 L10E-11: make lint OWN_SH= empties the shell list"
+  },
+  {
+   "id": "shell-overridable",
+   "file": "lint.mk",
+   "find": "override SHELL :=",
+   "replace": "SHELL :=",
+   "covers": "T010 L10E-11: make lint SHELL=/bin/true passes a failing tree"
+  }
+ ]
+}

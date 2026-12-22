@@ -6,12 +6,14 @@
 # variable unless it is `override`, SHELL among them (T010). BASE is never HEAD by default: the recipe fails when git
 # cannot resolve it.
 override SHELL := /bin/bash
+override .SHELLFLAGS := -c
 # The own list's check reads .SHELLSTATUS, which GNU make has from 4.2 (L10C-7): an older make stops here, by its name.
 $(if $(filter 1.% 2.% 3.% 4.0 4.0.% 4.1 4.1.%,$(MAKE_VERSION)),$(error GNU make 4.2 or newer is needed (this is \
   $(MAKE_VERSION)). Fix: install it (on macOS, brew install make) and run gmake lint))
 override L := scripts/lint
 override BIN := node_modules/.bin
 override VENV := .venv-lint/bin
+override EXPLICIT := $(filter command line,$(origin BASE))
 BASE ?= $(shell git merge-base HEAD tribe 2>/dev/null)
 # skip.txt must exist, so a missing list never empties the scope (fail closed).
 $(if $(wildcard $(L)/skip.txt),,$(error $(L)/skip.txt is missing: run bash $(L)/skip.sh))
@@ -19,11 +21,12 @@ $(if $(wildcard $(L)/skip.txt),,$(error $(L)/skip.txt is missing: run bash $(L)/
 # code files and package.json by name, and every file whose first line is a shebang (CRLF or not). A shebang must fit a
 # type a linter reads (T010, L10E-4): sh or bash with no extension, .sh or .bash; python with .py; node with .ts. A file
 # whose shebang does not fit is printed with a leading "!": it fails below, and the marker grep still reads it.
+override CODE := \.(ts|mts|cts|tsx|js|mjs|cjs|jsx|py|pyi|sh|bash)$$|(^|\/)package\.json$$
 override OWN_ALL := $(shell set -o pipefail; git ls-files | { grep -v -E '^scripts/test/lint/planted/|(^|/)dist/' || true; } \
   | awk 'FILENAME == ARGV[1] { s[$$1] = 1; next } \
     { for (p in s) if ($$0 == p || (p ~ /\/$$/ && index($$0, p) == 1)) next } \
     { bang = ""; if ((getline bang < $$0) > 0) sub(/\r$$/, "", bang); close($$0) } \
-    bang !~ /^#!/ { if (/\.(ts|mts|cts|tsx|js|mjs|cjs|jsx|py|pyi|sh|bash)$$|(^|\/)package\.json$$/) print; next } \
+    bang !~ /^#!/ { if (/$(CODE)/) print; next } \
     bang ~ /^#!.*[\/ ](ba)?sh([ \t]|$$)/ && (/\.(sh|bash)$$/ || !/\.[^\/]*$$/) { print; next } \
     bang ~ /^#!.*[\/ ]python[0-9.]*([ \t]|$$)/ && /\.py$$/ { print; next } \
     bang ~ /^#!.*[\/ ]node([ \t]|$$)/ && /\.ts$$/ { print; next } \
@@ -46,8 +49,88 @@ override NEW_JS := $(filter-out %.test.mjs scripts/test/%.mjs $(L)/eslint.config
 # Exits 1 unless the package.json it is given has "type": "module" (L8E-1: tsc reads .ts below it as ES modules).
 override MODULE_TYPE := import json, sys; sys.exit(json.load(open(sys.argv[1])).get("type") != "module")
 
+# D-200 choices 16, 18-20. Check installed versions as well as stamps: a deleted
+# executable or a different local install can leave a correct stamp behind.
+override NPM_PINS := @eslint/js eslint eslint-plugin-import-x eslint-plugin-sonarjs eslint-plugin-unicorn \
+  globals jscpd prettier typescript typescript-eslint
+override NPM_OK = cmp -s <(sha256sum package-lock.json) .lint/npm.stamp && \
+  test -x $(BIN)/tsc && test -x $(BIN)/eslint && test -x $(BIN)/prettier && test -x $(BIN)/jscpd && \
+  node -e 'const pins = require("./package.json").devDependencies, lock = require("./package-lock.json").packages; \
+    for (const p of process.argv.slice(1)) { const path = "node_modules/" + p; \
+      if (!pins[p] || lock[path]?.version !== pins[p] || require("./" + path + "/package.json").version !== pins[p]) \
+        process.exit(1); }' $(NPM_PINS)
+override PY_OK = cmp -s <(sha256sum $(L)/requirements.txt) .lint/pip.stamp && \
+  test -x $(VENV)/ruff && test -x $(VENV)/mypy && test -x $(VENV)/shellcheck && test -x $(VENV)/shfmt && \
+  $(VENV)/python -c 'import importlib.metadata as m, re, sys; \
+    pins = dict(re.findall(r"^([\w-]+)==([\d.]+)", open("$(L)/requirements.txt").read(), re.M)); \
+    sys.exit(not all(p in pins and m.version(p) == pins[p] for p in ("ruff","mypy","shellcheck-py","shfmt-py")))'
+
+# Compare the index to BASE so a merge is checked before it has a commit. A spike's tool may stay on its
+# own branch, but it may not enter tribe. CI gives BASE explicitly and checks every pushed range.
+override define POLICY
+from collections import Counter
+from subprocess import check_output
+import re, sys
+base, explicit, *tools = sys.argv[1:]
+def git(*args):
+    return check_output(["git", *args], text=True)
+def diff(*args):
+    return git("diff", "--cached", *args, base, "--")
+def lines(rev):
+    return git("show", rev + ":" + skip).splitlines()
+def code(path):
+    return re.search(r"$(CODE)", path) or \
+        check_output(["git", "show", ":" + path]).startswith(b"#!")
+skip = "scripts/lint/skip.txt"
+config = "scripts/lint/eslint.config.mjs"
+guarded = ("scripts/lint/", ".githooks/")
+paths = ("lint.mk", ".github/workflows/lint.yml")
+changed = set(diff("--name-only", "-z", "--no-renames").split("\0"))
+staged = set(git("diff", "--cached", "--name-only", "--diff-filter=ACMRT", "-z").split("\0"))
+unstaged = set(git("diff", "--name-only", "-z").split("\0"))
+for path in sorted((staged & unstaged) - {""}):
+    if path.startswith(guarded) or path in paths or code(path):
+        sys.exit(path + ": staged code differs from the working copy. Fix: stage the tested version before committing.")
+weakened = "Lint gate weakened (D-200). Fix: restore noInlineConfig and remove gate switches."
+for path in git("ls-files", "-z", "--", *guarded, *paths).split("\0"):
+    if path:
+        data = git("show", ":" + path)
+        if re.search(r"noInlineConfig\s*:\s*false|continue-on-[e]rror|ignore[F]ailures|abort[O]nError\s*[:=]?\s*false|[b]aseline\b", data, re.I):
+            sys.exit(weakened)
+if not re.search(r"^\s*\{\s*linterOptions:\s*\{\s*noInlineConfig:\s*true\b", git("show", ":" + config), re.M):
+    sys.exit(weakened)
+before, after = lines(base), lines("")
+growth = Counter(after) - Counter(before)
+if git("ls-tree", base, "--", ".githooks"):
+    if growth:
+        sys.exit("scripts/lint/skip.txt gained a line (D-200). Fix: remove the new line and lint the file.")
+    if explicit or git("rev-parse", base) == git("rev-parse", "HEAD"):
+        folders = tuple(line for line in after if line.endswith("/"))
+        added = diff("--name-only", "-z", "--find-renames", "--diff-filter=A").split("\0")
+        blocked = [p for p in added if p.startswith(folders) and code(p)]
+        for path in blocked:
+            print(path + ": new code under a listed folder (D-170, D-195). Fix: commit the outputs, then delete the one-off tool or move it to scripts/ for a second real user.")
+        if blocked:
+            sys.exit(1)
+if "plan/02-decision-register.md" not in changed:
+    pkg = git("diff", "--cached", "-U0", base, "--", "package.json")
+    pins = any(re.search(r'^[+-].*"' + re.escape(p) + r'"\s*:', pkg, re.M) for p in tools)
+    if not growth:
+        changed.discard(skip)
+    if pins or any(p.startswith(guarded) or p in paths for p in changed):
+        sys.exit("Lint policy changed (D-200). Fix: record the decision in plan/02-decision-register.md.")
+endef
+export POLICY
+
+.PHONY: lint-policy
+lint-policy:
+	@{ [[ "$$(git config --get core.hooksPath)" == .githooks ]] && $(NPM_OK) && $(PY_OK); } || \
+	  { echo 'Lint tools or hook path out of date. Fix: run `make lint-tools`, then `git commit`.'; exit 1; }
+	@if git rev-parse --verify --quiet "$(BASE)^{commit}" >/dev/null; then \
+	  $(VENV)/python -c "$$POLICY" "$(BASE)" "$(EXPLICIT)" $(NPM_PINS); fi
+
 .PHONY: lint lint-tools
-lint:
+lint: lint-policy
 	@mkdir -p .lint; rc=0; \
 	git rev-parse --verify --quiet "$(BASE)^{commit}" >/dev/null || { rc=1; echo "BASE ($(BASE)) is no commit git" \
 	  "can resolve (D-200 choice 8). Fix: make lint BASE=<commit>, or fetch tribe so git merge-base HEAD tribe works."; }; \
@@ -85,9 +168,11 @@ lint:
 
 lint-tools:
 	@mkdir -p .lint
-	@if ! cmp -s <(sha256sum package-lock.json) .lint/npm.stamp; then \
+	@if ! { $(NPM_OK); }; then \
 	  if [[ -L node_modules ]]; then rm node_modules; fi; \
 	  npm ci --no-audit --no-fund --loglevel=error && sha256sum package-lock.json > .lint/npm.stamp; fi
-	@if ! cmp -s <(sha256sum $(L)/requirements.txt) .lint/pip.stamp; then \
+	@if ! { $(PY_OK); }; then \
+	  if [[ -L .venv-lint ]]; then unlink .venv-lint; fi; \
 	  python3 -m venv --clear .venv-lint && $(VENV)/pip install -q --disable-pip-version-check \
 	    --require-hashes -r $(L)/requirements.txt && sha256sum $(L)/requirements.txt > .lint/pip.stamp; fi
+	@git config core.hooksPath .githooks

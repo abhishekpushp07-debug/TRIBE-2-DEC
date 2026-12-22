@@ -1,0 +1,39 @@
+{
+ "pocket": "P001-A.LINT.l5-index",
+ "recorded_at": "2026-12-21T22:07:22.879Z",
+ "head": "73ae061abc9cb2e4c606f342a310aa9e5d6ed704",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "A  .githooks/pre-commit",
+  "A  .githooks/pre-merge-commit",
+  "M  lint.mk",
+  "M  plan/02-decision-register.md",
+  "M  scripts/lint/skip.sh",
+  " M scripts/test/lint/escapes.test.mjs",
+  "AM scripts/test/lint/gate.test.mjs",
+  "MM scripts/test/lint/lint-run.mjs",
+  " M scripts/test/lint/scope.test.mjs",
+  "MM scripts/test/lint/skip.test.mjs",
+  " M specs/P001-A.LINT/defects/1a-escapes.json",
+  " M specs/P001-A.LINT/defects/1a-scope.json",
+  " M specs/P001-A.LINT/defects/1a-skip.json",
+  "?? .venv-lint",
+  "?? evidence/redlogs/P001-A.LINT.l4-files.json",
+  "?? evidence/redlogs/P001-A.LINT.l4-files.log",
+  "?? evidence/redlogs/P001-A.LINT.l4-growth.json",
+  "?? evidence/redlogs/P001-A.LINT.l4-growth.log",
+  "?? evidence/redlogs/P001-A.LINT.l5.json",
+  "?? evidence/redlogs/P001-A.LINT.l5.log",
+  "?? scripts/test/lint/gate-run.mjs"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=a later config|a staged failure|a spike can scripts/test/lint/gate.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "lint.mk",
+   "at_base": null,
+   "at_record": "9093d66e7eb2c87c3f4d39ba6e71fff4f836f027"
+  }
+ ],
+ "log": "P001-A.LINT.l5-index.log"
+}

@@ -1,0 +1,83 @@
+node --test --test-concurrency=2 --test-reporter=spec --test-name-pattern=\^L5:\|\^once\ BASE\|\^with\ tsc\ removed scripts/test/lint/gate.test.mjs scripts/test/lint/skip.test.mjs scripts/test/lint/scope.test.mjs
+✔ L5: lint-tools installs both hooks and a failing commit and merge are refused in a clone and its linked worktree (6357.327045ms)
+✔ L5: a stale installation replaces the node_modules link, never its target, then uses the stamps (1232.578734ms)
+✔ L5: preflight stops a wrong hook path, stale stamps, a missing tool or mismatched packages before lint (1097.704902ms)
+✔ L5: every changed lint path and a lint package require a register entry, other packages do not (4729.51187ms)
+✔ L5: a register entry cannot turn off noInlineConfig or permit a gate switch (2203.436705ms)
+✔ L5: a later config cannot undo noInlineConfig (528.153503ms)
+✔ L5: a staged failure cannot hide behind a passing working copy (592.121615ms)
+✔ L5: a spike can keep its tool on its branch, but neither HEAD nor an explicit CI range accepts it (3718.579607ms)
+✔ with tsc removed from node_modules/.bin, make lint exits non-zero (10539.786671ms)
+✔ once BASE has .githooks/, a line added to skip.txt fails and a removed line passes (1374.163152ms)
+✔ once BASE has .githooks/, a file added under a listed folder fails with D-170's and D-195's fix text; a rename passes (1212.564182ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20624.705358
+exit_code: 0
+
+R5 and B5, matching stamp with a dangling node_modules link
+
+Run in Bash from this version with its dependencies, matching stamps and a warm npm cache.
+The staged tree goes into a new clone. Only that clone installs the hooks.
+
+set -euo pipefail
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+base=73ae061abc9cb2e4c606f342a310aa9e5d6ed704
+copy=$(mktemp -d "$root/.lint/link-XXXXXXXX")
+git clone -q --local --no-hardlinks --single-branch --no-checkout . "$copy"
+test -d "$copy/.git"
+git -C "$copy" switch -q --detach "$base"
+if ! git -C "$copy" show-ref --verify --quiet refs/heads/tribe; then
+  git -C "$copy" branch tribe "$base"
+fi
+git diff --cached --binary "$base" | git -C "$copy" apply --index --binary -
+test "$(git write-tree)" = "$(git -C "$copy" write-tree)"
+cd "$copy"
+mkdir -p .lint
+cp "$root"/.lint/{npm,pip}.stamp .lint/
+ln -s "$(readlink -f "$root/.venv-lint")" .venv-lint
+ln -s missing-directory node_modules
+test -L node_modules && test ! -e node_modules || exit 1
+cmp -s <(sha256sum package-lock.json) .lint/npm.stamp
+echo "Before install, node_modules is a dangling symlink with a matching lock stamp."
+npm_config_offline=true make -s lint-tools
+test -d node_modules && test ! -L node_modules || exit 1
+test ! -e missing-directory && test ! -L missing-directory || exit 1
+test -x node_modules/.bin/eslint
+test "$(git config --local --get core.hooksPath)" = .githooks
+echo "After install, node_modules is a directory and eslint is executable. The missing target stays absent."
+echo "The disposable checkout uses .githooks."
+make -s lint
+git diff --exit-code
+echo "make lint passed and installed files left the tracked working copy unchanged."
+
+Output with terminal colours removed
+
+Before install, node_modules is a dangling symlink with a matching lock stamp.
+
+added 281 packages in 12s
+After install, node_modules is a directory and eslint is executable. The missing target stays absent.
+The disposable checkout uses .githooks.
+Using config from scripts/lint/jscpd.json
+No duplicates found.
+┌────────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐
+│ Format     │ Files analyzed │ Total lines │ Total tokens │ Clones found │ Duplicated lines │ Duplicated tokens │
+├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤
+│ bash       │ 2              │ 135         │ 853          │ 0            │ 0 (0.00%)        │ 0 (0.00%)         │
+├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤
+│ javascript │ 8              │ 1958        │ 14004        │ 0            │ 0 (0.00%)        │ 0 (0.00%)         │
+├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤
+│ typescript │ 2              │ 83          │ 437          │ 0            │ 0 (0.00%)        │ 0 (0.00%)         │
+├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤
+│ Total:     │ 12             │ 2176        │ 15294        │ 0            │ 0 (0.00%)        │ 0 (0.00%)         │
+└────────────┴────────────────┴─────────────┴──────────────┴──────────────┴──────────────────┴───────────────────┘
+Found 0 clones.
+time: 52.695ms
+make lint passed and installed files left the tracked working copy unchanged.
+exit_code: 0

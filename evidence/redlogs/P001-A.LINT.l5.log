@@ -1,0 +1,113 @@
+✖ L5: lint-tools installs both hooks and a failing commit and merge are refused in a clone and its linked worktree (2.560909ms)
+✖ L5: a stale installation replaces the node_modules link, never its target, then uses the stamps (0.499271ms)
+✖ L5: preflight stops a wrong hook path, stale stamps, a missing tool or mismatched packages before lint (0.357484ms)
+✖ L5: every changed lint path and a lint package require a register entry, other packages do not (0.471029ms)
+✖ L5: a register entry cannot turn off noInlineConfig or permit a gate switch (0.415534ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 159.024777
+
+✖ failing tests:
+
+test at scripts/test/lint/gate.test.mjs:70:1
+✖ L5: lint-tools installs both hooks and a failing commit and merge are refused in a clone and its linked worktree (2.560909ms)
+  AssertionError [ERR_ASSERTION]: .githooks/pre-commit does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:43:12)
+      at fixture (file://<repo>/scripts/test/lint/gate.test.mjs:30:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/gate.test.mjs:71:19)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/gate.test.mjs:101:1
+✖ L5: a stale installation replaces the node_modules link, never its target, then uses the stamps (0.499271ms)
+  AssertionError [ERR_ASSERTION]: .githooks/pre-commit does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:43:12)
+      at fixture (file://<repo>/scripts/test/lint/gate.test.mjs:30:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/gate.test.mjs:102:19)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/gate.test.mjs:121:1
+✖ L5: preflight stops a wrong hook path, stale stamps, a missing tool or mismatched packages before lint (0.357484ms)
+  AssertionError [ERR_ASSERTION]: .githooks/pre-commit does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:43:12)
+      at fixture (file://<repo>/scripts/test/lint/gate.test.mjs:30:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/gate.test.mjs:122:25)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/gate.test.mjs:143:1
+✖ L5: every changed lint path and a lint package require a register entry, other packages do not (0.471029ms)
+  AssertionError [ERR_ASSERTION]: .githooks/pre-commit does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:43:12)
+      at fixture (file://<repo>/scripts/test/lint/gate.test.mjs:30:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/gate.test.mjs:144:25)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/gate.test.mjs:164:1
+✖ L5: a register entry cannot turn off noInlineConfig or permit a gate switch (0.415534ms)
+  AssertionError [ERR_ASSERTION]: .githooks/pre-commit does not exist yet (P001-A.LINT 1a)
+      at need (file://<repo>/scripts/test/lint/lint-run.mjs:43:12)
+      at fixture (file://<repo>/scripts/test/lint/gate.test.mjs:30:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/gate.test.mjs:165:25)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

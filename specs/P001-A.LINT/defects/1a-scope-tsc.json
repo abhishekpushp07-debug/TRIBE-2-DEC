@@ -1,0 +1,57 @@
+{
+ "id": "P001-A.LINT.mut-1a-scope-tsc",
+ "test": [
+  "node",
+  "--test",
+  "--test-concurrency=1",
+  "--test-reporter=spec",
+  "--test-name-pattern=^with tsc|^a type error|^an own \\.ts with legacy",
+  "scripts/test/lint/scope.test.mjs"
+ ],
+ "binds": [
+  "scripts/test/lint/lint-run.mjs",
+  "scripts/test/lint/gate-run.mjs",
+  "lint.mk",
+  "scripts/lint/budget.sh",
+  "scripts/lint/mypy.ini",
+  "scripts/lint/tsconfig.json"
+ ],
+ "timeout_s": 600,
+ "defects": [
+  {
+   "id": "tsc-skipped-when-missing",
+   "file": "lint.mk",
+   "find": "$(BIN)/tsc -p .lint/tsconfig.json --pretty false || rc=1;",
+   "replace": "if [[ -x $(BIN)/tsc ]]; then $(BIN)/tsc -p .lint/tsconfig.json --pretty false || rc=1; fi;",
+   "covers": "K18, R3: the tsc step passes when tsc cannot run"
+  },
+  {
+   "id": "tsc-status-ignored",
+   "file": "lint.mk",
+   "find": "--pretty false || rc=1;",
+   "replace": "--pretty false || true;",
+   "covers": "R3: tsc's exit status does not decide"
+  },
+  {
+   "id": "tsc-output-filtered",
+   "file": "lint.mk",
+   "find": "$(BIN)/tsc -p .lint/tsconfig.json --pretty false ||",
+   "replace": "$(BIN)/tsc -p .lint/tsconfig.json --pretty false | grep -v -E '^node_modules/' ||",
+   "covers": "R3: tsc's output is filtered, and the filter's status decides"
+  },
+  {
+   "id": "tsc-hand-kept-include",
+   "file": "lint.mk",
+   "find": "\"files\":['; printf '\"../%s\",' $(OWN_TS_JS) | sed 's/,$$//'; \\",
+   "replace": "\"include\":[\"../scripts/**/*\"'; \\",
+   "covers": "R3: the tsc project has a hand-kept include instead of the own list"
+  },
+  {
+   "id": "tsc-no-experimental-decorators",
+   "file": "scripts/lint/tsconfig.json",
+   "find": "    \"experimentalDecorators\": true,\n",
+   "replace": "",
+   "covers": "P002-A.E Q1, R3: tsc loses experimentalDecorators, so a legacy method or parameter decorator fails (TS1241, TS1206)"
+  }
+ ]
+}

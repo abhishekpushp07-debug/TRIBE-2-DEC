@@ -1,0 +1,34 @@
+{
+ "id": "P001-A.LINT.mut-1a-skip-base",
+ "test": [
+  "node",
+  "--test",
+  "--test-concurrency=1",
+  "--test-reporter=spec",
+  "--test-name-pattern=^a BASE git",
+  "scripts/test/lint/skip.test.mjs"
+ ],
+ "binds": [
+  "scripts/test/lint/lint-run.mjs",
+  "scripts/test/lint/gate-run.mjs",
+  "lint.mk",
+  "scripts/lint/skip.sh"
+ ],
+ "timeout_s": 600,
+ "defects": [
+  {
+   "id": "base-not-verified",
+   "file": "lint.mk",
+   "find": ">/dev/null || { rc=1; echo \"BASE",
+   "replace": ">/dev/null || { echo \"BASE",
+   "covers": "T009 L8C-20: a BASE git cannot resolve is named but passes"
+  },
+  {
+   "id": "base-falls-back-to-head",
+   "file": "lint.mk",
+   "find": "BASE ?= $(shell git merge-base HEAD tribe 2>/dev/null)",
+   "replace": "BASE ?= $(shell git merge-base HEAD tribe 2>/dev/null || echo HEAD)",
+   "covers": "T009 L8C-20: with no tribe branch BASE falls back to HEAD and the new-JS rule sees nothing"
+  }
+ ]
+}

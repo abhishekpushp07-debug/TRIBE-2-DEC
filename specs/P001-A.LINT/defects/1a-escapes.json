@@ -5,10 +5,16 @@
   "--test",
   "--test-concurrency=1",
   "--test-reporter=spec",
+  "--test-name-pattern=^budget\\.sh fails each marker|^ESLint alone|^Ruff's banned",
   "scripts/test/lint/escapes.test.mjs"
  ],
  "binds": [
-  "scripts/test/lint/lint-run.mjs"
+  "scripts/test/lint/lint-run.mjs",
+  "scripts/test/lint/gate-run.mjs",
+  "lint.mk",
+  "scripts/lint/budget.sh",
+  "scripts/lint/eslint.config.mjs",
+  "scripts/lint/ruff.toml"
  ],
  "timeout_s": 600,
  "defects": [
@@ -55,69 +61,6 @@
    "covers": "K18, R2: ban-ts-comment allows a described @ts-expect-error"
   },
   {
-   "id": "suppressions-file-honoured",
-   "file": "lint.mk",
-   "find": " --suppressions-location .lint/no-suppressions.json",
-   "replace": "",
-   "covers": "K18, R2: ESLint reads an eslint-suppressions.json"
-  },
-  {
-   "id": "suppressions-file-passes",
-   "file": "lint.mk",
-   "find": "for f in $$(git ls-files '*eslint-suppressions.json'); do rc=1;",
-   "replace": "for f in $$(git ls-files '*eslint-suppressions.json'); do",
-   "covers": "K18, R2: a tracked eslint-suppressions.json is named but does not fail"
-  },
-  {
-   "id": "ruff-by-discovery",
-   "file": "lint.mk",
-   "find": "$(VENV)/ruff check --no-cache --ignore-noqa --config $(L)/ruff.toml",
-   "replace": "$(VENV)/ruff check --no-cache --ignore-noqa",
-   "covers": "K18, R2: Ruff runs by discovery, so a stray sub/ruff.toml with ignore ALL counts"
-  },
-  {
-   "id": "prettier-reads-stray-ignore",
-   "file": "lint.mk",
-   "find": " --ignore-path $(L)/prettierignore",
-   "replace": "",
-   "covers": "K18, R2: prettier loses --ignore-path, so a stray .prettierignore counts"
-  },
-  {
-   "id": "shfmt-reads-editorconfig",
-   "file": "lint.mk",
-   "find": "$(VENV)/shfmt -d -i 2",
-   "replace": "$(VENV)/shfmt -d",
-   "covers": "R2: shfmt gets no flags, so it reads a stray .editorconfig"
-  },
-  {
-   "id": "ruff-no-ignore-noqa",
-   "file": "lint.mk",
-   "find": " --ignore-noqa",
-   "replace": "",
-   "covers": "T009 L8C-12, L8E-12: ruff honours a noqa the marker grep missed"
-  },
-  {
-   "id": "prettier-reads-editorconfig",
-   "file": "lint.mk",
-   "find": "--no-editorconfig ",
-   "replace": "",
-   "covers": "T009 L8C-9, L8E-14, R2: prettier reads a stray .editorconfig"
-  },
-  {
-   "id": "shellcheck-no-rcfile",
-   "file": "lint.mk",
-   "find": " --rcfile $(L)/shellcheckrc",
-   "replace": "",
-   "covers": "T009 L8C-7, R2: ShellCheck runs without its rc file (a stray .shellcheckrc counts, the optional checks go)"
-  },
-  {
-   "id": "jscpd-no-config",
-   "file": "lint.mk",
-   "find": "$(BIN)/jscpd -c $(L)/jscpd.json",
-   "replace": "$(BIN)/jscpd",
-   "covers": "T009 L8C-8, R2: jscpd runs on its defaults (exit code 0 on a clone)"
-  },
-  {
    "id": "marker-loses-yapf",
    "file": "scripts/lint/budget.sh",
    "find": "|[y]apf:[[:space:]]*(disable|enable)",
@@ -151,27 +94,6 @@
    "find": "\"PGH\", \"TID251\"]",
    "replace": "\"PGH\"]",
    "covers": "T009 L8E-8: typing.cast and typing.no_type_check pass"
-  },
-  {
-   "id": "jscpd-loses-ts-js",
-   "file": "lint.mk",
-   "find": "$(BIN)/jscpd -c $(L)/jscpd.json $(OWN_TS_JS) $(OWN_PY) $(OWN_SH)",
-   "replace": "$(BIN)/jscpd -c $(L)/jscpd.json $(OWN_PY) $(OWN_SH)",
-   "covers": "T010 L10E-6 (plant A): jscpd reads no own TS or JS through make lint"
-  },
-  {
-   "id": "jscpd-loses-sh",
-   "file": "lint.mk",
-   "find": "$(BIN)/jscpd -c $(L)/jscpd.json $(OWN_TS_JS) $(OWN_PY) $(OWN_SH)",
-   "replace": "$(BIN)/jscpd -c $(L)/jscpd.json $(OWN_TS_JS) $(OWN_PY)",
-   "covers": "T010 L10C-2: jscpd reads no own shell through make lint"
-  },
-  {
-   "id": "jscpd-py-only",
-   "file": "lint.mk",
-   "find": "$(BIN)/jscpd -c $(L)/jscpd.json $(OWN_TS_JS) $(OWN_PY) $(OWN_SH)",
-   "replace": "$(BIN)/jscpd -c $(L)/jscpd.json $(OWN_PY)",
-   "covers": "T010 L10C-2 (plant P2): jscpd reads only the own Python through make lint"
   }
  ]
 }

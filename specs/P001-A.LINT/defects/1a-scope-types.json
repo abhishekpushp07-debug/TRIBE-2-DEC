@@ -1,0 +1,50 @@
+{
+ "id": "P001-A.LINT.mut-1a-scope-types",
+ "test": [
+  "node",
+  "--test",
+  "--test-concurrency=1",
+  "--test-reporter=spec",
+  "--test-name-pattern=^an own \\.test\\.mjs|^mypy runs",
+  "scripts/test/lint/scope.test.mjs"
+ ],
+ "binds": [
+  "scripts/test/lint/lint-run.mjs",
+  "scripts/test/lint/gate-run.mjs",
+  "lint.mk",
+  "scripts/lint/budget.sh",
+  "scripts/lint/mypy.ini",
+  "scripts/lint/tsconfig.json"
+ ],
+ "timeout_s": 600,
+ "defects": [
+  {
+   "id": "mjs-not-linted",
+   "file": "lint.mk",
+   "find": "$(filter %.ts %.js %.mjs,$(OWN))",
+   "replace": "$(filter %.ts %.js,$(OWN))",
+   "covers": "T009 L8C-10, R3: own .mjs files leave the ESLint, tsc and prettier list"
+  },
+  {
+   "id": "mypy-not-strict",
+   "file": "scripts/lint/mypy.ini",
+   "find": "strict = True",
+   "replace": "strict = False",
+   "covers": "T009 L8C-5, L8E-11, R1: mypy is not strict"
+  },
+  {
+   "id": "tsc-no-checkjs",
+   "file": "scripts/lint/tsconfig.json",
+   "find": "\"checkJs\": true",
+   "replace": "\"checkJs\": false",
+   "covers": "T009 L8C-11, L8E-13, R3: tsc stops checking own JS"
+  },
+  {
+   "id": "mypy-any-explicit-allowed",
+   "file": "scripts/lint/mypy.ini",
+   "find": "disallow_any_explicit = True",
+   "replace": "disallow_any_explicit = False",
+   "covers": "T010 L10E-5: hop: Any = raw; out: int = hop passes mypy"
+  }
+ ]
+}

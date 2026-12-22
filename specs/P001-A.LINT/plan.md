@@ -19,14 +19,15 @@ lines (M14). Files under `scripts/lint/` are production paths for the gate (`scr
 | 1a | `package.json`, `package-lock.json` | the pins of choice 16, exact; `"type": "module"`; the `lint` script calls the new config |
 | 1a | `.gitignore` | the venv and the lock stamps |
 | 1b | `lint.mk` | `lint-tools` sets `core.hooksPath`; the preflight; the gate-switch check; the register tie; skip.txt's no-growth and new-file rules |
+| 1b | `scripts/lint/skip.sh` and `scripts/test/lint/gate-run.mjs` | Set up the temporary repositories used by the list generator and L2 through L5 with the same locks, stamps and hook path |
 | 1b | `.githooks/pre-commit`, `.githooks/pre-merge-commit` | new: `exec make -s lint` each |
 | 1c | `lint.mk`, `scripts/lint/requirements.txt` | `size`: `lizard -m` at two commits; lizard 1.26.1, pygments and pathspec with hashes |
 | 1c | `docs/CLAUDE-DETAIL.md` | :113 and :125-141 as D-200 amends them |
 | 1c | `.github/workflows/lint.yml` | new, the last commit: the detector (M8) |
 | all | `scripts/test/lint/*.test.mjs`, `scripts/test/lint/planted/` | L1 to L7 and their fixtures, the planted set restored from 1395554 |
-| all | `specs/P001-A.LINT/defects/1a-numbers.json`, `1a-escapes.json`, `1a-scope.json`, `1a-skip.json`, `1b.json`, `1c.json` | each written at its final code and run in the same series; 1a's one list per test file (T010) |
+| all | `specs/P001-A.LINT/defects/1a-numbers.json`, `1a-escapes*.json`, `1a-scope*.json`, `1a-skip*.json`, `1b.json`, `1c.json` | each written at its final code and run in the same series, with the 1b refresh mapped below |
 | all | `evidence/redlogs/P001-A.LINT.*`, `evidence/P001-A.LINT/` | red logs; `base.txt`, `rules.md`, `latency.txt`, `review.md`, `suite.txt`, `tests/` |
-| all | `evidence/P001-A.LINT.mut-1a-numbers/`, `-1a-escapes/`, `-1a-scope/`, `-1a-skip/`, `-1b/`, `-1c/` | the mutation runs |
+| all | `evidence/P001-A.LINT.mut-*/mutations.json` | one result for each list |
 
 The paths for `plan/crucial-paths.txt` (D-208), added by whichever lands second, LINT's 1a fold or CRUCIAL's list:
 `scripts/lint/`, `lint.mk`, `.githooks/`, `.github/workflows/lint.yml`, `scripts/test/lint/`, `specs/P001-A.LINT/defects/`,
@@ -365,3 +366,71 @@ two at a time, each in its own detached worktree, each at `--test-concurrency=1`
 0 survived (43.3 min, then skip in the same worktree), `1a-scope.json` 34, 34, 0 (50.0 min, then numbers), `1a-skip.json`
 21, 21, 0 (25.2 min) and `1a-numbers.json` 76, 76, 0 (38.3 min), no timeout. Evidence: `evidence/P001-A.LINT.mut-1a-numbers/`,
 `-1a-escapes/`, `-1a-scope/`, `-1a-skip/`.
+
+
+## 1b verification (T012 to T014)
+
+For M14, `git diff --numstat 73ae061 -- .githooks lint.mk scripts/lint scripts/test/lint` gives 97 authored
+production lines added and 5 removed. The test files add 313 lines and remove 13. These counts include comments and
+blank lines. They exclude plans, defect lists and generated evidence.
+
+The L2 to L5 fixtures copy the installed lock stamps and link the tools in a temporary repository. L1 still uses the
+unchanged helper. Each affected mutation list binds its fixture helper. The T010 L11-7 regression now checks a supplied
+`.SHELLFLAGS`. The tsc test checks both a missing executable at preflight and one that disappears before the type check.
+
+The same filename pattern identifies code in the own list and new files under excluded folders. The preflight and
+installer share the checks for tool versions and executables. The register check reads the index against BASE. A file with
+staged code and additional working changes must be staged again so the hooks test the version Git will commit.
+
+L5 installs hooks only in a disposable clone. A bad commit and a non-fast-forward merge each fail both there and in a
+linked worktree. The full tree's lint also ran in a temporary clone and its linked worktree. T018 handles activation on
+tribe. The L5 sentinel confirms that replacing a stale link leaves an existing target untouched. The B5 check gave
+another disposable clone a dangling link and a matching npm stamp. The installer recreated the directory from cached
+packages and left the missing target absent. Lint passed with the hooks installed. Commands and output for both cases
+are in `evidence/P001-A.LINT/1b-checks.txt`.
+
+### 1b refresh of L2 to L4 (T014, D-200, Rule 20)
+
+The original test files each ran from start to finish for every defect. After about 80 minutes the interrupted
+scope run had reached 19 of 34 and escapes 15 of 23. Neither run produced a result. To limit lost work, each part now
+uses the same test file with the names of the relevant cases, as 1b does for L5. Only the mutation commands filter by
+name. The normal suite still runs each file in full. The 76 L1 defects and all 18 defects added in 1b keep their existing lists.
+
+Numbers below are **one-based positions** in the corresponding list at `73ae061`. The list stem is also the suffix of
+the evidence directory after `P001-A.LINT.mut-`. Every defect keeps its id, file, find, replace and covers. Each group
+binds the original test file through its command, both fixture helpers and every file targeted in its original list.
+This includes the shared `lint.mk` even in groups whose defects only edit other files.
+
+| List stem | Original positions | Cases that must detect the change |
+|---|---|---|
+| `1a-escapes` | 1–6, 16–20 | All markers including D-numbers, ESLint ban-ts-comment, Ruff banned APIs |
+| `1a-escapes-suppression` | 7, 8, 12 | Empty and populated ESLint suppression files, Ruff mixed-case noqa |
+| `1a-escapes-configs` | 9–11, 13, 14 | Stray tool configs, ignore files and editor settings |
+| `1a-escapes-clones` | 15, 21–23 | Clone pair reported in each of Python, TypeScript and shell |
+| `1a-scope` | 1–3, 17, 18, 30, 32, 33 | PATH tools and supported make versions |
+| `1a-scope-tsc` | 4–7, 23 | Missing tsc, type errors, decorators and parameter properties |
+| `1a-scope-list` | 8–12 | Single file, folder and planted exclusions, literal matches, failed git listing |
+| `1a-scope-overrides` | 13, 27–29 | Command line and MAKEFLAGS overrides |
+| `1a-scope-shell` | 14–16, 20, 24–26, 34 | Shell extensions, shebangs and width |
+| `1a-scope-types` | 19, 21, 22, 31 | JavaScript test lint, checkJs, formatting, strict mypy and explicit Any |
+| `1a-skip` | 1–3, 6 | Added or moved JavaScript and permitted test files |
+| `1a-skip-base` | 4, 5 | Invalid BASE and missing tribe |
+| `1a-skip-types` | 7–10, 13 | Disallowed extensions and package module declarations, with and without exclusions |
+| `1a-skip-generator` | 11, 12 | Root module type and generated list entries |
+| `1a-skip-shebang` | 14–21 | Script types, flags, versions, empty files, marker and entire fix text |
+
+Each L2 group that runs make also checks the empty temporary tree. The two L4 tests added in 1b remain covered by
+`1b.json`. Before starting, compare all 23 + 34 + 21 defect objects by id against their original lists and check each
+find occurs exactly once in its own file. In two isolated checkouts at most, run each part with
+`node scripts/mutate.mjs specs/P001-A.LINT/defects/<stem>.json`, test concurrency 1. Each part starts and ends with
+a clean run of its own command. Only a failed assertion counts as a catch.
+
+After interruption, resume with a fresh checkout of the same staged changes. Keep a completed result only when its
+list path and blob, command, every bound blob and exact counts still match, with zero survivors. Run incomplete or
+stale parts from the beginning. Stage the lists with their generated evidence and require the gate before the fold.
+
+The 15 groups caught all 78 affected defects. A restart interrupted two groups after 12 results had been saved.
+The 12 matching results were retained. Both interrupted groups ran again from the start in fresh clones, followed by
+the final group. All 23 escapes, 34 scope and 21 skip defects match the originals at `73ae061`, each exactly once.
+The unchanged numbers result accounts for 76 more. The 18 new 1b cases bring the total to 172 of 172 caught across
+17 lists with zero survivors. T015 through T018 still cover review, any fixes and integration.

@@ -1,0 +1,22 @@
+{
+ "pocket": "P001-A.LINT.l4-files",
+ "recorded_at": "2026-12-21T22:00:57.300Z",
+ "head": "73ae061abc9cb2e4c606f342a310aa9e5d6ed704",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/lint/skip.test.mjs",
+  "?? .venv-lint",
+  "?? evidence/redlogs/P001-A.LINT.l4-growth.json",
+  "?? evidence/redlogs/P001-A.LINT.l4-growth.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=once BASE.*file added scripts/test/lint/skip.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "lint.mk",
+   "at_base": null,
+   "at_record": "ef49a4da5ea9c6350138a22189bb086b41ed012c"
+  }
+ ],
+ "log": "P001-A.LINT.l4-files.log"
+}
