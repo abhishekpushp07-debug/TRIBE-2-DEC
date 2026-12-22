@@ -4268,7 +4268,8 @@
                   "type": "object",
                   "required": [
                     "items",
-                    "next"
+                    "next",
+                    "read_at"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -4329,6 +4330,9 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "read_at": {
+                      "type": "string"
                     }
                   }
                 }
@@ -4374,7 +4378,7 @@
       },
       "put": {
         "operationId": "settleComments",
-        "summary": "Let up to 50 comments on my dramas through, or hide them",
+        "summary": "Let up to 50 comments on my dramas through, or hide them; a text edited after read_at is not let through",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -4396,6 +4400,9 @@
                   },
                   "show": {
                     "type": "boolean"
+                  },
+                  "read_at": {
+                    "type": "string"
                   }
                 }
               }
@@ -4561,7 +4568,7 @@
       },
       "delete": {
         "operationId": "undoCommentTool",
-        "summary": "Undo hide, pin or heart; undoing hide also lets a held comment through",
+        "summary": "Undo hide, pin or heart; undoing hide also lets a held comment through, unless it was edited after read_at",
         "parameters": [
           {
             "name": "id",
@@ -4575,6 +4582,15 @@
             "name": "tool",
             "in": "path",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "read_at",
+            "in": "query",
+            "required": false,
+            "description": "read_at of the list the comment was read in",
             "schema": {
               "type": "string"
             }
@@ -4622,6 +4638,16 @@
           },
           "429": {
             "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "MOVE_REFUSED or VALIDATION_FAILED",
             "content": {
               "application/problem+json": {
                 "schema": {

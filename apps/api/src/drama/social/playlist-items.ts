@@ -30,7 +30,7 @@ export class PlaylistItemsController {
         values,
       );
       if (mine.rowCount !== 1) return null;
-      return shelfPage(c, ITEMS, { key: id, after: cursor(after), present: false });
+      return shelfPage(c, ITEMS, { key: id, after: cursor(after, "place"), present: false });
     });
     reply(res, page);
   }

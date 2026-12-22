@@ -22,8 +22,11 @@ const comment = line(1000);
 export const CommentInput = z.object({ id, text: comment, parent_id: id.optional() }).strict();
 export const CommentEdit = z.object({ text: comment }).strict();
 export const CommentsOpen = z.object({ open: z.boolean() }).strict();
+/** When the creator's list was read, as the list said it. */
+const readAt = z.iso.datetime().optional();
+export const ReadAt = z.object({ read_at: readAt }).strict();
 export const CommentsInput = z
-  .object({ ids: z.array(id).min(1).max(50), show: z.boolean() })
+  .object({ ids: z.array(id).min(1).max(50), show: z.boolean(), read_at: readAt })
   .strict();
 export const WordsInput = z.object({ words: z.array(line(60)).max(1000) }).strict();
 

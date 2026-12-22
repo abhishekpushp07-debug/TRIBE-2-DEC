@@ -102,8 +102,9 @@ export class PublicCommentsController {
       if (!isId(id)) return null;
       const head = await db().query<{ open: boolean; count: number }>(HEAD, [id]);
       if (!head.rows[0]) return null;
-      const sql = query.order === "newest" ? NEWEST : TOP;
-      return { ...head.rows[0], ...(await read(sql, id, cursor(query.after))) };
+      const newest = query.order === "newest";
+      const after = cursor(query.after, newest ? "time" : "count");
+      return { ...head.rows[0], ...(await read(newest ? NEWEST : TOP, id, after)) };
     });
   }
 
@@ -120,7 +121,7 @@ export class PublicCommentsController {
   ): Promise<void> {
     return publicJson(res, RULE, async () => {
       const parent = isId(id) ? await db().query(PARENT, [id]) : null;
-      return parent?.rowCount === 1 ? read(REPLIES, id, cursor(after)) : null;
+      return parent?.rowCount === 1 ? read(REPLIES, id, cursor(after, "time")) : null;
     });
   }
 }

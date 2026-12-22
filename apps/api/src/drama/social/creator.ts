@@ -2,28 +2,14 @@
 import { Body, Controller, Delete, Get, Param, Put, Query, Res } from "@nestjs/common";
 import type { Response } from "express";
 import { normal } from "@tribe/policy";
-import { CommentsInput, CommentsOpen, WordsInput } from "@tribe/validators";
+import { CommentsInput, CommentsOpen, ReadAt, WordsInput } from "@tribe/validators";
 import { db, withActor } from "../../db";
 import { isId } from "../shared";
-import { caller, cursor, paged, reply, sentBody, written } from "./input";
-
-// Letting a held comment through is the same act as showing a hidden one: DELETE hide.
-const MOVES = {
-  hide: { put: "state = 'hidden'", remove: "state = 'shown'" },
-  pin: { put: "pinned = true", remove: "pinned = false" },
-  heart: { put: "hearted = true", remove: "hearted = false" },
-} as const;
-type Tool = keyof typeof MOVES;
-const isTool = (value: string): value is Tool => Object.hasOwn(MOVES, value);
-const UNPIN = `update app.comments set pinned = false where pinned and id <> $1 and owner_id = $2
-  and episode_id = (select episode_id from app.comments where id = $1 and owner_id = $2)`;
-
-// What someone the creator blocked writes is in no list and no tool, whatever else is wrong with it (VD-517.03). The creator
-// may read their own blocks, so this is no secret; without the block the comment waits here like any other.
-const unblocked = (owner: string, writer: string) =>
-  `not exists (select from app.blocks b where b.owner_id = ${owner} and b.account_id = ${writer})`;
+import { unblocked, unchanged, use } from "./comment-tools";
+import { caller, cursor, paged, reply, sentBody } from "./input";
 
 const PAGE = 30;
+const NOW = "select now() as read_at";
 const LIST = `select c.id, c.drama_id, c.episode_id, c.parent_id, c.body as text, c.reason, ch.name as by, c.created_at,
     extract(epoch from c.created_at)::text as place
   from app.comments c left join app.channels ch on ch.owner_id = c.account_id and ch.state = 'active'
@@ -34,7 +20,7 @@ const LIST = `select c.id, c.drama_id, c.episode_id, c.parent_id, c.body as text
     and ($2::numeric is null or (c.created_at, c.id) < (to_timestamp($2::float8), $3::uuid))
   order by c.created_at desc, c.id desc limit ${String(PAGE)}`;
 const SETTLE = `update app.comments set state = $3 where id = any ($1::uuid[]) and owner_id = $2 and state <> 'deleted' and state <> $3
-  and ${unblocked("$2", "comments.account_id")}`;
+  and ${unblocked("$2", "comments.account_id")} and ($3 = 'hidden' or ${unchanged("$4")})`;
 interface Filter {
   state?: string;
   drama?: string;
@@ -57,41 +43,19 @@ const CLOSE = `insert into app.comment_rules (drama_id, closed) select id, $3 fr
 const ADD_WORDS = `insert into app.words (owner_id, category, word, typed)
   select $1, 'own', w, t from unnest($2::text[], $3::text[]) x(w, t) where w <> '' on conflict do nothing`;
 
-async function use(res: Response, path: { id: string; tool: string }, way: "put" | "remove") {
-  const session = caller(res, path.id);
-  if (!session) return;
-  const { id, tool } = path;
-  if (!isTool(tool)) {
-    reply(res, null);
-    return;
-  }
-  const values = [id, session.accountId];
-  const moved = await written(res, () =>
-    withActor(db(), session.ctx, async (c) => {
-      if (tool === "pin" && way === "put") await c.query(UNPIN, values);
-      return c.query(
-        `update app.comments set ${MOVES[tool][way]} where id = $1 and owner_id = $2 and state <> 'deleted' and ${unblocked("$2", "comments.account_id")}`,
-        values,
-      );
-    }),
-  );
-  if (moved) reply(res, moved.rowCount === 1 ? { on: way === "put" } : null);
-}
-
 @Controller("api/v1/creator")
 export class CreatorCommentsController {
   @Get("comments")
   async waiting(@Query() query: Filter, @Res() res: Response): Promise<void> {
     const session = caller(res);
     if (!session) return;
-    const values = [session.accountId, ...cursor(query.after), ...narrowed(query)];
-    const { rows } = await withActor(db(), session.ctx, (c) =>
-      c.query<{ id: string; place: string }>(LIST, values),
-    );
-    reply(
-      res,
-      paged(rows, PAGE, (comment) => comment.id),
-    );
+    const values = [session.accountId, ...cursor(query.after, "time"), ...narrowed(query)];
+    const read = await withActor(db(), session.ctx, async (c) => {
+      const now = await c.query<{ read_at: Date }>(NOW);
+      const { rows } = await c.query<{ id: string; place: string }>(LIST, values);
+      return { ...paged(rows, PAGE, (comment) => comment.id), ...now.rows[0] };
+    });
+    reply(res, read);
   }
 
   /** Up to 50 at once: let them through, or hide them. */
@@ -100,18 +64,28 @@ export class CreatorCommentsController {
     const session = caller(res);
     const sent = session && sentBody(res, CommentsInput, body);
     if (!sent) return;
-    const values = [sent.ids, session.accountId, sent.show ? "shown" : "hidden"];
+    const values = [
+      sent.ids,
+      session.accountId,
+      sent.show ? "shown" : "hidden",
+      sent.read_at ?? null,
+    ];
     const done = await withActor(db(), session.ctx, (c) => c.query(SETTLE, values));
     reply(res, { changed: done.rowCount ?? 0 });
   }
 
   @Put("comments/:id/:tool")
   put(@Param() path: { id: string; tool: string }, @Res() res: Response): Promise<void> {
-    return use(res, path, "put");
+    return use(res, path, { way: "put", readAt: null });
   }
   @Delete("comments/:id/:tool")
-  remove(@Param() path: { id: string; tool: string }, @Res() res: Response): Promise<void> {
-    return use(res, path, "remove");
+  async remove(
+    @Param() path: { id: string; tool: string },
+    @Query() query: unknown,
+    @Res() res: Response,
+  ): Promise<void> {
+    const sent = sentBody(res, ReadAt, query);
+    if (sent) await use(res, path, { way: "remove", readAt: sent.read_at ?? null });
   }
 
   @Put("dramas/:id/comments")

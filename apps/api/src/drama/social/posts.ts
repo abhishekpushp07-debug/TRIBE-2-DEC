@@ -47,7 +47,7 @@ export class PostsController {
       if (!isId(id)) return null;
       const channel = await db().query("select from app.channels where id = $1", [id]);
       if (channel.rowCount !== 1) return null;
-      const { rows } = await db().query<Row>(PUBLIC, [id, ...cursor(after)]);
+      const { rows } = await db().query<Row>(PUBLIC, [id, ...cursor(after, "time")]);
       return faces(rows);
     });
   }
@@ -56,7 +56,7 @@ export class PostsController {
   async mine(@Query("after") after: unknown, @Res() res: Response): Promise<void> {
     const session = caller(res);
     if (!session) return;
-    const values = [session.accountId, ...cursor(after), null];
+    const values = [session.accountId, ...cursor(after, "time"), null];
     const { rows } = await withActor(db(), session.ctx, (c) => c.query<Row>(MINE, values));
     reply(res, faces(rows));
   }

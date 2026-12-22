@@ -2,7 +2,7 @@
 // more people than one comment may.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { at, items, stage } from "./social-world.ts";
+import { at, items, stage, word } from "./social-world.ts";
 
 /** @typedef {import("./social-world.ts").Named} Named */
 /** @type {import("./social-world.ts").World} */
@@ -17,10 +17,20 @@ after(async () => {
   await w.close();
 });
 
+/** What the creator just read, so an edited text may be let through. */
+const read = async () =>
+  word((await w.call("GET /api/v1/creator/comments", creator)).body, "read_at");
 /** @param {string} id @param {"PUT" | "DELETE"} verb */
-const hide = (id, verb) => w.call(`${verb} /api/v1/creator/comments/${id}/hide`, creator);
+const hide = async (id, verb) =>
+  w.call(
+    `${verb} /api/v1/creator/comments/${id}/hide?read_at=${encodeURIComponent(await read())}`,
+    creator,
+  );
 /** @param {string} id */
-const show = (id) => w.call("PUT /api/v1/creator/comments", creator, { ids: [id], show: true });
+const show = async (id) => {
+  const body = { ids: [id], show: true, read_at: await read() };
+  return w.call("PUT /api/v1/creator/comments", creator, body);
+};
 /** The comment's line in one of the creator's lists. @param {string} state @param {string} id */
 const listed = async (state, id) =>
   items((await w.call(`GET /api/v1/creator/comments?state=${state}`, creator)).body).find(

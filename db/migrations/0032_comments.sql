@@ -132,7 +132,7 @@ create trigger comment_new before insert on app.comments for each row execute fu
 
 -- The writer changes or wipes the text; the creator changes what shows. Nobody else changes anything.
 create function app.comment_change() returns trigger language plpgsql set search_path = '' as $$
-declare v_me uuid;
+declare v_me uuid; v_channel text;
 begin
   if session_user <> 'app_user' or pg_trigger_depth() > 1 then return new; end if;  -- deeper: a block at work (block_changed)
   v_me := app.me();
@@ -144,13 +144,18 @@ begin
     elsif old.created_at < now() - interval '15 minutes' or old.edits >= 20 then
       raise exception 'no longer editable' using errcode = 'TR031';
     else
+      select state into v_channel from app.channels where owner_id = v_me;
+      if v_channel is distinct from 'active' then raise exception 'suspended' using errcode = 'TR032'; end if;
+      if exists (select from app.comment_rules where drama_id = old.drama_id and closed) then
+        raise exception 'comments are closed' using errcode = 'TR031';
+      end if;
       -- A hidden comment stays hidden, does not say so and keeps what is wrong with its new text. BLOCKED is no reason there:
       -- lifting a block frees held rows only.
       new.reason := app.comment_reason(new);
       if old.state = 'hidden' then new.reason := nullif(new.reason, 'BLOCKED'); end if;
       new.state := case when old.state = 'hidden' then 'hidden' when new.reason is null then 'shown' else 'held' end;
       new.edits := old.edits + 1;
-      new.pinned := new.pinned and new.reason is null;
+      new.pinned := old.pinned and new.reason is null; new.hearted := old.hearted;  -- the creator's, not the writer's
       new.edited_at := now();
     end if;
     return new;

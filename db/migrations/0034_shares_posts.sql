@@ -26,7 +26,7 @@ create function app.share(p_viewers uuid[], p_target uuid, p_link text, p_addres
 declare
   v_day date := (now() at time zone 'Asia/Kolkata')::date;
   v_source bytea := sha256(convert_to(v_day || coalesce(network(set_masklen(p_address, case family(p_address) when 6 then 64 else 32 end))::text, ''), 'UTF8'));
-  v_new boolean; v_from integer;
+  v_old uuid; v_seen boolean; v_all bigint; v_from integer;
 begin
   if not exists (select from app.dramas where id = p_target and state = 'published' and not held)
     and not exists (select from app.episodes e join app.dramas d on d.id = e.drama_id
@@ -34,15 +34,22 @@ begin
     raise exception 'nothing to share' using errcode = '42501';
   end if;
   perform pg_advisory_xact_lock(hashtextextended(p_viewers[1]::text, 33));   -- one person's shares, one at a time
-  if exists (select from app.shares where link = p_link) then return; end if;  -- a resend
+  select target_id into v_old from app.shares where link = p_link;
+  if v_old = p_target then return; end if;                                -- a resend
+  select coalesce(sum(n), 0) into v_all from app.share_sources where source = v_source;
   if 50 <= (select count(*) from app.shares where viewer_id = any (p_viewers) and day = v_day)
-    or 1000 <= (select sum(n) from app.share_sources where source = v_source) then
+    or v_all >= 20000 then                                                -- a network may be a whole city: long before this its shares only stop to count
     raise exception 'too many shares' using errcode = 'TR033';
   end if;
-  insert into app.share_sources as s (source, target_id, day, n) values (v_source, p_target, v_day, 1)
-    on conflict (source, target_id) do update set n = s.n + 1 returning n into v_from;
-  v_new := v_from <= 20 and not exists (select from app.shares where viewer_id = any (p_viewers) and target_id = p_target and day = v_day and counted);
-  insert into app.shares (link, target_id, viewer_id, day, counted) values (p_link, p_target, p_viewers[1], v_day, v_new) on conflict do nothing;
+  v_seen := exists (select from app.shares where viewer_id = any (p_viewers) and target_id = p_target and day = v_day and counted);
+  if not v_seen then                                                      -- a repeat takes no place of the network
+    insert into app.share_sources as s (source, target_id, day, n) values (v_source, p_target, v_day, 1)
+      on conflict (source, target_id) do update set n = s.n + 1 returning n into v_from;
+  end if;
+  insert into app.shares (link, target_id, viewer_id, day, counted)
+    values (p_link, p_target, p_viewers[1], v_day, not v_seen and v_from <= 20 and v_all < 1000) on conflict (link) do nothing;
+  -- Whoever knew the link first keeps it. Read after the insert: another person may have sent it in this instant.
+  if p_target <> (select target_id from app.shares where link = p_link) then raise exception 'the link is taken' using errcode = 'TR031'; end if;
 end $$;
 create function app.count_share() returns trigger language plpgsql security definer set search_path = '' as $$
 begin

@@ -45,7 +45,7 @@ export class InboxController {
     const session = caller(res);
     if (!session) return;
     const body = await withActor(db(), session.ctx, async (c) => {
-      const values = [session.accountId, ...cursor(after)];
+      const values = [session.accountId, ...cursor(after, "time")];
       const page = await c.query<{ id: string; place: string }>(LIST, values);
       const unread = await c.query<{ n: number }>(UNREAD, [session.accountId]);
       return { unread: unread.rows[0]?.n ?? 0, ...paged(page.rows, PAGE, (entry) => entry.id) };
