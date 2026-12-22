@@ -23,10 +23,13 @@ const READ = `insert into app.inbox_seen (account_id, seen_at) values ($1, now()
   on conflict (account_id) do update set seen_at = excluded.seen_at`;
 
 // The bell of a drama counts before the bell of its channel. "all" tells what came out together (one hour), "some" one line a day.
+// Nothing comes from a creator I blocked.
+const unblocked =
+  "not exists (select from app.blocks b where b.owner_id = $1 and b.account_id = d.owner_id)";
 const ALERTS = `with bells as (select target_id, alerts, created_at from app.marks where account_id = $1 and kind = 'follow'),
-    mine as (select d.id, d.title, b.alerts, b.created_at from bells b join app.dramas d on d.id = b.target_id
+    mine as (select d.id, d.title, b.alerts, b.created_at from bells b join app.dramas d on d.id = b.target_id where ${unblocked}
       union all select d.id, d.title, b.alerts, b.created_at from bells b join app.dramas d on d.channel_id = b.target_id
-        where not exists (select from bells own where own.target_id = d.id))
+        where not exists (select from bells own where own.target_id = d.id) and ${unblocked})
   select m.id as drama_id, m.title, (array_agg(e.id order by e.number))[1] as episode_id, min(e.number) as first, max(e.number) as last,
     count(*)::int as count, max(r.released_at) as released_at, ${FRESH("max(r.released_at)")} as new
   from mine m join app.releases r on r.drama_id = m.id and r.released_at > greatest(m.created_at, now() - interval '30 days')

@@ -60,7 +60,7 @@ const REPLIES = view(
 const PARENT =
   "select from app.comments where id = $1 and parent_id is null and state in ('shown', 'deleted')";
 
-// What a bell entry opens: the comment, or the reply together with the comment it stands under.
+// What a bell entry opens: the comment, or the reply together with the comment it stands under, if that can be seen.
 const ONE = view("select x.* from app.comments x where x.id = $1", AGE, "1");
 const FACE_OF =
   "select episode_id, drama_id, parent_id from app.comments where id = $1 and state = 'shown'";
@@ -80,7 +80,8 @@ async function spot(id: string) {
   const { parent_id, ...where } = found;
   const own = await face(id);
   if (parent_id === null) return { ...where, comment: own, reply: null };
-  return { ...where, comment: await face(parent_id), reply: own };
+  const above = await face(parent_id);
+  return above && { ...where, comment: above, reply: own };
 }
 
 async function read(sql: string, id: string, after: Cursor) {

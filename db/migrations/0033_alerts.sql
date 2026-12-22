@@ -26,7 +26,7 @@ create table app.inbox_seen (
   seen_at    timestamptz not null
 );
 
--- A comment that shows tells its parent's writer and up to five people it names; a creator's heart tells the writer. Its key
+-- A comment that shows tells its parent's writer and up to five people it names, over all its edits; a creator's heart tells the writer. Its key
 -- makes any repeat, edit or second showing the same entry. Nothing passes between two people when one blocked the other.
 create function app.note_comment() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
@@ -34,9 +34,11 @@ begin
     select distinct on (x.account_id) x.account_id, x.kind, 'comment:' || new.id, new.id
     from (select p.account_id, 'reply' as kind from app.comments p where p.id = new.parent_id
       union all
-      select ch.owner_id, 'mention' from (select lower(m[1]) as handle from regexp_matches(new.body, '(?:^|\W)@([a-zA-Z][a-zA-Z0-9_]{2,29})', 'g') with ordinality r(m, n)
-          group by 1 order by min(n) limit 5) said
-        join app.handles h on h.handle = said.handle join app.channels ch on ch.id = h.channel_id and ch.state = 'active') x
+      (select ch.owner_id, 'mention' from (select lower(m[1]) as handle, min(n) as place
+            from regexp_matches(new.body, '(?:^|\W)@([a-zA-Z][a-zA-Z0-9_]{2,29})', 'g') with ordinality r(m, n) group by 1) said
+          join app.handles h on h.handle = said.handle join app.channels ch on ch.id = h.channel_id and ch.state = 'active'
+        where not exists (select from app.inbox i where i.account_id = ch.owner_id and i.event_key = 'comment:' || new.id)
+        order by said.place limit greatest(0, 5 - (select count(*) from app.inbox i where i.comment_id = new.id and i.kind = 'mention')))) x
     where x.account_id <> new.account_id and not app.blocked_by(x.account_id, new.account_id) and not app.blocked_by(new.account_id, x.account_id)
     order by x.account_id, x.kind desc
     on conflict do nothing;
@@ -159,6 +161,7 @@ create policy devices_drop  on app.devices    for delete to app_user using (acco
 -- What the triggers and keep_device do, for whichever login set them off.
 create policy releases_note on app.releases for insert to app_user, owner_migrator with check (pg_trigger_depth() > 0);
 create policy inbox_note    on app.inbox    for insert to owner_migrator with check (session_user in ('app_user', 'app_worker'));
+create policy inbox_told    on app.inbox    for select to owner_migrator using (session_user in ('app_user', 'app_worker'));
 create policy handles_note  on app.handles  for select to owner_migrator using (session_user in ('app_user', 'app_worker'));
 create policy channels_note on app.channels for select to owner_migrator using (session_user in ('app_user', 'app_worker'));
 create policy episodes_note on app.episodes for select to owner_migrator using (session_user in ('app_user', 'app_worker'));
