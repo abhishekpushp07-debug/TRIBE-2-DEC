@@ -1,5 +1,6 @@
 package dev.tribe.app.shell
 
+import dev.tribe.app.net.Login
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
@@ -14,16 +15,14 @@ import javax.crypto.spec.GCMParameterSpec
 internal class PhoneRecord private constructor(
     private val secret: ByteArray,
     val numbers: Set<String>,
-    private val login: Login?,
+    val login: Login?,
 ) {
-    private class Login(val number: String, val token: String)
-
-    val personalToken: String? get() = login?.token
     val device: ByteArray get() = secret.copyOf()
 
-    fun personal(number: String, token: String): PhoneRecord {
-        require(number.isNotBlank() && token.isNotBlank())
-        return PhoneRecord(secret, numbers + number, Login(number, token))
+    /** The number stays bound to this phone after the person has signed out. */
+    fun personal(login: Login): PhoneRecord {
+        require(login.account.isNotBlank() && login.token.isNotBlank())
+        return PhoneRecord(secret, numbers + listOfNotNull(login.number), login)
     }
 
     fun signOut(): PhoneRecord = if (login == null) this else PhoneRecord(secret, numbers, null)
@@ -43,8 +42,9 @@ internal class PhoneRecord private constructor(
             out.write(secret)
             out.writeBoolean(login != null)
             if (login != null) {
-                out.writeUTF(login.number)
+                out.writeUTF(login.account)
                 out.writeUTF(login.token)
+                out.writeUTF(login.number.orEmpty())
             }
             numbers.forEach(out::writeUTF)
         }
@@ -54,7 +54,7 @@ internal class PhoneRecord private constructor(
 
     companion object {
         private const val MAX_BYTES = 256 * 1024
-        private const val VERSION = 1
+        private const val VERSION = 2
         private const val DEVICE_BYTES = 32
         private const val IV_BYTES = 12
         private const val TAG_BITS = 128
@@ -82,13 +82,19 @@ internal class PhoneRecord private constructor(
             return DataInputStream(bytes.inputStream()).use { input ->
                 require(input.readUnsignedByte() == VERSION)
                 val secret = ByteArray(DEVICE_BYTES).also(input::readFully)
-                val login = if (input.readBoolean()) Login(input.readUTF(), input.readUTF()) else null
+                val login = if (input.readBoolean()) login(input) else null
                 val numbers = buildSet {
                     while (input.available() > 0) add(input.readUTF())
                 }
-                require(login == null || (login.number in numbers && login.token.isNotBlank()))
+                require(login?.number == null || login.number in numbers)
                 PhoneRecord(secret, numbers, login)
             }
         }
+
+        private fun login(input: DataInputStream) = Login(
+            account = input.readUTF(),
+            token = input.readUTF(),
+            number = input.readUTF().ifEmpty { null },
+        )
     }
 }

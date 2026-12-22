@@ -1,0 +1,13 @@
+id,file,test,open
+VD-208.02,apps/worker/test/media-turned.test.mjs,"VD-208 the arrow card as Apple writes it, turned four ways and mirrored: true in five qualities",
+VD-208.02,apps/worker/test/media-turned.test.mjs,"VD-208 the arrow card as Samsung writes it, turned four ways and mirrored: true in five qualities",
+VD-208.02,apps/worker/test/media-turned.test.mjs,"VD-208 the arrow card as Google writes it, turned four ways and mirrored: true in five qualities",
+VD-208.02,apps/worker/test/media-turned.test.mjs,"VD-208 the arrow card as Xiaomi writes it, turned four ways and mirrored: true in five qualities",
+VD-208.02,apps/worker/test/media-turned.test.mjs,"VD-208 the arrow card as DJI writes it, turned four ways and mirrored: true in five qualities",
+VD-208.02,apps/worker/test/media-turned.test.mjs,"VD-208 the arrow card as a screen recorder writes it, turned four ways and mirrored: true in five qualities",
+VD-208.03,apps/worker/test/media-turned.test.mjs,"VD-208 a circle stays a circle in every quality, with pixels from 3:4 to 4:3",
+VD-208.09,apps/worker/test/media-heard.test.mjs,"VD-208 twelve planted sounds are found and named with the second where they end, five whole ones are left alone",
+VD-208.09,apps/worker/test/media-told.test.mjs,"VD-208 a film heard on one side alone, one with sound for half its length and one without any go on and say so",
+VD-208.09,apps/api/test/uploads-notes.test.mjs,"VD-208 a creator reads the warnings of the inspection with their seconds, a stranger reads nothing",
+VD-208.14,apps/worker/test/media-told.test.mjs,"VD-208 the same film in episodes 3 and 4, 12 s black and 12 s frozen: three warnings with their times, and it can go out",
+VD-208.14,apps/worker/test/media-told.test.mjs,VD-208 neither a dark street nor a person who only breathes is called black or frozen,

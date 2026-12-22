@@ -1,0 +1,17 @@
+id,file,test,open
+VD-223.02,db/test/word-check.test.mjs,"VD-223.02 of 300 bad phrases at least 285 are held, of 300 clean ones at most 9, one check under 5 ms",
+VD-223.02,apps/api/test/text-names.test.mjs,VD-223.02 a channel shows its handle until its name has passed; a bad handle is refused by name,
+VD-223.02,apps/api/test/text-names.test.mjs,"VD-223.02, VD-223.09 a tag of a drama with a bad word is held, one with a number in words or an address is refused",
+VD-223.03,apps/api/test/text-check.test.mjs,"VD-223.03 an unsafe cover, an unsafe title or both hold the release of a clean video, each named; mended, it goes out",
+VD-223.03,apps/api/test/text-check.test.mjs,VD-223.03 the text of a drama and the words of an episode hold it as its title does,
+VD-223.03,apps/worker/test/text-release.test.mjs,"VD-223.03 a planned drama whose title or cover has not passed waits, alone, and goes out once it has",
+VD-223.04,apps/api/test/text-check.test.mjs,"VD-223.04 fifty titles changed after release, twenty of them bad: a guest who reads every 100 ms sees only checked words",covers among the 50 changes: the test changes titles alone
+VD-223.04,apps/api/test/text-check.test.mjs,"VD-223.04 a held title goes live when a person passes it, and an older one that waited does not come back",
+VD-223.05,apps/api/test/text-check.test.mjs,"VD-223.05 a pass belongs to the exact words: A passes, B written past the API is refused, A again goes out without a new check",
+VD-223.09,db/test/word-check.test.mjs,"VD-223.09 numbers, web and pay addresses are held in digits, in words and spread out; honest numbers pass",
+VD-223.09,db/test/word-check.test.mjs,"VD-223.09 a pay address, a link and a number each say what they are",
+VD-223.12,apps/worker/test/text-reread.test.mjs,"VD-223.12 one new word finds the two among 10,000 live titles; both make a case, nothing is hidden, pages stay as fast",
+VD-223.12,apps/worker/test/text-reread.test.mjs,VD-223.12 the running worker does it by itself,
+VD-223.13,db/test/word-list.test.mjs,"VD-223.13 two worse lists are refused with the phrases named, one for its misses and one for what it holds; a better one goes in",
+VD-223.15,apps/api/test/text-check.test.mjs,"VD-223.15 the texts of a language without a signed list wait for a person, five of five","12 lists, each with a native reader and a date, and 10 planted lines of each: a person has to read them"
+VD-223.15,db/test/word-check.test.mjs,"VD-223.15 a slur that only the Tamil list knows is held once that list has its words, and clean Tamil waits until it is signed",

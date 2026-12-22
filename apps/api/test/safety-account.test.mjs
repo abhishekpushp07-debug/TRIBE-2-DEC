@@ -1,11 +1,11 @@
 // VD-719, VD-720 through the API: leave and come back, and the file with one's own data, for its owner alone.
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
-import { inflateRawSync } from "node:zlib";
 import { issueAccess } from "../dist/src/access/api.js";
 import { served } from "../../../db/test/safety-api.ts";
 import { owned, rowsOf, signIn } from "../../../db/test/safety-kit.ts";
 import { shift } from "../../../db/test/safety-worker.ts";
+import { unzip } from "../../../db/test/unzip.ts";
 
 const KEY = "synthetic-access-key-of-this-test"; // used nowhere else
 const { db, api, call, close } = await served("accountapi", { ACCESS_TOKEN_KEYS: KEY });
@@ -36,25 +36,6 @@ test("leave: counted first, confirmed, signed out; come back: whole again", asyn
   );
 });
 
-/** The files of a zip, by the list at its end. @param {Buffer} zip */
-function unzip(zip) {
-  const end = zip.lastIndexOf(Buffer.from("PK\x05\x06", "latin1"));
-  /** @type {Map<string, string>} */
-  const files = new Map();
-  let at = zip.readUInt32LE(end + 16);
-  for (let i = 0; i < zip.readUInt16LE(end + 10); i++) {
-    const [size, name, from] = [
-      zip.readUInt32LE(at + 20),
-      zip.readUInt16LE(at + 28),
-      zip.readUInt32LE(at + 42),
-    ];
-    const start = from + 30 + zip.readUInt16LE(from + 26) + zip.readUInt16LE(from + 28);
-    const body = inflateRawSync(zip.subarray(start, start + size)).toString("utf8");
-    files.set(zip.toString("utf8", at + 46, at + 46 + name), body);
-    at += 46 + name + zip.readUInt16LE(at + 30) + zip.readUInt16LE(at + 32);
-  }
-  return files;
-}
 /** @param {string} id @param {{ token: string } | null} who */
 const fetchFile = (id, who) =>
   fetch(

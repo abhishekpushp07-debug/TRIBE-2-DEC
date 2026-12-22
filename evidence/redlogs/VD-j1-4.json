@@ -1,0 +1,31 @@
+{
+ "pocket": "VD-j1-4",
+ "recorded_at": "2026-12-22T17:24:22.275Z",
+ "head": "79e5ba0c9f1ae1ddb49293d7fa8a50fa3419a73a",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/safety-staff.test.mjs",
+  " M apps/worker/test/safety-erasure.test.mjs",
+  " M db/test/feed-member.ts",
+  " M db/test/feed-mine.test.mjs",
+  " M db/test/feed-picks.test.mjs",
+  " M db/test/feed-taste.test.mjs",
+  " M db/test/social-share.test.mjs",
+  "?? db/test/feed-marks.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec db/test/feed-marks.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0066_real_tables.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0066_real_tables.down.sql",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "VD-j1-4.log"
+}

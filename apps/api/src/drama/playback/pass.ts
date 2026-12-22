@@ -2,10 +2,10 @@
 // the pass's number are one statement; the pass itself is never stored. Without a grant the last pass ends within 90 minutes.
 import { Body, Controller, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import type { ErrorCode } from "@tribe/policy";
 import { isId } from "../shared";
 import { answer, Refusal } from "../watch/answer";
 import { asViewer, caller, type Caller, tickets } from "../watch/ticket";
+import { readGrants } from "./grants";
 import { type Phone, PlacesTaken, takePlace } from "./places";
 import {
   FINISH,
@@ -21,6 +21,7 @@ import {
 const LIFE = 75 * 60;
 const DOWNLOAD = 7 * 86_400;
 
+type ErrorCode = Refusal["code"];
 /** `closed` is the refusal when no episode is open; `noted` the number of a pass that opens a locked one. */
 type Row = { refusal: ErrorCode | null; closed: ErrorCode; noted: string | null } & (
   Open | { id: null; whole: number | null }
@@ -84,15 +85,17 @@ async function read(who: Caller, { drama, number, life, instead }: Ask): Promise
   if (!isId(drama)) return { rows: [], place: null };
   const longest = Math.max(life, HARD); // how far a renewal can reach
   const session = who.session?.sessionId ?? null;
-  return asViewer(who, async (c) => {
-    await c.query(LOCK, [who.viewer]);
-    const values = [drama, who.grown, number, session, longest];
-    const { rows } = await c.query<Row>(ACCESS, values);
-    const plays = life === LIFE && typeof rows[0]?.noted === "string";
-    if (session === null || !plays) return { rows, place: null };
-    await takePlace(c, session, instead);
-    return { rows, place: session };
-  });
+  const values = [drama, who.grown, number, session, longest];
+  return readGrants(() =>
+    asViewer(who, async (c) => {
+      await c.query(LOCK, [who.viewer]);
+      const { rows } = await c.query<Row>(ACCESS, values);
+      const plays = life === LIFE && typeof rows[0]?.noted === "string";
+      if (session === null || !plays) return { rows, place: null };
+      await takePlace(c, session, instead);
+      return { rows, place: session };
+    }),
+  );
 }
 /** What this call opens. `phones` hold both places of the account, so that this one plays the free episodes alone. */
 interface Opened {

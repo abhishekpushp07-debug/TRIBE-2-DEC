@@ -22,7 +22,8 @@ VD-403.05,apps/worker/test/feed-recount.test.mjs,VD-403.05 the creator's own pla
 VD-403.06,apps/worker/test/feed-rank.test.mjs,VD-403.06 an old drama that holds people stands above a new one they leave,
 VD-403.07,apps/worker/test/feed-rank.test.mjs,"VD-403.07 what nobody watched for three days leaves trending, and the list stays full",
 VD-403.08,apps/worker/test/feed-rank.test.mjs,"VD-403.08 with little watching the newest fill the gaps, and with none the list is the order of release",
-VD-403.09,apps/worker/test/feed-inputs.test.mjs,"VD-403.09, VD-420.06 likes, follows, hides and reports count only from those who watched",likes and follows come from a stand-in table of the test: needs the real ones (VD-511) behind app.viewer_marks
+VD-403.09,apps/worker/test/feed-inputs.test.mjs,"VD-403.09, VD-420.06 likes, follows, hides and reports count only from those who watched",
+VD-403.09,db/test/feed-marks.test.mjs,"VD-403.09, VD-420.06 watching, hearts, hides and shows of the real tables become one day of a drama",
 VD-403.10,apps/worker/test/feed-inputs.test.mjs,"VD-403.10 when viewers leave the records, the next run equals one that never had them","the marking itself (safety lane), and the built list compared: the test compares the inputs of one drama"
 VD-403.12,benchmarks/drama/feed.csv,trending beside intake,"1,000,000 dramas, watch records coming in and the lock waits: measured with 100,000 dramas and no intake; needs VD-425"
 VD-404.02,apps/worker/test/feed-trial.test.mjs,"VD-404.02, VD-404.03 the pool holds what has under 500 shows, each viewer counted once a day","the batch sent three times, the five visits and the rebuilt day through the real intake: needs VD-404.01 (play lane)"
@@ -33,12 +34,12 @@ VD-404.07,apps/worker/test/feed-trial.test.mjs,"VD-404.07, VD-404.08 a channel r
 VD-404.08,apps/worker/test/feed-trial.test.mjs,"VD-404.07, VD-404.08 a channel runs five trials at a time, in the order of release, and the same file gets no second one",
 VD-404.09,apps/worker/test/feed-trial.test.mjs,"VD-404.09 rows one viewer makes up move a trial by at most one, and only where he had a place","10,000 opens, and many viewer ids from one address: needs the intake of the play lane"
 VD-405.01,db/test/feed-taste.test.mjs,"VD-405.01 5,000 watched episodes, 500 follows and 1,000 hides in one query by his own keys; another account has none","under 10 ms: p95 38 to 66 ms at a load of 8 to 26; needs a calm machine, and perhaps a shorter history"
-VD-405.02,db/test/feed-mine.test.mjs,"VD-405.02, VD-405.07 with a yes each act moves the order; without one, or with it taken back, nothing does","the fifth viewer; likes, follows and searches are stand-ins: needs the social and the search lane"
+VD-405.02,db/test/feed-mine.test.mjs,"VD-405.02, VD-405.07 with a yes each act moves the order; without one, or with it taken back, nothing does",
 VD-405.03,db/test/feed-mine.test.mjs,"VD-405.03 the answer is numbers for this viewer only: small, never stored, refused without a session",
 VD-405.03,apps/api/test/feed-order.test.mjs,"VD-405.03, VD-405.04, VD-405.06 every order is short, needs few pages first, and mixes channels and genres",
 VD-405.04,apps/api/test/feed-order.test.mjs,"VD-405.03, VD-405.04, VD-405.06 every order is short, needs few pages first, and mixes channels and genres",
 VD-405.06,apps/api/test/feed-order.test.mjs,"VD-405.03, VD-405.04, VD-405.06 every order is short, needs few pages first, and mixes channels and genres","100,000 personal feeds (1,000 in the test; 100,000 once by hand, 0 breaches) and 10,000 shared ones: a shared list keeps the channel rule only"
-VD-405.07,db/test/feed-mine.test.mjs,"VD-405.02, VD-405.07 with a yes each act moves the order; without one, or with it taken back, nothing does",the yes is a stand-in: app.history_allowed has to read app.consents (safety lane) and says no until then
+VD-405.07,db/test/feed-mine.test.mjs,"VD-405.02, VD-405.07 with a yes each act moves the order; without one, or with it taken back, nothing does",
 VD-405.08,db/test/feed-mine.test.mjs,VD-405.08 cleared history stops steering: the order is a new viewer's,paused plays change nothing: the pause stops the record at the intake (play lane)
 VD-405.12,db/test/feed-mine.test.mjs,"VD-405.12 a row says which drama it follows from, until that drama is hidden","20 rows read in Hindi and English on the phone, and the sentence after a cleared history"
 VD-406.03,db/test/feed-mine.test.mjs,VD-406.03 what was finished or swiped past on one phone is not in the first 200 on the other,two phones: the test reads and writes with one session; the phone has to ask again within 60 s
@@ -80,7 +81,7 @@ VD-411.03,db/test/feed-chips.test.mjs,"VD-411.03 with 10,000 dramas every chip o
 VD-411.09,db/test/feed-home.test.mjs,"VD-411.01, VD-411.09 one read gives the shelves in order, ten cards each, none twice in the first three","100 homes in 5 languages: one is shown; and the house's own shelf may be shorter than ten, which the line does not allow"
 VD-411.10,db/test/feed-home.test.mjs,VD-411.10 the shelf of finished dramas holds only those whose every planned episode is out,"a new season that is only drafts takes a drama off with the next list (10 minutes), not within 60 s; a longer plan does so at once"
 VD-411.13,db/test/feed-home.test.mjs,VD-411.13 a drama that changes its genre leaves the old chip at once and comes to the new one with the next list,
-VD-412.01,db/test/feed-picks.test.mjs,VD-412.01 only an editor reads and sets the shelf,"201 and one log row, staff without the role, an ended role: needs the staff login, roles and log of the safety lane; here a stand-in says who is an editor"
+VD-412.01,db/test/feed-picks.test.mjs,VD-412.01 only an editor reads and sets the shelf,"a ruling: the line says 201 and, for a viewer, 403; a save answers 200, and the staff door tells somebody signed in to the app 404 (VD-721)"
 VD-412.02,db/test/feed-picks.test.mjs,"VD-412.02, VD-412.05 picks stand on home in their order, named in both languages, and leave at their end",seen and gone within 60 s through the edge double: shown at the origin
 VD-412.03,db/test/feed-picks.test.mjs,"VD-412.03 a held, unrated, UA16 or foreign drama is refused with its reason; one held later goes and comes back",
 VD-412.04,db/test/feed-picks.test.mjs,VD-412.04 of two editors who save from one revision the second is told,
@@ -91,7 +92,8 @@ VD-420.02,apps/worker/test/feed-rank.test.mjs,"VD-420.02 dramas with equal numbe
 VD-420.03,apps/worker/test/feed-score.test.mjs,VD-420.03 small numbers do not win,
 VD-420.04,apps/worker/test/feed-score.test.mjs,"VD-420.04 a better number never lowers a drama, more hides never lift it: 100,000 changes",
 VD-420.05,apps/worker/test/feed-score.test.mjs,VD-420.05 a short drama and a long one with equal shares watched stand within 1%,
-VD-420.06,apps/worker/test/feed-inputs.test.mjs,"VD-403.09, VD-420.06 likes, follows, hides and reports count only from those who watched",reports come from a stand-in table of the test: needs the real ones (VD-701) behind app.viewer_marks
+VD-420.06,apps/worker/test/feed-inputs.test.mjs,"VD-403.09, VD-420.06 likes, follows, hides and reports count only from those who watched",
+VD-420.06,db/test/feed-marks.test.mjs,"VD-403.09, VD-420.06 watching, hearts, hides and shows of the real tables become one day of a drama",
 VD-420.06,db/test/feed-hides.test.mjs,"VD-420.06 the ranking hears of a hidden drama, but not when it was only seen before",
 VD-420.06,apps/worker/test/feed-rank.test.mjs,VD-420.06 a drama that 5% of its viewers hide falls; 200 who never watched it move nothing,
 VD-420.07,db/test/feed-rank-scale.test.mjs,"VD-420.07, VD-403.12 one drama in twenty was watched: only those are written, then only what is new","1,000,000 dramas with 50,000 active and the intake beside it: with 100,000 and 5,000 a run took 5.1 s; needs VD-425"
@@ -99,11 +101,11 @@ VD-422.01,apps/api/test/feed-order.test.mjs,VD-422.01 the first 20 cards fit wha
 VD-422.02,db/test/feed-choices.test.mjs,"VD-422.02 nothing chosen is a choice too; an unknown word, a repeat or a sixth is refused","the question itself, the skip and the nine fresh installs (phone)"
 VD-422.05,db/test/feed-choices.test.mjs,"VD-422.05 the newest choice stands whichever phone sends it last, and a second account has its own",sign-in and a second phone: the test uses one session
 VD-422.05,db/test/feed-choices.test.mjs,VD-422.05 without a session or with an ended one: 401,
-VD-423.01,apps/worker/test/feed-build.test.mjs,"VD-423.01 the newest 100 dramas are UA16: none is in a shared default list, all are in their own","search, suggestions and the next drama (search lane, VD-118), 10,000 default answers, and UA16 dramas with the best scores"
+VD-423.01,apps/worker/test/feed-build.test.mjs,"VD-423.01 the newest 100 dramas are UA16: none is in a shared default list, all are in their own",
 VD-423.01,db/test/feed-related.test.mjs,"VD-410.06, VD-410.07, VD-423.01 a held or raised drama leaves every list, which stays full; one answer for all, 404 for what is not public",
 VD-423.01,db/test/feed-home.test.mjs,"VD-411.02, VD-423.01 a genre with nine playable dramas has no shelf and no chip; with ten it is back",
 VD-423.02,db/test/feed-ratings.test.mjs,"VD-423.02 UA16 dramas stand in their own list, with cards and no file that plays",the app never asks for it before the age step (phone)
-VD-423.03,db/test/feed-ratings.test.mjs,"VD-423.03 a rating raised to UA16 leaves every default list at once, before the lists are built again","5,000 reads a second, the edge double and an open phone"
+VD-423.03,db/test/feed-ratings.test.mjs,"VD-423.03 a rating raised to UA16 leaves every default list at once, before the lists are built again",
 VD-424.01,db/test/feed-fallback.test.mjs,"VD-424.01 with the ranking dead every viewer still gets trending in his language, at once",
 VD-424.01,benchmarks/drama/feed.csv,ranking dead,
 VD-424.01,db/test/feed-fallback.test.mjs,"VD-424.01 with the ranking slow every viewer still gets trending in his language, at once",
@@ -113,6 +115,5 @@ VD-424.01,benchmarks/drama/feed.csv,ranking frozen,
 VD-424.02,apps/api/test/feed-breaker.test.mjs,"VD-424.02 after 20 failures in a row it is off, one try a second, and back at the first good answer",
 VD-424.02,apps/api/test/feed-breaker.test.mjs,VD-424.02 19 failures and a good answer start the count again,
 VD-424.02,apps/api/test/feed-breaker.test.mjs,"VD-424.02 nobody waits longer than the budget, and a late fault crashes nothing",
-VD-424.03,db/test/feed-fallback.test.mjs,VD-424.03 the edge may serve the last good feed for a day while everything behind it is away,50 opens and 50 plays through the edge double after 23 hours: only the header is shown
-VD-424.05,,,"20 takedowns with the ranking and then the database away, through the edge double; at the origin a held drama leaves at read time (VD-401.08)"
-VD-424.09,db/test/feed-fallback.test.mjs,VD-424.09 a new process without a database says it is busy and never that a list is empty,two new processes beside a good edge copy: needs the edge double
+VD-424.03,db/test/feed-fallback.test.mjs,VD-424.03 the edge may serve the last good feed for a day while everything behind it is away,
+VD-424.09,db/test/feed-fallback.test.mjs,VD-424.09 a new process without a database says it is busy and never that a list is empty,

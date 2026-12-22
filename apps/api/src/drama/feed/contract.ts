@@ -1,9 +1,10 @@
 // The contract of the feed. No session, the same bytes for every caller; the words of a query are those of FeedQuery.
 import { FeedQuery } from "@tribe/validators";
+import { Play } from "../catalogue/contract-public";
 import { bool, int, list, object, operation, orNull, str, time } from "../catalogue/operation";
 import type { Operation } from "../shared";
+import { WallMember } from "../wall";
 
-export const Play = object({ base: str, file: str, query: str, expires_at: time });
 export const Card = object({
   id: str,
   title: str,
@@ -25,6 +26,7 @@ export const Card = object({
     }),
     description: "The first episode, which is always free. A UA16 drama names no address here",
   },
+  wall: WallMember,
 });
 const FeedPage = object({
   version: {

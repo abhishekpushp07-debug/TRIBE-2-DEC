@@ -15,10 +15,15 @@ export function openPool(url: string, ca: string, limits: PoolConfig = {}): Pool
 /** One connection beside the shared pool, for the two small reads each process makes every three seconds. */
 export const watchPool = (url: string, ca: string): Pool =>
   openPool(url, ca, { max: 1, connectionTimeoutMillis: 1000, query_timeout: 1000, allowExitOnIdle: true });
-let pool: Pool | null = null;
+let pool: Pool | null = null, studio: Pool | null = null;
 /** The pool every request shares. main.ts opens it once with the configured limits. */
 export const db = (url = "", ca = "", limits: PoolConfig = {}): Pool => (pool ??= openPool(url, ca, limits));
-export async function closeDb(): Promise<void> { if (pool) { await pool.end().catch(() => {}); pool = null; } }
+/** VD-601.11: the Studio's own few connections, so that a slow question of a creator takes none from a viewer. */
+export const studioDb = (url = "", ca = "", limits: PoolConfig = {}): Pool => (studio ??= openPool(url, ca, limits));
+export async function closeDb(): Promise<void> {
+  await Promise.all([pool, studio].map((open) => open?.end().catch(() => {})));
+  pool = studio = null;
+}
 
 // ---- P003 E/F/R: request context, transactions and guards (V3 p006 "make a connection safe to reuse") ----
 import { inScope, NetworkInTransaction, outbound } from "@tribe/policy";
