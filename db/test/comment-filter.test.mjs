@@ -194,8 +194,8 @@ test("twenty lines about a child open twenty sealed cases in the same call and n
   assert.equal(ABOUT_A_CHILD.length, 20);
   const said = lines(await crowd(w, 2), ep, ABOUT_A_CHILD);
   const ids = said.map(({ id }) => id);
-  const cases = `select count(*) n from app.cases where target_kind = 'comment' and target_id = any ($1::uuid[])
-    and category = 'child_safety' and sealed and state = 'open'`;
+  const cases = `select count(*) n from app.cases s join app.comments c on c.id = s.target_id where s.target_kind = 'comment'
+    and c.id = any ($1::uuid[]) and s.category = 'child_safety' and s.sealed and s.state = 'open' and s.seen = c.body`;
   for (const [n, line] of said.entries()) {
     await send(w, [line]);
     assert.equal(await w.count(cases, [ids]), n + 1, line.text);
