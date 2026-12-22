@@ -1,0 +1,55 @@
+{
+ "pocket": "guest-joins-1",
+ "recorded_at": "2026-12-22T17:39:52.884Z",
+ "head": "e7455390b5e8eb44b7c9fe31a4b10cc1545a85fa",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/drama-merge.test.mjs",
+  "?? apps/api/test/guest-cuts.test.mjs",
+  "?? apps/api/test/guest-joins.test.mjs",
+  "?? apps/api/test/guest-late.test.mjs",
+  "?? apps/api/test/guest-row.test.mjs",
+  "?? db/test/guest-joins.test.mjs",
+  "?? db/test/join-lab.ts"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/guest-joins.test.mjs apps/api/test/guest-cuts.test.mjs apps/api/test/guest-late.test.mjs apps/api/test/guest-row.test.mjs apps/api/test/drama-merge.test.mjs db/test/guest-joins.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0134_guest_joins.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0134_guest_joins.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/watch/viewer.ts",
+   "at_base": null,
+   "at_record": "ea479ef2b17fee46538527e87152c0967189b031"
+  },
+  {
+   "path": "apps/api/src/drama/watch/join.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/watch/index.ts",
+   "at_base": null,
+   "at_record": "1d74b7558e47c51f9fd62e76c3a3fc3080596ac4"
+  },
+  {
+   "path": "packages/validators/src/watch.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/validators/src/index.ts",
+   "at_base": "1b68f8e8e52a07521758ba48ff229aaba947d571",
+   "at_record": "3820f58b1f6128eb78b77ff568f31a36aaa8667f"
+  }
+ ],
+ "log": "guest-joins-1.log"
+}
