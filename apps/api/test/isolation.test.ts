@@ -4,7 +4,9 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { Pool, type PoolClient } from "pg";
-import { ContextRefused, NetworkInTransaction, explainAnalyze, outbound, resolveContext, withActor, withoutActor } from "../src/db";
+import * as adapter from "../src/db";
+import { explainAnalyze } from "./explain/api";
+import { ContextRefused, NetworkInTransaction, outbound, resolveContext, withActor, withoutActor } from "../src/db";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const testdb = require("../../../../db/testdb.mjs");
@@ -117,12 +119,48 @@ test("R no network inside a transaction: an outbound adapter called in withActor
   assert.equal(await send(), "sent");
 });
 
+test("T EXPLAIN is absent from the runtime adapter", () => {
+  assert.equal("explainAnalyze" in adapter, false);
+});
+
+test("T EXPLAIN refuses the wrong role or database before running the statement", async (t) => {
+  const c = await pool.connect();
+  const targets = [
+    { role: "owner_migrator", db: "t_iso_1234abcd" },
+    { role: "app_user", db: "tribe_template" },
+    { role: "app_user", db: "t_primary" },
+  ];
+  const query = t.mock.method(c, "query", async (text: string) => {
+    assert.doesNotMatch(text, /explain/i);
+    return { rows: [targets.shift()] };
+  });
+  try {
+    const refusal = new Error("EXPLAIN requires app_user on a disposable test database");
+    await assert.rejects(explainAnalyze(c, "select 1"), refusal);
+    await assert.rejects(explainAnalyze(c, "select 1"), refusal);
+    await assert.rejects(explainAnalyze(c, "select 1"), refusal);
+    assert.equal(query.mock.callCount(), 3);
+  } finally {
+    query.mock.restore();
+    c.release();
+  }
+});
+
 test("T EXPLAIN (ANALYZE, BUFFERS) under app_user: the policy sub-selects run once (InitPlan), the plan reads buffers", async () => {
   await withActor(pool, ctxA(), async (c) => {
-    const plan = await explainAnalyze(c, "select id from _spine_probe.notes where owner_id = $1", [A]);
-    const text = JSON.stringify(plan);
-    console.log(JSON.stringify({ evidence: "T", plan }));
-    assert.match(text, /InitPlan/); assert.match(text, /Shared Hit Blocks/); assert.match(text, /Actual Rows/);
+    const sql = "select id from _spine_probe.notes where owner_id = $1";
+    const { Plan: plan } = await explainAnalyze(c, sql, [A]);
+    const own = plan["Actual Rows"];
+    const other = (await explainAnalyze(c, sql, [B])).Plan["Actual Rows"];
+    assert.ok(own > 0);
+    assert.equal(other, 0);
+    const hits = plan["Shared Hit Blocks"], reads = plan["Shared Read Blocks"];
+    assert.ok(typeof hits === "number" && typeof reads === "number" && hits + reads > 0);
+    assert.ok(plan.Plans);
+    const policies = plan.Plans.filter((p) => p["Parent Relationship"] === "InitPlan");
+    assert.ok(policies.length > 0);
+    assert.ok(policies.every((p) => p["Actual Loops"] === 1));
+    console.log(JSON.stringify({ evidence: "T", own, other, policies: policies.length, hits, reads }));
   });
 });
 

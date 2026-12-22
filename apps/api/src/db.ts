@@ -11,7 +11,7 @@ export function db(url?: string): Pool {
 }
 export async function closeDb(): Promise<void> { if (pool) { await pool.end().catch(() => {}); pool = null; } }
 
-// ---- P003 E/F/R/T: request context, transactions and guards (V3 p006 "make a connection safe to reuse") ----
+// ---- P003 E/F/R: request context, transactions and guards (V3 p006 "make a connection safe to reuse") ----
 import { inScope, NetworkInTransaction, outbound } from "@tribe/policy";
 export { NetworkInTransaction, outbound };
 import type { PoolClient } from "pg";
@@ -62,8 +62,3 @@ export function withActor<T>(p: Pool, ctx: ActorContext, fn: (c: PoolClient) => 
 }
 /** One transaction with no actor: every protected table reads as empty. */
 export function withoutActor<T>(p: Pool, fn: (c: PoolClient) => Promise<T>): Promise<T> { return run(p, null, fn); }
-
-/** EXPLAIN (ANALYZE, BUFFERS) on the caller's connection, so it runs as the app role with its row policies. Tests only. */
-export async function explainAnalyze(c: PoolClient, sql: string, params: unknown[] = []): Promise<Record<string, unknown>> {
-  return (await c.query(`explain (analyze, buffers, format json) ${sql}`, params)).rows[0]["QUERY PLAN"][0];
-}

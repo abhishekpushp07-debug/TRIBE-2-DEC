@@ -14,3 +14,6 @@
 - [x] T012 [head] Record R9 in `db/test/spine.test.mjs` and `evidence/redlogs/P003-A.M.r1.log` with its `evidence/redlogs/P003-A.M.r1.json`.
 - [x] T013 [head] Check timestamp identity in `db/lint.mjs`. Save the scoped run in `evidence/P003/types.txt`.
 - [x] T014 [head] Add the A.M list to `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Exercise `specs/P003/defects/types.json` into `evidence/P003.mut-types/mutations.json` and refresh `evidence/P003.mut-indexes/mutations.json` from `specs/P003/defects/indexes.json`.
+- [x] T015 [head] Record R10 in `apps/api/test/isolation.test.ts` and `evidence/redlogs/P003-A.T.r1.log` with `evidence/redlogs/P003-A.T.r1.json`.
+- [x] T016 [head] Move the helper from `apps/api/src/db.ts` to `apps/api/test/explain/api.ts` with `apps/api/test/explain/package.json`. Save the focused run in `evidence/P003/explain.txt`.
+- [x] T017 [head] Register the A.T cases in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Run `specs/P003/defects/explain.json` into `evidence/P003.mut-explain/mutations.json`.

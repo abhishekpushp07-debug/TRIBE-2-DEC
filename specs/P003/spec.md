@@ -84,3 +84,18 @@ In db/test/spine.test.mjs
 - R9: M lint: timestamp precision preserves the time zone requirement
 - R9: M lint: wrong types and names fail and are named
 - R9: L/M/N lint: the clean chain passes and the inventory lists every protected relation as enabled and forced
+
+## A.T · Query plans under the app role (Build Guide P003 T)
+
+- R10. Keep EXPLAIN ANALYZE outside the runtime adapter. Use the same
+  app_user connection as the test, with the caller's transaction-local
+  identity and bound parameters. Only run on a disposable test database.
+  Refuse a different role or a non-test name before executing a statement.
+  The plan must report actual rows, policy subplans and shared buffer counts.
+  Save only aggregate diagnostics. Plans can include literal user identifiers.
+
+In apps/api/test/isolation.test.ts
+
+- R10: T EXPLAIN (ANALYZE, BUFFERS) under app_user: the policy sub-selects run once (InitPlan), the plan reads buffers
+- R10: T EXPLAIN is absent from the runtime adapter
+- R10: T EXPLAIN refuses the wrong role or database before running the statement

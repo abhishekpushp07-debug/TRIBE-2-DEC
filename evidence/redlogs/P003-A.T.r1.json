@@ -1,0 +1,32 @@
+{
+ "pocket": "P003-A.T.r1",
+ "recorded_at": "2026-12-22T01:25:18.853Z",
+ "head": "0dee29d402b7bae95c5f16ff1002a6e95d277068",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/isolation.test.ts",
+  " M specs/P003/plan.md",
+  " M specs/P003/spec.md",
+  " M specs/P003/tasks.md"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=^T EXPLAIN apps/api/dist/test/isolation.test.js",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/db.ts",
+   "at_base": "d810e6c5b524cab315d4fd8b285f926a9576a32f",
+   "at_record": "d810e6c5b524cab315d4fd8b285f926a9576a32f"
+  },
+  {
+   "path": "apps/api/test/explain/api.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/test/explain/package.json",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P003-A.T.r1.log"
+}

@@ -29,3 +29,13 @@ db/lint.mjs. Keep the formatted type for diagnostics. Use a single disposable
 clone for both sides. Check only naming and types plus the shared clean case.
 Refresh the index mutation receipt because it binds both edited files.
 No migration or grant change.
+
+## A.T · Query plans (L2, $24 cap, $29.50 fallback in plan 05)
+
+Move the existing helper to a test-only TypeScript module compiled by the
+API test build. The production config excludes test sources. The paths are
+already reserved for the head, so keep the local work pending review.
+Accept trusted fixture SQL only. ANALYZE executes it. Verify current_user and
+the test clone name on the caller's connection. Check both owners with a
+parameterized read, then use synthetic connection metadata for refusal cases.
+Use the API build and only the T cases on a local clone. No CLI or schema edits.
