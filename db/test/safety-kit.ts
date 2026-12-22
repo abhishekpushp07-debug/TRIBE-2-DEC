@@ -244,9 +244,9 @@ export async function removal(
   return { d, staff, caseId: String(c.id) };
 }
 
-/** A drama whose creator has a session. */
-export async function owned(db: Lab): Promise<{ d: Drama; owner: Person }> {
-  const [d, owner] = [await db.drama(), await db.person()];
+/** A drama whose creator has a session; the first `released` episodes are out. */
+export async function owned(db: Lab, released = 6): Promise<{ d: Drama; owner: Person }> {
+  const [d, owner] = [await db.drama(released), await db.person()];
   await db.admin("update app.channels set owner_id = $2 where id = $1", [d.channel, owner.id]);
   for (const table of ["dramas", "drama_rights", "episodes", "media_assets"]) {
     const column = table === "dramas" ? "id" : "drama_id";
@@ -254,6 +254,16 @@ export async function owned(db: Lab): Promise<{ d: Drama; owner: Person }> {
     await db.admin(sql, [d.id, owner.id]);
   }
   return { d, owner };
+}
+
+/** Gives a channel its public address, so that its pages answer. */
+export async function named(db: Lab, d: Drama): Promise<string> {
+  const handle = `h${d.channel.replaceAll("-", "").slice(-14)}`;
+  await db.admin("insert into app.handles (handle, channel_id) values ($1, $2)", [
+    handle,
+    d.channel,
+  ]);
+  return handle;
 }
 
 /** Runs one operator command of the built worker; returns what it printed. */

@@ -39,16 +39,13 @@ VD-702.08,db/test/safety-cases.test.mjs,"nobody judges their own drama or their 
 VD-702.08,,,"the comment tie (community lane); open and decide besides claim, by SQL and through the API; a log row for each refusal; the case missing from his list"
 VD-703.01,db/test/safety-restrictions.test.mjs,"two reasons on one drama: lifting one keeps it hidden, lifting both brings it back",
 VD-703.01,apps/api/test/safety-restrictions.test.mjs,"from a report to a removal to a lift, each step by the staff it belongs to",
-VD-703.01,,,"404 and 200 at the public address: the catalogue's route, at the join (here: no row and a row for the API's login)"
 VD-703.02,db/test/safety-restrictions.test.mjs,"the rows only grow, and the creator can neither lift, free, nor destroy what is held",
 VD-703.02,db/test/safety-restrictions.test.mjs,"no login changes or erases a restriction or its lift, and none goes in without a rule, a case and a person or machine",
 VD-703.05,apps/worker/test/safety-sweeps.test.mjs,"a missing mark is set, a mark without a reason only rings, and nothing is made public by the check",
 VD-703.06,db/test/safety-restrictions.test.mjs,a lift racing a new reason never leaves the drama open,
-VD-703.06,,,"500 races of a release against a hold with the conversion ending between them, and no purge order missing: needs the trigger of the play lane"
 VD-703.07,db/test/safety-appeals.test.mjs,a report that a holder is a child stops posting until a person has decided; what is public plays on,
 VD-703.07,db/test/safety-strikes.test.mjs,"a paused channel is refused new dramas, uploads and releases; it still watches and reads its record",
 VD-703.07,db/test/safety-restrictions.test.mjs,"a restricted channel or account hides everything under it, new dramas included",
-VD-703.07,,,the table of five kinds by five actions: comments (community lane) and account changes are missing
 VD-704.01,db/test/safety-claims.test.mjs,"a claim on two episodes hides nothing at once, and its decision hides those two alone",
 VD-704.01,db/test/safety-restrictions.test.mjs,one restricted episode leaves the others playing,
 VD-704.01,,,"one cover, one caption file or one sound track alone: not built"
@@ -56,7 +53,6 @@ VD-704.03,apps/worker/test/safety-takedown.test.mjs,"a takedown makes one purge 
 VD-704.03,,,the nine kinds of address refused within 60 s of 20 decisions: the purge of the play lane at a local edge (here the event is in a worker's hands within 1 s of the commit)
 VD-704.07,db/test/safety-strikes.test.mjs,the 21st removal in an hour waits for a second person's yes; court orders and urgent cases go on,
 VD-704.07,apps/worker/test/safety-alerts.test.mjs,a removal that waits for a second yes rings once,
-VD-704.07,,,"a channel with over 10,000 followers: needs the follower count of the community lane"
 VD-704.08,db/test/safety-reports.test.mjs,"the sealed files open with a case number for its own staff, and each look is written down",
 VD-704.08,,,the link that lives 5 minutes and fails at 5:01: needs the store (media lane)
 VD-704.09,apps/worker/test/safety-takedown.test.mjs,"sealed files go after 180 days, not a day sooner, never under a legal hold, never after a lift",
@@ -68,7 +64,6 @@ VD-704.10,apps/worker/test/safety-erasure.test.mjs,"after 14 days only the law's
 VD-704.10,,,"the clean-ups of the media and uploads lanes (replaced package, dead upload) with an open case"
 VD-704.11,db/test/safety-cases.test.mjs,the words that were reported stay with the case after their writer changes them,
 VD-704.11,apps/worker/test/safety-sweeps.test.mjs,"the reported words go 180 days after the decision, and stay under a legal hold",
-VD-704.11,,,a comment as the thing reported (community lane); a title is shown
 VD-704.12,db/test/safety-claims.test.mjs,"without a court order the episode comes back 21 days after the removal, and its strike ends",
 VD-704.12,db/test/safety-appeals.test.mjs,"one appeal, decided by someone else; overturning lifts that reason alone and voids its strike",
 VD-704.12,,,"a drama of 100 episodes after 150 days: first and last episode play from the store, digests, counts, comments and 20 grants equal"

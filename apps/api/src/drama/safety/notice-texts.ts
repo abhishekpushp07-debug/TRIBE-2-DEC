@@ -30,6 +30,19 @@ const THINGS: Readonly<Record<string, Both<string>>> = {
   comment: both("your comment", "आपकी टिप्पणी"),
 };
 const ACCOUNT = both("your account", "आपका खाता");
+/** When not all of it went: the notice's detail names the part. */
+const PARTS: Readonly<Record<string, Both<string>>> = {
+  cover: both("the cover of your drama", "आपके ड्रामे का कवर"),
+  trailer: both("the trailer of your drama", "आपके ड्रामे का ट्रेलर"),
+  captions: both("captions of your episode", "आपके एपिसोड के कैप्शन"),
+  sound: both("a sound track of your episode", "आपके एपिसोड का एक साउंड ट्रैक"),
+};
+const ACTS: Readonly<Record<string, Both<string>>> = {
+  upload: both("upload", "अपलोड"),
+  release: both("release", "रिलीज़"),
+  comment: both("comment", "टिप्पणी"),
+  change: both("change your channel or delete anything", "चैनल में बदलाव"),
+};
 
 export type Kind =
   | "held"
@@ -44,7 +57,7 @@ export type Kind =
   | "label_removed"
   | "rated"
   | "rules_reminder";
-/** {it} the thing, {rule} the rule, {day} the last day of a pause, {new} the new rating. */
+/** {it} the thing, {rule} the rule, {day} the last day of a pause, {new} the new rating, {acts} what a pause stops. */
 const TEXTS: Record<Kind, Both<Said>> = {
   held: {
     en: {
@@ -69,11 +82,11 @@ const TEXTS: Record<Kind, Both<Said>> = {
   frozen: {
     en: {
       title: "Your account is paused",
-      body: "You cannot upload, release or comment for now. Reason: {rule}. You can still watch. We tell you here how it ends.",
+      body: "You cannot {acts} for now. Reason: {rule}. You can still watch. We tell you here how it ends.",
     },
     hi: {
       title: "आपका खाता रुका हुआ है",
-      body: "अभी आप अपलोड, रिलीज़ या टिप्पणी नहीं कर सकते। कारण: {rule}। आप देख सकते हैं। नतीजा आपको यहीं बताया जाएगा।",
+      body: "अभी आप {acts} नहीं कर सकते। कारण: {rule}। आप देख सकते हैं। नतीजा आपको यहीं बताया जाएगा।",
     },
   },
   lifted: {
@@ -170,6 +183,15 @@ export interface Notice {
   until: Date | null;
   detail: string | null;
 }
+function actsOf(detail: string | null, language: "en" | "hi"): string {
+  const names = detail === null ? Object.keys(ACTS) : detail.split("_");
+  const words = names.flatMap((name) => ACTS[name]?.[language] ?? []);
+  return new Intl.ListFormat(language, { type: "disjunction" }).format(words);
+}
+function thingOf({ detail, targetKind }: Notice): Both<string> {
+  const part = detail === null ? undefined : PARTS[detail];
+  return part ?? THINGS[targetKind] ?? ACCOUNT;
+}
 function said(n: Notice, language: "en" | "hi"): Said {
   const { title, body } = TEXTS[n.kind][language];
   const day = new Intl.DateTimeFormat(LOCALE[language], {
@@ -177,7 +199,8 @@ function said(n: Notice, language: "en" | "hi"): Said {
     timeZone: "Asia/Kolkata",
   });
   const words = body
-    .replace("{it}", (THINGS[n.targetKind] ?? ACCOUNT)[language])
+    .replace("{it}", thingOf(n)[language])
+    .replace("{acts}", actsOf(n.detail, language))
     .replace("{rule}", (RULES[n.rule] ?? OTHER)[language])
     .replace("{new}", n.detail ?? "")
     .replace("{day}", n.until === null ? "" : day.format(n.until));

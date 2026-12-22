@@ -9,6 +9,7 @@ import {
 } from "@tribe/validators";
 import type { Operation } from "../shared";
 import { unseal } from "./contact";
+import { decision } from "./decide";
 import { bodyOf, idAndBody, idParam, listOf, obj, operation, text, whole, yes } from "./kit";
 import { allRows, asStaff, oneRow } from "./staff";
 
@@ -32,7 +33,7 @@ const readable = (file: File): File => ({
   claims: file.claims.map((c) => ({ ...c, claimant: open(c.claimant, c.receipt) })),
 });
 
-const DECIDE = `select abs(v) as version, v < 0 as waits from app.case_decide($1, $2, $3, $4) v`;
+const FILE = `select app.case_file($1) || jsonb_build_object('tries', app.case_tries($1)) as file`;
 
 @Controller("api/v1/staff/cases")
 export class CasesController {
@@ -50,8 +51,7 @@ export class CasesController {
   @Get(":id") async file(@Param("id") id: string, @Res() res: Response): Promise<void> {
     if (!idParam(id, res)) return;
     await asStaff(res, "getCase", async (c) => {
-      const sql = "select app.case_file($1) as file";
-      const { rows } = await c.query<{ file: File }>(sql, [id]);
+      const { rows } = await c.query<{ file: File }>(FILE, [id]);
       return rows[0] ? readable(rows[0].file) : null;
     });
   }
@@ -70,9 +70,7 @@ export class CasesController {
   @Post(":id/decide") async decide(@Req() req: Request, @Res() res: Response): Promise<void> {
     const given = idAndBody(CaseDecideInput, req, res);
     if (given === null) return;
-    const { id, input } = given;
-    const args = [id, input.version, input.decision, input.strike];
-    await asStaff(res, "decideCase", oneRow(DECIDE, args));
+    await asStaff(res, "decideCase", decision(given.id, given.input));
   }
 
   @Post(":id/outside") async outside(@Req() req: Request, @Res() res: Response): Promise<void> {

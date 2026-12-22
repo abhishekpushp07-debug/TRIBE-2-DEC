@@ -33,11 +33,28 @@ export const TicketInput = z.strictObject({
 
 const version = z.int().min(1);
 export const CaseClaimInput = z.strictObject({ version });
-export const CaseDecideInput = z.strictObject({
-  version,
-  decision: z.enum(["no_breach", "remove", "label_ai", "answered"]),
-  strike: z.boolean().default(false),
-});
+const inPackage = z.string().regex(/^(captions|sound)\/[A-Za-z0-9_-][A-Za-z0-9_./-]{0,80}$/);
+/** What a removal takes when not all of it: one picture, files of the episode's package, or acts of its owner. */
+const only = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.enum(["cover", "trailer"]) }),
+  z.strictObject({ kind: z.literal("files"), paths: z.array(inPackage).min(1).max(8) }),
+  z.strictObject({
+    kind: z.literal("acts"),
+    acts: z
+      .array(z.enum(["upload", "release", "comment", "change"]))
+      .min(1)
+      .max(4),
+  }),
+]);
+export const CaseDecideInput = z
+  .strictObject({
+    version,
+    decision: z.enum(["no_breach", "remove", "label_ai", "answered"]),
+    strike: z.boolean().default(false),
+    only: only.optional(),
+  })
+  .refine((d) => d.only === undefined || d.decision === "remove", { path: ["only"] });
+export type CaseDecideInput = z.infer<typeof CaseDecideInput>;
 export const CaseOutsideInput = z.strictObject({
   version,
   state: z.enum(["to_file", "filed", "not_needed"]),

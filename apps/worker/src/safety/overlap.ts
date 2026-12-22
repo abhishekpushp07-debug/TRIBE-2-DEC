@@ -3,6 +3,8 @@ import { HASH, type Print, WINDOWS } from "./print";
 
 /** Of 64 bits. Two different pictures differ in about 28; hardly any two in fewer than 16. */
 const NEAR = 13;
+/** One picture proves less than ten seconds do, so hardly a bit may differ. */
+const SAME = 6;
 /** `scenes`: how many different pictures the stretch must hold, so one still card is no proof. */
 const RULES = [
   { length: 10, hits: 9, scenes: 3 },
@@ -162,6 +164,19 @@ function best(mine: Row[], theirs: Row[]): Overlap | null {
   const [grid, scene] = [gridOf(mine, theirs), scenes(mine[0] ?? new Uint32Array())];
   const all = ways(grid).flatMap((way) => found(grid, way, scene) ?? []);
   return all.toSorted((a, b) => b.sure - a.sure)[0]?.where ?? null;
+}
+
+/** Whether one picture is a second of their video, seen straight or in a mirror. */
+export function still(mine: Print, theirs: Buffer): boolean {
+  const other = rowsOf(theirs);
+  return [mine.hashes, mine.mirrored].map(rowsOf).some((own) =>
+    VIEWS.some(([w, v]) => {
+      const [a, b] = [own[w], other[v]];
+      if (!a || !b) return false;
+      const gap = gaps(a, b);
+      return Array.from({ length: secondsOf(b) }, (_, j) => gap(0, j)).some((n) => n <= SAME);
+    }),
+  );
 }
 
 export function overlap(mine: Print, theirs: Buffer): Overlap | null {
