@@ -1,0 +1,213 @@
+{
+ "pocket": "names-and-bulk-1",
+ "recorded_at": "2026-12-22T17:33:05.370Z",
+ "head": "be8c051c6d18dae4c1d1591ba6b610ca8a21d04f",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/drama-api.ts",
+  "?? apps/api/test/studio-bulk.test.mjs",
+  "?? apps/api/test/studio-language.test.mjs",
+  "?? apps/api/test/studio-set.test.mjs",
+  "?? packages/validators/test/"
+ ],
+ "command": "node --test --test-reporter=spec packages/validators/test/names.test.mjs apps/api/test/studio-set.test.mjs apps/api/test/studio-bulk.test.mjs apps/api/test/studio-language.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "packages/validators/src/names.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/validators/src/bulk.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/validators/src/drama.ts",
+   "at_base": null,
+   "at_record": "56e0aef5ee9a5f63e913bc11e40b6c57cbc24490"
+  },
+  {
+   "path": "packages/validators/src/search.ts",
+   "at_base": null,
+   "at_record": "5af3ca564ca9972d03a46c46f98819e0de5d8aa0"
+  },
+  {
+   "path": "packages/validators/src/index.ts",
+   "at_base": "1b68f8e8e52a07521758ba48ff229aaba947d571",
+   "at_record": "3820f58b1f6128eb78b77ff568f31a36aaa8667f"
+  },
+  {
+   "path": "packages/policy/src/index.ts",
+   "at_base": "3da08dae3dd28a54a26a77ed2d0c441cd9f92a75",
+   "at_record": "7a79742519b5d36b0ab179c70423bf02916884a4"
+  },
+  {
+   "path": "db/migrations/0242_studio_bulk.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0242_studio_bulk.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0243_studio_dramas.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0243_studio_dramas.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "895fa209d4b3ee81a5dfb9931b328175ecf03d63"
+  },
+  {
+   "path": "apps/api/src/drama/studio/index.ts",
+   "at_base": null,
+   "at_record": "927723bd18e5482be551aec5106d5287d208e5f2"
+  },
+  {
+   "path": "apps/api/src/drama/studio/rights.ts",
+   "at_base": null,
+   "at_record": "dfea28b4dd87d6a03c87d6375e468999c623c6ea"
+  },
+  {
+   "path": "apps/api/src/drama/studio/bulk-contract.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/bulk-kit.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/set.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/set-form.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/set-routes.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/save.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/undo.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/bulk-dramas.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/bulk-routes.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/uploads/rows.ts",
+   "at_base": null,
+   "at_record": "f2bf1d10b3c9a875e80d0d8738f2e8f15aaf8ba3"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/contract.ts",
+   "at_base": null,
+   "at_record": "e077ad3fc7cd72458c7db8e663fc3e5be701709e"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/flow.ts",
+   "at_base": null,
+   "at_record": "6aea8e48d662bd08a00a05a44581f66ca76b1c33"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/controller.ts",
+   "at_base": null,
+   "at_record": "ef25e7dac5baed13105e773996f3559a424d4177"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/episodes.ts",
+   "at_base": null,
+   "at_record": "8e1ede9a8ec50a2710264c039cbd5da5dc4156d5"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/rows.ts",
+   "at_base": null,
+   "at_record": "b373b14aa08cac3e5f0476dec9bf172bb966beae"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/pages.ts",
+   "at_base": null,
+   "at_record": "9bad2e2eec79d77d50bd3feebfbcc6863bd8027c"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/contract-episodes.ts",
+   "at_base": null,
+   "at_record": "82c27beb40ff00f1eae48a3b8d120f48ef9a870e"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/contract-public.ts",
+   "at_base": null,
+   "at_record": "36b127f44d687ffdeb7de0ea3a15366b8bee55f0"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/reply.ts",
+   "at_base": null,
+   "at_record": "1321644c7ec5f8c33f1501bc2df692a04d5d0223"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/moves.ts",
+   "at_base": null,
+   "at_record": "53930e26ed73a749b1cc3e195419f3a2900c2bb6"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/drama.ts",
+   "at_base": null,
+   "at_record": "6717f8ac5c065f9e5cace169c5984f33541d2859"
+  },
+  {
+   "path": "apps/api/src/drama/safety/rights.ts",
+   "at_base": null,
+   "at_record": "c267e57262653f7b4fb2cc30d877aed749cdfe30"
+  },
+  {
+   "path": "apps/api/src/drama/social/creator.ts",
+   "at_base": null,
+   "at_record": "927b5bdc56112adba45ca5b18212b5af981332bd"
+  },
+  {
+   "path": "apps/api/src/drama/social/contract.ts",
+   "at_base": null,
+   "at_record": "88fe542ada0b69eefb708da865f5b3dc94e72410"
+  },
+  {
+   "path": "packages/validators/src/uploads.ts",
+   "at_base": null,
+   "at_record": "873b61f66938e891b2d02850c4c18d9818887016"
+  },
+  {
+   "path": "packages/validators/src/safety.ts",
+   "at_base": null,
+   "at_record": "a6438b90bb01ee1a888748bcaf725ce6a1e4359d"
+  }
+ ],
+ "log": "names-and-bulk-1.log"
+}
