@@ -1,0 +1,30 @@
+{
+ "pocket": "VD-spine-6",
+ "recorded_at": "2026-12-22T13:16:30.495Z",
+ "head": "b9d7ef9d88eff4299bd1033b9aec4fb37daef64c",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/worker/test/outbox-load.test.mjs",
+  " M apps/worker/test/outbox.test.ts"
+ ],
+ "command": "node --test --test-timeout=40000 --test-reporter=spec --test-name-pattern=a claim reads|the metrics read apps/worker/test/outbox-load.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/outbox.ts",
+   "at_base": "14603a1db05f32cc55a5d1530f9cea4b82f595c9",
+   "at_record": "007f642f7b66524b3c8d23bfba6904c6637e9499"
+  },
+  {
+   "path": "db/migrations/0029_outbox_sweep.sql",
+   "at_base": null,
+   "at_record": "574d3e20ffabb2f0d5798ccfe53f9fb79345b1ee"
+  },
+  {
+   "path": "db/migrations/0029_outbox_sweep.down.sql",
+   "at_base": null,
+   "at_record": "a8a410c3815507d25c33f8c966a4ed61d69f14f5"
+  }
+ ],
+ "log": "VD-spine-6.log"
+}

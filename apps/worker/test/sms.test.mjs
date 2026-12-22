@@ -128,11 +128,10 @@ test("the old number gets one notice that it was changed, with no code in it", a
       [sealed, key, id],
     ),
   );
-  const jobs = await engine.claim();
-  const job = jobs.find((one) => one.op_key === key);
+  const [job] = await engine.claim(1, undefined, ["number.changed"]);
   assert.ok(job);
+  assert.equal(job.op_key, key);
   assert.equal(await engine.process(job), "done");
-  await engine.release(jobs.filter((one) => one !== job));
   assert.deepEqual(sent.splice(0), [{ id: key, kind: "number_changed", to: given.to }]);
   const left = await read("select payload from app.outbox_events where op_key = $1", key);
   assert.deepEqual(left, { payload: {} });
