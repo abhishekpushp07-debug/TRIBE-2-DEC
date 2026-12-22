@@ -11,7 +11,7 @@ import type { Operation } from "../shared";
 import { unseal } from "./contact";
 import { decision } from "./decide";
 import { bodyOf, idAndBody, idParam, listOf, obj, operation, text, whole, yes } from "./kit";
-import { allRows, asStaff, oneRow } from "./staff";
+import { allRows, asStaff, oneRow, seenAt } from "./staff";
 
 const LIST = `select c.id, c.target_kind as kind, c.target_id as "targetId", c.category, c.sealed, c.state, c.version, c.reports,
     c.owner_id is not null as owned, coalesce(c.owner_id = app.me(), false) as mine, c.due_at as "dueAt", c.acknowledge_by as "acknowledgeBy",
@@ -70,7 +70,8 @@ export class CasesController {
   @Post(":id/decide") async decide(@Req() req: Request, @Res() res: Response): Promise<void> {
     const given = idAndBody(CaseDecideInput, req, res);
     if (given === null) return;
-    await asStaff(res, "decideCase", decision(given.id, given.input));
+    const { id, input } = given;
+    await asStaff(res, "decideCase", seenAt(input.place, decision(id, input)));
   }
 
   @Post(":id/outside") async outside(@Req() req: Request, @Res() res: Response): Promise<void> {

@@ -12,6 +12,8 @@ import {
   rowOf,
   indiaDay,
   makeDay,
+  asActor,
+  newAccount,
 } from "./drama-lab.ts";
 
 test("a day without its partition loses nothing, and its partition can still be made while records arrive", async () => {
@@ -183,6 +185,7 @@ test("dropping a full day with writers running: under 1 s, and no writer waits 5
 
 test("no raw day table, the default one included, can be read by the API's login, and a new one is closed at once", async () => {
   await makeDay(await indiaDay(-3));
+  const { id } = await newAccount();
   const rows = await rowsOf(
     "select c.oid::regclass::text as name, c.relrowsecurity and c.relforcerowsecurity as closed from pg_class c where c.relnamespace = 'app'::regnamespace and (c.relname ~ '^(watch_(events|signals|cards|viewers)|passes)' ) and c.relkind in ('r', 'p')",
   );
@@ -190,6 +193,11 @@ test("no raw day table, the default one included, can be read by the API's login
   for (const { name, closed } of rows) {
     assert.equal(closed, true, name);
     await assert.rejects(user.query(`select * from ${String(name)}`), { code: "42501" }, name);
+    await assert.rejects(
+      asActor(id, `select * from ${String(name)}`),
+      { code: "42501" },
+      `${String(name)} with a session`,
+    );
     if (name !== "app.passes")
       await assert.rejects(
         user.query(`insert into ${String(name)} default values`),
