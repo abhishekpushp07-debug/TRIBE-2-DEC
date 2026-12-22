@@ -6549,6 +6549,140 @@ internal object GetMonthlyReportLateForm : Form<GetMonthlyReportLate> {
     )
 }
 
+data class GetCaseAccessAnswer(
+    val since: String,
+    val status: String,
+    val grants: List<GetCaseAccessGrant>,
+)
+
+internal object GetCaseAccessAnswerForm : Form<GetCaseAccessAnswer> {
+    override fun read(json: Json): GetCaseAccessAnswer {
+        val from = json.fields()
+        return GetCaseAccessAnswer(
+            since = from.must("since", TextForm),
+            status = from.must("status", TextForm),
+            grants = from.must("grants", ListForm(GetCaseAccessGrantForm)),
+        )
+    }
+
+    override fun write(value: GetCaseAccessAnswer): Json = fieldsOf(
+        "since" to TextForm.write(value.since),
+        "status" to TextForm.write(value.status),
+        "grants" to ListForm(GetCaseAccessGrantForm).write(value.grants),
+    )
+}
+
+data class GetCaseAccessGrant(
+    val id: String,
+    val dramaId: String,
+    val title: String,
+    /** Null: the whole drama */
+    val episode: Long?,
+    val source: String,
+    val state: GetCaseAccessGrantState,
+    val from: String,
+    val until: String?,
+    val takenBackAt: String?,
+    val lines: List<GetCaseAccessGrantLine>,
+    val watched: List<GetCaseAccessGrantWatched>,
+)
+
+internal object GetCaseAccessGrantForm : Form<GetCaseAccessGrant> {
+    override fun read(json: Json): GetCaseAccessGrant {
+        val from = json.fields()
+        return GetCaseAccessGrant(
+            id = from.must("id", TextForm),
+            dramaId = from.must("dramaId", TextForm),
+            title = from.must("title", TextForm),
+            episode = from.must("episode", MaybeForm(WholeForm)),
+            source = from.must("source", TextForm),
+            state = from.must("state", GetCaseAccessGrantStateForm),
+            from = from.must("from", TextForm),
+            until = from.must("until", MaybeForm(TextForm)),
+            takenBackAt = from.must("takenBackAt", MaybeForm(TextForm)),
+            lines = from.must("lines", ListForm(GetCaseAccessGrantLineForm)),
+            watched = from.must("watched", ListForm(GetCaseAccessGrantWatchedForm)),
+        )
+    }
+
+    override fun write(value: GetCaseAccessGrant): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "dramaId" to TextForm.write(value.dramaId),
+        "title" to TextForm.write(value.title),
+        "episode" to MaybeForm(WholeForm).write(value.episode),
+        "source" to TextForm.write(value.source),
+        "state" to GetCaseAccessGrantStateForm.write(value.state),
+        "from" to TextForm.write(value.from),
+        "until" to MaybeForm(TextForm).write(value.until),
+        "takenBackAt" to MaybeForm(TextForm).write(value.takenBackAt),
+        "lines" to ListForm(GetCaseAccessGrantLineForm).write(value.lines),
+        "watched" to ListForm(GetCaseAccessGrantWatchedForm).write(value.watched),
+    )
+}
+
+enum class GetCaseAccessGrantState(override val text: String) : Word {
+    OPEN("open"),
+    LATER("later"),
+    ENDED("ended"),
+    TAKEN_BACK("taken_back"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object GetCaseAccessGrantStateForm : Form<GetCaseAccessGrantState> by WordForm(GetCaseAccessGrantState.entries, GetCaseAccessGrantState.UNKNOWN)
+
+data class GetCaseAccessGrantLine(
+    val at: String,
+    val move: String,
+    val until: String?,
+    val why: String?,
+)
+
+internal object GetCaseAccessGrantLineForm : Form<GetCaseAccessGrantLine> {
+    override fun read(json: Json): GetCaseAccessGrantLine {
+        val from = json.fields()
+        return GetCaseAccessGrantLine(
+            at = from.must("at", TextForm),
+            move = from.must("move", TextForm),
+            until = from.must("until", MaybeForm(TextForm)),
+            why = from.must("why", MaybeForm(TextForm)),
+        )
+    }
+
+    override fun write(value: GetCaseAccessGrantLine): Json = fieldsOf(
+        "at" to TextForm.write(value.at),
+        "move" to TextForm.write(value.move),
+        "until" to MaybeForm(TextForm).write(value.until),
+        "why" to MaybeForm(TextForm).write(value.why),
+    )
+}
+
+data class GetCaseAccessGrantWatched(
+    val number: Long,
+    val finished: Boolean,
+    val at: String,
+) {
+    override fun toString(): String = "GetCaseAccessGrantWatched"
+}
+
+internal object GetCaseAccessGrantWatchedForm : Form<GetCaseAccessGrantWatched> {
+    override fun read(json: Json): GetCaseAccessGrantWatched {
+        val from = json.fields()
+        return GetCaseAccessGrantWatched(
+            number = from.must("number", WholeForm),
+            finished = from.must("finished", FlagForm),
+            at = from.must("at", TextForm),
+        )
+    }
+
+    override fun write(value: GetCaseAccessGrantWatched): Json = fieldsOf(
+        "number" to WholeForm.write(value.number),
+        "finished" to FlagForm.write(value.finished),
+        "at" to TextForm.write(value.at),
+    )
+}
+
 data class ListMyNoticesAnswer(
     val items: List<ListMyNoticesItem>,
 )
@@ -6938,6 +7072,8 @@ data class GetDeletionAnswer(
     val planned: Long,
     val uploads: Long,
     val holders: Long,
+    /** Numbered records of access that stay by law, without the person */
+    val accessRecords: Long,
 )
 
 internal object GetDeletionAnswerForm : Form<GetDeletionAnswer> {
@@ -6953,6 +7089,7 @@ internal object GetDeletionAnswerForm : Form<GetDeletionAnswer> {
             planned = from.must("planned", WholeForm),
             uploads = from.must("uploads", WholeForm),
             holders = from.must("holders", WholeForm),
+            accessRecords = from.must("accessRecords", WholeForm),
         )
     }
 
@@ -6966,6 +7103,7 @@ internal object GetDeletionAnswerForm : Form<GetDeletionAnswer> {
         "planned" to WholeForm.write(value.planned),
         "uploads" to WholeForm.write(value.uploads),
         "holders" to WholeForm.write(value.holders),
+        "accessRecords" to WholeForm.write(value.accessRecords),
     )
 }
 

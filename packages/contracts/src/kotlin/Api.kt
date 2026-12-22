@@ -2230,6 +2230,18 @@ class Api(private val calls: Calls) {
         json(GetMonthlyReportAnswerForm),
     )
 
+    /** Staff: what the person behind a case was given, watched and lost; every opening is written down */
+    suspend fun getCaseAccess(
+        id: String,
+    ): Answer<GetCaseAccessAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/staff/cases/${part(id)}/access",
+            Signed.ALWAYS,
+        ),
+        json(GetCaseAccessAnswerForm),
+    )
+
     /** What was hidden, removed, lifted or counted against the caller, in Hindi and English */
     suspend fun listMyNotices(): Answer<ListMyNoticesAnswer> = calls.ask(
         Ask(

@@ -1653,6 +1653,37 @@ export interface GetMonthlyReportLate {
   dueAt: string;
   decidedAt: string | null;
 }
+export interface GetCaseAccessAnswer {
+  since: string;
+  status: string;
+  grants: GetCaseAccessGrant[];
+}
+export interface GetCaseAccessGrant {
+  id: string;
+  dramaId: string;
+  title: string;
+  /** Null: the whole drama */
+  episode: number | null;
+  source: string;
+  state: GetCaseAccessGrantState;
+  from: string;
+  until: string | null;
+  takenBackAt: string | null;
+  lines: GetCaseAccessGrantLine[];
+  watched: GetCaseAccessGrantWatched[];
+}
+export type GetCaseAccessGrantState = "open" | "later" | "ended" | "taken_back" | (string & {});
+export interface GetCaseAccessGrantLine {
+  at: string;
+  move: string;
+  until: string | null;
+  why: string | null;
+}
+export interface GetCaseAccessGrantWatched {
+  number: number;
+  finished: boolean;
+  at: string;
+}
 export interface ListMyNoticesAnswer {
   items: ListMyNoticesItem[];
 }
@@ -1744,6 +1775,8 @@ export interface GetDeletionAnswer {
   planned: number;
   uploads: number;
   holders: number;
+  /** Numbered records of access that stay by law, without the person */
+  accessRecords: number;
 }
 export type GetDeletionState = "none" | "waiting" | "erasing" | "done" | (string & {});
 export interface DeleteAccountBody {
@@ -2560,6 +2593,9 @@ export function createClient(base: string, options: Options = {}) {
     /** Staff: what came in and what was done in one month (?month=2026-12, else the present one), late cases named */
     getMonthlyReport: (init?: Init) =>
       call<GetMonthlyReportAnswer>(client, { method: "GET", path: `/api/v1/staff/monthly-report`, session: true }, init),
+    /** Staff: what the person behind a case was given, watched and lost; every opening is written down */
+    getCaseAccess: (input: { id: string }, init?: Init) =>
+      call<GetCaseAccessAnswer>(client, { method: "GET", path: `/api/v1/staff/cases/${part(input.id)}/access`, session: true }, init),
     /** What was hidden, removed, lifted or counted against the caller, in Hindi and English */
     listMyNotices: (init?: Init) =>
       call<ListMyNoticesAnswer>(client, { method: "GET", path: `/api/v1/me/notices`, session: true }, init),
