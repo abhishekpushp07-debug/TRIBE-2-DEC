@@ -1,0 +1,125 @@
+id,file,test,open
+VD-206.01,apps/worker/test/media-frozen.test.mjs,"VD-206 a worker frozen for 90 s: another finishes its file, and what the first one writes afterwards touches nothing",
+VD-206.02,apps/worker/test/media-jobs.test.mjs,VD-206 progress is written at most once a second and a lost lease stops the work,a job of 10 minutes with a 60 s lease beside 3 hungry workers: needs a run of 10 minutes
+VD-206.03,apps/worker/test/media-line.test.mjs,"VD-206 eight workers empty a line of 5,000: each job once, claims stay cheap","claim under 5 ms at p95: 10 to 16 ms were measured with the transaction at load 20, needs a calm machine; the query plan with the claim index"
+VD-206.04,apps/worker/test/media-jobs.test.mjs,"VD-206 three attempts with growing waits, then dead with a reason","the third wait of 8 minutes: the worker ends after the third attempt, needs a ruling; a full disk waits and does not fail; the button (uploads lane)"
+VD-206.04,apps/worker/test/media-trouble.test.mjs,VD-209 a disk that fills up during a conversion makes the file wait,
+VD-206.05,apps/worker/test/media-role.test.mjs,"VD-206 a file that takes a worker's last memory three times is dead, and the next file in the line is made",
+VD-206.06,apps/worker/test/media-jobs.test.mjs,VD-206 a new generation of the file refuses the result of the old one,the button Try again and its 5 presses: uploads lane
+VD-206.07,apps/worker/test/media-role.test.mjs,"VD-206 a worker told to stop gives its file back within 5 s, and it costs no attempt",
+VD-206.08,apps/worker/test/media-jobs.test.mjs,VD-206 only the owner sees the progress of a file,200 files with retries and restarts read every second; the words of the steps: uploads lane
+VD-206.08,apps/worker/test/media-jobs.test.mjs,VD-206 progress is written at most once a second and a lost lease stops the work,
+VD-206.10,apps/worker/test/media-jobs.test.mjs,VD-206 a file its owner took back stops the work and stays taken back,taking back at each step with the time of its end; the API with its 404: uploads lane
+VD-206.10,apps/worker/test/media-pipeline.test.mjs,VD-206 taken back while it is worked on: the tools stop and nothing is left,
+VD-206.17,apps/worker/test/media-pipeline.test.mjs,VD-206 its creator can look at 360 before the judge begins; an AI drama says so in every quality,50 files at p95 under 90 s on 4 free cores (one file of 90 s in 1080: 26 s at load 9 to 15); the 404 of the API
+VD-206.17,apps/worker/test/media-rules.test.mjs,VD-206 the early preview belongs to its creator alone,
+VD-206.18,,,50 real-size clips at p95 under 300 s on 4 free cores: one file took 339 s at load 9 to 15
+VD-206.20,apps/worker/test/media-line.test.mjs,"VD-206 one table for all kinds: a cover has its own line, a kind nobody knows ends dead",10 covers within 10 s at p95 beside 50 waiting episodes; sound tracks and caption drafts as kinds: second media lane
+VD-207.01,apps/worker/test/media-role.test.mjs,"VD-207 a hundred videos in the line delay a quick job by under 5 s, and no role takes the other's work","20 real hides: this tree has no handler for a hide, the test times the test job of the quick role (slowest 0.4 s at load 20)"
+VD-207.02,apps/worker/test/media-role.test.mjs,VD-207 an unknown role or no store stops the start and names the setting,
+VD-207.02,apps/worker/test/media-role.test.mjs,"VD-207 a hundred videos in the line delay a quick job by under 5 s, and no role takes the other's work",
+VD-207.03,apps/worker/test/media-line.test.mjs,"VD-207 creators take turns, and each one's lowest episode number goes first","10 creators with 100 files each and an eleventh beside the watch load, in minutes; 20 hides: load lane"
+VD-207.04,apps/worker/test/media-line.test.mjs,VD-207 a set of 40 sent in random order: episodes 1 to 5 are the first five ready,
+VD-208.01,apps/worker/test/media-inspect.test.mjs,"VD-208 twenty good files: shape after rotation, frame rate to deliver, sound or silent",
+VD-208.01,apps/worker/test/media-inspect.test.mjs,VD-208 twenty-three bad files: each gets the one right reason,
+VD-208.02,apps/worker/test/media-convert.test.mjs,"VD-210 a phone video, turned by 90 degrees: five upright qualities, no trace of the place","40 files of an arrow card, mirrored too, in the header styles of 6 makers and in 5 qualities"
+VD-208.03,apps/worker/test/media-inspect.test.mjs,"VD-208 twenty good files: shape after rotation, frame rate to deliver, sound or silent","a circle card in 5 files with pixel ratios from 3:4 to 4:3, measured in every quality"
+VD-208.04,apps/worker/test/media-inspect.test.mjs,VD-208 twenty-three bad files: each gets the one right reason,"12 files with odd sizes, among them 1079x1919 and a turn mark that changes at 10 s"
+VD-208.07,apps/worker/test/media-inspect.test.mjs,"VD-208 9:16, 10:16 and 3:4 pass; 4:5, 1:1 and 16:9 are NOT_VERTICAL; 1920x1080 with a turn mark passes",
+VD-208.08,apps/worker/test/media-inspect.test.mjs,"VD-208 the length comes from the pictures: 31 minutes under a header of 90 s, half an hour, one second more, under one second",
+VD-208.10,apps/worker/test/media-inspect.test.mjs,"VD-208 a trimmed video is as long as a player shows it, and keeps its rate","the frame prints of judge and output on one file with a second track, an attached picture and an edit list"
+VD-208.10,apps/worker/test/media-convert.test.mjs,"VD-210 a trimmed video is converted, not called damaged",
+VD-208.11,apps/worker/test/media-marks.test.mjs,"VD-208 a mark that is cut, huge or forged is unknown, never clean, and is read in no time",a mark box of 200 MB; the file goes on and the label stays as the creator said; the page of the reviewer: safety lane
+VD-208.12,apps/worker/test/media-inspect.test.mjs,VD-208 twenty-three bad files: each gets the one right reason,1 bad frame in 90 s passes and 5 percent do not; the second where it breaks is not told
+VD-209.01,apps/worker/test/media-cage.test.mjs,VD-209 a playlist cannot read a file of ours or call out,40 hostile files in one set with a trace of what they open
+VD-209.01,apps/worker/test/media-unsafe.test.mjs,"VD-209 files bent at random: each ends ready, with one known reason, or before a person",
+VD-209.02,apps/worker/test/media-inspect.test.mjs,"VD-209 a playlist, a joining script or a call description that names other files is no video, and nothing opens it",
+VD-209.03,apps/worker/test/media-cage.test.mjs,"VD-209 time, processor, memory, file size and output each end the run","a file with 100,000 frames a second; 30 minutes of 4K inside its own limit"
+VD-209.04,apps/worker/test/media-cage.test.mjs,"VD-209 time, processor, memory, file size and output each end the run","a picture of 30,000 x 30,000 and 64 tracks, with the memory of the worker before and after"
+VD-209.05,apps/worker/test/media-room.test.mjs,"VD-209 three files of 2 GB on a disk of 4: one runs, the others wait",a real disk of 4 GiB with 3 of 3 done and the free space measured
+VD-209.05,apps/worker/test/media-trouble.test.mjs,VD-209 a disk that fills up during a conversion makes the file wait,
+VD-209.06,apps/worker/test/media-cage.test.mjs,"VD-209 the tool sees one environment name, never the worker's keys","writing to 5 places: /tmp and /dev/shm stay writable for a tool, needs a mount space of its own in the cage"
+VD-209.06,apps/worker/test/media-cage.test.mjs,"VD-209 the tool is not the worker: a user of its own, no way to more rights, no network",
+VD-209.07,apps/worker/test/media-cage.test.mjs,VD-209 nothing a tool started lives on after it,20 random moments and the processor back to idle: calm machine
+VD-209.08,apps/worker/test/media-room.test.mjs,"VD-213 the sweep removes what ended jobs left, and nothing that is live or in work",20 kills in 5 steps
+VD-209.08,apps/worker/test/media-role.test.mjs,VD-206 a worker killed in the middle: its tools end with it and the next worker makes the file,
+VD-209.11,apps/worker/test/media-pipeline.test.mjs,"VD-213 a store that drops one file, cuts one or changes one byte: found each time, nothing ready, and the next attempt ends well",20 failures with the code and the step in each log line
+VD-209.12,apps/worker/test/media-unsafe.test.mjs,"VD-209 files bent at random: each ends ready, with one known reason, or before a person","a run of 500 files (FUZZ=500, the seed is in the test) and the weekly timer"
+VD-210.01,apps/worker/test/media-pipeline.test.mjs,VD-210 a full-size file goes live in five qualities at the first attempt,"40 files of mixed sizes, 720 lines among them"
+VD-210.01,apps/worker/test/media-convert.test.mjs,"VD-210 a small silent source: nothing larger than itself, and the left-out qualities are named",
+VD-210.02,apps/worker/test/media-convert.test.mjs,"VD-210 3:4 and 10:16 keep their shape in five qualities: even sides, under 0.5 percent off, no bars",
+VD-210.03,apps/worker/test/media-convert.test.mjs,"VD-210 one grid for all: a key frame every 2 s, segments of 6 s, 270 with its sound under 320 kbit/s in each","24, 25 and 29.97 pictures a second in all five qualities"
+VD-210.04,apps/worker/test/media-convert.test.mjs,"VD-210 one grid for all: a key frame every 2 s, segments of 6 s, 270 with its sound under 320 kbit/s in each",the averages of 720 and 1080 and every segment of 20 clips
+VD-210.05,apps/worker/test/media-convert.test.mjs,"VD-210 one grid for all: a key frame every 2 s, segments of 6 s, 270 with its sound under 320 kbit/s in each","clips with rain, a crowd and flashing light: a clip of noise is shown"
+VD-210.06,,,"VMAF of 20 clips: the ffmpeg here has no libvmaf, not measured"
+VD-210.07,apps/worker/test/media-convert.test.mjs,"VD-210 a phone video, turned by 90 degrees: five upright qualities, no trace of the place",delta E 2000 of colour bars and a skin card between the qualities: only the marks are shown
+VD-210.08,apps/worker/test/media-convert.test.mjs,VD-210 a bright HDR picture becomes an ordinary one of sane brightness,"12 kinds of source against a checked reference, with peak memory and time"
+VD-210.09,apps/worker/test/media-inspect.test.mjs,"VD-208 twenty good files: shape after rotation, frame rate to deliver, sound or silent","10 files with the gaps between pictures, a pan without doubles and the sound in step at the end"
+VD-210.10,,,a clap and flash clip of 10 minutes in five qualities
+VD-210.11,apps/worker/test/media-convert.test.mjs,"VD-210 a phone video, turned by 90 degrees: five upright qualities, no trace of the place",100 outputs against the list of Android 8 and 100 plays on a phone
+VD-210.12,apps/worker/test/media-pack.test.mjs,"VD-210 the main playlist starts with 540 and tells the measured rates, sizes and codecs",10 packages and a playlist check in the style of Apple
+VD-210.13,apps/worker/test/media-convert.test.mjs,"VD-210 a phone video, turned by 90 degrees: five upright qualities, no trace of the place",40 outputs of files with GPS and maker data
+VD-211.01,apps/worker/test/media-loudness.test.mjs,"VD-211 eleven mixed sounds, one of them quiet with full peaks, land within 1 LU of -14 LUFS","40 mixed files: 11 are shown, and 3 quiet ones"
+VD-211.01,apps/worker/test/media-loudness.test.mjs,"VD-211 a voice at -35 and the noise of a room are lifted by 15 dB, not more, and named",
+VD-211.02,,,true peak of 40 files in five qualities: not measured
+VD-211.03,,,10 dramas of 10 episodes with the range inside each: not measured
+VD-211.05,apps/worker/test/media-pipeline.test.mjs,"VD-211 the noise of a room at -50 LUFS comes out 15 dB louder and no more, is named as too quiet, and the episode can be released",
+VD-211.06,apps/worker/test/media-loudness.test.mjs,"VD-211 eleven mixed sounds, one of them quiet with full peaks, land within 1 LU of -14 LUFS",speech only in the middle channel: its level and both sides measured
+VD-211.07,,,"a steady tone through segments, changes of quality and episodes in a player"
+VD-211.10,,,20 conversions with and without the step: calm machine
+VD-212.01,apps/worker/test/media-sealed.test.mjs,"VD-212 a second program proves a copy of a package from its record; a changed byte, a file more, a missing strip and a swapped picture are named",
+VD-212.02,apps/worker/test/media-pipeline.test.mjs,an episode goes in and a proven package goes live,"10,000 addresses without a double; the public answer of a drama with locked episodes: catalogue lane"
+VD-212.03,apps/worker/test/media-sealed.test.mjs,"VD-212 twenty packages: the public list has the written fields and no other, no secret, right bytes; playlists name the stored files and tell the length within 50 ms",
+VD-212.03,apps/worker/test/media-pack.test.mjs,VD-221 a quality that shows anything but the judged pictures is refused,
+VD-212.04,,,the type and the cache line are set by the store adapter: uploads lane
+VD-212.05,apps/worker/test/media-sealed.test.mjs,"VD-212 twenty packages: the public list has the written fields and no other, no secret, right bytes; playlists name the stored files and tell the length within 50 ms",
+VD-212.06,apps/worker/test/media-sealed.test.mjs,"VD-212 a second program proves a copy of a package from its record; a changed byte, a file more, a missing strip and a swapped picture are named",
+VD-212.08,,,a dubbed episode with captions: second media lane
+VD-213.01,apps/worker/test/media-pipeline.test.mjs,"VD-213 the upload stops at the first, a middle or the last file: the old package plays on and nothing of the new one stays",
+VD-213.02,apps/worker/test/media-pipeline.test.mjs,"VD-213 a store that drops one file, cuts one or changes one byte: found each time, nothing ready, and the next attempt ends well",
+VD-213.03,apps/worker/test/media-rules.test.mjs,VD-221 no code can make a file ready without a pass on that exact file,"kills at 6 points around the commit, 20 times each; the event for the edge is not written yet"
+VD-213.05,apps/worker/test/media-room.test.mjs,"VD-213 the sweep removes what ended jobs left, and nothing that is live or in work",50 failures at random steps beside 50 ready packages
+VD-213.06,apps/worker/test/media-pipeline.test.mjs,VD-213 a drama removed while its file is converted: the result is sealed and never switched on,"each of 6 steps, and a plain delete that leaves 0 files"
+VD-213.06,apps/worker/test/media-rules.test.mjs,VD-213 a file that ends while its drama is being removed goes nowhere,
+VD-214.01,apps/worker/test/media-offer.test.mjs,VD-214 the first picture at 360 needs under 100 KB,10 real-size clips: one small clip needs 15 KB
+VD-214.02,,,the request log of a cold start with 90 s and 30 minutes: Android lane
+VD-214.03,apps/worker/test/media-inspect.test.mjs,VD-208 a Matroska file whose picture begins after its sound is whole,"the first picture at 0 ms and the sound within 40 ms in 5 files with late sound, a trimmed start or B-frames"
+VD-214.05,apps/worker/test/media-convert.test.mjs,"VD-214 picture and sound lie in turns, so a play starts after the first bytes and not after the whole file",50 segments in 5 sizes; a cold start at 1 Mbit/s in a player
+VD-215.01,apps/worker/test/media-offer.test.mjs,"VD-215 three sharp pictures from three scenes, none near a marked second, none without a judge",60 picks from 20 labelled episodes and the time until the last one is offered
+VD-215.02,apps/worker/test/media-cover.test.mjs,VD-215 twenty photos with place and maker data: 80 files of the right size and nothing of the camera in them,
+VD-215.02,apps/worker/test/media-cover.test.mjs,VD-215 a photo that lies on its side stands upright,
+VD-215.03,apps/worker/test/media-cover.test.mjs,"VD-215 four widths, 9:16, small enough for a feed, nothing left of the camera",100 covers with SSIM at the size each place asks for
+VD-215.05,apps/worker/test/media-cover.test.mjs,"VD-215 anything else gets one plain reason, fast","an own sentence for each refusal in the apps, and the same limits at the door: uploads lane"
+VD-215.06,apps/worker/test/media-cover.test.mjs,"VD-215 a megabyte that unpacks to 60,000 by 60,000 and a picture cut in the middle: refused in under 5 s, the worker goes on and the old cover stays",
+VD-215.09,apps/worker/test/media-pipeline.test.mjs,VD-223 a doubtful cover waits unseen; a person's pass sends it to its own public address in four widths,the edge: a cover opens without a pass and gives 404 before the choice
+VD-215.09,apps/worker/test/media-pipeline.test.mjs,VD-215 a cover we offered is chosen by its name and is checked like any other,
+VD-215.16,apps/worker/test/media-rules.test.mjs,VD-223 a cover in doubt holds the release of the drama; a passed one frees it,COVER_MISSING is not built: a drama without any cover can be released; the card of an episode: catalogue lane
+VD-216.01,apps/worker/test/media-offer.test.mjs,"VD-216 the seek preview: a picture every 2 s, small, and the times lead to the right place",50 episodes of 60 to 120 s with faces known again
+VD-216.02,,,"episodes of 10 and 30 minutes, and which sheet a phone loads"
+VD-216.03,apps/worker/test/media-offer.test.mjs,"VD-216 the seek preview: a picture every 2 s, small, and the times lead to the right place",100 lifts with a burned-in clock on a phone
+VD-216.04,,,the 40 turned and mirrored files of VD-208.02 in strip and cover
+VD-221.01,apps/worker/test/media-role.test.mjs,"VD-221 with a wrong model file or none the worker runs, holds five of five episodes and tells it once","the right file starts the judge: the model of 22 MB is not in the repository, needs a machine with the file and one run of the fetch script"
+VD-221.01,apps/worker/test/media-judge.test.mjs,"VD-221 the model adapter: planes, scale, output order, and the exact file or nothing",
+VD-221.02,apps/worker/test/media-judge.test.mjs,"VD-221 the model adapter: planes, scale, output order, and the exact file or nothing",10 reference pictures with the scores of the maker on the real model
+VD-221.03,apps/worker/test/media-judge.test.mjs,"VD-221 the whole upright picture is judged: a patch in any corner, for half a second at any time",
+VD-221.04,apps/worker/test/media-sample.test.mjs,"VD-221 a patch for half a second at 200 random times, bright, dark, mirrored and in the last second: seen 200 of 200",
+VD-221.04,apps/worker/test/media-judge.test.mjs,"VD-221 two pictures a second, every scene change and the last picture of all",
+VD-221.05,apps/worker/test/media-judge.test.mjs,"VD-221 sixty lists of scores: each mark falls on the safe side, and no score or no number asks for a person",
+VD-221.06,apps/worker/test/media-judge.test.mjs,VD-221 every way a judge can fail holds the file,8 faults through the whole line with a row and a reason each
+VD-221.06,apps/worker/test/media-pipeline.test.mjs,"VD-221 refused by the judge: nothing is converted further, nothing is live, and the reason is there",
+VD-221.08,apps/worker/test/media-rules.test.mjs,VD-221 the file is replaced while the old one is judged: its late pass opens nothing,
+VD-221.08,apps/worker/test/media-sealed.test.mjs,"VD-221 one changed byte makes another file: a person's pass on the first does not count for it, and the judge looks again",
+VD-221.09,apps/worker/test/media-rules.test.mjs,VD-221 no code can make a file ready without a pass on that exact file,"the whole table of states, verdicts and both roles; the API"
+VD-221.10,apps/worker/test/media-unsafe.test.mjs,"VD-221 an unsafe picture is found wherever it hides, and nothing of the file is live","50 files, and licensed pictures with the real model"
+VD-221.11,apps/worker/test/media-pack.test.mjs,VD-221 a quality that shows anything but the judged pictures is refused,50 honest packages: 20 pass in media-sealed
+VD-221.15,apps/worker/test/media-decide.test.mjs,VD-221 a live file found unsafe later is closed in the same moment; a person's pass outranks it,"refused at the edge within 60 s, one case and the message to the creator: safety lane"
+VD-221.16,apps/worker/test/media-decide.test.mjs,VD-221 after two refused files in 30 days a person sees every new file of the channel,channels with 1 and with 2 old refusals side by side; the creator is told
+VD-223.01,apps/worker/test/media-pipeline.test.mjs,VD-223 a doubtful cover waits unseen; a person's pass sends it to its own public address in four widths,"25 stand-ins over 5 kinds, avatar and banner among them; the 404 of the API"
+VD-223.01,apps/worker/test/media-cover.test.mjs,VD-223 the judge sees the whole picture and the part that will be shown,
+VD-223.03,apps/worker/test/media-rules.test.mjs,VD-223 a cover in doubt holds the release of the drama; a passed one frees it,"an unsafe title, and the name of the field in the refusal: catalogue lane"
+VD-223.10,apps/worker/test/media-rules.test.mjs,"VD-223 a cover or trailer is a ready file of the right kind of the same drama, whoever writes it",
+VD-223.14,apps/worker/test/media-offer.test.mjs,"VD-215 three sharp pictures from three scenes, none near a marked second, none without a judge",6 marked seconds in one episode; the sentence for the creator
+VD-224.02,apps/worker/test/media-decide.test.mjs,"VD-224 a person decides on the exact file they saw, once, and never on their own","the staff API, ready in under 5 s and 5 kills in the middle: safety lane"
+VD-224.02,apps/worker/test/media-decide.test.mjs,"VD-224 pass makes it ready at once, block ends it, and a person outranks the machine",
+VD-224.08,apps/worker/test/media-decide.test.mjs,"VD-224 a person decides on the exact file they saw, once, and never on their own",the list with 409 STALE_REVIEW: safety lane
+VD-224.09,apps/worker/test/media-decide.test.mjs,"VD-224 the machine refuses, a person passes, the machine refuses again: still passed, three rows, none changed",
