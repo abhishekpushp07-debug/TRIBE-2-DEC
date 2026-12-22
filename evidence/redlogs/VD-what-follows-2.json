@@ -1,0 +1,55 @@
+{
+ "pocket": "VD-what-follows-2",
+ "recorded_at": "2026-12-22T17:47:56.017Z",
+ "head": "e160f67da5c1f4feea8a8458d6ad3c2a9c2e2a40",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? apps/android/test/what-follows.test.mjs",
+  "?? evidence/redlogs/VD-what-follows-1.json"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern changed shared example apps/android/test/what-follows.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/build.gradle.kts",
+   "at_base": null,
+   "at_record": "6b3b28fc81f1b92a81910f8babdb6d1f66581e1c"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/PlayItem.kt",
+   "at_base": null,
+   "at_record": "b69711d981c6c25897fb97b6653d0bea76807498"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/PlayEvent.kt",
+   "at_base": null,
+   "at_record": "85a0faa3019d7d3d92f6edc7f64294342aefb43a"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/ui/Button.kt",
+   "at_base": null,
+   "at_record": "30d68fb9e2446114ee5644628eb054539caf0857"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/ui/Page.kt",
+   "at_base": null,
+   "at_record": "3ebcc389f4d7e891dbb97d9d8afcb2c259b45b99"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/play/OneLook.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/player/PlayerSettings.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/player/PlayerLinks.kt",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "VD-what-follows-2.log"
+}

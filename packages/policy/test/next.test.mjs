@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { before, test } from "node:test";
+import { isDeepStrictEqual } from "node:util";
 
 const FILE = join(import.meta.dirname, "../dist/next.js");
 /** @type {typeof import("../dist/next.js")} */
@@ -71,12 +72,22 @@ test("VD-409.01 1,000 random dramas with mixed states give what a plain walk giv
   assert.deepEqual([...seen].toSorted(), ["end", "locked", "play", "soon"]);
 });
 
+/** @typedef {{ order: import("../dist/next.js").EpisodeOrder, after: number, opened: number[], next: object }} Example */
+/** @type {Example[]} */
+const shared = JSON.parse(readFileSync(join(import.meta.dirname, "next.json"), "utf8"));
+/** The places of the examples that do not hold. @param {readonly Example[]} examples */
+const wrong = (examples) =>
+  examples.flatMap(({ order, after, opened, next }, i) =>
+    isDeepStrictEqual(policy.nextEpisode(order, after, opened), next) ? [] : [i],
+  );
+
 test("VD-409.02 the 300 shared examples hold here; the phone's test reads the same file", () => {
-  /** @type {{ order: import("../dist/next.js").EpisodeOrder, after: number, opened: number[], next: object }[]} */
-  const examples = JSON.parse(readFileSync(join(import.meta.dirname, "next.json"), "utf8"));
-  assert.equal(examples.length, 300);
-  for (const [i, { order, after, opened, next }] of examples.entries())
-    assert.deepEqual(policy.nextEpisode(order, after, opened), next, `example ${i}`);
+  assert.equal(shared.length, 300);
+  assert.deepEqual(wrong(shared), []);
+});
+
+test("VD-409.02 one changed example is found here, as in the phone's test", () => {
+  assert.deepEqual(wrong(shared.map((one, i) => (i === 7 ? { ...one, after: 99 } : one))), [7]);
 });
 
 test("VD-409.04 a gap is named: after 2 with 3 held comes 4, and the wall stays at 6", () => {
