@@ -1,0 +1,50 @@
+✖ P006 the guide appends one offline upload with reversible controls (15.407556ms)
+✖ P006 the ring exposes localized progress without starting a transfer (1.944488ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 247.096653
+
+✖ failing tests:
+
+test at apps/android/test/upload.test.mjs:7:1
+✖ P006 the guide appends one offline upload with reversible controls (15.407556ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(guide.indexOf("UploadSample(direction)") > guide.indexOf("StateSample(direction)"))
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/upload.test.mjs:9:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/android/test/upload.test.mjs:23:1
+✖ P006 the ring exposes localized progress without starting a transfer (1.944488ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(ring.includes("LiveRegionMode.Polite"))
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/upload.test.mjs:24:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

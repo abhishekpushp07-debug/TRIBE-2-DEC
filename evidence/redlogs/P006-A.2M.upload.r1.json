@@ -1,0 +1,44 @@
+{
+ "pocket": "P006-A.2M.upload.r1",
+ "recorded_at": "2026-12-22T03:28:55.946Z",
+ "head": "dec8da722567b111ac4624e6a39da8d582ca11de",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M specs/P006-2/plan.md",
+  " M specs/P006-2/spec.md",
+  " M specs/P006-2/tasks.md",
+  "?? .venv-lint",
+  "?? apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/UploadProgress.test.kt",
+  "?? apps/android/test/upload.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/android/test/upload.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/DesignGuide.kt",
+   "at_base": null,
+   "at_record": "e05860dc3ebe3f349e5f8c5ca7b885422550dc76"
+  },
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/UploadRing.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/UploadProgress.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/debug/res/values/guide.xml",
+   "at_base": null,
+   "at_record": "f6b9025022a7fbbf12b41a688469427624d94b23"
+  },
+  {
+   "path": "apps/android/app/src/debug/res/values-hi/guide.xml",
+   "at_base": null,
+   "at_record": "c3511ffacbc29eb9d5d0e61ed3202a9e5bfb4abf"
+  }
+ ],
+ "log": "P006-A.2M.upload.r1.log"
+}

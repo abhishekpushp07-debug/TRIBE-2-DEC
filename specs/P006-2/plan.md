@@ -190,3 +190,12 @@ Release checks the final distance and requires a preceding drag. Reset
 on cancellation and leave vertical movements available to scrolling.
 Keep the feedback to a static outline. Check the state transitions and
 separate gesture paths on the Android host.
+
+### 2M · Upload progress
+
+Use the upload and progress ring references in Galaxy Glass §5 and the
+static fallback in §12. Draw a ring of stars with a warm leading point.
+Keep a confirmed byte offset and accept only larger absolute offsets up
+to the total. Drive the debug example by hand using decimal megabytes.
+Keep it inside the guide lifetime. Check pauses and late confirmations
+on the JVM, then check both scripts and stacked controls on the host.

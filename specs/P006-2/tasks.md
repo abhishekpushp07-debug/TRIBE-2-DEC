@@ -89,3 +89,7 @@
 - [x] T087 [head-band] Handle swipes in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/MiniSwipe.kt` and `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/MiniPlayer.kt`.
 - [x] T088 [overview] Update `apps/android/test/test-names.json` and record scoped checks in `evidence/P006-2/mini-swipe.log`.
 - [x] T089 [overview] Verify native input in `evidence/P006-2/mini-swipe-host.log` and `evidence/P006-2/mini-swipe-inputs.txt` and document the gesture in `reports/P006-2.md` and `PREVIEW.md`.
+- [x] T090 [head-band] Pin R46 and R47 in `apps/android/test/upload.test.mjs` and `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/UploadProgress.test.kt`.
+- [x] T091 [head-band] Add `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/UploadProgress.kt` and `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/UploadRing.kt` to `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/DesignGuide.kt` with `apps/android/app/src/debug/res/values/guide.xml` and `apps/android/app/src/debug/res/values-hi/guide.xml`.
+- [x] T092 [overview] Refresh `apps/android/test/test-names.json` and record the focused checks in `evidence/P006-2/upload.log`.
+- [ ] T093 [overview] Check upload controls and layout on the Android host and document the example in `reports/P006-2.md` and `PREVIEW.md`.

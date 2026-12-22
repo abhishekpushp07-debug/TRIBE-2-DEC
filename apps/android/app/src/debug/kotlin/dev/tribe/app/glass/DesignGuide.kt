@@ -85,6 +85,7 @@ internal fun DesignGuide(direction: Direction, back: () -> Unit) {
                     Specimen(direction)
                     TimelineSample(direction)
                     StateSample(direction)
+                    UploadSample(direction)
                 }
             }
         }
@@ -92,7 +93,7 @@ internal fun DesignGuide(direction: Direction, back: () -> Unit) {
 }
 
 @Composable
-private fun Panel(title: String, direction: Direction, content: @Composable () -> Unit) {
+internal fun Panel(title: String, direction: Direction, content: @Composable () -> Unit) {
     val shape = RoundedCornerShape(24.dp)
     Column(
         Modifier.fillMaxWidth().background(Glass.Deep, shape).background(direction.fill, shape)
@@ -162,7 +163,7 @@ private fun TimelineSample(direction: Direction) {
 }
 
 @Composable
-private fun GuideAction(label: String, direction: Direction, action: () -> Unit) {
+internal fun GuideAction(label: String, direction: Direction, action: () -> Unit) {
     Box(
         Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).clip(CircleShape)
             .clickable(role = Role.Button, onClick = action).padding(horizontal = 12.dp),

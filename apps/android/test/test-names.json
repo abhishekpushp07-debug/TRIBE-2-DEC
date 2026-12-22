@@ -111,5 +111,9 @@
  "apps/android/test/switch.test.mjs": [
   "P006 the app drops the personal login off the UI thread without deleting the phone",
   "P006 the identity verifier has no production default and precedes session activation"
+ ],
+ "apps/android/test/upload.test.mjs": [
+  "P006 the guide appends one offline upload with reversible controls",
+  "P006 the ring exposes localized progress without starting a transfer"
  ]
 }

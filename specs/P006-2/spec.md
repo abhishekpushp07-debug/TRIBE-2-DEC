@@ -382,3 +382,22 @@ episode. Keep the saved time and speed intact on all these paths.
 - MiniSwipeTest.requiresHorizontalIntentAndFortyPercentOnRelease
 - MiniSwipeTest.verticalOrInvalidMovementCannotBecomeADismissal
 - P006 mini player reserves taps and handles only one uninterrupted swipe
+
+### 2M · Upload progress
+
+R46. A fresh Design guide ends with an offline upload example at 2 of
+8 MB. Pause retains the confirmed bytes and hides Next part. Resume
+keeps the same count. Each new part adds 2 MB once. Only completion
+offers Start over, which restores the original example. Ignore stale,
+duplicate or out-of-range confirmations and any while paused.
+
+R47. Render a static ring with a whole percentage and a caption giving
+the status and confirmed amount. Expose a single read-only progress
+range and polite localized description. Show 100% only after the last
+byte. Keep all text and actions readable at 320 dp with 200% type in
+English and Hindi. No timer, storage, file selection or network.
+
+- UploadProgressTest.pauseAndResumeKeepConfirmedBytes
+- UploadProgressTest.onlyTheLastByteCompletesTheUpload
+- P006 the guide appends one offline upload with reversible controls
+- P006 the ring exposes localized progress without starting a transfer

@@ -1,0 +1,31 @@
+$ node scripts/suite.mjs --dir .lint/ring-only --list apps/android/test/known-red.json --no-build --write-names
+✔ P006 the guide opens in the picker and returns without pushing a scene (14.270897ms)
+✔ P006 the guide displays live token values and resets its own timeline (1.299911ms)
+✔ P006 both scripts describe the guide and keep matching format arguments (18.468344ms)
+✔ P006 the Home preview advances independently and retries locally (0.46103ms)
+✔ P006 the glass panel replaces content across all five shell states (3.103163ms)
+✔ P006 state preview copy includes the current step in both languages (34.635037ms)
+✔ P006 the guide appends one offline upload with reversible controls (8.521854ms)
+✔ P006 the ring exposes localized progress without starting a transfer (9.988699ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 631.997084
+{"suite_ok":true,"tests":8,"pass":8,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}
+
+$ ./gradlew --offline --console=plain --max-workers=2 -PtribeCompare=true :app:testDebugUnitTest --tests dev.tribe.app.glass.UploadProgressTest :app:assembleDebug
+> Task :app:testDebugUnitTest
+> Task :app:assembleDebug
+BUILD SUCCESSFUL in 5s
+<testsuite name="dev.tribe.app.glass.UploadProgressTest" tests="2" skipped="0" failures="0" errors="0">
+  <testcase name="onlyTheLastByteCompletesTheUpload" classname="dev.tribe.app.glass.UploadProgressTest" time="0.003"/>
+  <testcase name="pauseAndResumeKeepConfirmedBytes" classname="dev.tribe.app.glass.UploadProgressTest" time="0.025"/>
+package: name='dev.tribe.local.compare' versionCode='1' versionName='0.1.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+uses-permission: name='dev.tribe.local.compare.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+launchable-activity: name='dev.tribe.app.glass.CompareActivity'  label='' icon=''
+ec086dc67ecd0332724d1b1193fbbca9166cff6be3a895271b5797aa900e4763  apps/android/app/build/outputs/apk/debug/app-debug.apk
+10447277 apps/android/app/build/outputs/apk/debug/app-debug.apk
