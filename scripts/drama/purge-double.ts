@@ -21,7 +21,8 @@ function atBunny(req: IncomingMessage, url: URL, env: Settings): Purge | null {
 }
 function atCloudFront(req: IncomingMessage, body: string, env: Settings): Purge | null {
   const target = `/2020-05-31/distribution/${env.EDGE_PURGE_TARGET ?? ""}/invalidation`;
-  if (req.url !== target || !signedByAws(req, body, env)) return null;
+  const ours = signedByAws(req, body, { env, service: "cloudfront" });
+  if (req.url !== target || !ours) return null;
   const folders = [...body.matchAll(/<Path>([^<]+)<\/Path>/gu)].map((m) => m[1] ?? "");
   return { folders, reference: /<CallerReference>([^<]+)</u.exec(body)?.[1] ?? "" };
 }
@@ -51,17 +52,29 @@ export function purger(forget: (folders: readonly string[]) => void): {
     },
   };
 }
-function signedByAws(req: IncomingMessage, body: string, env: Settings): boolean {
+interface Service {
+  env: Settings;
+  service: string;
+}
+/** Signature Version 4 with the worker's key; a service that has one address for all calls signs its target too. */
+export function signedByAws(
+  req: IncomingMessage,
+  body: string,
+  { env, service }: Service,
+): boolean {
   const time = String(req.headers["x-amz-date"]);
-  const scope = `${time.slice(0, 8)}/us-east-1/cloudfront/aws4_request`;
+  const scope = `${time.slice(0, 8)}/us-east-1/${service}/aws4_request`;
   const hash = (text: string) => createHash("sha256").update(text).digest("hex");
   const mac = (key: string | Buffer, text: string) =>
     createHmac("sha256", key).update(text).digest();
-  const canonical = `POST\n${req.url ?? ""}\n\ncontent-type:${String(req.headers["content-type"])}\nhost:${String(req.headers.host)}\nx-amz-date:${time}\n\ncontent-type;host;x-amz-date\n${hash(body)}`;
+  const target = service === "cloudfront" ? "" : ";x-amz-target";
+  const names = `content-type;host;x-amz-date${target}`;
+  const signed = names.split(";").map((name) => `${name}:${String(req.headers[name])}\n`);
+  const canonical = `POST\n${req.url ?? ""}\n\n${signed.join("")}\n${names}\n${hash(body)}`;
   let key: string | Buffer = `AWS4${env.EDGE_PURGE_SECRET ?? ""}`;
   for (const step of scope.split("/")) key = mac(key, step);
   const want = mac(key, `AWS4-HMAC-SHA256\n${time}\n${scope}\n${hash(canonical)}`).toString("hex");
   return String(req.headers.authorization).endsWith(
-    `Credential=${env.EDGE_PURGE_KEY_ID ?? ""}/${scope}, SignedHeaders=content-type;host;x-amz-date, Signature=${want}`,
+    `Credential=${env.EDGE_PURGE_KEY_ID ?? ""}/${scope}, SignedHeaders=${names}, Signature=${want}`,
   );
 }

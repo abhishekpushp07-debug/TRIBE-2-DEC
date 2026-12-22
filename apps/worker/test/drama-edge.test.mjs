@@ -1,6 +1,8 @@
 // VD-307: the two suppliers' purge calls: their settings, and the signature of one of them.
 import assert from "node:assert/strict";
+import { createHash, createHmac } from "node:crypto";
 import { test } from "node:test";
+import { SignatureV4 } from "@smithy/signature-v4";
 import { creator, edgeHandlers, openPurge, signV4 } from "../../../db/test/purge-lab.ts";
 import { edgeEnv } from "../../../db/test/edge-lab.ts";
 import { worker } from "../../../db/test/drama-lab.ts";
@@ -47,4 +49,37 @@ test("the AWS signature matches the worked example in the AWS documentation", ()
     headers.authorization,
     /Signature=5d672d79c15b13162d9279b0855cfba6789a8edb4c82c400e06b5924a6f2b5d7$/u,
   );
+});
+
+/** The hash that the library of AWS asks for. */
+class Sha256 {
+  /** @param {any} [key] */
+  constructor(key) {
+    this.hash = key === undefined ? createHash("sha256") : createHmac("sha256", key);
+  }
+  /** @param {any} part */
+  update(part) {
+    this.hash.update(part);
+  }
+  digest() {
+    return Promise.resolve(new Uint8Array(this.hash.digest()));
+  }
+}
+test("VD-319.10 a call that names its target carries the signature that the library of AWS makes for it", async () => {
+  const at = new Date("2026-12-22T10:11:12Z");
+  const [id, secret] = ["an-id-of-the-tests", "a-secret-of-the-tests"];
+  const [region, service, hostname] = ["us-east-1", "logs", "logs.us-east-1.amazonaws.com"];
+  const [type, target] = ["application/x-amz-json-1.1", "Logs_20140328.FilterLogEvents"];
+  const body = JSON.stringify({ logGroupName: "a-group", filterPattern: "pass" });
+  const call = { method: "POST", url: `https://${hostname}/`, type, body, target };
+  const ours = signV4(call, { id, secret, region, service }, at);
+  const credentials = { accessKeyId: id, secretAccessKey: secret };
+  const options = { credentials, region, service, sha256: Sha256, applyChecksum: false };
+  const headers = { "content-type": type, host: hostname, "x-amz-target": target };
+  const theirs = await new SignatureV4(options).sign(
+    { method: "POST", protocol: "https:", hostname, path: "/", headers, body },
+    { signingDate: at },
+  );
+  assert.equal(ours.authorization, theirs.headers.authorization);
+  assert.equal(ours["x-amz-target"], target);
 });

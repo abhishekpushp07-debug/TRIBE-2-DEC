@@ -54,6 +54,7 @@ internal fun Answer.Problem.text(): Int = when (code) {
     ProblemCode.DECLARATION_FINAL -> R.string.problem_declaration_final
     ProblemCode.EPISODES_STAY_FREE -> R.string.problem_episodes_stay_free
     ProblemCode.EPISODE_LOCKED -> R.string.problem_episode_locked
+    ProblemCode.PHONE_LIMIT -> R.string.problem_phone_limit
     ProblemCode.RULES_NOT_ACCEPTED -> R.string.problem_rules_not_accepted
     ProblemCode.REQUEST_OPEN -> R.string.problem_request_open
     ProblemCode.CHANNEL_PAUSED -> R.string.problem_channel_paused

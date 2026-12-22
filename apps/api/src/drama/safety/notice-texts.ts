@@ -21,6 +21,10 @@ const RULES: Readonly<Record<string, Both<string>>> = {
   court_order: both("an order by a court or the government", "अदालत या सरकार का आदेश"),
   channel_end: both("three strikes within 90 days", "90 दिनों में तीन स्ट्राइक"),
   safety_review: both("our safety check", "हमारी सुरक्षा जाँच"),
+  shared_pass: both(
+    "one video playing at very many places",
+    "एक ही वीडियो का बहुत सारी जगहों पर चलना",
+  ),
 };
 const OTHER = both("our community rules", "हमारे समुदाय के नियम");
 const THINGS: Readonly<Record<string, Both<string>>> = {
@@ -43,8 +47,11 @@ export type Kind =
   | "labelled"
   | "label_removed"
   | "rated"
+  | "pass_closed"
+  | "pass_waits"
+  | "pass_back"
   | "rules_reminder";
-/** {it} the thing, {rule} the rule, {day} the last day of a pause, {new} the new rating. */
+/** {it} the thing, {rule} the rule, {day} the last day of a pause, {new} the new rating, or the places a video played at. */
 const TEXTS: Record<Kind, Both<Said>> = {
   held: {
     en: {
@@ -148,6 +155,36 @@ const TEXTS: Record<Kind, Both<Said>> = {
     hi: {
       title: "नई आयु रेटिंग",
       body: "हमने {it} की आयु रेटिंग {new} कर दी है। आप इससे ऊँची रेटिंग चुन सकते हैं, इससे नीची नहीं।",
+    },
+  },
+  pass_closed: {
+    en: {
+      title: "A video played at too many places",
+      body: "One video of your account was playing at {new} places, so we stopped it there. You can play on at once. If this was not you, sign out the phones that you do not know.",
+    },
+    hi: {
+      title: "एक वीडियो बहुत सारी जगहों पर चला",
+      body: "आपके खाते का एक वीडियो {new} जगहों पर चल रहा था, इसलिए हमने उसे वहाँ रोक दिया। आप तुरंत आगे देख सकते हैं। अगर यह आप नहीं थे, तो जिन फ़ोन को आप नहीं पहचानते उन्हें साइन आउट करें।",
+    },
+  },
+  pass_waits: {
+    en: {
+      title: "Locked episodes wait for a check",
+      body: "Within 7 days videos of your account played at too many places again and again, the last one at {new}. A person looks at this within 24 hours. Until then locked episodes do not play. Free episodes play as always. We tell you here how it ends.",
+    },
+    hi: {
+      title: "लॉक एपिसोड जाँच के लिए रुके हैं",
+      body: "7 दिनों के अंदर आपके खाते के वीडियो बार-बार बहुत सारी जगहों पर चले, आख़िरी वीडियो {new} जगहों पर। हमारी टीम 24 घंटे के अंदर इसे देखेगी। तब तक लॉक एपिसोड नहीं चलेंगे। मुफ़्त एपिसोड पहले की तरह चलते रहेंगे। नतीजा आपको यहीं बताया जाएगा।",
+    },
+  },
+  pass_back: {
+    en: {
+      title: "Locked episodes play again",
+      body: "A person has looked at your account. You can play your locked episodes again.",
+    },
+    hi: {
+      title: "लॉक एपिसोड फिर चलेंगे",
+      body: "हमारी टीम ने आपका खाता देख लिया है। आप अपने लॉक एपिसोड फिर देख सकते हैं।",
     },
   },
   rules_reminder: {

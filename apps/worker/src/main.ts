@@ -9,6 +9,8 @@ import { openStore } from "@tribe/store";
 import { type Handler, Outbox, codeOf } from "./outbox";
 import { a02Handlers } from "./a02";
 import { dramaHandlers } from "./drama-events";
+import { openLines } from "./edge/lines";
+import { sharedPasses } from "./edge/shared";
 import { releaseDue } from "./release";
 import { buildFeed } from "./feed/build";
 import { refreshInputs } from "./feed/inputs";
@@ -146,6 +148,7 @@ async function outboxLoop() {
     return false;
   });
   watchLoops(every, { pool, worker: workerId, log, clock, edge });  // VD-307, VD-502, VD-503
+  sharedPasses(every, { pool, worker: workerId, log, clock, lines: openLines(cfg) });  // VD-319: a pass at fifty addresses
   const stopSocial = startSocial((fn) => outbox.tx("social", fn), log);  // counts, alerts and pushes (plan 07, phase 5)
   const stopSearch = startSearch(desk, log);  // search rows, their numbers and words (VD-413 to VD-419)
   // Without a store nothing of a person or a removed file is erased and no line leaves for the list outside: both wait.

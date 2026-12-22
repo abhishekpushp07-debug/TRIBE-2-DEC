@@ -1,10 +1,29 @@
 id,file,test,open
+VD-319.01,apps/worker/test/shared-pass.test.mjs,"a pass at 50 addresses is refused at all 50 within 5 minutes though every line is 60 s late, and its owner reads why",
+VD-319.01,apps/worker/test/shared-rules.test.mjs,"49 addresses are no fifty, and one phone that changes the second half of its address is one",
+VD-319.01,apps/worker/test/shared-rules.test.mjs,two workers that find the same pass at once close it once,
 VD-319.02,apps/api/test/phone-places.test.mjs,"A and B play, C reads 409 with the number 2 and both names and gets no pass; the free episodes play on all three",
 VD-319.02,apps/api/test/phone-places.test.mjs,"two calls at the same moment for the last place: one wins, twenty times; of ten phones at once two win",
 VD-319.02,apps/api/test/phone-places.test.mjs,"the free episodes of a UA16 drama play on the third phone too, and its answer names the two phones",
 VD-319.03,apps/api/test/phone-places.test.mjs,"C taps play here instead of A: C plays within 2 s, A is refused at both edges within 60 s and reads why, B sees nothing",
-VD-319.03,,,"the card on a phone: the player shows PHONE_LIMIT with its two names and a tap that asks again with instead (P7a)"
+VD-319.03,,,the card on a phone: the player shows PHONE_LIMIT with its two names and a tap that asks again with instead (P7a)
 VD-319.04,apps/api/test/phone-places.test.mjs,"the app on A is killed at second 30: at 2 minutes C gets a pass, a paused phone keeps its place 10 minutes, one that left gives it at once",
 VD-319.04,apps/api/test/phone-places.test.mjs,"200 accounts with three phones that play, pause, leave and die at random: two minutes after the last sign no account is locked out",
 VD-319.04,apps/api/test/phone-places.test.mjs,"a phone that was silent keeps its place as long as nobody took it, and a phone that was signed out holds none",
 VD-319.04,,,"the phone hands place back with every watch record while a locked episode is open: playing, paused or left (P4b, P7a)"
+VD-319.05,apps/worker/test/shared-honest.test.mjs,"1,000 sessions with 5 changes of address each are never closed and never told off; the one sold pass among them is",
+VD-319.10,apps/worker/test/shared-pass.test.mjs,"a pass at 50 addresses is refused at all 50 within 5 minutes though every line is 60 s late, and its owner reads why",
+VD-319.10,apps/worker/test/shared-honest.test.mjs,"the same home has another hash the next day, and after 24 hours the edge's log is empty",
+VD-319.10,apps/worker/test/edge-lines.test.mjs,"25,000 lines of a minute come in pages, each line once, and none from before or after",
+VD-319.10,apps/worker/test/edge-lines.test.mjs,the worker itself looks at its start: a pass that played at 50 addresses is on the edge's block list a moment later,
+VD-319.10,benchmarks/drama/pass-sharing.csv,edge lines read,
+VD-319.10,benchmarks/drama/pass-sharing.csv,price of a million lines,
+VD-319.10,,,"the function at the supplier writes the line: apps/edge/line.ts goes into check.ts, which stands on another branch (M14b, M14c); here the double calls it"
+VD-319.11,apps/worker/test/shared-honest.test.mjs,"after that evening no table, no log and no backup holds an address, and only the edge's own log a hash of one",
+VD-319.11,apps/worker/test/shared-honest.test.mjs,"the same home has another hash the next day, and after 24 hours the edge's log is empty",
+VD-319.11,apps/worker/test/shared-rules.test.mjs,"an address is forgotten after four hours at most, and sooner when very many passes play",
+VD-319.11,,,"the real log: told to keep one day, the supplier deletes a line up to 72 hours after that, so a hash can lie there longer; the double deletes at once (owner's account, VD-319.13)"
+VD-319.12,apps/worker/test/shared-pass.test.mjs,"the first two closings in 7 days give a new pass at once, the third waits for staff, and free episodes play all the time",
+VD-319.12,apps/worker/test/shared-pass.test.mjs,a reviewer reads the numbers within 24 hours; when nothing is wrong the viewer plays again and the count begins anew,
+VD-319.12,apps/worker/test/shared-rules.test.mjs,a third closing goes to a person only when all three lie within 7 days,
+VD-319.12,apps/worker/test/shared-rules.test.mjs,"an account that a person removed stays closed, and plays again when its appeal is won",

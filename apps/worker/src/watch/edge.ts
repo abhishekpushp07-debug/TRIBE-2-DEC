@@ -27,6 +27,8 @@ interface Call {
   url: string;
   type: string;
   body: string;
+  /** What a service with one address for everything is asked to do. */
+  target?: string;
 }
 interface Login {
   id: string;
@@ -38,18 +40,22 @@ const sha256 = (text: string) => createHash("sha256").update(text).digest("hex")
 const hmac = (key: string | Buffer, text: string) =>
   createHmac("sha256", key).update(text).digest();
 
-/** AWS Signature Version 4 over the host, the content type and the date. */
+/** AWS Signature Version 4 over the host, the content type, the date and the target. */
 export function signV4(call: Call, login: Login, at: Date): Record<string, string> {
   const url = new URL(call.url);
   const time = at.toISOString().replace(/[-:]|\.\d{3}/gu, "");
   const day = time.slice(0, 8);
   const scope = `${day}/${login.region}/${login.service}/aws4_request`;
-  const names = "content-type;host;x-amz-date";
+  const target: Record<string, string> =
+    call.target === undefined ? {} : { "x-amz-target": call.target };
+  const signed = { "content-type": call.type, host: url.host, "x-amz-date": time, ...target };
+  const names = Object.keys(signed).join(";");
   const lines = [
     call.method,
     url.pathname,
     url.searchParams.toString(),
-    `content-type:${call.type}\nhost:${url.host}\nx-amz-date:${time}\n`,
+    ...Object.entries(signed).map(([name, value]) => `${name}:${value}`),
+    "",
     names,
     sha256(call.body),
   ];
@@ -58,7 +64,7 @@ export function signV4(call: Call, login: Login, at: Date): Record<string, strin
   for (const part of [login.region, login.service, "aws4_request"]) key = hmac(key, part);
   const signature = hmac(key, text).toString("hex");
   const authorization = `AWS4-HMAC-SHA256 Credential=${login.id}/${scope}, SignedHeaders=${names}, Signature=${signature}`;
-  return { "content-type": call.type, "x-amz-date": time, authorization };
+  return { "content-type": call.type, "x-amz-date": time, ...target, authorization };
 }
 
 async function send(url: string, init: RequestInit): Promise<string> {
@@ -109,7 +115,7 @@ function bunny(cfg: PurgeConfig): Purge {
   };
 }
 
-function need(cfg: PurgeConfig, names: readonly (keyof PurgeConfig)[]): void {
+export function needEdge(cfg: PurgeConfig, names: readonly (keyof PurgeConfig)[]): void {
   for (const name of names) if (!cfg[name]) throw new Error(`Invalid ${name}`);
 }
 
@@ -119,10 +125,15 @@ export function openPurge(cfg: PurgeConfig): Purge | null {
     case "":
       return null;
     case "cloudfront":
-      need(cfg, ["EDGE_BASE_URL", "EDGE_PURGE_TARGET", "EDGE_PURGE_KEY_ID", "EDGE_PURGE_SECRET"]);
+      needEdge(cfg, [
+        "EDGE_BASE_URL",
+        "EDGE_PURGE_TARGET",
+        "EDGE_PURGE_KEY_ID",
+        "EDGE_PURGE_SECRET",
+      ]);
       return cloudFront(cfg);
     case "bunny":
-      need(cfg, ["EDGE_BASE_URL", "EDGE_PURGE_SECRET"]);
+      needEdge(cfg, ["EDGE_BASE_URL", "EDGE_PURGE_SECRET"]);
       return bunny(cfg);
     default:
       throw new Error("Invalid EDGE_SUPPLIER");

@@ -5,6 +5,7 @@ import { createHmac, createPublicKey, type KeyObject, timingSafeEqual, verify } 
 import { readFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { extname, join, normalize } from "node:path";
+import { type Guard, OPEN } from "./limits-double.ts";
 import { purged, purger, type Settings } from "./purge-double.ts";
 
 interface Stats {
@@ -19,6 +20,10 @@ export interface Edge {
   /** From now on a purge is taken but not finished, as at CloudFront; what comes back finishes them all. */
   hold: () => () => void;
   close: () => Promise<void>;
+}
+export interface Options {
+  /** What else stands before the files (VD-319). */
+  guard?: Guard;
 }
 /** What a good signature opens: the path of the file, and the number of the pass when the signed part names one. */
 interface Signed {
@@ -193,7 +198,11 @@ async function listen(server: Server, base: string): Promise<Edge["close"]> {
 }
 
 /** `env` is the same set of EDGE_* values the API and the worker get; the edge listens at EDGE_BASE_URL. */
-export async function startEdge(env: Settings, folder: string): Promise<Edge> {
+export async function startEdge(
+  env: Settings,
+  folder: string,
+  { guard = OPEN }: Options = {},
+): Promise<Edge> {
   const stats: Stats = { hits: 0, reads: 0, refused: 0, purges: 0 };
   const cache = cacheOf(folder, stats);
   const check = checker(env);
@@ -220,6 +229,7 @@ export async function startEdge(env: Settings, folder: string): Promise<Edge> {
     const { path } = signed;
     const file = await cache.load(path);
     if (!file) return res.writeHead(404).end();
+    guard.gave(req, path);
     const type = TYPES[extname(path)] ?? "application/octet-stream";
     return res.writeHead(200, { "content-type": type }).end(file);
   };
