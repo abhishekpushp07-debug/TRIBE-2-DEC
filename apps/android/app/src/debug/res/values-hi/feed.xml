@@ -1,0 +1,7 @@
+<resources>
+    <string name="feed_for_you">आपके लिए</string>
+    <string name="feed_latest">नया</string>
+    <string name="feed_episode">एपिसोड</string>
+    <string name="feed_like">एपिसोड पसंद करें, %1$d पसंद</string>
+    <string name="feed_count">%1$d</string>
+</resources>

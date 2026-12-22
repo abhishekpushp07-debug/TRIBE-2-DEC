@@ -1,6 +1,6 @@
 # Tribe · Galaxy Glass
 
-Music lesson aur Orbit Club ke 10 design Hindi aur English mein dekh sakte hain.
+Class, Club, Feed, Player aur keemat ke demo ko 10 design mein dekh sakte hain.
 Class mein paanch mein se do paath poore hain. Yeh sample data hai.
 Tribe Demo aur Home alag install hote hain. Demo bina internet ke chalega.
 
@@ -9,11 +9,22 @@ Tribe Demo aur Home alag install hote hain. Demo bina internet ke chalega.
 3. Tribe Demo kholein. Agar install permission di thi to use wapas hata dein.
 
 Upar design ka naam dabakar Hindi, English ya koi doosra design chunein.
-Next lesson ya Agla paath se exercise khulti hai. Progress sirf demo mein
-rahegi. Demo band karne ke baad aap do poore paathon se phir shuru karenge.
-Design menu mein Open club ya क्लब खोलें se Orbit Club khulega.
-₹99 sirf sample hai. Join karne par koi charge nahi lagega. Leave demo club
-se membership hata sakte hain. Back se class khulegi.
+**Choose a screen** ya **स्क्रीन चुनें** se paanchon screen khulti hain.
+Back se pichhli screen par laut sakte hain.
+
+- **Music lesson** mein Agla paath dabakar abhyaas karein. Paath poora karke
+  Undo se pichhla kadam wapas le sakte hain.
+- **Orbit Club** mein ₹99 mahine ki sample keemat hai. Join karke demo club
+  chhod sakte hain. Koi charge nahi lagega.
+- **Feed** mein Latest dabakar kram badlein. Dil dabakar episode ko like
+  karein. Dobara dabane par like hat jayega. Card se uski screen khulegi.
+- **Episode player** mein line par ungli khiskakar 42 second ke episode ka
+  samay badlein. Speed se gati chunein. Yeh tasveer hai, video nahi chalta.
+- **Price preview** mein ₹19 sirf demo hai. Teer ko daayin taraf poora
+  khiskayein ya rakam ka button dabayein. Abhi nahin se laut sakte hain.
+  Koi paisa nahi katega aur koi episode unlock nahi hoga.
+
+Demo band karne par badlaav bhool jaata hai.
 Yeh local debug build hai. Koi public release upload nahi hua hai.
 
 [80 screenshots aur menu ki jaankari](reports/P006-2.md)

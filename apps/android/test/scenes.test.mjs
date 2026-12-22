@@ -1,0 +1,42 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { source, folder } from "./glass-source.ts";
+
+const host = await source(folder + "CompareActivity.kt");
+test("P006 the demo routes to all five scenes and keeps feed state when returning", async () => {
+  const history = await source(folder + "SceneHistory.kt");
+  for (const scene of ["CLASS", "CLUB", "FEED", "PLAYER", "PAYWALL"]) {
+    assert.ok(host.includes("Scene." + scene + " ->"), scene);
+    assert.ok(history.includes(scene), scene);
+  }
+  assert.ok(host.includes("remember { mutableStateOf(FeedState()) }"));
+  assert.ok(host.includes("Scene.entries.forEach"));
+  assert.ok(host.includes("history.open("));
+  assert.ok(host.includes("history.back()"));
+  assert.ok(host.includes("history.canGoBack && !showing"));
+  assert.ok(host.includes("onDismissRequest = dismiss"));
+  assert.doesNotMatch(
+    host + history,
+    /rememberSaveable|PhoneStore|android\.net|getPreferences|intent\.|java\.io/u,
+  );
+});
+test("P006 scene picker offers localized scene labels and a reachable close action", async () => {
+  const button = await source(folder + "DesignButton.kt");
+  assert.ok(button.includes("48.dp"));
+  assert.ok(button.includes("Role.Button"));
+  assert.ok(button.includes("contentDescription"));
+  const picker = host.slice(host.indexOf("internal fun DesignPicker("));
+  assert.ok(picker.includes("R.string.comparison_close"));
+  assert.ok(picker.indexOf("R.string.comparison_close") < picker.indexOf(".verticalScroll("));
+  for (const name of ["class", "club", "feed", "player", "paywall", "choose", "designs"]) {
+    const re = new RegExp('<string name="scenes_' + name + '">([^<]+)</string>', "u");
+    for (const lang of ["values", "values-hi"]) {
+      const text = await source("res/" + lang + "/scenes.xml");
+      assert.match(
+        text.match(re)?.[1] ?? "",
+        lang === "values" ? /[a-z]/iu : /\p{Script=Devanagari}/u,
+        name,
+      );
+    }
+  }
+});

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -65,8 +66,11 @@ internal fun Comparison() {
     }
     var direction by remember { mutableStateOf(Direction.ASTRA) }
     var showing by remember { mutableStateOf(false) }
-    var club by remember { mutableStateOf(false) }
-    BackHandler(enabled = club && !showing) { club = false }
+    var history by remember { mutableStateOf(SceneHistory()) }
+    var feed by remember { mutableStateOf(FeedState()) }
+    val choose = { showing = true }
+    val back = { history = history.back() }
+    BackHandler(enabled = history.canGoBack && !showing, onBack = back)
     val localized = remember(context, system, language) {
         val config = Configuration(system)
         config.setLocale(Locale.forLanguageTag(language))
@@ -76,16 +80,26 @@ internal fun Comparison() {
         LocalContext provides localized,
         LocalConfiguration provides localized.resources.configuration,
     ) {
-        if (club) {
-            ClubScene(direction) { showing = true }
-        } else {
-            ClassScene(direction) { showing = true }
+        when (history.current) {
+            Scene.CLASS -> ClassScene(direction) { choose() }
+            Scene.CLUB -> ClubScene(direction) { choose() }
+            Scene.PLAYER -> PlayerScene(direction, choose)
+            Scene.PAYWALL -> PaywallScene(direction, back, choose)
+            Scene.FEED -> FeedScene(
+                direction = direction,
+                state = feed,
+                update = { feed = it },
+                openLesson = { history = history.open(Scene.CLASS) },
+                openEpisode = { history = history.open(Scene.PLAYER) },
+                openClub = { history = history.open(Scene.CLUB) },
+                changeDirection = choose,
+            )
         }
         if (showing) {
             DesignPicker(
                 selected = direction,
-                club = club,
-                switchScene = { club = !club },
+                currentScene = history.current,
+                switchScene = { history = history.open(it) },
                 select = { direction = it },
                 toggle = { language = if (language == "hi") "en" else "hi" },
                 dismiss = { showing = false },
@@ -97,64 +111,104 @@ internal fun Comparison() {
 @Composable
 internal fun DesignPicker(
     selected: Direction,
-    club: Boolean,
-    switchScene: () -> Unit,
+    currentScene: Scene,
+    switchScene: (Scene) -> Unit,
     select: (Direction) -> Unit,
     toggle: () -> Unit,
     dismiss: () -> Unit,
 ) {
     Dialog(onDismissRequest = dismiss) {
         val card = RoundedCornerShape(24.dp)
+        var screens by remember { mutableStateOf(false) }
         Column(
-            Modifier.fillMaxWidth().clip(card).background(Glass.Deep)
-                .border(1.dp, selected.rim, card).verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            Modifier.widthIn(max = 440.dp).fillMaxWidth().clip(card).background(Glass.Deep)
+                .border(1.dp, selected.rim, card).padding(12.dp),
         ) {
-            BasicText(
-                stringResource(R.string.comparison_title),
-                Modifier.semantics { heading() },
-                style = Glass.Body.copy(fontWeight = FontWeight.SemiBold),
-            )
-            MenuButton(stringResource(if (club) R.string.club_lesson else R.string.club_open), selected) {
-                switchScene()
-                dismiss()
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BasicText(
+                    stringResource(if (screens) R.string.scenes_choose else R.string.comparison_title),
+                    Modifier.weight(1f).padding(start = 8.dp).semantics { heading() },
+                    style = Glass.Body.copy(fontWeight = FontWeight.SemiBold),
+                )
+                MenuButton(stringResource(R.string.comparison_close), selected, dismiss, Modifier.weight(0.72f))
             }
-            MenuButton(stringResource(R.string.comparison_locale), selected) {
-                toggle()
-                dismiss()
-            }
-            Column(Modifier.selectableGroup()) {
-                Direction.entries.forEach { option ->
-                    val current = option == selected
-                    Row(
-                        Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(if (current) selected.fill else Glass.Deep)
-                            .selectable(selected = current, role = Role.RadioButton) {
-                                select(option)
-                                dismiss()
-                            }.padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Box(
-                            Modifier.size(22.dp).clip(CircleShape).galaxy(option)
-                                .border(if (current) 3.dp else 1.dp, if (current) selected.action else Glass.Muted, CircleShape),
-                        )
-                        BasicText(option.label, style = Glass.Body)
+            if (screens) {
+                ScreenList(currentScene, selected, { screens = false }) {
+                    switchScene(it)
+                    dismiss()
+                }
+            } else {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    MenuButton(stringResource(R.string.scenes_choose), selected, { screens = true })
+                    MenuButton(stringResource(R.string.comparison_locale), selected, {
+                        toggle()
+                        dismiss()
+                    })
+                    DesignList(selected) {
+                        select(it)
+                        dismiss()
                     }
                 }
             }
-            MenuButton(stringResource(R.string.comparison_close), selected, dismiss)
         }
     }
 }
 
 @Composable
-private fun MenuButton(text: String, selected: Direction, action: () -> Unit) {
+private fun ScreenList(current: Scene, selected: Direction, designs: () -> Unit, open: (Scene) -> Unit) {
+    Column(Modifier.verticalScroll(rememberScrollState())) {
+        MenuButton(stringResource(R.string.scenes_designs), selected, designs)
+        Column(Modifier.selectableGroup()) {
+            Scene.entries.forEach { scene ->
+                val label = when (scene) {
+                    Scene.CLASS -> R.string.scenes_class
+                    Scene.CLUB -> R.string.scenes_club
+                    Scene.FEED -> R.string.scenes_feed
+                    Scene.PLAYER -> R.string.scenes_player
+                    Scene.PAYWALL -> R.string.scenes_paywall
+                }
+                BasicText(
+                    stringResource(label),
+                    Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp)
+                        .background(if (scene == current) selected.fill else Glass.Deep, RoundedCornerShape(16.dp))
+                        .selectable(selected = scene == current, role = Role.RadioButton) { open(scene) }
+                        .padding(12.dp),
+                    style = Glass.Body,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DesignList(selected: Direction, select: (Direction) -> Unit) {
+    Column(Modifier.selectableGroup()) {
+        Direction.entries.forEach { option ->
+            val current = option == selected
+            Row(
+                Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(if (current) selected.fill else Glass.Deep)
+                    .selectable(selected = current, role = Role.RadioButton) {
+                        select(option)
+                    }.padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(
+                    Modifier.size(22.dp).clip(CircleShape).galaxy(option)
+                        .border(if (current) 3.dp else 1.dp, if (current) selected.action else Glass.Muted, CircleShape),
+                )
+                BasicText(option.label, style = Glass.Body)
+            }
+        }
+    }
+}
+
+@Composable
+private fun MenuButton(text: String, selected: Direction, action: () -> Unit, modifier: Modifier = Modifier.fillMaxWidth()) {
     Box(
-        Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).clip(CircleShape)
+        modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).clip(CircleShape)
             .clickable(role = Role.Button, onClick = action).padding(8.dp),
         contentAlignment = Alignment.Center,
     ) {

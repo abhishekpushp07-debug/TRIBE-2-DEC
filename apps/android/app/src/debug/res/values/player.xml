@@ -1,0 +1,9 @@
+<resources>
+    <string name="player_title">After the rain</string>
+    <string name="player_paused">Episode 1 · Paused preview</string>
+    <string name="player_speed">Speed · %1$s</string>
+    <string name="player_choose">Playback speed</string>
+    <string name="player_scrub">Scrub</string>
+    <string name="player_elapsed">00:%1$02d / 00:%2$02d</string>
+    <string name="player_position">%1$d of %2$d seconds</string>
+</resources>

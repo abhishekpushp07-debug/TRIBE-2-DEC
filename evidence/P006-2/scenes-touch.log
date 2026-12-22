@@ -1,0 +1,131 @@
+Matched 36 source inputs to CHECKOUT
+allScenes passed
+see: 2 of 5 lessons complete
+see: Next lesson
+tap: Next lesson 248.0×60.0 dp
+see: Count to four. Clap on the first and third beats.
+see: Mark complete
+tap: Mark complete 248.0×55.0 dp
+see: 3 of 5 lessons complete
+see: Undo last lesson
+tap: Undo last lesson 248.0×48.0 dp
+see: 2 of 5 lessons complete
+see: Switch design, now Astra Tribe
+tap: Switch design, now Astra Tribe 155.0×48.0 dp
+see: Choose a design
+see: Close
+tap: Close 124.0×48.0 dp
+see: Switch design, now Astra Tribe
+tap: Switch design, now Astra Tribe 155.0×48.0 dp
+see: Choose a design
+see: Choose a screen
+tap: Choose a screen 296.0×48.0 dp
+see: Orbit Club
+tap: Orbit Club 296.0×48.0 dp
+see: ₹99 per month
+see: Join
+tap: Join 252.0×52.0 dp
+see: Joining…
+see: Joined
+see: Switch design, now Astra Tribe
+tap: Switch design, now Astra Tribe 155.0×48.0 dp
+see: Tidal Nebula
+tap: Tidal Nebula 296.0×48.0 dp
+see: Joined
+see: Switch design, now Tidal Nebula
+tap: Switch design, now Tidal Nebula 166.0×48.0 dp
+see: हिन्दी
+tap: हिन्दी 296.0×48.0 dp
+see: जुड़ गए
+see: ₹99 प्रति माह
+see: डेमो क्लब छोड़ें
+tap: डेमो क्लब छोड़ें 252.0×52.0 dp
+see: जुड़ें
+activity back dispatcher
+see: संगीत की क्लास
+see: डिज़ाइन बदलें, अभी Tidal Nebula
+compactClubExercise complete
+see: Switch design, now Astra Tribe
+tap: Switch design, now Astra Tribe 155.0×48.0 dp
+see: Choose a design
+see: Choose a screen
+tap: Choose a screen 296.0×48.0 dp
+see: Price preview
+tap: Price preview 296.0×48.0 dp
+see: One-time ₹19
+see: Demo only. No charge.
+see: Confirm demo · ₹19
+drag: Offset(320.0, 860.0) → Offset(562.0, 860.0) release
+see: Confirm demo · ₹19
+drag: Offset(88.0, 860.0) → Offset(320.0, 860.0) release
+see: Confirm demo · ₹19
+drag: Offset(88.0, 860.0) → Offset(562.0, 860.0) cancel
+cancel returned false
+see: Confirm demo · ₹19
+drag: Offset(88.0, 860.0) → Offset(562.0, 860.0) release
+see: Demo confirmed. No payment was taken.
+see: Try again
+tap: Try again 288.0×48.0 dp
+see: Confirm demo · ₹19
+tap: Confirm demo · ₹19 288.0×48.0 dp
+see: Demo confirmed. No payment was taken.
+see: Try again
+tap: Try again 288.0×48.0 dp
+see: Not now
+tap: Not now 288.0×48.0 dp
+see: 2 of 5 lessons complete
+compactPricePreview complete
+see: Switch design, now Astra Tribe
+tap: Switch design, now Astra Tribe 155.0×48.0 dp
+see: Choose a design
+see: Choose a screen
+tap: Choose a screen 388.0×48.0 dp
+see: Feed
+tap: Feed 388.0×48.0 dp
+see: For you
+see: Music lesson
+see: After the rain
+see: Like this episode, 128 likes
+see: Like this episode, 128 likes
+tap: Like this episode, 128 likes 77.0×48.0 dp
+see: Like this episode, 129 likes
+see: Latest
+tap: Latest 178.0×48.0 dp
+see: Latest
+see: Music lesson
+see: After the rain
+see: After the rain
+tap: After the rain 364.0×287.5 dp
+see: Scrub
+position: 13 of 42 seconds
+see: Scrub
+position: 21 of 42 seconds
+drag: Offset(412.0, 1240.0) → Offset(742.0, 1240.0) release
+see: Scrub
+position: 42 of 42 seconds
+see: Scrub
+position: 7 of 42 seconds
+see: Speed · 1×
+tap: Speed · 1× 332.0×48.0 dp
+see: Playback speed
+see: 1.5×
+tap: 1.5× 380.0×48.0 dp
+see: Speed · 1.5×
+see: Scrub
+position: 7 of 42 seconds
+activity back dispatcher
+see: Latest
+see: Like this episode, 129 likes
+tap: Like this episode, 129 likes 77.0×48.0 dp
+see: Like this episode, 128 likes
+see: Orbit Club
+tap: Orbit Club 364.0×124.0 dp
+see: ₹99 per month
+activity back dispatcher
+see: Music lesson
+tap: Music lesson 364.0×124.0 dp
+see: Next lesson
+activity back dispatcher
+see: Latest
+largeFeedAndPlayer complete
+touch taps: 32

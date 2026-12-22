@@ -155,3 +155,29 @@ R19. The club supports the ten cached skies, normal and enlarged text,
 at least 48 dp touch targets, static cover art and a vertically scrollable
 layout. Capture both locales at 320 × 640 and 412 × 915 dp. Treat the
 dialog as a separate capture. Real phone interaction checks remain open.
+
+## 2E · PLAYER, FEED and PAYWALL
+
+R20. The paused local episode "After the rain" starts at 13 of 42 seconds.
+Keep the frame edge to edge with no blur, sample or decoder. Scrub by touch,
+keyboard or Android progress semantics. Clamp to whole seconds in 0–42.
+Announce the position. Use a separate dismissible sheet for playback speed.
+Selecting a speed updates the visible setting without starting playback.
+Keep the demo label and pause state visible. Show the same episode in the feed.
+
+R21. The first feed shows a music lesson, the episode and Orbit Club.
+For you starts selected. Latest changes the order. A local like changes
+128 to 129 and back without leaking into another item. Each entry opens
+its scene. Restore the tab and like after returning from a detail screen.
+
+R22. The paywall presents an episode with a solid one-time ₹19 summary and
+a clear no-charge message. Confirm with a full slide on a separate ticked
+rail or an equivalent accessible button. A short drag, interruption or
+cancellation cannot confirm. Not now goes back. Show an explicit local
+result with a way to reset. No billing, unlock or provider calls.
+
+R23. Expose all five scenes through the bilingual design menu. A selection
+keeps the chosen language and design. Dismiss a visible dialog or speed
+sheet before leaving a scene. Route Back to the previous scene without
+growing an unbounded history. Keep demo state in memory only. Preserve the
+initial class and the 48 dp minimum design target for every screen.

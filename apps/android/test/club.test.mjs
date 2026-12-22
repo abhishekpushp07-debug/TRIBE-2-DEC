@@ -1,18 +1,7 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { source, folder } from "./glass-source.ts";
 
-/** @param {string} path */
-async function source(path) {
-  try {
-    return await readFile(new URL("../app/src/debug/" + path, import.meta.url), "utf8");
-  } catch (err) {
-    if (err instanceof Error && "code" in err && err.code === "ENOENT") return "";
-    throw err;
-  }
-}
-
-const folder = "kotlin/dev/tribe/app/glass/";
 const scene = await source(folder + "ClubScene.kt");
 
 test("P006 CLUB keeps the sample price on a solid surface in both locales", async () => {
@@ -65,8 +54,9 @@ test("P006 CLUB state is reversible and confined to the composition", async () =
 test("P006 comparison opens the club, dismisses the menu first and goes back to class", async () => {
   const host = await source(folder + "CompareActivity.kt");
   assert.ok(host.includes("ClubScene(direction)"));
-  assert.ok(host.includes("BackHandler(enabled = club && !showing) { club = false }"));
-  assert.ok(host.includes("R.string.club_lesson"));
-  assert.ok(host.includes("R.string.club_open"));
-  assert.ok(host.includes("club = !club"));
+  assert.ok(host.includes("history.canGoBack && !showing"));
+  assert.ok(host.includes("history.back()"));
+  assert.ok(host.includes("Scene.CLASS -> R.string.scenes_class"));
+  assert.ok(host.includes("Scene.CLUB -> R.string.scenes_club"));
+  assert.ok(host.includes("switchScene = { history = history.open(it) }"));
 });

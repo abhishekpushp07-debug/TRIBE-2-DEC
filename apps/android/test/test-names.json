@@ -29,6 +29,11 @@
   "P006 reconnect uses the active session work and its own pending draft queue",
   "P006 the app invalidates the old account before clearing its drafts"
  ],
+ "apps/android/test/feed.test.mjs": [
+  "P006 FEED exposes selected tabs and a distinct episode like action",
+  "P006 FEED localizes both tabs, episode and spoken like count",
+  "P006 FEED opens the three local scenes with stable item identity"
+ ],
  "apps/android/test/lesson.test.mjs": [
   "P006 CLASS gives the design button a minimum 48 dp hit area",
   "P006 CLASS has the same localized actions and prompts in both scripts",
@@ -36,6 +41,20 @@
  ],
  "apps/android/test/notifications.test.mjs": [
   "P006 notification routing requires a delivery session and an eligibility check"
+ ],
+ "apps/android/test/paywall.test.mjs": [
+  "P006 PAYWALL keeps the single episode and no-charge amount on a solid summary",
+  "P006 PAYWALL limits the rail to one uninterrupted pointer and exposes a plain button",
+  "P006 PAYWALL offers a reversible in-memory demo without access or billing"
+ ],
+ "apps/android/test/player.test.mjs": [
+  "P006 PLAYER lets touch, keyboard and accessibility seek on the same rail",
+  "P006 PLAYER localizes the paused state, speed, timestamp and scrub label",
+  "P006 PLAYER shows the paused full-width episode without sampling media"
+ ],
+ "apps/android/test/scenes.test.mjs": [
+  "P006 scene picker offers localized scene labels and a reachable close action",
+  "P006 the demo routes to all five scenes and keeps feed state when returning"
  ],
  "apps/android/test/shell.test.mjs": [
   "P006 a touch target has one spoken label and keeps its click action",

@@ -1,0 +1,9 @@
+<resources>
+    <string name="player_title">बारिश के बाद</string>
+    <string name="player_paused">एपिसोड 1 · प्रीव्यू रुका है</string>
+    <string name="player_speed">गति · %1$s</string>
+    <string name="player_choose">चलाने की गति</string>
+    <string name="player_scrub">आगे या पीछे करें</string>
+    <string name="player_elapsed">00:%1$02d / 00:%2$02d</string>
+    <string name="player_position">%2$d में से %1$d सेकंड</string>
+</resources>

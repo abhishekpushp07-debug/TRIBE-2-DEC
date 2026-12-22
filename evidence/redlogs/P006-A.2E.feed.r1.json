@@ -1,0 +1,39 @@
+{
+ "pocket": "P006-A.2E.feed.r1",
+ "recorded_at": "2026-12-22T00:16:47.592Z",
+ "head": "055d61237466f6d934c1103cab43a1cf9bbc3ba8",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M specs/P006-2/plan.md",
+  " M specs/P006-2/spec.md",
+  " M specs/P006-2/tasks.md",
+  "?? .venv-lint",
+  "?? apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/FeedState.test.kt",
+  "?? apps/android/test/feed.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/android/test/feed.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/FeedScene.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/FeedState.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/debug/res/values/feed.xml",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/debug/res/values-hi/feed.xml",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P006-A.2E.feed.r1.log"
+}

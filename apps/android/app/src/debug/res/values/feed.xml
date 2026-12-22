@@ -1,0 +1,7 @@
+<resources>
+    <string name="feed_for_you">For you</string>
+    <string name="feed_latest">Latest</string>
+    <string name="feed_episode">Episode</string>
+    <string name="feed_like">Like this episode, %1$d likes</string>
+    <string name="feed_count">%1$d</string>
+</resources>

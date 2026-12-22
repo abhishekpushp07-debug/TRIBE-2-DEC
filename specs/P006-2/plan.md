@@ -45,3 +45,12 @@ The solid price surface includes the no-charge label. Draw the orbit and
 two planets once per size or direction. Switch scenes through the debug
 picker. Keep platform back handling in the activity. Keep the original
 language, theme, app IDs and release manifest.
+
+## Remaining offline scenes
+
+Use independent scene files and pure state transitions for each fixture.
+Share the design button for the three new screens. Use foundation gestures,
+semantics and focusable controls. Reference one original static episode
+cover from both Player and Feed. Keep navigational state with the activity,
+pass actions into each scene and retain Feed state on the host. Test routes
+and fixture state locally. Use the same offline renderer for reference views.
