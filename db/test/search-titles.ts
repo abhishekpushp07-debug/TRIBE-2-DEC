@@ -35,6 +35,9 @@ export function word(n: number): Word {
   return made;
 }
 
+export const words = (first: number, count: number): Word[] =>
+  Array.from({ length: count }, (_, n) => word(first + n));
+
 /** The numbers of the two to five words of title `n` out of `words` words. */
 export function titleOf(n: number, words: number): number[] {
   const count = 2 + (mixed(n) % 4);

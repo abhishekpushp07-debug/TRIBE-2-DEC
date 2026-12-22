@@ -3,15 +3,16 @@ import type { PoolClient } from "pg";
 import { type Desk, inWorker } from "./tx";
 
 const OLD = `delete from app.searches s using app.search_settings t
-  where t.months is not null and s.account_id = t.account_id and s.word is not null and s.at < now() - make_interval(months => t.months)`;
+  where t.months is not null and s.account_id = t.account_id and s.word is not null and s.at < $1::timestamptz - make_interval(months => t.months)`;
 /** A removed word leaves its sign for 8 days, longer than a search may be late (0044). */
-const REMOVED = "delete from app.searches where word is null and at < now() - interval '8 days'";
+const REMOVED =
+  "delete from app.searches where word is null and at < $1::timestamptz - interval '8 days'";
 
 /** Erases what is older than its member chose; answers how many. */
-export function endSearches(desk: Desk): Promise<number> {
+export function endSearches(desk: Desk, now: Date): Promise<number> {
   return inWorker(desk, async (client) => {
-    await client.query(REMOVED);
-    return (await client.query(OLD)).rowCount ?? 0;
+    await client.query(REMOVED, [now]);
+    return (await client.query(OLD, [now])).rowCount ?? 0;
   });
 }
 

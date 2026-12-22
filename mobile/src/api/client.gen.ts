@@ -1147,6 +1147,14 @@ export interface SetMySearchesBody {
   months?: SetMySearchesBodyMonths | null;
 }
 export type SetMySearchesBodyMonths = 3 | 18 | 36;
+export interface TakeOutWordBody {
+  text: string;
+  reason: TakeOutWordBodyReason;
+}
+export type TakeOutWordBodyReason = "private_person" | "hurts" | "misleads" | "court_order";
+export interface TakeOutWordAnswer {
+  id: string;
+}
 export interface PutMarkBody {
   alerts?: PutMarkBodyAlerts;
 }
@@ -1425,9 +1433,6 @@ export interface MyAlertsItem {
 export interface KeepDeviceBody {
   token: string;
   zone: string;
-}
-export interface KeepDeviceAnswer {
-  id: string;
 }
 export interface ShareBody {
   target: string;
@@ -2280,6 +2285,7 @@ export type OpenCommentsAnswer = OpenCommentsBody;
 export type ReplaceWordsBody = MyWordsAnswer;
 export type ReplaceWordsAnswer = MyWordsAnswer;
 export type SeenInboxAnswer = PutMarkAnswer;
+export type KeepDeviceAnswer = TakeOutWordAnswer;
 export type ForgetDeviceAnswer = PutMarkAnswer;
 export type MyPostsItemDrama = ChannelPostsItemDrama;
 export type SavePostAnswer = MyPostsItem;
@@ -2291,13 +2297,13 @@ export type TakePremiereBackAnswer = PutMarkAnswer;
 export type VoteAnswer = VoteBody;
 export type ListMyReportsItemState = GetReportStateState;
 export type ListMyReportsItemResult = GetReportStateResult;
-export type OpenCaseAnswer = KeepDeviceAnswer;
+export type OpenCaseAnswer = TakeOutWordAnswer;
 export type ClaimCaseAnswer = ClaimCaseBody;
 export type OutsideCaseAnswer = ClaimCaseBody;
-export type SetLegalHoldAnswer = KeepDeviceAnswer;
+export type SetLegalHoldAnswer = TakeOutWordAnswer;
 export type EndLegalHoldAnswer = EndSessionAnswer;
 export type StaffLogoutAnswer = EndSessionAnswer;
-export type AskStaffRoleAnswer = KeepDeviceAnswer;
+export type AskStaffRoleAnswer = TakeOutWordAnswer;
 export type GiveStaffRoleAnswer = EndStaffSessionsAnswer;
 export type EndStaffRoleAnswer = EndStaffSessionsAnswer;
 export type DecideAppealAnswer = EndStaffSessionsAnswer;
@@ -2316,12 +2322,12 @@ export type PublishRulesBodyScope = AcceptRulesBodyScope;
 export type SetConsentAnswer = GetConsentsAnswer;
 export type DeleteAccountAnswer = GetDeletionAnswer;
 export type DeleteAccountState = GetDeletionState;
-export type AskExportAnswer = KeepDeviceAnswer;
+export type AskExportAnswer = TakeOutWordAnswer;
 export type FileClaimAnswer = FileReportAnswer;
 export type GetClaimStateBody = GetReportStateBody;
 export type WithdrawClaimBody = GetReportStateBody;
 export type CounterClaimBodyContact = FileClaimBodyClaimant;
-export type CounterClaimAnswer = KeepDeviceAnswer;
+export type CounterClaimAnswer = TakeOutWordAnswer;
 export type DeclareDramaRightsBodyStory = DeclareDramaRightsBodyPicture;
 export type DeclareDramaRightsAnswer = GetDramaRightsAnswer;
 export type FindInStudioItemState = GetStudioHomeDramaState;
@@ -2596,6 +2602,9 @@ export function createClient(base: string, options: Options = {}) {
     /** Pauses my search history, or erases searches older than 3, 18 or 36 months */
     setMySearches: (input: { body: SetMySearchesBody }, init?: Init) =>
       call<GetMySearchesAnswer>(client, { method: "PUT", path: `/api/v1/me/searches/settings`, session: true, body: input.body }, init),
+    /** Reviewers and seniors: a word leaves suggestions and trending words in every spelling */
+    takeOutWord: (input: { body: TakeOutWordBody }, init?: Init) =>
+      call<TakeOutWordAnswer>(client, { method: "POST", path: `/api/v1/staff/words-out`, session: true, body: input.body }, init),
     /** Set like, save or follow on a drama; a follow may carry the bell */
     putMark: (input: { id: string; mark: string; body: PutMarkBody }, init?: Init) =>
       call<PutMarkAnswer>(client, { method: "PUT", path: `/api/v1/me/dramas/${part(input.id)}/${part(input.mark)}`, session: true, body: input.body }, init),
@@ -2733,7 +2742,7 @@ export function createClient(base: string, options: Options = {}) {
       call<MyAlertsAnswer>(client, { method: "GET", path: `/api/v1/me/alerts`, session: true }, init),
     /** This phone's push address and time zone, for the session that is signed in on it */
     keepDevice: (input: { body: KeepDeviceBody }, init?: Init) =>
-      call<KeepDeviceAnswer>(client, { method: "PUT", path: `/api/v1/me/devices`, session: true, body: input.body }, init),
+      call<TakeOutWordAnswer>(client, { method: "PUT", path: `/api/v1/me/devices`, session: true, body: input.body }, init),
     /** No more pushes to this phone */
     forgetDevice: (input: { id: string }, init?: Init) =>
       call<PutMarkAnswer>(client, { method: "DELETE", path: `/api/v1/me/devices/${part(input.id)}`, session: true }, init),
@@ -2784,7 +2793,7 @@ export function createClient(base: string, options: Options = {}) {
       call<ListCasesAnswer>(client, { method: "GET", path: `/api/v1/staff/cases`, session: true }, init),
     /** Staff: open a case without a report, for a court order */
     openCase: (input: { body: OpenCaseBody }, init?: Init) =>
-      call<KeepDeviceAnswer>(client, { method: "POST", path: `/api/v1/staff/cases`, session: true, body: input.body }, init),
+      call<TakeOutWordAnswer>(client, { method: "POST", path: `/api/v1/staff/cases`, session: true, body: input.body }, init),
     /** Staff: one case with its reports; every reading is written down */
     getCase: (input: { id: string }, init?: Init) =>
       call<Record<string, unknown>>(client, { method: "GET", path: `/api/v1/staff/cases/${part(input.id)}`, session: true }, init),
@@ -2808,7 +2817,7 @@ export function createClient(base: string, options: Options = {}) {
       call<UndoHidesAnswer>(client, { method: "POST", path: `/api/v1/staff/hides/undo`, session: true, body: input.body }, init),
     /** Admins: keep something beyond 180 days, with a review date */
     setLegalHold: (input: { body: SetLegalHoldBody }, init?: Init) =>
-      call<KeepDeviceAnswer>(client, { method: "POST", path: `/api/v1/staff/legal-holds`, session: true, body: input.body }, init),
+      call<TakeOutWordAnswer>(client, { method: "POST", path: `/api/v1/staff/legal-holds`, session: true, body: input.body }, init),
     /** Admins: end a legal hold */
     endLegalHold: (input: { id: string }, init?: Init) =>
       call<EndSessionAnswer>(client, { method: "DELETE", path: `/api/v1/staff/legal-holds/${part(input.id)}`, session: true }, init),
@@ -2832,7 +2841,7 @@ export function createClient(base: string, options: Options = {}) {
       call<ListStaffRolesAnswer>(client, { method: "GET", path: `/api/v1/staff/roles`, session: true }, init),
     /** Admins: ask for a role of 90 days at most for somebody else */
     askStaffRole: (input: { body: AskStaffRoleBody }, init?: Init) =>
-      call<KeepDeviceAnswer>(client, { method: "POST", path: `/api/v1/staff/roles`, session: true, body: input.body }, init),
+      call<TakeOutWordAnswer>(client, { method: "POST", path: `/api/v1/staff/roles`, session: true, body: input.body }, init),
     /** Admins: a second admin gives the role that another one asked for */
     giveStaffRole: (input: { id: string }, init?: Init) =>
       call<EndStaffSessionsAnswer>(client, { method: "POST", path: `/api/v1/staff/roles/${part(input.id)}/approve`, session: true }, init),
@@ -2907,7 +2916,7 @@ export function createClient(base: string, options: Options = {}) {
       call<ListExportsAnswer>(client, { method: "GET", path: `/api/v1/me/exports`, session: true }, init),
     /** Ask for one zip with everything we keep about the caller; one request at a time */
     askExport: (init?: Init) =>
-      call<KeepDeviceAnswer>(client, { method: "POST", path: `/api/v1/me/exports`, session: true }, init),
+      call<TakeOutWordAnswer>(client, { method: "POST", path: `/api/v1/me/exports`, session: true }, init),
     /** The zip itself, for its owner, 7 days and 5 times */
     getExportFile: (input: { id: string }, init?: Init) =>
       call<Blob>(client, { method: "GET", path: `/api/v1/me/exports/${part(input.id)}/file`, session: true, read: "blob" }, init),
@@ -2922,7 +2931,7 @@ export function createClient(base: string, options: Options = {}) {
       call<WithdrawClaimAnswer>(client, { method: "POST", path: `/api/v1/public/claims/withdraw`, session: false, body: input.body }, init),
     /** The creator's one answer to a claim; the claimant reads the words, not the contact */
     counterClaim: (input: { id: string; body: CounterClaimBody }, init?: Init) =>
-      call<KeepDeviceAnswer>(client, { method: "POST", path: `/api/v1/me/notices/${part(input.id)}/counter`, session: true, body: input.body }, init),
+      call<TakeOutWordAnswer>(client, { method: "POST", path: `/api/v1/me/notices/${part(input.id)}/counter`, session: true, body: input.body }, init),
     /** What the caller declared about their own drama */
     getDramaRights: (input: { id: string }, init?: Init) =>
       call<GetDramaRightsAnswer>(client, { method: "GET", path: `/api/v1/dramas/${part(input.id)}/rights`, session: true }, init),
