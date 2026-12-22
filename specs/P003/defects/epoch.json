@@ -1,0 +1,138 @@
+{
+ "id": "P003.mut-epoch",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "--test-name-pattern=^J single epoch",
+  "db/test/accounts.test.mjs"
+ ],
+ "binds": [
+  "db/migrate.mjs",
+  "db/testdb.mjs",
+  "db/migrations/0003_command_spine.sql",
+  "db/migrations/0005_accounts.sql"
+ ],
+ "timeout_s": 60,
+ "defects": [
+  {
+   "id": "keep-shadow",
+   "file": "db/migrations/0008_single_epoch.sql",
+   "find": "drop column session_generation",
+   "replace": "alter column session_generation set default 1",
+   "covers": "R9 Remove the account mirror"
+  },
+  {
+   "id": "invoker",
+   "file": "db/migrations/0008_single_epoch.sql",
+   "find": "security definer",
+   "replace": "security invoker",
+   "covers": "R9 Preserve the existing definer contract"
+  },
+  {
+   "id": "open-search-path",
+   "file": "db/migrations/0008_single_epoch.sql",
+   "find": "set search_path = ''",
+   "replace": "set search_path = public",
+   "covers": "R9 Keep the empty search path"
+  },
+  {
+   "id": "different-actor",
+   "file": "db/migrations/0008_single_epoch.sql",
+   "find": "and s.account_id = v_actor and",
+   "replace": "and",
+   "covers": "R9 Reject another account’s session"
+  },
+  {
+   "id": "stale",
+   "file": "db/migrations/0008_single_epoch.sql",
+   "find": "and s.generation = app.session_epoch()",
+   "replace": "",
+   "covers": "R9 Refuse a stale epoch at the session check"
+  },
+  {
+   "id": "expired",
+   "file": "db/migrations/0008_single_epoch.sql",
+   "find": "and s.expires_at > now()",
+   "replace": "",
+   "covers": "R9 Require a live session"
+  },
+  {
+   "id": "revoked",
+   "file": "db/migrations/0008_single_epoch.sql",
+   "find": "and s.revoked_at is null and s.expires_at",
+   "replace": "and s.expires_at",
+   "covers": "R9 Reject an ended session"
+  },
+  {
+   "id": "end-current",
+   "file": "db/migrations/0008_single_epoch.sql",
+   "find": "and s.id <> p_session",
+   "replace": "",
+   "covers": "R9 Keep the calling session live"
+  },
+  {
+   "id": "end-all-accounts",
+   "file": "db/migrations/0008_single_epoch.sql",
+   "find": "s.account_id = v_actor and s.id <> p_session",
+   "replace": "s.id <> p_session",
+   "covers": "R9 Other accounts stay isolated"
+  },
+  {
+   "id": "no-epoch-bump",
+   "file": "db/migrations/0008_single_epoch.sql",
+   "find": "generation := app.logout_everywhere(v_actor);",
+   "replace": "generation := app.session_epoch();",
+   "covers": "R9 The current epoch advances"
+  },
+  {
+   "id": "wrong-rebind",
+   "file": "db/migrations/0008_single_epoch.sql",
+   "find": "set generation = revoke_other_sessions.generation",
+   "replace": "set generation = app.session_epoch()",
+   "covers": "R9 The calling session takes the new epoch"
+  },
+  {
+   "id": "restore-one",
+   "file": "db/migrations/0008_single_epoch.down.sql",
+   "find": "set session_generation = e.epoch",
+   "replace": "set session_generation = 1",
+   "covers": "R10 Restore the current value per account"
+  },
+  {
+   "id": "missing-epoch-default",
+   "file": "db/migrations/0008_single_epoch.down.sql",
+   "find": "add column session_generation bigint check",
+   "replace": "add column session_generation bigint default 1 check",
+   "covers": "R10 Refuse a missing epoch without partial rollback"
+  },
+  {
+   "id": "nullable-mirror",
+   "file": "db/migrations/0008_single_epoch.down.sql",
+   "find": "alter column session_generation set not null,",
+   "replace": "alter column session_generation drop not null,",
+   "covers": "R10 Restore the NOT NULL constraint"
+  },
+  {
+   "id": "allow-zero",
+   "file": "db/migrations/0008_single_epoch.down.sql",
+   "find": "check (session_generation > 0)",
+   "replace": "check (session_generation >= 0)",
+   "covers": "R10 Restore the positive check"
+  },
+  {
+   "id": "wrong-default",
+   "file": "db/migrations/0008_single_epoch.down.sql",
+   "find": "set default 1;",
+   "replace": "set default 2;",
+   "covers": "R10 New accounts start at one"
+  },
+  {
+   "id": "miss-write",
+   "file": "db/migrations/0008_single_epoch.down.sql",
+   "find": "set session_generation = v_epoch",
+   "replace": "set session_generation = v_epoch - 1",
+   "covers": "R10 The legacy function updates the mirror again"
+  }
+ ]
+}

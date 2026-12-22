@@ -1,0 +1,88 @@
+✖ J single epoch keeps the current session and isolates a second account (1171.76098ms)
+✖ J single epoch rolls back and upgrades again with an account at epoch two (1107.219457ms)
+✖ J single epoch refuses a rollback with a missing epoch (660.639841ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3129.645823
+
+✖ failing tests:
+
+test at db/test/accounts.test.mjs:194:1
+✖ J single epoch keeps the current session and isolates a second account (1171.76098ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   {
+  +     attnotnull: true,
+  +     type: 'bigint'
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/accounts.test.mjs:198:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { attnotnull: true, type: 'bigint' } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/accounts.test.mjs:223:1
+✖ J single epoch rolls back and upgrades again with an account at epoch two (1107.219457ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   {
+  +     attnotnull: true,
+  +     type: 'bigint'
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/accounts.test.mjs:230:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { attnotnull: true, type: 'bigint' } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/accounts.test.mjs:247:1
+✖ J single epoch refuses a rollback with a missing epoch (660.639841ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   {
+  +     attnotnull: true,
+  +     type: 'bigint'
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/accounts.test.mjs:250:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { attnotnull: true, type: 'bigint' } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

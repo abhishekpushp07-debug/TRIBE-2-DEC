@@ -22,6 +22,24 @@ the same disposable development cluster that the bootstrap prepared.
 
 Deployment, migrations themselves and production roles are outside this stage. The runtime uses no local administrator command.
 
+## A.J · One account epoch (D-182, REQ-1211)
+
+- R9. `app.session_epochs` is the only source of the current generation.
+  Migration 0008 removes the duplicate account column. Keep the existing
+  revoke signature, definer, grants, fixed search path and event. A caller
+  with a live session keeps that session after revoking its siblings. Deny a
+  different actor, expired session and obsolete generation. Leave B alone.
+- R10. Preserve live accounts and sessions across upgrade, rollback and
+  upgrade again. Restore the old column, grant, positive check, default and
+  write on rollback. Restore A's actual epoch even when above 1. Refuse
+  rollback if an account has no authoritative epoch.
+
+In db/test/accounts.test.mjs
+
+- R9 · J single epoch keeps the current session and isolates a second account
+- R10 · J single epoch rolls back and upgrades again with an account at epoch two
+- R10 · J single epoch refuses a rollback with a missing epoch
+
 ## A.V · Backup and restore smoke (REQ-1221)
 
 - R5. Only accept a no-argument run. Use the shared local PostgreSQL 18 launcher.

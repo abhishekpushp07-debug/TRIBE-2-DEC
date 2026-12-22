@@ -1,0 +1,13 @@
+$ node --test --test-reporter=spec --test-name-pattern='^J single epoch' db/test/accounts.test.mjs
+✔ J single epoch keeps the current session and isolates a second account (2703.713236ms)
+✔ J single epoch rolls back and upgrades again with an account at epoch two (3806.452914ms)
+✔ J single epoch refuses a rollback with a missing epoch (2958.888397ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9926.727541
+exit 0

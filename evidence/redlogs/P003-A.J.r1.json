@@ -1,0 +1,30 @@
+{
+ "pocket": "P003-A.J.r1",
+ "recorded_at": "2026-12-21T23:40:28.431Z",
+ "head": "136b8adc1bd8f0f2410943d6ac3203ac6a04d569",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/accounts.test.mjs",
+  " M plan/crucial-paths.txt",
+  " M specs/P001-A.CRUCIAL/CARD.md",
+  " M specs/P003/plan.md",
+  " M specs/P003/spec.md",
+  " M specs/P003/tasks.md",
+  "?? .venv-lint"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=^J single epoch db/test/accounts.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0008_single_epoch.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0008_single_epoch.down.sql",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P003-A.J.r1.log"
+}

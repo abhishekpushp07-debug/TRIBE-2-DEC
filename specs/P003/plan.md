@@ -8,6 +8,15 @@
 - Do not change role grants, seed SQL, connection strings or the schema comparison.
 - A.U ($22, L2) aligns db/testdb.mjs with the bootstrap. The scripts/test harness runs the path checks.
 
+## A.J · Single epoch (L1, $28 cap)
+
+Use the existing forced policies and app.epoch_ok(). Replace the revoke
+function in place. Use an empty disposable database per case with production
+migrations through 0007, then add the 0008 pair. Exercise app_user on real
+account rows. No role, route or sign-in changes. Inlining logout_everywhere,
+retiring epoch_admin and command retries remain coordinated D-182 work.
+The A02 data migration follows 0008.
+
 ## A.V · Restore smoke (L2, $20 cap, REQ-1221)
 
 Use the local PostgreSQL 18 launcher and the migrated test template created by
