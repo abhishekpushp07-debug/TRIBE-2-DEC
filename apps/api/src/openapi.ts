@@ -9,7 +9,6 @@ import * as social from "./drama/social";
 import * as studio from "./drama/studio";
 import * as uploads from "./drama/uploads";
 import * as watch from "./drama/watch";
-import * as web from "./drama/web";
 import { idempotencyHeader as idem } from "./inputs/api";
 const ready = { type: "boolean", const: true };
 const retry = { required: true, schema: { type: "integer", const: 5 } };
@@ -25,7 +24,7 @@ export const OPERATIONS = [
       "503": { ...problemResponse("DB_UNAVAILABLE or SHUTTING_DOWN"), headers: { "Retry-After": retry } } } },
   ...authOperations(),
   ...catalogue.OPERATIONS, ...uploads.OPERATIONS, ...playback.OPERATIONS, ...watch.OPERATIONS,
-  ...feed.OPERATIONS, ...social.OPERATIONS, ...safety.OPERATIONS, ...studio.OPERATIONS, ...web.OPERATIONS,
+  ...feed.OPERATIONS, ...social.OPERATIONS, ...safety.OPERATIONS, ...studio.OPERATIONS,
 ] as const;
 function authOperations() {
   const json = (schema: Record<string, unknown>) => ({ content: { "application/json": { schema } } });
