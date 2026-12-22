@@ -23,7 +23,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.tribe.app.shell.Home
 import dev.tribe.app.shell.PhoneStore
 import dev.tribe.app.shell.ScreenState
-import dev.tribe.app.shell.displayOption
 import dev.tribe.app.shell.offlineStatus
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
@@ -72,7 +71,7 @@ class MainActivity : ComponentActivity() {
             state = ScreenState.Loading
             state = try {
                 withContext(Dispatchers.IO) {
-                    PhoneStore.update(applicationContext)
+                    PhoneStore.read(applicationContext)
                     Unit
                 }
                 // Opening the local record grants no account access.
