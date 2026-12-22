@@ -1,0 +1,44 @@
+{
+ "pocket": "VD-safety-14",
+ "recorded_at": "2026-12-22T14:16:21.135Z",
+ "head": "f3b2320170318506af64a2613090f2e69147d5d6",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? apps/worker/test/safety-chain.test.mjs"
+ ],
+ "command": "node --test --test-force-exit --test-timeout=60000 --test-reporter=spec apps/worker/test/safety-chain.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0039_account_rights.sql",
+   "at_base": null,
+   "at_record": "9901549945e6cdc03aa5548b3533db57312c3723"
+  },
+  {
+   "path": "db/migrations/0039_account_rights.down.sql",
+   "at_base": null,
+   "at_record": "064a372bbef01c811ed6b3d42d59f2dd905e8269"
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "981a48978473ab580605e486be50d73e255e00f7"
+  },
+  {
+   "path": "apps/worker/src/ops.ts",
+   "at_base": "addae6546bead94366a6aef3ca2ecaa8221fd7a0",
+   "at_record": "b68851759995a9f43d88f30f832ce6b18a68c3f9"
+  },
+  {
+   "path": "apps/worker/src/safety/alerts.ts",
+   "at_base": null,
+   "at_record": "60053d0052c9a176b4433e8edbf8f800c292bba5"
+  },
+  {
+   "path": "apps/worker/src/safety/index.ts",
+   "at_base": null,
+   "at_record": "52ded48708d622f97acc199b6992c9233b912189"
+  }
+ ],
+ "log": "VD-safety-14.log"
+}

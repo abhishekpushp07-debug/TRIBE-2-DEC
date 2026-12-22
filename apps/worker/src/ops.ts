@@ -14,6 +14,7 @@ const ob = new Outbox(pool, systemClock, "ops-cli", {}, { leaseMs: 0, batch: 0, 
   else if (cmd === "replay" && id && arg("--by") && arg("--reason")) { const ok = await ob.replay(id, String(arg("--by")), String(arg("--reason"))); console.log(JSON.stringify({ replayed: ok })); process.exitCode = ok ? 0 : 1; }
   else if (cmd === "first-admins") console.log(JSON.stringify(await firstAdmins(pool, process.argv.slice(3))));
   else if (cmd === "load-known" && id && arg("--file")) console.log(JSON.stringify({ loaded: await loadKnown(pool, id, String(arg("--file"))) }));
-  else { console.error("usage: ops.js metrics | replay <job id> --by <operator> --reason <why> | first-admins <account> <name> <account> <name> | load-known <list> --file <hashes, one a line>"); process.exitCode = 2; }
+  else if (cmd === "check-log") { const { rows } = await ob.tx("ops.check-log", (c) => c.query("select problem, line, seq from app.check_log() limit 1000")); console.log(JSON.stringify(rows)); process.exitCode = rows.length ? 1 : 0; }
+  else { console.error("usage: ops.js metrics | replay <job id> --by <operator> --reason <why> | first-admins <account> <name> <account> <name> | load-known <list> --file <hashes, one a line> | check-log"); process.exitCode = 2; }
   await pool.end();
 })();

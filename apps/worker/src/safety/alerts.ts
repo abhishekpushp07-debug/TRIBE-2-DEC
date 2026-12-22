@@ -36,3 +36,7 @@ export async function countReports(outbox: Outbox): Promise<void> {
 export async function keepLog(outbox: Outbox): Promise<void> {
   await outbox.tx("safety.log", (c) => c.query("select app.staff_log_parts()"));
 }
+/** Once a minute the new lines of the staff log get their link. */
+export async function linkLog(outbox: Outbox): Promise<void> {
+  await outbox.tx("safety.log", (c) => c.query("select app.link_log()"));
+}

@@ -65,6 +65,7 @@ const REQUIRED = Object.freeze([
   "app.legal_orders",
   "app.notices",
   "app.outside_lines",
+  "app.log_links",
   "app.print_bands",
   "app.print_matches",
   "app.restriction_lifts",

@@ -12,5 +12,6 @@ drop function app.export_end(timestamptz), app.export_save(uuid, bytea, timestam
 drop function app.monthly_report(date), app.tidy_safety(timestamptz), app.replay_line(text, jsonb), app.replay_deletion(jsonb), app.urgent_new(uuid, jsonb), app.outside_sent(uuid[]);
 drop function app.data_gaps(), app.erase_finish(timestamptz), app.erase_text(text, uuid), app.erase_run(uuid[]), app.erase_open(timestamptz, uuid[]), app.erase_begin(timestamptz), app.law_waits(uuid);
 drop function app.undo_deletion(), app.delete_account(text), app.deletion_state(), app.leaving(uuid);
-drop table app.outside_lines, app.exports, app.erase_tasks, app.deletions, app.data_map;
+drop function app.check_log(), app.link_log(), app.link_print(bytea, uuid[], bytea[]), app.line_print(app.staff_log);
+drop table app.log_links, app.outside_lines, app.exports, app.erase_tasks, app.deletions, app.data_map;
 drop function app.note_outside();

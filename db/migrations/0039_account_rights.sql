@@ -1,5 +1,5 @@
--- VD phase 7 · Safety, part 5: leaving with 14 days to come back, one's own data as a file, the list outside the database, and
--- the monthly report.
+-- VD phase 7 · Safety, part 5: leaving with 14 days to come back, one's own data as a file, the list outside the database, the
+-- monthly report, and the staff log in a chain.
 -- One line for every table that knows a person. Erasing and the data file both follow it, and the database lint names a table
 -- without a line. days: 0 with the account, 180 when the law's time is over, null never. sets: what the row is emptied to; null
 -- deletes it. mine: whose rows, with $1 for the account. takes: the columns of the data file.
@@ -256,7 +256,7 @@ create function app.export_end(p_now timestamptz) returns void language sql secu
 create table app.outside_lines (
   id         uuid primary key default uuidv7(),
   seq        bigint generated always as identity unique,
-  kind       text not null check (kind in ('removal', 'lift', 'order', 'deletion', 'consent', 'block')),
+  kind       text not null check (kind in ('removal', 'lift', 'order', 'deletion', 'consent', 'block', 'link')),
   body       jsonb not null,
   created_at timestamptz not null default now(),
   sent_at    timestamptz
@@ -310,6 +310,7 @@ end $$;
 create function app.replay_line(p_kind text, p jsonb) returns text language plpgsql security definer set search_path = '' as $$
 declare v_id uuid := (p ->> 'id')::uuid; v_target uuid := (p ->> 'target')::uuid; v_done boolean := false;
 begin
+  if p_kind = 'link' then return 'known'; end if;
   perform set_config('try.replay', 'on', true);
   if p_kind in ('removal', 'order') and app.owner_of(p ->> 'kind', v_target) is null
     or p_kind in ('deletion', 'consent') and not exists (select from app.accounts a where a.id = (p ->> 'account')::uuid)
@@ -333,10 +334,49 @@ begin
   return case when v_done then 'applied' else 'known' end;
 end $$;
 
+-- The staff log in a chain (VD-722.11). Once a minute the new lines get a link: the print of each line and one print over all of
+-- them and the link before. The day's last link also goes outside, so that a rewritten chain does not pass either.
+create table app.log_links (
+  seq        bigint generated always as identity primary key,
+  prev       bytea not null,
+  hash       bytea not null check (octet_length(hash) = 32),
+  ids        uuid[] not null,
+  prints     bytea[] not null check (cardinality(prints) = cardinality(ids)),
+  created_at timestamptz not null default now()
+);
+create function app.line_print(l app.staff_log) returns bytea language sql stable set search_path = '' set timezone = 'UTC' as $$
+  select sha256(convert_to(jsonb_build_array(l.id, l.at, l.staff_id, l.act, l.case_id, l.subject, l.reason, l.refused)::text, 'UTF8')) $$;
+create function app.link_print(p_prev bytea, p_ids uuid[], p_prints bytea[]) returns bytea language sql stable set search_path = '' as $$
+  select sha256(p_prev || convert_to(array_to_string(p_ids, ',') || array_to_string(p_prints, ','), 'UTF8')) $$;
+-- A line of a slow transaction carries an earlier time, so a link looks back a day for lines without one.
+create function app.link_log() returns integer language plpgsql security definer set search_path = '' as $$
+declare v_last app.log_links; v_ids uuid[]; v_prints bytea[];
+begin
+  if not pg_try_advisory_xact_lock(hashtextextended('log_links', 0)) then return 0; end if;
+  select * into v_last from app.log_links k order by k.seq desc limit 1;
+  select array_agg(l.id order by l.id), array_agg(app.line_print(l) order by l.id) into v_ids, v_prints from app.staff_log l
+    where (v_last.seq is null or l.at > v_last.created_at - interval '1 day')
+      and not exists (select from (select unnest(k.ids) as id from app.log_links k where k.created_at > v_last.created_at - interval '2 days') x where x.id = l.id);
+  if v_ids is null then return 0; end if;
+  if (v_last.created_at at time zone 'Asia/Kolkata')::date < (now() at time zone 'Asia/Kolkata')::date then
+    insert into app.outside_lines (kind, body) values ('link', jsonb_build_object('seq', v_last.seq, 'hash', encode(v_last.hash, 'hex'))); end if;
+  insert into app.log_links (prev, hash, ids, prints) values (coalesce(v_last.hash, ''), app.link_print(coalesce(v_last.hash, ''), v_ids, v_prints), v_ids, v_prints);
+  return cardinality(v_ids);
+end $$;
+-- link: the chain itself was changed there. missing, changed, added: that line of the log. The log keeps 13 months.
+create function app.check_log() returns table (problem text, line uuid, seq bigint) language sql stable security definer set search_path = '' as $$
+  with k as (select x.*, lag(x.hash) over (order by x.seq) as before from app.log_links x),
+    linked as (select u.id, u.print, k.seq, k.created_at from k cross join lateral unnest(k.ids, k.prints) u(id, print))
+  select 'link', null::uuid, k.seq from k where k.hash <> app.link_print(k.prev, k.ids, k.prints) or k.prev <> coalesce(k.before, k.prev)
+  union all select case when l.id is null then 'missing' else 'changed' end, x.id, x.seq from linked x left join app.staff_log l on l.id = x.id
+    where (l.id is null and x.created_at > now() - interval '12 months') or app.line_print(l) <> x.print
+  union all select 'added', l.id, null from app.staff_log l where l.at < (select max(k.created_at) from k) - interval '10 minutes' and not exists (select from linked x where x.id = l.id) $$;
+
 -- Counts that no rule reads any more, and lines the store has had for a month.
 create function app.tidy_safety(p_now timestamptz) returns void language sql security definer set search_path = '' as $$
   delete from app.velocity_counts where bucket < p_now - interval '3 days';
-  delete from app.outside_lines where sent_at < p_now - interval '30 days' $$;
+  delete from app.outside_lines where sent_at < p_now - interval '30 days';
+  delete from app.log_links where created_at < p_now - interval '14 months' $$;
 
 -- What the law asks to publish every month, by India's calendar.
 create function app.monthly_report(p_month date) returns jsonb language plpgsql stable security definer set search_path = '' as $$
@@ -361,28 +401,29 @@ end $$;
 
 do $$ declare t text; f text; begin
   -- The functions above reach every table in the list; before this only its own lane's functions did. session_epochs stays out:
-  -- app.me() is the one row a role may see there.
-  for t in select m.relation from app.data_map m where to_regclass('app.' || m.relation) is not null and m.relation <> 'session_epochs' union values ('data_map'), ('erase_tasks'), ('outside_lines') loop
+  -- app.me() is the one row a role may see there. The staff log is only added to.
+  for t in select m.relation from app.data_map m where to_regclass('app.' || m.relation) is not null and m.relation not in ('session_epochs', 'staff_log') union values ('data_map'), ('erase_tasks'), ('outside_lines'), ('log_links') loop
     execute format('create policy %I on app.%I for all to owner_migrator using ((select app.by_program())) with check ((select app.by_program()))', t || '_erase', t);
   end loop;
-  foreach t in array array['data_map', 'deletions', 'erase_tasks', 'exports', 'outside_lines'] loop
+  foreach t in array array['data_map', 'deletions', 'erase_tasks', 'exports', 'outside_lines', 'log_links'] loop
     execute format('alter table app.%I enable row level security', t);
     execute format('alter table app.%I force row level security', t);
     execute format('create policy %I on app.%I for select to app_worker using ((select app.worker_id()) is not null)', t || '_worker', t);
   end loop;
-  grant select on app.data_map, app.deletions, app.erase_tasks, app.outside_lines to app_worker;
+  grant select on app.data_map, app.deletions, app.erase_tasks, app.outside_lines, app.log_links to app_worker;
   grant select (id, account_id, state, asked_at) on app.exports to app_worker;
   foreach f in array array['app.deletion_state()', 'app.delete_account(text)', 'app.undo_deletion()', 'app.export_ask()', 'app.export_take(uuid)', 'app.leaving(uuid)', 'app.monthly_report(date)'] loop
     execute format('revoke all on function %s from public', f);
     execute format('grant execute on function %s to app_user', f);
   end loop;
   foreach f in array array['app.erase_begin(timestamptz)', 'app.erase_open(timestamptz, uuid[])', 'app.erase_run(uuid[])', 'app.erase_finish(timestamptz)', 'app.export_rows(uuid, text)',
-      'app.export_save(uuid, bytea, timestamptz)', 'app.export_end(timestamptz)', 'app.outside_sent(uuid[])', 'app.urgent_new(uuid, jsonb)', 'app.replay_line(text, jsonb)', 'app.tidy_safety(timestamptz)'] loop
+      'app.export_save(uuid, bytea, timestamptz)', 'app.export_end(timestamptz)', 'app.outside_sent(uuid[])', 'app.urgent_new(uuid, jsonb)', 'app.replay_line(text, jsonb)', 'app.tidy_safety(timestamptz)', 'app.link_log()', 'app.check_log()'] loop
     execute format('revoke all on function %s from public', f);
     execute format('grant execute on function %s to app_worker', f);
   end loop;
 end $$;
-revoke all on function app.erase_text(text, uuid), app.export_text(text, uuid), app.data_gaps(), app.note_outside(), app.replay_deletion(jsonb), app.law_waits(uuid) from public;
+revoke all on function app.erase_text(text, uuid), app.export_text(text, uuid), app.data_gaps(), app.note_outside(), app.replay_deletion(jsonb), app.law_waits(uuid), app.line_print(app.staff_log),
+  app.link_print(bytea, uuid[], bytea[]) from public;
 create policy session_epochs_leave on app.session_epochs for update to owner_migrator using (actor_id = (select app.actor_id())) with check (actor_id = (select app.actor_id()));
 -- The lint reads the list as the owner of the tables; it holds no person.
 create policy data_map_lint on app.data_map for select to owner_migrator using (current_user = 'owner_migrator');
