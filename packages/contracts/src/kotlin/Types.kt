@@ -2083,6 +2083,46 @@ internal object SignUploadPartsPartForm : Form<SignUploadPartsPart> {
     )
 }
 
+data class GetPlayerChoiceAnswer(
+    val autoplay: Boolean,
+    val chosenAt: Moment?,
+)
+
+internal object GetPlayerChoiceAnswerForm : Form<GetPlayerChoiceAnswer> {
+    override fun read(json: Json): GetPlayerChoiceAnswer {
+        val from = json.fields()
+        return GetPlayerChoiceAnswer(
+            autoplay = from.must("autoplay", FlagForm),
+            chosenAt = from.must("chosen_at", MaybeForm(MomentForm)),
+        )
+    }
+
+    override fun write(value: GetPlayerChoiceAnswer): Json = fieldsOf(
+        "autoplay" to FlagForm.write(value.autoplay),
+        "chosen_at" to MaybeForm(MomentForm).write(value.chosenAt),
+    )
+}
+
+data class SetPlayerChoiceBody(
+    val autoplay: Boolean,
+    val chosenAt: Moment,
+)
+
+internal object SetPlayerChoiceBodyForm : Form<SetPlayerChoiceBody> {
+    override fun read(json: Json): SetPlayerChoiceBody {
+        val from = json.fields()
+        return SetPlayerChoiceBody(
+            autoplay = from.must("autoplay", FlagForm),
+            chosenAt = from.must("chosen_at", MomentForm),
+        )
+    }
+
+    override fun write(value: SetPlayerChoiceBody): Json = fieldsOf(
+        "autoplay" to FlagForm.write(value.autoplay),
+        "chosen_at" to MomentForm.write(value.chosenAt),
+    )
+}
+
 enum class CreatePassDownload(override val text: String) : Word {
     N1("1"),
 }
@@ -7838,6 +7878,7 @@ typealias CancelUploadJob = StartUploadUploadJob
 typealias FinishUploadAnswer = StartUploadUpload
 typealias FinishUploadKind = StartUploadUploadKind
 typealias FinishUploadJob = StartUploadUploadJob
+typealias SetPlayerChoiceAnswer = GetPlayerChoiceAnswer
 typealias RenewPassPasse = CreatePassPasse
 typealias ListNextEpisodesWall = GetPublicDramaWall
 typealias ListNextEpisodesWallWords = GetPublicDramaAwayWords

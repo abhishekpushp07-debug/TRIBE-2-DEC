@@ -415,11 +415,13 @@ class Api(private val calls: Calls) {
     /** What the caller may play of a released drama, in ranges of episode numbers */
     suspend fun getDramaAccess(
         id: String,
+        wait: Long? = null,
     ): Answer<GetDramaAccessAnswer> = calls.ask(
         Ask(
             "GET",
             "/api/v1/dramas/${part(id)}/access",
             Signed.ALWAYS,
+            query = listOf("wait" to wait?.toString()),
         ),
         json(GetDramaAccessAnswerForm),
     )
@@ -681,6 +683,29 @@ class Api(private val calls: Calls) {
             Signed.ALWAYS,
         ),
         json(StartUploadUploadForm),
+    )
+
+    /** Whether the next episode starts by itself; chosen_at is null before the first tap */
+    suspend fun getPlayerChoice(): Answer<GetPlayerChoiceAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/player",
+            Signed.ALWAYS,
+        ),
+        json(GetPlayerChoiceAnswerForm),
+    )
+
+    /** The caller's tap; the newest chosen_at stands, whichever phone sends it last */
+    suspend fun setPlayerChoice(
+        body: SetPlayerChoiceBody,
+    ): Answer<GetPlayerChoiceAnswer> = calls.ask(
+        Ask(
+            "PUT",
+            "/api/v1/me/player",
+            Signed.ALWAYS,
+            body = SetPlayerChoiceBodyForm.write(body),
+        ),
+        json(GetPlayerChoiceAnswerForm),
     )
 
     /** Signed addresses for the episodes the caller may play; ask again after renew_after */

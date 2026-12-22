@@ -686,6 +686,14 @@ export interface SignUploadPartsPart {
   url: string;
   headers: Record<string, string>;
 }
+export interface GetPlayerChoiceAnswer {
+  autoplay: boolean;
+  chosen_at: string | null;
+}
+export interface SetPlayerChoiceBody {
+  autoplay: boolean;
+  chosen_at: string;
+}
 export type CreatePassDownload = "1";
 export interface CreatePassAnswer {
   file: string;
@@ -2013,6 +2021,7 @@ export type CancelUploadJob = StartUploadUploadJob;
 export type FinishUploadAnswer = StartUploadUpload;
 export type FinishUploadKind = StartUploadUploadKind;
 export type FinishUploadJob = StartUploadUploadJob;
+export type SetPlayerChoiceAnswer = GetPlayerChoiceAnswer;
 export type RenewPassPasse = CreatePassPasse;
 export type ListNextEpisodesWall = GetPublicDramaWall;
 export type ListNextEpisodesWallWords = GetPublicDramaAwayWords;
@@ -2276,8 +2285,8 @@ export function createClient(base: string, options: Options = {}) {
     showDrama: (input: { id: string; retryKey: string }, init?: Init) =>
       call<CreateDramaAnswer>(client, { method: "POST", path: `/api/v1/dramas/${part(input.id)}/show`, session: true, headers: { "Idempotency-Key": input.retryKey } }, init),
     /** What the caller may play of a released drama, in ranges of episode numbers */
-    getDramaAccess: (input: { id: string }, init?: Init) =>
-      call<GetDramaAccessAnswer>(client, { method: "GET", path: `/api/v1/dramas/${part(input.id)}/access`, session: true }, init),
+    getDramaAccess: (input: { id: string; wait?: number }, init?: Init) =>
+      call<GetDramaAccessAnswer>(client, { method: "GET", path: `/api/v1/dramas/${part(input.id)}/access`, session: true, query: { "wait": input.wait } }, init),
     /** Every slot of one of the caller's dramas */
     listEpisodes: (input: { id: string }, init?: Init) =>
       call<ListEpisodesAnswer>(client, { method: "GET", path: `/api/v1/dramas/${part(input.id)}/episodes`, session: true }, init),
@@ -2332,6 +2341,12 @@ export function createClient(base: string, options: Options = {}) {
     /** Join the parts and queue the video; safe to repeat */
     finishUpload: (input: { id: string }, init?: Init) =>
       call<StartUploadUpload>(client, { method: "POST", path: `/api/v1/uploads/${part(input.id)}/finish`, session: true }, init),
+    /** Whether the next episode starts by itself; chosen_at is null before the first tap */
+    getPlayerChoice: (init?: Init) =>
+      call<GetPlayerChoiceAnswer>(client, { method: "GET", path: `/api/v1/me/player`, session: true }, init),
+    /** The caller's tap; the newest chosen_at stands, whichever phone sends it last */
+    setPlayerChoice: (input: { body: SetPlayerChoiceBody }, init?: Init) =>
+      call<GetPlayerChoiceAnswer>(client, { method: "PUT", path: `/api/v1/me/player`, session: true, body: input.body }, init),
     /** Signed addresses for the episodes the caller may play; ask again after renew_after */
     createPass: (input: { viewerTicket?: string; id: string; download?: CreatePassDownload; from?: number }, init?: Init) =>
       call<CreatePassAnswer>(client, { method: "POST", path: `/api/v1/dramas/${part(input.id)}/pass`, session: true, query: { "download": input.download, "from": input.from }, headers: { "X-Viewer-Ticket": input.viewerTicket } }, init),
