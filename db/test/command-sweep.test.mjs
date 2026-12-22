@@ -167,6 +167,8 @@ test("B only the API can call the fixed sweep and direct access stays narrow", a
     owner.query(`update ${keys} set status='done',response_status=201,response_ref='{}'`),
     { code: "42501" },
   );
+  // The refusal arrives before the server ends the update and frees its row, which the sweep would skip.
+  await owner.query("select 1");
   await batch(api, 1);
   assert.equal((await owner.query(`delete from ${keys}`)).rowCount, 0);
   assert.equal((await admin.query(`select * from ${keys}`)).rowCount, 1);
