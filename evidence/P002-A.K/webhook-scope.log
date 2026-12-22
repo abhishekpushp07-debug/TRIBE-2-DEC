@@ -1,0 +1,30 @@
+✔ P002-A.K public API config omits the test webhook settings (1.859898ms)
+✔ P002-A.K public commands expose intake without the test helpers (32.002865ms)
+✔ P002-A.K both test helpers are available from the excluded harness (0.277864ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 268.517094
+{"suite_ok":true,"tests":3,"pass":3,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}
+✔ P002-A.K public commands expose intake without the test helpers (36.679246ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 167.301169
+✔ N/O provider inbox: signature over the raw body; duplicate is a no-op; same id with different bytes goes to review (5324.273785ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7140.951808

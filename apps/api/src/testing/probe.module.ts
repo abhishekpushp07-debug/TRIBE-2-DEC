@@ -8,7 +8,8 @@ import type { Request, Response } from "express";
 import { createHmac } from "node:crypto";
 import { loadConfig, systemClock } from "@tribe/policy";
 import { ContextRefused, db, resolveContext, withActor } from "../db";
-import { enqueue, intake, runCommand, verifyProbe } from "../commands";
+import { enqueue, intake, runCommand } from "../commands";
+import { verifyProbe } from "../../test/harness";
 import { ProbeInput, validate } from "@tribe/validators";
 import { rateKeys } from "../http";
 import { log } from "../log";
@@ -32,6 +33,8 @@ class ProbeController {
 
 // ---- P004 probe commands. TEST-ONLY identity: x-probe-actor / x-probe-epoch stand in for the session lookup of P005. ----
 const cfg = loadConfig("api");
+const webhookSecret = process.env.PROBE_WEBHOOK_SECRET || "";
+const merchant = process.env.PROBE_MERCHANT || "probe-merchant";
 const clock = systemClock;
 function ctxOf(h: Record<string, string | undefined>) { return resolveContext({ actorId: h["x-probe-actor"], sessionEpoch: Number(h["x-probe-epoch"] ?? "1") }); }
 // A short-lived signed link, derived fresh on every response and never stored.
@@ -85,9 +88,9 @@ class CommandProbeController {
   }
   @Post("webhooks/:channel") async hook(@Param("channel") channel: string, @Req() req: Request, @Res() res: Response): Promise<void> {
     const raw = (req as unknown as { rawBody?: Buffer }).rawBody;
-    if (channel !== "probe" || !verifyProbe(cfg.PROBE_WEBHOOK_SECRET, req.headers["x-probe-signature"] as string | undefined, raw, clock.now())) return sendProblem(res, "SIGNATURE_INVALID");
+    if (channel !== "probe" || !verifyProbe(webhookSecret, req.headers["x-probe-signature"] as string | undefined, raw, clock.now())) return sendProblem(res, "SIGNATURE_INVALID");
     const ev = req.body as { event_id?: unknown; merchant?: unknown };
-    if (ev?.merchant !== cfg.PROBE_MERCHANT) return sendProblem(res, "SIGNATURE_INVALID");
+    if (ev?.merchant !== merchant) return sendProblem(res, "SIGNATURE_INVALID");
     // A signed but malformed event is permanent: 400, so the provider stops retrying it.
     if (typeof ev.event_id !== "string" || ev.event_id.length < 1 || ev.event_id.length > 128) return sendProblem(res, "VALIDATION_FAILED", { issues: [{ path: "event_id", code: "invalid" }] });
     try { res.status(200).json({ result: await intake(db(), clock, channel, ev.merchant as string, ev.event_id, raw!, ev) }); }

@@ -253,3 +253,10 @@ field paths or change the handling of an explicit application refusal.
 - R41. Account budgets require a resolved session. Anonymous requests
   consume only IP capacity, including when a fixture header is present
   inside a test. One validated account shares its budget across requests.
+
+## A.K · Keep the P004 webhook fixture outside the API (D-183)
+
+- R42. The shared config must omit both mock merchant settings. Neither
+  build of the public command library may export the two mock helpers.
+  The test harness still supplies both helpers to the fixture entry,
+  command tests and P004 measurement script. Preserve existing behavior.

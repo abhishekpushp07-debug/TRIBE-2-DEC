@@ -230,3 +230,11 @@ environment passed to the child and from the config registry. The public
 entry rejects the reserved header as specified in R4. Never derive a
 budget key from this header, even in a fixture. Keep remaining suppliers,
 the ingress address decision and P004 hooks separate.
+
+## A.K · Webhook fixture scope
+
+Move the existing P004 helpers unchanged into the compiled test harness.
+It already serves command tests and loads no application or database on
+import. The excluded test entry reads the two mock settings itself. Keep
+the old defaults. Check export membership in both builds and keep the
+actual inbox writer in the ordinary command module.

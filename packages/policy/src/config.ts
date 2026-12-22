@@ -13,8 +13,6 @@ export const REGISTRY = {
   RATE_LIMIT_MAX_KEYS: { scope: "api", default: "10000" },
   RATE_LIMIT_IP_PER_MIN: { scope: "api", default: "1200" },
   IDEMPOTENCY_TTL_HOURS: { scope: "api", default: "24" },
-  PROBE_WEBHOOK_SECRET: { scope: "api", default: "", secret: true },
-  PROBE_MERCHANT: { scope: "api", default: "probe-merchant" },
   OUTBOX_POLL_MS: { scope: "worker", default: "100" },
   OUTBOX_BATCH: { scope: "worker", default: "20" },
   OUTBOX_LEASE_MS: { scope: "worker", default: "30000" },

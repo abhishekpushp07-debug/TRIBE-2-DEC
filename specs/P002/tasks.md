@@ -44,3 +44,7 @@
 - [x] T042 [head] Isolate the server entry in `apps/api/src/main.ts`, `apps/api/src/app.module.ts`, `apps/api/src/http.ts` and `packages/policy/src/config.ts`.
 - [x] T043 [head] Mount fixtures only from `apps/api/test/harness.ts` and `apps/api/src/testing/probe.module.ts`. Record the two builds in `evidence/P002-A.K/`.
 - [x] T044 [head] Check both directions of R40 and R41 in `specs/P002/defects/entry.json`.
+- [x] T045 [head] Pin R42 in `apps/api/test/webhook-scope.test.mjs` and update `apps/api/test/test-names.json`.
+- [x] T046 [head] Move the helpers from `apps/api/src/commands.ts` to `apps/api/test/harness.ts` and adjust `apps/api/test/commands.test.ts`. Remove the fixture settings from `packages/policy/src/config.ts` and read them in `apps/api/src/testing/probe.module.ts`.
+- [x] T047 [head-band] Use the test harness in `scripts/p004-meters.mjs`.
+- [x] T048 [head] Refresh `specs/P002/defects/entry.json` results and save the scope checks in `evidence/P002-A.K/`.

@@ -1,7 +1,7 @@
 // P004 B–G, I, N, O (REQ-1301..1307, 1312, 1313): the command spine used by every later feature (see
 // memory/product/try/P004/usage-contract.md). A command runs in ONE transaction as the actor: the idempotency guard,
 // the local effect and the outbox intent commit together, or not at all.
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { createHash } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import type { Clock } from "@tribe/policy";
 import { type ActorContext, withActor } from "./db";
@@ -51,17 +51,6 @@ export async function runCommand(pool: Pool, clock: Clock, ctx: ActorContext, op
     if (prev.status !== "done") return { pending: true } as const;
     return { status: prev.response_status, body: render(prev.response_ref), replayed: true };
   });
-}
-
-// TEST-DOUBLE(provider=payments-webhook, paid=yes): the provider is paid; its signature scheme is reproduced here.
-/** Test-double signer (P004 O): HMAC-SHA256 over `${t}.${raw}`; no real provider keys exist in this repo. */
-export function signProbe(secret: string, t: number, raw: Buffer | string): string { return `t=${t},v1=${createHmac("sha256", secret).update(`${t}.`).update(raw).digest("hex")}`; }
-export function verifyProbe(secret: string, header: string | undefined, raw: Buffer | undefined, now: Date, toleranceS = 300): boolean {
-  if (!secret || !header || !raw) return false;
-  const m = /^t=(\d{1,12}),v1=([0-9a-f]{64})$/.exec(header); if (!m) return false;
-  if (Math.abs(now.getTime() / 1000 - Number(m[1])) > toleranceS) return false;
-  const want = Buffer.from(signProbe(secret, Number(m[1]), raw).split("v1=")[1]!, "hex");
-  return timingSafeEqual(want, Buffer.from(m[2]!, "hex"));
 }
 
 export type Intake = "accepted" | "duplicate" | "review";

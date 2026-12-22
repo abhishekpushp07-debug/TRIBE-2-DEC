@@ -1,5 +1,6 @@
 // Black-box harness: spawn the built API as a real process on a free port and capture every log line.
 import { spawn, type ChildProcess } from "node:child_process";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { createServer } from "node:net";
 import { join } from "node:path";
 export const MAIN = join(__dirname, "..", "src", "main.js");
@@ -29,4 +30,15 @@ export async function startApi(env: Record<string, string | undefined> = {}, wai
     }
   }
   return { url, logs, proc, exited, stop: async () => { if (proc.exitCode === null) { proc.kill("SIGTERM"); await exited; } } };
+}
+
+// TEST-DOUBLE(provider=payments-webhook, paid=yes): the provider is paid; its signature scheme is reproduced here.
+/** Test-double signer (P004 O): HMAC-SHA256 over `${t}.${raw}`; no real provider keys exist in this repo. */
+export function signProbe(secret: string, t: number, raw: Buffer | string): string { return `t=${t},v1=${createHmac("sha256", secret).update(`${t}.`).update(raw).digest("hex")}`; }
+export function verifyProbe(secret: string, header: string | undefined, raw: Buffer | undefined, now: Date, toleranceS = 300): boolean {
+  if (!secret || !header || !raw) return false;
+  const m = /^t=(\d{1,12}),v1=([0-9a-f]{64})$/.exec(header); if (!m) return false;
+  if (Math.abs(now.getTime() / 1000 - Number(m[1])) > toleranceS) return false;
+  const want = Buffer.from(signProbe(secret, Number(m[1]), raw).split("v1=")[1]!, "hex");
+  return timingSafeEqual(want, Buffer.from(m[2]!, "hex"));
 }

@@ -4,8 +4,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { Pool } from "pg";
 import { SlidingLimiter, TestClock } from "@tribe/policy";
-import { startApi as api, type Api } from "./harness";
-import { signProbe } from "../src/commands";
+import { signProbe, startApi as api, type Api } from "./harness";
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const testdb = require("../../../../db/testdb.mjs");
 // TEST-DOUBLE(provider=payments-webhook, paid=yes)

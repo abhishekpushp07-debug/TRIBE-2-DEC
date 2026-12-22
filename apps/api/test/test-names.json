@@ -30,5 +30,10 @@
   "P002-A.G public catalogue response for NOT_AUTHENTICATED",
   "P002-A.G public catalogue response for NOT_FOUND",
   "P002-A.G public catalogue response for VALIDATION_FAILED"
+ ],
+ "apps/api/test/webhook-scope.test.mjs": [
+  "P002-A.K both test helpers are available from the excluded harness",
+  "P002-A.K public API config omits the test webhook settings",
+  "P002-A.K public commands expose intake without the test helpers"
  ]
 }
