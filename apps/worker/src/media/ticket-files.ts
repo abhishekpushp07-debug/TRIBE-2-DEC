@@ -3,15 +3,15 @@
 import { randomUUID } from "node:crypto";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
-import type { Store } from "@tribe/store";
 import { caged, jobFolder, source, ToolFailed, words } from "./cage.ts";
 import { sniff, streams } from "./inspect.ts";
 import { Refused, type Tx } from "./jobs.ts";
 import { jpeg } from "./jpeg.ts";
+import type { Store } from "./store.ts";
 
 interface Bench {
   tx: Tx;
-  store: Store;
+  store: Pick<Store, "get" | "put" | "remove">;
   root: string;
   log: (msg: string, facts: Record<string, unknown>) => void;
 }
@@ -30,11 +30,13 @@ interface Work {
   signal: AbortSignal;
 }
 interface Clean {
+  /** Its name in the job's folder, or in the store. */
   out: string;
   type: "image/jpeg" | "video/mp4";
 }
 
-const TRIES = 3;
+/** The first and three more: after 30 seconds, 2 minutes and 8 minutes (ruling 67). */
+const TRIES = 4;
 const LONGEST_S = 120;
 /** Below the lease of five minutes, with room for both ways to the store. */
 const CLIP = { cpuS: 600, wallS: 200, memoryMb: 2500, fileMb: 200 };
@@ -43,6 +45,7 @@ const CLAIM = `update app.ticket_files set tries = tries + 1, lease_until = now(
       and (f.lease_until is null or f.lease_until < now()) order by f.created_at limit 1 for update skip locked)
   returning id, ticket_id, type, sent_key, state, tries, lease_until::text as lease`;
 const MINE = "where id = $1 and lease_until = $2::timestamptz";
+const AGAIN = `update app.ticket_files set lease_until = now() + interval '30 seconds' * power(4, (tries - 1) % 3) ${MINE}`;
 const inside = (most: number) =>
   `scale=w='min(iw,${most})':h='min(ih,${most})':force_original_aspect_ratio=decrease`;
 
@@ -87,7 +90,17 @@ async function draw(type: string, file: string, work: Work): Promise<Clean> {
   }
 }
 
-async function put({ tx, store, root }: Bench, file: File, signal: AbortSignal): Promise<void> {
+/** What became of the file. False when it is not this worker's any more: another one has it, or the question has gone. */
+async function settle({ tx }: Bench, { id, lease }: File, end: Clean | Refused): Promise<boolean> {
+  const [set, facts] =
+    end instanceof Refused
+      ? ["state = 'refused', reason = $3", [end.reason]]
+      : ["state = 'ready', clean_key = $3, type = $4", [end.out, end.type]];
+  const sql = `update app.ticket_files set ${set} ${MINE} and state = 'checking'`;
+  return (await tx((c) => c.query(sql, [id, lease, ...facts]))).rowCount === 1;
+}
+async function keep(bench: Bench, file: File, signal: AbortSignal): Promise<boolean> {
+  const { store, root } = bench;
   const dir = join(root, `${file.id}-${file.tries}`);
   try {
     await jobFolder(dir);
@@ -96,35 +109,31 @@ async function put({ tx, store, root }: Bench, file: File, signal: AbortSignal):
     const { out, type } = await draw(file.type, sent, { dir, signal });
     const key = `m/${file.ticket_id}/${randomUUID()}`;
     await store.put(key, join(dir, out), type);
-    const sql = `update app.ticket_files set state = 'ready', clean_key = $3, type = $4 ${MINE} and state = 'checking'`;
-    const kept = await tx((c) => c.query(sql, [file.id, file.lease, key, type]));
-    if (kept.rowCount === 0) await store.remove(key); // the question has gone, or another worker was faster
+    const mine = await settle(bench, file, { out: key, type });
+    if (!mine) await store.remove(key);
+    return mine;
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
 }
-async function refuse({ tx }: Bench, { id, lease }: File, reason: string): Promise<void> {
-  const sql = `update app.ticket_files set state = 'refused', reason = $3 ${MINE} and state = 'checking'`;
-  await tx((c) => c.query(sql, [id, lease, reason]));
-}
-async function look(bench: Bench, file: File, signal: AbortSignal): Promise<void> {
+async function look(bench: Bench, file: File, signal: AbortSignal): Promise<boolean> {
   try {
     if (file.tries > TRIES) throw new Refused("CONVERSION_FAILED");
-    await put(bench, file, signal);
+    return await keep(bench, file, signal);
   } catch (error) {
     if (!(error instanceof Refused)) throw error;
-    await refuse(bench, file, error.reason);
+    return settle(bench, file, error);
   }
 }
 
-/** One file: looked at, or cleared away. False when none waits. What fails is met again when its lease has ended. */
+/** One file: looked at, or cleared away. False when none waits. */
 async function next(bench: Bench, signal: AbortSignal): Promise<boolean> {
   const { tx, store, log } = bench;
   const file = (await tx((c) => c.query<File>(CLAIM))).rows[0];
   if (file === undefined) return false;
   const { id, lease, state, sent_key } = file;
   try {
-    if (state === "checking") await look(bench, file, signal);
+    if (state === "checking" && !(await look(bench, file, signal))) return true;
     await store.remove(sent_key);
     // A file that never arrived takes its row along, unless its creator has just begun again.
     const end =
@@ -133,7 +142,8 @@ async function next(bench: Bench, signal: AbortSignal): Promise<boolean> {
         : `update app.ticket_files set sent_key = null, lease_until = null ${MINE}`;
     await tx((c) => c.query(end, [id, lease]));
   } catch (error) {
-    if (signal.aborted) return false;
+    if (signal.aborted) return false; // the next worker takes it when the lease has ended
+    await tx((c) => c.query(AGAIN, [id, lease]));
     log("ticket_file_failed", { file: id, error: error instanceof Error ? error.name : "error" });
   }
   return true;
@@ -142,6 +152,9 @@ async function next(bench: Bench, signal: AbortSignal): Promise<boolean> {
 const POLL_MS = 500;
 /** A line of the media role. Without the store that phones send to, no file can come. */
 export const ticketFiles =
-  ({ store, ...rest }: Omit<Bench, "store"> & { store: Store | null }, stop: AbortSignal) =>
+  (
+    { store, ...rest }: Omit<Bench, "store"> & { store: Bench["store"] | null },
+    stop: AbortSignal,
+  ) =>
   async (): Promise<number> =>
     store !== null && (await next({ store, ...rest }, stop)) ? 0 : POLL_MS;
