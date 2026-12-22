@@ -1,21 +1,33 @@
 // VD-201. The one object store, spoken to as S3, for the API and the worker. Masters live under m/, packages under p/.
 // Only calls that every S3-type store has: path-style addresses, no ACL, no bulk delete, a SHA-256 kept for each part.
+import { createHash } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import * as s3 from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { outbound, type Config } from "@tribe/policy";
+import { type Bucket, type Settings, StoreUnavailable, openBucket } from "./client.ts";
 
-type Setting = "STORE_ENDPOINT" | "STORE_REGION" | "STORE_BUCKET" | "STORE_KEY_ID" | "STORE_SECRET";
+export { StoreUnavailable } from "./client.ts";
+
 export interface Found {
   bytes: number;
   checksum?: string | undefined;
 }
 export interface Part extends Found {
   number: number;
+  /** When it arrived, by the store's clock. */
+  at: Date;
   etag?: string | undefined;
+}
+interface Open {
+  key: string;
+  uploadId: string;
+  at: Date;
+}
+interface Limit {
+  abortSignal: AbortSignal;
 }
 /** A signed address and the headers its sender must repeat exactly. */
 export interface Grant {
@@ -29,15 +41,18 @@ interface Piece {
 }
 
 export const GRANT_SECONDS = 15 * 60;
-/** Below the SDK's own 50 sockets. */
-const CALLS_AT_ONCE = 40;
 const SUM = "x-amz-checksum-sha256";
 
-/** Carries only the supplier's error name: its message can hold a signed address. */
-export class StoreUnavailable extends Error {
-  override name = "StoreUnavailable";
+/** The second store does not hold what was judged. */
+export class CopyDiffers extends Error {
+  override name = "CopyDiffers";
 }
-const named = (error: unknown): string => (error instanceof Error ? error.name : "unknown");
+const OLD = new Date(0);
+const asOpen = ({ Key = "", UploadId = "", Initiated = OLD }: s3.MultipartUpload): Open => ({
+  key: Key,
+  uploadId: UploadId,
+  at: Initiated,
+});
 // The headers stay headers and are signed, so the address works for these exact bytes alone.
 const exactly = (headers: Grant["headers"]) => ({
   expiresIn: GRANT_SECONDS,
@@ -46,86 +61,110 @@ const exactly = (headers: Grant["headers"]) => ({
 });
 
 export class Store {
+  readonly #bucket: Bucket;
   readonly #client: s3.S3Client;
-  readonly #bucket: string;
-  readonly #waiting: (() => void)[] = [];
-  #busy = 0;
-  constructor(client: s3.S3Client, bucket: string) {
-    this.#client = client;
+  constructor(bucket: Bucket) {
     this.#bucket = bucket;
-  }
-  /** One supplier call, never inside a database transaction. `absent` names the errors that mean null. */
-  async #call<T>(what: string, run: () => Promise<T>, absent: string[] = []): Promise<T | null> {
-    return outbound(what, async () => {
-      await this.#turn();
-      try {
-        return await run();
-      } catch (error) {
-        if (absent.includes(named(error))) return null;
-        throw new StoreUnavailable(`${what}: ${named(error)}`);
-      } finally {
-        const next = this.#waiting.shift();
-        if (next) next();
-        else this.#busy--;
-      }
-    });
-  }
-  // The SDK counts the wait for a free socket as connecting, so a call must not be made before one is free.
-  async #turn(): Promise<void> {
-    if (this.#busy < CALLS_AT_ONCE) this.#busy++;
-    else await new Promise<void>((go) => this.#waiting.push(go));
+    this.#client = bucket.client;
   }
   #at(key: string): { Bucket: string; Key: string } {
-    return { Bucket: this.#bucket, Key: key };
+    return this.#bucket.at(key);
+  }
+  #body(key: string): Promise<{ from: Readable; how: s3.GetObjectCommandOutput }> {
+    return this.#client.send(new s3.GetObjectCommand(this.#at(key))).then((how) => {
+      if (!(how.Body instanceof Readable)) throw new Error("No body");
+      return { from: how.Body, how };
+    });
   }
 
   async get(key: string, file: string): Promise<void> {
-    await this.#call("store.get", async () => {
-      const { Body } = await this.#client.send(new s3.GetObjectCommand(this.#at(key)));
-      if (!(Body instanceof Readable)) throw new Error("No body");
-      await pipeline(Body, createWriteStream(file));
+    await this.#bucket.call("store.get", async () => {
+      await pipeline((await this.#body(key)).from, createWriteStream(file));
     });
   }
   async put(key: string, file: string, type: string): Promise<void> {
     const { size } = await stat(file);
-    await this.#call("store.put", () => {
+    await this.#bucket.call("store.put", () => {
       const body = { Body: createReadStream(file), ContentLength: size, ContentType: type };
       return this.#client.send(new s3.PutObjectCommand({ ...this.#at(key), ...body }));
     });
   }
   async head(key: string): Promise<Found | null> {
     const ask = new s3.HeadObjectCommand({ ...this.#at(key), ChecksumMode: "ENABLED" });
-    const found = await this.#call("store.head", () => this.#client.send(ask), ["NotFound"]);
+    const found = await this.#bucket.call("store.head", (limit) => this.#client.send(ask, limit), [
+      "NotFound",
+    ]);
     return found && { bytes: found.ContentLength ?? 0, checksum: found.ChecksumSHA256 };
   }
-  async list(prefix: string): Promise<{ key: string; bytes: number }[]> {
-    const found: { key: string; bytes: number }[] = [];
-    await this.#call("store.list", async () => {
-      const ask = { Bucket: this.#bucket, Prefix: prefix };
+  async list(prefix: string): Promise<{ key: string; bytes: number; at: Date }[]> {
+    const found: { key: string; bytes: number; at: Date }[] = [];
+    await this.#bucket.call("store.list", async () => {
+      const ask = { Bucket: this.#bucket.name, Prefix: prefix };
       for await (const page of s3.paginateListObjectsV2({ client: this.#client }, ask)) {
-        for (const { Key = "", Size = 0 } of page.Contents ?? []) {
-          found.push({ key: Key, bytes: Size });
+        for (const { Key = "", Size = 0, LastModified = OLD } of page.Contents ?? []) {
+          found.push({ key: Key, bytes: Size, at: LastModified });
         }
       }
     });
     return found;
   }
-  /** Deletes one folder of one drama. A shorter prefix is a mistake that would empty the bucket. */
+  /** One folder of one drama, or one file in it; never a neighbour whose name begins the same, never the whole bucket. */
+  async #within(prefix: string): Promise<{ base: string; keys: string[] }> {
+    const base = prefix.replace(/\/$/u, "");
+    if (!/^[mp]\/[^/]+\/[^/]+/u.test(base)) throw new Error("this takes one folder of one drama");
+    const keys = (await this.list(base)).map(({ key }) => key);
+    return { base, keys: keys.filter((key) => key === base || key.startsWith(base + "/")) };
+  }
   async remove(prefix: string): Promise<void> {
-    if (!/^[mp]\/[^/]+\/[^/]+/u.test(prefix)) throw new Error("remove() takes one folder");
-    const found = await this.list(prefix);
-    await Promise.all(found.map(({ key }) => this.#delete(key)));
+    const { keys } = await this.#within(prefix);
+    await Promise.all(keys.map((key) => this.#delete(key)));
   }
   async #delete(key: string): Promise<void> {
     const ask = new s3.DeleteObjectCommand(this.#at(key));
-    await this.#call("store.delete", () => this.#client.send(ask));
+    await this.#bucket.call("store.delete", (limit) => this.#client.send(ask, limit));
+  }
+
+  /** Reads a whole folder back: SHA-256 over the sorted lines `name:sha256`, joined by line ends. */
+  async digest(prefix: string): Promise<string> {
+    const { base, keys } = await this.#within(prefix);
+    const lines = await Promise.all(
+      keys.map(async (key) => {
+        const sum = createHash("sha256");
+        await this.#bucket.call("store.digest", async () =>
+          pipeline((await this.#body(key)).from, sum),
+        );
+        return `${key.slice(base.length + 1)}:${sum.digest("hex")}`;
+      }),
+    );
+    return createHash("sha256").update(lines.sort().join("\n")).digest("hex");
+  }
+  /** Copies a judged package to a second store and reads it back there. What differs from the digest does not stay. */
+  async copyTo(second: Store, prefix: string, digest: string): Promise<void> {
+    const { keys } = await this.#within(prefix);
+    await Promise.all(
+      keys.map((key) =>
+        this.#bucket.call("store.copy", async () => {
+          const { from, how } = await this.#body(key);
+          await second.#take(key, from, how);
+        }),
+      ),
+    );
+    if ((await second.digest(prefix)) === digest) return;
+    await second.remove(prefix);
+    throw new CopyDiffers("the second copy is not the judged package");
+  }
+  async #take(key: string, from: Readable, how: s3.GetObjectCommandOutput): Promise<void> {
+    const { ContentLength, ContentType, CacheControl } = how;
+    const kept = { ContentLength, ContentType, CacheControl };
+    const ask = new s3.PutObjectCommand({ ...this.#at(key), ...kept, Body: from });
+    await this.#bucket.call("store.take", () => this.#client.send(ask));
   }
 
   /** Opens an upload in parts. The store keeps a SHA-256 of each part only when it is asked to here. */
   async open(key: string, type: string): Promise<string> {
     const how = { ContentType: type, ChecksumAlgorithm: "SHA256" } as const;
     const ask = new s3.CreateMultipartUploadCommand({ ...this.#at(key), ...how });
-    const reply = await this.#call("store.open", () => this.#client.send(ask));
+    const reply = await this.#bucket.call("store.open", (limit) => this.#client.send(ask, limit));
     if (reply?.UploadId === undefined) throw new StoreUnavailable("store.open: no upload");
     return reply.UploadId;
   }
@@ -146,18 +185,20 @@ export class Store {
   }
   /** The parts that arrived, or null when the store no longer holds this upload open. */
   async parts(key: string, uploadId: string): Promise<Part[] | null> {
-    return this.#call("store.parts", () => this.#parts(key, uploadId), ["NoSuchUpload"]);
+    const ask = (limit: Limit) => this.#parts({ ...this.#at(key), UploadId: uploadId }, limit);
+    return this.#bucket.call("store.parts", ask, ["NoSuchUpload"]);
   }
-  async #parts(key: string, uploadId: string): Promise<Part[]> {
+  async #parts(upload: s3.ListPartsCommandInput, limit: Limit): Promise<Part[]> {
     const found: Part[] = [];
-    const upload = { ...this.#at(key), UploadId: uploadId };
     let after: string | undefined;
     // The SDK's own paginator follows the marker that a real store also puts on the last page, and never ends.
     do {
       const ask = new s3.ListPartsCommand({ ...upload, PartNumberMarker: after });
-      const page = await this.#client.send(ask);
-      for (const { PartNumber = 0, Size = 0, ChecksumSHA256, ETag } of page.Parts ?? []) {
-        found.push({ number: PartNumber, bytes: Size, checksum: ChecksumSHA256, etag: ETag });
+      const page = await this.#client.send(ask, limit);
+      for (const part of page.Parts ?? []) {
+        const { PartNumber = 0, Size = 0, LastModified = OLD } = part;
+        const sum = { checksum: part.ChecksumSHA256, etag: part.ETag };
+        found.push({ number: PartNumber, bytes: Size, at: LastModified, ...sum });
       }
       after = page.IsTruncated === true ? page.NextPartNumberMarker : undefined;
     } while (after !== undefined);
@@ -172,36 +213,41 @@ export class Store {
     }));
     const upload = { UploadId: uploadId, MultipartUpload: { Parts } };
     const ask = new s3.CompleteMultipartUploadCommand({ ...this.#at(key), ...upload });
-    await this.#call("store.complete", () => this.#client.send(ask));
+    await this.#bucket.call("store.complete", (limit) => this.#client.send(ask, limit));
   }
   async abort(key: string, uploadId: string): Promise<void> {
     const ask = new s3.AbortMultipartUploadCommand({ ...this.#at(key), UploadId: uploadId });
-    await this.#call("store.abort", () => this.#client.send(ask), ["NoSuchUpload"]);
+    await this.#bucket.call("store.abort", (limit) => this.#client.send(ask, limit), [
+      "NoSuchUpload",
+    ]);
+  }
+  /** The uploads that were never finished, below this prefix. */
+  async openUploads(prefix: string): Promise<Open[]> {
+    const found: Open[] = [];
+    let from: Pick<s3.ListMultipartUploadsCommandInput, "KeyMarker" | "UploadIdMarker"> | undefined;
+    do {
+      const place = { Bucket: this.#bucket.name, Prefix: prefix, ...from };
+      const ask = new s3.ListMultipartUploadsCommand(place);
+      const page = await this.#bucket.call("store.uploads", (limit) =>
+        this.#client.send(ask, limit),
+      );
+      found.push(...(page?.Uploads ?? []).map(asOpen));
+      const next = { KeyMarker: page?.NextKeyMarker, UploadIdMarker: page?.NextUploadIdMarker };
+      from = page?.IsTruncated === true ? next : undefined;
+    } while (from !== undefined);
+    return found;
   }
   /** Removes all that one key ever started here, also an upload whose id was never written down. */
   async abandon(key: string): Promise<void> {
-    const ask = new s3.ListMultipartUploadsCommand({ Bucket: this.#bucket, Prefix: key });
-    const open = await this.#call("store.uploads", () => this.#client.send(ask));
-    const ids = (open?.Uploads ?? []).filter((upload) => upload.Key === key);
-    await Promise.all(ids.map(({ UploadId = "" }) => this.abort(key, UploadId)));
+    const open = await this.openUploads(key);
+    const own = open.filter((upload) => upload.key === key);
+    await Promise.all(own.map(({ uploadId }) => this.abort(key, uploadId)));
     await this.#delete(key);
   }
 }
 
 /** Null when a setting is missing: the program still starts, without uploads. */
-export function openStore(cfg: Pick<Config, Setting>): Store | null {
-  const { STORE_ENDPOINT, STORE_REGION, STORE_BUCKET, STORE_KEY_ID, STORE_SECRET } = cfg;
-  const all = [STORE_ENDPOINT, STORE_REGION, STORE_BUCKET, STORE_KEY_ID, STORE_SECRET];
-  if (all.includes("")) return null;
-  const client = new s3.S3Client({
-    endpoint: STORE_ENDPOINT,
-    region: STORE_REGION,
-    credentials: { accessKeyId: STORE_KEY_ID, secretAccessKey: STORE_SECRET },
-    forcePathStyle: true,
-    // The SDK's own default adds a CRC32 that many S3-type stores refuse.
-    requestChecksumCalculation: "WHEN_REQUIRED",
-    responseChecksumValidation: "WHEN_REQUIRED",
-    requestHandler: { connectionTimeout: 3000, socketTimeout: 20_000 },
-  });
-  return new Store(client, STORE_BUCKET);
+export function openStore(cfg: Settings): Store | null {
+  const bucket = openBucket(cfg);
+  return bucket && new Store(bucket);
 }

@@ -60,16 +60,20 @@ export const OPERATIONS: readonly Operation[] = [
     method: "post",
     path: "/api/v1/dramas/{id}/uploads",
     operationId: "startUpload",
-    summary: "Start the upload of an episode, a trailer or a cover of my drama",
+    summary: "Start 1 to 100 uploads for my drama in one call: episodes, a trailer, covers",
     parameters: [id, idempotencyHeader],
     security,
     requestBody: body(UploadStartInput),
     responses: {
-      "201": { description: "The upload and how to cut the file", ...json(Upload) },
+      "201": {
+        description: "The uploads in the order of the files, and how to cut each file",
+        ...json(obj({ uploads: list(Upload) })),
+      },
       ...problems({
         "400": "VALIDATION_FAILED or IDEMPOTENCY_KEY_REQUIRED",
-        "403": "REMOVED_BY_PLATFORM or FORBIDDEN",
+        "403": "REMOVED_BY_PLATFORM",
         "409": "IDEMPOTENCY_CONFLICT",
+        "413": "UPLOAD_TOO_LARGE with max_bytes",
         "429": "UPLOAD_LIMIT or RATE_LIMITED",
         "503": "STORE_UNAVAILABLE",
       }),
@@ -91,7 +95,8 @@ export const OPERATIONS: readonly Operation[] = [
     method: "post",
     path: "/api/v1/uploads/{id}/parts",
     operationId: "signUploadParts",
-    summary: "Addresses for up to 100 parts, 15 minutes each; parts that arrived are left out",
+    summary:
+      "Addresses for up to 100 parts, 15 minutes each; a part that arrived with this checksum is left out",
     parameters: [id],
     security,
     requestBody: body(UploadPartsInput),
@@ -102,8 +107,10 @@ export const OPERATIONS: readonly Operation[] = [
       },
       ...problems({
         "400": "VALIDATION_FAILED",
+        "403": "REMOVED_BY_PLATFORM",
         "409": "UPLOAD_CLOSED",
-        "429": "RATE_LIMITED",
+        "410": "UPLOAD_EXPIRED",
+        "429": "UPLOAD_LIMIT when four others travel, or RATE_LIMITED",
         "503": "STORE_UNAVAILABLE",
       }),
     },
@@ -118,7 +125,9 @@ export const OPERATIONS: readonly Operation[] = [
     responses: {
       "200": { description: "The upload, queued or further", ...json(Upload) },
       ...problems({
+        "403": "REMOVED_BY_PLATFORM",
         "409": "UPLOAD_INCOMPLETE with the missing part numbers, or UPLOAD_CLOSED",
+        "410": "UPLOAD_EXPIRED",
         "429": "RATE_LIMITED",
         "503": "STORE_UNAVAILABLE",
       }),

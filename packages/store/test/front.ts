@@ -4,7 +4,7 @@ import { once } from "node:events";
 import { createServer, request, type IncomingMessage, type Server } from "node:http";
 import { CreateBucketCommand, S3Client } from "@aws-sdk/client-s3";
 import { strictStore } from "./s3-double.ts";
-import { KEY_ID, REGION, SECRET } from "./signature.ts";
+import { EDGE_ID, EDGE_SECRET, KEY_ID, REGION, SECRET } from "./signature.ts";
 
 type Match = (req: IncomingMessage) => boolean;
 type Settings = Record<
@@ -14,7 +14,11 @@ type Settings = Record<
 export interface Front {
   /** The five STORE_ keys, as the programs read them. */
   env: Settings;
+  /** The same bucket, opened with the edge's own key. */
+  edge: Settings;
   calls: string[];
+  /** Matching requests are refused with this text before the store sees them, until the returned function is called. */
+  plant: (match: Match, text: string) => () => void;
   /** Answers to matching requests are lost until the returned function is called. */
   lose: (match: Match) => () => void;
   close: () => void;
@@ -28,10 +32,19 @@ async function listen(server: Server): Promise<string> {
   return `http://127.0.0.1:${at.port}`;
 }
 
-function doorTo(target: string, calls: string[], lost: Set<Match>): Server {
+interface Faults {
+  lost: Set<Match>;
+  planted: Map<Match, string>;
+}
+function doorTo(target: string, calls: string[], { lost, planted }: Faults): Server {
   return createServer((req, res) => {
     const path = req.url ?? "";
     calls.push(`${req.method ?? ""} ${path}`);
+    const text = [...planted].find(([match]) => match(req))?.[1];
+    if (text !== undefined) {
+      req.resume().on("end", () => res.writeHead(400).end(text));
+      return;
+    }
     const gone = [...lost].some((match) => match(req));
     const options = { method: req.method, headers: req.headers, agent: false };
     const onward = request(target + path, options, (reply) => {
@@ -64,8 +77,9 @@ async function makeBucket(env: Settings): Promise<void> {
 export async function front(): Promise<Front> {
   const double = strictStore();
   const target = process.env.STORE_TEST_ENDPOINT ?? (await listen(double));
-  const [calls, lost]: [string[], Set<Match>] = [[], new Set()];
-  const door = doorTo(target, calls, lost);
+  const calls: string[] = [];
+  const faults: Faults = { lost: new Set(), planted: new Map() };
+  const door = doorTo(target, calls, faults);
   const env = {
     STORE_ENDPOINT: await listen(door),
     STORE_REGION: REGION,
@@ -74,9 +88,14 @@ export async function front(): Promise<Front> {
     STORE_SECRET: SECRET,
   };
   await makeBucket(env);
+  const edge = { ...env, STORE_KEY_ID: EDGE_ID, STORE_SECRET: EDGE_SECRET };
   const lose = (match: Match) => {
-    lost.add(match);
-    return () => lost.delete(match);
+    faults.lost.add(match);
+    return () => faults.lost.delete(match);
+  };
+  const plant = (match: Match, text: string) => {
+    faults.planted.set(match, text);
+    return () => faults.planted.delete(match);
   };
   const close = () => {
     for (const server of [door, double]) {
@@ -84,18 +103,25 @@ export async function front(): Promise<Front> {
       server.close();
     }
   };
-  return { env, calls, lose, close };
+  return { env, edge, calls, lose, plant, close };
 }
 
-/** Answers every call after a second that it holds nothing, and remembers how many it held at once. */
-export async function slowStore(): Promise<{ url: string; most: () => number; close: () => void }> {
+interface Other {
+  url: string;
+  /** How many calls it ever held at once. */
+  most: () => number;
+  close: () => void;
+}
+/** A store that holds nothing and says so after `wait` ms, or that never answers at all. */
+export async function slowStore(wait?: number): Promise<Other> {
   let [busy, most] = [0, 0];
   const server = createServer((_req, res) => {
     most = Math.max(most, ++busy);
+    if (wait === undefined) return;
     setTimeout(() => {
       busy--;
       res.writeHead(404).end();
-    }, 1000);
+    }, wait);
   });
   const close = () => {
     server.closeAllConnections();

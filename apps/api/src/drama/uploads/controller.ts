@@ -47,7 +47,7 @@ export class UploadsController {
   async start(@Param("id") id: string, @Req() req: Request, @Res() res: Response): Promise<void> {
     const key = req.headers["idempotency-key"];
     await this.#run(res, id, async (desk) =>
-      flow.start(desk, id, { key, input: valid(UploadStartInput, req.body) }),
+      flow.start(desk, id, { key, files: valid(UploadStartInput, req.body).files }),
     );
   }
 
@@ -59,7 +59,7 @@ export class UploadsController {
   @Post("uploads/:id/parts")
   async parts(@Param("id") id: string, @Body() body: unknown, @Res() res: Response): Promise<void> {
     await this.#show(res, id, async (desk) =>
-      flow.grant(desk, id, valid(UploadPartsInput, body).numbers),
+      flow.grant(desk, id, valid(UploadPartsInput, body).parts),
     );
   }
 

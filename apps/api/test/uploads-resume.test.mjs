@@ -21,22 +21,25 @@ const PHONE = `
     });
   });`;
 
-test("VD-203 an upload killed at part 7 of 20 resumes from part 7", async () => {
+test("VD-203 an upload killed at part 7 of 20 resumes from part 7", async (t) => {
   const file = Buffer.concat([
     ...Array.from({ length: 19 }, (_, i) => Buffer.alloc(PART, i + 1)),
     Buffer.alloc(1000, 20),
   ]);
-  const { who, id } = await world.begin(file);
+  const upload = await world.begin(file);
+  const { who, id } = upload;
   const all = Array.from({ length: 20 }, (_, i) => i + 1);
+  const grants = await world.grants(upload, file);
   const phone = spawn(process.execPath, ["-e", PHONE], { stdio: ["pipe", "pipe", "inherit"] });
-  phone.stdin.write(JSON.stringify(await world.grants(who, id, all)));
+  t.after(() => phone.kill("SIGKILL"));
+  phone.stdin.write(JSON.stringify(grants));
   await once(phone.stdout, "data");
   phone.kill("SIGKILL");
   await once(phone, "exit");
 
   const seen = await world.call(who, `GET uploads/${id}`);
   assert.deepEqual(seen.body.present, [1, 2, 3, 4, 5, 6]);
-  const rest = await world.grants(who, id, all);
+  const rest = await world.grants(upload, file);
   assert.deepEqual(
     rest.map((grant) => grant.number),
     all.slice(6),

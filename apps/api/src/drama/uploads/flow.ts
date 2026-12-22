@@ -1,31 +1,25 @@
 // VD-202 to VD-205. The upload between the phone, the store and the row. The bytes go from the phone to the store alone,
 // and every step can be repeated: what has already happened is looked up at the store, never assumed.
+import { createHash } from "node:crypto";
 import { loadConfig, systemClock } from "@tribe/policy";
-import {
-  GRANT_SECONDS,
-  StoreUnavailable,
-  openStore,
-  type Grant,
-  type Part,
-  type Store,
-} from "@tribe/store";
-import { UPLOAD_PART_BYTES, type UploadStartInput } from "@tribe/validators";
+import * as s3 from "@tribe/store";
+import * as limits from "@tribe/validators";
 import { command } from "../../commands";
 import { type ActorContext, db, withActor } from "../../db";
 import { isIdempotencyKey } from "../../inputs/api";
-import type { Response as Outcome } from "../../receipts/api";
-import { Refusal, expire, keepStoreId, queue, readUpload, reserve, type Upload } from "./rows";
+import * as rows from "./rows";
+import { Refusal, type Upload } from "./rows";
 
 /** Who is asking, and the store that is on. */
 export interface Desk {
-  store: Store;
+  store: s3.Store;
   actor: ActorContext;
 }
-export const configuredStore = (): Store | null => openStore(loadConfig("api"));
+export const configuredStore = (): s3.Store | null => s3.openStore(loadConfig("api"));
 /** What the caller is told when the work ended early; undefined for a fault of our own. */
 export function refusalOf(error: unknown): Refusal | undefined {
   if (error instanceof Refusal) return error;
-  return error instanceof StoreUnavailable ? new Refusal("STORE_UNAVAILABLE") : undefined;
+  return error instanceof s3.StoreUnavailable ? new Refusal("STORE_UNAVAILABLE") : undefined;
 }
 
 /** What a creator sees of an upload. The store's key and ids stay here. */
@@ -45,7 +39,8 @@ interface View {
   expires_at: string;
 }
 
-const partBytes = ({ kind, bytes }: Upload) => (kind === "cover" ? bytes : UPLOAD_PART_BYTES);
+const partBytes = ({ kind, bytes }: Upload) =>
+  kind === "cover" ? bytes : limits.UPLOAD_PART_BYTES;
 const numbersOf = ({ checksums }: Upload) => checksums.map((_, i) => i + 1);
 
 /** The piece a part number stands for: its place, exact length and checksum. */
@@ -54,9 +49,15 @@ function piece(upload: Upload, number: number) {
   const bytes = Math.min(size, upload.bytes - (number - 1) * size);
   return { key: upload.object_key, bytes, checksum: upload.checksums[number - 1] ?? "" };
 }
-function fits(upload: Upload, part: Part): boolean {
+function fits(upload: Upload, part: s3.Found & { number: number }): boolean {
   const { bytes, checksum } = piece(upload, part.number);
   return part.bytes === bytes && part.checksum === checksum;
+}
+/** The joined file: its size, and the checksum a store makes over the checksums of its parts. */
+function isWhole({ bytes, checksums }: Upload, found: s3.Found | null): boolean {
+  const sums = Buffer.concat(checksums.map((sum) => Buffer.from(sum ?? "", "base64")));
+  const joined = `${createHash("sha256").update(sums).digest("base64")}-${checksums.length}`;
+  return found?.bytes === bytes && (found.checksum ?? joined) === joined;
 }
 
 function view(upload: Upload, present?: number[]): View {
@@ -79,24 +80,26 @@ function view(upload: Upload, present?: number[]): View {
 }
 
 async function mine(actor: ActorContext, id: string): Promise<Upload> {
-  const found = await withActor(db(), actor, (c) => readUpload(c, id));
+  const found = await withActor(db(), actor, (c) => rows.readUpload(c, id));
   if (!found) throw new Refusal("NOT_FOUND");
   return found;
 }
 
-/** A video that is still open always has a place at the store, also when an earlier start died before writing it down. */
+/** Opens the place at the store when the first part is about to go. An earlier try may have died before writing it down. */
 async function opened({ store, actor }: Desk, upload: Upload): Promise<Upload> {
-  const placed = upload.kind === "cover" || upload.upload_id !== null;
-  if (placed || upload.state !== "uploading") return upload;
+  if (upload.kind === "cover" || upload.upload_id !== null) return upload;
   const own = await store.open(upload.object_key, upload.type);
-  const kept = await withActor(db(), actor, (c) => keepStoreId(c, upload.id, own));
+  const kept = await withActor(db(), actor, (c) => rows.keepStoreId(c, upload.id, own));
   if (kept !== own) await store.abort(upload.object_key, own);
   if (kept === undefined) throw new Refusal("UPLOAD_CLOSED");
   return { ...upload, upload_id: kept };
 }
 
 /** What the store holds. `whole` means the finished file is already in its place. */
-async function arrived(store: Store, upload: Upload): Promise<{ whole: boolean; parts: Part[] }> {
+async function arrived(
+  store: s3.Store,
+  upload: Upload,
+): Promise<{ whole: boolean; parts: s3.Part[] }> {
   const { kind, object_key: key, upload_id: storeId } = upload;
   if (kind === "cover") {
     const found = await store.head(key);
@@ -105,78 +108,86 @@ async function arrived(store: Store, upload: Upload): Promise<{ whole: boolean; 
   if (storeId === null) return { whole: false, parts: [] };
   const parts = await store.parts(key, storeId);
   if (parts) return { whole: false, parts: parts.filter((part) => fits(upload, part)) };
-  if ((await store.head(key))?.bytes !== upload.bytes) throw new Refusal("UPLOAD_CLOSED");
+  if (!isWhole(upload, await store.head(key))) throw new Refusal("UPLOAD_CLOSED");
   return { whole: true, parts: [] };
 }
-async function presentIn(store: Store, upload: Upload): Promise<number[]> {
+/** The numbers that arrived. The newest part moves the end of the upload to seven days after it. */
+async function look({ store, actor }: Desk, upload: Upload): Promise<[Upload, number[]]> {
   const { whole, parts } = await arrived(store, upload);
-  return whole ? numbersOf(upload) : parts.map((part) => part.number);
+  if (whole) return [upload, numbersOf(upload)];
+  const present = parts.map((part) => part.number);
+  const last = new Date(Math.max(0, ...parts.map((part) => part.at.getTime())));
+  if (last.getTime() + 7 * 86_400_000 <= upload.expires_at.getTime()) return [upload, present];
+  const ends = await withActor(db(), actor, (c) => rows.prolong(c, upload.id, last));
+  return [{ ...upload, expires_at: ends ?? upload.expires_at }, present];
 }
 
+type Started = Awaited<ReturnType<typeof command<{ uploads: View[] } | null>>>;
+interface Start {
+  key: unknown;
+  files: limits.UploadFile[];
+}
+/** One to a hundred files, all or none. No store call: what is never sent costs nothing there. */
 export async function start(
-  desk: Desk,
+  { actor }: Desk,
   drama: string,
-  { key, input }: { key: unknown; input: UploadStartInput },
-): Promise<Outcome<View | null>> {
+  { key, files }: Start,
+): Promise<Started> {
   if (!isIdempotencyKey(key)) throw new Refusal("IDEMPOTENCY_KEY_REQUIRED");
-  const request = { operation: "upload.start", key, body: { drama, ...input } };
-  const out = await command(desk.actor, request, {
-    effect: async (c) => ({ status: 201, ref: { id: await reserve(c, drama, input) } }),
-    render: (c, ref) => readUpload(c, ref.id ?? ""),
+  const large = files.find((file) => file.bytes > limits.uploadMax(file.kind));
+  if (large) throw new Refusal("UPLOAD_TOO_LARGE", { max_bytes: limits.uploadMax(large.kind) });
+  const request = { operation: "upload.start", key, body: { drama, files } };
+  return command(actor, request, {
+    effect: async (c) => ({ status: 201, ref: { id: await rows.reserve(c, drama, files) } }),
+    render: async (c, ref) => {
+      const made = await rows.readStart(c, ref.id ?? "");
+      return made.length === 0 ? null : { uploads: made.map((upload) => view(upload)) };
+    },
   });
-  const { body } = out;
-  if (body === null || !("object_key" in body)) return { ...out, body };
-  // After the commit: no store call ever waits inside a transaction, and what dies here the sweep removes.
-  return { ...out, body: view(await opened(desk, body)) };
 }
 
-export async function read({ store, actor }: Desk, id: string): Promise<View> {
-  const upload = await mine(actor, id);
+export async function read(desk: Desk, id: string): Promise<View> {
+  const upload = await mine(desk.actor, id);
   if (upload.state !== "uploading") return view(upload);
-  return view(upload, await presentIn(store, upload));
+  return view(...(await look(desk, upload)));
 }
 
-async function sign(store: Store, upload: Upload, number: number): Promise<Grant> {
+async function sign(store: s3.Store, upload: Upload, number: number): Promise<s3.Grant> {
   const part = piece(upload, number);
   if (upload.upload_id === null) return store.signPut({ ...part, type: upload.type });
   return store.signPart({ ...part, uploadId: upload.upload_id, number });
 }
 
 interface Grants {
-  parts: (Grant & { number: number })[];
+  parts: (s3.Grant & { number: number })[];
   expires_at: string;
 }
-export async function grant(desk: Desk, id: string, numbers: number[]): Promise<Grants> {
-  const found = await mine(desk.actor, id);
-  if (found.state !== "uploading") throw new Refusal("UPLOAD_CLOSED");
-  if (numbers.some((number) => number > found.checksums.length)) {
-    throw new Refusal("VALIDATION_FAILED", { issues: [{ path: "numbers", code: "too_big" }] });
-  }
-  const upload = await opened(desk, found);
-  const present = new Set(await presentIn(desk.store, upload));
-  const until = systemClock.now().getTime() + GRANT_SECONDS * 1000;
-  const missing = numbers.filter((number) => !present.has(number));
-  const parts = await Promise.all(
+/** Addresses for the parts that are not there yet with this very content. */
+export async function grant(desk: Desk, id: string, parts: limits.UploadPart[]): Promise<Grants> {
+  const noted = await withActor(db(), desk.actor, (c) => rows.depart(c, id, parts));
+  const [upload, present] = await look(desk, await opened(desk, noted));
+  const until = systemClock.now().getTime() + s3.GRANT_SECONDS * 1000;
+  const missing = parts.map((part) => part.number).filter((number) => !present.includes(number));
+  const signed = await Promise.all(
     missing.map(async (number) => ({ number, ...(await sign(desk.store, upload, number)) })),
   );
-  return { parts, expires_at: new Date(until).toISOString() };
+  return { parts: signed, expires_at: new Date(until).toISOString() };
 }
 
 /** Joins the parts. When the answer is lost, the object itself says whether the work was done. */
-async function join(store: Store, upload: Upload, parts: Part[]): Promise<void> {
-  const { object_key: key, upload_id: storeId, bytes } = upload;
+async function join(store: s3.Store, upload: Upload, parts: s3.Part[]): Promise<void> {
+  const { object_key: key, upload_id: storeId } = upload;
   try {
     await store.complete(key, storeId ?? "", parts);
   } catch (error) {
-    const found = await store.head(key);
-    if (found?.bytes !== bytes) throw error;
+    if (!isWhole(upload, await store.head(key))) throw error;
   }
 }
 
 export async function finish(desk: Desk, id: string): Promise<View> {
   const { store, actor } = desk;
   const upload = await mine(actor, id);
-  if (upload.state === "expired") throw new Refusal("UPLOAD_CLOSED");
+  if (upload.state === "expired") throw rows.closed(upload);
   if (upload.state !== "uploading") return view(upload);
   const { whole, parts } = await arrived(store, upload);
   if (!whole) {
@@ -186,19 +197,19 @@ export async function finish(desk: Desk, id: string): Promise<View> {
     await join(store, upload, parts);
   }
   const now = await withActor(db(), actor, async (c) => {
-    await queue(c, id);
-    return readUpload(c, id);
+    await rows.queue(c, upload);
+    return rows.readUpload(c, id);
   });
   if (now && now.state !== "expired") return view(now);
   // Cancelled or swept while the store was joining the parts: the file must not outlive the upload.
   await store.abandon(upload.object_key);
-  throw new Refusal("UPLOAD_CLOSED");
+  throw rows.closed(now ?? upload);
 }
 
 export async function cancel({ store, actor }: Desk, id: string): Promise<View> {
   const upload = await withActor(db(), actor, async (c) => {
-    await expire(c, id);
-    return readUpload(c, id);
+    await rows.cancelled(c, id);
+    return rows.readUpload(c, id);
   });
   if (!upload) throw new Refusal("NOT_FOUND");
   if (upload.state !== "expired") throw new Refusal("MOVE_REFUSED");

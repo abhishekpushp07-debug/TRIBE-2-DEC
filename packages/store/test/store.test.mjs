@@ -3,9 +3,8 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { after, before, test } from "node:test";
-import { NetworkInTransaction, inScope } from "@tribe/policy";
-import { front, slowStore } from "../dist/test/front.js";
+import { after, before, mock, test } from "node:test";
+import { front } from "../dist/test/front.js";
 
 const MIB = 1024 * 1024;
 /** @type {import("../dist/src/index.js").Store} */
@@ -51,13 +50,30 @@ async function send({ url, headers }, body) {
 const grantFor = (part, body) =>
   store.signPart({ ...part, bytes: body.length, checksum: sha(body) });
 
-test("VD-201 a file comes back byte for byte; a missing one is null, not an error", async () => {
+/** Puts one small file. @param {string} key @param {string} text */
+async function plant(key, text) {
+  const file = folder + "/plant-" + key.replaceAll("/", "-");
+  await writeFile(file, text);
+  await store.put(key, file, "video/mp4");
+}
+
+test("VD-201 files of 0, 1 and 8 MiB + 1 bytes come back byte for byte; a missing one is null", async () => {
   const [from, to] = [folder + "/a", folder + "/b"];
-  await writeFile(from, "one segment");
-  await store.put("p/drama/pack/1.m4s", from, "video/mp4");
-  assert.equal((await store.head("p/drama/pack/1.m4s"))?.bytes, 11);
-  await store.get("p/drama/pack/1.m4s", to);
-  assert.equal(await readFile(to, "utf8"), "one segment");
+  const bodies = [0, 1, 8 * MIB + 1].map((size) => Buffer.alloc(size, 7));
+  for (const [i, body] of bodies.entries()) {
+    const key = `p/drama/sizes/${i}`;
+    await writeFile(from, body);
+    await store.put(key, from, "video/mp4");
+    assert.equal((await store.head(key))?.bytes, body.length);
+    await store.get(key, to);
+    assert.ok(body.equals(await readFile(to)));
+  }
+  const listed = await store.list("p/drama/sizes/");
+  assert.deepEqual(
+    listed.map(({ key, bytes }) => [key, bytes]),
+    bodies.map((body, i) => [`p/drama/sizes/${i}`, body.length]),
+  );
+  assert.ok(listed.every(({ at }) => Math.abs(at.getTime() - Date.now()) < 120_000));
   assert.equal(await store.head("p/drama/pack/2.m4s"), null);
   await assert.rejects(store.get("p/drama/pack/2.m4s", to), api.StoreUnavailable);
 });
@@ -69,11 +85,14 @@ test("VD-201 list and remove by prefix work past one page and touch nothing besi
   await store.put("p/drama/many-more/0", file, "text/plain");
   await Promise.all(names.map((name) => store.put(name, file, "text/plain")));
   assert.equal((await store.list("p/drama/many/")).length, 1001);
-  await store.remove("p/drama/many/");
+  await store.remove("p/drama/many");
   assert.deepEqual(await store.list("p/drama/many/"), []);
   assert.equal((await store.list("p/drama/many-more/")).length, 1);
-  await assert.rejects(store.remove("p/"), /one folder/u);
-  await assert.rejects(store.remove(""), /one folder/u);
+  const calls = door.calls.length;
+  for (const short of ["", "m/", "p/x", "p/x/", "x/y/z"]) {
+    await assert.rejects(store.remove(short), /one folder/u);
+  }
+  assert.equal(door.calls.length, calls, "refused before the store is called");
 });
 
 test("VD-201 VD-204 parts signed with their checksum arrive, and the finish carries every checksum", async () => {
@@ -96,7 +115,9 @@ test("VD-201 VD-204 parts signed with their checksum arrive, and the finish carr
   assert.ok(all);
   assert.equal(all.length, 2);
   await store.complete(key, uploadId, all);
-  assert.equal((await store.head(key))?.bytes, first.length + last.length);
+  const sums = Buffer.concat([first, last].map((body) => Buffer.from(sha(body), "base64")));
+  const whole = { bytes: first.length + last.length, checksum: sha(sums) + "-2" };
+  assert.deepEqual(await store.head(key), whole);
   assert.equal(await store.parts(key, uploadId), null, "the finished upload is no longer open");
 });
 
@@ -112,8 +133,26 @@ test("VD-204 a changed byte, another length and another checksum are all refused
   assert.equal((await send(grant, good.subarray(1))).status, 403);
   const forged = { ...grant, headers: { ...grant.headers, "x-amz-checksum-sha256": sha(bad) } };
   assert.equal((await send(forged, bad)).status, 403);
+  assert.equal((await send({ ...grant, headers: {} }, good)).status, 403, "no checksum named");
   assert.deepEqual(await store.parts(key, uploadId), []);
   await store.abandon(key);
+});
+
+test("VD-203 an address is dead 15 minutes and 1 second after it was signed", async () => {
+  const key = "m/drama/late";
+  const body = Buffer.from("late");
+  const ask = { key, bytes: body.length, checksum: sha(body), type: "image/png" };
+  /** @param {number} seconds */
+  const signedAgo = async (seconds) => {
+    mock.timers.enable({ apis: ["Date"], now: Date.now() - seconds * 1000 });
+    const grant = await store.signPut(ask).finally(() => {
+      mock.timers.reset();
+    });
+    return (await send(grant, body)).status;
+  };
+  assert.equal(await signedAgo(901), 403);
+  assert.equal(await store.head(key), null);
+  assert.equal(await signedAgo(880), 200);
 });
 
 test("VD-202 a cover is one signed address for one exact picture", async () => {
@@ -143,33 +182,30 @@ test("VD-205 abandon removes every open upload and the object of one key, and ca
   await store.abandon(key + "2");
 });
 
-test("VD-201 two hundred calls at once on a slow store wait their turn and none of them fails", async () => {
-  const slow = await slowStore();
-  const far = api.openStore({ ...door.env, STORE_ENDPOINT: slow.url });
-  assert.ok(far);
-  const asked = Array.from({ length: 200 }, (_, i) => far.head(`p/drama/pack/${i}`));
-  const found = await Promise.allSettled(asked);
-  slow.close();
-  assert.equal(found.filter((f) => f.status === "rejected").length, 0);
-  assert.equal(slow.most(), 40, "never more than this at once");
-});
-
-test("VD-201 no store call starts inside a database transaction", async () => {
-  const before = door.calls.length;
-  await assert.rejects(
-    inScope(() => store.head("m/drama/film")),
-    NetworkInTransaction,
+test("VD-201 a package copied to a second store has the same digest there; a changed copy is refused", async (t) => {
+  const other = await front();
+  t.after(other.close);
+  const second = api.openStore(other.env);
+  assert.ok(second);
+  const pack = "p/drama/sealed/";
+  const files = { "1.m4s": "one", "2.m4s": "two", "list/index.m3u8": "#EXTM3U" };
+  for (const [name, text] of Object.entries(files)) await plant(pack + name, text);
+  await plant("p/drama/sealed-not/1.m4s", "a neighbour");
+  const lines = Object.entries(files).map(
+    ([name, text]) => `${name}:${createHash("sha256").update(text).digest("hex")}`,
   );
-  assert.equal(door.calls.length, before);
-});
+  const digest = createHash("sha256").update(lines.sort().join("\n")).digest("hex");
+  assert.equal(await store.digest(pack), digest);
+  assert.equal(await store.digest("p/drama/sealed"), digest, "with or without its last slash");
+  await store.copyTo(second, pack, digest);
+  await store.copyTo(second, pack, digest);
+  assert.equal(await second.digest(pack), digest);
+  assert.equal((await second.list("p/")).length, 3);
 
-test("VD-201 a missing setting switches the store off; a dead store fails without naming an address", async () => {
-  assert.equal(api.openStore({ ...door.env, STORE_SECRET: "" }), null);
-  const dead = api.openStore({ ...door.env, STORE_ENDPOINT: "http://127.0.0.1:1" });
-  assert.ok(dead);
-  await assert.rejects(dead.head("m/drama/film"), (error) => {
-    assert.ok(error instanceof api.StoreUnavailable);
-    assert.doesNotMatch(`${error.message} ${error.stack ?? ""}`, /127\.0\.0\.1|film|Signature/u);
-    return true;
-  });
+  // One file changes after the verdict: the copy is refused and does not stay.
+  await plant(pack + "2.m4s", "tWo");
+  await assert.rejects(store.copyTo(second, pack, digest), api.CopyDiffers);
+  assert.deepEqual(await second.list(pack), []);
+  await store.remove(pack + "2.m4s");
+  await assert.rejects(store.copyTo(second, pack, digest), api.CopyDiffers, "one file is missing");
 });

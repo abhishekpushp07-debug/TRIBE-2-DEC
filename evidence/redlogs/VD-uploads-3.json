@@ -1,0 +1,92 @@
+{
+ "pocket": "VD-uploads-3",
+ "recorded_at": "2026-12-22T12:29:01.162Z",
+ "head": "e634becf486448f669a35327ac13c9d6629325f8",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/studio.ts",
+  " M apps/api/test/uploads-finish.test.mjs",
+  " M apps/api/test/uploads-resume.test.mjs",
+  " M apps/api/test/uploads-start.test.mjs",
+  " M apps/api/test/uploads-sweep.test.mjs",
+  " M packages/store/test/front.ts",
+  " M packages/store/test/s3-double.ts",
+  " M packages/store/test/signature.ts",
+  " M packages/store/test/store.test.mjs",
+  "?? .venv-lint",
+  "?? apps/api/test/sweeper.ts",
+  "?? apps/api/test/uploads-crash.test.mjs",
+  "?? apps/api/test/uploads-parts.test.mjs",
+  "?? apps/worker/test/orphans.test.mjs",
+  "?? evidence/redlogs/VD-uploads-1.log",
+  "?? evidence/redlogs/VD-uploads-2.log",
+  "?? packages/store/test/answer.ts",
+  "?? packages/store/test/rules.test.mjs",
+  "?? packages/store/test/s3-rules.ts"
+ ],
+ "command": "node --test --test-timeout=30000 --test-reporter=spec packages/store/test/store.test.mjs packages/store/test/rules.test.mjs apps/worker/test/orphans.test.mjs apps/api/test/uploads-start.test.mjs apps/api/test/uploads-parts.test.mjs apps/api/test/uploads-finish.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "packages/store/src/index.ts",
+   "at_base": null,
+   "at_record": "f86d2f8d8950c7e8191bd7ffceccf1375b2e5220"
+  },
+  {
+   "path": "packages/store/src/client.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/store/src/rules.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/policy/src/index.ts",
+   "at_base": "3da08dae3dd28a54a26a77ed2d0c441cd9f92a75",
+   "at_record": "3a2e096961cf5843e45dbd2c325534a2ddf075eb"
+  },
+  {
+   "path": "packages/validators/src/uploads.ts",
+   "at_base": null,
+   "at_record": "b0b59eee40f5245687872df6c4abe00a7eb7610d"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/flow.ts",
+   "at_base": null,
+   "at_record": "692ac68c8fee2ba08fa08311503f3b82e952c1f2"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/rows.ts",
+   "at_base": null,
+   "at_record": "47584d2cd08a51acb0fcc226c8132c8d1205314d"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/contract.ts",
+   "at_base": null,
+   "at_record": "d12c5109371dea01e722a15a9913f668b6718c77"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/controller.ts",
+   "at_base": null,
+   "at_record": "24194e16976ba85ea5445c9ef97b7002d6553537"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/sweep.ts",
+   "at_base": null,
+   "at_record": "30dc26995cfdca741c1ed543bd63c9a2f4ea7d2d"
+  },
+  {
+   "path": "db/migrations/0022_uploads.sql",
+   "at_base": null,
+   "at_record": "e4e3c79c293ff0713806a0be16b2d8e970d97c36"
+  },
+  {
+   "path": "apps/worker/src/media/orphans.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "VD-uploads-3.log"
+}

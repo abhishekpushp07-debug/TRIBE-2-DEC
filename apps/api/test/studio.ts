@@ -26,7 +26,10 @@ export interface Answer {
   body: {
     id: string;
     state: string;
+    expires_at: string;
+    uploads: { id: string; kind: string; episode_id?: string }[];
     code?: string;
+    max_bytes?: number;
     missing?: number[];
     present?: number[];
     parts: Grant[];
@@ -37,6 +40,8 @@ export interface Row {
   state: string;
   object_key: string;
   upload_id: string;
+  reason: string | null;
+  expires_at: Date;
   jobs: number;
 }
 interface Started {
@@ -44,6 +49,11 @@ interface Started {
   drama: string;
   episode: string;
   id: string;
+}
+type Mine = Pick<Started, "who" | "id">;
+interface Asked {
+  number: number;
+  checksum: string;
 }
 
 const isBody = (value: unknown): value is Answer["body"] =>
@@ -54,14 +64,24 @@ export function cut(file: Buffer): Buffer[] {
   const count = Math.ceil(file.length / PART);
   return Array.from({ length: count }, (_, i) => file.subarray(i * PART, (i + 1) * PART));
 }
-interface Plan {
-  type: string;
-  bytes: number;
-  checksums: string[];
+/** How a start names this file. */
+export const plan = (file: Buffer, about: object): object => ({
+  type: "video/mp4",
+  bytes: file.length,
+  ...about,
+});
+/** These parts of the file with their checksums, all of them when none are named. */
+export function asked(file: Buffer, numbers?: number[]): Asked[] {
+  const all = cut(file).map((piece, i) => ({ number: i + 1, checksum: sha(piece) }));
+  return numbers ? all.filter(({ number }) => numbers.includes(number)) : all;
 }
-/** The body of a start for these bytes. */
-export function plan(file: Buffer, about: object): Plan {
-  return { type: "video/mp4", bytes: file.length, checksums: cut(file).map(sha), ...about };
+/** Eight at a time: the API has ten database connections, and a test is not a load run. */
+export async function inWaves<T, R>(items: T[], work: (item: T) => Promise<R>): Promise<R[]> {
+  const done: R[] = [];
+  for (let i = 0; i < items.length; i += 8) {
+    done.push(...(await Promise.all(items.slice(i, i + 8).map(work))));
+  }
+  return done;
 }
 /** Sends one part to its address, straight to the store. */
 export async function send({ url, headers }: Omit<Grant, "number">, body: Buffer): Promise<number> {
@@ -151,54 +171,78 @@ export class Studio {
     const [method = "", path = ""] = line.split(" ");
     const headers: Record<string, string> = { "idempotency-key": key ?? randomUUID() };
     if (who) headers.authorization = `Bearer ${who.token}`;
-    if (body) headers["content-type"] = "application/json";
-    const sent = body ? { body: JSON.stringify(body) } : {};
+    if (body !== undefined) headers["content-type"] = "application/json";
+    const sent = body === undefined ? {} : { body: JSON.stringify(body) };
     const reply = await fetch(`${this.api.url}/api/v1/${path}`, { method, headers, ...sent });
     const found = await reply.json();
     assert.ok(isBody(found));
     return { status: reply.status, body: found };
   }
+  /** Starts these files in one call and gives their ids. */
+  async start(who: Person, drama: string, files: object[]): Promise<[string, ...string[]]> {
+    const made = await this.call(who, `POST dramas/${drama}/uploads`, { body: { files } });
+    assert.equal(made.status, 201);
+    const [first, ...others] = made.body.uploads.map((upload) => upload.id);
+    assert.ok(first !== undefined);
+    return [first, ...others];
+  }
   /** A creator with a drama and one open upload of `file` for its episode. */
   async begin(file: Buffer): Promise<Started> {
     const who = await this.person();
     const { drama, episode } = await this.drama(who);
-    const body = plan(file, { kind: "episode", episode_id: episode });
-    const made = await this.call(who, `POST dramas/${drama}/uploads`, { body });
-    assert.equal(made.status, 201);
-    return { who, drama, episode, id: made.body.id };
+    const [id] = await this.start(who, drama, [
+      plan(file, { kind: "episode", episode_id: episode }),
+    ]);
+    return { who, drama, episode, id };
   }
-  async grants(who: Person, id: string, numbers: number[]): Promise<Grant[]> {
-    const asked = await this.call(who, `POST uploads/${id}/parts`, { body: { numbers } });
-    assert.equal(asked.status, 200);
-    return asked.body.parts;
+  /** Addresses for parts of the file: all of them when no numbers are named. */
+  async grants({ who, id }: Mine, file: Buffer, numbers?: number[]): Promise<Grant[]> {
+    const body = { parts: asked(file, numbers) };
+    const got = await this.call(who, `POST uploads/${id}/parts`, { body });
+    assert.equal(got.status, 200, JSON.stringify(got.body));
+    return got.body.parts;
   }
   /** The first address of an upload. */
-  async first({ who, id }: Pick<Started, "who" | "id">): Promise<Grant> {
-    const [grant] = await this.grants(who, id, [1]);
+  async first(mine: Mine, file: Buffer): Promise<Grant> {
+    const [grant] = await this.grants(mine, file, [1]);
     assert.ok(grant);
     return grant;
   }
   /** Sends these parts of the file, all of them when none are named. */
-  async fill({ who, id }: Started, file: Buffer, numbers?: number[]): Promise<void> {
+  async fill(mine: Mine, file: Buffer, numbers?: number[]): Promise<void> {
     const pieces = cut(file);
-    const wanted = numbers ?? pieces.map((_, i) => i + 1);
-    const grants = await this.grants(who, id, wanted);
+    const grants = await this.grants(mine, file, numbers);
+    assert.equal(grants.length, numbers?.length ?? pieces.length);
     const sent = grants.map((grant) => send(grant, pieces[grant.number - 1] ?? file));
-    const done = await Promise.all(sent);
-    assert.deepEqual(
-      done,
-      wanted.map(() => 200),
-    );
+    for (const status of await Promise.all(sent)) assert.equal(status, 200);
+  }
+  /** `count` uploads of one small part, four to a creator, that wait for their finish. */
+  async crowd(count: number): Promise<Mine[]> {
+    const creators = Array.from({ length: Math.ceil(count / 4) }, (_, i) => i);
+    const groups = await inWaves(creators, async () => {
+      const who = await this.person();
+      const { drama } = await this.drama(who);
+      const files = Array.from({ length: 4 }, () => plan(small, { kind: "trailer" }));
+      return (await this.start(who, drama, files)).map((id) => ({ who, id }));
+    });
+    const all = groups.flat().slice(0, count);
+    await inWaves(all, (mine) => this.fill(mine, small));
+    return all;
   }
   async row(id: string): Promise<Row> {
     const { rows } = await this.admin.query<Row>(
-      `select state, object_key, upload_id,
+      `select state, object_key, upload_id, reason, expires_at,
          (select count(*)::int from app.media_jobs j where j.asset_id = m.id) as jobs
        from app.media_assets m where id = $1`,
       [id],
     );
     assert.ok(rows[0]);
     return rows[0];
+  }
+  /** How an upload ended: its state, its jobs, and whether the store holds a file. */
+  async end(id: string): Promise<string> {
+    const { state, jobs, object_key: key } = await this.row(id);
+    return `${state} ${jobs} ${(await this.store.head(key)) ? "file" : "no file"}`;
   }
   async close(): Promise<void> {
     await this.api.stop();
