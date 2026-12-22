@@ -1,0 +1,11 @@
+<resources>
+    <string name="player_page_title">Player</string>
+    <string name="player_page_controls">Show or hide the buttons</string>
+    <string name="player_page_play">Play</string>
+    <string name="player_page_pause">Pause</string>
+    <string name="player_page_finding">Opening the episode…</string>
+    <string name="player_page_waiting">Loading more…</string>
+    <string name="player_page_shut">This episode isn’t open for you right now.</string>
+    <string name="player_page_back">Go back</string>
+    <string name="player_page_episode">Episode %1$d · %2$s</string>
+</resources>

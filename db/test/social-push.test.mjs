@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
 import { TestSender } from "../../apps/worker/dist/src/testing/push-sender.js";
-import { india, KEYS, Phones } from "./social-phones.ts";
+import { about, india, KEYS, Phones } from "./social-phones.ts";
 import { at, word } from "./social-world.ts";
 
 /** @type {typeof import("../../apps/worker/dist/src/social/push.js")} */
@@ -66,7 +66,7 @@ test("one push a day for a drama and three in all for a person", async () => {
     await run(india(3, hour));
   }
   assert.deepEqual(sentTo(), [mine.id, mine.id, mine.id]);
-  assert.equal(new Set(sender.sent.map((x) => x.data.drama_id)).size, 3);
+  assert.equal(new Set(sender.sent.map((x) => about(x).drama)).size, 3);
   await p.release(dramas[0]?.id ?? "", india(4, "10:00"));
   await run(india(4, "10:00"));
   assert.equal(sender.sent.length, 4, "the next day starts anew");

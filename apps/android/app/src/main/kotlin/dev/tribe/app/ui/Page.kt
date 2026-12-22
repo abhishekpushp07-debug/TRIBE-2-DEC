@@ -1,5 +1,6 @@
 package dev.tribe.app.ui
 
+import androidx.activity.compose.ReportDrawnWhen
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -34,19 +35,27 @@ internal fun <T> Page(
     @StringRes empty: Int = R.string.ui_empty,
     ready: @Composable ColumnScope.(T) -> Unit,
 ) {
+    // The time of a start ends with the first page that is more than "loading".
+    ReportDrawnWhen { state !is PageState.Loading }
     Column(Modifier.fillMaxSize().padding(horizontal = Galaxy.space), Arrangement.spacedBy(Galaxy.space)) {
         Heading(stringResource(title), Modifier.padding(top = Galaxy.space), Galaxy.title)
-        when (state) {
-            is PageState.Ready -> {
-                state.fault?.let { Notice(it.text()) }
-                ready(state.data)
-            }
-            PageState.Loading -> Notice(R.string.ui_loading)
-            PageState.Empty -> Notice(empty)
-            is PageState.Failed -> Notice(state.fault.text(), action = Action(R.string.ui_retry, state.retry))
-            is PageState.Gone -> Gone(state.reason)
+        if (state is PageState.Ready) {
+            state.fault?.let { Notice(it.text()) }
+            ready(state.data)
+        } else {
+            Column(Modifier.verticalScroll(rememberScrollState())) { Without(state, empty) }
         }
     }
+}
+
+/** The four states that have nothing of the page to show. */
+@Composable
+private fun Without(state: PageState<*>, @StringRes empty: Int) = when (state) {
+    is PageState.Ready -> Unit
+    PageState.Loading -> Notice(R.string.ui_loading)
+    PageState.Empty -> Notice(empty)
+    is PageState.Failed -> Notice(state.fault.text(), action = Action(R.string.ui_retry, state.retry))
+    is PageState.Gone -> Gone(state.reason)
 }
 
 /** A sentence on glass with one thing to do at most. A change of it is spoken. */
@@ -58,7 +67,6 @@ internal fun Notice(@StringRes text: Int, modifier: Modifier = Modifier, action:
             .fillMaxWidth()
             .background(Galaxy.scrim, Galaxy.card)
             .border(Galaxy.hairline, Galaxy.rim, Galaxy.card)
-            .verticalScroll(rememberScrollState())
             .padding(Galaxy.space),
         Arrangement.spacedBy(Galaxy.space),
         Alignment.Start,

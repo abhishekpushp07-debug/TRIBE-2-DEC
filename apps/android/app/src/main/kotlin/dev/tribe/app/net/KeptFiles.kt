@@ -1,9 +1,9 @@
 package dev.tribe.app.net
 
+import dev.tribe.app.OffMain
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
@@ -11,7 +11,7 @@ import kotlinx.coroutines.withContext
  * first. A name can be anything, for example an address. A disk that fails only means that nothing is kept.
  */
 internal class KeptFiles(private val folder: () -> File, private val mostBytes: Long) {
-    private val disk = Dispatchers.IO.limitedParallelism(2)
+    private val disk = OffMain.lanes(2)
     private val home by lazy { folder().apply(File::mkdirs) }
 
     suspend fun read(name: String): ByteArray? = withContext(disk) {
