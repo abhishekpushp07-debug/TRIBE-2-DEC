@@ -1,0 +1,25 @@
+id,file,test,open
+VD-217.01,apps/api/test/captions-files.test.mjs,"VD-217.01 two files for each of 14 languages are taken, every line and every time to the millisecond",case: a player shows the lines in time and Urdu from right to left; needs a page in a browser
+VD-217.01,apps/api/test/captions-files.test.mjs,"VD-217.01 what real files hold besides captions is read past: numbers out of order, names, notes, styles, short times",
+VD-217.01,packages/contracts/test/file-body.test.mjs,VD-217.01 a web page sends a file as its bytes and everything else as JSON,
+VD-217.02,apps/api/test/captions-broken.test.mjs,"VD-217.02 forty broken files are refused with the row and one reason, and the live captions stay",
+VD-217.02,apps/api/test/captions-broken.test.mjs,VD-217.02 of several faults the first in the file is the one that is named,
+VD-217.03,apps/api/test/captions-broken.test.mjs,"VD-217.03 a file over 1 MB, over 5,000 lines or with a line of 100,000 letters is refused at once with its limit",
+VD-217.03,apps/api/test/captions-broken.test.mjs,VD-217.03 the other calls on that process keep their p99 while such files arrive,
+VD-217.04,apps/api/test/captions-files.test.mjs,VD-217.04 twenty files in odd letter codes are read letter for letter,
+VD-217.04,apps/api/test/captions-files.test.mjs,VD-217.04 ten files in an unknown letter code are refused and not guessed,
+VD-217.05,apps/worker/test/captions-marks.test.mjs,"VD-217.05 of thirty files with scripts, links, classes and places only words, bold and italic reach a phone",
+VD-217.06,apps/worker/test/captions-words.test.mjs,VD-217.06 one abusive line of forty holds the file and is named; the same file without it is public,
+VD-217.06,apps/worker/test/captions-words.test.mjs,"VD-217.06 with the word check dead every file is held, a removal still goes out, and all is well when it is back",
+VD-217.06,apps/worker/test/captions-words.test.mjs,"VD-217.06 a language whose words nobody has signed waits, and its captions go out by themselves once it is open",
+VD-217.07,apps/api/test/captions-files.test.mjs,VD-217.07 letters that do not fit the chosen language are asked about before anything is saved,
+VD-217.08,apps/worker/test/captions-live.test.mjs,"VD-217.08 one line of a live track is changed twenty times: on phones in time, under a new name, without a video file",
+VD-217.08,apps/worker/test/captions-live.test.mjs,"VD-217.08 the playlist names the captions once, its qualities stay, and each file goes out for ever under its name",
+VD-217.08,apps/worker/test/captions-live.test.mjs,"VD-217.08 captions saved before the video go out with it, and a new video of the episode gets them too",
+VD-217.09,,,build: the page of the studio that takes the 100 files and asks before it saves
+VD-217.10,apps/api/test/captions-versions.test.mjs,VD-217.10 line 12 is mended and version 1 comes back: three versions with date and person,build: the page of the studio with the line beside the playing video
+VD-217.10,apps/api/test/captions-versions.test.mjs,"VD-217.10 a mend that would break the captions is refused with the number of the line, and nothing is saved",
+VD-217.11,apps/api/test/captions-versions.test.mjs,"VD-217.11 of two saves on version 3 one is taken and the other is given the newer text, ten times",
+VD-217.11,apps/api/test/captions-versions.test.mjs,"VD-217.11 a second track of a language is refused, and a call that comes twice changes nothing twice",
+VD-217.11,apps/worker/test/captions-live.test.mjs,VD-217.11 a removed track is gone from the phones' menu in time and the others stay,
+VD-217.13,,,"case: three languages in the menu of a real package, in time in a playlist tool and in WebKit"

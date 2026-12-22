@@ -1,0 +1,18 @@
+id,file,test,open
+VD-314.07,,,"phone: the six numbers of home, search and drama page"
+VD-407.05,db/test/search-marks.test.mjs,"VD-414.09 after a slip the words that were meant are marked, and a slip is no whole name",phone: 10 hidden titles with the line and one tap to take it back
+VD-413.11,db/test/search-results.test.mjs,"VD-413.11 of 200 names, 50 shared by two or three channels, every channel of the name stands in the top 3, the most watched first",phone: the followed one moves up and the shared answer stays the same
+VD-413.13,,,"phone: 20 cards with follow and undo in place, the count after 60 s and the way of a guest"
+VD-413.14,db/test/search-results.test.mjs,"VD-413.14 under 30 channels stand the first dramas of their pages, and the channels tab lists only channels",phone: read out in Hindi and English
+VD-413.15,db/test/search-results.test.mjs,"VD-413.15 active, suspended, closed and stopped channels: guest, member and a viewer who blocked it get the same answer, and only he is told which one he blocked","phone: the line for a viewer who blocked the channel, and its dramas gone"
+VD-414.09,db/test/search-marks.test.mjs,"VD-414.09 the typed words are marked in both titles of 30 dramas, always whole and in either script","phone: 30 results in both app languages, the reader and joined letters at 200%"
+VD-414.09,db/test/search-marks.test.mjs,"VD-414.09 begun words, small ones, joined ones and signs in a title are marked right, and nothing where no text was typed",
+VD-415.07,db/test/search-marks.test.mjs,"VD-415.07 thirty changed words in Hindi and English say what was searched, and exact=1 answers the typed words without another change",phone: the line read out and the tap
+VD-417.04,,,phone: one tap takes the filter off and shows them
+VD-417.06,,,phone: 20 paths
+VD-417.07,,,phone: the sheet speaks its state and fits at 200%
+VD-417.09,db/test/search-results.test.mjs,VD-417.09 a hundred searches whose filters are too tight say which one to take off and offer three dramas that play,phone: the right sentence and three cards in each of the four cases
+VD-417.11,,,phone: a drama the viewer has finished or hidden is left out
+VD-417.13,,,phone: the four cases in both languages
+VD-423.04,db/test/search-marks.test.mjs,"VD-423.04 an exact title of a UA16 drama is told without its name, and after the age step it stands first","phone: one line, the age step and the search after it"
+VD-812.03,,,phone: the empty page

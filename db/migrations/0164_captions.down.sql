@@ -1,0 +1,11 @@
+alter table app.data_map no force row level security;
+delete from app.data_map where relation = 'caption_versions';
+alter table app.data_map force row level security;
+drop trigger captions_reread on app.word_state;
+drop function app.captions_reread();
+drop trigger captions_changed on app.episodes;
+drop table app.caption_versions;
+drop policy outbox_captions_once on app.outbox_events;
+drop policy outbox_captions_write on app.outbox_events;
+drop function app.captions_changed();
+drop function app.live_captions(uuid);

@@ -1,0 +1,72 @@
+{
+ "pocket": "VD-m10b-1",
+ "recorded_at": "2026-12-22T17:48:43.702Z",
+ "head": "e7455390b5e8eb44b7c9fe31a4b10cc1545a85fa",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/worker/test/media-loudness.test.mjs",
+  " M apps/worker/test/media/converted.ts",
+  "?? apps/worker/test/media/several.ts",
+  "?? apps/worker/test/media/sounds.ts"
+ ],
+ "command": "node --test --test-reporter=spec apps/worker/test/media-loudness.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/media/loudness.ts",
+   "at_base": null,
+   "at_record": "b9e25c5794f36d66a1ee6a6583db5dbed422842b"
+  },
+  {
+   "path": "apps/worker/src/media/convert.ts",
+   "at_base": null,
+   "at_record": "a3c303632b40aff2406678500c2088d19b1f5f08"
+  },
+  {
+   "path": "apps/worker/src/media/ladder.ts",
+   "at_base": null,
+   "at_record": "8054591a4a127636aa7a6e30e1c4816ad46ed545"
+  },
+  {
+   "path": "apps/worker/src/media/qualities.ts",
+   "at_base": null,
+   "at_record": "039f62500013919a1570de2ef55aef8092959709"
+  },
+  {
+   "path": "apps/worker/src/media/look.ts",
+   "at_base": null,
+   "at_record": "88810f4da912fc5f428b83622238716c92ac4587"
+  },
+  {
+   "path": "apps/worker/src/media/playlist.ts",
+   "at_base": null,
+   "at_record": "02ef6a9311350e2e985029acde131e60c0fad623"
+  },
+  {
+   "path": "apps/worker/src/media/inspect.ts",
+   "at_base": null,
+   "at_record": "274b385400ca766e01bdab7ab30054627748841c"
+  },
+  {
+   "path": "apps/worker/src/media/video.ts",
+   "at_base": null,
+   "at_record": "118e4c83fad00f0be61033c98b82084df5ea5866"
+  },
+  {
+   "path": "apps/worker/src/media/finish.ts",
+   "at_base": null,
+   "at_record": "88c514ec9d45bd175e769b9e58c75bd0b646e1ea"
+  },
+  {
+   "path": "apps/worker/src/media/frames.ts",
+   "at_base": null,
+   "at_record": "9b82934c1f779713152a98fafe4f45dae29d8674"
+  },
+  {
+   "path": "apps/worker/src/media/same.ts",
+   "at_base": null,
+   "at_record": "6725884375f736c3942b7ed4c3ece0d5f15843b0"
+  }
+ ],
+ "log": "VD-m10b-1.log"
+}

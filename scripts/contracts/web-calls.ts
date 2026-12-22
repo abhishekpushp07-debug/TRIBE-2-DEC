@@ -187,7 +187,7 @@ async function attempt({ client, ask, signal }: Call, token: string): Promise<Tr
   );
   const url = client.base + path + (asked.length === 0 ? "" : `?${asked.join("&")}`);
   const request: RequestInit = { method, headers: headersOf(ask, token), signal };
-  if (body !== undefined) request.body = JSON.stringify(body);
+  if (body !== undefined) request.body = body instanceof Blob ? body : JSON.stringify(body);
   try {
     return await readTry(await client.fetch(url, request), ask);
   } catch {
@@ -195,10 +195,14 @@ async function attempt({ client, ask, signal }: Call, token: string): Promise<Tr
   }
 }
 
+/** A file goes as its own bytes, whatever a page thinks its kind is. */
+const FILE = "application/octet-stream";
+
 function headersOf(ask: Ask, token: string): Headers {
   const headers = new Headers({ Accept: ask.read === "blob" ? "*/*" : "application/json" });
   if (token !== "") headers.set("Authorization", `Bearer ${token}`);
-  if (ask.body !== undefined) headers.set("Content-Type", "application/json");
+  if (ask.body !== undefined)
+    headers.set("Content-Type", ask.body instanceof Blob ? FILE : "application/json");
   for (const [name, value] of Object.entries(ask.headers))
     if (value !== undefined) headers.set(name, value);
   return headers;

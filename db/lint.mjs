@@ -12,6 +12,9 @@ const NOT_PROTECTED = new Set(["platform.jobs", "platform.worker_heartbeats", "p
 // Keep this list in step with protected-table migrations. pg_class alone cannot show a missing table.
 const REQUIRED = Object.freeze([
   "app.accounts", "app.appeals", "app.audit_log", "app.blocks", "app.bound_phones", "app.broadcasts", "app.case_alerts",
+  "app.caption_versions",
+  "app.age_counts",
+  "app.closed_times",
   "app.cases", "app.channels", "app.choices", "app.claim_targets", "app.claims", "app.clocks", "app.comment_rules",
   "app.comments", "app.consents", "app.continue_removed", "app.count_deltas", "app.count_passes", "app.data_map",
   "app.day_counts", "app.deletions", "app.departures", "app.devices", "app.draft_probes", "app.drama_rights", "app.dramas",
@@ -36,6 +39,7 @@ const REQUIRED = Object.freeze([
   "app.sms_days", "app.spend_days", "app.staff_log", "app.staff_members", "app.staff_roles", "app.staff_sessions", "app.strike_cases",
   "app.strikes", "app.target_counts", "app.velocity_counts", "app.velocity_rules", "app.votes", "app.watch_cards",
   "app.sms_days", "app.staff_log", "app.staff_members", "app.staff_roles", "app.staff_sessions", "app.strike_cases",
+  "app.door_weeks", "app.walk_days", "app.walk_rolls", "app.walk_weeks", "app.walkers", "app.wall_places",
   "app.strikes", "app.target_counts", "app.text_checks", "app.velocity_counts", "app.velocity_rules", "app.votes", "app.watch_cards",
   "app.strikes", "app.target_counts", "app.velocity_counts", "app.velocity_rules", "app.votes", "app.watch_aside", "app.watch_cards",
   "app.watch_events", "app.watch_joins", "app.watch_rolls", "app.watch_salts", "app.watch_signals", "app.watch_spans",

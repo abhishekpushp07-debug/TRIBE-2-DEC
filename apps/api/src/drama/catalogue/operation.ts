@@ -44,7 +44,7 @@ function refusals(codes: readonly ErrorCode[]): Operation["responses"] {
   return answers;
 }
 
-type Method = "get" | "post" | "patch" | "delete";
+type Method = "get" | "post" | "put" | "patch" | "delete";
 interface Standard {
   readonly parameters: readonly unknown[];
   readonly refuses: readonly ErrorCode[];
@@ -59,6 +59,7 @@ const STANDARD: Readonly<Record<Method, Standard>> = {
     parameters: [idempotencyHeader],
     refuses: ["IDEMPOTENCY_KEY_REQUIRED", "IDEMPOTENCY_CONFLICT"],
   },
+  put: { parameters: [], refuses: [] },
   patch: ifMatch,
   delete: ifMatch,
 };

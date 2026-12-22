@@ -59,13 +59,7 @@ VD-210.10,,,a clap and flash clip of 10 minutes in five qualities
 VD-210.11,apps/worker/test/media-convert.test.mjs,"VD-210 a phone video, turned by 90 degrees: five upright qualities, no trace of the place",100 outputs against the list of Android 8 and 100 plays on a phone
 VD-210.12,apps/worker/test/media-pack.test.mjs,"VD-210 the main playlist starts with 540 and tells the measured rates, sizes and codecs",10 packages and a playlist check in the style of Apple
 VD-210.13,apps/worker/test/media-convert.test.mjs,"VD-210 a phone video, turned by 90 degrees: five upright qualities, no trace of the place",40 outputs of files with GPS and maker data
-VD-211.01,apps/worker/test/media-loudness.test.mjs,"VD-211 eleven mixed sounds, one of them quiet with full peaks, land within 1 LU of -14 LUFS","40 mixed files: 11 are shown, and 3 quiet ones"
-VD-211.01,apps/worker/test/media-loudness.test.mjs,"VD-211 a voice at -35 and the noise of a room are lifted by 15 dB, not more, and named",
-VD-211.02,,,true peak of 40 files in five qualities: not measured
-VD-211.03,,,10 dramas of 10 episodes with the range inside each: not measured
 VD-211.05,apps/worker/test/media-pipeline.test.mjs,"VD-211 the noise of a room at -50 LUFS comes out 15 dB louder and no more, is named as too quiet, and the episode can be released",
-VD-211.06,apps/worker/test/media-loudness.test.mjs,"VD-211 eleven mixed sounds, one of them quiet with full peaks, land within 1 LU of -14 LUFS",speech only in the middle channel: its level and both sides measured
-VD-211.07,,,"a steady tone through segments, changes of quality and episodes in a player"
 VD-211.10,,,20 conversions with and without the step: calm machine
 VD-212.01,apps/worker/test/media-sealed.test.mjs,"VD-212 a second program proves a copy of a package from its record; a changed byte, a file more, a missing strip and a swapped picture are named",
 VD-212.02,apps/worker/test/media-pipeline.test.mjs,an episode goes in and a proven package goes live,"10,000 addresses without a double; the public answer of a drama with locked episodes: catalogue lane"

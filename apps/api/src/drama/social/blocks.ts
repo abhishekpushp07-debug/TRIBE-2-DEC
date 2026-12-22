@@ -1,5 +1,5 @@
 // VD-517: block the writer of a comment. A creator's block covers all their dramas; a blocked viewer still watches, and no
-// answer tells them. The blocker sees a block id and a channel name, never an account id.
+// answer tells them. The blocker sees a block id and the channel, never an account id.
 import { Controller, Delete, Get, Param, Put, Res } from "@nestjs/common";
 import type { Response } from "express";
 import { db, withActor } from "../../db";
@@ -12,7 +12,7 @@ const WRITER =
 const LOCK = "select pg_advisory_xact_lock(hashtextextended($1::text, 32))";
 const BLOCK =
   "insert into app.blocks (owner_id, account_id) values ($1, $2) on conflict (owner_id, account_id) do nothing";
-const MINE = `select b.id, ch.name, b.created_at from app.blocks b
+const MINE = `select b.id, ch.name, ch.id as channel, b.created_at from app.blocks b
   left join app.channels ch on ch.owner_id = b.account_id and ch.state = 'active'
   where b.owner_id = $1 order by b.created_at desc limit 500`;
 

@@ -38,7 +38,7 @@ test("the database's name does not resolve: records, passes and the list of remo
   });
   // Nothing of this call goes to the database, so only the list of removed episodes is asked for: the first caller waits for it,
   // the second is answered and it is read behind him.
-  const aside = () => send(ticket(), [beacon({ source: "x" })], { at: api });
+  const aside = () => send(ticket(), [beacon({ outcome: "won" })], { at: api });
   const first = await aside();
   await wait(3_300);
   const second = await aside();

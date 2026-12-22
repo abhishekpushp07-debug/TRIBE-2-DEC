@@ -94,6 +94,9 @@ test("a raw day goes after 3 days, the counting state after 8, passes when they 
   await admin.query("update app.watch_rolls set done_to = now() - interval '4 days'");
   await assert.rejects(dropOne("watch_events", old), { code: "55000" }, "not counted yet");
   await admin.query("update app.watch_rolls set done_to = now()");
+  await admin.query("update app.walk_rolls set done_to = now() - interval '4 days'");
+  await assert.rejects(dropOne("watch_events", old), { code: "55000" }, "not walked yet");
+  await admin.query("update app.walk_rolls set done_to = now()");
   const open = { watch_events: 3, watch_viewers: 8, passes: 0, accounts: 9 };
   for (const [table, back] of Object.entries(open))
     await assert.rejects(
@@ -159,6 +162,7 @@ test("dropping a full day with writers running: under 1 s, and no writer waits 5
   await makeDay(old);
   await raw(old, 300_000);
   await admin.query("update app.watch_rolls set done_to = now()");
+  await admin.query("update app.walk_rolls set done_to = now()");
   const { seen, stop } = traffic();
   await wait(200);
   const work = { tries: 0, took: 0 };

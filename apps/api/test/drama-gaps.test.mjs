@@ -78,7 +78,7 @@ test("VD-111.04 a number that never went out is no gap, a gap closes when its ep
 
   const other = (await released(s, call, [as, 9])).id;
   const gaps = async () =>
-    (await s.as(null, "select * from app.gaps($1)", [other])).map((e) => e.number);
+    (await s.as(null, "select * from app.gaps($1) order by number", [other])).map((e) => e.number);
   await s.seed("update app.episodes set season = 2 where drama_id = $1 and number >= 7", [other]);
   await platform(other, "held = true", [2, 7]);
   assert.deepEqual(await gaps(), [2, 7]);
