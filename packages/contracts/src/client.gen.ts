@@ -703,10 +703,17 @@ export interface ListNextEpisodesEpisode {
   season: number;
   title: string;
   duration_ms: number | null;
+  sizes: ListNextEpisodesEpisodeSize[];
+  sound: string[];
+  captions: string[];
   free: boolean;
   poster: string | null;
   play?: ListNextEpisodesEpisodePlay | null;
   sealed?: string | null;
+}
+export interface ListNextEpisodesEpisodeSize {
+  w: number;
+  mb_minute: number;
 }
 export interface ListNextEpisodesEpisodePlay {
   base: string;
