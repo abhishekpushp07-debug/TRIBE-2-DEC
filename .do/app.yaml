@@ -110,6 +110,11 @@ services:
       - key: SAFETY_KEY
         scope: RUN_TIME
         type: SECRET
+      # Random text of 32 characters or more, the same as at quick-worker and at the watcher. It signs the 12-hour pass with which
+      # staff read the live page's last picture while the API is away. Without it there is no pass.
+      - key: WATCHER_KEY
+        scope: RUN_TIME
+        type: SECRET
       # The grievance officer the law asks for: the page needs the name and the mail address at least.
       - key: GRIEVANCE_NAME
         scope: RUN_TIME
@@ -179,6 +184,15 @@ workers:
       - key: EDGE_PURGE_SECRET
         scope: RUN_TIME
         type: SECRET
+      # For the live page: the size of the database's disk in GB, and the watcher at another supplier that holds the last picture
+      # (scripts/drama/outside-page.ts). Without the first the page says that it does not know, without the second nobody gets one.
+      - key: DATABASE_ROOM_GB
+        scope: RUN_TIME
+      - key: WATCHER_URL
+        scope: RUN_TIME
+      - key: WATCHER_KEY
+        scope: RUN_TIME
+        type: SECRET
   - name: media-worker
     github:
       repo: abhishekpushp07-debug/TRIBE-2-DEC
@@ -228,9 +242,13 @@ static_sites:
       repo: abhishekpushp07-debug/TRIBE-2-DEC
       branch: tribe
       deploy_on_push: false
-    environment_slug: html
-    source_dir: apps/web
-    output_dir: public
+    environment_slug: node-js
+    build_command: node apps/web/build.ts
+    output_dir: apps/web/dist
+    envs:
+      # The address of the watcher at another supplier: the live page asks there when the API gives no answer.
+      - key: WATCHER_ORIGIN
+        scope: BUILD_TIME
 
 ingress:
   rules:

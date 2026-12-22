@@ -3,7 +3,17 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, beforeEach, test } from "node:test";
-import { feed, figuresOf, liveLab, look, onDuty, tell } from "../../../db/test/live-lab.ts";
+import {
+  CROWD,
+  crowd,
+  feed,
+  figuresOf,
+  liveLab,
+  look,
+  onDuty,
+  plantOthers,
+  tell,
+} from "../../../db/test/live-lab.ts";
 import { measure } from "../dist/src/watch/live.js";
 
 const lab = await liveLab("live_figures");
@@ -35,43 +45,11 @@ beforeEach(async () => {
   await clear();
 });
 
-/** 300 people watch, 1% of their time stopped. Of 200 tries 6 fail; 4 more fail at the first supplier and begin at the second. The
- * starts take 101 to 294 ms. */
-function crowd() {
-  const watching = { watched: 29_700, stall: 300 };
-  /** @type {import("../../../db/test/live-lab.ts").Told} */
-  const failed = { watched: 0, start: null, outcome: "failed" };
-  const plays = Array.from({ length: 194 }, (_, i) => ({ viewer: randomUUID(), play: i }));
-  return [
-    ...plays.map((play, i) => ({ ...watching, ...play, start: 101 + i })),
-    ...plays.slice(0, 4).map((play) => ({ ...failed, ...play, ms: Date.now() - 2000 })),
-    ...Array.from({ length: 6 }, () => failed),
-    ...Array.from({ length: 106 }, () => ({ ...watching, start: null })),
-  ];
-}
-const CROWD = { viewers: 300, success: 97, start_p50: 197, start_p95: 285, stalls: 1 };
-
-/** Two orders of an hour ago, seven jobs of which the oldest waits seven minutes, and two meters. */
-async function plantOthers() {
-  const reviewer = await db.staff("reviewer");
-  const receivedAt = new Date(Date.now() - 3_600_000).toISOString();
-  for (const { id } of [await db.drama(), await db.drama()])
-    await db.as(reviewer.id, "select app.order_enter($1)", [{ kind: "drama", id, receivedAt }]);
-  await db.admin(
-    `insert into app.outbox_events (topic, subject_id, payload, op_key, run_after)
-       select 'code.send', gen_random_uuid(), '{}', 'live-page-' || n, now() - make_interval(secs => 60 * n) from generate_series(1, 7) n`,
-  );
-  await db.worker(
-    `insert into app.spend_days (day, item, spent_paise) select (now() at time zone 'Asia/Kolkata')::date, item, paise
-       from (values ('delivery', 1234500), ('messages', 65500)) m (item, paise)`,
-  );
-}
-
 test("nine known figures go in and nine come back", async () => {
   await feed(db, crowd());
   await tell(db, [5000, 15, 0]);
   await tell(db, [3000, 1, 0]);
-  await plantOthers();
+  await plantOthers(db);
   const cut = await step();
   const all = await figures();
   const [raw] = await db.admin(

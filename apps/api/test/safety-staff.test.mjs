@@ -4,34 +4,14 @@ import { createHash, randomUUID } from "node:crypto";
 import { after, test } from "node:test";
 import { served } from "../../../db/test/safety-api.ts";
 import { shown } from "../../../db/test/safety-kit.ts";
+import { codeAt, member as enrolled, now, PASSWORD } from "../../../db/test/staff-door.ts";
 import { MAY } from "../dist/src/drama/safety/staff.js";
-import { codeAt } from "../dist/src/drama/safety/totp.js";
 import { OPERATIONS } from "../dist/src/openapi.js";
 
-const { db, api, call, twin, close } = await served("staff");
+const lab = await served("staff");
+const { db, api, call, twin, close } = lab;
 after(close);
-const PASSWORD = "correct horse battery";
-const now = () => Math.floor(Date.now() / 30_000);
-
-/** What an authenticator app reads from the QR code. @param {string} address */
-function secretOf(address) {
-  const letters = new URL(address).searchParams.get("secret") ?? "";
-  const bits = Array.from(letters, (l) =>
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(l).toString(2).padStart(5, "0"),
-  ).join("");
-  return Buffer.from((bits.match(/.{8}/g) ?? []).map((b) => Number.parseInt(b, 2)));
-}
-/** A member with a name and a password, as an admin's invitation makes one. */
-async function member() {
-  const [boss, who] = [await db.staff("admin"), await db.person()];
-  const name = `m${who.id.replaceAll("-", "").slice(20)}`;
-  const invite = await call("POST /staff/members", { accountId: who.id, name }, boss);
-  assert.equal(invite.status, 201);
-  const body = { invite: invite.body.invite, password: PASSWORD };
-  const made = await call("POST /me/staff", body, who);
-  assert.equal(made.status, 201);
-  return { boss, who, name, invite: body, secret: secretOf(String(made.body.otpauth)) };
-}
+const member = () => enrolled(lab);
 /** @param {string} name @param {string} password @param {string} code */
 const login = (name, password, code) => call("POST /staff/login", { name, password, code });
 

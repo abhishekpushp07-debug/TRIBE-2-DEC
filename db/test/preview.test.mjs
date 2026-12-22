@@ -67,6 +67,7 @@ test("Q preview requires a private managed database and explicit deployment", ()
   );
 });
 
+// The live page of the staff stands beside the landing page since VD-913; its files hold no data.
 test("Q preview preserves the API path and limits static output to the landing page", () => {
   check("ingress", {
     rules: [
@@ -81,13 +82,14 @@ test("Q preview preserves the API path and limits static output to the landing p
     {
       name: "website",
       github,
-      environment_slug: "html",
-      source_dir: "apps/web",
-      output_dir: "public",
+      environment_slug: "node-js",
+      build_command: "node apps/web/build.ts",
+      output_dir: "apps/web/dist",
+      envs: [{ key: "WATCHER_ORIGIN", scope: "BUILD_TIME" }],
     },
   ]);
   assert.ok(lstatSync("apps/web/public").isDirectory());
-  assert.deepEqual(readdirSync("apps/web/public"), ["index.html"]);
+  assert.deepEqual(readdirSync("apps/web/public").sort(), ["index.html", "staff"]);
   assert.ok(lstatSync("apps/web/public/index.html").isFile());
   const html = readFileSync("apps/web/public/index.html", "utf8");
   assert.match(html, /<title>Tribe/);
@@ -112,6 +114,7 @@ const sealed = [
   "EDGE_SIGNING_KEY",
   "VIEWER_TICKET_KEYS",
   "SAFETY_KEY",
+  "WATCHER_KEY",
   "GRIEVANCE_NAME",
   "GRIEVANCE_EMAIL",
   "GRIEVANCE_PHONE",
@@ -177,6 +180,8 @@ test("Q preview runs quick work and video work on machines of their own", () => 
         ...edge,
         ...["EDGE_PURGE_TARGET", "EDGE_PURGE_KEY_ID"].map(open),
         secret("EDGE_PURGE_SECRET"),
+        ...["DATABASE_ROOM_GB", "WATCHER_URL"].map(open),
+        secret("WATCHER_KEY"),
       ],
     },
     {

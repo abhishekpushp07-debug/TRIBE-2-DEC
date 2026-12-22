@@ -35,5 +35,5 @@ export const readings = (room: number): Record<string, string> => ({
     from app.legal_orders o join app.cases c on c.id = o.case_id where c.state in ('open', 'acknowledged')`,
   room: `select 'room', 100.0 * size / (${room} * 1073741824.0), size, $1::timestamptz
     from pg_database_size(current_database()) size where ${room} > 0`,
-  money: `select 'money', sum(spent_paise), null::bigint, min(at) from app.spend_days where day = ${dayOf("$1::timestamptz")} having count(*) > 0`,
+  money: `select 'money', sum(spent), null::bigint, min(at) from app.spend_days d (day, item, spent) where day = ${dayOf("$1::timestamptz")} having count(*) > 0`,
 });
