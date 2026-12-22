@@ -1,4 +1,4 @@
-// VD-502.03 after a step back: the rollup's migration is taken down and put up again while records wait to be counted.
+// VD-502 after a step back: the rollup's migration is taken down and put up again while records wait to be counted.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { test } from "node:test";

@@ -15,11 +15,10 @@ begin
   perform pg_advisory_xact_lock_shared(24, app.pass_lock(p_viewer));
   v_me := app.me();
   v_cut := exists (select from app.pass_blocks b where b.viewer_id = p_viewer and (b.drama_id is null or b.drama_id = p_drama) and b.until > now());
-  -- Row security shows a drama to everyone while it is public and to its owner always. That of a stopped channel plays for its
-  -- owner alone, a held or removed one for nobody.
+  -- Row security shows a drama to everyone while it is public and to its owner always. A held or removed one plays for nobody, and
+  -- what lies in a stopped channel is held (0036).
   select d.id, d.free_episodes as free, coalesce(d.rating = 'UA16', false) as adult, coalesce(d.owner_id = v_me, false) as mine into v
-    from app.dramas d where d.id = p_drama and not d.held and d.state <> 'removed'
-      and (d.owner_id = v_me or exists (select from app.channels c where c.id = d.channel_id and c.state = 'active'));
+    from app.dramas d where d.id = p_drama and not d.held and d.state <> 'removed';
   refusal := case
     when p_actor is not null and (v_me is null or not exists (select from app.sessions s where s.id = p_session and s.revoked_at is null)) then 'SESSION_EXPIRED'
     when v.id is null and v_me is null then 'NOT_AUTHENTICATED'

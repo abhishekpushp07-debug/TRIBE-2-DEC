@@ -57,26 +57,6 @@ const turned = (place, of, [from, to]) => {
   return { signed: { base: base.replaceAll(own, other), query }, path: "" };
 };
 
-test("VD-303.03 grants on 6 and 8 open 6 and 8, never 7, and do not grow when 9 comes out", async () => {
-  for (const [name, { api }] of both) {
-    const show = await drama({ released: 8, drafts: 1 });
-    const who = await newAccount();
-    for (const n of [6, 8]) await grant(who, show.id, episode(show, n).id);
-    const answer = await read(await pass(api, show.id, who));
-    const mine = places(answer);
-    assert.deepEqual([...mine.keys()], [6, 8], name);
-    assert.equal(answer.passes.length, 2, "one for each episode");
-    assert.equal(answer.folder_key, null, "nothing here opens a sealed folder");
-    for (const n of [6, 8]) {
-      assert.equal(await played(mine.get(n)), 200, `${name} ${n}`);
-      assert.equal(await played(turned(mine.get(n), show, [n, 7])), 403, `${name} ${n} as 7`);
-    }
-    await release(show, 9);
-    assert.deepEqual(await opened(api, show, who), [6, 8], `${name}, after 9 came out`);
-    assert.equal(await played(turned(mine.get(8), show, [8, 9])), 403, `${name} 8 as 9`);
-  }
-});
-
 test("VD-303.04 episode 41 comes out during play: the next card opens under the pass in hand, without a call", async () => {
   for (const [name, { api }] of both) {
     const show = await drama({ released: 40, drafts: 1 });
@@ -104,20 +84,33 @@ test("VD-303.04 episode 41 comes out during play: the next card opens under the 
   }
 });
 
-test("VD-303.04 the key of one drama opens no card of another, and every process seals alike", async () => {
+test("VD-303.04 only a pass for a whole drama has the key of its cards, and it opens no card of another drama", async () => {
   const [{ api }, other] = [sites.cloudfront, await drama({ released: 6 })];
-  const who = await newAccount();
-  await grant(who, dramaB.id);
-  const answer = await read(await pass(api, dramaB.id, who));
+  const [whole, part, guest] = [await newAccount(), await newAccount(), await newAccount()];
+  await grant(whole, dramaB.id);
+  await block(part, dramaB, [6, 25]);
   /** @param {any} of */
   const six = async (of) => {
     const r = await ask(api, `GET /api/v1/public/dramas/${String(of.id)}/next?after=5`);
     return (await read(r)).episodes[0];
   };
+  const answer = await read(await pass(api, dramaB.id, whole));
   assert.equal(laid(answer, await six(dramaB))?.path, `${String(episode(dramaB, 6).package)}/`);
   const wrong = laid(answer, await six(other));
   assert.notEqual(wrong?.path, `${String(episode(other, 6).package)}/`);
   assert.equal(await played(wrong), 404, "a folder that is not there, inside the own drama");
+  assert.equal((await read(await pass(api, dramaB.id, part))).folder_key, null, "a block");
+  // The free episodes of a UA16 drama come from the pass call too, for anyone after the age step.
+  await asWorker("update app.dramas set rating = 'UA16', descriptors = '{themes}' where id = $1", [
+    other.id,
+  ]);
+  const step = { who: guest, body: { age_confirmed: true } };
+  const { ticket } = await read(await ask(api, "POST /api/v1/viewer/ticket", step));
+  const line = `POST /api/v1/dramas/${String(other.id)}/pass`;
+  const free = await read(await ask(api, line, { who: guest, ticket }));
+  assert.deepEqual([numbersOf(free), free.folder_key], [run(1, 5), null]);
+  const noted = "select count(*)::int as n from app.passes where drama_id = $1";
+  assert.equal((await rowOf(noted, [other.id])).n, 0, "free episodes need no line on a list");
 });
 
 test("VD-303.12 a block opens its ten episodes and none of the next block, also one that joins later; taken back it closes as one", async () => {

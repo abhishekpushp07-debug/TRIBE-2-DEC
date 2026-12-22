@@ -92,6 +92,7 @@ export const OPERATIONS: readonly Operation[] = [
         "EPISODE_LOCKED, AGE_CHECK_REQUIRED, or FORBIDDEN for a viewer who was cut off",
       ),
       "404": problem("NOT_FOUND"),
+      "410": problem("GONE: a drama that left, with the reason its public page gives"),
       "429": problem("RATE_LIMITED"),
       "503": problem("PLAYBACK_UNAVAILABLE"),
     },

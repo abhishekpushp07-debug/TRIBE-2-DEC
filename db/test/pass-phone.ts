@@ -34,10 +34,3 @@ export function placeIn(pass: string, next: string, number: number): Place | nul
   const card = cards.find((one) => one.number === number && one.free === false);
   return card === undefined ? null : laid(JSON.parse(pass), card);
 }
-/** CloudFront's signed text as it stands in the address and in clear, or null: Bunny signs what the address shows. */
-export function policyOf({ query }: Signed): { coded: string; text: string } | null {
-  const coded = /(?<=Policy=)[^&]+/u.exec(query)?.[0];
-  if (coded === undefined) return null;
-  const plain = coded.replaceAll("-", "+").replaceAll("_", "=").replaceAll("~", "/");
-  return { coded, text: Buffer.from(plain, "base64").toString() };
-}
