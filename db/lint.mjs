@@ -11,20 +11,21 @@ import { cloneDb, ensureTemplate, urls } from "./testdb.mjs";
 const NOT_PROTECTED = new Set(["platform.jobs", "platform.worker_heartbeats", "public.schema_migrations"]);
 // Keep this list in step with protected-table migrations. pg_class alone cannot show a missing table.
 const REQUIRED = Object.freeze([
-  "app.accounts", "app.audit_log", "app.bound_phones", "app.draft_probes",
-  "app.idempotency_keys", "app.otp_challenges", "app.outbox_events", "app.pin_tries", "app.provider_inbox",
-  "app.recovery_request_history", "app.recovery_requests", "app.session_epochs", "app.sessions", "app.sms_days",
-  "app.channels", "app.dramas", "app.episode_days", "app.episodes", "app.grants", "app.handles", "app.media_assets",
-  "app.media_jobs", "app.safety_verdicts", "app.watch_events", "app.watch_settings", "app.watch_state",
-  "app.feed_lists", "app.related", "app.pick_shelves", "app.picks", "app.rank_days", "app.rank_inputs",
-  "app.hides", "app.choices", "app.continue_removed", "app.departures", "app.grant_events", "app.season_trailers", "app.share_codes",
-  "app.marks", "app.count_deltas", "app.target_counts", "app.count_passes",
-  "app.playlists", "app.playlist_items",
-  "app.comments", "app.comment_rules", "app.blocks", "app.words", "app.kept_comments", "app.paces",
-  "app.inbox", "app.inbox_seen", "app.releases", "app.devices", "app.push_control",
-  "app.shares", "app.share_sources", "app.posts", "app.votes", "app.premieres",
-  "app.key_steps", "app.key_words", "app.search_names", "app.search_dramas", "app.search_channels", "app.search_words",
-  "app.searches", "app.search_settings", "app.search_secret", "app.search_marks", "app.search_counts", "app.word_lists", "app.words_out",
+  "app.accounts", "app.audit_log", "app.blocks", "app.bound_phones", "app.channels", "app.choices", "app.comment_rules",
+  "app.comments", "app.continue_removed", "app.count_deltas", "app.count_passes", "app.day_counts", "app.departures",
+  "app.devices", "app.draft_probes", "app.dramas", "app.edge_blocks", "app.episode_days", "app.episodes",
+  "app.episodes_gone", "app.feed_lists", "app.grant_events", "app.grants", "app.handles", "app.hides",
+  "app.idempotency_keys", "app.inbox", "app.inbox_seen", "app.kept_comments", "app.key_steps", "app.key_words",
+  "app.marks", "app.media_assets", "app.media_jobs", "app.otp_challenges", "app.outbox_events", "app.paces",
+  "app.pass_blocks", "app.passes", "app.pick_shelves", "app.picks", "app.pin_tries", "app.playlist_items", "app.playlists",
+  "app.posts", "app.premieres", "app.provider_inbox", "app.push_control", "app.rank_days", "app.rank_inputs",
+  "app.recovery_request_history", "app.recovery_requests", "app.related", "app.releases", "app.safety_verdicts",
+  "app.search_channels", "app.search_counts", "app.search_dramas", "app.search_marks", "app.search_names",
+  "app.search_secret", "app.search_settings", "app.search_words", "app.searches", "app.season_trailers",
+  "app.session_epochs", "app.sessions", "app.share_codes", "app.share_sources", "app.shares", "app.sms_days",
+  "app.target_counts", "app.votes", "app.watch_cards", "app.watch_events", "app.watch_joins", "app.watch_rolls",
+  "app.watch_salts", "app.watch_signals", "app.watch_spans", "app.watch_state", "app.watch_viewers", "app.word_lists",
+  "app.words", "app.words_out",
 ]);
 const FIXTURES = Object.freeze({
   "_spine_probe.accounts": "9001_spine_probe",
@@ -38,6 +39,8 @@ const APPEND_ONLY = Object.freeze([
   "app.recovery_request_history",
   "_spine_probe.events",
 ]);
+// Columns of app that only the platform writes (VD-103.06): a hold, in every table that has one, and what our conversion made.
+const PLATFORM_ONLY = ["held", "media_assets.package", "media_assets.digest", "media_assets.manifest", "media_assets.sha256"];
 const ROLES = ["owner_migrator", "app_user", "app_worker", "app_guest", "app_staff", "epoch_admin", "auth_admin"];
 const SNAKE = /^_?[a-z][a-z0-9_]*$/;
 const USER_SCHEMAS = "n.nspname not in ('pg_catalog','information_schema','pg_toast') and n.nspname not like 'pg_temp%' and n.nspname not like 'pg_toast_temp%'";
@@ -99,6 +102,16 @@ export async function lintDb(url) {
       order by t.rel collate "C", r.rolname, p.op`, [history.map((t) => t.rel), history.map((t) => t.oid), apps]);
     for (const g of grants.rows)
       problems.push(`${g.rel}: append-only table grants ${g.op} to ${g.rolname}`);
+
+    // app_user is the API: whatever it may write, a mistake in one route can write.
+    const open = await c.query(`
+      select n.nspname||'.'||t.relname||'.'||a.attname as place, p.op
+      from pg_attribute a join pg_class t on t.oid = a.attrelid join pg_namespace n on n.oid = t.relnamespace
+      cross join (values ('INSERT'), ('UPDATE')) p(op)
+      where n.nspname = 'app' and t.relkind in ('r','p') and (a.attname = any($1) or t.relname||'.'||a.attname = any($1)) and not a.attisdropped
+        and has_column_privilege('app_user', t.oid, a.attnum, p.op)
+      order by 1, 2`, [PLATFORM_ONLY]);
+    for (const g of open.rows) problems.push(`${g.place}: only the platform writes it, but app_user has ${g.op}`);
 
     for (const w of (await c.query(`select n.nspname||'.'||c.relname rel, p.polname from pg_policy p join pg_class c on c.oid=p.polrelid join pg_namespace n on n.oid=c.relnamespace
         where pg_get_expr(p.polqual, p.polrelid) = 'true' or pg_get_expr(p.polwithcheck, p.polrelid) = 'true'`)).rows)

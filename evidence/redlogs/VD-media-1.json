@@ -1,0 +1,29 @@
+{
+ "pocket": "VD-media-1",
+ "recorded_at": "2026-12-22T11:52:47.204Z",
+ "head": "d12868f0d0dda9d842918e1a848cae1e2f77fd20",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/worker/package.json",
+  " M apps/worker/tsconfig.json",
+  " M package-lock.json",
+  "?? .venv-lint",
+  "?? apps/worker/test/media-jobs.test.mjs",
+  "?? apps/worker/test/media/"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec apps/worker/test/media-jobs.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/media/jobs.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/media/package.json",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "VD-media-1.log"
+}

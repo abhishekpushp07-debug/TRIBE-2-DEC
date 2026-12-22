@@ -1,0 +1,50 @@
+{
+ "pocket": "VD-media-4",
+ "recorded_at": "2026-12-22T12:02:38.677Z",
+ "head": "858d585122ef499ce8797d0c046866509712ffcb",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/worker/test/media-rules.test.mjs",
+  "?? .venv-lint",
+  "?? apps/worker/test/media-judge.test.mjs",
+  "?? apps/worker/test/media/tiny-model.ts",
+  "?? evidence/redlogs/VD-media-1.log",
+  "?? evidence/redlogs/VD-media-2.log",
+  "?? evidence/redlogs/VD-media-3.log"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec apps/worker/test/media-judge.test.mjs apps/worker/test/media-rules.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/media/look.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/media/frames.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/media/judge.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/media/onnx.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0023_media_rules.sql",
+   "at_base": null,
+   "at_record": "5720c7afae956bd8c1ac10e390871150144025de"
+  },
+  {
+   "path": "scripts/drama/fetch-judge-model.sh",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "VD-media-4.log"
+}

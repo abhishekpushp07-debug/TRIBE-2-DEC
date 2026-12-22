@@ -95,9 +95,9 @@ test("VD-118 cover and trailer show once they are finished", async () => {
   const id = await released(1);
   const [cover, trailer] = await s.seed(
     `insert into app.media_assets (owner_id, drama_id, kind, bytes, checksums, object_key, state, sha256, package, digest, manifest)
-     select $1, $2, kind, 1, '{x}', 'k/' || gen_random_uuid(), state, repeat('a', 64),
+     select $1, $2, kind, 1, '{x}', 'k/' || gen_random_uuid(), 'ready', repeat('a', 64),
        replace(gen_random_uuid()::text, '-', ''), repeat('b', 64), '{"v":1}'
-     from (values ('cover', 'ready'), ('trailer', 'processing')) f (kind, state) returning id`,
+     from unnest(array['cover', 'trailer']) kind returning id`,
     [as.id, id],
   );
   await s.seed("update app.dramas set cover_id = $2, trailer_id = $3 where id = $1", [
@@ -105,6 +105,10 @@ test("VD-118 cover and trailer show once they are finished", async () => {
     cover?.id,
     trailer?.id,
   ]);
+  await s.seed(
+    "update app.media_assets set state = 'review', reason = 'SAFETY_REVIEW' where id = $1",
+    [trailer?.id],
+  );
   const page = await call(`GET ${PUBLIC}/${id}`);
   assert.equal(page.status, 200, page.text);
   assert.deepEqual(page.body.cover, { manifest: { v: 1 }, play: null });

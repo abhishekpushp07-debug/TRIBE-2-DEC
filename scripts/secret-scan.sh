@@ -3,9 +3,12 @@
 # counts, never a matched value.
 #   bash scripts/secret-scan.sh             every file a commit can hold: tracked, or not ignored
 #   bash scripts/secret-scan.sh --staged    the staged content of what the next commit changes
+#   bash scripts/secret-scan.sh --history <commit>   all that came after this commit, also what a
+#                                           later one took out again: files and messages (VD-919.01)
 #   bash scripts/secret-scan.sh <path>...   these files and folders, from the repository's root
 #   bash scripts/secret-scan.sh --selftest  prove that planted secrets are found
-# Exit 0: no hit. Exit 1: a hit. Exit 2: a wrong call, or something that could not be read.
+# Exit 0: no hit. Exit 1: a hit. Exit 2: a wrong call, something that could not be read, or
+# nothing to read; only a commit that changes no text may be empty (VD-103.03).
 set -uo pipefail
 stop() {
   echo "secret-scan: $1" >&2
@@ -37,6 +40,20 @@ files() {
     if [[ -f "$f" && ! -L "$f" ]]; then printf '%s\0' "$f"; fi
   done
 }
+# Every file that came after commit $1, as <blob>/<path>, through an index of its own.
+after() {
+  git rev-parse --verify --quiet "$1^{commit}" >/dev/null || stop "no such commit: $1"
+  [[ "$(git rev-list --count "$1..HEAD")" -gt 0 ]] || stop "no commit after $1"
+  export GIT_INDEX_FILE="$tmp/index"
+  if ! { git rev-list --objects "$1..HEAD" |
+    git cat-file --batch-check='%(objecttype) %(objectname) %(rest)' |
+    sed -nE 's#^blob ([0-9a-f]+) (.*)$#100644 \1 0\t\1/\2#p' | tr '\n' '\0' |
+    git update-index -z --index-info &&
+    git checkout-index -a --prefix="$tmp/history/" &&
+    git log --format=%B "$1..HEAD" >"$tmp/history/commit messages"; }; then
+    stop "git could not read the history"
+  fi
+}
 case ${1:-} in
 "")
   git ls-files -z --cached --others --exclude-standard | files >"$tmp/list" ||
@@ -50,6 +67,11 @@ case ${1:-} in
   mkdir -p "$tmp/staged" && cd "$tmp/staged" || exit 2
   find . -type f -printf '%P\0' >"$tmp/list"
   ;;
+--history)
+  [[ $# -eq 2 ]] || stop "--history takes one commit"
+  mkdir "$tmp/history" && after "$2" && cd "$tmp/history" || exit 2
+  find . -type f -printf '%P\0' >"$tmp/list"
+  ;;
 -*) stop "unknown option $1" ;;
 *)
   for p in "$@"; do [[ -e "$p" ]] || stop "no such path: $p"; done
@@ -57,6 +79,9 @@ case ${1:-} in
     stop "find failed"
   ;;
 esac
+files=$(tr -cd '\0' <"$tmp/list" | wc -c)
+echo "files read: $files"
+[[ "$files" -gt 0 || "${1:-}" = --staged ]] || stop "no file to read"
 
 hits=0
 scan() { # label, then grep's options and pattern. LC_ALL=C: text that is not UTF-8 is still text.

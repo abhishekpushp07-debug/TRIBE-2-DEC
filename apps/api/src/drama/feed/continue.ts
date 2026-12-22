@@ -3,7 +3,7 @@
 import { Controller, Delete, Get, Query, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { Refused, pathId, signed } from "../catalogue/reply";
-import { type Play, freePlay } from "../playback/play";
+import { coverPlay, freePlay } from "../playback/play";
 import { isId } from "../shared";
 import { asMember } from "./member";
 
@@ -45,20 +45,19 @@ interface Row {
   access: "free" | "granted" | "locked";
   package: string | null;
 }
-const played = (drama: string, pack: string | null): Play | null =>
-  pack === null ? null : freePlay(drama, pack);
 /** Only a free episode has its address here; the pass for a granted one is asked for when it is played (VD-302). */
 function card({ at, drama, cover, episode, access, package: pack }: Row): object {
-  const open = access === "free" && drama.rating !== "UA16";
+  // Who has a place in a UA16 drama has done the age step, and nobody else reads this row: its picture shows.
+  const picture = cover.package === null ? null : coverPlay(drama.id, cover.package, null);
   return {
     drama: {
       ...drama,
-      cover: { manifest: cover.manifest, play: played(drama.id, cover.package) },
+      cover: { manifest: cover.manifest, play: picture },
     },
     episode: {
       ...episode,
       locked: access === "locked",
-      play: open ? played(drama.id, pack) : null,
+      play: access === "free" && pack !== null ? freePlay(drama.id, pack, drama.rating) : null,
     },
     at: new Date(Number(at)).toISOString(),
   };

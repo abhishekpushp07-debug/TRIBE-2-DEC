@@ -1,0 +1,26 @@
+{
+ "pocket": "VD-media-2",
+ "recorded_at": "2026-12-22T11:54:23.165Z",
+ "head": "df59d94505f11b9c536c4a4a35480e5dc017f41a",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? .venv-lint",
+  "?? apps/worker/test/media-download.test.mjs",
+  "?? evidence/redlogs/VD-media-1.log"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec apps/worker/test/media-download.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/media/store.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/media/download.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "VD-media-2.log"
+}

@@ -18,10 +18,16 @@ import { indiaDay } from "./feed/tx";
 import { startSocial } from "./social/loop";
 import { clearOrphans } from "./media/orphans";
 import { smsSender } from "./sms/api";
+import { openPurge } from "./watch/edge";
+import { edgeHandlers } from "./watch/edge-purge";
+import { watchLoops } from "./watch/loop";
 const cfg = loadConfig("worker");
+const MEDIA = cfg.WORKER_ROLE === "media";
+const wrong = !MEDIA && cfg.WORKER_ROLE !== "quick" ? "WORKER_ROLE" : MEDIA && !cfg.MEDIA_STORE_DIR ? "MEDIA_STORE_DIR" : null;
+if (wrong) { console.error(JSON.stringify({ msg: "config_invalid", key: wrong })); process.exit(78); }
 const clock = systemClock;
 const me = cfg.WORKER_ID || `${hostname()}-${process.pid}`;
-const actor = me.toLowerCase().replace(/[^a-z0-9._-]/g, "-").slice(0, 80);  // the form app.worker_id() accepts
+const workerId = me.toLowerCase().replace(/[^a-z0-9._-]/g, "-").slice(0, 80);  // the form app.worker_id() accepts
 /** A database on another machine is reached only over TLS that its own authority signed, as in the API. */
 function database() {
   const url = new URL(cfg.DATABASE_URL);
@@ -43,7 +49,7 @@ function connections(max: number): Pool {
 /** Takedowns. Three other topics that are slow in the database can hold every connection of `pool`, so these have an engine and
  *  connections of their own. One worker process holds at most 10 + 3 connections. */
 const URGENT = ["edge.purge", "edge.block"];
-const pool = connections(10), urgentPool = connections(3);
+const pool = connections(MEDIA ? 4 : 10), urgentPool = connections(3);
 const log = (msg: string, f: Record<string, unknown> = {}) => process.stdout.write(JSON.stringify({ t: clock.now().toISOString(), msg, worker: me, ...f }) + "\n");
 let stopping = false; const stop = new AbortController();
 const pause = (ms: number) => sleep(ms, undefined, { signal: stop.signal }).catch(() => undefined);  // SIGTERM ends it early
@@ -61,6 +67,7 @@ async function beat(state: "running" | "draining" | "stopped") {
   await pool.query("insert into platform.worker_heartbeats(worker_id, seen_at, state) values ($1, $3, $2) on conflict (worker_id) do update set seen_at=$3, state=excluded.state", [me, state, clock.now()]);
 }
 async function claim(): Promise<number | null> {
+  if (MEDIA) return null; // VD-207: the two roles never take each other's work
   const r = await pool.query(
     `update platform.jobs set state='leased', leased_by=$1, lease_until=$3::timestamptz + make_interval(secs => $2), attempts=attempts+1
       where id = (select id from platform.jobs where (state='queued' and run_after <= $3) or (state='leased' and lease_until < $3)
@@ -104,23 +111,28 @@ async function loop() {
 // ---- P004 outbox loop (runs beside the platform.jobs loop) ----
 const SWEEP = 50;  // rows of one deletion
 const DAY_MS = 86_400_000;
+const engine = (on: Pool, handlers: Record<string, Handler>) => new Outbox(on, clock, workerId, handlers, {
+  leaseMs: Number(cfg.OUTBOX_LEASE_MS), batch: Number(cfg.OUTBOX_BATCH), maxAttempts: Number(cfg.OUTBOX_MAX_ATTEMPTS), backoffMs: Number(cfg.OUTBOX_BACKOFF_MS),
+  crashAfterRemote: cfg.WORKER_CRASH_AFTER_REMOTE === "1", remoteTimeoutMs: Number(cfg.OUTBOX_REMOTE_TIMEOUT_MS) });
 async function outboxLoop() {
+  if (MEDIA) {  // before the handlers: this process has no message sender and no edge, and takes no event
+    const { mediaLoops } = await import("./media/role.js"), box = engine(pool, {});
+    return mediaLoops({ tx: (work) => box.tx(null, work), me: workerId, log, settings: cfg }, stop.signal);
+  }
   const handlers: Record<string, Handler> = {};
+  const only = (mine: (topic: string) => boolean) => Object.fromEntries(Object.entries(handlers).filter(([topic]) => mine(topic)));
   if (process.env.OUTBOX_PROBE_HANDLERS === "1") {
     const path = ["./testing", "probe-handlers"].join("/");
     Object.assign(handlers, (await import(path)).probeHandlers(cfg.PROBE_PROVIDER_URL));
   }
   Object.assign(handlers, a02Handlers(smsSender(cfg.SMS_PROVIDER), cfg.AUTH_PEPPER), dramaHandlers);  // P007, VD-122, VD-104
-  const engine = (on: Pool, urgent: boolean) => new Outbox(on, clock, actor,
-    Object.fromEntries(Object.entries(handlers).filter(([topic]) => URGENT.includes(topic) === urgent)), {
-      leaseMs: Number(cfg.OUTBOX_LEASE_MS), batch: Number(cfg.OUTBOX_BATCH), maxAttempts: Number(cfg.OUTBOX_MAX_ATTEMPTS),
-      backoffMs: Number(cfg.OUTBOX_BACKOFF_MS), crashAfterRemote: cfg.WORKER_CRASH_AFTER_REMOTE === "1", remoteTimeoutMs: Number(cfg.OUTBOX_REMOTE_TIMEOUT_MS) });
-  const outbox = engine(pool, false), urgent = engine(urgentPool, true);
+  const store = openStore(cfg), edge = { purge: openPurge(cfg), store, pool: urgentPool };
+  Object.assign(handlers, edgeHandlers(edge));  // VD-307
+  const outbox = engine(pool, only((topic) => !URGENT.includes(topic))), urgent = engine(urgentPool, only((topic) => URGENT.includes(topic)));
   every("sweep", 10_000, async () => { const n = await outbox.sweep(SWEEP); if (n === SWEEP) await pause(100); return n === SWEEP; });  // small batches with a breath between
-  const store = openStore(cfg);
   if (store) every("orphans", DAY_MS, async () => { log("orphans", await clearOrphans(pool, store, clock.now())); return false; });  // removed 0 while found is not: a person must look
-  const desk = { pool, worker: actor };
-  every("release", Number(cfg.WORKER_POLL_MS), async () => { const rows = await releaseDue(pool, actor); if (rows) log("released", { rows }); return rows > 0; });  // VD-115: scheduled dramas and episodes
+  const desk = { pool, worker: workerId };
+  every("release", Number(cfg.WORKER_POLL_MS), async () => { const rows = await releaseDue(pool, workerId); if (rows) log("released", { rows }); return rows > 0; });  // VD-115: scheduled dramas and episodes
   // VD-401, VD-420: the shared feed lists once a minute, what they rank by every five, what people watched next once a day
   const failed = (msg: string) => (e: unknown) => { log(msg, { code: codeOf(e) }); return 0; };
   let turn = 0; let linked = "";
@@ -132,6 +144,7 @@ async function outboxLoop() {
     if (versions) log("feed_built", { versions });
     return false;
   });
+  watchLoops(every, { pool, worker: workerId, log, clock, edge });  // VD-307, VD-502, VD-503
   const stopSocial = startSocial((fn) => outbox.tx("social", fn), log);  // counts, alerts and pushes (plan 07, phase 5)
   const stopSearch = startSearch(desk, log);  // search rows, their numbers and words (VD-413 to VD-419)
   await Promise.all([outbox, urgent].map((one) => one.run(stop.signal, Number(cfg.OUTBOX_POLL_MS), log)));

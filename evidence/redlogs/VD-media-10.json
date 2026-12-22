@@ -1,0 +1,67 @@
+{
+ "pocket": "VD-media-10",
+ "recorded_at": "2026-12-22T12:57:00.288Z",
+ "head": "9b65b04fceaeabfab3e6e7d563156f4087e81693",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? apps/worker/test/media-pipeline.test.mjs",
+  "?? apps/worker/test/media-role.test.mjs",
+  "?? apps/worker/test/media-room.test.mjs",
+  "?? apps/worker/test/media/shop.ts"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec apps/worker/test/media-pipeline.test.mjs apps/worker/test/media-room.test.mjs apps/worker/test/media-role.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/media/pipeline.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/media/video.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/media/picture.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/media/task.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/media/room.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/media/sweep.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/media/role.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/main.ts",
+   "at_base": "62aa7f9f9b304337fd449ce118fd97a1bd257ef8",
+   "at_record": "b4465d3b57459c3b35932529a678fdcb56aa0cff"
+  },
+  {
+   "path": "packages/policy/src/config.ts",
+   "at_base": "0431ed6caf1747a4095914d07bf58c839c610dc9",
+   "at_record": "fdb127b621395bf09ca55cd0d3b41fae104404a3"
+  },
+  {
+   "path": "db/migrations/0023_media_rules.sql",
+   "at_base": null,
+   "at_record": "366fab9d0c8c2ec7ce904171668dc6b3d9cabdb9"
+  }
+ ],
+ "log": "VD-media-10.log"
+}

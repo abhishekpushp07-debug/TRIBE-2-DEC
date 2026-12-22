@@ -58,12 +58,14 @@ export const ERROR_CODES = {
   NAME_NEEDED: { status: 409, title: "Choose a public name first" },
   TEXT_REFUSED: { status: 409, title: "Please choose other words" },
   LIST_LIMIT: { status: 409, title: "This list is full" },
+  AGE_CHECK_REQUIRED: { status: 403, title: "Confirm your age first" },
   TICKET_INVALID: { status: 401, title: "Get a new viewer ticket" },
 } as const;
 export type ErrorCode = keyof typeof ERROR_CODES;
 export const problemType = (code: ErrorCode) => `https://tribe.invalid/problems/${code.toLowerCase().replace(/_/g, "-")}`;
 export * from "./config";
 export * from "./clock";
+export * from "./drama";
 export * from "./limiter";
 export * from "./guard";
 export * from "./seal/api";

@@ -1,0 +1,23 @@
+{
+ "pocket": "VD-media-13",
+ "recorded_at": "2026-12-22T13:29:16.030Z",
+ "head": "49c6e973edbc4bbe2cfca621b958a2d1540a29e2",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/worker/src/media/convert.ts",
+  " M apps/worker/test/media-convert.test.mjs",
+  " M apps/worker/test/media-pipeline.test.mjs",
+  " M apps/worker/test/media/converted.ts",
+  "?? evidence/redlogs/VD-media-12.json"
+ ],
+ "command": "node --test --test-timeout=90000 --test-reporter=spec --test-name-pattern VD-210|VD-212 apps/worker/test/media-pipeline.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/media/same.ts",
+   "at_base": null,
+   "at_record": "da9ca30062947e7210b387578c995dd56e46f5a4"
+  }
+ ],
+ "log": "VD-media-13.log"
+}

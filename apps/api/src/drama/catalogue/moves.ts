@@ -111,6 +111,13 @@ interface Target extends Range {
   readonly id: string;
 }
 const CHANGE = `update app.episodes set state = $4, release_at = $5 where drama_id = $1 and number between $2 and $3`;
+/** The database ends a statement after 900 ms, and an episode that goes out takes one or two of them on a busy machine. */
+const AT_ONCE = 100;
+async function change(c: PoolClient, { id, from, to }: Target, move: Move): Promise<void> {
+  const last = Math.min(to, from + AT_ONCE - 1);
+  await c.query(CHANGE, [id, from, last, move.to, move.at]);
+  if (last < to) await change(c, { id, from: last + 1, to }, move);
+}
 
 /** The whole range or none of it. The first five go out before the rest and leave after them (TR003). */
 async function moveEpisodes(c: PoolClient, { id, from, to }: Target, move: Move): Promise<void> {
@@ -122,8 +129,8 @@ async function moveEpisodes(c: PoolClient, { id, from, to }: Target, move: Move)
     [id, from, to],
   );
   check(slots.rows, move);
-  const first = () => c.query(CHANGE, [id, from, Math.min(to, 5), move.to, move.at]);
-  const rest = () => c.query(CHANGE, [id, Math.max(from, 6), to, move.to, move.at]);
+  const first = () => change(c, { id, from, to: Math.min(to, 5) }, move);
+  const rest = () => change(c, { id, from: Math.max(from, 6), to }, move);
   if (move.to === "hidden") {
     await rest();
     if (from <= 5) await laterFirst(c, id);

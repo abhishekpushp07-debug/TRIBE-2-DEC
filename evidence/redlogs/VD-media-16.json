@@ -1,0 +1,20 @@
+{
+ "pocket": "VD-media-16",
+ "recorded_at": "2026-12-22T13:40:30.787Z",
+ "head": "7bff38802c4f9bcb19630a0510d580d0b0d01d3e",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/worker/test/media-pipeline.test.mjs",
+  " M apps/worker/test/media/shop.ts"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec --test-name-pattern refused by the judge apps/worker/test/media-pipeline.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/media/jobs.ts",
+   "at_base": null,
+   "at_record": "aef8dcf2bd4d4f866ab2864db993ad536e1d9c79"
+  }
+ ],
+ "log": "VD-media-16.log"
+}

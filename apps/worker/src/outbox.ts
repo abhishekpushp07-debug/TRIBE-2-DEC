@@ -18,7 +18,10 @@ export type Handler = {
   /** In the transaction that ends the job without `apply`: clear what only `apply` would have cleared. With attempts > 1 the remote
    *  call of an earlier try may have happened. */
   dropped?: (c: PoolClient, job: Job, as: "skipped_stale" | "dead") => Promise<void>;
+  /** VD-307: never `dead`: a takedown is tried again, at most a minute and a half apart, until it is done. */
+  persistent?: boolean;
 };
+const PERSISTENT_DELAY_MS = 60_000;
 export type Log = (msg: string, fields?: Record<string, unknown>) => void;
 /** `batch`: how many jobs of ONE topic a worker has in hand at once. Keep it under the pool's size: a slow `apply` holds a connection. */
 export type OutboxOptions = { leaseMs: number; batch: number; maxAttempts: number; backoffMs: number; crashAfterRemote?: boolean; random?: () => number;
@@ -29,8 +32,8 @@ export const codeOf = (e: unknown): string => (e as { code?: string }).code ?? "
  *  connection, and the one given up rolls back when it is let through at last. */
 const CLAIM_MS = 5000;
 /** `begin` takes no lock and a living server answers at once: no answer means a silent connection, which is then thrown away. */
-const BEGIN = { text: "begin", query_timeout: 2000 };
-const ROLLBACK = { text: "rollback", query_timeout: 1000 };  // on a silent connection it would wait in line for good
+export const BEGIN = { text: "begin", query_timeout: 2000 };
+export const ROLLBACK = { text: "rollback", query_timeout: 1000 };  // on a silent connection it would wait in line for good
 const KEEP_MS = 7 * 86_400_000;  // 0029 holds the same week: the database refuses an earlier deletion
 
 export class Outbox {
@@ -143,8 +146,10 @@ export class Outbox {
   /** Exponential backoff with jitter (0.5×–1.5×); after maxAttempts the job is `dead` with its reason. `attempts` is the fence: a job
    *  that was taken again since, by this worker or another, is `lost` and stays as it is. */
   async fail(job: Job, reason: string): Promise<"retry" | "dead" | "lost"> {
-    const dead = job.attempts >= this.o.maxAttempts;
-    const delay = Math.round(this.o.backoffMs * 2 ** (job.attempts - 1) * (0.5 + (this.o.random ?? Math.random)()));
+    const persistent = this.handlers[job.topic]?.persistent === true;
+    const dead = !persistent && job.attempts >= this.o.maxAttempts;
+    const step = this.o.backoffMs * 2 ** (job.attempts - 1);
+    const delay = Math.round((persistent ? Math.min(step, PERSISTENT_DELAY_MS) : step) * (0.5 + (this.o.random ?? Math.random)()));
     const written = await this.tx(job.topic, async (c) => {
       const r = await c.query(
         "update app.outbox_events set state = $3, run_after = $4, last_error = $5, leased_by = null, lease_until = null where id = $1 and leased_by = $2 and attempts = $6",

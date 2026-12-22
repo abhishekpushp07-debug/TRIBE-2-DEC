@@ -1,0 +1,43 @@
+{
+ "pocket": "VD-media-8",
+ "recorded_at": "2026-12-22T12:45:04.516Z",
+ "head": "716df747b8dd4a7dcad3b05b1511f79f56d27e82",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/worker/src/media/frames.ts",
+  " M apps/worker/src/media/look.ts",
+  " M apps/worker/test/media/converted.ts",
+  " M apps/worker/test/media/files.ts",
+  " M apps/worker/test/media/probe.ts",
+  "?? .venv-lint",
+  "?? apps/worker/src/media/finish.ts",
+  "?? apps/worker/src/media/jpeg.ts",
+  "?? apps/worker/src/media/offer.ts",
+  "?? apps/worker/src/media/pack.ts",
+  "?? apps/worker/src/media/playlist.ts",
+  "?? apps/worker/src/media/same.ts",
+  "?? apps/worker/src/media/view.ts",
+  "?? apps/worker/test/media-cover.test.mjs",
+  "?? apps/worker/test/media-offer.test.mjs",
+  "?? apps/worker/test/media-pack.test.mjs",
+  "?? apps/worker/test/media/judged.ts",
+  "?? evidence/redlogs/VD-media-1.log",
+  "?? evidence/redlogs/VD-media-2.log",
+  "?? evidence/redlogs/VD-media-3.log",
+  "?? evidence/redlogs/VD-media-4.log",
+  "?? evidence/redlogs/VD-media-5.log",
+  "?? evidence/redlogs/VD-media-6.log",
+  "?? evidence/redlogs/VD-media-7.json",
+  "?? evidence/redlogs/VD-media-7.log"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec apps/worker/test/media-cover.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/media/cover.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "VD-media-8.log"
+}

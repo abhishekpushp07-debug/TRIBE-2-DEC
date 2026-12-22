@@ -1,5 +1,5 @@
 // The card of a drama in every shared list: one piece of SQL, and what of it leaves the server.
-import { type Play, freePlay } from "../playback/play";
+import { coverPlay, freePlay } from "../playback/play";
 
 const file = (id: string) =>
   `(select json_build_object('package', m.package, 'manifest', m.manifest) from app.media_assets m where m.id = ${id})`;
@@ -31,18 +31,17 @@ interface File {
 }
 export interface Card {
   id: string;
+  rating: string;
   channel: { id: string };
   cover: File;
   episode: { package: string | null };
 }
-const played = (drama: string, pack: string | null): Play | null =>
-  pack === null ? null : freePlay(drama, pack);
 export function shown({ cover, episode, ...card }: Card): object {
   const { package: pack, ...first } = episode;
   return {
     ...card,
-    cover: { manifest: cover.manifest, play: played(card.id, cover.package) },
-    episode: { ...first, play: played(card.id, pack) },
+    cover: { manifest: cover.manifest, play: coverPlay(card.id, cover.package, card.rating) },
+    episode: { ...first, play: pack === null ? null : freePlay(card.id, pack, card.rating) },
   };
 }
 /** Whose change drops this process's copy of an answer at once. */

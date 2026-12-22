@@ -1,0 +1,40 @@
+{
+ "pocket": "VD-media-19",
+ "recorded_at": "2026-12-22T15:15:07.517Z",
+ "head": "337f85013fca99e66b82bb87842a523b0576d788",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/worker/test/media-cage.test.mjs",
+  " M apps/worker/test/media-role.test.mjs"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec --test-name-pattern VD-209 apps/worker/test/media-cage.test.mjs apps/worker/test/media-role.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/media/cage.ts",
+   "at_base": null,
+   "at_record": "5c4ad1565d9008c1feb344e9b3ef748635cef25b"
+  },
+  {
+   "path": "apps/worker/src/media/role.ts",
+   "at_base": null,
+   "at_record": "0346341d262e3631683aa465f7dcab84645b78cd"
+  },
+  {
+   "path": "apps/worker/src/media/open.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/media/pipeline.ts",
+   "at_base": null,
+   "at_record": "d20d4a5031d311b88fbf48d7cf1cff350f935d9f"
+  },
+  {
+   "path": "packages/policy/src/config.ts",
+   "at_base": "0431ed6caf1747a4095914d07bf58c839c610dc9",
+   "at_record": "e2ca10f3dc7fcc43e4461a340b138d564665176b"
+  }
+ ],
+ "log": "VD-media-19.log"
+}

@@ -93,9 +93,10 @@ test("VD-408.10 cleared history empties the row, late records bring nothing back
   const [a, b] = [await Member.join(app), await Member.join(app)];
   await a.watch([drama(7), drama(8)], { minutes: 5 });
   assert.equal((await row(a)).length, 2);
-  await app.s.seed("insert into app.watch_settings (viewer_id, cleared_at) values ($1, now())", [
-    a.account.id,
-  ]);
+  await app.s.seed(
+    "insert into app.watch_spans (viewer_id, kind, from_ms, until_ms) values ($1, 'clear', 0, extract(epoch from now()) * 1000 + 1)",
+    [a.account.id],
+  );
   await a.watch([drama(9)], { minutes: 30 });
   assert.deepEqual(await row(a), []);
   await b.watch([drama(7)]);

@@ -2,7 +2,7 @@
 // security shows it only what a guest may see, and each member is named here: a new column never becomes public by itself.
 import { db } from "../../db";
 import { Gone, Page, type Reason } from "../edge";
-import { type Play, freePlay } from "../playback/play";
+import { type Play, coverPlay, freePlay } from "../playback/play";
 
 const DRAMAS = 30;
 const CARDS = 50;
@@ -17,11 +17,12 @@ interface Shown {
   manifest: unknown;
   play: Play | null;
 }
-const shown = (drama: string, file: Nullable<File>): Nullable<Shown> =>
-  file && { manifest: file.manifest, play: freePlay(drama, file.package) };
+/** A list never shows the picture of a UA16 drama; its own page does, beside the age step. */
+const shown = (drama: string, cover: Nullable<File>, rating: Nullable<string>): Nullable<Shown> =>
+  cover && { manifest: cover.manifest, play: coverPlay(drama, cover.package, rating) };
 /** Ruling 3: nothing of a UA16 drama plays from a shared answer. Its address comes with the pass, after the age step. */
 const playable = (rating: string, drama: string, files: Nullable<string>): Nullable<Play> =>
-  rating === "UA16" || files === null ? null : freePlay(drama, files);
+  files === null ? null : freePlay(drama, files, rating);
 
 export const AWAY = "select x.drama_id as about, x.reason from app.departures x where x.id = $1";
 /** By any handle the channel ever had. */
@@ -96,7 +97,7 @@ export async function channelPage(
   const last = page.dramas.length > DRAMAS ? dramas.at(-1) : undefined;
   const cards = dramas.map(({ cursor: _, cover, ...card }) => ({
     ...card,
-    cover: shown(card.id, cover),
+    cover: shown(card.id, cover, card.rating),
   }));
   const about = [page.id, ...dramas.map((drama) => drama.id)];
   return new Page({ ...page, dramas: cards, next: last?.cursor ?? null }, { about });
@@ -178,7 +179,10 @@ export async function dramaPage(id: string): Promise<Nullable<Page>> {
   const { until, cover, trailer, runs: released, seasons, ...page } = drama;
   const order = { free: page.free_episodes, released, seasons, next_at: until };
   const play = playable(page.rating, id, trailer?.package ?? null);
-  const files = { cover: shown(id, cover), trailer: trailer && { ...shown(id, trailer), play } };
+  const files = {
+    cover: shown(id, cover, null),
+    trailer: trailer && { manifest: trailer.manifest, play },
+  };
   return new Page(
     { ...page, ...files, order, ...episodePage(page) },
     { about: [id, page.channel.id], until },
@@ -198,11 +202,12 @@ export async function moreEpisodes(id: string, after: number): Promise<Nullable<
 
 interface SharePage {
   drama_id: string;
+  rating: string;
   channel: { id: string };
   cover: Nullable<File>;
 }
 export const SHARE = `
-  select d.id as drama_id, d.title, ${CHANNEL_CARD} as channel, ${file("cover_id")} as cover,
+  select d.id as drama_id, d.rating, d.title, ${CHANNEL_CARD} as channel, ${file("cover_id")} as cover,
     case when e.id is not null then
       json_build_object('id', e.id, 'number', e.number, 'title', e.title, 'free', e.number <= d.free_episodes) end as episode
   from app.share_codes s
@@ -212,8 +217,9 @@ export const SHARE = `
 
 export async function sharePage(code: string): Promise<Nullable<Page>> {
   const found = await db().query<SharePage>(SHARE, [code]);
-  const page = found.rows[0];
-  if (!page) return departed(AWAY_CODE, code);
+  const row = found.rows[0];
+  if (!row) return departed(AWAY_CODE, code);
+  const { rating, ...page } = row;
   const about = [page.drama_id, page.channel.id];
-  return new Page({ ...page, cover: shown(page.drama_id, page.cover) }, { about });
+  return new Page({ ...page, cover: shown(page.drama_id, page.cover, rating) }, { about });
 }

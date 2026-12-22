@@ -1,9 +1,11 @@
-// VD-420.01, VD-403.03, VD-403.05 (plan 07): the ranking's inputs against a recount of the raw watch records, through the real view.
+// VD-420.01, VD-403.03, VD-403.05 (plan 07): the ranking's inputs against a recount of the raw watch records, through the real
+// rollup and the real view.
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { Stage, only, outcome } from "../../../db/test/drama.ts";
 import { channels, plant, times } from "../../../db/test/feed-world.ts";
 import { refreshInputs } from "../dist/src/feed/inputs.js";
+import { roll } from "../dist/src/watch/rollup.js";
 
 const s = await Stage.open("feed_recount");
 after(() => s.close());
@@ -15,14 +17,20 @@ const dramas = await plant(
 const refresh = () => refreshInputs({ pool: s.worker, worker: "w-1" }, new Date());
 
 /** @typedef {{ day: number, viewer: string, drama: string, watched: number }} Watch */
-/** @param {readonly Watch[]} rows */
-const add = (rows) =>
-  s.seed(
-    `insert into app.watch_events (day, id, viewer_id, episode_id, watched_ms, from_ms, to_ms, stall_ms, source, outcome)
-     select (now() at time zone 'Asia/Kolkata')::date - x.day, gen_random_uuid(), x.viewer, e.id, x.watched, 0, x.watched, 0, 'feed', 'left'
-     from json_to_recordset($1) as x(day int, viewer uuid, drama uuid, watched int) join app.episodes e on e.drama_id = x.drama and e.number = 1`,
+/** The records arrived five minutes ago, whatever day they were watched on, and the rollup counts them. @param {readonly Watch[]} rows */
+async function add(rows) {
+  await s.seed(
+    `insert into app.watch_events (day, happened, at, id, viewer_id, episode_id, play, watched_ms, played_ms, from_ms, to_ms, stall_ms, source, outcome)
+     select (came at time zone 'Asia/Kolkata')::date, ((now() at time zone 'Asia/Kolkata')::date - x.day + time '12:00') at time zone 'Asia/Kolkata', came,
+       gen_random_uuid(), x.viewer, e.id, row_number() over (), x.watched, x.watched, 0, x.watched, 0, 'feed', 'left'
+     from json_to_recordset($1) as x(day int, viewer uuid, drama uuid, watched int) join app.episodes e on e.drama_id = x.drama and e.number = 1,
+       lateral (select now() - interval '5 minutes' as came) arrival`,
     [JSON.stringify(rows)],
   );
+  await s.seed("update app.watch_rolls set done_to = now() - interval '10 minutes'");
+  let more = true;
+  while (more) more = await roll(s.worker, "w-1");
+}
 const viewers = times(60, (i) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`);
 /** 60 viewers who were all there six days ago, so none is a stranger, and 20,000 records of the last three days. @type {Watch[]} */
 const raw = times(20_060, (i) => ({

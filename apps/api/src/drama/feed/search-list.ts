@@ -1,5 +1,5 @@
 // The card of a drama in a search answer (plan 07, VD-413): read from the live rows, under the rights of a guest.
-import { freePlay } from "../playback/play";
+import { coverPlay } from "../playback/play";
 
 /**
  * A list of cards as JSON. `from` gives one row `e` of app.eligible_dramas for each drama, `place` its place in the list, and
@@ -27,9 +27,10 @@ export const SIZES = "size.episodes, size.length_ms";
 export interface Card {
   id: string;
   title: string;
+  rating: string;
   cover: { package: string; manifest: unknown };
 }
 export const shown = ({ cover, ...card }: Card): object => ({
   ...card,
-  cover: { manifest: cover.manifest, play: freePlay(card.id, cover.package) },
+  cover: { manifest: cover.manifest, play: coverPlay(card.id, cover.package, card.rating) },
 });

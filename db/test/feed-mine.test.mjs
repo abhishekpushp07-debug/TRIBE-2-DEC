@@ -82,9 +82,10 @@ test("VD-405.08 cleared history stops steering: the order is a new viewer's", as
   const who = await Member.join(app, true);
   await who.watch(dramas.slice(0, 30), { seconds: "all", minutes: 5 });
   assert.notDeepEqual((await who.mine()).ids, plain.ids);
-  await app.s.seed("insert into app.watch_settings (viewer_id, cleared_at) values ($1, now())", [
-    who.account.id,
-  ]);
+  await app.s.seed(
+    "insert into app.watch_spans (viewer_id, kind, from_ms, until_ms) values ($1, 'clear', 0, extract(epoch from now()) * 1000 + 1)",
+    [who.account.id],
+  );
   assert.deepEqual((await who.mine()).ids, plain.ids);
 });
 

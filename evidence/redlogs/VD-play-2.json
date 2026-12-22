@@ -1,0 +1,81 @@
+{
+ "pocket": "VD-play-2",
+ "recorded_at": "2026-12-22T11:59:14.312Z",
+ "head": "00719d84469a1ef705633b28c49958913a17142b",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? .venv-lint",
+  "?? apps/api/test/drama-viewer.test.mjs",
+  "?? evidence/redlogs/VD-play-1.log"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/drama-viewer.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/watch/ticket.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/watch/viewer.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/watch/index.ts",
+   "at_base": null,
+   "at_record": "b901c07f1e168e31ddcb20438c28ee9347d29bc4"
+  },
+  {
+   "path": "apps/api/src/drama/playback/pass.ts",
+   "at_base": null,
+   "at_record": "fa79443d22b7aa8e98188e4550b8fd5faa8cb804"
+  },
+  {
+   "path": "apps/api/src/drama/playback/index.ts",
+   "at_base": null,
+   "at_record": "15763a6004ca96775529f6ed0154ec73dae6a995"
+  },
+  {
+   "path": "apps/api/src/main.ts",
+   "at_base": "0b2ccde0fc23b855c3c49089c5851acac80932b4",
+   "at_record": "ce80e72908746478e10ec7c83850f4ef5730c0dd"
+  },
+  {
+   "path": "apps/api/src/log.ts",
+   "at_base": "4877a7e09f0547b1561141318f90748c98d62f7d",
+   "at_record": "0245a20c072ef118041e6894a093182415de469e"
+  },
+  {
+   "path": "packages/policy/src/index.ts",
+   "at_base": "3da08dae3dd28a54a26a77ed2d0c441cd9f92a75",
+   "at_record": "3a2e096961cf5843e45dbd2c325534a2ddf075eb"
+  },
+  {
+   "path": "packages/policy/src/config.ts",
+   "at_base": "0431ed6caf1747a4095914d07bf58c839c610dc9",
+   "at_record": "4ddbb6ae4952cef21c96f1a5af4a782fbac569f4"
+  },
+  {
+   "path": "db/migrations/0019_watch.sql",
+   "at_base": null,
+   "at_record": "73f13d8b9b4b4439d2de1b1c88b152cf9b5a3ee0"
+  },
+  {
+   "path": "db/migrations/0025_watch_days.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0025_watch_days.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/contracts/src/client.gen.ts",
+   "at_base": "ed463273cfe462a60d03a4830c6fb09edfa361ec",
+   "at_record": "35027dfe81b0f4824f088e69998140d4a25baa04"
+  }
+ ],
+ "log": "VD-play-2.log"
+}

@@ -10,7 +10,7 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import * as calls from "./client.ts";
 import { type Found, type Grant, OLD, type Part, type Piece, StoreUnavailable } from "./client.ts";
 
-export { StoreUnavailable, type Found, type Grant, type Part } from "./client.ts";
+export { each, StoreUnavailable, type Found, type Grant, type Part } from "./client.ts";
 
 interface Limit {
   abortSignal: AbortSignal;
@@ -75,6 +75,20 @@ export class Store {
         from.destroy();
       }
     });
+  }
+  /** One more copy of a file under another name. The store moves the bytes; the type and the cache rule stay. */
+  async copy(from: string, to: string): Promise<void> {
+    const ask = new s3.CopyObjectCommand({
+      ...this.#at(to),
+      CopySource: `${this.#bucket.name}/${from}`,
+    });
+    await this.#bucket.call("store.copy", (limit) => this.#client.send(ask, limit));
+  }
+  /** A small list that every cache asks for again after `seconds`. */
+  async putJson(key: string, text: string, seconds: number): Promise<void> {
+    const how = { ContentType: "application/json", CacheControl: `max-age=${seconds}` };
+    const ask = new s3.PutObjectCommand({ ...this.#at(key), ...how, Body: text });
+    await this.#bucket.call("store.put", (limit) => this.#client.send(ask, limit));
   }
   async head(key: string): Promise<Found | null> {
     const ask = new s3.HeadObjectCommand({ ...this.#at(key), ChecksumMode: "ENABLED" });

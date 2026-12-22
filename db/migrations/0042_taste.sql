@@ -39,11 +39,12 @@ do $$ declare t text; begin
   end loop;
 end $$;
 
--- The places of a viewer that his cleared history does not cover. seq is when he watched, so a record that comes late from
--- another phone brings nothing back. Whoever changes how history is cleared changes this view.
+-- The places of a viewer that no cleared, removed or paused time of his covers (0019). seq is when he watched, so a record that
+-- comes late from another phone brings nothing back. Whoever changes how history is cleared changes this view.
 create view app.viewer_places with (security_invoker = true) as
   select w.viewer_id, w.episode_id, w.position_ms, w.finished, w.seq from app.watch_state w
-  where not exists (select from app.watch_settings s where s.viewer_id = w.viewer_id and w.seq <= extract(epoch from s.cleared_at) * 1000);
+  where not exists (select from app.watch_spans s where s.viewer_id = w.viewer_id and w.seq >= s.from_ms and w.seq < s.until_ms
+    and (s.episodes is null or w.episode_id = any (s.episodes)));
 -- What a viewer liked, followed or found by searching: kind is 'like', 'follow' or 'search', about a drama or a channel.
 -- None are kept yet.
 create view app.taste_signals with (security_invoker = true) as

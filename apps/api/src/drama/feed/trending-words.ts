@@ -5,7 +5,7 @@ import { TrendingQuery, validate } from "@tribe/validators";
 import type { Request, Response } from "express";
 import { db } from "../../db";
 import { sendProblem } from "../../problem";
-import { freePlay } from "../playback/play";
+import { coverPlay } from "../playback/play";
 import { Page, publicJson } from "../edge";
 
 const SHOWN = 10;
@@ -37,7 +37,7 @@ async function trending(language: string): Promise<Page> {
   const told = shown.map(({ text, rising, about: [first = ""], cover }) => ({
     text,
     rising,
-    cover: { manifest: cover.manifest, play: freePlay(first, cover.package) },
+    cover: { manifest: cover.manifest, play: coverPlay(first, cover.package, null) }, // no UA16 drama is in the list
   }));
   return new Page({ made_at, words: told }, { about: shown.flatMap((word) => word.about) });
 }

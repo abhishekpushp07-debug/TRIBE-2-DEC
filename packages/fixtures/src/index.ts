@@ -17,3 +17,4 @@ export * from "./concurrency";
 export * from "./standard";
 export * from "./faults";
 export * from "./expiry";
+export * from "./drama";

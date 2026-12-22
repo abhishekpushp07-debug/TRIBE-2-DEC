@@ -1,21 +1,21 @@
 -- VD-403, VD-404, VD-420 · What the order of the lists rests on: day numbers of each drama, and one row of inputs with its score.
 
 -- What the ranking asks of watching, marks and cards shown, and nothing else. Whoever changes those tables changes these views.
--- One row for each viewer, episode and day. share: thousandths of the episode. The creator's own plays are not in it.
+-- One row for each viewer, episode and day it was watched on, as the rollup counted them (0025): no resend and none of the
+-- creator's own plays is in it. share: thousandths of the episode.
 create view app.viewer_days with (security_invoker = true) as
-  select w.day, w.viewer_id, e.drama_id, e.number, sum(w.watched_ms)::bigint as watched_ms,
-    least(1000, sum(w.watched_ms) * 1000 / m.duration_ms)::integer as share
-  from (select distinct day, id, viewer_id, episode_id, watched_ms from app.watch_events) w -- a resend repeats its id
-  join app.episodes e on e.id = w.episode_id
-  join app.dramas d on d.id = e.drama_id and d.owner_id <> w.viewer_id
+  select w.day, w.viewer_id, e.drama_id, e.number, w.watched_ms::bigint as watched_ms,
+    least(1000, w.played_ms::bigint * 1000 / m.duration_ms)::integer as share
+  from app.watch_viewers w
+  join app.episodes e on e.id = w.subject_id
   join app.media_assets m on m.id = e.media_id
-  group by w.day, w.viewer_id, e.drama_id, e.number, m.duration_ms;
+  where w.kind = 'play';
 -- Likes, follows and shares, hides and reports: kind is one of 'like', 'follow', 'share', 'hide', 'report'. None are kept yet.
 create view app.viewer_marks with (security_invoker = true) as
   select null::uuid as viewer_id, null::uuid as drama_id, null::text as kind, null::timestamptz as made_at where false;
--- Cards that stood on a screen for a second. None are kept yet.
+-- Cards that stood on a screen for a second, one row for each cover a viewer saw of a drama on a day.
 create view app.viewer_shows with (security_invoker = true) as
-  select null::date as day, null::uuid as viewer_id, null::uuid as drama_id where false;
+  select day, viewer_id, subject_id as drama_id from app.watch_viewers where kind = 'shown';
 grant select on app.viewer_days, app.viewer_marks, app.viewer_shows to app_worker;
 
 -- One drama on one India day. Viewers seen for the first time that day carry at most a fifth of every number (VD-403.04), so
