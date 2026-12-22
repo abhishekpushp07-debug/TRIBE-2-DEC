@@ -1,6 +1,7 @@
 // D-186 and D-225. Object references never embed a person, original name or asset ID.
 import { randomBytes } from "node:crypto";
 import { systemClock, type Clock } from "@tribe/policy";
+import * as delivery from "./finish.ts";
 import { liveSigner, type PartHeaders, type Signing, type Sign } from "./part-access.ts";
 
 import {
@@ -10,13 +11,11 @@ import {
   readInventory,
   validDigest,
   verifyParts,
-  type Checked,
   type Failure,
   type Manifest,
   type Target,
   type Upload,
   type Listing,
-  type Page,
   type ResumeResult,
 } from "./parts.ts";
 export { resumeUpload } from "./parts.ts";
@@ -185,17 +184,12 @@ export function privateUploads(bucket: string, signPut: PrivatePut) {
   };
 }
 
-type List = (request: Target & { after: number }) => Promise<Target & Page>;
 type PartResult = Failure | { kind: "private-part"; url: string; headers: PartHeaders };
 
 type Grant = (partNumber: number, checksum: string) => Promise<PartResult>;
 type PartSession = Failure | { kind: "parts"; missing: number[]; grant: Grant };
-interface Bound {
-  target: Target;
-  plan: Checked;
-}
 
-function bindUpload(bucket: string, upload: Upload): Bound | undefined {
+function bindUpload(bucket: string, upload: Upload): delivery.Bound | undefined {
   const { key, uploadId } = upload;
   const invalid =
     typeof uploadId !== "string" || /\p{Cc}/u.test(uploadId) || typeof key !== "string";
@@ -215,7 +209,7 @@ export function privateParts(bucket: string, upload: Listed, access: Signing): P
 export async function loadPrivateParts(
   bucket: string,
   upload: Upload,
-  source: Signing & { list: List },
+  source: Signing & { list: delivery.List },
 ): Promise<PartSession> {
   privateOrigin(bucket);
   const bound = bindUpload(bucket, upload);
@@ -229,7 +223,7 @@ export async function loadPrivateParts(
 export async function preparePrivateCompletion(
   bucket: string,
   upload: Upload,
-  list: List,
+  list: delivery.List,
 ): Promise<Manifest> {
   privateOrigin(bucket);
   const bound = bindUpload(bucket, upload);
@@ -237,7 +231,19 @@ export async function preparePrivateCompletion(
   return verifyParts(bound.plan, bound.target, privatePages(bound.target, list));
 }
 
-function privatePages(target: Target, list: List) {
+export async function completePrivateUpload(
+  bucket: string,
+  upload: delivery.Job,
+  source: delivery.Completion,
+): Promise<delivery.Outcome> {
+  privateOrigin(bucket);
+  const bound = bindUpload(bucket, upload);
+  if (!bound) return { kind: "invalid" };
+  const read = privatePages(bound.target, source.list);
+  return delivery.dispatch({ ...bound, read }, upload, source);
+}
+
+function privatePages(target: Target, list: delivery.List) {
   const { bucket, key, uploadId } = target;
   return async (after: number) => {
     const page = await list({ ...target, after });
@@ -246,7 +252,7 @@ function privatePages(target: Target, list: List) {
   };
 }
 
-function session(bound: Bound, plan: ResumeResult, sign: Sign): PartSession {
+function session(bound: delivery.Bound, plan: ResumeResult, sign: Sign): PartSession {
   if (plan.kind !== "parts") return plan;
   const { bucket, key, uploadId } = bound.target;
   const { expected } = bound.plan;

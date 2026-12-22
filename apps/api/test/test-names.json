@@ -45,6 +45,14 @@
   "P002-A.STORE the same immutable request reaches both checks and the signer",
   "P002-A.STORE unclear access before or after signing releases no grant"
  ],
+ "apps/api/test/storage-delivery.test.mjs": [
+  "P002-A.STORE a duplicate waits and replays without listing a consumed upload",
+  "P002-A.STORE ambiguous and rejected claims cannot dispatch",
+  "P002-A.STORE authorization and completion share one immutable verified manifest",
+  "P002-A.STORE changed access or incomplete inventory prevents completion",
+  "P002-A.STORE invalid completion commands never claim or list",
+  "P002-A.STORE uncertain completion is reconciled before another attempt"
+ ],
  "apps/api/test/storage-finish.test.mjs": [
   "P002-A.STORE completion permits a single full part",
   "P002-A.STORE completion refuses incomplete server records before I/O",

@@ -100,3 +100,6 @@
 - [x] T098 [head] Assert R70 and R71 in `apps/api/test/storage-access.test.mjs`. Supply the check in `apps/api/test/storage-parts.test.mjs` and `apps/api/test/storage-pages.test.mjs`. Refresh `apps/api/test/test-names.json`.
 - [x] T099 [head] Guard each part in `apps/api/src/suppliers/part-access.ts`. Bind both signing paths in `apps/api/src/suppliers/storage.ts`.
 - [x] T100 [head] Update `specs/P002/defects/storage.json` and `specs/P002/defects/storage-access.json`. Register the list in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Record `evidence/P002-A.STORE/`, `evidence/P002-A.STORE.mut-storage/` and `evidence/P002-A.STORE.mut-storage-access/`.
+- [x] T101 [head] Pin R72 to R74 in `apps/api/test/storage-delivery.test.mjs` and `apps/api/test/test-names.json`.
+- [x] T102 [head] Bind a checked completion command in `apps/api/src/suppliers/storage.ts` and implement one authorized attempt in `apps/api/src/suppliers/finish.ts`.
+- [x] T103 [head] Register `specs/P002/defects/storage-delivery.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Refresh `specs/P002/defects/storage.json` and `specs/P002/defects/storage-access.json`. Save `evidence/P002-A.STORE/`, `evidence/P002-A.STORE.mut-storage-delivery/`, `evidence/P002-A.STORE.mut-storage/` and `evidence/P002-A.STORE.mut-storage-access/`.

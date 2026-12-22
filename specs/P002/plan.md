@@ -421,3 +421,14 @@ Keep actor data in the feature's closure. Fixtures change a local
 account, revision or quota without an SDK, credentials or requests.
 Use the signed request's frozen primitive values and headers, the
 existing neutral failure, and separate access and storage defect lists.
+
+### A.STORE · Outbox completion attempt
+
+Apply P001-A.N R3 step 4, D-181, D-186 and P004 C to G, K and P.
+The feature binds the actor, operation and revision to its claim and
+access callbacks. The claim finishes before storage I/O. Read the
+existing validated inventory and expose the verified manifest only to
+the check and the normalized completion call. Return a neutral outcome.
+Keep work behind the storage capability file. Local fixtures model a
+pending duplicate, a previously completed upload and lost confirmation.
+The durable command and outbox remain separate under D-234.

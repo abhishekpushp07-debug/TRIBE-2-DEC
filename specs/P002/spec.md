@@ -539,3 +539,33 @@ field paths or change the handling of an explicit application refusal.
 - R70 — P002-A.STORE invalid requests skip access and retries check fresh quota
 - R71 — P002-A.STORE revocation during signing withholds the part link
 - R71 — P002-A.STORE unclear access before or after signing releases no grant
+
+## A.STORE · Dispatch a private completion from the outbox (R66, Rule 84)
+
+- R72. A committed upload command has a valid idempotency key and a
+  server record. Before I/O capture its immutable key, bucket, object,
+  upload ID, total size and expected digests. The trusted actor-scoped
+  claim checks that record and reserves at most one dispatch. Replay
+  complete, pending, conflict and reconcile decisions without listing or
+  completing again. Missing or invalid decisions grant no permission.
+- R73. Only the reserved dispatch may list the exact upload. Verify all
+  parts under R66. Immediately before the remote effect require fresh
+  authorization on the same deeply frozen manifest. An invalid listing,
+  lost permission or failed check cannot send a completion.
+- R74. Make at most one completion attempt. Accept only normalized
+  confirmation for the same bucket and key. On a lost, malformed or
+  mismatched reply return reconcile, never a guessed success or automatic
+  retry. Expose only the outcome, without supplier data.
+- The caller owns atomic actor and operation scoping, request comparison,
+  persistence, crash recovery and reconciliation before retry under P004.
+  The fixture supplies those decisions. No public endpoint, live service,
+  publication, P004 implementation or transaction is added here.
+
+### Tests in apps/api/test/storage-delivery.test.mjs
+
+- R72 — P002-A.STORE invalid completion commands never claim or list
+- R72 — P002-A.STORE a duplicate waits and replays without listing a consumed upload
+- R72 — P002-A.STORE ambiguous and rejected claims cannot dispatch
+- R73 — P002-A.STORE authorization and completion share one immutable verified manifest
+- R73 — P002-A.STORE changed access or incomplete inventory prevents completion
+- R74 — P002-A.STORE uncertain completion is reconciled before another attempt
