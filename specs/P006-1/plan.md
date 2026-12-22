@@ -175,3 +175,12 @@ Retire the pending landing and active eligibility request together before
 looking up a new route. Share that operation with the existing notification
 path. Exercise pre-login, delayed verification and a late positive decision.
 Check that the account and a later valid request are unaffected.
+
+### 1P · Revision reply before settlement
+
+Use the existing injected PUT boundary with a local queue. Reproduce a
+malformed reply and retry the same operation. Bound the version by the
+modified UTF-8 length prefix of the existing draft format. Share the
+predicate with local draft construction, without buffering or encoding
+a second copy. Leave the body, session, file format and P012 wire protocol
+unchanged. Check the work with the focused UploadTest and draft policy.

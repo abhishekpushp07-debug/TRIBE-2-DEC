@@ -19,7 +19,8 @@
  "apps/android/test/drafts.test.mjs": [
   "P006 draft storage has its own disposable AndroidKeyStore key and no backup",
   "P006 reconnect uses the active session work and its own pending draft queue",
-  "P006 the app invalidates the old account before clearing its drafts"
+  "P006 the app invalidates the old account before clearing its drafts",
+  "P006 unusable upload acknowledgements leave the pending version alone"
  ],
  "apps/android/test/notifications.test.mjs": [
   "P006 each tap supersedes both deferred and in-flight navigation before validation",

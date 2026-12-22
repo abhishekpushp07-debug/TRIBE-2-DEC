@@ -22,7 +22,9 @@ internal class DraftUploads(private val drafts: DraftStore, private val work: Se
             val allowed = authorize(draft) ?: return@run Upload.WAITING
             if (drafts.get(tag, draft.id) !== draft) return@run Upload.STALE
             if (allowed && !online()) return@run Upload.WAITING
-            val match = if (allowed) put(draft) ?: return@run Upload.WAITING else draft.ifMatch
+            val match = if (allowed) {
+                put(draft)?.takeIf(::validVersion) ?: return@run Upload.WAITING
+            } else draft.ifMatch
             when {
                 drafts.settle(tag, draft, match) == Saved.STALE -> Upload.STALE
                 allowed -> Upload.SENT

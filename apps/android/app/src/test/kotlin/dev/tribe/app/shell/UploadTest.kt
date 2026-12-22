@@ -98,4 +98,38 @@ class UploadTest {
         val b = checkNotNull(phone.session)
         assertEquals(Upload.IDLE, uploads.resumeOne(b, { true }, { true }) { error("Other") })
     }
+
+    @Test
+    fun unusableRepliesKeepTheOriginalOperationUntilAValidReply() = runBlocking {
+        val tag = queue()
+        val first = drafts.pending(tag).single()
+        for (reply in listOf("", "   ", "a\rb", "v1\u007f", "a".repeat(65_536), "क".repeat(21_846))) {
+            val attempt = runCatching {
+                uploads.resumeOne(tag, { true }, { true }) { reply }
+            }
+            assertEquals(Upload.WAITING, attempt.getOrNull())
+            assertTrue(first === drafts.next(tag))
+        }
+        val accepted = uploads.resumeOne(tag, { true }, { true }) {
+            assertEquals(first.operation, it.operation)
+            assertEquals("v1", it.ifMatch)
+            assertEquals("first", it.body)
+            "\"v2\""
+        }
+        assertEquals(Upload.SENT, accepted)
+        assertEquals("\"v2\"", drafts.get(tag, id)?.ifMatch)
+        assertTrue(drafts.pending(tag).isEmpty())
+    }
+
+    @Test
+    fun versionMustFitOneModifiedUtfFieldWithoutBreakingUnicode() {
+        for (version in listOf(
+            "a".repeat(65_535), "é".repeat(32_767) + "x",
+            "क".repeat(21_845), "📖".repeat(10_922) + "abc",
+        )) {
+            assertEquals(version, Draft(id, "", version, null).ifMatch)
+            val tooLarge = runCatching { Draft(id, "", version + "x", null) }
+            assertTrue("Oversized version accepted", tooLarge.exceptionOrNull() is IllegalArgumentException)
+        }
+    }
 }

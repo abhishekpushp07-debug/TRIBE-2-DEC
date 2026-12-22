@@ -217,3 +217,12 @@ if its ID is rejected. A rejected tap drops a deferred destination before
 or during identity verification and retires an outstanding eligibility
 check. It cannot change the current account. A later valid tap still needs
 its own decision. No external link registration is added.
+
+## 1P · Unusable upload acknowledgements
+
+R36 (R11, R19, REQ-1516). An unusable server version is a missing
+acknowledgement. Keep the exact pending revision, its prior If-Match and
+its operation ID. Do not throw, normalize the reply, erase an edit or mark
+it sent. Only settle after a usable reply. Apply the same version rule on
+creation and reconnect. Keep nonblank opaque versions free of controls and
+within the writeUTF field limit, including multibyte characters.

@@ -250,3 +250,7 @@ specs/P006-1/defects/navigation.json
 evidence/redlogs/P006-A.1C.*
 evidence/P006-1/navigation/
 evidence/P006-A.1C.mut-navigation/
+# P006-A.1P · the acknowledgement must preserve the operation on invalid replies
+specs/P006-1/defects/ack.json
+evidence/P006-1/ack/
+evidence/P006-A.1P.mut-ack/

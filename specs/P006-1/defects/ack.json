@@ -1,0 +1,65 @@
+{
+ "id": "P006-A.1P.mut-ack",
+ "test": [
+  "bash",
+  "-o",
+  "pipefail",
+  "-c",
+  "cd apps/android && ./gradlew --offline --console=plain --max-workers=2 --info :app:testDebugUnitTest --tests '*UploadTest.unusableReplies*' --tests '*UploadTest.versionMust*' 2>&1 | sed -nE 's/^[[:space:]]*java\\.lang\\.(AssertionError:.*)/\\1/p; /BUILD (FAILED|SUCCESSFUL)/p'"
+ ],
+ "binds": [
+  "apps/android/app/src/test/kotlin/dev/tribe/app/shell/UploadTest.kt"
+ ],
+ "timeout_s": 95,
+ "defects": [
+  {
+   "id": "trust-reply",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftUploads.kt",
+   "find": "put(draft)?.takeIf(::validVersion)",
+   "replace": "put(draft)",
+   "covers": "R36 WAITING instead of a constructor error"
+  },
+  {
+   "id": "settle-on-invalid",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftUploads.kt",
+   "find": "put(draft)?.takeIf(::validVersion) ?: return@run Upload.WAITING",
+   "replace": "put(draft)?.takeIf(::validVersion) ?: draft.ifMatch",
+   "covers": "R36 Do not clear a pending revision"
+  },
+  {
+   "id": "blank",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftStore.kt",
+   "find": "value.isBlank()",
+   "replace": "value.isEmpty()",
+   "covers": "R36 Reject whitespace versions"
+  },
+  {
+   "id": "control",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftStore.kt",
+   "find": "if (unit.isISOControl()) return false",
+   "replace": "if (unit.code == 0) return false",
+   "covers": "R36 Keep header controls out of versions"
+  },
+  {
+   "id": "field-size",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftStore.kt",
+   "find": "var remaining = 65_535",
+   "replace": "var remaining = 65_536",
+   "covers": "R36 Enforce the length prefix"
+  },
+  {
+   "id": "two-byte",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftStore.kt",
+   "find": "unit.code <= 0x7ff -> 2",
+   "replace": "unit.code <= 0x7ff -> 1",
+   "covers": "R36 Count two-byte code units"
+  },
+  {
+   "id": "three-byte",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftStore.kt",
+   "find": "else -> 3",
+   "replace": "else -> 2",
+   "covers": "R36 Count three-byte code units"
+  }
+ ]
+}

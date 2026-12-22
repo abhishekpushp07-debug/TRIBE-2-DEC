@@ -70,3 +70,6 @@
 - [x] T068 [head] Exercise superseded taps in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/SessionRoutesTest.kt` and `apps/android/test/notifications.test.mjs`. Update `apps/android/test/test-names.json`.
 - [x] T069 [head] Invalidate older navigation in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt`.
 - [x] T070 [head] Check `specs/P006-1/defects/navigation.json`, save `evidence/P006-1/navigation/` and `evidence/P006-A.1C.mut-navigation/`. Register the new paths in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
+- [x] T071 [head] Reproduce R36 in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/UploadTest.kt` and `apps/android/test/drafts.test.mjs`. Register `apps/android/test/test-names.json`.
+- [x] T072 [head] Share the version rule between `apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftStore.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftUploads.kt`.
+- [x] T073 [head] Verify `specs/P006-1/defects/ack.json` and record `evidence/P006-1/ack/` and `evidence/P006-A.1P.mut-ack/`. Update `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.

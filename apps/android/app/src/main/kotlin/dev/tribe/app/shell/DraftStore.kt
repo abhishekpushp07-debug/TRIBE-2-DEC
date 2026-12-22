@@ -8,9 +8,25 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
+// The draft record uses writeUTF, which stores a two-byte length and encodes each UTF-16 unit separately.
+internal fun validVersion(value: String): Boolean {
+    var remaining = 65_535
+    if (value.length > remaining || value.isBlank()) return false
+    for (unit in value) {
+        if (unit.isISOControl()) return false
+        remaining -= when {
+            unit.code <= 0x7f -> 1
+            unit.code <= 0x7ff -> 2
+            else -> 3
+        }
+        if (remaining < 0) return false
+    }
+    return true
+}
+
 internal class Draft(val id: UUID, val body: String, val ifMatch: String, val operation: UUID?) {
     init {
-        require(ifMatch.isNotBlank() && ifMatch.none { it.isISOControl() })
+        require(validVersion(ifMatch))
     }
 }
 
