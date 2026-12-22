@@ -1,0 +1,62 @@
+{
+ "scripts/test/s4/archive.test.mjs": [
+  "R1 R4 R7 accept the exact rename and ignore unrelated worktree edits",
+  "R1 R4 R7 refuse missing or retained paths and an occupied destination",
+  "R1 refuses altered bytes, file mode changes and extra archive entries"
+ ],
+ "scripts/test/s4/capture-layer.test.mjs": [
+  "R5d complete layer keeps full paths, drops output and refuses replacement",
+  "R5d detects lost whole records and altered names",
+  "R5d existing evidence prevents a second run before any test starts",
+  "R5d refuses an incomplete or private layer — earlyExit",
+  "R5d refuses an incomplete or private layer — empty",
+  "R5d refuses an incomplete or private layer — pending",
+  "R5d refuses an incomplete or private layer — repeated",
+  "R5d refuses an incomplete or private layer — sensitive",
+  "R5d refuses an incomplete or private layer — skipped",
+  "R5d verified comparison binds all five receipts to their layers"
+ ],
+ "scripts/test/s4/compare-layers.test.mjs": [
+  "R5a comparing a report directory with itself is invalid",
+  "R5a invalid records never pass or leak details — absolute",
+  "R5a invalid records never pass or leak details — badKind",
+  "R5a invalid records never pass or leak details — badStatus",
+  "R5a invalid records never pass or leak details — broken",
+  "R5a invalid records never pass or leak details — directory",
+  "R5a invalid records never pass or leak details — duplicate",
+  "R5a invalid records never pass or leak details — empty",
+  "R5a invalid records never pass or leak details — invalidName",
+  "R5a invalid records never pass or leak details — nameless",
+  "R5a invalid records never pass or leak details — parent",
+  "R5a invalid records never pass or leak details — planned",
+  "R5a invalid records never pass or leak details — skipped",
+  "R5a invalid records never pass or leak details — suiteOnly",
+  "R5a invalid records never pass or leak details — truncated",
+  "R5a invalid records never pass or leak details — unknownFailure",
+  "R5a missing layers are refused on either side",
+  "R5b fixed failures and new passing tests can proceed",
+  "R5b name collisions do not hide a lost pass or a replacement at equal counts",
+  "R5b new failures, changed failures and pass to fail all require review",
+  "R5b unchanged runs tolerate order and redact failure messages",
+  "R5c real Node events retain a nested test under its suite"
+ ],
+ "scripts/test/s4/plumbing.test.mjs": [
+  "R2 R3 refuse an old build path or a lost active check",
+  "R3 accepts the parent and the exact plumbing transition",
+  "R3 refuses a missing parent rule, changed mode or wrong parent",
+  "R3 refuses a scanner gap or a widened exemption"
+ ],
+ "scripts/test/s4/revisions.test.mjs": [
+  "R5e compares the two full revisions and rejects mixed layer evidence",
+  "R5e mobile captures only validators after archival and rechecks the receipt",
+  "R5e mobile refuses stale or missing validator output after archival",
+  "R5e mobile rejects the shortened command before archival and a mixed tree",
+  "R5e mobile requires archived core tests and the exact validators command",
+  "R5e rechecks all selected bytes after the tests finish",
+  "R5e records the tracked source selection and guards the complete runtime input",
+  "R5e refuses a hidden file outside the npm glob",
+  "R5e refuses a missing built file and a stale extra test",
+  "R5e refuses an aliased test and a command outside the selection rules",
+  "R5e refuses caller file lists, abbreviated revisions and tracked edits"
+ ]
+}

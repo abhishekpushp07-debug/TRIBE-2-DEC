@@ -1,0 +1,59 @@
+✖ R5e mobile captures only validators after archival and rechecks the receipt (497.651608ms)
+✖ R5e mobile rejects the shortened command before archival and a mixed tree (1717.036383ms)
+✔ R5e mobile requires archived core tests and the exact validators command (1095.216909ms)
+✔ R5e mobile refuses stale or missing validator output after archival (376.794331ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 2
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3834.440712
+
+✖ failing tests:
+
+test at scripts/test/s4/revisions.test.mjs:154:1
+✖ R5e mobile captures only validators after archival and rechecks the receipt (497.651608ms)
+  AssertionError [ERR_ASSERTION]: Capture rejected. Use complete tests and a fresh destination.
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/s4/revisions.test.mjs:160:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/s4/revisions.test.mjs:166:1
+✖ R5e mobile rejects the shortened command before archival and a mixed tree (1717.036383ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   code: 0,
+  +   stderr: '',
+  +   stdout: '{"layer":"mobile-unit","tests":2,"suites":0,"failed":0}\n'
+  -   code: 2,
+  -   stderr: 'Capture rejected. Use complete tests and a fresh destination.\n',
+  -   stdout: ''
+    }
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/s4/revisions.test.mjs:174:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { code: 0, stdout: '{"layer":"mobile-unit","tests":2,"suites":0,"failed":0}\n', stderr: '' },
+    expected: { code: 2, stdout: '', stderr: 'Capture rejected. Use complete tests and a fresh destination.\n' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

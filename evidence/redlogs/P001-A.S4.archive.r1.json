@@ -1,0 +1,29 @@
+{
+ "pocket": "P001-A.S4.archive.r1",
+ "recorded_at": "2026-12-21T23:37:42.646Z",
+ "head": "628f36ddecf08cd1069103cb3b50671657b80137",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M plan/crucial-paths.txt",
+  " M specs/P001-A.CRUCIAL/CARD.md",
+  " M specs/P001-A.S4-legacy-move/spec.md",
+  " M specs/P001-A.S4-legacy-move/tasks.md",
+  "?? .venv-lint",
+  "?? scripts/test/s4/archive.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern exact rename scripts/test/s4/archive.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/p001/archive.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/p001/layer-inputs.ts",
+   "at_base": null,
+   "at_record": "109c3b7ba4f717d8c56581f64476417e7b5e3f4c"
+  }
+ ],
+ "log": "P001-A.S4.archive.r1.log"
+}

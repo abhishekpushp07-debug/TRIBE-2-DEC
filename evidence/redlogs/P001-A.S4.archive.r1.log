@@ -1,0 +1,54 @@
+✖ R1 R4 R7 accept the exact rename and ignore unrelated worktree edits (321.88348ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 512.274908
+
+✖ failing tests:
+
+test at scripts/test/s4/archive.test.mjs:59:1
+✖ R1 R4 R7 accept the exact rename and ignore unrelated worktree edits (321.88348ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   code: 1,
+  +   stderr: 'node:internal/modules/cjs/loader:1568\n' +
+  +     '  throw err;\n' +
+  +     '  ^\n' +
+  +     '\n' +
+  +     "Error: Cannot find module '<repo>/scripts/p001/archive.ts'\n" +
+  +     '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)\n' +
+  +     '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)\n' +
+  +     '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)\n' +
+  +     '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)\n' +
+  +     '    at Module._load (node:internal/modules/cjs/loader:1341:5)\n' +
+  +     '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n' +
+  +     '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n' +
+  +     '    at node:internal/main/run_main_module:33:47 {\n' +
+  +     "  code: 'MODULE_NOT_FOUND',\n" +
+  +     '  requireStack: []\n' +
+  +     '}\n' +
+  +     '\n' +
+  +     'Node.js v24.22.3\n',
+  +   stdout: ''
+  -   code: 0,
+  -   stderr: '',
+  -   stdout: '{"folders":4,"files":5,"scripts":6,"configRemoved":true}\n'
+    }
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/s4/archive.test.mjs:65:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { code: 1, stdout: '', stderr: "node:internal/modules/cjs/loader:1568\n  throw err;\n  ^\n\nError: Cannot find module '<repo>/scripts/p001/archive.ts'\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)\n    at Module._load (node:internal/modules/cjs/loader:1341:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v24.22.3\n" },
+    expected: { code: 0, stdout: '{"folders":4,"files":5,"scripts":6,"configRemoved":true}\n', stderr: '' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

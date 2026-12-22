@@ -1,0 +1,282 @@
+✖ R5a missing layers are refused on either side (27.479462ms)
+✖ R5a invalid records never pass or leak details — empty (36.184531ms)
+✖ R5a invalid records never pass or leak details — truncated (2.039778ms)
+✖ R5a invalid records never pass or leak details — broken (3.762327ms)
+✖ R5a invalid records never pass or leak details — duplicate (2.813788ms)
+✖ R5a invalid records never pass or leak details — skipped (2.022094ms)
+✖ R5a invalid records never pass or leak details — planned (3.101039ms)
+✖ R5a invalid records never pass or leak details — nameless (0.930686ms)
+✖ R5a invalid records never pass or leak details — absolute (2.182606ms)
+✖ R5a invalid records never pass or leak details — badStatus (1.802259ms)
+✖ R5a invalid records never pass or leak details — badKind (2.331627ms)
+✖ R5a invalid records never pass or leak details — suiteOnly (2.790314ms)
+✖ R5b unchanged runs tolerate order and redact failure messages (1.368031ms)
+✖ R5b name collisions do not hide a lost pass or a replacement at equal counts (2.771958ms)
+✖ R5b fixed failures and new passing tests can proceed (2.103368ms)
+✖ R5b new failures, changed failures and pass to fail all require review (2.198136ms)
+✖ R5c real Node events retain a nested test under its suite (3.193243ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 0
+ℹ fail 17
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 334.371965
+
+✖ failing tests:
+
+test at scripts/test/s4/compare-layers.test.mjs:54:1
+✖ R5a missing layers are refused on either side (27.479462ms)
+  AssertionError [ERR_ASSERTION]: The five-layer comparator is required
+      at fixture (file://<repo>/scripts/test/s4/compare-layers.test.mjs:33:10)
+      at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/compare-layers.test.mjs:55:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/s4/compare-layers.test.mjs:84:3
+✖ R5a invalid records never pass or leak details — empty (36.184531ms)
+  AssertionError [ERR_ASSERTION]: The five-layer comparator is required
+      at fixture (file://<repo>/scripts/test/s4/compare-layers.test.mjs:33:10)
+      at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/compare-layers.test.mjs:85:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/s4/compare-layers.test.mjs:84:3
+✖ R5a invalid records never pass or leak details — truncated (2.039778ms)
+  AssertionError [ERR_ASSERTION]: The five-layer comparator is required
+      at fixture (file://<repo>/scripts/test/s4/compare-layers.test.mjs:33:10)
+      at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/compare-layers.test.mjs:85:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/s4/compare-layers.test.mjs:84:3
+✖ R5a invalid records never pass or leak details — broken (3.762327ms)
+  AssertionError [ERR_ASSERTION]: The five-layer comparator is required
+      at fixture (file://<repo>/scripts/test/s4/compare-layers.test.mjs:33:10)
+      at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/compare-layers.test.mjs:85:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/s4/compare-layers.test.mjs:84:3
+✖ R5a invalid records never pass or leak details — duplicate (2.813788ms)
+  AssertionError [ERR_ASSERTION]: The five-layer comparator is required
+      at fixture (file://<repo>/scripts/test/s4/compare-layers.test.mjs:33:10)
+      at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/compare-layers.test.mjs:85:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/s4/compare-layers.test.mjs:84:3
+✖ R5a invalid records never pass or leak details — skipped (2.022094ms)
+  AssertionError [ERR_ASSERTION]: The five-layer comparator is required
+      at fixture (file://<repo>/scripts/test/s4/compare-layers.test.mjs:33:10)
+      at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/compare-layers.test.mjs:85:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/s4/compare-layers.test.mjs:84:3
+✖ R5a invalid records never pass or leak details — planned (3.101039ms)
+  AssertionError [ERR_ASSERTION]: The five-layer comparator is required
+      at fixture (file://<repo>/scripts/test/s4/compare-layers.test.mjs:33:10)
+      at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/compare-layers.test.mjs:85:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/s4/compare-layers.test.mjs:84:3
+✖ R5a invalid records never pass or leak details — nameless (0.930686ms)
+  AssertionError [ERR_ASSERTION]: The five-layer comparator is required
+      at fixture (file://<repo>/scripts/test/s4/compare-layers.test.mjs:33:10)
+      at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/compare-layers.test.mjs:85:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/s4/compare-layers.test.mjs:84:3
+✖ R5a invalid records never pass or leak details — absolute (2.182606ms)
+  AssertionError [ERR_ASSERTION]: The five-layer comparator is required
+      at fixture (file://<repo>/scripts/test/s4/compare-layers.test.mjs:33:10)
+      at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/compare-layers.test.mjs:85:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/s4/compare-layers.test.mjs:84:3
+✖ R5a invalid records never pass or leak details — badStatus (1.802259ms)
+  AssertionError [ERR_ASSERTION]: The five-layer comparator is required
+      at fixture (file://<repo>/scripts/test/s4/compare-layers.test.mjs:33:10)
+      at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/compare-layers.test.mjs:85:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/s4/compare-layers.test.mjs:84:3
+✖ R5a invalid records never pass or leak details — badKind (2.331627ms)
+  AssertionError [ERR_ASSERTION]: The five-layer comparator is required
+      at fixture (file://<repo>/scripts/test/s4/compare-layers.test.mjs:33:10)
+      at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/compare-layers.test.mjs:85:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/s4/compare-layers.test.mjs:84:3
+✖ R5a invalid records never pass or leak details — suiteOnly (2.790314ms)
+  AssertionError [ERR_ASSERTION]: The five-layer comparator is required
+      at fixture (file://<repo>/scripts/test/s4/compare-layers.test.mjs:33:10)
+      at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/compare-layers.test.mjs:85:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/s4/compare-layers.test.mjs:98:1
+✖ R5b unchanged runs tolerate order and redact failure messages (1.368031ms)
+  AssertionError [ERR_ASSERTION]: The five-layer comparator is required
+      at fixture (file://<repo>/scripts/test/s4/compare-layers.test.mjs:33:10)
+      at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/compare-layers.test.mjs:99:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/s4/compare-layers.test.mjs:107:1
+✖ R5b name collisions do not hide a lost pass or a replacement at equal counts (2.771958ms)
+  AssertionError [ERR_ASSERTION]: The five-layer comparator is required
+      at fixture (file://<repo>/scripts/test/s4/compare-layers.test.mjs:33:10)
+      at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/compare-layers.test.mjs:108:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/s4/compare-layers.test.mjs:120:1
+✖ R5b fixed failures and new passing tests can proceed (2.103368ms)
+  AssertionError [ERR_ASSERTION]: The five-layer comparator is required
+      at fixture (file://<repo>/scripts/test/s4/compare-layers.test.mjs:33:10)
+      at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/compare-layers.test.mjs:121:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/s4/compare-layers.test.mjs:140:1
+✖ R5b new failures, changed failures and pass to fail all require review (2.198136ms)
+  AssertionError [ERR_ASSERTION]: The five-layer comparator is required
+      at fixture (file://<repo>/scripts/test/s4/compare-layers.test.mjs:33:10)
+      at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/compare-layers.test.mjs:141:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/s4/compare-layers.test.mjs:166:1
+✖ R5c real Node events retain a nested test under its suite (3.193243ms)
+  AssertionError [ERR_ASSERTION]: The five-layer comparator is required
+      at fixture (file://<repo>/scripts/test/s4/compare-layers.test.mjs:33:10)
+      at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/compare-layers.test.mjs:167:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

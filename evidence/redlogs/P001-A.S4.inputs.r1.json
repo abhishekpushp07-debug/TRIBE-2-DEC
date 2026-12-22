@@ -1,0 +1,34 @@
+{
+ "pocket": "P001-A.S4.inputs.r1",
+ "recorded_at": "2026-12-21T23:30:38.284Z",
+ "head": "fc234ae14766b822a1cb230ad9d4740857ba922d",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M plan/crucial-paths.txt",
+  " M specs/P001-A.CRUCIAL/CARD.md",
+  " M specs/P001-A.S4-legacy-move/spec.md",
+  " M specs/P001-A.S4-legacy-move/tasks.md",
+  "?? .venv-lint",
+  "?? scripts/test/s4/revisions.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern records the tracked scripts/test/s4/revisions.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/p001/layer-inputs.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/p001/capture-layer.ts",
+   "at_base": null,
+   "at_record": "c21d5de31bd54746ae7b7e6a5719181a85598677"
+  },
+  {
+   "path": "scripts/p001/compare-layers.ts",
+   "at_base": null,
+   "at_record": "4358a25a26f555b1304b4c710b6da9b55e784529"
+  }
+ ],
+ "log": "P001-A.S4.inputs.r1.log"
+}

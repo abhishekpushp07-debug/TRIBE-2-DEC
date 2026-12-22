@@ -207,3 +207,17 @@ docs/events/
 docs/storage/
 docs/approvals/
 docs/evidence/
+
+# P001-A.S4 · D-219 comparison by test name
+scripts/p001/compare-layers.ts
+scripts/test/s4/
+evidence/redlogs/P001-A.S4.names.*
+evidence/P001-A.S4/
+scripts/p001/capture-layer.ts
+evidence/redlogs/P001-A.S4.capture.*
+scripts/p001/layer-inputs.ts
+evidence/redlogs/P001-A.S4.inputs.*
+scripts/p001/archive.ts
+evidence/redlogs/P001-A.S4.archive.*
+scripts/p001/plumbing.ts
+evidence/redlogs/P001-A.S4.plumbing.*

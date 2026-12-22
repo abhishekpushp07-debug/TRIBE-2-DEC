@@ -1,0 +1,226 @@
+✖ R5d complete layer keeps full paths, drops output and refuses replacement (41.70361ms)
+✖ R5d refuses an incomplete or private layer — empty (9.146421ms)
+✖ R5d refuses an incomplete or private layer — earlyExit (16.994235ms)
+✖ R5d refuses an incomplete or private layer — repeated (3.951644ms)
+✖ R5d refuses an incomplete or private layer — skipped (5.277885ms)
+✖ R5d refuses an incomplete or private layer — pending (3.002464ms)
+✖ R5d refuses an incomplete or private layer — sensitive (5.000402ms)
+✖ R5d detects lost whole records and altered names (12.68692ms)
+✖ R5d verified comparison binds all five receipts to their layers (2.128526ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 0
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 462.866506
+
+✖ failing tests:
+
+test at scripts/test/s4/capture-layer.test.mjs:53:1
+✖ R5d complete layer keeps full paths, drops output and refuses replacement (41.70361ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted rejection: The layer capture command is required
+  Actual message: "ENOENT: no such file or directory, stat '<repo>/scripts/p001/capture-layer.ts'"
+      at async setup (file://<repo>/scripts/test/s4/capture-layer.test.mjs:39:3)
+      at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/capture-layer.test.mjs:54:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: Error: ENOENT: no such file or directory, stat '<repo>/scripts/p001/capture-layer.ts'
+        at async stat (node:internal/fs/promises:1750:18)
+        at async waitForActual (node:assert:646:5)
+        at async strict.doesNotReject (node:assert:789:33)
+        at async setup (file://<repo>/scripts/test/s4/capture-layer.test.mjs:39:3)
+        at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/capture-layer.test.mjs:54:13)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3),
+    expected: undefined,
+    operator: 'doesNotReject',
+    diff: 'simple'
+  }
+
+test at scripts/test/s4/capture-layer.test.mjs:80:3
+✖ R5d refuses an incomplete or private layer — empty (9.146421ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted rejection: The layer capture command is required
+  Actual message: "ENOENT: no such file or directory, stat '<repo>/scripts/p001/capture-layer.ts'"
+      at async setup (file://<repo>/scripts/test/s4/capture-layer.test.mjs:39:3)
+      at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/capture-layer.test.mjs:81:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: Error: ENOENT: no such file or directory, stat '<repo>/scripts/p001/capture-layer.ts'
+        at async stat (node:internal/fs/promises:1750:18)
+        at async waitForActual (node:assert:646:5)
+        at async strict.doesNotReject (node:assert:789:33)
+        at async setup (file://<repo>/scripts/test/s4/capture-layer.test.mjs:39:3)
+        at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/capture-layer.test.mjs:81:15)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
+    expected: undefined,
+    operator: 'doesNotReject',
+    diff: 'simple'
+  }
+
+test at scripts/test/s4/capture-layer.test.mjs:80:3
+✖ R5d refuses an incomplete or private layer — earlyExit (16.994235ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted rejection: The layer capture command is required
+  Actual message: "ENOENT: no such file or directory, stat '<repo>/scripts/p001/capture-layer.ts'"
+      at async setup (file://<repo>/scripts/test/s4/capture-layer.test.mjs:39:3)
+      at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/capture-layer.test.mjs:81:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: Error: ENOENT: no such file or directory, stat '<repo>/scripts/p001/capture-layer.ts'
+        at async stat (node:internal/fs/promises:1750:18)
+        at async waitForActual (node:assert:646:5)
+        at async strict.doesNotReject (node:assert:789:33)
+        at async setup (file://<repo>/scripts/test/s4/capture-layer.test.mjs:39:3)
+        at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/capture-layer.test.mjs:81:15)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
+    expected: undefined,
+    operator: 'doesNotReject',
+    diff: 'simple'
+  }
+
+test at scripts/test/s4/capture-layer.test.mjs:80:3
+✖ R5d refuses an incomplete or private layer — repeated (3.951644ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted rejection: The layer capture command is required
+  Actual message: "ENOENT: no such file or directory, stat '<repo>/scripts/p001/capture-layer.ts'"
+      at async setup (file://<repo>/scripts/test/s4/capture-layer.test.mjs:39:3)
+      at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/capture-layer.test.mjs:81:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: Error: ENOENT: no such file or directory, stat '<repo>/scripts/p001/capture-layer.ts'
+        at async stat (node:internal/fs/promises:1750:18)
+        at async waitForActual (node:assert:646:5)
+        at async strict.doesNotReject (node:assert:789:33)
+        at async setup (file://<repo>/scripts/test/s4/capture-layer.test.mjs:39:3)
+        at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/capture-layer.test.mjs:81:15)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
+    expected: undefined,
+    operator: 'doesNotReject',
+    diff: 'simple'
+  }
+
+test at scripts/test/s4/capture-layer.test.mjs:80:3
+✖ R5d refuses an incomplete or private layer — skipped (5.277885ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted rejection: The layer capture command is required
+  Actual message: "ENOENT: no such file or directory, stat '<repo>/scripts/p001/capture-layer.ts'"
+      at async setup (file://<repo>/scripts/test/s4/capture-layer.test.mjs:39:3)
+      at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/capture-layer.test.mjs:81:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: Error: ENOENT: no such file or directory, stat '<repo>/scripts/p001/capture-layer.ts'
+        at async stat (node:internal/fs/promises:1750:18)
+        at async waitForActual (node:assert:646:5)
+        at async strict.doesNotReject (node:assert:789:33)
+        at async setup (file://<repo>/scripts/test/s4/capture-layer.test.mjs:39:3)
+        at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/capture-layer.test.mjs:81:15)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
+    expected: undefined,
+    operator: 'doesNotReject',
+    diff: 'simple'
+  }
+
+test at scripts/test/s4/capture-layer.test.mjs:80:3
+✖ R5d refuses an incomplete or private layer — pending (3.002464ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted rejection: The layer capture command is required
+  Actual message: "ENOENT: no such file or directory, stat '<repo>/scripts/p001/capture-layer.ts'"
+      at async setup (file://<repo>/scripts/test/s4/capture-layer.test.mjs:39:3)
+      at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/capture-layer.test.mjs:81:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: Error: ENOENT: no such file or directory, stat '<repo>/scripts/p001/capture-layer.ts'
+        at async stat (node:internal/fs/promises:1750:18)
+        at async waitForActual (node:assert:646:5)
+        at async strict.doesNotReject (node:assert:789:33)
+        at async setup (file://<repo>/scripts/test/s4/capture-layer.test.mjs:39:3)
+        at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/capture-layer.test.mjs:81:15)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
+    expected: undefined,
+    operator: 'doesNotReject',
+    diff: 'simple'
+  }
+
+test at scripts/test/s4/capture-layer.test.mjs:80:3
+✖ R5d refuses an incomplete or private layer — sensitive (5.000402ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted rejection: The layer capture command is required
+  Actual message: "ENOENT: no such file or directory, stat '<repo>/scripts/p001/capture-layer.ts'"
+      at async setup (file://<repo>/scripts/test/s4/capture-layer.test.mjs:39:3)
+      at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/capture-layer.test.mjs:81:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: Error: ENOENT: no such file or directory, stat '<repo>/scripts/p001/capture-layer.ts'
+        at async stat (node:internal/fs/promises:1750:18)
+        at async waitForActual (node:assert:646:5)
+        at async strict.doesNotReject (node:assert:789:33)
+        at async setup (file://<repo>/scripts/test/s4/capture-layer.test.mjs:39:3)
+        at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/capture-layer.test.mjs:81:15)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
+    expected: undefined,
+    operator: 'doesNotReject',
+    diff: 'simple'
+  }
+
+test at scripts/test/s4/capture-layer.test.mjs:88:1
+✖ R5d detects lost whole records and altered names (12.68692ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted rejection: The layer capture command is required
+  Actual message: "ENOENT: no such file or directory, stat '<repo>/scripts/p001/capture-layer.ts'"
+      at async setup (file://<repo>/scripts/test/s4/capture-layer.test.mjs:39:3)
+      at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/capture-layer.test.mjs:89:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: Error: ENOENT: no such file or directory, stat '<repo>/scripts/p001/capture-layer.ts'
+        at async stat (node:internal/fs/promises:1750:18)
+        at async waitForActual (node:assert:646:5)
+        at async strict.doesNotReject (node:assert:789:33)
+        at async setup (file://<repo>/scripts/test/s4/capture-layer.test.mjs:39:3)
+        at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/capture-layer.test.mjs:89:13)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
+    expected: undefined,
+    operator: 'doesNotReject',
+    diff: 'simple'
+  }
+
+test at scripts/test/s4/capture-layer.test.mjs:100:1
+✖ R5d verified comparison binds all five receipts to their layers (2.128526ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted rejection: The layer capture command is required
+  Actual message: "ENOENT: no such file or directory, stat '<repo>/scripts/p001/capture-layer.ts'"
+      at async setup (file://<repo>/scripts/test/s4/capture-layer.test.mjs:39:3)
+      at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/capture-layer.test.mjs:101:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: Error: ENOENT: no such file or directory, stat '<repo>/scripts/p001/capture-layer.ts'
+        at async stat (node:internal/fs/promises:1750:18)
+        at async waitForActual (node:assert:646:5)
+        at async strict.doesNotReject (node:assert:789:33)
+        at async setup (file://<repo>/scripts/test/s4/capture-layer.test.mjs:39:3)
+        at async TestContext.<anonymous> (file://<repo>/scripts/test/s4/capture-layer.test.mjs:101:13)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
+    expected: undefined,
+    operator: 'doesNotReject',
+    diff: 'simple'
+  }
