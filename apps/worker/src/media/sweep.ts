@@ -11,9 +11,9 @@ interface Yard {
   store: Store;
   root: string;
 }
-type Stray = Pick<Asset, "kind" | "drama_id"> & { id: string; package: string };
+type Stray = Pick<Asset, "kind" | "home"> & { id: string; package: string };
 
-const STRAYS = `select j.id, j.package, m.drama_id, m.kind from app.media_jobs j join app.media_assets m on m.id = j.asset_id
+const STRAYS = `select j.id, j.package, coalesce(m.drama_id, m.post_id) as home, m.kind from app.media_jobs j join app.media_assets m on m.id = j.asset_id
   where j.package is not null and j.state <> 'leased' and not exists (select from app.media_assets a where a.package = j.package)
   order by j.id limit 50`;
 

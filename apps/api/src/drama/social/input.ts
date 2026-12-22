@@ -48,6 +48,13 @@ export function cursor(value: unknown, kind: keyof typeof WIDEST): Cursor {
   if (place === undefined || !isId(id)) return [null, null];
   return Math.abs(Number(place)) <= WIDEST[kind] ? [place, id] : [null, null];
 }
+/** The same for a list that refuses a key it never gave (ruling 66): null after the refusal has been sent. */
+export function after(res: Response, value: unknown, kind: keyof typeof WIDEST): Cursor | null {
+  const key = cursor(value, kind);
+  if (value === undefined || key[0] !== null) return key;
+  sendProblem(res, "VALIDATION_FAILED");
+  return null;
+}
 export interface Page<T> {
   items: Omit<T, "place">[];
   next: string | null;
@@ -65,7 +72,8 @@ export function paged<T extends { place: string }>(
   };
 }
 
-// 42501 is row security: the caller cannot see the target. 22023 is a time zone that does not exist. The TR03x codes are raised in 0031 to 0034.
+// 42501 is row security: the caller cannot see the target. 22023 is a time zone that does not exist. The TR03x codes are raised in
+// 0031 to 0034, the TS00x codes by the rules for uploads (0036, 0038).
 const REFUSED = {
   "42501": "NOT_FOUND",
   "22023": "VALIDATION_FAILED",
@@ -75,6 +83,9 @@ const REFUSED = {
   TR033: "RATE_LIMITED",
   TR034: "EPISODE_LOCKED",
   TR035: "NAME_NEEDED",
+  TS006: "RULES_NOT_ACCEPTED",
+  TS008: "CHANNEL_PAUSED",
+  TS009: "UPLOAD_LIMIT",
 } as const satisfies Record<string, ErrorCode>;
 const isRefusal = (code: unknown): code is keyof typeof REFUSED =>
   typeof code === "string" && Object.hasOwn(REFUSED, code);

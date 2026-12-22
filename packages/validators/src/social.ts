@@ -62,11 +62,28 @@ export const ShareInput = z
   .strict();
 
 const time = z.iso.datetime({ offset: true });
+/** The phone makes the id; the bytes follow through the upload doors, in one piece. */
+const PostPicture = z
+  .object({
+    id,
+    type: z.enum(["image/jpeg", "image/png", "image/webp"]),
+    bytes: z
+      .int()
+      .min(1)
+      .max(20 * 1024 * 1024),
+  })
+  .strict();
+export type PostPicture = z.infer<typeof PostPicture>;
 /** A poll has 2 to 4 choices and an end; a post without a time is out at once. */
 export const PostInput = z
   .object({
     text: line(2000),
     drama_id: id.optional(),
+    pictures: z
+      .array(PostPicture)
+      .max(10)
+      .refine((all) => new Set(all.map((one) => one.id)).size === all.length)
+      .default([]),
     choices: z.array(line(65)).min(2).max(4).optional(),
     closes_at: time.optional(),
     publish_at: time.optional(),

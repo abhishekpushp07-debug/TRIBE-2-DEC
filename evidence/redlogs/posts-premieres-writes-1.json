@@ -1,0 +1,311 @@
+{
+ "pocket": "posts-premieres-writes-1",
+ "recorded_at": "2026-12-22T17:30:36.579Z",
+ "head": "e7455390b5e8eb44b7c9fe31a4b10cc1545a85fa",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/social-world.ts",
+  "?? db/test/edge-copy.ts",
+  "?? db/test/picture-lab.ts",
+  "?? db/test/post-lists.test.mjs",
+  "?? db/test/post-pictures.test.mjs",
+  "?? db/test/post-safety.test.mjs",
+  "?? db/test/post-votes.test.mjs",
+  "?? db/test/takedowns.ts"
+ ],
+ "command": "node --test --test-reporter=spec db/test/post-pictures.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0150_post_pictures.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0150_post_pictures.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0151_premieres.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0151_premieres.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/edge.ts",
+   "at_base": null,
+   "at_record": "378a8561fc63d243e77b15241f1b19848b415cf8"
+  },
+  {
+   "path": "apps/api/src/drama/shared.ts",
+   "at_base": null,
+   "at_record": "18e6197bf4eb9594d57037aad3d7df85004f8b48"
+  },
+  {
+   "path": "apps/api/src/drama/social/posts.ts",
+   "at_base": null,
+   "at_record": "a4ea18fb696b83ccb4f1bc0f46fbc9bd402a240b"
+  },
+  {
+   "path": "apps/api/src/drama/social/post-routes.ts",
+   "at_base": null,
+   "at_record": "17c47a17616444eb6f2abd1ae420a874e29f9f01"
+  },
+  {
+   "path": "apps/api/src/drama/social/polls.ts",
+   "at_base": null,
+   "at_record": "f09dcbf693769a64fcd5143127a6ac5f5a584164"
+  },
+  {
+   "path": "apps/api/src/drama/social/premieres.ts",
+   "at_base": null,
+   "at_record": "f027cf63eac6393a09a5237bb0197251a2c58e34"
+  },
+  {
+   "path": "apps/api/src/drama/social/input.ts",
+   "at_base": null,
+   "at_record": "701f069e42b431d7151e8af871568a2cbdfeb767"
+  },
+  {
+   "path": "apps/api/src/drama/social/inbox.ts",
+   "at_base": null,
+   "at_record": "9a7fd112f54cd4cd294b15f9cb346ca9b44dbb73"
+  },
+  {
+   "path": "apps/api/src/drama/social/alert-routes.ts",
+   "at_base": null,
+   "at_record": "0d9f2d09f293f08d5ac2ea44b54ab7f7b8904dbd"
+  },
+  {
+   "path": "apps/api/src/drama/social/index.ts",
+   "at_base": null,
+   "at_record": "79eedb369a8114d09545965ee110e5b18ddc8f4f"
+  },
+  {
+   "path": "apps/api/src/drama/social/edge.ts",
+   "at_base": null,
+   "at_record": "a7e3be35995798399b9b927a199f3d5412075635"
+  },
+  {
+   "path": "apps/api/src/drama/social/public-comments.ts",
+   "at_base": null,
+   "at_record": "37e34e18a73b4c6771f9050f77607f3c1e589b6e"
+  },
+  {
+   "path": "apps/api/src/drama/social/comments.ts",
+   "at_base": null,
+   "at_record": "238f4dab06e3f0451308d1a5bc2762430c152e1d"
+  },
+  {
+   "path": "apps/api/src/drama/social/comment-routes.ts",
+   "at_base": null,
+   "at_record": "7ee0e5d16f3bf3422ac36f87f9d96ad9b3e1e438"
+  },
+  {
+   "path": "apps/api/src/drama/social/comment-tools.ts",
+   "at_base": null,
+   "at_record": "27f864d4257ad4fabc426253bb310bbc7b6ee0fc"
+  },
+  {
+   "path": "apps/api/src/drama/social/contract.ts",
+   "at_base": null,
+   "at_record": "88fe542ada0b69eefb708da865f5b3dc94e72410"
+  },
+  {
+   "path": "apps/api/src/drama/social/followed-posts.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/social/post-pictures.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/social/percent.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/social/wishes.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/social/stream.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/social/premiere-routes.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/social/health.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/social/health-routes.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/uploads/flow.ts",
+   "at_base": null,
+   "at_record": "6aea8e48d662bd08a00a05a44581f66ca76b1c33"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/rows.ts",
+   "at_base": null,
+   "at_record": "f2bf1d10b3c9a875e80d0d8738f2e8f15aaf8ba3"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/contract.ts",
+   "at_base": null,
+   "at_record": "e077ad3fc7cd72458c7db8e663fc3e5be701709e"
+  },
+  {
+   "path": "apps/api/src/drama/playback/play.ts",
+   "at_base": null,
+   "at_record": "b953b1fdf44806d83b92b98d143fb978f3dec3aa"
+  },
+  {
+   "path": "apps/api/src/drama/playback/edge.ts",
+   "at_base": null,
+   "at_record": "af387d3e1de37c839fe2a9d96644d6fcc997e505"
+  },
+  {
+   "path": "apps/api/src/drama/playback/early.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/safety/notice-texts.ts",
+   "at_base": null,
+   "at_record": "dfae23e39a39edb24c8bc393057b00c257094bd9"
+  },
+  {
+   "path": "apps/api/src/drama/safety/reports.ts",
+   "at_base": null,
+   "at_record": "8a2149872cd1d75c8cf002700ed93facaba9bfd2"
+  },
+  {
+   "path": "packages/validators/src/social.ts",
+   "at_base": null,
+   "at_record": "f1a2f834f3e9641bf2a67ced690e43e15e156aa7"
+  },
+  {
+   "path": "packages/validators/src/safety.ts",
+   "at_base": null,
+   "at_record": "a6438b90bb01ee1a888748bcaf725ce6a1e4359d"
+  },
+  {
+   "path": "packages/validators/src/index.ts",
+   "at_base": "1b68f8e8e52a07521758ba48ff229aaba947d571",
+   "at_record": "3820f58b1f6128eb78b77ff568f31a36aaa8667f"
+  },
+  {
+   "path": "packages/policy/src/index.ts",
+   "at_base": "3da08dae3dd28a54a26a77ed2d0c441cd9f92a75",
+   "at_record": "7a79742519b5d36b0ab179c70423bf02916884a4"
+  },
+  {
+   "path": "packages/policy/src/config.ts",
+   "at_base": "0431ed6caf1747a4095914d07bf58c839c610dc9",
+   "at_record": "22aef9a8918e678d1c540594790c3feb8540abbe"
+  },
+  {
+   "path": "apps/worker/src/media/cover.ts",
+   "at_base": null,
+   "at_record": "d3d258b5c9d2d943b273a90fe407a0d51bc585ca"
+  },
+  {
+   "path": "apps/worker/src/media/picture.ts",
+   "at_base": null,
+   "at_record": "a4eb9f29e6abb1c34d7a319a062f1575fcb300b8"
+  },
+  {
+   "path": "apps/worker/src/media/jobs.ts",
+   "at_base": null,
+   "at_record": "89eaa8a5e8799e76c7675f85e40d29bf27949de3"
+  },
+  {
+   "path": "apps/worker/src/media/task.ts",
+   "at_base": null,
+   "at_record": "d10c97b70672dd955d9d97721bd6f77d6ed2f2f6"
+  },
+  {
+   "path": "apps/worker/src/media/sweep.ts",
+   "at_base": null,
+   "at_record": "2166801ee11e53620098e4c1654089bfc524084f"
+  },
+  {
+   "path": "apps/worker/src/media/post-picture.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/watch/edge-purge.ts",
+   "at_base": null,
+   "at_record": "ccfff7a9579f8e0ebd4d7fb62acb9f8fe310c4c2"
+  },
+  {
+   "path": "apps/worker/src/safety/erasure.ts",
+   "at_base": null,
+   "at_record": "ffb4feffd5da78dbafa72f812abee90f1b364b96"
+  },
+  {
+   "path": "apps/worker/src/safety/sealed.ts",
+   "at_base": null,
+   "at_record": "fc58dbbf7df1db05497e1433e73ffce4708fb58a"
+  },
+  {
+   "path": "apps/worker/src/social/loop.ts",
+   "at_base": null,
+   "at_record": "b2c3ddef11956437e324d5df89759d58dc4a41bb"
+  },
+  {
+   "path": "apps/worker/src/social/push.ts",
+   "at_base": null,
+   "at_record": "47e19eadbd0516cf85aad00e470b3e12d480ecfd"
+  },
+  {
+   "path": "apps/worker/src/social/sender.ts",
+   "at_base": null,
+   "at_record": "39f6c050df30fa14d1dbc74c2a5b298c3df0e270"
+  },
+  {
+   "path": "apps/worker/src/social/notices.ts",
+   "at_base": null,
+   "at_record": "cd83182aa94ca7fa7053b5de4b5d78ac6fcc6cb4"
+  },
+  {
+   "path": "apps/worker/src/social/reminders.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/social/premieres.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/main.ts",
+   "at_base": "62aa7f9f9b304337fd449ce118fd97a1bd257ef8",
+   "at_record": "563feb8b6faf42ca748c421965f324587120ea1d"
+  },
+  {
+   "path": "scripts/drama/edge-double.ts",
+   "at_base": null,
+   "at_record": "5cfda35193ba93502d37f922c680520ece6cf5d9"
+  }
+ ],
+ "log": "posts-premieres-writes-1.log"
+}

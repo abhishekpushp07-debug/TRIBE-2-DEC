@@ -18,14 +18,16 @@ export interface Desk {
 export const configuredStore = (): s3.Store | null => s3.openStore(loadConfig("api"));
 /** What the caller is told when the work ended early; undefined for a fault of our own. */
 export function refusalOf(error: unknown): Refusal | undefined {
-  if (error instanceof Refusal) return error;
-  return error instanceof s3.StoreUnavailable ? new Refusal("STORE_UNAVAILABLE") : undefined;
+  return error instanceof s3.StoreUnavailable
+    ? new Refusal("STORE_UNAVAILABLE")
+    : rows.refusalIn(error);
 }
 
 /** What a creator sees of an upload. The store's key and ids stay here. */
 interface View {
   id: string;
-  drama_id: string;
+  drama_id?: string | undefined;
+  post_id?: string | undefined;
   episode_id?: string | undefined;
   kind: string;
   type: string;
@@ -61,10 +63,12 @@ function isWhole({ bytes, checksums }: Upload, found: s3.Found | null): boolean 
 }
 
 function view(upload: Upload, present?: number[]): View {
-  const { id, drama_id, episode_id, kind, type, state, reason, bytes, step, percent } = upload;
+  const { id, drama_id, post_id, episode_id, kind, type, state, reason, bytes, step, percent } =
+    upload;
   return {
     id,
-    drama_id,
+    drama_id: drama_id ?? undefined,
+    post_id: post_id ?? undefined,
     episode_id: episode_id ?? undefined,
     kind,
     type,

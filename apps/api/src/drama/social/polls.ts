@@ -6,6 +6,7 @@ import { VoteInput } from "@tribe/validators";
 import { db, withActor } from "../../db";
 import { sendProblem } from "../../problem";
 import { caller, idList, reply, sentBody, written } from "./input";
+import { percent } from "./percent";
 
 const VOTE = `insert into app.votes (target_id, account_id, choice) values ($1, $2, $3)
   on conflict (target_id, account_id) do update set choice = excluded.choice where votes.choice <> excluded.choice`;
@@ -25,8 +26,10 @@ export class PollsController {
       return;
     }
     const values = [session.accountId, ids];
-    const { rows } = await withActor(db(), session.ctx, (c) => c.query(MINE, values));
-    reply(res, { items: rows });
+    const { rows } = await withActor(db(), session.ctx, (c) =>
+      c.query<{ votes: number[] | null }>(MINE, values),
+    );
+    reply(res, { items: rows.map((poll) => ({ ...poll, percent: percent(poll.votes) })) });
   }
 
   @Put(":id")

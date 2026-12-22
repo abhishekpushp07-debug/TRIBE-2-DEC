@@ -1,31 +1,50 @@
 // Shares, posts, polls and premieres: controllers and contract (VD-522 to VD-524).
 import type { Controllers, Operation } from "../shared";
 import { flag, list, maybe, oneOf, open, page, shape, signed, text, whole } from "./contract";
+import { FollowedPostsController } from "./followed-posts";
 import { PollsController } from "./polls";
 import { PostsController } from "./posts";
 import { PremieresController } from "./premieres";
+import { PublicPostsController } from "./public-posts";
 import { ShareController } from "./share";
 
 export const POST_CONTROLLERS: Controllers = [
   ShareController,
+  PublicPostsController,
   PostsController,
+  FollowedPostsController,
   PollsController,
   PremieresController,
 ];
 
 const votes = { type: ["array", "null"], items: whole };
+/** Whole percents that add up to 100; null as long as the votes are. */
+const percent = votes;
+const play = {
+  type: ["object", "null"],
+  properties: { base: text, query: text, file: text, expires_at: text },
+};
+const picture = {
+  width: maybe("integer"),
+  height: maybe("integer"),
+  sizes: { type: ["array", "null"], items: whole },
+  play,
+};
 const post = {
   id: text,
   text,
   drama: { type: ["object", "null"], properties: { id: text, title: text } },
+  pictures: list(shape(picture)),
   choices: { type: ["array", "null"], items: text },
   closes_at: maybe("string"),
   votes,
+  percent,
   publish_at: text,
   edited: flag,
 };
 const own = shape({
   ...post,
+  pictures: list(shape({ id: text, state: text, reason: maybe("string"), ...picture })),
   state: oneOf("shown", "held", "hidden"),
   reason: maybe("string"),
 });
@@ -36,6 +55,7 @@ const sent = {
   properties: {
     text,
     drama_id: text,
+    pictures: list(shape({ id: text, type: text, bytes: whole })),
     choices: list(text),
     closes_at: text,
     publish_at: text,
@@ -60,19 +80,30 @@ export const POST_OPERATIONS: readonly Operation[] = [
     summary: "A channel's posts, newest first; votes only once a poll has closed",
     query: after,
     ok: page(shape(post)),
+    refuses: "VALIDATION_FAILED",
+  }),
+  signed("GET /api/v1/me/following/posts", {
+    id: "followedPosts",
+    summary: "The posts of the channels I follow, newest first, of the last 30 days",
+    query: after,
+    ok: page(shape({ ...post, channel: shape({ id: text, name: text }), new: flag })),
+    refuses: "VALIDATION_FAILED",
   }),
   signed("GET /api/v1/creator/posts", {
     id: "myPosts",
-    summary: "My posts, planned and waiting ones too",
+    summary: "My posts, planned and waiting ones too, and what each picture waits for",
     query: after,
     ok: page(own),
+    refuses: "VALIDATION_FAILED",
   }),
   signed("PUT /api/v1/creator/posts/{id}", {
     id: "savePost",
-    summary: "Write or change a post; a poll has 2 to 4 choices, fixed from the first vote on",
+    summary:
+      "Write or change a post: up to 10 pictures, whose ids I make and whose bytes follow at /uploads/{id}; a poll has 2 to 4 choices, fixed from the first vote on",
     body: sent,
     ok: own,
-    refuses: "NAME_NEEDED, MOVE_REFUSED or VALIDATION_FAILED",
+    refuses:
+      "NAME_NEEDED, MOVE_REFUSED, CHANNEL_PAUSED, UPLOAD_LIMIT, RULES_NOT_ACCEPTED or VALIDATION_FAILED",
   }),
   signed("DELETE /api/v1/creator/posts/{id}", {
     id: "deletePost",
@@ -108,7 +139,7 @@ export const POST_OPERATIONS: readonly Operation[] = [
     id: "myPolls",
     summary: "My vote in up to 20 polls, with the totals of those I voted in",
     query: { ids: "1 to 20 ids, comma separated" },
-    ok: shape({ items: list(shape({ id: text, choice: maybe("integer"), votes })) }),
+    ok: shape({ items: list(shape({ id: text, choice: maybe("integer"), votes, percent })) }),
     refuses: "VALIDATION_FAILED",
   }),
   signed("PUT /api/v1/me/polls/{id}", {

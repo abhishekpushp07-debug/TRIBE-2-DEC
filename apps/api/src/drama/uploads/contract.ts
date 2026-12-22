@@ -33,6 +33,7 @@ const Upload = obj(
   {
     id: str,
     drama_id: str,
+    post_id: str,
     episode_id: str,
     kind: { type: "string", enum: ["episode", "trailer", "cover"] },
     type: str,
@@ -45,7 +46,7 @@ const Upload = obj(
     job: obj({ step: str, percent: int }),
     expires_at: str,
   },
-  ["episode_id", "reason", "present", "job"],
+  ["drama_id", "post_id", "episode_id", "reason", "present", "job"],
 );
 const Part = obj({
   number: int,
@@ -71,10 +72,10 @@ export const OPERATIONS: readonly Operation[] = [
       },
       ...problems({
         "400": "VALIDATION_FAILED or IDEMPOTENCY_KEY_REQUIRED",
-        "403": "REMOVED_BY_PLATFORM",
+        "403": "REMOVED_BY_PLATFORM, or CHANNEL_PAUSED with until",
         "409": "IDEMPOTENCY_CONFLICT",
         "413": "UPLOAD_TOO_LARGE with max_bytes",
-        "429": "UPLOAD_LIMIT or RATE_LIMITED",
+        "429": "UPLOAD_LIMIT with unfinished_max, or with day_max and again_at; or RATE_LIMITED",
         "503": "STORE_UNAVAILABLE",
       }),
     },

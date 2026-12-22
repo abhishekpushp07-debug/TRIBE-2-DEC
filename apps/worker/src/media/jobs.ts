@@ -22,13 +22,15 @@ export type Tx = <T>(work: (c: PoolClient) => Promise<T>) => Promise<T>;
 export type Step = "download" | "inspect" | "judge" | "convert" | "pack" | "verify";
 export interface Asset {
   id: string;
-  drama_id: string;
+  /** Its drama, or the post whose picture it is (0150). */
+  home: string;
+  post_id: string | null;
   episode_id: string | null;
   kind: "episode" | "trailer" | "cover";
   bytes: number;
   checksums: string[];
   object_key: string;
-  /** What the drama says about itself; a mark inside the file can still set it. */
+  /** What the drama says about itself, null for a post; a mark inside the file can still set it. */
   ai_made: boolean | null;
 }
 export interface Job {
@@ -109,9 +111,10 @@ async function bury(c: PoolClient, held: Pick<Held, "id" | "asset_id" | "generat
 const open = (c: PoolClient, held: Held) =>
   first<Asset>(
     c,
-    `update app.media_assets m set state = 'processing', reason = null, updated_at = now() from app.dramas d
-     where m.id = $1 and m.generation = $2 and m.kind = $3 and m.state in ('queued', 'processing') and d.id = m.drama_id
-     returning m.id, m.drama_id, m.episode_id, m.kind, m.bytes::float8 as bytes, m.checksums, m.object_key, d.ai_made`,
+    `update app.media_assets m set state = 'processing', reason = null, updated_at = now()
+     where m.id = $1 and m.generation = $2 and m.kind = $3 and m.state in ('queued', 'processing')
+     returning m.id, coalesce(m.drama_id, m.post_id) as home, m.post_id, m.episode_id, m.kind,
+       m.bytes::float8 as bytes, m.checksums, m.object_key, (select d.ai_made from app.dramas d where d.id = m.drama_id) as ai_made`,
     [held.asset_id, held.generation, held.kind],
   );
 const KINDS = /^(episode|trailer|cover)$/u;

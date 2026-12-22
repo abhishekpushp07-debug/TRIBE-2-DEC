@@ -49,6 +49,14 @@ const choices = {
   mentions: flag,
   hearts: flag,
 };
+/** One line for each post of a channel whose bell is on All. */
+const line = shape({
+  id: text,
+  channel: shape({ id: text, name: text }),
+  text,
+  publish_at: text,
+  new: flag,
+});
 
 export const ALERT_OPERATIONS: readonly Operation[] = [
   signed("GET /api/v1/me/inbox", {
@@ -65,8 +73,8 @@ export const ALERT_OPERATIONS: readonly Operation[] = [
   signed("GET /api/v1/me/alerts", {
     id: "myAlerts",
     summary:
-      "New episodes of what I follow in the last 30 days; what came out together is one line",
-    ok: shape({ items: list(release) }),
+      "New episodes of what I follow in the last 30 days, what came out together as one line, and the posts of channels whose bell is on All",
+    ok: shape({ items: list(release), posts: list(line) }),
   }),
   signed("PUT /api/v1/me/devices", {
     id: "keepDevice",
