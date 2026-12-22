@@ -1,0 +1,9 @@
+<resources>
+    <string name="safety_report_title">Report</string>
+    <string name="safety_age_title">Your age</string>
+    <string name="safety_child_title">Child mode</string>
+    <string name="safety_lock_title">PIN lock</string>
+    <string name="safety_blocked_title">Blocked people</string>
+    <string name="safety_rules_title">Rules</string>
+    <string name="safety_complaint_title">Complaint officer</string>
+</resources>
