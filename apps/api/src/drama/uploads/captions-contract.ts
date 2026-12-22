@@ -38,12 +38,17 @@ const CLOSED: readonly ErrorCode[] = [
   "RULES_NOT_ACCEPTED",
   "UPLOAD_LIMIT",
 ];
+const one = operation("get", TRACK, {
+  id: "getCaptions",
+  summary: "One track of mine: the lines of its newest version, or of ?version=, and its history",
+  ok: object({ ...saved, live, lines: list(line), versions: list(version) }),
+  refuses: ["NOT_FOUND", "VALIDATION_FAILED"],
+});
 const upload = operation("put", TRACK, {
   id: "putCaptions",
   summary:
     "A SubRip or WebVTT file in UTF-8 or UTF-16, up to 1 MB, as the captions of one language; If-Match replaces the version it names",
   ok: object(saved),
-  status: "201",
   refuses: [
     ...BROKEN,
     ...CLOSED,
@@ -61,12 +66,13 @@ export const CAPTION_OPERATIONS: readonly Operation[] = [
     summary: "The caption tracks of my drama, by episode and language",
     ok: object({ tracks: list(object({ episode_id: str, number: int, ...saved, live })) }),
   }),
-  operation("get", TRACK, {
-    id: "getCaptions",
-    summary: "One track of mine: the lines of its newest version, or of ?version=, and its history",
-    ok: object({ ...saved, live, lines: list(line), versions: list(version) }),
-    refuses: ["NOT_FOUND", "VALIDATION_FAILED"],
-  }),
+  {
+    ...one,
+    parameters: [
+      ...(one.parameters ?? []),
+      { name: "version", in: "query", required: false, schema: { ...int, minimum: 1 } },
+    ],
+  },
   {
     ...upload,
     parameters: [
@@ -78,7 +84,6 @@ export const CAPTION_OPERATIONS: readonly Operation[] = [
       required: true,
       content: { "application/octet-stream": { schema: { type: "string", format: "binary" } } },
     },
-    responses: { ...upload.responses, "200": upload.responses["201"] }, // the track was there already
   },
   operation("patch", TRACK, {
     id: "mendCaptions",

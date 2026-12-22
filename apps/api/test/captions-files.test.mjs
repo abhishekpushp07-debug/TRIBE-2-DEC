@@ -30,7 +30,7 @@ test("VD-217.01 two files for each of 14 languages are taken, every line and eve
       [two, vtt(lines)],
     ])) {
       const made = await captions(place, `PUT /${language}`, { body: file });
-      assert.deepEqual(told(made), [201, "unchecked"], language);
+      assert.deepEqual(told(made), [200, "unchecked"], language);
       assert.deepEqual(await linesOf(place, language), lines);
     }
   }
@@ -60,7 +60,7 @@ opening
 तीसरी
 `;
   const place = await scene({ durationMs: 7_200_000 });
-  assert.equal((await captions(place, "PUT /hi", { body: file })).status, 201);
+  assert.equal((await captions(place, "PUT /hi", { body: file })).status, 200);
   assert.deepEqual(await linesOf(place, "hi"), [
     { start_ms: 1000, end_ms: 2500, text: "पहली पंक्ति\nऔर दूसरी" },
     { start_ms: 3_603_000, end_ms: 3_604_000, text: "तीसरी" },
@@ -118,7 +118,7 @@ test("VD-217.04 twenty files in odd letter codes are read letter for letter", as
       const place = places[i];
       assert.ok(place);
       const made = await captions(place, `PUT /${language}`, { body: write(srt(lines)) });
-      assert.deepEqual(told(made), [201, "unchecked"], `${language} ${name}`);
+      assert.deepEqual(told(made), [200, "unchecked"], `${language} ${name}`);
       const read = await linesOf(place, language);
       assert.deepEqual(read, lines, `${language} ${name}`);
       assert.doesNotMatch(JSON.stringify(read), /[?\uFFFD]/u);
@@ -152,11 +152,11 @@ test("VD-217.07 letters that do not fit the chosen language are asked about befo
   assert.deepEqual([latin.status, latin.body.code], [409, "LANGUAGE_DOUBT"]);
   assert.deepEqual(latin.body.fits, ["en"]);
   assert.equal(await kept(place), 0);
-  assert.deepEqual(told(await captions(place, "PUT /hi", { body: HINDI })), [201, "unchecked"]);
+  assert.deepEqual(told(await captions(place, "PUT /hi", { body: HINDI })), [200, "unchecked"]);
   const other = await scene();
   const sure = await captions(other, "PUT /hi?sure=1", { body: srt(HINDI_IN_LATIN) });
-  assert.deepEqual([...told(sure), sure.body.language], [201, "unchecked", "hi"]);
+  assert.deepEqual([...told(sure), sure.body.language], [200, "unchecked", "hi"]);
   // A drama full of English words is still a Hindi one.
   const mixed = talk("hi", 10).map((line) => ({ ...line, text: `${line.text} OK, sorry` }));
-  assert.equal((await captions(await scene(), "PUT /hi", { body: srt(mixed) })).status, 201);
+  assert.equal((await captions(await scene(), "PUT /hi", { body: srt(mixed) })).status, 200);
 });

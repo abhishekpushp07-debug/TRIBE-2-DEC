@@ -66,7 +66,7 @@ test("VD-217.05 of thirty files with scripts, links, classes and places only wor
   });
   for (const { place, language, body, left } of files) {
     const made = await captions(place, `PUT /${language}?sure=1`, { body });
-    assert.equal(made.status, 201, `${body}\n${JSON.stringify(made.body)}`);
+    assert.equal(made.status, 200, `${body}\n${JSON.stringify(made.body)}`);
     const { lines } = (await captions(place, `GET /${language}`)).body;
     assert.deepEqual(lines, [{ start_ms: 1000, end_ms: 2000, text: left }]);
   }

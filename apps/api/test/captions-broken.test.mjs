@@ -66,7 +66,7 @@ test("VD-217.02 forty broken files are refused with the row and one reason, and 
   assert.equal(BROKEN.length, 40);
   const place = await scene();
   const live = talk("hi", 7);
-  assert.equal((await captions(place, "PUT /hi", { body: srt(live) })).status, 201);
+  assert.equal((await captions(place, "PUT /hi", { body: srt(live) })).status, 200);
   for (const [reason, line, body] of BROKEN) {
     const refused = await captions(place, "PUT /hi", { body, match: 1 });
     const said = [refused.status, refused.body.code, refused.body.reason, refused.body.line];

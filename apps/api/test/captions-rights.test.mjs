@@ -19,7 +19,7 @@ const FIRST = srt(talk("hi"));
 /** An episode with a first Hindi file. */
 async function subtitled(who = creator) {
   const place = await scene({}, who);
-  assert.equal((await captions(place, "PUT /hi", { who, body: FIRST })).status, 201);
+  assert.equal((await captions(place, "PUT /hi", { who, body: FIRST })).status, 200);
   return place;
 }
 /** Every call on the captions of an episode. @type {[string, object][]} */

@@ -34,7 +34,7 @@ async function filesOf({ base, file }) {
 /** The language's usual file, saved for the first time. @param {Place} place @param {string} language */
 async function put(place, language) {
   const made = await captions(place, `PUT /${language}`, { body: srt(talk(language)) });
-  assert.deepEqual(told(made), [201, "unchecked"]);
+  assert.deepEqual(told(made), [200, "unchecked"]);
 }
 /** Video files that were written since the call with this number. @param {number} from */
 const videos = (from) =>

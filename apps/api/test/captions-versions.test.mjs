@@ -20,7 +20,7 @@ const mend = (place, match, body) => captions(place, "PATCH /hi", { match, body 
 /** An episode with a first Hindi file. */
 async function subtitled() {
   const place = await scene();
-  assert.equal((await captions(place, "PUT /hi", { body: srt(FIRST) })).status, 201);
+  assert.equal((await captions(place, "PUT /hi", { body: srt(FIRST) })).status, 200);
   return place;
 }
 
@@ -127,7 +127,7 @@ test("VD-217.11 a removed track is gone from the list, and a new file of its lan
     assert.deepEqual(told(await captions(place, line, how)), [404, "NOT_FOUND"], line);
   }
   const fresh = await captions(place, "PUT /hi", { body: srt(FIRST) });
-  assert.deepEqual([fresh.status, fresh.body.version], [201, 3]);
+  assert.deepEqual([fresh.status, fresh.body.version], [200, 3]);
   const { live, versions } = await settled(place);
   assert.equal(live, 3);
   assert.deepEqual(

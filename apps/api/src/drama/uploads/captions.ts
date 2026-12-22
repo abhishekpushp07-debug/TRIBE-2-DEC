@@ -102,7 +102,7 @@ export class CaptionsController {
     { place, ...change }: Change & { place: Place },
   ): Promise<void> {
     const saved = await withActor(db(), me.ctx, (c) => save(c, place, change));
-    const { version, state, held_lines, begins } = saved;
-    res.status(begins ? 201 : 200).json({ language: place.language, version, state, held_lines });
+    const { version, state, held_lines } = saved;
+    res.json({ language: place.language, version, state, held_lines });
   }
 }

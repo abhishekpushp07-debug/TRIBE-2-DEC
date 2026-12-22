@@ -16,11 +16,6 @@ export interface Change {
     c: PoolClient,
   ) => CaptionLine[] | null | Promise<CaptionLine[]>;
 }
-export interface Saved extends Version {
-  /** The first version of a track, or the first after it was taken away. */
-  begins: boolean;
-}
-
 /** What stands before the first version. */
 const NEVER: Version = { version: 0, state: "passed", held_lines: [], lines: null };
 function refuseStale(read: number | null, { version, lines }: Version): void {
@@ -29,16 +24,15 @@ function refuseStale(read: number | null, { version, lines }: Version): void {
 }
 
 /** The same change sent twice, as after a lost answer, makes one version and is answered with it twice. */
-export async function save(c: PoolClient, place: Place, { read, make }: Change): Promise<Saved> {
+export async function save(c: PoolClient, place: Place, { read, make }: Change): Promise<Version> {
   await openDrama(c, place.drama);
   const end = await lengthOf(c, place);
   const newest = (await versionOf(c, place)) ?? NEVER;
   const begins = newest.lines === null;
   if (begins && read !== null) throw new Refused("NOT_FOUND");
   const lines = await make(newest.lines ?? [], c);
-  if (isDeepStrictEqual(newest.lines, lines)) return { ...newest, begins };
+  if (isDeepStrictEqual(newest.lines, lines)) return newest;
   if (!begins) refuseStale(read, newest);
   if (lines) checkCaptions(lines, end);
-  const made = await addVersion(c, place, { version: newest.version + 1, lines });
-  return { ...made, begins };
+  return addVersion(c, place, { version: newest.version + 1, lines });
 }

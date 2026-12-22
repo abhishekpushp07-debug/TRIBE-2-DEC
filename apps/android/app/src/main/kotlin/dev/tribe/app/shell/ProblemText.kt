@@ -63,6 +63,9 @@ internal fun Answer.Problem.text(): Int = when (code) {
     ProblemCode.UPLOAD_CLOSED -> R.string.problem_upload_closed
     ProblemCode.UPLOAD_EXPIRED -> R.string.problem_upload_expired
     ProblemCode.UPLOAD_TOO_LARGE -> R.string.problem_upload_too_large
+    ProblemCode.CAPTIONS_BROKEN -> R.string.problem_captions_broken
+    ProblemCode.LANGUAGE_DOUBT -> R.string.problem_language_doubt
+    ProblemCode.TRACK_EXISTS -> R.string.problem_track_exists
     ProblemCode.STORE_UNAVAILABLE -> R.string.problem_store_unavailable
     ProblemCode.PLAYBACK_UNAVAILABLE -> R.string.problem_playback_unavailable
     ProblemCode.PUSH_UNAVAILABLE -> R.string.problem_push_unavailable
