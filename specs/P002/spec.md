@@ -282,3 +282,16 @@ field paths or change the handling of an explicit application refusal.
   previous response, permits a different body and commits a single
   fresh outcome. Only the caller's scoped key can be renewed. The
   transaction clock and retention cannot come from a route argument.
+
+## A.F and A.H · One request schema source (D-184, REQ-1106 to REQ-1109)
+
+- R47. Generate the committed OpenAPI 3.1 JSON request bodies of start,
+  callback and recovery from the exact strict input validators in use.
+  Keep the request required. Include the optional shared boolean and
+  login hint. Preserve required fields, string limits, character sets,
+  S256, email format and the rejection of unknown members.
+- R48. A changed schema must be detected even when response clients do
+  not change. Generation must remain offline and reproducible, with no
+  API boot, new dependencies or production call to the generator.
+  Compare schema sources on the same requests. Leave the transforming
+  draft fixture out of this decision pending D-184 retirement.

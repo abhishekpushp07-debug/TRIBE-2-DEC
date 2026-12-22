@@ -1,0 +1,60 @@
+{
+ "id": "P002-A.F.mut-bodies",
+ "test": [
+  "bash",
+  "-c",
+  "node_modules/.bin/tsc -b apps/api && node --test --test-reporter=spec packages/contracts/test/bodies.test.mjs"
+ ],
+ "binds": [
+  "packages/contracts/test/bodies.test.mjs",
+  "packages/contracts/openapi.json",
+  "packages/validators/src/auth.ts",
+  "packages/contracts/scripts/check.mjs",
+  "packages/contracts/scripts/lib.mjs"
+ ],
+ "timeout_s": 45,
+ "defects": [
+  {
+   "id": "misroute-start",
+   "file": "apps/api/src/openapi.ts",
+   "find": "request(AuthStartInput)",
+   "replace": "request(AuthCallbackInput)",
+   "covers": "R47 startup fields and limits"
+  },
+  {
+   "id": "misroute-callback",
+   "file": "apps/api/src/openapi.ts",
+   "find": "request(AuthCallbackInput)",
+   "replace": "request(AuthStartInput)",
+   "covers": "R47 optional shared device field"
+  },
+  {
+   "id": "omit-note",
+   "file": "apps/api/src/openapi.ts",
+   "find": "request(RecoveryInput)",
+   "replace": "{ required: true, ...json(obj({ email: str })) }",
+   "covers": "R47 optional recovery note and email rules"
+  },
+  {
+   "id": "allow-unknown",
+   "file": "apps/api/src/openapi.ts",
+   "find": "delete schema.$schema;",
+   "replace": "delete schema.$schema; schema.additionalProperties = true;",
+   "covers": "R47 strict objects"
+  },
+  {
+   "id": "body-optional",
+   "file": "apps/api/src/openapi.ts",
+   "find": "return { required: true, ...json(schema) };",
+   "replace": "return { required: false, ...json(schema) };",
+   "covers": "R47 required request"
+  },
+  {
+   "id": "ignore-body-drift",
+   "file": "packages/contracts/scripts/check.mjs",
+   "find": "stable(committed) !== stable(code)",
+   "replace": "false",
+   "covers": "R48 report stale schema with unchanged clients"
+  }
+ ]
+}

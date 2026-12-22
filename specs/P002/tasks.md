@@ -55,3 +55,6 @@
 - [x] T053 [head] Remove API lifetime knobs from `packages/policy/src/config.ts`. Update `apps/api/src/main.ts`, `apps/api/src/auth.ts`, `apps/api/src/commands.ts` and `apps/api/src/testing/probe.module.ts`.
 - [x] T054 [head-band] Use the new signature in `scripts/p004-meters.mjs` and `memory/product/try/P004/usage-contract.md`.
 - [x] T055 [head] Record the fixed-lifetime evidence in `evidence/P002-A.K/` and refresh the entry receipts. Register `specs/P002/defects/entry.json` and `specs/P002/defects/lifetimes.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
+- [x] T056 [head] Specify R47 and R48 in `packages/contracts/test/bodies.test.mjs` and register `packages/contracts/test/test-names.json`.
+- [x] T057 [head] Derive three request bodies in `apps/api/src/openapi.ts` and regenerate `packages/contracts/openapi.json`.
+- [x] T058 [head] Record the source comparison in `evidence/P002-A.F/` and check `specs/P002/defects/bodies.json` with `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.

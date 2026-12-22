@@ -256,3 +256,13 @@ The new row supplies both instants, even on renewal. Exercise this path
 with the local command fixture, moving its row into the past through
 the actor's own transaction. Keep the real provider and the separate
 D-182 revoke path outside this pocket.
+
+### A.F and A.H · D1 request schema comparison
+
+Use the three strict account request validators. Compare direct JSON Schema
+2020-12 generation to a YAML round trip with the existing toolchain. Check
+representative accepted and refused inputs, generation stability, dependency
+impact and whether the parser, errors or transformed values would change.
+Keep the existing server paths. Ensure a stale committed callback schema is
+detected even when the generated response clients are identical. This does
+not implement the replacement P007 phone flow or move the old workspace.
