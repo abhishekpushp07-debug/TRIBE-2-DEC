@@ -1,5 +1,6 @@
 // VD-413, VD-414 (plan 07): what a typed text asks of the search rows, as steps from the closest match to the widest. The
 // marks before a word are those of app.search_dramas (0043). A text reaches the database as a value, never as a query.
+import { createHash } from "node:crypto";
 import { type SearchQuery, filtersOf } from "@tribe/validators";
 import { type KeyRule, keyRules } from "./search-key";
 
@@ -19,20 +20,17 @@ interface Text {
   readonly whole: Forms;
   readonly words: readonly Forms[];
 }
-/** Words a title may have or lack. They count only when nothing else is typed. */
-const SMALL = "ka ki ke ko se me hai aur the a an of and का की के को से में है और".split(" ");
 const WORDS = 8;
+/** Small words count only when nothing else is typed. */
+function telling(rule: KeyRule, words: readonly Forms[]): readonly Forms[] {
+  const found = words.filter(([, key]) => !rule.small(key));
+  return (found.length === 0 ? words : found).slice(0, WORDS);
+}
 function read(rule: KeyRule, text: string): Text {
   const forms = (sound: string): Forms => [sound, rule.mapped(sound)];
-  const small = new Set(SMALL.map((word) => rule.mapped(rule.sound(word))));
   const sound = rule.sound(text);
-  const words = sound.split(" ").map(forms);
-  const telling = words.filter(([, key]) => !small.has(key));
-  return {
-    plain: rule.plain(text),
-    whole: forms(sound),
-    words: (telling.length === 0 ? words : telling).slice(0, WORDS),
-  };
+  const words = telling(rule, sound.split(" ").map(forms));
+  return { plain: rule.plain(text), whole: forms(sound), words };
 }
 
 const anywhere = (forms: Forms, start = false): string =>
@@ -53,11 +51,14 @@ const WAYS: readonly Way[] = [...NAMED, otherName, begins, inNames, inText, last
 
 export interface Asked {
   readonly steps: readonly string[];
-  /** For near words: the key of the text, its words, which of them may be a slip, and each word by itself. */
+  /** For near words: the sound of the text, its words, and each word as it stands in a row. */
   readonly sound: string;
   readonly words: readonly string[];
-  readonly loose: readonly boolean[];
   readonly each: readonly string[];
+  /** For a word that may be a slip, the letters a correction is written in; none for the others. */
+  readonly slips: readonly (string | null)[];
+  /** The words as they were typed. */
+  readonly typed: readonly string[];
   /** The number in "title ep 12"; the first `named` steps read it as a part of the title. */
   readonly episode: number;
   readonly named: number;
@@ -66,14 +67,18 @@ export const NOTHING: Asked = {
   steps: [],
   sound: "",
   words: [],
-  loose: [],
   each: [],
+  slips: [],
+  typed: [],
   episode: 0,
   named: 0,
 };
 /** Words shorter than this, and numbers, are taken as they are. */
 const SHORT = 4;
-const mayBeSlip = (word: string): boolean => word.length >= SHORT && !/\d/u.test(word);
+function slip(word: string, typed: string): string | null {
+  if (word.length < SHORT || /\d/u.test(word)) return null;
+  return /[a-z]/u.test(typed) ? "[a-z]" : "[^a-z]";
+}
 
 /** One text under each rule; the ways to match it are the same under all of them. */
 const stepsOf = (rules: readonly KeyRule[], text: string, ways: readonly Way[]): string[] => {
@@ -87,16 +92,28 @@ const silent = (rules: readonly KeyRule[], text: string): boolean =>
 function name(rules: readonly KeyRule[], text: string): Asked {
   const [rule] = rules;
   if (!rule || silent(rules, text)) return NOTHING;
-  const { whole, words } = read(rule, text);
-  const typed = words.map(([sound]) => sound);
+  const { plain, whole, words } = read(rule, text);
+  const sounds = words.map(([sound]) => sound);
   return {
     ...NOTHING,
     steps: stepsOf(rules, text, WAYS),
     sound: whole[0],
-    words: typed,
-    loose: typed.map(mayBeSlip),
+    words: sounds,
     each: words.map((forms) => anywhere(forms)),
+    slips: sounds.map((sound) => slip(sound, plain)),
+    typed: plain.split(" "),
   };
+}
+/** The typed words with their corrections: `said` holds one for each of `words`, or null where it was right. */
+export function corrected(
+  { sound, words, typed }: Asked,
+  said: readonly (string | null)[],
+): string {
+  const sounds = sound.split(" ");
+  const now = [...(typed.length === sounds.length ? typed : sounds)];
+  for (const [i, spelling] of said.entries())
+    if (spelling !== null) now[sounds.indexOf(words[i] ?? "")] = spelling;
+  return now.join(" ");
 }
 
 const EPISODE = /^(.+?) (?:ep|epi|episod|episode|bhag|part|kadi|एपिसोड|भाग|पार्ट|कडी) ?(\d{1,3})$/u;
@@ -132,7 +149,7 @@ function dramasOf(asked: SearchQuery, rules: readonly KeyRule[]): Asked {
   if (kind === "channels" || q.startsWith("@")) return NOTHING;
   if (q === "") return filtersOf(asked).length === 0 ? NOTHING : { ...NOTHING, steps: [""] };
   const dramas = ask(rules, q);
-  return exact ? { ...dramas, loose: [] } : dramas;
+  return exact ? { ...dramas, slips: [] } : dramas;
 }
 export interface Asks {
   readonly dramas: Asked;
@@ -147,3 +164,9 @@ export async function asks(asked: SearchQuery): Promise<Asks> {
     channels: named ? askChannel(rules, asked.q) : { steps: [], named: 0 },
   };
 }
+
+/** Every member of a query that changes its answer, except the place in it. */
+export const nameOf = ({ after: _, ...asked }: SearchQuery): string => JSON.stringify(asked);
+/** A page's mark begins with the sign of its search, so another search refuses it. */
+export const signOf = (asked: SearchQuery): string =>
+  createHash("sha256").update(nameOf(asked)).digest("base64url").slice(0, 8);

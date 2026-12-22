@@ -5,10 +5,9 @@ import { force, times } from "./feed-world.ts";
 import { openSearch } from "./search-app.ts";
 import { word } from "./search-titles.ts";
 import { release } from "./search-world.ts";
-import { startApi } from "../../apps/api/dist/test/harness.js";
 import { RULES } from "../../apps/api/dist/src/drama/edge.js";
 
-const app = await openSearch("search_answers", startApi);
+const app = await openSearch("search_answers");
 after(() => app.close());
 before(async () => {
   assert.equal((await app.ask("kuch bhi")).status, 200, "the search answers");
@@ -111,10 +110,11 @@ test("VD-413.09 200 releases are found and 200 takedowns leave within 10 s behin
   const words = times(200, (n) => word(500 + n).roman + word(900 + n).roman);
   /** @param {number} wanted */
   const all = (wanted) => async () => {
-    const counts = await Promise.all(
-      words.map(async (typed) => (await app.ids({ q: typed, exact: 1 })).length),
-    );
-    return counts.every((n) => n === wanted);
+    for (const twenty of times(10, (n) => words.slice(n * 20, n * 20 + 20))) {
+      const found = await Promise.all(twenty.map((typed) => app.ids({ q: typed, exact: 1 })));
+      if (found.some((ids) => ids.length !== wanted)) return false;
+    }
+    return true;
   };
   assert.equal(await all(0)(), true);
   const ids = await release(

@@ -4,9 +4,8 @@ import { after, before, test } from "node:test";
 import { creator, key, released } from "./drama-api.ts";
 import { times } from "./feed-world.ts";
 import { openSearch } from "./search-app.ts";
-import { startApi } from "../../apps/api/dist/test/harness.js";
 
-const app = await openSearch("search_names", startApi);
+const app = await openSearch("search_names");
 after(() => app.close());
 /** @type {Awaited<ReturnType<typeof creator>>} */
 let me;

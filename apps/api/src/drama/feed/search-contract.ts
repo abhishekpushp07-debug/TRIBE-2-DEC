@@ -26,7 +26,8 @@ const SearchPage = object({
   q: { ...str, description: "The text as it was searched: small letters, single spaces, no signs" },
   said: {
     ...orNull(str),
-    description: "Nothing was found as typed; these words were. Search again with exact=1 for none",
+    description:
+      "The first drama holds these words instead of the typed ones. exact=1 searches those alone",
   },
   episode: {
     ...orNull(
@@ -52,7 +53,23 @@ const SearchPage = object({
     description: "Up to 20. Fewer when some were taken away meanwhile, so go on until next is null",
   },
   next: orNull(str),
-  empty: orNull(object({})),
+  empty: {
+    ...orNull(
+      object({
+        maybe: { ...orNull(str), description: "A title within two letters: did you mean" },
+        without: {
+          ...orNull(object({ filter: str, dramas: int })),
+          description: "The filter to take off, and how many dramas that shows, counted to 10,000",
+        },
+        instead: {
+          ...object({ language: str, genre: orNull(str), dramas: list(Card) }),
+          description:
+            "Up to 9 dramas to start now, of a genre or language the text names, or else in its script",
+        },
+      }),
+    ),
+    description: "Only when nothing was found",
+  },
 });
 
 const queryOf = (): NonNullable<Operation["parameters"]> => {

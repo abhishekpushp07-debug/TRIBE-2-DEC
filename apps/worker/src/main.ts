@@ -9,6 +9,7 @@ import { a02Handlers } from "./a02";
 import { dramaHandlers } from "./drama-events";
 import { releaseDue } from "./release";
 import { buildFeed } from "./feed/build";
+import { startSearch } from "./feed/search-loop";
 import { startSocial } from "./social/loop";
 const cfg = loadConfig("worker");
 const clock = systemClock;
@@ -108,13 +109,14 @@ async function feedLoop() {
   }
 }
 const feedDone = feedLoop();
+const stopSearch = startSearch({ pool, worker: actor }, log);  // search rows, their numbers and words (VD-413 to VD-419)
 async function shutdown() {
   if (stopping) return; stopping = true; log("draining", { job: current?.id ?? null });
   if (current) {
     const t = setTimeout(() => current?.abort.abort(), Number(cfg.WORKER_GRACE_MS));
     await current.done; clearTimeout(t);
   }
-  await done; await outboxDone; await releaseDone; await feedDone; await beat("stopped").catch(() => {}); await pool.end(); log("stopped"); process.exit(0);
+  await done; await outboxDone; await releaseDone; await feedDone; await stopSearch(); await beat("stopped").catch(() => {}); await pool.end(); log("stopped"); process.exit(0);
 }
 process.on("SIGTERM", () => void shutdown()); process.on("SIGINT", () => void shutdown());
 const done = loop().catch((e) => { log("fatal", { error: e instanceof Error ? e.message : "error" }); process.exit(1); });

@@ -11,19 +11,21 @@ interface Step {
   put: string;
 }
 interface Rule {
-  rule: number;
   steps: Step[];
   words: Record<string, string>;
 }
 export interface KeyRule {
-  readonly number: number;
   /** What was typed, tidied, in its own script. */
   plain: (text: string) => string;
   /** The sounds of it in Roman letters. */
   sound: (text: string) => string;
   /** The key: words whose spelling does not say their sound are replaced. */
   mapped: (sound: string) => string;
+  key: (text: string) => string;
+  /** Whether a word, by its key, is one a title may have or lack. */
+  small: (key: string) => boolean;
 }
+const SMALL = "ka ki ke ko se me hai aur the a an of and का की के को से में है और".split(" ");
 
 type Change = (text: string) => string;
 function change({ how, find, put }: Step): Change {
@@ -42,7 +44,7 @@ function change({ how, find, put }: Step): Change {
 
 const PLAIN = 19; // the last step of the plain form
 const lower = (text: string) => Array.from(text, (letter) => letter.toLowerCase()).join("");
-function follow({ rule, steps, words }: Rule): KeyRule {
+function follow({ steps, words }: Rule): KeyRule {
   const changes = steps.map((step) => ({ ...step, make: change(step) }));
   const known = new Map(Object.entries(words));
   const run = (text: string, last: number) => {
@@ -53,21 +55,25 @@ function follow({ rule, steps, words }: Rule): KeyRule {
       if (step <= last && (beyond || !only)) now = make(now);
     return now.replaceAll(/ {2,}/gu, " ").replaceAll(/^ | $/gu, "");
   };
+  const sound = (text: string) => run(text, Infinity);
+  const mapped = (sounds: string) =>
+    sounds
+      .split(" ")
+      .map((word) => known.get(word) ?? word)
+      .join(" ");
+  const small = new Set(SMALL.map((word) => mapped(sound(word))));
   return {
-    number: rule,
     plain: (text) => run(text, PLAIN),
-    sound: (text) => run(text, Infinity),
-    mapped: (sound) =>
-      sound
-        .split(" ")
-        .map((word) => known.get(word) ?? word)
-        .join(" "),
+    sound,
+    mapped,
+    key: (text) => mapped(sound(text)),
+    small: (key) => small.has(key),
   };
 }
 
 /** The rule in use and the one before it, whose rows may not all be rewritten yet. */
 const RULES = `
-  select rule, (select json_agg(k order by k.step) from app.key_steps k where k.rule = r.rule) as steps,
+  select (select json_agg(k order by k.step) from app.key_steps k where k.rule = r.rule) as steps,
     (select coalesce(json_object_agg(w.word, w.put), '{}') from app.key_words w where w.rule = r.rule) as words
   from unnest(array[app.search_rule(), app.search_rule() - 1]) as r (rule)
   where exists (select from app.key_steps k where k.rule = r.rule) order by rule desc`;
@@ -77,7 +83,7 @@ export async function readRules(from: Pick<Pool | PoolClient, "query">): Promise
 }
 
 /** A new rule is known everywhere this long after its migration; the worker waits longer before it rewrites a row. */
-const KEEP_MS = 30_000;
+const KEEP_MS = 10_000;
 class Kept {
   private rules: Promise<KeyRule[]> | undefined;
   private readAt = 0;

@@ -7,9 +7,8 @@ import { creator } from "./drama-api.ts";
 import { channels, times } from "./feed-world.ts";
 import { openSearch } from "./search-app.ts";
 import { release } from "./search-world.ts";
-import { startApi } from "../../apps/api/dist/test/harness.js";
 
-const app = await openSearch("search_channels", startApi);
+const app = await openSearch("search_channels");
 after(() => app.close());
 before(async () => {
   assert.equal((await app.ask("kuch bhi")).status, 200, "the search answers");

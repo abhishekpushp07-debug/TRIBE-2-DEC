@@ -6,7 +6,6 @@ import { channels, times } from "./feed-world.ts";
 import { openSearch } from "./search-app.ts";
 import { inHindi, inRoman, titleOf } from "./search-titles.ts";
 import { release } from "./search-world.ts";
-import { startApi } from "../../apps/api/dist/test/harness.js";
 
 /** @param {string} name */
 const read = (name) =>
@@ -16,7 +15,7 @@ const [WORDS, UNSEEN] = [read("words-100"), read("words-unseen")];
 /** @type {Record<string, [string, string][]>} */
 const SCRIPTS = read("words-scripts");
 
-const app = await openSearch("search_find", startApi);
+const app = await openSearch("search_find");
 after(() => app.close());
 const MADE = 1500;
 const titles = times(MADE, (n) => titleOf(n, 4000));

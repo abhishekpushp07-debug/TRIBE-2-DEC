@@ -7438,7 +7438,7 @@
                         "string",
                         "null"
                       ],
-                      "description": "Nothing was found as typed; these words were. Search again with exact=1 for none"
+                      "description": "The first drama holds these words instead of the typed ones. exact=1 searches those alone"
                     },
                     "episode": {
                       "type": [
@@ -7790,9 +7790,200 @@
                         "object",
                         "null"
                       ],
-                      "required": [],
+                      "required": [
+                        "maybe",
+                        "without",
+                        "instead"
+                      ],
                       "additionalProperties": false,
-                      "properties": {}
+                      "properties": {
+                        "maybe": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "A title within two letters: did you mean"
+                        },
+                        "without": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "required": [
+                            "filter",
+                            "dramas"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "filter": {
+                              "type": "string"
+                            },
+                            "dramas": {
+                              "type": "integer"
+                            }
+                          },
+                          "description": "The filter to take off, and how many dramas that shows, counted to 10,000"
+                        },
+                        "instead": {
+                          "type": "object",
+                          "required": [
+                            "language",
+                            "genre",
+                            "dramas"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "language": {
+                              "type": "string"
+                            },
+                            "genre": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "dramas": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "id",
+                                  "title",
+                                  "title_other",
+                                  "language",
+                                  "genres",
+                                  "rating",
+                                  "episodes",
+                                  "length_ms",
+                                  "completed",
+                                  "published_at",
+                                  "channel",
+                                  "cover"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "title_other": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "name",
+                                      "language"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "language": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The title in a second language, or null"
+                                  },
+                                  "language": {
+                                    "type": "string"
+                                  },
+                                  "genres": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "rating": {
+                                    "type": "string"
+                                  },
+                                  "episodes": {
+                                    "type": "integer",
+                                    "description": "How many episodes are out"
+                                  },
+                                  "length_ms": {
+                                    "type": "integer",
+                                    "description": "The length of all of them together"
+                                  },
+                                  "completed": {
+                                    "type": "boolean"
+                                  },
+                                  "published_at": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "channel": {
+                                    "type": "object",
+                                    "required": [
+                                      "id",
+                                      "handle",
+                                      "name"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "handle": {
+                                        "type": "string"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  "cover": {
+                                    "type": "object",
+                                    "required": [
+                                      "manifest",
+                                      "play"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "manifest": {
+                                        "type": "object"
+                                      },
+                                      "play": {
+                                        "type": [
+                                          "object",
+                                          "null"
+                                        ],
+                                        "required": [
+                                          "base",
+                                          "file",
+                                          "query",
+                                          "expires_at"
+                                        ],
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "base": {
+                                            "type": "string"
+                                          },
+                                          "file": {
+                                            "type": "string"
+                                          },
+                                          "query": {
+                                            "type": "string"
+                                          },
+                                          "expires_at": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "description": "Up to 9 dramas to start now, of a genre or language the text names, or else in its script"
+                        }
+                      },
+                      "description": "Only when nothing was found"
                     }
                   }
                 }

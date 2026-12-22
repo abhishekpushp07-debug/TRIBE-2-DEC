@@ -1,9 +1,10 @@
 // 1,000,000 dramas of 100,000 channels for the search measurements (VD-413.07, VD-415.08, VD-417.08): the catalogue of the
 // feed's own benchmark under made-up titles, half of them in Devanagari, and the search rows the triggers would have written.
+//   node benchmarks/drama/search-fill.ts 1000000    prints the name of the database, which stays until it is dropped by hand
 // The rows are made here with the API's copy of the key rule and compared with 500 that the database writes itself.
 import assert from "node:assert/strict";
-import type { KeyRule } from "../../apps/api/dist/src/drama/feed/search-key.js";
-import type { Stage } from "../../db/test/drama.ts";
+import { type KeyRule, readRules } from "../../apps/api/dist/src/drama/feed/search-key.js";
+import { Stage } from "../../db/test/drama.ts";
 import { fillCatalogue } from "../../db/test/feed-scale.ts";
 import { times } from "../../db/test/feed-world.ts";
 import { inHindi, inRoman, mixed, titleOf } from "../../db/test/search-titles.ts";
@@ -82,7 +83,7 @@ async function fillWords(s: Stage, rule: KeyRule): Promise<void> {
   const rows = spelled.map((spelling) => ({ word: rule.sound(spelling), spelling }));
   for (let from = 0; from < rows.length; from += BATCH)
     await s.seed(
-      `insert into app.search_words (word, spelling, near) select word, spelling, app.one_less(word)
+      `insert into app.search_words (word, spelling, near) select word, spelling, app.fewer(word)
        from json_to_recordset($1) as x (word text, spelling text) on conflict do nothing`,
       [JSON.stringify(rows.slice(from, from + BATCH))],
     );
@@ -124,4 +125,13 @@ export async function fillSearch(s: Stage, rule: KeyRule, dramas: number): Promi
   ];
   for (const step of finish) await s.seed(step);
   await compare(s);
+}
+
+if (import.meta.main) {
+  const s = await Stage.open("search_bench");
+  const [rule] = await readRules(s.api);
+  assert.ok(rule);
+  await fillSearch(s, rule, Number(process.argv[2]));
+  console.log(s.name);
+  await Promise.all([s.api.end(), s.worker.end(), s.admin.end()]);
 }
