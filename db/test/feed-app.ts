@@ -20,6 +20,7 @@ export interface Feed {
   version: number;
   total: number;
   next: number | null;
+  trial?: { places: number[]; of: number } | null;
   dramas: Card[];
   code: string;
 }

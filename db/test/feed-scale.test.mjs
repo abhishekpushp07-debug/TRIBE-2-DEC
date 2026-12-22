@@ -5,9 +5,9 @@ import { loadavg } from "node:os";
 import { after, before, test } from "node:test";
 import { Stage, only } from "./drama.ts";
 import { fillCatalogue, p95, scans } from "./feed-scale.ts";
-import { MINUTE, times } from "./feed-world.ts";
 import { PAGE } from "../../apps/api/dist/src/drama/feed/feed.js";
-import { CALM, buildFeed } from "../../apps/worker/dist/src/feed/build.js";
+import { buildFeed } from "../../apps/worker/dist/src/feed/build.js";
+import { FRESH, SCORED } from "../../apps/worker/dist/src/feed/sources.js";
 
 const DRAMAS = Number(process.env.SCALE_DRAMAS ?? 2000);
 /** @type {Stage} */
@@ -20,7 +20,7 @@ after(() => s.close());
 
 /** @param {number} minute */
 const build = (minute) =>
-  buildFeed({ pool: s.worker, worker: "w-1" }, new Date(Date.now() + minute * MINUTE));
+  buildFeed({ pool: s.worker, worker: "w-1" }, new Date(Date.now() + minute * 60_000));
 /** Times one cold page of a list, as the API reads it. @param {number} i */
 async function read(i) {
   const start = performance.now();
@@ -36,20 +36,23 @@ test("VD-401.12 every list is built without reading a table of episodes or files
   t.diagnostic(
     `${written} lists of ${DRAMAS} dramas in ${Math.round(took)} ms, load ${loadavg().join(" ")}`,
   );
-  assert.equal(written, 14 * 17);
+  assert.equal(written, 14 * 33);
   assert.ok(took < 60_000);
-  /** @type {{ "QUERY PLAN": [{ Plan: import("./feed-scale.ts").Node }] }[]} */
-  const found = (await s.admin.query(`explain (format json) ${CALM.replace("$1", "'hi'")}`)).rows;
-  const whole = scans(only(found)["QUERY PLAN"][0].Plan);
-  assert.deepEqual(
-    whole.filter((table) => table !== "channels"),
-    [],
-  );
+  for (const sql of [FRESH, SCORED]) {
+    const cursor = `declare c cursor for ${sql.replaceAll("$1", "'hi'")}`;
+    /** @type {{ "QUERY PLAN": [{ Plan: import("./feed-scale.ts").Node }] }[]} */
+    const found = (await s.admin.query(`explain (format json) ${cursor}`)).rows;
+    const whole = scans(only(found)["QUERY PLAN"][0].Plan);
+    assert.deepEqual(
+      whole.filter((table) => table !== "channels"),
+      [],
+    );
+  }
 });
 
 test("VD-401.12 readers while the lists are built, measured", async (t) => {
   const quiet = [];
-  for (const i of times(300, (n) => n)) quiet.push(await read(i));
+  for (let i = 0; i < 300; i += 1) quiet.push(await read(i));
   const state = { building: true };
   const work = (async () => {
     for (let minute = 1; minute <= 5; minute += 1) await build(minute);

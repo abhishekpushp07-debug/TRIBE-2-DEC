@@ -16,7 +16,7 @@ grant select on app.eligible_dramas to app_user, app_worker;
 
 -- One row is one version of one list, and never changes: a viewer who scrolls keeps his version. The genre '' is every genre.
 create table app.feed_lists (
-  kind     text not null check (kind in ('feed', 'fresh', 'ua16')),
+  kind     text not null check (kind in ('feed', 'trending', 'fresh', 'trial', 'ua16')),
   language text not null check (language in ('hi', 'en', 'bn', 'te', 'mr', 'ta', 'ur', 'gu', 'kn', 'or', 'ml', 'pa', 'as', 'bho')),
   genre    text not null default '' check (genre in ('', 'romance', 'family', 'revenge', 'thriller', 'crime', 'mystery', 'comedy',
              'horror', 'fantasy', 'action', 'youth', 'history', 'devotional', 'social')),
@@ -24,11 +24,11 @@ create table app.feed_lists (
   dramas   uuid[] not null check (cardinality(dramas) <= 1000),
   built_at timestamptz not null,
   primary key (kind, language, genre, version),
-  check (genre = '' or kind = 'feed')
+  check (genre = '' or kind in ('feed', 'trending'))
 );
 alter table app.feed_lists enable row level security; alter table app.feed_lists force row level security;
 -- The kinds everyone may read, by name: a kind added later stays closed until it is written here. Nobody owns a list.
-create policy feed_lists_public on app.feed_lists for select to app_user using (kind in ('feed', 'fresh', 'ua16'));
+create policy feed_lists_public on app.feed_lists for select to app_user using (kind in ('feed', 'trending', 'fresh', 'trial', 'ua16'));
 create policy feed_lists_worker on app.feed_lists for all to app_worker
   using ((select app.worker_id()) is not null) with check ((select app.worker_id()) is not null);
 grant select on app.feed_lists to app_user;

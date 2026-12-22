@@ -29,7 +29,7 @@ export async function fillCatalogue(s: Stage, dramas: number): Promise<void> {
      select id, owner_id, k, 'published', published_at, uuidv7() from app.dramas, generate_series(1, 5) k`,
     `insert into app.media_assets (id, owner_id, drama_id, episode_id, kind, bytes, checksums, object_key, state, sha256,
        duration_ms, package, digest, manifest)
-     select f.id, f.owner_id, f.drama_id, f.episode_id, f.kind, 1, '{x}', f.id::text, 'ready', repeat('a', 64), 90000,
+     select f.id, f.owner_id, f.drama_id, f.episode_id, f.kind, 1, '{x}', f.id::text, 'ready', encode(sha256(f.id::text::bytea), 'hex'), 90000,
        replace(gen_random_uuid()::text, '-', ''), repeat('b', 64), '{"card":"card.jpg"}'
      from (select media_id as id, owner_id, drama_id, id as episode_id, 'episode' as kind from app.episodes where number = 1
        union all select cover_id, owner_id, id, null, 'cover' from app.dramas) f`,

@@ -6875,7 +6875,7 @@
     "/api/v1/public/feed": {
       "get": {
         "operationId": "getFeedPage",
-        "summary": "One page of a shared list of dramas: the feed or a genre of it, the newest, or those rated UA16",
+        "summary": "One page of a shared list of dramas: the feed or trending or a genre of it, the newest, the trial pool, or those rated UA16",
         "parameters": [
           {
             "name": "language",
@@ -6910,7 +6910,9 @@
               "type": "string",
               "enum": [
                 "feed",
+                "trending",
                 "fresh",
+                "trial",
                 "ua16"
               ]
             }
@@ -6960,7 +6962,7 @@
         ],
         "responses": {
           "200": {
-            "description": "One page of a shared list of dramas: the feed or a genre of it, the newest, or those rated UA16",
+            "description": "One page of a shared list of dramas: the feed or trending or a genre of it, the newest, the trial pool, or those rated UA16",
             "content": {
               "application/json": {
                 "schema": {
@@ -6969,6 +6971,7 @@
                     "version",
                     "total",
                     "next",
+                    "trial",
                     "dramas"
                   ],
                   "additionalProperties": false,
@@ -6987,6 +6990,29 @@
                         "null"
                       ],
                       "description": "The next page, or null at the end of the list"
+                    },
+                    "trial": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "places",
+                        "of"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "places": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer"
+                          }
+                        },
+                        "of": {
+                          "type": "integer"
+                        }
+                      },
+                      "description": "Only for the list \"feed\": of every \"of\" places on the screen these, counted from 1, take the next drama of the\nlist \"trial\" that this viewer has not seen, lowest draw first. The draw of a drama is the first 4 bytes of\nmd5(viewer id + drama id), both as lower-case text, read as a number. An empty pool leaves no gap."
                     },
                     "dramas": {
                       "type": "array",

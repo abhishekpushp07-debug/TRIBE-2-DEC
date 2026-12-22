@@ -12,14 +12,19 @@ const SHARE = 2;
 export class Spread {
   private readonly placed: Candidate[] = [];
   private readonly waiting: Candidate[] = [];
+  private readonly places: number;
+
+  constructor(places: number) {
+    this.places = places;
+  }
 
   full(): boolean {
-    return this.placed.length >= PLACES;
+    return this.placed.length >= this.places;
   }
 
   /** Takes the next best drama. When a whole list's worth of others already waits, one more that must wait is let go. */
   offer(row: Candidate): void {
-    if (this.full() || (this.waiting.length >= PLACES && !this.fits(row))) return;
+    if (this.full() || (this.waiting.length >= this.places && !this.fits(row))) return;
     this.waiting.push(row);
     for (let next = this.fitting(); next >= 0 && !this.full(); next = this.fitting())
       this.placed.push(...this.waiting.splice(next, 1));
@@ -27,7 +32,7 @@ export class Spread {
 
   /** The finished list. When only channels that have had their share are left, they stand at the end: nothing is lost. */
   ids(): string[] {
-    return [...this.placed, ...this.waiting].slice(0, PLACES).map((row) => row.id);
+    return [...this.placed, ...this.waiting].slice(0, this.places).map((row) => row.id);
   }
 
   private fits(row: Candidate): boolean {

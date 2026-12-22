@@ -31,3 +31,8 @@ export async function inWorker<T>(
     client.release(broken);
   }
 }
+
+const INDIA_MS = 330 * 60_000; // one offset, no summer time
+/** The clock of India as if it were UTC: its date is the India day. */
+export const inIndia = (now: Date): Date => new Date(now.getTime() + INDIA_MS);
+export const indiaDay = (now: Date): string => inIndia(now).toISOString().slice(0, 10);

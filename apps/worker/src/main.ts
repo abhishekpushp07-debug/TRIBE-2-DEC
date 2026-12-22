@@ -8,6 +8,7 @@ import { type Handler, type Job, Outbox } from "./outbox";
 import { a02Handlers } from "./a02";
 import { releaseDue } from "./release";
 import { buildFeed } from "./feed/build";
+import { refreshInputs } from "./feed/inputs";
 const cfg = loadConfig("worker");
 const clock = systemClock;
 const me = cfg.WORKER_ID || `${hostname()}-${process.pid}`;
@@ -93,12 +94,15 @@ async function releaseLoop() {
   }
 }
 const releaseDone = releaseLoop();
-// ---- VD-401: the shared feed lists, looked at once a minute ----
+// ---- VD-401, VD-420: the shared feed lists once a minute, what they rank by every five ----
 async function feedLoop() {
-  for (let due = 0; !stopping; await new Promise((r) => setTimeout(r, Number(cfg.WORKER_POLL_MS)))) {
+  const desk = { pool, worker: actor };
+  const failed = (msg: string) => (e: unknown) => { log(msg, { code: (e as { code?: string }).code ?? "error" }); return 0; };
+  for (let due = 0, turn = 0; !stopping; await new Promise((r) => setTimeout(r, Number(cfg.WORKER_POLL_MS)))) {
     if (clock.now().getTime() < due) continue;
     due = clock.now().getTime() + 60_000;
-    const made = await buildFeed({ pool, worker: actor }, clock.now()).catch((e) => { log("feed_error", { code: (e as { code?: string }).code ?? "error" }); return 0; });
+    if (turn++ % 5 === 0) await refreshInputs(desk, clock.now()).catch(failed("feed_inputs_error"));
+    const made = await buildFeed(desk, clock.now()).catch(failed("feed_error"));
     if (made) log("feed_built", { versions: made });
   }
 }

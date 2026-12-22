@@ -59,6 +59,12 @@ function shown({ cover, episode, ...card }: Card): object {
   };
 }
 
+/**
+ * VD-404.03: of every 20 places of the feed these 3 belong to dramas that still need their first shows. The phone fills them
+ * from the list "trial" of the language, in its viewer's own order, so this page stays one answer for everyone.
+ */
+const TRIAL = { places: [4, 9, 16], of: 20 };
+
 /** A list nobody has built yet is an empty one: version 0, and its end. */
 const NONE: List = { version: 0, total: 0, dramas: [] };
 
@@ -71,6 +77,7 @@ async function feedPage({ list, language, genre, version, page }: FeedQuery): Pr
     version: found.version,
     total: found.total,
     next: last < found.total ? page + 1 : null,
+    trial: list === "feed" ? TRIAL : null,
     dramas: found.dramas.map(shown),
   };
 }

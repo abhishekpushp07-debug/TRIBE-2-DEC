@@ -1,52 +1,51 @@
-// VD-401, VD-423 (plan 07): the shared lists of every language. The builder reads the eligible dramas in rank order and
+// VD-401, VD-403, VD-404, VD-423 (plan 07): the shared lists of every language. The builder reads each source in its order and
 // stops when its lists are full, so its work follows the length of the lists and not the size of the catalogue. A list gets
 // a new version only when its order changed, at most once in 10 minutes. What was taken away in between is left out by the
 // read itself (feed.ts in the API), so a list never has to be hurried.
 import { GENRES, LANGUAGES } from "@tribe/validators";
 import type { PoolClient } from "pg";
-import { type Candidate, Spread } from "./spread";
-import { type Desk, inWorker } from "./tx";
+import { POOLS, type Row, type Source, fresh, grown, scored, trending } from "./sources";
+import { PLACES, Spread } from "./spread";
+import { type Desk, inWorker, indiaDay } from "./tx";
 
 const BATCH = 1_000;
+const TRENDING = 100;
 /** One builder at a time; a second worker finds the lock taken and goes home. */
 const LOCK = "select pg_try_advisory_xact_lock(hashtext('app.feed_lists')) as mine";
 
-interface Row extends Candidate {
-  readonly genres: readonly string[];
-}
 interface List {
   readonly kind: string;
   readonly genre: string;
   readonly order: Spread;
 }
-/** A query that opens the cursor `ranked` on the dramas of one language. */
-interface Source {
-  readonly sql: string;
-  readonly language: string;
-}
-const list = (kind: string, genre = ""): List => ({ kind, genre, order: new Spread() });
-
+const list = (kind: string, genre = "", places = PLACES): List => ({
+  kind,
+  genre,
+  order: new Spread(places),
+});
+/** One list of every genre, and one of each. */
+const lists = (kind: string, places?: number): List[] =>
+  ["", ...GENRES].map((genre) => list(kind, genre, places));
 const wants = ({ genre }: List, row: Row) => genre === "" || row.genres.includes(genre);
+const full = (all: readonly List[]) => all.every(({ order }) => order.full());
 
-const NEWEST = "order by published_at desc, id desc";
-const ranked = (which: string) => `declare ranked no scroll cursor for
-  select id, channel_id, genres from app.eligible_dramas where language = $1 and ${which} ${NEWEST}`;
-export const CALM = ranked("rating <> 'UA16'");
-const GROWN = ranked("rating = 'UA16'");
-
-/** Offers the dramas of one language to the lists they belong to, until every list is full or none is left. */
-async function fill(client: PoolClient, lists: readonly List[], from: Source): Promise<void> {
-  await client.query(from.sql, [from.language]);
-  for (;;) {
+/** Offers what one source has to the lists it belongs to, until every list is full or nothing is left. */
+async function read(client: PoolClient, { sql, values }: Source, all: readonly List[]) {
+  await client.query(`declare ranked no scroll cursor for ${sql}`, [...values]);
+  for (let more = !full(all); more;) {
     const { rows } = await client.query<Row>(`fetch ${BATCH} from ranked`);
     for (const row of rows)
-      for (const { order } of lists.filter((one) => wants(one, row))) order.offer(row);
-    if (rows.length < BATCH || lists.every(({ order }) => order.full())) break;
+      for (const { order } of all.filter((one) => wants(one, row))) order.offer(row);
+    more = rows.length === BATCH && !full(all);
   }
   await client.query("close ranked");
 }
+async function fill(client: PoolClient, sources: readonly Source[], all: List[]): Promise<List[]> {
+  for (const source of sources) await read(client, source, all);
+  return all;
+}
 
-/** $1 language, $2 now, $3 the lists. A language that never had a drama gets no rows. */
+/** $1 language, $2 now, $3 the lists. */
 const SAVE = `insert into app.feed_lists (kind, language, genre, version, dramas, built_at)
   select new.kind, $1, new.genre, coalesce(old.version, 0) + 1, new.dramas, $2
   from json_to_recordset($3) as new (kind text, genre text, dramas uuid[])
@@ -56,23 +55,26 @@ const SAVE = `insert into app.feed_lists (kind, language, genre, version, dramas
 /** The newest version stays however old it is. */
 const DROP = `delete from app.feed_lists l where l.built_at <= $1::timestamptz - interval '2 hours'
   and exists (select from app.feed_lists n where (n.kind, n.language, n.genre) = (l.kind, l.language, l.genre) and n.version > l.version)`;
-const KNOWN = "select exists (select from app.feed_lists where language = $1) as known";
+/** The languages that have a public drama or once had one; the others cost nothing. */
+const LIVE = `select l.language from unnest($1::text[]) l (language)
+  where exists (select from app.dramas d where d.language = l.language and d.state = 'published' and not d.held)
+    or exists (select from app.feed_lists f where f.language = l.language)`;
 
-async function buildLanguage(client: PoolClient, language: string, now: Date): Promise<number> {
-  const calm = [list("fresh"), list("feed"), ...GENRES.map((genre) => list("feed", genre))];
-  const grown = [list("ua16")];
-  await fill(client, calm, { sql: CALM, language });
-  await fill(client, grown, { sql: GROWN, language });
-  const made = [...calm, ...grown].map(({ kind, genre, order }) => ({
-    kind,
-    genre,
-    dramas: order.ids(),
-  }));
-  if (made.every(({ dramas }) => dramas.length === 0)) {
-    const { rows } = await client.query<{ known: boolean }>(KNOWN, [language]);
-    if (rows[0]?.known !== true) return 0;
-  }
-  const saved = await client.query(SAVE, [language, now, JSON.stringify(made)]);
+interface Moment {
+  readonly now: Date;
+  readonly today: string;
+  /** The trial pool of each language. */
+  readonly pools: ReadonlyMap<string, readonly string[]>;
+}
+async function buildLanguage(client: PoolClient, language: string, at: Moment): Promise<number> {
+  const filled = [
+    ...(await fill(client, fresh(language), [list("fresh")])),
+    ...(await fill(client, grown(language), [list("ua16")])),
+    ...(await fill(client, scored(language), lists("feed"))),
+    ...(await fill(client, trending(language, at.today), lists("trending", TRENDING))),
+  ].map(({ kind, genre, order }) => ({ kind, genre, dramas: order.ids() }));
+  const made = [...filled, { kind: "trial", genre: "", dramas: at.pools.get(language) ?? [] }];
+  const saved = await client.query(SAVE, [language, at.now, JSON.stringify(made)]);
   return saved.rowCount ?? 0;
 }
 
@@ -81,8 +83,12 @@ export function buildFeed(desk: Desk, now: Date): Promise<number> {
   return inWorker(desk, async (client) => {
     const { rows } = await client.query<{ mine: boolean }>(LOCK);
     if (rows[0]?.mine !== true) return 0;
+    const found = await client.query<{ language: string; dramas: string[] }>(POOLS, [now, PLACES]);
+    const pools = new Map(found.rows.map(({ language, dramas }) => [language, dramas]));
+    const at = { now, today: indiaDay(now), pools };
+    const live = await client.query<{ language: string }>(LIVE, [LANGUAGES]);
     let written = 0;
-    for (const language of LANGUAGES) written += await buildLanguage(client, language, now);
+    for (const { language } of live.rows) written += await buildLanguage(client, language, at);
     await client.query(DROP, [now]);
     return written;
   });
