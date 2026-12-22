@@ -2342,6 +2342,20 @@ class Api(private val calls: Calls) {
         json(EnterOrderAnswerForm),
     )
 
+    /** Staff: a paper of the order: where to send it, or entered once the store has it */
+    suspend fun addPaper(
+        id: String,
+        body: AddPaperBody,
+    ): Answer<AddPaperAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/staff/orders/${part(id)}/papers",
+            Signed.ALWAYS,
+            body = AddPaperBodyForm.write(body),
+        ),
+        json(AddPaperAnswerForm),
+    )
+
     /** Staff: put the AI label on, or take a wrong one off; the creator is told */
     suspend fun labelDrama(
         id: String,

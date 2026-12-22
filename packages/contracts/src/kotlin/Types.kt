@@ -7021,7 +7021,7 @@ internal object EnterOrderBodyForm : Form<EnterOrderBody> {
 
 data class EnterOrderAnswer(
     val caseId: String,
-    val missing: List<String>,
+    val missing: List<EnterOrderMissing>,
 )
 
 internal object EnterOrderAnswerForm : Form<EnterOrderAnswer> {
@@ -7029,13 +7029,97 @@ internal object EnterOrderAnswerForm : Form<EnterOrderAnswer> {
         val from = json.fields()
         return EnterOrderAnswer(
             caseId = from.must("caseId", TextForm),
-            missing = from.must("missing", ListForm(TextForm)),
+            missing = from.must("missing", ListForm(EnterOrderMissingForm)),
         )
     }
 
     override fun write(value: EnterOrderAnswer): Json = fieldsOf(
         "caseId" to TextForm.write(value.caseId),
-        "missing" to ListForm(TextForm).write(value.missing),
+        "missing" to ListForm(EnterOrderMissingForm).write(value.missing),
+    )
+}
+
+enum class EnterOrderMissing(override val text: String) : Word {
+    NUMBER("number"),
+    OFFICER("officer"),
+    LAW("law"),
+    LINKS("links"),
+    PAPERS("papers"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object EnterOrderMissingForm : Form<EnterOrderMissing> by WordForm(EnterOrderMissing.entries, EnterOrderMissing.UNKNOWN)
+
+data class AddPaperBody(
+    val sha256: String,
+    val bytes: Long,
+    val type: AddPaperBodyType,
+)
+
+internal object AddPaperBodyForm : Form<AddPaperBody> {
+    override fun read(json: Json): AddPaperBody {
+        val from = json.fields()
+        return AddPaperBody(
+            sha256 = from.must("sha256", TextForm),
+            bytes = from.must("bytes", WholeForm),
+            type = from.must("type", AddPaperBodyTypeForm),
+        )
+    }
+
+    override fun write(value: AddPaperBody): Json = fieldsOf(
+        "sha256" to TextForm.write(value.sha256),
+        "bytes" to WholeForm.write(value.bytes),
+        "type" to AddPaperBodyTypeForm.write(value.type),
+    )
+}
+
+enum class AddPaperBodyType(override val text: String) : Word {
+    APPLICATION_PDF("application/pdf"),
+    IMAGE_JPEG("image/jpeg"),
+    IMAGE_PNG("image/png"),
+}
+
+internal object AddPaperBodyTypeForm : Form<AddPaperBodyType> by WordForm(AddPaperBodyType.entries)
+
+data class AddPaperAnswer(
+    val missing: List<EnterOrderMissing>,
+    val upload: AddPaperUpload?,
+)
+
+internal object AddPaperAnswerForm : Form<AddPaperAnswer> {
+    override fun read(json: Json): AddPaperAnswer {
+        val from = json.fields()
+        return AddPaperAnswer(
+            missing = from.must("missing", ListForm(EnterOrderMissingForm)),
+            upload = from.must("upload", MaybeForm(AddPaperUploadForm)),
+        )
+    }
+
+    override fun write(value: AddPaperAnswer): Json = fieldsOf(
+        "missing" to ListForm(EnterOrderMissingForm).write(value.missing),
+        "upload" to MaybeForm(AddPaperUploadForm).write(value.upload),
+    )
+}
+
+data class AddPaperUpload(
+    val url: String,
+    val headers: Map<String, String>,
+)
+
+internal object AddPaperUploadForm : Form<AddPaperUpload> {
+    override fun read(json: Json): AddPaperUpload {
+        val from = json.fields()
+        return AddPaperUpload(
+            url = from.must("url", TextForm),
+            headers = from.must("headers", MapForm(TextForm)),
+        )
+    }
+
+    override fun write(value: AddPaperUpload): Json = fieldsOf(
+        "url" to TextForm.write(value.url),
+        "headers" to MapForm(TextForm).write(value.headers),
     )
 }
 
@@ -8942,6 +9026,7 @@ typealias GetAppealAnswer = TakeNextAppealAnswer
 typealias TakeAppealAnswer = TakeNextAppealAnswer
 typealias DecideAppealBodyRatedDescriptor = CreateDramaBodyDescriptor
 typealias EnterOrderBodyKind = SetLegalHoldBodyKind
+typealias AddPaperMissing = EnterOrderMissing
 typealias LabelDramaBodyPlace = DecideCaseBodyPlace
 typealias LabelDramaAnswer = EndStaffSessionsAnswer
 typealias RateDramaBodyRating = CreateDramaBodyRating

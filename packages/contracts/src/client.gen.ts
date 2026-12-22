@@ -1772,7 +1772,22 @@ export interface EnterOrderBody {
 }
 export interface EnterOrderAnswer {
   caseId: string;
-  missing: string[];
+  missing: EnterOrderMissing[];
+}
+export type EnterOrderMissing = "number" | "officer" | "law" | "links" | "papers" | (string & {});
+export interface AddPaperBody {
+  sha256: string;
+  bytes: number;
+  type: AddPaperBodyType;
+}
+export type AddPaperBodyType = "application/pdf" | "image/jpeg" | "image/png";
+export interface AddPaperAnswer {
+  missing: EnterOrderMissing[];
+  upload: AddPaperUpload | null;
+}
+export interface AddPaperUpload {
+  url: string;
+  headers: Record<string, string>;
 }
 export interface LabelDramaBody {
   ai: boolean;
@@ -2394,6 +2409,7 @@ export type GetAppealAnswer = TakeNextAppealAnswer;
 export type TakeAppealAnswer = TakeNextAppealAnswer;
 export type DecideAppealBodyRatedDescriptor = CreateDramaBodyDescriptor;
 export type EnterOrderBodyKind = SetLegalHoldBodyKind;
+export type AddPaperMissing = EnterOrderMissing;
 export type LabelDramaBodyPlace = DecideCaseBodyPlace;
 export type LabelDramaAnswer = EndStaffSessionsAnswer;
 export type RateDramaBodyRating = CreateDramaBodyRating;
@@ -2959,6 +2975,9 @@ export function createClient(base: string, options: Options = {}) {
     /** Staff: an order of a court or officer; 3 hours from its arrival, missing parts named */
     enterOrder: (input: { body: EnterOrderBody }, init?: Init) =>
       call<EnterOrderAnswer>(client, { method: "POST", path: `/api/v1/staff/orders`, session: true, body: input.body }, init),
+    /** Staff: a paper of the order: where to send it, or entered once the store has it */
+    addPaper: (input: { id: string; body: AddPaperBody }, init?: Init) =>
+      call<AddPaperAnswer>(client, { method: "POST", path: `/api/v1/staff/orders/${part(input.id)}/papers`, session: true, body: input.body }, init),
     /** Staff: put the AI label on, or take a wrong one off; the creator is told */
     labelDrama: (input: { id: string; body: LabelDramaBody }, init?: Init) =>
       call<EndStaffSessionsAnswer>(client, { method: "POST", path: `/api/v1/staff/dramas/${part(input.id)}/label`, session: true, body: input.body }, init),
