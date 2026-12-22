@@ -1,17 +1,17 @@
 import { types } from "node:util";
-import { Pool } from "pg";
+import { Pool, type PoolConfig } from "pg";
 import { systemClock } from "@tribe/policy";
 import { databaseOptions } from "./postgres/api";
 
-let pool: Pool | null = null;
-export function db(url = "", ca = ""): Pool {
-  if (!pool) {
-    pool = new Pool({ ...databaseOptions(url, ca, "app_user"), application_name: "tribe-api", max: 10, connectionTimeoutMillis: 1000, idleTimeoutMillis: 30_000, query_timeout: 1000 });
-    // An idle client whose server connection drops emits "error"; unhandled, that would crash the API.
-    pool.on("error", (e: Error & { code?: string }) => process.stdout.write(JSON.stringify({ t: systemClock.now().toISOString(), msg: "db_idle_error", code: e.code ?? "error" }) + "\n"));
-  }
-  return pool;
+export function openPool(url: string, ca: string, limits: PoolConfig = {}): Pool {
+  const opened = new Pool({ ...limits, ...databaseOptions(url, ca, "app_user"), application_name: "tribe-api" });
+  // An idle client whose server connection drops emits "error"; unhandled, that would crash the API.
+  opened.on("error", (e: Error & { code?: string }) => process.stdout.write(JSON.stringify({ t: systemClock.now().toISOString(), msg: "db_idle_error", code: e.code ?? "error" }) + "\n"));
+  return opened;
 }
+let pool: Pool | null = null;
+/** The pool every request shares. main.ts opens it once with the configured limits. */
+export const db = (url = "", ca = "", limits: PoolConfig = {}): Pool => (pool ??= openPool(url, ca, limits));
 export async function closeDb(): Promise<void> { if (pool) { await pool.end().catch(() => {}); pool = null; } }
 
 // ---- P003 E/F/R: request context, transactions and guards (V3 p006 "make a connection safe to reuse") ----
@@ -62,9 +62,12 @@ async function run<T>(p: Pool, bind: ActorContext | null, fn: (c: PoolClient) =>
   const c = await p.connect();
   let discard = false;
   try {
-    await c.query("begin");
-    // Transaction-local (third argument true): the values vanish at COMMIT or ROLLBACK, never stay on the pooled connection.
-    if (bind) await c.query("select set_config('try.actor_id', $1, true), set_config('try.session_epoch', $2, true)", [bind.actorId, String(bind.sessionEpoch)]);
+    // Begin and identity travel together: one round trip. resolveContext allowed only a lowercase uuid and a whole number,
+    // so the text is safe to write in place. Transaction-local (third argument true): the values vanish at COMMIT or
+    // ROLLBACK and never stay on the pooled connection.
+    await c.query(bind
+      ? `begin; select set_config('try.actor_id', '${bind.actorId}', true), set_config('try.session_epoch', '${bind.sessionEpoch}', true)`
+      : "begin");
     // After a caught statement error PostgreSQL answers COMMIT with a ROLLBACK tag.
     let committed = false;
     const out = await inScope(async () => {

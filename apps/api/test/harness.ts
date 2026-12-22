@@ -1,8 +1,9 @@
 // Black-box harness: spawn the built API as a real process on a free port and capture every log line.
 import { spawn, type ChildProcess } from "node:child_process";
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { createServer } from "node:net";
 import { join } from "node:path";
+import type { Pool } from "pg";
 export const MAIN = join(__dirname, "..", "src", "main.js");
 export async function freePort(): Promise<number> {
   return new Promise((ok) => { const s = createServer(); s.listen(0, "127.0.0.1", () => { const a = s.address(); s.close(() => ok(typeof a === "object" && a ? a.port : 0)); }); });
@@ -30,6 +31,14 @@ export async function startApi(env: Record<string, string | undefined> = {}, wai
     }
   }
   return { url, logs, proc, exited, stop: async () => { if (proc.exitCode === null) { proc.kill("SIGTERM"); await exited; } } };
+}
+
+/** A signed-in phone, made in the database as sign-in makes one. The same name twice is two phones of one account. */
+export async function member(user: Pool, name = randomUUID()): Promise<{ token: string; accountId: string; sessionId: string }> {
+  const token = randomBytes(32).toString("base64url");
+  const row = (await user.query("select account_id, session_id from app.sign_in('https://issuer.test',$1,null,$2,false,3600)",
+    [name, createHash("sha256").update(token).digest()])).rows[0];
+  return { token, accountId: row.account_id, sessionId: row.session_id };
 }
 
 // TEST-DOUBLE(provider=payments-webhook, paid=yes): the provider is paid; its signature scheme is reproduced here.
