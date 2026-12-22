@@ -27646,6 +27646,440 @@
           }
         }
       }
+    },
+    "/api/v1/me/studio/dramas/{id}/earnings": {
+      "get": {
+        "operationId": "getEarningsPreview",
+        "summary": "What a drama might earn: people who wanted its locked episodes, times a price, times a share. For the owner alone; nothing is stored",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "price",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Rupees from 1 to 2,000, to try out in place of the plan's"
+          },
+          {
+            "name": "share",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number"
+            },
+            "description": "How many of 100 would pay, with one decimal at most"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What a drama might earn: people who wanted its locked episodes, times a price, times a share. For the owner alone; nothing is stored",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "label",
+                    "state",
+                    "counted_to",
+                    "people",
+                    "price",
+                    "share",
+                    "before_fees_and_tax"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "enum": [
+                        "preview_not_money_owed"
+                      ],
+                      "description": "These words stand beside every number of this answer, in the same size"
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "too_early",
+                        "price_missing",
+                        "range",
+                        "number"
+                      ]
+                    },
+                    "counted_to": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "people": {
+                      "type": "object",
+                      "required": [
+                        "from",
+                        "to"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "from": {
+                          "type": "integer"
+                        },
+                        "to": {
+                          "type": "integer"
+                        }
+                      },
+                      "description": "Under 100 people a band, and their exact count nowhere"
+                    },
+                    "price": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "rupees",
+                        "since"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "rupees": {
+                          "type": "integer"
+                        },
+                        "since": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date"
+                        }
+                      }
+                    },
+                    "share": {
+                      "type": "object",
+                      "required": [
+                        "percent",
+                        "source",
+                        "since"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "percent": {
+                          "type": "number"
+                        },
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "own_assumption",
+                            "asked"
+                          ]
+                        },
+                        "since": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date"
+                        }
+                      }
+                    },
+                    "before_fees_and_tax": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "from",
+                        "to"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "from": {
+                          "type": "integer"
+                        },
+                        "to": {
+                          "type": "integer"
+                        }
+                      },
+                      "description": "Whole rupees, never rounded up"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/studio/channels/{id}/sales": {
+      "get": {
+        "operationId": "getSales",
+        "summary": "The real sales of a channel by the supplier's report, for its owner alone",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The real sales of a channel by the supplier's report, for its owner alone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "state",
+                    "statement"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "not_open",
+                        "open"
+                      ]
+                    },
+                    "statement": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "sales",
+                        "refunds",
+                        "fees_paise",
+                        "tax_paise",
+                        "total_paise",
+                        "payouts",
+                        "unmatched"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "sales": {
+                          "type": "object",
+                          "required": [
+                            "lines",
+                            "paise"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "lines": {
+                              "type": "integer"
+                            },
+                            "paise": {
+                              "type": "integer"
+                            }
+                          }
+                        },
+                        "refunds": {
+                          "type": "object",
+                          "required": [
+                            "lines",
+                            "paise"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "lines": {
+                              "type": "integer"
+                            },
+                            "paise": {
+                              "type": "integer"
+                            }
+                          }
+                        },
+                        "fees_paise": {
+                          "type": "integer"
+                        },
+                        "tax_paise": {
+                          "type": "integer"
+                        },
+                        "total_paise": {
+                          "type": "integer"
+                        },
+                        "payouts": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "on",
+                              "paise"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "on": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "paise": {
+                                "type": "integer"
+                              }
+                            }
+                          }
+                        },
+                        "unmatched": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "line",
+                              "why"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "line": {
+                                "type": "integer"
+                              },
+                              "why": {
+                                "type": "string",
+                                "enum": [
+                                  "unreadable",
+                                  "unknown_drama",
+                                  "twice"
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

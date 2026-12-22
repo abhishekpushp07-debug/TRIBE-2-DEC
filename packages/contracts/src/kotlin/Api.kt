@@ -2580,4 +2580,31 @@ class Api(private val calls: Calls) {
         ),
         json(GetUsualAnswerForm),
     )
+
+    /** What a drama might earn: people who wanted its locked episodes, times a price, times a share. For the owner alone; nothing is stored */
+    suspend fun getEarningsPreview(
+        id: String,
+        price: Long? = null,
+        share: Double? = null,
+    ): Answer<GetEarningsPreviewAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/studio/dramas/${part(id)}/earnings",
+            Signed.ALWAYS,
+            query = listOf("price" to price?.toString(), "share" to share?.toString()),
+        ),
+        json(GetEarningsPreviewAnswerForm),
+    )
+
+    /** The real sales of a channel by the supplier's report, for its owner alone */
+    suspend fun getSales(
+        id: String,
+    ): Answer<GetSalesAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/studio/channels/${part(id)}/sales",
+            Signed.ALWAYS,
+        ),
+        json(GetSalesAnswerForm),
+    )
 }

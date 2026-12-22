@@ -2019,6 +2019,57 @@ export interface GetUsualEpisodeUsual {
 }
 export type GetUsualEpisodeMark = "better" | "usual" | "worse" | (string & {});
 export type GetUsualEpisodeWhy = "few_episodes" | "too_new" | "closed" | (string & {});
+export interface GetEarningsPreviewAnswer {
+  /** These words stand beside every number of this answer, in the same size */
+  label: GetEarningsPreviewLabel;
+  state: GetEarningsPreviewState;
+  counted_to: string;
+  /** Under 100 people a band, and their exact count nowhere */
+  people: GetUsualEpisodeUsual;
+  price: GetEarningsPreviewPrice | null;
+  share: GetEarningsPreviewShare;
+  /** Whole rupees, never rounded up */
+  before_fees_and_tax: GetUsualEpisodeUsual | null;
+}
+export type GetEarningsPreviewLabel = "preview_not_money_owed" | (string & {});
+export type GetEarningsPreviewState = "too_early" | "price_missing" | "range" | "number" | (string & {});
+export interface GetEarningsPreviewPrice {
+  rupees: number;
+  since: string | null;
+}
+export interface GetEarningsPreviewShare {
+  percent: number;
+  source: GetEarningsPreviewShareSource;
+  since: string | null;
+}
+export type GetEarningsPreviewShareSource = "own_assumption" | "asked" | (string & {});
+export interface GetSalesAnswer {
+  state: GetSalesState;
+  statement: GetSalesStatement | null;
+}
+export type GetSalesState = "not_open" | "open" | (string & {});
+export interface GetSalesStatement {
+  sales: GetSalesStatementSales;
+  refunds: GetSalesStatementSales;
+  fees_paise: number;
+  tax_paise: number;
+  total_paise: number;
+  payouts: GetSalesStatementPayout[];
+  unmatched: GetSalesStatementUnmatched[];
+}
+export interface GetSalesStatementSales {
+  lines: number;
+  paise: number;
+}
+export interface GetSalesStatementPayout {
+  on: string | null;
+  paise: number;
+}
+export interface GetSalesStatementUnmatched {
+  line: number;
+  why: GetSalesStatementUnmatchedWhy;
+}
+export type GetSalesStatementUnmatchedWhy = "unreadable" | "unknown_drama" | "twice" | (string & {});
 export type SignInAnswer = SignUpAnswer;
 export type CreateDraftProbeAnswer = ListDraftProbesItem;
 export type GetDraftProbeAnswer = ListDraftProbesItem;
@@ -2267,6 +2318,9 @@ export type CounterClaimBodyContact = FileClaimBodyClaimant;
 export type CounterClaimAnswer = KeepDeviceAnswer;
 export type DeclareDramaRightsBodyStory = DeclareDramaRightsBodyPicture;
 export type DeclareDramaRightsAnswer = GetDramaRightsAnswer;
+export type GetEarningsPreviewPeople = GetUsualEpisodeUsual;
+export type GetEarningsPreviewBeforeFeesAndTax = GetUsualEpisodeUsual;
+export type GetSalesStatementRefunds = GetSalesStatementSales;
 
 export function createClient(base: string, options: Options = {}) {
   const client = clientOf(base, options);
@@ -2868,5 +2922,11 @@ export function createClient(base: string, options: Options = {}) {
     /** Each episode's views beside what is usual for its drama at the same age */
     getUsual: (input: { id: string }, init?: Init) =>
       call<GetUsualAnswer>(client, { method: "GET", path: `/api/v1/me/studio/dramas/${part(input.id)}/usual`, session: true }, init),
+    /** What a drama might earn: people who wanted its locked episodes, times a price, times a share. For the owner alone; nothing is stored */
+    getEarningsPreview: (input: { id: string; price?: number; share?: number }, init?: Init) =>
+      call<GetEarningsPreviewAnswer>(client, { method: "GET", path: `/api/v1/me/studio/dramas/${part(input.id)}/earnings`, session: true, query: { "price": input.price, "share": input.share } }, init),
+    /** The real sales of a channel by the supplier's report, for its owner alone */
+    getSales: (input: { id: string }, init?: Init) =>
+      call<GetSalesAnswer>(client, { method: "GET", path: `/api/v1/me/studio/channels/${part(input.id)}/sales`, session: true }, init),
   };
 }

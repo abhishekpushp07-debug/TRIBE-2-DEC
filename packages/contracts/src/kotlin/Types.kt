@@ -8110,6 +8110,254 @@ enum class GetUsualEpisodeWhy(override val text: String) : Word {
 
 internal object GetUsualEpisodeWhyForm : Form<GetUsualEpisodeWhy> by WordForm(GetUsualEpisodeWhy.entries, GetUsualEpisodeWhy.UNKNOWN)
 
+data class GetEarningsPreviewAnswer(
+    /** These words stand beside every number of this answer, in the same size */
+    val label: GetEarningsPreviewLabel,
+    val state: GetEarningsPreviewState,
+    val countedTo: Moment,
+    /** Under 100 people a band, and their exact count nowhere */
+    val people: GetUsualEpisodeUsual,
+    val price: GetEarningsPreviewPrice?,
+    val share: GetEarningsPreviewShare,
+    /** Whole rupees, never rounded up */
+    val beforeFeesAndTax: GetUsualEpisodeUsual?,
+)
+
+internal object GetEarningsPreviewAnswerForm : Form<GetEarningsPreviewAnswer> {
+    override fun read(json: Json): GetEarningsPreviewAnswer {
+        val from = json.fields()
+        return GetEarningsPreviewAnswer(
+            label = from.must("label", GetEarningsPreviewLabelForm),
+            state = from.must("state", GetEarningsPreviewStateForm),
+            countedTo = from.must("counted_to", MomentForm),
+            people = from.must("people", GetUsualEpisodeUsualForm),
+            price = from.must("price", MaybeForm(GetEarningsPreviewPriceForm)),
+            share = from.must("share", GetEarningsPreviewShareForm),
+            beforeFeesAndTax = from.must("before_fees_and_tax", MaybeForm(GetUsualEpisodeUsualForm)),
+        )
+    }
+
+    override fun write(value: GetEarningsPreviewAnswer): Json = fieldsOf(
+        "label" to GetEarningsPreviewLabelForm.write(value.label),
+        "state" to GetEarningsPreviewStateForm.write(value.state),
+        "counted_to" to MomentForm.write(value.countedTo),
+        "people" to GetUsualEpisodeUsualForm.write(value.people),
+        "price" to MaybeForm(GetEarningsPreviewPriceForm).write(value.price),
+        "share" to GetEarningsPreviewShareForm.write(value.share),
+        "before_fees_and_tax" to MaybeForm(GetUsualEpisodeUsualForm).write(value.beforeFeesAndTax),
+    )
+}
+
+enum class GetEarningsPreviewLabel(override val text: String) : Word {
+    PREVIEW_NOT_MONEY_OWED("preview_not_money_owed"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object GetEarningsPreviewLabelForm : Form<GetEarningsPreviewLabel> by WordForm(GetEarningsPreviewLabel.entries, GetEarningsPreviewLabel.UNKNOWN)
+
+enum class GetEarningsPreviewState(override val text: String) : Word {
+    TOO_EARLY("too_early"),
+    PRICE_MISSING("price_missing"),
+    RANGE("range"),
+    NUMBER("number"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object GetEarningsPreviewStateForm : Form<GetEarningsPreviewState> by WordForm(GetEarningsPreviewState.entries, GetEarningsPreviewState.UNKNOWN)
+
+data class GetEarningsPreviewPrice(
+    val rupees: Long,
+    val since: Day?,
+)
+
+internal object GetEarningsPreviewPriceForm : Form<GetEarningsPreviewPrice> {
+    override fun read(json: Json): GetEarningsPreviewPrice {
+        val from = json.fields()
+        return GetEarningsPreviewPrice(
+            rupees = from.must("rupees", WholeForm),
+            since = from.must("since", MaybeForm(DayForm)),
+        )
+    }
+
+    override fun write(value: GetEarningsPreviewPrice): Json = fieldsOf(
+        "rupees" to WholeForm.write(value.rupees),
+        "since" to MaybeForm(DayForm).write(value.since),
+    )
+}
+
+data class GetEarningsPreviewShare(
+    val percent: Double,
+    val source: GetEarningsPreviewShareSource,
+    val since: Day?,
+)
+
+internal object GetEarningsPreviewShareForm : Form<GetEarningsPreviewShare> {
+    override fun read(json: Json): GetEarningsPreviewShare {
+        val from = json.fields()
+        return GetEarningsPreviewShare(
+            percent = from.must("percent", NumberForm),
+            source = from.must("source", GetEarningsPreviewShareSourceForm),
+            since = from.must("since", MaybeForm(DayForm)),
+        )
+    }
+
+    override fun write(value: GetEarningsPreviewShare): Json = fieldsOf(
+        "percent" to NumberForm.write(value.percent),
+        "source" to GetEarningsPreviewShareSourceForm.write(value.source),
+        "since" to MaybeForm(DayForm).write(value.since),
+    )
+}
+
+enum class GetEarningsPreviewShareSource(override val text: String) : Word {
+    OWN_ASSUMPTION("own_assumption"),
+    ASKED("asked"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object GetEarningsPreviewShareSourceForm : Form<GetEarningsPreviewShareSource> by WordForm(GetEarningsPreviewShareSource.entries, GetEarningsPreviewShareSource.UNKNOWN)
+
+data class GetSalesAnswer(
+    val state: GetSalesState,
+    val statement: GetSalesStatement?,
+)
+
+internal object GetSalesAnswerForm : Form<GetSalesAnswer> {
+    override fun read(json: Json): GetSalesAnswer {
+        val from = json.fields()
+        return GetSalesAnswer(
+            state = from.must("state", GetSalesStateForm),
+            statement = from.must("statement", MaybeForm(GetSalesStatementForm)),
+        )
+    }
+
+    override fun write(value: GetSalesAnswer): Json = fieldsOf(
+        "state" to GetSalesStateForm.write(value.state),
+        "statement" to MaybeForm(GetSalesStatementForm).write(value.statement),
+    )
+}
+
+enum class GetSalesState(override val text: String) : Word {
+    NOT_OPEN("not_open"),
+    OPEN("open"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object GetSalesStateForm : Form<GetSalesState> by WordForm(GetSalesState.entries, GetSalesState.UNKNOWN)
+
+data class GetSalesStatement(
+    val sales: GetSalesStatementSales,
+    val refunds: GetSalesStatementSales,
+    val feesPaise: Long,
+    val taxPaise: Long,
+    val totalPaise: Long,
+    val payouts: List<GetSalesStatementPayout>,
+    val unmatched: List<GetSalesStatementUnmatched>,
+)
+
+internal object GetSalesStatementForm : Form<GetSalesStatement> {
+    override fun read(json: Json): GetSalesStatement {
+        val from = json.fields()
+        return GetSalesStatement(
+            sales = from.must("sales", GetSalesStatementSalesForm),
+            refunds = from.must("refunds", GetSalesStatementSalesForm),
+            feesPaise = from.must("fees_paise", WholeForm),
+            taxPaise = from.must("tax_paise", WholeForm),
+            totalPaise = from.must("total_paise", WholeForm),
+            payouts = from.must("payouts", ListForm(GetSalesStatementPayoutForm)),
+            unmatched = from.must("unmatched", ListForm(GetSalesStatementUnmatchedForm)),
+        )
+    }
+
+    override fun write(value: GetSalesStatement): Json = fieldsOf(
+        "sales" to GetSalesStatementSalesForm.write(value.sales),
+        "refunds" to GetSalesStatementSalesForm.write(value.refunds),
+        "fees_paise" to WholeForm.write(value.feesPaise),
+        "tax_paise" to WholeForm.write(value.taxPaise),
+        "total_paise" to WholeForm.write(value.totalPaise),
+        "payouts" to ListForm(GetSalesStatementPayoutForm).write(value.payouts),
+        "unmatched" to ListForm(GetSalesStatementUnmatchedForm).write(value.unmatched),
+    )
+}
+
+data class GetSalesStatementSales(
+    val lines: Long,
+    val paise: Long,
+)
+
+internal object GetSalesStatementSalesForm : Form<GetSalesStatementSales> {
+    override fun read(json: Json): GetSalesStatementSales {
+        val from = json.fields()
+        return GetSalesStatementSales(
+            lines = from.must("lines", WholeForm),
+            paise = from.must("paise", WholeForm),
+        )
+    }
+
+    override fun write(value: GetSalesStatementSales): Json = fieldsOf(
+        "lines" to WholeForm.write(value.lines),
+        "paise" to WholeForm.write(value.paise),
+    )
+}
+
+data class GetSalesStatementPayout(
+    val on: Day?,
+    val paise: Long,
+)
+
+internal object GetSalesStatementPayoutForm : Form<GetSalesStatementPayout> {
+    override fun read(json: Json): GetSalesStatementPayout {
+        val from = json.fields()
+        return GetSalesStatementPayout(
+            on = from.must("on", MaybeForm(DayForm)),
+            paise = from.must("paise", WholeForm),
+        )
+    }
+
+    override fun write(value: GetSalesStatementPayout): Json = fieldsOf(
+        "on" to MaybeForm(DayForm).write(value.on),
+        "paise" to WholeForm.write(value.paise),
+    )
+}
+
+data class GetSalesStatementUnmatched(
+    val line: Long,
+    val why: GetSalesStatementUnmatchedWhy,
+)
+
+internal object GetSalesStatementUnmatchedForm : Form<GetSalesStatementUnmatched> {
+    override fun read(json: Json): GetSalesStatementUnmatched {
+        val from = json.fields()
+        return GetSalesStatementUnmatched(
+            line = from.must("line", WholeForm),
+            why = from.must("why", GetSalesStatementUnmatchedWhyForm),
+        )
+    }
+
+    override fun write(value: GetSalesStatementUnmatched): Json = fieldsOf(
+        "line" to WholeForm.write(value.line),
+        "why" to GetSalesStatementUnmatchedWhyForm.write(value.why),
+    )
+}
+
+enum class GetSalesStatementUnmatchedWhy(override val text: String) : Word {
+    UNREADABLE("unreadable"),
+    UNKNOWN_DRAMA("unknown_drama"),
+    TWICE("twice"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object GetSalesStatementUnmatchedWhyForm : Form<GetSalesStatementUnmatchedWhy> by WordForm(GetSalesStatementUnmatchedWhy.entries, GetSalesStatementUnmatchedWhy.UNKNOWN)
+
 typealias SignInAnswer = SignUpAnswer
 typealias CreateDraftProbeAnswer = ListDraftProbesItem
 typealias GetDraftProbeAnswer = ListDraftProbesItem
@@ -8358,3 +8606,6 @@ typealias CounterClaimBodyContact = FileClaimBodyClaimant
 typealias CounterClaimAnswer = KeepDeviceAnswer
 typealias DeclareDramaRightsBodyStory = DeclareDramaRightsBodyPicture
 typealias DeclareDramaRightsAnswer = GetDramaRightsAnswer
+typealias GetEarningsPreviewPeople = GetUsualEpisodeUsual
+typealias GetEarningsPreviewBeforeFeesAndTax = GetUsualEpisodeUsual
+typealias GetSalesStatementRefunds = GetSalesStatementSales
