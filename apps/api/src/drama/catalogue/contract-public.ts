@@ -85,7 +85,7 @@ export const PUBLIC = [
     summary: "A channel and 30 of its released dramas, newest first",
     after: str,
     ok: ChannelPage,
-    refuses: ["NOT_FOUND"],
+    refuses: ["NOT_FOUND", "GONE"],
   }),
   operation("get", "/api/v1/public/dramas/{id}", {
     id: "getPublicDrama",

@@ -91,3 +91,57 @@ test("VD-105 the store is bounded, the least used key goes first, and copies do 
   assert.ok(lives.size > 25);
   assert.ok([...lives].every((ms) => ms >= edge.FRESH_MS && ms <= edge.FRESH_MS * 1.5));
 });
+
+test("VD-105.04 a takedown heard while a slow read fails: its readers get no old page", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: 1_000_000 });
+  for (const heard of ["drop", "clear", "nothing"]) {
+    const store = new edge.Snapshots(10);
+    /** @type {(error: Error) => void} */
+    let fail = () => assert.fail("no read is on its way");
+    let first = true;
+    /** @returns {Promise<object>} */
+    const load = () => {
+      if (!first) return new Promise((_, reject) => (fail = reject));
+      first = false;
+      return Promise.resolve(new edge.Page({ title: "taken down" }, { about: ["d1"] }));
+    };
+    await store.get("k", load);
+    t.mock.timers.tick(edge.PROCESS_MS + 1);
+    const waiting = store.get("k", load);
+    await new Promise((done) => setImmediate(done));
+    if (heard === "drop") store.drop(["d1"]);
+    if (heard === "clear") store.clear();
+    fail(new Error("too slow"));
+    if (heard === "nothing") assert.match((await waiting).bytes.toString(), /taken down/u);
+    else await assert.rejects(waiting, { message: "too slow" }, heard);
+  }
+});
+
+test("VD-105.05 the store is bounded by bytes as well, and keeps what is read most", async () => {
+  const store = new edge.Snapshots(1000, 10_000);
+  let loads = 0;
+  /** @param {string} key */
+  const read = (key) =>
+    store.get(key, () => {
+      loads += 1;
+      return Promise.resolve({ text: "x".repeat(1000) });
+    });
+  for (let i = 0; i < 50; i += 1) {
+    await read("hot");
+    await read(`cold ${i}`);
+  }
+  assert.ok(store.size <= 9, `${store.size} answers of 1 KB in 10 KB`);
+  assert.equal(loads, 51, "the hot one was read once");
+});
+
+test("a copy from the future is read again: a clock set back keeps no old answer", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: 10_000_000 });
+  const store = new edge.Snapshots(10);
+  /** @type {object | null} */
+  let page = null;
+  const state = async () => (await store.get("k", () => Promise.resolve(page))).state;
+  assert.equal(await state(), "unknown");
+  t.mock.timers.setTime(10_000_000 - 600_000);
+  page = { title: "released" };
+  assert.equal(await state(), "shown");
+});

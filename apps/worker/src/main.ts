@@ -31,9 +31,9 @@ function database() {
 // so no answer after 35 s means no server.
 const pool = new Pool({ ...database(), application_name: "tribe-worker", max: 10, connectionTimeoutMillis: 10_000, query_timeout: 35_000 });
 // An idle client whose server connection drops emits "error"; unhandled, that would crash the worker.
+pool.on("error", (e: Error & { code?: string }) => log("db_idle_error", { code: e.code ?? "error" }));
 // The same for a client in use: its statement already rejects, and the loops log that.
 pool.on("connect", (c) => c.on("error", () => undefined));
-pool.on("error", (e: Error & { code?: string }) => log("db_idle_error", { code: e.code ?? "error" }));
 const log = (msg: string, f: Record<string, unknown> = {}) => process.stdout.write(JSON.stringify({ t: clock.now().toISOString(), msg, worker: me, ...f }) + "\n");
 let stopping = false; const stop = new AbortController();
 const pause = (ms: number) => sleep(ms, undefined, { signal: stop.signal }).catch(() => undefined);  // SIGTERM ends it early

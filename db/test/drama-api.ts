@@ -152,14 +152,24 @@ export const mover =
     return moved.body;
   };
 
+/** The id of a draft with `count` slots, each with a finished video. */
+export async function prepared(
+  s: Stage,
+  call: Caller,
+  [as, count]: readonly [Account, number],
+): Promise<string> {
+  const { id } = await draft(call, as, count);
+  await s.ready(id);
+  return id;
+}
+
 /** A released drama with its first `count` episodes out. */
 export async function released(
   s: Stage,
   call: Caller,
   [as, count]: readonly [Account, number],
 ): Promise<{ id: string; move: Move }> {
-  const { id } = await draft(call, as, count);
-  await s.ready(id);
+  const id = await prepared(s, call, [as, count]);
   const move = mover(call, as, id);
   await move("episodes/release", { from: 1, to: count });
   await move("release");

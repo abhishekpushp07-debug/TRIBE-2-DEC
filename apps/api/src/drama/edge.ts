@@ -110,17 +110,19 @@ function copyOf(loaded: object | null): Copy {
 }
 const clock = () => systemClock.now().getTime();
 
-/** Finished answers by key: one refill at a time per key, least used key out first. */
+/** Finished answers by key: one refill at a time per key, bounded by number and by bytes, least used key out first. */
 export class Snapshots {
   private readonly entries = new Map<string, Entry>();
   private readonly limit: number;
+  private readonly maxBytes: number;
   /** The change that last named an id, by its place in the order in which this process heard them. */
   private readonly heard = new Map<string, number>();
   private changes = 0;
   private cleared = 0;
 
-  constructor(limit: number) {
+  constructor(limit: number, maxBytes = 24_000_000) {
     this.limit = limit;
+    this.maxBytes = maxBytes;
   }
 
   get size(): number {
@@ -130,8 +132,10 @@ export class Snapshots {
   async get(key: string, load: Load): Promise<Copy> {
     const entry = this.entry(key);
     const now = clock();
-    if (entry.copy && now < entry.freshUntil) return entry.copy;
-    const old = now < entry.oldUntil ? entry.copy : undefined;
+    // A copy from the future: the host's clock was set back, so its times say nothing and it is read again.
+    const copy = now >= entry.madeAt ? entry.copy : undefined;
+    if (copy && now < entry.freshUntil) return copy;
+    const old = now < entry.oldUntil ? copy : undefined;
     entry.refill ??= this.fill(entry, load);
     return old ?? entry.refill;
   }
@@ -145,14 +149,32 @@ export class Snapshots {
     }
     trim(this.heard, HEARD);
     const named = new Set(ids);
-    for (const [key, { copy }] of this.entries)
-      if (copy?.about.some((id) => named.has(id)) === true) this.entries.delete(key);
+    this.forget((copy) => copy.about.some((id) => named.has(id)));
   }
 
   clear(): void {
     this.changes += 1;
     this.cleared = this.changes;
-    this.entries.clear();
+    this.forget(() => true);
+  }
+
+  /** The copy goes out of its place as well: readers who wait for a refill of it get a 503 when that fails, not this copy. */
+  private forget(which: (copy: Copy) => boolean): void {
+    for (const [key, entry] of this.entries)
+      if (entry.copy && which(entry.copy)) {
+        entry.copy = undefined;
+        this.entries.delete(key);
+      }
+  }
+
+  private bound(): void {
+    const kept = [...this.entries.values()];
+    let bytes = kept.reduce((sum, { copy }) => sum + (copy?.bytes.length ?? 0), 0);
+    for (const [key, { copy }] of this.entries) {
+      if (this.entries.size <= this.limit && bytes <= this.maxBytes) return;
+      bytes -= copy?.bytes.length ?? 0;
+      this.entries.delete(key);
+    }
   }
 
   private entry(key: string): Entry {
@@ -166,7 +188,7 @@ export class Snapshots {
     };
     this.entries.delete(key);
     this.entries.set(key, entry);
-    trim(this.entries, this.limit);
+    if (!known) this.bound(); // a read that never ends or fails takes a place too
     return entry;
   }
 
@@ -188,6 +210,7 @@ export class Snapshots {
       entry.madeAt = start;
       entry.freshUntil = Math.min(start + freshFor(), end);
       entry.oldUntil = Math.min(start + PROCESS_MS, end);
+      this.bound();
       return copy;
     } catch (error) {
       if (!entry.copy || clock() >= entry.madeAt + ERROR_MS) throw error;

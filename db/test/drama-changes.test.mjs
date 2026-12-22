@@ -52,7 +52,7 @@ test("a thousand random moves: an event exactly when a guest sees something else
     () => studio.set(id, `title = 'T${pick(3)}'`),
     () => outcome(studio.set(id, `free_episodes = ${5 + pick(2)}`)),
     () => studio.set(id, `listed = ${String(pick(2) === 0)}`),
-    () => studio.set(id, pick(2) === 0 ? HIDE : SHOW),
+    () => outcome(studio.set(id, pick(2) === 0 ? HIDE : SHOW)),
     () => outcome(studio.episodes(id, [1 + pick(4), 5 + pick(3)], pick(2) === 0 ? HIDE : SHOW)),
     () => studio.episodes(id, [1, 1 + pick(8)], `title = 'E${pick(3)}'`),
     () => studio.episodes(id, [8, 8], `title = 'Draft ${pick(9)}'`),
@@ -60,15 +60,21 @@ test("a thousand random moves: an event exactly when a guest sees something else
     () => hold("episodes", String(pick(3) === 0), `drama_id = $1 and number = ${1 + pick(7)}`),
     () => undone("update app.dramas set title = 'Undone' || random() where id = $1", [id]),
   ];
-  let [seen, wrong, changed] = [await guest(id), 0, 0];
+  // Ruling 55: a later one is public while its creator hides one of the first five.
+  const lapse = `select from app.dramas d where id = $1 and state = 'published' and not held
+    and exists (select from app.episodes where drama_id = d.id and number > 5 and state = 'published' and not held)
+    and exists (select from app.episodes where drama_id = d.id and number <= 5 and state = 'hidden')`;
+  let [seen, wrong, changed, lapses] = [await guest(id), 0, 0, 0];
   let count = await events(id);
   for (let i = 0; i < 1000; i += 1) {
     await moves[pick(moves.length)]?.();
     const [now, total] = [await guest(id), await events(id)];
     if (now !== seen) changed += 1;
+    lapses += (await s.seed(lapse, [id])).length;
     if (total - count !== Number(now !== seen)) wrong += 1;
     [seen, count] = [now, total];
   }
+  assert.equal(lapses, 0, `${lapses} of 1000 moves left a later one up without the first five`);
   assert.equal(wrong, 0, `${wrong} of 1000 moves without the right event`);
   assert.ok(changed > 40, `${changed} changes`);
 });
@@ -150,6 +156,60 @@ test("ruling 43: an episode follows the same rule as its drama; a suspended chan
   assert.equal(await reason(never), undefined, "a drama that never went out left nothing");
   await s.asWorker("update app.channels set state = 'active' where id = $1", [other.channel]);
   assert.equal(await reason(shut), undefined);
+});
+
+test("VD-104.06 what nobody ever saw leaves no reason; what was seen does, also while its drama is away", async () => {
+  const { s } = studio;
+  /** @param {string} drama @param {number} number */
+  const episode = async (drama, number) =>
+    only(
+      await s.seed("select id from app.episodes where drama_id = $1 and number = $2", [
+        drama,
+        number,
+      ]),
+    ).id;
+  const [held, inside] = [await studio.slots(1), await studio.slots(1)];
+  await s.asWorker("update app.dramas set held = true where id = $1", [held]);
+  await studio.set(held, SHOW);
+  assert.equal(await reason(held), undefined, "released by its creator while it was held");
+  for (const move of [SHOW, HIDE]) await studio.episodes(inside, [1, 1], move);
+  assert.equal(await reason(await episode(inside, 1)), undefined, "out inside a draft only");
+  const id = await studio.slots(3);
+  await studio.episodes(id, [1, 2], SHOW);
+  await studio.set(id, SHOW);
+  await studio.set(id, HIDE);
+  await studio.episodes(id, [2, 2], HIDE);
+  for (const move of [SHOW, HIDE]) await studio.episodes(id, [3, 3], move);
+  await studio.set(id, SHOW);
+  assert.equal(await reason(await episode(id, 2)), "unavailable");
+  assert.equal(await reason(await episode(id, 3)), undefined, "out while the drama was away");
+});
+
+test("ruling 54: a channel that leaves the public says why, and its dramas with it", async () => {
+  const other = await Studio.of(studio.s);
+  const id = await other.released(1);
+  /** @param {string} state */
+  const channel = async (state) => {
+    const change = "update app.channels set state = $2 where id = $1";
+    await studio.s.asWorker(change, [other.channel, state]);
+    return [await reason(other.channel), await reason(id)];
+  };
+  assert.deepEqual(await channel("closed"), ["creator", "creator"]);
+  assert.deepEqual(await channel("active"), [undefined, undefined]);
+  assert.deepEqual(await channel("suspended"), ["rules", "rules"]);
+  assert.deepEqual(await channel("closed"), ["rules", "rules"], "the first cause stays");
+  const never = (await Studio.of(studio.s)).channel;
+  await studio.s.seed("update app.channels set state = 'closed' where id = $1", [never]);
+  await studio.s.seed("delete from app.departures where id = $1", [never]);
+  const handle =
+    "insert into app.handles (handle, channel_id) values ('gone_one', $1), ('never_one', $2)";
+  await studio.s.seed(handle, [other.channel, never]);
+  const known = await studio.s.as(null, "select handle from app.handles where handle like '%_one'");
+  assert.deepEqual(
+    known.map((row) => row.handle),
+    ["gone_one"],
+    "a guest finds only what was public",
+  );
 });
 
 test("no login writes an event line or a reason by itself", async () => {

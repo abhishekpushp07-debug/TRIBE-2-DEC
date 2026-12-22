@@ -8,6 +8,7 @@ import {
   caller,
   creator,
   draft,
+  mover,
   openApi,
   released as release,
 } from "../../../db/test/drama-api.ts";
@@ -89,6 +90,7 @@ test("ruling 20: once public answers 410 with a reason; never released, unknown 
   await s.asWorker("update app.channels set state = 'suspended' where id = $1", [other.channel.id]);
   const [bare, kept] = [await draft(call, as), await draft(call, as)];
   await platform("held = true", kept);
+  await mover(call, as, kept.id)("release"); // nobody saw it, so there is nothing to explain
   await same([as.id, "x", bare.id, kept.id], 404);
   const gone = [
     await same([hidden.id, held.id], 410),
@@ -134,6 +136,23 @@ test("VD-104.04 any web page may read a public answer; a private route still ref
   assert.equal(texts.size, 1);
   const own = await call("GET /api/v1/me/dramas", { as, origin: "https://a.example" });
   assert.equal(own.headers.get("access-control-allow-origin"), null);
+});
+
+test("VD-104.01 a public address in other letters is the same public answer, for everyone", async (t) => {
+  const { id } = await released(1);
+  const origin = "https://app.example";
+  const api = await startApi({ DATABASE_URL: s.url, CORS_ALLOWLIST: origin });
+  t.after(api.stop);
+  await s.seed("alter function app.session_actor(bytea) rename to session_actor_away");
+  const read = (/** @type {string} */ path) => caller(api.url)(`GET ${path}/${id}`, { as, origin });
+  const [usual, odd] = [await read(PUBLIC), await read("/api/v1/PUBLIC/Dramas")];
+  await s.seed("alter function app.session_actor_away(bytea) rename to session_actor");
+  assert.deepEqual([usual.status, odd.status], [200, 200], "no session was looked up");
+  for (const { headers } of [usual, odd]) {
+    assert.equal(headers.get("access-control-allow-origin"), "*");
+    assert.equal(headers.get("access-control-allow-credentials"), null);
+    assert.equal(headers.get("vary"), null);
+  }
 });
 
 test("VD-105 a withdrawn drama is gone from a busy API within seconds of the commit", async (t) => {

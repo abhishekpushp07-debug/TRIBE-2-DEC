@@ -1,0 +1,174 @@
+id,file,test,open
+VD-104.01,apps/api/test/drama-channel.test.mjs,"VD-104 1,000 public reads with a session token make no session query","case: half of the 1,000 reads with a random token; the calls counted in pg_stat_statements (the test takes the function away instead)"
+VD-104.01,apps/api/test/drama-away.test.mjs,"VD-104.01 a public address in other letters is the same public answer, for everyone",
+VD-104.02,apps/api/test/drama-edge.test.mjs,VD-104 a public answer carries its rule's header and a strong ETag; a match is a 304 with no body,case: the W/ form of the tag; the old tag after a title change gives 200 with new bytes
+VD-104.03,apps/api/test/drama-edge.test.mjs,"VD-104.03 the same bytes for every caller, and nothing about the caller","case: 5 identities by 3 user agents by 2 languages on one page (shown: 4 callers, and 3 identities)"
+VD-104.03,apps/api/test/drama-page.test.mjs,"VD-118 guest, owner and a stranger get the same bytes under the rule's header, then a 304",
+VD-104.04,apps/api/test/drama-away.test.mjs,VD-104.04 any web page may read a public answer; a private route still refuses its origin,case: a third origin in the comparison of the bytes (shown: 2 and none)
+VD-104.05,apps/api/test/drama-edge.test.mjs,VD-104.05 without a purge no answer is older than 60 s from the change to the phone,other lane: the run with a moved clock through the edge double (VD-104.10)
+VD-104.06,apps/api/test/drama-away.test.mjs,"ruling 20: once public answers 410 with a reason; never released, unknown and malformed one 404","case: all headers of the equal 404 answers compared, not only cache-control"
+VD-104.06,apps/api/test/drama-channel.test.mjs,"ruling 54: a channel that left says why and no name; one never public, an unknown and a malformed handle are one 404",
+VD-104.06,apps/api/test/drama-share.test.mjs,VD-120.02 a code of what left the public says why; an unknown and a malformed code are one 404,
+VD-104.06,apps/api/test/drama-edge.test.mjs,rulings 20 and 43: what was public is gone with its reason and nothing else,
+VD-104.06,db/test/drama-changes.test.mjs,"VD-104.06 what nobody ever saw leaves no reason; what was seen does, also while its drama is away",
+VD-104.07,,,"case: 1,000 reads with random utm and fbclid values make 1 load and 1 key; an unknown page value is 400 without a query (built: only the path and after= go into the key)"
+VD-104.09,apps/api/test/drama-edge.test.mjs,VD-105 a failed load serves the last copy for up to an hour; with no copy it is 503 and never cached,case: the first read after the database is back is 200 at once; more than one Retry-After value seen
+VD-104.09,apps/api/test/drama-away.test.mjs,VD-105 a stopped database still serves the pages it has served,
+VD-105.01,apps/api/test/drama-edge.test.mjs,VD-105 500 callers on a cold key cause one load and get the same bytes,"machine: the slowest of the 500 under 400 ms beside a query of 200 ms, on a calm machine"
+VD-105.01,apps/api/test/drama-page.test.mjs,"VD-105 500 callers on a cold page cause one query, and one more for each refill",
+VD-105.02,apps/api/test/drama-edge.test.mjs,VD-105 a failed load serves the last copy for up to an hour; with no copy it is 503 and never cached,case: 200 dramas (shown: 1); back within 2 s of the restart
+VD-105.02,apps/api/test/drama-away.test.mjs,VD-105 a stopped database still serves the pages it has served,
+VD-105.03,apps/api/test/drama-away.test.mjs,"VD-105.03 three processes drop a held page within 5 s, also when the database dies right after","case: 1,000 reads after the database is gone (shown: 300)"
+VD-105.03,apps/api/test/drama-copies.test.mjs,"VD-105.03 a page that is dropped is read again, also when the database is away",
+VD-105.04,apps/api/test/drama-copies.test.mjs,VD-105.04 a read that began before a change never brings the old page back,"case: a refill that is 3 s late by the clock (shown: 1,000 orders by turns of the event loop)"
+VD-105.04,apps/api/test/drama-copies.test.mjs,VD-105.04 a takedown heard while a slow read fails: its readers get no old page,
+VD-105.05,apps/api/test/drama-copies.test.mjs,"VD-105.05 the store is bounded by bytes as well, and keeps what is read most","build: made-up ids share the one store and have none of their own; then 2,000 hot pages beside 100,000 made-up ids with the memory measured"
+VD-105.06,apps/api/test/drama-copies.test.mjs,"VD-105 an expired copy is served during its one refill, and an old one is never served as fresh","build: a blocked query ends only at the statement limit of the database (5 s here), so a cold key and a copy older than 5 s wait that long instead of 1.2 s and 50 ms"
+VD-106.01,apps/api/test/drama-channel.test.mjs,"VD-107 two racing claims have one winner, whatever the letter case, and the loser can try again","case: rows counted: 0 channels after the refusal, 1 channel and 1 current handle after the success"
+VD-106.01,apps/api/test/drama-channel.test.mjs,VD-106 one channel for each account; the same key answers again and makes nothing,
+VD-106.02,apps/api/test/drama-channel.test.mjs,VD-106 one channel for each account; the same key answers again and makes nothing,case: 20 parallel creates with 20 keys give 1 row and 19 times CHANNEL_EXISTS (shown: one after the other)
+VD-106.03,apps/api/test/drama-channel.test.mjs,"VD-106 no session and an ended session are refused, and a second account finds nothing of the first",
+VD-106.03,apps/api/test/drama-channel.test.mjs,"VD-107 a rename keeps the old handle pointing home, and nobody else can ever take it",
+VD-106.04,apps/api/test/drama-away.test.mjs,"ruling 20: once public answers 410 with a reason; never released, unknown and malformed one 404","case: one channel with 3 public and 2 draft dramas over the API; the same on 0017 alone, where the 3 stay public"
+VD-106.04,apps/api/test/drama-channel.test.mjs,"ruling 54: a channel that left says why and no name; one never public, an unknown and a malformed handle are one 404",
+VD-106.04,db/test/drama-rules.test.mjs,"a suspended channel hides its dramas, and lifting it never lifts another hold",
+VD-106.04,db/test/drama-changes.test.mjs,ruling 43: an episode follows the same rule as its drama; a suspended channel's dramas say the rules,
+VD-106.05,db/test/drama-rules.test.mjs,"a suspended channel hides its dramas, and lifting it never lifts another hold","case: the exact mix on one channel: 1 hidden, 1 held, 3 public and 2 drafts"
+VD-106.05,apps/worker/test/release.test.mjs,"VD-106.05 what is held at its time stays planned, and a lift brings back only what was public",
+VD-106.05,db/test/drama-migrate.test.mjs,"holds and suspensions from before are carried over, back and over again",
+VD-106.06,apps/api/test/drama-limits.test.mjs,VD-106.06 every write of a suspended creator is refused as CHANNEL_SUSPENDED; reading goes on,other lane: the reason and the way to appeal in GET my channel (safety)
+VD-106.06,db/test/drama-limits.test.mjs,"VD-106.06 a suspended creator changes no row by SQL, and reads everything",
+VD-106.07,,,"build: zero-width and direction marks are still accepted in a name, and fitName of the social lane only looks past them; the joiners inside Indian letters must stay; then the 12 names"
+VD-106.08,,,build: a channel has no picture yet; it needs the image check of the media lane
+VD-107.01,apps/api/test/drama-channel.test.mjs,"VD-107 two racing claims have one winner, whatever the letter case, and the loser can try again","case: 100 rounds of 2 claims through 2 API processes, channels without a handle counted (shown: 1 round of 8 through 1)"
+VD-107.02,apps/api/test/drama-channel.test.mjs,"VD-107 a rename keeps the old handle pointing home, and nobody else can ever take it",case: the claim of the old handle by a second account in SQL
+VD-107.03,apps/api/test/drama-channel.test.mjs,"VD-107 a rename that fails changes nothing, and one channel cannot hoard handles","case: 50 kills between the two writes and 100 races of 2 renames, each with exactly 1 current handle"
+VD-107.04,apps/api/test/drama-channel.test.mjs,"VD-107 two racing claims have one winner, whatever the letter case, and the loser can try again",build: an @ before the handle is refused in a claim and unknown in an address
+VD-107.04,apps/api/test/drama-channel.test.mjs,VD-108 the public page is the same bytes for guest and member and holds only the allowed fields,
+VD-107.05,db/test/drama-handles.test.mjs,VD-107.05 reserved words stay reserved with digits and underscores around them,case: the 60 refusals over the API as well (shown there: 1; by SQL: 65)
+VD-107.05,db/test/drama-handles.test.mjs,VD-107.05 a reserved name is not to be had in another spelling; rbl and upl are ordinary names,
+VD-107.05,db/test/drama-rules.test.mjs,"reserved and look-alike handles are refused, ordinary ones pass",
+VD-107.05,apps/api/test/drama-channel.test.mjs,VD-107 a reserved handle is taken and a malformed one is not valid,
+VD-107.06,db/test/drama-handles.test.mjs,"VD-107.06 a look-alike of a known handle is stopped for others, not for its own channel","case: l and 1 swapped in a known handle (none of the 50 names has an l; o, m, doubled letters and underscores are shown)"
+VD-107.06,db/test/drama-handles.test.mjs,VD-107.06 honest names pass: at most 2 of 200 are stopped,
+VD-107.07,,,"machine: 2 million handles and names with 100 checks a second, p95 under 200 ms and the plan of the index"
+VD-107.08,,,build: there is no free-or-taken question yet
+VD-108.01,apps/api/test/drama-channel.test.mjs,VD-108 the public page is the same bytes for guest and member and holds only the allowed fields,"case: a new column secret_note shows up in no answer; plan line: it counts 9 fields, the page has 7"
+VD-108.02,apps/api/test/drama-channel.test.mjs,"ruling 54: a channel that left says why and no name; one never public, an unknown and a malformed handle are one 404","case: all headers compared, and times within 10% over 200 tries"
+VD-108.03,apps/api/test/drama-channel.test.mjs,"VD-108 released dramas page by 30 without a gap or repeat; drafts, hidden and held ones never show",case: 500 dramas with one release and one hide between the pages (shown: 66 and nothing moves)
+VD-108.04,,,"case: 6 public, 3 drafts and 2 held say 6, after one more release 7; no other count in the cursor or an error"
+VD-108.05,apps/api/test/drama-channel.test.mjs,VD-108 the public page is the same bytes for guest and member and holds only the allowed fields,case: the empty list and the missing cursor asserted; phone: the one sentence and no endless spinner
+VD-108.06,apps/api/test/drama-scale.test.mjs,no public page reads a table from end to end,"machine: 100,000 channels and 1 million dramas, p95 under 20 ms over 500 channels (shown: 1,000 dramas)"
+VD-109.01,apps/api/test/drama-create.test.mjs,"VD-109 a draft is made once for one key, with the caller as its owner",case: one 400 that names both missing fields; 5 parallel calls with one key (shown: 2)
+VD-109.01,apps/api/test/drama-create.test.mjs,"VD-109 no channel, a bad detail or an owner in the body makes no drama",
+VD-109.02,apps/api/test/drama-create.test.mjs,VD-109 an edit needs the revision last read; two at once have one winner,build: the 412 does not carry the current revision and fields
+VD-109.03,apps/api/test/drama-create.test.mjs,"VD-109 a second account finds nothing on any route, released or not; no session and an ended one are refused","case: 10 drafts, answers equal to those of a random id in bytes, times within 10%; plan line: a guest and an ended phone get 401 on every private route, not the 404"
+VD-109.03,db/test/drama-free.test.mjs,"a hidden drama and a draft episode give no answer at all, and a stranger cannot write",
+VD-109.05,apps/api/test/drama-create.test.mjs,VD-109 a drama that never went out can be deleted with its files; a released one cannot,"other lane: the handler of drama.deleted (uploads): a running upload ends, the files leave the store, the quota comes back once"
+VD-109.06,db/test/drama-rules.test.mjs,"a drama the platform removed stays removed for its owner, in every column","case: delete of a once public drama by SQL; the run on 0017 alone; plan line: published_at = null is not refused, it has no effect"
+VD-109.06,db/test/drama-rules.test.mjs,the first release time is set once and stays; every visible change raises the revision,
+VD-109.06,apps/api/test/drama-create.test.mjs,VD-109 a drama that never went out can be deleted with its files; a released one cannot,
+VD-109.07,apps/api/test/drama-create.test.mjs,"VD-109 the owner's list pages by 30, newest first, and holds only the owner's","case: 500 dramas while two are edited, page 17 under 20 ms, an empty list for a second account (shown: 61)"
+VD-109.12,apps/api/test/drama-away.test.mjs,VD-105 a withdrawn drama is gone from a busy API within seconds of the commit,"other lane: search, feed and the video files at the edge double, 20 dramas in play with the times printed"
+VD-109.12,apps/api/test/drama-share.test.mjs,VD-120.02 a code of what left the public says why; an unknown and a malformed code are one 404,
+VD-110.01,db/test/drama-rules.test.mjs,a drama goes out or is scheduled only with every detail set,"plan line: no drama exists without a language, and reasons are asked for only beside a UA rating, so 4 refusals and 3 names in one answer are the most there can be"
+VD-110.01,apps/api/test/drama-moves.test.mjs,VD-110 a release names every missing detail in one answer and changes nothing,
+VD-110.02,db/test/drama-limits.test.mjs,"VD-110.02 the seven reasons, and no eighth",case: a row with fear from before 0020 is kept as horror; the 7 codes read from the contract
+VD-110.02,apps/api/test/drama-create.test.mjs,"VD-109 no channel, a bad detail or an owner in the body makes no drama",
+VD-110.03,db/test/drama-limits.test.mjs,"VD-110.03 every mix of rating and reasons: no unrated, no A and no unexplained rating goes out",case: the 24 mixes over the API as well
+VD-110.04,db/test/drama-limits.test.mjs,VD-110.05 a higher episode lifts the drama's rating in the same moment it goes out,"case: 20 random orders by API and by SQL; plan line: after a release a rating only rises (VD-110.06), so it stays when the highest episode leaves"
+VD-110.05,db/test/drama-limits.test.mjs,VD-110.05 a higher episode lifts the drama's rating in the same moment it goes out,other lane: free addresses that are gone after the lift (they are null until freePlay of the play lane is joined)
+VD-110.05,db/test/drama-five.test.mjs,"VD-110.05 no drama is rated below an episode that is out in it, before its release too",
+VD-110.05,apps/api/test/drama-five.test.mjs,VD-110.05 a rating below an episode that is out is refused before the drama's release too,
+VD-110.05,apps/api/test/drama-limits.test.mjs,"VD-110.05 an episode has a text, a rating and its reasons",
+VD-110.06,apps/api/test/drama-limits.test.mjs,"VD-110.06, VD-110.11 after release the answer says which detail is final",other lane: the appeal that makes exactly 1 open request (safety)
+VD-110.06,db/test/drama-limits.test.mjs,"VD-110.06, VD-110.11 after release a rating only rises and a yes to AI stays",
+VD-110.06,db/test/drama-limits.test.mjs,VD-110.06 the platform's floor lifts a rating and its creator cannot go below it,
+VD-110.11,apps/api/test/drama-moves.test.mjs,VD-110 a release names every missing detail in one answer and changes nothing,build: a new video file does not ask the AI question again
+VD-110.11,apps/api/test/drama-limits.test.mjs,"VD-110.06, VD-110.11 after release the answer says which detail is final",
+VD-110.11,db/test/drama-limits.test.mjs,"VD-110.06, VD-110.11 after release a rating only rises and a yes to AI stays",
+VD-110.12,apps/api/test/drama-create.test.mjs,"VD-109 no channel, a bad detail or an owner in the body makes no drama","build: the codes have no names in Hindi, English and their own script; case: a release in each of the 14 languages"
+VD-111.01,apps/api/test/drama-episodes.test.mjs,VD-111 twenty parallel inserts get twenty different numbers,"case: moves and deletes beside the inserts, 1,000 rounds against a model"
+VD-111.02,apps/api/test/drama-episodes.test.mjs,"VD-111 a slot takes the lowest free number, or the one it asks for; season is only a label",build: the refusal of the 501st slot does not say the limit in words; case: 1 to 7 present gives 8
+VD-111.02,apps/api/test/drama-episodes.test.mjs,"VD-114 a hundred slots in one call; the same key makes no more; 101, and a 501st slot, are refused",
+VD-111.03,apps/api/test/drama-episodes.test.mjs,"VD-114 many slots are renamed in one call, all or none","build: a season may still go backwards along the numbers, by the API and by a range"
+VD-111.04,,,build: the page leaves a removed episode out and marks no gap
+VD-111.05,,,case: draft 8 moved to 12 and renamed keeps its link and its grant; other lane: the watch position (play)
+VD-112.01,db/test/drama-free.test.mjs,"no creator can give fewer than five free episodes, and may give more","case: 40 tries by insert, update, copy, bulk and season move, as the API login and as the worker (shown: 1)"
+VD-112.02,apps/api/test/drama-access.test.mjs,"free, owner, promo, expired, revoked and another account each get the right word","case: a guest and a blocked account too, on 5 dramas, 150 answers (shown: 1 drama)"
+VD-112.02,db/test/drama-free.test.mjs,"one access answer: free for guests, locked, then granted, then locked again when revoked or expired",
+VD-112.03,apps/api/test/drama-access.test.mjs,"a grant for one episode opens that one, and a drama may give more than five","case: 5 raised to 12 on the page and the link preview within 60 s, 501 refused; other lane: the grid (Android), 6 to 12 play for a guest (play)"
+VD-112.04,apps/api/test/drama-limits.test.mjs,VD-112.04 lowering the free number names the lowest one still allowed,"plan line: the answer gives the lowest number still allowed (9) as a value; the sentence ""episodes 6 to 9 are already free"" is left to the app"
+VD-112.04,db/test/drama-limits.test.mjs,VD-112.04 an episode that was free once is never locked again,
+VD-112.05,,,"build: the page has no mark for ""all free""; it only gives planned_episodes and free_episodes"
+VD-112.06,db/test/drama-five.test.mjs,"ruling 55: what the platform takes away or holds never moves the wall, and it may give back","case: each of 1 to 5 held in turn, with the words of 5 and 6 read; build: the page does not name the one that is missing; phone: the play order"
+VD-112.07,,,"build: there is no shared sentence ""first 5 of 40 free"" yet"
+VD-113.01,apps/api/test/drama-episodes.test.mjs,VD-113 drafts change places in one call; a released episode keeps its number,case: 8 episodes with 1 to 5 released (shown: 7 with 1 released)
+VD-113.01,db/test/drama-free.test.mjs,"a released episode keeps its number, a draft may move",
+VD-113.02,apps/api/test/drama-episodes.test.mjs,VD-113 drafts change places in one call; a released episode keeps its number,"plan line: the call takes the drafts that change places, not the full list, and no revision; a repeated id is 400, an unknown one 404, and a missing one is no error"
+VD-113.03,apps/api/test/drama-share.test.mjs,"hiding and showing again keeps the code, and no draft has one","case: 4 hidden, 6 removed, 7 held: 6 refusals of insert and move, then 4 shown again under its number"
+VD-113.04,apps/worker/test/release.test.mjs,a drama its creator is changing is left for the next round; nobody waits,"case: 1,000 rounds of an order and a scheduled release at once with 2 workers, 0 deadlocks"
+VD-113.05,db/test/drama-five.test.mjs,"a creator cannot delete what the platform removed, nor the draft around it",build: no route deletes one draft episode or closes the gaps (SQL allows the deletion)
+VD-114.01,apps/api/test/drama-episodes.test.mjs,"VD-114 a hundred slots in one call; the same key makes no more; 101, and a 501st slot, are refused",case: the same key a third time; 50 kills in the middle leave 0 or 100 rows
+VD-114.02,apps/api/test/drama-episodes.test.mjs,"VD-114 a hundred slots in one call; the same key makes no more; 101, and a 501st slot, are refused","build: the refusal does not say how many places are left; case: 30 asked at 480, and two calls of 15 at 480 in parallel"
+VD-114.03,apps/api/test/drama-episodes.test.mjs,"VD-114 many slots are renamed in one call, all or none","build: the call carries no revisions, so no 412 can name a row; case: a title of 121 letters in row 40 is named"
+VD-114.04,,,build: there is no title pattern yet
+VD-115.01,apps/api/test/drama-moves.test.mjs,"VD-115 every move from every state, for a drama and for an episode","case: the row read back after a refused move by SQL, and the 5 pairs of equal states by SQL"
+VD-115.01,db/test/drama-rules.test.mjs,"the full state table: every pair of states, for dramas and for episodes",
+VD-115.02,db/test/drama-limits.test.mjs,VD-115.02 the platform's hold stays through every move of its creator,"case: the 410 read over HTTP after each of the 4 moves of the creator, for the drama and for an episode (shown by SQL: a guest finds no row)"
+VD-115.02,apps/api/test/drama-away.test.mjs,"ruling 20: once public answers 410 with a reason; never released, unknown and malformed one 404",
+VD-115.02,apps/api/test/drama-moves.test.mjs,"VD-115 every move from every state, for a drama and for an episode",
+VD-115.04,apps/worker/test/release.test.mjs,"VD-115.04 a hundred episodes, a worker cut off with half of them, two more after it: each goes out once","case: the database itself restarted, the slowest under 60 s, the events counted"
+VD-115.04,apps/worker/test/release.test.mjs,"due dramas and episodes go out, episode 6 only after the first five, and nothing early",
+VD-115.04,apps/worker/test/release.test.mjs,two workers at once release each episode once,
+VD-115.04,apps/worker/test/release-worker.test.mjs,the running worker does it by itself,
+VD-115.04,apps/worker/test/release-worker.test.mjs,connections that drop while it looks for due releases do not end the worker,
+VD-115.05,apps/worker/test/release.test.mjs,"an unready episode waits and holds back the locked ones, not the other dramas","build: only the first five hold later ones back; with 8 not ready, 9 and 10 go out and do not say that they wait for 8"
+VD-115.05,apps/api/test/drama-moves.test.mjs,VD-115 a scheduled episode shows its owner what it waits for,
+VD-115.06,apps/api/test/drama-moves.test.mjs,VD-110 a release names every missing detail in one answer and changes nothing,"build: a release asks for no cover, and the drama's release names no episode without a video"
+VD-115.07,db/test/drama-changes.test.mjs,VD-115.07 a range is one event; a private drama writes none; the channel has its own,"build: a held episode does not stop the range, its creator may hide it and the hold stays; the line wants it named and the others unchanged"
+VD-115.07,apps/api/test/drama-moves.test.mjs,"VD-115 a range moves whole or not at all, and the answer names what stopped it",
+VD-115.08,db/test/drama-rules.test.mjs,the first release time is set once and stays; every visible change raises the revision,case: 20 times over 3 moved days (shown: once); other lane: the place in the newest list (feed)
+VD-115.08,db/test/drama-five.test.mjs,the first release date and the revision are the database's; the platform may write the date,
+VD-115.09,db/test/drama-changes.test.mjs,a thousand random moves: an event exactly when a guest sees something else,
+VD-115.10,,,build: there is no history of who moved an episode
+VD-116.01,apps/api/test/drama-limits.test.mjs,VD-116.01 a release of episode 6 names those of the first five that are missing,"case: 1, 2, 4 and 5 released and the answer names 3 alone (shown: 1, 2 and 5 released, 3 and 4 named)"
+VD-116.01,apps/api/test/drama-moves.test.mjs,VD-116 episode 6 waits for the first five; a whole range goes out in one call,
+VD-116.01,apps/api/test/drama-five.test.mjs,"VD-116.01 episodes released and hidden inside a draft do not count, for the episode and for the drama",
+VD-116.01,apps/api/test/drama-five.test.mjs,VD-116.01 a planned episode 6 waits while one of the first five is hidden,
+VD-116.01,db/test/drama-free.test.mjs,episode 6 waits until episodes 1 to 5 have been released,
+VD-116.01,db/test/drama-five.test.mjs,"VD-116.01 what a draft released inside itself opens nothing, in any order",
+VD-116.01,apps/worker/test/release.test.mjs,VD-116.01 the clock passes over what the first five hold back and never stops for it,
+VD-116.02,db/test/drama-limits.test.mjs,"VD-116.02 with ten free, episode 6 still waits for the first five",case: the five refusals over the API as well
+VD-116.03,apps/api/test/drama-moves.test.mjs,VD-116 episode 6 waits for the first five; a whole range goes out in one call,"case: 1 to 8 with 7 not ready is named and changes nothing; then 1,000 reads in which nobody sees 6 before 5"
+VD-116.03,apps/api/test/drama-moves.test.mjs,"VD-115 a range moves whole or not at all, and the answer names what stopped it",
+VD-116.04,,,build: release times are not compared with the numbers
+VD-117.01,apps/api/test/drama-access.test.mjs,"free, owner, promo, expired, revoked and another account each get the right word","case: 6 kinds by 4 accounts by 3 dramas, 72 answers by API and by SQL (shown: 6 kinds on 1 drama)"
+VD-117.01,db/test/drama-free.test.mjs,"one access answer: free for guests, locked, then granted, then locked again when revoked or expired",
+VD-117.02,db/test/drama-grants.test.mjs,VD-117.02 a grant opens and closes at its exact time on the database's clock,"case: 1 ms before S, 1 ms before E and E itself (shown: an hour before S, at S, 1 ms after E); a phone clock that is a day off"
+VD-117.03,apps/api/test/drama-access.test.mjs,"no session and an ended one are refused, and no account can write a grant","case: update and delete of a grant as the API login, 0 of 100 grants for a second account, no route with the id of another account"
+VD-117.04,db/test/drama-grants.test.mjs,VD-117.04 three sources taken back in all six orders: each leaves the others whole,"case: one of the three is a grant for a single episode (shown: three for the whole drama, 18 of 18)"
+VD-117.05,db/test/drama-grants.test.mjs,VD-117.05 every move adds a dated line with who and why; no line can change,case: 100 grants with 300 moves (shown: 20 grants with 80 lines)
+VD-117.06,db/test/drama-grants.test.mjs,"VD-117.06 messages twice, late or in the wrong order end in one right state, each written once","case: 1,000 messages (shown: 750)"
+VD-117.07,apps/api/test/drama-access.test.mjs,"a grant for one episode opens that one, and a drama may give more than five","case: 9 to 13 released after the grant: 5 of 5 for the drama's holder, 0 of 5 for the episode's, no new row, and the order of drafts changes neither"
+VD-117.13,db/test/drama-grants.test.mjs,"VD-117.13 a closed account leaves its grants and their lines, without the person","other lane: 20 accounts closed through the account's own route, the person told before (sign-in); shown: 1 account deleted in the database"
+VD-117.14,,,"build: no job takes back the grants of a removed drama; machine: 10,000 of them beside full watch intake"
+VD-118.01,apps/api/test/drama-scale.test.mjs,no public page reads a table from end to end,"machine: SCALE_DRAMAS=100000 was never run (shown: 1,000 dramas), and p95 instead of the median"
+VD-118.01,apps/api/test/drama-scale.test.mjs,"a drama of 100 episodes, measured",
+VD-118.01,apps/api/test/drama-page.test.mjs,"VD-118 a cold page of 100 episodes over HTTP, measured",
+VD-118.02,apps/api/test/drama-page.test.mjs,"VD-118 the page holds the allowed members only, and a locked card no address of any kind","case: 100 pages, and a planted leak that the scan finds (shown: 1 page)"
+VD-118.03,apps/api/test/drama-away.test.mjs,VD-118.03 a UA16 drama plays nothing here and asks for the age step; UA13 does not,other lane: the five play fields of a UA13 drama hold an address only with freePlay of the play lane; until then they are null before the raise too
+VD-118.05,,,"build: there is no mark, only completed and planned_episodes, and a plan below what is released is accepted"
+VD-118.06,,,"build: a creator may set completed whatever is out, and it does not fall back"
+VD-118.07,,,build: no drama is put on pause and nobody is told before
+VD-118.08,,,build: waits for the mark of VD-118.05
+VD-118.13,apps/api/test/drama-access.test.mjs,"the answer for 500 episodes, measured","case: the answer is no-store and under 1 KB; other lane: 100,000 page opens at the edge double"
+VD-119.01,apps/api/test/drama-page.test.mjs,VD-119 500 episodes page by 50 without a gap or repeat while their creator edits,"case: 30 drafts moved, 2 releases and 1 removal between the pages (shown: titles changed)"
+VD-119.02,,,"case: the page that holds 312 (after=311) in one call and under 5 ms of database time, as page 1; phone: in view within 300 ms"
+VD-119.03,apps/api/test/drama-page.test.mjs,VD-119 500 episodes page by 50 without a gap or repeat while their creator edits,"case: 0, 10^12 and an SQL text, with 0 queries counted for the malformed ones (shown: x, -1, 501 and 1.5 give 400)"
+VD-119.04,,,"case: 10 pages make 10 keys with 1 query each per refill, and after a release only the pages that hold it have new bytes"
+VD-120.01,apps/api/test/drama-share.test.mjs,the page carries a code for the drama and each episode; each leads to its target and a preview,"case: 100,000 codes without a double or an order against time, 1 million random tries with 0 hits; plan line: the code is made by the release, so no first share can race"
+VD-120.01,apps/api/test/drama-share.test.mjs,"a creator cannot choose a code, make one for another's drama, or change one",
+VD-120.02,apps/api/test/drama-share.test.mjs,VD-120.02 a code of what left the public says why; an unknown and a malformed code are one 404,"case: a legal removal by its code; other lane: the cover address refused within 60 s (play); plan line: a draft has no code, so only unknown codes can be asked for"
+VD-120.02,apps/api/test/drama-share.test.mjs,"hiding and showing again keeps the code, and no draft has one",
+VD-120.03,apps/api/test/drama-share.test.mjs,the page carries a code for the drama and each episode; each leads to its target and a preview,"phone: the line ""episode 12 is locked, 1 to 5 are free"" in 2 languages, and what opens for a guest and for a holder (Android, web)"

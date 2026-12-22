@@ -95,13 +95,13 @@ export const EPISODES = [
     summary: "Take a range out of sight; the numbers stay",
     body: EpisodeRange,
     ok: Episodes,
-    refuses: MOVES,
+    refuses: [...MOVES, "FREE_EPISODES_FIRST"],
   }),
   operation("post", `${ALL}/show`, {
     id: "showEpisodes",
     summary: "Show a hidden range again",
     body: EpisodeRange,
     ok: Episodes,
-    refuses: [...MOVES, "VIDEO_NOT_READY"],
+    refuses: [...MOVES, "VIDEO_NOT_READY", "FREE_EPISODES_FIRST"],
   }),
 ];

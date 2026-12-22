@@ -81,11 +81,10 @@ export async function ownEpisodes(
        case when e.state <> 'scheduled' then null
          when e.release_at < now() - interval '10 minutes' then 'RELEASE_MISSED'
          when not video.ready then 'VIDEO_NOT_READY'
-         when e.number > 5 and first.released < 5 then 'FREE_EPISODES_FIRST' end as waiting,
+         when e.number > 5 and first.missing <> '{}' then 'FREE_EPISODES_FIRST' end as waiting,
        e.release_at, e.published_at, e.revision
      from app.dramas d
-     cross join lateral (select count(*) as released from app.episodes f
-       where f.drama_id = d.id and f.number <= 5 and f.published_at is not null) first
+     cross join lateral (select app.five_missing(d.id) as missing) first
      join app.episodes e on e.drama_id = d.id
      cross join lateral (select exists (select from app.media_assets m
        where m.id = e.media_id and m.state = 'ready') as ready) video

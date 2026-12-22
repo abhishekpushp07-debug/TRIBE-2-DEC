@@ -79,13 +79,13 @@ test("VD-118 a draft, hidden or held episode never shows and is not counted", as
     key: key(),
     body: { episodes: [{ title: "Secret" }] },
   });
-  await move(id, "episodes/hide", { from: 3 });
+  await move(id, "episodes/hide", { from: 6 });
   await s.asWorker("update app.episodes set held = true where drama_id = $1 and number = 7", [id]);
   const page = await call(`GET ${PUBLIC}/${id}`);
   assert.equal(page.status, 200, page.text);
   assert.deepEqual(
     page.body.episodes.map((e) => e.number),
-    [1, 2, 4, 5, 6, 8, 9],
+    [1, 2, 3, 4, 5, 8, 9],
   );
   assert.deepEqual([page.body.released, page.body.total, page.body.next], [7, 9, null]);
   assert.equal(page.text.includes("Secret"), false);

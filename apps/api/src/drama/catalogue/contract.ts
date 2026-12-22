@@ -101,14 +101,14 @@ const dramas = [
     id: "releaseDrama",
     summary: "Release a drama now",
     ok: Drama,
-    refuses: [...MOVES, "DETAILS_MISSING"],
+    refuses: [...MOVES, "DETAILS_MISSING", "FREE_EPISODES_FIRST"],
   }),
   operation("post", `${ONE}/schedule`, {
     id: "scheduleDrama",
     summary: "Release a drama at a time, or take the plan back with null",
     body: DramaSchedule,
     ok: Drama,
-    refuses: [...MOVES, "DETAILS_MISSING"],
+    refuses: [...MOVES, "DETAILS_MISSING", "FREE_EPISODES_FIRST"],
   }),
   operation("post", `${ONE}/hide`, {
     id: "hideDrama",
@@ -120,7 +120,7 @@ const dramas = [
     id: "showDrama",
     summary: "Show a hidden drama again",
     ok: Drama,
-    refuses: [...MOVES, "DETAILS_MISSING"],
+    refuses: [...MOVES, "DETAILS_MISSING", "FREE_EPISODES_FIRST"],
   }),
 ];
 
