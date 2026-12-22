@@ -45,7 +45,7 @@ being changed. Do not repeat unchanged suites or start duplicate long runs.
 | P002 | p002-health at 2825cdbd rejects GET inputs the generated health client cannot send. Public contract and Kotlin output are unchanged. A.L at c36cfa94 shares the API pool. A.STORE at d8b4512a retires one public copy. | Bind committed claims and the real SDKs only with the approved supplier. Keep D-234 and D-235. Install 0015 before starting the loop. |
 | P003 | p003-pg18 at c7899c7 rejects ambiguous migration arguments before database access. The session resolver reads only exact data fields. Local rehearsal and event counts work without a worker login. | Keep 0008 from p003-epoch at 92976a8 before 0009 and 0010. Use fresh roles only for new installs. Reconcile P002 db.ts and migrate.mjs and refresh their proofs. Keep the older API and worker command tests separate until D-234 replacement. |
 | P004 | p004-commands at 778339dc builds on p003-pg18 at c7899c7. Migrations 0011 to 0016 add command receipts, event recovery, a 500-key audited sweep and role checks. The 0016 policies resolve both lint findings recorded at b9b75642. | Read specs/P004/usage.md. Wire the real session lookup, audit and revoke ordering. Keep raw verified events separate from ordinary JSON. Only trusted server adapters may register recovery. No provider in production yet. |
-| P006-1 | p006-android at d3437d9b decodes the health body with no new dependency. The generated client on the Android host recognizes readiness and maps the two declared problem statuses. The shipped local Home remains offline. | Replay apps/android/test/HealthBodyCases.kt with P002 on the host. Keep T038 open for the actual transport and CI emulator. Check live routes, keyboard, process death, startup, TalkBack and key storage on devices. |
+| P006-1 | p006-android at 1bc94acc deducts request time and upstream age from public reuse. At d3437d9b the generated client gained a bounded health decoder. Home remains offline. | Pass all Age fields when attaching transport. Replay apps/android/test/HealthBodyCases.kt with P002. Keep T038 for CI. Check routes, keyboard, process death, startup, TalkBack and key storage on devices. |
 | P006-2 | p006-glass at bfafb04 adds a bilingual upload example to the five Home states. The host verified 28 upload states, 48 Home observations and 18 mini player gestures. | Use design/galaxy-glass.md. Recheck width flags, focus, feedback, TalkBack and performance on physical devices before choosing a direction. |
 | P007 A02 | p007-a02 contains the first feature spec and the Node 24 generator in `scripts/unit-new.ts` (D-200). | Implement sign-in after P002 and P003 S1. Keep SMS off. |
 
@@ -107,6 +107,11 @@ JVM transport, Android reader and generated client worked together
 for an exact-limit body, invalid input, a typed 503 and an overflow.
 The app has no new networking dependency. The Android library itself
 needs the D1 decision and a manifest review before integration.
+
+P006-A.1J and A.1N at 1bc94acc use a monotonic request start.
+A public minute with 59 seconds of age and 250 ms in flight has
+750 ms left. Bad or repeated Age clears the old disk value.
+See evidence/P006-1/queries/delay.log. The API still sends no-store.
 
 The Settings host now exercises XML preferences. See evidence/P006-1/settings.
 The selected PNG prefix identifies the starting phone language. The local
