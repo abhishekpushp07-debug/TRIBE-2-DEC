@@ -345,6 +345,7 @@ create table app.cases (
   outside        text check (outside in ('to_assess', 'to_file', 'filed', 'not_needed')),  -- the report to the authorities: a fact of its own
   outside_at     timestamptz,
   outside_by     uuid references app.accounts (id),
+  second_by      uuid references app.accounts (id),                        -- asked for a second person's yes: the 21st removal in an hour
   hide_at        timestamptz,                                              -- a new child-safety report on a cleared file: hidden then, unless a second reviewer looks
   foreign key (category, clock_version) references app.clocks (category, version),
   check (state = 'open' or acknowledged_at is not null)
@@ -356,6 +357,7 @@ create index cases_due_idx on app.cases (sealed desc, due_at, id) where state in
 create index cases_clock_idx on app.cases (category, clock_version);
 create index cases_owner_idx on app.cases (owner_id);
 create index cases_decided_idx on app.cases (decided_by);
+create index cases_second_idx on app.cases (second_by);
 create index cases_outside_idx on app.cases (outside_by);
 
 create function app.guard_case() returns trigger language plpgsql set search_path = '' as $$
@@ -371,7 +373,7 @@ create trigger guard_case before update of state on app.cases for each row execu
 -- One row per case and warning; the worker writes it, so a second round adds nothing.
 create table app.case_alerts (
   case_id uuid not null references app.cases (id),
-  kind    text not null check (kind in ('unowned', 'acknowledge', 'half', 'three_quarters', 'last', 'late', 'appeal', 'return')),
+  kind    text not null check (kind in ('unowned', 'acknowledge', 'half', 'three_quarters', 'last', 'late', 'appeal', 'return', 'second')),
   n       smallint not null default 0,                                     -- the same call again, until somebody takes the case
   at      timestamptz not null default now(),
   primary key (case_id, kind, n)

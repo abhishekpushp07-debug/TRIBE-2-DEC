@@ -12,6 +12,7 @@ const DUE = `insert into app.case_alerts (case_id, kind, n, at)
       ('half', c.opened_at + (c.due_at - c.opened_at) * 0.5, c.owner_id is null),
       ('three_quarters', c.opened_at + (c.due_at - c.opened_at) * 0.75, c.owner_id is null),
       ('last', c.due_at - interval '15 minutes', true),
+      ('second', c.opened_at, c.second_by is not null),
       ('late', c.due_at, true)) as k(kind, at, applies)
    where c.state in ('open', 'acknowledged') and k.applies and k.at <= $1
   union all select c.id, 'appeal', 0, $1 from app.cases c where c.state = 'appealed' and c.due_at - interval '1 day' <= $1

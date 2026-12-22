@@ -350,18 +350,24 @@ end $$;
 create trigger guard_upload before insert on app.media_assets for each row when (session_user = 'app_user') execute function app.guard_upload();
 
 -- One case, one decision, by its owner. What nobody has to wait for is closed at once; a removal stays open to an appeal.
+-- Answers the new version; below nothing when the removal waits for a second person.
 create function app.case_decide(p_case uuid, p_version integer, p_decision text, p_strike boolean) returns integer
 language plpgsql security definer set search_path = '' as $$
 declare v app.cases := app.staff_case(p_case, p_version); v_claims boolean;
 begin
-  if v.state <> 'acknowledged' or v.owner_id is distinct from app.me() or (v.category = 'channel_end' and not app.has_role('senior')) then
+  if v.state <> 'acknowledged' or (v.second_by is null and v.owner_id is distinct from app.me()) or (v.category = 'channel_end' and not app.has_role('senior')) then
     raise exception 'claim the case first' using errcode = 'TS004'; end if;
+  if v.second_by is not null and (v.second_by = app.me() or not app.has_role('senior')) then
+    raise exception 'another senior says yes or no' using errcode = 'TS004'; end if;
   if p_decision = 'remove' and v.target_kind = 'service' then raise exception 'nothing to remove' using errcode = 'TS004'; end if;
   if p_decision = 'label_ai' and v.target_kind not in ('drama', 'episode') then raise exception 'nothing to label' using errcode = 'TS004'; end if;
   if not app.has_role('senior') and exists (select from app.claim_targets t join app.claims x on x.id = t.claim_id where t.case_id = v.id and t.state = 'open' and x.hard) then
     raise exception 'a senior looks at this claimant' using errcode = 'TS003'; end if;                 -- 0037
-  if p_decision = 'remove' and v.rank > 3 and app.velocity('takedown', jsonb_build_object('staff', app.me())) > 0 then
-    raise exception 'another person goes on' using errcode = 'TS010'; end if;
+  if p_decision = 'remove' and v.rank > 3 and v.second_by is null and app.velocity('takedown', jsonb_build_object('staff', app.me())) > 0 then
+    update app.cases set second_by = app.me(), version = version + 1 where id = v.id;
+    perform app.log_act('case.second', v.id, v.target_id, p_decision);
+    return -(v.version + 1);
+  end if;
   update app.cases set state = case when p_decision = 'remove' then 'decided' else 'closed' end, decision = p_decision, decided_at = now(),
     decided_by = app.me(), in_time = now() <= due_at, version = version + 1 where id = v.id;
   v_claims := app.settle_claims(v, p_decision = 'remove');

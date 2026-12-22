@@ -1894,12 +1894,16 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "version"
+                    "version",
+                    "waits"
                   ],
                   "additionalProperties": false,
                   "properties": {
                     "version": {
                       "type": "integer"
+                    },
+                    "waits": {
+                      "type": "boolean"
                     }
                   }
                 }

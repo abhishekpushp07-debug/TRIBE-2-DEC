@@ -143,15 +143,35 @@ test("the number of uploads a day grows with a clean record, and the one too man
   assert.deepEqual(await db.as(known.owner, upload, [known.owner, known.id]), []);
 });
 
-test("one staff member removes at most 20 things an hour; court orders and urgent cases go on", async () => {
-  const staff = await db.staff("reviewer");
+test("the 21st removal in an hour waits for a second person's yes; court orders and urgent cases go on", async () => {
+  const [staff, senior] = [await db.staff("senior"), await db.staff("senior")];
   /** @param {string} category */
   const remove = async (category) => {
     const c = await db.report((await db.drama(0)).channel, category, { kind: "channel" });
     await db.as(staff.id, "select app.case_claim($1, $2)", [c.id, c.version]);
-    await db.as(staff.id, "select app.case_decide($1, 2, 'remove', false)", [c.id]);
+    const decide = "select app.case_decide($1, 2, 'remove', false) as version";
+    return {
+      id: c.id,
+      target: c.target_id,
+      answer: (await db.as(staff.id, decide, [c.id]))[0]?.version,
+    };
   };
-  for (let i = 0; i < 20; i++) await remove("spam");
-  await assert.rejects(remove("spam"), { code: "TS010" });
-  await remove("impersonation");
+  for (let i = 0; i < 20; i++) assert.equal((await remove("spam")).answer, 3);
+  const waits = await remove("spam");
+  assert.equal(waits.answer, -3, "below nothing: it waits");
+  const held = "select held from app.channels where id = $1";
+  assert.deepEqual(await db.admin(held, [waits.target]), [{ held: false }]);
+  const yes = "select app.case_decide($1, 3, 'remove', false) as version";
+  await assert.rejects(db.as(staff.id, yes, [waits.id]), { code: "TS004" }, "not twice the same");
+  const reviewer = await db.staff("reviewer");
+  await assert.rejects(db.as(reviewer.id, yes, [waits.id]), { code: "TS004" }, "a senior");
+  assert.deepEqual(await db.as(senior.id, yes, [waits.id]), [{ version: 4 }]);
+  assert.deepEqual(await db.admin(held, [waits.target]), [{ held: true }]);
+  const log =
+    "select act, staff_id from app.staff_log where case_id = $1 and act in ('case.second', 'case.decide') order by at";
+  assert.deepEqual(await db.admin(log, [waits.id]), [
+    { act: "case.second", staff_id: staff.id },
+    { act: "case.decide", staff_id: senior.id },
+  ]);
+  assert.equal((await remove("impersonation")).answer, 3);
 });

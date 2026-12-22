@@ -86,3 +86,14 @@ test("a case counts people, not reports: the worker counts, so a thousand report
   const rows = await db.admin("select reports, version from app.cases where id = $1", [c.id]);
   assert.deepEqual(rows, [{ reports: 2, version: 1 }]);
 });
+
+test("a removal that waits for a second yes rings once", async () => {
+  const c = await db.report((await db.drama()).id, "spam");
+  await db.admin("update app.cases set second_by = $2 where id = $1", [
+    c.id,
+    (await db.person()).id,
+  ]);
+  const { at } = watcher(c);
+  assert.deepEqual(await at(1), ["second"]);
+  assert.deepEqual(await at(2), ["second"]);
+});

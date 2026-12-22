@@ -19,7 +19,12 @@ test("from a report to a removal to a lift, each step by the staff it belongs to
   assert.equal((await call(`GET /staff/cases/${id}/files`, null, reviewer)).status, 200);
   assert.equal((await call(`GET /staff/cases/${id}/files`)).status, 401);
   assert.equal((await call(`GET /staff/cases/${id}/files`, null, await db.person())).status, 404);
-  await call(`POST /staff/cases/${id}/decide`, { version: 2, decision: "remove" }, reviewer);
+  const decided = await call(
+    `POST /staff/cases/${id}/decide`,
+    { version: 2, decision: "remove" },
+    reviewer,
+  );
+  assert.deepEqual(decided.body, { version: 3, waits: false });
   const [r] = await db.admin("select id from app.restrictions where case_id = $1", [id]);
   const lift = `POST /staff/restrictions/${String(r?.id)}/lift`;
   assert.equal((await call(lift, { why: "COURT_ORDER" })).status, 401);

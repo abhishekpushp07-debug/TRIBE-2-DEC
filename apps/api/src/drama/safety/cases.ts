@@ -32,6 +32,8 @@ const readable = (file: File): File => ({
   claims: file.claims.map((c) => ({ ...c, claimant: open(c.claimant, c.receipt) })),
 });
 
+const DECIDE = `select abs(v) as version, v < 0 as waits from app.case_decide($1, $2, $3, $4) v`;
+
 @Controller("api/v1/staff/cases")
 export class CasesController {
   @Get() async list(@Res() res: Response): Promise<void> {
@@ -70,11 +72,7 @@ export class CasesController {
     if (given === null) return;
     const { id, input } = given;
     const args = [id, input.version, input.decision, input.strike];
-    await asStaff(
-      res,
-      "decideCase",
-      oneRow("select app.case_decide($1, $2, $3, $4) as version", args),
-    );
+    await asStaff(res, "decideCase", oneRow(DECIDE, args));
   }
 
   @Post(":id/outside") async outside(@Req() req: Request, @Res() res: Response): Promise<void> {
@@ -107,13 +105,15 @@ const CARD = obj({
   alerts: words,
 });
 const VERSION = obj({ version: whole });
+/** waits: a second senior has to say yes. */
+const DECIDED = obj({ version: whole, waits: yes });
 const step = (name: string, summary: string, input: typeof CaseClaimInput): Operation =>
   operation({
     route: `post /api/v1/staff/cases/{id}/${name}`,
     id: `${name}Case`,
     summary,
     input,
-    output: VERSION,
+    output: name === "decide" ? DECIDED : VERSION,
     refuses: ["VALIDATION_FAILED", "FORBIDDEN", "NOT_FOUND", "MOVE_REFUSED", "REVISION_CHANGED"],
   });
 export const caseOperations: readonly Operation[] = [
