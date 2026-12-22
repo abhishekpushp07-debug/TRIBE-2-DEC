@@ -60,3 +60,26 @@ propagates so cancellation and connectivity remain distinct from an invalid
 HTTP response. The real OkHttp transport, emulator check and later endpoints
 are pending. D-184's schema-source comparison and replacement of the legacy
 web client remain separate. Stage mutation evidence and independent review are open.
+
+## R65 · Additional response requirements
+
+A successful GET or a declared error could gain a required header
+without changing the client. The [first run](../redlogs/P002-A.I.r3.log)
+reproduced the missing refusal. The generator now checks every
+non-503 header in each response. It rejects references it cannot
+resolve and any required flag other than an explicit false. Omitting
+the flag still means optional. The 503 delay keeps its separate checks.
+
+The [focused log](headers.log) records the five header cases in
+retry.test.mjs followed by the empty contract drift report. Both
+commands exited zero. The committed Kotlin output stayed unchanged.
+
+    node --test --test-reporter=spec packages/contracts/test/retry.test.mjs
+    npm run -s contract:check
+    node scripts/mutate.mjs specs/P002/defects/retry.json
+
+The initial run counted 12 of 14 defects. Both changes rejecting valid
+optional headers threw ordinary errors. The pass case now explicitly
+asserts successful generation as well as equal output. The [final
+run](../P002-A.I.mut-retry/mutations.json) caught all 14 defects.
+No API process, network, database or mobile device was needed.

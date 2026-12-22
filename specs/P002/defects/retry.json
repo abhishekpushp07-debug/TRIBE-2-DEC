@@ -54,6 +54,62 @@
    "find": "!= \"${seconds}\"",
    "replace": "!= \"5\"",
    "covers": "R52 check the declared delay"
+  },
+  {
+   "id": "unchecked-success",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "  optionalHeaders(response);",
+   "replace": "",
+   "covers": "R65 validate successful responses"
+  },
+  {
+   "id": "only-throttle",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "if (code !== \"503\") optionalHeaders(responses[code]);",
+   "replace": "if (code === \"429\") optionalHeaders(responses[code]);",
+   "covers": "R65 check additional error codes"
+  },
+  {
+   "id": "missing-throttle",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "if (code !== \"503\") optionalHeaders(responses[code]);",
+   "replace": "if (code !== \"503\" && code !== \"429\") optionalHeaders(responses[code]);",
+   "covers": "R65 check rate limits"
+  },
+  {
+   "id": "first-header",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "Object.values(record(headers))",
+   "replace": "Object.values(record(headers)).slice(0, 1)",
+   "covers": "R65 check following requirements even after optional metadata"
+  },
+  {
+   "id": "reference",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "    equal(header.$ref, undefined);",
+   "replace": "",
+   "covers": "R65 reject unresolved references"
+  },
+  {
+   "id": "null-flag",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "header.required !== undefined",
+   "replace": "header.required != null",
+   "covers": "R65 validate explicit null"
+  },
+  {
+   "id": "implicit-optional",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "if (header.required !== undefined) equal(header.required, false);",
+   "replace": "equal(header.required, false);",
+   "covers": "R65 permit omitted optional flags"
+  },
+  {
+   "id": "explicit-optional",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "if (header.required !== undefined) equal(header.required, false);",
+   "replace": "equal(header.required, undefined);",
+   "covers": "R65 permit an explicit false"
   }
  ]
 }

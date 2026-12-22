@@ -1,0 +1,14 @@
+✔ P002-A.I 503 retry seconds follow the required integer in the contract (9.298753ms)
+✔ P002-A.I reject unsupported or optional retry headers before emitting Kotlin (8.162059ms)
+✔ P002-A.I refuse an unrepresented header requirement on success or error (1.811576ms)
+✔ P002-A.I refuse an ambiguous response header before Kotlin generation (3.800676ms)
+✔ P002-A.I optional response metadata preserves the generated public operation (1.905714ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 209.121757
+[]

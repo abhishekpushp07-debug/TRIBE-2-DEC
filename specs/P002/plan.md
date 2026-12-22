@@ -379,3 +379,12 @@ L3, plan 04, cap $10. Record D-180, D-183, D-184 and D-229 in
 [the layout ADR](layout-adr.md). Distinguish current development
 dependencies from deployable components. Check the preview template,
 local evidence paths and the Android modules on their owning branch.
+
+### A.I · Header coverage for each response
+
+Use the documented public GET and the existing Kotlin transport boundary.
+The 503 response already has a dedicated projection. Check the remaining
+responses for header requirements the transport cannot carry. Apply the
+rule to additional declared error statuses as well. Change only projection
+validation and its contract cases. Confirm the generated client stays
+byte-identical. No network, database or mobile build is needed.

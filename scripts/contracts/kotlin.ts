@@ -47,7 +47,19 @@ function fields(value: Json, names: string[]): string[] {
   });
 }
 
+// Only the 503 delay has a field on the transport. A reference can hide a requirement.
+function optionalHeaders(response: Json | undefined): void {
+  const headers = record(response).headers;
+  if (headers === undefined) return;
+  for (const entry of Object.values(record(headers))) {
+    const header = record(entry);
+    equal(header.$ref, undefined);
+    if (header.required !== undefined) equal(header.required, false);
+  }
+}
+
 function readiness(response: Json | undefined): string {
+  optionalHeaders(response);
   const shape = schema(response, successMedia);
   const keys = fields(shape, ["ok", "db"]);
   equal(Object.keys(shape).toSorted(), ["additionalProperties", "properties", "required", "type"]);
@@ -84,6 +96,7 @@ function errorCases(responses: JsonObject): string {
   if (!codes.includes("503")) unsupported();
   for (const code of codes) {
     if (!/^[45][0-9]{2}$/u.test(code)) unsupported();
+    if (code !== "503") optionalHeaders(responses[code]);
     equal(schema(responses[code], problemMedia), { $ref: "#/components/schemas/Problem" });
   }
   return codes.join(", ");

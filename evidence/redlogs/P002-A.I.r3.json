@@ -1,0 +1,22 @@
+{
+ "pocket": "P002-A.I.r3",
+ "recorded_at": "2026-12-22T03:21:25.803Z",
+ "head": "e1a372686d9859c936ec3b604f2923ba9b7b7814",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M packages/contracts/test/retry.test.mjs",
+  " M specs/P002/plan.md",
+  " M specs/P002/spec.md",
+  " M specs/P002/tasks.md"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=unrepresented|ambiguous|optional response packages/contracts/test/retry.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/contracts/kotlin.ts",
+   "at_base": null,
+   "at_record": "fda4c8285526db3f9998664491f79765705ed724"
+  }
+ ],
+ "log": "P002-A.I.r3.log"
+}

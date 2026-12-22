@@ -451,3 +451,18 @@ field paths or change the handling of an explicit application refusal.
 - R63 — P002-A.STORE paged resume snapshots identity and grants only gaps
 - R64 — P002-A.STORE paged resume discards partial work on a bad second page
 - R64 — P002-A.STORE paged resume rejects broken and mixed responses immediately
+
+## A.I · Unsupported readiness response headers (D-184, R16–18)
+
+- R65. For 200 and every declared error other than 503, refuse to
+  generate a client that would silently discard a required response
+  header. Reject an unresolved header reference or ambiguous required
+  flag before emitting Kotlin. Direct optional headers may carry
+  descriptions and examples without changing the generated operation.
+  Keep the 503 Retry-After contract under R52 and R53.
+
+### Tests in packages/contracts/test/retry.test.mjs
+
+- R65 — P002-A.I refuse an unrepresented header requirement on success or error
+- R65 — P002-A.I refuse an ambiguous response header before Kotlin generation
+- R65 — P002-A.I optional response metadata preserves the generated public operation

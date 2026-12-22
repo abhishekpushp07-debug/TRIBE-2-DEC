@@ -24,6 +24,9 @@
  ],
  "packages/contracts/test/retry.test.mjs": [
   "P002-A.I 503 retry seconds follow the required integer in the contract",
+  "P002-A.I optional response metadata preserves the generated public operation",
+  "P002-A.I refuse an ambiguous response header before Kotlin generation",
+  "P002-A.I refuse an unrepresented header requirement on success or error",
   "P002-A.I reject unsupported or optional retry headers before emitting Kotlin"
  ]
 }

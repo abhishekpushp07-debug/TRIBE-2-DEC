@@ -88,3 +88,6 @@
 - [x] T086 [head] Resolve C-063 in `plan/conflicts.md` and amend D-179 in `plan/02-decision-register.md`.
 - [x] T087 [overview] Regenerate `plan/decisions-index.md` and compare the entries with the register.
 - [x] T088 [head-band] Map REQ-1101 to the current layout in `specs/P002/layout-adr.md` with owning decisions and evidence. Check the linked files and P006 module paths.
+- [x] T089 [head] Pin R65 in `packages/contracts/test/retry.test.mjs` and update `packages/contracts/test/test-names.json`.
+- [x] T090 [head] Validate other readiness response headers in `scripts/contracts/kotlin.ts`.
+- [x] T091 [head] Extend `specs/P002/defects/retry.json`, refresh `evidence/P002-A.I.mut-retry/` and record the scoped check in `evidence/P002-A.I/`.
