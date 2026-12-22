@@ -141,13 +141,20 @@ const access = operation("get", `${ONE}/access`, {
       }),
     ),
   }),
-  refuses: ["NOT_FOUND"],
+  refuses: ["VALIDATION_FAILED", "NOT_FOUND"],
 });
+const wait = {
+  name: "wait",
+  in: "query",
+  required: false,
+  schema: { type: "integer", minimum: 1, maximum: 500 },
+  description: "A locked episode: the answer comes when it opens, at the latest after 20 seconds",
+};
 
 export const OPERATIONS: readonly Operation[] = [
   ...channels,
   ...dramas,
-  access,
+  { ...access, parameters: [...(access.parameters ?? []), wait] },
   ...EPISODES,
   ...PUBLIC,
 ];

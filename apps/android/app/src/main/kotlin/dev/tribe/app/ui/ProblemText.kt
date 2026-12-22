@@ -70,10 +70,11 @@ internal fun ProblemCode.text(): Int = when (this) {
     ProblemCode.NAME_NEEDED -> R.string.problem_name_needed
     ProblemCode.TEXT_REFUSED -> R.string.problem_text_refused
     ProblemCode.LIST_LIMIT -> R.string.problem_list_limit
+    ProblemCode.LIST_DAY_LIMIT -> R.string.problem_list_day_limit
     ProblemCode.AGE_CHECK_REQUIRED -> R.string.problem_age_check_required
     ProblemCode.TICKET_INVALID -> R.string.problem_ticket_invalid
     ProblemCode.NOTICE_UNAVAILABLE -> R.string.problem_notice_unavailable
-    ProblemCode.UNKNOWN -> R.string.problem_generic
+    ProblemCode.UNKNOWN -> R.string.ui_fault_unknown
 }
 
 /** Why a drama that was public once cannot be opened. */
