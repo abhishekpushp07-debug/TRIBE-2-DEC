@@ -7,6 +7,8 @@ export interface Rate {
   /** Calls a second, and for how many seconds. */
   rate: number;
   seconds: number;
+  /** Calls that may wait at one time; more are not sent: the server is behind, and they would only measure this program. */
+  open?: number;
 }
 export interface Measured {
   calls: number;
@@ -21,8 +23,6 @@ export interface Measured {
   load: string;
 }
 const TICK = 10;
-/** Calls that wait beyond this are not sent: the server is behind, and more of them would only measure this program. */
-const OPEN = 400;
 
 const tenth = (ms = 0) => Math.round(ms * 10) / 10;
 
@@ -31,17 +31,19 @@ class Calls {
   private readonly open = new Set<Promise<void>>();
   private readonly start = performance.now();
   private readonly send: (n: number) => Promise<boolean>;
+  private readonly most: number;
   private sent = 0;
   private failed = 0;
   private broke: string | undefined;
-  constructor(send: (n: number) => Promise<boolean>) {
+  constructor(send: (n: number) => Promise<boolean>, most: number) {
     this.send = send;
+    this.most = most;
   }
   /** Sends the calls that are due by now at this rate; answers how long this has been going on. */
   due(rate: number): number {
     const ms = performance.now() - this.start;
     for (; this.sent < Math.floor((ms * rate) / 1000); this.sent += 1) {
-      if (this.open.size >= OPEN) {
+      if (this.open.size >= this.most) {
         this.failed += 1;
         continue;
       }
@@ -79,10 +81,10 @@ class Calls {
 
 /** `send(n)` answers whether call number n went well. */
 export async function steady(
-  { rate, seconds }: Rate,
+  { rate, seconds, open = 400 }: Rate,
   send: (n: number) => Promise<boolean>,
 ): Promise<Measured> {
-  const calls = new Calls(send);
+  const calls = new Calls(send, open);
   while (calls.due(rate) < seconds) await sleep(TICK);
   return calls.result();
 }
