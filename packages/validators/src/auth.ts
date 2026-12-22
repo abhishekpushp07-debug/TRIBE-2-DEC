@@ -1,18 +1,32 @@
-// P007 / A02 inputs (Engineering p060). Strict: an unknown member is a validation failure, so a client can never send
-// its own verdict, account id or session generation.
+// VD-121 to VD-123 inputs. Strict: an unknown member is a validation failure, so a client can never send an account id or a
+// session id. Issues name the field, never the value.
 import { z } from "zod";
-const b64url = (min: number, max: number) => z.string().min(min).max(max).regex(/^[A-Za-z0-9_-]+$/);
-export const AuthStartInput = z.object({
-  clientId: z.string().regex(/^[a-z][a-z0-9-]{2,63}$/),
-  returnRoute: z.string().min(8).max(300),
-  codeChallenge: b64url(43, 128),
-  codeChallengeMethod: z.literal("S256"),
-  loginHint: z.string().max(80).optional(),
-}).strict();
-export const AuthCallbackInput = z.object({ state: b64url(16, 128), code: b64url(8, 256), codeVerifier: b64url(43, 128), shared: z.boolean().optional() }).strict();
-// PostgreSQL text cannot contain NUL. Unicode mode treats a valid surrogate pair as a single scalar.
-const recoveryNote = z.string().max(500).regex(/^[^\u0000\uD800-\uDFFF]*$/u);
-export const RecoveryInput = z.object({ email: z.string().max(320).email(), note: recoveryNote.optional() }).strict();
+/** The terms a new account accepts. An app that shows older ones is refused. */
+export const TERMS_VERSION = "2026-12";
+/** "98765 43210", "09876543210" and Hindi digits are one number: +919876543210. */
+const oneForm = (typed: string): string => {
+  const plain = typed.replace(/[\u0966-\u096F]/g, (digit) => String(digit.charCodeAt(0) - 0x0966)).replace(/[\s().-]/g, "");
+  return "+91" + plain.replace(/^(?:\+91|0091|0|91(?=\d{10}$))/, "");
+};
+// +91 mobiles alone at launch (D-198): every SMS stays on the domestic route.
+const phone = z.string().max(40).transform(oneForm).pipe(z.string().regex(/^\+91[6-9]\d{9}$/));
+const device = z.string().regex(/^[A-Za-z0-9_-]{43}$/);  // 32 random bytes the app keeps on the phone
+const digits = z.string().regex(/^\d{6}$/);
+const challengeId = z.string().regex(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);
+// What the session list shows, for example "Redmi 12". PostgreSQL text cannot contain NUL.
+const deviceName = z.string().trim().min(1).max(80).regex(/^[^\u0000-\u001F\uD800-\uDFFF]*$/u).optional();
+const shared = z.boolean().optional();
+const purpose = z.enum(["sign_in", "pin_reset", "new_number"]);
+const birthDate = z.iso.date().refine((date) => date >= "1900-01-01");  // checked, then dropped: only the yes or no is kept
+export const StartInput = z.object({ phone, device, purpose }).strict();
+export const VerifyInput = z.object({ challengeId, code: digits, device }).strict();
+export const SignUpInput = z.object({ challengeId, device, pin: digits, birthDate, termsVersion: z.literal(TERMS_VERSION), shared, deviceName }).strict();
+export const SignInInput = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("bound"), phone, device, pin: digits, deviceName }).strict(),
+  z.object({ kind: z.literal("code"), challengeId, device, pin: digits, shared, deviceName }).strict(),
+]);
+export const PinResetInput = z.object({ challengeId, device, newPin: digits }).strict();
+export const PinChangeInput = z.object({ currentPin: digits, newPin: digits }).strict();
+export const NumberChangeInput = z.object({ currentPin: digits, challengeId }).strict();
+export const RecoveryInput = z.object({ phone, device, reason: z.enum(["forgot_pin", "number_reissued", "lost_number"]) }).strict();
 export const DraftProbeInput = z.object({ title: z.string().trim().min(1).max(120) }).strict();
-export type AuthStartInput = z.infer<typeof AuthStartInput>;
-export type AuthCallbackInput = z.infer<typeof AuthCallbackInput>;

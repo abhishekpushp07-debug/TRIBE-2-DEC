@@ -4,7 +4,7 @@
 type Key = { scope: "api" | "worker" | "both"; required?: boolean; secret?: boolean; default?: string };
 export const REGISTRY = {
   DATABASE_URL: { scope: "both", required: true, secret: true },
-  CA_CERT: { scope: "api", default: "", secret: true },
+  CA_CERT: { scope: "both", default: "", secret: true },
   PORT: { scope: "api", default: "8002" },
   HOST: { scope: "api", default: "127.0.0.1" },
   TRUST_PROXY_HOPS: { scope: "api", default: "" },
@@ -30,13 +30,12 @@ export const REGISTRY = {
   OUTBOX_BACKOFF_MS: { scope: "worker", default: "500" },
   PROBE_PROVIDER_URL: { scope: "worker", default: "" },
   WORKER_CRASH_AFTER_REMOTE: { scope: "worker", default: "0" },
-  // P007 / A02: one OIDC issuer (D-149: a local double in dev and preview). Empty values switch sign-in off (503).
-  AUTH_SECRET: { scope: "api", default: "", secret: true },            // derives state, nonce and session tokens
-  AUTH_CLIENTS: { scope: "api", default: "{}" },                        // {"client-id": ["tribe://…", "https://…/auth/callback"]}
-  ISSUER_URL: { scope: "api", default: "" },                            // server-to-server (token endpoint)
-  ISSUER_PUBLIC_URL: { scope: "api", default: "" },                     // what the browser opens
-  ISSUER_ID: { scope: "api", default: "" },                             // the expected `iss`
-  ISSUER_SIGNING_SECRET: { scope: "api", default: "", secret: true },  // HS256 key shared with the issuer double only
+  // Phone and PIN sign-in. The pepper keys every phone, code and PIN hash: losing it loses every account's sign-in.
+  AUTH_PEPPER: { scope: "both", default: "", secret: true },            // 32 characters or more; "2:new,1:old" while it is replaced
+  SMS_DAILY_LIMIT: { scope: "api", default: "20000" },                  // codes the whole app sends in a day; then one alert and no more
+  SMS_PROVIDER: { scope: "both", default: "" },                         // "test" sends nothing; a supplier comes with OA-09
+  REVIEW_PHONE: { scope: "api", default: "", secret: true },            // the store reviewer's number …
+  REVIEW_CODE: { scope: "api", default: "", secret: true },             // … and its fixed code; no SMS is queued for it
   WORKER_ID: { scope: "worker", default: "" },
   WORKER_POLL_MS: { scope: "worker", default: "500" },
   WORKER_HEARTBEAT_MS: { scope: "worker", default: "5000" },
