@@ -61,6 +61,9 @@ export type ChannelPostsOk = { items: { id: string; text: string; drama: Record<
 export type MyPostsOk = { items: { id: string; text: string; drama: Record<string, unknown>; choices: Record<string, unknown>; closes_at: Record<string, unknown>; votes: Record<string, unknown>; publish_at: string; edited: boolean; state: string; reason: Record<string, unknown> }[]; next: Record<string, unknown> };
 export type SavePostOk = { id: string; text: string; drama: Record<string, unknown>; choices: Record<string, unknown>; closes_at: Record<string, unknown>; votes: Record<string, unknown>; publish_at: string; edited: boolean; state: string; reason: Record<string, unknown> };
 export type DeletePostOk = { on: boolean };
+export type PremiereOk = { episode_id: string; drama_id: string; title: string; number: number; starts_at: string; started: boolean; comments_open: boolean; server_time: string };
+export type AnnouncePremiereOk = { on: boolean };
+export type TakePremiereBackOk = { on: boolean };
 export type MyPollsOk = { items: { id: string; choice: Record<string, unknown>; votes: Record<string, unknown> }[] };
 export type VoteOk = { choice: number };
 
@@ -70,7 +73,7 @@ async function call<T>(base: string, method: string, path: string, init?: Reques
   const body = await r.json();
   return r.ok ? { ok: true, status: r.status, data: body as T } : { ok: false, status: r.status, problem: body as Problem };
 }
-export const OPERATION_IDS = ["getHealth","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe","putMark","removeMark","followChannel","unfollowChannel","myReactions","myFollows","likeEpisode","unlikeEpisode","publicCounts","myList","placeInMyList","myPlaylists","savePlaylist","removePlaylist","playlistItems","putPlaylistItem","removePlaylistItem","publicPlaylist","channelPlaylists","episodeComments","oneComment","commentReplies","postComment","myComments","editComment","deleteComment","likeComment","unlikeComment","blockWriter","myBlocks","unblock","waitingComments","settleComments","useCommentTool","undoCommentTool","openComments","myWords","replaceWords","myInbox","seenInbox","myAlerts","keepDevice","forgetDevice","share","sharedLink","channelPosts","myPosts","savePost","deletePost","myPolls","vote"] as const;
+export const OPERATION_IDS = ["getHealth","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe","putMark","removeMark","followChannel","unfollowChannel","myReactions","myFollows","likeEpisode","unlikeEpisode","publicCounts","myList","placeInMyList","myPlaylists","savePlaylist","removePlaylist","playlistItems","putPlaylistItem","removePlaylistItem","publicPlaylist","channelPlaylists","episodeComments","oneComment","commentReplies","postComment","myComments","editComment","deleteComment","likeComment","unlikeComment","blockWriter","myBlocks","unblock","waitingComments","settleComments","useCommentTool","undoCommentTool","openComments","myWords","replaceWords","myInbox","seenInbox","myAlerts","keepDevice","forgetDevice","share","sharedLink","channelPosts","myPosts","savePost","deletePost","premiere","announcePremiere","takePremiereBack","myPolls","vote"] as const;
 export function createClient(base: string) {
   return {
   getHealth: (init?: RequestInit) => call<GetHealthOk>(base, "GET", "/api/health", init),
@@ -133,6 +136,9 @@ export function createClient(base: string) {
   myPosts: (init?: RequestInit) => call<MyPostsOk>(base, "GET", "/api/v1/creator/posts", init),
   savePost: (path: { id: string }, init?: RequestInit) => call<SavePostOk>(base, "PUT", "/api/v1/creator/posts/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   deletePost: (path: { id: string }, init?: RequestInit) => call<DeletePostOk>(base, "DELETE", "/api/v1/creator/posts/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  premiere: (path: { id: string }, init?: RequestInit) => call<PremiereOk>(base, "GET", "/api/v1/public/premieres/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  announcePremiere: (path: { id: string }, init?: RequestInit) => call<AnnouncePremiereOk>(base, "PUT", "/api/v1/creator/episodes/{id}/premiere".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  takePremiereBack: (path: { id: string }, init?: RequestInit) => call<TakePremiereBackOk>(base, "DELETE", "/api/v1/creator/episodes/{id}/premiere".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   myPolls: (init?: RequestInit) => call<MyPollsOk>(base, "GET", "/api/v1/me/polls", init),
   vote: (path: { id: string }, init?: RequestInit) => call<VoteOk>(base, "PUT", "/api/v1/me/polls/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   };

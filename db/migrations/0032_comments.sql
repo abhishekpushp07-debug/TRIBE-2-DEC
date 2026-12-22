@@ -93,16 +93,23 @@ create function app.comment_reason(c app.comments) returns text language sql sta
 revoke all on function app.comment_reason(app.comments) from public;
 grant execute on function app.comment_reason(app.comments) to app_user;
 
+-- Where a comment may stand: whether the caller can watch the episode, and whose drama it is. No row: unknown to him.
+create function app.comment_place(p_episode uuid) returns table (access text, drama_id uuid, owner_id uuid, closed boolean)
+  language sql stable set search_path = '' as $$
+  select a.access, d.id, d.owner_id, exists (select from app.comment_rules r where r.drama_id = d.id and r.closed)
+    from app.episode_access(p_episode) a (access) join app.episodes e on e.id = p_episode join app.dramas d on d.id = e.drama_id where a.access is not null $$;
+revoke all on function app.comment_place(uuid) from public;
+grant execute on function app.comment_place(uuid) to app_user;
 create function app.comment_new() returns trigger language plpgsql set search_path = '' as $$
-declare v_access text; v_channel text; v_minute bigint; v_day bigint;
+declare v_place record; v_channel text; v_minute bigint; v_day bigint;
 begin
   if session_user <> 'app_user' then return new; end if;
   perform pg_advisory_xact_lock(hashtextextended(new.account_id::text, 32));  -- one writer's own comments, one at a time
   if exists (select from app.comments where id = new.id and account_id = new.account_id) then return null; end if;  -- a resend
-  v_access := app.episode_access(new.episode_id);
-  if v_access is null then raise exception 'no such episode' using errcode = '42501'; end if;
-  if v_access = 'locked' then raise exception 'locked' using errcode = 'TR034'; end if;
-  select d.id, d.owner_id into strict new.drama_id, new.owner_id from app.episodes e join app.dramas d on d.id = e.drama_id where e.id = new.episode_id;
+  select * into v_place from app.comment_place(new.episode_id);
+  if not found then raise exception 'no such episode' using errcode = '42501'; end if;
+  if v_place.access = 'locked' then raise exception 'locked' using errcode = 'TR034'; end if;
+  new.drama_id := v_place.drama_id; new.owner_id := v_place.owner_id;
   if new.parent_id is not null and not exists (select from app.comments
       where id = new.parent_id and episode_id = new.episode_id and parent_id is null and state = 'shown') then
     raise exception 'no such comment' using errcode = '42501';
@@ -110,7 +117,7 @@ begin
   select state into v_channel from app.channels where owner_id = new.account_id;
   if v_channel is null then raise exception 'no public name' using errcode = 'TR035'; end if;
   if v_channel <> 'active' then raise exception 'suspended' using errcode = 'TR032'; end if;
-  if exists (select from app.comment_rules where drama_id = new.drama_id and closed) then raise exception 'comments are closed' using errcode = 'TR031'; end if;
+  if v_place.closed then raise exception 'comments are closed' using errcode = 'TR031'; end if;
   select count(*) filter (where created_at > now() - interval '1 minute'), count(*) into v_minute, v_day
     from app.comments where account_id = new.account_id and created_at > now() - interval '1 day';
   if v_minute >= 10 or v_day >= 200 then raise exception 'too many comments' using errcode = 'TR033'; end if;

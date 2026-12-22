@@ -15,10 +15,9 @@ interface Shown {
   place: string;
 }
 
-const HEAD = `select not coalesce(r.closed, false) as open, coalesce(t.n, 0)::int as count
-  from app.episodes e join app.dramas d on d.id = e.drama_id left join app.comment_rules r on r.drama_id = d.id
-  left join app.target_counts t on t.target_id = e.id and t.metric = 'comments'
-  where e.id = $1 and e.state = 'published' and not e.held and d.state = 'published' and not d.held`;
+// Also under a premiere, from half an hour before its start (0034).
+const HEAD = `select not p.closed as open, coalesce(t.n, 0)::int as count from app.comment_place($1) p
+  left join app.target_counts t on t.target_id = $1 and t.metric = 'comments'`;
 
 /** The public face of a comment. A deleted one keeps its place in the tree and nothing else. */
 const view = (
@@ -63,8 +62,8 @@ const PARENT =
 
 // What a bell entry opens: the comment, or the reply together with the comment it stands under.
 const ONE = view("select x.* from app.comments x where x.id = $1", AGE, "1");
-const FACE_OF = `select c.episode_id, c.drama_id, c.parent_id from app.comments c join app.episodes e on e.id = c.episode_id
-  where c.id = $1 and c.state = 'shown'`;
+const FACE_OF =
+  "select episode_id, drama_id, parent_id from app.comments where id = $1 and state = 'shown'";
 interface Spot {
   episode_id: string;
   drama_id: string;

@@ -1,11 +1,17 @@
-// Shares, posts and polls: controllers and contract (VD-522, VD-523).
+// Shares, posts, polls and premieres: controllers and contract (VD-522 to VD-524).
 import type { Controllers, Operation } from "../shared";
 import { flag, list, maybe, oneOf, open, page, shape, signed, text, whole } from "./contract";
 import { PollsController } from "./polls";
 import { PostsController } from "./posts";
+import { PremieresController } from "./premieres";
 import { ShareController } from "./share";
 
-export const POST_CONTROLLERS: Controllers = [ShareController, PostsController, PollsController];
+export const POST_CONTROLLERS: Controllers = [
+  ShareController,
+  PostsController,
+  PollsController,
+  PremieresController,
+];
 
 const votes = { type: ["array", "null"], items: whole };
 const post = {
@@ -71,6 +77,31 @@ export const POST_OPERATIONS: readonly Operation[] = [
   signed("DELETE /api/v1/creator/posts/{id}", {
     id: "deletePost",
     summary: "Wipe my post",
+    ok: shape({ on: flag }),
+  }),
+  open("GET /api/v1/public/premieres/{id}", {
+    id: "premiere",
+    summary: "An announced episode: its start, the server's time and whether comments are open",
+    ok: shape({
+      episode_id: text,
+      drama_id: text,
+      title: text,
+      number: whole,
+      starts_at: text,
+      started: flag,
+      comments_open: flag,
+      server_time: text,
+    }),
+  }),
+  signed("PUT /api/v1/creator/episodes/{id}/premiere", {
+    id: "announcePremiere",
+    summary: "Announce my planned episode as a premiere, an hour ahead at least",
+    ok: shape({ on: flag }),
+    refuses: "MOVE_REFUSED",
+  }),
+  signed("DELETE /api/v1/creator/episodes/{id}/premiere", {
+    id: "takePremiereBack",
+    summary: "Take the premiere back; the plan stays",
     ok: shape({ on: flag }),
   }),
   signed("GET /api/v1/me/polls", {

@@ -168,3 +168,53 @@ grant select (link, target_id, day, viewer_id, counted), update (viewer_id) on a
 grant select, delete on app.share_sources to app_worker;
 grant select, update (state, reason) on app.posts to app_worker;
 grant select on app.votes to app_worker;
+
+-- VD-524 · A premiere is a planned episode everyone may know about before it is out. Its start is the plan itself
+-- (episodes.release_at), so moving the plan moves the premiere and there is one time only.
+create table app.premieres (
+  episode_id uuid primary key references app.episodes (id) on delete cascade,
+  owner_id   uuid not null references app.accounts (id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+create index premieres_owner_idx on app.premieres (owner_id);
+create function app.premiere_new() returns trigger language plpgsql set search_path = '' as $$
+declare v_episode app.episodes;
+begin
+  select * into v_episode from app.episodes where id = new.episode_id and owner_id = new.owner_id;
+  if not found then raise exception 'no such episode' using errcode = '42501'; end if;
+  if v_episode.state <> 'scheduled' or v_episode.release_at < now() + interval '60 minutes' then
+    raise exception 'plan it an hour ahead' using errcode = 'TR031';
+  end if;
+  return new;
+end $$;
+create trigger premiere_new before insert on app.premieres for each row execute function app.premiere_new();
+
+-- What everyone may know of a premiere, before and after its start. Nothing of a held, hidden or removed one, nor of a
+-- suspended channel. It holds no way to the video.
+create function app.premiere(p_episode uuid) returns table (episode_id uuid, drama_id uuid, owner_id uuid, title text, number integer,
+    starts_at timestamptz, started boolean, comments_open boolean) language sql stable security definer set search_path = '' as $$
+  select e.id, d.id, d.owner_id, d.title, e.number, e.release_at, e.state = 'published',
+      e.release_at <= now() + interval '30 minutes' and not exists (select from app.comment_rules r where r.drama_id = d.id and r.closed)
+    from app.premieres p join app.episodes e on e.id = p.episode_id join app.dramas d on d.id = e.drama_id join app.channels c on c.id = d.channel_id
+    where p.episode_id = p_episode and e.state in ('scheduled', 'published') and not e.held and d.state in ('draft', 'published')
+      and not d.held and c.state = 'active' $$;
+-- Where comments may stand (0032): from half an hour before the start also under a premiere, for everyone alike.
+create or replace function app.comment_place(p_episode uuid) returns table (access text, drama_id uuid, owner_id uuid, closed boolean)
+  language sql stable set search_path = '' as $$
+  select a.access, d.id, d.owner_id, exists (select from app.comment_rules r where r.drama_id = d.id and r.closed)
+    from app.episode_access(p_episode) a (access) join app.episodes e on e.id = p_episode join app.dramas d on d.id = e.drama_id where a.access is not null
+  union all
+  select 'free', p.drama_id, p.owner_id, not p.comments_open from app.premiere(p_episode) p
+    where not p.started and p.starts_at <= now() + interval '30 minutes' $$;
+revoke all on function app.premiere(uuid), app.comment_place(uuid) from public;
+grant execute on function app.premiere(uuid), app.comment_place(uuid) to app_user;
+alter policy comments_public on app.comments using (state in ('shown', 'deleted')
+  and (exists (select from app.episodes e where e.id = episode_id) or exists (select from app.premiere(episode_id))));
+
+alter table app.premieres enable row level security; alter table app.premieres force row level security;
+create policy premieres_owner  on app.premieres for all to app_user using (owner_id = (select app.me())) with check (owner_id = (select app.me()));
+create policy premieres_answer on app.premieres for select to owner_migrator using (session_user = 'app_user');
+create policy rules_answer     on app.comment_rules for select to owner_migrator using (session_user = 'app_user');
+create policy premieres_worker on app.premieres for all to app_worker using ((select app.worker_id()) is not null) with check ((select app.worker_id()) is not null);
+grant select, delete, insert (episode_id, owner_id) on app.premieres to app_user;
+grant select on app.premieres to app_worker;
