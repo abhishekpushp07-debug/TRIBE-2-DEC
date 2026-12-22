@@ -1,11 +1,12 @@
-# Plan 07 · Vertical drama first: 9 phases, 225 pockets
+# Plan 07 · Vertical drama first: the design, and the 225 parents of the depth plan
 
 Owner's order of 22 December 2026: build the vertical drama app first ("vertical YouTube"), lean, backend first, sized for
 1,000,000 people watching at once, with every YouTube feature and more, so that creators can sell their dramas. The first
 five episodes of every drama are free, always. Payments come later. Finished work is reused.
 
 This plan replaces the build order of plan 05 until the drama app is live. Classes, live rooms, clubs and networking wait.
-`plan/drama-pockets.csv` is the ledger, `plan/07b-youtube-180.md` the comparison with YouTube.
+The 225 pockets below are the parents; the ledger is `plan/depth/pockets.csv` (2,525 pockets,
+`plan/08-depth-plan.md`), and `plan/depth/rulings.md` wins where it differs from this page.
 
 ## The design in ten lines
 
@@ -13,7 +14,7 @@ This plan replaces the build order of plan 05 until the drama app is live. Class
    shared signature of episodes 1 to 5. A play of a free episode makes no API call and no database query.
 2. **Locked plays make one call per drama.** The API checks the grant and returns a signed pass for that drama alone. The edge
    checks the signature on every playlist, segment, caption and preview.
-3. **Video is ours.** The worker converts with ffmpeg to 360, 540, 720 and 1080 vertical H.264, 6 s segments, a keyframe
+3. **Video is ours.** The worker converts with ffmpeg to 270, 360, 540, 720 and 1080 vertical H.264, 6 s segments, a keyframe
    every 2 s, and writes sealed packages to the object store. Mux is out for dramas: it lists about $34,000 an hour at one
    million viewers.
 4. **First edge supplier: CloudFront**, on a flat-rate plan at launch. **Second: Bunny.** Both sit behind one small adapter.
@@ -50,9 +51,19 @@ day) the same design costs about $15 a month for delivery.
 
 ## ChatGPT's 11 branches
 
-All 11 join the base in pocket 101: health and storage checks (P002), session epochs and row policies (P003), command
-receipts and signed inbox (P004), the Android shell and Galaxy Glass (P006), the sign-in spec (P007), lint and plan tools
-(P001). Review results and edits are recorded with that pocket.
+Four independent reviews read and ran them on 22 December 2026; D-242 is the ruling. The joined tree is pocket 101.
+
+| Branch | Result | What changes before it is used |
+|---|---|---|
+| p002-health | taken | an upload could never finish on a real store; one shared address limit for all viewers behind a proxy; health called a busy database dead |
+| p003-epoch, p003-pg18 | taken | time-outs and a worker login on fresh installs; one test template per worktree |
+| p004-commands | taken | live routes moved to the new receipts; receipts only for rare creator actions |
+| p006-android | taken | public pages must not wait for the phone's key store; saved login must survive a restart; internet permission and player libraries |
+| p006-glass | taken | Night Calm is the one direction; the player is written new for full-screen vertical episodes |
+| p007-a02 | design taken | one page of what is replaced, then built as pockets 121 to 123 |
+| p001-lint-1b | rules taken | the whole-tree hook goes; a staged secret scan and lint of changed files replace it |
+| p001-platform, p001-handoff | taken | none |
+| p001-s4-check | not taken | a finished version of the same move exists |
 
 ## Phase 1 · Base and catalogue
 
