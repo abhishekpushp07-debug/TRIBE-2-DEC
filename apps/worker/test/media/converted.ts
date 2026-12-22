@@ -13,6 +13,7 @@ export interface Made {
   /** The progress of both runs. */
   seen: number[];
   skipped: number[];
+  loudness: number | null;
   renditions: Rendition[];
 }
 
@@ -26,12 +27,14 @@ export async function converted(
   await make(file);
   const video = await inspect(file, dir);
   const { rungs, skipped } = ladder(video);
-  const sound = video.audio === null ? null : (await level(file, video, { dir })).filter;
+  const heard = video.audio === null ? null : await level(file, video, { dir });
+  const sound = heard?.filter ?? null;
   const seen: number[] = [];
   const common = { dir, sound, tag, onProgress: (share: number) => seen.push(share) };
   const first = rungs.filter(({ w }) => w === FIRST);
   const rest = rungs.filter(({ w }) => w !== FIRST);
   const renditions = await convert(file, video, { ...common, rungs: first });
   renditions.push(...(await convert(file, video, { ...common, rungs: rest })));
-  return { dir, file, video, seen, skipped, renditions: renditions.toSorted((a, b) => a.w - b.w) };
+  renditions.sort((a, b) => a.w - b.w);
+  return { dir, file, video, seen, skipped, loudness: heard?.loudness ?? null, renditions };
 }

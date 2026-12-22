@@ -6,7 +6,7 @@ import { join } from "node:path";
 import type { Readable } from "node:stream";
 import { caged, source, ToolFailed, words } from "./cage.ts";
 import type { Video } from "./inspect.ts";
-import { look, PRINT, steady } from "./look.ts";
+import { look, steady, TINY } from "./look.ts";
 
 export const EDGE = 384;
 const BYTES = EDGE * EDGE * 3;
@@ -33,7 +33,7 @@ const pick = (fps: number): string =>
   "metadata=add:key=kept:value=1,metadata=print:file=frames.txt";
 
 /** Cuts the raw stream into pictures. */
-async function pictures(bytes: Readable, see: Work["see"]): Promise<void> {
+export async function showPictures(bytes: Readable, see: Work["see"]): Promise<void> {
   const rgb = new Uint8Array(BYTES);
   let have = 0;
   for await (const chunk of bytes) {
@@ -55,7 +55,7 @@ export async function sampleFrames(file: string, video: Seen, work: Work): Promi
   const { seconds, fps } = video;
   const most = 4 * Math.ceil(seconds) + 10;
   const all = `[0:${video.video}]${steady(fps)},${look(video, { w: EDGE, h: EDGE })},split[a][b]`;
-  const graph = `${all};[a]${pick(fps)}[kept];[b]${PRINT(fps)}[prints]`;
+  const graph = `${all};[a]${pick(fps)}[kept];[b]select='not(mod(n\\,${fps}))',${TINY}[prints]`;
   const kept = `-map [kept] -fps_mode passthrough -frames:v ${most} -pix_fmt rgb24 -f rawvideo pipe:1`;
   let broken = false;
   try {
@@ -72,7 +72,7 @@ export async function sampleFrames(file: string, video: Seen, work: Work): Promi
       dir,
       limits: { cpuS: 60 + 10 * seconds, wallS: 300 + 6 * seconds, memoryMb: 3000, fileMb: 8 },
       signal,
-      read: (bytes) => pictures(bytes, see),
+      read: (bytes) => showPictures(bytes, see),
     });
   } catch (error) {
     if (!(error instanceof ToolFailed) || error.kind === "stopped") throw error;

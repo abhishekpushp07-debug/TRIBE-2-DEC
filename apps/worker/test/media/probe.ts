@@ -39,3 +39,13 @@ export async function lufs(dir: string): Promise<number> {
 }
 
 export const list = (dir: string, w: number): string => join(dir, String(w), "index.m3u8");
+
+/** Bytes a player must have before the first picture can be decoded. */
+export async function firstPicture(file: string): Promise<number> {
+  const [first = ""] = await ask(
+    file,
+    "-select_streams v:0 -show_entries packet=pos,size -of csv=p=0",
+  );
+  const [size = 0, pos = 0] = first.split(",").map(Number);
+  return size + pos;
+}

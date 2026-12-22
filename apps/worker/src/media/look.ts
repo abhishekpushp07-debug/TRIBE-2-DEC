@@ -10,9 +10,8 @@ export interface Size {
 /** An even frame rate from the first moment of the file, so that picture and sound stay together. */
 export const steady = (fps: number): string => `fps=fps=${fps}:start_time=0`;
 
-/** One 16x16 grey print a second: enough to prove later that a finished quality shows what was judged. */
-export const PRINT = (fps: number): string =>
-  `select='not(mod(n\\,${fps}))',scale=16:16:flags=area,format=gray`;
+/** A picture as a 16x16 grey print: enough to prove later that a finished quality shows what was judged. */
+export const TINY = "scale=16:16:flags=area,format=gray";
 
 const TAGS = "setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709";
 
