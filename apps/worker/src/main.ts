@@ -21,6 +21,7 @@ import { startSafety } from "./safety";
 import { smsSender } from "./sms/api";
 import { openPurge } from "./watch/edge";
 import { edgeHandlers } from "./watch/edge-purge";
+import { liveLoops } from "./watch/live";
 import { watchLoops } from "./watch/loop";
 const cfg = loadConfig("worker");
 const MEDIA = cfg.WORKER_ROLE === "media";
@@ -146,6 +147,7 @@ async function outboxLoop() {
     return false;
   });
   watchLoops(every, { pool, worker: workerId, log, clock, edge });  // VD-307, VD-502, VD-503
+  liveLoops(every, { pool, worker: workerId, log }, cfg);  // VD-913: the figures of the live page
   const stopSocial = startSocial((fn) => outbox.tx("social", fn), log);  // counts, alerts and pushes (plan 07, phase 5)
   const stopSearch = startSearch(desk, log);  // search rows, their numbers and words (VD-413 to VD-419)
   // Without a store nothing of a person or a removed file is erased and no line leaves for the list outside: both wait.

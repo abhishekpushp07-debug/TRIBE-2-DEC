@@ -42,6 +42,9 @@ export const MAY = lines({
   askStaffRole: { roles: ["admin"], status: 201 },
   giveStaffRole: { roles: ["admin"] },
   endStaffRole: { roles: ["admin"] },
+  openLive: { roles: ["senior", "admin"], status: 201 },
+  readLive: { roles: ["senior", "admin"] },
+  splitLive: { roles: ["senior", "admin"] },
 });
 export type Act = keyof typeof MAY;
 

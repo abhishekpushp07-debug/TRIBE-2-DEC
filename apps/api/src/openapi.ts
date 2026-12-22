@@ -3,6 +3,7 @@
 import { NumberChangeInput, PinChangeInput, PinResetInput, RecoveryInput, SignInInput, SignUpInput, StartInput, VerifyInput } from "@tribe/validators";
 import * as catalogue from "./drama/catalogue";
 import * as feed from "./drama/feed";
+import * as ops from "./drama/ops";
 import * as playback from "./drama/playback";
 import * as safety from "./drama/safety";
 import * as social from "./drama/social";
@@ -25,6 +26,7 @@ export const OPERATIONS = [
   ...authOperations(),
   ...catalogue.OPERATIONS, ...uploads.OPERATIONS, ...playback.OPERATIONS, ...watch.OPERATIONS,
   ...feed.OPERATIONS, ...social.OPERATIONS, ...safety.OPERATIONS, ...studio.OPERATIONS,
+  ...ops.OPERATIONS,
 ] as const;
 function authOperations() {
   const json = (schema: Record<string, unknown>) => ({ content: { "application/json": { schema } } });

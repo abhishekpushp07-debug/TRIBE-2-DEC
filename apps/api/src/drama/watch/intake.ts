@@ -138,7 +138,8 @@ const BEACONS: readonly Column<Beacon>[] = [
   ["text", (b) => b.said.share],
   ["text", (b) => b.call.region],
   ["text", (b) => b.call.app],
-  ["text", (b) => b.call.net],
+  // app.beacons() takes the operator behind the kind of network: "4g:vi".
+  ["text", ({ call: { net, carrier } }) => (carrier === null ? net : `${net ?? ""}:${carrier}`)],
   ["text", (b) => b.call.phone],
   ["text", (b) => b.call.supplier],
   ["boolean", (b) => b.counted],

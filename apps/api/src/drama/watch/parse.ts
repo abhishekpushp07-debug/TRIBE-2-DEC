@@ -73,6 +73,7 @@ const isSupplier = oneOf(["cloudfront", "bunny", "saved", "other"]);
 /** Said once for a call, stored on every record of it. */
 interface Setting {
   region: string | null;
+  carrier: string | null;
   app: string | null;
   net: string | null;
   phone: string | null;
@@ -103,6 +104,8 @@ export interface Call extends Batch {
 export interface From {
   claims: Claims;
   region: string | null;
+  /** The operator's network. */
+  carrier: string | null;
   now: number;
 }
 
@@ -164,8 +167,9 @@ function known(isWord: ReturnType<typeof oneOf>, value: unknown): string | null 
   if (value === undefined) return null;
   return isWord(value) ? value : "other";
 }
-const settingOf = (body: Json, region: string | null): Setting => ({
+const settingOf = (body: Json, { region, carrier }: From): Setting => ({
   region,
+  carrier,
   app: isVersion(body.app) ? body.app : null,
   net: known(isNet, body.net),
   phone: known(isPhone, body.phone),
@@ -176,7 +180,7 @@ const settingOf = (body: Json, region: string | null): Setting => ({
 export function parseCall(body: unknown, from: From): Call | null {
   if (!fits(body, CALL)) return null;
   const reader = new Reader(from, body.sent);
-  const setting = settingOf(body, from.region);
+  const setting = settingOf(body, from);
   const { call } = reader;
   call.beacons = (body.beacons ?? []).flatMap((item) => {
     const row = reader.read(item, BEACON);

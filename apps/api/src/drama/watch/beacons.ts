@@ -6,11 +6,12 @@ import { book, store } from "./crowd";
 import { gone } from "./gone";
 import { now } from "./limit";
 import { parseCall } from "./parse";
-import { lateTicket, regionOf } from "./ticket";
+import { carrierOf, lateTicket, regionOf } from "./ticket";
 
 async function take(req: Request, body: unknown) {
   const claims = lateTicket(req);
-  const call = parseCall(body, { claims, region: regionOf(req), now: now() });
+  const place = { region: regionOf(req), carrier: carrierOf(req) };
+  const call = parseCall(body, { claims, ...place, now: now() });
   if (!call) throw new Refusal("VALIDATION_FAILED");
   const accepted = call.beacons.length + call.signals.length + call.cards.length;
   if (accepted === 0 && claims.expires <= now() / 1000) throw new Refusal("TICKET_INVALID");

@@ -9,6 +9,8 @@ import { openStore } from "@tribe/store";
 import { accessKeys, EndedSessions } from "./access/api";
 import { AppModule } from "./app.module";
 import { closeDb, db, watchPool } from "./db";
+import { countCalls, startCalls } from "./drama/ops/calls";
+import { openPasses } from "./drama/ops/pass";
 import { openPlay } from "./drama/playback/play";
 import { uploadSweep } from "./drama/uploads/sweep";
 import { openTickets } from "./drama/watch/ticket";
@@ -32,6 +34,7 @@ async function listen(root: Type, ingress: RequestHandler, limits: ReturnType<ty
   signInSettings(cfg, isLoopback(cfg.HOST));
   openPlay(cfg);
   openTickets(cfg.VIEWER_TICKET_KEYS);
+  openPasses(cfg.WATCHER_KEY);
   const keys = accessKeys(cfg.ACCESS_TOKEN_KEYS, isLoopback(cfg.HOST));
   const own = watchPool(cfg.DATABASE_URL, cfg.CA_CERT);
   const ended = new EndedSessions(own, () => log("ended_list_stale", { overSeconds: 5 }));
@@ -45,10 +48,11 @@ async function listen(root: Type, ingress: RequestHandler, limits: ReturnType<ty
   app.set("trust proxy", trust);
   app.disable("x-powered-by");
   // The address limit stands before identity, because an opaque bearer costs a database lookup.
-  app.use(correlation(sample, limits.lines), drain, ingress, headers(cfg), addressLimit(limits), identity, accountLimit(limits), body);
+  app.use(correlation(sample, limits.lines), countCalls, drain, ingress, headers(cfg), addressLimit(limits), identity, accountLimit(limits), body);
   app.useGlobalFilters(new ProblemFilter());
   await app.listen(Number(cfg.PORT), cfg.HOST);
   log("listening", { port: Number(cfg.PORT) });
+  const stopCalls = startCalls(pool);
   const store = openStore(cfg);
   const recoveries = store ? [uploadSweep(pool, store)] : [];
   const maintenance = root === AppModule
@@ -61,7 +65,7 @@ async function listen(root: Type, ingress: RequestHandler, limits: ReturnType<ty
   setInterval(() => void sweep().catch(() => log("maintenance_failed", { task: "sign_in" })), HOUR_MS).unref();
   const stop = async (): Promise<void> => {
     if (state.draining) return;
-    maintenance?.stop();
+    maintenance?.stop(); stopCalls();
     state.draining = true; log("draining", { inflight: state.inflight });
     const until = systemClock.now().getTime() + SHUTDOWN_GRACE_MS;
     await new Promise((r) => setTimeout(r, 100));

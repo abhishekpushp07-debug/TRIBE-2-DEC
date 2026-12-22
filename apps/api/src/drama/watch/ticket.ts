@@ -163,6 +163,26 @@ export function regionOf(req: Request): string | null {
   return inIndia && /^[A-Z]{2}$/u.test(region) ? region : null;
 }
 
+/** The numbers under which the internet knows the networks of the four operators. */
+const OPERATORS: Record<string, string> = {
+  "55836": "jio",
+  "64049": "jio",
+  "9498": "airtel",
+  "24560": "airtel",
+  "45609": "airtel",
+  "38266": "vi",
+  "45271": "vi",
+  "55410": "vi",
+  "55644": "vi",
+  "9829": "bsnl",
+};
+/** The operator whose network the call came from, as the edge works it out from the address. */
+export function carrierOf(req: Request): string | null {
+  const number = req.headers["cloudfront-viewer-asn"];
+  if (typeof number !== "string" || !/^\d{1,10}$/u.test(number)) return null;
+  return OPERATORS[number] ?? "other";
+}
+
 export interface Caller {
   viewer: string;
   session?: Session;

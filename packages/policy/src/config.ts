@@ -64,6 +64,10 @@ export const REGISTRY = {
   GRIEVANCE_EMAIL: { scope: "api", default: "" },
   GRIEVANCE_PHONE: { scope: "api", default: "" },
   GRIEVANCE_ADDRESS: { scope: "api", default: "" },
+  // The live page (VD-913). What is not set shows as unknown there.
+  DATABASE_ROOM_GB: { scope: "worker", default: "0" },                  // the size of the database's disk
+  WATCHER_URL: { scope: "worker", default: "" },                        // https://<host at another supplier>, no path
+  WATCHER_KEY: { scope: "both", default: "", secret: true },            // 32 characters or more, the watcher's too: signs the picture and staff's passes
   WORKER_ID: { scope: "worker", default: "" },
   WORKER_POLL_MS: { scope: "worker", default: "500" },
   WORKER_HEARTBEAT_MS: { scope: "worker", default: "5000" },
