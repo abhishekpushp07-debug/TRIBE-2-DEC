@@ -116,7 +116,7 @@ VD-221.15,apps/worker/test/media-decide.test.mjs,VD-221 a live file found unsafe
 VD-221.16,apps/worker/test/media-decide.test.mjs,VD-221 after two refused files in 30 days a person sees every new file of the channel,channels with 1 and with 2 old refusals side by side; the creator is told
 VD-223.01,apps/worker/test/media-pipeline.test.mjs,VD-223 a doubtful cover waits unseen; a person's pass sends it to its own public address in four widths,"25 stand-ins over 5 kinds, avatar and banner among them; the 404 of the API"
 VD-223.01,apps/worker/test/media-cover.test.mjs,VD-223 the judge sees the whole picture and the part that will be shown,
-VD-223.03,apps/worker/test/media-rules.test.mjs,VD-223 a cover in doubt holds the release of the drama; a passed one frees it,"an unsafe title, and the name of the field in the refusal: catalogue lane"
+VD-223.03,apps/worker/test/media-rules.test.mjs,VD-223 a cover in doubt holds the release of the drama; a passed one frees it,
 VD-223.10,apps/worker/test/media-rules.test.mjs,"VD-223 a cover or trailer is a ready file of the right kind of the same drama, whoever writes it",
 VD-223.14,apps/worker/test/media-offer.test.mjs,"VD-215 three sharp pictures from three scenes, none near a marked second, none without a judge",6 marked seconds in one episode; the sentence for the creator
 VD-224.02,apps/worker/test/media-decide.test.mjs,"VD-224 a person decides on the exact file they saw, once, and never on their own","the staff API, ready in under 5 s and 5 kills in the middle: safety lane"
