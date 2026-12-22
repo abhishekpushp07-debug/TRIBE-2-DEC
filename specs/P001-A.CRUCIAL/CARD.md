@@ -27,4 +27,4 @@
 **Cost:** see `plan/cost-ledger.csv`, unit W0-tools.
 - P006-1 registers session and screen state, encrypted phone, query and draft storage, notification routing, tests and evidence.
 - P006-1 lists account cancellation, identity checks, sign-out and superseded navigation evidence.
-- P006-1 covers the network-state permission, startup bounds, reconnect handling, failure messages and device transfer exclusions. It includes upload acknowledgement bounds and their mutation results.
+- P006-1 covers the network-state permission, startup bounds, reconnect handling, failure messages and device transfer exclusions. It includes the draft record budget, acknowledgement bounds and their mutation results.

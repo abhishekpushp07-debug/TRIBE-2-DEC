@@ -254,3 +254,7 @@ evidence/P006-A.1C.mut-navigation/
 specs/P006-1/defects/ack.json
 evidence/P006-1/ack/
 evidence/P006-A.1P.mut-ack/
+# P006-A.1K · one bounded draft record
+specs/P006-1/defects/draft-budget.json
+evidence/P006-1/draft-budget/
+evidence/P006-A.1K.mut-budget/

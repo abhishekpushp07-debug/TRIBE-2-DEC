@@ -73,3 +73,6 @@
 - [x] T071 [head] Reproduce R36 in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/UploadTest.kt` and `apps/android/test/drafts.test.mjs`. Register `apps/android/test/test-names.json`.
 - [x] T072 [head] Share the version rule between `apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftStore.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftUploads.kt`.
 - [x] T073 [head] Verify `specs/P006-1/defects/ack.json` and record `evidence/P006-1/ack/` and `evidence/P006-A.1P.mut-ack/`. Update `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
+- [x] T074 [head] Reproduce R37 at the UTF-8 boundary in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/DraftBudgetTest.kt`.
+- [x] T075 [head] Bound the draft plaintext before opening the key in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftFiles.kt`.
+- [x] T076 [head] Run `specs/P006-1/defects/draft-budget.json`, save `evidence/P006-1/draft-budget/` and `evidence/P006-A.1K.mut-budget/`, and update `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.

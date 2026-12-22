@@ -1,0 +1,24 @@
+{
+ "pocket": "P006-A.1K.r4",
+ "recorded_at": "2026-12-22T03:06:05.907Z",
+ "head": "79e9e05ec75c1ec7a9f2bc8c0f4f2026dd52f0e2",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M plan/crucial-paths.txt",
+  " M specs/P001-A.CRUCIAL/CARD.md",
+  " M specs/P006-1/plan.md",
+  " M specs/P006-1/spec.md",
+  " M specs/P006-1/tasks.md",
+  "?? apps/android/app/src/test/kotlin/dev/tribe/app/shell/DraftBudgetTest.kt"
+ ],
+ "command": "bash -o pipefail -c cd apps/android && ./gradlew --offline --console=plain --max-workers=2 --info :app:testDebugUnitTest --tests '*DraftBudgetTest' 2>&1 | sed -nE 's/^[[:space:]]*java\\.lang\\.(AssertionError:.*)/\\1/p; /DraftBudgetTest.* (FAILED|PASSED)/p; /BUILD (FAILED|SUCCESSFUL)/p'",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftFiles.kt",
+   "at_base": null,
+   "at_record": "b509a4330a74ee4eac357b66de33a1678999b004"
+  }
+ ],
+ "log": "P006-A.1K.r4.log"
+}

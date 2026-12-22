@@ -226,3 +226,12 @@ its operation ID. Do not throw, normalize the reply, erase an edit or mark
 it sent. Only settle after a usable reply. Apply the same version rule on
 creation and reconnect. Keep nonblank opaque versions free of controls and
 within the writeUTF field limit, including multibyte characters.
+
+## 1K · Encrypted draft byte budget
+
+R37 (D-187, R10 to R12). Measure the versioned record, including account,
+revision and pending operation fields, against the existing 1 MiB plaintext
+limit. Accept text through the exact UTF-8 boundary. Bound the encoding
+allocation before it starts. Invalid Unicode and larger replacements stay
+in memory without opening a write key. Never recover the older queued edit
+in their place. Preserve the existing file format and retry identity.

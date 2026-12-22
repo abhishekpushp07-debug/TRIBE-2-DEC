@@ -184,3 +184,13 @@ modified UTF-8 length prefix of the existing draft format. Share the
 predicate with local draft construction, without buffering or encoding
 a second copy. Leave the body, session, file format and P012 wire protocol
 unchanged. Check the work with the focused UploadTest and draft policy.
+
+## Draft byte budget
+
+Write the same header, then encode the original text into the remaining
+bounded space before opening the key. Count UTF-8 bytes instead of treating
+a character as a byte. Use a committed empty revision to measure the actual
+header and file overhead. Exercise a mixed Hindi and supplementary-character
+body, the exact byte limit, one byte over, malformed text and a body longer
+than the entire record. Verify that the encrypted file still reloads and
+that a superseded pending operation cannot be restored after fallback.
