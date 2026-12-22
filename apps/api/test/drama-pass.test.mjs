@@ -62,6 +62,9 @@ test("every pass has its own number inside the signed part; dropped, changed or 
     const path = `${String(dramaA.episodes[5].package)}/master.m3u8`;
     assert.match(String(number(one)), /^[0-9a-f]{16}$/u, name);
     assert.notEqual(number(one), number(two), name);
+    const texts = [JSON.stringify([one, two]), JSON.stringify([one, two]).replaceAll("-", "")];
+    for (const id of [who.id, who.id.replaceAll("-", "")])
+      assert.ok(!texts.join().includes(id), "nothing in the address names the account");
     assert.equal((await get(one, path)).status, 200, name);
     /** @param {(text: string) => string} f */
     const with_ = (f) => ({ base: f(one.base), query: f(one.query) });
