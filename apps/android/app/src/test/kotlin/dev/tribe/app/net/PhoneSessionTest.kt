@@ -27,6 +27,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 private const val RENEW = "api/v1/auth/refresh"
+private const val LATER = "2099-01-01T00:00:00Z"
 
 @RunWith(RobolectricTestRunner::class)
 class PhoneSessionTest {
@@ -87,13 +88,28 @@ class PhoneSessionTest {
         assertEquals("long", vault.kept?.token)
     }
 
+    private fun signedIn(account: String) = SignUpAnswerForm.read(
+        readJson(
+            """{"accountId":"$account","sessionToken":"s","expiresAt":"$LATER","accessToken":"t","accessExpiresAt":"$LATER"}"""
+                .encodeToByteArray(),
+        ),
+    )
+
     @Test
     fun aSharedPhoneKeepsNothingForTheNextStart() = runBlocking {
         vault.kept = null
-        val until = "2099-01-01T00:00:00Z"
-        val said = """{"accountId":"b2","sessionToken":"s","expiresAt":"$until","accessToken":"t","accessExpiresAt":"$until"}"""
-        session.signedIn(SignUpAnswerForm.read(readJson(said.encodeToByteArray())), "number", shared = true)
+        session.signedIn(signedIn("b2"), "number", shared = true)
         assertEquals(Who.Person("b2"), session.who.value)
         assertNull(vault.kept)
+    }
+
+    @Test
+    fun anotherPersonFindsNothingOfTheOneBefore() = runBlocking {
+        session.open()
+        graph.viewers.now().places.keep(Place("d1", "e1", 1, 5_000, null, finished = false))
+        session.signedIn(signedIn("b2"), "number")
+        assertNull(graph.viewers.now().places.of("e1"))
+        assertFalse(File(graph.app.noBackupFilesDir, "viewer-a1.db").exists())
+        assertEquals("b2", vault.kept?.account)
     }
 }

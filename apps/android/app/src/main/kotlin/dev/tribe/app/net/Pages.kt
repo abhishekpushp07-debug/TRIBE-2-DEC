@@ -37,10 +37,10 @@ internal class Pages(
      * First the copy of this phone, if there is one, then what the server says, unless the copy still lives. The call is
      * one of the generated client: `pages.ask { Api(it).getHome("hi") }`.
      */
-    fun <T> ask(call: suspend (Calls) -> Answer<T>): Flow<Heard<T>> = pages(call, Guest) { shared }
+    fun <T> ask(call: suspend (Calls) -> Answer<T>): Flow<Heard<T>> = pages(call, Guest, { shared }) { !it.isPrivate() }
 
-    /** The same for an answer that only this viewer gets: his lists, his inbox, his home. */
-    fun <T> askOwn(call: suspend (Calls) -> Answer<T>): Flow<Heard<T>> = pages(call, session, own)
+    /** The same for an answer that only this viewer gets: his lists, his inbox, his home. Its copy goes when he goes. */
+    fun <T> askOwn(call: suspend (Calls) -> Answer<T>): Flow<Heard<T>> = pages(call, session, own) { true }
 
     /** Somebody signs out: his own pages, and the public ones too, because their addresses tell what he looked at. */
     suspend fun clear() {
@@ -52,6 +52,7 @@ internal class Pages(
         call: suspend (Calls) -> Answer<T>,
         session: Session,
         folder: suspend () -> SavedPages,
+        stays: (HttpReply) -> Boolean,
     ): Flow<Heard<T>> = flow {
         val saved = folder()
         val stored = Stored(saved)
@@ -61,7 +62,7 @@ internal class Pages(
             emit(Heard.Value(copy, page.asOf))
             if (page.until > server.clock.now()) return@flow
         }
-        emit(fresh(call, Calls(Fresh(server, saved), session, { delay(it) })))
+        emit(fresh(call, Calls(Fresh(server, saved, stays), session, { delay(it) })))
     }
 
     private suspend fun <T> fresh(call: suspend (Calls) -> Answer<T>, calls: Calls): Heard<T> {
@@ -91,8 +92,12 @@ private class Stored(private val saved: SavedPages) : Transport {
     }
 }
 
-/** Asks the server, with the name of the copy that is here. */
-private class Fresh(private val server: Server, private val saved: SavedPages) : Transport {
+/** Asks the server, with the name of the copy that is here. Only an answer that [stays] is kept. */
+private class Fresh(
+    private val server: Server,
+    private val saved: SavedPages,
+    private val stays: (HttpReply) -> Boolean,
+) : Transport {
     override suspend fun send(request: Request): Reply {
         val copy = saved.read(request.path)
         val named = copy?.tag?.let { request.headers + ("If-None-Match" to it) } ?: request.headers
@@ -100,7 +105,9 @@ private class Fresh(private val server: Server, private val saved: SavedPages) :
         val same = reply.status == 304 && copy != null
         if (same || reply.status == 200) {
             val body = if (same) copy.body else reply.body
-            saved.keep(request.path, SavedPage(reply["etag"] ?: copy?.tag, server.clock.now(), reply.life(), body))
+            if (stays(reply)) {
+                saved.keep(request.path, SavedPage(reply["etag"] ?: copy?.tag, server.clock.now(), reply.life(), body))
+            }
             return Reply(200, body)
         }
         // What is gone for everybody must not come back from the copy.
@@ -108,6 +115,9 @@ private class Fresh(private val server: Server, private val saved: SavedPages) :
         return Reply(reply.status, reply.body, reply["retry-after"])
     }
 }
+
+/** The server means one person or one moment with it: nothing for the folder that all viewers of this phone share. */
+private fun HttpReply.isPrivate(): Boolean = this["cache-control"].orEmpty().let { "no-store" in it || "private" in it }
 
 private fun HttpReply.life(): Long {
     val rules = this["cache-control"].orEmpty()

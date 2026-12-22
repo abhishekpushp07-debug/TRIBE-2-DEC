@@ -69,6 +69,18 @@ class PagesTest {
     }
 
     @Test
+    fun anAnswerForOnePersonLeavesNoCopyInTheFolderOfAll() {
+        for (rule in listOf("private, max-age=60", "no-store")) {
+            server.on { answer(200, """{"word":"mine"}""", "etag" to "\"mine\"", "cache-control" to rule) }
+            assertEquals(listOf("mine"), ask().map(::value))
+            assertEquals("$rule: no copy is shown first", listOf("mine"), ask().map(::value))
+        }
+        val own = { runBlocking { graph.pages.askOwn(::call).toList() } }
+        assertEquals(listOf("mine"), own().map(::value))
+        assertEquals("his own folder shows its copy first", listOf("mine", "mine"), own().map(::value))
+    }
+
+    @Test
     fun whatIsGoneDoesNotComeBackFromTheCopy() {
         says("one", life = 0)
         ask()

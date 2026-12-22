@@ -12,6 +12,7 @@ import dev.tribe.app.Open
 import dev.tribe.app.PlayItem
 import dev.tribe.app.Target
 import dev.tribe.app.kit.AppRule
+import dev.tribe.app.net.Network
 import dev.tribe.app.play.PlayerOwner
 import dev.tribe.app.ui.Text
 import java.time.Instant
@@ -85,13 +86,14 @@ class PlayerPageTest {
 
     @Test
     fun withoutANetworkThePageSaysSoAndOffersARetry() {
+        app.line.value = Network.NONE
         app.show { PlayerPage(owner, PlayerSlots()) }
-        app.compose.runOnIdle { owner.open(Target("d1", 6)) }
-        app.compose.mainClock.advanceTimeBy(1)
+        app.compose.runOnIdle { owner.open(Target("d1", 1)) }
         app.compose.waitForIdle()
+        sees("You’re offline")
+        app.line.value = Network.OPEN
         app.server.answers("getPublicDrama")
-        app.compose.runOnIdle { owner.open(Target("d1", 6)) }
-        app.compose.waitForIdle()
-        sees("isn’t open for you")
+        app.compose.onNodeWithText("Try again").performClick()
+        sees("Episode 1")
     }
 }

@@ -28,7 +28,8 @@ state). A folder never imports another one: it opens a `Screen`, or uses `K/ui`,
 - **Something of the viewer that stays**: a step in your `<Folder>Tables.kt` (steps are only added, never changed), read it
   with `graph.viewers.watch { it.db.watch("table") { … } }`.
 - **A part on the player**: a composable `(PlayerRoom) -> Unit` in your folder, one line in `K/shell/PlayerParts.kt`.
-- **A sheet**: `nav.show(SheetPage(R.string.…) { close -> … })`. **One line for the person**: `nav.say(R.string.…)`.
+- **A sheet**: `nav.show(SheetPage(R.string.…) { close -> … })`; what it asks of the player below it (hold the next episode,
+  hide it from the reader) is its `room`. **One line for the person**: `nav.say(R.string.…)`.
 - **A video**: `nav.play(Target(drama, episode, second))`, or `nav.play(item)` when the card already holds a `PlayItem`.
 - **A colour, a size, a corner**: only in `K/ui/Galaxy.kt`.
 - **A permission**: the manifest and `app/rights.txt`, with its reason.
