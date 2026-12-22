@@ -3593,6 +3593,8 @@ data class SearchDramasAnswer(
     /** Up to 20. Fewer when some were taken away meanwhile, so go on until next is null */
     val dramas: List<SearchDramasChannelDrama>,
     val next: String?,
+    /** A UA16 drama has the text as its whole name. The app says so without its name and opens the age step with this id; after it, ua16=1 finds the drama */
+    val ageStep: String?,
     /** Only when nothing was found */
     val empty: SearchDramasEmpty?,
 )
@@ -3607,6 +3609,7 @@ internal object SearchDramasAnswerForm : Form<SearchDramasAnswer> {
             channels = from.must("channels", ListForm(SearchDramasChannelForm)),
             dramas = from.must("dramas", ListForm(SearchDramasChannelDramaForm)),
             next = from.must("next", MaybeForm(TextForm)),
+            ageStep = from.must("age_step", MaybeForm(TextForm)),
             empty = from.must("empty", MaybeForm(SearchDramasEmptyForm)),
         )
     }
@@ -3618,6 +3621,7 @@ internal object SearchDramasAnswerForm : Form<SearchDramasAnswer> {
         "channels" to ListForm(SearchDramasChannelForm).write(value.channels),
         "dramas" to ListForm(SearchDramasChannelDramaForm).write(value.dramas),
         "next" to MaybeForm(TextForm).write(value.next),
+        "age_step" to MaybeForm(TextForm).write(value.ageStep),
         "empty" to MaybeForm(SearchDramasEmptyForm).write(value.empty),
     )
 }
@@ -3662,6 +3666,8 @@ data class SearchDramasChannel(
     val id: String,
     val handle: String,
     val name: String,
+    /** The text is its name or handle */
+    val whole: Boolean,
     val followers: Long,
     val dramaCount: Long,
     /** The first dramas of its page, for a channel asked for by its name or handle */
@@ -3675,6 +3681,7 @@ internal object SearchDramasChannelForm : Form<SearchDramasChannel> {
             id = from.must("id", TextForm),
             handle = from.must("handle", TextForm),
             name = from.must("name", TextForm),
+            whole = from.must("whole", FlagForm),
             followers = from.must("followers", WholeForm),
             dramaCount = from.must("drama_count", WholeForm),
             dramas = from.must("dramas", ListForm(SearchDramasChannelDramaForm)),
@@ -3685,6 +3692,7 @@ internal object SearchDramasChannelForm : Form<SearchDramasChannel> {
         "id" to TextForm.write(value.id),
         "handle" to TextForm.write(value.handle),
         "name" to TextForm.write(value.name),
+        "whole" to FlagForm.write(value.whole),
         "followers" to WholeForm.write(value.followers),
         "drama_count" to WholeForm.write(value.dramaCount),
         "dramas" to ListForm(SearchDramasChannelDramaForm).write(value.dramas),
@@ -3696,6 +3704,8 @@ data class SearchDramasChannelDrama(
     val title: String,
     /** The title in a second language, or null */
     val titleOther: SearchDramasChannelDramaTitleOther?,
+    /** The typed words in title and in title_other, always whole words, as places in UTF-16 units; whole: the text is the drama's whole name. Null in a list that is not made of the text */
+    val typed: SearchDramasChannelDramaTyped?,
     val language: String,
     val genres: List<String>,
     val rating: String,
@@ -3718,6 +3728,7 @@ internal object SearchDramasChannelDramaForm : Form<SearchDramasChannelDrama> {
             id = from.must("id", TextForm),
             title = from.must("title", TextForm),
             titleOther = from.must("title_other", MaybeForm(SearchDramasChannelDramaTitleOtherForm)),
+            typed = from.must("typed", MaybeForm(SearchDramasChannelDramaTypedForm)),
             language = from.must("language", TextForm),
             genres = from.must("genres", ListForm(TextForm)),
             rating = from.must("rating", TextForm),
@@ -3735,6 +3746,7 @@ internal object SearchDramasChannelDramaForm : Form<SearchDramasChannelDrama> {
         "id" to TextForm.write(value.id),
         "title" to TextForm.write(value.title),
         "title_other" to MaybeForm(SearchDramasChannelDramaTitleOtherForm).write(value.titleOther),
+        "typed" to MaybeForm(SearchDramasChannelDramaTypedForm).write(value.typed),
         "language" to TextForm.write(value.language),
         "genres" to ListForm(TextForm).write(value.genres),
         "rating" to TextForm.write(value.rating),
@@ -3765,6 +3777,49 @@ internal object SearchDramasChannelDramaTitleOtherForm : Form<SearchDramasChanne
     override fun write(value: SearchDramasChannelDramaTitleOther): Json = fieldsOf(
         "name" to TextForm.write(value.name),
         "language" to TextForm.write(value.language),
+    )
+}
+
+data class SearchDramasChannelDramaTyped(
+    val whole: Boolean,
+    val title: List<SearchDramasChannelDramaTypedTitle>,
+    val other: List<SearchDramasChannelDramaTypedTitle>,
+)
+
+internal object SearchDramasChannelDramaTypedForm : Form<SearchDramasChannelDramaTyped> {
+    override fun read(json: Json): SearchDramasChannelDramaTyped {
+        val from = json.fields()
+        return SearchDramasChannelDramaTyped(
+            whole = from.must("whole", FlagForm),
+            title = from.must("title", ListForm(SearchDramasChannelDramaTypedTitleForm)),
+            other = from.must("other", ListForm(SearchDramasChannelDramaTypedTitleForm)),
+        )
+    }
+
+    override fun write(value: SearchDramasChannelDramaTyped): Json = fieldsOf(
+        "whole" to FlagForm.write(value.whole),
+        "title" to ListForm(SearchDramasChannelDramaTypedTitleForm).write(value.title),
+        "other" to ListForm(SearchDramasChannelDramaTypedTitleForm).write(value.other),
+    )
+}
+
+data class SearchDramasChannelDramaTypedTitle(
+    val from: Long,
+    val to: Long,
+)
+
+internal object SearchDramasChannelDramaTypedTitleForm : Form<SearchDramasChannelDramaTypedTitle> {
+    override fun read(json: Json): SearchDramasChannelDramaTypedTitle {
+        val from = json.fields()
+        return SearchDramasChannelDramaTypedTitle(
+            from = from.must("from", WholeForm),
+            to = from.must("to", WholeForm),
+        )
+    }
+
+    override fun write(value: SearchDramasChannelDramaTypedTitle): Json = fieldsOf(
+        "from" to WholeForm.write(value.from),
+        "to" to WholeForm.write(value.to),
     )
 }
 
@@ -5131,6 +5186,7 @@ internal object MyBlocksAnswerForm : Form<MyBlocksAnswer> {
 data class MyBlocksItem(
     val id: String,
     val name: String?,
+    val channel: String?,
     val createdAt: String,
 )
 
@@ -5140,6 +5196,7 @@ internal object MyBlocksItemForm : Form<MyBlocksItem> {
         return MyBlocksItem(
             id = from.must("id", TextForm),
             name = from.must("name", MaybeForm(TextForm)),
+            channel = from.must("channel", MaybeForm(TextForm)),
             createdAt = from.must("created_at", TextForm),
         )
     }
@@ -5147,6 +5204,7 @@ internal object MyBlocksItemForm : Form<MyBlocksItem> {
     override fun write(value: MyBlocksItem): Json = fieldsOf(
         "id" to TextForm.write(value.id),
         "name" to MaybeForm(TextForm).write(value.name),
+        "channel" to MaybeForm(TextForm).write(value.channel),
         "created_at" to TextForm.write(value.createdAt),
     )
 }
@@ -8404,6 +8462,7 @@ typealias SearchDramasLanguage = CreateDramaBodyLanguage
 typealias SearchDramasGenre = CreateDramaBodyGenre
 typealias SearchDramasUa16 = SearchDramasComplete
 typealias SearchDramasExact = SearchDramasComplete
+typealias SearchDramasChannelDramaTypedOther = SearchDramasChannelDramaTypedTitle
 typealias SearchDramasChannelDramaCover = GetPublicChannelDramaCover
 typealias SearchDramasChannelDramaCoverPlay = GetPublicChannelDramaCoverPlay
 typealias SearchDramasChannelDramaChannel = GetPublicDramaChannel
@@ -8411,6 +8470,9 @@ typealias SearchDramasChannelDramaWall = GetPublicDramaWall
 typealias SearchDramasChannelDramaWallWords = GetPublicDramaAwayWords
 typealias SearchDramasDrama = SearchDramasChannelDrama
 typealias SearchDramasDramaTitleOther = SearchDramasChannelDramaTitleOther
+typealias SearchDramasDramaTyped = SearchDramasChannelDramaTyped
+typealias SearchDramasDramaTypedTitle = SearchDramasChannelDramaTypedTitle
+typealias SearchDramasDramaTypedOther = SearchDramasChannelDramaTypedTitle
 typealias SearchDramasDramaCover = GetPublicChannelDramaCover
 typealias SearchDramasDramaCoverPlay = GetPublicChannelDramaCoverPlay
 typealias SearchDramasDramaChannel = GetPublicDramaChannel
@@ -8418,6 +8480,9 @@ typealias SearchDramasDramaWall = GetPublicDramaWall
 typealias SearchDramasDramaWallWords = GetPublicDramaAwayWords
 typealias SearchDramasEmptyInsteadDrama = SearchDramasChannelDrama
 typealias SearchDramasEmptyInsteadDramaTitleOther = SearchDramasChannelDramaTitleOther
+typealias SearchDramasEmptyInsteadDramaTyped = SearchDramasChannelDramaTyped
+typealias SearchDramasEmptyInsteadDramaTypedTitle = SearchDramasChannelDramaTypedTitle
+typealias SearchDramasEmptyInsteadDramaTypedOther = SearchDramasChannelDramaTypedTitle
 typealias SearchDramasEmptyInsteadDramaCover = GetPublicChannelDramaCover
 typealias SearchDramasEmptyInsteadDramaCoverPlay = GetPublicChannelDramaCoverPlay
 typealias SearchDramasEmptyInsteadDramaChannel = GetPublicDramaChannel

@@ -1029,6 +1029,8 @@ export interface SearchDramasAnswer {
   /** Up to 20. Fewer when some were taken away meanwhile, so go on until next is null */
   dramas: SearchDramasChannelDrama[];
   next: string | null;
+  /** A UA16 drama has the text as its whole name. The app says so without its name and opens the age step with this id; after it, ua16=1 finds the drama */
+  age_step: string | null;
   /** Only when nothing was found */
   empty: SearchDramasEmpty | null;
 }
@@ -1042,6 +1044,8 @@ export interface SearchDramasChannel {
   id: string;
   handle: string;
   name: string;
+  /** The text is its name or handle */
+  whole: boolean;
   followers: number;
   drama_count: number;
   /** The first dramas of its page, for a channel asked for by its name or handle */
@@ -1052,6 +1056,8 @@ export interface SearchDramasChannelDrama {
   title: string;
   /** The title in a second language, or null */
   title_other: SearchDramasChannelDramaTitleOther | null;
+  /** The typed words in title and in title_other, always whole words, as places in UTF-16 units; whole: the text is the drama's whole name. Null in a list that is not made of the text */
+  typed: SearchDramasChannelDramaTyped | null;
   language: string;
   genres: string[];
   rating: string;
@@ -1069,6 +1075,15 @@ export interface SearchDramasChannelDrama {
 export interface SearchDramasChannelDramaTitleOther {
   name: string;
   language: string;
+}
+export interface SearchDramasChannelDramaTyped {
+  whole: boolean;
+  title: SearchDramasChannelDramaTypedTitle[];
+  other: SearchDramasChannelDramaTypedTitle[];
+}
+export interface SearchDramasChannelDramaTypedTitle {
+  from: number;
+  to: number;
 }
 export interface SearchDramasEmpty {
   /** A title within two letters: did you mean */
@@ -1372,6 +1387,7 @@ export interface MyBlocksAnswer {
 export interface MyBlocksItem {
   id: string;
   name: string | null;
+  channel: string | null;
   created_at: string;
 }
 export interface WaitingCommentsAnswer {
@@ -2176,6 +2192,7 @@ export type SearchDramasLanguage = CreateDramaBodyLanguage;
 export type SearchDramasGenre = CreateDramaBodyGenre;
 export type SearchDramasUa16 = SearchDramasComplete;
 export type SearchDramasExact = SearchDramasComplete;
+export type SearchDramasChannelDramaTypedOther = SearchDramasChannelDramaTypedTitle;
 export type SearchDramasChannelDramaCover = GetPublicChannelDramaCover;
 export type SearchDramasChannelDramaCoverPlay = GetPublicChannelDramaCoverPlay;
 export type SearchDramasChannelDramaChannel = GetPublicDramaChannel;
@@ -2183,6 +2200,9 @@ export type SearchDramasChannelDramaWall = GetPublicDramaWall;
 export type SearchDramasChannelDramaWallWords = GetPublicDramaAwayWords;
 export type SearchDramasDrama = SearchDramasChannelDrama;
 export type SearchDramasDramaTitleOther = SearchDramasChannelDramaTitleOther;
+export type SearchDramasDramaTyped = SearchDramasChannelDramaTyped;
+export type SearchDramasDramaTypedTitle = SearchDramasChannelDramaTypedTitle;
+export type SearchDramasDramaTypedOther = SearchDramasChannelDramaTypedTitle;
 export type SearchDramasDramaCover = GetPublicChannelDramaCover;
 export type SearchDramasDramaCoverPlay = GetPublicChannelDramaCoverPlay;
 export type SearchDramasDramaChannel = GetPublicDramaChannel;
@@ -2190,6 +2210,9 @@ export type SearchDramasDramaWall = GetPublicDramaWall;
 export type SearchDramasDramaWallWords = GetPublicDramaAwayWords;
 export type SearchDramasEmptyInsteadDrama = SearchDramasChannelDrama;
 export type SearchDramasEmptyInsteadDramaTitleOther = SearchDramasChannelDramaTitleOther;
+export type SearchDramasEmptyInsteadDramaTyped = SearchDramasChannelDramaTyped;
+export type SearchDramasEmptyInsteadDramaTypedTitle = SearchDramasChannelDramaTypedTitle;
+export type SearchDramasEmptyInsteadDramaTypedOther = SearchDramasChannelDramaTypedTitle;
 export type SearchDramasEmptyInsteadDramaCover = GetPublicChannelDramaCover;
 export type SearchDramasEmptyInsteadDramaCoverPlay = GetPublicChannelDramaCoverPlay;
 export type SearchDramasEmptyInsteadDramaChannel = GetPublicDramaChannel;
