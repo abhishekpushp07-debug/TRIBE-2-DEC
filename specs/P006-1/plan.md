@@ -247,3 +247,13 @@ target size changes. Keep the full form scrollable.
 The next short-window step lost keyboard focus on system Back from a
 radio. Remember the previous pane while Home is mounted. Restore focus
 only after leaving Settings in keyboard mode. Keep native key dispatch.
+
+## 1P · The latest offline status (L2, $9.50 cap)
+
+Conflate callback delivery before filtering repeated values. The
+indicator describes current availability. Intermediate notifications
+need no queue. Preserve registration before the initial read and keep
+observation tied to the started lifecycle. Use only the offline host
+and a local connectivity fixture. Hold the collector through 512
+updates in both directions, change default networks and refuse a
+registration. Check the bilingual Home and lifecycle on the same code.

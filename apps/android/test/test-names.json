@@ -26,6 +26,11 @@
   "P006 each tap supersedes both deferred and in-flight navigation before validation",
   "P006 notification routing requires a delivery session and an eligibility check"
  ],
+ "apps/android/test/offline.test.mjs": [
+  "P006 offline Home keeps the latest Android status during callback bursts",
+  "P006 offline Home takes a snapshot even if callback registration fails",
+  "P006 offline Home waits for validation after a default route changes"
+ ],
  "apps/android/test/settings.test.mjs": [
   "P006 Settings and Home actions share a focus ring before their input targets",
   "P006 Settings exposes a single selected option and exits without changing Home",

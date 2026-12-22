@@ -9,6 +9,7 @@ import android.os.Looper
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 /** Only the system's current default network can change the banner. */
@@ -52,6 +53,7 @@ internal fun offlineStatus(context: Context): Flow<Boolean> = callbackFlow {
     val listener = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
             state.available(network)
+            trySend(state.offline)
         }
 
         override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
@@ -71,13 +73,9 @@ internal fun offlineStatus(context: Context): Flow<Boolean> = callbackFlow {
     }
     val registered = displayOption {
         service.registerDefaultNetworkCallback(listener, Handler(Looper.getMainLooper()))
-    }
-    if (registered == null) {
-        // A missing system service or an exhausted callback quota must not break Home.
-        close()
-        return@callbackFlow
-    }
+    } != null
     try {
+        // Callback quota and reading the current route are independent.
         displayOption {
             service.activeNetwork?.let { network ->
                 state.available(network)
@@ -85,8 +83,9 @@ internal fun offlineStatus(context: Context): Flow<Boolean> = callbackFlow {
             }
             trySend(state.offline)
         }
-        awaitClose()
+        if (registered) awaitClose() else close()
     } finally {
-        displayOption { service.unregisterNetworkCallback(listener) }
+        if (registered) displayOption { service.unregisterNetworkCallback(listener) }
     }
-}.distinctUntilChanged()
+    // A busy screen must see the final status even after a burst fills the channel.
+}.conflate().distinctUntilChanged()

@@ -1,0 +1,96 @@
+{
+ "id": "P006-A.1P.mut-offline",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "apps/android/test/offline.test.mjs"
+ ],
+ "timeout_s": 12,
+ "defects": [
+  {
+   "id": "drop-final",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt",
+   "find": ".conflate().distinctUntilChanged()",
+   "replace": ".distinctUntilChanged()",
+   "covers": "R46. A full callback queue must not drop its last status."
+  },
+  {
+   "id": "drop-loss",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt",
+   "find": "state.lost(network)\n            trySend(state.offline)",
+   "replace": "state.lost(network)",
+   "covers": "R46. Deliver a final loss."
+  },
+  {
+   "id": "drop-validation",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt",
+   "find": "state.capabilities(network, capabilities.usable())\n            trySend(state.offline)",
+   "replace": "state.capabilities(network, capabilities.usable())",
+   "covers": "R46. Deliver the final validation signal."
+  },
+  {
+   "id": "drop-block",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt",
+   "find": "state.blocked(network, blocked)\n            trySend(state.offline)",
+   "replace": "state.blocked(network, blocked)",
+   "covers": "R46. Respect the current network block status."
+  },
+  {
+   "id": "keep-old-route",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt",
+   "find": "state.available(network)\n            trySend(state.offline)",
+   "replace": "state.available(network)",
+   "covers": "R46. A replacement cannot inherit the old online status."
+  },
+  {
+   "id": "trust-new-route",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt",
+   "find": "active = network\n        validated = false",
+   "replace": "active = network\n        validated = true",
+   "covers": "R46. Wait for validation on handoff."
+  },
+  {
+   "id": "accept-old-loss",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt",
+   "find": "if (network == active) active = null",
+   "replace": "active = null",
+   "covers": "R46. Ignore loss from a superseded network."
+  },
+  {
+   "id": "trust-portal",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt",
+   "find": "NET_CAPABILITY_VALIDATED",
+   "replace": "NET_CAPABILITY_INTERNET",
+   "covers": "R46. Internet capability alone does not clear the banner."
+  },
+  {
+   "id": "no-snapshot",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt",
+   "find": "    } != null\n    try {",
+   "replace": "    } != null\n    if (!registered) { close(); return@callbackFlow }\n    try {",
+   "covers": "R47. Read available state even when callbacks are unavailable."
+  },
+  {
+   "id": "skip-first-status",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt",
+   "find": "service.getNetworkCapabilities(network).usable())\n            }\n            trySend(state.offline)",
+   "replace": "service.getNetworkCapabilities(network).usable())\n            }",
+   "covers": "R47. Publish the initial status."
+  },
+  {
+   "id": "refused-listener",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt",
+   "find": "if (registered) displayOption { service.unregisterNetworkCallback(listener) }",
+   "replace": "displayOption { service.unregisterNetworkCallback(listener) }",
+   "covers": "R47. Clean up only installed listeners."
+  },
+  {
+   "id": "forget-listener",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt",
+   "find": "if (registered) awaitClose() else close()",
+   "replace": "close()",
+   "covers": "R47. Observe while Home is started and release the listener when stopped."
+  }
+ ]
+}

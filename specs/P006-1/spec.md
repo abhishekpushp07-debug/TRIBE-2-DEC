@@ -324,3 +324,21 @@ to that button. Preserve native Tab and Shift-Tab order. Never claim
 keyboard focus on initial load or on a touch-only return.
 
 - P006 Settings returns keyboard focus to the opener after a pane closes
+
+## 1P · The latest offline status wins
+
+R46 (R18, REQ-1516, JRN-1504). If Home is busy during a burst of
+connection updates, show the last reported state once it catches up.
+Neither a final loss nor a final validated connection may disappear
+behind repeated events. A replacement default route stays offline
+until Android validates it. Late notifications for the previous
+network cannot undo recovery.
+
+R47 (R18, R23). If Android refuses a callback, take a current snapshot
+when possible. Check again on the next foreground start. Never poll,
+unregister a listener that was not installed or block Home. Leave
+language, focus and pending writes alone.
+
+- P006 offline Home keeps the latest Android status during callback bursts
+- P006 offline Home waits for validation after a default route changes
+- P006 offline Home takes a snapshot even if callback registration fails

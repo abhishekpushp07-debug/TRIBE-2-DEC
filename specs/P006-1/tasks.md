@@ -96,3 +96,6 @@
 - [x] T094 [head-band] Reveal focused bounds in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Galaxy.kt`. Recheck `specs/P006-1/defects/actions.json` and `evidence/P006-1/keyboard/`.
 - [x] T095 [head] Pin the R45 return path in `apps/android/test/settings.test.mjs` and `apps/android/test/test-names.json`.
 - [x] T096 [head-band] Restore the opener in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt` and extend `specs/P006-1/defects/actions.json`.
+- [x] T097 [head] Pin R46 and R47 in `apps/android/test/offline.test.mjs` and `apps/android/test/test-names.json`. Update `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
+- [x] T098 [head-band] Deliver the last known default route status in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt`.
+- [x] T099 [overview] Record `specs/P006-1/defects/offline.json`, `evidence/P006-A.1P.mut-offline/` and `evidence/P006-1/offline/`. Update `reports/P006-1.md`.

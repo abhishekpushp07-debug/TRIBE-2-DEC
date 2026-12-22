@@ -262,3 +262,8 @@ evidence/P006-A.1K.mut-budget/
 # P006-A.1J · freshness at delivery
 specs/P006-1/defects/query-age.json
 evidence/P006-A.1J.mut-age/
+# P006-A.1P · default network delivery
+apps/android/test/offline.test.mjs
+specs/P006-1/defects/offline.json
+evidence/P006-A.1P.mut-offline/
+evidence/P006-1/offline/
