@@ -1,12 +1,11 @@
 // VD-209: a tool that opens a stranger's file runs without network, keys or time to spare, and always ends.
 import assert from "node:assert/strict";
 import { readdir, readFile, stat, writeFile } from "node:fs/promises";
-import { createServer } from "node:http";
 import { join } from "node:path";
 import { test } from "node:test";
 import { setTimeout as pause } from "node:timers/promises";
 import { caged, jobFolder, source, toolFolder } from "../dist/src/media/cage.js";
-import { scratch } from "../dist/test/media/files.js";
+import { lure, scratch } from "../dist/test/media/files.js";
 
 const dir = await scratch("cage");
 const LIMITS = { cpuS: 20, wallS: 20, memoryMb: 1500, fileMb: 50 };
@@ -66,23 +65,12 @@ test("VD-209 a lost lease stops the tool at once", async () => {
 });
 
 test("VD-209 a playlist cannot read a file of ours or call out", async () => {
-  let calls = 0;
-  const server = createServer((_, res) => {
-    calls++;
-    res.end("x");
-  });
-  await new Promise((ok) =>
-    server.listen(0, "127.0.0.1", () => {
-      ok(null);
-    }),
-  );
-  const address = server.address();
-  const port = typeof address === "object" ? address?.port : 0;
+  const web = await lure();
   const [secret, list] = [join(dir, "secret.ts"), join(dir, "evil.mp4")];
   await writeFile(secret, "SECRET");
   await writeFile(
     list,
-    `#EXTM3U\n#EXT-X-TARGETDURATION:1\n#EXTINF:1,\nhttp://127.0.0.1:${String(port)}/a.ts\n#EXTINF:1,\nfile://${secret}\n`,
+    `#EXTM3U\n#EXT-X-TARGETDURATION:1\n#EXTINF:1,\n${web.url}/a.ts\n#EXTINF:1,\nfile://${secret}\n`,
   );
   for (const demuxer of ["mov", "matroska"]) {
     const { kind } = await run([...source(demuxer, list), "-f", "null", "-"]);
@@ -90,8 +78,8 @@ test("VD-209 a playlist cannot read a file of ours or call out", async () => {
   }
   // Even told to read playlists, the tool may not open a connection.
   assert.equal((await run([...source("hls", list), "-f", "null", "-"])).kind, "exit");
-  assert.equal(calls, 0);
-  server.close();
+  assert.equal(web.calls(), 0);
+  web.close();
 });
 
 const ROOT = process.getuid?.() === 0;

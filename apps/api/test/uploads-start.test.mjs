@@ -168,7 +168,7 @@ test("VD-708.09 the start asks the creator's record: a strike leaves 20 a day, a
   await world.admin.query(strike, [who.id, drama]);
   const paused = await start([trailer]);
   assert.deepEqual([paused.status, paused.body.code], [403, "CHANNEL_PAUSED"]);
-  const days = (Date.parse(paused.body.until) - Date.now()) / 86_400_000;
+  const days = (Date.parse(paused.body.until ?? "") - Date.now()) / 86_400_000;
   assert.ok(days > 6.9 && days <= 7, String(days));
   await world.admin.query("update app.strikes set paused_until = now() where account_id = $1", [
     who.id,
@@ -176,7 +176,7 @@ test("VD-708.09 the start asks the creator's record: a strike leaves 20 a day, a
   assert.equal((await start(Array.from({ length: 20 }, () => trailer))).status, 201);
   const over = await start([trailer]);
   assert.deepEqual([over.status, over.body.code, over.body.day_max], [429, "UPLOAD_LIMIT", 20]);
-  const hours = (Date.parse(over.body.again_at) - Date.now()) / 3_600_000;
+  const hours = (Date.parse(over.body.again_at ?? "") - Date.now()) / 3_600_000;
   assert.ok(hours > 23.9 && hours <= 24, String(hours));
 });
 
