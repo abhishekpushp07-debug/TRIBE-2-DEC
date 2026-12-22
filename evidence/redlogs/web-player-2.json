@@ -1,0 +1,82 @@
+{
+ "pocket": "web-player-2",
+ "recorded_at": "2026-12-22T17:29:40.002Z",
+ "head": "e7455390b5e8eb44b7c9fe31a4b10cc1545a85fa",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/src/app.module.ts",
+  " M apps/api/src/drama/catalogue/pages.ts",
+  " M apps/api/src/drama/edge.ts",
+  " M apps/api/src/drama/playback/edge.ts",
+  " M apps/api/src/drama/playback/play.ts",
+  " M apps/api/src/main.ts",
+  " M apps/api/src/openapi.ts",
+  " M packages/policy/src/config.ts",
+  "?? apps/api/src/drama/web/",
+  "?? apps/api/test/web-files.test.mjs",
+  "?? apps/api/test/web-page.test.mjs",
+  "?? db/test/web-lab.ts",
+  "?? evidence/redlogs/web-player-1.json",
+  "?? evidence/redlogs/web-player-1.log"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/web-files.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/drama/file-double.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/drama/edge-double.ts",
+   "at_base": null,
+   "at_record": "5cfda35193ba93502d37f922c680520ece6cf5d9"
+  },
+  {
+   "path": "apps/edge/path-form.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/web/audio.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/web/age.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/web/player-parts.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/web/tv-page.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/web/cookie.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/web/signer.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/drama/load/hls-size.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/drama/load/page-cache.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "web-player-2.log"
+}
