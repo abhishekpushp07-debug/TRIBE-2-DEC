@@ -247,7 +247,7 @@ export interface StartSignInBody {
   device: string;
   purpose: StartSignInBodyPurpose;
 }
-export type StartSignInBodyPurpose = "sign_in" | "pin_reset" | "new_number";
+export type StartSignInBodyPurpose = "sign_in" | "pin_reset" | "new_number" | "claim";
 export interface StartSignInAnswer {
   challengeId: string;
   resendAfterS: number;
@@ -1681,10 +1681,18 @@ export interface ListMyNoticesItem {
   /** For something held until a person has looked: the owner's answer to that person */
   appeal: ListMyNoticesItemAppeal | null;
   canCounter: boolean;
+  claim: ListMyNoticesItemClaim | null;
   en: ListMyNoticesItemEn;
   hi: ListMyNoticesItemEn;
 }
 export type ListMyNoticesItemAppeal = "possible" | "open" | "upheld" | "overturned" | (string & {});
+export interface ListMyNoticesItemClaim {
+  number: string;
+  episodes: number[];
+  dueAt: string | null;
+  returnAt: string | null;
+  courtAt: string | null;
+}
 export interface ListMyNoticesItemEn {
   title: string;
   body: string;
@@ -1786,6 +1794,7 @@ export interface FileClaimBody {
   goodFaith: true;
   accurate: true;
   signature: string;
+  reach?: FileClaimBodyReach;
 }
 export type FileClaimBodyKind = "drama" | "episode";
 export interface FileClaimBodyClaimant {
@@ -1793,10 +1802,16 @@ export interface FileClaimBodyClaimant {
   address: string;
   email: string;
 }
+export interface FileClaimBodyReach {
+  challengeId: string;
+  device: string;
+}
 export interface GetClaimStateAnswer {
   work: string;
   createdAt: string;
+  reached: boolean;
   targets: GetClaimStateTarget[];
+  notices: GetClaimStateNotice[];
 }
 export interface GetClaimStateTarget {
   kind: string;
@@ -1809,13 +1824,25 @@ export interface GetClaimStateTarget {
   counteredAt: string | null;
 }
 export type GetClaimStateTargetState = "open" | "removed" | "rejected" | "withdrawn" | "returned" | (string & {});
+export interface GetClaimStateNotice {
+  id: string;
+  kind: string;
+  targetKind: string;
+  targetId: string;
+  createdAt: string;
+  claim: ListMyNoticesItemClaim;
+  en: ListMyNoticesItemEn;
+  hi: ListMyNoticesItemEn;
+}
 export interface WithdrawClaimAnswer {
   withdrawn: boolean;
 }
 export interface CounterClaimBody {
   text: string;
+  proof?: string;
   accurate: true;
   contact: FileClaimBodyClaimant;
+  signature: string;
 }
 export interface GetDramaRightsAnswer {
   picture: string;
@@ -2054,6 +2081,9 @@ export type DeleteAccountState = GetDeletionState;
 export type AskExportAnswer = KeepDeviceAnswer;
 export type FileClaimAnswer = FileReportAnswer;
 export type GetClaimStateBody = GetReportStateBody;
+export type GetClaimStateNoticeClaim = ListMyNoticesItemClaim;
+export type GetClaimStateNoticeEn = ListMyNoticesItemEn;
+export type GetClaimStateNoticeHi = ListMyNoticesItemEn;
 export type WithdrawClaimBody = GetReportStateBody;
 export type CounterClaimBodyContact = FileClaimBodyClaimant;
 export type CounterClaimAnswer = KeepDeviceAnswer;
@@ -2621,7 +2651,7 @@ export function createClient(base: string, options: Options = {}) {
     /** A copyright claim on a drama or on exactly these episodes; decided within 36 hours */
     fileClaim: (input: { retryKey: string; body: FileClaimBody }, init?: Init) =>
       call<FileReportAnswer>(client, { method: "POST", path: `/api/v1/public/claims`, session: false, headers: { "Idempotency-Key": input.retryKey }, body: input.body }, init),
-    /** How far a claim is, for whoever holds its number and its code */
+    /** How far a claim is and what its sender was told, for whoever holds its number and its code */
     getClaimState: (input: { body: GetReportStateBody }, init?: Init) =>
       call<GetClaimStateAnswer>(client, { method: "POST", path: `/api/v1/public/claims/state`, session: false, body: input.body }, init),
     /** Take a claim back; what it alone held comes back at once */

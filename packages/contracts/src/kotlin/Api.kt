@@ -2414,7 +2414,7 @@ class Api(private val calls: Calls) {
         json(FileReportAnswerForm),
     )
 
-    /** How far a claim is, for whoever holds its number and its code */
+    /** How far a claim is and what its sender was told, for whoever holds its number and its code */
     suspend fun getClaimState(
         body: GetReportStateBody,
     ): Answer<GetClaimStateAnswer> = calls.ask(
