@@ -5,7 +5,7 @@ import { cp, mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { freePort } from "../../apps/api/dist/test/harness.js";
-import { type Edge, startEdge } from "../../scripts/drama/edge-double.ts";
+import { type Edge, type Options, startEdge } from "../../scripts/drama/edge-double.ts";
 import { atEnd, type Json } from "./drama-lab.ts";
 
 export const SUPPLIERS = ["cloudfront", "bunny"] as const;
@@ -18,6 +18,8 @@ export const FILES = [
   "card.jpg",
   "captions/hi.vtt",
 ];
+/** Every kind of file that a package has or may get. */
+export const KINDS = [...FILES, "audio/hi/000.m4s", "strip.vtt", "download/360.mp4"];
 export const folder = await mkdtemp(join(tmpdir(), "drama-"));
 atEnd(() => rm(folder, { recursive: true }));
 
@@ -27,7 +29,13 @@ const pem = () =>
     publicKeyEncoding: { type: "spki", format: "pem" },
     privateKeyEncoding: { type: "pkcs8", format: "pem" },
   }).privateKey;
-export type EdgeEnv = Record<`EDGE_${string}`, string>;
+export type EdgeEnv = Record<
+  | "EDGE_BASE_URL"
+  | "EDGE_KEY_ID"
+  | "EDGE_SIGNING_KEY"
+  | `EDGE_PURGE_${"URL" | "TARGET" | "KEY_ID" | "SECRET"}`,
+  string
+> & { EDGE_SUPPLIER: Supplier };
 /** The EDGE_* settings of one supplier: what the API, the worker and the double are given. */
 export async function edgeEnv(supplier: Supplier): Promise<EdgeEnv> {
   const base = `http://127.0.0.1:${await freePort()}`;
@@ -42,8 +50,8 @@ export async function edgeEnv(supplier: Supplier): Promise<EdgeEnv> {
     EDGE_PURGE_SECRET: "purge-secret-for-tests",
   };
 }
-export async function openDouble(env: EdgeEnv): Promise<Edge> {
-  const edge = await startEdge(env, folder);
+export async function openDouble(env: EdgeEnv, options?: Options): Promise<Edge> {
+  const edge = await startEdge(env, folder, options);
   atEnd(() => edge.close());
   return edge;
 }
@@ -68,9 +76,9 @@ export const store = {
     await writeFile(join(folder, key), text);
   },
 };
-export async function putFiles(drama: Json): Promise<void> {
+export async function putFiles(drama: Json, files = FILES): Promise<void> {
   for (const e of drama.episodes)
-    for (const file of FILES)
+    for (const file of files)
       await store.putJson(["p", drama.id, e.package, file].join("/"), [e.package, file].join(":"));
 }
 

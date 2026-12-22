@@ -1,0 +1,75 @@
+// The app's own sentence for every error code and for every reason of a drama that is gone, in English and Hindi. A code
+// without its sentences stops the build. A sentence whose code the server does not have yet waits here unused.
+import table from "../../packages/contracts/words/problems.json" with { type: "json" };
+
+interface Sentence {
+  readonly en: string;
+  readonly hi: string;
+}
+type Table = Readonly<Record<string, Sentence>>;
+
+const FROM = "packages/contracts/words/problems.json";
+const APP = "apps/android/app/src/main";
+/** Each file by its path from the repository's root. */
+export function writeWords(codes: readonly string[]): Map<string, string> {
+  const sentences: Table = table.codes;
+  const missing = codes.filter((code) => sentences[code] === undefined);
+  if (missing.length > 0)
+    throw new Error(`Write an English and a Hindi sentence in ${FROM} for ${missing.join(", ")}`);
+  const strings = [
+    ...pick(sentences, codes).map(
+      ([code, said]) => [`problem_${code.toLowerCase()}`, said] as const,
+    ),
+    ...Object.entries<Sentence>(table.gone).map(
+      ([reason, said]) => [`gone_${reason}`, said] as const,
+    ),
+  ];
+  return new Map([
+    [`${APP}/res/values/problems.xml`, resources(strings.map(([name, { en }]) => [name, en]))],
+    [`${APP}/res/values-hi/problems.xml`, resources(strings.map(([name, { hi }]) => [name, hi]))],
+    [`${APP}/kotlin/dev/tribe/app/ui/ProblemText.kt`, screenText(codes)],
+  ]);
+}
+
+const pick = (from: Table, names: readonly string[]) =>
+  Object.entries(from).filter(([name]) => names.includes(name));
+
+function resources(strings: readonly (readonly [string, string])[]): string {
+  const lines = strings.map(([name, sentence]) => {
+    if (/['"&<>%@?\\\n]/u.test(sentence))
+      throw new Error(`${FROM}: ${name} needs plain characters`);
+    return `    <string name="${name}">${sentence}</string>\n`;
+  });
+  return `<!-- Generated from ${FROM} by npm run contract:gen. -->
+<resources>
+${lines.join("")}</resources>
+`;
+}
+
+function screenText(codes: readonly string[]): string {
+  const cases = codes.map(
+    (code) => `    ProblemCode.${code} -> R.string.problem_${code.toLowerCase()}\n`,
+  );
+  const reasons = Object.keys(table.gone).map(
+    (reason) => `    GoneReason.${reason.toUpperCase()} -> R.string.gone_${reason}\n`,
+  );
+  return `// Generated from ${FROM} by npm run contract:gen.
+package dev.tribe.app.ui
+
+import androidx.annotation.StringRes
+import dev.tribe.app.GoneReason
+import dev.tribe.app.R
+import dev.tribe.contracts.ProblemCode
+
+/** The app's own sentence, in the language of the phone. The server's title is English and is never shown. */
+@StringRes
+internal fun ProblemCode.text(): Int = when (this) {
+${cases.join("")}    ProblemCode.UNKNOWN -> R.string.ui_fault_unknown
+}
+
+/** Why a drama that was public once cannot be opened. */
+@StringRes
+internal fun GoneReason.text(): Int = when (this) {
+${reasons.join("")}}
+`;
+}
