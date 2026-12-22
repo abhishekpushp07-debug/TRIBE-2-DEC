@@ -21,7 +21,9 @@ export const REGISTRY = {
   RATE_LIMIT_IP_PER_MIN: { scope: "api", default: "1200" },             // one address, where http.ts still counts addresses
   RATE_LIMIT_MAX_KEYS: { scope: "api", default: "10000" },
   LOG_SAMPLE: { scope: "api", default: "1" },                           // one fast good answer in this many is logged
-  ACCESS_TOKEN_KEYS: { scope: "api", default: "", secret: true },       // "new,old": the first signs, both are accepted
+  // The first signs, all are accepted. A key is replaced in three rollouts, because two machines run different values during
+  // each: "old,new", then "new,old", then, ten minutes later, "new".
+  ACCESS_TOKEN_KEYS: { scope: "api", default: "", secret: true },
   OUTBOX_POLL_MS: { scope: "worker", default: "100" },
   OUTBOX_BATCH: { scope: "worker", default: "20" },
   OUTBOX_LEASE_MS: { scope: "worker", default: "30000" },
@@ -30,8 +32,11 @@ export const REGISTRY = {
   OUTBOX_BACKOFF_MS: { scope: "worker", default: "500" },
   PROBE_PROVIDER_URL: { scope: "worker", default: "" },
   WORKER_CRASH_AFTER_REMOTE: { scope: "worker", default: "0" },
-  // Phone and PIN sign-in. The pepper keys every phone, code and PIN hash: losing it loses every account's sign-in.
-  AUTH_PEPPER: { scope: "both", default: "", secret: true },            // 32 characters or more; "2:new,1:old" while it is replaced
+  // Phone and PIN sign-in. The pepper keys every phone, code and PIN hash: losing it loses every account's sign-in. 32
+  // characters or more. The first makes, all of them open. It is replaced in three rollouts of the API and the worker:
+  // "1:old,2:new", then "2:new,1:old", then "2:new". Going to the second at once gives one number two accounts. The last
+  // waits until no account has phone_key 1: a person who did not sign in since the second is not found without the old one.
+  AUTH_PEPPER: { scope: "both", default: "", secret: true },
   SMS_DAILY_LIMIT: { scope: "api", default: "20000" },                  // codes the whole app sends in a day; then one alert and no more
   SMS_PROVIDER: { scope: "both", default: "" },                         // "test" sends nothing; a supplier comes with OA-09
   REVIEW_PHONE: { scope: "api", default: "", secret: true },            // the store reviewer's number …

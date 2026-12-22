@@ -5,13 +5,13 @@ import { join } from "node:path";
 import { after, test } from "node:test";
 import { cloneDb, ensureTemplate } from "../../../db/testdb.mjs";
 import { Identity } from "../dist/src/identity/api.js";
-import { PEPPER, stage } from "../dist/test/harness.js";
+import { calm, PEPPER, stage } from "../dist/test/harness.js";
 
 await ensureTemplate();
 const db = await cloneDb("privacy");
 const { phone, owner, secrets, close, apis } = await stage(db, 1);
 after(close);
-const EACH = 100;
+const EACH = 200;
 const keys = new Identity(PEPPER);
 /** An account of this number, made without the hundred sign-ups. @param {string} number */
 async function known(number) {
@@ -43,30 +43,42 @@ async function ask(number) {
   }
   return seen;
 }
-/** @param {number[]} list @param {number} part */
-const at = (list, part) => list.toSorted((a, b) => a - b)[Math.floor(list.length * part)] ?? 0;
+/** @typedef {Awaited<ReturnType<typeof ask>>} Seen */
+/** The time in the middle of all, and the one 95 of 100 stay under. @param {Seen[]} list @param {number} door */
+function middleAndLate(list, door) {
+  const sorted = list.map((seen) => seen[door]?.ms ?? 0).toSorted((a, b) => a - b);
+  return [0.5, 0.95].map((part) => sorted[Math.floor(sorted.length * part)] ?? 0);
+}
+/** In turns, and each first as often as second, so a change of the machine meets both alike. @param {string[]} numbers */
+async function askAll(numbers) {
+  /** @type {Seen[]} */
+  const yes = [];
+  /** @type {Seen[]} */
+  const no = [];
+  for (const [i, number] of numbers.entries()) {
+    if (i % 2 === 0) yes.push(await ask(number));
+    no.push(await ask());
+    if (i % 2 === 1) yes.push(await ask(number));
+  }
+  return { yes, no };
+}
 
-test("start, sign-in, new PIN and help answer 100 known and 100 unknown numbers alike", async () => {
+test("start, sign-in, new PIN and help answer 200 known and 200 unknown numbers alike", async (t) => {
   const numbers = Array.from({ length: EACH }, () => phone().phone);
   for (const number of numbers) await known(number);
   await ask();
-  /** @type {Awaited<ReturnType<typeof ask>>[]} */
-  const yes = [];
-  /** @type {typeof yes} */
-  const no = [];
-  for (const number of numbers) {
-    yes.push(await ask(number));
-    no.push(await ask());
-  }
+  const { yes, no } = await askAll(numbers);
+  const timed = calm(t);
   for (const [index, door] of ["start", "new PIN", "sign-in", "help"].entries()) {
     const says = new Set([...yes, ...no].map((seen) => JSON.stringify(seen[index]?.says)));
     assert.equal(says.size, 1, door);
-    const ms = (/** @type {typeof yes} */ list) => list.map((seen) => seen[index]?.ms ?? 0);
-    const line = (/** @type {typeof yes} */ list) => [at(ms(list), 0.5), at(ms(list), 0.95)];
-    const [k, u] = [line(yes), line(no)];
-    const shown = { known: k.map((n) => n.toFixed(1)), unknown: u.map((n) => n.toFixed(1)) };
-    console.log(JSON.stringify({ evidence: "p50 and p95 ms", door, ...shown }));
-    assert.ok(Math.abs((k[0] ?? 0) - (u[0] ?? 0)) < 3, door + " takes the same time");
+    const [known, unknown] = [middleAndLate(yes, index), middleAndLate(no, index)];
+    console.log(JSON.stringify({ evidence: "p50 and p95 ms", door, known, unknown, timed }));
+    assert.ok(Math.abs((known[0] ?? 0) - (unknown[0] ?? 0)) < 3, door + " takes the same time");
+    for (const [i, one] of (timed ? known : []).entries()) {
+      const other = unknown[i] ?? 0;
+      assert.ok(Math.abs(one - other) <= Math.max(one, other) / 10, door + " within a tenth");
+    }
   }
 });
 

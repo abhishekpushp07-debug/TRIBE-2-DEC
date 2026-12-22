@@ -72,7 +72,7 @@ test("a code is sent once; afterwards neither the queue nor the audit holds the 
 test("a code that was used before its turn is not sent", async () => {
   outbox();
   const { id, device, code } = await ask();
-  await user.query("select app.code_verify($1,$2,$3)", [id, device, code]);
+  await user.query("select app.code_verify($1,$2,array[$3::bytea],'home')", [id, device, code]);
   assert.equal(await run(outbox(), id), "skipped_stale");
   assert.equal(sent.length, 0);
 });
@@ -84,6 +84,30 @@ test("a supplier that fails is tried again, and its error names nobody", async (
   assert.equal(await run(outbox(failing), id), "retry");
   const row = await read("select last_error from app.outbox_events where subject_id = $1", id);
   assert.deepEqual(row, { last_error: "SMS_FAILED" });
+});
+
+test("a worker that stops after the supplier took the code: the next one sends it again, under the same id", async () => {
+  outbox();
+  const { id } = await ask();
+  /** @type {PromiseWithResolvers<void>} */
+  const stopped = Promise.withResolvers();
+  const taking = {
+    send: async (/** @type {import("../dist/src/sms/api.js").Message} */ message) => {
+      sent.push(message);
+      await stopped.promise;
+    },
+  };
+  const first = outbox(taking, "sms-stopped", { leaseMs: 1 });
+  const lost = run(first, id);
+  while (sent.length === 0) await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.equal(await run(outbox(), id), "done");
+  stopped.resolve();
+  assert.equal(await lost, "lost", "it no longer owns the message");
+  // Accepted until a supplier is chosen (OA-09): one that drops an id it already has makes these two one.
+  assert.deepEqual(
+    sent.splice(0).map((one) => one.id),
+    ["code.send:" + id, "code.send:" + id],
+  );
 });
 
 test("the old number gets one notice that it was changed, with no code in it", async () => {

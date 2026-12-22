@@ -4,7 +4,7 @@ import { availableParallelism, loadavg } from "node:os";
 import { after, test } from "node:test";
 import { cloneDb, ensureTemplate } from "../../../db/testdb.mjs";
 import { Identity } from "../dist/src/identity/api.js";
-import { PEPPER, stage } from "../dist/test/harness.js";
+import { calm, PEPPER, stage } from "../dist/test/harness.js";
 
 await ensureTemplate();
 const { phone, owner, urls, close } = await stage(await cloneDb("pinload"), 1);
@@ -44,10 +44,19 @@ async function reads(work) {
 }
 const pause = (/** @type {number} */ ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const machine = () => ({ cores: availableParallelism(), load: loadavg()[0]?.toFixed(1) });
-/** A time says something about this code only while the machine has a core to spare. */
-const calm = () => (loadavg()[0] ?? 0) < availableParallelism();
+/** One machine of .do/app.yaml, apps-s-1vcpu-1gb: its processors, and dollars a month on the host's price page (December 2026). */
+const MACHINE = { vcpus: 1, usd: 12 };
+/** Machines for 500 sign-ins a second, each kept at 70% of its processors. @param {string} stored */
+async function machinesFor500(stored) {
+  const before = process.cpuUsage();
+  for (let i = 0; i < 20; i++) await keys.pinMatches(PIN, stored);
+  const { user, system } = process.cpuUsage(before);
+  const cpuMs = (user + system) / 20_000;
+  const machines = Math.ceil((500 * cpuMs) / 1000 / (MACHINE.vcpus * 0.7));
+  return { cpuMsPerPin: cpuMs.toFixed(1), machinesFor500: machines, usd: machines * MACHINE.usd };
+}
 
-test("fifty sign-ins at once: the ones that cannot be checked in a second are told to come back", async () => {
+test("fifty sign-ins at once: the ones that cannot be checked in a second are told to come back", async (t) => {
   const pin = await keys.newPin(PIN);
   const people = [];
   for (let i = 0; i < 50; i++) people.push(await bound(pin));
@@ -62,10 +71,10 @@ test("fifty sign-ins at once: the ones that cannot be checked in a second are to
   assert.equal(entered + later.length, 50);
   assert.ok(entered >= 2);
   assert.ok(later.every((reply) => Number(reply.wait) >= 1 && Number(reply.wait) <= 5));
-  if (calm()) assert.ok(busy < quiet + 25, "a page never waits for a PIN");
+  if (calm(t)) assert.ok(busy <= quiet * 1.1, "a page never waits for a PIN");
 });
 
-test("ten sign-ins a second beside page reads: 95 of 100 answer in under a second", async () => {
+test("ten sign-ins a second beside page reads: 95 of 100 answer in under a second", async (t) => {
   const pin = await keys.newPin(PIN);
   const people = [];
   for (let i = 0; i < 80; i++) people.push(await bound(pin));
@@ -80,22 +89,10 @@ test("ten sign-ins a second beside page reads: 95 of 100 answer in under a secon
   const pages = p95(await reads(entering));
   const seen = await entering;
   const slow = p95(seen.map((one) => one.ms));
-  const started = performance.now();
-  for (let i = 0; i < 10; i++) await keys.pinMatches(PIN, pin);
-  const perSecond = 10_000 / (performance.now() - started);
-  const line = { p95: slow.toFixed(0), pages: pages.toFixed(1), perSecond: perSecond.toFixed(1) };
-  // Two at a time, and a machine kept at 70% of what it can do.
-  const processes = Math.ceil(500 / (perSecond * 2 * 0.7));
-  console.log(
-    JSON.stringify({
-      evidence: "10 sign-ins/s",
-      ...line,
-      processesFor500: processes,
-      ...machine(),
-    }),
-  );
+  const line = { p95: slow.toFixed(0), pages: pages.toFixed(1), ...(await machinesFor500(pin)) };
+  console.log(JSON.stringify({ evidence: "10 sign-ins/s", ...line, ...machine() }));
   assert.ok(seen.every((one) => one.status === 200 || one.status === 429));
-  if (!calm()) return;
+  if (!calm(t)) return;
   assert.ok(seen.every((one) => one.status === 200));
   assert.ok(slow < 1000);
 });
