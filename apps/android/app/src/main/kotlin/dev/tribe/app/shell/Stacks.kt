@@ -20,7 +20,14 @@ internal data class Stacks(val tab: Tab = Tab.HOME, private val opened: Map<Tab,
 
     val top: Screen get() = pages.last()
 
+    /** One name for each page in every stack: the same page opened twice is two pages. */
+    val keys: List<String> get() = Tab.entries.flatMap(::keysOf)
+
+    val topKey: String get() = keysOf(tab).last()
+
     fun pagesOf(tab: Tab): List<Screen> = listOf(tab.root) + opened[tab].orEmpty()
+
+    private fun keysOf(tab: Tab) = pagesOf(tab).mapIndexed { depth, page -> "${tab.name} $depth ${page.line}" }
 
     /** The first page of a tab changes to that tab; the page that is already on top stays there once. */
     fun open(screen: Screen): Stacks {

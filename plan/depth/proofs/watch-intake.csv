@@ -1,0 +1,28 @@
+id,file,test,open
+VD-501.01,apps/api/test/watch-call.test.mjs,VD-501.01 1 to 20 records: at the moment of the 200 a second connection finds every row,
+VD-501.01,apps/api/test/watch-call.test.mjs,"VD-501.01 no record or 21 of them are 400, a call without a ticket is 401, and none leaves a row",
+VD-501.02,apps/api/test/watch-share.test.mjs,"VD-501.02 400 calls of 20 records at once: 8,000 rows in at most 12 commits, 99 of 100 answers in under 250 ms",
+VD-501.02,apps/api/test/watch-share.test.mjs,VD-501.02 one lone call is answered within 150 ms,
+VD-501.03,apps/api/test/watch-pause.test.mjs,"VD-501.03 the database stands still at 3,000 records a second: 503 in under 200 ms, nothing piles up, nothing acknowledged is lost",measured: the whole minute (the suite lets the database stand still for 10 s)
+VD-501.04,apps/api/test/watch-stop.test.mjs,"VD-501.04 SIGTERM with 900 records waiting: 900 rows, 45 answers of 200, exit within 10 s; a call after the signal is 503 SHUTTING_DOWN",
+VD-501.05,apps/api/test/drama-intake.test.mjs,a hard kill loses nothing that was acknowledged,"measured: 50 kills, half of them of PostgreSQL (shown: 5 kills of the API)"
+VD-501.06,apps/api/test/watch-call.test.mjs,"VD-501.06 40 false records and 40 good ones in one run: 40 rows, 40 counted by reason, every call 200",
+VD-501.07,apps/worker/test/watch-aside.test.mjs,"VD-501.07 one viewer claims 90 minutes in one hour and 10 records name unknown ids: 60 minutes counted, 30 minutes and 10 records set aside",
+VD-501.07,apps/worker/test/watch-aside.test.mjs,"VD-501.07 the hour is one sum however its records come: in many steps, cut inside a record, sent again",
+VD-501.08,apps/api/test/drama-flood.test.mjs,"one ticket sends 10,000 records beside 2,000 tickets on its address: 120 are stored, 429 for the rest, and no other phone is refused",
+VD-501.09,apps/api/test/drama-beacons.test.mjs,a wrong phone clock: the time is corrected by the send time and is never in the future,
+VD-501.10,apps/api/test/watch-call.test.mjs,VD-501.10 one play with each rare field is read back by the count job with the same value; an old app has none and gets 200,
+VD-501.11,apps/api/test/watch-call.test.mjs,"VD-501.11 the edge's header for Maharashtra gives MH; a missing or a foreign one gives unknown, and the states add up",
+VD-501.11,apps/api/test/watch-call.test.mjs,VD-501.11 the caller's address stands in no table and in no log line,
+VD-501.12,apps/api/test/watch-call.test.mjs,"VD-501.12 a share link and then four episodes by themselves: each its own source, the first source on all five",
+VD-501.12,apps/api/test/watch-call.test.mjs,"VD-501.12 a door that this server does not know yet is stored as other, and the record is kept",
+VD-501.13,apps/api/test/watch-call.test.mjs,"VD-501.13 version, network and phone class are said once in a call of 20 and stand on each row; a phone of 300 letters is other",
+VD-501.14,,,"measured: 33,300 records a second for 30 minutes"
+VD-501.15,,,measured: 10 million records at four batch sizes
+VD-501.16,,,measured: the rate of one process on one core at a p99 of 300 ms
+VD-502.04,apps/worker/test/drama-views.test.mjs,"1,000 records, each sent five times over two days, count like a run that sent each once",
+VD-502.05,apps/worker/test/watch-aside.test.mjs,"VD-502.05 a lost answer sent again on day 4, when its raw day is gone: the numbers stand, and it is listed as late",
+VD-502.05,apps/worker/test/watch-aside.test.mjs,VD-502.05 first sent on day 5: one more on its own day; sent again: still one more; both times listed as late,
+VD-502.05,apps/worker/test/watch-aside.test.mjs,"VD-502.05 first sent on day 8: only the place and the history have it, and it is listed as too late",
+VD-502.06,apps/api/test/watch-offline.test.mjs,"VD-502.06 three days offline: the old ticket brings the same guest id, and every stored record is taken with a 200",
+VD-502.06,apps/api/test/watch-offline.test.mjs,"VD-502.06 a ticket with another id or another signature is 401, and asking with it makes a new guest",
