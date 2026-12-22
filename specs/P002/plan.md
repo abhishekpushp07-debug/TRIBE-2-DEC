@@ -245,3 +245,14 @@ Construct two sliding limiters together per listener. Pass their middleware
 to the shared bootstrap. The fixture supplies its own pair and reports only
 their combined size. Check the production thresholds and expiry on a fixed
 clock, then exercise the existing IP and hop cases against the fixture.
+
+## A.K · Remove API lifetime tuning
+
+Move the built-in lifetimes to the consuming API files. Keep the earlier
+A.M wait sequence and worker grace unchanged. For the command library,
+the existing creation default and the sweeper already use PostgreSQL
+time. Use a conditional upsert on the existing actor, operation and key.
+The new row supplies both instants, even on renewal. Exercise this path
+with the local command fixture, moving its row into the past through
+the actor's own transaction. Keep the real provider and the separate
+D-182 revoke path outside this pocket.

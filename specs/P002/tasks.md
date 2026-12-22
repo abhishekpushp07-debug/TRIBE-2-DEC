@@ -51,3 +51,7 @@
 - [x] T049 [head] Pin R43 and R44 in `apps/api/test/entry.test.mjs`, `apps/api/test/account-limit.test.mjs` and `apps/api/test/test-names.json`.
 - [x] T050 [head] Fix the limits in `apps/api/src/http.ts` and `apps/api/src/main.ts`. Remove tuning from `packages/policy/src/config.ts`. Keep the fixture sizes in `apps/api/src/testing/probe.module.ts`.
 - [x] T051 [head] Check request limits in `specs/P002/defects/entry.json` and save focused results under `evidence/P002-A.K/`.
+- [x] T052 [head] Pin R45 and R46 in `packages/policy/test/config.test.mjs`, `packages/policy/test/test-names.json`, `apps/api/test/auth.test.ts` and `apps/api/test/commands.test.ts`.
+- [x] T053 [head] Remove API lifetime knobs from `packages/policy/src/config.ts`. Update `apps/api/src/main.ts`, `apps/api/src/auth.ts`, `apps/api/src/commands.ts` and `apps/api/src/testing/probe.module.ts`.
+- [x] T054 [head-band] Use the new signature in `scripts/p004-meters.mjs` and `memory/product/try/P004/usage-contract.md`.
+- [x] T055 [head] Record the fixed-lifetime evidence in `evidence/P002-A.K/` and refresh the entry receipts. Register `specs/P002/defects/entry.json` and `specs/P002/defects/lifetimes.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.

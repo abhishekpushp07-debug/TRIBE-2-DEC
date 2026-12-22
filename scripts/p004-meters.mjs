@@ -28,7 +28,7 @@ async function actor() {
   return resolveContext({ actorId: id, sessionEpoch: 1 });
 }
 const effect = (ctx, body) => async (c) => { const id = (await c.query("insert into _spine_probe.notes (owner_id, body) values ($1, $2) returning id", [ctx.actorId, body])).rows[0].id; await enqueue(c, clock, { topic: "probe.deliver", opKey: `note:${id}`, actorId: ctx.actorId, subjectId: id }); return { status: 201, ref: { noteId: id } }; };
-const run = (ctx, key, body) => runCommand(user, clock, ctx, "probe.note.create", key, { body }, 24, effect(ctx, body), (r) => r);
+const run = (ctx, key, body) => runCommand(user, ctx, "probe.note.create", key, { body }, effect(ctx, body), (r) => r);
 async function drain() { const o = ob("meter-drain"); for (;;) { const js = await o.claim(); if (!js.length) return; for (const j of js) await o.process(j); } }
 const count = async (ctx) => Number((await w("select count(*) n from _spine_probe.notes where owner_id = $1", [ctx.actorId]))[0].n);
 

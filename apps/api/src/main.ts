@@ -12,6 +12,8 @@ import { body, correlation, drain, headers, rateLimit, refuseReservedIdentity, s
 import { bootFailure, log } from "./log";
 import { sessions } from "./session";
 
+const SHUTDOWN_GRACE_MS = 10_000;
+
 async function listen(root: Type, ingress: RequestHandler, limiter: RequestHandler): Promise<void> {
   const cfg = loadConfig("api");
   const trust = proxyTrust(cfg.TRUST_PROXY_HOPS);
@@ -26,7 +28,7 @@ async function listen(root: Type, ingress: RequestHandler, limiter: RequestHandl
   const stop = async (): Promise<void> => {
     if (state.draining) return;
     state.draining = true; log("draining", { inflight: state.inflight });
-    const until = systemClock.now().getTime() + Number(cfg.SHUTDOWN_GRACE_MS);
+    const until = systemClock.now().getTime() + SHUTDOWN_GRACE_MS;
     await new Promise((r) => setTimeout(r, 100));
     while (state.inflight > 0 && systemClock.now().getTime() < until) await new Promise((r) => setTimeout(r, 50));
     await new Promise((r) => setTimeout(r, 300)); // late arrivals still get the 503 with Retry-After

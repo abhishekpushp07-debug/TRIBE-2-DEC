@@ -1,0 +1,43 @@
+✔ M graceful shutdown: in-flight finishes, new requests get 503 SHUTTING_DOWN with Retry-After, exit 0 (4202.553593ms)
+✔ recovery: Find my work opens one request in 'proof needed' (neutral 202), shows its status, and a second open is 409 REQUEST_OPEN (2731.329262ms)
+✔ K fixed sign-in and session lifetimes follow database time (149.938255ms)
+✔ C same key + same body: one effect, one outbox row, the stored outcome replayed (signed link re-derived, not stored) (3780.885703ms)
+✔ D same key + different body: 409 IDEMPOTENCY_CONFLICT, no second effect (55.27496ms)
+✔ E concurrent duplicates overlap (barrier proven by timings and transaction ids) and produce one effect (846.042462ms)
+✔ F keys are scoped by actor: B reusing A's key runs B's own command and never sees A's outcome (59.018686ms)
+✔ W command expiry uses one database day on first use and concurrent renewal (175.889319ms)
+✔ P002-A.K lifetime settings are fixed outside both environment scopes (3.03794ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6217.521042
+✔ I a failure after the effect and the outbox write rolls back both (1357.534383ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2435.702061
+short-attempt: caught
+shared-as-personal: caught
+wrong-personal: caught
+short-command: caught
+stale-start: caught
+no-renewal: caught
+extend-retry: caught
+keep-old-hash: caught
+legacy-setting: caught
+block-on-old-flag: caught
+drop-refusal: caught
+count-guests: caught
+skip-members: caught
+account-window: caught
+address-window: caught
+bound-keys: caught
+minute-edge: caught

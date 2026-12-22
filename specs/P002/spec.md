@@ -270,3 +270,15 @@ field paths or change the handling of an explicit application refusal.
 - R44. The separate test entry can use smaller windows of requests and
   inspect its own key count. Production keeps no list of past limiters.
   Retain the trusted proxy boundary and existing IP derivation.
+
+## A.K · Fixed lifetimes (D-183, REQ-1112 and REQ-1301)
+
+- R45. Neither config scope accepts the old lifetime settings. Preserve
+  the ten-second drain budget, ten-minute sign-in transaction, personal
+  session of 30 days and shared session of 12 hours. Check both session
+  types on a disposable database with the existing local issuer.
+- R46. An actor command reserves a key for 24 hours by database time.
+  A retry cannot extend it. Reuse after expiry resets the time and
+  previous response, permits a different body and commits a single
+  fresh outcome. Only the caller's scoped key can be renewed. The
+  transaction clock and retention cannot come from a route argument.

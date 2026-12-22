@@ -9,7 +9,6 @@ export const REGISTRY = {
   HOST: { scope: "api", default: "127.0.0.1" },
   TRUST_PROXY_HOPS: { scope: "api", default: "" },
   CORS_ALLOWLIST: { scope: "api", default: "" },
-  IDEMPOTENCY_TTL_HOURS: { scope: "api", default: "24" },
   OUTBOX_POLL_MS: { scope: "worker", default: "100" },
   OUTBOX_BATCH: { scope: "worker", default: "20" },
   OUTBOX_LEASE_MS: { scope: "worker", default: "30000" },
@@ -27,10 +26,6 @@ export const REGISTRY = {
   ISSUER_PUBLIC_URL: { scope: "api", default: "" },                     // what the browser opens
   ISSUER_ID: { scope: "api", default: "" },                             // the expected `iss`
   ISSUER_SIGNING_SECRET: { scope: "api", default: "", secret: true },  // HS256 key shared with the issuer double only
-  SESSION_TTL_S: { scope: "api", default: "2592000" },
-  SHARED_SESSION_TTL_S: { scope: "api", default: "43200" },
-  AUTH_TX_TTL_S: { scope: "api", default: "600" },
-  SHUTDOWN_GRACE_MS: { scope: "both", default: "10000" },
   WORKER_ID: { scope: "worker", default: "" },
   WORKER_POLL_MS: { scope: "worker", default: "500" },
   WORKER_HEARTBEAT_MS: { scope: "worker", default: "5000" },

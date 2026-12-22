@@ -53,3 +53,20 @@ test("P002-A.K own values survive unchanged and inherited settings cannot replac
   assert.equal(worker.WORKER_ID, "");
   assert.equal(Object.hasOwn(worker, "AUTH_SECRET"), false);
 });
+
+test("P002-A.K lifetime settings are fixed outside both environment scopes", () => {
+  const retired = {
+    SHUTDOWN_GRACE_MS: "1",
+    AUTH_TX_TTL_S: "2",
+    SESSION_TTL_S: "3",
+    SHARED_SESSION_TTL_S: "4",
+    IDEMPOTENCY_TTL_HOURS: "5",
+  };
+  for (const scope of /** @type {const} */ (["api", "worker"])) {
+    const settings = loadConfig(scope, { DATABASE_URL: "synthetic", ...retired });
+    assert.deepEqual(
+      Object.keys(retired).filter((key) => Object.hasOwn(settings, key)),
+      [],
+    );
+  }
+});

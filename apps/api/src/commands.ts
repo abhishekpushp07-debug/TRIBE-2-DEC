@@ -29,17 +29,21 @@ export async function enqueue(c: PoolClient, clock: Clock, e: { topic: string; o
  * the stored reference into the response body, so short-lived values (signed links) are derived fresh on every replay
  * and never stored (REQ-1306; a CHECK on response_ref refuses secret-like keys).
  */
-export async function runCommand(pool: Pool, clock: Clock, ctx: ActorContext, operation: string, key: string, body: unknown, ttlHours: number,
+export async function runCommand(pool: Pool, ctx: ActorContext, operation: string, key: string, body: unknown,
   effect: (c: PoolClient) => Promise<CommandResult>, render: (ref: Record<string, unknown>) => unknown): Promise<Outcome> {
   const hash = sha256(canonical(body));
   return withActor(pool, ctx, async (c) => {
     if (!(await c.query("select app.epoch_ok() ok")).rows[0].ok) return { unauthenticated: true } as const;  // logged out everywhere
-    const expires = new Date(clock.now().getTime() + ttlHours * 3_600_000);
-    let ins = await c.query("insert into app.idempotency_keys (actor_id, operation, key, request_hash, expires_at) values ($1, $2, $3, $4, $5) on conflict (actor_id, operation, key) do nothing returning id",
-      [ctx.actorId, operation, key, hash, expires]);
-    // An expired key is free again: its row is reused for the new request (REQ-1301 retention).
-    if (ins.rowCount === 0) ins = await c.query("update app.idempotency_keys set request_hash = $4, status = 'pending', response_status = null, response_ref = null, created_at = $5, expires_at = $6 where actor_id = $1 and operation = $2 and key = $3 and expires_at <= $5 returning id",
-      [ctx.actorId, operation, key, hash, clock.now(), expires]);
+    // Both timestamps use the transaction start, including a renewal. A replay never extends it.
+    const ins = await c.query(`
+      insert into app.idempotency_keys as stored (actor_id, operation, key, request_hash, expires_at)
+      values ($1, $2, $3, $4, now() + interval '24 hours')
+      on conflict (actor_id, operation, key) do update
+      set request_hash = excluded.request_hash, status = 'pending',
+          response_status = null, response_ref = null,
+          created_at = excluded.created_at, expires_at = excluded.expires_at
+      where stored.expires_at <= excluded.created_at
+      returning id`, [ctx.actorId, operation, key, hash]);
     if (ins.rowCount === 1) {
       const r = await effect(c);
       await c.query("update app.idempotency_keys set status = 'done', response_status = $2, response_ref = $3 where id = $1", [ins.rows[0].id, r.status, JSON.stringify(r.ref)]);

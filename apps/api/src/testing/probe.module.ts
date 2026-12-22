@@ -6,7 +6,7 @@ import { start } from "../main";
 import { Body, Controller, Get, Headers, Module, Param, Post, Query, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { createHmac } from "node:crypto";
-import { loadConfig, systemClock } from "@tribe/policy";
+import { systemClock } from "@tribe/policy";
 import { ContextRefused, db, resolveContext, withActor } from "../db";
 import { enqueue, intake, runCommand } from "../commands";
 import { verifyProbe } from "../../test/harness";
@@ -38,7 +38,6 @@ class ProbeController {
 }
 
 // ---- P004 probe commands. TEST-ONLY identity: x-probe-actor / x-probe-epoch stand in for the session lookup of P005. ----
-const cfg = loadConfig("api");
 const webhookSecret = process.env.PROBE_WEBHOOK_SECRET || "";
 const merchant = process.env.PROBE_MERCHANT || "probe-merchant";
 const clock = systemClock;
@@ -63,7 +62,7 @@ class CommandProbeController {
     if (typeof b?.body !== "string" || b.body.length > 500) return sendProblem(res, "VALIDATION_FAILED", { issues: [{ path: "body", code: "invalid" }] });
     const started = Date.now(); const hold = Math.min(Number(h["x-probe-hold-ms"] ?? 0), 3000);  // barrier evidence (E)
     let txid = "";
-    const out = await runCommand(db(), clock, ctx, "probe.note.create", key, b, Number(cfg.IDEMPOTENCY_TTL_HOURS), async (c) => {
+    const out = await runCommand(db(), ctx, "probe.note.create", key, b, async (c) => {
       txid = (await c.query("select txid_current()::text t")).rows[0].t; if (hold) await new Promise((r) => setTimeout(r, hold));
       const id = (await c.query("insert into _spine_probe.notes (owner_id, body) values ($1, $2) returning id", [ctx.actorId, b.body])).rows[0].id;
       await enqueue(c, clock, { topic: "probe.deliver", opKey: `note:${id}`, actorId: ctx.actorId, subjectId: id });

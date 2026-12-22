@@ -16,7 +16,10 @@ import { type Session, lookup, tokenHash } from "./session";
 
 const cfg = loadConfig("api");
 const clock = systemClock;
-const TTL_H = Number(cfg.IDEMPOTENCY_TTL_HOURS);
+// Fixed lifetimes in seconds. The database records the actual issue time.
+const AUTH_TRANSACTION_SECONDS = 10 * 60;
+const PERSONAL_SESSION_SECONDS = 30 * 24 * 60 * 60;
+const SHARED_SESSION_SECONDS = 12 * 60 * 60;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const b64 = (b: Buffer) => b.toString("base64url");
 const configured = () => Boolean(cfg.AUTH_SECRET && cfg.ISSUER_URL && cfg.ISSUER_PUBLIC_URL && cfg.ISSUER_ID && cfg.ISSUER_SIGNING_SECRET);
@@ -55,7 +58,7 @@ export class AuthController {
     if (!configured() || !(await issuer("/health"))?.ok) return sendProblem(res, "ISSUER_UNAVAILABLE", {}, { "retry-after": "5" });  // before any row (JRN-1608)
     const state = derive("state", clientId, key), nonce = derive("nonce", clientId, key);
     const r = (await db().query("select id, reused, expires_at from app.auth_tx_open($1,$2,$3,$4,$5,$6,$7)",
-      [clientId, returnRoute, tokenHash(state), tokenHash(nonce), codeChallenge, key, Number(cfg.AUTH_TX_TTL_S)])).rows[0];
+      [clientId, returnRoute, tokenHash(state), tokenHash(nonce), codeChallenge, key, AUTH_TRANSACTION_SECONDS])).rows[0];
     const q = new URLSearchParams({ response_type: "code", scope: "openid email", client_id: clientId, redirect_uri: returnRoute, state, nonce, code_challenge: codeChallenge, code_challenge_method: "S256", ...(loginHint ? { login_hint: loginHint } : {}) });
     res.status(200).json({ transactionId: r.id, authorizeUrl: `${cfg.ISSUER_PUBLIC_URL}/authorize?${q}`, state, expiresAt: new Date(r.expires_at).toISOString() });
   }
@@ -83,7 +86,7 @@ export class AuthController {
     if (!claims) { log("auth_refused", { correlationId: res.locals.correlationId, reason: "token_invalid" }); return sendProblem(res, "TOKEN_INVALID"); }
     const verdict = ["adult", "minor", "pending"].includes(String(claims.age_verdict)) ? String(claims.age_verdict) : "pending";
     const at = new Date(Number(claims.verdict_at ?? 0) * 1000);
-    const ttl = Number(shared ? cfg.SHARED_SESSION_TTL_S : cfg.SESSION_TTL_S);
+    const ttl = shared ? SHARED_SESSION_SECONDS : PERSONAL_SESSION_SECONDS;
     const r = (await db().query("select * from app.sign_in($1,$2,$3,$4,$5,$6,$7,$8,$9)",
       [claims.iss, claims.sub, claims.email ?? null, tokenHash(token), shared, ttl, tx.id, verdict, at])).rows[0];
     if (r.outcome === "not_eligible") return sendProblem(res, "NOT_ELIGIBLE");
@@ -134,7 +137,7 @@ export class MeController {
     const s = need(res); if (!s) return;
     if (!isIdempotencyKey(key)) return sendProblem(res, "IDEMPOTENCY_KEY_REQUIRED");
     const v = validate(RecoveryInput, b); if (!v.ok) return invalid(res, v.issues);
-    const out = await runCommand(db(), clock, s.ctx, "recovery.open", key, v.value, TTL_H, async (c) => {
+    const out = await runCommand(db(), s.ctx, "recovery.open", key, v.value, async (c) => {
       const r = await guarded(c, async () => (await c.query("insert into app.recovery_requests (account_id, email, note, state, reason_code) values ($1, $2, $3, 'proof_needed', 'PROOF_NEEDED') returning id, state, requested_at, expires_at",
         [s.accountId, v.value.email, v.value.note ?? null])).rows[0]);
       return r === "duplicate" ? { status: 409, ref: {} } : { status: 202, ref: recovery(r) };  // neutral: the same answer whatever the email matches
@@ -164,7 +167,7 @@ export class MeController {
     const s = need(res); if (!s) return;
     if (!isIdempotencyKey(key)) return sendProblem(res, "IDEMPOTENCY_KEY_REQUIRED");
     const v = validate(DraftProbeInput, b); if (!v.ok) return invalid(res, v.issues);
-    const out = await runCommand(db(), clock, s.ctx, "draft_probe.create", key, v.value, TTL_H, async (c) => {
+    const out = await runCommand(db(), s.ctx, "draft_probe.create", key, v.value, async (c) => {
       const r = (await c.query("insert into app.draft_probes (account_id, title) values ($1, $2) returning id, title, created_at", [s.accountId, v.value.title])).rows[0];
       return { status: 201, ref: { id: r.id, title: r.title, createdAt: new Date(r.created_at).toISOString() } };
     }, (ref) => ref);

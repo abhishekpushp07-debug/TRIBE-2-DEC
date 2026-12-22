@@ -25,7 +25,8 @@ before(async () => {
   await testdb.ensureTemplate(); const d = await testdb.cloneDb("auth"); drop = d.drop;
   process.env.DATABASE_URL = d.urls.app_user; worker = new Pool({ connectionString: d.urls.app_worker, max: 2 });
   issuerPort = await freePort(); issuerUrl = `http://127.0.0.1:${issuerPort}/api/_issuer`; issuer = await startIssuer(issuerPort);
-  a = await startApi({ AUTH_SECRET: "auth-derivation-test-secret", ISSUER_URL: issuerUrl, ISSUER_PUBLIC_URL: issuerUrl, ISSUER_ID, ISSUER_SIGNING_SECRET: ISSUER_SECRET,
+  a = await startApi({ AUTH_TX_TTL_S: "60", SESSION_TTL_S: "3600", SHARED_SESSION_TTL_S: "1800",
+    AUTH_SECRET: "auth-derivation-test-secret", ISSUER_URL: issuerUrl, ISSUER_PUBLIC_URL: issuerUrl, ISSUER_ID, ISSUER_SIGNING_SECRET: ISSUER_SECRET,
     AUTH_CLIENTS: JSON.stringify({ "tribe-mobile": ["tribe://auth/callback", `${WEB}/auth/callback`] }) });
 });
 after(async () => { await a.stop(); issuer.kill(); await worker.end(); await drop(); });
@@ -38,7 +39,7 @@ const count = async (topic: string) => Number((await asWorker<{ n: string }>("se
 const b64 = (b: Buffer) => b.toString("base64url");
 const post = (path: string, body: unknown, h: Record<string, string> = {}) => fetch(`${a.url}${path}`, { method: "POST", headers: { "content-type": "application/json", ...h }, body: JSON.stringify(body) });
 const idem = () => ({ "idempotency-key": `k-${randomUUID()}` });
-type Start = { transactionId: string; authorizeUrl: string; state: string };
+type Start = { expiresAt: string; transactionId: string; authorizeUrl: string; state: string };
 async function start(opts: { key?: string; returnRoute?: string; clientId?: string } = {}) {
   const verifier = b64(randomBytes(32)); const challenge = b64(createHash("sha256").update(verifier).digest());
   const r = await post("/api/v1/auth/start", { clientId: opts.clientId ?? "tribe-mobile", returnRoute: opts.returnRoute ?? "tribe://auth/callback", codeChallenge: challenge, codeChallengeMethod: "S256" },
@@ -54,7 +55,7 @@ async function authorize(url: string, who: Record<string, string>) {
 async function signIn(who: Record<string, string>, extra: Record<string, unknown> = {}) {
   const s = await start(); const { code, state } = await authorize(s.body!.authorizeUrl, who);
   const r = await post("/api/v1/auth/callback", { state, code, codeVerifier: s.verifier, ...extra }, idem());
-  return { r, body: (await r.json()) as { sessionToken: string; accountId: string; created: boolean; code?: string } };
+  return { r, body: (await r.json()) as { sessionToken: string; accountId: string; created: boolean; expiresAt: string; code?: string } };
 }
 const bearer = (t: string) => ({ authorization: `Bearer ${t}` });
 
@@ -193,4 +194,21 @@ test("rate limit keys on the session's account: two tokens of one account share 
     assert.deepEqual(codes, [200, 200, 200, 429]);
     assert.ok(!small.logs.join("\n").includes(one.body.sessionToken), "tokens never reach the log");
   } finally { await small.stop(); }
+});
+
+test("K fixed sign-in and session lifetimes follow database time", async () => {
+  const now = async () => (await worker.query<{ stamp: Date }>("select now() as stamp")).rows[0]!.stamp.getTime();
+  const beforeStart = await now();
+  const attempt = await start();
+  assert.equal(attempt.r.status, 200);
+  const opened = Date.parse(attempt.body!.expiresAt) - 600_000;
+  assert.ok(opened >= beforeStart && opened <= await now(), "ten-minute transaction");
+  for (const shared of [false, true]) {
+    const beforeSession = await now();
+    const session = await signIn({ name: shared ? "Shared timer" : "Personal timer" }, { shared });
+    assert.equal(session.r.status, 200);
+    const duration = (shared ? 12 : 30 * 24) * 3_600_000;
+    const issued = Date.parse(session.body.expiresAt) - duration;
+    assert.ok(issued >= beforeSession && issued <= await now(), shared ? "shared lifetime" : "personal lifetime");
+  }
 });

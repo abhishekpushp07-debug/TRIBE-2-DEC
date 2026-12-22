@@ -1,7 +1,8 @@
 # The command spine: how every later feature uses it (P004 V)
 
 **1. A command is one transaction, as the actor.** Every state-changing route calls
-`runCommand(pool, clock, ctx, "<area>.<verb>", idempotencyKey, body, ttlHours, effect, render)` (`apps/api/src/commands.ts`).
+`runCommand(pool, ctx, "<area>.<verb>", idempotencyKey, body, effect, render)` (`apps/api/src/commands.ts`).
+- PostgreSQL fixes the lifetime at 24 hours from the start of the command transaction. A replay keeps the original expiry. Once the key expires, one new request can reserve it again.
 - `ctx` comes only from `resolveContext` after the session check (P003 F).
 - The route refuses a missing `Idempotency-Key` (400 `IDEMPOTENCY_KEY_REQUIRED`).
 - `effect(c)` does the local writes on `c` and returns `{status, ref}`. `ref` holds **ids only**: a CHECK refuses `token`, `secret`, `signed_url`, `url`, `link`, `password` and `otp`.
@@ -27,7 +28,7 @@
 - An identical repeat is a no-op. The same id with different bytes is stored as `review` and never applied.
 - The route answers only after the commit. A storage failure is 503 with `Retry-After`.
 
-**5. Time comes from the Clock port** (`packages/policy/src/clock.ts`).
+**5. Stored idempotency times come from PostgreSQL. In-process time comes from the Clock port** (`packages/policy/src/clock.ts`).
 - No `Date.now()` or `new Date()` in `apps/*/src` (a test enforces it).
 - Store UTC `timestamptz`. Show IST only at the edge with `formatIST`, and parse user wall-clock time with `fromIST`.
 
