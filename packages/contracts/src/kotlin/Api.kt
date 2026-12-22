@@ -692,6 +692,88 @@ class Api(private val calls: Calls) {
         json(StartUploadUploadForm),
     )
 
+    /** The caption tracks of my drama, by episode and language */
+    suspend fun listCaptions(
+        id: String,
+    ): Answer<ListCaptionsAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/dramas/${part(id)}/captions",
+            Signed.ALWAYS,
+        ),
+        json(ListCaptionsAnswerForm),
+    )
+
+    /** One track of mine: the lines of its newest version, or of ?version=, and its history */
+    suspend fun getCaptions(
+        id: String,
+        episode: String,
+        language: String,
+        version: Long? = null,
+    ): Answer<GetCaptionsAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/dramas/${part(id)}/episodes/${part(episode)}/captions/${part(language)}",
+            Signed.ALWAYS,
+            query = listOf("version" to version?.toString()),
+        ),
+        json(GetCaptionsAnswerForm),
+    )
+
+    /** A SubRip or WebVTT file in UTF-8 or UTF-16, up to 1 MB, as the captions of one language; If-Match replaces the version it names */
+    suspend fun putCaptions(
+        id: String,
+        episode: String,
+        language: String,
+        body: ByteArray,
+        ifMatch: String? = null,
+        sure: PutCaptionsSure? = null,
+    ): Answer<PutCaptionsAnswer> = calls.ask(
+        Ask(
+            "PUT",
+            "/api/v1/dramas/${part(id)}/episodes/${part(episode)}/captions/${part(language)}",
+            Signed.ALWAYS,
+            query = listOf("sure" to sure?.text),
+            headers = listOf("If-Match" to ifMatch),
+            file = body,
+        ),
+        json(PutCaptionsAnswerForm),
+    )
+
+    /** Change some lines of my track, or bring an older version back; both make a new version */
+    suspend fun mendCaptions(
+        id: String,
+        episode: String,
+        language: String,
+        ifMatch: String,
+        body: MendCaptionsBody,
+    ): Answer<PutCaptionsAnswer> = calls.ask(
+        Ask(
+            "PATCH",
+            "/api/v1/dramas/${part(id)}/episodes/${part(episode)}/captions/${part(language)}",
+            Signed.ALWAYS,
+            headers = listOf("If-Match" to ifMatch),
+            body = MendCaptionsBodyForm.write(body),
+        ),
+        json(PutCaptionsAnswerForm),
+    )
+
+    /** Take the captions of one language away */
+    suspend fun removeCaptions(
+        id: String,
+        episode: String,
+        language: String,
+        ifMatch: String,
+    ): Answer<PutCaptionsAnswer> = calls.ask(
+        Ask(
+            "DELETE",
+            "/api/v1/dramas/${part(id)}/episodes/${part(episode)}/captions/${part(language)}",
+            Signed.ALWAYS,
+            headers = listOf("If-Match" to ifMatch),
+        ),
+        json(PutCaptionsAnswerForm),
+    )
+
     /** Whether the next episode starts by itself; chosen_at is null before the first tap */
     suspend fun getPlayerChoice(): Answer<GetPlayerChoiceAnswer> = calls.ask(
         Ask(
@@ -719,7 +801,7 @@ class Api(private val calls: Calls) {
     suspend fun createPass(
         id: String,
         viewerTicket: String? = null,
-        download: CreatePassDownload? = null,
+        download: PutCaptionsSure? = null,
         from: Long? = null,
     ): Answer<CreatePassAnswer> = calls.ask(
         Ask(
@@ -775,15 +857,17 @@ class Api(private val calls: Calls) {
         json(CreateViewerTicketAnswerForm),
     )
 
-    /** Move the history of this phone's guest ticket to the signed-in account; may be repeated */
+    /** Give what this phone's guest watched and saved to the signed-in account, when no record of his is under way; may be repeated. Records sent later with his ticket follow */
     suspend fun mergeGuestHistory(
         viewerTicket: String,
+        body: MergeGuestHistoryBody? = null,
     ): Answer<MergeGuestHistoryAnswer> = calls.ask(
         Ask(
             "POST",
             "/api/v1/viewer/merge",
             Signed.ALWAYS,
             headers = listOf("X-Viewer-Ticket" to viewerTicket),
+            body = body?.let(MergeGuestHistoryBodyForm::write),
         ),
         json(MergeGuestHistoryAnswerForm),
     )
@@ -1028,6 +1112,42 @@ class Api(private val calls: Calls) {
             body = SetChoicesBodyForm.write(body),
         ),
         json(GetChoicesAnswerForm),
+    )
+
+    /** The language of the app, on every phone of the caller; the newest chosen_at stands */
+    suspend fun setScreenLanguage(
+        body: SetScreenLanguageBody,
+    ): Answer<GetChoicesAnswer> = calls.ask(
+        Ask(
+            "PUT",
+            "/api/v1/me/choices/screen",
+            Signed.ALWAYS,
+            body = SetScreenLanguageBodyForm.write(body),
+        ),
+        json(GetChoicesAnswerForm),
+    )
+
+    /** How many cards of the following feed came after the caller last saw it */
+    suspend fun getFollowingSeen(): Answer<GetFollowingSeenAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/following/seen",
+            Signed.ALWAYS,
+        ),
+        json(GetFollowingSeenAnswerForm),
+    )
+
+    /** The following feed was seen up to this moment; an older one changes nothing */
+    suspend fun setFollowingSeen(
+        body: SetFollowingSeenBody,
+    ): Answer<GetFollowingSeenAnswer> = calls.ask(
+        Ask(
+            "PUT",
+            "/api/v1/me/following/seen",
+            Signed.ALWAYS,
+            body = SetFollowingSeenBodyForm.write(body),
+        ),
+        json(GetFollowingSeenAnswerForm),
     )
 
     /** Home of one language: its shelves in order with their first ten cards, and the chips with something behind them */
@@ -2640,6 +2760,90 @@ class Api(private val calls: Calls) {
             query = listOf("channel" to channel, "q" to q, "state" to state?.text, "sort" to sort?.text, "after" to after),
         ),
         json(FindInStudioAnswerForm),
+    )
+
+    /** How people walk from episode to episode, all or by the week they began, and what the wall does */
+    suspend fun getDramaWalk(
+        id: String,
+        week: Day? = null,
+    ): Answer<GetDramaWalkAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/studio/dramas/${part(id)}/walk",
+            Signed.ALWAYS,
+            query = listOf("week" to week?.text),
+        ),
+        json(GetDramaWalkAnswerForm),
+    )
+
+    /** Which locked episodes people tapped or asked for, day by day */
+    suspend fun getDramaInterest(
+        id: String,
+        days: GetDramaInterestDays,
+    ): Answer<GetDramaInterestAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/studio/dramas/${part(id)}/interest",
+            Signed.ALWAYS,
+            query = listOf("days" to days.text),
+        ),
+        json(GetDramaInterestAnswerForm),
+    )
+
+    /** Two to five dramas or episodes of one channel over the same days, or each from its own release */
+    suspend fun compareDramas(
+        dramas: String? = null,
+        episodes: String? = null,
+        first: CompareDramasFirst? = null,
+        from: Day? = null,
+        to: Day? = null,
+    ): Answer<CompareDramasAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/studio/compare",
+            Signed.ALWAYS,
+            query = listOf("dramas" to dramas, "episodes" to episodes, "first" to first?.text, "from" to from?.text, "to" to to?.text),
+        ),
+        json(CompareDramasAnswerForm),
+    )
+
+    /** Each episode's views beside what is usual for its drama at the same age */
+    suspend fun getUsual(
+        id: String,
+    ): Answer<GetUsualAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/studio/dramas/${part(id)}/usual",
+            Signed.ALWAYS,
+        ),
+        json(GetUsualAnswerForm),
+    )
+
+    /** What a drama might earn: people who wanted its locked episodes, times a price, times a share. For the owner alone; nothing is stored */
+    suspend fun getEarningsPreview(
+        id: String,
+        price: Long? = null,
+        share: Double? = null,
+    ): Answer<GetEarningsPreviewAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/studio/dramas/${part(id)}/earnings",
+            Signed.ALWAYS,
+            query = listOf("price" to price?.toString(), "share" to share?.toString()),
+        ),
+        json(GetEarningsPreviewAnswerForm),
+    )
+
+    /** The real sales of a channel by the supplier's report, for its owner alone */
+    suspend fun getSales(
+        id: String,
+    ): Answer<GetSalesAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/studio/channels/${part(id)}/sales",
+            Signed.ALWAYS,
+        ),
+        json(GetSalesAnswerForm),
     )
 
     /** Opens the live page: one line in the staff log, and a pass for the watcher outside */
