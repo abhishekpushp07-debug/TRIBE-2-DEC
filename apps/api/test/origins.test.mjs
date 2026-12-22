@@ -88,3 +88,16 @@ test("P002-A.O a variable response keeps prior Vary values even without a grant"
     await response.body?.cancel();
   }
 });
+
+test("a page may send every header the app's own calls carry", async () => {
+  const response = await preflight(String(allowed[0]));
+  const names = String(response.headers.get("access-control-allow-headers")).split(",").sort();
+  assert.deepEqual(names, [
+    "authorization",
+    "content-type",
+    "idempotency-key",
+    "if-match",
+    "x-correlation-id",
+    "x-viewer-ticket",
+  ]);
+});
