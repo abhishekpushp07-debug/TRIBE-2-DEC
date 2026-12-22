@@ -182,23 +182,19 @@ interface Settings {
   REVIEW_PHONE: string;
   REVIEW_CODE: string;
 }
-/** Is there a store reviewer's login? Half of one is a boot error. */
-function reviewLogin({ REVIEW_PHONE, REVIEW_CODE }: Settings): boolean {
-  if (REVIEW_PHONE === "" && REVIEW_CODE === "") return false;
+/** The store reviewer's login is a number with a fixed code. Half of one is a boot error. */
+function checkReview({ REVIEW_PHONE, REVIEW_CODE }: Settings): void {
+  if (REVIEW_PHONE === "" && REVIEW_CODE === "") return;
   if (!PHONE.test(REVIEW_PHONE)) throw new Error("Invalid REVIEW_PHONE");
   if (!/^\d{6}$/u.test(REVIEW_CODE)) throw new Error("Invalid REVIEW_CODE");
-  return true;
 }
-/** "test" sends nothing, so a public listener may promise nobody but the reviewer that a code is on its way. */
-export const promisesCodes = (provider: string, loopback: boolean): boolean =>
-  loopback || provider !== "test";
 /**
- * The sign-in settings, or a boot error that names the key. No supplier is chosen yet, so "test" is the only sender and it
- * sends nothing: a public listener may use it only for the store reviewer's phone, whose code is fixed.
+ * The sign-in settings, or a boot error that names the key. "test" sends nothing, so a public listener never runs with it, and
+ * no setting makes an exception (ruling 60). The reviewer's login stands beside the real sender.
  */
 export function signInSettings(cfg: Settings, loopback: boolean): void {
   if (cfg.AUTH_PEPPER !== "" || !loopback) pepperSecrets(cfg.AUTH_PEPPER);
-  const senders = new Set(loopback ? ["", "test"] : []);
-  if (reviewLogin(cfg)) senders.add("test");
-  if (!senders.has(cfg.SMS_PROVIDER)) throw new Error("Invalid SMS_PROVIDER");
+  checkReview(cfg);
+  const senders = loopback ? ["", "test", "http"] : ["http"];
+  if (!senders.includes(cfg.SMS_PROVIDER)) throw new Error("Invalid SMS_PROVIDER");
 }

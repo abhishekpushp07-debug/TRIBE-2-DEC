@@ -38,7 +38,10 @@ export const REGISTRY = {
   // waits until no account has phone_key 1: a person who did not sign in since the second is not found without the old one.
   AUTH_PEPPER: { scope: "both", default: "", secret: true },
   SMS_DAILY_LIMIT: { scope: "api", default: "20000" },                  // codes the whole app sends in a day; then one alert and no more
-  SMS_PROVIDER: { scope: "both", default: "" },                         // "test" sends nothing; a supplier comes with OA-09
+  SMS_PROVIDER: { scope: "both", default: "" },                         // "http", or "test": sends nothing, and never on a public host
+  // The worker's suppliers in the order they are asked, "first,second", each over https, and their keys in the same order.
+  SMS_URL: { scope: "worker", default: "" },
+  SMS_API_KEY: { scope: "worker", default: "", secret: true },
   REVIEW_PHONE: { scope: "api", default: "", secret: true },            // the store reviewer's number …
   REVIEW_CODE: { scope: "api", default: "", secret: true },             // … and its fixed code; no SMS is queued for it
   // VD-201: any S3-type object store. One empty value switches uploads off (503); the API still starts.

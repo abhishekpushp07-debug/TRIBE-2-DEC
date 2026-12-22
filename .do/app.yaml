@@ -64,9 +64,6 @@ services:
       - key: ACCESS_TOKEN_KEYS
         scope: RUN_TIME
         type: SECRET
-      - key: SMS_API_KEY
-        scope: RUN_TIME
-        type: SECRET
       # Replaced in three rollouts, here and at quick-worker alike: "1:old,2:new", then "2:new,1:old", then "2:new" (config.ts).
       - key: AUTH_PEPPER
         scope: RUN_TIME
@@ -112,9 +109,16 @@ workers:
       - key: CA_CERT
         scope: RUN_TIME
         value: ${db.CA_CERT}
+      # OA-09: "first,second", the suppliers in the order they are asked, and their keys in the same order.
       - key: SMS_PROVIDER
         scope: RUN_TIME
         value: REPLACE_SMS_PROVIDER
+      - key: SMS_URL
+        scope: RUN_TIME
+        value: REPLACE_SMS_URL
+      - key: SMS_API_KEY
+        scope: RUN_TIME
+        type: SECRET
       - key: DATABASE_URL
         scope: RUN_TIME
         type: SECRET

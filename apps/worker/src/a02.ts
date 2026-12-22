@@ -14,12 +14,15 @@ const ACTIVE = "select 1 from app.accounts where id = $1 and status = 'active'";
 
 export function a02Handlers(sender: Sender, pepper: string): Record<string, Handler> {
   // The supplier's own words may repeat the number, and an outbox error is kept: only the fact goes on.
-  const send = (message: Message) => sender.send(message).then(() => true, () => { throw new Error("SMS_FAILED"); });
+  const send = (message: Message, signal?: AbortSignal) => sender.send(message, signal).then(() => true, () => { throw new Error("SMS_FAILED"); });
+  // A worker that died may have handed the message over: before a second attempt every supplier is asked for its id.
+  const reconcile = sender.has && (async (j: Job, signal?: AbortSignal) => (await sender.has?.(j.op_key, signal)) || null);
   const wipe = (c: PoolClient, j: Job) => c.query("update app.outbox_events set payload = '{}' where id = $1", [j.id]);
   return {
     "code.send": {
       reread: exists("select 1 from app.otp_challenges where id = $1 and state = 'sent' and expires_at > now()", (j) => j.subject_id),
-      remote: (j) => send({ id: j.op_key, kind: "code", ...JSON.parse(unsealAny(pepper, "sms", String(j.payload.sealed))) as { to: string; code: string } }),
+      reconcile,
+      remote: (j, signal) => send({ id: j.op_key, kind: "code", ...JSON.parse(unsealAny(pepper, "sms", String(j.payload.sealed))) as { to: string; code: string } }, signal),
       apply: async (c, j) => {
         await audit("code.sent", (x) => x.subject_id, "SIGN_IN_CODE")(c, j);
         await wipe(c, j);
@@ -28,7 +31,8 @@ export function a02Handlers(sender: Sender, pepper: string): Record<string, Hand
     // To the number that was given up: its owner may be the one who did not ask for it.
     "number.changed": {
       reread: exists(ACTIVE, (j) => j.subject_id),
-      remote: (j) => send({ id: j.op_key, kind: "number_changed", to: unsealAny(pepper, "phone", String(j.payload.sealed)) }),
+      reconcile,
+      remote: (j, signal) => send({ id: j.op_key, kind: "number_changed", to: unsealAny(pepper, "phone", String(j.payload.sealed)) }, signal),
       apply: async (c, j) => { await audit("number.changed", (x) => x.subject_id, "NUMBER_CHANGED")(c, j); await wipe(c, j); },
     },
     "pin.changed": { reread: exists(ACTIVE, (j) => j.subject_id), apply: audit("pin.changed", (j) => j.subject_id, "PIN_CHANGED") },

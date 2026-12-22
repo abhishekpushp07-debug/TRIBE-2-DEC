@@ -89,7 +89,8 @@ async function loop() {
 const SWEEP = 50;  // rows of one deletion
 const DAY_MS = 86_400_000;
 async function outboxLoop() {
-  const handlers: Record<string, Handler> = { ...a02Handlers(smsSender(cfg.SMS_PROVIDER), cfg.AUTH_PEPPER) };  // P007, VD-122
+  const sms = smsSender(cfg, { loopback: isLoopback(new URL(cfg.DATABASE_URL).hostname), clock, log });
+  const handlers: Record<string, Handler> = { ...a02Handlers(sms, cfg.AUTH_PEPPER) };  // P007, VD-122
   if (process.env.OUTBOX_PROBE_HANDLERS === "1") {
     const path = ["./testing", "probe-handlers"].join("/");
     Object.assign(handlers, (await import(path)).probeHandlers(cfg.PROBE_PROVIDER_URL));

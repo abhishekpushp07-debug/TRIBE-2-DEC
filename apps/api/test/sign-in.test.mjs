@@ -235,21 +235,26 @@ test("past the day's codes one line of one process calls for help: new numbers h
   assert.match(String(lines), /"closed":"new numbers"/u);
 });
 
-test("a public server with the test sender promises a code to the review phone alone", async (t) => {
+test("on a public server every phone gets a code, and the review phone enters its own beside the real sender", async (t) => {
   const pub = await startApi({
     ...review,
     DATABASE_URL: db.urls.app_user,
     HOST: "0.0.0.0",
     TRUST_PROXY_HOPS: "1",
     ACCESS_TOKEN_KEYS: "synthetic-access-key-for-tests-000",
-    SMS_PROVIDER: "test",
+    SMS_PROVIDER: "http",
   });
   t.after(() => pub.stop());
-  const ask = async (/** @type {ReturnType<typeof phone>} */ one) => {
-    const form = { phone: one.phone, device: one.device, purpose: "sign_in" };
-    return one.post("/api/v1/auth/start", form, undefined, pub.url);
+  const ask = async (/** @type {ReturnType<typeof phone>} */ who) => {
+    const form = { phone: who.phone, device: who.device, purpose: "sign_in" };
+    const { status, body } = await who.post("/api/v1/auth/start", form, undefined, pub.url);
+    assert.equal(status, 202);
+    assert.ok(typeof body.challengeId === "string");
+    return body.challengeId;
   };
-  const refused = await ask(phone());
-  assert.partialDeepStrictEqual(refused, { status: 503, body: { code: "SIGN_IN_UNAVAILABLE" } });
-  assert.equal((await ask(phone(review.REVIEW_PHONE))).status, 202);
+  const [mine, reviewer] = [phone(), phone(review.REVIEW_PHONE)];
+  assert.match(await mine.codeOf(await ask(mine)), /^\d{6}$/u);
+  const id = await ask(reviewer);
+  await assert.rejects(reviewer.codeOf(id), "no SMS is queued");
+  assert.equal((await reviewer.verify(id, review.REVIEW_CODE)).status, 200);
 });

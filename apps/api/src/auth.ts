@@ -8,7 +8,7 @@ import type { PoolClient } from "pg";
 import { type ErrorCode, isLoopback, loadConfig, systemClock, whole } from "@tribe/policy";
 import { DraftProbeInput, NumberChangeInput, PinChangeInput, PinResetInput, RecoveryInput, SignInInput, SignUpInput, StartInput, TERMS_VERSION, validate, VerifyInput } from "@tribe/validators";
 import { type Access, type Issued, accessKeys, issueAccess } from "./access/api";
-import { deviceHash, HashSlots, Identity, isAdult, newCode, pinRefusal, promisesCodes } from "./identity/api";
+import { deviceHash, HashSlots, Identity, isAdult, newCode, pinRefusal } from "./identity/api";
 import { isIdempotencyKey } from "./inputs/api";
 import { answer, command } from "./commands";
 import { db, withActor } from "./db";
@@ -89,7 +89,6 @@ export class AuthController {
   @Post("auth/start") async start(@Body() b: unknown, @Res() res: Response): Promise<void> {
     const { phone, device, purpose } = parsed(StartInput, b), keys = identity(), limit = whole(cfg, "SMS_DAILY_LIMIT");
     const review = phone === cfg.REVIEW_PHONE;  // the store reviewer's phone: a fixed code, no SMS
-    if (!review && !promisesCodes(cfg.SMS_PROVIDER, isLoopback(cfg.HOST))) return sendProblem(res, "SIGN_IN_UNAVAILABLE");
     const id = randomUUID(), code = review ? cfg.REVIEW_CODE : newCode(), { key, hashes, sealed } = keys.number(phone);
     const r = await one("select * from app.code_start($1,$2,$3,$4,$5,$6,$7,$8,$9)",
       [id, key, hashes, sealed, deviceHash(device), keys.codeHashes(id, code)[0], purpose, review ? null : keys.message(phone, code), limit]);
