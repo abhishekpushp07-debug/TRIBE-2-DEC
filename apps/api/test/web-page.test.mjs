@@ -101,8 +101,9 @@ test("VD-322.09 a removed drama answers 410 with its fixed reason, the same page
   for (const code of codes) assert.equal((await open(code)).status, 200);
   await asWorker("update app.dramas set state = 'removed' where id = $1", [drama.id]);
   const ends = Date.now() + 8_000;
-  while ((await open(codes[0] ?? "")).status === 200 && Date.now() < ends);
-  const seen = await Promise.all(codes.map((code) => open(code)));
+  const all = () => Promise.all(codes.map((code) => open(code)));
+  let seen = await all();
+  while (seen.some(({ status }) => status === 200) && Date.now() < ends) seen = await all();
   assert.deepEqual(new Set(seen.map(({ status }) => status)), new Set([410]));
   assert.equal(new Set(seen.map(({ text }) => text)).size, 1);
   const { text } = seen[0] ?? { text: "" };
