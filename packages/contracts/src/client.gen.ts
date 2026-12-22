@@ -543,6 +543,12 @@ export interface GetPublicChannelDramaCoverPlay {
   file: string;
   query: string;
   expires_at: string;
+  /** The same package at a second supplier, for when base does not answer */
+  spare: GetPublicChannelDramaCoverPlaySpare | null;
+}
+export interface GetPublicChannelDramaCoverPlaySpare {
+  base: string;
+  query: string;
 }
 export interface GetPublicDramaAnswer {
   id: string;
@@ -691,30 +697,9 @@ export interface RenewPassAnswer {
   passes: CreatePassPasse[];
 }
 export interface ListNextEpisodesAnswer {
-  episodes: ListNextEpisodesEpisode[];
+  episodes: GetPublicDramaEpisode[];
   completed: boolean;
   age_step: boolean;
-}
-export interface ListNextEpisodesEpisode {
-  id: string;
-  number: number;
-  season: number;
-  title: string;
-  duration_ms: number | null;
-  free: boolean;
-  poster: string | null;
-  play?: ListNextEpisodesEpisodePlay | null;
-}
-export interface ListNextEpisodesEpisodePlay {
-  base: string;
-  file: string;
-  query: string;
-  expires_at: string;
-  spare: ListNextEpisodesEpisodePlaySpare | null;
-}
-export interface ListNextEpisodesEpisodePlaySpare {
-  base: string;
-  query: string;
 }
 export interface CreateViewerTicketBody {
   age_confirmed?: boolean;
@@ -1579,7 +1564,7 @@ export interface AskStaffRoleBody {
   role: AskStaffRoleBodyRole;
   days: number;
 }
-export type AskStaffRoleBodyRole = "reviewer" | "senior" | "child_safety" | "admin";
+export type AskStaffRoleBodyRole = "reviewer" | "senior" | "child_safety" | "admin" | "editor";
 export interface ListAppealsAnswer {
   items: ListAppealsItem[];
 }
@@ -1886,14 +1871,19 @@ export type ShowEpisodesEpisodeState = CreateDramaState;
 export type ShowEpisodesEpisodeWaiting = ListEpisodesEpisodeWaiting;
 export type GetPublicDramaCover = GetPublicChannelDramaCover;
 export type GetPublicDramaCoverPlay = GetPublicChannelDramaCoverPlay;
+export type GetPublicDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type GetPublicDramaTrailer = GetPublicChannelDramaCover;
 export type GetPublicDramaTrailerPlay = GetPublicChannelDramaCoverPlay;
+export type GetPublicDramaTrailerPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type GetPublicDramaEpisodePlay = GetPublicChannelDramaCoverPlay;
+export type GetPublicDramaEpisodePlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type ListPublicEpisodesEpisode = GetPublicDramaEpisode;
 export type ListPublicEpisodesEpisodePlay = GetPublicChannelDramaCoverPlay;
+export type ListPublicEpisodesEpisodePlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type OpenShareCodeChannel = GetPublicDramaChannel;
 export type OpenShareCodeCover = GetPublicChannelDramaCover;
 export type OpenShareCodeCoverPlay = GetPublicChannelDramaCoverPlay;
+export type OpenShareCodeCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type GetUploadAnswer = StartUploadUpload;
 export type GetUploadKind = StartUploadUploadKind;
 export type GetUploadJob = StartUploadUploadJob;
@@ -1904,15 +1894,22 @@ export type FinishUploadAnswer = StartUploadUpload;
 export type FinishUploadKind = StartUploadUploadKind;
 export type FinishUploadJob = StartUploadUploadJob;
 export type RenewPassPasse = CreatePassPasse;
+export type ListNextEpisodesEpisode = GetPublicDramaEpisode;
+export type ListNextEpisodesEpisodePlay = GetPublicChannelDramaCoverPlay;
+export type ListNextEpisodesEpisodePlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type SendWatchRecordsBodyBeaconFirst = SendWatchRecordsBodyBeaconSource;
 export type GetFeedPageLanguage = CreateDramaBodyLanguage;
 export type GetFeedPageGenre = CreateDramaBodyGenre;
 export type GetFeedPageDramaChannel = GetPublicDramaChannel;
 export type GetFeedPageDramaCover = GetPublicChannelDramaCover;
 export type GetFeedPageDramaCoverPlay = GetPublicChannelDramaCoverPlay;
+export type GetFeedPageDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type GetFeedPageDramaEpisodePlay = GetPublicChannelDramaCoverPlay;
+export type GetFeedPageDramaEpisodePlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type GetContinueItemDramaCoverPlay = GetPublicChannelDramaCoverPlay;
+export type GetContinueItemDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type GetContinueItemEpisodePlay = GetPublicChannelDramaCoverPlay;
+export type GetContinueItemEpisodePlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type PutDramaHideAnswer = ClearHidesAnswer;
 export type DeleteDramaHideAnswer = ClearHidesAnswer;
 export type PutChannelHideBody = PutDramaHideBody;
@@ -1926,14 +1923,18 @@ export type GetHomeShelfDrama = GetFeedPageDrama;
 export type GetHomeShelfDramaChannel = GetPublicDramaChannel;
 export type GetHomeShelfDramaCover = GetPublicChannelDramaCover;
 export type GetHomeShelfDramaCoverPlay = GetPublicChannelDramaCoverPlay;
+export type GetHomeShelfDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type GetHomeShelfDramaEpisode = GetFeedPageDramaEpisode;
 export type GetHomeShelfDramaEpisodePlay = GetPublicChannelDramaCoverPlay;
+export type GetHomeShelfDramaEpisodePlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type GetRelatedDrama = GetFeedPageDrama;
 export type GetRelatedDramaChannel = GetPublicDramaChannel;
 export type GetRelatedDramaCover = GetPublicChannelDramaCover;
 export type GetRelatedDramaCoverPlay = GetPublicChannelDramaCoverPlay;
+export type GetRelatedDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type GetRelatedDramaEpisode = GetFeedPageDramaEpisode;
 export type GetRelatedDramaEpisodePlay = GetPublicChannelDramaCoverPlay;
+export type GetRelatedDramaEpisodePlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type SetPicksBodyPick = GetPicksPick;
 export type SetPicksAnswer = GetPicksAnswer;
 export type SetPicksPick = GetPicksPick;
@@ -1943,16 +1944,19 @@ export type SearchDramasUa16 = SearchDramasComplete;
 export type SearchDramasExact = SearchDramasComplete;
 export type SearchDramasChannelDramaCover = GetPublicChannelDramaCover;
 export type SearchDramasChannelDramaCoverPlay = GetPublicChannelDramaCoverPlay;
+export type SearchDramasChannelDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type SearchDramasChannelDramaChannel = GetPublicDramaChannel;
 export type SearchDramasDrama = SearchDramasChannelDrama;
 export type SearchDramasDramaTitleOther = SearchDramasChannelDramaTitleOther;
 export type SearchDramasDramaCover = GetPublicChannelDramaCover;
 export type SearchDramasDramaCoverPlay = GetPublicChannelDramaCoverPlay;
+export type SearchDramasDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type SearchDramasDramaChannel = GetPublicDramaChannel;
 export type SearchDramasEmptyInsteadDrama = SearchDramasChannelDrama;
 export type SearchDramasEmptyInsteadDramaTitleOther = SearchDramasChannelDramaTitleOther;
 export type SearchDramasEmptyInsteadDramaCover = GetPublicChannelDramaCover;
 export type SearchDramasEmptyInsteadDramaCoverPlay = GetPublicChannelDramaCoverPlay;
+export type SearchDramasEmptyInsteadDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type SearchDramasEmptyInsteadDramaChannel = GetPublicDramaChannel;
 export type GetDramaNamesTitle = SearchDramasChannelDramaTitleOther;
 export type SetDramaNamesBodyTitleLanguage = CreateDramaBodyLanguage;
@@ -1962,6 +1966,7 @@ export type SuggestWordsLanguage = CreateDramaBodyLanguage;
 export type GetTrendingWordsLanguage = CreateDramaBodyLanguage;
 export type GetTrendingWordsWordCover = GetPublicChannelDramaCover;
 export type GetTrendingWordsWordCoverPlay = GetPublicChannelDramaCoverPlay;
+export type GetTrendingWordsWordCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type KeepMySearchesBodyLanguage = CreateDramaBodyLanguage;
 export type KeepMySearchesAnswer = GetMySearchesAnswer;
 export type KeepMySearchesSearche = GetMySearchesSearche;

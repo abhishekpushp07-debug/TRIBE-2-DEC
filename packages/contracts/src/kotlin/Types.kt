@@ -1450,6 +1450,8 @@ data class GetPublicChannelDramaCoverPlay(
     val file: String,
     val query: String,
     val expiresAt: Moment,
+    /** The same package at a second supplier, for when base does not answer */
+    val spare: GetPublicChannelDramaCoverPlaySpare?,
 )
 
 internal object GetPublicChannelDramaCoverPlayForm : Form<GetPublicChannelDramaCoverPlay> {
@@ -1460,6 +1462,7 @@ internal object GetPublicChannelDramaCoverPlayForm : Form<GetPublicChannelDramaC
             file = from.must("file", TextForm),
             query = from.must("query", TextForm),
             expiresAt = from.must("expires_at", MomentForm),
+            spare = from.must("spare", MaybeForm(GetPublicChannelDramaCoverPlaySpareForm)),
         )
     }
 
@@ -1468,6 +1471,27 @@ internal object GetPublicChannelDramaCoverPlayForm : Form<GetPublicChannelDramaC
         "file" to TextForm.write(value.file),
         "query" to TextForm.write(value.query),
         "expires_at" to MomentForm.write(value.expiresAt),
+        "spare" to MaybeForm(GetPublicChannelDramaCoverPlaySpareForm).write(value.spare),
+    )
+}
+
+data class GetPublicChannelDramaCoverPlaySpare(
+    val base: String,
+    val query: String,
+)
+
+internal object GetPublicChannelDramaCoverPlaySpareForm : Form<GetPublicChannelDramaCoverPlaySpare> {
+    override fun read(json: Json): GetPublicChannelDramaCoverPlaySpare {
+        val from = json.fields()
+        return GetPublicChannelDramaCoverPlaySpare(
+            base = from.must("base", TextForm),
+            query = from.must("query", TextForm),
+        )
+    }
+
+    override fun write(value: GetPublicChannelDramaCoverPlaySpare): Json = fieldsOf(
+        "base" to TextForm.write(value.base),
+        "query" to TextForm.write(value.query),
     )
 }
 
@@ -2105,7 +2129,7 @@ internal object RenewPassAnswerForm : Form<RenewPassAnswer> {
 }
 
 data class ListNextEpisodesAnswer(
-    val episodes: List<ListNextEpisodesEpisode>,
+    val episodes: List<GetPublicDramaEpisode>,
     val completed: Boolean,
     val ageStep: Boolean,
 )
@@ -2114,105 +2138,16 @@ internal object ListNextEpisodesAnswerForm : Form<ListNextEpisodesAnswer> {
     override fun read(json: Json): ListNextEpisodesAnswer {
         val from = json.fields()
         return ListNextEpisodesAnswer(
-            episodes = from.must("episodes", ListForm(ListNextEpisodesEpisodeForm)),
+            episodes = from.must("episodes", ListForm(GetPublicDramaEpisodeForm)),
             completed = from.must("completed", FlagForm),
             ageStep = from.must("age_step", FlagForm),
         )
     }
 
     override fun write(value: ListNextEpisodesAnswer): Json = fieldsOf(
-        "episodes" to ListForm(ListNextEpisodesEpisodeForm).write(value.episodes),
+        "episodes" to ListForm(GetPublicDramaEpisodeForm).write(value.episodes),
         "completed" to FlagForm.write(value.completed),
         "age_step" to FlagForm.write(value.ageStep),
-    )
-}
-
-data class ListNextEpisodesEpisode(
-    val id: String,
-    val number: Long,
-    val season: Long,
-    val title: String,
-    val durationMs: Long?,
-    val free: Boolean,
-    val poster: String?,
-    val play: Given<ListNextEpisodesEpisodePlay?>? = null,
-) {
-    override fun toString(): String = "ListNextEpisodesEpisode"
-}
-
-internal object ListNextEpisodesEpisodeForm : Form<ListNextEpisodesEpisode> {
-    override fun read(json: Json): ListNextEpisodesEpisode {
-        val from = json.fields()
-        return ListNextEpisodesEpisode(
-            id = from.must("id", TextForm),
-            number = from.must("number", WholeForm),
-            season = from.must("season", WholeForm),
-            title = from.must("title", TextForm),
-            durationMs = from.must("duration_ms", MaybeForm(WholeForm)),
-            free = from.must("free", FlagForm),
-            poster = from.must("poster", MaybeForm(TextForm)),
-            play = from.given("play", MaybeForm(ListNextEpisodesEpisodePlayForm)),
-        )
-    }
-
-    override fun write(value: ListNextEpisodesEpisode): Json = fieldsOf(
-        "id" to TextForm.write(value.id),
-        "number" to WholeForm.write(value.number),
-        "season" to WholeForm.write(value.season),
-        "title" to TextForm.write(value.title),
-        "duration_ms" to MaybeForm(WholeForm).write(value.durationMs),
-        "free" to FlagForm.write(value.free),
-        "poster" to MaybeForm(TextForm).write(value.poster),
-        "play" to value.play?.let { MaybeForm(ListNextEpisodesEpisodePlayForm).write(it.value) },
-    )
-}
-
-data class ListNextEpisodesEpisodePlay(
-    val base: String,
-    val file: String,
-    val query: String,
-    val expiresAt: Moment,
-    val spare: ListNextEpisodesEpisodePlaySpare?,
-)
-
-internal object ListNextEpisodesEpisodePlayForm : Form<ListNextEpisodesEpisodePlay> {
-    override fun read(json: Json): ListNextEpisodesEpisodePlay {
-        val from = json.fields()
-        return ListNextEpisodesEpisodePlay(
-            base = from.must("base", TextForm),
-            file = from.must("file", TextForm),
-            query = from.must("query", TextForm),
-            expiresAt = from.must("expires_at", MomentForm),
-            spare = from.must("spare", MaybeForm(ListNextEpisodesEpisodePlaySpareForm)),
-        )
-    }
-
-    override fun write(value: ListNextEpisodesEpisodePlay): Json = fieldsOf(
-        "base" to TextForm.write(value.base),
-        "file" to TextForm.write(value.file),
-        "query" to TextForm.write(value.query),
-        "expires_at" to MomentForm.write(value.expiresAt),
-        "spare" to MaybeForm(ListNextEpisodesEpisodePlaySpareForm).write(value.spare),
-    )
-}
-
-data class ListNextEpisodesEpisodePlaySpare(
-    val base: String,
-    val query: String,
-)
-
-internal object ListNextEpisodesEpisodePlaySpareForm : Form<ListNextEpisodesEpisodePlaySpare> {
-    override fun read(json: Json): ListNextEpisodesEpisodePlaySpare {
-        val from = json.fields()
-        return ListNextEpisodesEpisodePlaySpare(
-            base = from.must("base", TextForm),
-            query = from.must("query", TextForm),
-        )
-    }
-
-    override fun write(value: ListNextEpisodesEpisodePlaySpare): Json = fieldsOf(
-        "base" to TextForm.write(value.base),
-        "query" to TextForm.write(value.query),
     )
 }
 
@@ -6217,6 +6152,7 @@ enum class AskStaffRoleBodyRole(override val text: String) : Word {
     SENIOR("senior"),
     CHILD_SAFETY("child_safety"),
     ADMIN("admin"),
+    EDITOR("editor"),
 }
 
 internal object AskStaffRoleBodyRoleForm : Form<AskStaffRoleBodyRole> by WordForm(AskStaffRoleBodyRole.entries)
@@ -7396,14 +7332,19 @@ typealias ShowEpisodesEpisodeState = CreateDramaState
 typealias ShowEpisodesEpisodeWaiting = ListEpisodesEpisodeWaiting
 typealias GetPublicDramaCover = GetPublicChannelDramaCover
 typealias GetPublicDramaCoverPlay = GetPublicChannelDramaCoverPlay
+typealias GetPublicDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare
 typealias GetPublicDramaTrailer = GetPublicChannelDramaCover
 typealias GetPublicDramaTrailerPlay = GetPublicChannelDramaCoverPlay
+typealias GetPublicDramaTrailerPlaySpare = GetPublicChannelDramaCoverPlaySpare
 typealias GetPublicDramaEpisodePlay = GetPublicChannelDramaCoverPlay
+typealias GetPublicDramaEpisodePlaySpare = GetPublicChannelDramaCoverPlaySpare
 typealias ListPublicEpisodesEpisode = GetPublicDramaEpisode
 typealias ListPublicEpisodesEpisodePlay = GetPublicChannelDramaCoverPlay
+typealias ListPublicEpisodesEpisodePlaySpare = GetPublicChannelDramaCoverPlaySpare
 typealias OpenShareCodeChannel = GetPublicDramaChannel
 typealias OpenShareCodeCover = GetPublicChannelDramaCover
 typealias OpenShareCodeCoverPlay = GetPublicChannelDramaCoverPlay
+typealias OpenShareCodeCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare
 typealias GetUploadAnswer = StartUploadUpload
 typealias GetUploadKind = StartUploadUploadKind
 typealias GetUploadJob = StartUploadUploadJob
@@ -7414,15 +7355,22 @@ typealias FinishUploadAnswer = StartUploadUpload
 typealias FinishUploadKind = StartUploadUploadKind
 typealias FinishUploadJob = StartUploadUploadJob
 typealias RenewPassPasse = CreatePassPasse
+typealias ListNextEpisodesEpisode = GetPublicDramaEpisode
+typealias ListNextEpisodesEpisodePlay = GetPublicChannelDramaCoverPlay
+typealias ListNextEpisodesEpisodePlaySpare = GetPublicChannelDramaCoverPlaySpare
 typealias SendWatchRecordsBodyBeaconFirst = SendWatchRecordsBodyBeaconSource
 typealias GetFeedPageLanguage = CreateDramaBodyLanguage
 typealias GetFeedPageGenre = CreateDramaBodyGenre
 typealias GetFeedPageDramaChannel = GetPublicDramaChannel
 typealias GetFeedPageDramaCover = GetPublicChannelDramaCover
 typealias GetFeedPageDramaCoverPlay = GetPublicChannelDramaCoverPlay
+typealias GetFeedPageDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare
 typealias GetFeedPageDramaEpisodePlay = GetPublicChannelDramaCoverPlay
+typealias GetFeedPageDramaEpisodePlaySpare = GetPublicChannelDramaCoverPlaySpare
 typealias GetContinueItemDramaCoverPlay = GetPublicChannelDramaCoverPlay
+typealias GetContinueItemDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare
 typealias GetContinueItemEpisodePlay = GetPublicChannelDramaCoverPlay
+typealias GetContinueItemEpisodePlaySpare = GetPublicChannelDramaCoverPlaySpare
 typealias PutDramaHideAnswer = ClearHidesAnswer
 typealias DeleteDramaHideAnswer = ClearHidesAnswer
 typealias PutChannelHideBody = PutDramaHideBody
@@ -7436,14 +7384,18 @@ typealias GetHomeShelfDrama = GetFeedPageDrama
 typealias GetHomeShelfDramaChannel = GetPublicDramaChannel
 typealias GetHomeShelfDramaCover = GetPublicChannelDramaCover
 typealias GetHomeShelfDramaCoverPlay = GetPublicChannelDramaCoverPlay
+typealias GetHomeShelfDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare
 typealias GetHomeShelfDramaEpisode = GetFeedPageDramaEpisode
 typealias GetHomeShelfDramaEpisodePlay = GetPublicChannelDramaCoverPlay
+typealias GetHomeShelfDramaEpisodePlaySpare = GetPublicChannelDramaCoverPlaySpare
 typealias GetRelatedDrama = GetFeedPageDrama
 typealias GetRelatedDramaChannel = GetPublicDramaChannel
 typealias GetRelatedDramaCover = GetPublicChannelDramaCover
 typealias GetRelatedDramaCoverPlay = GetPublicChannelDramaCoverPlay
+typealias GetRelatedDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare
 typealias GetRelatedDramaEpisode = GetFeedPageDramaEpisode
 typealias GetRelatedDramaEpisodePlay = GetPublicChannelDramaCoverPlay
+typealias GetRelatedDramaEpisodePlaySpare = GetPublicChannelDramaCoverPlaySpare
 typealias SetPicksBodyPick = GetPicksPick
 typealias SetPicksAnswer = GetPicksAnswer
 typealias SetPicksPick = GetPicksPick
@@ -7453,16 +7405,19 @@ typealias SearchDramasUa16 = SearchDramasComplete
 typealias SearchDramasExact = SearchDramasComplete
 typealias SearchDramasChannelDramaCover = GetPublicChannelDramaCover
 typealias SearchDramasChannelDramaCoverPlay = GetPublicChannelDramaCoverPlay
+typealias SearchDramasChannelDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare
 typealias SearchDramasChannelDramaChannel = GetPublicDramaChannel
 typealias SearchDramasDrama = SearchDramasChannelDrama
 typealias SearchDramasDramaTitleOther = SearchDramasChannelDramaTitleOther
 typealias SearchDramasDramaCover = GetPublicChannelDramaCover
 typealias SearchDramasDramaCoverPlay = GetPublicChannelDramaCoverPlay
+typealias SearchDramasDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare
 typealias SearchDramasDramaChannel = GetPublicDramaChannel
 typealias SearchDramasEmptyInsteadDrama = SearchDramasChannelDrama
 typealias SearchDramasEmptyInsteadDramaTitleOther = SearchDramasChannelDramaTitleOther
 typealias SearchDramasEmptyInsteadDramaCover = GetPublicChannelDramaCover
 typealias SearchDramasEmptyInsteadDramaCoverPlay = GetPublicChannelDramaCoverPlay
+typealias SearchDramasEmptyInsteadDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare
 typealias SearchDramasEmptyInsteadDramaChannel = GetPublicDramaChannel
 typealias GetDramaNamesTitle = SearchDramasChannelDramaTitleOther
 typealias SetDramaNamesBodyTitleLanguage = CreateDramaBodyLanguage
@@ -7472,6 +7427,7 @@ typealias SuggestWordsLanguage = CreateDramaBodyLanguage
 typealias GetTrendingWordsLanguage = CreateDramaBodyLanguage
 typealias GetTrendingWordsWordCover = GetPublicChannelDramaCover
 typealias GetTrendingWordsWordCoverPlay = GetPublicChannelDramaCoverPlay
+typealias GetTrendingWordsWordCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare
 typealias KeepMySearchesBodyLanguage = CreateDramaBodyLanguage
 typealias KeepMySearchesAnswer = GetMySearchesAnswer
 typealias KeepMySearchesSearche = GetMySearchesSearche

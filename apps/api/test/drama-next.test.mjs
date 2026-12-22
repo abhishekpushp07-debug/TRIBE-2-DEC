@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { creator, viewer, dramaA, sites, granted } from "../../../db/test/play-lab.ts";
 import { get } from "../../../db/test/edge-lab.ts";
-import { admin, ask, boot, newDrama, read, refusal } from "../../../db/test/drama-lab.ts";
+import { admin, ask, boot, newDrama, read, refusal, wait } from "../../../db/test/drama-lab.ts";
+import { buildOpenApi } from "../dist/src/openapi.js";
 
 const { api, env } = sites.cloudfront;
 /** @type {(drama: string, after?: unknown, more?: any) => Promise<Response>} */
@@ -15,6 +16,14 @@ const numbers = async (drama, after = 0) => {
   assert.equal(r.status, 200, await r.clone().text());
   return (await read(r)).episodes.map((/** @type {any} */ e) => e.number);
 };
+/** A change reaches a held copy within 5 s. @param {() => Promise<boolean>} seen @param {string} what */
+async function soon(seen, what) {
+  const end = performance.now() + 5000;
+  while (!(await seen())) {
+    assert.ok(performance.now() < end, what);
+    await wait(50);
+  }
+}
 
 test("the next five after episode 3 of 40: addresses on 4 and 5 only, and nothing of the locked ones but their card", async () => {
   const forty = await newDrama(creator.id, { released: 40 });
@@ -34,8 +43,9 @@ test("the next five after episode 3 of 40: addresses on 4 and 5 only, and nothin
       [8, false, false],
     ],
   );
-  const locked = ["duration_ms", "free", "id", "number", "poster", "season", "title"];
+  const locked = ["duration_ms", "free", "id", "number", "poster", "season", "share", "title"];
   assert.deepEqual(Object.keys(episodes[2]).sort(), locked);
+  assert.deepEqual(Object.keys(episodes[1]).sort(), [...locked, "play", "synopsis"].sort());
   assert.equal(episodes[2].poster, null);
   for (const e of forty.episodes.slice(5)) assert.ok(!text.includes(e.package), String(e.number));
   assert.ok(!text.includes(creator.id), "no owner");
@@ -68,7 +78,7 @@ test("the next card is right at every edge of a drama", async () => {
     assert.equal((await numbers(drama.id, after))[0], want, name);
   assert.deepEqual(await numbers(drama.id, 5), [6, 8, 10, 12, 13]);
   await set(15, "state = 'published', published_at = now()");
-  assert.deepEqual(await numbers(drama.id, 14), [15], "added while 14 was playing");
+  await soon(async () => (await numbers(drama.id, 14))[0] === 15, "added while 14 was playing");
   await admin.query("update app.dramas set completed = true where id = $1", [drama.id]);
   assert.deepEqual(await read(await next(drama.id, 15)), {
     episodes: [],
@@ -110,6 +120,33 @@ test("a free episode of the answer plays at both suppliers with the API stopped,
   }
 });
 
+test("ruling 75: a drama that left answers 410 with its reason, also where its next cards were just read", async () => {
+  const drama = await newDrama(creator.id, { released: 6 });
+  assert.deepEqual(await numbers(drama.id), [1, 2, 3, 4, 5]);
+  await admin.query("update app.dramas set held = true where id = $1", [drama.id]);
+  await soon(async () => (await next(drama.id)).status === 410, "the held copy goes");
+  const left = await next(drama.id, 3, { who: creator });
+  const { code, reason } = await read(left);
+  assert.deepEqual([left.status, code, reason], [410, "GONE", "unavailable"]);
+});
+
+test("the contract describes every play address as the answers give it", async () => {
+  const { episodes } = await read(await next(dramaA.id));
+  const real = Object.keys(episodes[0].play).sort();
+  /** @type {string[][]} */
+  const told = [];
+  /** @param {any} node */
+  const walk = (node) => {
+    if (node === null || typeof node !== "object") return;
+    const names = Object.keys(node.properties ?? {}).sort();
+    if (names.includes("base") && names.includes("file")) told.push(names);
+    Object.values(node).forEach(walk);
+  };
+  walk(buildOpenApi());
+  assert.ok(told.length > 5, String(told.length));
+  for (const names of told) assert.deepEqual(names, real);
+});
+
 test("a UA16 drama gives no address and no package before the age step", async () => {
   const grown = await newDrama(creator.id, { released: 6, rating: "UA16" });
   const text = await (await next(grown.id)).text();
@@ -134,13 +171,11 @@ test("odd questions get one clean answer each: past the end, words, and dramas n
       after,
     );
   const hidden = await newDrama(creator.id, { released: 6, state: "hidden" });
-  const held = await newDrama(creator.id, { released: 6 });
-  await admin.query("update app.dramas set held = true where id = $1", [held.id]);
-  const gone = ["x", "00000000-0000-4000-8000-000000000000", hidden.id, held.id];
+  const gone = ["x", "00000000-0000-4000-8000-000000000000", hidden.id];
   const answers = await Promise.all(gone.map((id) => next(id, 0, { who: creator })));
   assert.deepEqual(
     answers.map((r) => r.status),
-    [404, 404, 404, 404],
+    [404, 404, 404],
     "not even for the owner",
   );
   assert.equal(new Set(await Promise.all(answers.map((r) => r.text()))).size, 1);
