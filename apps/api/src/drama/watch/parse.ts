@@ -84,7 +84,8 @@ interface Row<T> {
   ms: number;
   said: T;
 }
-export type Beacon = Row<Said<typeof BEACON>> & { call: Setting };
+/** `counted`: whether it may add to the public numbers. It moves the viewer's place in any case. */
+export type Beacon = Row<Said<typeof BEACON>> & { call: Setting; counted: boolean };
 export type Signal = Row<Said<typeof SIGNAL>>;
 export type Cards = Row<{ id: string; list: string; shown: Said<typeof SHOWN>[] }>;
 export interface Batch {
@@ -179,7 +180,7 @@ export function parseCall(body: unknown, from: From): Call | null {
   const { call } = reader;
   call.beacons = (body.beacons ?? []).flatMap((item) => {
     const row = reader.read(item, BEACON);
-    return row ? [{ ...row, call: setting }] : [];
+    return row ? [{ ...row, call: setting, counted: true }] : [];
   });
   call.signals = (body.signals ?? []).flatMap((item) => reader.read(item, SIGNAL) ?? []);
   if (body.cards !== undefined) call.cards = reader.cards(body.cards);

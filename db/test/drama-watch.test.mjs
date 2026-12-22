@@ -50,6 +50,26 @@ test("a day without its partition loses nothing, and its partition can still be 
   await assert.rejects(makeDay(await indiaDay(40)), { code: "22023" });
 });
 
+test("a partition is made beside a rollup or a batch that is under way: it waits for them and nobody meets a deadlock", async () => {
+  const other = await adminOf();
+  // The order in which the rollup and a batch of the API reach the tables.
+  const [first, ...rest] = ["watch_events", "watch_viewers", "watch_signals", "watch_cards"];
+  await other.query("begin");
+  await other.query(`lock table app.${first}_rest in row exclusive mode`);
+  const making = failure(makeDay(await indiaDay(-2)));
+  await wait(400);
+  const late = await failure(
+    (async () => {
+      for (const table of rest)
+        await other.query(`lock table app.${table}_rest in row exclusive mode`);
+      await other.query("commit");
+    })(),
+  );
+  await other.end();
+  assert.deepEqual([late?.code, (await making)?.code], [undefined, undefined]);
+  assert.ok(await exists(part("watch_cards", await indiaDay(-2))));
+});
+
 test("a raw row lies on the day it arrived and says when it happened, so an offline play of last week needs no old table", async () => {
   const before = await count(part("watch_events", await indiaDay(0)));
   const ago = Date.now() - 6 * 86_400_000;

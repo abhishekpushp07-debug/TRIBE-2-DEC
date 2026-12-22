@@ -90,6 +90,41 @@ test("history: newest first in pages, with public facts only, and a hidden episo
   assert.deepEqual((await read(await call("GET history", { ticket: ticket() }))).items, []);
 });
 
+test("10,000 places and 500 removed dramas: the first page still comes, in the right order", async () => {
+  const viewer = uuid();
+  for (let i = 0; i < 20; i++) await newDrama(creator.id, { released: 500 });
+  // The planner's statistics are made before this viewer comes, as they always are in life.
+  await admin.query("analyze app.watch_state, app.watch_spans, app.episodes");
+  await admin.query(
+    `insert into app.watch_state (viewer_id, episode_id, position_ms, seq)
+    select $1, e.id, 1000, $2::bigint - 1000 * row_number() over (order by e.id) from app.episodes e where e.drama_id <> $3 limit 10000`,
+    [viewer, Date.now() - 60_000, drama.id],
+  );
+  // 500 dramas of 100 episodes were taken out of the list one after the other; the three newest places are among them.
+  await admin.query(
+    `insert into app.watch_spans (viewer_id, kind, from_ms, until_ms, episodes)
+    select $1, 'remove', 0, $2::bigint, array(select gen_random_uuid() from generate_series(1, 97) where n > 0) || array(select episode_id from app.watch_state where viewer_id = $1 order by seq desc limit 3)
+    from generate_series(1, 500) n`,
+    [viewer, Date.now()],
+  );
+  const want = await admin.query(
+    "select episode_id from app.watch_state where viewer_id = $1 order by seq desc offset 3 limit 30",
+    [viewer],
+  );
+  const from = performance.now();
+  const page = await call("GET history", { ticket: ticket(viewer) });
+  const took = Math.round(performance.now() - from);
+  assert.equal(page.status, 200, `after ${took} ms`);
+  const items = (await read(page)).items.map((/** @type {any} */ x) => x.id);
+  assert.deepEqual(
+    items,
+    want.rows.map((r) => r.episode_id),
+  );
+  console.log(
+    JSON.stringify({ evidence: "VD-505.14", places: 10_000, removals: 500, took_ms: took }),
+  );
+});
+
 test("remove an episode or a drama: late records bring nothing back, watching again does", async () => {
   const text = ticket();
   const [a, b] = drama.episodes;

@@ -7,7 +7,7 @@ import { seedAccount, seedDrama } from "@tribe/fixtures";
 import { adminClient, cloneDb, urls } from "../../db/testdb.mjs";
 
 const VIEWERS = 100_000;
-const DRAMAS = 20;
+/** Episodes of one drama. */
 const EPISODES = 100;
 export const ids = (n: number): string[] => Array.from({ length: n }, () => randomUUID());
 export const round = (n: number, digits = 0): number => Number(n.toFixed(digits));
@@ -22,10 +22,11 @@ export interface Site {
   admin: pg.Client;
   viewer: () => string;
   episode: () => string;
+  episodes: readonly string[];
   close: () => Promise<void>;
 }
-/** A database with 2,000 released episodes, a partition for today, and 100,000 viewers, 10,000 of them paused. */
-export async function open(): Promise<Site> {
+/** A database with released episodes, a partition for today, and 100,000 viewers, 10,000 of them paused. */
+export async function open(released = 2_000): Promise<Site> {
   const { name, drop } = await cloneDb("load");
   const admin = await adminClient(name);
   const links = { app_user: urls(name).app_user, app_worker: urls(name).app_worker };
@@ -33,7 +34,7 @@ export async function open(): Promise<Site> {
   const owner = await seedAccount(api);
   await api.end();
   const episodes: string[] = [];
-  for (let i = 0; i < DRAMAS; i++)
+  while (episodes.length < released)
     episodes.push(
       ...(await seedDrama(admin, owner.id, { released: EPISODES })).episodes.map((e) => e.id),
     );
@@ -56,7 +57,7 @@ export async function open(): Promise<Site> {
   };
   const viewer = () => String(viewers[randomInt(VIEWERS)]);
   const episode = () => String(episodes[randomInt(episodes.length)]);
-  return { links, admin, viewer, episode, close };
+  return { links, admin, viewer, episode, episodes, close };
 }
 
 /** Processor seconds used so far by these processes: on a busy machine the clock on the wall says little. */

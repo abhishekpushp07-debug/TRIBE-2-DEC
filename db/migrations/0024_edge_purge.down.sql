@@ -1,3 +1,5 @@
+-- Lost are the cut-offs made by staff (app.pass_blocks) and every line of the edge's block list (app.edge_blocks): what was taken
+-- back opens again until its passes end, so keep a copy of both tables first.
 drop trigger grant_ended on app.grants;
 drop trigger session_passes_end on app.sessions;
 drop trigger channel_left on app.channels;

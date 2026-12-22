@@ -132,13 +132,14 @@ create function app.day_tables() returns setof name language sql stable set sear
     where c.relnamespace = 'app'::regnamespace and p.partstrat = 'r' and a.attname = 'day' order by c.relname $$;
 
 -- Attached, not created in place: writers of other days never wait. A writer of this very day that waited is told to try
--- again (23514), and the batch functions do.
+-- again (23514), and the batch functions do. The tables come in the order in which the rollup and a batch reach them: this waits
+-- for those, and nobody meets a deadlock.
 create function app.watch_partition(p_day date) returns void language plpgsql security definer set search_path = '' as $$
 declare v_table text; v_name text; v_today date := (now() at time zone 'Asia/Kolkata')::date;
 begin
   if p_day not between v_today - 9 and v_today + 8 then raise exception 'day out of range' using errcode = '22023'; end if;
   insert into app.watch_salts values (p_day, uuid_send(gen_random_uuid()) || uuid_send(gen_random_uuid())) on conflict (day) do nothing;
-  for v_table in select app.day_tables() loop
+  for v_table in select t from app.day_tables() t order by array_position(array['watch_events', 'watch_viewers', 'watch_signals', 'watch_cards']::name[], t), t loop
     v_name := v_table || '_' || to_char(p_day, 'YYYYMMDD');
     continue when to_regclass('app.' || v_name) is not null;
     execute format('create table app.%I (like app.%I including all, check (day = %L))', v_name, v_table, p_day);
@@ -166,20 +167,21 @@ create table app.episode_days (
   sources    jsonb not null default '{}'::jsonb,
   curve      integer[] not null default '{}',                             -- 100 buckets: viewers still there
   stall_ms   bigint not null default 0,
-  start_hist integer[] not null default '{}',                             -- starts by time to first frame, see quantile_ms()
-  start_p50_ms integer,
-  start_p95_ms integer,                                                   -- a play that never started counts as the slowest
+  start_hist integer[] not null default '{}',                             -- starts by time to first frame, the last number: never started. Of those that did, 95 of 100
+                                                                          -- took no longer than quantile_ms(start_hist[1:210], 0.95), worked out by whoever reads it
   primary key (day, episode_id)
 );
 create index episode_days_drama_idx on app.episode_days (drama_id, day);
 create index episode_days_episode_idx on app.episode_days (episode_id);
 
 -- One batch from many viewers, one array per column. The API has checked every ticket and every bound. A record inside a span
--- of its viewer moves no place; inside a pause it is counted under the day's code, or not at all for the drama's own creator. A
--- record older than 7 days moves the place but is not counted. An older record never moves a newer place back.
+-- of its viewer moves no place; inside a pause it is counted under the day's code. The place of a guest who signed in goes to the
+-- account, but the raw row keeps the sender: a record sent again after the sign-in is then known again. A creator's own plays that
+-- the rollup cannot see under such a name are left out here. A record older than 7 days, or one that must not count (p_counted),
+-- moves the place only. An older record never moves a newer place back.
 create function app.beacons(p_viewer uuid[], p_episode uuid[], p_id uuid[], p_ms bigint[], p_play bigint[], p_watched integer[], p_played integer[],
   p_from integer[], p_to integer[], p_start integer[], p_stall integer[], p_quality smallint[], p_cover smallint[], p_source text[], p_first text[],
-  p_outcome text[], p_share text[], p_region text[], p_app text[], p_net text[], p_phone text[], p_supplier text[]) returns void
+  p_outcome text[], p_share text[], p_region text[], p_app text[], p_net text[], p_phone text[], p_supplier text[], p_counted boolean[]) returns void
 language plpgsql security definer set search_path = '' as $$
 declare v_counted bigint := (extract(epoch from now()) * 1000)::bigint - 604800000;
 begin
@@ -188,17 +190,17 @@ begin
     begin
       with x as materialized (
           select r.*, coalesce(j.account_id, r.sender) as v from unnest(p_viewer, p_episode, p_id, p_ms, p_play, p_watched, p_played, p_from, p_to, p_start,
-              p_stall, p_quality, p_cover, p_source, p_first, p_outcome, p_share, p_region, p_app, p_net, p_phone, p_supplier)
-              as r(sender, e, id, ms, play, watched, played, f, t, start, stall, quality, cover, source, first, outcome, share, region, app, net, phone, supplier)
+              p_stall, p_quality, p_cover, p_source, p_first, p_outcome, p_share, p_region, p_app, p_net, p_phone, p_supplier, p_counted)
+              as r(sender, e, id, ms, play, watched, played, f, t, start, stall, quality, cover, source, first, outcome, share, region, app, net, phone, supplier, counted)
             left join app.watch_joins j on j.guest_id = r.sender and r.ms <= j.joined_ms),
         m as materialized (
           select x.*, s.paused from x left join lateral (select bool_or(p.kind = 'pause') as paused from app.watch_spans p
             where p.viewer_id = x.v and x.ms >= p.from_ms and x.ms < p.until_ms and (p.episodes is null or x.e = any (p.episodes))) s on true),
         raw as (insert into app.watch_events (happened, id, viewer_id, episode_id, play, watched_ms, played_ms, from_ms, to_ms, start_ms, stall_ms, quality,
               cover, source, first, outcome, share, region, app, net, phone, supplier)
-          select to_timestamp(ms / 1000.0), id, case when paused then app.day_code(v, app.india_day(ms)) else v end, e, play, watched, played,
+          select to_timestamp(ms / 1000.0), id, case when paused then app.day_code(sender, app.india_day(ms)) else sender end, e, play, watched, played,
               f, t, start, stall, quality, cover, source, first, outcome, share, region, app, net, phone, supplier
-            from m where ms > v_counted and not (paused is true and exists (select from app.episodes o where o.id = e and o.owner_id = v)))
+            from m where ms > v_counted and counted and not ((paused is true or v <> sender) and exists (select from app.episodes o where o.id = e and o.owner_id = v)))
       insert into app.watch_state as ws (viewer_id, episode_id, position_ms, finished, seq)
         select distinct on (v, e) v, e, t, outcome = 'finished', ms from m where paused is null and outcome <> 'failed' order by v, e, ms desc
         on conflict (viewer_id, episode_id) do update
@@ -210,11 +212,12 @@ begin
   end loop;
 end $$;
 
--- The name under which a signal or a row of cards is stored: the account of a joined guest, or the day's code in a pause.
+-- The name under which a signal or a row of cards is stored: the sender, or the day's code when the sender, or the account that
+-- a guest has joined since, had a pause at that time.
 create function app.watch_name(p_viewer uuid, p_ms bigint) returns uuid language sql volatile set search_path = '' as $$
-  select case when exists (select from app.watch_spans s where s.viewer_id = v and s.kind = 'pause' and p_ms >= s.from_ms and p_ms < s.until_ms)
-      then app.day_code(v, app.india_day(p_ms)) else v end
-    from (select coalesce((select account_id from app.watch_joins where guest_id = p_viewer and p_ms <= joined_ms), p_viewer) as v) x $$;
+  select case when exists (select from app.watch_spans s where s.kind = 'pause' and p_ms >= s.from_ms and p_ms < s.until_ms
+        and s.viewer_id = coalesce((select account_id from app.watch_joins where guest_id = p_viewer and p_ms <= joined_ms), p_viewer))
+      then app.day_code(p_viewer, app.india_day(p_ms)) else p_viewer end $$;
 create function app.signals(p_viewer uuid[], p_drama uuid[], p_episode uuid[], p_id uuid[], p_ms bigint[], p_kind text[]) returns void
 language plpgsql security definer set search_path = '' as $$
 declare v_counted bigint := (extract(epoch from now()) * 1000)::bigint - 604800000;
@@ -273,11 +276,11 @@ create policy own        on app.watch_joins  for select to app_user using (guest
 create policy days_owner on app.episode_days for select to app_user using (exists (select from app.dramas d where d.id = drama_id and d.owner_id = (select app.me())));
 
 revoke all on function app.beacons(uuid[], uuid[], uuid[], bigint[], bigint[], integer[], integer[], integer[], integer[], integer[], integer[], smallint[], smallint[],
-  text[], text[], text[], text[], text[], text[], text[], text[], text[]), app.signals(uuid[], uuid[], uuid[], uuid[], bigint[], text[]),
+  text[], text[], text[], text[], text[], text[], text[], text[], text[], boolean[]), app.signals(uuid[], uuid[], uuid[], uuid[], bigint[], text[]),
   app.cards(uuid[], uuid[], bigint[], text[], text[], text[], text[]), app.watch_partition(date), app.day_tables(), app.viewer_id(), app.india_day(bigint),
   app.day_code(uuid, date), app.watch_name(uuid, bigint) from public;
 grant execute on function app.beacons(uuid[], uuid[], uuid[], bigint[], bigint[], integer[], integer[], integer[], integer[], integer[], integer[], smallint[], smallint[],
-  text[], text[], text[], text[], text[], text[], text[], text[], text[]), app.signals(uuid[], uuid[], uuid[], uuid[], bigint[], text[]),
+  text[], text[], text[], text[], text[], text[], text[], text[], text[], boolean[]), app.signals(uuid[], uuid[], uuid[], uuid[], bigint[], text[]),
   app.cards(uuid[], uuid[], bigint[], text[], text[], text[], text[]), app.viewer_id() to app_user;
 grant execute on function app.watch_partition(date) to app_worker;
 grant select, delete on app.watch_state to app_user;
