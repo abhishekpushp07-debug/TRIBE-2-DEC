@@ -174,6 +174,16 @@ test("a flood from one account stops; 500 people behind one address do not", asy
   assert.equal((await db.admin("select 1 from app.cases where target_id = $1", [d.id])).length, 1);
 });
 
+test("who was just refused is refused from memory, without a question to the database; nobody else is", async () => {
+  const [d, bot, other] = [await db.drama(), await db.person(), await db.person()];
+  await statuses(21, () => report(about(d.id), bot));
+  await db.admin("delete from app.velocity_counts");
+  const again = await report(about(d.id), bot);
+  assert.equal(again.status, 429, "the database would let it through now");
+  assert.equal((await report(about(d.id), other)).status, 201);
+  assert.equal((await report(about(d.id))).status, 201);
+});
+
 test("a contact sealed under an older key still opens after the key changes", async () => {
   const [d, staff] = [await db.drama(), await db.staff("reviewer")];
   const r = await report(about(d.id, { contact: "old@example.invalid" }));

@@ -4,6 +4,7 @@ import type { Request, Response } from "express";
 import type { ClaimInput, ReportInput } from "@tribe/validators";
 import { sendProblem } from "../../problem";
 import { canSeal, marks, seal } from "./contact";
+import { noteRefusal, stillRefused } from "./refusals";
 import { codeOf, newReceipt } from "./ticket";
 import { callerOf } from "./viewer";
 
@@ -24,12 +25,18 @@ interface Paper {
   sealed: (receipt: string) => unknown[];
 }
 async function file(req: Request, res: Response, paper: Paper): Promise<void> {
+  const wait = stillRefused(req);
+  if (wait > 0) {
+    reply(res, { outcome: "limited", receipt: null, due: null, wait });
+    return;
+  }
   const { viewer, keys, key, run } = await callerOf(req, res);
   const receipt = newReceipt();
   const row = { ...paper.row, receipt, key, hash: hashOf(paper.input), viewer };
   const args = [row, ...paper.sealed(receipt), keys];
   const [filed] = (await run((c) => c.query<Filed>(paper.sql, args))).rows;
   if (filed === undefined) throw new Error("no answer from the database");
+  if (filed.outcome === "limited") noteRefusal(req, filed.wait ?? 0);
   reply(res, filed);
 }
 
