@@ -128,6 +128,10 @@
       "en": "You need a channel first. Make your channel, then come back.",
       "hi": "पहले आपका चैनल होना चाहिए। अपना चैनल बनाएँ, फिर वापस आएँ।"
     },
+    "CHANNEL_ENDED": {
+      "en": "The channel of this phone number was ended, so it opens no new one. You can still watch. If the number is new to you, write to our grievance officer.",
+      "hi": "इस फ़ोन नंबर का चैनल बंद कर दिया गया था, इसलिए इससे नया चैनल नहीं बनेगा। आप देख सकते हैं। अगर यह नंबर आपको हाल ही में मिला है, तो हमारे शिकायत अधिकारी को लिखें।"
+    },
     "HANDLE_TAKEN": {
       "en": "Someone already has this name. Choose another one.",
       "hi": "यह नाम किसी और के पास है। दूसरा नाम चुनें।"

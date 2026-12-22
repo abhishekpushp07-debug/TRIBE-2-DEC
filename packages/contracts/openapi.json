@@ -1899,7 +1899,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or CHANNEL_EXISTS or HANDLE_TAKEN",
+            "description": "IDEMPOTENCY_CONFLICT or CHANNEL_EXISTS or CHANNEL_ENDED or HANDLE_TAKEN",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2396,7 +2396,7 @@
             }
           },
           "403": {
-            "description": "CHANNEL_SUSPENDED",
+            "description": "CHANNEL_SUSPENDED or CHANNEL_PAUSED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3534,7 +3534,7 @@
             }
           },
           "403": {
-            "description": "REMOVED_BY_PLATFORM or CHANNEL_SUSPENDED",
+            "description": "REMOVED_BY_PLATFORM or CHANNEL_SUSPENDED or CHANNEL_PAUSED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3797,7 +3797,7 @@
             }
           },
           "403": {
-            "description": "REMOVED_BY_PLATFORM or CHANNEL_SUSPENDED",
+            "description": "REMOVED_BY_PLATFORM or CHANNEL_SUSPENDED or CHANNEL_PAUSED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4267,7 +4267,7 @@
             }
           },
           "403": {
-            "description": "REMOVED_BY_PLATFORM or CHANNEL_SUSPENDED",
+            "description": "REMOVED_BY_PLATFORM or CHANNEL_SUSPENDED or CHANNEL_PAUSED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4529,6 +4529,7 @@
                               "null"
                             ],
                             "enum": [
+                              "CHANNEL_PAUSED",
                               "VIDEO_NOT_READY",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
@@ -4758,6 +4759,7 @@
                               "null"
                             ],
                             "enum": [
+                              "CHANNEL_PAUSED",
                               "VIDEO_NOT_READY",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
@@ -5022,6 +5024,7 @@
                               "null"
                             ],
                             "enum": [
+                              "CHANNEL_PAUSED",
                               "VIDEO_NOT_READY",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
@@ -5267,6 +5270,7 @@
                               "null"
                             ],
                             "enum": [
+                              "CHANNEL_PAUSED",
                               "VIDEO_NOT_READY",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
@@ -5546,6 +5550,7 @@
                         "null"
                       ],
                       "enum": [
+                        "CHANNEL_PAUSED",
                         "VIDEO_NOT_READY",
                         "FREE_EPISODES_FIRST",
                         "RELEASE_MISSED",
@@ -5808,6 +5813,7 @@
                               "null"
                             ],
                             "enum": [
+                              "CHANNEL_PAUSED",
                               "VIDEO_NOT_READY",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
@@ -5861,7 +5867,7 @@
             }
           },
           "403": {
-            "description": "REMOVED_BY_PLATFORM or CHANNEL_SUSPENDED",
+            "description": "REMOVED_BY_PLATFORM or CHANNEL_SUSPENDED or CHANNEL_PAUSED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6066,6 +6072,7 @@
                               "null"
                             ],
                             "enum": [
+                              "CHANNEL_PAUSED",
                               "VIDEO_NOT_READY",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
@@ -6119,7 +6126,7 @@
             }
           },
           "403": {
-            "description": "REMOVED_BY_PLATFORM or CHANNEL_SUSPENDED",
+            "description": "REMOVED_BY_PLATFORM or CHANNEL_SUSPENDED or CHANNEL_PAUSED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6311,6 +6318,7 @@
                               "null"
                             ],
                             "enum": [
+                              "CHANNEL_PAUSED",
                               "VIDEO_NOT_READY",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
@@ -6556,6 +6564,7 @@
                               "null"
                             ],
                             "enum": [
+                              "CHANNEL_PAUSED",
                               "VIDEO_NOT_READY",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
@@ -6609,7 +6618,7 @@
             }
           },
           "403": {
-            "description": "REMOVED_BY_PLATFORM or CHANNEL_SUSPENDED",
+            "description": "REMOVED_BY_PLATFORM or CHANNEL_SUSPENDED or CHANNEL_PAUSED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -7855,7 +7864,7 @@
             }
           },
           "403": {
-            "description": "REMOVED_BY_PLATFORM, or CHANNEL_PAUSED with until",
+            "description": "REMOVED_BY_PLATFORM, or CHANNEL_PAUSED with until, null when no day is known",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -7895,7 +7904,7 @@
             }
           },
           "429": {
-            "description": "UPLOAD_LIMIT with unfinished_max, or with day_max and again_at; or RATE_LIMITED",
+            "description": "UPLOAD_LIMIT with unfinished_max, or with day_max, again_at and standing (new, clean, strike or after_strike); or RATE_LIMITED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -21286,6 +21295,19 @@
                   },
                   "only": {
                     "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "channel"
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ],
+                        "additionalProperties": false
+                      },
                       {
                         "type": "object",
                         "properties": {

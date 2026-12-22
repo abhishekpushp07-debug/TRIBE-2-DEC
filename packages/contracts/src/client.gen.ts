@@ -476,7 +476,7 @@ export interface ListEpisodesEpisode {
   published_at: string | null;
   revision: number;
 }
-export type ListEpisodesEpisodeWaiting = "VIDEO_NOT_READY" | "FREE_EPISODES_FIRST" | "RELEASE_MISSED" | (string & {});
+export type ListEpisodesEpisodeWaiting = "CHANNEL_PAUSED" | "VIDEO_NOT_READY" | "FREE_EPISODES_FIRST" | "RELEASE_MISSED" | (string & {});
 export interface AddEpisodesBody {
   episodes: AddEpisodesBodyEpisode[];
 }
@@ -1501,6 +1501,9 @@ export interface DecideCaseBody {
   place?: DecideCaseBodyPlace;
 }
 export type DecideCaseBodyDecision = "no_breach" | "remove" | "label_ai" | "answered";
+export interface DecideCaseBodyOnlyChannel {
+  kind: "channel";
+}
 export interface DecideCaseBodyOnlyCover {
   kind: "cover";
 }
@@ -1515,7 +1518,7 @@ export interface DecideCaseBodyOnlyActs {
   kind: "acts";
   acts: DecideCaseBodyOnlyActsAct[];
 }
-export type DecideCaseBodyOnly = DecideCaseBodyOnlyCover | DecideCaseBodyOnlyTrailer | DecideCaseBodyOnlyFiles | DecideCaseBodyOnlyActs;
+export type DecideCaseBodyOnly = DecideCaseBodyOnlyChannel | DecideCaseBodyOnlyCover | DecideCaseBodyOnlyTrailer | DecideCaseBodyOnlyFiles | DecideCaseBodyOnlyActs;
 export type DecideCaseBodyOnlyActsAct = "upload" | "release" | "comment" | "change";
 export interface DecideCaseBodyPlace {
   episode: string;

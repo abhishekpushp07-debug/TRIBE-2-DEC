@@ -32,6 +32,7 @@
     <string name="problem_revision_changed">Someone changed this before you. Open it again, then save your change.</string>
     <string name="problem_channel_exists">You already have a channel. Open it to add a drama.</string>
     <string name="problem_channel_required">You need a channel first. Make your channel, then come back.</string>
+    <string name="problem_channel_ended">The channel of this phone number was ended, so it opens no new one. You can still watch. If the number is new to you, write to our grievance officer.</string>
     <string name="problem_handle_taken">Someone already has this name. Choose another one.</string>
     <string name="problem_details_missing">Some details are missing. Fill them in, then try again.</string>
     <string name="problem_episode_number_taken">This drama already has an episode with that number. Choose another number.</string>

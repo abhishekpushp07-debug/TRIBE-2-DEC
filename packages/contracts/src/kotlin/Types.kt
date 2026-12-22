@@ -1162,6 +1162,7 @@ internal object ListEpisodesEpisodeForm : Form<ListEpisodesEpisode> {
 }
 
 enum class ListEpisodesEpisodeWaiting(override val text: String) : Word {
+    CHANNEL_PAUSED("CHANNEL_PAUSED"),
     VIDEO_NOT_READY("VIDEO_NOT_READY"),
     FREE_EPISODES_FIRST("FREE_EPISODES_FIRST"),
     RELEASE_MISSED("RELEASE_MISSED"),
@@ -5822,6 +5823,16 @@ internal object DecideCaseBodyDecisionForm : Form<DecideCaseBodyDecision> by Wor
 
 sealed interface DecideCaseBodyOnly
 
+data object DecideCaseBodyOnlyChannel : DecideCaseBodyOnly
+
+internal object DecideCaseBodyOnlyChannelForm : Form<DecideCaseBodyOnlyChannel> {
+    override fun read(json: Json): DecideCaseBodyOnlyChannel = DecideCaseBodyOnlyChannel
+
+    override fun write(value: DecideCaseBodyOnlyChannel): Json = fieldsOf(
+        "kind" to Json.Text("channel"),
+    )
+}
+
 data object DecideCaseBodyOnlyCover : DecideCaseBodyOnly
 
 internal object DecideCaseBodyOnlyCoverForm : Form<DecideCaseBodyOnlyCover> {
@@ -5882,6 +5893,7 @@ internal object DecideCaseBodyOnlyForm : Form<DecideCaseBodyOnly> {
     override fun read(json: Json): DecideCaseBodyOnly {
         val from = json.fields()
         return when (from.may("kind", TextForm)) {
+            "channel" -> DecideCaseBodyOnlyChannelForm.read(json)
             "cover" -> DecideCaseBodyOnlyCoverForm.read(json)
             "trailer" -> DecideCaseBodyOnlyTrailerForm.read(json)
             "files" -> DecideCaseBodyOnlyFilesForm.read(json)
@@ -5891,6 +5903,7 @@ internal object DecideCaseBodyOnlyForm : Form<DecideCaseBodyOnly> {
     }
 
     override fun write(value: DecideCaseBodyOnly): Json = when (value) {
+        is DecideCaseBodyOnlyChannel -> DecideCaseBodyOnlyChannelForm.write(value)
         is DecideCaseBodyOnlyCover -> DecideCaseBodyOnlyCoverForm.write(value)
         is DecideCaseBodyOnlyTrailer -> DecideCaseBodyOnlyTrailerForm.write(value)
         is DecideCaseBodyOnlyFiles -> DecideCaseBodyOnlyFilesForm.write(value)

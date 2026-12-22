@@ -32,6 +32,7 @@
     <string name="problem_revision_changed">आपसे पहले किसी ने इसे बदल दिया। इसे फिर से खोलें और अपना बदलाव सेव करें।</string>
     <string name="problem_channel_exists">आपका चैनल पहले से है। ड्रामा जोड़ने के लिए उसे खोलें।</string>
     <string name="problem_channel_required">पहले आपका चैनल होना चाहिए। अपना चैनल बनाएँ, फिर वापस आएँ।</string>
+    <string name="problem_channel_ended">इस फ़ोन नंबर का चैनल बंद कर दिया गया था, इसलिए इससे नया चैनल नहीं बनेगा। आप देख सकते हैं। अगर यह नंबर आपको हाल ही में मिला है, तो हमारे शिकायत अधिकारी को लिखें।</string>
     <string name="problem_handle_taken">यह नाम किसी और के पास है। दूसरा नाम चुनें।</string>
     <string name="problem_details_missing">कुछ जानकारी बाकी है। उसे भरें, फिर कोशिश करें।</string>
     <string name="problem_episode_number_taken">इस ड्रामा में इस नंबर का एपिसोड पहले से है। दूसरा नंबर चुनें।</string>

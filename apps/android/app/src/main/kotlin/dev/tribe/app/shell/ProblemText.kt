@@ -40,6 +40,7 @@ internal fun Answer.Problem.text(): Int = when (code) {
     ProblemCode.PRECONDITION_REQUIRED -> R.string.problem_precondition_required
     ProblemCode.REVISION_CHANGED -> R.string.problem_revision_changed
     ProblemCode.CHANNEL_EXISTS -> R.string.problem_channel_exists
+    ProblemCode.CHANNEL_ENDED -> R.string.problem_channel_ended
     ProblemCode.CHANNEL_REQUIRED -> R.string.problem_channel_required
     ProblemCode.HANDLE_TAKEN -> R.string.problem_handle_taken
     ProblemCode.DETAILS_MISSING -> R.string.problem_details_missing

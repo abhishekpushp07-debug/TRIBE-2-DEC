@@ -38,8 +38,9 @@ export const TicketInput = z.strictObject({
 const version = z.int().min(1);
 export const CaseClaimInput = z.strictObject({ version });
 const inPackage = z.string().regex(/^(captions|sound)\/[A-Za-z0-9_-][A-Za-z0-9_./-]{0,80}$/);
-/** What a removal takes when not all of it: one picture, files of the episode's package, or acts of its owner. */
+/** What a removal takes when not the thing itself: one picture, files of the episode's package, acts of its owner, or their whole channel. */
 const only = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("channel") }),
   z.strictObject({ kind: z.literal("cover") }),
   z.strictObject({ kind: z.literal("trailer") }),
   z.strictObject({ kind: z.literal("files"), paths: z.array(inPackage).min(1).max(8) }),

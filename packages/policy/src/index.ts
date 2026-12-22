@@ -36,6 +36,7 @@ export const ERROR_CODES = {
   PRECONDITION_REQUIRED: { status: 428, title: "Send the If-Match header from your last read" },
   REVISION_CHANGED: { status: 412, title: "Someone changed this first; reload and try again" },
   CHANNEL_EXISTS: { status: 409, title: "This account already has a channel" },
+  CHANNEL_ENDED: { status: 409, title: "The channel of this phone number was ended" },
   CHANNEL_REQUIRED: { status: 409, title: "Make your channel first" },
   HANDLE_TAKEN: { status: 409, title: "This handle is taken" },
   DETAILS_MISSING: { status: 409, title: "Fill in the missing details first" },

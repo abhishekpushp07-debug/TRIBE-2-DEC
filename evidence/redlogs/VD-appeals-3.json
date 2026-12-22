@@ -1,0 +1,35 @@
+{
+ "pocket": "VD-appeals-3",
+ "recorded_at": "2026-12-22T18:20:27.658Z",
+ "head": "818a03a774322ae233d26d09c08659cf7610311c",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? apps/api/test/strike-day.test.mjs",
+  "?? apps/api/test/strike-grave.test.mjs",
+  "?? apps/api/test/strike-judge.test.mjs",
+  "?? apps/api/test/strike-limits.test.mjs",
+  "?? apps/api/test/strike-number.test.mjs",
+  "?? apps/api/test/strike-release.test.mjs",
+  "?? apps/api/test/strike-twins.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/strike-judge.test.mjs apps/api/test/strike-limits.test.mjs apps/api/test/strike-release.test.mjs apps/api/test/strike-day.test.mjs apps/api/test/strike-number.test.mjs apps/api/test/strike-grave.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/catalogue/contract-episodes.ts",
+   "at_base": null,
+   "at_record": "82c27beb40ff00f1eae48a3b8d120f48ef9a870e"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/contract.ts",
+   "at_base": null,
+   "at_record": "c464de43107602a2310b7bf0c070cc1e8145f32b"
+  },
+  {
+   "path": "apps/api/src/drama/safety/decide.ts",
+   "at_base": null,
+   "at_record": "852876915f64498b671d02efc3d6dba6b7cc9149"
+  }
+ ],
+ "log": "VD-appeals-3.log"
+}

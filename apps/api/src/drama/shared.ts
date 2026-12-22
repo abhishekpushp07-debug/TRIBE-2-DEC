@@ -53,12 +53,15 @@ const REFUSED: Record<string, ErrorCode> = {
   TS009: "UPLOAD_LIMIT",
   TS010: "RATE_LIMITED",
   TS011: "VALIDATION_FAILED",
+  TS012: "CHANNEL_ENDED",
 };
-/** The detail of the database's own refusal is the issue itself, as JSON. */
-export function issueIn(error: unknown): Parameters<typeof sendProblem>[2] {
+const isObject = (value: unknown): value is object => typeof value === "object" && value !== null;
+/** What the database's own refusal says besides its code, as JSON: the wrong field, or members of the answer such as `until`. */
+export function extraIn(error: unknown): NonNullable<Parameters<typeof sendProblem>[2]> {
   if (!(error instanceof DatabaseError) || error.detail === undefined) return {};
-  const issue: unknown = JSON.parse(error.detail);
-  return { issues: [issue] };
+  const said: unknown = JSON.parse(error.detail);
+  if (!isObject(said)) return {};
+  return "path" in said ? { issues: [said] } : { ...said };
 }
 export function refusal(error: unknown): ErrorCode | undefined {
   if (typeof error !== "object" || error === null || !("code" in error)) return undefined;
