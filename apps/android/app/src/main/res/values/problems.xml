@@ -47,6 +47,8 @@
     <string name="problem_episodes_stay_free">An episode that was free once stays free. Choose a later episode.</string>
     <string name="problem_episode_locked">This episode is locked. Watch episodes 1 to 5 for free.</string>
     <string name="problem_age_check_required">This drama is not for every age. Confirm your age to watch it.</string>
+    <string name="problem_set_questions">Some of these files need an answer from you. Check their numbers, then add them again.</string>
+    <string name="problem_undo_ended">The time to undo this is over. Open the list and change it there.</string>
     <string name="problem_upload_limit">Too many uploads are running. Wait until one is done, then add more.</string>
     <string name="problem_upload_incomplete">A part of the file hasn’t arrived. Keep the app open and continue the upload.</string>
     <string name="problem_upload_closed">This upload has ended. Choose the file again to start a new one.</string>

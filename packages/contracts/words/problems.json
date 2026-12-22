@@ -188,6 +188,14 @@
       "en": "This drama is not for every age. Confirm your age to watch it.",
       "hi": "यह ड्रामा हर उम्र के लिए नहीं है। देखने के लिए अपनी उम्र की पुष्टि करें।"
     },
+    "SET_QUESTIONS": {
+      "en": "Some of these files need an answer from you. Check their numbers, then add them again.",
+      "hi": "इनमें से कुछ फ़ाइलों को आपका जवाब चाहिए। उनके नंबर देखें, फिर उन्हें दोबारा जोड़ें।"
+    },
+    "UNDO_ENDED": {
+      "en": "The time to undo this is over. Open the list and change it there.",
+      "hi": "इसे वापस लेने का समय निकल गया है। सूची खोलें और वहीं बदलें।"
+    },
     "UPLOAD_LIMIT": {
       "en": "Too many uploads are running. Wait until one is done, then add more.",
       "hi": "बहुत सारे अपलोड चल रहे हैं। एक पूरा होने तक रुकें, फिर और जोड़ें।"

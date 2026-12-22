@@ -47,6 +47,8 @@
     <string name="problem_episodes_stay_free">जो एपिसोड एक बार मुफ़्त था, वह मुफ़्त ही रहेगा। बाद का कोई एपिसोड चुनें।</string>
     <string name="problem_episode_locked">यह एपिसोड लॉक है। एपिसोड 1 से 5 मुफ़्त देखें।</string>
     <string name="problem_age_check_required">यह ड्रामा हर उम्र के लिए नहीं है। देखने के लिए अपनी उम्र की पुष्टि करें।</string>
+    <string name="problem_set_questions">इनमें से कुछ फ़ाइलों को आपका जवाब चाहिए। उनके नंबर देखें, फिर उन्हें दोबारा जोड़ें।</string>
+    <string name="problem_undo_ended">इसे वापस लेने का समय निकल गया है। सूची खोलें और वहीं बदलें।</string>
     <string name="problem_upload_limit">बहुत सारे अपलोड चल रहे हैं। एक पूरा होने तक रुकें, फिर और जोड़ें।</string>
     <string name="problem_upload_incomplete">फ़ाइल का कुछ हिस्सा अभी नहीं पहुँचा। ऐप खुला रखें और अपलोड जारी रखें।</string>
     <string name="problem_upload_closed">यह अपलोड बंद हो चुका है। नया अपलोड शुरू करने के लिए फ़ाइल फिर से चुनें।</string>
