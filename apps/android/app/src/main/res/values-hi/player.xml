@@ -1,0 +1,11 @@
+<resources>
+    <string name="player_page_title">प्लेयर</string>
+    <string name="player_page_controls">बटन दिखाएँ या छिपाएँ</string>
+    <string name="player_page_play">चलाएँ</string>
+    <string name="player_page_pause">रोकें</string>
+    <string name="player_page_finding">एपिसोड खुल रहा है…</string>
+    <string name="player_page_waiting">आगे का हिस्सा आ रहा है…</string>
+    <string name="player_page_shut">यह एपिसोड अभी आपके लिए खुला नहीं है।</string>
+    <string name="player_page_back">वापस जाएँ</string>
+    <string name="player_page_episode">एपिसोड %1$d · %2$s</string>
+</resources>

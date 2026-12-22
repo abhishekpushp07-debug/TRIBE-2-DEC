@@ -2119,6 +2119,83 @@
         }
       }
     },
+    "/api/v1/handles/{handle}": {
+      "get": {
+        "operationId": "askHandle",
+        "summary": "Whether the caller may have this handle, and never why not; 30 questions a minute",
+        "parameters": [
+          {
+            "name": "handle",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Whether the caller may have this handle, and never why not; 30 questions a minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "answer"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "answer": {
+                      "type": "string",
+                      "enum": [
+                        "available",
+                        "unavailable",
+                        "invalid"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/dramas": {
       "post": {
         "operationId": "createDrama",
@@ -2846,7 +2923,7 @@
       },
       "patch": {
         "operationId": "editDrama",
-        "summary": "Change the details named in the body",
+        "summary": "Change the details named in the body; a 412 holds the newer drama as `current`",
         "parameters": [
           {
             "name": "id",
@@ -3000,7 +3077,7 @@
         },
         "responses": {
           "200": {
-            "description": "Change the details named in the body",
+            "description": "Change the details named in the body; a 412 holds the newer drama as `current`",
             "content": {
               "application/json": {
                 "schema": {
@@ -4605,7 +4682,7 @@
       },
       "post": {
         "operationId": "addEpisodes",
-        "summary": "Make 1 to 100 slots; one without a number gets the lowest free number",
+        "summary": "Make 1 to 100 slots; one without a number gets the lowest free number, one without a season that of the slot before it",
         "parameters": [
           {
             "name": "id",
@@ -4676,7 +4753,7 @@
         },
         "responses": {
           "201": {
-            "description": "Make 1 to 100 slots; one without a number gets the lowest free number",
+            "description": "Make 1 to 100 slots; one without a number gets the lowest free number, one without a season that of the slot before it",
             "content": {
               "application/json": {
                 "schema": {
@@ -4831,7 +4908,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or EPISODE_NUMBER_TAKEN",
+            "description": "IDEMPOTENCY_CONFLICT or EPISODE_NUMBER_TAKEN or EPISODES_FULL or SEASON_BACKWARDS",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5095,7 +5172,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT",
+            "description": "IDEMPOTENCY_CONFLICT or SEASON_BACKWARDS",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5130,7 +5207,7 @@
     "/api/v1/dramas/{id}/episodes/order": {
       "post": {
         "operationId": "orderEpisodes",
-        "summary": "Give the named drafts, in this order, the numbers they hold between them",
+        "summary": "Give the named drafts, in this order, the numbers they hold between them, each with its season",
         "parameters": [
           {
             "name": "id",
@@ -5185,7 +5262,7 @@
         },
         "responses": {
           "200": {
-            "description": "Give the named drafts, in this order, the numbers they hold between them",
+            "description": "Give the named drafts, in this order, the numbers they hold between them, each with its season",
             "content": {
               "application/json": {
                 "schema": {
@@ -5616,7 +5693,7 @@
             }
           },
           "409": {
-            "description": "EPISODE_NUMBER_TAKEN or EPISODE_NUMBER_FROZEN or DETAILS_MISSING",
+            "description": "EPISODE_NUMBER_TAKEN or EPISODE_NUMBER_FROZEN or SEASON_BACKWARDS or DETAILS_MISSING",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6915,6 +6992,8 @@
                     "share",
                     "total",
                     "released",
+                    "away",
+                    "wall",
                     "order",
                     "episodes",
                     "next"
@@ -7093,10 +7172,77 @@
                     },
                     "total": {
                       "type": "integer",
-                      "description": "The highest episode number that went out"
+                      "description": "The highest episode number that ever went out"
                     },
                     "released": {
                       "type": "integer"
+                    },
+                    "away": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "number",
+                          "words"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "number": {
+                            "type": "integer"
+                          },
+                          "words": {
+                            "type": "object",
+                            "required": [
+                              "en",
+                              "hi"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "en": {
+                                "type": "string"
+                              },
+                              "hi": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "description": "The numbers up to \"total\" whose episodes were out and are gone, with the words for each; a number that is\nneither here nor among the episodes never went out"
+                    },
+                    "wall": {
+                      "type": "object",
+                      "required": [
+                        "free",
+                        "of",
+                        "words"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "free": {
+                          "type": "integer"
+                        },
+                        "of": {
+                          "type": "integer"
+                        },
+                        "words": {
+                          "type": "object",
+                          "required": [
+                            "en",
+                            "hi"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "en": {
+                              "type": "string"
+                            },
+                            "hi": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "description": "Episodes 1 to \"free\" of \"of\" are free, the rest is locked; the same number twice: all are free. \"words\" is the\nsentence for it, to be shown as it is"
                     },
                     "order": {
                       "type": "object",
@@ -7496,7 +7642,8 @@
                     "title",
                     "channel",
                     "cover",
-                    "episode"
+                    "episode",
+                    "wall"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -7596,6 +7743,40 @@
                           "type": "boolean"
                         }
                       }
+                    },
+                    "wall": {
+                      "type": "object",
+                      "required": [
+                        "free",
+                        "of",
+                        "words"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "free": {
+                          "type": "integer"
+                        },
+                        "of": {
+                          "type": "integer"
+                        },
+                        "words": {
+                          "type": "object",
+                          "required": [
+                            "en",
+                            "hi"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "en": {
+                              "type": "string"
+                            },
+                            "hi": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "description": "Episodes 1 to \"free\" of \"of\" are free, the rest is locked; the same number twice: all are free. \"words\" is the\nsentence for it, to be shown as it is"
                     }
                   }
                 }
@@ -8948,7 +9129,8 @@
                   "required": [
                     "episodes",
                     "completed",
-                    "age_step"
+                    "age_step",
+                    "wall"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -9051,6 +9233,40 @@
                     },
                     "age_step": {
                       "type": "boolean"
+                    },
+                    "wall": {
+                      "type": "object",
+                      "required": [
+                        "free",
+                        "of",
+                        "words"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "free": {
+                          "type": "integer"
+                        },
+                        "of": {
+                          "type": "integer"
+                        },
+                        "words": {
+                          "type": "object",
+                          "required": [
+                            "en",
+                            "hi"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "en": {
+                              "type": "string"
+                            },
+                            "hi": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "description": "Episodes 1 to \"free\" of \"of\" are free, the rest is locked; the same number twice: all are free. \"words\" is the\nsentence for it, to be shown as it is"
                     }
                   }
                 }
@@ -10249,7 +10465,8 @@
                           "published_at",
                           "channel",
                           "cover",
-                          "episode"
+                          "episode",
+                          "wall"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -10401,6 +10618,40 @@
                               }
                             },
                             "description": "The first episode, which is always free. A UA16 drama names no address here"
+                          },
+                          "wall": {
+                            "type": "object",
+                            "required": [
+                              "free",
+                              "of",
+                              "words"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "free": {
+                                "type": "integer"
+                              },
+                              "of": {
+                                "type": "integer"
+                              },
+                              "words": {
+                                "type": "object",
+                                "required": [
+                                  "en",
+                                  "hi"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "en": {
+                                    "type": "string"
+                                  },
+                                  "hi": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            },
+                            "description": "Episodes 1 to \"free\" of \"of\" are free, the rest is locked; the same number twice: all are free. \"words\" is the\nsentence for it, to be shown as it is"
                           }
                         }
                       },
@@ -11832,7 +12083,8 @@
                                 "published_at",
                                 "channel",
                                 "cover",
-                                "episode"
+                                "episode",
+                                "wall"
                               ],
                               "additionalProperties": false,
                               "properties": {
@@ -11984,6 +12236,40 @@
                                     }
                                   },
                                   "description": "The first episode, which is always free. A UA16 drama names no address here"
+                                },
+                                "wall": {
+                                  "type": "object",
+                                  "required": [
+                                    "free",
+                                    "of",
+                                    "words"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "free": {
+                                      "type": "integer"
+                                    },
+                                    "of": {
+                                      "type": "integer"
+                                    },
+                                    "words": {
+                                      "type": "object",
+                                      "required": [
+                                        "en",
+                                        "hi"
+                                      ],
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "en": {
+                                          "type": "string"
+                                        },
+                                        "hi": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "description": "Episodes 1 to \"free\" of \"of\" are free, the rest is locked; the same number twice: all are free. \"words\" is the\nsentence for it, to be shown as it is"
                                 }
                               }
                             }
@@ -12096,7 +12382,8 @@
                           "published_at",
                           "channel",
                           "cover",
-                          "episode"
+                          "episode",
+                          "wall"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -12248,6 +12535,40 @@
                               }
                             },
                             "description": "The first episode, which is always free. A UA16 drama names no address here"
+                          },
+                          "wall": {
+                            "type": "object",
+                            "required": [
+                              "free",
+                              "of",
+                              "words"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "free": {
+                                "type": "integer"
+                              },
+                              "of": {
+                                "type": "integer"
+                              },
+                              "words": {
+                                "type": "object",
+                                "required": [
+                                  "en",
+                                  "hi"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "en": {
+                                    "type": "string"
+                                  },
+                                  "hi": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            },
+                            "description": "Episodes 1 to \"free\" of \"of\" are free, the rest is locked; the same number twice: all are free. \"words\" is the\nsentence for it, to be shown as it is"
                           }
                         }
                       }
@@ -12865,7 +13186,8 @@
                                 "completed",
                                 "cover",
                                 "channel",
-                                "published_at"
+                                "published_at",
+                                "wall"
                               ],
                               "additionalProperties": false,
                               "properties": {
@@ -12982,6 +13304,40 @@
                                 "published_at": {
                                   "type": "string",
                                   "format": "date-time"
+                                },
+                                "wall": {
+                                  "type": "object",
+                                  "required": [
+                                    "free",
+                                    "of",
+                                    "words"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "free": {
+                                      "type": "integer"
+                                    },
+                                    "of": {
+                                      "type": "integer"
+                                    },
+                                    "words": {
+                                      "type": "object",
+                                      "required": [
+                                        "en",
+                                        "hi"
+                                      ],
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "en": {
+                                          "type": "string"
+                                        },
+                                        "hi": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "description": "Episodes 1 to \"free\" of \"of\" are free, the rest is locked; the same number twice: all are free. \"words\" is the\nsentence for it, to be shown as it is"
                                 }
                               }
                             },
@@ -13006,7 +13362,8 @@
                           "completed",
                           "cover",
                           "channel",
-                          "published_at"
+                          "published_at",
+                          "wall"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -13123,6 +13480,40 @@
                           "published_at": {
                             "type": "string",
                             "format": "date-time"
+                          },
+                          "wall": {
+                            "type": "object",
+                            "required": [
+                              "free",
+                              "of",
+                              "words"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "free": {
+                                "type": "integer"
+                              },
+                              "of": {
+                                "type": "integer"
+                              },
+                              "words": {
+                                "type": "object",
+                                "required": [
+                                  "en",
+                                  "hi"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "en": {
+                                    "type": "string"
+                                  },
+                                  "hi": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            },
+                            "description": "Episodes 1 to \"free\" of \"of\" are free, the rest is locked; the same number twice: all are free. \"words\" is the\nsentence for it, to be shown as it is"
                           }
                         }
                       },
@@ -13207,7 +13598,8 @@
                                   "completed",
                                   "cover",
                                   "channel",
-                                  "published_at"
+                                  "published_at",
+                                  "wall"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -13324,6 +13716,40 @@
                                   "published_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "wall": {
+                                    "type": "object",
+                                    "required": [
+                                      "free",
+                                      "of",
+                                      "words"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "free": {
+                                        "type": "integer"
+                                      },
+                                      "of": {
+                                        "type": "integer"
+                                      },
+                                      "words": {
+                                        "type": "object",
+                                        "required": [
+                                          "en",
+                                          "hi"
+                                        ],
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "en": {
+                                            "type": "string"
+                                          },
+                                          "hi": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "description": "Episodes 1 to \"free\" of \"of\" are free, the rest is locked; the same number twice: all are free. \"words\" is the\nsentence for it, to be shown as it is"
                                   }
                                 }
                               }
@@ -21006,6 +21432,24 @@
                   "strike": {
                     "default": false,
                     "type": "boolean"
+                  },
+                  "place": {
+                    "type": "object",
+                    "properties": {
+                      "episode": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "second": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 36000
+                      }
+                    },
+                    "required": [
+                      "episode"
+                    ],
+                    "additionalProperties": false
                   }
                 },
                 "required": [
@@ -23077,6 +23521,24 @@
                       "own_look",
                       "wrong_label"
                     ]
+                  },
+                  "place": {
+                    "type": "object",
+                    "properties": {
+                      "episode": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "second": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 36000
+                      }
+                    },
+                    "required": [
+                      "episode"
+                    ],
+                    "additionalProperties": false
                   }
                 },
                 "required": [
@@ -23209,6 +23671,24 @@
                         "themes"
                       ]
                     }
+                  },
+                  "place": {
+                    "type": "object",
+                    "properties": {
+                      "episode": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "second": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 36000
+                      }
+                    },
+                    "required": [
+                      "episode"
+                    ],
+                    "additionalProperties": false
                   }
                 },
                 "required": [
@@ -23529,6 +24009,214 @@
         }
       }
     },
+    "/api/v1/staff/cases/{id}/access": {
+      "get": {
+        "operationId": "getCaseAccess",
+        "summary": "Staff: what the person behind a case was given, watched and lost; every opening is written down",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "since",
+                    "status",
+                    "grants"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "since": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "grants": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "dramaId",
+                          "title",
+                          "episode",
+                          "source",
+                          "state",
+                          "from",
+                          "until",
+                          "takenBackAt",
+                          "lines",
+                          "watched"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "dramaId": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "episode": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "description": "Null: the whole drama"
+                          },
+                          "source": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "open",
+                              "later",
+                              "ended",
+                              "taken_back"
+                            ]
+                          },
+                          "from": {
+                            "type": "string"
+                          },
+                          "until": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "takenBackAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "lines": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "at",
+                                "move",
+                                "until",
+                                "why"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "at": {
+                                  "type": "string"
+                                },
+                                "move": {
+                                  "type": "string"
+                                },
+                                "until": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "why": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              }
+                            }
+                          },
+                          "watched": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "number",
+                                "finished",
+                                "at"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "number": {
+                                  "type": "integer"
+                                },
+                                "finished": {
+                                  "type": "boolean"
+                                },
+                                "at": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/notices": {
       "get": {
         "operationId": "listMyNotices",
@@ -23557,16 +24245,20 @@
                         "type": "object",
                         "required": [
                           "id",
-                          "kind",
-                          "rule",
                           "targetKind",
                           "targetId",
+                          "drama",
+                          "episode",
+                          "second",
+                          "appeal",
+                          "canCounter",
+                          "kind",
+                          "rule",
                           "until",
                           "detail",
                           "createdAt",
                           "appealUntil",
-                          "appeal",
-                          "canCounter",
+                          "count",
                           "en",
                           "hi"
                         ],
@@ -23575,16 +24267,50 @@
                           "id": {
                             "type": "string"
                           },
-                          "kind": {
-                            "type": "string"
-                          },
-                          "rule": {
-                            "type": "string"
-                          },
                           "targetKind": {
                             "type": "string"
                           },
                           "targetId": {
+                            "type": "string"
+                          },
+                          "drama": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "episode": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "second": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "appeal": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "possible",
+                              "open",
+                              "upheld",
+                              "overturned",
+                              null
+                            ]
+                          },
+                          "canCounter": {
+                            "type": "boolean"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "rule": {
                             "type": "string"
                           },
                           "until": {
@@ -23608,21 +24334,8 @@
                               "null"
                             ]
                           },
-                          "appeal": {
-                            "type": [
-                              "string",
-                              "null"
-                            ],
-                            "enum": [
-                              "possible",
-                              "open",
-                              "upheld",
-                              "overturned",
-                              null
-                            ]
-                          },
-                          "canCounter": {
-                            "type": "boolean"
+                          "count": {
+                            "type": "integer"
                           },
                           "en": {
                             "type": "object",
@@ -23687,10 +24400,263 @@
         }
       }
     },
+    "/api/v1/me/notices/{id}": {
+      "get": {
+        "operationId": "getMyNotice",
+        "summary": "One notice with everything it is about; an inbox entry of kind strike or decision has its id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "targetKind",
+                    "targetId",
+                    "drama",
+                    "episode",
+                    "second",
+                    "appeal",
+                    "canCounter",
+                    "kind",
+                    "rule",
+                    "until",
+                    "detail",
+                    "createdAt",
+                    "appealUntil",
+                    "count",
+                    "en",
+                    "hi",
+                    "lines"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "targetKind": {
+                      "type": "string"
+                    },
+                    "targetId": {
+                      "type": "string"
+                    },
+                    "drama": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "episode": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "second": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "appeal": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "possible",
+                        "open",
+                        "upheld",
+                        "overturned",
+                        null
+                      ]
+                    },
+                    "canCounter": {
+                      "type": "boolean"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "rule": {
+                      "type": "string"
+                    },
+                    "until": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "detail": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "appealUntil": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "en": {
+                      "type": "object",
+                      "required": [
+                        "title",
+                        "body"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "title": {
+                          "type": "string"
+                        },
+                        "body": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "hi": {
+                      "type": "object",
+                      "required": [
+                        "title",
+                        "body"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "title": {
+                          "type": "string"
+                        },
+                        "body": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "lines": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "targetKind",
+                          "targetId",
+                          "drama",
+                          "episode",
+                          "second",
+                          "appeal",
+                          "canCounter"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "targetKind": {
+                            "type": "string"
+                          },
+                          "targetId": {
+                            "type": "string"
+                          },
+                          "drama": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "episode": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "second": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "appeal": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "possible",
+                              "open",
+                              "upheld",
+                              "overturned",
+                              null
+                            ]
+                          },
+                          "canCounter": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/notices/{id}/appeal": {
       "post": {
         "operationId": "appealNotice",
-        "summary": "One appeal against a removal, within a year; another person decides",
+        "summary": "One appeal against a decision, for one line of the notice or for all; another person decides",
         "parameters": [
           {
             "name": "id",
@@ -23718,6 +24684,10 @@
                     "minLength": 3,
                     "maxLength": 1000,
                     "pattern": "^[^\\0\\p{Cs}]*$"
+                  },
+                  "line": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
                   }
                 },
                 "required": [
@@ -23736,12 +24706,16 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "id"
+                    "id",
+                    "lines"
                   ],
                   "additionalProperties": false,
                   "properties": {
                     "id": {
                       "type": "string"
+                    },
+                    "lines": {
+                      "type": "integer"
                     }
                   }
                 }
@@ -24472,7 +25446,8 @@
                     "dramas",
                     "planned",
                     "uploads",
-                    "holders"
+                    "holders",
+                    "accessRecords"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -24520,6 +25495,10 @@
                     },
                     "holders": {
                       "type": "integer"
+                    },
+                    "accessRecords": {
+                      "type": "integer",
+                      "description": "Numbered records of access that stay by law, without the person"
                     }
                   }
                 }
@@ -24593,7 +25572,8 @@
                     "dramas",
                     "planned",
                     "uploads",
-                    "holders"
+                    "holders",
+                    "accessRecords"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -24641,6 +25621,10 @@
                     },
                     "holders": {
                       "type": "integer"
+                    },
+                    "accessRecords": {
+                      "type": "integer",
+                      "description": "Numbered records of access that stay by law, without the person"
                     }
                   }
                 }
