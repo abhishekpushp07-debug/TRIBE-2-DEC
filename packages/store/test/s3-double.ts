@@ -63,6 +63,14 @@ class Shelf {
     if (id === null) this.objects.set(key, { ...item, type, cache });
     return { status: 200, headers: { etag } };
   }
+  /** The store's own copy of one file: its bytes, type and cache rule stay. */
+  copy({ key, headers }: Call): Answer {
+    const from = decodeURIComponent(String(headers["x-amz-copy-source"]));
+    const item = this.objects.get(from.split("/").slice(1).join("/"));
+    if (!item) return refuse(404, "NoSuchKey");
+    this.objects.set(key, { ...item, at: now() });
+    return xml("CopyObjectResult", tag("ETag", item.etag) + tag("LastModified", now()));
+  }
   open({ key, headers }: Call): Answer {
     const id = randomUUID();
     const keeps = headers["x-amz-checksum-algorithm"] === "SHA256" ? "sha256" : "nothing";
@@ -170,7 +178,7 @@ class Shelf {
     const inUpload = call.query.has("uploadId");
     switch (call.method) {
       case "PUT":
-        return this.put(call);
+        return "x-amz-copy-source" in call.headers ? this.copy(call) : this.put(call);
       case "DELETE":
         return this.drop(call);
       case "POST":

@@ -12,7 +12,7 @@ import { clearOrphans } from "./media/orphans";
 import { smsSender } from "./sms/api";
 import { openPurge } from "./watch/edge";
 import { edgeHandlers } from "./watch/edge-purge";
-import { startWatch } from "./watch/loop";
+import { watchLoops } from "./watch/loop";
 const cfg = loadConfig("worker");
 const clock = systemClock;
 const me = cfg.WORKER_ID || `${hostname()}-${process.pid}`;
@@ -105,26 +105,27 @@ async function outboxLoop() {
     Object.assign(handlers, (await import(path)).probeHandlers(cfg.PROBE_PROVIDER_URL));
   }
   Object.assign(handlers, a02Handlers(smsSender(cfg.SMS_PROVIDER), cfg.AUTH_PEPPER));  // P007, VD-122
-  Object.assign(handlers, edgeHandlers({ purge: openPurge(cfg), store: null, pool: urgentPool }));  // VD-307
-  const engine = (on: Pool, urgent: boolean) => new Outbox(on, clock, me.toLowerCase().replace(/[^a-z0-9._-]/g, "-").slice(0, 80),
+  const store = openStore(cfg), edge = { purge: openPurge(cfg), store, pool: urgentPool };
+  Object.assign(handlers, edgeHandlers(edge));  // VD-307
+  const name = me.toLowerCase().replace(/[^a-z0-9._-]/g, "-").slice(0, 80);
+  const engine = (on: Pool, urgent: boolean) => new Outbox(on, clock, name,
     Object.fromEntries(Object.entries(handlers).filter(([topic]) => URGENT.includes(topic) === urgent)), {
       leaseMs: Number(cfg.OUTBOX_LEASE_MS), batch: Number(cfg.OUTBOX_BATCH), maxAttempts: Number(cfg.OUTBOX_MAX_ATTEMPTS),
       backoffMs: Number(cfg.OUTBOX_BACKOFF_MS), crashAfterRemote: cfg.WORKER_CRASH_AFTER_REMOTE === "1", remoteTimeoutMs: Number(cfg.OUTBOX_REMOTE_TIMEOUT_MS) });
   const outbox = engine(pool, false), urgent = engine(urgentPool, true);
   every("sweep", 10_000, async () => { const n = await outbox.sweep(SWEEP); if (n === SWEEP) await pause(100); return n === SWEEP; });  // small batches with a breath between
-  const store = openStore(cfg);
   if (store) every("orphans", DAY_MS, async () => { log("orphans", await clearOrphans(pool, store, clock.now())); return false; });  // removed 0 while found is not: a person must look
+  watchLoops(every, { pool, worker: name, log, clock, edge });  // VD-307, VD-502, VD-503
   await Promise.all([outbox, urgent].map((one) => one.run(stop.signal, Number(cfg.OUTBOX_POLL_MS), log)));
 }
 const outboxDone = outboxLoop().catch((e) => { log("fatal", { error: e instanceof Error ? e.message : "error" }); process.exit(1); });
-const watch = startWatch({ pool, worker: me.toLowerCase().replace(/[^a-z0-9._-]/g, "-").slice(0, 80), log, clock });
 async function shutdown() {
   if (stopping) return; stopping = true; stop.abort(); log("draining", { job: current?.id ?? null });
   if (current) {
     const t = setTimeout(() => current?.abort.abort(), Number(cfg.WORKER_GRACE_MS));
     await current.done; clearTimeout(t);
   }
-  await done; await outboxDone; await Promise.all(loops); await watch.stop(); await beat("stopped").catch(() => {}); await Promise.all([pool.end(), urgentPool.end()]); log("stopped"); process.exit(0);
+  await done; await outboxDone; await Promise.all(loops); await beat("stopped").catch(() => {}); await Promise.all([pool.end(), urgentPool.end()]); log("stopped"); process.exit(0);
 }
 process.on("SIGTERM", () => void shutdown()); process.on("SIGINT", () => void shutdown());
 const done = loop().catch((e) => { log("fatal", { error: e instanceof Error ? e.message : "error" }); process.exit(1); });

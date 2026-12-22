@@ -50,12 +50,12 @@ export async function openDouble(env: EdgeEnv): Promise<Edge> {
 
 /** The package store as a folder. */
 export const store = {
-  list: async (prefix: string): Promise<string[]> => {
+  list: async (prefix: string): Promise<{ key: string }[]> => {
     if (!existsSync(join(folder, prefix))) return [];
     const found = await readdir(join(folder, prefix), { recursive: true, withFileTypes: true });
     return found
       .filter((f) => f.isFile())
-      .map((f) => join(f.parentPath, f.name).slice(folder.length + 1));
+      .map((f) => ({ key: join(f.parentPath, f.name).slice(folder.length + 1) }));
   },
   copy: async (from: string, to: string): Promise<void> => {
     await mkdir(dirname(join(folder, to)), { recursive: true });
@@ -63,7 +63,7 @@ export const store = {
   },
   remove: (prefix: string): Promise<void> =>
     rm(join(folder, prefix), { recursive: true, force: true }),
-  put: async (key: string, text: string): Promise<void> => {
+  putJson: async (key: string, text: string): Promise<void> => {
     await mkdir(dirname(join(folder, key)), { recursive: true });
     await writeFile(join(folder, key), text);
   },
@@ -71,7 +71,7 @@ export const store = {
 export async function putFiles(drama: Json): Promise<void> {
   for (const e of drama.episodes)
     for (const file of FILES)
-      await store.put(["p", drama.id, e.package, file].join("/"), [e.package, file].join(":"));
+      await store.putJson(["p", drama.id, e.package, file].join("/"), [e.package, file].join(":"));
 }
 
 /** A base address and what goes behind the "?" of every file below it, as the API answers it. */

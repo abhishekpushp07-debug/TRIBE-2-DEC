@@ -1,19 +1,12 @@
 // TEST-DOUBLE(provider=cloudfront+bunny, paid=yes): a small local video edge. It checks signatures the way both suppliers
 // document it, serves a folder, joins identical misses, takes purges, and reads the block list as the edge function does.
 //   node scripts/drama/edge-double.ts <folder>     with the EDGE_* settings of the API and the worker in the environment
-import {
-  createHash,
-  createHmac,
-  createPublicKey,
-  type KeyObject,
-  timingSafeEqual,
-  verify,
-} from "node:crypto";
+import { createHmac, createPublicKey, type KeyObject, timingSafeEqual, verify } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { extname, join, normalize } from "node:path";
+import { purged, purger, type Settings } from "./purge-double.ts";
 
-type Settings = Record<string, string | undefined>;
 interface Stats {
   hits: number;
   reads: number;
@@ -23,6 +16,8 @@ interface Stats {
 export interface Edge {
   url: string;
   stats: Stats;
+  /** From now on a purge is taken but not finished, as at CloudFront; what comes back finishes them all. */
+  hold: () => () => void;
   close: () => Promise<void>;
 }
 /** What a good signature opens: the path of the file, and the number of the pass when the signed part names one. */
@@ -126,33 +121,6 @@ function bunny(key: string): Check {
   };
 }
 
-/** The folders a purge names, or null when its login is wrong. */
-async function purged(req: IncomingMessage, url: URL, env: Settings): Promise<string[] | null> {
-  let body = "";
-  for await (const part of req) body += String(part);
-  if (env.EDGE_SUPPLIER === "bunny") {
-    if (req.headers.accesskey !== env.EDGE_PURGE_SECRET) return null;
-    return [new URL(url.searchParams.get("url") ?? "").pathname];
-  }
-  const target = `/2020-05-31/distribution/${env.EDGE_PURGE_TARGET ?? ""}/invalidation`;
-  if (url.pathname !== target || !signedByAws(req, body, env)) return null;
-  return [...body.matchAll(/<Path>([^<]+)<\/Path>/gu)].map((m) => m[1] ?? "");
-}
-function signedByAws(req: IncomingMessage, body: string, env: Settings): boolean {
-  const time = String(req.headers["x-amz-date"]);
-  const scope = `${time.slice(0, 8)}/us-east-1/cloudfront/aws4_request`;
-  const hash = (text: string) => createHash("sha256").update(text).digest("hex");
-  const mac = (key: string | Buffer, text: string) =>
-    createHmac("sha256", key).update(text).digest();
-  const canonical = `POST\n${req.url ?? ""}\n\ncontent-type:${String(req.headers["content-type"])}\nhost:${String(req.headers.host)}\nx-amz-date:${time}\n\ncontent-type;host;x-amz-date\n${hash(body)}`;
-  let key: string | Buffer = `AWS4${env.EDGE_PURGE_SECRET ?? ""}`;
-  for (const step of scope.split("/")) key = mac(key, step);
-  const want = mac(key, `AWS4-HMAC-SHA256\n${time}\n${scope}\n${hash(canonical)}`).toString("hex");
-  return String(req.headers.authorization).endsWith(
-    `Credential=${env.EDGE_PURGE_KEY_ID ?? ""}/${scope}, SignedHeaders=content-type;host;x-amz-date, Signature=${want}`,
-  );
-}
-
 function checker(env: Settings): Check {
   const key = env.EDGE_SIGNING_KEY ?? "";
   if (env.EDGE_SUPPLIER === "bunny") return bunny(key);
@@ -232,16 +200,18 @@ export async function startEdge(env: Settings, folder: string): Promise<Edge> {
   const blocked = blocker(folder);
   const base = env.EDGE_BASE_URL ?? "";
 
-  const purge = async (req: IncomingMessage, url: URL): Promise<number> => {
-    const folders = await purged(req, url, env);
-    if (!folders) return 403;
+  const { hold, take } = purger(cache.forget);
+
+  const purge = async (req: IncomingMessage, url: URL, res: ServerResponse) => {
+    const asked = await purged(req, url, env);
+    if (!asked) return res.writeHead(403).end();
     stats.purges++;
-    cache.forget(folders);
-    return 201;
+    const answer = take(asked);
+    return res.writeHead(answer === "" ? 400 : 201).end(answer);
   };
   const serve = async (req: IncomingMessage, res: ServerResponse) => {
     const url = new URL(base + (req.url ?? "/"));
-    if (req.method === "POST") return res.writeHead(await purge(req, url)).end();
+    if (req.method === "POST") return purge(req, url, res);
     const signed = check(url);
     if (signed?.path.startsWith("/p/") !== true || (await blocked(signed))) {
       stats.refused++;
@@ -258,7 +228,7 @@ export async function startEdge(env: Settings, folder: string): Promise<Edge> {
       res.writeHead(403).end(String(error)); // closed on a fault, never open
     });
   });
-  return { url: base, stats, close: await listen(server, base) };
+  return { url: base, stats, hold, close: await listen(server, base) };
 }
 
 if (import.meta.main) {

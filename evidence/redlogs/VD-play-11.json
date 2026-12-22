@@ -1,0 +1,64 @@
+{
+ "pocket": "VD-play-11",
+ "recorded_at": "2026-12-22T15:50:54.204Z",
+ "head": "e7cb05bc1ebd5f2882791a2a19eb39b5278d8404",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M packages/store/test/s3-double.ts",
+  " M scripts/drama/edge-double.ts",
+  "?? apps/worker/test/drama-takedown.test.mjs",
+  "?? apps/worker/test/drama-worker.test.mjs",
+  "?? db/test/worker-lab.ts",
+  "?? packages/store/test/inside.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/worker/test/drama-takedown.test.mjs apps/worker/test/drama-worker.test.mjs packages/store/test/inside.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/watch/edge.ts",
+   "at_base": null,
+   "at_record": "6f889b24c2da0e5f480025bdd12f339d16791b76"
+  },
+  {
+   "path": "apps/worker/src/watch/edge-purge.ts",
+   "at_base": null,
+   "at_record": "3b248c4695612273f56d6b7a2c879868dc3e2d3d"
+  },
+  {
+   "path": "apps/worker/src/watch/loop.ts",
+   "at_base": null,
+   "at_record": "fd8f477cf86d9fd3e6d4296a3979396547e55557"
+  },
+  {
+   "path": "apps/worker/src/watch/days.ts",
+   "at_base": null,
+   "at_record": "7c6f7935d31db43d8082b5b87496bbd6760fd346"
+  },
+  {
+   "path": "apps/worker/src/main.ts",
+   "at_base": "62aa7f9f9b304337fd449ce118fd97a1bd257ef8",
+   "at_record": "5dbe8f0bc509b462885b8040b515eab97257ba72"
+  },
+  {
+   "path": "packages/store/src/index.ts",
+   "at_base": null,
+   "at_record": "fca72963be697df692890f3090de2baa03d1d0a5"
+  },
+  {
+   "path": "packages/store/src/client.ts",
+   "at_base": null,
+   "at_record": "2c57e6ab60d0e5daa7f0b266508055fb4fd532b5"
+  },
+  {
+   "path": "db/test/worker-lab.ts",
+   "at_base": null,
+   "at_record": "8f679d4330bec84442eb052f5986c69de2264a1c"
+  },
+  {
+   "path": "db/test/edge-lab.ts",
+   "at_base": null,
+   "at_record": "09fd5c0fa5ec494a782573343b081ffc8d0c2415"
+  }
+ ],
+ "log": "VD-play-11.log"
+}
