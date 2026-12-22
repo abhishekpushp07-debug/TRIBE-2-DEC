@@ -1,0 +1,9 @@
+id,file,test,open
+VD-111.01,apps/api/test/drama-parallel.test.mjs,"VD-111.01 twenty parallel inserts, moves and deletes against a model, rounds 1 to 500: no number twice, none lost",
+VD-111.01,apps/api/test/drama-parallel.test.mjs,"VD-111.01 twenty parallel inserts, moves and deletes against a model, rounds 501 to 1,000: no number twice, none lost",
+VD-111.01,apps/api/test/drama-parallel.test.mjs,"VD-111.01 the rule is the table's own: a second row with a number is refused, also by the administrator",
+VD-111.05,apps/api/test/drama-follow.test.mjs,"VD-111.05 draft 8 becomes 12 with another name: the old link, the alert, the grant and the position still open it",
+VD-111.05,apps/api/test/drama-follow.test.mjs,VD-111.05 a released episode that gets another name keeps its short link,
+VD-111.05,apps/api/test/drama-follow.test.mjs,"VD-111.05 no table but the episodes' own names an episode by its number, in a column or inside a record",
+VD-112.01,db/test/drama-always-free.test.mjs,"VD-112.01 insert, update, copy, bulk and season move, as the API login and as the worker: 40 tries, none gives fewer or locks one",
+VD-112.02,db/test/drama-always-free.test.mjs,"VD-112.02 guest, holder, expired, revoked, blocked and owner on episodes 1 to 5 of five dramas: 150 of 150 free",
