@@ -1,0 +1,12 @@
+drop function app.appeal_lines(uuid, text, uuid), app.appeal_state(app.notices);
+drop trigger tell_second on app.print_matches;
+drop trigger tell_owner on app.notices;
+drop function app.tell_second(), app.tell_owner(), app.appeal_until(text, timestamptz);
+alter table app.inbox no force row level security;
+delete from app.inbox where event_key like 'notice:%';
+alter table app.inbox force row level security;
+alter table app.data_map no force row level security;
+update app.data_map set takes = 'kind, rule, target_kind, target_id, detail, until, created_at' where relation = 'notices';
+alter table app.data_map force row level security;
+drop index app.notices_head_idx;
+alter table app.notices drop column head_id, drop column episode_id, drop column at_second;
