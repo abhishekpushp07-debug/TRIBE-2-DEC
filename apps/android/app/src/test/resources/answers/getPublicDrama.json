@@ -1,0 +1,168 @@
+{
+  "method": "GET",
+  "path": "/api/v1/public/dramas/{id}",
+  "status": 200,
+  "headers": {
+    "etag": "\"drama-1\"",
+    "cache-control": "public, max-age=300",
+    "date": "Tue, 22 Dec 2026 12:00:00 GMT"
+  },
+  "body": {
+    "id": "018f0000-0000-7000-8000-00000000000d",
+    "title": "आँगन की चाँदनी",
+    "synopsis": "दो बहनें, एक घर और एक पुराना राज़।",
+    "language": "hi",
+    "genres": ["family", "romance"],
+    "rating": "UA13",
+    "descriptors": ["language"],
+    "ai_made": false,
+    "free_episodes": 5,
+    "completed": false,
+    "planned_episodes": 40,
+    "age_step": false,
+    "next_drama_id": null,
+    "published_at": "2026-12-01T10:00:00.000Z",
+    "channel": {
+      "id": "018f0000-0000-7000-8000-0000000000c1",
+      "handle": "asha",
+      "name": "आशा की कहानियाँ"
+    },
+    "cover": {
+      "manifest": {},
+      "play": {
+        "base": "https://edge.test/c/018f0000-0000-7000-8000-00000000000d/cover1/",
+        "file": "720.jpg",
+        "query": "",
+        "expires_at": "2099-01-01T00:00:00.000Z"
+      }
+    },
+    "trailer": null,
+    "share": "https://tribe.test/d/018f0000-0000-7000-8000-00000000000d",
+    "total": 8,
+    "released": 8,
+    "order": {
+      "free": 5,
+      "released": [[1, 8]],
+      "seasons": [[1, 1]],
+      "next_at": "2026-12-25T10:00:00.000Z"
+    },
+    "episodes": [
+      {
+        "id": "018f0000-0000-7000-8000-0000000000e1",
+        "number": 1,
+        "season": 1,
+        "title": "पहली मुलाक़ात",
+        "duration_ms": 96000,
+        "free": true,
+        "share": "https://tribe.test/d/018f0000-0000-7000-8000-00000000000d/1",
+        "poster": "poster.jpg",
+        "synopsis": "मीरा पुराने घर में लौटती है और सब बदल जाता है।",
+        "play": {
+          "base": "https://edge.test/p/018f0000-0000-7000-8000-00000000000d/package1/",
+          "file": "master.m3u8",
+          "query": "signed=yes",
+          "expires_at": "2099-01-01T00:00:00.000Z"
+        }
+      },
+      {
+        "id": "018f0000-0000-7000-8000-0000000000e2",
+        "number": 2,
+        "season": 1,
+        "title": "वादा",
+        "duration_ms": 97000,
+        "free": true,
+        "share": "https://tribe.test/d/018f0000-0000-7000-8000-00000000000d/2",
+        "poster": "poster.jpg",
+        "synopsis": "मीरा पुराने घर में लौटती है और सब बदल जाता है।",
+        "play": {
+          "base": "https://edge.test/p/018f0000-0000-7000-8000-00000000000d/package2/",
+          "file": "master.m3u8",
+          "query": "signed=yes",
+          "expires_at": "2099-01-01T00:00:00.000Z"
+        }
+      },
+      {
+        "id": "018f0000-0000-7000-8000-0000000000e3",
+        "number": 3,
+        "season": 1,
+        "title": "पुराना घर",
+        "duration_ms": 98000,
+        "free": true,
+        "share": "https://tribe.test/d/018f0000-0000-7000-8000-00000000000d/3",
+        "poster": "poster.jpg",
+        "synopsis": "मीरा पुराने घर में लौटती है और सब बदल जाता है।",
+        "play": {
+          "base": "https://edge.test/p/018f0000-0000-7000-8000-00000000000d/package3/",
+          "file": "master.m3u8",
+          "query": "signed=yes",
+          "expires_at": "2099-01-01T00:00:00.000Z"
+        }
+      },
+      {
+        "id": "018f0000-0000-7000-8000-0000000000e4",
+        "number": 4,
+        "season": 1,
+        "title": "चिट्ठी",
+        "duration_ms": 99000,
+        "free": true,
+        "share": "https://tribe.test/d/018f0000-0000-7000-8000-00000000000d/4",
+        "poster": "poster.jpg",
+        "synopsis": "मीरा पुराने घर में लौटती है और सब बदल जाता है।",
+        "play": {
+          "base": "https://edge.test/p/018f0000-0000-7000-8000-00000000000d/package4/",
+          "file": "master.m3u8",
+          "query": "signed=yes",
+          "expires_at": "2099-01-01T00:00:00.000Z"
+        }
+      },
+      {
+        "id": "018f0000-0000-7000-8000-0000000000e5",
+        "number": 5,
+        "season": 1,
+        "title": "सच",
+        "duration_ms": 100000,
+        "free": true,
+        "share": "https://tribe.test/d/018f0000-0000-7000-8000-00000000000d/5",
+        "poster": "poster.jpg",
+        "synopsis": "मीरा पुराने घर में लौटती है और सब बदल जाता है।",
+        "play": {
+          "base": "https://edge.test/p/018f0000-0000-7000-8000-00000000000d/package5/",
+          "file": "master.m3u8",
+          "query": "signed=yes",
+          "expires_at": "2099-01-01T00:00:00.000Z"
+        }
+      },
+      {
+        "id": "018f0000-0000-7000-8000-0000000000e6",
+        "number": 6,
+        "season": 1,
+        "title": "दरवाज़ा",
+        "duration_ms": 101000,
+        "free": false,
+        "share": "https://tribe.test/d/018f0000-0000-7000-8000-00000000000d/6",
+        "poster": null
+      },
+      {
+        "id": "018f0000-0000-7000-8000-0000000000e7",
+        "number": 7,
+        "season": 1,
+        "title": "लौट आना",
+        "duration_ms": 102000,
+        "free": false,
+        "share": "https://tribe.test/d/018f0000-0000-7000-8000-00000000000d/7",
+        "poster": null
+      },
+      {
+        "id": "018f0000-0000-7000-8000-0000000000e8",
+        "number": 8,
+        "season": 1,
+        "title": "नई सुबह",
+        "duration_ms": 103000,
+        "free": false,
+        "share": "https://tribe.test/d/018f0000-0000-7000-8000-00000000000d/8",
+        "poster": null
+      }
+    ],
+    "next": null
+  }
+}

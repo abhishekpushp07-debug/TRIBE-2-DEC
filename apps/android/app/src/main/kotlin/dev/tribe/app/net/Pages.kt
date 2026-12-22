@@ -42,10 +42,10 @@ internal class Pages(
     /** The same for an answer that only this viewer gets: his lists, his inbox, his home. */
     fun <T> askOwn(call: suspend (Calls) -> Answer<T>): Flow<Heard<T>> = pages(call, session, own)
 
-    /** Somebody signs out: the addresses of public pages tell what he looked at. */
+    /** Somebody signs out: his own pages, and the public ones too, because their addresses tell what he looked at. */
     suspend fun clear() {
-        shared.clear()
         own().clear()
+        shared.clear()
     }
 
     private fun <T> pages(
