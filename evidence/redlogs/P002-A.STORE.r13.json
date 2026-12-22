@@ -1,0 +1,27 @@
+{
+ "pocket": "P002-A.STORE.r13",
+ "recorded_at": "2026-12-22T05:29:54.421Z",
+ "head": "c36cfa94b63309a4ec9e917a162b46bd08243aba",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M specs/P002/plan.md",
+  " M specs/P002/spec.md",
+  " M specs/P002/tasks.md",
+  "?? apps/api/test/storage-removal.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/storage-removal.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/suppliers/storage.ts",
+   "at_base": null,
+   "at_record": "5cd61efda4dbca3d8ed90afd89a5752d38e23803"
+  },
+  {
+   "path": "apps/api/src/suppliers/removal.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P002-A.STORE.r13.log"
+}

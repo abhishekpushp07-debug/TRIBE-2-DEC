@@ -95,6 +95,15 @@
   "P002-A.STORE single PUT refuses invalid lengths and digests before signing",
   "P002-A.STORE single PUT rejects unsigned fields and foreign targets"
  ],
+ "apps/api/test/storage-removal.test.mjs": [
+  "P002-A.STORE an unconfirmed purge stays distinct from origin failure",
+  "P002-A.STORE confirmed absence advances before purge and a retry skips deletion",
+  "P002-A.STORE each dispatch requires fresh retirement",
+  "P002-A.STORE public removal requires separate buckets and canonical keys",
+  "P002-A.STORE replay and rejected claims make no provider calls",
+  "P002-A.STORE retirement pins the old target through replacement",
+  "P002-A.STORE uncertain origin or stage commit cannot purge"
+ ],
  "apps/api/test/storage-resume.test.mjs": [
   "P002-A.STORE multipart plan covers the bytes through 5 TB within 10000 parts",
   "P002-A.STORE multipart resume keeps only gaps in a complete listing",

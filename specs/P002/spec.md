@@ -627,3 +627,36 @@ In apps/api/test/maintenance-entry.test.mjs
 - R78: L public listen starts cleanup after readiness on the existing pool
 - R78: L the separate fixture entry starts no maintenance
 - R81: L shutdown waits for its active batch then closes the shared pool
+
+## A.STORE · Retire a public copy (D-225, P001-A.N R5)
+
+- R82. Make-private and delete remove only a retired public copy, never
+  its private source. The server supplies distinct public and private
+  bucket names and binds one committed operation to one immutable copy.
+  A fresh opaque key identifies each revision. Reject malformed command
+  and object keys before claiming. Derive the exact CDN path from that
+  key. No caller-chosen URL, wildcard, prefix or alternative bucket.
+- R83. A trusted claim reserves one step. Replay completed, pending,
+  conflicting and uncertain decisions without dispatch. A live copy,
+  a failed check or any decision short of explicit permission cannot
+  dispatch. Retiring a revision must not remove a replacement.
+- R84. Remove from the public origin first. Advance durably only after
+  exact confirmation of deletion or verified absence. A missing or
+  ambiguous acknowledgment, including loss of the stage commit, leaves
+  the origin step for reconciliation. Resume from a committed deletion
+  at the purge step without deleting again. Recheck retirement first.
+- R85. Request one path purge. Require acknowledgment of that exact
+  path and bucket. A lost or mismatched reply requires reconciliation
+  of the purge. Never retry an uncertain effect here or expose its
+  response. Acceptance does not prove eviction. The one-hour edge TTL,
+  versioning off and unique keys are deployment prerequisites.
+
+### Tests in apps/api/test/storage-removal.test.mjs
+
+- R82 — P002-A.STORE public removal requires separate buckets and canonical keys
+- R82 — P002-A.STORE retirement pins the old target through replacement
+- R83 — P002-A.STORE replay and rejected claims make no provider calls
+- R83 — P002-A.STORE each dispatch requires fresh retirement
+- R84 — P002-A.STORE uncertain origin or stage commit cannot purge
+- R84 — P002-A.STORE confirmed absence advances before purge and a retry skips deletion
+- R85 — P002-A.STORE an unconfirmed purge stays distinct from origin failure

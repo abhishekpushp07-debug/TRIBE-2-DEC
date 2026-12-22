@@ -1,0 +1,183 @@
+✖ P002-A.STORE public removal requires separate buckets and canonical keys (2.074833ms)
+✖ P002-A.STORE retirement pins the old target through replacement (0.37112ms)
+✖ P002-A.STORE replay and rejected claims make no provider calls (0.322448ms)
+✖ P002-A.STORE each dispatch requires fresh retirement (0.394855ms)
+✖ P002-A.STORE uncertain origin or stage commit cannot purge (0.484604ms)
+✖ P002-A.STORE confirmed absence advances before purge and a retry skips deletion (0.414632ms)
+✖ P002-A.STORE an unconfirmed purge stays distinct from origin failure (0.343067ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 0
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 98.409909
+
+✖ failing tests:
+
+test at apps/api/test/storage-removal.test.mjs:50:1
+✖ P002-A.STORE public removal requires separate buckets and canonical keys (2.074833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at fixture (file://<repo>/apps/api/test/storage-removal.test.mjs:21:10)
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/storage-removal.test.mjs:51:33)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/storage-removal.test.mjs:76:1
+✖ P002-A.STORE retirement pins the old target through replacement (0.37112ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at fixture (file://<repo>/apps/api/test/storage-removal.test.mjs:21:10)
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/storage-removal.test.mjs:77:33)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/storage-removal.test.mjs:97:1
+✖ P002-A.STORE replay and rejected claims make no provider calls (0.322448ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at fixture (file://<repo>/apps/api/test/storage-removal.test.mjs:21:10)
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/storage-removal.test.mjs:98:33)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/storage-removal.test.mjs:118:1
+✖ P002-A.STORE each dispatch requires fresh retirement (0.394855ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at fixture (file://<repo>/apps/api/test/storage-removal.test.mjs:21:10)
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/storage-removal.test.mjs:121:37)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/storage-removal.test.mjs:137:1
+✖ P002-A.STORE uncertain origin or stage commit cannot purge (0.484604ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at fixture (file://<repo>/apps/api/test/storage-removal.test.mjs:21:10)
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/storage-removal.test.mjs:150:35)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/storage-removal.test.mjs:171:1
+✖ P002-A.STORE confirmed absence advances before purge and a retry skips deletion (0.414632ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at fixture (file://<repo>/apps/api/test/storage-removal.test.mjs:21:10)
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/storage-removal.test.mjs:172:33)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/storage-removal.test.mjs:191:1
+✖ P002-A.STORE an unconfirmed purge stays distinct from origin failure (0.343067ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at fixture (file://<repo>/apps/api/test/storage-removal.test.mjs:21:10)
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/storage-removal.test.mjs:200:35)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

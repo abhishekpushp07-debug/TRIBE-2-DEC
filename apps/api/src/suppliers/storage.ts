@@ -20,10 +20,9 @@ import {
   type ResumeResult,
 } from "./parts.ts";
 export { resumeUpload } from "./parts.ts";
+export { publicCopyRemoval } from "./removal.ts";
 
-export function newObjectKey(): string {
-  return randomBytes(16).toString("hex");
-}
+export const newObjectKey = (): string => randomBytes(16).toString("hex");
 
 type PrivateGet = (request: { bucket: string; key: string; expiresIn: number }) => Promise<string>;
 type Result = { kind: "private-read"; url: string } | { kind: "unavailable" };

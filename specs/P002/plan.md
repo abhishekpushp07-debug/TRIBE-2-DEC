@@ -466,3 +466,20 @@ Use Node mock timers for the isolated loop. Exercise startup and shutdown
 on the compiled Nest entry with a process-local pool and listener. Test
 the built loop with a private PostgreSQL 18 fixture and P004's recovery
 callback. Refresh the bound A.K entry proof when changing main.ts.
+
+## A.STORE · Retire one public key
+
+P001-A.N records single-object delete and path purge. D-225 assigns
+both operations to this capability. Each copy has a fresh key even if
+the same photo becomes public again. The feature retires the old key
+in the visibility transaction. A server-owned claim compares the
+actor, command and copy before authorizing one dispatch. It persists
+the verified origin result before granting the purge step. The caller
+records the final outcome and reconciles abandoned attempts under P004.
+
+Use one frozen record and separate minimal requests for the two
+operations. The canonical internal path has one leading slash. The
+provider binding owns conversion to its API format. Accept only its
+normalized receipts. Do not infer absence from an arbitrary HTTP error.
+Use a local supplier fixture. No external call, CDN configuration or
+permanent deletion is part of this check.
