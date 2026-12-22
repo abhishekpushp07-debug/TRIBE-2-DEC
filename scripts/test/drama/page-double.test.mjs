@@ -13,8 +13,9 @@ before(async () => {
   double = await import("../../drama/page-double.ts");
 });
 const RULE = "public, max-age=10, s-maxage=30, stale-while-revalidate=10, stale-if-error=86400";
-/** An origin whose answers count up, and an edge before it on a clock that the test moves. @param {import("node:test").TestContext} t */
-function site(t, life = /** @type {const} */ ("s-maxage")) {
+/** An origin whose answers count up, and an edge before it on a clock that the test moves.
+ * @param {import("node:test").TestContext} t @param {"s-maxage" | "max-age"} life */
+function site(t, life = "s-maxage") {
   t.mock.timers.enable({ apis: ["Date"], now: 1_000_000 });
   const origin = { status: 200, rule: RULE, count: 0 };
   const edge = new double.PageEdge(() => {

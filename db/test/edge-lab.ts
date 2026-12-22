@@ -29,7 +29,13 @@ const pem = () =>
     publicKeyEncoding: { type: "spki", format: "pem" },
     privateKeyEncoding: { type: "pkcs8", format: "pem" },
   }).privateKey;
-export type EdgeEnv = Record<`EDGE_${string}`, string>;
+export type EdgeEnv = Record<
+  | "EDGE_BASE_URL"
+  | "EDGE_KEY_ID"
+  | "EDGE_SIGNING_KEY"
+  | `EDGE_PURGE_${"URL" | "TARGET" | "KEY_ID" | "SECRET"}`,
+  string
+> & { EDGE_SUPPLIER: Supplier };
 /** The EDGE_* settings of one supplier: what the API, the worker and the double are given. */
 export async function edgeEnv(supplier: Supplier): Promise<EdgeEnv> {
   const base = `http://127.0.0.1:${await freePort()}`;

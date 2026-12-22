@@ -3,7 +3,18 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { creator, viewer, dramaA, sites, granted } from "../../../db/test/play-lab.ts";
 import { get } from "../../../db/test/edge-lab.ts";
-import { admin, ask, boot, newDrama, read, refusal, wait } from "../../../db/test/drama-lab.ts";
+import {
+  admin,
+  ask,
+  atEnd,
+  boot,
+  links,
+  newDrama,
+  read,
+  refusal,
+  wait,
+} from "../../../db/test/drama-lab.ts";
+import { wire } from "../../../db/test/wire.ts";
 import { buildOpenApi } from "../dist/src/openapi.js";
 
 const { api, env } = sites.cloudfront;
@@ -16,12 +27,12 @@ const numbers = async (drama, after = 0) => {
   assert.equal(r.status, 200, await r.clone().text());
   return (await read(r)).episodes.map((/** @type {any} */ e) => e.number);
 };
-/** A change reaches a held copy within 5 s. @param {() => Promise<boolean>} seen @param {string} what */
-async function soon(seen, what) {
-  const end = performance.now() + 5000;
-  while (!(await seen())) {
-    assert.ok(performance.now() < end, what);
-    await wait(50);
+/** Asks until it is so: a process may show what it read for 5 s more. @param {() => Promise<boolean>} so */
+async function soon(so, what = "not within 8 s") {
+  const from = performance.now();
+  while (!(await so())) {
+    assert.ok(performance.now() - from < 8000, what);
+    await wait(100);
   }
 }
 
@@ -104,6 +115,23 @@ test("the same bytes for a guest, a holder and the owner, from every process, an
   for (const r of all) assert.equal(r.headers.get("x-correlation-id"), null);
   const have = await next(dramaA.id, 3, { headers: { "if-none-match": `W/${String(tags[0])}` } });
   assert.deepEqual([have.status, await have.text()], [304, ""]);
+});
+
+test("a hundred phones that ask for the same cards cost one read, and the cards of a hidden drama leave the process", async () => {
+  const drama = await newDrama(creator.id, { released: 6 });
+  const line = await wire(links.app_user, "app.next_release");
+  atEnd(() => {
+    line.close();
+    return Promise.resolve();
+  });
+  const own = await boot({ ...env, DATABASE_URL: line.url });
+  const crowd = await Promise.all(
+    Array.from({ length: 100 }, () => next(drama.id, 0, { at: own })),
+  );
+  assert.ok(crowd.every(({ status }) => status === 200));
+  assert.equal(line.sent(), 1, "reads for 100 phones");
+  await admin.query("update app.dramas set state = 'hidden' where id = $1", [drama.id]);
+  await soon(async () => (await next(drama.id, 0, { at: own })).status === 410);
 });
 
 test("a free episode of the answer plays at both suppliers with the API stopped, its locked neighbour does not", async () => {
