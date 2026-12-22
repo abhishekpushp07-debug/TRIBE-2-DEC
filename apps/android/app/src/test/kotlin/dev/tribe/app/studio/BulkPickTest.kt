@@ -35,7 +35,6 @@ import java.io.IOException
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -48,9 +47,6 @@ class BulkPickTest {
 
     /** 60 files, among them a copy of 5, a copy of 9 and one without a number; nothing is called 58, 59 or 60. */
     private val names = (1..57).map { "ep$it.mp4" } + listOf("ep5 (1).mp4", "Episode 09 final.mp4", "trailer cut.mp4")
-
-    @Before
-    fun line() = app.online()
 
     private fun files(names: List<String>) = names.map { Picked("content://files/$it", it, 1000) }
 
@@ -137,7 +133,7 @@ class BulkPickTest {
     fun `VD-821-05 at 200 percent in both languages nothing of the page is cut`() {
         val pick = BulkPick(Drama(1, mapOf(3 to 1), rated = false, declared = false), files(names.take(6) + names.takeLast(3)))
         for (language in listOf("en", "hi")) {
-            app.show { Phone(language, letters = 2f) { BulkPickPage(PageState.Ready(pick)) {} } }
+            app.show { look(language, letters = 200).Around { BulkPickPage(PageState.Ready(pick)) {} } }
             app.wholeList(language)
         }
     }

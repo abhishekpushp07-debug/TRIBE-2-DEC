@@ -1,19 +1,8 @@
 package dev.tribe.app.studio
 
-import android.app.Application
-import android.content.res.Configuration
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET
-import android.net.NetworkCapabilities.NET_CAPABILITY_NOT_METERED
-import android.net.NetworkCapabilities.NET_CAPABILITY_NOT_SUSPENDED
-import android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -24,26 +13,22 @@ import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.unit.Density
-import androidx.test.core.app.ApplicationProvider
 import dev.tribe.app.Holder
 import dev.tribe.app.LocalGraph
 import dev.tribe.app.LocalHolder
 import dev.tribe.app.LocalNav
 import dev.tribe.app.PageState
 import dev.tribe.app.kit.AppRule
+import dev.tribe.app.kit.Look
 import dev.tribe.app.net.HttpReply
 import dev.tribe.app.net.HttpRequest
 import dev.tribe.contracts.ListEpisodesEpisode
 import dev.tribe.contracts.ListEpisodesEpisodeForm
 import dev.tribe.contracts.readJson
-import java.util.Locale
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.robolectric.Shadows.shadowOf
-import org.robolectric.shadows.ShadowNetworkCapabilities
 
 /** An answer of the server in JSON. */
 internal fun said(body: Any, status: Int = 200) = HttpReply(status, body.toString().encodeToByteArray())
@@ -64,7 +49,7 @@ internal fun dramaJson(vararg change: Pair<String, Any?>) = JSONObject(
         "rating" to JSONObject.NULL, "descriptors" to JSONArray(), "ai_made" to false, "free_episodes" to 5,
         "completed" to false, "planned_episodes" to 60, "listed" to true, "next_drama_id" to JSONObject.NULL,
         "state" to "draft", "held" to false, "release_at" to JSONObject.NULL, "published_at" to JSONObject.NULL,
-        "revision" to 3, "created_at" to DAY, "updated_at" to DAY,
+        "revision" to 3, "created_at" to DAY, "updated_at" to DAY, "held_texts" to JSONArray(),
     ) + change,
 )
 
@@ -73,7 +58,7 @@ internal fun episodeJson(number: Int, vararg change: Pair<String, Any?>) = JSONO
         "id" to "e$number", "number" to number, "season" to 1, "title" to "Title $number", "synopsis" to "",
         "rating" to JSONObject.NULL, "descriptors" to JSONArray(), "state" to "draft", "held" to false,
         "video_ready" to true, "waiting" to JSONObject.NULL, "release_at" to JSONObject.NULL,
-        "published_at" to JSONObject.NULL, "revision" to 1,
+        "published_at" to JSONObject.NULL, "revision" to 1, "held_texts" to JSONArray(),
     ) + change,
 )
 
@@ -83,18 +68,6 @@ internal fun episodesJson(episodes: List<JSONObject>) = JSONObject(mapOf("episod
 internal fun episode(number: Int): ListEpisodesEpisode =
     ListEpisodesEpisodeForm.read(readJson(episodeJson(number).toString().encodeToByteArray()))
 
-/** The phone has an open line. Call it before the first page: without it Android here has a network that it never tried. */
-@Suppress("UnusedReceiverParameter")
-internal fun AppRule.online() {
-    val phone = ApplicationProvider.getApplicationContext<Application>()
-    val service = phone.getSystemService(ConnectivityManager::class.java)
-    val open = ShadowNetworkCapabilities.newInstance()
-    for (one in listOf(NET_CAPABILITY_INTERNET, NET_CAPABILITY_VALIDATED, NET_CAPABILITY_NOT_METERED, NET_CAPABILITY_NOT_SUSPENDED)) {
-        shadowOf(open).addCapability(one)
-    }
-    shadowOf(service).setNetworkCapabilities(service.activeNetwork, open)
-}
-
 /** What the shell puts around a page, for a test that draws it itself. */
 @Composable
 internal fun AppRule.Inside(content: @Composable () -> Unit) {
@@ -102,18 +75,8 @@ internal fun AppRule.Inside(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalGraph provides graph, LocalNav provides nav, LocalHolder provides holder, content = content)
 }
 
-/** The phone in another language and with other letters; 2f is Android's 200%. */
-@Composable
-internal fun Phone(language: String, letters: Float = 1f, content: @Composable () -> Unit) {
-    val here = LocalConfiguration.current
-    val there = Configuration(here).apply { setLocale(Locale.forLanguageTag(language)) }
-    CompositionLocalProvider(
-        LocalConfiguration provides there,
-        LocalResources provides LocalContext.current.createConfigurationContext(there).resources,
-        LocalDensity provides Density(LocalDensity.current.density, letters),
-        content = content,
-    )
-}
+/** The phone of a table row: 360 dp wide, in one language, with plain letters or with letters twice as large. */
+internal fun look(language: String, letters: Int = 100) = Look(360, letters, language)
 
 /** Every node that is drawn now. */
 internal fun SemanticsNodeInteractionsProvider.nodes(): List<SemanticsNode> {

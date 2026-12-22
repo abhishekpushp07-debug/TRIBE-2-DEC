@@ -27,7 +27,6 @@ import dev.tribe.app.net.HttpReply
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,9 +38,6 @@ import org.robolectric.util.ReflectionHelpers
 class EpisodeListTest {
     @get:Rule internal val app = AppRule()
     private val rows = (1..500).map { episodeJson(it) }
-
-    @Before
-    fun line() = app.online()
 
     @Test
     fun `VD-821-06 a hundred chosen over five pages outlive a turn and a kill, and one save changes all hundred`() {
@@ -87,7 +83,7 @@ class EpisodeListTest {
         for ((language, count) in listOf("en" to "%d of 100 selected", "hi" to "100 में से %d चुने गए")) {
             var chosen by mutableStateOf(emptySet<String>())
             app.show {
-                Phone(language) {
+                look(language).Around {
                     EpisodeListPage(PageState.Ready(EpisodeList((1..100).map(::episode), chosen))) { tap ->
                         if (tap is ListTap.Choose) chosen = if (tap.on) chosen + tap.ids else chosen - tap.ids
                     }
@@ -118,7 +114,7 @@ class EpisodeListTest {
         }
         for (language in listOf("en", "hi")) {
             app.show {
-                Phone(language, letters = 2f) {
+                look(language, letters = 200).Around {
                     EpisodeListPage(PageState.Ready(EpisodeList(long, setOf("e100", "e101", "e102", "e103", "e104", "e105"))))
                 }
             }
