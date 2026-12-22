@@ -42,8 +42,9 @@ export async function edgeEnv(supplier: Supplier): Promise<EdgeEnv> {
     EDGE_PURGE_SECRET: "purge-secret-for-tests",
   };
 }
-export async function openDouble(env: EdgeEnv): Promise<Edge> {
-  const edge = await startEdge(env, folder);
+/** With the address of an API the edge also keeps its pages. */
+export async function openDouble(env: EdgeEnv, api?: string): Promise<Edge> {
+  const edge = await startEdge(env, folder, api);
   atEnd(() => edge.close());
   return edge;
 }
@@ -79,6 +80,9 @@ export interface Signed {
   base: string;
   query: string;
 }
+/** The number of a pass, wherever its supplier carries it. */
+export const number = (signed: Signed): string | undefined =>
+  /[?&]v=([0-9a-f]{16})/u.exec(`?${signed.query}&${new URL(signed.base).pathname}`)?.[1];
 export async function get(
   signed: Signed,
   path: string,

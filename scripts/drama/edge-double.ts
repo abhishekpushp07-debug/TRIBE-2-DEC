@@ -1,10 +1,12 @@
 // TEST-DOUBLE(provider=cloudfront+bunny, paid=yes): a small local video edge. It checks signatures the way both suppliers
 // document it, serves a folder, joins identical misses, takes purges, and reads the block list as the edge function does.
-//   node scripts/drama/edge-double.ts <folder>     with the EDGE_* settings of the API and the worker in the environment
+//   node scripts/drama/edge-double.ts <folder> [<address of the API>]     with the EDGE_* settings of the API and the worker in
+// the environment. With an API behind it the edge also keeps that API's pages (edge-pages.ts).
 import { createHmac, createPublicKey, type KeyObject, timingSafeEqual, verify } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { extname, join, normalize } from "node:path";
+import { hitHeader, type Pages, pagesOf } from "./edge-pages.ts";
 import { purged, purger, type Settings } from "./purge-double.ts";
 
 interface Stats {
@@ -16,6 +18,8 @@ interface Stats {
 export interface Edge {
   url: string;
   stats: Stats;
+  /** What it did with the pages of the API behind it, if there is one. */
+  pages: Pages["stats"] | undefined;
   /** From now on a purge is taken but not finished, as at CloudFront; what comes back finishes them all. */
   hold: () => () => void;
   close: () => Promise<void>;
@@ -27,6 +31,8 @@ interface Signed {
 }
 type Check = (url: URL) => Signed | null;
 
+/** The files of episodes, and the pages behind the age pass: all else is shut, and so is a name with anything odd in it. */
+const OPEN = /^\/(?:p|api\/v1\/grown)(?:\/[\w-]+(?:\.[\w-]+)?)+$/u;
 const BLOCK_LIST = "edge/blocked.json";
 const BLOCK_LIST_MS = 5_000;
 const TYPES: Record<string, string> = {
@@ -151,6 +157,20 @@ function blocker(folder: string): (signed: Signed) => Promise<boolean> {
   };
 }
 
+/** The path that an address opens: its proof is good, it is written plainly, and no line of the block list names it. Else null. */
+function opener(
+  env: Settings,
+  folder: string,
+): (url: URL, asked: string) => Promise<string | null> {
+  const [check, blocked] = [checker(env), blocker(folder)];
+  return async (url, asked) => {
+    const signed = check(url);
+    if (!signed || !OPEN.test(signed.path)) return null;
+    // A path that the parser had to tidy is refused as it came, not taken for what it became.
+    return asked.startsWith(url.pathname) && !(await blocked(signed)) ? signed.path : null;
+  };
+}
+
 interface Cache {
   load: (path: string) => Promise<Buffer | null>;
   forget: (folders: readonly string[]) => void;
@@ -192,12 +212,17 @@ async function listen(server: Server, base: string): Promise<Edge["close"]> {
   };
 }
 
-/** `env` is the same set of EDGE_* values the API and the worker get; the edge listens at EDGE_BASE_URL. */
-export async function startEdge(env: Settings, folder: string): Promise<Edge> {
+/** What needs no proof: every path of the API but the pages behind the age pass. */
+const FREE = /^\/api\/(?!v1\/grown\/)/u;
+/**
+ * `env` is the same set of EDGE_* values the API and the worker get; the edge listens at EDGE_BASE_URL. `api` is the address of
+ * the API whose pages it keeps.
+ */
+export async function startEdge(env: Settings, folder: string, api?: string): Promise<Edge> {
   const stats: Stats = { hits: 0, reads: 0, refused: 0, purges: 0 };
   const cache = cacheOf(folder, stats);
-  const check = checker(env);
-  const blocked = blocker(folder);
+  const opened = opener(env, folder);
+  const pages = api === undefined ? undefined : pagesOf(api);
   const base = env.EDGE_BASE_URL ?? "";
 
   const { hold, take } = purger(cache.forget);
@@ -209,29 +234,33 @@ export async function startEdge(env: Settings, folder: string): Promise<Edge> {
     const answer = take(asked);
     return res.writeHead(answer === "" ? 400 : 201).end(answer);
   };
-  const serve = async (req: IncomingMessage, res: ServerResponse) => {
-    const url = new URL(base + (req.url ?? "/"));
-    if (req.method === "POST") return purge(req, url, res);
-    const signed = check(url);
-    if (signed?.path.startsWith("/p/") !== true || (await blocked(signed))) {
-      stats.refused++;
-      return res.writeHead(403).end();
-    }
-    const { path } = signed;
-    const file = await cache.load(path);
-    if (!file) return res.writeHead(404).end();
+  const file = async (path: string, res: ServerResponse) => {
+    const { hits } = stats;
+    const bytes = await cache.load(path);
+    if (!bytes) return res.writeHead(404).end();
     const type = TYPES[extname(path)] ?? "application/octet-stream";
-    return res.writeHead(200, { "content-type": type }).end(file);
+    return res.writeHead(200, { "content-type": type, ...hitHeader(stats.hits > hits) }).end(bytes);
+  };
+  const serve = async (req: IncomingMessage, res: ServerResponse) => {
+    const asked = String(req.url);
+    if (pages && FREE.test(asked)) return pages.open(req, res);
+    const url = new URL(base + asked);
+    if (req.method === "POST") return purge(req, url, res);
+    const path = await opened(url, asked);
+    if (path?.startsWith("/p/") === true) return file(path, res);
+    if (path !== null && pages) return pages.page(path, res, env.EDGE_ORIGIN_KEY);
+    stats.refused++;
+    return res.writeHead(403).end();
   };
   const server = createServer((req, res) => {
     serve(req, res).catch((error: unknown) => {
       res.writeHead(403).end(String(error)); // closed on a fault, never open
     });
   });
-  return { url: base, stats, hold, close: await listen(server, base) };
+  return { url: base, stats, pages: pages?.stats, hold, close: await listen(server, base) };
 }
 
 if (import.meta.main) {
-  const edge = await startEdge(process.env, process.argv[2] ?? ".");
+  const edge = await startEdge(process.env, process.argv[2] ?? ".", process.argv[3]);
   console.log(`edge at ${edge.url}`);
 }

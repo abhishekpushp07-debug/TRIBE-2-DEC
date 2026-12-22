@@ -4,7 +4,9 @@ import { fileURLToPath } from "node:url";
 import type { SeededAccount } from "@tribe/fixtures";
 import type { Api } from "../../apps/api/dist/test/harness.js";
 import { ask, boot, built, type Json, newAccount, newDrama, read, rowOf } from "./drama-lab.ts";
-import { edgeEnv, openDouble, putFiles, type Signed, type Supplier } from "./edge-lab.ts";
+import { edgeEnv, openDouble, putFiles, type Supplier } from "./edge-lab.ts";
+
+export { number } from "./edge-lab.ts";
 
 export const [creator, viewer, stranger] = [
   await newAccount(),
@@ -69,9 +71,6 @@ export async function granted(
   return { who, id, body: await read(r) };
 }
 export const minutes = (time: string): number => (new Date(time).getTime() - Date.now()) / 60_000;
-/** The number of a pass, wherever its supplier carries it. */
-export const number = (signed: Signed): string | undefined =>
-  /[?&]v=([0-9a-f]{16})/u.exec(`?${signed.query}&${new URL(signed.base).pathname}`)?.[1];
 /** The code of a refusal. */
 export const code = async (r: Response): Promise<string> => String((await read(r)).code);
 export const PLAY = fileURLToPath(
