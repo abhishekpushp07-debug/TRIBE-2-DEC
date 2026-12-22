@@ -6,10 +6,13 @@ export interface Desk {
   readonly worker: string;
 }
 
-export async function inWorker<T>(
+const TURN = "select pg_try_advisory_xact_lock(hashtext($1)) as mine";
+/** One worker at a time does `job`; a second one finds it taken, answers 0 and goes home. */
+export async function inTurn(
   { pool, worker }: Desk,
-  run: (client: PoolClient) => Promise<T>,
-): Promise<T> {
+  job: string,
+  run: (client: PoolClient) => Promise<number>,
+): Promise<number> {
   const client = await pool.connect();
   let broken = false;
   // A connection that drops while it is held says so here too; unheard, that would end the worker. The query itself rejects.
@@ -20,9 +23,10 @@ export async function inWorker<T>(
   try {
     await client.query("begin");
     await client.query("select set_config('try.worker_id', $1, true)", [worker]);
-    const value = await run(client);
+    const { rows } = await client.query<{ mine: boolean }>(TURN, [job]);
+    const done = rows[0]?.mine === true ? await run(client) : 0;
     await client.query("commit");
-    return value;
+    return done;
   } catch (error) {
     await client.query("rollback").catch(dropped);
     throw error;

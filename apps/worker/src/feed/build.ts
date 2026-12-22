@@ -6,12 +6,10 @@ import { GENRES, LANGUAGES } from "@tribe/validators";
 import type { PoolClient } from "pg";
 import { POOLS, type Row, type Source, complete, fresh, grown, scored, trending } from "./sources";
 import { PLACES, Spread } from "./spread";
-import { type Desk, inWorker, indiaDay } from "./tx";
+import { type Desk, inTurn, indiaDay } from "./tx";
 
 const BATCH = 1_000;
 const TRENDING = 100;
-/** One builder at a time; a second worker finds the lock taken and goes home. */
-const LOCK = "select pg_try_advisory_xact_lock(hashtext('app.feed_lists')) as mine";
 
 interface List {
   readonly kind: string;
@@ -81,9 +79,7 @@ async function buildLanguage(client: PoolClient, language: string, at: Moment): 
 
 /** Builds every list in one transaction, so no reader ever sees half of a build. Answers how many versions it wrote. */
 export function buildFeed(desk: Desk, now: Date): Promise<number> {
-  return inWorker(desk, async (client) => {
-    const { rows } = await client.query<{ mine: boolean }>(LOCK);
-    if (rows[0]?.mine !== true) return 0;
+  return inTurn(desk, "app.feed_lists", async (client) => {
     const found = await client.query<{ language: string; dramas: string[] }>(POOLS, [now, PLACES]);
     const pools = new Map(found.rows.map(({ language, dramas }) => [language, dramas]));
     const at = { now, today: indiaDay(now), pools };

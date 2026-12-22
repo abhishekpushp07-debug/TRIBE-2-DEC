@@ -1,8 +1,7 @@
 // VD-410 (plan 07): what the viewers of a drama watched next. Counted once a day from the last eight days; only links that
 // 20 different people made are kept, and nobody's name with them. The API fills the rest of a list from the shared ones.
-import { type Desk, inWorker, indiaDay } from "./tx";
+import { type Desk, inTurn, indiaDay } from "./tx";
 
-const LOCK = "select pg_try_advisory_xact_lock(hashtext('app.related')) as mine";
 /**
  * $1 is today in India. One viewer adds his last 50 dramas at most. A drama everybody watches follows everything, so a link
  * counts less the more viewers its second drama has.
@@ -28,9 +27,8 @@ insert into app.related as r (drama_id, dramas) select * from new
 
 /** Answers how many dramas got other links than before. */
 export function refreshLinks(desk: Desk, now: Date): Promise<number> {
-  return inWorker(desk, async (client) => {
-    const { rows } = await client.query<{ mine: boolean }>(LOCK);
-    if (rows[0]?.mine !== true) return 0;
-    return (await client.query(LINK, [indiaDay(now)])).rowCount ?? 0;
+  return inTurn(desk, "app.related", async (client) => {
+    const { rowCount } = await client.query(LINK, [indiaDay(now)]);
+    return rowCount ?? 0;
   });
 }

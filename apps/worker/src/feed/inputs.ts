@@ -3,11 +3,10 @@
 // changed are written. Older days stay as they were counted.
 import type { PoolClient } from "pg";
 import { FORMULA, type Inputs, score, trend } from "./score";
-import { type Desk, inIndia, inWorker, indiaDay } from "./tx";
+import { type Desk, inIndia, inTurn, indiaDay } from "./tx";
 
 /** How many trial places a viewer who swipes through 500 cards comes by (feed.ts in the API: 3 in 20). */
 const TURNS = 75;
-const LOCK = "select pg_try_advisory_xact_lock(hashtext('app.rank_inputs')) as mine";
 
 const MEASURES = ["viewers", "went_on", "shares", "hearts", "hides"];
 /** People seen for the first time that day weigh at most a quarter of those known before: a fifth of the whole. */
@@ -119,9 +118,7 @@ async function save(client: PoolClient, rows: readonly Row[]): Promise<void> {
 /** Counts the last three days and brings the inputs of every drama they changed up to date. Answers how many it wrote. */
 export function refreshInputs(desk: Desk, now: Date): Promise<number> {
   const today = indiaDay(now);
-  return inWorker(desk, async (client) => {
-    const { rows: lock } = await client.query<{ mine: boolean }>(LOCK);
-    if (lock[0]?.mine !== true) return 0;
+  return inTurn(desk, "app.rank_inputs", async (client) => {
     await client.query(FOLD, [today, TURNS]);
     const { rows } = await client.query<Row>(CHANGED, [today, inIndia(now).getUTCHours(), FORMULA]);
     await save(client, rows);

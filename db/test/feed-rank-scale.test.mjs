@@ -31,6 +31,7 @@ test("VD-420.07, VD-403.12 one drama in twenty was watched: only those are writt
   );
   await watch(s, crowds);
   const desk = { pool: s.worker, worker: "w-1" };
+  /** @type {string[]} */
   const lines = [];
   /** @param {string} what @param {() => Promise<number>} work */
   const timed = async (what, work) => {
