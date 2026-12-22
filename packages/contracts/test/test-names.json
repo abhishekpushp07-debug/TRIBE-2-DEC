@@ -2,7 +2,8 @@
  "packages/contracts/test/bodies.test.mjs": [
   "P002-A.F account bodies come from the three strict input schemas",
   "P002-A.F shared devices and login hints are optional with strict wire types",
-  "P002-A.F an obsolete callback request fails drift even with unchanged clients"
+  "P002-A.F an obsolete callback request fails drift even with unchanged clients",
+  "P002-A.H recovery notes preserve all storable Unicode at the 500 point boundary"
  ],
  "packages/contracts/test/keys.test.mjs": [
   "P002-A.H all six command inputs publish the API header rule",

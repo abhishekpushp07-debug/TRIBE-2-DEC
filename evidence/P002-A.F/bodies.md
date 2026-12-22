@@ -33,14 +33,15 @@ Direct export preserves the current parser, error behavior and dependencies.
 The compiled generator stays off the API boot path. OpenAPI 3.1 supplies
 the JSON Schema dialect. There are no handwritten copies of these bodies.
 A second generation left the same bytes. The generated Kotlin and TypeScript
-clients did not change. The [six mutations](../P002-A.F.mut-bodies/mutations.json)
-exercise each mapping, strictness, required bodies and drift detection.
+clients did not change. The [body mutations](../P002-A.F.mut-bodies/mutations.json)
+exercise each mapping, strictness, required bodies, note storage and drift detection.
 
 ## Scope
 
 This covers request shapes. Response schemas and the future phone flow
-are separate. Lengths on free text still use JavaScript UTF-16 units at
-runtime. A JSON Schema client counting Unicode code points can differ on
-supplementary characters. The draft fixture trims before checking length,
+are separate. The pinned Zod version counts Unicode code points at the bounds.
+A note of 499 Hindi code points and one supplementary character fits the
+500 point limit. The [note checks](../P002-A.H/notes.md) cover storage.
+The draft fixture trims before checking length,
 a transformation that JSON Schema cannot express. Its retirement and the
 workspace move are still pending under D-184. Independent review is open.

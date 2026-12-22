@@ -511,7 +511,8 @@
                   },
                   "note": {
                     "type": "string",
-                    "maxLength": 500
+                    "maxLength": 500,
+                    "pattern": "^[^\\u0000\\uD800-\\uDFFF]*$"
                   }
                 },
                 "required": [

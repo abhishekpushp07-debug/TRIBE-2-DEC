@@ -4,7 +4,7 @@ import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { AuthStartInput, AuthCallbackInput, RecoveryInput } from "@tribe/validators";
+import { AuthStartInput, AuthCallbackInput, RecoveryInput, validate } from "@tribe/validators";
 import document from "../openapi.json" with { type: "json" };
 
 const root = join(import.meta.dirname, "..");
@@ -72,4 +72,25 @@ test("P002-A.F an obsolete callback request fails drift even with unchanged clie
   const drift = check(dir);
   assert.equal(drift.status, 1, drift.stderr);
   assert.match(drift.stdout, /^\["openapi\.json differs[^"]+"\]\s*$/u);
+});
+
+test("P002-A.H recovery notes preserve all storable Unicode at the 500 point boundary", () => {
+  const field = recoveryBody.content["application/json"].schema.properties.note;
+  assert.equal(field.maxLength, 500);
+  const input = { email: "sample@example.test" };
+  for (const note of ["x\u0000y", "\ud800", "x\udc00", "\ud800\ud800"]) {
+    assert.deepEqual(validate(RecoveryInput, { ...input, note }), {
+      ok: false,
+      issues: [{ path: "note", code: "invalid_format" }],
+    });
+  }
+  const full = "क".repeat(499) + "📖";
+  for (const note of ["", "  नमस्ते\n🌼 � ", full]) {
+    const value = { ...input, note };
+    assert.deepEqual(validate(RecoveryInput, value), { ok: true, value });
+  }
+  assert.deepEqual(validate(RecoveryInput, { ...input, note: full + "क" }), {
+    ok: false,
+    issues: [{ path: "note", code: "too_big" }],
+  });
 });

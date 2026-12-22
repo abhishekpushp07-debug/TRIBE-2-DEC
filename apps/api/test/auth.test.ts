@@ -55,7 +55,7 @@ async function authorize(url: string, who: Record<string, string>) {
 async function signIn(who: Record<string, string>, extra: Record<string, unknown> = {}) {
   const s = await start(); const { code, state } = await authorize(s.body!.authorizeUrl, who);
   const r = await post("/api/v1/auth/callback", { state, code, codeVerifier: s.verifier, ...extra }, idem());
-  return { r, body: (await r.json()) as { sessionToken: string; accountId: string; created: boolean; expiresAt: string; code?: string } };
+  return { r, body: (await r.json()) as { sessionToken: string; accountId: string; generation: number; created: boolean; expiresAt: string; code?: string } };
 }
 const bearer = (t: string) => ({ authorization: `Bearer ${t}` });
 
@@ -175,6 +175,31 @@ test("recovery: Find my work opens one request in 'proof needed' (neutral 202), 
   assert.ok((await count("recovery.opened")) >= 1);
   const C = await signIn({ name: "Someone Else" });
   assert.equal((await fetch(`${a.url}/api/v1/recovery-requests/${body.id}`, { headers: bearer(C.body.sessionToken) })).status, 404);
+});
+
+test("H recovery refuses unstorable notes before reserving a key and preserves a corrected note", async () => {
+  const { body } = await signIn({ name: "Reader" });
+  const headers = { ...bearer(body.sessionToken), ...idem() };
+  const submit = (note: string) => post("/api/v1/recovery-requests", { email: "reader@example.test", note }, headers);
+  for (const note of ["hidden\u0000text", "\ud800", "\udc00end"]) {
+    const refused = await submit(note);
+    assert.equal(refused.status, 400);
+    const problem = await refused.json() as { code: string; issues: unknown[] };
+    assert.equal(problem.code, "VALIDATION_FAILED");
+    assert.deepEqual(problem.issues, [{ path: "note", code: "invalid_format" }]);
+    assert.ok(!JSON.stringify(problem).includes("hidden"));
+  }
+  const note = "क".repeat(499) + "📖";
+  const accepted = await submit(note);
+  assert.equal(accepted.status, 202);
+  const { id } = await accepted.json() as { id: string };
+  const user = new Pool({ connectionString: process.env.DATABASE_URL, max: 1 });
+  try {
+    const { resolveContext, withActor } = await import("../src/db");
+    const ctx = resolveContext({ actorId: body.accountId, sessionEpoch: body.generation });
+    const result = await withActor(user, ctx, (c) => c.query("select note from app.recovery_requests where id = $1", [id]));
+    assert.deepEqual(result.rows, [{ note }]);
+  } finally { await user.end(); }
 });
 
 test("issuer down: auth/start is 503 ISSUER_UNAVAILABLE and opens no attempt", async () => {

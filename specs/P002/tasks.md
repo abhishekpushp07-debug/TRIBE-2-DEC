@@ -58,3 +58,6 @@
 - [x] T056 [head] Specify R47 and R48 in `packages/contracts/test/bodies.test.mjs` and register `packages/contracts/test/test-names.json`.
 - [x] T057 [head] Derive three request bodies in `apps/api/src/openapi.ts` and regenerate `packages/contracts/openapi.json`.
 - [x] T058 [head] Record the source comparison in `evidence/P002-A.F/` and check `specs/P002/defects/bodies.json` with `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
+- [x] T059 [head] Check R49 in `apps/api/test/auth.test.ts` and the note contract in `packages/contracts/test/bodies.test.mjs` and `packages/contracts/test/test-names.json`.
+- [x] T060 [head] Guard the optional note in `packages/validators/src/auth.ts` and regenerate `packages/contracts/openapi.json`.
+- [x] T061 [head] Extend `specs/P002/defects/bodies.json`, refresh the receipts bound to the edited tests and record `evidence/P002-A.H/`.

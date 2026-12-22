@@ -295,3 +295,12 @@ field paths or change the handling of an explicit application refusal.
   API boot, new dependencies or production call to the generator.
   Compare schema sources on the same requests. Leave the transforming
   draft fixture out of this decision pending D-184 retirement.
+
+### A.H · Recovery note safety (REQ-1106)
+
+- R49. A recovery note is optional, at most 500 Unicode code points, and
+  must survive a PostgreSQL UTF-8 text round trip without substitution.
+  Refuse U+0000 and isolated high or low surrogates with a 400 validation
+  problem containing only the field path and issue code in its issue.
+  A corrected submission using the same key can still open the request.
+  Preserve spaces, newlines, Hindi, supplementary characters and U+FFFD.

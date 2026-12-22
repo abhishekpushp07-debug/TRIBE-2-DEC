@@ -266,3 +266,11 @@ impact and whether the parser, errors or transformed values would change.
 Keep the existing server paths. Ensure a stale committed callback schema is
 detected even when the generated response clients are identical. This does
 not implement the replacement P007 phone flow or move the old workspace.
+
+### A.H · Recovery note boundaries
+
+Test the real recovery route on a disposable database with the local issuer
+and a synthetic account. Send the invalid notes first, reuse the key for the
+corrected 500-code-point note and read the resulting text as the same actor.
+Use the strict validator as the source of the generated note rule. Limit this
+change to the persisted note and its wire schema. No normalization or trimming.

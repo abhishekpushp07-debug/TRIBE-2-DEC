@@ -55,6 +55,27 @@
    "find": "stable(committed) !== stable(code)",
    "replace": "false",
    "covers": "R48 report stale schema with unchanged clients"
+  },
+  {
+   "id": "allow-null-byte",
+   "file": "packages/validators/src/auth.ts",
+   "find": "/^[^\\u0000\\uD800-\\uDFFF]*$/u",
+   "replace": "/^[^\\uD800-\\uDFFF]*$/u",
+   "covers": "R49 reject NUL"
+  },
+  {
+   "id": "allow-invalid-pair",
+   "file": "packages/validators/src/auth.ts",
+   "find": "/^[^\\u0000\\uD800-\\uDFFF]*$/u",
+   "replace": "/^[^\\u0000]*$/u",
+   "covers": "R49 reject either isolated surrogate"
+  },
+  {
+   "id": "split-pair",
+   "file": "packages/validators/src/auth.ts",
+   "find": "/^[^\\u0000\\uD800-\\uDFFF]*$/u",
+   "replace": "/^[^\\u0000\\uD800-\\uDFFF]*$/",
+   "covers": "R49 preserve supplementary characters"
   }
  ]
 }
