@@ -38,6 +38,7 @@
     <string name="problem_episode_number_frozen">रिलीज़ हो चुके एपिसोड का नंबर नहीं बदलता। किसी ड्राफ़्ट का नंबर बदलें।</string>
     <string name="problem_free_episodes_first">एपिसोड 1 से 5 पहले आते हैं। पहले उन्हें जोड़ें और रिलीज़ करें।</string>
     <string name="problem_video_not_ready">वीडियो अभी तैयार हो रहा है। तैयार होने तक रुकें, फिर कोशिश करें।</string>
+    <string name="problem_release_held">कोई नाम, टेक्स्ट या कवर अभी जाँच में पास नहीं हुआ है। जिस पर निशान है उसे बदलें, या जवाब का इंतज़ार करें।</string>
     <string name="problem_move_refused">यह अभी नहीं हो सकता। इसकी स्थिति देखने के लिए इसे फिर से खोलें।</string>
     <string name="problem_removed_by_platform">ट्राइब ने इसे हटाया है। वजह और अगला कदम जानने के लिए अपने अलर्ट देखें।</string>
     <string name="problem_gone">यह अब यहाँ नहीं है। वापस जाकर कुछ और चुनें।</string>
