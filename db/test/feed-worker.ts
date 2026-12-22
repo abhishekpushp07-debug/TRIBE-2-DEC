@@ -15,7 +15,7 @@ export interface Shelf {
   close: () => void;
   /** What a removal by hand needs, and what the worker's handlers need: the files themselves lie in the folder. */
   outside: Pick<Store, "get" | "list" | "putJson">;
-  packages: typeof files;
+  packages: Omit<typeof files, "putJson"> & Pick<Store, "putJson">;
 }
 /** The double of the video edge reads its list from the folder of the files, so the store and the folder both get each one. */
 export async function openShelf(): Promise<Shelf> {

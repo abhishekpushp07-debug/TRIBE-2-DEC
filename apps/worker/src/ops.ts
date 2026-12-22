@@ -10,6 +10,17 @@ import { emptyWords, takeOut } from "./feed/search-staff";
 import { takeBackAll } from "./grants";
 import { firstAdmins } from "./safety/first-admins";
 import { loadKnown } from "./safety/match";
+/** One line for each command, so that two works that add one stand beside each other. */
+const COMMANDS = [
+  "metrics",
+  "replay <job id> --by <operator> --reason <why>",
+  "first-admins <account> <name> <account> <name>",
+  "load-known <list> --file <hashes, one a line>",
+  "check-log",
+  "take-out <word> --by <operator> --reason <why>",
+  "take-back <drama> --by <operator> --reason <why>",
+  "empty-words <language>",
+];
 const cfg = loadConfig("worker");
 const [cmd, id] = process.argv.slice(2); const arg = (k: string) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
 const pool = new Pool({ connectionString: cfg.DATABASE_URL, application_name: "tribe-ops", max: 1 });
@@ -23,6 +34,6 @@ const ob = new Outbox(pool, systemClock, "ops-cli", {}, { leaseMs: 0, batch: 0, 
   else if (cmd === "first-admins") console.log(JSON.stringify(await firstAdmins(pool, process.argv.slice(3))));
   else if (cmd === "load-known" && id && arg("--file")) console.log(JSON.stringify({ loaded: await loadKnown(pool, id, String(arg("--file"))) }));
   else if (cmd === "check-log") { const { rows } = await ob.tx("ops.check-log", (c) => c.query("select problem, line, seq from app.check_log() limit 1000")); console.log(JSON.stringify(rows)); process.exitCode = rows.length ? 1 : 0; }
-  else { console.error("usage: ops.js metrics | replay <job id> --by <operator> --reason <why> | first-admins <account> <name> <account> <name> | load-known <list> --file <hashes, one a line> | check-log\n       ops.js take-out <word> --by <operator> --reason <why> | take-back <drama> --by <operator> --reason <why> | empty-words <language>"); process.exitCode = 2; }
+  else { console.error(`usage: ops.js ${COMMANDS.join(" | ")}`); process.exitCode = 2; }
   await pool.end();
 })();

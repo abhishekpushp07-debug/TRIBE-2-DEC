@@ -1,10 +1,12 @@
 // Free and locked play addresses (VD-301 to VD-312).
 import type { Controllers, Operation } from "../shared";
 import { WallMember } from "../wall";
+import { PlayerChoiceController } from "./autoplay";
 import { NextController } from "./next";
 import { PassController } from "./pass";
+import { PLAYER } from "./player-contract";
 
-export const CONTROLLERS: Controllers = [PassController, NextController];
+export const CONTROLLERS: Controllers = [PassController, NextController, PlayerChoiceController];
 
 type Schema = Record<string, unknown>;
 export const problem = (description: string): Schema => ({
@@ -69,6 +71,7 @@ const CARD = {
 const RENEW = { type: "object", required: ["renew"], properties: { renew: text } };
 
 export const OPERATIONS: readonly Operation[] = [
+  ...PLAYER,
   {
     method: "post",
     path: "/api/v1/dramas/{id}/pass",
