@@ -24,29 +24,54 @@ const released = (/** @type {string | null} */ episode) =>
     episode,
   ]);
 
-test("VD-220.08 the same cut in new colours goes live by itself; another film in its place is held with both side by side", async () => {
+/** A released episode, and the file that took its place: a shorter cut of the same film in new colours. */
+const graded = (async () => {
   const first = await put(await drama(1));
   assert.equal(await next(), "ready");
   await released(first.episode);
   const colours = "colorchannelmixer=.6:.3:.1:0:.2:.9:.1:0:.1:.3:1,eq=gamma=1.3:contrast=1.1";
-  const graded = await put(await drama(1, `trim=start=2,setpts=PTS-STARTPTS,${colours}`), {
-    beside: first,
-  });
+  const cut = await drama(1, `trim=start=2,setpts=PTS-STARTPTS,${colours}`);
+  const second = await put(cut, { beside: first });
   assert.equal(await next(), "ready");
-  assert.equal(await live(admin, graded), true, "a shorter cut in new colours");
+  return { first, second };
+})();
+
+test("VD-220.09 the seek strip and the start pictures are made again from the new file", async () => {
+  const { first, second } = await graded;
+  const [old, now] = [await row(first), await row(second)];
+  for (const kind of ["strip", "poster"]) {
+    const of = (/** @type {typeof old} */ { files }) =>
+      Object.entries(files ?? {}).filter(
+        ([name]) => name.startsWith(kind) && name.endsWith(".jpg"),
+      );
+    assert.ok(of(now).length > 0, `the new package has its ${kind}`);
+    const before = new Set(of(old).map(([, [, digest]]) => digest));
+    assert.ok(
+      of(now).every(([, [, digest]]) => !before.has(digest)),
+      `no old ${kind} in it`,
+    );
+  }
+  const folder = `p/${second.drama}/${String(now.package)}`;
+  assert.ok((await stored(folder)).includes(`${folder}/strip.vtt`));
+  assert.ok(Number(now.manifest?.duration_ms) < Number(old.manifest?.duration_ms));
+});
+
+test("VD-220.08 the same cut in new colours goes live by itself; another film in its place is held with both side by side", async () => {
+  const { first, second } = await graded;
+  assert.equal(await live(admin, second), true, "a shorter cut in new colours");
 
   const other = await put(await drama(2), { beside: first });
   assert.equal(await next(), "review");
   const held = await row(other);
   assert.deepEqual([held.state, held.reason], ["review", "DIFFERENT_FILM"]);
-  assert.equal(await live(admin, graded), true, "viewers go on with the old one");
+  assert.equal(await live(admin, second), true, "viewers go on with the old one");
   const { beside } = await one(
     admin,
     "select frames ->> 'beside' as beside from app.safety_verdicts where asset_id = $1 and judge = 'film'",
     [other.asset],
   );
-  assert.equal(beside, graded.asset, "the person sees which file it would replace");
-  for (const s of [graded, other]) {
+  assert.equal(beside, second.asset, "the person sees which file it would replace");
+  for (const s of [second, other]) {
     const names = await stored(`p/${s.drama}/${String((await row(s)).package)}`);
     assert.ok(
       names.some((name) => name.endsWith("/360/index.m3u8")),

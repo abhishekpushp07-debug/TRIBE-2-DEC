@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  adminOf,
   asActor,
   asWorker,
   built,
@@ -122,4 +123,24 @@ test("VD-220.04 the switch itself moves no file, blocks no address and tells no 
     await rowsOf("select at from app.episodes_gone where episode_id = $1", [one.id]),
     [],
   );
+});
+
+test("VD-220.07 the end of a conversion waits for a hide that has begun, and holds nothing that the hide needs", async () => {
+  const x = await seed();
+  const take = await sent(rowsOf, x.episodes[0].id);
+  const hide = await adminOf();
+  await hide.query("begin");
+  await hide.query("select from app.dramas where id = $1 for update", [x.id]);
+  let done = false;
+  const end = settle(take).then((answer) => {
+    done = true;
+    return answer;
+  });
+  await wait(300);
+  assert.equal(done, false, "it waits at the drama");
+  const files = "select from app.media_assets where drama_id = $1 for update nowait";
+  assert.equal((await hide.query(files, [x.id])).rowCount, 7, "and every file is free");
+  await hide.query("commit");
+  await hide.end();
+  assert.equal(await end, "ready");
 });
