@@ -17,8 +17,10 @@ create table app.comments (
   replies    integer not null default 0,
   created_at timestamptz not null default now(),
   edited_at  timestamptz,
+  edits      smallint not null default 0,
   check (state <> 'deleted' or (body = '' and plain = '')),
-  check ((state = 'held') = (reason is not null)),                        -- CHILD is closed to the creator, BLOCKED is in none of his lists
+  -- A held comment has a reason; a hidden one gets it when a later edit would be held. CHILD is closed to the creator.
+  check (state = 'hidden' or (state = 'held') = (reason is not null)),
   check (not pinned or (parent_id is null and state = 'shown'))
 );
 create index comments_new_idx on app.comments (episode_id, created_at desc, id desc);
@@ -111,7 +113,8 @@ begin
   if v_place.access = 'locked' then raise exception 'locked' using errcode = 'TR034'; end if;
   new.drama_id := v_place.drama_id; new.owner_id := v_place.owner_id;
   if new.parent_id is not null and not exists (select from app.comments
-      where id = new.parent_id and episode_id = new.episode_id and parent_id is null and state = 'shown') then
+      where id = new.parent_id and episode_id = new.episode_id and parent_id is null
+        and (state = 'shown' or (state in ('held', 'hidden') and account_id = new.account_id))) then  -- his own: he is not told that it waits
     raise exception 'no such comment' using errcode = '42501';
   end if;
   select state into v_channel from app.channels where owner_id = new.account_id;
@@ -129,7 +132,7 @@ create trigger comment_new before insert on app.comments for each row execute fu
 
 -- The writer changes or wipes the text; the creator changes what shows. Nobody else changes anything.
 create function app.comment_change() returns trigger language plpgsql set search_path = '' as $$
-declare v_me uuid;
+declare v_me uuid; v_channel text;
 begin
   if session_user <> 'app_user' or pg_trigger_depth() > 1 then return new; end if;  -- deeper: a block at work (block_changed)
   v_me := app.me();
@@ -138,19 +141,32 @@ begin
     if old.account_id is distinct from v_me then raise exception 'not the writer' using errcode = '42501'; end if;
     if new.state = 'deleted' then
       new.body := ''; new.plain := ''; new.reason := null; new.pinned := false; new.hearted := false;
-    elsif old.created_at < now() - interval '15 minutes' then
+    elsif old.created_at < now() - interval '15 minutes' or old.edits >= 20 then
       raise exception 'no longer editable' using errcode = 'TR031';
     else
-      -- A hidden comment stays hidden and does not say so.
-      new.reason := case when old.state <> 'hidden' then app.comment_reason(new) end;
+      select state into v_channel from app.channels where owner_id = v_me;
+      if v_channel is distinct from 'active' then raise exception 'suspended' using errcode = 'TR032'; end if;
+      if exists (select from app.comment_rules where drama_id = old.drama_id and closed) then
+        raise exception 'comments are closed' using errcode = 'TR031';
+      end if;
+      -- A hidden comment stays hidden, does not say so and keeps what is wrong with its new text. BLOCKED is no reason there:
+      -- lifting a block frees held rows only.
+      new.reason := app.comment_reason(new);
+      if old.state = 'hidden' then new.reason := nullif(new.reason, 'BLOCKED'); end if;
       new.state := case when old.state = 'hidden' then 'hidden' when new.reason is null then 'shown' else 'held' end;
-      new.pinned := new.pinned and new.reason is null;
+      new.edits := old.edits + 1;
+      new.pinned := old.pinned and new.reason is null; new.hearted := old.hearted;  -- the creator's, not the writer's
       new.edited_at := now();
     end if;
     return new;
   end if;
   if old.owner_id is distinct from v_me then raise exception 'not the creator' using errcode = '42501'; end if;
-  if new.state <> 'held' then new.reason := null; end if;
+  if old.state = 'hidden' and old.reason is not null then
+    new.reason := old.reason;                                             -- showing it means: it waits, and the creator reads why
+    if new.state = 'shown' then new.state := 'held'; end if;
+  elsif new.state <> 'held' then
+    new.reason := null;
+  end if;
   if new.state <> 'shown' then new.pinned := false; end if;
   return new;
 end $$;
@@ -160,6 +176,8 @@ create trigger comment_change before update on app.comments for each row execute
 create function app.block_changed() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   if tg_op = 'INSERT' then
+    -- An edit may be turning a held row into a shown one at this moment: wait for it, then the update below sees what it left.
+    perform from app.comments where owner_id = new.owner_id and account_id = new.account_id and state = 'held' order by id for update;
     update app.comments set state = 'held', reason = 'BLOCKED', pinned = false
       where owner_id = new.owner_id and account_id = new.account_id and state = 'shown';
   else
@@ -200,7 +218,7 @@ alter table app.blocks        enable row level security; alter table app.blocks 
 alter table app.words         enable row level security; alter table app.words         force row level security;
 alter table app.kept_comments enable row level security; alter table app.kept_comments force row level security;
 create policy comments_public on app.comments for select to app_user
-  using (state in ('shown', 'deleted') and exists (select from app.episodes e where e.id = episode_id));
+  using (state in ('shown', 'deleted') and (select true from app.episodes e where e.id = episode_id) is true);  -- one lookup a row: "exists" may read every episode first
 create policy comments_own    on app.comments for select to app_user using (account_id = (select app.me())
   or (owner_id = (select app.me()) and reason is distinct from 'CHILD'));
 create policy comments_add    on app.comments for insert to app_user with check (account_id = (select app.me()));
@@ -238,5 +256,6 @@ create policy marks_add on app.marks for insert to app_user with check (account_
   exists (select from app.dramas d where d.id = target_id and d.state = 'published' and not d.held)
   or (kind = 'like' and exists (select from app.episodes e join app.dramas d on d.id = e.drama_id
     where e.id = target_id and e.state = 'published' and not e.held and d.state = 'published' and not d.held))
-  or (kind = 'like' and exists (select from app.comments c where c.id = target_id and c.state = 'shown'))
+  or (kind = 'like' and exists (select from app.comments c where c.id = target_id
+    and (c.state = 'shown' or (c.state <> 'deleted' and c.account_id = (select app.me())))))
   or (kind = 'follow' and exists (select from app.channels c where c.id = target_id and c.state = 'active'))));

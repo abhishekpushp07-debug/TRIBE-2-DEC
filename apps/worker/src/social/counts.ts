@@ -7,7 +7,7 @@ export type Work = <T>(fn: (c: PoolClient) => Promise<T>) => Promise<T>;
 
 const BATCH = 20_000;
 // A comment keeps a copy of its likes and replies, because the order "top" needs them in an index.
-// Rows another folder holds are skipped, and targets are updated in key order, so two folders never deadlock.
+// Targets are updated in key order, as the nightly recount locks them.
 const FOLD = `with taken as (
     delete from app.count_deltas
       where ctid = any (array(select ctid from app.count_deltas limit $1 for update skip locked))
@@ -23,6 +23,8 @@ const FOLD = `with taken as (
         from folded where metric in ('likes', 'replies') group by 1) x
       where c.id = x.target_id)
   select count(*)::int as n from taken`;
+// One folder at a time: another one would skip the rows this one holds and state a time that is newer than the counts.
+const ALONE = "select pg_try_advisory_xact_lock(hashtextextended('fold', 34)) as mine";
 const PASSED = `insert into app.count_passes (name, passed_at) values ($1, now())
   on conflict (name) do update set passed_at = greatest(count_passes.passed_at, excluded.passed_at)`;
 
@@ -31,6 +33,8 @@ export async function foldCounts(work: Work): Promise<number> {
   let total = 0;
   for (;;) {
     const taken = await work(async (c) => {
+      const alone = await c.query<{ mine: boolean }>(ALONE);
+      if (alone.rows[0]?.mine !== true) return 0;
       const { rows } = await c.query<{ n: number }>(FOLD, [BATCH]);
       const n = rows[0]?.n ?? 0;
       // now() is this transaction's start: every change committed before it is in the counts.

@@ -6,9 +6,9 @@ import { at, items, World } from "./social-world.ts";
 
 /** @type {World} */
 let w;
-/** @type {typeof import("../../apps/worker/src/social/counts.ts")} */
+/** @type {typeof import("../../apps/worker/dist/src/social/counts.js")} */
 let counts;
-/** @type {typeof import("../../apps/worker/src/social/sweep.ts")} */
+/** @type {typeof import("../../apps/worker/dist/src/social/sweep.js")} */
 let sweep;
 /** @type {import("./social-world.ts").Person} */
 let creator;
@@ -67,6 +67,14 @@ test("a guest's share counts once, also when he signs in and shares again the sa
   assert.equal(await shown(drama.id), 1);
 });
 
+test("one person who shares a drama twenty times does not use up the places of his network", async () => {
+  const drama = await w.drama(creator);
+  const [eager, other] = [randomUUID(), randomUUID()];
+  for (let n = 0; n < 25; n += 1) await guestShare([eager], drama.id, "192.0.2.7");
+  await guestShare([other], drama.id, "192.0.2.7");
+  assert.equal(await shown(drama.id), 2);
+});
+
 test("a link leads to its drama and never says who shared it, and after two days we do not know either", async () => {
   const [me, drama] = [await w.person(), await w.drama(creator)];
   const [episode = ""] = drama.episodes;
@@ -110,14 +118,14 @@ test("a flood stops at a limit and moves no count by one percent", async () => {
     "insert into app.target_counts (target_id, metric, n) values ($1, 'shares', 10000)",
     [star.id],
   );
-  let refused = 0;
-  for (let n = 0; n < 1100; n += 1) {
-    const from = `2001:db8:0:1::${n.toString(16)}`;
-    await guestShare([randomUUID()], star.id, from).catch((/** @type {unknown} */ error) => {
-      assert.match(String(error), /too many shares/u);
-      refused += 1;
-    });
-  }
-  assert.equal(refused, 100, "1,000 links a day from one network");
-  assert.equal(await shown(star.id), 10_020);
+  const from = (/** @type {number} */ n) => `2001:db8:0:1::${n.toString(16)}`;
+  for (let n = 0; n < 1100; n += 1) await guestShare([randomUUID()], star.id, from(n));
+  assert.equal(await shown(star.id), 10_020, "20 a target and day from one network count");
+  const late = await w.drama(creator);
+  await guestShare([randomUUID()], late.id, from(1101));
+  assert.equal(await shown(late.id), 0, "after 1,000 no share of this network counts");
+  const kept = "select count(*) n from app.shares where target_id = any ($1)";
+  assert.equal(await w.count(kept, [[star.id, late.id]]), 1101, "but every link works");
+  await w.admin.query("update app.share_sources set n = 19999 where target_id = $1", [star.id]);
+  await assert.rejects(guestShare([randomUUID()], late.id, from(1102)), /too many shares/u);
 });

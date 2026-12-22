@@ -3,16 +3,22 @@
 create table app.inbox (
   id         uuid primary key default uuidv7(),
   account_id uuid not null references app.accounts (id) on delete cascade,
-  kind       text not null check (kind in ('reply', 'mention', 'heart', 'strike', 'decision')),
+  kind       text not null check (kind in ('reply', 'mention', 'heart', 'strike', 'decision', 'held', 'failed')),
   event_key  text not null check (length(event_key) between 3 and 100),   -- one entry per person and event
   comment_id uuid references app.comments (id) on delete cascade,
-  note       text not null default '' check (char_length(note) <= 500),   -- a strike's or decision's rule, from the safety lane
+  episode_id uuid references app.episodes (id) on delete cascade,         -- held, failed: the creator's planned episode
+  note       text not null default '' check (char_length(note) <= 500),   -- a strike's or decision's rule, or why a release is held or failed
+  ring_at    timestamptz,                                                 -- when it rings on the phones; null: it does not, or it did
+  due_at     timestamptz,                                                 -- the planned release; two hours around it the night does not count
   created_at timestamptz not null default now(),
   unique (account_id, event_key),
-  check ((kind in ('reply', 'mention', 'heart')) = (comment_id is not null))
+  check ((kind in ('reply', 'mention', 'heart')) = (comment_id is not null)),
+  check ((kind in ('held', 'failed')) = (episode_id is not null))
 );
 create index inbox_page_idx on app.inbox (account_id, created_at desc, id desc);
 create index inbox_comment_idx on app.inbox (comment_id);
+create index inbox_episode_idx on app.inbox (episode_id);
+create index inbox_ring_idx on app.inbox (ring_at) where ring_at is not null;
 create index inbox_age_idx on app.inbox using brin (created_at);          -- the nightly end after 90 days
 -- Everything up to this moment is read, entries and releases alike.
 create table app.inbox_seen (
@@ -20,7 +26,7 @@ create table app.inbox_seen (
   seen_at    timestamptz not null
 );
 
--- A comment that shows tells its parent's writer and up to five people it names; a creator's heart tells the writer. Its key
+-- A comment that shows tells its parent's writer and up to five people it names, over all its edits; a creator's heart tells the writer. Its key
 -- makes any repeat, edit or second showing the same entry. Nothing passes between two people when one blocked the other.
 create function app.note_comment() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
@@ -28,9 +34,11 @@ begin
     select distinct on (x.account_id) x.account_id, x.kind, 'comment:' || new.id, new.id
     from (select p.account_id, 'reply' as kind from app.comments p where p.id = new.parent_id
       union all
-      select ch.owner_id, 'mention' from (select lower(m[1]) as handle from regexp_matches(new.body, '(?:^|\W)@([a-zA-Z][a-zA-Z0-9_]{2,29})', 'g') with ordinality r(m, n)
-          group by 1 order by min(n) limit 5) said
-        join app.handles h on h.handle = said.handle join app.channels ch on ch.id = h.channel_id and ch.state = 'active') x
+      (select ch.owner_id, 'mention' from (select lower(m[1]) as handle, min(n) as place
+            from regexp_matches(new.body, '(?:^|\W)@([a-zA-Z][a-zA-Z0-9_]{2,29})', 'g') with ordinality r(m, n) group by 1) said
+          join app.handles h on h.handle = said.handle join app.channels ch on ch.id = h.channel_id and ch.state = 'active'
+        where not exists (select from app.inbox i where i.account_id = ch.owner_id and i.event_key = 'comment:' || new.id)
+        order by said.place limit greatest(0, 5 - (select count(*) from app.inbox i where i.comment_id = new.id and i.kind = 'mention')))) x
     where x.account_id <> new.account_id and not app.blocked_by(x.account_id, new.account_id) and not app.blocked_by(new.account_id, x.account_id)
     order by x.account_id, x.kind desc
     on conflict do nothing;
@@ -67,12 +75,17 @@ begin
     on conflict do nothing;
   return null;
 end $$;
+-- What was out before this table existed is no news, whatever is edited later. The owner reads the episodes for this one step only.
+alter table app.episodes no force row level security;
+insert into app.releases (episode_id, drama_id, released_at, push) select id, drama_id, published_at, 'done' from app.episodes where published_at is not null;
+alter table app.episodes force row level security;
 create trigger episode_released after insert or update on app.episodes for each row when (new.state = 'published' and not new.held) execute function app.note_release();
 create trigger drama_released after update on app.dramas for each row
   when (new.state = 'published' and not new.held and (old.state <> 'published' or old.held)) execute function app.note_release();
 
 -- A phone and the session signed in on it. Its push address is sealed; key_id names the key. pushed holds today's dramas in
--- the phone's own day, so three a day and one a drama need no other row; owed_* is a push not yet confirmed.
+-- the phone's own day, so three a day and one a drama need no other row. owed holds the
+-- episodes not yet confirmed, oldest first, one a drama; at owed_at the next of them goes out.
 create table app.devices (
   id           uuid primary key default uuidv7(),
   account_id   uuid not null references app.accounts (id) on delete cascade,
@@ -83,9 +96,10 @@ create table app.devices (
   zone         text not null check (length(zone) <= 64),
   pushed_on    date,
   pushed       uuid[] not null default '{}' check (cardinality(pushed) <= 3),
-  owed_episode uuid,                                                      -- no foreign key: a released episode is never deleted
+  owed         uuid[] not null default '{}' check (cardinality(owed) <= 3),  -- no foreign key: a released episode is never deleted
   owed_at      timestamptz,
-  seen_at      timestamptz not null default now()
+  seen_at      timestamptz not null default now(),
+  check ((owed_at is null) = (cardinality(owed) = 0))
 ) with (fillfactor = 80);
 create index devices_account_idx on app.devices (account_id);
 create index devices_session_idx on app.devices (session_id);
@@ -107,11 +121,15 @@ declare v_id uuid;
 begin
   if p_account is null or p_account is distinct from app.actor_id() then raise exception 'not the caller' using errcode = '42501'; end if;
   perform now() at time zone p_zone;                                      -- 22023 when there is no such zone
-  delete from app.devices where session_id = p_session and token_hash <> p_hash;
-  insert into app.devices as d (account_id, session_id, token_hash, token_sealed, key_id, zone) values (p_account, p_session, p_hash, p_sealed, p_key, p_zone)
+  perform from app.devices where account_id = p_account or token_hash = p_hash order by id for update;  -- in the order the push pages lock them
+  -- A new address of the same phone keeps the count of its day and what it still waits for.
+  with old as (delete from app.devices where session_id = p_session and account_id = p_account and token_hash <> p_hash returning pushed_on, pushed, owed, owed_at)
+  insert into app.devices as d (account_id, session_id, token_hash, token_sealed, key_id, zone, pushed_on, pushed, owed, owed_at)
+    select p_account, p_session, p_hash, p_sealed, p_key, p_zone, o.pushed_on, coalesce(o.pushed, '{}'), coalesce(o.owed, '{}'), o.owed_at
+      from (select) one left join (select * from old order by pushed_on desc nulls last limit 1) o on true
     on conflict (token_hash) do update set account_id = excluded.account_id, session_id = excluded.session_id, token_sealed = excluded.token_sealed,
       key_id = excluded.key_id, zone = excluded.zone, seen_at = now(),
-      owed_episode = case when d.account_id = excluded.account_id then d.owed_episode end, owed_at = case when d.account_id = excluded.account_id then d.owed_at end
+      owed = case when d.account_id = excluded.account_id then d.owed else '{}' end, owed_at = case when d.account_id = excluded.account_id then d.owed_at end
     returning id into v_id;
   delete from app.devices where account_id = p_account and id in (select id from app.devices where account_id = p_account order by seen_at desc, id desc offset 10);
   return v_id;
@@ -124,19 +142,27 @@ create function app.quiet_until(p_zone text, p_now timestamptz) returns timestam
   select case when extract(hour from x.here) >= 23 or extract(hour from x.here) < 8
     then (date_trunc('day', x.here + interval '1 hour') + interval '8 hours') at time zone p_zone + random() * interval '30 minutes' end
   from (select p_now at time zone p_zone as here) x $$;
+create function app.phone_live(d app.devices) returns boolean language sql stable set search_path = '' as $$
+  select exists (select from app.sessions s join app.session_epochs g on g.actor_id = s.account_id and g.epoch = s.generation
+    where s.id = d.session_id and s.revoked_at is null and s.expires_at > now()) $$;
 -- Read again for every push: a live session, a public episode less than a day old, a bell that is on (the drama's choice before
 -- its channel's), no block by the viewer, and room in the phone's day.
-create function app.push_fit(d app.devices, p_episode uuid, p_now timestamptz) returns boolean language sql stable set search_path = '' as $$
+-- May this episode ring on this phone at p_at? A drama that rang since the episode came out only repeats the push it still owes.
+create function app.push_fit(d app.devices, p_episode uuid, p_at timestamptz) returns boolean language sql stable set search_path = '' as $$
   select exists (select from app.episodes e join app.dramas m on m.id = e.drama_id join app.releases r on r.episode_id = e.id
-      where e.id = p_episode and e.state = 'published' and not e.held and m.state = 'published' and not m.held and r.released_at > p_now - interval '1 day'
+      where e.id = p_episode and e.state = 'published' and not e.held and m.state = 'published' and not m.held and r.released_at > p_at - interval '1 day'
         and coalesce((select k.alerts from app.marks k where k.account_id = d.account_id and k.target_id = m.id and k.kind = 'follow'),
           (select k.alerts from app.marks k where k.account_id = d.account_id and k.target_id = m.channel_id and k.kind = 'follow'), 'none') <> 'none'
         and not exists (select from app.blocks b where b.owner_id = d.account_id and b.account_id = m.owner_id)
-        and (d.pushed_on is distinct from (p_now at time zone d.zone)::date or (cardinality(d.pushed) < 3 and not m.id = any (d.pushed))))
-    and exists (select from app.sessions s join app.session_epochs g on g.actor_id = s.account_id and g.epoch = s.generation
-      where s.id = d.session_id and s.revoked_at is null and s.expires_at > now()) $$;
-revoke all on function app.quiet_until(text, timestamptz), app.push_fit(app.devices, uuid, timestamptz) from public;
-grant execute on function app.quiet_until(text, timestamptz), app.push_fit(app.devices, uuid, timestamptz) to app_worker;
+        and case when m.id = any (d.pushed) and d.pushed_on >= (r.released_at at time zone d.zone)::date then p_episode = any (d.owed)
+          else d.pushed_on is distinct from (p_at at time zone d.zone)::date or cardinality(d.pushed) < 3 end)
+    and app.phone_live(d) $$;
+-- What a phone owes with one more episode: the newest three, and only the newest of each drama.
+create function app.owe(p_owed uuid[], p_episode uuid) returns uuid[] language sql stable set search_path = '' as $$
+  select array(select x.id from (select o.id, o.n from unnest(p_owed) with ordinality o(id, n) join app.episodes e on e.id = o.id
+      where e.drama_id <> (select drama_id from app.episodes where id = p_episode) order by o.n desc limit 2) x order by x.n) || p_episode $$;
+revoke all on function app.quiet_until(text, timestamptz), app.phone_live(app.devices), app.push_fit(app.devices, uuid, timestamptz), app.owe(uuid[], uuid) from public;
+grant execute on function app.quiet_until(text, timestamptz), app.phone_live(app.devices), app.push_fit(app.devices, uuid, timestamptz), app.owe(uuid[], uuid) to app_worker;
 
 alter table app.inbox        enable row level security; alter table app.inbox        force row level security;
 alter table app.inbox_seen   enable row level security; alter table app.inbox_seen   force row level security;
@@ -145,12 +171,13 @@ alter table app.devices      enable row level security; alter table app.devices 
 alter table app.push_control enable row level security; alter table app.push_control force row level security;
 create policy inbox_own     on app.inbox      for select to app_user using (account_id = (select app.me()));
 create policy seen_own      on app.inbox_seen for all to app_user using (account_id = (select app.me())) with check (account_id = (select app.me()));
-create policy releases_read on app.releases   for select to app_user using (exists (select from app.episodes e where e.id = episode_id));
+create policy releases_read on app.releases   for select to app_user using ((select true from app.episodes e where e.id = episode_id) is true);  -- as comments_public
 create policy devices_read  on app.devices    for select to app_user using (account_id = (select app.me()));
 create policy devices_drop  on app.devices    for delete to app_user using (account_id = (select app.me()));
 -- What the triggers and keep_device do, for whichever login set them off.
 create policy releases_note on app.releases for insert to app_user, owner_migrator with check (pg_trigger_depth() > 0);
 create policy inbox_note    on app.inbox    for insert to owner_migrator with check (session_user in ('app_user', 'app_worker'));
+create policy inbox_told    on app.inbox    for select to owner_migrator using (session_user in ('app_user', 'app_worker'));
 create policy handles_note  on app.handles  for select to owner_migrator using (session_user in ('app_user', 'app_worker'));
 create policy channels_note on app.channels for select to owner_migrator using (session_user in ('app_user', 'app_worker'));
 create policy episodes_note on app.episodes for select to owner_migrator using (session_user in ('app_user', 'app_worker'));
@@ -169,7 +196,7 @@ grant select on app.inbox to app_user;
 grant select, insert, update on app.inbox_seen to app_user;
 grant select (episode_id, drama_id, released_at), insert (episode_id, drama_id) on app.releases to app_user;
 grant select (id, account_id, zone, seen_at), delete on app.devices to app_user;
-grant select, insert, delete on app.inbox to app_worker;
+grant select, insert, delete, update (ring_at) on app.inbox to app_worker;
 grant select, insert, update on app.releases to app_worker;
 grant select, update, delete on app.devices to app_worker;
 grant select, update on app.push_control to app_worker;

@@ -91,7 +91,7 @@ export class ListController {
   async read(@Query("after") after: unknown, @Res() res: Response): Promise<void> {
     const session = caller(res);
     if (!session) return;
-    const read = { key: session.accountId, after: cursor(after), present: false };
+    const read = { key: session.accountId, after: cursor(after, "place"), present: false };
     reply(res, await withActor(db(), session.ctx, (c) => shelfPage(c, SAVES, read)));
   }
 

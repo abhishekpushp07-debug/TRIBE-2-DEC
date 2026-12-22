@@ -12,6 +12,6 @@ drop trigger drama_released on app.dramas;
 drop trigger episode_released on app.episodes;
 drop trigger comment_noted_again on app.comments;
 drop trigger comment_noted on app.comments;
-drop function app.push_fit(app.devices, uuid, timestamptz);
+drop function app.push_fit(app.devices, uuid, timestamptz), app.owe(uuid[], uuid), app.phone_live(app.devices);
 drop table app.inbox, app.inbox_seen, app.releases, app.devices, app.push_control;
 drop function app.note_comment(), app.note_release(), app.keep_device(uuid, uuid, bytea, text, text, text), app.quiet_until(text, timestamptz);

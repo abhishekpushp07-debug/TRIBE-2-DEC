@@ -3554,7 +3554,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING",
+            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING or FREE_EPISODES_FIRST",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3817,7 +3817,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING",
+            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING or FREE_EPISODES_FIRST",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4287,7 +4287,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING",
+            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING or FREE_EPISODES_FIRST",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6384,7 +6384,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED",
+            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or FREE_EPISODES_FIRST",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6629,7 +6629,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or VIDEO_NOT_READY",
+            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or VIDEO_NOT_READY or FREE_EPISODES_FIRST",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6832,6 +6832,16 @@
           },
           "404": {
             "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "GONE",
             "content": {
               "application/problem+json": {
                 "schema": {

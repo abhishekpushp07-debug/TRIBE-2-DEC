@@ -1,0 +1,19 @@
+{
+ "pocket": "VD-social-8",
+ "recorded_at": "2026-12-22T13:22:18.991Z",
+ "head": "2b6cfdf9d9bf126f514502484a6d28e53d3c1539",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/social-posts.test.mjs"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec db/test/social-posts.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0034_shares_posts.sql",
+   "at_base": null,
+   "at_record": "56232411198f19ce385a25627e15086d09c3d56a"
+  }
+ ],
+ "log": "VD-social-8.log"
+}

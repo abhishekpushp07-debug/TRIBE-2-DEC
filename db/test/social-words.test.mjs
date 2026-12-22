@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { before, test } from "node:test";
 
-/** @type {typeof import("../../packages/policy/src/words/api.ts")} */
+/** @type {typeof import("../../packages/policy/dist/words/api.js")} */
 let filter;
 before(async () => {
   filter = await import("../../packages/policy/dist/words/api.js").catch(() =>
@@ -92,6 +92,19 @@ const LINKS = [
   "example。com",
   "watch at films.co.in now",
   "http : // example . com",
+  "join satta.win/join now",
+  "1xbet.ru best odds",
+  "earnfast.vip daily money",
+  "lucky.bet",
+  "example.click",
+  "example.dev",
+  "example.ai",
+  "example.to/abc",
+  "example.money/abc",
+  "example .in",
+  "example.соm",
+  "еxample.cоm",
+  "example dot xyz",
 ];
 test("every outside link is seen, however it is written", () => {
   assert.deepEqual(
@@ -100,7 +113,7 @@ test("every outside link is seen, however it is written", () => {
   );
 });
 
-test("phone numbers are seen in both kinds of digits", () => {
+test("phone numbers are seen in any digits, with any signs between them", () => {
   const numbers = [
     "9876543210",
     "+91 98765 43210",
@@ -108,6 +121,18 @@ test("phone numbers are seen in both kinds of digits", () => {
     "98 76 54 32 10",
     "९८७६५४३२१०",
     "(987) 654.3210",
+    "call 98765/43210",
+    "98765_43210",
+    "98765,43210",
+    "98765|43210",
+    "98765 ~ 43210",
+    "9*8*7*6*5*4*3*2*1*0",
+    "৯৮৭৬৫৪৩২১০",
+    "૯૮૭૬૫૪૩૨૧૦",
+    "௯௮௭௬௫௪௩௨௧௦",
+    "0 98765 43210",
+    "919876543210",
+    "+44 20 7946 0958",
   ];
   assert.deepEqual(
     numbers.filter((text) => filter.signOf(text) !== "NUMBER"),
@@ -125,7 +150,9 @@ Music kisne diya?|Song ka naam batao|Title track please|love from Nepal|Love fro
 Hero ka naam kya hai|Isko 50 lakh milna chahiye|1 crore views soon|Ye to real story lagti hai|police wala seen mast|doctor sahab great|Dil jeet liya
 kaatil adaayein|jaan hai to jahan hai|maar diya jaaye|kill bill vibes|acid test for the hero|free mein dekh raha hoon|recharge khatam ho gaya|loan wala scene
 online dekha|telegram ka zamana gaya|join us in praying|earn respect|money heist jaisa|ye kahani meri hai|sabse accha episode 7|part 8 upload karo
-Good.Very good|kya baat.kya baat|ok.thanks|3.5 stars|Rs.500 wala scene|a.m. or p.m.?|Mr.Sharma op|U.P. se|M.P. wale|wait... what?|no.1 drama|vol.2 please`.split(
+Good.Very good|kya baat.kya baat|ok.thanks|3.5 stars|Rs.500 wala scene|a.m. or p.m.?|Mr.Sharma op|U.P. se|M.P. wale|wait... what?|no.1 drama|vol.2 please
+red dot in the frame|Connect the dot in the story|Ep 10 11 12 13 14 are the best|2023 2024 2025 best years|10/10 10/10 10/10|1:23, 2:45, 3:10, 4:20
+budget 10,00,00,000 tha|10:30 se 11:45 tak 2024 mein|1/10/2024 se 5/11/2025|3.5/5 from me|from this scene to/from that|good to go`.split(
     /[|\n]/u,
   );
 test("ordinary lines and place names pass", () => {
@@ -147,5 +174,5 @@ test("ordinary lines and place names pass", () => {
     );
   });
   console.log(JSON.stringify({ evidence: "VD-516.03", lines: CLEAN.length, held: wrong }));
-  assert.ok(wrong.length / CLEAN.length <= 0.02, wrong.join(" | "));
+  assert.deepEqual(wrong, []);
 });

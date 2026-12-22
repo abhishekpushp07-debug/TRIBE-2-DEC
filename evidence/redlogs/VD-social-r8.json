@@ -1,0 +1,19 @@
+{
+ "pocket": "VD-social-r8",
+ "recorded_at": "2026-12-22T15:43:41.527Z",
+ "head": "783baf6856ce2a37439f3ee690579eb5e999994c",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/social-workers.test.mjs"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec db/test/social-workers.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/social/push.ts",
+   "at_base": null,
+   "at_record": "2316e43612e772c64e121326f85d2fafcf7a8ec4"
+  }
+ ],
+ "log": "VD-social-r8.log"
+}

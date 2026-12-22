@@ -135,12 +135,18 @@ export const COMMENT_OPERATIONS: readonly Operation[] = [
       word: "a word in it",
       after,
     },
-    ok: page(waiting),
+    ok: shape({ items: list(waiting), next: maybe("string"), read_at: text }),
   }),
   signed("PUT /api/v1/creator/comments", {
     id: "settleComments",
-    summary: "Let up to 50 comments on my dramas through, or hide them",
-    body: shape({ ids: list(text), show: flag }),
+    summary:
+      "Let up to 50 comments on my dramas through, or hide them; a text edited after read_at is not let through",
+    body: {
+      type: "object",
+      required: ["ids", "show"],
+      additionalProperties: false,
+      properties: { ids: list(text), show: flag, read_at: text },
+    },
     ok: shape({ changed: whole }),
     refuses: "VALIDATION_FAILED",
   }),
@@ -152,8 +158,11 @@ export const COMMENT_OPERATIONS: readonly Operation[] = [
   }),
   signed("DELETE /api/v1/creator/comments/{id}/{tool}", {
     id: "undoCommentTool",
-    summary: "Undo hide, pin or heart; undoing hide also lets a held comment through",
+    summary:
+      "Undo hide, pin or heart; undoing hide also lets a held comment through, unless it was edited after read_at",
+    query: { read_at: "read_at of the list the comment was read in" },
     ok: on,
+    refuses: "MOVE_REFUSED or VALIDATION_FAILED",
   }),
   signed("PUT /api/v1/creator/dramas/{id}/comments", {
     id: "openComments",

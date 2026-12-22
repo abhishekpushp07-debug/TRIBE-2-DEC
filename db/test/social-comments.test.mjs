@@ -5,7 +5,7 @@ import { after, before, test } from "node:test";
 import { at, items, word, World } from "./social-world.ts";
 
 /** @typedef {import("./social-world.ts").Person} Person */
-/** @type {typeof import("../../apps/worker/src/social/counts.ts")} */
+/** @type {typeof import("../../apps/worker/dist/src/social/counts.js")} */
 let counts;
 /** @type {Person} */
 let creator;

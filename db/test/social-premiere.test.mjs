@@ -126,3 +126,22 @@ test("comments open half an hour before the start, pass the filter, and stay aft
   assert.match(await w.newest(episode), /Cannot wait/u);
   assert.equal((await w.comment(me, episode, "What a start")).status, 200);
 });
+
+test("shares, posts, polls and premieres are closed to an ended session and to nobody at all", async () => {
+  const [me, id] = [await w.named(), randomUUID()];
+  await w.admin.query("update app.sessions set revoked_at = now() where id = $1", [me.session]);
+  const routes = [
+    "POST /api/v1/viewer/share",
+    "GET /api/v1/creator/posts",
+    `PUT /api/v1/creator/posts/${id}`,
+    `DELETE /api/v1/creator/posts/${id}`,
+    `GET /api/v1/me/polls?ids=${id}`,
+    `PUT /api/v1/me/polls/${id}`,
+    `PUT /api/v1/creator/episodes/${id}/premiere`,
+    `DELETE /api/v1/creator/episodes/${id}/premiere`,
+  ];
+  for (const route of routes) {
+    assert.equal(at((await w.call(route, me)).body, "code"), "SESSION_EXPIRED", route);
+    assert.equal(at((await w.call(route)).body, "code"), "NOT_AUTHENTICATED", route);
+  }
+});

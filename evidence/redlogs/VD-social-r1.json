@@ -1,0 +1,24 @@
+{
+ "pocket": "VD-social-r1",
+ "recorded_at": "2026-12-22T14:56:42.471Z",
+ "head": "b1bbdceb813692d78675980024dc737dac8b3937",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? db/test/social-blocked.test.mjs"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec db/test/social-blocked.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0032_comments.sql",
+   "at_base": null,
+   "at_record": "f5f090d998e833828d1c30513b43ea960608d86a"
+  },
+  {
+   "path": "apps/api/src/drama/social/creator.ts",
+   "at_base": null,
+   "at_record": "ef17c29de465ccae56c12aef94856ebf7a15ea61"
+  }
+ ],
+ "log": "VD-social-r1.log"
+}

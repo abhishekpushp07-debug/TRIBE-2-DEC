@@ -1,0 +1,41 @@
+{
+ "pocket": "VD-social-r2",
+ "recorded_at": "2026-12-22T15:01:39.952Z",
+ "head": "d014017bbdb7bdf5e05a2f857ee40c278510085d",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/social-blocked.test.mjs",
+  " M db/test/social-world.ts",
+  "?? db/test/social-edits.test.mjs"
+ ],
+ "command": "node --test --test-concurrency=1 --test-timeout=60000 --test-reporter=spec db/test/social-edits.test.mjs db/test/social-blocked.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0032_comments.sql",
+   "at_base": null,
+   "at_record": "4c2f5e60299b2a2c977b0148f8b8851ef1022b04"
+  },
+  {
+   "path": "db/migrations/0032_comments.down.sql",
+   "at_base": null,
+   "at_record": "e81eda4f8aa44cdcc2cc392b501276ad79652ed5"
+  },
+  {
+   "path": "db/migrations/0033_alerts.sql",
+   "at_base": null,
+   "at_record": "a88ea9edf7e71e52764b7f6ff66ad5a36e092295"
+  },
+  {
+   "path": "apps/api/src/drama/social/inbox.ts",
+   "at_base": null,
+   "at_record": "cb7c49f2dcc5616f9531ac30653ec5d1f045edde"
+  },
+  {
+   "path": "apps/api/src/drama/social/public-comments.ts",
+   "at_base": null,
+   "at_record": "51e43654ed8acfc38b3dcc9c5cc920ca525a8ee3"
+  }
+ ],
+ "log": "VD-social-r2.log"
+}

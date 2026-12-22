@@ -7,7 +7,7 @@ import { at, items, stage } from "./social-world.ts";
 /** @typedef {import("./social-world.ts").Named} Named */
 /** @type {import("./social-world.ts").World} */
 let w;
-/** @type {typeof import("../../apps/worker/src/social/counts.ts")} */
+/** @type {typeof import("../../apps/worker/dist/src/social/counts.js")} */
 let counts;
 /** @type {Named} */
 let creator;
@@ -157,4 +157,20 @@ test("one vote a person, changed until the close; no number for anyone else befo
     [id],
   );
   assert.equal(await counts.recount(w.work), 1);
+});
+
+test("the vote of someone the creator blocked looks normal to him and counts for nobody", async () => {
+  const { id } = await poll();
+  const [me, pest] = [await w.named(), await w.named()];
+  await w.as(creator, "insert into app.blocks (owner_id, account_id) values ($1, $2)", [
+    creator.id,
+    pest.id,
+  ]);
+  await vote(me, id, 1);
+  assert.deepEqual((await vote(pest, id, 2)).body, { choice: 2 });
+  assert.equal((await vote(pest, id, 3)).status, 200);
+  await counts.foldCounts(w.work);
+  assert.deepEqual(await mine(pest, id), { id, choice: 3, votes: [1, 0, 0] });
+  assert.partialDeepStrictEqual(await mine(creator, id), { votes: [1, 0, 0] });
+  assert.equal(await counts.recount(w.work), 0);
 });

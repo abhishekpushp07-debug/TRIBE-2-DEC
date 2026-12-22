@@ -10,6 +10,7 @@ create table app.shares (
 create unique index shares_once_uidx on app.shares (viewer_id, target_id, day) where counted;
 create index shares_viewer_idx on app.shares (viewer_id, day) where viewer_id is not null;
 create index shares_target_idx on app.shares (target_id) where counted;
+create index shares_named_idx on app.shares (day) where viewer_id is not null;  -- the nightly forgetting
 -- One day's shares per network, so many fresh guests behind one address do not lift a count. Never logged, erased every night.
 create unlogged table app.share_sources (
   source    bytea not null,                                               -- a hash of the day and the network
@@ -25,7 +26,7 @@ create function app.share(p_viewers uuid[], p_target uuid, p_link text, p_addres
 declare
   v_day date := (now() at time zone 'Asia/Kolkata')::date;
   v_source bytea := sha256(convert_to(v_day || coalesce(network(set_masklen(p_address, case family(p_address) when 6 then 64 else 32 end))::text, ''), 'UTF8'));
-  v_new boolean; v_from integer;
+  v_old uuid; v_seen boolean; v_all bigint; v_from integer;
 begin
   if not exists (select from app.dramas where id = p_target and state = 'published' and not held)
     and not exists (select from app.episodes e join app.dramas d on d.id = e.drama_id
@@ -33,15 +34,22 @@ begin
     raise exception 'nothing to share' using errcode = '42501';
   end if;
   perform pg_advisory_xact_lock(hashtextextended(p_viewers[1]::text, 33));   -- one person's shares, one at a time
-  if exists (select from app.shares where link = p_link) then return; end if;  -- a resend
+  select target_id into v_old from app.shares where link = p_link;
+  if v_old = p_target then return; end if;                                -- a resend
+  select coalesce(sum(n), 0) into v_all from app.share_sources where source = v_source;
   if 50 <= (select count(*) from app.shares where viewer_id = any (p_viewers) and day = v_day)
-    or 1000 <= (select sum(n) from app.share_sources where source = v_source) then
+    or v_all >= 20000 then                                                -- a network may be a whole city: long before this its shares only stop to count
     raise exception 'too many shares' using errcode = 'TR033';
   end if;
-  insert into app.share_sources as s (source, target_id, day, n) values (v_source, p_target, v_day, 1)
-    on conflict (source, target_id) do update set n = s.n + 1 returning n into v_from;
-  v_new := v_from <= 20 and not exists (select from app.shares where viewer_id = any (p_viewers) and target_id = p_target and day = v_day and counted);
-  insert into app.shares (link, target_id, viewer_id, day, counted) values (p_link, p_target, p_viewers[1], v_day, v_new) on conflict do nothing;
+  v_seen := exists (select from app.shares where viewer_id = any (p_viewers) and target_id = p_target and day = v_day and counted);
+  if not v_seen then                                                      -- a repeat takes no place of the network
+    insert into app.share_sources as s (source, target_id, day, n) values (v_source, p_target, v_day, 1)
+      on conflict (source, target_id) do update set n = s.n + 1 returning n into v_from;
+  end if;
+  insert into app.shares (link, target_id, viewer_id, day, counted)
+    values (p_link, p_target, p_viewers[1], v_day, not v_seen and v_from <= 20 and v_all < 1000) on conflict (link) do nothing;
+  -- Whoever knew the link first keeps it. Read after the insert: another person may have sent it in this instant.
+  if p_target <> (select target_id from app.shares where link = p_link) then raise exception 'the link is taken' using errcode = 'TR031'; end if;
 end $$;
 create function app.count_share() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
@@ -81,7 +89,8 @@ create table app.votes (
   target_id  uuid not null,
   account_id uuid not null references app.accounts (id) on delete cascade,
   choice     smallint not null check (choice between 1 and 4),
-  metric     text generated always as ('vote_' || choice) stored,
+  counted    boolean not null default true,                               -- false for someone the poll's creator blocked; he is not told
+  metric     text generated always as (case when counted then 'vote_' || choice else 'vote_unseen' end) stored,
   primary key (target_id, account_id)
 );
 create index votes_account_idx on app.votes (account_id);
@@ -129,6 +138,7 @@ begin
   if not found then raise exception 'no such poll' using errcode = '42501'; end if;
   if v_post.closes_at <= now() then raise exception 'the poll has ended' using errcode = 'TR031'; end if;
   if new.choice > cardinality(v_post.choices) then raise exception 'no such choice' using errcode = '22023'; end if;
+  new.counted := not app.blocked_by(v_post.owner_id, new.account_id);
   return new;
 end $$;
 create trigger vote_write before insert or update on app.votes for each row execute function app.vote_write();
@@ -209,7 +219,7 @@ create or replace function app.comment_place(p_episode uuid) returns table (acce
 revoke all on function app.premiere(uuid), app.comment_place(uuid) from public;
 grant execute on function app.premiere(uuid), app.comment_place(uuid) to app_user;
 alter policy comments_public on app.comments using (state in ('shown', 'deleted')
-  and (exists (select from app.episodes e where e.id = episode_id) or exists (select from app.premiere(episode_id))));
+  and ((select true from app.episodes e where e.id = episode_id) is true or exists (select from app.premiere(episode_id))));
 
 alter table app.premieres enable row level security; alter table app.premieres force row level security;
 create policy premieres_owner  on app.premieres for all to app_user using (owner_id = (select app.me())) with check (owner_id = (select app.me()));

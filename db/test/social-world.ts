@@ -135,7 +135,9 @@ export class World {
 
   async named(): Promise<Named> {
     const who = await this.person();
-    const handle = `v_${randomBytes(6).toString("hex")}`;
+    // Letters only: ten digits in a row would be a phone number to the filter.
+    const letters = Array.from(randomBytes(12), (byte) => String.fromCodePoint(97 + (byte % 26)));
+    const handle = `v_${letters.join("")}`;
     const made = await this.as(
       who,
       "insert into app.channels (owner_id, name) values ($1, $2) returning id",
@@ -191,6 +193,14 @@ export class World {
   /** Posts one comment under a fresh id. */
   comment(who: Person, episode: string, text: string): Promise<Answer> {
     return this.call(`POST /api/v1/episodes/${episode}/comments`, who, { id: randomUUID(), text });
+  }
+
+  /** The same, when only the comment's id matters. */
+  async said(who: Person, episode: string, text: string): Promise<string> {
+    return word((await this.comment(who, episode, text)).body, "id");
+  }
+  edit(who: Person, comment: string, text: string): Promise<Answer> {
+    return this.call(`PATCH /api/v1/me/comments/${comment}`, who, { text });
   }
 
   /** What everyone reads under an episode, newest first, as text. */

@@ -60,7 +60,7 @@ const REPLIES = view(
 const PARENT =
   "select from app.comments where id = $1 and parent_id is null and state in ('shown', 'deleted')";
 
-// What a bell entry opens: the comment, or the reply together with the comment it stands under.
+// What a bell entry opens: the comment, or the reply together with the comment it stands under, if that can be seen.
 const ONE = view("select x.* from app.comments x where x.id = $1", AGE, "1");
 const FACE_OF =
   "select episode_id, drama_id, parent_id from app.comments where id = $1 and state = 'shown'";
@@ -80,7 +80,8 @@ async function spot(id: string) {
   const { parent_id, ...where } = found;
   const own = await face(id);
   if (parent_id === null) return { ...where, comment: own, reply: null };
-  return { ...where, comment: await face(parent_id), reply: own };
+  const above = await face(parent_id);
+  return above && { ...where, comment: above, reply: own };
 }
 
 async function read(sql: string, id: string, after: Cursor) {
@@ -101,8 +102,9 @@ export class PublicCommentsController {
       if (!isId(id)) return null;
       const head = await db().query<{ open: boolean; count: number }>(HEAD, [id]);
       if (!head.rows[0]) return null;
-      const sql = query.order === "newest" ? NEWEST : TOP;
-      return { ...head.rows[0], ...(await read(sql, id, cursor(query.after))) };
+      const newest = query.order === "newest";
+      const after = cursor(query.after, newest ? "time" : "count");
+      return { ...head.rows[0], ...(await read(newest ? NEWEST : TOP, id, after)) };
     });
   }
 
@@ -119,7 +121,7 @@ export class PublicCommentsController {
   ): Promise<void> {
     return publicJson(res, RULE, async () => {
       const parent = isId(id) ? await db().query(PARENT, [id]) : null;
-      return parent?.rowCount === 1 ? read(REPLIES, id, cursor(after)) : null;
+      return parent?.rowCount === 1 ? read(REPLIES, id, cursor(after, "time")) : null;
     });
   }
 }

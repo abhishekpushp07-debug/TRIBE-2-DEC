@@ -6,7 +6,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { at, items, word, World } from "./social-world.ts";
 
 /** @typedef {import("./social-world.ts").Person} Person */
-/** @typedef {import("../../apps/worker/src/social/counts.ts")} Counts */
+/** @typedef {import("../../apps/worker/dist/src/social/counts.js")} Counts */
 /** @type {World} */
 let w;
 /** @type {Counts} */

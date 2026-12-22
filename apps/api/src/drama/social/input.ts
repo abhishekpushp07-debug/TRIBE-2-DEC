@@ -38,12 +38,15 @@ export function sentBody<T>(
   return null;
 }
 
-/** A page's end: the sort value and the id of its last row. */
+/** The widest sort values of a page: seconds of a time, a count, a place in a list. */
+export const WIDEST = { time: 1e11, count: 2 ** 31 - 1, place: 9.2e18 } as const;
+/** A page's end: the sort value and the id of its last row. What the column cannot hold is no page's end. */
 export type Cursor = [string, string] | [null, null];
 const CURSOR = /^(-?\d{1,20}(?:\.\d{1,16000})?)_([0-9a-f-]{36})$/u;
-export function cursor(value: unknown): Cursor {
+export function cursor(value: unknown, kind: keyof typeof WIDEST): Cursor {
   const [, place, id] = typeof value === "string" ? (CURSOR.exec(value) ?? []) : [];
-  return place !== undefined && isId(id) ? [place, id] : [null, null];
+  if (place === undefined || !isId(id)) return [null, null];
+  return Math.abs(Number(place)) <= WIDEST[kind] ? [place, id] : [null, null];
 }
 export interface Page<T> {
   items: Omit<T, "place">[];
