@@ -90,6 +90,39 @@ services:
       - key: STORE_SECRET
         scope: RUN_TIME
         type: SECRET
+      # The edge in front of the store: cloudfront or bunny, its address, and the key that signs a viewer's address. Without a
+      # supplier the app plays nothing.
+      - key: EDGE_SUPPLIER
+        scope: RUN_TIME
+      - key: EDGE_BASE_URL
+        scope: RUN_TIME
+      - key: EDGE_KEY_ID
+        scope: RUN_TIME
+      - key: EDGE_SIGNING_KEY
+        scope: RUN_TIME
+        type: SECRET
+      # Random text of 32 characters or more, replaced like ACCESS_TOKEN_KEYS. Without it no guest has a ticket.
+      - key: VIEWER_TICKET_KEYS
+        scope: RUN_TIME
+        type: SECRET
+      # "<id>:<64 hex digits>", a new one before the old: it seals the contact of a report and the name behind a claim. Without it
+      # both are refused.
+      - key: SAFETY_KEY
+        scope: RUN_TIME
+        type: SECRET
+      # The grievance officer the law asks for: the page needs the name and the mail address at least.
+      - key: GRIEVANCE_NAME
+        scope: RUN_TIME
+        type: SECRET
+      - key: GRIEVANCE_EMAIL
+        scope: RUN_TIME
+        type: SECRET
+      - key: GRIEVANCE_PHONE
+        scope: RUN_TIME
+        type: SECRET
+      - key: GRIEVANCE_ADDRESS
+        scope: RUN_TIME
+        type: SECRET
 
 # Owner supplies app_worker's private URL and the API's AUTH_PEPPER. Work for a video never stands before a code or a hide.
 workers:
@@ -132,6 +165,18 @@ workers:
         scope: RUN_TIME
         type: SECRET
       - key: STORE_SECRET
+        scope: RUN_TIME
+        type: SECRET
+      # The same edge as the API's: a takedown empties its cache there. The key is the one that may only purge.
+      - key: EDGE_SUPPLIER
+        scope: RUN_TIME
+      - key: EDGE_BASE_URL
+        scope: RUN_TIME
+      - key: EDGE_PURGE_TARGET
+        scope: RUN_TIME
+      - key: EDGE_PURGE_KEY_ID
+        scope: RUN_TIME
+      - key: EDGE_PURGE_SECRET
         scope: RUN_TIME
         type: SECRET
   - name: media-worker

@@ -24668,7 +24668,7 @@
             }
           },
           "409": {
-            "description": "MOVE_REFUSED or REQUEST_OPEN",
+            "description": "MOVE_REFUSED or REQUEST_OPEN or HELD_AFTER_RESET",
             "content": {
               "application/problem+json": {
                 "schema": {

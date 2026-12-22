@@ -1,0 +1,19 @@
+{
+ "pocket": "VD-j2-2",
+ "recorded_at": "2026-12-22T16:39:14.687Z",
+ "head": "b4158a2ad1cd69d4cc91937f1eda2f61774b18ae",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/safety-account.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec --test-timeout=120000 --test-name-pattern=leaving waits a day apps/api/test/safety-account.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/safety/account.ts",
+   "at_base": null,
+   "at_record": "989f8651aaef7c873635cea929b73cc39988f020"
+  }
+ ],
+ "log": "VD-j2-2.log"
+}

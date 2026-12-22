@@ -27,7 +27,7 @@ export async function safetyRound(
   { log, remove, shelf, size = "hour" }: Tools,
 ): Promise<void> {
   await hideUnseen(outbox, clock);
-  await outsideRound(outbox, { log, shelf, size });
+  await outsideRound(outbox, { log, shelf });
   if (size === "short") return;
   await alertCases(outbox, clock, log);
   await countReports(outbox);

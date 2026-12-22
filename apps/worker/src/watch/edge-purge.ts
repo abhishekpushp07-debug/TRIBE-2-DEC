@@ -30,7 +30,7 @@ export interface Edge {
 
 /** Folders side by side; with eight files of each that is 32 calls, and the store takes 40. */
 const FOLDERS_AT_ONCE = 4;
-const LIST_SECONDS = 5;
+export const LIST_SECONDS = 5;
 const PACKAGE = /^[0-9a-f]{32}$/u;
 const isPackage = (name: unknown): name is string => typeof name === "string" && PACKAGE.test(name);
 /** The block list, at the edge function's fixed address: { "<kind>:<name>": <Unix second when the line ends> }, see 0024. */
