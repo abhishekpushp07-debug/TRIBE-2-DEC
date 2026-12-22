@@ -1,0 +1,31 @@
+Matched 6 source inputs at a03da7e4996f91fa34017796855f8ac24fb4c6c3
+Original HomeRender harness matched. Android API 37 runtime SHA-512 verified.
+dev.tribe.app.shell.HomeRender.compactEnglish passed
+dev.tribe.app.shell.HomeRender.compactEnglishDouble passed
+dev.tribe.app.shell.HomeRender.compactHindi passed
+dev.tribe.app.shell.HomeRender.compactHindiDouble passed
+dev.tribe.app.shell.HomeRender.largeEnglish passed
+dev.tribe.app.shell.HomeRender.largeHindi passed
+6 passed without skips, failures or errors
+en-large.png 864x1872. Action 132x96. 10486 changed pixels. 329 solid label pixels at identical coordinates. Outside action 0.
+en-small-200.png 640x1280. Action 179x107. 15446 changed pixels. 1379 solid label pixels at identical coordinates. Outside action 0.
+en-small.png 640x1280. Action 132x96. 10487 changed pixels. 329 solid label pixels at identical coordinates. Outside action 0.
+hi-large.png 864x1872. Action 177x96. 14425 changed pixels. 668 solid label pixels at identical coordinates. Outside action 0.
+hi-small-200.png 640x1280. Action 255x98. 20506 changed pixels. 2495 solid label pixels at identical coordinates. Outside action 0.
+hi-small.png 640x1280. Action 177x96. 14426 changed pixels. 668 solid label pixels at identical coordinates. Outside action 0.
+Six captures, 85776 changed pixels within the button including its antialiased edge.
+Measured colors #F5F7FF text, #B7CAFA border, #1E243D backing.
+Text on backing 14.28:1 and border on backing 9.34:1.
+Previous top border on backing samples 1.97:1 to 2.00:1.
+Minimum measured border contrast against local sky 2 to 4 px outside 10.19:1.
+Modeled border contrast on a single star over the brightest sky 3.12:1.
+APK built at the language restoration change, 6bf55c3.
+package: name='dev.tribe.local' versionCode='1' versionName='0.1.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='dev.tribe.local.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'Tribe'
+application-label-hi:'Tribe'
+launchable-activity: name='dev.tribe.app.MainActivity'  label='' icon=''
+APK signature verified. Same signing certificate as the previous local Home.
+b22b1da69e198ea060ce393c7cf631e44a1c025656b971c88640b312e0f73d4c  Tribe-P006-debug.apk
+9892752 Tribe-P006-debug.apk

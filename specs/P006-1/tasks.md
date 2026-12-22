@@ -58,3 +58,4 @@
 - [x] T056 [head-band] Preserve only the language tag through Home recreation in `apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt`.
 - [x] T057 [overview] Record the isolated Android lifecycle checks in `evidence/P006-1/header/restore.log` and refresh the affected receipt in `evidence/P006-A.1G.mut-actions/`.
 - [x] T058 [overview] Exercise the lost choice, stale overwrite and extra saved state cases in `specs/P006-1/defects/restore.json` and save `evidence/P006-A.1F.mut-restore/`.
+- [x] T059 [overview] Refresh the six native views in `apps/android/app/src/test/screenshots/home/`. Record APK and pixel checks in `evidence/P006-1/header/home-actions.log`. Update `PREVIEW.md` and `reports/P006-1.md`.

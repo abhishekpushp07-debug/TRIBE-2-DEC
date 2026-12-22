@@ -1,6 +1,9 @@
 # Tribe Android preview
 
 Ab Home par Hindi aur English bina download ke badal sakte hain.
+Bhasha ke button ke peeche ab gehra rang hai. Agar setting save na ho,
+tab bhi phone ghumane par aapki chuni bhasha screen par bani rehti hai.
+Bilkul nayi shuruaat par wahi bhasha khulti hai jo save hui thi.
 Bade font par heading aur button ko alag jagah milti hai. Phone ki
 local files backup aur transfer se bahar rakhi gayi hain.
 
