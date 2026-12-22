@@ -1,0 +1,22 @@
+{
+ "pocket": "P001-A.X.plan.r1",
+ "recorded_at": "2026-12-22T02:32:51.132Z",
+ "head": "af21dd57eb5e683cb663c38d70b9e5b37375abde",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M specs/P001-A.X/plan.md",
+  " M specs/P001-A.X/spec.md",
+  " M specs/P001-A.X/tasks.md",
+  "?? scripts/test/builders/"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern X8 checks fresh scripts/test/builders/plan.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "plan/tools/builders-plan.py",
+   "at_base": null,
+   "at_record": "266226cc3b17af7e77be7c30b1695c975afc1201"
+  }
+ ],
+ "log": "P001-A.X.plan.r1.log"
+}

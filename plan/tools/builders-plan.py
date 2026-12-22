@@ -6,14 +6,33 @@ Writes plan/05-builders-all.csv and plan/05-builders-all.md. With --xlsx PATH it
 are formulas over the "Cost rules" sheet, so a changed band re-prices the whole build.
 
 Usage: python3 plan/tools/builders-plan.py [--xlsx PATH] [--check]
-Plan work only: it reads three plan files and writes plan files; it runs nothing else.
+--check compares CSV and Markdown without writing. Add --xlsx PATH to check the workbook too.
+Exit 1 names stale, missing or invalid outputs. Invalid arguments exit 2 before generation.
 It lives in plan/tools/, outside the gate's production paths, because it is not product or proof code.
 Its outputs are checked by the head: every progress.csv row once, and the workbook's formulas equal its own sums.
 """
-import csv, re, sys
+from __future__ import annotations
+
+import argparse
+import csv
+import io
+import re
+import sys
+from collections.abc import Iterable, Iterator, Mapping
+from contextlib import closing
+from itertools import zip_longest
 from pathlib import Path
+from typing import TYPE_CHECKING
+from zipfile import BadZipFile
+
+if TYPE_CHECKING:
+    from openpyxl import Workbook
+    from openpyxl.cell import Cell, ReadOnlyCell
+
 
 ROOT = Path(__file__).resolve().parent.parent.parent
+# Keep Plan 05's historical pricing snapshot stable across checks and regeneration.
+BUDGET, SPENT, PRACTICAL = 10000, 1003.38, 0.5
 OPUS = "Opus 5.5 (xhigh)"
 K1 = "Sonnet 5.5 code on Opus 5.5 tests (xhigh)"
 K2 = "Sonnet 5.5 (xhigh)"
@@ -314,11 +333,7 @@ def totals(out, pp):
         res.append(dict(phase=ph, wave=rs[0]["wave"], low=lo, high=hi, practical=lo + pp * (hi - lo), max=mx))
     return res
 
-def write_xlsx(out, path, budget, spent, pp):
-    from openpyxl import Workbook
-    from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
-    from openpyxl.utils import get_column_letter
-    from openpyxl.comments import Comment
+def workbook(out, budget, spent, pp):
     A = "Arial"
     f_title, f_head, f_norm = Font(name=A, size=14, bold=True), Font(name=A, bold=True, color="FFFFFF"), Font(name=A)
     f_in, f_link, f_bold = Font(name=A, color="0000FF"), Font(name=A, color="008000"), Font(name=A, bold=True)
@@ -521,9 +536,9 @@ def write_xlsx(out, path, budget, spent, pp):
         for row in ws.iter_rows():
             for c in row:
                 if c.font is None or c.font.name != A: c.font = Font(name=A, bold=c.font.bold if c.font else False)
-    wb.save(path)
+    return wb
 
-def write_md(out, tt, budget, spent, pp, share):
+def markdown(out, tt, budget, spent, pp, share):
     left = budget - spent
     lo, pr, mx = (sum(t[k] for t in tt) for k in ("low", "practical", "max"))
     opn = [r for r in out if r["status"] != "done"]
@@ -572,25 +587,107 @@ def write_md(out, tt, budget, spent, pp, share):
           "- Documented: prices per million tokens, Opus 5.5 $4 in and $20 out, Sonnet 5.5 $2 in and $10 out (claude-api skill, 12 Dec 2026).",
           "- Inferred: every band; they assume plan/04's one-unit-per-phase method, not yet measured.",
           "- Guessed: the practical point and the head's work per phase.", ""]
-    (ROOT / "plan/05-builders-all.md").write_text("\n".join(L))
+    return "\n".join(L)
 
-def main():
-    args = sys.argv[1:]
-    budget, spent, pp = 10000, 1003.38, 0.5
+def csv_bytes(out: Iterable[Mapping[str, object]]) -> bytes:
+    stream = io.StringIO(newline="")
+    writer = csv.DictWriter(stream, fieldnames=COLS)
+    writer.writeheader()
+    writer.writerows({key: row[key] for key in COLS} for row in out)
+    return stream.getvalue().encode("utf-8")
+
+
+def cells(
+    rows: Iterable[Iterable[Cell | ReadOnlyCell]],
+) -> Iterator[tuple[str, str, object]]:
+    # A blank string comes back from an XLSX round trip as an empty cell.
+    for row in rows:
+        for cell in row:
+            if cell.value in (None, ""):
+                continue
+            yield cell.coordinate, cell.data_type, cell.value
+
+
+def same_cells(expected: Workbook, actual: Workbook) -> bool:
+    if actual.sheetnames != expected.sheetnames:
+        return False
+    for left, right in zip(actual, expected, strict=True):
+        pairs = zip_longest(cells(left.iter_rows()), cells(right.iter_rows()))
+        if any(a != b for a, b in pairs):
+            return False
+    return True
+
+
+def matches_workbook(path: Path, expected: Workbook) -> bool:
+    try:
+        with path.open("rb") as stream, closing(load_workbook(stream, read_only=True)) as actual:
+            return same_cells(expected, actual)
+    except (BadZipFile, OSError, KeyError, ValueError, SyntaxError, IndexError, TypeError):
+        return False
+
+
+def matches_bytes(path: Path, expected: bytes) -> bool:
+    try:
+        return path.read_bytes() == expected
+    except OSError:
+        return False
+
+
+def output(
+    args: argparse.Namespace, files: list[tuple[str, Path, bytes]], book: Workbook | None
+) -> None:
+    if args.check:
+        stale = [name for name, path, data in files if not matches_bytes(path, data)]
+        if book is not None and not matches_workbook(args.xlsx, book):
+            stale.append("workbook")
+        if stale:
+            sys.exit("Plan 05 drift: " + ", ".join(stale))
+        return
+    for _, path, data in files:
+        path.write_bytes(data)
+    if book is not None:
+        book.save(args.xlsx)
+
+
+def options() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    parser.add_argument("--xlsx", type=Path, help="also generate or check this workbook")
+    parser.add_argument("--check", action="store_true", help="compare outputs without writing")
+    return parser.parse_args()
+
+
+def main(args: argparse.Namespace) -> None:
     out = build()
-    with open(ROOT / "plan/05-builders-all.csv", "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=COLS); w.writeheader()
-        for r in out: w.writerow({k: r[k] for k in COLS})
-    tt = totals(out, pp)
-    lo, pr, mx = (sum(t[k] for t in tt) for k in ("low", "practical", "max"))
-    left = budget - spent
+    tt = totals(out, PRACTICAL)
     opn = [r for r in out if r["status"] != "done"]
     bandr = [r for r in opn if r["tag"] in ("head", "head-band", "hands")]
     share = sum(r["builder"].startswith("Opus") for r in bandr) / len(bandr)
-    print(f"pockets {len(out)} open {len(opn)}; low ${lo:,.0f} practical ${pr:,.0f} max ${mx:,.0f}; left ${left:,.0f}; Opus share of build pockets {share:.1%}")
-    write_md(out, tt, budget, spent, pp, share)
-    if "--xlsx" in args:
-        write_xlsx(out, args[args.index("--xlsx") + 1], budget, spent, pp)
+    if not args.check:
+        print(
+            f"pockets {len(out)} open {len(opn)}; low ${sum(t['low'] for t in tt):,.0f} "
+            f"practical ${sum(t['practical'] for t in tt):,.0f} max ${sum(t['max'] for t in tt):,.0f}; "
+            f"left ${BUDGET - SPENT:,.0f}; Opus share of build pockets {share:.1%}"
+        )
+    files = [
+        ("CSV", ROOT / "plan/05-builders-all.csv", csv_bytes(out)),
+        (
+            "Markdown",
+            ROOT / "plan/05-builders-all.md",
+            markdown(out, tt, BUDGET, SPENT, PRACTICAL, share).encode("utf-8"),
+        ),
+    ]
+    book = workbook(out, BUDGET, SPENT, PRACTICAL) if args.xlsx is not None else None
+    output(args, files, book)
+
 
 if __name__ == "__main__":
-    main()
+    args = options()
+    if args.xlsx is not None:
+        try:
+            from openpyxl import Workbook, load_workbook
+            from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+            from openpyxl.utils import get_column_letter
+        except ImportError as error:
+            raise SystemExit("--xlsx requires openpyxl") from error
+
+    main(args)

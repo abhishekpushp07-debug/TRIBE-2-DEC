@@ -312,3 +312,17 @@ Those three are crucial code at L1, $4-10 each (item 2); P002-A.STORE is $25-55.
 what it needs and what first needs it (X5); item 2's titles carry "A02: " and P100-A.SMS gets a rule, so the plan tool classes all
 four rows as crucial code at L1; the fold appends the rows and the build order is stated (X5). Each answer is in
 `evidence/P001-A.X/review.md`; T008 checks them.
+
+## X8 · Follow-up from the fold, separate from the original document review
+
+An operator can check the generated plan without rewriting it. Compare exact
+CSV and Markdown bytes. With an explicit workbook path, also compare ordered
+sheets and cell values and formulas. Ignore timestamps, cached formula results
+and cosmetic workbook formatting. Missing, invalid or different outputs fail
+and name each affected format. Unknown or incomplete options fail before writes.
+Keep the existing generation commands and historical pricing inputs unchanged.
+
+- `X8 checks fresh text without touching it or requiring workbook support`
+- `X8 names stale and absent text without repairing either`
+- `X8 checks a workbook without saving and catches formula and sheet edits`
+- `X8 rejects a missing or corrupt workbook and invalid arguments without writes`
