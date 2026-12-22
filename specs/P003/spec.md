@@ -177,3 +177,23 @@ In scripts/test/p003-bench.test.mjs
 
 - R15 — disposable benchmark defaults to twenty and allows exact counts
 - R15 — disposable benchmark rejects invalid counts before database setup
+
+## A.O · Protect an existing history table (REQ-1216, C-063, D-234)
+
+- R16. A migration owner can protect a populated table by its regclass.
+  Remove update, delete and truncate grants for the four application
+  roles and PUBLIC, including column updates. Preserve reads, inserts,
+  existing rows and permissions on unrelated tables. Repetition is safe.
+  Confirm each refusal using the real application connection.
+- R17. Use the invoker's rights and a fixed catalogue path. Only the
+  migration owner can call the helper. Apply it to audit and recovery
+  history at upgrade. Preserve the prior routine outside application
+  access solely for rollback. Restoring the previous schema must never
+  restore a removed write grant or change recorded data. Reapply cleanly.
+
+In db/test/history.test.mjs
+
+- R16 — O protection keeps reads and appends and denies changes to recorded rows
+- R16 — O protection removes PUBLIC and app column rights on the exact table
+- R17 — O upgrade protects both histories and limits the invoker routine
+- R17 — O rollback restores the previous routine without reopening writes

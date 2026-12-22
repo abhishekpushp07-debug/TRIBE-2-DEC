@@ -89,3 +89,15 @@ test database module at its source. Validate the optional benchmark count
 before ensureTemplate and round timings after sorting. Use a missing
 configuration file for the invalid CLI path. Run the local launcher
 cases bound to testdb.mjs and the count cases. No cluster access here.
+
+## A.O · Replace the history helper (L1, $28 cap)
+
+D-234 in the P002 branch resolves C-063. Use the guide's P003 O and
+REQ-1216. Do not read or copy the previous helper. For the first failure
+start a disposable database with an inert predecessor and synthetic
+tables. Install 0009 after the number reserved for the account epoch.
+Move the old routine to a private rollback schema so that the down
+migration can restore its identity without embedding its source. The
+new function acts as the migration owner only when called by that
+owner. Verify a second up and the production chain separately. Leave
+the shared template, existing migrations, roles and policies unchanged.

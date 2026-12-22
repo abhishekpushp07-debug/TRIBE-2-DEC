@@ -32,3 +32,6 @@
 - [x] T030 [head] Pin R15 in `scripts/test/p003-bench.test.mjs` and `scripts/test/test-names.json`. Save `evidence/redlogs/P003-A.U.r2.json` and `evidence/redlogs/P003-A.U.r2.log`.
 - [x] T031 [head] Add the count validation and test harness types to `db/testdb.mjs`. Record the cases in `evidence/P003/bench-count.txt`.
 - [x] T032 [head] Register `specs/P003/defects/bench-count.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Save `evidence/P003.mut-bench-count/mutations.json`. Exercise `specs/P003/defects/local.json` and refresh `evidence/P003.mut-local/mutations.json`.
+- [x] T033 [head] Exercise R16 and R17 in `db/test/history.test.mjs` against an inert predecessor. Record `evidence/redlogs/P003-A.O.r2.log` and `evidence/redlogs/P003-A.O.r2.json`.
+- [x] T034 [head] Implement `db/migrations/0009_history.sql` and `db/migrations/0009_history.down.sql`. Record the checks in `evidence/P003/history-helper.txt`.
+- [x] T035 [head] Register `specs/P003/defects/history-helper.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Record `evidence/P003.mut-history-helper/mutations.json`.
