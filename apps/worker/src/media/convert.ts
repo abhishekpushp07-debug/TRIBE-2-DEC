@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { caged, source, toolFolder, words } from "./cage.ts";
 import { Refused } from "./jobs.ts";
 import type { Video } from "./inspect.ts";
-import { FIRST, fit, GROUP, output, type Rung } from "./ladder.ts";
+import { FIRST, fit, GROUP, output, RATES, soundFile, type Rung } from "./ladder.ts";
 import { look, steady } from "./look.ts";
 import { notFull } from "./room.ts";
 
@@ -17,8 +17,6 @@ export type Rendition = Rung & { segments: Segment[] };
 export interface Recipe {
   dir: string;
   rungs: Rung[];
-  /** The sound filter of loudness.ts. */
-  sound: string | null;
   /** Written into the start file of every quality when the drama is made with AI. */
   tag: string | null;
   signal?: AbortSignal | undefined;
@@ -33,9 +31,8 @@ const hasSheets = (rungs: Rung[]): boolean => rungs.some(({ w }) => w === FIRST)
  * sheets begin at the very end. */
 const COUNTED = words("-stats_enc_post:v:0 pipe:1 -stats_enc_post_fmt:v:0 {n}");
 
-/** Decode once, scale to the largest quality, and every smaller one from there. The sound has a graph of its own: ffmpeg
- * begins a graph anew when a stream changes its format, and the seek preview would lose the pictures it holds. */
-function graphs(video: Video, { rungs, sound }: Recipe): string[] {
+/** Decode once, scale to the largest quality, and every smaller one from there. */
+function graph(video: Video, rungs: Rung[]): string {
   const sheets = hasSheets(rungs);
   const top = rungs.at(-1) ?? fit(video, video.width);
   const taps = rungs.map(({ w }) => `[s${w}]`).join("");
@@ -46,10 +43,7 @@ function graphs(video: Video, { rungs, sound }: Recipe): string[] {
   const { w, h } = fit(video, SHEET.w);
   const small = `select='not(mod(n\\,${GROUP * video.fps}))',scale=${w}:${h},tile=${SHEET.columns}x${SHEET.rows}`;
   if (sheets) parts.push(`[sheet]${small}[tiles]`);
-  const heard = rungs.map((rung) => `[a${rung.w}]`).join("");
-  const picture = parts.join(";");
-  if (sound === null) return [picture];
-  return [picture, `[0:${video.audio ?? 0}]${sound},asplit=${rungs.length}${heard}`];
+  return parts.join(";");
 }
 
 /** The segments a finished playlist names. */
@@ -78,11 +72,13 @@ async function written(dir: string, rungs: Rung[], seconds: number): Promise<Ren
   return rungs.map((rung, i) => ({ ...rung, segments: parts[i] ?? [] }));
 }
 
+/** Needs the finished sound files of loudness.ts in the folder, unless the video is silent. */
 export async function convert(file: string, video: Video, recipe: Recipe): Promise<Rendition[]> {
   const { dir, rungs, tag, signal, onProgress } = recipe;
   const { seconds } = video;
   await Promise.all(rungs.map(({ w }) => toolFolder(join(dir, String(w)))));
   const label = tag === null ? [] : ["-metadata", `comment=${tag}`];
+  const sounds = video.audio === null ? [] : RATES.map((kbps) => source("mov", soundFile(kbps), 1));
   let pictures = 0;
   await caged({
     tool: "ffmpeg",
@@ -90,7 +86,9 @@ export async function convert(file: string, video: Video, recipe: Recipe): Promi
       ...words("-nostdin -v error -nostats -y -t"),
       String(seconds),
       ...source(video.demuxer, file),
-      ...graphs(video, recipe).flatMap((graph) => ["-filter_complex", graph]),
+      ...sounds.flat(),
+      "-filter_complex",
+      graph(video, rungs),
       ...rungs.flatMap((rung, i) => [
         ...output(rung, video),
         ...label,

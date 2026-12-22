@@ -11,9 +11,9 @@ export interface Qualities {
   notes: string[];
   make: (which: "first" | "rest", onProgress: (share: number) => void) => Promise<Rendition[]>;
 }
-const SILENT = { filter: null, loudness: 0, tooQuiet: false };
+const SILENT = { loudness: 0, tooQuiet: false };
 
-/** Measures the sound and says what can be made. Nothing is converted before `make` is called. */
+/** Finishes the sound and says what can be made. No picture is converted before `make` is called. */
 export async function qualities(
   [file, video]: [string, Video],
   work: Pick<Recipe, "dir" | "signal" | "tag">,
@@ -27,7 +27,6 @@ export async function qualities(
     make: (which, onProgress) =>
       convert(file, video, {
         ...work,
-        sound: sound.filter,
         onProgress,
         rungs: rungs.filter(({ w }) => (w === FIRST) === (which === "first")),
       }),
