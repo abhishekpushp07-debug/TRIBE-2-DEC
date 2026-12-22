@@ -163,12 +163,11 @@ VD-118.06,,,"build: a creator may set completed whatever is out, and it does not
 VD-118.07,,,build: no drama is put on pause and nobody is told before
 VD-118.08,,,build: waits for the mark of VD-118.05
 VD-118.13,apps/api/test/drama-access.test.mjs,"the answer for 500 episodes, measured","case: the answer is no-store and under 1 KB; other lane: 100,000 page opens at the edge double"
-VD-119.01,apps/api/test/drama-page.test.mjs,VD-119 500 episodes page by 50 without a gap or repeat while their creator edits,"case: 30 drafts moved, 2 releases and 1 removal between the pages (shown: titles changed)"
+VD-119.01,apps/api/test/drama-page.test.mjs,VD-119 500 episodes page by 50 without a gap or repeat while their creator edits,
 VD-119.02,,,"case: the page that holds 312 (after=311) in one call and under 5 ms of database time, as page 1; phone: in view within 300 ms"
-VD-119.03,apps/api/test/drama-page.test.mjs,VD-119 500 episodes page by 50 without a gap or repeat while their creator edits,"case: 0, 10^12 and an SQL text, with 0 queries counted for the malformed ones (shown: x, -1, 501 and 1.5 give 400)"
-VD-119.04,,,"case: 10 pages make 10 keys with 1 query each per refill, and after a release only the pages that hold it have new bytes"
-VD-120.01,apps/api/test/drama-share.test.mjs,the page carries a code for the drama and each episode; each leads to its target and a preview,"case: 100,000 codes without a double or an order against time, 1 million random tries with 0 hits; plan line: the code is made by the release, so no first share can race"
+VD-119.03,apps/api/test/drama-page.test.mjs,VD-119 500 episodes page by 50 without a gap or repeat while their creator edits,
+VD-120.01,apps/api/test/drama-share.test.mjs,the page carries a code for the drama and each episode; each leads to its target and a preview,
 VD-120.01,apps/api/test/drama-share.test.mjs,"a creator cannot choose a code, make one for another's drama, or change one",
-VD-120.02,apps/api/test/drama-share.test.mjs,VD-120.02 a code of what left the public says why; an unknown and a malformed code are one 404,"case: a legal removal by its code; other lane: the cover address refused within 60 s (play); plan line: a draft has no code, so only unknown codes can be asked for"
+VD-120.02,apps/api/test/drama-share.test.mjs,VD-120.02 a code of what left the public says why; an unknown and a malformed code are one 404,
 VD-120.02,apps/api/test/drama-share.test.mjs,"hiding and showing again keeps the code, and no draft has one",
 VD-120.03,apps/api/test/drama-share.test.mjs,the page carries a code for the drama and each episode; each leads to its target and a preview,"phone: the line ""episode 12 is locked, 1 to 5 are free"" in 2 languages, and what opens for a guest and for a holder (Android, web)"

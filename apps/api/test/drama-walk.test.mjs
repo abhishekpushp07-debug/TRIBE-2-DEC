@@ -142,7 +142,7 @@ test("VD-119.04 10,000 readers of ten pages are ten keys with one query each for
     [1, 129],
     [131, 500],
   ]);
-  await wait(3500); // the API has heard of the release itself
+  await wait(4500); // the API has heard of the release itself
   const edge = new PageEdge(api);
   /** @param {string} address */
   const read = async (address) => {

@@ -1,6 +1,6 @@
 // TEST-DOUBLE(provider=cloudfront+bunny, paid=yes): the edge before the public answers and the covers (VD-119, VD-120). Each of
 // its places keeps an answer as its cache-control says: fresh for s-maxage, then served on while one call brings the new one.
-// Equal misses share a call. The clock of all places can be moved.
+// Equal misses share a call. Its clock stands still until a test moves it.
 import { once } from "node:events";
 import { createServer } from "node:http";
 import { buffer } from "node:stream/consumers";
@@ -34,7 +34,7 @@ export class PageEdge {
   readonly store = new Map<string, Buffer>();
   private readonly spots = new Map<string, Spot>();
   private readonly api: string;
-  private ahead = 0;
+  private now = 0;
 
   constructor(api: string) {
     this.api = api;
@@ -42,7 +42,7 @@ export class PageEdge {
 
   /** Moves the clock of every place. */
   later(ms: number): void {
-    this.ahead += ms;
+    this.now += ms;
   }
 
   /** What a reader near this place gets for an address; its host does not count. */
@@ -51,9 +51,9 @@ export class PageEdge {
     const spot = this.spots.get(`${place} ${path}`) ?? { fresh: 0, old: 0 };
     this.spots.set(`${place} ${path}`, spot);
     const { answer } = spot;
-    if (answer && this.now() < spot.fresh) return Promise.resolve(answer);
+    if (answer && this.now < spot.fresh) return Promise.resolve(answer);
     spot.call ??= this.refill(spot, path);
-    return answer && this.now() < spot.old ? Promise.resolve(answer) : spot.call;
+    return answer && this.now < spot.old ? Promise.resolve(answer) : spot.call;
   }
 
   private keyOf(address: string): string {
@@ -62,15 +62,11 @@ export class PageEdge {
     return value === null ? pathname : `${pathname}?${IN_KEY}=${encodeURIComponent(value)}`;
   }
 
-  private now(): number {
-    return Date.now() + this.ahead;
-  }
-
   private async refill(spot: Spot, path: string): Promise<Answer> {
     this.calls.push(path);
     try {
       const answer = await this.ask(path);
-      spot.fresh = this.now() + Math.max(life(answer, "max-age"), life(answer, "s-maxage"));
+      spot.fresh = this.now + Math.max(life(answer, "max-age"), life(answer, "s-maxage"));
       spot.old = spot.fresh + life(answer, "stale-while-revalidate");
       spot.answer = answer;
       return answer;
