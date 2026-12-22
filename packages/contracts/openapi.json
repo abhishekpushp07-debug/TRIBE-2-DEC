@@ -18491,13 +18491,22 @@
     "/api/v1/me/inbox": {
       "get": {
         "operationId": "myInbox",
-        "summary": "Replies, mentions, hearts and account notices, newest first, and how many are unread",
+        "summary": "Replies, mentions, hearts and notices about my channel, newest first, and how many are unread; a view holds its kinds alone and counts them alone",
         "parameters": [
           {
             "name": "after",
             "in": "query",
             "required": false,
             "description": "next of the last page",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "description": "replies or channel",
             "schema": {
               "type": "string"
             }
@@ -18550,6 +18559,7 @@
                               "heart",
                               "strike",
                               "decision",
+                              "live",
                               "held",
                               "failed",
                               "premiere",
@@ -18656,8 +18666,24 @@
     "/api/v1/me/inbox/seen": {
       "put": {
         "operationId": "seenInbox",
-        "summary": "Everything up to now is read, entries and releases",
+        "summary": "Everything up to a moment is read, entries and releases; without one, up to now",
         "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "read_at": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "The answer",
@@ -18982,6 +19008,9 @@
                     "replies",
                     "mentions",
                     "hearts",
+                    "live",
+                    "held",
+                    "failed",
                     "safety"
                   ],
                   "additionalProperties": false,
@@ -19019,6 +19048,15 @@
                       "type": "boolean"
                     },
                     "hearts": {
+                      "type": "boolean"
+                    },
+                    "live": {
+                      "type": "boolean"
+                    },
+                    "held": {
+                      "type": "boolean"
+                    },
+                    "failed": {
                       "type": "boolean"
                     },
                     "safety": {
@@ -19125,6 +19163,15 @@
                   },
                   "hearts": {
                     "type": "boolean"
+                  },
+                  "live": {
+                    "type": "boolean"
+                  },
+                  "held": {
+                    "type": "boolean"
+                  },
+                  "failed": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -19148,6 +19195,9 @@
                     "replies",
                     "mentions",
                     "hearts",
+                    "live",
+                    "held",
+                    "failed",
                     "safety"
                   ],
                   "additionalProperties": false,
@@ -19185,6 +19235,15 @@
                       "type": "boolean"
                     },
                     "hearts": {
+                      "type": "boolean"
+                    },
+                    "live": {
+                      "type": "boolean"
+                    },
+                    "held": {
+                      "type": "boolean"
+                    },
+                    "failed": {
                       "type": "boolean"
                     },
                     "safety": {

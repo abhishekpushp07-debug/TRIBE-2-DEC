@@ -1331,7 +1331,10 @@ export interface MyInboxItem {
   created_at: string;
   by: string | null;
 }
-export type MyInboxItemKind = "reply" | "mention" | "heart" | "strike" | "decision" | "held" | "failed" | "premiere" | "sign_in" | (string & {});
+export type MyInboxItemKind = "reply" | "mention" | "heart" | "strike" | "decision" | "live" | "held" | "failed" | "premiere" | "sign_in" | (string & {});
+export interface SeenInboxBody {
+  read_at?: string;
+}
 export interface MyAlertsAnswer {
   items: MyAlertsItem[];
   posts: MyAlertsPost[];
@@ -1377,6 +1380,9 @@ export interface MyAlertSettingsAnswer {
   replies: boolean;
   mentions: boolean;
   hearts: boolean;
+  live: boolean;
+  held: boolean;
+  failed: boolean;
   safety: MyAlertSettingsSafety;
 }
 export type MyAlertSettingsHours = "quiet" | "always" | "digest" | (string & {});
@@ -1397,6 +1403,9 @@ export interface SetAlertSettingsBody {
   replies?: boolean;
   mentions?: boolean;
   hearts?: boolean;
+  live?: boolean;
+  held?: boolean;
+  failed?: boolean;
 }
 export type SetAlertSettingsBodyHours = "quiet" | "always" | "digest";
 export interface ShareBody {
@@ -2530,12 +2539,12 @@ export function createClient(base: string, options: Options = {}) {
     /** Replace my word list, up to 1,000 words */
     replaceWords: (input: { body: MyWordsAnswer }, init?: Init) =>
       call<MyWordsAnswer>(client, { method: "PUT", path: `/api/v1/creator/words`, session: true, body: input.body }, init),
-    /** Replies, mentions, hearts and account notices, newest first, and how many are unread */
-    myInbox: (input: { after?: string } = {}, init?: Init) =>
-      call<MyInboxAnswer>(client, { method: "GET", path: `/api/v1/me/inbox`, session: true, query: { "after": input.after } }, init),
-    /** Everything up to now is read, entries and releases */
-    seenInbox: (init?: Init) =>
-      call<PutMarkAnswer>(client, { method: "PUT", path: `/api/v1/me/inbox/seen`, session: true }, init),
+    /** Replies, mentions, hearts and notices about my channel, newest first, and how many are unread; a view holds its kinds alone and counts them alone */
+    myInbox: (input: { after?: string; view?: string } = {}, init?: Init) =>
+      call<MyInboxAnswer>(client, { method: "GET", path: `/api/v1/me/inbox`, session: true, query: { "after": input.after, "view": input.view } }, init),
+    /** Everything up to a moment is read, entries and releases; without one, up to now */
+    seenInbox: (input: { body: SeenInboxBody }, init?: Init) =>
+      call<PutMarkAnswer>(client, { method: "PUT", path: `/api/v1/me/inbox/seen`, session: true, body: input.body }, init),
     /** New episodes of what I follow in the last 30 days, what came out together as one line, and the posts of channels whose bell is on All */
     myAlerts: (init?: Init) =>
       call<MyAlertsAnswer>(client, { method: "GET", path: `/api/v1/me/alerts`, session: true }, init),

@@ -1659,25 +1659,29 @@ class Api(private val calls: Calls) {
         json(MyWordsAnswerForm),
     )
 
-    /** Replies, mentions, hearts and account notices, newest first, and how many are unread */
+    /** Replies, mentions, hearts and notices about my channel, newest first, and how many are unread; a view holds its kinds alone and counts them alone */
     suspend fun myInbox(
         after: String? = null,
+        view: String? = null,
     ): Answer<MyInboxAnswer> = calls.ask(
         Ask(
             "GET",
             "/api/v1/me/inbox",
             Signed.ALWAYS,
-            query = listOf("after" to after),
+            query = listOf("after" to after, "view" to view),
         ),
         json(MyInboxAnswerForm),
     )
 
-    /** Everything up to now is read, entries and releases */
-    suspend fun seenInbox(): Answer<PutMarkAnswer> = calls.ask(
+    /** Everything up to a moment is read, entries and releases; without one, up to now */
+    suspend fun seenInbox(
+        body: SeenInboxBody,
+    ): Answer<PutMarkAnswer> = calls.ask(
         Ask(
             "PUT",
             "/api/v1/me/inbox/seen",
             Signed.ALWAYS,
+            body = SeenInboxBodyForm.write(body),
         ),
         json(PutMarkAnswerForm),
     )

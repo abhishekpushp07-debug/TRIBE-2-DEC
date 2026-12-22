@@ -5008,6 +5008,7 @@ enum class MyInboxItemKind(override val text: String) : Word {
     HEART("heart"),
     STRIKE("strike"),
     DECISION("decision"),
+    LIVE("live"),
     HELD("held"),
     FAILED("failed"),
     PREMIERE("premiere"),
@@ -5018,6 +5019,23 @@ enum class MyInboxItemKind(override val text: String) : Word {
 }
 
 internal object MyInboxItemKindForm : Form<MyInboxItemKind> by WordForm(MyInboxItemKind.entries, MyInboxItemKind.UNKNOWN)
+
+data class SeenInboxBody(
+    val readAt: String? = null,
+)
+
+internal object SeenInboxBodyForm : Form<SeenInboxBody> {
+    override fun read(json: Json): SeenInboxBody {
+        val from = json.fields()
+        return SeenInboxBody(
+            readAt = from.may("read_at", TextForm),
+        )
+    }
+
+    override fun write(value: SeenInboxBody): Json = fieldsOf(
+        "read_at" to value.readAt?.let { TextForm.write(it) },
+    )
+}
 
 data class MyAlertsAnswer(
     val items: List<MyAlertsItem>,
@@ -5178,6 +5196,9 @@ data class MyAlertSettingsAnswer(
     val replies: Boolean,
     val mentions: Boolean,
     val hearts: Boolean,
+    val live: Boolean,
+    val held: Boolean,
+    val failed: Boolean,
     val safety: MyAlertSettingsSafety,
 )
 
@@ -5194,6 +5215,9 @@ internal object MyAlertSettingsAnswerForm : Form<MyAlertSettingsAnswer> {
             replies = from.must("replies", FlagForm),
             mentions = from.must("mentions", FlagForm),
             hearts = from.must("hearts", FlagForm),
+            live = from.must("live", FlagForm),
+            held = from.must("held", FlagForm),
+            failed = from.must("failed", FlagForm),
             safety = from.must("safety", MyAlertSettingsSafetyForm),
         )
     }
@@ -5208,6 +5232,9 @@ internal object MyAlertSettingsAnswerForm : Form<MyAlertSettingsAnswer> {
         "replies" to FlagForm.write(value.replies),
         "mentions" to FlagForm.write(value.mentions),
         "hearts" to FlagForm.write(value.hearts),
+        "live" to FlagForm.write(value.live),
+        "held" to FlagForm.write(value.held),
+        "failed" to FlagForm.write(value.failed),
         "safety" to MyAlertSettingsSafetyForm.write(value.safety),
     )
 }
@@ -5256,6 +5283,9 @@ data class SetAlertSettingsBody(
     val replies: Boolean? = null,
     val mentions: Boolean? = null,
     val hearts: Boolean? = null,
+    val live: Boolean? = null,
+    val held: Boolean? = null,
+    val failed: Boolean? = null,
 )
 
 internal object SetAlertSettingsBodyForm : Form<SetAlertSettingsBody> {
@@ -5271,6 +5301,9 @@ internal object SetAlertSettingsBodyForm : Form<SetAlertSettingsBody> {
             replies = from.may("replies", FlagForm),
             mentions = from.may("mentions", FlagForm),
             hearts = from.may("hearts", FlagForm),
+            live = from.may("live", FlagForm),
+            held = from.may("held", FlagForm),
+            failed = from.may("failed", FlagForm),
         )
     }
 
@@ -5284,6 +5317,9 @@ internal object SetAlertSettingsBodyForm : Form<SetAlertSettingsBody> {
         "replies" to value.replies?.let { FlagForm.write(it) },
         "mentions" to value.mentions?.let { FlagForm.write(it) },
         "hearts" to value.hearts?.let { FlagForm.write(it) },
+        "live" to value.live?.let { FlagForm.write(it) },
+        "held" to value.held?.let { FlagForm.write(it) },
+        "failed" to value.failed?.let { FlagForm.write(it) },
     )
 }
 
