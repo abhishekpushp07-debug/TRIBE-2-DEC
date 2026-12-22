@@ -15,7 +15,7 @@ if ! diff <(sort "$list") <(printf '%s\n' "$found") >&2; then
   echo "the files above differ from the record (<) or in the store (>)" >&2
   exit 1
 fi
-if [ "$(printf '%s' "$found" | sha256sum | cut -d' ' -f1)" != "$digest" ]; then
+if [[ "$(printf '%s' "$found" | sha256sum | cut -d' ' -f1)" != "$digest" ]]; then
   echo "the list is not the one that was sealed" >&2
   exit 1
 fi
