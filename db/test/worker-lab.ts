@@ -39,7 +39,7 @@ async function openSupplier(): Promise<Supplier> {
     if (status === 200) purged.push(new URL(target).pathname);
     if (status !== null) res.writeHead(status).end();
   });
-  const port = Number(new URL(env.EDGE_BASE_URL ?? "").port);
+  const port = Number(new URL(env.EDGE_BASE_URL).port);
   await new Promise<void>((ok) => server.listen(port, "127.0.0.1", ok));
   const answer: Supplier["answer"] = (next) => {
     how = next;
