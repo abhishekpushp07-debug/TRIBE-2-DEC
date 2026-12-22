@@ -197,3 +197,12 @@ field paths or change the handling of an explicit application refusal.
 - R31. Read only the environment's own keys. Inherited properties cannot
   supply required settings or override optional defaults. Preserve supplied
   nonblank values exactly and continue to omit keys outside the scope.
+
+## A.M · Shutdown admission (REQ-1115 and REQ-1118)
+
+- R32. During shutdown count only the requests admitted before draining.
+  Late arrivals never reach the handler and cannot extend the grace wait.
+  Closing an admitted response releases its count once.
+- R33. Late arrivals receive the correlated SHUTTING_DOWN problem with 503,
+  Retry-After of 5 seconds and Connection close. Retain no-store, nosniff
+  and no-referrer even when normal request processing is skipped.

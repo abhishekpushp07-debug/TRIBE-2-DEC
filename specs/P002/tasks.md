@@ -31,3 +31,5 @@
 - [x] T029 [head] Preserve IDs in `apps/api/src/auth.ts` and limit boot errors in `apps/api/src/main.ts`. Record evidence in `evidence/P002-A.J/`.
 - [x] T030 [head] Exercise required keys and scope defaults in `packages/policy/test/config.test.mjs`.
 - [x] T031 [head] Enforce R30 and R31 in `packages/policy/src/config.ts` and record the result in `evidence/P002-A.K/`.
+- [x] T032 [head] Pin shutdown admission and the 503 response in `apps/api/test/drain.test.mjs`.
+- [x] T033 [head] Update `apps/api/src/http.ts` and save scoped results in `evidence/P002-A.M/`.

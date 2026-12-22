@@ -14,24 +14,31 @@ export const correlation: Mw = (req, res, next) => {
   const incoming = String(req.headers["x-correlation-id"] ?? "");
   const id = UUID.test(incoming) ? incoming.toLowerCase() : randomUUID();
   res.locals.correlationId = id; res.setHeader("x-correlation-id", id);
-  const t0 = process.hrtime.bigint(); state.inflight++;
-  res.on("close", () => {
-    state.inflight--;
+  const t0 = process.hrtime.bigint();
+  // Only admitted work belongs to the grace wait. A late 503 can still be open.
+  const admitted = !state.draining;
+  if (admitted) state.inflight++;
+  res.once("close", () => {
+    if (admitted) state.inflight--;
     log("request", { correlationId: id, method: req.method, route: req.route?.path ?? "[unmatched]", status: res.statusCode, ms: Number(process.hrtime.bigint() - t0) / 1e6 });
   });
   next();
 };
+function responseHeaders(res: Response): void {
+  res.setHeader("cache-control", "no-store");
+  res.setHeader("x-content-type-options", "nosniff");
+  res.setHeader("referrer-policy", "no-referrer");
+}
 export const drain: Mw = (_req, res, next) => {
   if (!state.draining) return next();
+  responseHeaders(res);
   res.setHeader("connection", "close");
   sendProblem(res, "SHUTTING_DOWN", {}, { "retry-after": "5" });
 };
 export function headers(cfg: Config): Mw {
   const allow = new Set(cfg.CORS_ALLOWLIST.split(",").map((s) => s.trim()).filter(Boolean));
   return (req, res, next) => {
-    res.setHeader("cache-control", "no-store");
-    res.setHeader("x-content-type-options", "nosniff");
-    res.setHeader("referrer-policy", "no-referrer");
+    responseHeaders(res);
     if (cfg.API_ENABLE_TEST_PROBE !== "1" && req.headers["x-probe-actor"] !== undefined) {
       return sendProblem(res, "VALIDATION_FAILED");
     }

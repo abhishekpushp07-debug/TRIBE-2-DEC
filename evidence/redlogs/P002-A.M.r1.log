@@ -1,0 +1,50 @@
+✖ P002-A.M late arrivals cannot prolong the wait for admitted work (40.34025ms)
+✖ P002-A.M the shutdown problem retains privacy, correlation and retry headers (32.950082ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 804.761594
+
+✖ failing tests:
+
+test at apps/api/test/drain.test.mjs:39:1
+✖ P002-A.M late arrivals cannot prolong the wait for admitted work (40.34025ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/drain.test.mjs:46:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/drain.test.mjs:53:1
+✖ P002-A.M the shutdown problem retains privacy, correlation and retry headers (32.950082ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'no-store'
+  
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/drain.test.mjs:68:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'no-store',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,4 +1,8 @@
 {
+ "apps/api/test/drain.test.mjs": [
+  "P002-A.M late arrivals cannot prolong the wait for admitted work",
+  "P002-A.M the shutdown problem retains privacy, correlation and retry headers"
+ ],
  "apps/api/test/logging.test.mjs": [
   "P002-A.J PIN and device fields are dropped at every depth without hiding public facts",
   "P002-A.J a six digit code or international phone is masked while trace IDs stay intact",

@@ -129,3 +129,11 @@ Check exit status and both output streams before any database client starts.
 Validate presence at the shared boundary and leave URL parsing to its existing
 consumer. D-183's reduction of the remaining knobs belongs with the migration
 of their consumers, including D-181's worker removal.
+
+### A.M · Admission and late responses
+
+Exercise the real Express middleware on in-memory HTTP requests and hold
+responses open across the switch to draining. Check the count at each close
+and inspect the late response as sent. No listener, database or clock is
+needed. D-181 moved A.L to the API and plan 04 defers its first work until
+P004-A.B. Leave the legacy worker and the shutdown timers untouched.
