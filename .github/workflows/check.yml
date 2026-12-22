@@ -83,6 +83,7 @@ jobs:
             needs_db: false
             run: |
               export JAVA_HOME=$JAVA_HOME_21_X64 ANDROID_HOME=$HOME/android-sdk
+              unset ANDROID_SDK_ROOT # GitHub's own SDK; Gradle takes no second one
               bash scripts/p001/android-sdk.sh
               cd apps/android
               red=0
