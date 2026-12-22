@@ -102,9 +102,12 @@ test("VD-411.13 a drama that changes its genre leaves the old chip at once and c
   assert.ok((await app.ids("language=hi&genre=crime")).includes(drama));
 });
 
-test("VD-411.02 a genre with nine playable dramas has no shelf and no chip; with ten it is back", async () => {
+test("VD-411.02, VD-423.01 a genre with nine playable dramas has no shelf and no chip; with ten it is back", async () => {
   const horror = dramas.filter((_, i) => i % 14 === GENRES.indexOf("horror"));
-  await app.s.seed("update app.dramas set held = true where id = any ($1)", [horror.slice(9)]);
+  await app.s.seed("update app.dramas set held = true where id = any ($1)", [horror.slice(9, 20)]);
+  await force(app.s, "update app.dramas set rating = 'UA16' where id = any ($1)", [
+    horror.slice(20),
+  ]);
   const less = await fresh();
   assert.ok(!less.chips.genres.includes("horror"));
   assert.ok(!less.shelves.some((shelf) => shelf.genre === "horror"));

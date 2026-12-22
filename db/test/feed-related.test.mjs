@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { GENRES } from "@tribe/validators";
 import { FeedApp } from "./feed-app.ts";
-import { plant, times } from "./feed-world.ts";
+import { force, plant, times } from "./feed-world.ts";
 import { startApi } from "../../apps/api/dist/test/harness.js";
 import { buildFeed } from "../../apps/worker/dist/src/feed/build.js";
 
@@ -62,10 +62,11 @@ test("VD-410.03 a language with six dramas fills up from trending in others", as
   assert.ok(own.slice(5).every((one) => !one));
 });
 
-test("VD-410.06, VD-410.07 a held drama leaves every list, which stays full; one answer for all, 404 for what is not public", async () => {
+test("VD-410.06, VD-410.07, VD-423.01 a held or raised drama leaves every list, which stays full; one answer for all, 404 for what is not public", async () => {
   const drama = ids[4] ?? "";
   const gone = (await related(drama)).slice(0, 9);
-  await app.s.seed("update app.dramas set held = true where id = any ($1)", [gone]);
+  await app.s.seed("update app.dramas set held = true where id = any ($1)", [gone.slice(0, 5)]);
+  await force(app.s, "update app.dramas set rating = 'UA16' where id = any ($1)", [gone.slice(5)]);
   await new Promise((done) => setTimeout(done, 9000)); // fresh 2 to 3 s, and up to 5 s old while it is made again
   await related(drama);
   await new Promise((done) => setTimeout(done, 500));
