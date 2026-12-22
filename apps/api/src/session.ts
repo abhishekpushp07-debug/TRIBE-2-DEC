@@ -21,7 +21,7 @@ const SIGNED = /^Bearer ([A-Za-z0-9_-]{1,60}(?:\.[A-Za-z0-9_-]{1,60}){5})$/;
 export const isOpaque = (req: Request): boolean => OPAQUE.test(req.headers.authorization ?? "");
 
 /** The session, or what its phone is told: `ended` is why somebody ended it, undefined for one that is unknown or too old. */
-type Found = Session | { ended?: string };
+type Found = Session | { ended: string | undefined };
 export async function lookup(pool: Pool, token: string): Promise<Found> {
   const r = await pool.query("select session_id, account_id, generation, shared, expires_at, ended from app.session_actor($1)", [tokenHash(token)]);
   const row = r.rows[0]; if (!row?.session_id) return { ended: row?.ended ?? undefined };
