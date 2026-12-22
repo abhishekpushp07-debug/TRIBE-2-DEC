@@ -87,5 +87,6 @@ export async function layCaptions(shelf: Shelf, into: Package): Promise<void> {
     tracks.push({ language, uri: await keep(shelf, into, [`captions/${language}-*.m3u8`, list]) });
   }
   const main = await shelf.text(into.folder + into.playlist);
+  if (main === null) throw new Error("the main playlist is not in the store");
   into.playlist = await keep(shelf, into, ["master-*.m3u8", withCaptions(main, tracks)]);
 }

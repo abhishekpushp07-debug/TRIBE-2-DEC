@@ -31,7 +31,7 @@ test("a public listener needs the proxy hop count and its access token keys", as
 });
 
 test("pool, limit and log settings are whole numbers above zero", async () => {
-  for (const setting of ["DB_POOL_MAX", "RATE_LIMIT_PER_MIN", "LOG_SAMPLE"]) {
+  for (const setting of ["DB_POOL_MAX", "DB_STUDIO_POOL_MAX", "RATE_LIMIT_PER_MIN", "LOG_SAMPLE"]) {
     await refuses(setting, { [setting]: "private-synthetic" });
     await refuses(setting, { [setting]: "0" });
   }

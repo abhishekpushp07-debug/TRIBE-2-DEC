@@ -1,0 +1,101 @@
+{
+ "pocket": "VD-ground-3",
+ "recorded_at": "2026-12-22T17:34:43.541Z",
+ "head": "743629be8518576e4a757b07afb434d2d58f22cb",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/android/test/ground.test.mjs",
+  "?? plan/depth/android.md",
+  "?? plan/factory/"
+ ],
+ "command": "node --test --test-reporter=spec apps/android/test/ground.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/DesignGuide.kt",
+   "at_base": null,
+   "at_record": "aec9215e0b7e99964818b7d3652678aa7bfce48a"
+  },
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/Direction.kt",
+   "at_base": null,
+   "at_record": "f995338af6fed31dcbee1ac3e7303d69ef026cfd"
+  },
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ScreenState.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/debug/res/values-hi/guide.xml",
+   "at_base": null,
+   "at_record": "45af8844b8bf4db77b94f1dc85bb497742c97449"
+  },
+  {
+   "path": "apps/android/app/src/debug/res/values/guide.xml",
+   "at_base": null,
+   "at_record": "1d7b8065e6ec19d9cd339f2328f5814bf15b2cdb"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/net/Outbox.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/net/Sender.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/player/Middle.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/player/Running.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Arrive.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/ui/Like.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/ui/MessageLine.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/ui/Progress.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/ui/Skeleton.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/ui/Star.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/watch/Attempts.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/watch/WatchBook.kt",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "VD-ground-3.log"
+}

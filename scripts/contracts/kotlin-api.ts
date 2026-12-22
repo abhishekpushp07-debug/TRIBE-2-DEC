@@ -2,7 +2,7 @@
 // default, so a call that forgets If-Match or the retry key does not compile.
 import { formOf, HEAD, identifier, note, quoted, typeOf } from "./kotlin-types.ts";
 import type { Body, Input, Operation } from "./model.ts";
-import type { Names } from "./names.ts";
+import { addressOf, type Names } from "./names.ts";
 import { refuse, type Shape } from "./schema.ts";
 
 const SIGNED = { never: "NEVER", maybe: "IF_POSSIBLE", always: "ALWAYS" } as const;
@@ -75,11 +75,7 @@ function valueOf(input: Input): string {
 
 function asked(operation: Operation, names: Names): string[] {
   const { inputs, body, method, path, session } = operation;
-  const holes = new Map(inputs.map((input) => [input.name, valueOf(input)]));
-  const address = quoted(path).replaceAll(
-    /\{([^}]+)\}/gu,
-    (_, name: string) => `\${part(${holes.get(name) ?? name})}`,
-  );
+  const address = addressOf(quoted(path), inputs, valueOf);
   const pairs = (place: Input["place"]) =>
     inputs
       .filter((input) => input.place === place)

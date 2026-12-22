@@ -19,7 +19,6 @@ bash scripts/new-machine.sh
 if [[ "$machine" = P* ]]; then bash scripts/new-machine.sh --android; fi
 run=node_modules/.factory # git ignores it, and the tool that runs lane.js wants it in the checkout
 mkdir -p "$run"
-cp plan/factory/lane.txt "$run/lane.js"
 python3 plan/factory/units.py args "$machine" "$@" >"$run/$args"
 port=5461
 for seat in "${seats[@]}"; do
@@ -42,3 +41,6 @@ for seat in "${seats[@]}"; do
   echo "seat $seat: $(sed -n 's/^cd //p' <<<"$out"), port $port, $place"
   port=$((port + 1))
 done
+# Last, because the seats' node_modules are hard links of this one, and the tool that runs lane.js
+# takes no file with two names.
+cp --remove-destination plan/factory/lane.txt "$run/lane.js"

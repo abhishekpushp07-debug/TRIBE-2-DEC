@@ -9,6 +9,7 @@ import { openStore } from "@tribe/store";
 import { type Handler, Outbox, codeOf } from "./outbox";
 import { a02Handlers } from "./a02";
 import { dramaHandlers } from "./drama-events";
+import { goneHandlers } from "./drama-gone";
 import { releaseDue } from "./release";
 import { buildFeed } from "./feed/build";
 import { refreshInputs } from "./feed/inputs";
@@ -132,6 +133,7 @@ async function outboxLoop() {
   const store = openStore(cfg), edge = { purge: openPurge(cfg), store, pool: urgentPool };
   Object.assign(handlers, edgeHandlers(edge));  // VD-307
   Object.assign(handlers, captionHandlers(store, pool));  // VD-217
+  if (store) Object.assign(handlers, goneHandlers(store));  // VD-109.05
   const outbox = engine(pool, only((topic) => !URGENT.includes(topic))), urgent = engine(urgentPool, only((topic) => URGENT.includes(topic)));
   every("sweep", 10_000, async () => { const n = await outbox.sweep(SWEEP); if (n === SWEEP) await pause(100); return n === SWEEP; });  // small batches with a breath between
   if (store) every("orphans", DAY_MS, async () => { log("orphans", await clearOrphans(pool, store, clock.now())); return false; });  // removed 0 while found is not: a person must look

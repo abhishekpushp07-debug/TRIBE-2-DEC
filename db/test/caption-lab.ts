@@ -218,12 +218,14 @@ export interface OnAir extends Play {
 const TRACK = /^#EXT-X-MEDIA:TYPE=SUBTITLES,.*LANGUAGE="(\w+)".*URI="([^"]+)"$/gmu;
 export async function onAir(place: Place): Promise<OnAir> {
   const play = await playOf(place);
-  const playlist = await store.text(play.base + play.file);
+  const text = async (name: string) =>
+    (await store.text(play.base + name)) ?? assert.fail(`no ${name}`);
+  const playlist = await text(play.file);
   const texts: Record<string, string> = {};
   for (const [, language = "", uri = ""] of playlist.matchAll(TRACK)) {
-    const list = await store.text(play.base + uri);
+    const list = await text(uri);
     const name = list.split("\n").find((row) => row.endsWith(".vtt")) ?? "";
-    texts[language] = await store.text(play.base + uri.replace(/[^/]+$/u, name));
+    texts[language] = await text(uri.replace(/[^/]+$/u, name));
   }
   return { ...play, playlist, texts };
 }

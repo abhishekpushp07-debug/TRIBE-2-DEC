@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { after, before, test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
-import { india, KEYS, Phones, supplier } from "./social-phones.ts";
+import { about, india, KEYS, Phones, supplier } from "./social-phones.ts";
 
 /** @type {typeof import("../../apps/worker/dist/src/social/push.js")} */
 let push;
@@ -38,7 +38,8 @@ test("a renewed address keeps the day's count and what the morning owes", async 
   const { id } = await p.phone(me);
   await p.run(send, india(10, "08:31"));
   assert.equal(await phones(), 1);
-  assert.deepEqual([sent.length, sent[3]?.device, sent[3]?.data.episode_id], [4, id, night]);
+  assert.deepEqual([sent.length, sent[3]?.device], [4, id]);
+  assert.equal(sent.map(about).at(-1)?.episode, night);
 });
 
 test("nobody takes another person's phone away by naming its session", async () => {
@@ -61,7 +62,7 @@ test("when the day's first episode is taken back, the second one is told", async
   await p.run(send, india(11, "23:20"));
   for (const time of ["08:31", "12:00"]) await p.run(send, india(12, time));
   assert.deepEqual(
-    sent.map((message) => message.data.episode_id),
+    sent.map((message) => about(message).episode),
     [second],
   );
 });
