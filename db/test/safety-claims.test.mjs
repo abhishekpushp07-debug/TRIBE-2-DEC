@@ -148,7 +148,7 @@ test("an order that lacks parts names them, and its three hours run from its arr
   const { id: staff } = await db.staff("senior");
   const receivedAt = new Date(Date.now() - 3_600_000);
   const first = await order(staff, id, { receivedAt, number: "44/2026" });
-  assert.deepEqual(first.missing, ["officer", "law", "links"]);
+  assert.deepEqual(first.missing, ["officer", "law", "links", "papers"]);
   const [c] = await db.admin("select category, due_at from app.cases where id = $1", [
     first.case_id,
   ]);
@@ -156,7 +156,7 @@ test("an order that lacks parts names them, and its three hours run from its arr
   assert.equal(c.category, "court_order");
   assert.equal(Number(c.due_at), Number(receivedAt) + 3 * 3_600_000);
   const rest = await order(staff, id, { officer: "Registrar", law: "IT Act 79", links: "x" });
-  assert.deepEqual([rest.case_id, rest.missing], [first.case_id, []]);
+  assert.deepEqual([rest.case_id, rest.missing], [first.case_id, ["papers"]]);
   await assert.rejects(order((await db.person()).id, id), { code: "TS003" });
 });
 

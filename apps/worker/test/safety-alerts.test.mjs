@@ -4,6 +4,7 @@ import { after, before, test } from "node:test";
 import { TestClock } from "@tribe/policy";
 import { lab } from "../../../db/test/safety-kit.ts";
 import { Outbox } from "../dist/src/outbox.js";
+import { watchCases } from "../dist/src/safety/alerts.js";
 import { safetyRound } from "../dist/src/safety/index.js";
 
 /** @type {import("../../../db/test/safety-kit.ts").Lab} */
@@ -30,7 +31,8 @@ function watcher(c) {
   /** @param {number} minutes */
   const at = async (minutes) => {
     clock.set(new Date(Number(c.opened_at) + minutes * 60_000 + 500));
-    await safetyRound(ob, clock, { log });
+    await watchCases(ob, clock, { log });
+    await watchCases(ob, clock, { log });
     await safetyRound(ob, clock, { log });
     const sql = "select kind, n from app.case_alerts where case_id = $1 order by at, kind, n";
     const rows = await db.admin(sql, [c.id]);

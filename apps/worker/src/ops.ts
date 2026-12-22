@@ -1,11 +1,13 @@
 // P004 M/S operator commands (REQ-1311, REQ-1321): `node apps/worker/dist/src/ops.js metrics`
 //   `node apps/worker/dist/src/ops.js replay <job id> --by <operator> --reason "<why>"` (audited; dead jobs only)
 //   `… take-out "<word>" --by <operator> --reason "<why>"` (out of trending words and suggestions in all spellings, audited)
+//   `… change-clock <kind> --hours <n> --from <yyyy-mm-dd> --by <operator> --reason "<the law>"` (a new dated legal clock, audited; VD-705.02)
 //   `… empty-words <language>` (the 100 words of the week that found nothing; plan 07, VD-417.12 and VD-419.06)
 import { Pool } from "pg";
 import { loadConfig, systemClock } from "@tribe/policy";
 import { Outbox } from "./outbox";
 import { emptyWords, takeOut } from "./feed/search-staff";
+import { changeClock } from "./safety/clocks";
 import { firstAdmins } from "./safety/first-admins";
 import { loadKnown } from "./safety/match";
 const cfg = loadConfig("worker");
@@ -19,7 +21,8 @@ const ob = new Outbox(pool, systemClock, "ops-cli", {}, { leaseMs: 0, batch: 0, 
   else if (cmd === "empty-words" && id) console.log(JSON.stringify(await emptyWords({ pool, worker: "ops-cli" }, id)));
   else if (cmd === "first-admins") console.log(JSON.stringify(await firstAdmins(pool, process.argv.slice(3))));
   else if (cmd === "load-known" && id && arg("--file")) console.log(JSON.stringify({ loaded: await loadKnown(pool, id, String(arg("--file"))) }));
+  else if (cmd === "change-clock" && id && ["--hours", "--from", "--by", "--reason"].every(arg)) console.log(JSON.stringify(await changeClock(ob, { category: id, hours: Number(arg("--hours")), from: String(arg("--from")), by: String(arg("--by")), reason: String(arg("--reason")) })));
   else if (cmd === "check-log") { const { rows } = await ob.tx("ops.check-log", (c) => c.query("select problem, line, seq from app.check_log() limit 1000")); console.log(JSON.stringify(rows)); process.exitCode = rows.length ? 1 : 0; }
-  else { console.error("usage: ops.js metrics | replay <job id> --by <operator> --reason <why> | first-admins <account> <name> <account> <name> | load-known <list> --file <hashes, one a line> | check-log\n       ops.js take-out <word> --by <operator> --reason <why> | empty-words <language>"); process.exitCode = 2; }
+  else { console.error("usage: ops.js metrics | replay <job id> --by <operator> --reason <why> | first-admins <account> <name> <account> <name> | load-known <list> --file <hashes, one a line> | check-log\n       ops.js take-out <word> --by <operator> --reason <why> | empty-words <language> | change-clock <kind> --hours <n> --from <yyyy-mm-dd> --by <operator> --reason <the law>"); process.exitCode = 2; }
   await pool.end();
 })();

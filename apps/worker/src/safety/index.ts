@@ -1,7 +1,8 @@
-// The safety lane's part of the worker (VD phase 7): a short round every ten seconds, the rest once a minute.
+// The safety lane's part of the worker (VD phase 7): a short round every ten seconds, the rest once a minute. The cases near
+// their time have a loop of their own, so no long round and no slow store makes an alert late.
 import type { Clock } from "@tribe/policy";
 import type { Outbox } from "./tx";
-import { alertCases, countReports, keepLog, linkLog } from "./alerts";
+import { countReports, keepLog, linkLog, type Watch, watchCases } from "./alerts";
 import { eraseAccounts } from "./erasure";
 import { makeExports } from "./export";
 import { type Shelf, outsideRound } from "./outside-round";
@@ -12,8 +13,7 @@ export { eraseSealed } from "./sealed";
 export type Log = (msg: string, fields: Record<string, unknown>) => void;
 
 type Size = "short" | "minute" | "hour";
-interface Tools {
-  log: Log;
+interface Tools extends Watch {
   /** Without a store nothing is erased: the rows wait for the day one is configured. */
   remove?: Remove;
   /** The store for the list outside the database. Without it the lines wait. */
@@ -29,7 +29,6 @@ export async function safetyRound(
   await hideUnseen(outbox, clock);
   await outsideRound(outbox, { log, shelf });
   if (size === "short") return;
-  await alertCases(outbox, clock, log);
   await countReports(outbox);
   await linkLog(outbox);
   await returnClaims(outbox, clock);
@@ -49,14 +48,13 @@ function sizeOf(round: number): Size {
   return round % 6 === 0 ? "minute" : "short";
 }
 
-/** Starts the rounds; the answer stops them and waits for the running one. A failed round is logged and tried again. */
-export function startSafety(outbox: Outbox, clock: Clock, tools: Tools): () => Promise<void> {
+/** The same work every ten seconds, never beside itself. A failed round is logged and tried again. */
+function repeat(log: Log, error: string, work: () => Promise<void>): () => Promise<void> {
   let running: Promise<void> | null = null;
-  let rounds = 0;
   const round = (): void => {
-    running ??= safetyRound(outbox, clock, { ...tools, size: sizeOf(rounds++) })
+    running ??= work()
       .catch((e: unknown) => {
-        tools.log("safety_round_error", { error: e instanceof Error ? e.message : "error" });
+        log(error, { error: e instanceof Error ? e.message : "error" });
       })
       .finally(() => {
         running = null;
@@ -67,5 +65,18 @@ export function startSafety(outbox: Outbox, clock: Clock, tools: Tools): () => P
   return async () => {
     clearInterval(timer);
     await running;
+  };
+}
+/** Starts both loops; the answer stops them and waits for what is running. */
+export function startSafety(outbox: Outbox, clock: Clock, tools: Tools): () => Promise<void> {
+  let rounds = 0;
+  const stops = [
+    repeat(tools.log, "safety_watch_error", () => watchCases(outbox, clock, tools)),
+    repeat(tools.log, "safety_round_error", () =>
+      safetyRound(outbox, clock, { ...tools, size: sizeOf(rounds++) }),
+    ),
+  ];
+  return async () => {
+    await Promise.all(stops.map((stop) => stop()));
   };
 }

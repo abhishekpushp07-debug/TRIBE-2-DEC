@@ -36,8 +36,10 @@ test("name, ways to write and the two times stand there for everybody, with the 
 
 test("the month's report counts reports, decisions, late ones and orders, for seniors and admins", async () => {
   await removal(db);
-  const late = await removal(db);
-  await db.admin("update app.cases set in_time = false where id = $1", [late.caseId]);
+  const slow = await db.drama();
+  const { id: open } = await db.report(slow.id, "violence");
+  await db.admin("update app.cases set due_at = now() - interval '1 minute' where id = $1", [open]);
+  const late = await removal(db, { drama: slow });
   const order = { kind: "channel", id: late.d.channel, receivedAt: new Date() };
   await db.as((await db.staff("senior")).id, "select * from app.order_enter($1)", [order]);
   const month = new Intl.DateTimeFormat("en-CA", {
@@ -50,7 +52,7 @@ test("the month's report counts reports, decisions, late ones and orders, for se
   assert.equal((await call(path, null, await db.staff("reviewer"))).status, 403);
   const { status, body } = await call(path, null, await db.staff("senior"));
   assert.equal(status, 200);
-  assert.equal(body.reports, 2);
+  assert.equal(body.reports, 3);
   assert.equal(body.orders, 1);
   assert.deepEqual(body.cases, [
     { category: "court_order", opened: 1, decided: 0, removed: 0, labelled: 0, late: 0 },
