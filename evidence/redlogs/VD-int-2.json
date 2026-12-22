@@ -1,0 +1,19 @@
+{
+ "pocket": "VD-int-2",
+ "recorded_at": "2026-12-22T14:58:10.128Z",
+ "head": "f2c127b3034aedd2ccea350d9cc144f207dec945",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/uploads-finish.test.mjs"
+ ],
+ "command": "node --test --test-timeout=60000 --test-name-pattern=signed out apps/api/test/uploads-finish.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/uploads/controller.ts",
+   "at_base": null,
+   "at_record": "d4d972f6076305baed47d334d00de4ad2dbc999a"
+  }
+ ],
+ "log": "VD-int-2.log"
+}

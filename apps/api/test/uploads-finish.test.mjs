@@ -158,3 +158,22 @@ test("VD-204 a removed drama or episode or a suspended channel takes no more fil
     assert.deepEqual([state, jobs], ["uploading", 0]);
   }
 });
+
+test("VD-204 a phone that was signed out gets no address and finishes nothing, not even for five seconds", async () => {
+  const upload = await filled();
+  const reply = await fetch(`${world.api.url}/api/v1/auth/refresh`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${upload.who.token}` },
+  });
+  const { accessToken: token } = await reply.json();
+  const phone = { ...upload.who, token };
+  assert.equal((await world.call(phone, `GET uploads/${upload.id}`)).status, 200);
+  assert.equal((await world.call(upload.who, "POST me/session/end")).status, 200);
+  const parts = await world.call(phone, `POST uploads/${upload.id}/parts`, {
+    body: { parts: asked(small) },
+  });
+  assert.deepEqual([parts.status, parts.body.code], [401, "SESSION_EXPIRED"]);
+  const finish = await world.call(phone, `POST uploads/${upload.id}/finish`);
+  assert.deepEqual([finish.status, finish.body.code], [401, "SESSION_EXPIRED"]);
+  assert.equal((await world.row(upload.id)).jobs, 0);
+});
