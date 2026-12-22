@@ -95,11 +95,14 @@ async function checkMemberships(admin) {
   );
   assert.deepEqual(
     memberships.rows,
-    ["auth_admin", "epoch_admin"].map((target) => ({
-      grantee: "owner_migrator",
-      target,
+    [
+      { grantee: "app_user", target: "app_staff" },
+      { grantee: "owner_migrator", target: "auth_admin" },
+      { grantee: "owner_migrator", target: "epoch_admin" },
+    ].map((pair) => ({
+      ...pair,
       admin_option: false,
-      inherit_option: target === "auth_admin",
+      inherit_option: pair.target === "auth_admin",
       set_option: true,
     })),
   );
@@ -132,6 +135,24 @@ test("B fresh cluster limits login, membership and DDL to each role", async (t) 
     (await api.query("select tableowner from pg_tables where tablename='test_owner'")).rows,
     [{ tableowner: "owner_migrator" }],
   );
+});
+
+test("B the API holds the staff role only inside a transaction that asks for it", async (t) => {
+  const { admin, connect, install } = await cluster(t);
+  await admin.query(install);
+  await admin.query("create table public.cases (entry int)");
+  await admin.query("grant select on public.cases to app_staff");
+  const [api, worker] = [await connect("app_user"), await connect("app_worker")];
+  await assert.rejects(api.query("select entry from public.cases"), denied);
+  await api.query("begin");
+  await api.query("set local role app_staff");
+  assert.equal((await api.query("select entry from public.cases")).rowCount, 0);
+  await api.query("commit");
+  await assert.rejects(api.query("select entry from public.cases"), denied);
+  await assert.rejects(worker.query("set role app_staff"), denied);
+  const local = await readFile(join(db, "../scripts/pg-bootstrap.sh"), "utf8");
+  const [grant = ""] = /grant app_staff to app_user[^;]*/u.exec(install) ?? [];
+  assert.ok(local.includes(grant.replace(/\s+/gu, " ")), "the local cluster gives the same");
 });
 
 test("B a managed database and a local one give every login the same time limits", async (t) => {

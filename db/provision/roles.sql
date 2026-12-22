@@ -13,7 +13,7 @@ alter role app_worker set statement_timeout = '30s';
 alter role app_worker set idle_in_transaction_session_timeout = '30s';
 alter role owner_migrator set lock_timeout = '5s';
 
--- Only the migration job can assume ownership roles. The API gets no memberships.
+-- Only the migration job can assume ownership roles.
 create role auth_admin nologin noinherit;
 create role epoch_admin nologin noinherit;
 -- Account migrations alter functions owned by auth_admin.
@@ -25,4 +25,7 @@ grant epoch_admin to owner_migrator
 -- Older numbered migrations name these grantees.
 create role app_guest nologin noinherit;
 create role app_staff nologin noinherit;
+-- Staff work comes through the API's own login. It holds nothing of the staff role until one transaction, after a strict staff
+-- session, says "set local role app_staff"; the rows then still ask for that session. A login for staff programs comes with ruling 31.
+grant app_staff to app_user with admin false, inherit false, set true;
 commit;

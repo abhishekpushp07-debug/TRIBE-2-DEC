@@ -20,16 +20,20 @@ services:
       branch: tribe
       deploy_on_push: false
     environment_slug: node-js
-    instance_count: 1
-    instance_size_slug: apps-s-1vcpu-0.5gb
+    # Two, so that one can be replaced or fail. The smallest size that may run more than one.
+    instance_count: 2
+    instance_size_slug: apps-s-1vcpu-1gb
     build_command: npm run build:preview --workspace @tribe/api
     run_command: node apps/api/dist-prod/src/main.js
     http_port: 8002
     health_check:
-      http_path: /api/health
+      http_path: /api/health/machine
       timeout_seconds: 3
     liveness_health_check:
       port: 8002
+    # The API lets its open calls end for 20 seconds.
+    termination:
+      grace_period_seconds: 30
     envs:
       - key: HOST
         scope: RUN_TIME
@@ -45,6 +49,10 @@ services:
       - key: LOG_SAMPLE
         scope: RUN_TIME
         value: "100"
+      # OA-09 names the supplier. The API refuses to start on this placeholder.
+      - key: SMS_PROVIDER
+        scope: RUN_TIME
+        value: REPLACE_SMS_PROVIDER
       # Owner supplies app_user's private URL. The database binding is privileged.
       - key: DATABASE_URL
         scope: RUN_TIME
@@ -63,6 +71,59 @@ services:
         scope: RUN_TIME
         type: SECRET
       - key: REVIEW_CODE
+        scope: RUN_TIME
+        type: SECRET
+
+# Owner supplies app_worker's private URL and the API's AUTH_PEPPER. Work for a video never stands before a code or a hide.
+workers:
+  - name: quick-worker
+    github:
+      repo: abhishekpushp07-debug/TRIBE-2-DEC
+      branch: tribe
+      deploy_on_push: false
+    environment_slug: node-js
+    instance_count: 2
+    instance_size_slug: apps-s-1vcpu-1gb
+    build_command: npx tsc -b apps/worker
+    run_command: node apps/worker/dist/src/main.js
+    termination:
+      grace_period_seconds: 30
+    envs:
+      - key: WORKER_ROLE
+        scope: RUN_TIME
+        value: quick
+      - key: CA_CERT
+        scope: RUN_TIME
+        value: ${db.CA_CERT}
+      - key: SMS_PROVIDER
+        scope: RUN_TIME
+        value: REPLACE_SMS_PROVIDER
+      - key: DATABASE_URL
+        scope: RUN_TIME
+        type: SECRET
+      - key: AUTH_PEPPER
+        scope: RUN_TIME
+        type: SECRET
+  - name: media-worker
+    github:
+      repo: abhishekpushp07-debug/TRIBE-2-DEC
+      branch: tribe
+      deploy_on_push: false
+    environment_slug: node-js
+    instance_count: 1
+    instance_size_slug: apps-d-4vcpu-8gb
+    build_command: npx tsc -b apps/worker
+    run_command: node apps/worker/dist/src/main.js
+    termination:
+      grace_period_seconds: 30
+    envs:
+      - key: WORKER_ROLE
+        scope: RUN_TIME
+        value: media
+      - key: CA_CERT
+        scope: RUN_TIME
+        value: ${db.CA_CERT}
+      - key: DATABASE_URL
         scope: RUN_TIME
         type: SECRET
 
