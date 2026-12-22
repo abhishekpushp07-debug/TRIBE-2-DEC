@@ -70,6 +70,18 @@ test("a worker that starts before its database waits for it", async (t) => {
   assert.equal(await w.stop(), 0);
 });
 
+test("connections that fall silent, as when the database's machine is lost, are given up within seconds", async (t) => {
+  const door = await gate(t, db.url);
+  const w = startWorker(t, door.url, { OUTBOX_POLL_MS: "20", WORKER_POLL_MS: "20" });
+  await waiting("silent:before");
+  assert.equal(await finished("silent:before"), true);
+  door.freeze();
+  const begun = performance.now();
+  await waiting("silent:after");
+  assert.equal(await finished("silent:after"), true, w.out().slice(-600));
+  console.log(`worked again ${Math.round(performance.now() - begun)} ms after the silence began`);
+});
+
 test("a consumer that throws before its remote call begins fails that attempt and leaves no late rejection", async () => {
   /** @type {unknown[]} */
   const late = [];

@@ -90,7 +90,7 @@ function joined(near: Socket, far: Socket): void {
 export async function gate(
   t: TestContext,
   url: string,
-): Promise<{ url: string; shut: () => void; open: () => void }> {
+): Promise<{ url: string; shut: () => void; open: () => void; freeze: () => void }> {
   const target = new URL(url);
   const sockets = new Set<Socket>();
   let isOpen = true;
@@ -115,7 +115,11 @@ export async function gate(
   const open = (): void => {
     isOpen = true;
   };
-  return { url: through.href, shut, open };
+  /** What a lost machine looks like: the connections of now stay open and never answer again; new ones are served. */
+  const freeze = (): void => {
+    for (const s of sockets) s.unpipe().pause();
+  };
+  return { url: through.href, shut, open, freeze };
 }
 
 /** The 8 kB blocks of the outbox that `work` touches. PostgreSQL counts them when the connection that read them ends. */

@@ -22,6 +22,11 @@ export type OutboxOptions = { leaseMs: number; batch: number; maxAttempts: numbe
   /** P005 E: a remote call (or reconcile) that has not answered after this long fails the attempt, so a hung provider costs one backoff, not a lease. */
   remoteTimeoutMs?: number };
 export const codeOf = (e: unknown): string => (e as { code?: string }).code ?? "error";
+/**
+ * A claim takes milliseconds. One that takes this long has lost its server; the next one gets another connection, and
+ * what the lost one may have taken comes back with its lease. */
+const CLAIM_MS = 5000;
+const ROLLBACK = { text: "rollback", query_timeout: 1000 };  // on a silent connection it would wait in line for good
 const KEEP_MS = 7 * 86_400_000;  // 0029 holds the same week: the database refuses an earlier deletion
 
 export class Outbox {
@@ -34,7 +39,7 @@ export class Outbox {
       await c.query("begin");
       await c.query("select set_config('try.worker_id', $1, true), set_config('try.job_kind', $2, true)", [this.workerId, kind ?? ""]);
       return await inScope(async () => { const r = await fn(c); await c.query("commit"); return r; });
-    } catch (e) { await c.query("rollback").catch(() => { discard = true; }); throw e; } finally { c.release(discard); }
+    } catch (e) { await c.query(ROLLBACK).catch(() => { discard = true; }); throw e; } finally { c.release(discard); }
   }
 
   /**
@@ -69,7 +74,7 @@ export class Outbox {
     while (!stop.aborted) {
       const open = [...inHand].filter(([, jobs]) => jobs.size < this.o.batch);
       const room = Math.min(...open.map(([, jobs]) => this.o.batch - jobs.size));  // one number for all keeps the claim's plan simple
-      const claimed = open.length ? await this.claim(room, undefined, open.map(([topic]) => topic)).catch((e) => { log("outbox_claim_error", { code: codeOf(e) }); return []; }) : [];
+      const claimed = open.length ? await this.timed("claim", () => this.claim(room, undefined, open.map(([topic]) => topic)), CLAIM_MS).catch((e) => { log("outbox_claim_error", { code: codeOf(e) }); return []; }) : [];
       for (const job of claimed) {
         const jobs = inHand.get(job.topic)!;
         const work: Promise<void> = this.work(job, log).finally(() => jobs.delete(work));
@@ -108,8 +113,8 @@ export class Outbox {
     } catch (e) { return this.fail(job, e instanceof Error ? e.message : String(e)); }
   }
   /** Wall-clock timeout for network calls (the injected clock governs scheduling, not sockets). */
-  private timed<T>(what: string, fn: (signal: AbortSignal) => Promise<T>): Promise<T> {
-    const ms = this.o.remoteTimeoutMs ?? 10_000; const ac = new AbortController(); let timer: NodeJS.Timeout | undefined;
+  private timed<T>(what: string, fn: (signal: AbortSignal) => Promise<T>, ms = this.o.remoteTimeoutMs ?? 10_000): Promise<T> {
+    const ac = new AbortController(); let timer: NodeJS.Timeout | undefined;
     const t = new Promise<never>((_, no) => { timer = setTimeout(() => { ac.abort(); no(new Error(`${what} timeout after ${ms} ms`)); }, ms); });
     return Promise.race([(async () => fn(ac.signal))(), t])  // async: a throw before the call must also clear the timer
       .finally(() => clearTimeout(timer));

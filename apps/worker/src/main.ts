@@ -10,7 +10,9 @@ import { a02Handlers } from "./a02";
 const cfg = loadConfig("worker");
 const clock = systemClock;
 const me = cfg.WORKER_ID || `${hostname()}-${process.pid}`;
-const pool = new Pool({ connectionString: cfg.DATABASE_URL, application_name: "tribe-worker", max: 10 });
+// A lost machine never answers: its connections stay open and silent. The server ends every statement of this login after 30 s,
+// so no answer after 35 s means no server.
+const pool = new Pool({ connectionString: cfg.DATABASE_URL, application_name: "tribe-worker", max: 10, connectionTimeoutMillis: 10_000, query_timeout: 35_000 });
 // An idle client whose server connection drops emits "error"; unhandled, that would crash the worker.
 // The same for a client in use: its statement already rejects, and the loops log that.
 pool.on("connect", (c) => c.on("error", () => undefined));
