@@ -18,6 +18,8 @@ export const FILES = [
   "card.jpg",
   "captions/hi.vtt",
 ];
+/** Every kind of file that a package has or may get. */
+export const KINDS = [...FILES, "audio/hi/000.m4s", "strip.vtt", "download/360.mp4"];
 export const folder = await mkdtemp(join(tmpdir(), "drama-"));
 atEnd(() => rm(folder, { recursive: true }));
 
@@ -69,9 +71,9 @@ export const store = {
     await writeFile(join(folder, key), text);
   },
 };
-export async function putFiles(drama: Json): Promise<void> {
+export async function putFiles(drama: Json, files = FILES): Promise<void> {
   for (const e of drama.episodes)
-    for (const file of FILES)
+    for (const file of files)
       await store.putJson(["p", drama.id, e.package, file].join("/"), [e.package, file].join(":"));
 }
 

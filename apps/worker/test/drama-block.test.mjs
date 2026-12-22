@@ -71,7 +71,7 @@ test("a phone signed out from another phone loses its running pass, the other ph
 
 test("a free episode that goes behind the lock, or a rating raised to UA16, ends the shared address while passes play on", async () => {
   const s = await blockSite();
-  const x = await seed({ released: 5, drafts: 3 }); // what was out and free stays free (VD-112.04)
+  const x = await seed({ released: 8 });
   await putFiles(x);
   await admin.query("update app.dramas set free_episodes = 8 where id = $1", [x.id]);
   const holder = await s.give(await newAccount(), x);
@@ -82,11 +82,14 @@ test("a free episode that goes behind the lock, or a rating raised to UA16, ends
     await status(holder, `${String(x.episodes[6].package)}/master.m3u8`),
   ];
   assert.deepEqual(await both(), [200, 200, 200]);
+  // The catalogue refuses this for an episode that is out (TR007); the edge does not lean on that.
+  await admin.query("alter table app.dramas disable trigger guard_details");
   await admin.query("update app.dramas set free_episodes = 5 where id = $1", [x.id]);
+  await admin.query("alter table app.dramas enable trigger guard_details");
   await refusedAfter(async () => (await status(seventh, "master.m3u8")) === 403);
   assert.deepEqual(await both(), [200, 403, 200]);
   await admin.query(
-    "update app.dramas set rating = 'UA16', descriptors = '{themes}' where id = $1",
+    "update app.dramas set rating = 'UA16', descriptors = '{violence}' where id = $1",
     [x.id],
   );
   await refusedAfter(async () => (await status(first, "master.m3u8")) === 403);
