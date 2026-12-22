@@ -340,3 +340,16 @@ field paths or change the handling of an explicit application refusal.
   boundary. At 400, emit a high-rate alert with aggregate data only.
   Coalesce repeats for one second during sustained traffic. An alert is
   advisory and must not block a read. No timers or per-actor records.
+
+## A.STORE · Private single-file upload (D-225)
+
+- R56. For an authorized small upload allocate a fresh opaque target
+  in the configured private BLR1 bucket. A request specifies its size
+  and a canonical base64 SHA-256 digest. Only a whole number of bytes
+  from 1 through 5 MiB minus one may use this path. Larger files need
+  the resumable path. Never accept a target or an ACL from a phone.
+- R57. Ask for one five-minute PUT. Require content length, host,
+  private ACL and SHA-256 in the signed header list. Give the caller
+  only the URL for that origin and key and the exact upload headers.
+  No file bytes or provider errors pass through this API. A malformed
+  or failed grant is unavailable. A rejected input never calls storage.

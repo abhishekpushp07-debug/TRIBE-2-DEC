@@ -69,3 +69,6 @@
 - [x] T067 [head] Pin R54 and R55 in `apps/api/test/storage.test.mjs` and `apps/api/test/test-names.json`.
 - [x] T068 [head] Add `apps/api/src/suppliers/storage.ts` and the source module boundary in `apps/api/src/suppliers/package.json`.
 - [x] T069 [head] Record `specs/P002/defects/storage.json`, `evidence/P002-A.STORE/` and `evidence/P002-A.STORE.mut-storage/`. Register paths in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
+- [x] T070 [head] Specify R56 and R57 in `apps/api/test/storage-put.test.mjs` and `apps/api/test/test-names.json`.
+- [x] T071 [head] Implement small private PUT grants in `apps/api/src/suppliers/storage.ts`.
+- [x] T072 [head] Extend `specs/P002/defects/storage.json`, refresh `evidence/P002-A.STORE.mut-storage/` and record the PUT checks in `evidence/P002-A.STORE/`.

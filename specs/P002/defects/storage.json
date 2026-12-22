@@ -3,11 +3,12 @@
  "test": [
   "bash",
   "-c",
-  "node_modules/.bin/tsc -b apps/api && node --test --test-reporter=spec apps/api/test/storage.test.mjs"
+  "node_modules/.bin/tsc -b apps/api && node --test --test-reporter=spec apps/api/test/storage.test.mjs apps/api/test/storage-put.test.mjs"
  ],
  "binds": [
   "apps/api/test/storage.test.mjs",
-  "apps/api/src/suppliers/package.json"
+  "apps/api/src/suppliers/package.json",
+  "apps/api/test/storage-put.test.mjs"
  ],
  "timeout_s": 40,
  "defects": [
@@ -91,8 +92,8 @@
   {
    "id": "count-failures",
    "file": "apps/api/src/suppliers/storage.ts",
-   "find": "    } catch {\n      return { kind: \"unavailable\" };",
-   "replace": "    } catch {\n      minted();\n      return { kind: \"unavailable\" };",
+   "find": "      url = await signGet({ bucket, key, expiresIn: 120 });\n    } catch {\n      return { kind: \"unavailable\" };",
+   "replace": "      url = await signGet({ bucket, key, expiresIn: 120 });\n    } catch {\n      minted();\n      return { kind: \"unavailable\" };",
    "covers": "R55 failed private reads do not count"
   },
   {
@@ -101,6 +102,76 @@
    "find": "missed += pending + 1;",
    "replace": "missed += pending;",
    "covers": "R55 retry logging after sink failure"
+  },
+  {
+   "id": "put-too-large",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "bytes < MULTIPART",
+   "replace": "bytes <= MULTIPART",
+   "covers": "R56 exclude the multipart threshold"
+  },
+  {
+   "id": "put-zero",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "bytes > 0",
+   "replace": "bytes >= 0",
+   "covers": "R56 require file content"
+  },
+  {
+   "id": "put-fraction",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "Number.isInteger(bytes)",
+   "replace": "Number.isFinite(bytes)",
+   "covers": "R56 integer byte count"
+  },
+  {
+   "id": "put-noncanonical",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "bytes.toString(\"base64\") === value",
+   "replace": "true",
+   "covers": "R56 canonical base64 with padding"
+  },
+  {
+   "id": "put-delay",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "PUT_SECONDS = 300",
+   "replace": "PUT_SECONDS = 301",
+   "covers": "R57 five minute grant"
+  },
+  {
+   "id": "put-size",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "\"content-length\": String(bytes)",
+   "replace": "\"content-length\": String(bytes + 1)",
+   "covers": "R57 bind declared byte length"
+  },
+  {
+   "id": "put-unsigned",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "single(\"X-Amz-SignedHeaders\") === SIGNED",
+   "replace": "true",
+   "covers": "R57 require the exact signed headers"
+  },
+  {
+   "id": "put-duplicate",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "values.length === 1",
+   "replace": "values.length >= 1",
+   "covers": "R57 deny repeated controls"
+  },
+  {
+   "id": "put-signature",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "Boolean(single(\"X-Amz-Signature\"))",
+   "replace": "true",
+   "covers": "R57 refuse a missing signature"
+  },
+  {
+   "id": "put-target",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "if (!exactGrant(url, origin, key) || !boundPut(url))",
+   "replace": "if (!boundPut(url))",
+   "covers": "R57 only the allocated private target"
   }
  ]
 }

@@ -305,3 +305,15 @@ The input comes from a server-side access decision on a ready private
 object. No HTTP handler, client-supplied path or credential is introduced.
 A real signer, alert delivery, private upload and checksum handling, the
 public processing job and purge still require separate work before use.
+
+### A.STORE · Upload under 5 MiB
+
+Use the single PUT for the small images in P001-A.N R3. Give the phone
+five minutes for transfer and retry. Reject an absent or malformed digest
+before allocating the object key. A positive 32-bit length below the
+first multipart boundary binds this grant to the stated file size.
+The signing port must include the required headers in the signature.
+Use a checked URL on the same private origin as reads. Keep its query
+intact. The provider checks signatures, checksums and expiry. A separate
+feature decision must limit the asset type, quota and audience before
+granting an upload and verify the stored object before publication.

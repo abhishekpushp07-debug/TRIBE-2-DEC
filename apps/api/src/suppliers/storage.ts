@@ -70,10 +70,14 @@ function exactGrant(url: unknown, origin: string, key: string): url is string {
   return url.startsWith(prefix) && url.length > prefix.length && URL.parse(url)?.href === url;
 }
 
+function privateOrigin(bucket: string): string {
+  if (!/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/u.test(bucket)) throw new Error("Invalid private bucket");
+  return "https://" + bucket + ".blr1.digitaloceanspaces.com/";
+}
+
 /** Construct once. Call only after checking the audience, visibility and current asset revision. */
 export function privateReads(bucket: string, signGet: PrivateGet, monitoring: Monitoring) {
-  if (!/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/u.test(bucket)) throw new Error("Invalid private bucket");
-  const origin = "https://" + bucket + ".blr1.digitaloceanspaces.com/";
+  const origin = privateOrigin(bucket);
   const minted = mintCounter(monitoring);
   return async (key: string): Promise<Result> => {
     if (!/^[a-f0-9]{32}$/u.test(key)) return { kind: "unavailable" };
@@ -86,5 +90,68 @@ export function privateReads(bucket: string, signGet: PrivateGet, monitoring: Mo
     if (!exactGrant(url, origin, key)) return { kind: "unavailable" };
     minted();
     return { kind: "private-read", url };
+  };
+}
+
+interface PutHeaders {
+  readonly "content-length": string;
+  readonly "x-amz-acl": "private";
+  readonly "x-amz-checksum-sha256": string;
+}
+type PrivatePut = (request: {
+  bucket: string;
+  key: string;
+  expiresIn: number;
+  headers: PutHeaders;
+}) => Promise<string>;
+type UploadResult =
+  | { kind: "private-upload"; key: string; url: string; headers: PutHeaders }
+  | { kind: "invalid" }
+  | { kind: "unavailable" };
+
+const PUT_SECONDS = 300;
+const MULTIPART = 5 * 1024 * 1024;
+const SIGNED = "content-length;host;x-amz-acl;x-amz-checksum-sha256";
+
+function validDigest(value: string): boolean {
+  if (typeof value !== "string" || value.length !== 44) return false;
+  const bytes = Buffer.from(value, "base64");
+  return bytes.length === 32 && bytes.toString("base64") === value;
+}
+
+// The signing client keeps both x-amz fields in headers. The store verifies them on PUT.
+function boundPut(url: string): boolean {
+  const query = new URL(url).searchParams;
+  const single = (name: string) => {
+    const values = query.getAll(name);
+    return values.length === 1 ? values[0] : undefined;
+  };
+  return (
+    single("X-Amz-Expires") === String(PUT_SECONDS) &&
+    single("X-Amz-SignedHeaders") === SIGNED &&
+    Boolean(single("X-Amz-Signature"))
+  );
+}
+
+/** Grant one small object after authorization and quota checks. Never accept the bytes. */
+export function privateUploads(bucket: string, signPut: PrivatePut) {
+  const origin = privateOrigin(bucket);
+  return async (bytes: number, checksum: string): Promise<UploadResult> => {
+    const small = Number.isInteger(bytes) && bytes > 0 && bytes < MULTIPART;
+    if (!small || !validDigest(checksum)) return { kind: "invalid" };
+    const key = newObjectKey();
+    const headers: PutHeaders = Object.freeze({
+      "content-length": String(bytes),
+      "x-amz-acl": "private",
+      "x-amz-checksum-sha256": checksum,
+    });
+    let url: string;
+    try {
+      url = await signPut({ bucket, key, headers, expiresIn: PUT_SECONDS });
+    } catch {
+      return { kind: "unavailable" };
+    }
+    if (!exactGrant(url, origin, key) || !boundPut(url)) return { kind: "unavailable" };
+    return { kind: "private-upload", key, url, headers };
   };
 }

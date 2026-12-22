@@ -38,6 +38,11 @@
   "P002-A.G public catalogue response for NOT_FOUND",
   "P002-A.G public catalogue response for VALIDATION_FAILED"
  ],
+ "apps/api/test/storage-put.test.mjs": [
+  "P002-A.STORE single PUT binds private ACL, length and checksum to a fresh target",
+  "P002-A.STORE single PUT refuses invalid lengths and digests before signing",
+  "P002-A.STORE single PUT rejects unsigned fields and foreign targets"
+ ],
  "apps/api/test/storage.test.mjs": [
   "P002-A.STORE alerts on the 400th successful mint across a second boundary",
   "P002-A.STORE counts completed reads while the alert sink is busy",
