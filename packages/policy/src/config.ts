@@ -10,7 +10,7 @@ export const REGISTRY = {
   TRUST_PROXY_HOPS: { scope: "api", default: "" },
   CORS_ALLOWLIST: { scope: "api", default: "" },
   OUTBOX_POLL_MS: { scope: "worker", default: "100" },
-  OUTBOX_BATCH: { scope: "worker", default: "20" },
+  OUTBOX_BATCH: { scope: "worker", default: "4" },                      // jobs of one topic in one worker's hands at once
   OUTBOX_LEASE_MS: { scope: "worker", default: "30000" },
   OUTBOX_REMOTE_TIMEOUT_MS: { scope: "worker", default: "10000" },
   OUTBOX_MAX_ATTEMPTS: { scope: "worker", default: "5" },

@@ -1,6 +1,7 @@
 // P004 H–M, P, S, T (REQ-1307..1311, 1314, 1316, 1317, 1321): the outbox engine. Workers claim bounded batches with
 // FOR UPDATE SKIP LOCKED, re-read the subject before acting, make remote calls outside any transaction (after a crash
 // they reconcile first), apply the effect under the deterministic op key, and retry with backoff plus jitter into `dead`.
+import { setTimeout as sleep } from "node:timers/promises";
 import type { Pool, PoolClient } from "pg";
 import { type Clock, inScope, outbound } from "@tribe/policy";
 
@@ -15,9 +16,12 @@ export type Handler = {
   /** In a transaction: write the local effect (unique by op key) and anything it implies. */
   apply: (c: PoolClient, job: Job, remote: unknown) => Promise<void>;
 };
+export type Log = (msg: string, fields?: Record<string, unknown>) => void;
+/** `batch`: how many jobs of ONE topic a worker has in hand at once. Keep it under the pool's size: a slow `apply` holds a connection. */
 export type OutboxOptions = { leaseMs: number; batch: number; maxAttempts: number; backoffMs: number; crashAfterRemote?: boolean; random?: () => number;
   /** P005 E: a remote call (or reconcile) that has not answered after this long fails the attempt, so a hung provider costs one backoff, not a lease. */
   remoteTimeoutMs?: number };
+export const codeOf = (e: unknown): string => (e as { code?: string }).code ?? "error";
 const KEEP_MS = 7 * 86_400_000;  // 0029 holds the same week: the database refuses an earlier deletion
 
 export class Outbox {
@@ -56,8 +60,33 @@ export class Outbox {
     });
   }
 
+  /**
+   * Claims and works until `stop`, then lets the jobs in hand finish. Every topic has its own room of `batch` jobs and waits for no
+   * other topic, so no list of urgent ones is needed: ten thousand slow jobs hold back no takedown.
+   */
+  async run(stop: AbortSignal, pollMs: number, log: Log): Promise<void> {
+    const inHand = new Map(Object.keys(this.handlers).map((topic) => [topic, new Set<Promise<void>>()]));
+    while (!stop.aborted) {
+      const open = [...inHand].filter(([, jobs]) => jobs.size < this.o.batch);
+      const room = Math.min(...open.map(([, jobs]) => this.o.batch - jobs.size));  // one number for all keeps the claim's plan simple
+      const claimed = open.length ? await this.claim(room, undefined, open.map(([topic]) => topic)).catch((e) => { log("outbox_claim_error", { code: codeOf(e) }); return []; }) : [];
+      for (const job of claimed) {
+        const jobs = inHand.get(job.topic)!;
+        const work: Promise<void> = this.work(job, log).finally(() => jobs.delete(work));
+        jobs.add(work);
+      }
+      if (!claimed.length) await Promise.race([sleep(pollMs, undefined, { signal: stop }).catch(() => undefined), ...[...inHand.values()].flatMap((jobs) => [...jobs])]);
+    }
+    await Promise.all([...inHand.values()].flatMap((jobs) => [...jobs]));
+  }
+  /** Never rejects: when even the failure cannot be written, the lease ends and the job is taken again. */
+  private async work(job: Job, log: Log): Promise<void> {
+    const result = await this.process(job).catch((e) => { log("outbox_job_error", { job: job.id, code: codeOf(e) }); return "lost"; });
+    if (result !== "done") log("outbox_job", { job: job.id, topic: job.topic, result });
+  }
+
   private finish(c: PoolClient, job: Job, state: "done" | "skipped_stale") {
-    return c.query("update app.outbox_events set state = $3, done_at = $4, leased_by = null, lease_until = null where id = $1 and leased_by = $2 and state = 'leased'", [job.id, this.workerId, state, this.clock.now()]);
+    return c.query("update app.outbox_events set state = $3, done_at = $4, leased_by = null, lease_until = null where id = $1 and leased_by = $2 and attempts = $5 and state = 'leased'", [job.id, this.workerId, state, this.clock.now(), job.attempts]);
   }
   async process(job: Job): Promise<"done" | "skipped_stale" | "retry" | "dead" | "lost"> {
     const h = this.handlers[job.topic];
@@ -71,7 +100,7 @@ export class Outbox {
         if (this.o.crashAfterRemote) process.exit(86);  // test-only crash point between the remote call and the commit
       }
       const ok = await this.tx(job.topic, async (c) => {
-        const mine = (await c.query("select 1 from app.outbox_events where id = $1 and leased_by = $2 and state = 'leased' for update", [job.id, this.workerId])).rowCount === 1;
+        const mine = (await c.query("select 1 from app.outbox_events where id = $1 and leased_by = $2 and attempts = $3 and state = 'leased' for update", [job.id, this.workerId, job.attempts])).rowCount === 1;
         if (!mine) return false;
         await h.apply(c, job, remote); await this.finish(c, job, "done"); return true;
       });
@@ -85,18 +114,16 @@ export class Outbox {
     return Promise.race([(async () => fn(ac.signal))(), t])  // async: a throw before the call must also clear the timer
       .finally(() => clearTimeout(timer));
   }
-  /** Exponential backoff with jitter (0.5×–1.5×); after maxAttempts the job is `dead` with its reason. */
-  async fail(job: Job, reason: string): Promise<"retry" | "dead"> {
+  /** Exponential backoff with jitter (0.5×–1.5×); after maxAttempts the job is `dead` with its reason. `attempts` is the fence: a job
+   *  that was taken again since, by this worker or another, is `lost` and stays as it is. */
+  async fail(job: Job, reason: string): Promise<"retry" | "dead" | "lost"> {
     const dead = job.attempts >= this.o.maxAttempts;
     const delay = Math.round(this.o.backoffMs * 2 ** (job.attempts - 1) * (0.5 + (this.o.random ?? Math.random)()));
-    await this.tx(null, (c) => c.query(
-      "update app.outbox_events set state = $3, run_after = $4, last_error = $5, leased_by = null, lease_until = null where id = $1 and leased_by = $2",
-      [job.id, this.workerId, dead ? "dead" : "queued", new Date(this.clock.now().getTime() + (dead ? 0 : delay)), reason.slice(0, 500)]));
+    const written = await this.tx(null, (c) => c.query(
+      "update app.outbox_events set state = $3, run_after = $4, last_error = $5, leased_by = null, lease_until = null where id = $1 and leased_by = $2 and attempts = $6",
+      [job.id, this.workerId, dead ? "dead" : "queued", new Date(this.clock.now().getTime() + (dead ? 0 : delay)), reason.slice(0, 500), job.attempts]));
+    if (written.rowCount !== 1) return "lost";
     return dead ? "dead" : "retry";
-  }
-  /** Drain: hand claimed-but-unstarted jobs back. */
-  release(jobs: Job[]): Promise<unknown> {
-    return jobs.length ? this.tx(null, (c) => c.query("update app.outbox_events set state = 'queued', leased_by = null, lease_until = null, attempts = greatest(attempts - 1, 0) where id = any($1) and leased_by = $2 and state = 'leased'", [jobs.map((j) => j.id), this.workerId])) : Promise.resolve();
   }
   /**
    * Deletes up to `n` events that finished more than a week ago and says how many went; dead ones stay until a person looked.

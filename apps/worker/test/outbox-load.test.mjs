@@ -1,8 +1,9 @@
 // The outbox under a backlog: what a claim reads, what a slow topic holds back, how long an event waits.
 import assert from "node:assert/strict";
+import { loadavg } from "node:os";
 import { after, before, test } from "node:test";
 import { Outbox } from "../dist/src/outbox.js";
-import { blocksOf, lab } from "../../../db/test/outbox-kit.ts";
+import { blocksOf, lab, pause, until } from "../../../db/test/outbox-kit.ts";
 
 /** @type {import("../../../db/test/outbox-kit.ts").Lab} */
 let db;
@@ -44,4 +45,93 @@ test("an event whose consumer this worker does not have waits for a worker that 
     "select state, attempts from app.outbox_events where topic = 'load.new'",
   );
   assert.deepEqual(row, { state: "queued", attempts: 0 });
+});
+
+/** Runs one worker's engine for the length of `work`. @param {ConstructorParameters<typeof Outbox>[3]} handlers @param {() => Promise<void>} work */
+async function running(handlers, work) {
+  const engine = new Outbox(db.pool, clock, "w-run", handlers, { ...OPTIONS, batch: 4 });
+  assert.equal(typeof engine.run, "function", "the engine runs its own loop");
+  const stop = new AbortController();
+  /** @type {string[]} */
+  const trouble = [];
+  const ended = engine.run(stop.signal, 100, (msg) => trouble.push(msg));
+  try {
+    await work();
+  } finally {
+    stop.abort();
+    await ended;
+  }
+  assert.deepEqual(trouble, []);
+}
+const SLOW = [
+  { where: "in a supplier's hands", slow: { remote: () => pause(3000), ...done } },
+  {
+    where: "in the database",
+    /** @type {{ apply: (c: import("pg").PoolClient) => Promise<void> }} */
+    slow: {
+      apply: async (c) => {
+        await c.query("select pg_sleep(1)");
+      },
+    },
+  },
+];
+for (const { where, slow } of SLOW)
+  test(`10,000 slow jobs wait ${where}: a purge still starts within a second, and only four slow ones run`, async () => {
+    await db.sql("delete from app.outbox_events");
+    await db.sql(
+      "insert into app.outbox_events (topic, op_key) select 'load.slow', 'load-slow:' || n from generate_series(1, 10000) n",
+    );
+    /** @type {Map<string, number>} */
+    const started = new Map();
+    const purge = {
+      ...done,
+      /** @param {{ op_key: string }} job */
+      remote: (job) => Promise.resolve(started.set(job.op_key, performance.now())),
+    };
+    /** @type {number[]} */
+    const waits = [];
+    let most = 0;
+    await running({ "load.slow": slow, "edge.purge": purge }, async () => {
+      await pause(500);
+      for (let i = 0; i < 20; i++) {
+        await db.sql("insert into app.outbox_events (topic, op_key) values ('edge.purge', $1)", [
+          `purge:${where}:${i}`,
+        ]);
+        const committed = performance.now();
+        await until(() => Promise.resolve(started.has(`purge:${where}:${i}`)), 5000);
+        waits.push((started.get(`purge:${where}:${i}`) ?? Infinity) - committed);
+        const [now] = await db.sql(
+          "select count(*)::int as n from app.outbox_events where topic = 'load.slow' and state = 'leased'",
+        );
+        most = Math.max(most, Number(now?.n));
+        await pause(Math.random() * 150);
+      }
+    });
+    const sorted = waits.map((ms) => Math.round(ms)).sort((a, b) => a - b);
+    console.log(`purge beside 10,000 jobs slow ${where}, ms`, {
+      median: sorted[10],
+      worst: sorted[19],
+      load: loadavg()[0],
+    });
+    const worst = Number(sorted[19]);
+    assert.ok(worst < 1000, `the worst purge waited ${worst} ms`);
+    assert.equal(most, 4);
+  });
+
+test("a late failure of a job that was taken again, even by the same worker, changes nothing", async () => {
+  await db.sql("delete from app.outbox_events");
+  await db.sql(
+    "insert into app.outbox_events (topic, op_key, run_after) values ('load.late', 'load-late:1', now() - interval '1 second')",
+  );
+  const engine = new Outbox(db.pool, clock, "w-late", { "load.late": done }, OPTIONS);
+  const [first] = await engine.claim();
+  assert.ok(first);
+  await db.sql("update app.outbox_events set lease_until = now() - interval '1 second'");
+  const [second] = await engine.claim();
+  assert.equal(second?.attempts, 2);
+  assert.equal(await engine.fail(first, "too late"), "lost");
+  assert.equal(await engine.process(first), "lost");
+  const [row] = await db.sql("select state, attempts, last_error from app.outbox_events");
+  assert.deepEqual(row, { state: "leased", attempts: 2, last_error: null });
+  assert.equal(await engine.process(second), "done");
 });

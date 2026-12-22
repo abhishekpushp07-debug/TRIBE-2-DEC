@@ -137,16 +137,15 @@ test("P crash after the remote call: on restart the worker reconciles with the p
   assert.equal((await w("select count(*)::int n from _spine_probe.effects where op_key = $1", [key]))[0]!.n, 1);
 });
 
-test("T SIGTERM drain: the job in hand finishes, the rest of the claimed batch is handed back, exit 0", async () => {
+test("T SIGTERM drain: the two jobs in hand finish, the waiting ones stay queued, exit 0", async () => {
   await drainAll(ob("w-clean")); const prov = await provider(1500);
   const { notes } = await seed(5);
-  const wk = worker({ PROBE_PROVIDER_URL: prov.url, OUTBOX_BATCH: "5" });
-  assert.ok(await until(async () => (await w("select count(*)::int n from app.outbox_events where state = 'leased' and op_key = any($1)", [notes.map((n) => `note:${n}`)]))[0]!.n === 5));
+  const wk = worker({ PROBE_PROVIDER_URL: prov.url, OUTBOX_BATCH: "2" });
+  assert.ok(await until(async () => (await w("select count(*)::int n from app.outbox_events where state = 'leased' and op_key = any($1)", [notes.map((n) => `note:${n}`)]))[0]!.n === 2));
   await new Promise((r) => setTimeout(r, 300)); wk.p.kill("SIGTERM");
   assert.equal(await wk.exited, 0); prov.close();
   const states = await w("select state, count(*)::int n from app.outbox_events where op_key = any($1) group by 1 order by 1", [notes.map((n) => `note:${n}`)]);
-  assert.deepEqual(states, [{ state: "done", n: 1 }, { state: "queued", n: 4 }]);
-  assert.match(wk.out(), /outbox_released/);
+  assert.deepEqual(states, [{ state: "done", n: 2 }, { state: "queued", n: 3 }]);
 });
 
 // ---- P005 E (REQ-1404): fault injection with the shared fixtures ----

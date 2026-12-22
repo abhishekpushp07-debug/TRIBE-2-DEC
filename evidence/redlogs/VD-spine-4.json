@@ -1,0 +1,30 @@
+{
+ "pocket": "VD-spine-4",
+ "recorded_at": "2026-12-22T13:07:20.235Z",
+ "head": "60a0abfceecb8a05365ef2c48c6d949d7b0b63ab",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/worker/test/outbox-load.test.mjs",
+  " M apps/worker/test/outbox.test.ts"
+ ],
+ "command": "node --test --test-timeout=40000 --test-reporter=spec --test-name-pattern=P crash after|T SIGTERM|slow jobs|late failure apps/worker/test/outbox-load.test.mjs apps/worker/dist/test/outbox.test.js",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/outbox.ts",
+   "at_base": "14603a1db05f32cc55a5d1530f9cea4b82f595c9",
+   "at_record": "1610e0ce5345bc3192aef413e42d54fe5cfbe89b"
+  },
+  {
+   "path": "apps/worker/src/main.ts",
+   "at_base": "62aa7f9f9b304337fd449ce118fd97a1bd257ef8",
+   "at_record": "4fc19cd1738095414856582640742bf36152b8b1"
+  },
+  {
+   "path": "packages/policy/src/config.ts",
+   "at_base": "0431ed6caf1747a4095914d07bf58c839c610dc9",
+   "at_record": "fdb127b621395bf09ca55cd0d3b41fae104404a3"
+  }
+ ],
+ "log": "VD-spine-4.log"
+}
