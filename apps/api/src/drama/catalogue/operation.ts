@@ -31,6 +31,14 @@ export const object = (properties: Record<string, Schema>): { type: string } & S
   additionalProperties: false,
   properties,
 });
+/** Where a package plays: playback/play.ts makes it. */
+export const Play = object({
+  base: str,
+  file: str,
+  query: str,
+  expires_at: time,
+  spare: orNull(object({ base: str, query: str })),
+});
 const json = (schema: Schema): Schema => ({ content: { "application/json": { schema } } });
 
 function refusals(codes: readonly ErrorCode[]): Operation["responses"] {
@@ -83,7 +91,7 @@ export function operation(method: Method, path: string, line: Line): Operation {
   }));
   const { parameters, refuses, ...request } = sent(line);
   const standard = STANDARD[method];
-  const open = path.startsWith("/api/v1/public/");
+  const open = /^\/api\/v1\/(?:public|grown)\//u.test(path);
   const identity = open ? [] : SIGNED_IN;
   const codes = [refuses, standard.refuses, identity, line.refuses ?? []].flat();
   return {

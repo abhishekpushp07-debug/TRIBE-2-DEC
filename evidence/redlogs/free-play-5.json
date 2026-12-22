@@ -1,0 +1,29 @@
+{
+ "pocket": "free-play-5",
+ "recorded_at": "2026-12-22T18:00:25.331Z",
+ "head": "c1c034756a3fea25aecd76d1e9d33c13146d4d72",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/free-age.test.mjs",
+  "?? evidence/redlogs/free-play-1.log",
+  "?? evidence/redlogs/free-play-2.log",
+  "?? evidence/redlogs/free-play-3.log",
+  "?? evidence/redlogs/free-play-4.json",
+  "?? evidence/redlogs/free-play-4.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern contract names every member apps/api/test/free-age.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/feed/searches-contract.ts",
+   "at_base": null,
+   "at_record": "da1de72731512202d7d626c9f21e59e479f548e4"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-contract.ts",
+   "at_base": null,
+   "at_record": "dcf961ceb7286d1c7b8ae7aec8449ad251fab6fb"
+  }
+ ],
+ "log": "free-play-5.log"
+}

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { openLine } from "../../../db/test/cut-lab.ts";
-import { HOUR, ask, boot, built, links, refusal, wait } from "../../../db/test/drama-lab.ts";
+import { HOUR, ask, boot, built, links, read, refusal, wait } from "../../../db/test/drama-lab.ts";
 import { edgeEnv, get, number, store, SUPPLIERS } from "../../../db/test/edge-lab.ts";
 import {
   FIVE,
@@ -22,6 +22,8 @@ import {
 /** @typedef {import("../../../db/test/free-lab.ts").AgePass} AgePass */
 
 const { openEdge } = await built("apps/api/dist/src/drama/playback/edge.js");
+/** @type {{ OPERATIONS: any[] }} */
+const { OPERATIONS } = await built("apps/api/dist/src/openapi.js");
 const ADULT = { rating: "UA16", released: 7 };
 const LIMITS = { RATE_LIMIT_IP_PER_MIN: "100000" };
 
@@ -114,6 +116,52 @@ test("VD-302.09 the API gives these pages to the edge alone, and gives no age pa
   assert.equal(await bad.exited, 1);
   assert.match(bad.logs.join("\n"), /Invalid EDGE_ORIGIN_KEY/u);
   assert.equal(bad.logs.join("\n").includes("too short"), false);
+});
+
+/**
+ * The members of an answer that its schema does not name, and those that it promises and are not there.
+ * @param {any} schema @param {any} value @returns {string[]}
+ */
+function strange({ properties, required = [], items }, value, at = "") {
+  if (Array.isArray(value)) return value.flatMap((one) => strange(items, one, `${at}[]`));
+  if (properties === undefined || !(value instanceof Object)) return [];
+  const [has, named] = [Object.keys(value), Object.keys(properties)];
+  const wrong = [
+    ...has.filter((n) => !named.includes(n)),
+    ...required.filter((n) => !has.includes(n)),
+  ];
+  const inside = has.filter((n) => named.includes(n));
+  return [
+    ...wrong.map((name) => `${at}.${String(name)}`),
+    ...inside.flatMap((name) => strange(properties[name], value[name], `${at}.${name}`)),
+  ];
+}
+test("VD-302.09 the contract names every member of the free answers, and that nobody signs in for them", async () => {
+  const dramas = [await onShow({ released: 7 }), await onShow(ADULT)];
+  const { env, api } = await freeSite("bunny", LIMITS);
+  const headers = { "x-edge-key": String(env.EDGE_ORIGIN_KEY) };
+  const { share } = await page(api, `dramas/${String(dramas[0]?.id)}`);
+  const calls = dramas.flatMap(({ id }) => [
+    ["getPublicDrama", `/api/v1/public/dramas/${id}`],
+    ["listPublicEpisodes", `/api/v1/public/dramas/${id}/episodes`],
+    ["openGrownEpisodes", `/api/v1/grown/dramas/${id}/0`],
+  ]);
+  calls.push(["openShareCode", `/api/v1/public/s/${share}`]);
+  for (const [name, path] of calls) {
+    const { security, responses } = OPERATIONS.find((o) => o.operationId === name) ?? {};
+    const answer = await read(await ask(api, `GET ${String(path)}`, { headers }));
+    assert.deepEqual(
+      strange(responses["200"].content["application/json"].schema, answer),
+      [],
+      name,
+    );
+    assert.deepEqual([security, "401" in responses], [undefined, false], name);
+  }
+  const bare = '"required":["base","file","query","expires_at"]';
+  assert.equal(JSON.stringify(OPERATIONS).includes(bare), false, "an address without its spare");
+  const { responses } = OPERATIONS.find((o) => o.operationId === "createViewerTicket") ?? {};
+  const { schema } = responses["200"].content["application/json"];
+  for (const step of [true, false]) assert.deepEqual(strange(schema, await phone(api, step)), []);
 });
 
 /**

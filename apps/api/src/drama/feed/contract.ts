@@ -1,9 +1,19 @@
 // The contract of the feed. No session, the same bytes for every caller; the words of a query are those of FeedQuery.
 import { FeedQuery } from "@tribe/validators";
-import { bool, int, list, object, operation, orNull, str, time } from "../catalogue/operation";
+import {
+  bool,
+  int,
+  list,
+  object,
+  operation,
+  orNull,
+  Play,
+  str,
+  time,
+} from "../catalogue/operation";
 import type { Operation } from "../shared";
 
-export const Play = object({ base: str, file: str, query: str, expires_at: time });
+export { Play } from "../catalogue/operation";
 export const Card = object({
   id: str,
   title: str,

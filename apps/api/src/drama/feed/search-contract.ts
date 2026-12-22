@@ -1,10 +1,19 @@
 // The contract of the search and of a drama's other names.
 import { NamesInput, SearchQuery } from "@tribe/validators";
-import { bool, int, list, object, operation, orNull, str, time } from "../catalogue/operation";
+import {
+  bool,
+  int,
+  list,
+  object,
+  operation,
+  orNull,
+  Play,
+  str,
+  time,
+} from "../catalogue/operation";
 import type { Operation } from "../shared";
 
 const NAME = { name: str, language: str };
-const Play = object({ base: str, file: str, query: str, expires_at: time });
 const Card = object({
   id: str,
   title: str,

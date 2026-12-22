@@ -6,7 +6,17 @@ import {
   SuggestQuery,
   TrendingQuery,
 } from "@tribe/validators";
-import { bool, int, list, object, operation, orNull, str, time } from "../catalogue/operation";
+import {
+  bool,
+  int,
+  list,
+  object,
+  operation,
+  orNull,
+  Play,
+  str,
+  time,
+} from "../catalogue/operation";
 import type { Operation } from "../shared";
 import { signed } from "../social/contract";
 
@@ -39,7 +49,6 @@ const Suggestions = object({
     description: "Up to 8, the best watched first. None while the service sheds load",
   },
 });
-const Play = object({ base: str, file: str, query: str, expires_at: time });
 const Trending = object({
   made_at: { ...orNull(time), description: "When these were counted, or null before the first" },
   words: list(

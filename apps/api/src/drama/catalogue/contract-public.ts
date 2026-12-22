@@ -1,7 +1,6 @@
 // The contract of the pages everyone sees. No session, the same bytes for every caller, and one 404 for all that is not there.
-import { bool, int, list, object, operation, orNull, str, time } from "./operation";
+import { bool, int, list, object, operation, orNull, Play, str, time } from "./operation";
 
-const Play = object({ base: str, file: str, query: str, expires_at: time });
 const Shown = object({ manifest: { type: "object" }, play: orNull(Play) });
 const DramaCard = object({
   id: str,
