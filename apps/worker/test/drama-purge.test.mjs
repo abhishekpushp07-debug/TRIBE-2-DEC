@@ -23,8 +23,13 @@ import {
   store,
   putFiles,
 } from "../../../db/test/edge-lab.ts";
-import { worker, admin, wait, rowsOf } from "../../../db/test/drama-lab.ts";
+import { worker, admin, asWorker, newAccount } from "../../../db/test/drama-lab.ts";
+import { newDrama, wait, rowsOf } from "../../../db/test/drama-lab.ts";
 
+const STOP =
+  "update app.channels c set state = $2 from app.dramas d where d.id = $1 and c.id = d.channel_id";
+/** @param {any} x @param {string} state */
+const stopped = (x, state) => asWorker(STOP, [x.id, state]);
 /** @type {[string, number, (x: any) => Promise<unknown>][]} */
 const ways = [
   [
@@ -62,13 +67,16 @@ const ways = [
     6,
     (x) => admin.query("update app.dramas set held = true where id = $1", [x.id]),
   ],
+  ["the channel is suspended", 6, (x) => stopped(x, "suspended")],
+  ["the channel is closed", 6, (x) => stopped(x, "closed")],
 ];
 /** @param {any[]} episodes */
 const names = (episodes) => episodes.map((e) => String(e.package));
 
 test("every way out of the public state gives the files a new address and one event, in the same transaction", async () => {
   for (const [name, count, leave] of ways) {
-    const x = await seed();
+    const own = name.startsWith("the channel"); // the others are dramas of one creator
+    const x = await (own ? newDrama((await newAccount()).id) : seed());
     await leave(x);
     const now = await packages(x.id);
     const old = names(x.episodes.slice(0, count));

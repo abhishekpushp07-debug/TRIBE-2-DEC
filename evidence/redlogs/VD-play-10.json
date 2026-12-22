@@ -1,0 +1,27 @@
+{
+ "pocket": "VD-play-10",
+ "recorded_at": "2026-12-22T15:32:10.255Z",
+ "head": "bec6bd1f4c9b63016217606360d3d734bba7838a",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/src/drama/playback/pass.ts",
+  " M apps/api/src/drama/playback/play.ts",
+  " M apps/api/src/drama/watch/gone.ts",
+  " M db/migrations/0024_edge_purge.down.sql",
+  " M db/migrations/0024_edge_purge.sql",
+  "?? apps/api/test/drama-back.test.mjs",
+  "?? apps/api/test/drama-cuts.test.mjs",
+  "?? db/test/back-lab.ts",
+  "?? evidence/redlogs/VD-play-9.json"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern shared free address apps/api/test/drama-cuts.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/drama/edge-double.ts",
+   "at_base": null,
+   "at_record": "50c730fda56eb370a2a9c90d326d1f6d4ab8d873"
+  }
+ ],
+ "log": "VD-play-10.log"
+}

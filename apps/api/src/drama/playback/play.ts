@@ -58,7 +58,7 @@ const PASSES = 20;
 /** After access has ended a pass goes on this long, so that the open episode can finish. */
 export const FINISH = 600;
 /** A pass renewed without the database ends at the latest this long after the last time the database said yes. */
-const HARD = 90 * 60;
+export const HARD = 90 * 60;
 
 /** An episode the caller may play. `whole` and `single` are the Unix seconds until which the drama or this episode is open. */
 export interface Open {

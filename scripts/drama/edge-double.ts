@@ -25,8 +25,12 @@ export interface Edge {
   stats: Stats;
   close: () => Promise<void>;
 }
-/** The path of the file when the signature holds, else null. */
-type Check = (url: URL) => string | null;
+/** What a good signature opens: the path of the file, and the number of the pass when the signed part names one. */
+interface Signed {
+  path: string;
+  number: string | null;
+}
+type Check = (url: URL) => Signed | null;
 
 const BLOCK_LIST = "edge/blocked.json";
 const BLOCK_LIST_MS = 5_000;
@@ -66,15 +70,28 @@ function matches(pattern: string, value: string): boolean {
     .replaceAll("?", ".");
   return new RegExp(`^${glob}$`, "su").test(value);
 }
-function covers(resource: string, base: string, url: URL): boolean {
-  const [path = "", ...rest] = resource.split("?");
-  const wild = path.endsWith("*") ? "*" : "";
-  const query = rest.length > 0 ? rest.join("?") : wild;
-  const plain = [...url.searchParams].filter(
-    ([k]) => !["Policy", "Signature", "Key-Pair-Id", "Hash-Algorithm"].includes(k),
-  );
-  const asked = plain.map(([k, v]) => `${k}=${v}`).join("&");
-  return path.startsWith(`${base}/`) && matches(path, base + url.pathname) && matches(query, asked);
+/**
+ * The number out of the values the signature was checked over, or null for a shared free address. A "v" that is not one plain
+ * number of 16 hex characters, or that stands where nothing signed it, makes the whole address bad: it never passes for a free one.
+ */
+function numbered(path: string, values: readonly string[], signed = true): Signed | null {
+  const [first, ...more] = values.filter((value) => /^(?:v|%76)(?:=|$)/iu.test(value));
+  if (first === undefined) return { path, number: null };
+  if (!signed || more.length > 0) return null;
+  const number = /^v=([0-9a-f]{16})$/u.exec(first)?.[1];
+  return number === undefined ? null : { path, number };
+}
+const OWN = /^(?:Policy|Signature|Key-Pair-Id|Hash-Algorithm)=/u;
+/** CloudFront compares the address as it was sent, undecoded. The signature of a free address covers any query. */
+function covered(resource: string, base: string, url: URL): Signed | null {
+  const [path = "", query = path.endsWith("*") ? "*" : ""] = resource.split("?");
+  const values = url.search
+    .slice(1)
+    .split("&")
+    .filter((value) => !OWN.test(value));
+  const inside = path.startsWith(`${base}/`) && matches(path, base + url.pathname);
+  if (!inside || !matches(query, values.join("&"))) return null;
+  return numbered(url.pathname, values, query !== "*");
 }
 function cloudFront(base: string, keyId: string, key: KeyObject): Check {
   return (url) => {
@@ -88,7 +105,7 @@ function cloudFront(base: string, keyId: string, key: KeyObject): Check {
     const alive = now() < Number(one("Condition", "DateLessThan", "AWS:EpochTime"));
     const single = textAt(said, "Statement", "length") === "1";
     if (!single || !alive) return null;
-    return covers(one("Resource"), base, url) ? url.pathname : null;
+    return covered(one("Resource"), base, url);
   };
 }
 /** /bcdn_token=HS256-<token>&token_path=<folder>&<more signed values>&expires=<second>/<path> */
@@ -104,7 +121,8 @@ function bunny(key: string): Check {
       .update([allowed, expires, "token_path=", allowed, more].join(""))
       .digest("base64url");
     const good = same(textAt(part, "token"), want) && now() < Number(expires);
-    return good && path.startsWith(String(allowed)) ? path : null;
+    if (!good || !path.startsWith(String(allowed)) || url.search !== "") return null;
+    return numbered(path, String(more).split("&"));
   };
 }
 
@@ -149,17 +167,16 @@ function checker(env: Settings): Check {
  * The edge function's part: a line of the block list wins over a good signature. A pass is named by its number, which only
  * passes have, so a line for a shared free address never touches a holder. The list is read again every few seconds.
  */
-function blocker(folder: string): (url: URL, path: string) => Promise<boolean> {
+function blocker(folder: string): (signed: Signed) => Promise<boolean> {
   let list: unknown = {};
   let read = -Infinity;
-  return async (url, path) => {
+  return async ({ path, number }) => {
     if (performance.now() - read > BLOCK_LIST_MS) {
       read = performance.now();
       list = JSON.parse(String((await readOrNull(join(folder, BLOCK_LIST))) ?? "{}"));
     }
     const [, , drama = "", pack = ""] = path.split("/");
-    const number = /[?&]v=([0-9a-f]+)/u.exec(url.href)?.[1];
-    const own = number === undefined ? `free:${pack}` : `pass:${number}`;
+    const own = number === null ? `free:${pack}` : `pass:${number}`;
     return [`drama:${drama}`, `package:${pack}`, own].some(
       (name) => Number(textAt(list, name)) > now(),
     );
@@ -225,11 +242,12 @@ export async function startEdge(env: Settings, folder: string): Promise<Edge> {
   const serve = async (req: IncomingMessage, res: ServerResponse) => {
     const url = new URL(base + (req.url ?? "/"));
     if (req.method === "POST") return res.writeHead(await purge(req, url)).end();
-    const path = check(url);
-    if (path?.startsWith("/p/") !== true || (await blocked(url, path))) {
+    const signed = check(url);
+    if (signed?.path.startsWith("/p/") !== true || (await blocked(signed))) {
       stats.refused++;
       return res.writeHead(403).end();
     }
+    const { path } = signed;
     const file = await cache.load(path);
     if (!file) return res.writeHead(404).end();
     const type = TYPES[extname(path)] ?? "application/octet-stream";

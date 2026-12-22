@@ -7,8 +7,9 @@ import { now } from "./limit";
 const FRESH = 3_000;
 const STALE = 10_000;
 // Read without an identity, so row security shows only what is public: an episode that came back is off the list.
-const GONE = `select g.episode_id as id from app.episodes_gone g
-  where not exists (select from app.episodes e where e.id = g.episode_id) order by g.at desc limit 20000`;
+const GONE = `select g.episode_id as id from app.episodes_gone g where not exists (select from app.episodes e
+    join app.dramas d on d.id = e.drama_id join app.channels c on c.id = d.channel_id and c.state = 'active' where e.id = g.episode_id)
+  order by g.at desc limit 20000`;
 
 class GoneList {
   private ids = new Set<string>();

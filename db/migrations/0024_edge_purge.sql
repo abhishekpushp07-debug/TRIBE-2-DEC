@@ -3,6 +3,8 @@
 -- Triggers do it, so no code path and no hand-written update can forget it.
 -- What the edge refuses although its signature is good, one line each: a drama, a package, one pass by its number, or the shared
 -- free address of one package. The worker writes the lines to a file the edge reads; a line ends by itself at "until".
+-- The edge function reads a pass's number out of the signed part of the address, after the decoding the signature was checked with.
+-- An address that carries a "v" anywhere else, or one that is not 16 plain hex characters, is refused, never taken for a free one.
 create table app.edge_blocks (
   kind  text not null check (kind in ('drama', 'package', 'pass', 'free')),
   name  text not null,
@@ -50,19 +52,27 @@ create trigger episode_left after update of state, held, media_id on app.episode
   when (old.state = 'published' and not old.held and old.media_id is not null and (new.state <> 'published' or new.held or new.media_id is distinct from old.media_id))
   execute function app.episode_left();
 
+create function app.drama_off(p_drama uuid) returns void language sql set search_path = '' as $$
+  insert into app.episodes_gone select id, now() from app.episodes where drama_id = p_drama and state = 'published' on conflict (episode_id) do update set at = excluded.at;
+  select app.reseal(p_drama, null);
+$$;
 create function app.drama_left() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
-  if new.state <> 'published' or new.held then
-    insert into app.episodes_gone select id, now() from app.episodes where drama_id = old.id and state = 'published' on conflict (episode_id) do update set at = excluded.at;
-    perform app.reseal(old.id, null);
-    return null;
-  end if;
+  if new.state <> 'published' or new.held then perform app.drama_off(old.id); return null; end if;
   if new.cover_id is distinct from old.cover_id and old.cover_id is not null then perform app.reseal(old.id, old.cover_id); end if;
   if new.trailer_id is distinct from old.trailer_id and old.trailer_id is not null then perform app.reseal(old.id, old.trailer_id); end if;
   return null;
 end $$;
 create trigger drama_left after update of state, held, cover_id, trailer_id on app.dramas for each row
   when (old.state = 'published' and not old.held) execute function app.drama_left();
+
+-- A channel that is suspended or closed takes every drama it shows with it.
+create function app.channel_left() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  perform app.drama_off(id) from app.dramas where channel_id = new.id and state = 'published' and not held;
+  return null;
+end $$;
+create trigger channel_left after update of state on app.channels for each row when (old.state = 'active' and new.state <> 'active') execute function app.channel_left();
 
 -- The file itself: a later verdict takes ready away, or the pipeline puts a new package in place of the old one.
 create function app.asset_left() returns trigger language plpgsql security definer set search_path = '' as $$
@@ -90,14 +100,16 @@ create trigger free_changed after update of free_episodes, rating on app.dramas 
   when (old.published_at is not null and (old.free_episodes <> new.free_episodes or (old.rating = 'UA16') is distinct from (new.rating = 'UA16')))
   execute function app.free_changed();
 
--- Every pass given, by its own number, so that one can be named at the edge. One partition per India day on which passes end.
+-- Every pass that opens a locked episode, by its own number, so that one can be named at the edge. One partition per India day on
+-- which passes end. A pass for free episodes alone is not here, so nothing below can close episodes 1 to 5 to anybody.
 create table app.passes (
   day        date not null,
   number     text not null check (number ~ '^[0-9a-f]{16}$'),
   viewer_id  uuid not null,                                               -- an account or a guest
   drama_id   uuid not null,
   session_id uuid,
-  ends_at    timestamptz not null
+  over       boolean not null default false,                              -- before its time and for good: its phone was signed out, or its grant taken back
+  ends_at    timestamptz not null                                         -- no renewal of it plays longer
 ) partition by range (day);
 create index passes_viewer_idx on app.passes (viewer_id);
 create table app.passes_rest partition of app.passes default;
@@ -116,20 +128,27 @@ create table app.pass_blocks (
 create index pass_blocks_viewer_idx on app.pass_blocks (viewer_id);
 create index pass_blocks_drama_idx on app.pass_blocks (drama_id);
 
--- The API gives a blocked viewer nothing new; the passes already out go on the list here, and come off when the block ends. The
--- lock is the one the API takes before it looks for a block, so a pass given in this very moment is on the list or is not given.
--- It is one of 1,024, so that a block of many viewers at once cannot fill the lock table.
+-- The one rule for the lines of a viewer's running passes. It is worked out again from the facts whenever one of them changes, so
+-- no order of events loses a line: a pass that is over is refused until it ends, a cut refuses it until the last cut on it ends,
+-- every other pass plays. A line never becomes shorter; after a cut that did, the phone gets a pass with a new number.
+create function app.pass_lines(p_viewer uuid) returns void language sql set search_path = '' as $$
+  with wanted as (
+      select p.number, case when p.over then p.ends_at when c.until is not null then least(p.ends_at, c.until) end as until
+        from app.passes p, lateral (select max(b.until) as until from app.pass_blocks b
+          where b.viewer_id = p.viewer_id and b.until > now() and (b.drama_id is null or b.drama_id = p.drama_id)) c
+        where p.viewer_id = p_viewer and p.ends_at > now() and p.day >= (now() at time zone 'Asia/Kolkata')::date),
+    back as (delete from app.edge_blocks b using wanted w where b.kind = 'pass' and b.name = w.number and w.until is null)
+  insert into app.edge_blocks as b select 'pass', number, until from wanted where until is not null
+    on conflict (kind, name) do update set until = excluded.until where b.until < excluded.until;
+$$;
+-- Whoever changes one of the facts takes this lock first, and the API takes it shared before it looks at them: a pass given in this
+-- very moment is on the list or is not given. It is one of 1,024, so that many viewers at once cannot fill the lock table; many
+-- changes go in small batches, or they stop the passes of everybody.
 create function app.pass_lock(p_viewer uuid) returns integer language sql immutable set search_path = '' as $$ select uuid_hash(p_viewer) & 1023 $$;
 create function app.pass_blocked() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   perform pg_advisory_xact_lock(24, app.pass_lock(new.viewer_id));
-  if new.until > now() then
-    insert into app.edge_blocks select 'pass', number, least(ends_at, new.until) from app.passes
-      where viewer_id = new.viewer_id and (new.drama_id is null or drama_id = new.drama_id) and ends_at > now() on conflict (kind, name) do nothing;
-  else
-    delete from app.edge_blocks where kind = 'pass' and name in (select number from app.passes p where p.viewer_id = new.viewer_id and p.ends_at > now()
-      and not exists (select from app.pass_blocks b where b.viewer_id = p.viewer_id and b.until > now() and (b.drama_id is null or b.drama_id = p.drama_id)));
-  end if;
+  perform app.pass_lines(new.viewer_id);
   return null;
 end $$;
 create trigger pass_blocked after insert or update of until on app.pass_blocks for each row execute function app.pass_blocked();
@@ -137,12 +156,30 @@ create trigger pass_blocked after insert or update of until on app.pass_blocks f
 -- A phone that was signed out loses its running passes too.
 create function app.session_passes_end() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
-  insert into app.edge_blocks select 'pass', number, ends_at from app.passes
-    where viewer_id = new.account_id and session_id = new.id and ends_at > now() on conflict (kind, name) do nothing;
+  perform pg_advisory_xact_lock(24, app.pass_lock(new.account_id));
+  update app.passes set over = true where viewer_id = new.account_id and session_id = new.id and ends_at > now() and not over;
+  if found then perform app.pass_lines(new.account_id); end if;
   return null;
 end $$;
 create trigger session_passes_end after update of revoked_at on app.sessions for each row
   when (old.revoked_at is null and new.revoked_at is not null) execute function app.session_passes_end();
+
+-- A grant that is taken back or made shorter. An ordinary pass ends by itself within 91 minutes and lets the open episode finish;
+-- one for a download would open the edge for days. That one is over, unless another grant reaches as far as it does (the quarter
+-- of an hour is what a pass may go on after its grant, and more).
+create function app.grant_ended() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  perform pg_advisory_xact_lock(24, app.pass_lock(new.account_id));
+  update app.passes p set over = true where p.viewer_id = new.account_id and p.drama_id = new.drama_id and not p.over
+    and p.ends_at > greatest(now() + interval '2 hours', least(new.valid_until, new.revoked_at) + interval '15 minutes')
+    and not exists (select from app.grants g where g.account_id = new.account_id and g.drama_id = new.drama_id and g.revoked_at is null
+      and (g.episode_id is null or g.episode_id = new.episode_id) and coalesce(g.valid_until, 'infinity') >= p.ends_at - interval '15 minutes');
+  if found then perform app.pass_lines(new.account_id); end if;
+  return null;
+end $$;
+create trigger grant_ended after update of revoked_at, valid_until on app.grants for each row
+  when ((old.revoked_at is null and new.revoked_at is not null) or new.valid_until < coalesce(old.valid_until, 'infinity'))
+  execute function app.grant_ended();
 
 alter table app.episodes_gone enable row level security; alter table app.episodes_gone force row level security;
 alter table app.edge_blocks enable row level security; alter table app.edge_blocks force row level security;
@@ -171,10 +208,11 @@ create policy episodes_trigger on app.episodes     for select to owner_migrator 
 create policy dramas_trigger   on app.dramas       for select to owner_migrator using (pg_trigger_depth() > 0);
 create policy gone_trigger     on app.episodes_gone for all to owner_migrator using (pg_trigger_depth() > 0) with check (pg_trigger_depth() > 0);
 create policy lines_trigger    on app.edge_blocks  for all to owner_migrator using (pg_trigger_depth() > 0) with check (pg_trigger_depth() > 0);
-create policy passes_trigger   on app.passes       for select to owner_migrator using (pg_trigger_depth() > 0);
+create policy passes_trigger   on app.passes       for all to owner_migrator using (pg_trigger_depth() > 0) with check (pg_trigger_depth() > 0);
+create policy grants_trigger   on app.grants       for select to owner_migrator using (pg_trigger_depth() > 0);
 create policy blocks_trigger   on app.pass_blocks  for select to owner_migrator using (pg_trigger_depth() > 0);
 create policy outbox_edge on app.outbox_events for insert to owner_migrator with check (topic in ('edge.purge', 'edge.block') and pg_trigger_depth() > 0);
 revoke all on function app.pass_lock(uuid) from public;
 grant execute on function app.pass_lock(uuid) to app_user;
-revoke all on function app.reseal(uuid, uuid), app.episode_left(), app.drama_left(), app.asset_left(), app.edge_purge(uuid, jsonb), app.edge_blocks_changed(),
-  app.free_changed(), app.pass_blocked(), app.session_passes_end() from public;
+revoke all on function app.reseal(uuid, uuid), app.episode_left(), app.drama_off(uuid), app.drama_left(), app.channel_left(), app.asset_left(), app.edge_purge(uuid, jsonb),
+  app.edge_blocks_changed(), app.free_changed(), app.pass_lines(uuid), app.pass_blocked(), app.session_passes_end(), app.grant_ended() from public;
