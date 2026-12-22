@@ -1,9 +1,13 @@
 // The places that show a drama as a card (VD-402), and the cards in what they answer.
 import { createHash, randomBytes } from "node:crypto";
+import { CARD } from "../../apps/api/dist/src/drama/feed/contract.js";
 import { type Api, startApi } from "../../apps/api/dist/test/harness.js";
 import { buildFeed } from "../../apps/worker/dist/src/feed/build.js";
 import type { Account, Stage } from "./drama.ts";
 import { FeedApp } from "./feed-app.ts";
+
+/** The members of a card in the public contract. */
+export const MEMBERS = Object.keys(CARD);
 
 /** The feed's stage with one API for each of these settings, in their order. */
 export async function openCards(

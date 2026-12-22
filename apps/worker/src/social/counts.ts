@@ -47,7 +47,7 @@ export async function foldCounts(work: Work): Promise<number> {
 }
 
 const NEXT = `select target_id, metric from app.target_counts
-  where metric in ('likes', 'saves', 'follows', 'comments', 'replies', 'shares', 'vote_1', 'vote_2', 'vote_3', 'vote_4')
+  where metric in ('likes', 'saves', 'follows', 'comments', 'replies', 'shares', 'views', 'vote_1', 'vote_2', 'vote_3', 'vote_4')
     and (target_id, metric) > ($1::uuid, $2)
   order by target_id, metric limit 100 for update`;
 // The rows are locked first and this reads after, so a fold is either wholly in n or wholly still in the deltas.
@@ -57,6 +57,7 @@ const REPAIR = `update app.target_counts t set n = x.n
         when 'comments' then (select count(*) from app.comments c where c.episode_id = k.target_id and c.state = 'shown')
         when 'replies' then (select count(*) from app.comments c where c.parent_id = k.target_id and c.state = 'shown')
         when 'shares' then (select count(*) from app.shares s where s.target_id = k.target_id and s.counted)
+        when 'views' then (select coalesce(sum(e.views), 0) from app.episode_days e where e.drama_id = k.target_id)
         -- A metric belongs to one of the two tables, so the other one adds nothing.
         else (select count(*) from app.marks m where m.target_id = k.target_id and m.metric = k.metric)
           + (select count(*) from app.votes v where v.target_id = k.target_id and v.metric = k.metric) end

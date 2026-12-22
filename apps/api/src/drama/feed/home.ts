@@ -6,10 +6,10 @@ import type { Request, Response } from "express";
 import { db } from "../../db";
 import { sendProblem } from "../../problem";
 import { Page, publicJson } from "../edge";
-import { WHOLE, cardsOf, named } from "./cards";
+import { COMPLETE, cardsOf, inOrder, named } from "./cards";
 import { type Shelf, shelvesOf } from "./shelves";
 
-const FITS = `e.rating <> 'UA16' and e.language = $1 and (shelf.genre = '' or shelf.genre = any (e.genres)) and (shelf.kind <> 'complete' or ${WHOLE})`;
+const FITS = `d.rating <> 'UA16' and d.language = $1 and (shelf.genre = '' or shelf.genre = any (d.genres)) and (shelf.kind <> 'complete' or ${COMPLETE})`;
 /**
  * $1 is the language. A genre needs ten dramas that can be played now. The five genre shelves are those trending holds most of.
  * Each shelf brings 30 candidates, so that ten are left when the first shelves take some away. Dramas are looked up one by one by
@@ -37,7 +37,7 @@ select (select coalesce(json_agg(genre order by genre), '[]') from chips) as gen
   (select coalesce(json_agg(language order by language), '[]') from app.newest_lists where kind = 'feed' and genre = '' and cardinality(dramas) >= 10) as languages,
   (select min(t) from app.picks p cross join lateral (values (p.starts_at), (p.ends_at)) moment (t) where p.language = $1 and t > now()) as until,
   (select coalesce(json_agg(json_build_object('kind', kind, 'genre', genre, 'version', version, 'dramas', cards) order by place), '[]') from (
-    select shelf.*, ${cardsOf("unnest(shelf.dramas) with ordinality as spot (id, place)", FITS)} as cards from shelf) s) as shelves`;
+    select shelf.*, ${cardsOf({ spots: inOrder("shelf.dramas"), where: FITS })} as cards from shelf) s) as shelves`;
 
 interface Row {
   genres: string[];
@@ -47,7 +47,7 @@ interface Row {
   shelves: Shelf[];
 }
 async function homeOf(language: string): Promise<Page> {
-  const { rows } = await db().query<Row>(HOME, [language]);
+  const { rows } = await db().query<Row>({ name: "home_lists", text: HOME, values: [language] });
   const [row] = rows;
   if (!row) throw new Error("no home");
   const { genres, languages, until, shelves } = row;

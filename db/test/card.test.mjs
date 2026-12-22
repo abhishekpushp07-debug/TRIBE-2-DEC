@@ -2,7 +2,7 @@
 // watching": the same facts in all of them, only what may be shown, and a change in all of them within a minute.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { cardsIn, cover, openCards, reviewer, shared, sixCards } from "./card-lab.ts";
+import { MEMBERS, cardsIn, cover, openCards, reviewer, shared, sixCards } from "./card-lab.ts";
 import { creator, key, mover, prepared } from "./drama-api.ts";
 import { edgeEnv } from "./edge-lab.ts";
 import { Member } from "./feed-member.ts";
@@ -113,7 +113,10 @@ test("VD-402.03 1,000 cards hold no name that is not on the list, and a planted 
   const extra = new Set(["title_other", "length_ms"]); // of a search
   const found = cards.flatMap((card) => strange(card)).filter((name) => !extra.has(name));
   assert.deepEqual(new Set(found), new Set());
-  assert.deepEqual(new Set(cards.flatMap((card) => Object.keys(card))).difference(extra).size, 19);
+  const whole = NAMES.filter((name) => !name.includes("."));
+  assert.deepEqual(new Set(MEMBERS), new Set(whole), "the contract names the same");
+  for (const card of cards)
+    assert.deepEqual(new Set(Object.keys(card)).difference(extra), new Set(whole));
   const [card] = cards;
   assert.ok(card);
   const planted = { ...card, owner_id: known.id, episode: { ...card.episode, package: "x" } };

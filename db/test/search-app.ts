@@ -13,9 +13,9 @@ export interface Card {
   language: string;
   genres: string[];
   rating: string;
-  episodes: number;
+  released: number;
   length_ms: number;
-  completed: boolean;
+  mark: string;
   published_at: string;
   channel: { id: string; handle: string; name: string };
 }

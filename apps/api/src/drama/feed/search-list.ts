@@ -1,36 +1,21 @@
-// The card of a drama in a search answer (plan 07, VD-413): read from the live rows, under the rights of a guest.
-import { coverPlay } from "../playback/play";
+// The card of a drama in a search answer (plan 07, VD-413): the card of every place, with its other title and its length.
+import { cardsOf } from "./cards";
+
+export { type Card, shown } from "./cards";
 
 /**
- * A list of cards as JSON. `from` gives one row `e` of app.eligible_dramas for each drama, `place` its place in the list, and
- * `more` further columns. $4 is whether UA16 is asked for.
+ * `spots` is a table named spot with the id, the place and the length of each drama, `more` further columns. Everything is read
+ * from the live rows, under the rights of a guest. $4 is whether UA16 is asked for.
  */
-export const cards = (from: string, place: string, more: string): string => `(
-  select coalesce(json_agg(to_jsonb(card) - 'place' order by card.place), '[]') from (
-    select ${place} as place, d.id, d.title, d.language, d.genres, d.rating, d.completed, d.published_at, ${more},
-      (select json_build_object('name', n.name, 'language', n.language) from app.search_names n
-        where n.drama_id = d.id and n.kind = 'title' and not n.held) as title_other,
-      json_build_object('id', c.id, 'handle', h.handle, 'name', c.name) as channel,
-      (select json_build_object('package', m.package, 'manifest', m.manifest) from app.media_assets m where m.id = e.cover_id) as cover
-    from ${from}
-    join app.dramas d on d.id = e.id
-    join app.channels c on c.id = e.channel_id
-    join app.handles h on h.channel_id = c.id and h.current
-    where $4 or e.rating <> 'UA16') card)`;
+export const found = (spots: string, more = ""): string =>
+  cardsOf({
+    spots: `${spots} join app.eligible_dramas e on e.id = spot.id`,
+    where: "$4 or d.rating <> 'UA16'",
+    more: `, spot.length_ms, (select json_build_object('name', n.name, 'language', n.language) from app.search_names n
+        where n.drama_id = d.id and n.kind = 'title' and not n.held) as title_other${more}`,
+  });
 
-/** What is out of drama `e`, for lists that do not come from the search rows. */
-export const SIZE = `cross join lateral (select count(*)::int as episodes, coalesce(sum(m.duration_ms), 0)::bigint as length_ms
-  from app.episodes x left join app.media_assets m on m.id = x.media_id
-  where x.drama_id = e.id and x.state = 'published' and not x.held) size`;
-export const SIZES = "size.episodes, size.length_ms";
-
-export interface Card {
-  id: string;
-  title: string;
-  rating: string;
-  cover: { package: string; manifest: unknown };
-}
-export const shown = ({ cover, ...card }: Card): object => ({
-  ...card,
-  cover: { manifest: cover.manifest, play: coverPlay(card.id, cover.package, card.rating) },
-});
+/** The length of what is out of a drama, for lists that do not come from the search rows. */
+export const lengthOf = (id: string): string => `(select coalesce(sum(m.duration_ms), 0)::bigint
+  from app.episodes x join app.media_assets m on m.id = x.media_id
+  where x.drama_id = ${id} and x.state = 'published' and not x.held) as length_ms`;

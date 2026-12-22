@@ -3,29 +3,56 @@ import { FeedQuery } from "@tribe/validators";
 import { bool, int, list, object, operation, orNull, str, time } from "../catalogue/operation";
 import type { Operation } from "../shared";
 
-export const Play = object({ base: str, file: str, query: str, expires_at: time });
-export const Card = object({
-  id: str,
-  title: str,
-  language: str,
-  genres: list(str),
-  rating: str,
-  ai_made: bool,
-  completed: bool,
-  published_at: time,
-  channel: object({ id: str, handle: str, name: str }),
-  cover: object({ manifest: { type: "object" }, play: orNull(Play) }),
-  episode: {
-    ...object({
-      id: str,
-      number: int,
-      duration_ms: orNull(int),
-      poster: orNull(str),
-      play: orNull(Play),
-    }),
-    description: "The first episode, which is always free. A UA16 drama names no address here",
+export const Play = object({
+  base: str,
+  file: str,
+  query: str,
+  expires_at: time,
+  spare: {
+    ...orNull(object({ base: str, query: str })),
+    description: "The same files at a second supplier, or null",
   },
 });
+/** The members of a card: the same in every answer that shows one (VD-402). */
+export const CARD = {
+  id: str,
+  title: str,
+  language: { ...str, description: "What is spoken" },
+  captions: {
+    ...list(str),
+    description: "The languages of the captions that are ready, in the first episode",
+  },
+  sounds: { ...list(str), description: "Further languages it can be heard in" },
+  genres: list(str),
+  rating: str,
+  descriptors: { ...list(str), description: "The reasons for the rating" },
+  ai_made: bool,
+  mark: { enum: ["running", "complete"], description: "Complete: everything planned is out" },
+  released: { ...int, description: "How many episodes are out" },
+  planned_episodes: orNull(int),
+  free_episodes: { ...int, description: "Episodes 1 to this number are free for everybody" },
+  published_at: time,
+  views: {
+    ...int,
+    description:
+      "People who watched 3 seconds or more, once for each episode and day; never starts. At most a minute late",
+  },
+  channel: object({ id: str, handle: str, name: str }),
+  cover: orNull(object({ manifest: { type: "object" }, play: orNull(Play) })),
+  episode: {
+    ...orNull(
+      object({
+        id: str,
+        number: int,
+        duration_ms: orNull(int),
+        poster: orNull(str),
+        play: orNull(Play),
+      }),
+    ),
+    description: "The first episode, which is always free. A UA16 drama names no address here",
+  },
+};
+export const Card = object(CARD);
 const FeedPage = object({
   version: {
     type: "integer",

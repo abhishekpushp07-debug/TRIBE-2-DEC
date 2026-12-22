@@ -3,7 +3,7 @@
 import { ChoicesInput, HIDE_REASONS, HideInput } from "@tribe/validators";
 import { bool, int, list, object, operation, orNull, str, time } from "../catalogue/operation";
 import type { Operation } from "../shared";
-import { Play } from "./contract";
+import { Card, Play } from "./contract";
 
 type Line = Parameters<typeof operation>[2];
 export const own = (route: `${"get" | "put" | "delete"} ${string}`, line: Line): Operation => {
@@ -41,14 +41,11 @@ const Order = object({
 list, both from 0. The page of a place is the place divided by 20, plus 1. After them the shared feed goes on.`,
   },
 });
-const Card = object({
-  drama: object({
-    id: str,
-    title: str,
-    language: str,
-    rating: str,
-    cover: object({ manifest: orNull({ type: "object" }), play: orNull(Play) }),
-  }),
+const Place = object({
+  drama: {
+    ...Card,
+    description: "The card of every list; here a UA16 drama has its picture",
+  },
   episode: object({
     id: str,
     number: int,
@@ -79,7 +76,7 @@ const feed = own("get /api/v1/me/feed", {
 const row = own("get /api/v1/me/continue", {
   id: "getContinue",
   summary: "Continue watching: one card per drama, 20 to a page, the newest first",
-  ok: object({ items: list(Card), next: orNull(str) }),
+  ok: object({ items: list(Place), next: orNull(str) }),
   refuses: ["VALIDATION_FAILED"],
 });
 const hides = own("get /api/v1/me/hides", {

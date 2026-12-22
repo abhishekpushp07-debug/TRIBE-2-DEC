@@ -2,6 +2,7 @@
 // security shows it only what a guest may see, and each member is named here: a new column never becomes public by itself.
 import { db } from "../../db";
 import { Gone, Page, type Reason } from "../edge";
+import { type Card, cardsOf, shown as cardOf } from "../feed/cards";
 import { type Play, coverPlay, freePlay } from "../playback/play";
 
 const DRAMAS = 30;
@@ -49,16 +50,7 @@ const CHANNEL_CARD = "json_build_object('id', c.id, 'handle', h.handle, 'name', 
 const CHANNEL_OF_D = `join app.channels c on c.id = d.channel_id and c.state = 'active'
   join app.handles h on h.channel_id = c.id and h.current`;
 
-interface DramaCard {
-  id: string;
-  title: string;
-  language: string;
-  genres: string[];
-  rating: string;
-  ai_made: boolean;
-  completed: boolean;
-  published_at: string;
-  cover: Nullable<File>;
+interface DramaCard extends Card {
   cursor: string;
 }
 interface ChannelPage {
@@ -73,13 +65,14 @@ interface ChannelPage {
 export const CHANNEL = `
   select c.id, now.handle, c.name, c.bio,
     (select count(*)::int from app.dramas d where d.channel_id = c.id and ${LISTED}) as drama_count,
-    (select coalesce(json_agg(card), '[]') from (
-      select d.id, d.title, d.language, d.genres, d.rating, d.ai_made, d.completed, d.published_at,
-        (extract(epoch from d.published_at) * 1000000)::bigint || '.' || d.id as cursor, ${file("cover_id")} as cover
-      from app.dramas d
-      where d.channel_id = c.id and ${LISTED}
-        and ($2::bigint is null or (d.published_at, d.id) < (timestamptz 'epoch' + $2::bigint * interval '1 microsecond', $3::uuid))
-      order by d.published_at desc, d.id desc limit ${DRAMAS + 1}) card) as dramas
+    ${cardsOf({
+      spots: `(select d.id, row_number() over (order by d.published_at desc, d.id desc) as place,
+          (extract(epoch from d.published_at) * 1000000)::bigint || '.' || d.id as cursor
+        from app.dramas d where d.channel_id = c.id and ${LISTED}
+          and ($2::bigint is null or (d.published_at, d.id) < (timestamptz 'epoch' + $2::bigint * interval '1 microsecond', $3::uuid))
+        order by d.published_at desc, d.id desc limit ${DRAMAS + 1}) spot`,
+      more: ", spot.cursor",
+    })} as dramas
   from app.handles h
   join app.channels c on c.id = h.channel_id and c.state = 'active'
   join app.handles now on now.channel_id = c.id and now.current
@@ -90,15 +83,14 @@ export async function channelPage(
   after: readonly string[],
 ): Promise<Nullable<Page>> {
   const [, at = null, id = null] = after;
-  const found = await db().query<ChannelPage>(CHANNEL, [handle, at, id]);
+  // Named: planning it anew for each page takes longer than reading it.
+  const ask = { name: "channel-page", text: CHANNEL, values: [handle, at, id] };
+  const found = await db().query<ChannelPage>(ask);
   const page = found.rows[0];
   if (!page) return departed(AWAY_HANDLE, handle);
   const dramas = page.dramas.slice(0, DRAMAS);
   const last = page.dramas.length > DRAMAS ? dramas.at(-1) : undefined;
-  const cards = dramas.map(({ cursor: _, cover, ...card }) => ({
-    ...card,
-    cover: shown(card.id, cover, card.rating),
-  }));
+  const cards = dramas.map(({ cursor: _, ...card }) => cardOf(card));
   const about = [page.id, ...dramas.map((drama) => drama.id)];
   return new Page({ ...page, dramas: cards, next: last?.cursor ?? null }, { about });
 }

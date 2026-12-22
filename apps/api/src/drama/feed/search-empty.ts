@@ -8,7 +8,7 @@ import { db } from "../../db";
 import { network } from "../../http";
 import type { Asked } from "./search-ask";
 import { type KeyRule, keyRules } from "./search-key";
-import { type Card, SIZE, SIZES, cards, shown } from "./search-list";
+import { type Card, found, lengthOf, shown } from "./search-list";
 
 type Nullable<T> = T | null;
 /** Three are shown; the phone leaves out what its viewer has hidden or finished. */
@@ -36,10 +36,8 @@ const EMPTY = `
       cross join lateral unnest(newest.dramas[1:60]) with ordinality as spot (id, n)
       join app.eligible_dramas e on e.id = spot.id and e.rating <> 'UA16' order by spot.n limit ${OFFERED}) as ids) found
     order by cardinality(ids) >= ${ENOUGH} desc, place limit 1)
-  select wish.language, wish.genre, ${cards(
-    `unnest(wish.ids) with ordinality as spot (id, n) join app.eligible_dramas e on e.id = spot.id ${SIZE}`,
-    "spot.n",
-    SIZES,
+  select wish.language, wish.genre, ${found(
+    `(select w.id, w.place, ${lengthOf("w.id")} from unnest(wish.ids) with ordinality as w (id, place)) spot`,
   )} as dramas, (
     select json_agg(json_build_object('filter', f.name, 'dramas', app.search_count(nullif(f.want, '')::tsquery, $4)))
     from unnest($1::text[], $2::text[]) as f (name, want)) as without

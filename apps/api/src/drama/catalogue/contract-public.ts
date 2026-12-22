@@ -1,19 +1,9 @@
 // The contract of the pages everyone sees. No session, the same bytes for every caller, and one 404 for all that is not there.
+import { Card } from "../feed/contract";
 import { bool, int, list, object, operation, orNull, str, time } from "./operation";
 
 const Play = object({ base: str, file: str, query: str, expires_at: time });
 const Shown = object({ manifest: { type: "object" }, play: orNull(Play) });
-const DramaCard = object({
-  id: str,
-  title: str,
-  language: str,
-  genres: list(str),
-  rating: str,
-  ai_made: bool,
-  completed: bool,
-  published_at: time,
-  cover: orNull(Shown),
-});
 const ChannelPage = object({
   id: str,
   handle: {
@@ -23,7 +13,7 @@ const ChannelPage = object({
   name: str,
   bio: str,
   drama_count: int,
-  dramas: list(DramaCard),
+  dramas: list(Card),
   next: orNull(str),
 });
 const ChannelCard = object({ id: str, handle: str, name: str });
