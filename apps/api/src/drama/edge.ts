@@ -38,12 +38,15 @@ const ERROR_MS = 3_600_000; // and up to this age while the database is away
 const RETRY_MS = 1_000;
 const HEARD = 10_000; // changes remembered, far more than fall into one slow read
 
+/** The part of its row's time that a copy lives at the edge, a third to all of it: copies made together end apart (VD-310.01). */
+const drawn = (): number => 1 - (Math.random() * 2) / 3;
+
 /** `left`: the seconds until the answer changes by itself. Close to that moment only the edge keeps it, and only until then. */
-export function cacheControl(name: RuleName, left = Infinity): string {
+export function cacheControl(name: RuleName, left = Infinity, part = drawn()): string {
   const { phone, edge, refill, error } = RULES[name];
+  const shared = Math.min(Math.ceil(edge * part), Math.max(0, Math.floor(left)));
   const ends = left < phone + edge + refill + PROCESS_MS / 1000;
-  const until = Math.min(edge, Math.max(1, Math.floor(left)));
-  const [own, shared, more] = ends ? [0, until, 0] : [phone, edge, refill];
+  const [own, more] = ends ? [0, 0] : [phone, refill];
   return `public, max-age=${own}, s-maxage=${shared}, stale-while-revalidate=${more}, stale-if-error=${error}`;
 }
 
@@ -69,11 +72,11 @@ export class Page {
 }
 /** The words of app.departures (0021). */
 export type Reason = "creator" | "rules" | "legal" | "unavailable";
-/** Something that was public once: 410 with its reason, and never what it was (rulings 20 and 43). */
+/** What is not on show. Once public: 410 with its reason, and never what it was (rulings 20 and 43). All else is "unknown". */
 export class Gone extends Page {
-  readonly reason: Reason;
-  constructor(reason: Reason, about: readonly string[]) {
-    super({ reason }, { about });
+  readonly reason: Reason | "unknown";
+  constructor(reason: Reason | "unknown", about: readonly string[], until: Date | null = null) {
+    super({ reason }, { about, until });
     this.reason = reason;
   }
 }
@@ -88,10 +91,11 @@ interface Copy {
   readonly etag: string;
   readonly about: readonly string[];
   readonly until: number;
+  readonly madeAt: number;
+  readonly part: number;
 }
 interface Entry {
   copy: Copy | undefined;
-  madeAt: number;
   freshUntil: number;
   oldUntil: number;
   refill: Promise<Copy> | undefined;
@@ -101,13 +105,21 @@ function stateOf(loaded: object | null): State {
   if (loaded === null) return "unknown";
   return loaded instanceof Gone ? loaded.reason : "shown";
 }
-function copyOf(loaded: object | null): Copy {
+function copyOf(loaded: object | null, madeAt: number): Copy {
   const { body, about, until } = loaded instanceof Page ? loaded : new Page(loaded ?? {});
   const bytes = Buffer.from(JSON.stringify(body));
   const etag = `"${createHash("sha256").update(bytes).digest("base64url")}"`;
-  return { state: stateOf(loaded), bytes, etag, about, until };
+  return { state: stateOf(loaded), bytes, etag, about, until, madeAt, part: drawn() };
 }
 const clock = () => systemClock.now().getTime();
+/**
+ * The seconds a copy may still live. One that was read after its moment waits for a release that is due: a page lives a second, a
+ * refusal not at all, so that it never stands before the first good answer (VD-309.09).
+ */
+function leftOf({ state, until, madeAt }: Copy, now: number): number {
+  if (until > madeAt) return (until - now) / 1000;
+  return state === "shown" ? 1 : 0;
+}
 
 /** Finished answers by key: one refill at a time per key, bounded by number and by bytes, least used key out first. */
 export class Snapshots {
@@ -132,7 +144,7 @@ export class Snapshots {
     const entry = this.entry(key);
     const now = clock();
     // A copy from the future: the host's clock was set back, so its times say nothing and it is read again.
-    const copy = now >= entry.madeAt ? entry.copy : undefined;
+    const copy = entry.copy && now >= entry.copy.madeAt ? entry.copy : undefined;
     if (copy && now < entry.freshUntil) return copy;
     const old = now < entry.oldUntil ? copy : undefined;
     entry.refill ??= this.fill(entry, load);
@@ -180,7 +192,6 @@ export class Snapshots {
     const known = this.entries.get(key);
     const entry = known ?? {
       copy: undefined,
-      madeAt: 0,
       freshUntil: 0,
       oldUntil: 0,
       refill: undefined,
@@ -192,27 +203,26 @@ export class Snapshots {
   }
 
   /** A read that began before a change of what it shows is thrown away and made again. */
-  private async read(load: Load): Promise<{ copy: Copy; start: number }> {
+  private async read(load: Load): Promise<Copy> {
     const [began, start] = [this.changes, clock()];
-    const copy = copyOf(await Promise.resolve().then(load));
+    const copy = copyOf(await Promise.resolve().then(load), start);
     const late = copy.about.some((id) => (this.heard.get(id) ?? 0) > began);
-    return late || this.cleared > began ? this.read(load) : { copy, start };
+    return late || this.cleared > began ? this.read(load) : copy;
   }
 
   /** Rejects only when there is no copy young enough to serve instead. */
   private async fill(entry: Entry, load: Load): Promise<Copy> {
     try {
-      const { copy, start } = await this.read(load);
-      // Past its moment the change is due: ask again soon.
-      const end = copy.until > start ? copy.until : start + RETRY_MS;
+      const copy = await this.read(load);
+      const start = copy.madeAt;
+      const end = start + leftOf(copy, start) * 1000;
       entry.copy = copy;
-      entry.madeAt = start;
       entry.freshUntil = Math.min(start + freshFor(), end);
       entry.oldUntil = Math.min(start + PROCESS_MS, end);
       this.bound();
       return copy;
     } catch (error) {
-      if (!entry.copy || clock() >= entry.madeAt + ERROR_MS) throw error;
+      if (!entry.copy || clock() >= entry.copy.madeAt + ERROR_MS) throw error;
       entry.freshUntil = clock() + RETRY_MS;
       return entry.copy;
     } finally {
@@ -245,12 +255,13 @@ export async function publicJson(
   changes.listen();
   try {
     const copy = await snapshots.get(key, load);
+    const left = leftOf(copy, clock());
     if (copy.state !== "shown") {
-      missing(res, copy.state);
+      missing(res, copy.state, left);
       return;
     }
     res.removeHeader("x-correlation-id"); // it would name the first caller in every cached copy
-    res.setHeader("cache-control", cacheControl(rule, (copy.until - clock()) / 1000));
+    res.setHeader("cache-control", cacheControl(rule, left, copy.part));
     res.setHeader("etag", copy.etag);
     if (holds(req.headers["if-none-match"], copy.etag)) res.status(304).end();
     else res.status(200).type("json").send(copy.bytes);
@@ -262,10 +273,13 @@ export async function publicJson(
   }
 }
 
-/** The one 404 of every public route, or the one 410 of each reason. A fixed correlation id keeps the bytes the same. */
-export function missing(res: Response, why: Reason | "unknown" = "unknown"): void {
+/**
+ * The one 404 of every public route, or the one 410 of each reason. A fixed correlation id keeps the bytes the same, and its life is
+ * not drawn: nothing tells two of them apart (VD-104.06).
+ */
+export function missing(res: Response, why: Gone["reason"] = "unknown", left = Infinity): void {
   res.removeHeader("x-correlation-id");
-  const headers = { "cache-control": cacheControl("missing") };
+  const headers = { "cache-control": cacheControl("missing", left, 1) };
   if (why === "unknown") sendProblem(res, "NOT_FOUND", { correlationId: "public" }, headers);
   else sendProblem(res, "GONE", { correlationId: "public", reason: why }, headers);
 }

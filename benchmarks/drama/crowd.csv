@@ -1,0 +1,2 @@
+name,pocket,what,measured,limit,load,result
+refills after a cold start,VD-310.01,"2,000 keys filled in one second and read for ten minutes on a moved clock: the busiest second against the mean; chart in benchmarks/drama/crowd-refills.txt",158 and 96: 1.65 times,under 2 times,11.4,ok

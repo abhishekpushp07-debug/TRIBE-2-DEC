@@ -16,7 +16,7 @@ export interface Play extends Signed {
 const iso = (second: number) => new Date(second * 1000).toISOString();
 export const nowSecond = (): number => Math.floor(systemClock.now().getTime() / 1000);
 
-const WINDOW = 86_400;
+const WINDOW = 6 * 3_600;
 const KEEP = 20_000;
 
 /** One signature per package and window: a signature costs about half a millisecond, a repeat almost nothing. */
@@ -47,13 +47,21 @@ export function openPlay(cfg: EdgeConfig): void {
 export const signer = (): Signer | null => edge.sign;
 
 /**
- * The shared answer for a free episode: the same text for everyone and from every process within one window of 24 hours, valid
- * for 48 to 72 hours, so a page that is a day old at the edge and a day old on the phone still plays. Null: no edge, or a UA16 drama, whose address is only given by the pass route after the age step.
+ * A free address stands for one window of six hours and is good for 48 to 54, so a page that is a day old at the edge and a day old
+ * on the phone still plays. The windows of a drama begin at a second of its own, the same in every process: an id ends in random
+ * digits. So no minute changes many pages at once (VD-310.02), as one window a day for all would do.
  */
-const freeUntil = (): number => (Math.floor(nowSecond() / WINDOW) + 3) * WINDOW;
+function freeUntil(drama: string): number {
+  const own = Number.parseInt(drama.slice(-8), 16) % WINDOW;
+  return (Math.floor((nowSecond() - own) / WINDOW) + 9) * WINDOW + own;
+}
+/**
+ * The shared answer for a free episode: the same text for everyone and from every process within one window. Null: no edge, or a
+ * UA16 drama, whose address is only given by the pass route after the age step.
+ */
 export function freePlay(drama: string, pack: string, rating: string | null): Play | null {
   if (!edge.free || rating === "UA16") return null;
-  const until = freeUntil();
+  const until = freeUntil(drama);
   const signed = edge.free(`p/${drama}/${pack}/`, until);
   return { ...signed, file: PLAYLIST, expires_at: iso(until), spare: null };
 }
@@ -66,7 +74,7 @@ export function freePlay(drama: string, pack: string, rating: string | null): Pl
 export function coverPlay(drama: string, pack: string, rating: string | null): Play | null {
   if (!edge.free || rating === "UA16") return null;
   const base = `${edge.origin}/c/${drama}/${pack}/`;
-  return { base, query: "", file: "720.jpg", expires_at: iso(freeUntil()), spare: null };
+  return { base, query: "", file: "720.jpg", expires_at: iso(freeUntil(drama)), spare: null };
 }
 
 /** Passes for single episodes in one answer; `next` names where the rest starts. */

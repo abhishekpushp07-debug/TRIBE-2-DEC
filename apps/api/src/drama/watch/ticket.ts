@@ -5,6 +5,7 @@ import {
   createHmac,
   createSecretKey,
   type KeyObject,
+  randomInt,
   timingSafeEqual,
 } from "node:crypto";
 import type { Request, Response } from "express";
@@ -42,6 +43,10 @@ const BODY = 25;
 const MAC = 17; // 42 bytes are exactly 56 characters: none has spare bits, so no changed ticket reads the same
 const LENGTH = 56;
 const COMEBACK = 90 * 86_400;
+const HOUR = 3_600;
+/** The end of a new ticket, 19 to 24 hours from now: those of one evening do not all end in one minute of the next (VD-310.07). */
+export const ticketEnd = (): number =>
+  Math.floor(now() / 1000) + randomInt(19 * HOUR, 24 * HOUR + 1);
 
 interface Key {
   id: number;

@@ -14,6 +14,10 @@ before(async () => {
   edge = await import("../dist/src/drama/edge.js");
 });
 
+/** The header of a drama's page: its row, with a life at the edge that is drawn between a third and all of the row's 30 s. */
+const DRAMA =
+  /^public, max-age=10, s-maxage=(?:1[1-9]|2\d|30), stale-while-revalidate=10, stale-if-error=86400$/u;
+
 /**
  * A real listener whose one route answers through publicJson.
  * @param {import("node:test").TestContext} t
@@ -43,12 +47,12 @@ test("VD-104 a public answer carries its rule's header and a strong ETag; a matc
   const etag = first.headers.get("etag") ?? "";
   assert.equal(first.status, 200);
   assert.match(etag, /^"[\w-]{22,}"$/u);
-  assert.equal(first.headers.get("cache-control"), edge.cacheControl("drama"));
+  assert.match(first.headers.get("cache-control") ?? "", DRAMA);
   assert.equal(await first.text(), '{"title":"One"}');
   const same = await get("a", { "if-none-match": `"old", ${etag}` });
   assert.equal(same.status, 304);
   assert.equal(same.headers.get("etag"), etag);
-  assert.equal(same.headers.get("cache-control"), edge.cacheControl("drama"));
+  assert.equal(same.headers.get("cache-control"), first.headers.get("cache-control"));
   assert.equal(await same.text(), "");
   assert.equal((await get("a", { "if-none-match": '"old"' })).status, 200);
 });
@@ -66,7 +70,7 @@ test("VD-104.05 without a purge no answer is older than 60 s from the change to 
       "a dead server: the edge goes on for a day",
     );
     assert.equal(
-      edge.cacheControl(name),
+      edge.cacheControl(name, Infinity, 1),
       `public, max-age=${phone}, s-maxage=${shared}, stale-while-revalidate=${refill}, stale-if-error=${error}`,
     );
   }
@@ -77,30 +81,30 @@ test("an answer ends at the drama's next release, everywhere", async (t) => {
   let version = 0;
   const get = await serve(t, () => {
     version += 1;
-    return Promise.resolve(new edge.Page({ version }, { until: new Date(1_012_000) }));
+    return Promise.resolve(new edge.Page({ version }, { until: new Date(1_010_000) }));
   });
   const first = await get("soon");
   assert.equal(
     first.headers.get("cache-control"),
-    "public, max-age=0, s-maxage=12, stale-while-revalidate=0, stale-if-error=86400",
+    "public, max-age=0, s-maxage=10, stale-while-revalidate=0, stale-if-error=86400",
   );
-  t.mock.timers.setTime(1_011_500);
-  assert.match((await get("soon")).headers.get("cache-control") ?? "", /s-maxage=1,/u);
-  t.mock.timers.setTime(1_012_000);
+  t.mock.timers.setTime(1_009_500);
+  assert.match((await get("soon")).headers.get("cache-control") ?? "", /s-maxage=0,/u);
+  t.mock.timers.setTime(1_010_000);
   const before = version;
   await (await get("soon")).text();
   assert.equal(version, before + 1, "nothing made before the release is served after it");
   const far = await serve(t, () =>
     Promise.resolve(new edge.Page({}, { until: new Date(9_000_000) })),
   );
-  assert.equal((await far("far")).headers.get("cache-control"), edge.cacheControl("drama"));
+  assert.match((await far("far")).headers.get("cache-control") ?? "", DRAMA);
 });
 
 test("rulings 20 and 43: what was public is gone with its reason and nothing else", async (t) => {
   const get = await serve(t, () => Promise.resolve(new edge.Gone("legal", ["d1"])));
   const answer = await get("gone");
   assert.equal(answer.status, 410);
-  assert.equal(answer.headers.get("cache-control"), edge.cacheControl("missing"));
+  assert.equal(answer.headers.get("cache-control"), edge.cacheControl("missing", Infinity, 1));
   assert.deepEqual(await answer.json(), {
     type: "https://tribe.invalid/problems/gone",
     title: "This is no longer available",

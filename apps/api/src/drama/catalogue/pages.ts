@@ -1,7 +1,7 @@
 // VD-108, VD-118 to VD-120 (plan 07): what everyone sees. Each page is one statement as app_user with no actor, so row
 // security shows it only what a guest may see, and each member is named here: a new column never becomes public by itself.
 import { db } from "../../db";
-import { Gone, Page, type Reason } from "../edge";
+import { Gone, Page } from "../edge";
 import { type Play, coverPlay, freePlay } from "../playback/play";
 
 const DRAMAS = 30;
@@ -32,11 +32,15 @@ export const AWAY_HANDLE = `select x.channel_id as about, x.reason
 export const AWAY_CODE = `select x.drama_id as about, x.reason
   from app.share_codes s join app.departures x on x.id in (s.drama_id, s.episode_id)
   where s.code = $1 order by x.id = s.drama_id desc limit 1`;
-/** Why something is not on show any more, or null for what never went out. */
-async function departed(statement: string, value: string): Promise<Nullable<Gone>> {
-  const found = await db().query<{ about: string; reason: Reason }>(statement, [value]);
-  const left = found.rows[0];
-  return left ? new Gone(left.reason, [left.about]) : null;
+/** Why something is not on show, "unknown" for what never went out. It ends when anything goes out, for it might be this. */
+export async function departed(statement: string, value: string): Promise<Gone> {
+  const { rows } = await db().query<Pick<Gone, "reason" | "about"> & { until: Nullable<Date> }>(
+    `select coalesce(x.reason, 'unknown') as reason, array_remove(array[x.about], null) as about, app.next_release() as until
+     from (values (1)) one left join (${statement}) x on true`,
+    [value],
+  );
+  const [left] = rows;
+  return new Gone(left?.reason ?? "unknown", left?.about ?? [], left?.until);
 }
 
 const file = (column: "cover_id" | "trailer_id") =>
@@ -85,10 +89,7 @@ export const CHANNEL = `
   join app.handles now on now.channel_id = c.id and now.current
   where h.handle = $1`;
 
-export async function channelPage(
-  handle: string,
-  after: readonly string[],
-): Promise<Nullable<Page>> {
+export async function channelPage(handle: string, after: readonly string[]): Promise<Page> {
   const [, at = null, id = null] = after;
   const found = await db().query<ChannelPage>(CHANNEL, [handle, at, id]);
   const page = found.rows[0];
@@ -172,7 +173,7 @@ export const DRAMA = `
     from app.episodes e where e.drama_id = d.id and e.state = 'published' and not e.held) counts
   where d.id = $1 and ${VISIBLE}`;
 
-export async function dramaPage(id: string): Promise<Nullable<Page>> {
+export async function dramaPage(id: string): Promise<Page> {
   const found = await db().query<DramaPage>(DRAMA, [id, 0]);
   const drama = found.rows[0];
   if (!drama) return departed(AWAY, id);
@@ -193,7 +194,7 @@ export const EPISODES = `select d.id, d.rating, ${CHANNEL_CARD} as channel, app.
   from app.dramas d ${CHANNEL_OF_D}
   where d.id = $1 and ${VISIBLE}`;
 
-export async function moreEpisodes(id: string, after: number): Promise<Nullable<Page>> {
+export async function moreEpisodes(id: string, after: number): Promise<Page> {
   const found = await db().query<DramaPage>(EPISODES, [id, after]);
   const page = found.rows[0];
   if (!page) return departed(AWAY, id);
@@ -215,7 +216,7 @@ export const SHARE = `
   left join app.episodes e on e.id = s.episode_id and e.state = 'published' and not e.held
   where s.code = $1 and (s.episode_id is null or e.id is not null)`;
 
-export async function sharePage(code: string): Promise<Nullable<Page>> {
+export async function sharePage(code: string): Promise<Page> {
   const found = await db().query<SharePage>(SHARE, [code]);
   const row = found.rows[0];
   if (!row) return departed(AWAY_CODE, code);
