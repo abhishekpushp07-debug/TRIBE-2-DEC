@@ -3,11 +3,12 @@
  "test": [
   "bash",
   "-c",
-  "node_modules/.bin/tsc -b apps/api && node --test --test-reporter=spec apps/api/test/entry.test.mjs apps/api/test/account-limit.test.mjs"
+  "node_modules/.bin/tsc -b apps/api && node --test --test-reporter=spec apps/api/test/entry.test.mjs apps/api/test/account-limit.test.mjs apps/api/test/origins.test.mjs"
  ],
  "binds": [
   "apps/api/test/entry.test.mjs",
-  "apps/api/test/account-limit.test.mjs"
+  "apps/api/test/account-limit.test.mjs",
+  "apps/api/test/origins.test.mjs"
  ],
  "timeout_s": 40,
  "defects": [
@@ -73,6 +74,41 @@
    "find": "account, 60_000,",
    "replace": "account, 59_999,",
    "covers": "R43 only expired actions leave the minute"
+  },
+  {
+   "id": "pattern-origin",
+   "file": "apps/api/src/http.ts",
+   "find": "!value.includes(\"*\")",
+   "replace": "true",
+   "covers": "R50 never grant wildcard hosts"
+  },
+  {
+   "id": "accept-path",
+   "file": "apps/api/src/http.ts",
+   "find": "url?.origin === value",
+   "replace": "url !== null",
+   "covers": "R50 reject paths in place of origins"
+  },
+  {
+   "id": "other-schemes",
+   "file": "apps/api/src/http.ts",
+   "find": "(url.protocol === \"https:\" || url.protocol === \"http:\")",
+   "replace": "true",
+   "covers": "R50 allow HTTP and HTTPS only"
+  },
+  {
+   "id": "allow-preflight",
+   "file": "apps/api/src/http.ts",
+   "find": "if (!granted) return sendProblem(res, \"CORS_REFUSED\");",
+   "replace": "if (!origin) return sendProblem(res, \"CORS_REFUSED\");",
+   "covers": "R50 refuse unlisted preflights"
+  },
+  {
+   "id": "drop-vary",
+   "file": "apps/api/src/http.ts",
+   "find": "if (allow.size) res.vary(\"Origin\");",
+   "replace": "if (allow.size) res.setHeader(\"Vary\", \"Origin\");",
+   "covers": "R51 append to the existing Vary value"
   }
  ]
 }

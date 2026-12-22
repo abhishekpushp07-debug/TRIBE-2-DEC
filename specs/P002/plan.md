@@ -274,3 +274,11 @@ and a synthetic account. Send the invalid notes first, reuse the key for the
 corrected 500-code-point note and read the resulting text as the same actor.
 Use the strict validator as the source of the generated note rule. Limit this
 change to the persisted note and its wire schema. No normalization or trimming.
+
+### A.O · Browser origin grants
+
+Parse the configured origins once per listener. The request path should
+only do a set lookup. Use the compiled middleware, a loopback Express
+listener, an existing Vary header and synthetic settings. Check the
+ordinary and preflight response headers separately. No cookies, database,
+third-party site or provider are needed. Do not change session handling.

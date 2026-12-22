@@ -61,3 +61,5 @@
 - [x] T059 [head] Check R49 in `apps/api/test/auth.test.ts` and the note contract in `packages/contracts/test/bodies.test.mjs` and `packages/contracts/test/test-names.json`.
 - [x] T060 [head] Guard the optional note in `packages/validators/src/auth.ts` and regenerate `packages/contracts/openapi.json`.
 - [x] T061 [head] Extend `specs/P002/defects/bodies.json`, refresh the receipts bound to the edited tests and record `evidence/P002-A.H/`.
+- [x] T062 [head] Pin R50 and R51 in `apps/api/test/origins.test.mjs` and `apps/api/test/test-names.json`.
+- [x] T063 [head] Limit grants in `apps/api/src/http.ts` and check `specs/P002/defects/entry.json` with evidence in `evidence/P002-A.O/`.

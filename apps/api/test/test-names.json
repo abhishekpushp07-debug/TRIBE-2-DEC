@@ -25,6 +25,11 @@
   "P002-A.J request logs only name registered routes and match response IDs",
   "P002-A.J startup failures only report the known configuration classifications"
  ],
+ "apps/api/test/origins.test.mjs": [
+  "P002-A.O a variable response keeps prior Vary values even without a grant",
+  "P002-A.O invalid origin settings never authorize a preflight",
+  "P002-A.O only exact configured web origins receive credentialed grants"
+ ],
  "apps/api/test/problem.test.mjs": [
   "P002-A.G hides exception content from the response and logs for /internal",
   "P002-A.G hides exception content from the response and logs for /other",

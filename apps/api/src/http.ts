@@ -41,16 +41,23 @@ export const refuseReservedIdentity: Mw = (req, res, next) => {
   responseHeaders(res);
   sendProblem(res, "VALIDATION_FAILED");
 };
+// Compare serialized web origins, never patterns, paths or opaque origins.
+function isWebOrigin(value: string): boolean {
+  const url = URL.parse(value);
+  return url?.origin === value && (url.protocol === "https:" || url.protocol === "http:") && !value.includes("*");
+}
 export function headers(cfg: Config): Mw {
-  const allow = new Set(cfg.CORS_ALLOWLIST.split(",").map((s) => s.trim()).filter(Boolean));
+  const allow = new Set(cfg.CORS_ALLOWLIST.split(",").map((s) => s.trim()).filter(isWebOrigin));
   return (req, res, next) => {
     responseHeaders(res);
+    if (allow.size) res.vary("Origin");
     const origin = req.headers.origin;
-    if (origin && allow.has(origin)) {
-      res.setHeader("access-control-allow-origin", origin); res.setHeader("access-control-allow-credentials", "true"); res.vary("Origin");
+    const granted = origin && allow.has(origin);
+    if (granted) {
+      res.setHeader("access-control-allow-origin", origin); res.setHeader("access-control-allow-credentials", "true");
     }
     if (req.method === "OPTIONS" && req.headers["access-control-request-method"]) {
-      if (!origin || !allow.has(origin)) return sendProblem(res, "CORS_REFUSED");
+      if (!granted) return sendProblem(res, "CORS_REFUSED");
       res.setHeader("access-control-allow-methods", "GET,POST,PUT,PATCH,DELETE");
       res.setHeader("access-control-allow-headers", "content-type,authorization,idempotency-key,x-correlation-id");
       res.setHeader("access-control-max-age", "600");

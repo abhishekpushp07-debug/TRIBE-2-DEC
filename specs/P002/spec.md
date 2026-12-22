@@ -304,3 +304,14 @@ field paths or change the handling of an explicit application refusal.
   problem containing only the field path and issue code in its issue.
   A corrected submission using the same key can still open the request.
   Preserve spaces, newlines, Hindi, supplementary characters and U+FFFD.
+
+## A.O · Browser origins (REQ-1118)
+
+- R50. Only exact serialized HTTP or HTTPS origins in CORS_ALLOWLIST can
+  receive a credentialed browser grant. Trim separators, preserve distinct
+  ports, and ignore wildcard, opaque, path-bearing and malformed entries.
+  A regular request with no grant can still reach the route. A refused
+  preflight uses the existing 403 problem and carries no grant.
+- R51. When grants vary by origin, append Origin to Vary for all outcomes.
+  Keep existing values and no-store. Preserve the positive preflight
+  contract and existing server-to-server and native clients.

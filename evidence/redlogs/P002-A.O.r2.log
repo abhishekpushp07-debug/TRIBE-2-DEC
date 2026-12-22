@@ -1,0 +1,70 @@
+✖ P002-A.O only exact configured web origins receive credentialed grants (182.418836ms)
+✖ P002-A.O invalid origin settings never authorize a preflight (7.01904ms)
+✖ P002-A.O a variable response keeps prior Vary values even without a grant (18.319373ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 634.283843
+
+✖ failing tests:
+
+test at apps/api/test/origins.test.mjs:43:1
+✖ P002-A.O only exact configured web origins receive credentialed grants (182.418836ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '*' !== null
+  
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/origins.test.mjs:55:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '*',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/origins.test.mjs:61:1
+✖ P002-A.O invalid origin settings never authorize a preflight (7.01904ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  204 !== 403
+  
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/origins.test.mjs:64:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 204,
+    expected: 403,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/origins.test.mjs:76:1
+✖ P002-A.O a variable response keeps prior Vary values even without a grant (18.319373ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Accept'
+  - 'Accept, Origin'
+           ^
+  
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/origins.test.mjs:83:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Accept',
+    expected: 'Accept, Origin',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
