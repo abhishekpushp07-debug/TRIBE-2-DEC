@@ -1988,6 +1988,8 @@ data class CreatePassAnswer(
     val file: String,
     val passes: List<CreatePassPasse>,
     val episodes: List<CreatePassEpisode>,
+    /** base64url; only when the pass is for the whole drama. A card's sealed is one block of AES-128-CBC under it (no padding, the IV all zero): its 32 hex digits and a slash are the episode's path */
+    val folderKey: String?,
     val renewAfter: Moment?,
     val next: Long?,
     val renew: String?,
@@ -2000,6 +2002,7 @@ internal object CreatePassAnswerForm : Form<CreatePassAnswer> {
             file = from.must("file", TextForm),
             passes = from.must("passes", ListForm(CreatePassPasseForm)),
             episodes = from.must("episodes", ListForm(CreatePassEpisodeForm)),
+            folderKey = from.must("folder_key", MaybeForm(TextForm)),
             renewAfter = from.must("renew_after", MaybeForm(MomentForm)),
             next = from.must("next", MaybeForm(WholeForm)),
             renew = from.must("renew", MaybeForm(TextForm)),
@@ -2010,6 +2013,7 @@ internal object CreatePassAnswerForm : Form<CreatePassAnswer> {
         "file" to TextForm.write(value.file),
         "passes" to ListForm(CreatePassPasseForm).write(value.passes),
         "episodes" to ListForm(CreatePassEpisodeForm).write(value.episodes),
+        "folder_key" to MaybeForm(TextForm).write(value.folderKey),
         "renew_after" to MaybeForm(MomentForm).write(value.renewAfter),
         "next" to MaybeForm(WholeForm).write(value.next),
         "renew" to MaybeForm(TextForm).write(value.renew),
@@ -2136,6 +2140,7 @@ data class ListNextEpisodesEpisode(
     val free: Boolean,
     val poster: String?,
     val play: Given<ListNextEpisodesEpisodePlay?>? = null,
+    val sealed: Given<String?>? = null,
 ) {
     override fun toString(): String = "ListNextEpisodesEpisode"
 }
@@ -2152,6 +2157,7 @@ internal object ListNextEpisodesEpisodeForm : Form<ListNextEpisodesEpisode> {
             free = from.must("free", FlagForm),
             poster = from.must("poster", MaybeForm(TextForm)),
             play = from.given("play", MaybeForm(ListNextEpisodesEpisodePlayForm)),
+            sealed = from.given("sealed", MaybeForm(TextForm)),
         )
     }
 
@@ -2164,6 +2170,7 @@ internal object ListNextEpisodesEpisodeForm : Form<ListNextEpisodesEpisode> {
         "free" to FlagForm.write(value.free),
         "poster" to MaybeForm(TextForm).write(value.poster),
         "play" to value.play?.let { MaybeForm(ListNextEpisodesEpisodePlayForm).write(it.value) },
+        "sealed" to value.sealed?.let { MaybeForm(TextForm).write(it.value) },
     )
 }
 

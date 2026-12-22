@@ -8653,6 +8653,7 @@
                     "file",
                     "passes",
                     "episodes",
+                    "folder_key",
                     "renew_after",
                     "next",
                     "renew"
@@ -8721,6 +8722,13 @@
                         }
                       }
                     },
+                    "folder_key": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "base64url; only when the pass is for the whole drama. A card's sealed is one block of AES-128-CBC under it (no padding, the IV all zero): its 32 hex digits and a slash are the episode's path"
+                    },
                     "renew_after": {
                       "format": "date-time",
                       "type": [
@@ -8767,6 +8775,16 @@
           },
           "404": {
             "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "GONE: a drama that left, with the reason its public page gives",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -9041,9 +9059,15 @@
                               "object",
                               "null"
                             ]
+                          },
+                          "sealed": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
-                        "description": "Only a free episode has the member play; null means ask for a pass after the age step"
+                        "description": "Only a free episode has the member play; null means ask for a pass after the age step. Only a locked one has sealed: its folder, for the holder of a pass with a folder_key"
                       }
                     },
                     "completed": {
