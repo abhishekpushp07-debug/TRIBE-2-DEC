@@ -19,6 +19,7 @@ import { indiaDay } from "./feed/tx";
 import { startSocial } from "./social/loop";
 import { clearOrphans } from "./media/orphans";
 import { startSafety } from "./safety";
+import { rereader } from "./safety/reread";
 import { smsSender } from "./sms/api";
 import { openPurge } from "./watch/edge";
 import { edgeHandlers } from "./watch/edge-purge";
@@ -148,6 +149,8 @@ async function outboxLoop() {
     if (versions) log("feed_built", { versions });
     return false;
   });
+  const reread = rereader(outbox, log);
+  every("reread", 60_000, async () => { const more = await reread(); if (more) await pause(100); return more; });  // VD-223.12: after a change of the word lists
   watchLoops(every, { pool, worker: workerId, log, clock, edge });  // VD-307, VD-502, VD-503
   const stopSocial = startSocial((fn) => outbox.tx("social", fn), log);  // counts, alerts and pushes (plan 07, phase 5)
   const stopSearch = startSearch(desk, log);  // search rows, their numbers and words (VD-413 to VD-419)
