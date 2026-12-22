@@ -1,0 +1,26 @@
+{
+ "pocket": "VD-social-r3",
+ "recorded_at": "2026-12-22T15:05:33.886Z",
+ "head": "51c34e598a1ddb24874e5a190507f1a08f2c9b30",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/social-push.test.mjs",
+  "?? db/test/social-phones.ts",
+  "?? db/test/social-workers.test.mjs"
+ ],
+ "command": "node --test --test-concurrency=1 --test-timeout=60000 --test-reporter=spec db/test/social-push.test.mjs db/test/social-workers.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/social/push.ts",
+   "at_base": null,
+   "at_record": "4d44d71f286cef6aaebd14e3c89635cf6633eb83"
+  },
+  {
+   "path": "db/migrations/0033_alerts.sql",
+   "at_base": null,
+   "at_record": "155e6ceade21de35e372ab481d98eec8295aba67"
+  }
+ ],
+ "log": "VD-social-r3.log"
+}

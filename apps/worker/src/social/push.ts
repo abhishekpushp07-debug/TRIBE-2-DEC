@@ -51,24 +51,48 @@ export const FOLLOWERS = `select account_id from app.marks
 const ADVANCE = `update app.releases set push = $2, push_to = $3, push_after = $4, paged_at = $5 where episode_id = $1`;
 
 const LEASE = "interval '2 minutes'";
-const FACE = `d.id, d.key_id, d.token_sealed as sealed, 'release:' || e.id as tag, jsonb_build_object('kind', 'episode',
-    'drama_id', m.id, 'episode_id', e.id, 'title', m.title, 'number', e.number) as data`;
-const OWE = `with fit as (select d.id, app.quiet_until(d.zone, $3) as quiet from app.devices d
-      where d.account_id = any ($1::uuid[]) and app.push_fit(d, $2, $3::timestamptz) order by d.id for update of d),
-    owed as (update app.devices d set owed_episode = $2, owed_at = coalesce(fit.quiet, $3::timestamptz + ${LEASE})
-      from fit where d.id = fit.id returning d.*, fit.quiet)
-  select ${FACE} from owed d join app.episodes e on e.id = $2 join app.dramas m on m.id = e.drama_id where d.quiet is null`;
-// Mornings, and pages nobody confirmed. What is no longer wanted is forgotten here.
-const DUE = `with due as (select d.id, app.push_fit(d, d.owed_episode, $1::timestamptz) as fit, app.quiet_until(d.zone, $1) as quiet
-      from app.devices d where owed_at <= $1 order by owed_at limit $2 for update of d skip locked),
-    owed as (update app.devices d set owed_episode = case when due.fit then d.owed_episode end,
-        owed_at = case when due.fit then coalesce(due.quiet, $1::timestamptz + ${LEASE}) end
-      from due where d.id = due.id returning d.*, due.fit and due.quiet is null as now)
-  select ${FACE} from owed d join app.episodes e on e.id = d.owed_episode join app.dramas m on m.id = e.drama_id where d.now`;
-const TODAY = "($2::timestamptz at time zone d.zone)::date";
-const SETTLE = `update app.devices d set owed_at = null, owed_episode = null, pushed_on = ${TODAY},
-    pushed = case when d.pushed_on = ${TODAY} then (d.pushed || e.drama_id)[1:3] else array[e.drama_id] end
-  from app.episodes e where d.id = any ($1::uuid[]) and e.id = d.owed_episode`;
+/** Marks each phone of "x" before the send: what it owes, until when, and the drama's place among the three of its day, so no
+ * other page finds that place free. By night it only waits: no place is taken and nothing comes back. */
+const mark = (now: string): string => {
+  const today = `(${now} at time zone d.zone)::date`;
+  return `marked as (update app.devices d set owed = x.owed,
+      owed_at = case when cardinality(x.owed) > 0 then greatest(x.owed_at, coalesce(x.quiet, ${now} + ${LEASE})) end,
+      pushed_on = case when x.rings then ${today} else d.pushed_on end,
+      pushed = case when not x.rings then d.pushed when d.pushed_on = ${today} then array_remove(d.pushed, x.drama_id) || x.drama_id
+        else array[x.drama_id] end
+    from x where d.id = x.id returning d.id, d.key_id, d.token_sealed, x.episode_id, x.rings)
+  select d.id, d.key_id, d.token_sealed as sealed, 'release:' || e.id as tag, jsonb_build_object('kind', 'episode',
+    'drama_id', m.id, 'episode_id', e.id, 'title', m.title, 'number', e.number) as data
+  from marked d join app.episodes e on e.id = d.episode_id join app.dramas m on m.id = e.drama_id where d.rings`;
+};
+const OWE = `with fit as (select d.id, d.owed, d.owed_at, q.quiet
+      from app.devices d cross join lateral (select app.quiet_until(d.zone, $3) as quiet) q
+      where d.account_id = any ($1::uuid[]) and not $2 = any (d.owed) and app.push_fit(d, $2, coalesce(q.quiet, $3::timestamptz))
+      order by d.id for update of d),
+    x as (select fit.id, fit.quiet, fit.quiet is null as rings, app.owe(fit.owed, e.id) as owed, fit.owed_at, e.id as episode_id, e.drama_id
+      from fit join app.episodes e on e.id = $2),
+    ${mark("$3::timestamptz")}`;
+// Mornings, and pages nobody confirmed: one episode a phone, the oldest first; the next follows when the lease ends. What is no
+// longer wanted is forgotten here, and of the news of a night only the newest rings.
+const DUE = `with due as (select d as phone, app.quiet_until(d.zone, $1) as quiet
+      from app.devices d where d.owed_at <= $1 order by d.owed_at limit $2 for update of d skip locked),
+    fit as (select (due.phone).id, due.quiet, e.id as episode_id, e.drama_id, o.n, rang.yes as rang,
+        row_number() over (partition by (due.phone).id, rang.yes order by o.n desc) as newest
+      from due cross join unnest((due.phone).owed) with ordinality o(id, n) join app.episodes e on e.id = o.id
+        cross join lateral (select e.drama_id = any ((due.phone).pushed) as yes) rang
+      where app.push_fit(due.phone, e.id, coalesce(due.quiet, $1::timestamptz))),
+    kept as (select id, array_agg(episode_id order by n) as owed, array_agg(drama_id order by n) as dramas
+      from fit where rang or newest = 1 or quiet is not null group by id),
+    x as (select (due.phone).id, due.quiet, due.quiet is null and kept.id is not null as rings, coalesce(kept.owed, '{}') as owed,
+        null::timestamptz as owed_at, kept.owed[1] as episode_id, kept.dramas[1] as drama_id
+      from due left join kept on kept.id = (due.phone).id),
+    ${mark("$1::timestamptz")}`;
+// Confirmed. Only this page's episode goes; in the order of the ids, as OWE locks them.
+const SETTLE = `with mine as (select d.id, x.episode from unnest($1::uuid[], $2::uuid[]) x(id, episode) join app.devices d on d.id = x.id
+      where x.episode = any (d.owed) order by d.id for update of d)
+  update app.devices d set owed = array_remove(d.owed, mine.episode),
+      owed_at = case when cardinality(array_remove(d.owed, mine.episode)) > 0 then d.owed_at end
+    from mine where d.id = mine.id`;
 const DEAD = "delete from app.devices where id = any ($1::uuid[])";
 
 /** The next followers of a release, marked as owed. Only the phones that may ring now come back. */
@@ -101,15 +125,16 @@ async function take(c: PoolClient, now: Date): Promise<Page | number | null> {
   if (notices.ids.length > 0)
     return { phones: notices.phones, settle: (d) => rung(d, notices.ids) };
   const due = await c.query<Phone>(DUE, [now, size]);
-  if (due.rows.length > 0) return pushed(due.rows, now);
+  if (due.rows.length > 0) return pushed(due.rows);
   const { rows } = await c.query<Release>(NEXT, [now]);
   const [release] = rows;
-  return release ? pushed(await walk(c, release, { size, now }), now) : null;
+  return release ? pushed(await walk(c, release, { size, now })) : null;
 }
-const pushed = (phones: Phone[], now: Date): Page => ({
+const pushed = (phones: Phone[]): Page => ({
   phones,
   settle: async (c) => {
-    await c.query(SETTLE, [phones.map((phone) => phone.id), now]);
+    const episodes = phones.map((phone) => phone.data.episode_id);
+    await c.query(SETTLE, [phones.map((phone) => phone.id), episodes]);
   },
 });
 
@@ -128,8 +153,8 @@ export async function pushPage({ work, send, keys }: Pushing, now: Date): Promis
   const answer = messages.length === 0 ? null : await outbound("push", () => send(messages));
   const unread = page.phones.filter((phone) => !messages.some((sent) => sent.device === phone.id));
   await work(async (c) => {
-    await c.query(DEAD, [[...(answer?.dead ?? []), ...unread.map((phone) => phone.id)]]);
     await page.settle(c);
+    await c.query(DEAD, [[...(answer?.dead ?? []), ...unread.map((phone) => phone.id)]]);
   });
   return 0;
 }

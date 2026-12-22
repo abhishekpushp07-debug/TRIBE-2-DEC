@@ -80,7 +80,8 @@ create trigger drama_released after update on app.dramas for each row
   when (new.state = 'published' and not new.held and (old.state <> 'published' or old.held)) execute function app.note_release();
 
 -- A phone and the session signed in on it. Its push address is sealed; key_id names the key. pushed holds today's dramas in
--- the phone's own day, so three a day and one a drama need no other row; owed_* is a push not yet confirmed.
+-- the phone's own day, so three a day and one a drama need no other row. owed holds the
+-- episodes not yet confirmed, oldest first, one a drama; at owed_at the next of them goes out.
 create table app.devices (
   id           uuid primary key default uuidv7(),
   account_id   uuid not null references app.accounts (id) on delete cascade,
@@ -91,9 +92,10 @@ create table app.devices (
   zone         text not null check (length(zone) <= 64),
   pushed_on    date,
   pushed       uuid[] not null default '{}' check (cardinality(pushed) <= 3),
-  owed_episode uuid,                                                      -- no foreign key: a released episode is never deleted
+  owed         uuid[] not null default '{}' check (cardinality(owed) <= 3),  -- no foreign key: a released episode is never deleted
   owed_at      timestamptz,
-  seen_at      timestamptz not null default now()
+  seen_at      timestamptz not null default now(),
+  check ((owed_at is null) = (cardinality(owed) = 0))
 ) with (fillfactor = 80);
 create index devices_account_idx on app.devices (account_id);
 create index devices_session_idx on app.devices (session_id);
@@ -119,7 +121,7 @@ begin
   insert into app.devices as d (account_id, session_id, token_hash, token_sealed, key_id, zone) values (p_account, p_session, p_hash, p_sealed, p_key, p_zone)
     on conflict (token_hash) do update set account_id = excluded.account_id, session_id = excluded.session_id, token_sealed = excluded.token_sealed,
       key_id = excluded.key_id, zone = excluded.zone, seen_at = now(),
-      owed_episode = case when d.account_id = excluded.account_id then d.owed_episode end, owed_at = case when d.account_id = excluded.account_id then d.owed_at end
+      owed = case when d.account_id = excluded.account_id then d.owed else '{}' end, owed_at = case when d.account_id = excluded.account_id then d.owed_at end
     returning id into v_id;
   delete from app.devices where account_id = p_account and id in (select id from app.devices where account_id = p_account order by seen_at desc, id desc offset 10);
   return v_id;
@@ -137,16 +139,22 @@ create function app.phone_live(d app.devices) returns boolean language sql stabl
     where s.id = d.session_id and s.revoked_at is null and s.expires_at > now()) $$;
 -- Read again for every push: a live session, a public episode less than a day old, a bell that is on (the drama's choice before
 -- its channel's), no block by the viewer, and room in the phone's day.
-create function app.push_fit(d app.devices, p_episode uuid, p_now timestamptz) returns boolean language sql stable set search_path = '' as $$
+-- May this episode ring on this phone at p_at? A drama that rang since the episode came out only repeats the push it still owes.
+create function app.push_fit(d app.devices, p_episode uuid, p_at timestamptz) returns boolean language sql stable set search_path = '' as $$
   select exists (select from app.episodes e join app.dramas m on m.id = e.drama_id join app.releases r on r.episode_id = e.id
-      where e.id = p_episode and e.state = 'published' and not e.held and m.state = 'published' and not m.held and r.released_at > p_now - interval '1 day'
+      where e.id = p_episode and e.state = 'published' and not e.held and m.state = 'published' and not m.held and r.released_at > p_at - interval '1 day'
         and coalesce((select k.alerts from app.marks k where k.account_id = d.account_id and k.target_id = m.id and k.kind = 'follow'),
           (select k.alerts from app.marks k where k.account_id = d.account_id and k.target_id = m.channel_id and k.kind = 'follow'), 'none') <> 'none'
         and not exists (select from app.blocks b where b.owner_id = d.account_id and b.account_id = m.owner_id)
-        and (d.pushed_on is distinct from (p_now at time zone d.zone)::date or (cardinality(d.pushed) < 3 and not m.id = any (d.pushed))))
+        and case when m.id = any (d.pushed) and d.pushed_on >= (r.released_at at time zone d.zone)::date then p_episode = any (d.owed)
+          else d.pushed_on is distinct from (p_at at time zone d.zone)::date or cardinality(d.pushed) < 3 end)
     and app.phone_live(d) $$;
-revoke all on function app.quiet_until(text, timestamptz), app.phone_live(app.devices), app.push_fit(app.devices, uuid, timestamptz) from public;
-grant execute on function app.quiet_until(text, timestamptz), app.phone_live(app.devices), app.push_fit(app.devices, uuid, timestamptz) to app_worker;
+-- What a phone owes with one more episode: the newest three, and only the newest of each drama.
+create function app.owe(p_owed uuid[], p_episode uuid) returns uuid[] language sql stable set search_path = '' as $$
+  select array(select x.id from (select o.id, o.n from unnest(p_owed) with ordinality o(id, n) join app.episodes e on e.id = o.id
+      where e.drama_id <> (select drama_id from app.episodes where id = p_episode) order by o.n desc limit 2) x order by x.n) || p_episode $$;
+revoke all on function app.quiet_until(text, timestamptz), app.phone_live(app.devices), app.push_fit(app.devices, uuid, timestamptz), app.owe(uuid[], uuid) from public;
+grant execute on function app.quiet_until(text, timestamptz), app.phone_live(app.devices), app.push_fit(app.devices, uuid, timestamptz), app.owe(uuid[], uuid) to app_worker;
 
 alter table app.inbox        enable row level security; alter table app.inbox        force row level security;
 alter table app.inbox_seen   enable row level security; alter table app.inbox_seen   force row level security;
