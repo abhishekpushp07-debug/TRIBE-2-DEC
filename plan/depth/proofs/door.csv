@@ -65,7 +65,7 @@ VD-122.04,apps/api/test/forgot-pin.test.mjs,"forgot PIN: number, code and a new 
 VD-122.04,apps/api/test/old-pin.test.mjs,a sign-in with the old PIN beside a reset or a change leaves nobody signed in,
 VD-122.05,apps/api/test/forgot-pin.test.mjs,for 24 hours after a forgotten PIN the number cannot change; then it can,
 VD-122.05,apps/api/test/uploads-start.test.mjs,VD-122.05 an upload also starts in the 24 hours after a forgotten PIN,
-VD-122.05,,,"Deleting the account, a drama or a team place, changing seller details and sending a data file have no route yet: each lane that builds one calls refuseAfterReset (apps/api/src/session.ts) first and adds its act to this test. Watching and commenting in those 24 hours: need their routes"
+VD-122.05,,,"Of the six acts the number change is held here; the account deletion is held in the safety lane (safety/account.ts). Deleting a drama or a team place, changing seller details and sending a data file have no route yet: each lane that builds one calls refuseAfterReset (apps/api/src/session.ts) first and tests its act at 23 h 59 min and at 24 h 1 min. Watching and commenting in those 24 hours: need their routes"
 VD-122.06,apps/api/test/forgot-pin.test.mjs,"a new number: one message to the old one, which opens nothing any more, and all data kept",
 VD-122.06,apps/api/test/forgot-pin.test.mjs,a new number that already has an account looks like a wrong code,
 VD-122.06,apps/api/test/forgot-pin.test.mjs,"after a number change no code of the old number opens the account, asked or entered before it",
