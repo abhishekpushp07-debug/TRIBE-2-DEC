@@ -22,7 +22,7 @@ function setup(t) {
 function request(t) {
   const app = express();
   let admitted = false;
-  app.use(correlation, drain, () => {
+  app.use(correlation(), drain, () => {
     admitted = true;
   });
   const req = new IncomingMessage(new Socket());

@@ -46,6 +46,7 @@ const finish = `update app.idempotency_keys
   returning request_hash,status,response_status,response_ref`;
 const read = `select request_hash,status,response_status,response_ref from app.idempotency_keys
   where ${scope} and expires_at>now()`;
+const expired = `delete from app.idempotency_keys where ${scope} and expires_at<=now()`;
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/u;
 
 function validId(value: unknown): value is string {
@@ -89,6 +90,14 @@ async function complete<T>(c: PoolClient, id: string, action: Action<T>) {
   return present(c, row, { action, replayed: false });
 }
 
+async function missing(c: PoolClient, actor: Actor) {
+  const live = await c.query("select 1 from app.session_epochs where actor_id=$1 and epoch=$2", [
+    actor.actorId,
+    actor.sessionEpoch,
+  ]);
+  return live.rowCount === 1 ? refuse(503, "RETRY_COMMAND") : refuse(401, "SESSION_REQUIRED");
+}
+
 /** Signed-in local writes only. The caller validates the body and authorizes each callback. */
 export async function runLocal<T>(
   session: Session,
@@ -100,22 +109,23 @@ export async function runLocal<T>(
   if (key === undefined || key === "") return refuse(400, "IDEMPOTENCY_KEY_REQUIRED");
   if (typeof key !== "string" || !/^[a-zA-Z0-9_-]{8,128}$/u.test(key))
     return refuse(400, "IDEMPOTENCY_KEY_INVALID");
+  const digest = fingerprint(request.body === undefined ? {} : request.body);
   const values = [actor.actorId, operation, key];
-  const digest = fingerprint(request.body);
   return withActor(pool, actor, async (c) => {
-    await c.query(`delete from app.idempotency_keys where ${scope} and expires_at<=now()`, values);
-    const inserted = await c.query<{ id: string }>(claim, [...values, digest, actor.sessionEpoch]);
-    const own = inserted.rows[0];
-    if (own) return complete(c, own.id, action);
+    const claimed = async () =>
+      (await c.query<{ id: string }>(claim, [...values, digest, actor.sessionEpoch])).rows[0];
     // READ COMMITTED takes a fresh snapshot after waiting for a competing insert.
-    const existing = (await c.query<Stored>(read, values)).rows[0];
-    if (!existing) {
-      const live = await c.query(
-        "select 1 from app.session_epochs where actor_id=$1 and epoch=$2",
-        [actor.actorId, actor.sessionEpoch],
-      );
-      return live.rowCount === 1 ? refuse(503, "RETRY_COMMAND") : refuse(401, "SESSION_REQUIRED");
+    const stored = async () => (await c.query<Stored>(read, values)).rows[0];
+    let own = await claimed();
+    let existing = own ? undefined : await stored();
+    if (!own && !existing) {
+      // Rare: the key is taken by an expired receipt, or the session has ended.
+      await c.query(expired, values);
+      own = await claimed();
+      existing = own ? undefined : await stored();
     }
+    if (own) return complete(c, own.id, action);
+    if (!existing) return missing(c, actor);
     if (existing.request_hash !== digest) return refuse(409, "IDEMPOTENCY_CONFLICT");
     return present(c, existing, { action, replayed: true });
   });

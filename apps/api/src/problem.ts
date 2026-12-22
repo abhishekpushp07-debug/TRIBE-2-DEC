@@ -8,3 +8,10 @@ export function sendProblem(res: Response, code: ErrorCode, extra: Record<string
   for (const [k, v] of Object.entries(headers)) res.setHeader(k, v);
   res.status(status).type("application/problem+json").send(JSON.stringify({ type: problemType(code), title, status, code, correlationId, ...extra }));
 }
+/** Thrown inside a command's effect to say no: the transaction rolls back and the filter answers with this problem. */
+export class Refused extends Error {
+  override name = "Refused";
+  readonly code: ErrorCode;
+  readonly extra: Record<string, unknown>;
+  constructor(code: ErrorCode, extra: Record<string, unknown> = {}) { super(code); this.code = code; this.extra = extra; }
+}

@@ -1,9 +1,20 @@
+import { randomInt } from "node:crypto";
 import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException } from "@nestjs/common";
 import type { Response } from "express";
 import type { ErrorCode } from "@tribe/policy";
 import { log } from "./log";
-import { sendProblem } from "./problem";
+import { Refused, sendProblem } from "./problem";
 
+// Nobody answered in time: no free connection, a time limit, a deadlock that was broken, or a database that is starting or
+// stopping. The same request can succeed in a moment, so it is a 503 to retry and never a 500.
+const BUSY_CODES = new Set(["40P01", "55P03", "57014", "57P01", "57P02", "57P03", "53300", "08000", "08003", "08006",
+  "ECONNREFUSED", "ECONNRESET", "ETIMEDOUT", "EPIPE"]);
+const BUSY_TEXTS = new Set(["timeout exceeded when trying to connect", "Query read timeout", "timeout expired",
+  "Connection terminated", "Connection terminated unexpectedly", "Connection terminated due to connection timeout"]);
+function databaseBusy(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  return BUSY_TEXTS.has(error.message) || BUSY_CODES.has(String((error as { code?: unknown }).code));
+}
 // Framework payloads can contain submitted values. Only the catalogue supplies public details.
 function classify(error: unknown): ErrorCode {
   if (!(error instanceof HttpException)) return "INTERNAL";
@@ -25,6 +36,9 @@ function classify(error: unknown): ErrorCode {
 export class ProblemFilter implements ExceptionFilter {
   catch(error: unknown, host: ArgumentsHost): void {
     const res = host.switchToHttp().getResponse<Response>();
+    if (error instanceof Refused) return sendProblem(res, error.code, error.extra);
+    // One to five seconds, at random, so a crowd does not come back in the same second.
+    if (databaseBusy(error)) return sendProblem(res, "DB_UNAVAILABLE", {}, { "retry-after": String(randomInt(1, 6)) });
     const code = classify(error);
     if (code === "INTERNAL") {
       log("error", { correlationId: res.locals.correlationId, error: code });

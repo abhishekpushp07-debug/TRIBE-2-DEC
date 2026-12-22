@@ -6,11 +6,16 @@ import { join } from "node:path";
 const ROOT = join(import.meta.dirname, "..", "..");
 const doc = () => { try { return createRequire(import.meta.url)(join(ROOT, "apps/api/dist/src/openapi.js")).buildOpenApi(); } catch { return { paths: {} }; } };
 const EXPECT = {
-  "post /api/v1/auth/start": { id: "startAuth", idem: true, codes: { 400: "CLIENT_NOT_REGISTERED", 429: "RATE_LIMITED", 503: "ISSUER_UNAVAILABLE" } },
-  "post /api/v1/auth/callback": { id: "authCallback", idem: true, codes: { 400: "STATE_CONSUMED", 401: "TOKEN_INVALID", 503: "ISSUER_UNAVAILABLE" } },
+  "post /api/v1/auth/start": { id: "startSignIn", codes: { 400: "VALIDATION_FAILED", 429: "RATE_LIMITED", 503: "SIGN_IN_UNAVAILABLE" } },
+  "post /api/v1/auth/verify": { id: "verifyCode", codes: { 400: "CODE_WRONG", 410: "CODE_EXPIRED" } },
+  "post /api/v1/auth/sign-up": { id: "signUp", codes: { 400: "PIN_TOO_EASY", 403: "NOT_ELIGIBLE", 409: "ACCOUNT_EXISTS", 410: "CODE_EXPIRED" } },
+  "post /api/v1/auth/sign-in": { id: "signIn", codes: { 401: "PIN_WRONG", 410: "CODE_EXPIRED", 423: "PIN_LOCKED", 429: "RATE_LIMITED" } },
+  "post /api/v1/auth/pin-reset": { id: "resetPin", codes: { 400: "PIN_TOO_EASY", 410: "CODE_EXPIRED" } },
+  "post /api/v1/me/pin": { id: "changePin", bearer: true, codes: { 401: "PIN_WRONG", 423: "PIN_LOCKED" } },
+  "get /api/v1/me/sessions": { id: "listSessions", bearer: true, codes: { 401: "SESSION_EXPIRED" } },
+  "delete /api/v1/me/sessions/{id}": { id: "endOneSession", bearer: true, codes: { 401: "SESSION_EXPIRED", 404: "NOT_FOUND" } },
   "post /api/v1/me/sessions/revoke": { id: "revokeSessions", idem: true, bearer: true, codes: { 401: "SESSION_EXPIRED", 429: "RATE_LIMITED" } },
-  "post /api/v1/recovery-requests": { id: "openRecoveryRequest", idem: true, codes: { 409: "REQUEST_OPEN", 429: "RATE_LIMITED" } },
-  "get /api/v1/recovery-requests/{id}": { id: "getRecoveryRequest", codes: { 404: "NOT_FOUND" } },
+  "post /api/v1/recovery-requests": { id: "openRecoveryRequest", codes: { 400: "VALIDATION_FAILED", 429: "RATE_LIMITED" } },
   "get /api/v1/me": { id: "getMe", bearer: true, codes: { 401: "SESSION_EXPIRED" } },
 };
 test("D the A02 endpoints are in the contract with their operation ids, Idempotency-Key, bearer auth and exact refusal codes", () => {

@@ -10,20 +10,34 @@ import { ContextRefused, NetworkInTransaction, outbound, resolveContext, withAct
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const testdb = require("../../../../db/testdb.mjs");
-let pool: Pool; let drop: () => Promise<void> = async () => {};
+let pool: Pool; let owner: Pool; let drop: () => Promise<void> = async () => {};
 const A = randomUUID(), B = randomUUID();
 const ctxA = () => resolveContext({ actorId: A, sessionEpoch: 1 });
 const ctxB = () => resolveContext({ actorId: B, sessionEpoch: 1 });
 const notes = async (c: PoolClient) => (await c.query("select id, owner_id from _spine_probe.notes")).rows as { id: string; owner_id: string }[];
 let noteB = "";
 
+/** What sign-in does for a new account: its first epoch, which the adapter checks when it binds the caller. */
+async function firstEpoch(id: string) {
+  await owner.query("begin"); await owner.query("select set_config('try.auth_op','sign_in',true)");
+  await owner.query("insert into app.session_epochs (actor_id, epoch) values ($1, 1) on conflict do nothing", [id]); await owner.query("commit");
+}
+/** The same binding without the adapter, so the row policies stand alone. */
+async function byHand(id: string, epoch: number, work: (c: PoolClient) => Promise<void>) {
+  const c = await pool.connect();
+  try { await c.query("begin"); await c.query("select set_config('try.actor_id',$1,true), set_config('try.session_epoch',$2,true)", [id, String(epoch)]); await work(c); }
+  finally { await c.query("rollback"); c.release(); }
+}
+
 before(async () => {
   let name = process.env.ISOLATION_DB;
   if (!name) { await testdb.ensureTemplate(); const d = await testdb.cloneDb("iso"); name = d.name; drop = d.drop; }
   pool = new Pool({ connectionString: testdb.urls(name).app_user, max: 1 });
   // Seeding binds the context by hand (not through the adapter under test), so the tests below fail on the adapter alone.
+  owner = new Pool({ connectionString: testdb.urls(name).migrator, max: 1 });
   const c = await pool.connect();
   for (const id of [A, B]) {
+    await firstEpoch(id);
     await c.query("begin"); await c.query("select set_config('try.actor_id',$1,true), set_config('try.session_epoch','1',true)", [id]);
     await c.query("insert into _spine_probe.accounts(id) values ($1)", [id]);
     const r = await c.query("insert into _spine_probe.notes(owner_id, body) values ($1, 'private') returning id", [id]);
@@ -32,7 +46,7 @@ before(async () => {
   }
   c.release();
 });
-after(async () => { await pool.end(); await drop(); });
+after(async () => { await pool.end(); await owner.end(); await drop(); });
 
 test("H pool of one: 1000 alternations of A and B over commit, rollback and exception never show a foreign row; context-free sees 0", async () => {
   let foreign = 0, own = 0, contextFree = 0; const pids = new Set<number>(); let mine = 0;
@@ -67,24 +81,30 @@ test("E context is transaction-local: after COMMIT the same connection carries n
 test("I forged actor: zero rows, failed writes, and no hint whether the target row exists", async () => {
   await withActor(pool, ctxB(), async (c) => assert.ok((await notes(c)).some((r) => r.id === noteB), "positive control"));
   const forged = resolveContext({ actorId: randomUUID(), sessionEpoch: 1 });
-  await withActor(pool, forged, async (c) => {
+  await assert.rejects(withActor(pool, forged, async () => 1), { code: "SESSION_EXPIRED" });
+  await byHand(forged.actorId, 1, async (c) => {
     assert.equal((await notes(c)).length, 0);
     const real = await c.query("update _spine_probe.notes set body='x' where id=$1", [noteB]);
     const fake = await c.query("update _spine_probe.notes set body='x' where id=$1", [randomUUID()]);
     assert.equal(real.rowCount, 0); assert.equal(fake.rowCount, 0, "same answer for an existing and a missing row");
     assert.equal((await c.query("delete from _spine_probe.notes where id=$1", [noteB])).rowCount, 0);
+    await assert.rejects(c.query("insert into _spine_probe.notes(owner_id, body) values ($1, 'x')", [forged.actorId]), /row-level security/);
   });
-  await assert.rejects(withActor(pool, forged, (c) => c.query("insert into _spine_probe.notes(owner_id, body) values ($1, 'x')", [forged.actorId])), /row-level security/);
 });
 
-test("J expired session epoch: once the account's epoch moves on, the old epoch reads nothing", async () => {
+test("J expired session epoch: once the account's epoch moves on, the old epoch is told to renew and reads nothing", async () => {
   const C = randomUUID();
-  await withActor(pool, resolveContext({ actorId: C, sessionEpoch: 1 }), async (c) => { await c.query("insert into _spine_probe.accounts(id) values ($1)", [C]); await c.query("insert into _spine_probe.notes(owner_id, body) values ($1, 'c')", [C]); });
-  await withActor(pool, resolveContext({ actorId: C, sessionEpoch: 1 }), async (c) => { assert.equal((await notes(c)).length, 1, "positive control"); // No WHERE on purpose: with a WHERE, PostgreSQL also checks the NEW row against the SELECT policy, and the new epoch
-    // no longer matches the bound one. In P004 the epoch moves through a trusted server-side function instead.
-    await c.query("update _spine_probe.accounts set session_epoch = 2"); });
-  await withActor(pool, resolveContext({ actorId: C, sessionEpoch: 1 }), async (c) => { assert.equal((await notes(c)).length, 0); assert.equal((await c.query("select 1 from _spine_probe.accounts")).rowCount, 0); });
-  await withActor(pool, resolveContext({ actorId: C, sessionEpoch: 2 }), async (c) => assert.equal((await notes(c)).length, 1));
+  await firstEpoch(C);
+  const [old, now] = [1, 2].map((sessionEpoch) => resolveContext({ actorId: C, sessionEpoch }));
+  await withActor(pool, old!, async (c) => { await c.query("insert into _spine_probe.accounts(id) values ($1)", [C]); await c.query("insert into _spine_probe.notes(owner_id, body) values ($1, 'c')", [C]); });
+  await withActor(pool, old!, async (c) => { assert.equal((await notes(c)).length, 1, "positive control"); // No WHERE on purpose: with a WHERE, PostgreSQL also checks the NEW row against the SELECT policy.
+    await c.query("update _spine_probe.accounts set session_epoch = 2");
+    await c.query("select app.logout_everywhere($1)", [C]); });
+  let ran = 0;
+  await assert.rejects(withActor(pool, old!, async () => { ran++; }), { name: "Refused", code: "SESSION_EXPIRED", extra: {} });
+  assert.equal(ran, 0, "the callback never sees an empty account");
+  await byHand(C, 1, async (c) => { assert.equal((await notes(c)).length, 0); assert.equal((await c.query("select 1 from _spine_probe.accounts")).rowCount, 0); });
+  await withActor(pool, now!, async (c) => assert.equal((await notes(c)).length, 1));
 });
 
 test("K WITH CHECK: inserting or moving a row to another owner is refused", async () => {
@@ -186,10 +206,10 @@ async function caughtError(c: PoolClient) {
   await assert.rejects(c.query("select 1/0"), { code: "22012" });
 }
 
-test("E a rejected recovery write cannot be reported as saved", async () => {
+test("E a rejected write cannot be reported as saved", async () => {
   const ctx = await signedIn();
-  const insert = "insert into app.recovery_requests(account_id,email) values ($1,'test@example.invalid')";
-  const count = (c: PoolClient) => c.query("select account_id from app.recovery_requests");
+  const insert = "insert into app.draft_probes(account_id,title) values ($1,'synthetic')";
+  const count = (c: PoolClient) => c.query("select account_id from app.draft_probes");
   let attempts = 0;
   await assert.rejects(withActor(pool, ctx, async (c) => {
     attempts++;

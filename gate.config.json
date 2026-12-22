@@ -4,7 +4,6 @@
  "production": [
   "apps/android/",
   "apps/api/src/",
-  "apps/issuer/src/",
   "apps/shim/",
   "apps/worker/src/",
   "db/lint.mjs",

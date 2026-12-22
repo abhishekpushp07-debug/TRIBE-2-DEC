@@ -6,7 +6,7 @@ import pg from "pg";
 import { fingerprint } from "../../apps/api/dist/src/receipts/fingerprint.js";
 import { runLocal as run } from "../../apps/api/dist/src/receipts/api.js";
 import { resolveContext, withActor } from "../../apps/api/dist/src/db.js";
-import { emptyDb, migrate } from "../testdb.mjs";
+import { cloneDb, ensureTemplate } from "../testdb.mjs";
 
 /** @param {pg.QueryResult} result */
 function identityField(result) {
@@ -16,7 +16,8 @@ function identityField(result) {
   assert.equal(typeof row.id, "string");
   return String(row.id);
 }
-const db = await emptyDb("retry");
+await ensureTemplate();
+const db = await cloneDb("retry");
 const pool = () => new pg.Pool({ connectionString: db.urls.app_user, max: 1 });
 const first = pool();
 const peer = pool();
@@ -26,7 +27,6 @@ const draft = { body: { b: 2, a: 1 }, operation: "draft.put", ttlSeconds: 3600 }
 const request = () => ({ ...draft, key: "k_" + randomUUID() });
 
 before(async () => {
-  migrate(db.name, ["up"]);
   await owner.connect();
   await owner.query(`create table app.synthetic_writes(
     id uuid primary key default gen_random_uuid(), scope text not null);

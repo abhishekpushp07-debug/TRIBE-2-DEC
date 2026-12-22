@@ -72,23 +72,57 @@
         }
       }
     },
-    "/api/v1/auth/start": {
-      "post": {
-        "operationId": "startAuth",
-        "summary": "Begin a sign-in attempt (PKCE S256, one-time state and nonce)",
-        "parameters": [
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 8,
-              "maxLength": 128,
-              "pattern": "^[A-Za-z0-9_-]+$"
+    "/api/health/machine": {
+      "get": {
+        "operationId": "getMachine",
+        "summary": "For the host: may this machine serve? Yes from its first good database check on, also while the database is away",
+        "responses": {
+          "200": {
+            "description": "Keep it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE or SHUTTING_DOWN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "const": 5
+                }
+              }
             }
           }
-        ],
+        }
+      }
+    },
+    "/api/v1/auth/start": {
+      "post": {
+        "operationId": "startSignIn",
+        "summary": "Send a one-time code to a number. The same answer for every number; a repeat within a minute sends nothing",
         "requestBody": {
           "required": true,
           "content": {
@@ -96,35 +130,27 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "clientId": {
+                  "phone": {
                     "type": "string",
-                    "pattern": "^[a-z][a-z0-9-]{2,63}$"
+                    "maxLength": 40
                   },
-                  "returnRoute": {
+                  "device": {
                     "type": "string",
-                    "minLength": 8,
-                    "maxLength": 300
+                    "pattern": "^[A-Za-z0-9_-]{43}$"
                   },
-                  "codeChallenge": {
+                  "purpose": {
                     "type": "string",
-                    "minLength": 43,
-                    "maxLength": 128,
-                    "pattern": "^[A-Za-z0-9_-]+$"
-                  },
-                  "codeChallengeMethod": {
-                    "type": "string",
-                    "const": "S256"
-                  },
-                  "loginHint": {
-                    "type": "string",
-                    "maxLength": 80
+                    "enum": [
+                      "sign_in",
+                      "pin_reset",
+                      "new_number"
+                    ]
                   }
                 },
                 "required": [
-                  "clientId",
-                  "returnRoute",
-                  "codeChallenge",
-                  "codeChallengeMethod"
+                  "phone",
+                  "device",
+                  "purpose"
                 ],
                 "additionalProperties": false
               }
@@ -132,31 +158,23 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "The attempt",
+          "202": {
+            "description": "The challenge the code belongs to",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "required": [
-                    "transactionId",
-                    "authorizeUrl",
-                    "state",
-                    "expiresAt"
+                    "challengeId",
+                    "resendAfterS"
                   ],
                   "additionalProperties": false,
                   "properties": {
-                    "transactionId": {
+                    "challengeId": {
                       "type": "string"
                     },
-                    "authorizeUrl": {
-                      "type": "string"
-                    },
-                    "state": {
-                      "type": "string"
-                    },
-                    "expiresAt": {
-                      "type": "string"
+                    "resendAfterS": {
+                      "type": "integer"
                     }
                   }
                 }
@@ -164,7 +182,7 @@
             }
           },
           "400": {
-            "description": "CLIENT_NOT_REGISTERED or VALIDATION_FAILED",
+            "description": "VALIDATION_FAILED; its issue names the phone",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -184,7 +202,7 @@
             }
           },
           "503": {
-            "description": "ISSUER_UNAVAILABLE",
+            "description": "SIGN_IN_UNAVAILABLE",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -196,23 +214,10 @@
         }
       }
     },
-    "/api/v1/auth/callback": {
+    "/api/v1/auth/verify": {
       "post": {
-        "operationId": "authCallback",
-        "summary": "Finish a sign-in attempt; creates the account once per (issuer, subject)",
-        "parameters": [
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 8,
-              "maxLength": 128,
-              "pattern": "^[A-Za-z0-9_-]+$"
-            }
-          }
-        ],
+        "operationId": "verifyCode",
+        "summary": "Enter the code. It works once, on the phone that asked, for five minutes and five tries; a number has ten wrong ones a day",
         "requestBody": {
           "required": true,
           "content": {
@@ -220,32 +225,23 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "state": {
+                  "challengeId": {
                     "type": "string",
-                    "minLength": 16,
-                    "maxLength": 128,
-                    "pattern": "^[A-Za-z0-9_-]+$"
+                    "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
                   },
                   "code": {
                     "type": "string",
-                    "minLength": 8,
-                    "maxLength": 256,
-                    "pattern": "^[A-Za-z0-9_-]+$"
+                    "pattern": "^\\d{6}$"
                   },
-                  "codeVerifier": {
+                  "device": {
                     "type": "string",
-                    "minLength": 43,
-                    "maxLength": 128,
-                    "pattern": "^[A-Za-z0-9_-]+$"
-                  },
-                  "shared": {
-                    "type": "boolean"
+                    "pattern": "^[A-Za-z0-9_-]{43}$"
                   }
                 },
                 "required": [
-                  "state",
+                  "challengeId",
                   "code",
-                  "codeVerifier"
+                  "device"
                 ],
                 "additionalProperties": false
               }
@@ -254,38 +250,22 @@
         },
         "responses": {
           "200": {
-            "description": "A session",
+            "description": "Does the number have an account? new or existing",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "required": [
-                    "sessionToken",
-                    "accountId",
-                    "generation",
-                    "created",
-                    "expiresAt",
-                    "separateFromExisting"
+                    "kind"
                   ],
                   "additionalProperties": false,
                   "properties": {
-                    "sessionToken": {
-                      "type": "string"
-                    },
-                    "accountId": {
-                      "type": "string"
-                    },
-                    "generation": {
-                      "type": "integer"
-                    },
-                    "created": {
-                      "type": "boolean"
-                    },
-                    "expiresAt": {
-                      "type": "string"
-                    },
-                    "separateFromExisting": {
-                      "type": "boolean"
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "new",
+                        "existing"
+                      ]
                     }
                   }
                 }
@@ -293,7 +273,7 @@
             }
           },
           "400": {
-            "description": "STATE_CONSUMED or VALIDATION_FAILED",
+            "description": "CODE_WRONG with triesLeft, or VALIDATION_FAILED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -302,18 +282,8 @@
               }
             }
           },
-          "401": {
-            "description": "TOKEN_INVALID",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "NOT_ELIGIBLE",
+          "410": {
+            "description": "CODE_EXPIRED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -331,9 +301,454 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/sign-up": {
+      "post": {
+        "operationId": "signUp",
+        "summary": "Make the account after a verified code. The birth date is checked and not kept; under 18 waits 24 hours",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "challengeId": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+                  },
+                  "device": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{43}$"
+                  },
+                  "pin": {
+                    "type": "string",
+                    "pattern": "^\\d{6}$"
+                  },
+                  "birthDate": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  "termsVersion": {
+                    "type": "string",
+                    "const": "2026-12"
+                  },
+                  "shared": {
+                    "type": "boolean"
+                  },
+                  "deviceName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "pattern": "^[^\\u0000-\\u001F\\uD800-\\uDFFF]*$"
+                  }
+                },
+                "required": [
+                  "challengeId",
+                  "device",
+                  "pin",
+                  "birthDate",
+                  "termsVersion"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Signed in on a new account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "sessionToken",
+                    "accountId",
+                    "expiresAt",
+                    "accessToken",
+                    "accessExpiresAt"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "sessionToken": {
+                      "type": "string"
+                    },
+                    "accountId": {
+                      "type": "string"
+                    },
+                    "expiresAt": {
+                      "type": "string"
+                    },
+                    "accessToken": {
+                      "type": "string"
+                    },
+                    "accessExpiresAt": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
           },
-          "503": {
-            "description": "ISSUER_UNAVAILABLE",
+          "400": {
+            "description": "PIN_TOO_EASY with its reason, or VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "NOT_ELIGIBLE with Retry-After",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ACCOUNT_EXISTS",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "CODE_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/sign-in": {
+      "post": {
+        "operationId": "signIn",
+        "summary": "Enter the PIN on a phone that is bound to the number, or right after its code",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "bound"
+                      },
+                      "phone": {
+                        "type": "string",
+                        "maxLength": 40
+                      },
+                      "device": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{43}$"
+                      },
+                      "pin": {
+                        "type": "string",
+                        "pattern": "^\\d{6}$"
+                      },
+                      "deviceName": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80,
+                        "pattern": "^[^\\u0000-\\u001F\\uD800-\\uDFFF]*$"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "phone",
+                      "device",
+                      "pin"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "code"
+                      },
+                      "challengeId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+                      },
+                      "device": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{43}$"
+                      },
+                      "pin": {
+                        "type": "string",
+                        "pattern": "^\\d{6}$"
+                      },
+                      "shared": {
+                        "type": "boolean"
+                      },
+                      "deviceName": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80,
+                        "pattern": "^[^\\u0000-\\u001F\\uD800-\\uDFFF]*$"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "challengeId",
+                      "device",
+                      "pin"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "sessionToken",
+                    "accountId",
+                    "expiresAt",
+                    "accessToken",
+                    "accessExpiresAt"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "sessionToken": {
+                      "type": "string"
+                    },
+                    "accountId": {
+                      "type": "string"
+                    },
+                    "expiresAt": {
+                      "type": "string"
+                    },
+                    "accessToken": {
+                      "type": "string"
+                    },
+                    "accessExpiresAt": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "PIN_WRONG with triesLeft, or CODE_NEEDED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "CODE_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "PIN_LOCKED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/pin-reset": {
+      "post": {
+        "operationId": "resetPin",
+        "summary": "A new PIN after a code for pin_reset, on any phone. Every session ends; sign in with the same challenge and the new PIN",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "challengeId": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+                  },
+                  "device": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{43}$"
+                  },
+                  "newPin": {
+                    "type": "string",
+                    "pattern": "^\\d{6}$"
+                  }
+                },
+                "required": [
+                  "challengeId",
+                  "device",
+                  "newPin"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The new PIN counts"
+          },
+          "400": {
+            "description": "PIN_TOO_EASY with its reason, or VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PROOF_NEEDED: 90 days unused",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "CODE_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "operationId": "refreshAccess",
+        "summary": "A new ten-minute access token. The bearer is the session token from sign-in, never an access token",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "accessToken",
+                    "accessExpiresAt"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "accessToken": {
+                      "type": "string"
+                    },
+                    "accessExpiresAt": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED with the reason of an ended phone, or NOT_AUTHENTICATED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -376,7 +791,9 @@
                   "type": "object",
                   "required": [
                     "revoked",
-                    "generation"
+                    "generation",
+                    "accessToken",
+                    "accessExpiresAt"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -385,6 +802,12 @@
                     },
                     "generation": {
                       "type": "integer"
+                    },
+                    "accessToken": {
+                      "type": "string"
+                    },
+                    "accessExpiresAt": {
+                      "type": "string"
                     }
                   }
                 }
@@ -474,23 +897,10 @@
         }
       }
     },
-    "/api/v1/recovery-requests": {
+    "/api/v1/me/pin": {
       "post": {
-        "operationId": "openRecoveryRequest",
-        "summary": "Find my work: ask to recover an earlier account",
-        "parameters": [
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 8,
-              "maxLength": 128,
-              "pattern": "^[A-Za-z0-9_-]+$"
-            }
-          }
-        ],
+        "operationId": "changePin",
+        "summary": "Change the PIN. This phone stays signed in; every other session ends, or with endOnly just that one (not me)",
         "security": [
           {
             "session": []
@@ -503,20 +913,22 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "email": {
+                  "currentPin": {
                     "type": "string",
-                    "maxLength": 320,
-                    "format": "email",
-                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                    "pattern": "^\\d{6}$"
                   },
-                  "note": {
+                  "newPin": {
                     "type": "string",
-                    "maxLength": 500,
-                    "pattern": "^[^\\u0000\\uD800-\\uDFFF]*$"
+                    "pattern": "^\\d{6}$"
+                  },
+                  "endOnly": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
                   }
                 },
                 "required": [
-                  "email"
+                  "currentPin",
+                  "newPin"
                 ],
                 "additionalProperties": false
               }
@@ -524,37 +936,26 @@
           }
         },
         "responses": {
-          "202": {
-            "description": "Accepted, neutrally: the same answer whatever the email matches",
+          "200": {
+            "description": "A fresh access token",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "required": [
-                    "id",
-                    "state",
-                    "requestedAt",
-                    "expiresAt"
+                    "generation",
+                    "accessToken",
+                    "accessExpiresAt"
                   ],
                   "additionalProperties": false,
                   "properties": {
-                    "id": {
+                    "generation": {
+                      "type": "integer"
+                    },
+                    "accessToken": {
                       "type": "string"
                     },
-                    "state": {
-                      "type": "string",
-                      "enum": [
-                        "open",
-                        "proof_needed",
-                        "approved",
-                        "rejected",
-                        "expired"
-                      ]
-                    },
-                    "requestedAt": {
-                      "type": "string"
-                    },
-                    "expiresAt": {
+                    "accessExpiresAt": {
                       "type": "string"
                     }
                   }
@@ -563,7 +964,7 @@
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED",
+            "description": "PIN_TOO_EASY with its reason, or VALIDATION_FAILED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -573,7 +974,7 @@
             }
           },
           "401": {
-            "description": "SESSION_EXPIRED",
+            "description": "PIN_WRONG with triesLeft, SESSION_EXPIRED or NOT_AUTHENTICATED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -582,8 +983,18 @@
               }
             }
           },
-          "409": {
-            "description": "REQUEST_OPEN",
+          "404": {
+            "description": "NOT_FOUND: endOnly is no session of this account",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "PIN_LOCKED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -605,10 +1016,202 @@
         }
       }
     },
-    "/api/v1/recovery-requests/{id}": {
+    "/api/v1/me/number": {
+      "post": {
+        "operationId": "changeNumber",
+        "summary": "Change the number with the PIN and a code for new_number entered on the new one. Closed for 24 hours after a forgotten PIN",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "currentPin": {
+                    "type": "string",
+                    "pattern": "^\\d{6}$"
+                  },
+                  "challengeId": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+                  }
+                },
+                "required": [
+                  "currentPin",
+                  "challengeId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The new number signs in; the old one is told"
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "PIN_WRONG with triesLeft, SESSION_EXPIRED or NOT_AUTHENTICATED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "HELD_AFTER_RESET with opensAt",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "CODE_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "PIN_LOCKED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/sessions": {
       "get": {
-        "operationId": "getRecoveryRequest",
-        "summary": "The status of a Find my work request",
+        "operationId": "listSessions",
+        "summary": "The phones that are signed in to this account, newest first",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The sessions. newer: a phone that came after this one, to be told once. No token and no hash",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "device",
+                          "shared",
+                          "current",
+                          "newer",
+                          "createdAt",
+                          "lastSeenOn"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "device": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "shared": {
+                            "type": "boolean"
+                          },
+                          "current": {
+                            "type": "boolean"
+                          },
+                          "newer": {
+                            "type": "boolean"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "lastSeenOn": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED or NOT_AUTHENTICATED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/sessions/{id}": {
+      "delete": {
+        "operationId": "endOneSession",
+        "summary": "Sign out one phone; it needs a code next time. Ending it again is the same 204",
         "security": [
           {
             "session": []
@@ -625,21 +1228,94 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "The request",
+          "204": {
+            "description": "Ended"
+          },
+          "401": {
+            "description": "SESSION_EXPIRED or NOT_AUTHENTICATED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/recovery-requests": {
+      "post": {
+        "operationId": "openRecoveryRequest",
+        "summary": "Ask for help with a lost number or PIN. The same answer for every number; asked again, the same phone hears where its request stands",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "phone": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "device": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{43}$"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "forgot_pin",
+                      "number_reissued",
+                      "lost_number"
+                    ]
+                  }
+                },
+                "required": [
+                  "phone",
+                  "device",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "required": [
-                    "id",
-                    "state",
-                    "requestedAt",
-                    "expiresAt"
+                    "requestId",
+                    "state"
                   ],
                   "additionalProperties": false,
                   "properties": {
-                    "id": {
+                    "requestId": {
                       "type": "string"
                     },
                     "state": {
@@ -651,30 +1327,14 @@
                         "rejected",
                         "expired"
                       ]
-                    },
-                    "requestedAt": {
-                      "type": "string"
-                    },
-                    "expiresAt": {
-                      "type": "string"
                     }
                   }
                 }
               }
             }
           },
-          "401": {
-            "description": "SESSION_EXPIRED",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "NOT_FOUND",
+          "400": {
+            "description": "VALIDATION_FAILED",
             "content": {
               "application/problem+json": {
                 "schema": {

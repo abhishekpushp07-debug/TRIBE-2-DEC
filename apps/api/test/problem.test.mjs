@@ -35,7 +35,7 @@ class ErrorModule {
 
 Logger.overrideLogger(false);
 const app = await NestFactory.create({ module: ErrorModule });
-app.use(correlation);
+app.use(correlation());
 app.useGlobalFilters(new ProblemFilter());
 before(async () => {
   await app.listen(0, "127.0.0.1");

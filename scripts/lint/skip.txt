@@ -23,13 +23,10 @@ apps/api/src/problem.ts P002
 apps/api/src/session.ts P007
 apps/api/src/testing/probe.module.ts P004
 apps/api/test/api.test.ts P007
-apps/api/test/auth.test.ts P007
 apps/api/test/commands.test.ts P005
 apps/api/test/faults.test.ts P005
 apps/api/test/harness.ts P004
 apps/api/test/isolation.test.ts P003
-apps/issuer/package.json P007
-apps/issuer/src/main.ts P007
 apps/shim/server.py P007
 apps/worker/package.json P002
 apps/worker/src/a02.ts P007
@@ -68,7 +65,6 @@ packages/policy/src/guard.ts P004
 packages/policy/src/index.ts P007
 packages/policy/src/limiter.ts P004
 packages/validators/package.json P002
-packages/validators/src/auth.test.ts P007
 packages/validators/src/auth.ts P007
 packages/validators/src/index.ts P007
 packages/validators/src/latest.test.ts P005
@@ -121,7 +117,6 @@ scripts/test-db.sh P001-A.E
 scripts/test/budget.test.mjs P001-A.GP
 scripts/test/cost-report.test.mjs P001-A.GP
 scripts/test/crucial.test.mjs P001-A.CRUCIAL
-scripts/test/e2e/auth.e2e.mjs none
 scripts/test/e2e/mobile.e2e.mjs P006
 scripts/test/e2e/p006-meters.mjs P006
 scripts/test/evidence.test.mjs P005
@@ -139,7 +134,6 @@ scripts/test/p001-progress.test.mjs P001-A.PROG
 scripts/test/p001-repo-map.test.mjs P001-A.B
 scripts/test/p001-verify-steps.test.mjs P001-A.B
 scripts/test/p007-contract.test.mjs P007
-scripts/test/p007-issuer.test.mjs P001-A.SUITE
 scripts/test/pack.test.mjs P001-A.GP
 scripts/test/pg/p001-pg-install.test.mjs P001-A.E
 scripts/test/pg/p001-pg-restart.test.mjs P001-A.E

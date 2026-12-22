@@ -11,9 +11,9 @@ import { cloneDb, ensureTemplate, urls } from "./testdb.mjs";
 const NOT_PROTECTED = new Set(["platform.jobs", "platform.worker_heartbeats", "public.schema_migrations"]);
 // Keep this list in step with protected-table migrations. pg_class alone cannot show a missing table.
 const REQUIRED = Object.freeze([
-  "app.accounts", "app.audit_log", "app.auth_transactions", "app.draft_probes",
-  "app.eligibility_verdicts", "app.idempotency_keys", "app.outbox_events", "app.provider_inbox",
-  "app.recovery_request_history", "app.recovery_requests", "app.session_epochs", "app.sessions",
+  "app.accounts", "app.audit_log", "app.bound_phones", "app.draft_probes",
+  "app.idempotency_keys", "app.otp_challenges", "app.outbox_events", "app.pin_tries", "app.provider_inbox",
+  "app.recovery_request_history", "app.recovery_requests", "app.session_epochs", "app.sessions", "app.sms_days",
   "app.channels", "app.dramas", "app.episode_days", "app.episodes", "app.grants", "app.handles", "app.media_assets",
   "app.media_jobs", "app.safety_verdicts", "app.watch_events", "app.watch_settings", "app.watch_state",
 ]);

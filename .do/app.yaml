@@ -20,16 +20,22 @@ services:
       branch: tribe
       deploy_on_push: false
     environment_slug: node-js
-    instance_count: 1
-    instance_size_slug: apps-s-1vcpu-0.5gb
+    # Two, so that one can be replaced or fail. The smallest size that may run more than one, 12 dollars a month each.
+    # A PIN check costs about 31 ms of processor time (sign-in-load.test.mjs, on a busy machine), so one processor kept at 70%
+    # does some 22 sign-ins a second: 500 a second need 23 of these, 276 dollars a month. Raise the count before such an evening.
+    instance_count: 2
+    instance_size_slug: apps-s-1vcpu-1gb
     build_command: npm run build:preview --workspace @tribe/api
     run_command: node apps/api/dist-prod/src/main.js
     http_port: 8002
     health_check:
-      http_path: /api/health
+      http_path: /api/health/machine
       timeout_seconds: 3
     liveness_health_check:
       port: 8002
+    # The API lets its open calls end for 20 seconds.
+    termination:
+      grace_period_seconds: 30
     envs:
       - key: HOST
         scope: RUN_TIME
@@ -37,13 +43,30 @@ services:
       - key: CA_CERT
         scope: RUN_TIME
         value: ${db.CA_CERT}
+      # Proxies between a viewer and the API. Measure it on the first deploy; the API refuses to start on this placeholder.
+      - key: TRUST_PROXY_HOPS
+        scope: RUN_TIME
+        value: REPLACE_PROXY_HOPS
+      # One fast good answer in 100 is logged; every error and slow request always is.
+      - key: LOG_SAMPLE
+        scope: RUN_TIME
+        value: "100"
+      # OA-09 names the supplier. The API refuses to start on this placeholder.
+      - key: SMS_PROVIDER
+        scope: RUN_TIME
+        value: REPLACE_SMS_PROVIDER
       # Owner supplies app_user's private URL. The database binding is privileged.
       - key: DATABASE_URL
+        scope: RUN_TIME
+        type: SECRET
+      # Random text of 32 characters or more. Replaced in three rollouts: "old,new", then "new,old", then "new".
+      - key: ACCESS_TOKEN_KEYS
         scope: RUN_TIME
         type: SECRET
       - key: SMS_API_KEY
         scope: RUN_TIME
         type: SECRET
+      # Replaced in three rollouts, here and at quick-worker alike: "1:old,2:new", then "2:new,1:old", then "2:new" (config.ts).
       - key: AUTH_PEPPER
         scope: RUN_TIME
         type: SECRET
@@ -51,6 +74,59 @@ services:
         scope: RUN_TIME
         type: SECRET
       - key: REVIEW_CODE
+        scope: RUN_TIME
+        type: SECRET
+
+# Owner supplies app_worker's private URL and the API's AUTH_PEPPER. Work for a video never stands before a code or a hide.
+workers:
+  - name: quick-worker
+    github:
+      repo: abhishekpushp07-debug/TRIBE-2-DEC
+      branch: tribe
+      deploy_on_push: false
+    environment_slug: node-js
+    instance_count: 2
+    instance_size_slug: apps-s-1vcpu-1gb
+    build_command: npx tsc -b apps/worker
+    run_command: node apps/worker/dist/src/main.js
+    termination:
+      grace_period_seconds: 30
+    envs:
+      - key: WORKER_ROLE
+        scope: RUN_TIME
+        value: quick
+      - key: CA_CERT
+        scope: RUN_TIME
+        value: ${db.CA_CERT}
+      - key: SMS_PROVIDER
+        scope: RUN_TIME
+        value: REPLACE_SMS_PROVIDER
+      - key: DATABASE_URL
+        scope: RUN_TIME
+        type: SECRET
+      - key: AUTH_PEPPER
+        scope: RUN_TIME
+        type: SECRET
+  - name: media-worker
+    github:
+      repo: abhishekpushp07-debug/TRIBE-2-DEC
+      branch: tribe
+      deploy_on_push: false
+    environment_slug: node-js
+    instance_count: 1
+    instance_size_slug: apps-d-4vcpu-8gb
+    build_command: npx tsc -b apps/worker
+    run_command: node apps/worker/dist/src/main.js
+    termination:
+      grace_period_seconds: 30
+    envs:
+      - key: WORKER_ROLE
+        scope: RUN_TIME
+        value: media
+      - key: CA_CERT
+        scope: RUN_TIME
+        value: ${db.CA_CERT}
+      - key: DATABASE_URL
         scope: RUN_TIME
         type: SECRET
 

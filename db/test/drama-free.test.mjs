@@ -27,10 +27,9 @@ before(async () => {
       owner.query(`alter table app.${t} no force row level security`),
     ),
   );
-  await owner.query(
-    "insert into app.accounts (id, issuer, subject) select x, 'https://issuer.example', x::text from unnest($1::uuid[]) x",
-    [[creator, stranger]],
-  );
+  await owner.query("insert into app.accounts (id) select unnest($1::uuid[])", [
+    [creator, stranger],
+  ]);
   await owner.query(
     "insert into app.session_epochs (actor_id, epoch) select x, 1 from unnest($1::uuid[]) x on conflict do nothing",
     [[creator, stranger]],

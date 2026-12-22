@@ -1,112 +1,172 @@
-// P007 / A02 Sign-up and account recovery (Engineering p058–p060, REQ-1601..1620). One issuer (OIDC, PKCE S256,
-// one-time state and nonce); one account per (issuer, subject), never merged by email; opaque sessions bound to the
-// account's generation; Sign out all devices through the D-144 epoch; Find my work recovery requests.
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
-import { Body, Controller, Get, Headers, Param, Post, Res } from "@nestjs/common";
+// VD-121 to VD-123 (D-196): sign-in with a phone number and a PIN. A PIN is tried only on a phone that is bound to the
+// number or has just entered its code, so a number alone opens, locks and tells nothing. The database counts and decides
+// (0027); identity/api.ts makes every hash.
+import { randomBytes, randomUUID } from "node:crypto";
+import { Body, Controller, Delete, Get, Headers, Param, Post, Res } from "@nestjs/common";
 import type { Response } from "express";
 import type { PoolClient } from "pg";
-import { loadConfig, systemClock } from "@tribe/policy";
-import { AuthCallbackInput, AuthStartInput, DraftProbeInput, RecoveryInput, validate } from "@tribe/validators";
+import { type ErrorCode, isLoopback, loadConfig, systemClock, whole } from "@tribe/policy";
+import { DraftProbeInput, NumberChangeInput, PinChangeInput, PinResetInput, RecoveryInput, SignInInput, SignUpInput, StartInput, TERMS_VERSION, validate, VerifyInput } from "@tribe/validators";
+import { type Access, type Issued, accessKeys, issueAccess } from "./access/api";
+import { deviceHash, HashSlots, Identity, isAdult, newCode, pinRefusal, promisesCodes } from "./identity/api";
 import { isIdempotencyKey } from "./inputs/api";
 import { answer, command } from "./commands";
 import { db, withActor } from "./db";
+import { network } from "./http";
 import { log } from "./log";
-import { sendProblem } from "./problem";
-import { type Session, lookup, tokenHash } from "./session";
+import { Refused, sendProblem } from "./problem";
+import { refuseAfterReset, type Session, signedIn, strict, tokenHash } from "./session";
 
 const cfg = loadConfig("api");
-const clock = systemClock;
-// Fixed lifetimes in seconds. The database records the actual issue time.
-const AUTH_TRANSACTION_SECONDS = 10 * 60;
-const PERSONAL_SESSION_SECONDS = 30 * 24 * 60 * 60;
-const SHARED_SESSION_SECONDS = 12 * 60 * 60;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const b64 = (b: Buffer) => b.toString("base64url");
-const configured = () => Boolean(cfg.AUTH_SECRET && cfg.ISSUER_URL && cfg.ISSUER_PUBLIC_URL && cfg.ISSUER_ID && cfg.ISSUER_SIGNING_SECRET);
-/** State, nonce and session tokens are derived, never stored: a retried request re-derives the same value (R3). */
-const derive = (kind: string, ...parts: string[]) => b64(createHmac("sha256", cfg.AUTH_SECRET).update(`${kind}:${parts.join(":")}`).digest());
-function clients(): Record<string, string[]> { try { return JSON.parse(cfg.AUTH_CLIENTS) as Record<string, string[]>; } catch { return {}; } }
-const invalid = (res: Response, issues: { path: string; code: string }[]) => sendProblem(res, "VALIDATION_FAILED", { issues });
-
-async function issuer(path: string, init?: RequestInit): Promise<globalThis.Response | null> {
-  try { return await fetch(`${cfg.ISSUER_URL}${path}`, { ...init, signal: AbortSignal.timeout(2000) }); } catch { return null; }
+const slots = new HashSlots();
+let keyed: Identity | undefined;
+function identity(): Identity {
+  if (!cfg.AUTH_PEPPER) throw new Refused("SIGN_IN_UNAVAILABLE");  // a loopback listener alone may start without it
+  return (keyed ??= new Identity(cfg.AUTH_PEPPER));
 }
-type Claims = { iss: string; sub: string; aud: string; nonce: string; email?: string; age_verdict?: string; verdict_at?: number; exp: number };
-/** HS256 for the issuer double (D-149). Signature, issuer, audience, expiry and nonce, in that order, before the subject. */
-function verify(idToken: string, clientId: string, nonceHash: Buffer): Claims | null {
-  const [h, p, s] = idToken.split("."); if (!h || !p || !s) return null;
-  try {
-    if ((JSON.parse(Buffer.from(h, "base64url").toString()) as { alg?: string }).alg !== "HS256") return null;
-    const want = createHmac("sha256", cfg.ISSUER_SIGNING_SECRET).update(`${h}.${p}`).digest(); const got = Buffer.from(s, "base64url");
-    if (got.length !== want.length || !timingSafeEqual(got, want)) return null;
-    const c = JSON.parse(Buffer.from(p, "base64url").toString()) as Claims;
-    if (c.iss !== cfg.ISSUER_ID || c.aud !== clientId || typeof c.sub !== "string" || !c.sub || !(c.exp * 1000 > clock.now().getTime())) return null;
-    if (typeof c.nonce !== "string" || !createHash("sha256").update(c.nonce).digest().equals(nonceHash)) return null;
-    return c;
-  } catch { return null; }
+function parsed<T>(schema: Parameters<typeof validate<T>>[0], body: unknown): T {
+  const v = validate(schema, body); if (v.ok) return v.value;
+  throw new Refused("VALIDATION_FAILED", { issues: v.issues });
 }
-const sessionBody = (token: string, r: { account_id: string; generation: string | number; created: boolean; expires_at: Date }) =>
-  ({ sessionToken: token, accountId: r.account_id, generation: Number(r.generation), created: r.created, expiresAt: new Date(r.expires_at).toISOString() });
+const one = async (sql: string, values: unknown[]) => (await db().query(sql, values)).rows[0];
+/** One statement on the caller's own rows. */
+const mine = (s: Session, sql: string, values: unknown[] = []) => withActor(db(), s.ctx, async (c) => (await c.query(sql, values)).rows[0]);
+const access = (who: Access, sessionEnds: Date): Issued =>
+  issueAccess(accessKeys(cfg.ACCESS_TOKEN_KEYS, isLoopback(cfg.HOST)), who, { now: systemClock.now(), sessionEnds });
+/** A refusal the caller can repeat later: the wait is in the header, as everywhere. */
+const later = (res: Response, code: "RATE_LIMITED" | "PIN_LOCKED" | "NOT_ELIGIBLE", seconds: number): void =>
+  sendProblem(res, code, {}, { "retry-after": String(seconds) });
+const addressOf = (res: Response): string => identity().address(network(res.req.ip ?? ""));
+const newToken = (): string => randomBytes(32).toString("base64url");
+type Row = { account_id: string; session_id: string; generation: string; expires_at: Date };
+const sessionBody = (token: string, r: Row, shared: boolean) =>
+  ({ sessionToken: token, accountId: r.account_id, expiresAt: r.expires_at.toISOString(),
+    ...access({ accountId: r.account_id, sessionId: r.session_id, generation: Number(r.generation), shared }, r.expires_at) });
 
-@Controller("api/v1/auth")
+const PIN_TRY = "select * from app.pin_try($1,$2,$3,$4,$5)";
+type Try = { pin_hash: string | null; phone_sealed: string; tries_left: number; wait_s: number; alarm: boolean | null };
+/** The value `next` made, the hash the PIN matched, and what to say when the account holds another hash by the time of the write. */
+type Right<T> = { value: T; compared: string; changed: () => void };
+/**
+ * One counted try. After a right PIN `next` runs in the same hashing slot; undefined means the refusal has been sent. No
+ * connection is held while a PIN is hashed, so the write that follows names `compared` and the database looks again.
+ */
+async function rightPin<T>(res: Response, pin: string, count: () => Promise<Try | undefined>, missing: ErrorCode, next: (t: Try, stored: string) => T | Promise<T>): Promise<Right<T> | undefined> {
+  const wrong = (t: Try): void => sendProblem(res, "PIN_WRONG", { triesLeft: t.tries_left });
+  const done = await slots.run(async () => {
+    const t = await count(), compared = t?.pin_hash;
+    const right = compared ? await identity().pinMatches(pin, compared) : false;
+    return { t, right: t && compared && right ? { value: await next(t, compared), compared, changed: () => wrong(t) } : undefined };
+  });
+  if (!done) later(res, "RATE_LIMITED", 1);
+  else if (!done.t) sendProblem(res, missing);
+  else {
+    if (done.t.alarm) log("address_alarm", { correlationId: res.locals.correlationId, wrong: "PIN", perHour: 300 });
+    if (!done.t.pin_hash) later(res, "PIN_LOCKED", done.t.wait_s);
+    else if (!done.right) wrong(done.t);
+  }
+  return done?.right;
+}
+/** False after the refusal of an easy PIN is sent. */
+function goodPin(res: Response, pin: string, own: Parameters<typeof pinRefusal>[1]): boolean {
+  const reason = pinRefusal(pin, own); if (reason) sendProblem(res, "PIN_TOO_EASY", { reason });
+  return !reason;
+}
+/** The stored form of a new PIN, or undefined after the refusal is sent. */
+async function newPin(res: Response, pin: string): Promise<string | undefined> {
+  const stored = await slots.run(() => identity().newPin(pin)); if (!stored) later(res, "RATE_LIMITED", 1);
+  return stored;
+}
+type Proof = { purpose: string; state: string; phone_sealed: string; known: boolean; extra_proof: boolean } | undefined;
+const proofOf = (challenge: string, device: Buffer): Promise<Proof> => one("select * from app.code_proof($1,$2)", [challenge, device]);
+
+@Controller("api/v1")
 export class AuthController {
-  @Post("start") async start(@Headers("idempotency-key") key: string | undefined, @Body() b: unknown, @Res() res: Response): Promise<void> {
-    if (!isIdempotencyKey(key)) return sendProblem(res, "IDEMPOTENCY_KEY_REQUIRED");
-    const v = validate(AuthStartInput, b); if (!v.ok) return invalid(res, v.issues);
-    const { clientId, returnRoute, codeChallenge, loginHint } = v.value;
-    if (!(clients()[clientId] ?? []).includes(returnRoute)) return sendProblem(res, "CLIENT_NOT_REGISTERED");
-    if (!configured() || !(await issuer("/health"))?.ok) return sendProblem(res, "ISSUER_UNAVAILABLE", {}, { "retry-after": "5" });  // before any row (JRN-1608)
-    const state = derive("state", clientId, key), nonce = derive("nonce", clientId, key);
-    const r = (await db().query("select id, reused, expires_at from app.auth_tx_open($1,$2,$3,$4,$5,$6,$7)",
-      [clientId, returnRoute, tokenHash(state), tokenHash(nonce), codeChallenge, key, AUTH_TRANSACTION_SECONDS])).rows[0];
-    const q = new URLSearchParams({ response_type: "code", scope: "openid email", client_id: clientId, redirect_uri: returnRoute, state, nonce, code_challenge: codeChallenge, code_challenge_method: "S256", ...(loginHint ? { login_hint: loginHint } : {}) });
-    res.status(200).json({ transactionId: r.id, authorizeUrl: `${cfg.ISSUER_PUBLIC_URL}/authorize?${q}`, state, expiresAt: new Date(r.expires_at).toISOString() });
+  /** The same answer for every number. */
+  @Post("auth/start") async start(@Body() b: unknown, @Res() res: Response): Promise<void> {
+    const { phone, device, purpose } = parsed(StartInput, b), keys = identity(), limit = whole(cfg, "SMS_DAILY_LIMIT");
+    const review = phone === cfg.REVIEW_PHONE;  // the store reviewer's phone: a fixed code, no SMS
+    if (!review && !promisesCodes(cfg.SMS_PROVIDER, isLoopback(cfg.HOST))) return sendProblem(res, "SIGN_IN_UNAVAILABLE");
+    const id = randomUUID(), code = review ? cfg.REVIEW_CODE : newCode(), { key, hashes, sealed } = keys.number(phone);
+    const r = await one("select * from app.code_start($1,$2,$3,$4,$5,$6,$7,$8,$9)",
+      [id, key, hashes, sealed, deviceHash(device), keys.codeHashes(id, code)[0], purpose, review ? null : keys.message(phone, code), limit]);
+    // Said once a day for each stop, by the process that sent its last code. The person hears nothing of it: that would tell who has an account.
+    if (r.closed) log("sms_day_stop", { correlationId: res.locals.correlationId, closed: r.closed, limit });
+    if (!r.challenge_id) return later(res, "RATE_LIMITED", r.limited_s);
+    if (review) log("review_sign_in", { correlationId: res.locals.correlationId });
+    res.status(202).json({ challengeId: r.challenge_id, resendAfterS: r.resend_after_s });
   }
-
-  @Post("callback") async callback(@Headers("idempotency-key") key: string | undefined, @Body() b: unknown, @Res() res: Response): Promise<void> {
-    if (!isIdempotencyKey(key)) return sendProblem(res, "IDEMPOTENCY_KEY_REQUIRED");
-    const v = validate(AuthCallbackInput, b); if (!v.ok) return invalid(res, v.issues);
-    if (!configured()) return sendProblem(res, "ISSUER_UNAVAILABLE", {}, { "retry-after": "5" });
-    const { state, code, codeVerifier, shared = false } = v.value;
-    const tx = (await db().query("select * from app.auth_tx_consume($1,$2)", [tokenHash(state), key])).rows[0];
-    const token = tx.id ? derive("session", tx.id, key) : "";
-    if (tx.outcome === "replay_same_key") {  // the first response was lost: return the same session, create nothing (R3)
-      const s = await lookup(db(), token);
-      if (!s) return sendProblem(res, "STATE_CONSUMED");
-      const row = (await db().query("select expires_at from app.session_actor($1)", [tokenHash(token)])).rows[0];
-      return void res.status(200).json({ ...sessionBody(token, { account_id: s.accountId, generation: s.generation, created: false, expires_at: row.expires_at }), separateFromExisting: false });
+  @Post("auth/verify") async verify(@Body() b: unknown, @Res() res: Response): Promise<void> {
+    const { challengeId, code, device } = parsed(VerifyInput, b);
+    const r = await one("select * from app.code_verify($1,$2,$3,$4)", [challengeId, deviceHash(device), identity().codeHashes(challengeId, code), addressOf(res)]);
+    if (r.alarm) log("address_alarm", { correlationId: res.locals.correlationId, wrong: "code", perHour: 300 });
+    if (r.outcome === "gone") return sendProblem(res, "CODE_EXPIRED");
+    if (r.outcome === "wrong") return sendProblem(res, "CODE_WRONG", { triesLeft: r.tries_left });
+    res.status(200).json({ kind: r.outcome });
+  }
+  /** Sent again after a lost answer it says ACCOUNT_EXISTS, and the app signs in with the PIN on this now bound phone. */
+  @Post("auth/sign-up") async signUp(@Body() b: unknown, @Res() res: Response): Promise<void> {
+    const { challengeId, pin, birthDate, shared = false, ...v } = parsed(SignUpInput, b), device = deviceHash(v.device);
+    const p = await proofOf(challengeId, device);
+    if (p?.purpose !== "sign_in") return sendProblem(res, "CODE_EXPIRED");
+    if (p.state === "used" || p.known) return sendProblem(res, "ACCOUNT_EXISTS");  // before a PIN is hashed for nothing
+    const { wait } = await one("select app.age_wait($1,$2) as wait", [challengeId, isAdult(birthDate, systemClock.now())]);
+    if (wait) return later(res, "NOT_ELIGIBLE", wait);
+    if (!goodPin(res, pin, { phone: identity().phone(p.phone_sealed), birthDate })) return;
+    const stored = await newPin(res, pin); if (!stored) return;
+    const token = newToken();
+    const r = await one("select * from app.sign_up($1,$2,$3,$4,$5,$6,$7)", [challengeId, device, stored, TERMS_VERSION, tokenHash(token), shared, v.deviceName]);
+    if (r.outcome !== "created") return sendProblem(res, r.outcome === "exists" ? "ACCOUNT_EXISTS" : "CODE_EXPIRED");
+    log("signed_in", { correlationId: res.locals.correlationId, created: true, shared });
+    res.status(201).json(sessionBody(token, r, shared));
+  }
+  @Post("auth/sign-in") async signIn(@Body() b: unknown, @Res() res: Response): Promise<void> {
+    const v = parsed(SignInInput, b), keys = identity(), device = deviceHash(v.device), address = addressOf(res);
+    const [challenge, phones, missing] = v.kind === "code" ? [v.challengeId, null, "CODE_EXPIRED" as const] : [null, keys.number(v.phone).hashes, "CODE_NEEDED" as const];
+    // A number and PIN that an older secret closed are closed again with today's, in this one moment the PIN is known.
+    const right = await rightPin(res, v.pin, () => one(PIN_TRY, [challenge, phones, device, null, address]), missing, async (t, stored) => {
+      if (keys.isToday(stored)) return [null, null, null, null];
+      const { key, hashes, sealed } = keys.number(keys.phone(t.phone_sealed));
+      return [key, hashes[0], sealed, await keys.newPin(v.pin)];
+    });
+    if (!right) return;
+    const token = newToken(), shared = v.kind === "code" && v.shared === true;
+    const r = await one("select * from app.pin_passed($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)",
+      [challenge, phones, device, address, right.compared, tokenHash(token), shared, v.deviceName, ...right.value]);
+    if (!r) return sendProblem(res, missing);
+    if (!r.session_id) return right.changed();
+    log("signed_in", { correlationId: res.locals.correlationId, created: false, shared });
+    res.status(200).json(sessionBody(token, r, shared));
+  }
+  /** On any phone, after a code. No session comes back: the app signs in with the same challenge and the new PIN. */
+  @Post("auth/pin-reset") async resetPin(@Body() b: unknown, @Res() res: Response): Promise<void> {
+    const v = parsed(PinResetInput, b), device = deviceHash(v.device), p = await proofOf(v.challengeId, device);
+    if (p?.purpose === "after_reset") {  // done before, and the answer was lost: a yes only for the PIN that is stored, and a counted try
+      const same = await rightPin(res, v.newPin, () => one(PIN_TRY, [v.challengeId, null, device, null, addressOf(res)]), "CODE_EXPIRED", () => true);
+      return void (same && res.status(204).end());
     }
-    if (tx.outcome !== "consumed") { log("auth_refused", { correlationId: res.locals.correlationId, reason: tx.outcome }); return sendProblem(res, "STATE_CONSUMED"); }
-    if (b64(createHash("sha256").update(codeVerifier).digest()) !== tx.code_challenge) return sendProblem(res, "TOKEN_INVALID");
-    const t = await issuer("/token", { method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ grant_type: "authorization_code", code, code_verifier: codeVerifier, client_id: tx.client_id, redirect_uri: tx.return_route }) });
-    if (!t) return sendProblem(res, "ISSUER_UNAVAILABLE", {}, { "retry-after": "5" });
-    if (!t.ok) return sendProblem(res, "TOKEN_INVALID");
-    const claims = verify(String(((await t.json()) as { id_token?: string }).id_token ?? ""), tx.client_id, tx.nonce_hash);
-    if (!claims) { log("auth_refused", { correlationId: res.locals.correlationId, reason: "token_invalid" }); return sendProblem(res, "TOKEN_INVALID"); }
-    const verdict = ["adult", "minor", "pending"].includes(String(claims.age_verdict)) ? String(claims.age_verdict) : "pending";
-    const at = new Date(Number(claims.verdict_at ?? 0) * 1000);
-    const ttl = shared ? SHARED_SESSION_SECONDS : PERSONAL_SESSION_SECONDS;
-    const r = (await db().query("select * from app.sign_in($1,$2,$3,$4,$5,$6,$7,$8,$9)",
-      [claims.iss, claims.sub, claims.email ?? null, tokenHash(token), shared, ttl, tx.id, verdict, at])).rows[0];
-    if (r.outcome === "not_eligible") return sendProblem(res, "NOT_ELIGIBLE");
-    if (!r.session_id) return sendProblem(res, "FORBIDDEN");
-    log("signed_in", { correlationId: res.locals.correlationId, created: r.created, shared });
-    // Only the call that created the account asks; it is a yes/no about the caller's own email (Product p060).
-    const separate = r.created ? Boolean((await db().query("select app.email_seen_elsewhere($1) v", [r.account_id])).rows[0].v) : false;
-    res.status(200).json({ ...sessionBody(token, r), separateFromExisting: separate });
+    if (p?.purpose !== "pin_reset") return sendProblem(res, "CODE_EXPIRED");
+    if (p.extra_proof) return sendProblem(res, "PROOF_NEEDED");
+    if (!goodPin(res, v.newPin, { phone: identity().phone(p.phone_sealed) })) return;
+    const stored = await newPin(res, v.newPin); if (!stored) return;
+    const { done } = await one("select app.pin_reset($1,$2,$3) as done", [v.challengeId, device, stored]);
+    if (done) res.status(204).end(); else sendProblem(res, "CODE_EXPIRED");
+  }
+  /** The bearer is the session itself. An access token has no `endsAt`, so it can never renew itself. */
+  @Post("auth/refresh") refresh(@Res() res: Response): void {
+    const s = signedIn(res); if (!s) return;
+    if (!s.endsAt) return sendProblem(res, "NOT_AUTHENTICATED");
+    res.status(200).json(access(s, s.endsAt));
+  }
+  /** Help with a lost number or PIN: nothing changes on any account, and the answer never says whether there is one. */
+  @Post("recovery-requests") async openRecovery(@Body() b: unknown, @Res() res: Response): Promise<void> {
+    const { phone, device, reason } = parsed(RecoveryInput, b), { key, hashes, sealed } = identity().number(phone);
+    const r = await one("select * from app.recovery_open($1,$2,$3,$4,$5)", [key, hashes, sealed, deviceHash(device), reason]);
+    res.status(202).json({ requestId: r.request_id, state: r.request_state });
   }
 }
 
-function need(res: Response): Session | null {
-  const s = res.locals.session as Session | undefined; if (s) return s;
-  sendProblem(res, res.locals.sessionRefused ? "SESSION_EXPIRED" : "NOT_AUTHENTICATED"); return null;
-}
-/** The actor's own row under row security, or null. */
-async function recovery(c: PoolClient, id: string | undefined) {
-  const r = (await c.query("select id, state, requested_at, expires_at from app.recovery_requests where id = $1", [id])).rows[0];
-  return r ? { id: r.id, state: r.state, requestedAt: r.requested_at.toISOString(), expiresAt: r.expires_at.toISOString() } : null;
-}
 async function draft(c: PoolClient, id: string | undefined) {
   const r = (await c.query("select id, title, created_at from app.draft_probes where id = $1", [id])).rows[0];
   return r ? { id: r.id, title: r.title, createdAt: r.created_at.toISOString() } : null;
@@ -115,61 +175,81 @@ async function draft(c: PoolClient, id: string | undefined) {
 @Controller("api/v1")
 export class MeController {
   @Get("me") me(@Res() res: Response): void {
-    const s = need(res); if (s) res.status(200).json({ accountId: s.accountId, generation: s.generation, shared: s.shared });
+    const s = signedIn(res); if (s) res.status(200).json({ accountId: s.accountId, generation: s.generation, shared: s.shared });
+  }
+  /** Ends every other session, or with `endOnly` that one alone. No receipt is kept: even a hash of two PINs could be searched. */
+  @Post("me/pin") async changePin(@Body() b: unknown, @Res() res: Response): Promise<void> {
+    const s = await strict(res); if (!s?.endsAt) return;
+    const { currentPin, newPin: wanted, endOnly = null } = parsed(PinChangeInput, b), address = addressOf(res);
+    if (endOnly && (endOnly === s.sessionId || !(await mine(s, "select 1 from app.sessions where id = $1", [endOnly])))) return sendProblem(res, "NOT_FOUND");
+    const own = await mine(s, "select phone_sealed from app.accounts"); if (!own) return sendProblem(res, "SESSION_EXPIRED");
+    if (!goodPin(res, wanted, { phone: identity().phone(own.phone_sealed) })) return;  // before the try, so an easy choice costs none
+    const right = await rightPin(res, currentPin, () => mine(s, PIN_TRY, [null, null, null, s.sessionId, address]), "SESSION_EXPIRED", () => identity().newPin(wanted));
+    if (!right) return;
+    const { epoch } = await mine(s, "select app.account_change($1,$2,$3,$4,null,$5) as epoch", [s.sessionId, address, right.compared, right.value, endOnly]);
+    if (epoch === null) return sendProblem(res, "SESSION_EXPIRED");
+    const generation = Number(epoch); if (!generation) return right.changed();
+    res.status(200).json({ generation, ...access({ ...s, generation }, s.endsAt) });
+  }
+  /** The PIN, and a code entered on the new number. The old number gets one message; every session goes on. */
+  @Post("me/number") async changeNumber(@Body() b: unknown, @Res() res: Response): Promise<void> {
+    const s = await strict(res); if (!s) return;
+    const { currentPin, challengeId } = parsed(NumberChangeInput, b), address = addressOf(res);
+    await withActor(db(), s.ctx, refuseAfterReset);
+    const right = await rightPin(res, currentPin, () => mine(s, PIN_TRY, [null, null, null, s.sessionId, address]), "SESSION_EXPIRED", () => true);
+    if (!right) return;
+    const { epoch } = await mine(s, "select app.account_change($1,$2,$3,null,$4,null) as epoch", [s.sessionId, address, right.compared, challengeId]);
+    if (epoch === null) return sendProblem(res, "CODE_EXPIRED");
+    if (Number(epoch)) res.status(204).end(); else right.changed();
+  }
+  @Get("me/sessions") async phones(@Res() res: Response): Promise<void> {
+    const s = signedIn(res); if (!s) return;
+    const rows = await withActor(db(), s.ctx, async (c) => (await c.query(`select id, device_label, shared, created_at, last_seen_on::text, known_since
+      from app.sessions where revoked_at is null and expires_at > now() order by created_at desc limit 100`)).rows);
+    const since = rows.find((r) => r.id === s.sessionId)?.known_since;
+    res.status(200).json({ items: rows.map((r) => ({ id: r.id, device: r.device_label, shared: r.shared, current: r.id === s.sessionId, newer: r.known_since > since,
+      createdAt: r.created_at.toISOString(), lastSeenOn: r.last_seen_on })) });
+  }
+  /** Another account's session and an unknown one are the same 404. Ending it again is the same 204. */
+  @Delete("me/sessions/:id") async endOne(@Param("id") id: string, @Res() res: Response): Promise<void> {
+    const s = await strict(res); if (!s) return;
+    const mine = UUID.test(id) && await withActor(db(), s.ctx, async (c) => (await c.query("select app.end_session($1, true) as mine", [id])).rows[0].mine);
+    if (mine) res.status(204).end(); else sendProblem(res, "NOT_FOUND");
   }
   @Post("me/sessions/revoke") async revoke(@Headers("idempotency-key") key: string | undefined, @Res() res: Response): Promise<void> {
-    const s = need(res); if (!s) return;
+    const s = await strict(res); if (!s?.endsAt) return;
     if (!isIdempotencyKey(key)) return sendProblem(res, "IDEMPOTENCY_KEY_REQUIRED");
     try {
       const r = await withActor(db(), s.ctx, async (c) => (await c.query("select revoked, generation from app.revoke_other_sessions($1)", [s.sessionId])).rows[0]);
-      res.status(200).json({ revoked: r.revoked, generation: Number(r.generation) });
+      const generation = Number(r.generation);  // the epoch moved, so the caller's old access token no longer opens its rows
+      res.status(200).json({ revoked: r.revoked, generation, ...access({ ...s, generation }, s.endsAt) });
     } catch (e) { if ((e as { code?: string }).code === "42501") return sendProblem(res, "SESSION_EXPIRED"); throw e; }
   }
+  /** Sign out. A personal phone stays bound, so it comes back with the PIN alone. */
   @Post("me/session/end") async end(@Headers("idempotency-key") key: string | undefined, @Res() res: Response): Promise<void> {
-    const s = need(res); if (!s) return;
+    const s = await strict(res); if (!s) return;
     if (!isIdempotencyKey(key)) return sendProblem(res, "IDEMPOTENCY_KEY_REQUIRED");
     await withActor(db(), s.ctx, (c) => c.query("select app.end_session($1)", [s.sessionId]));
     res.status(200).json({ ended: true });
   }
-  @Post("recovery-requests") async openRecovery(@Headers("idempotency-key") key: string | undefined, @Body() b: unknown, @Res() res: Response): Promise<void> {
-    const s = need(res); if (!s) return;
-    if (!isIdempotencyKey(key)) return sendProblem(res, "IDEMPOTENCY_KEY_REQUIRED");
-    const v = validate(RecoveryInput, b); if (!v.ok) return invalid(res, v.issues);
-    const out = await command(s.ctx, { operation: "recovery.open", key, body: v.value }, {
-      effect: async (c) => {  // neutral: the same answer whatever the email matches
-        const r = (await c.query("insert into app.recovery_requests (account_id, email, note, state, reason_code) values ($1, $2, $3, 'proof_needed', 'PROOF_NEEDED') returning id",
-          [s.accountId, v.value.email, v.value.note ?? null])).rows[0];
-        return { status: 202, ref: { id: r.id } };
-      },
-      render: (c, ref) => recovery(c, ref.id),
-    }).catch((e: { constraint?: string }) => { if (e.constraint === "recovery_requests_one_open") return null; throw e; });
-    if (out) answer(res, out); else sendProblem(res, "REQUEST_OPEN");
-  }
-  @Get("recovery-requests/:id") async getRecovery(@Param("id") id: string, @Res() res: Response): Promise<void> {
-    const s = need(res); if (!s) return;
-    if (!UUID.test(id)) return sendProblem(res, "NOT_FOUND");
-    const r = await withActor(db(), s.ctx, (c) => recovery(c, id));
-    if (!r) return sendProblem(res, "NOT_FOUND");
-    res.status(200).json(r);
-  }
   @Get("me/draft-probes") async drafts(@Res() res: Response): Promise<void> {
-    const s = need(res); if (!s) return;
+    const s = signedIn(res); if (!s) return;
     const rows = await withActor(db(), s.ctx, async (c) => (await c.query("select id, title, created_at from app.draft_probes order by created_at desc limit 50")).rows);
     res.status(200).json({ items: rows.map((r) => ({ id: r.id, title: r.title, createdAt: r.created_at.toISOString() })) });
   }
   @Get("me/draft-probes/:id") async draft(@Param("id") id: string, @Res() res: Response): Promise<void> {
-    const s = need(res); if (!s) return;
+    const s = signedIn(res); if (!s) return;
     if (!UUID.test(id)) return sendProblem(res, "NOT_FOUND");
     const r = await withActor(db(), s.ctx, (c) => draft(c, id));
     if (!r) return sendProblem(res, "NOT_FOUND");
     res.status(200).json(r);
   }
   @Post("me/draft-probes") async makeDraft(@Headers("idempotency-key") key: string | undefined, @Body() b: unknown, @Res() res: Response): Promise<void> {
-    const s = need(res); if (!s) return;
+    const s = signedIn(res); if (!s) return;
     if (!isIdempotencyKey(key)) return sendProblem(res, "IDEMPOTENCY_KEY_REQUIRED");
-    const v = validate(DraftProbeInput, b); if (!v.ok) return invalid(res, v.issues);
-    const out = await command(s.ctx, { operation: "draft_probe.create", key, body: v.value }, {
-      effect: async (c) => ({ status: 201, ref: { id: (await c.query("insert into app.draft_probes (account_id, title) values ($1, $2) returning id", [s.accountId, v.value.title])).rows[0].id } }),
+    const value = parsed(DraftProbeInput, b);
+    const out = await command(s.ctx, { operation: "draft_probe.create", key, body: value }, {
+      effect: async (c) => ({ status: 201, ref: { id: (await c.query("insert into app.draft_probes (account_id, title) values ($1, $2) returning id", [s.accountId, value.title])).rows[0].id } }),
       render: (c, ref) => draft(c, ref.id),
     });
     answer(res, out);

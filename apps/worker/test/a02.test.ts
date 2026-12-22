@@ -10,7 +10,7 @@ import { Outbox, type Job } from "../src/outbox";
 const testdb = require("../../../../db/testdb.mjs");
 type Handlers = Record<string, import("../src/outbox").Handler>;
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const a02Handlers: () => Handlers = (() => { try { return require(["..", "src", "a02"].join("/")).a02Handlers; } catch { return () => ({}); } })();
+const a02Handlers = (): Handlers => require("../src/a02").a02Handlers({ send: () => Promise.reject(new Error("no SMS in this file")) }, "");
 let user: Pool, wpool: Pool, drop: () => Promise<void>;
 const opts = { leaseMs: 30_000, batch: 30, maxAttempts: 3, backoffMs: 1000, random: () => 0 };
 before(async () => { await testdb.ensureTemplate(); const d = await testdb.cloneDb("a02w"); drop = d.drop;
@@ -35,11 +35,8 @@ test("P account.created: the consumer writes one audit effect, and a second deli
 });
 
 test("P recovery.opened: re-read first; a request no longer awaiting proof is skipped_stale with no effect", async () => {
-  const a = await signIn(`sub-${randomBytes(4).toString("hex")}`); await drain(ob("w-pre"));
-  const c = await user.connect();
-  try { await c.query("begin"); await c.query("select set_config('try.actor_id',$1,true), set_config('try.session_epoch','1',true)", [a.account_id]);
-    await c.query("insert into app.recovery_requests (account_id, email, state, reason_code) values ($1, 'old@campus.test', 'proof_needed', 'PROOF_NEEDED')", [a.account_id]); await c.query("commit"); } finally { c.release(); }
-  const id = String((await ob("reader").tx("recovery.opened", async (k) => (await k.query("select id from app.recovery_requests where account_id = $1", [a.account_id])).rows[0]!.id)));
+  await drain(ob("w-pre"));
+  const id = String((await user.query("select request_id as id from app.recovery_open(1,array[sha256($1)],'sealed number of a phone',sha256('device'),'lost_number')", [randomBytes(8)])).rows[0].id);
   await ob("w-staff").tx("recovery.decide", async (k) => { await k.query("select app.recovery_transition($1, 'expired', 'worker:w-staff', 'EXPIRED_UNUSED')", [id]); });
   const o = ob("w-rec"); const job = (await o.claim()).find((j) => j.topic === "recovery.opened" && j.subject_id === id) as Job;
   assert.equal(await o.process(job), "skipped_stale");
@@ -49,11 +46,7 @@ test("P recovery.opened: re-read first; a request no longer awaiting proof is sk
 });
 
 test("Q history is append-only and a transition from a final state is refused", async () => {
-  const a = await signIn(`sub-${randomBytes(4).toString("hex")}`);
-  const c = await user.connect();
-  try { await c.query("begin"); await c.query("select set_config('try.actor_id',$1,true), set_config('try.session_epoch','1',true)", [a.account_id]);
-    await c.query("insert into app.recovery_requests (account_id, email, state) values ($1, 'x@campus.test', 'proof_needed')", [a.account_id]); await c.query("commit"); } finally { c.release(); }
-  const id = String((await ob("reader").tx("recovery.decide", async (k) => (await k.query("select id from app.recovery_requests where account_id = $1", [a.account_id])).rows[0]!.id)));
+  const id = String((await user.query("select request_id as id from app.recovery_open(1,array[sha256($1)],'sealed number of a phone',sha256('device'),'lost_number')", [randomBytes(8)])).rows[0].id);
   await ob("w").tx("recovery.decide", (k) => k.query("select app.recovery_transition($1, 'rejected', 'worker:w', 'PROOF_NOT_MATCHED')", [id]));
   await assert.rejects(ob("w").tx("recovery.decide", (k) => k.query("select app.recovery_transition($1, 'approved', 'worker:w', 'X')", [id])), /final|not allowed/);
   await assert.rejects(ob("w").tx("recovery.decide", (k) => k.query("delete from app.recovery_request_history where request_id = $1", [id])), /permission denied/);
