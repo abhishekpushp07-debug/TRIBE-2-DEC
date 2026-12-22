@@ -47,6 +47,11 @@ create function app.tell_second() returns trigger language plpgsql security defi
 begin update app.notices set at_second = new.at_second where restriction_id = new.restriction_id and at_second is null; return null; end $$;
 create trigger tell_second after insert on app.print_matches for each row execute function app.tell_second();
 
+-- Who may open a notice: its owner, and whoever has the right "notices" in that channel, for what is about the channel's things.
+create function app.may_hear(p_owner uuid, p_kind text) returns boolean language sql stable security definer set search_path = '' as $$
+  select p_owner = app.me() or (p_kind in ('drama', 'episode', 'channel') and exists (select from app.channels c where c.owner_id = p_owner and app.may_studio(c.id, 'notices'))) $$;
+create policy notices_team on app.notices for select to app_user using (app.may_hear(owner_id, target_kind));
+
 -- How an appeal against a notice of the caller stands: possible as long as one can be sent, then open, upheld or overturned.
 create function app.appeal_state(n app.notices) returns text language sql stable security definer set search_path = '' as $$
   select coalesce((select coalesce(a.outcome, 'open') from app.appeals a where a.restriction_id = n.restriction_id),
@@ -66,5 +71,5 @@ begin
   if lines is null then raise exception 'no such notice' using errcode = 'TS001'; end if;
   if lines = 0 then raise exception 'no appeal is open for this' using errcode = 'TS004'; end if;
 end $$;
-revoke all on function app.appeal_until(text, timestamptz), app.tell_owner(), app.tell_second(), app.appeal_state(app.notices), app.appeal_lines(uuid, text, uuid) from public;
-grant execute on function app.appeal_until(text, timestamptz), app.appeal_state(app.notices), app.appeal_lines(uuid, text, uuid) to app_user;
+revoke all on function app.appeal_until(text, timestamptz), app.tell_owner(), app.tell_second(), app.may_hear(uuid, text), app.appeal_state(app.notices), app.appeal_lines(uuid, text, uuid) from public;
+grant execute on function app.appeal_until(text, timestamptz), app.may_hear(uuid, text), app.appeal_state(app.notices), app.appeal_lines(uuid, text, uuid) to app_user;

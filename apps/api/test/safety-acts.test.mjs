@@ -1,7 +1,7 @@
 // VD-706.01, VD-706.04: whatever is done to a creator's thing is told to them in the same step, or it does not happen.
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { after, test } from "node:test";
+import { after, beforeEach, test } from "node:test";
 import { ACTS, Desk, noticesOf, placeOf, SECOND } from "../../../db/test/safety-acts.ts";
 import { served } from "../../../db/test/safety-api.ts";
 import { rowsOf } from "../../../db/test/safety-kit.ts";
@@ -9,8 +9,13 @@ import { rowsOf } from "../../../db/test/safety-kit.ts";
 const world = await served("acts");
 const { db, call } = world;
 after(world.close);
-const desk = await Desk.open(world);
+/** New people at the desk for each test: one person's 21st removal in an hour waits for a second yes. @type {Desk} */
+let desk;
+beforeEach(async () => {
+  desk = await Desk.open(world);
+});
 const DAY = 86_400_000;
+const STRIKE = { decision: "remove", strike: true };
 
 /** @typedef {import("../../../db/test/safety-kit.ts").Drama} Drama */
 /** What each kind is about, when it is not the episode. @type {Record<string, (d: Drama) => string[]>} */
@@ -143,4 +148,37 @@ test("a notice opens by its number to its owner alone: another creator 404, no s
   await db.admin("update app.sessions set revoked_at = now() where account_id = $1", [owner.id]);
   const ended = await call(door, null, owner);
   assert.deepEqual([ended.status, ended.body.code], [401, "SESSION_EXPIRED"]);
+});
+
+// VD-623 builds the team of a channel; here its function knows one editor and one viewer.
+test("whoever has the right to a channel's notices opens them, without a number of the owner; a viewer role gets 404", async () => {
+  const [editor, viewer] = [await db.person(), await db.person()];
+  await db.admin(
+    `create or replace function app.may_studio(p_channel uuid, p_wanted text) returns boolean language sql stable security definer set search_path = '' as
+       $$ select p_wanted in ('read', 'notices') and app.me() = '${editor.id}' or p_wanted = 'read' and app.me() = '${viewer.id}' $$`,
+  );
+  const { owner, act } = await before((at, d) => at.judged(placeOf(d), "violence", STRIKE));
+  assert.equal((await act()).status, 200);
+  const n = await only(owner, "removed");
+  const door = `GET /me/notices/${String(n.id)}`;
+  const read = await call(door, null, editor);
+  assert.partialDeepStrictEqual(read, { status: 200, body: { id: n.id, rule: "violence" } });
+  assert.equal(rowsOf(read.body.lines).length, 1);
+  assert.doesNotMatch(JSON.stringify(read.body), /phone|\+91|@/i);
+  assert.equal((await call(door, null, viewer)).status, 404);
+  assert.deepEqual((await call("GET /me/notices", null, editor)).body.items, [], "none is theirs");
+  const appeal = await call(`POST ${door.slice(4)}/appeal`, { text: "for my friend" }, editor);
+  assert.equal(appeal.status, 404, "the owner alone appeals");
+
+  const { owner: frozen, act: freeze } = await before((at, d) =>
+    Promise.resolve(() => at.report(placeOf(d), "underage")),
+  );
+  await freeze();
+  const own = `GET /me/notices/${String((await only(frozen, "frozen")).id)}`;
+  assert.equal(
+    (await call(own, null, editor)).status,
+    404,
+    "a person's own matter is not the channel's",
+  );
+  assert.equal((await call(own, null, frozen)).status, 200);
 });

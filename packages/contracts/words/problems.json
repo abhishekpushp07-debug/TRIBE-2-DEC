@@ -148,6 +148,14 @@
       "en": "A released episode keeps its number. Change the number of a draft instead.",
       "hi": "रिलीज़ हो चुके एपिसोड का नंबर नहीं बदलता। किसी ड्राफ़्ट का नंबर बदलें।"
     },
+    "EPISODES_FULL": {
+      "en": "A drama holds 500 episodes at most. Start a new drama for the rest.",
+      "hi": "एक ड्रामा में ज़्यादा से ज़्यादा 500 एपिसोड आते हैं। बाकी के लिए नया ड्रामा बनाएँ।"
+    },
+    "SEASON_BACKWARDS": {
+      "en": "A season can’t go back to an earlier one. Choose the season of the episode before it, or a later one.",
+      "hi": "सीज़न पीछे नहीं जा सकता। इससे पहले वाले एपिसोड का सीज़न चुनें, या उसके बाद का।"
+    },
     "FREE_EPISODES_FIRST": {
       "en": "Episodes 1 to 5 come first. Add and release those before this one.",
       "hi": "एपिसोड 1 से 5 पहले आते हैं। पहले उन्हें जोड़ें और रिलीज़ करें।"
@@ -247,6 +255,10 @@
     "LIST_LIMIT": {
       "en": "This list is full. Remove something from it, then try again.",
       "hi": "यह सूची भर गई है। इसमें से कुछ हटाएँ, फिर कोशिश करें।"
+    },
+    "LIST_DAY_LIMIT": {
+      "en": "You made 20 lists for everyone today. Keep this one private, or try again tomorrow.",
+      "hi": "आज आप सबको दिखने वाली 20 सूचियाँ बना चुके हैं। इसे अभी निजी रखें, या कल फिर कोशिश करें।"
     },
     "RULES_NOT_ACCEPTED": {
       "en": "The rules are new. Read and accept them, then try again.",

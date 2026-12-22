@@ -1,4 +1,24 @@
 id,file,test,open
+VD-705.01,db/test/safety-clocks.test.mjs,"ten kinds received at 23:58, also on 31 January and 28 February: 30 due times as in the table made by hand",
+VD-705.02,db/test/safety-clocks.test.mjs,"24 h instead of 36 h from 1 March: 28 February 23:59 keeps 36 h, 1 March 00:00 gets 24 h, and no old row changes",
+VD-705.02,db/test/safety-clocks.test.mjs,"a row of the table is neither changed nor deleted, whoever tries",
+VD-705.03,apps/api/test/safety-mob.test.mjs,"ten reports of each urgent kind: the page is 410 within 60 seconds and says nothing of the drama, its owner reads that it is under review",
+VD-705.03,apps/api/test/safety-mob.test.mjs,ten reports of any other kind hide nothing,
+VD-705.04,apps/worker/test/safety-duty.test.mjs,"a two-hour case of 01:00 that nobody takes calls who has the night at 02:00, the next on duty at 02:30 and a third at 02:45",
+VD-705.04,apps/worker/test/safety-duty.test.mjs,without a duty list the three calls go to three people all the same,
+VD-705.04,apps/worker/test/safety-duty.test.mjs,"taking the case stops every further call to the others; who took it is reminded once, and a decision ends that too",
+VD-705.04,apps/worker/test/safety-duty.test.mjs,"a child's case calls again every ten minutes, each time another person who may see it; without one the log says so",
+VD-705.05,apps/worker/test/safety-duty.test.mjs,"a sender that is dead for 7 minutes and a new worker: one row after 5 minutes, one call when the sender returns, no double",
+VD-705.06,apps/api/test/safety-orders.test.mjs,"ten full orders of one moment, worked off one after the other: all removed and proved within 3 hours",
+VD-705.06,apps/api/test/safety-orders.test.mjs,"five orders that lack one part each: the part is named, a person is called after 5 minutes, and the 3 hours run on",
+VD-705.06,apps/api/test/safety-orders.test.mjs,"a paper of no order, of a stranger, of a member, and one that is too large get no address",
+VD-705.06,,,"""proved"" is the word of the edge supplier that nothing is left (a double here); the refused probe from outside is VD-307.06"
+VD-705.07,db/test/safety-late.test.mjs,"a decided case shows when it came, was due, was decided and was proved, and no login edits or deletes it",
+VD-705.07,db/test/safety-late.test.mjs,an appeal gives the case a new date and leaves the four times of the decision,
+VD-705.07,db/test/safety-late.test.mjs,"a removal is proved when the last purge of its drama is done, and not before",
+VD-705.07,db/test/safety-late.test.mjs,200 cases of a month with 13 late ones: the report names the same 13 as a query by hand,
+VD-705.08,apps/api/test/safety-mob.test.mjs,"one phone with 20 guest ids reports 40 dramas: 10 are hidden, for the other 30 a person is called within 2 minutes",
+VD-705.08,apps/api/test/safety-mob.test.mjs,"a drama that a person cleared stays up; when a new file of it comes out, the next report hides it again",
 VD-706.01,apps/api/test/safety-acts.test.mjs,"eight kinds of decision and a claim: one notice each with the rule, the thing, the act and the last day to appeal",
 VD-706.01,apps/api/test/safety-acts.test.mjs,"a decision whose notice cannot be written answers 503 by name and changes nothing, all eight kinds and a claim",
 VD-706.02,apps/api/test/safety-notice-texts.test.mjs,"eight kinds in two languages: 16 texts with the rule, the episode, the second, the date and the next step",
@@ -9,6 +29,7 @@ VD-706.02,apps/api/test/safety-acts.test.mjs,a case about a child tells its crea
 VD-706.03,apps/worker/test/safety-told.test.mjs,"all choices at no, no sender, 2 at night: the inbox has it at once, and the appeal works before any push",
 VD-706.03,apps/worker/test/safety-told.test.mjs,a sender that is still down at 8 loses nothing: one push when it returns,
 VD-706.04,apps/api/test/safety-acts.test.mjs,"a notice opens by its number to its owner alone: another creator 404, no session 401, an ended session 401",
-VD-706.04,,,"an editor who reads it and a viewer role that gets 404: the roles of a channel, app.may_studio of VD-623.01"
+VD-706.04,apps/api/test/safety-acts.test.mjs,"whoever has the right to a channel's notices opens them, without a number of the owner; a viewer role gets 404",
+VD-706.04,,,the real editor and viewer roles of a channel: the team of VD-623.01; until then app.may_studio knows the owner alone and the test puts a team in its place
 VD-706.05,apps/worker/test/safety-told.test.mjs,"40 episodes in 3 dramas of 2 creators held in one act: 2 notices with 40 lines in all, 2 pushes",
 VD-706.05,apps/worker/test/safety-told.test.mjs,"an appeal names one line or all that are left, and wins that line back alone",

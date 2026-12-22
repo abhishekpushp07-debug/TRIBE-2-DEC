@@ -21,22 +21,22 @@ internal class PlannedRows : DraftRows {
     var locked = false
     var onWrite = {}
 
-    override fun write(owner: SessionRoutes.Session, draft: Draft) {
+    override suspend fun write(owner: SessionRoutes.Session, draft: Draft) {
         if (broken) throw IOException()
         onWrite()
         rows[draft.id] = owner.accountId to draft
     }
 
-    override fun readAll(owner: SessionRoutes.Session): List<Draft> {
+    override suspend fun readAll(owner: SessionRoutes.Session): List<Draft> {
         if (broken) throw IOException()
         return rows.values.filter { it.first == owner.accountId }.map { it.second }
     }
 
-    override fun discard(id: UUID) {
+    override suspend fun discard(id: UUID) {
         rows.remove(id)
     }
 
-    override fun clear(): Boolean {
+    override suspend fun clear(): Boolean {
         if (locked) throw IOException()
         rows.clear()
         return true

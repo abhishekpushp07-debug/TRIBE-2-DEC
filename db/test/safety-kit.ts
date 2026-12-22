@@ -174,6 +174,8 @@ export interface Sender {
   key?: string | undefined;
   /** The viewer ticket of a phone nobody signed in on. */
   ticket?: string | undefined;
+  /** Where the call comes from, for an API that trusts one proxy. */
+  address?: string | undefined;
 }
 export type Call = (route: string, body?: object | null, sender?: Sender) => Promise<Answer>;
 function headersOf(method: string, sender: Sender): Record<string, string> {
@@ -181,6 +183,7 @@ function headersOf(method: string, sender: Sender): Record<string, string> {
   if (sender.token !== undefined) headers.authorization = `Bearer ${sender.token}`;
   if (method !== "GET") headers["idempotency-key"] = sender.key ?? randomUUID();
   if (sender.ticket !== undefined) headers["x-viewer-ticket"] = sender.ticket;
+  if (sender.address !== undefined) headers["x-forwarded-for"] = sender.address;
   return headers;
 }
 /** Calls one API: `route` is "GET /me/reports" under /api/v1. A write carries a new Idempotency-Key unless one is given. */

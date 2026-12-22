@@ -190,6 +190,7 @@ const bodies = {
   undoHides: { caseIds: [id] },
   decideAppeal: { outcome: "upheld" },
   enterOrder: { kind: "drama", id, receivedAt: "2026-12-22T10:00:00Z" },
+  addPaper: { sha256: "0".repeat(64), bytes: 1, type: "application/pdf" },
   labelDrama: { ai: true, reason: "own_look" },
   publishRules: { scope: "community", en: "x", hi: "x" },
   rateDrama: { rating: "UA16", descriptors: ["violence"] },

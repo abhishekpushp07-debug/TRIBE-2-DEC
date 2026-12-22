@@ -176,6 +176,16 @@ export const OrderInput = z.strictObject({
   law: line.optional(),
   links: words(2000).min(3).optional(),
 });
+/** One paper of an order, before and after it was sent to the store. */
+export const PaperInput = z.strictObject({
+  sha256: z.string().regex(/^[0-9a-f]{64}$/),
+  bytes: z
+    .int()
+    .min(1)
+    .max(20 * 1024 ** 2),
+  type: z.enum(["application/pdf", "image/jpeg", "image/png"]),
+});
+export type PaperInput = z.infer<typeof PaperInput>;
 
 // Rules and consents
 const scope = z.enum(["community", "creator", "privacy"]);

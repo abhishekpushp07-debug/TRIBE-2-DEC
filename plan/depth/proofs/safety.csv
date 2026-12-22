@@ -1,6 +1,5 @@
 id,file,test,open
 VD-424.05,apps/worker/test/safety-outside.test.mjs,"with the database dead one command still blocks a drama at the edge, and the database learns of it later",
-VD-424.05,,,"20 takedowns with the ranker dead and 20 with the database dead, 0 cards or plays after 60 s at the edge double: play and feed lanes"
 VD-701.01,apps/api/test/safety-reports.test.mjs,"a drama, an episode, a channel, an account and the service can be reported, and what was removed still can",
 VD-701.01,apps/api/test/safety-reports.test.mjs,signed in: the report belongs to the account; a second account and an ended session never see it,
 VD-701.01,apps/api/test/safety-reports.test.mjs,"wrong input is refused by name, a file is refused, and a draft looks like nothing",
@@ -69,28 +68,20 @@ VD-704.12,db/test/safety-appeals.test.mjs,"one appeal, decided by someone else; 
 VD-704.12,,,"a drama of 100 episodes after 150 days: first and last episode play from the store, digests, counts, comments and 20 grants equal"
 VD-705.01,db/test/safety-reports.test.mjs,"the clocks are dated rows with a source: 2 h, 3 h, 36 h, 7 and 21 days, acknowledged in 24 h",
 VD-705.01,apps/api/test/safety-reports.test.mjs,signed out: a ticket with a code and its due time comes back; both together open a state and nothing else,
-VD-705.01,,,"30 receipts at 23:58, on 31 January and 28 February: the database reads its own clock, so they cannot be moved here"
 VD-705.02,db/test/safety-reports.test.mjs,"a new version counts from its own day, and an old case keeps the clock it started with",
-VD-705.02,,,the last minute before and the first after midnight in India on a moved clock: the database reads its own clock
 VD-705.03,db/test/safety-hides.test.mjs,two-hour and child-safety reports hide first; what a person has cleared is not hidden again unseen,
 VD-705.03,db/test/safety-appeals.test.mjs,"every hold, removal and lift leaves its owner one notice with the rule; child safety names no accusation",
-VD-705.03,,,"410 without title or cover at the public address (catalogue's route, at the join); ten reports of each kind"
 VD-705.04,apps/worker/test/safety-alerts.test.mjs,"a two-hour case nobody takes: 5 minutes, half, three quarters, the last quarter hour, once each",
 VD-705.04,apps/worker/test/safety-alerts.test.mjs,a case somebody took stays quiet until its last quarter hour,
-VD-705.04,,,"two different people and a third: the duty list is not built, the alert is one log line"
 VD-705.05,apps/worker/test/safety-alerts.test.mjs,"a two-hour case nobody takes: 5 minutes, half, three quarters, the last quarter hour, once each",
-VD-705.05,,,"a sender that is dead for 7 minutes and a restarted worker: the sender is not built, the alert is one log line"
 VD-705.06,db/test/safety-claims.test.mjs,"an order that lacks parts names them, and its three hours run from its arrival",
 VD-705.06,apps/api/test/safety-cases.test.mjs,a court order is opened by staff with its 3 hour clock,
-VD-705.06,,,papers with the order (files); ten full orders done and proved within 3 h; a person alerted about the missing part
 VD-705.07,db/test/safety-cases.test.mjs,"the API's login cannot change a case, an alert or the audit log by hand",
 VD-705.07,apps/api/test/safety-grievance.test.mjs,"the month's report counts reports, decisions, late ones and orders, for seniors and admins",
-VD-705.07,,,"200 cases with 13 late against a hand query; the proof time of a closed case (the edge's last refusal, play lane)"
 VD-705.08,db/test/safety-hides.test.mjs,two-hour and child-safety reports hide first; what a person has cleared is not hidden again unseen,
 VD-705.08,db/test/safety-hides.test.mjs,a cleared file that a second reviewer opens within two minutes stays up; the first one looking does not count,
 VD-705.08,db/test/safety-hides.test.mjs,"ten items an hour from one address, however many phones it says it has",
 VD-705.08,db/test/safety-hides.test.mjs,"one person cannot hide drama after drama: the fourth waits for a person, first in line",
-VD-705.08,,,one phone that resets its guest ticket 20 times (play lane) and 40 items; an alert within 2 minutes (intimate and impersonation ring after 5); a new file of a cleared drama
 VD-705.09,db/test/safety-hides.test.mjs,"one act returns what an attack hid; another reason, a child's case and the look at each case stay",
 VD-706.01,db/test/safety-appeals.test.mjs,"every hold, removal and lift leaves its owner one notice with the rule; child safety names no accusation",
 VD-706.01,db/test/safety-appeals.test.mjs,a decision whose notice cannot be written does not happen,

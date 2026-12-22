@@ -4,21 +4,12 @@ import { DatabaseError } from "pg";
 import type { ErrorCode } from "@tribe/policy";
 import { validate } from "@tribe/validators";
 import { answer, command } from "../../commands";
-import { sendProblem } from "../../problem";
+import { Refused, sendProblem } from "../../problem";
 import type { Action } from "../../receipts/api";
 import { extraIn, isId, refusal, signedIn } from "../shared";
 
+export { Refused } from "../../problem";
 type Session = NonNullable<ReturnType<typeof signedIn>>;
-
-export class Refused extends Error {
-  readonly code: ErrorCode;
-  readonly extra: Record<string, unknown>;
-  constructor(code: ErrorCode, extra: Record<string, unknown> = {}) {
-    super(code);
-    this.code = code;
-    this.extra = extra;
-  }
-}
 
 // What the database's own rules mean to a creator (0017, 0020).
 const CONSTRAINTS: Readonly<Record<string, ErrorCode | undefined>> = {
