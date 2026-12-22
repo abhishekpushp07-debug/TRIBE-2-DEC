@@ -39,11 +39,11 @@ being changed. Do not repeat unchanged suites or start duplicate long runs.
 
 | Unit | Local work | Next |
 |---|---|---|
-| P001 | p001-platform covers cgroup v2. p001-lint-1b at 57e6d35 caught 172 planted lint defects. S4 at 5771328 checks revision selection and the archive. | Review the hook and measure S4 before and after the move. The old source remains in place. |
-| P002 | p002-health at a2acd5b isolates test routes and webhook fixtures, fixes the per-account and IP limits, and checks local database recovery. The public contract is offline. | Continue D-183 by removing tuning inputs. Finish D-184 and verify provider settings before deployment. |
-| P003 | p003-pg18 at 2a6b467 covers restore, index prefixes, timestamp precision and a test-only EXPLAIN helper. p003-epoch at 92976a8 adds a single account epoch. | Reconcile the two specs. Recheck the migration runner and both db.ts receipts with P002 before S1 review. |
-| P006-1 | p006-android at 8bc8b05 preserves a language choice during recreation, centers wrapped actions and includes the 240 and 280 dp checks. Run make android-copy for bilingual state resources. | Phone startup, live resizing, TalkBack, key storage and the generated client remain open. Keep the Makefile and copy receipts in sync at integration. |
-| P006-2 | p006-glass at 4d3f19f includes five offline scenes and a design guide. The guide has its own timeline and Reset. The two languages passed at 200% on a native host. | Use design/galaxy-glass.md for later screens. Record device performance before selecting the final direction. |
+| P001 | p001-platform covers cgroup v2. p001-lint-1b at 57e6d35 caught 172 planted defects. S4 at 20edeab checks both mobile commands and seven build and scanner files. | T008 needs the integrated parent. Review the bindings before moving legacy source. The original folders are intact. |
+| P002 | p002-health at b9fae89 has fixed command and session lifetimes, exact browser origins and offline Zod-derived account inputs. Invalid recovery notes return 400. The same key accepts the corrected note. | Twelve API settings remain. Retire the old issuer in P007. A.L waits for P004-A.B. Verify provider settings before any live deployment. |
+| P003 | p003-pg18 at c2297e1 checks staged constraints and recognizes a missing protected table. p003-epoch at 92976a8 uses a single account epoch. | Include inventory edits with schema changes. Reconcile both specs. Recheck the migration runner and both db.ts receipts with P002 before S1 review. |
+| P006-1 | p006-android at 5ed75a6 drops stale destinations after an invalid route. Home retains the selected language and centers wrapped actions. The narrow cases cover 240 and 280 dp. | Device startup, resizing, TalkBack, key storage and generated client integration remain open. Reconcile Makefile changes before integration. |
+| P006-2 | p006-glass at 10118be adds a paused mini player to the five offline scenes. Four flows at 320 dp cover English and Hindi with standard and 200% type. | Use design/galaxy-glass.md. The width flags need physical checks. Record device performance before choosing a final direction. |
 | P007 A02 | p007-a02 contains the first feature spec and the Node 24 generator in `scripts/unit-new.ts` (D-200). | Implement sign-in after P002 and P003 S1. Keep SMS off. |
 
 P006-1 uses one session owner across activities.
@@ -75,6 +75,7 @@ p006-glass for the separate offline comparison. Its app ID ends in
 `.compare`. Earlier Class Demo installations share that ID. The launcher
 opens a music lesson. Tap the design name to choose a screen, language
 or direction. The design guide opens from the same menu. The player
-shows a still frame and all actions are local.
+shows a still frame. Minimize leaves a card on Feed. Reopen through the
+card or the episode to recover time and speed. Dismiss to clear both.
 No sign-in, media call, money movement or access grant takes place.
 Keep current local evidence and queued work separate from accepted pockets.
