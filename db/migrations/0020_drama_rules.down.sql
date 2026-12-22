@@ -1,25 +1,3 @@
-drop trigger make_share_code on app.episodes;
-drop trigger make_share_code on app.dramas;
-drop function app.make_share_code();
-drop table app.share_codes;
-drop function app.share_code();
-create or replace function app.episode_access(p_episode uuid) returns text language sql stable set search_path = '' as $$
-  select case
-    when e.number <= d.free_episodes then 'free'
-    when e.owner_id = (select app.me()) then 'granted'
-    when exists (select from app.grants g where g.account_id = (select app.me()) and g.drama_id = d.id
-      and (g.episode_id is null or g.episode_id = e.id) and g.revoked_at is null and (g.valid_until is null or g.valid_until > now())) then 'granted'
-    else 'locked' end
-  from app.episodes e join app.dramas d on d.id = e.drama_id
-  where e.id = p_episode and e.state = 'published' and not e.held and d.state = 'published' and not d.held
-$$;
-drop function app.drama_access(uuid, uuid);
--- Grants of closed accounts cannot come back under the old rule.
-alter table app.grants no force row level security;
-delete from app.grants where account_id is null;
-alter table app.grants force row level security, drop constraint grants_account_id_fkey, alter column account_id set not null,
-  add constraint grants_account_id_fkey foreign key (account_id) references app.accounts (id) on delete cascade,
-  drop column valid_from, drop column plan_version, drop column why;
 alter table app.media_assets drop constraint media_assets_drama_id_fkey,
   add constraint media_assets_drama_id_fkey foreign key (drama_id) references app.dramas (id);
 alter table app.episodes drop constraint episodes_drama_id_fkey,
@@ -50,12 +28,37 @@ begin
   end if;
   return new;
 end $$;
+drop trigger guard_release on app.dramas;
+drop function app.guard_release();
+drop policy departures_five on app.departures;
+drop policy episodes_five on app.episodes;
+drop function app.five_missing(uuid);
+drop policy handles_away on app.handles;
+drop trigger episode_away on app.episodes;
+drop trigger drama_away on app.dramas;
+drop trigger channel_away on app.channels;
+drop function app.episode_away();
+drop function app.drama_away();
+drop function app.channel_away();
+drop function app.write_departure(app.departures);
+drop policy episodes_pages on app.episodes;
+drop policy dramas_pages on app.dramas;
+drop policy channels_pages on app.channels;
+drop table app.departures;
+alter table app.episodes drop column by_law;
+alter table app.dramas drop column by_law;
+drop trigger keep_removed on app.episodes;
+drop trigger keep_removed on app.dramas;
+drop function app.keep_removed();
 drop trigger guard_move on app.episodes;
 drop trigger guard_move on app.dramas;
 drop function app.guard_move();
 revoke update (release_at) on app.dramas from app_user;
 drop index app.dramas_release_idx;
-alter table app.dramas
+-- 0017 knows no scheduled drama: one goes back to its creator as a draft.
+alter table app.dramas no force row level security;
+update app.dramas set state = 'draft' where state = 'scheduled';
+alter table app.dramas force row level security,
   drop constraint dramas_details_check,
   drop constraint dramas_schedule_check,
   drop constraint dramas_release_check,
@@ -73,8 +76,9 @@ drop trigger suspend_dramas on app.channels;
 drop function app.suspend_dramas();
 drop trigger hold_drama on app.dramas;
 drop function app.hold_drama();
-alter table app.dramas drop column restricted, drop column suspended, drop column release_at;
-alter table app.dramas drop constraint dramas_descriptors_check, no force row level security;
+alter table app.dramas no force row level security;
+update app.dramas set held = restricted where held <> restricted; -- a suspension is not the platform's hold
+alter table app.dramas drop column restricted, drop column suspended, drop column release_at, drop constraint dramas_descriptors_check;
 update app.dramas set descriptors = array_remove(array_remove(array_replace(descriptors, 'horror', 'fear'), 'nudity'), 'sex')
   where descriptors && array['horror', 'nudity', 'sex'];
 alter table app.dramas force row level security,
@@ -83,6 +87,8 @@ alter table app.episodes drop column synopsis, drop column rating, drop column d
 alter table app.dramas drop constraint dramas_next_drama_id_fkey, drop constraint dramas_next_check, drop constraint dramas_id_owner_id_key,
   drop column planned_episodes, drop column listed, drop column next_drama_id, drop column rating_floor;
 alter table app.handles drop constraint handles_look_excl, drop column look, drop constraint handles_reserved;
+drop function app.handle_reserved(text);
+drop function app.handle_shape(text);
 drop function app.handle_look(text);
 drop extension btree_gist;
 drop function app.edits_drama(uuid);

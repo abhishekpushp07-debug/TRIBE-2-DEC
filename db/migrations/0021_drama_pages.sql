@@ -1,5 +1,5 @@
--- VD-104, VD-109, VD-111, VD-115, VD-117 · Trailers by season, the lines every grant leaves behind, and how a change of what
--- the public sees is told: one event, and one reason for what is gone.
+-- VD-104, VD-111, VD-115, VD-117, VD-120 · Trailers by season, the lines every grant leaves behind, and how a change of what
+-- the public sees is told: one event for it, and one short code to share it. The access rule of 0017, asked once a drama.
 
 -- One trailer for each season; dramas.trailer_id stays the trailer of the drama itself.
 create table app.season_trailers (
@@ -18,6 +18,37 @@ create policy season_trailers_worker on app.season_trailers for all to app_worke
   using ((select app.worker_id()) is not null) with check ((select app.worker_id()) is not null);
 grant select, delete, insert (drama_id, season, media_id), update (media_id) on app.season_trailers to app_user;
 grant select, insert, update on app.season_trailers to app_worker;
+
+-- A grant has a first moment as well as a last, the version of the offer it was given under, and the reason of its last
+-- move. The record outlives the account, without the person.
+alter table app.grants
+  add column valid_from   timestamptz not null default now(),
+  add column plan_version text check (char_length(plan_version) between 1 and 64),
+  add column why          text check (char_length(why) between 1 and 200),
+  alter column account_id drop not null,
+  drop constraint grants_account_id_fkey,
+  add constraint grants_account_id_fkey foreign key (account_id) references app.accounts (id) on delete set null;
+
+-- The access rule of 0017, asked once for a whole drama: 500 episodes cost one look at the grants, not 500. One rule, two
+-- forms: episode_access is the same answer for one episode. No row: the caller may not know the episode exists.
+create function app.drama_access(p_drama uuid, p_episode uuid default null) returns table (episode_id uuid, number integer, access text)
+language sql stable set search_path = '' as $$
+  select e.id, e.number, case
+    when e.number <= d.free_episodes then 'free'
+    when d.owner_id = (select app.me()) or mine.whole or e.id = any (mine.episodes) then 'granted'
+    else 'locked' end
+  from app.dramas d
+  cross join lateral (select coalesce(bool_or(g.episode_id is null), false) as whole, coalesce(array_agg(g.episode_id), '{}') as episodes
+    from app.grants g where g.account_id = (select app.me()) and g.drama_id = d.id
+      and g.revoked_at is null and g.valid_from <= now() and (g.valid_until is null or g.valid_until > now())) mine
+  join app.episodes e on e.drama_id = d.id
+  where d.id = p_drama and d.state = 'published' and not d.held and e.state = 'published' and not e.held and (p_episode is null or e.id = p_episode)
+$$;
+create or replace function app.episode_access(p_episode uuid) returns text language sql stable set search_path = '' as $$
+  select a.access from app.drama_access((select e.drama_id from app.episodes e where e.id = p_episode), p_episode) a
+$$;
+revoke all on function app.drama_access(uuid, uuid) from public;
+grant execute on function app.drama_access(uuid, uuid) to app_user;
 
 -- What happened to each grant, by whom and why. Written by the trigger alone, never changed, so a sum over it always adds up.
 create table app.grant_events (
@@ -57,7 +88,7 @@ select app.make_append_only('app.grant_events');
 
 -- Every change of what the public sees writes one event for its drama or channel in the same transaction, however many rows
 -- moved. The API drops its copies when it hears one; the worker empties the edge. Triggers write them, so no path forgets.
--- They run as the migrator, which row security also binds: the policies below open only inside a trigger.
+-- They run as the migrator, as those of 0020 do.
 create function app.page_changed(p_subject uuid, p_kind text, p_channel uuid) returns void language sql set search_path = '' as $$
   insert into app.outbox_events (topic, op_key, subject_id, payload)
     values ('page.changed', 'page.changed:' || p_subject || ':' || pg_current_xact_id(), p_subject, jsonb_build_object('kind', p_kind, 'channel', p_channel))
@@ -67,8 +98,6 @@ create policy outbox_pages_once  on app.outbox_events for select to owner_migrat
 create policy outbox_pages_heard on app.outbox_events for select to app_user using (topic = 'page.changed' and created_at > now() - interval '2 minutes');
 grant select (topic, subject_id, created_at) on app.outbox_events to app_user;
 create index outbox_events_pages_idx on app.outbox_events (created_at) where topic = 'page.changed';
-create policy dramas_pages   on app.dramas   for select to owner_migrator using (pg_trigger_depth() > 0);
-create policy episodes_pages on app.episodes for select to owner_migrator using (pg_trigger_depth() > 0);
 
 create function app.page_drama() returns trigger language plpgsql security definer set search_path = '' as $$
 begin perform app.page_changed(new.id, 'drama', new.channel_id); return null; end $$;
@@ -115,46 +144,43 @@ create trigger page_channel after update on app.channels for each row
   execute function app.page_channel();
 create trigger page_channel after insert or update of current on app.handles for each row execute function app.page_channel();
 
--- Rulings 20 and 43: a drama or an episode that was public and is not any more says why in one plain word, and nothing else.
--- Hidden or held is "unavailable": nobody is told that something is being checked. by_law is written by the platform with a
--- removal. "creator" is for what its creator took back for good; no state means that yet. A row stands while it is away.
-alter table app.dramas   add column by_law boolean not null default false;
-alter table app.episodes add column by_law boolean not null default false;
-create table app.departures (
-  id       uuid primary key,                                                 -- the drama or the episode
-  drama_id uuid not null references app.dramas (id) on delete cascade,
-  reason   text not null check (reason in ('creator', 'rules', 'legal', 'unavailable')),
-  left_at  timestamptz not null default now()
+-- VD-120: one short code for each drama and episode, made at its first release and kept for good. 50 random bits, in
+-- letters nobody misreads (no i, l, o, u).
+create function app.share_code() returns text language sql volatile set search_path = '' as $$
+  select string_agg(substr('0123456789abcdefghjkmnpqrstvwxyz', (get_byte(r.bytes, i) & 31) + 1, 1), '')
+  from (select uuid_send(gen_random_uuid()) as bytes) r, unnest(array[0, 1, 2, 3, 4, 5, 9, 10, 11, 12]) i -- 6 and 8 hold fixed bits
+$$;
+create table app.share_codes (
+  code       text primary key default app.share_code() check (code ~ '^[0-9a-hjkmnp-tv-z]{10}$'),
+  drama_id   uuid not null references app.dramas (id) on delete cascade,
+  episode_id uuid references app.episodes (id) on delete cascade, -- null: the drama itself
+  created_at timestamptz not null default now(),
+  unique nulls not distinct (drama_id, episode_id)
 );
-create index departures_drama_idx on app.departures (drama_id);
-create function app.write_departure(p_id uuid, p_drama uuid, p_reason text) returns void language plpgsql set search_path = '' as $$
+create index share_codes_episode_idx on app.share_codes (episode_id);
+alter table app.share_codes enable row level security; alter table app.share_codes force row level security;
+-- The rows of dramas and episodes this caller may see decide which codes it may see.
+create policy share_codes_public on app.share_codes for select to app_user
+  using (exists (select from app.dramas d where d.id = drama_id) and (episode_id is null or exists (select from app.episodes e where e.id = episode_id)));
+create policy share_codes_worker on app.share_codes for select to app_worker using ((select app.worker_id()) is not null);
+-- Codes are made by the trigger alone. It runs as the migrator, which row security also binds: open only inside a trigger.
+create policy share_codes_maker on app.share_codes for all to owner_migrator using (pg_trigger_depth() > 0) with check (pg_trigger_depth() > 0);
+grant select on app.share_codes to app_user, app_worker;
+
+create function app.make_share_code() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
-  if p_reason is null then delete from app.departures where id = p_id; return; end if;
-  insert into app.departures as x (id, drama_id, reason) values (p_id, p_drama, p_reason)
-    on conflict (id) do update set reason = excluded.reason where x.reason <> excluded.reason;
-end $$;
-create function app.drama_away() returns trigger language plpgsql security definer set search_path = '' as $$
-begin
-  perform app.write_departure(new.id, new.id, case when new.state = 'published' and not new.held then null
-    when new.state = 'removed' and new.by_law then 'legal' when new.state = 'removed' or new.suspended then 'rules' else 'unavailable' end);
+  if tg_table_name = 'dramas' then
+    insert into app.share_codes (drama_id) values (new.id) on conflict (drama_id, episode_id) do nothing;
+  else
+    insert into app.share_codes (drama_id, episode_id) values (new.drama_id, new.id) on conflict (drama_id, episode_id) do nothing;
+  end if;
   return null;
 end $$;
-create trigger drama_away after update of state, held, suspended, by_law on app.dramas for each row
-  when (new.published_at is not null) execute function app.drama_away();
-create function app.episode_away() returns trigger language plpgsql security definer set search_path = '' as $$
-begin
-  perform app.write_departure(new.id, new.drama_id, case when new.state = 'published' and not new.held then null
-    when new.state = 'removed' and new.by_law then 'legal' when new.state = 'removed' then 'rules' else 'unavailable' end);
-  return null;
-end $$;
-create trigger episode_away after update of state, held, by_law on app.episodes for each row
-  when (new.published_at is not null) execute function app.episode_away();
-alter table app.departures enable row level security; alter table app.departures force row level security;
-create policy departures_public on app.departures for select to app_user
-  using (not exists (select from app.dramas d where d.id = departures.id) and not exists (select from app.episodes e where e.id = departures.id));
-create policy departures_worker on app.departures for select to app_worker using ((select app.worker_id()) is not null);
-create policy departures_writer on app.departures for all to owner_migrator using (pg_trigger_depth() > 0) with check (pg_trigger_depth() > 0);
-grant select on app.departures to app_user, app_worker;
+revoke all on function app.share_code(), app.make_share_code() from public;
+create trigger make_share_code after update of state on app.dramas for each row
+  when (new.state = 'published' and old.state <> 'published') execute function app.make_share_code();
+create trigger make_share_code after update of state on app.episodes for each row
+  when (new.state = 'published' and old.state <> 'published') execute function app.make_share_code();
 -- A code whose target is away is still known, so its link can say why.
 create policy share_codes_away on app.share_codes for select to app_user
   using (exists (select from app.departures x where x.id in (share_codes.drama_id, share_codes.episode_id)));
@@ -164,5 +190,5 @@ create function app.next_release(p_drama uuid) returns timestamptz language sql 
   select min(release_at) from app.episodes where drama_id = p_drama and state = 'scheduled' and release_at > now() - interval '10 seconds' $$;
 create policy episodes_clock on app.episodes for select to owner_migrator using (state = 'scheduled' and session_user = 'app_user');
 revoke all on function app.page_changed(uuid, text, uuid), app.page_drama(), app.page_episode(), app.page_media(), app.page_channel(),
-  app.write_departure(uuid, uuid, text), app.drama_away(), app.episode_away(), app.next_release(uuid) from public;
+  app.next_release(uuid) from public;
 grant execute on function app.next_release(uuid) to app_user;

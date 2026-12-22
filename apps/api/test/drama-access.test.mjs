@@ -115,11 +115,11 @@ test("the answer for 500 episodes, measured", async (t) => {
      select $1, owner_id, n, 'published', now() from app.dramas, generate_series(6, 500) n where id = $1`,
     [id],
   );
-  await move("episodes/hide", { from: 1 });
+  await move("episodes/hide", { from: 500 });
   const times = [];
   for (let i = 0; i < 20; i += 1) {
     const start = performance.now();
-    assert.deepEqual(await words(id, account), ["2-5 free", "6-500 locked"]);
+    assert.deepEqual(await words(id, account), ["1-5 free", "6-499 locked"]);
     times.push(performance.now() - start);
   }
   const median = times.toSorted((a, b) => a - b)[10] ?? 0;

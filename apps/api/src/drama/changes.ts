@@ -44,7 +44,9 @@ export class Changes {
       this.seen = new Set(rows.map((e) => e.op_key));
       this.heardAt = now;
     } catch (error) {
-      // The database is away, so nothing changes in it; the copies serve on until it answers again.
+      // The database is away for everyone, or for this process alone. It cannot tell which, so its copies serve on for the
+      // hour that a stopped database needs. Where only this line is cut, GET /api/health answers 503 here, and the host
+      // stops sending traffic to the process: that is what ends an old page then, not this file.
       log("changes_unheard", { error: error instanceof Error ? error.message : "error" });
     } finally {
       this.asking = false;

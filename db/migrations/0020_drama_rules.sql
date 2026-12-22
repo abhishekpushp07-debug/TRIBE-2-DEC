@@ -1,5 +1,5 @@
 -- VD-106, VD-107, VD-110 to VD-120 · What the catalogue needs beyond 0017: handles, suspension, one table of moves, ratings
--- that only rise, episodes that stay free, one access rule and share codes.
+-- that only rise, episodes that stay free, the first five, and one reason for what is gone.
 
 -- The one question behind every owner rule in these files: may this caller work on the channel? Team roles are added here.
 create function app.edits_channel(p_channel uuid) returns boolean language sql stable set search_path = '' as $$
@@ -9,15 +9,18 @@ create function app.edits_drama(p_drama uuid) returns boolean language sql stabl
 revoke all on function app.edits_channel(uuid), app.edits_drama(uuid) from public;
 grant execute on function app.edits_channel(uuid), app.edits_drama(uuid) to app_user;
 
--- Names that would pass for the platform, the state or a bank, also with digits and underscores around them. The API answers
--- "taken" and never says why. The first list is refused as any part of a handle, both lists as the whole of it.
-alter table app.handles add constraint handles_reserved check (
-  not regexp_split_to_array(handle, '[0-9_]+') && array['tribe', 'admin', 'administrator', 'official', 'support', 'moderator', 'staff',
-    'aadhaar', 'government', 'govt', 'hdfc', 'icici', 'npci', 'pmo', 'rbi', 'sbi', 'uidai', 'upi']
-  and regexp_replace(handle, '[0-9_]+', '', 'g') <> all (array['about', 'account', 'accounts', 'api', 'app', 'billing', 'channel', 'contact',
-    'copyright', 'drama', 'episode', 'explore', 'feed', 'grievance', 'help', 'home', 'legal', 'login', 'logout', 'news', 'null', 'password',
-    'payments', 'press', 'privacy', 'public', 'root', 'safety', 'search', 'security', 'settings', 'signin', 'signup', 'system', 'team',
-    'terms', 'undefined', 'www', 'certin', 'incometax', 'police']));
+-- Names that would pass for the platform, the state or a bank, also with digits and underscores around them and in another
+-- spelling: 0 for o, 1 for i or l, rn for m, letters said twice. i and l stay two letters, so rbl and upl are free. The API
+-- answers "taken" and never says why. The first list is refused as any part of a handle, both lists as the whole of it.
+create function app.handle_shape(p_words text) returns text language sql immutable strict parallel safe set search_path = '' as $$
+  select replace(replace(replace(replace(regexp_replace(replace(p_words, 'rn', 'm'), '([a-z])', '\1+', 'g'), 'm+', '(m|rn)+'), 'i+', '[i1]+'), 'l+', '[l1]+'), 'o+', '[o0]+') $$;
+create function app.handle_reserved(p_handle text) returns boolean language sql immutable strict parallel safe set search_path = '' as $$
+  select p_handle ~ ('(^|[0-9_])(' || part || ')([0-9_]|$)') or p_handle ~ ('^(' || whole || ')[0-9_]*$')
+    or regexp_replace(p_handle, '[0-9_]+', '', 'g') ~ ('^(' || whole || ')$')
+  from (select app.handle_shape('tribe|admin|administrator|official|support|moderator|staff|aadhaar|government|govt|hdfc|icici|npci|pmo|rbi|sbi|uidai|upi') as part,
+    app.handle_shape('about|account|accounts|api|app|billing|channel|contact|copyright|drama|episode|explore|feed|grievance|help|home|legal|login|logout|news|'
+      'null|password|payments|press|privacy|public|root|safety|search|security|settings|signin|signup|system|team|terms|undefined|www|certin|incometax|police') as whole) words $$;
+alter table app.handles add constraint handles_reserved check (not app.handle_reserved(handle));
 -- Two channels never hold handles that look the same: o and 0, l and 1, m and rn, doubled letters, underscores.
 create extension btree_gist;
 create function app.handle_look(p_handle text) returns text language sql immutable strict parallel safe set search_path = '' as $$
@@ -56,7 +59,13 @@ alter table app.dramas force row level security, add constraint dramas_descripto
 alter table app.dramas
   add column restricted boolean not null default false,
   add column suspended  boolean not null default false,
-  add column release_at timestamptz;
+  add column release_at timestamptz,
+  no force row level security;
+-- What is held already, and what lies in a channel that is not active, keeps its cause.
+alter table app.channels no force row level security;
+update app.dramas d set restricted = d.held, suspended = c.state <> 'active', held = d.held or c.state <> 'active'
+  from app.channels c where c.id = d.channel_id and (d.held or c.state <> 'active');
+alter table app.channels force row level security; alter table app.dramas force row level security;
 create function app.hold_drama() returns trigger language plpgsql set search_path = '' as $$
 begin
   if new.suspended = old.suspended then new.restricted := new.held; end if;
@@ -79,7 +88,8 @@ create policy episodes_active_add  on app.episodes as restrictive for insert to 
 create policy episodes_active_edit on app.episodes as restrictive for update to app_user using (app.edits_drama(drama_id)) with check (app.edits_drama(drama_id));
 create policy episodes_active_end  on app.episodes as restrictive for delete to app_user using (app.edits_drama(drama_id));
 
--- A drama is scheduled as an episode is, and goes out only with every detail set. A rating above U names its reason.
+-- A drama is scheduled as an episode is, and goes out only with every detail set. A rating above U names its reason. A public
+-- drama from before that names none stops this migration on purpose: only its creator can say what the reason is.
 alter table app.dramas
   drop constraint dramas_state_check,
   add constraint dramas_state_check check (state in ('draft', 'scheduled', 'published', 'hidden', 'removed')),
@@ -102,28 +112,137 @@ begin
       ('scheduled', 'published'), ('published', 'hidden'), ('hidden', 'published')) and not (v_platform and 'removed' in (old.state, new.state)) then
     raise exception 'this move is not allowed' using errcode = 'TR005';
   end if;
-  -- The first release, set once and never cleared.
-  new.published_at := coalesce(old.published_at, new.published_at, case when new.state = 'published' then now() end);
+  -- The first release, set once and never cleared. Only the platform may name another moment, or write the revision.
+  new.published_at := coalesce(old.published_at, case when v_platform then new.published_at end, case when new.state = 'published' then now() end);
+  if not v_platform then new.revision := old.revision; end if;
   return new;
 end $$;
 create trigger guard_move before update on app.dramas   for each row execute function app.guard_move();
 create trigger guard_move before update on app.episodes for each row execute function app.guard_move();
 
--- 0017 let every free episode out at once; the first five come first whatever the free number is.
+-- What the platform removed is not its creator's to erase, nor the draft around it: the record and its verdicts stay.
+create function app.keep_removed() returns trigger language plpgsql set search_path = '' as $$
+begin
+  if session_user = 'app_user' and (old.state = 'removed'
+      or tg_table_name = 'dramas' and exists (select from app.episodes where drama_id = old.id and state = 'removed')) then
+    raise exception 'removed by the platform' using errcode = 'TR002';
+  end if;
+  return old;
+end $$;
+create trigger keep_removed before delete on app.dramas   for each row execute function app.keep_removed();
+create trigger keep_removed before delete on app.episodes for each row execute function app.keep_removed();
+
+-- Rulings 20, 43 and 54: a channel, a drama or an episode that a guest could see and cannot any more says why in one plain
+-- word, and nothing else; what nobody ever saw leaves no row. Hidden or held is "unavailable": nobody is told that something is
+-- being checked. by_law is written by the platform with a removal. A row stands exactly as long as its thing is away.
+alter table app.dramas add column by_law boolean not null default false; alter table app.episodes add column by_law boolean not null default false;
+create table app.departures (
+  id         uuid primary key,                                               -- the channel, the drama or the episode
+  channel_id uuid references app.channels (id) on delete cascade,
+  drama_id   uuid references app.dramas (id) on delete cascade,              -- of a drama and of its episodes
+  reason     text not null check (reason in ('creator', 'rules', 'legal', 'unavailable')),
+  left_at    timestamptz not null default now(),
+  check (num_nonnulls(channel_id, drama_id) = 1)
+);
+create index departures_channel_idx on app.departures (channel_id); create index departures_drama_idx on app.departures (drama_id);
+-- The triggers here and in 0021 run as the migrator, which row security also binds: these policies open only inside a trigger.
+create policy channels_pages on app.channels for select to owner_migrator using (pg_trigger_depth() > 0);
+create policy dramas_pages   on app.dramas   for select to owner_migrator using (pg_trigger_depth() > 0);
+create policy episodes_pages on app.episodes for select to owner_migrator using (pg_trigger_depth() > 0);
+create function app.write_departure(p_row app.departures) returns void language plpgsql set search_path = '' as $$
+begin
+  if p_row.reason is null then delete from app.departures where id = p_row.id; return; end if;
+  insert into app.departures as x (id, channel_id, drama_id, reason) values (p_row.id, p_row.channel_id, p_row.drama_id, p_row.reason)
+    on conflict (id) do update set reason = excluded.reason where x.reason <> excluded.reason;
+end $$;
+create function app.channel_away() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  perform app.write_departure((new.id, new.id, null, case new.state when 'active' then null when 'closed' then 'creator' else 'rules' end, null)::app.departures);
+  return null;
+end $$;
+create trigger channel_away after update of state on app.channels for each row
+  when ((old.state = 'active') <> (new.state = 'active')) execute function app.channel_away();
+create function app.drama_away() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if (old.state = 'published' and not old.held) or exists (select from app.departures where id = new.id) then
+    perform app.write_departure((new.id, null, new.id, case when new.state = 'published' and not new.held then null
+      when new.state = 'removed' and new.by_law then 'legal' when new.state = 'removed' then 'rules'
+      when new.suspended then (select case c.state when 'closed' then 'creator' else 'rules' end from app.channels c where c.id = new.channel_id)
+      else 'unavailable' end, null)::app.departures);
+  end if;
+  return null;
+end $$;
+create trigger drama_away after update of state, held, suspended, by_law on app.dramas for each row execute function app.drama_away();
+create function app.episode_away() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  -- Seen: out while its drama was public, or already out when its drama left.
+  if exists (select from app.departures where id = new.id) or (old.state = 'published' and not old.held
+      and (exists (select from app.dramas d where d.id = new.drama_id and d.state = 'published' and not d.held)
+        or exists (select from app.departures x where x.id = new.drama_id and x.left_at > old.published_at))) then
+    perform app.write_departure((new.id, null, new.drama_id, case when new.state = 'published' and not new.held then null
+      when new.state = 'removed' and new.by_law then 'legal' when new.state = 'removed' then 'rules' else 'unavailable' end, null)::app.departures);
+  end if;
+  return null;
+end $$;
+create trigger episode_away after update of state, held, by_law on app.episodes for each row execute function app.episode_away();
+alter table app.departures enable row level security; alter table app.departures force row level security;
+create policy departures_public on app.departures for select to app_user
+  using (not exists (select from app.dramas d where d.id = departures.id) and not exists (select from app.episodes e where e.id = departures.id)
+    and not exists (select from app.channels c where c.id = departures.id));
+create policy departures_worker on app.departures for select to app_worker using ((select app.worker_id()) is not null);
+create policy departures_writer on app.departures for all to owner_migrator using (pg_trigger_depth() > 0) with check (pg_trigger_depth() > 0);
+grant select on app.departures to app_user, app_worker;
+-- A handle whose channel is away is still known, so its page can say why.
+create policy handles_away on app.handles for select to app_user using (exists (select from app.departures x where x.id = handles.channel_id));
+
+-- The owner's rule of the first five, whatever the free number is: which of episodes 1 to 5 keep the later ones in. One counts
+-- while it is out, and when the platform took or holds one that was public (ruling 55). One its creator hid does not count.
+-- The one answer for the triggers below, the API and the release clock. It names nothing to anyone but the owner and the worker.
+create function app.five_missing(p_drama uuid) returns integer[] language sql stable security definer set search_path = '' as $$
+  select array(select n from generate_series(1, 5) n where not exists (select from app.episodes e where e.drama_id = p_drama and e.number = n
+    and (e.state = 'published' and not e.held
+      or e.state in ('published', 'removed') and exists (select from app.departures x where x.id = e.id))) order by n) $$;
+revoke all on function app.five_missing(uuid) from public;
+grant execute on function app.five_missing(uuid) to app_user, app_worker;
+-- app.me() answers the API's login only, so this policy of the migrator compares the setting behind it.
+create policy episodes_five on app.episodes for select to owner_migrator
+  using (number <= 5 and (session_user <> 'app_user' or owner_id::text = (select current_setting('try.actor_id', true))));
+create policy departures_five on app.departures for select to owner_migrator using (exists (select from app.episodes e where e.id = departures.id));
+
+revoke all on function app.write_departure(app.departures), app.channel_away(), app.drama_away(), app.episode_away() from public;
+
 create or replace function app.guard_episode() returns trigger language plpgsql set search_path = '' as $$
+declare v_drama text;
 begin
   if old.published_at is not null and (new.number, new.drama_id, new.published_at) is distinct from (old.number, old.drama_id, old.published_at) then
     raise exception 'a released episode keeps its number' using errcode = 'TR001';
   end if;
   if new.state = 'published' and old.state <> 'published' then
     perform from app.dramas where id = new.drama_id for share;               -- the free number cannot move meanwhile
-    -- An episode that once went out counts even when it is hidden later: hiding never moves the wall.
-    if new.number > 5 and 5 > (select count(*) from app.episodes where drama_id = new.drama_id and number <= 5 and published_at is not null) then
-      raise exception 'release episodes 1 to 5 first' using errcode = 'TR003';
+    -- What the platform gives back was out before.
+    if new.number > 5 and app.five_missing(new.drama_id) <> '{}'
+        and not (old.state = 'removed' and exists (select from app.departures where id = new.id)) then
+      raise exception 'episodes 1 to 5 come first' using errcode = 'TR003';
+    end if;
+  elsif new.state = 'hidden' and old.state <> 'hidden' and new.number <= 5 and session_user = 'app_user' then
+    -- The lock makes a release of a later episode come before this or after it, never at the same time.
+    select state into v_drama from app.dramas where id = new.drama_id for no key update;
+    if v_drama in ('published', 'removed') and exists (select from app.episodes where drama_id = new.drama_id and number > 5 and state = 'published') then
+      raise exception 'the later episodes go first' using errcode = 'TR003';
     end if;
   end if;
   return new;
 end $$;
+create function app.guard_release() returns trigger language plpgsql set search_path = '' as $$
+begin
+  if exists (select from app.episodes where drama_id = new.id and number > 5 and state = 'published') and app.five_missing(new.id) <> '{}'
+      and not (old.state = 'removed' and exists (select from app.departures where id = new.id)) then
+    raise exception 'episodes 1 to 5 come first' using errcode = 'TR003';
+  end if;
+  return new;
+end $$;
+create trigger guard_release before update of state on app.dramas for each row
+  when (new.state = 'published' and old.state <> 'published') execute function app.guard_release();
 
 -- What a creator said in public is final: a rating only rises, a yes to AI stays, an episode that was free stays free. The
 -- detail of each refusal is the issue the API sends.
@@ -140,6 +259,10 @@ begin
     raise exception 'the rating only rises' using errcode = 'TR006', detail = jsonb_build_object('path', 'rating', 'code', 'final');
   end if;
   if app.rating_rank(new.rating) < app.rating_rank(new.rating_floor) then new.rating := new.rating_floor; end if;
+  if new.rating is distinct from old.rating and app.rating_rank(new.rating) <
+      (select max(app.rating_rank(e.rating)) from app.episodes e where e.drama_id = new.id and e.state = 'published') then
+    raise exception 'an episode that is out is rated higher' using errcode = 'TR006', detail = jsonb_build_object('path', 'rating', 'code', 'final');
+  end if;
   if v_creator and v_released and old.ai_made and new.ai_made is distinct from true then
     raise exception 'a yes to AI stays' using errcode = 'TR006', detail = jsonb_build_object('path', 'ai_made', 'code', 'final');
   end if;
@@ -184,72 +307,3 @@ alter table app.episodes drop constraint episodes_drama_id_fkey,
   add constraint episodes_drama_id_fkey foreign key (drama_id) references app.dramas (id) on delete cascade;
 alter table app.media_assets drop constraint media_assets_drama_id_fkey,
   add constraint media_assets_drama_id_fkey foreign key (drama_id) references app.dramas (id) on delete cascade;
-
--- A grant has a first moment as well as a last, the version of the offer it was given under, and the reason of its last
--- move. The record outlives the account, without the person.
-alter table app.grants
-  add column valid_from   timestamptz not null default now(),
-  add column plan_version text check (char_length(plan_version) between 1 and 64),
-  add column why          text check (char_length(why) between 1 and 200),
-  alter column account_id drop not null,
-  drop constraint grants_account_id_fkey,
-  add constraint grants_account_id_fkey foreign key (account_id) references app.accounts (id) on delete set null;
-
--- The access rule of 0017, asked once for a whole drama: 500 episodes cost one look at the grants, not 500. One rule, two
--- forms: episode_access is the same answer for one episode. No row: the caller may not know the episode exists.
-create function app.drama_access(p_drama uuid, p_episode uuid default null) returns table (episode_id uuid, number integer, access text)
-language sql stable set search_path = '' as $$
-  select e.id, e.number, case
-    when e.number <= d.free_episodes then 'free'
-    when d.owner_id = (select app.me()) or mine.whole or e.id = any (mine.episodes) then 'granted'
-    else 'locked' end
-  from app.dramas d
-  cross join lateral (select coalesce(bool_or(g.episode_id is null), false) as whole, coalesce(array_agg(g.episode_id), '{}') as episodes
-    from app.grants g where g.account_id = (select app.me()) and g.drama_id = d.id
-      and g.revoked_at is null and g.valid_from <= now() and (g.valid_until is null or g.valid_until > now())) mine
-  join app.episodes e on e.drama_id = d.id
-  where d.id = p_drama and d.state = 'published' and not d.held and e.state = 'published' and not e.held and (p_episode is null or e.id = p_episode)
-$$;
-create or replace function app.episode_access(p_episode uuid) returns text language sql stable set search_path = '' as $$
-  select a.access from app.drama_access((select e.drama_id from app.episodes e where e.id = p_episode), p_episode) a
-$$;
-revoke all on function app.drama_access(uuid, uuid) from public;
-grant execute on function app.drama_access(uuid, uuid) to app_user;
-
--- VD-120: one short code for each drama and episode, made at its first release and kept for good. 50 random bits, in
--- letters nobody misreads (no i, l, o, u).
-create function app.share_code() returns text language sql volatile set search_path = '' as $$
-  select string_agg(substr('0123456789abcdefghjkmnpqrstvwxyz', (get_byte(r.bytes, i) & 31) + 1, 1), '')
-  from (select uuid_send(gen_random_uuid()) as bytes) r, unnest(array[0, 1, 2, 3, 4, 5, 9, 10, 11, 12]) i -- 6 and 8 hold fixed bits
-$$;
-create table app.share_codes (
-  code       text primary key default app.share_code() check (code ~ '^[0-9a-hjkmnp-tv-z]{10}$'),
-  drama_id   uuid not null references app.dramas (id) on delete cascade,
-  episode_id uuid references app.episodes (id) on delete cascade, -- null: the drama itself
-  created_at timestamptz not null default now(),
-  unique nulls not distinct (drama_id, episode_id)
-);
-create index share_codes_episode_idx on app.share_codes (episode_id);
-alter table app.share_codes enable row level security; alter table app.share_codes force row level security;
--- The rows of dramas and episodes this caller may see decide which codes it may see.
-create policy share_codes_public on app.share_codes for select to app_user
-  using (exists (select from app.dramas d where d.id = drama_id) and (episode_id is null or exists (select from app.episodes e where e.id = episode_id)));
-create policy share_codes_worker on app.share_codes for select to app_worker using ((select app.worker_id()) is not null);
--- Codes are made by the trigger alone. It runs as the migrator, which row security also binds: open only inside a trigger.
-create policy share_codes_maker on app.share_codes for all to owner_migrator using (pg_trigger_depth() > 0) with check (pg_trigger_depth() > 0);
-grant select on app.share_codes to app_user, app_worker;
-
-create function app.make_share_code() returns trigger language plpgsql security definer set search_path = '' as $$
-begin
-  if tg_table_name = 'dramas' then
-    insert into app.share_codes (drama_id) values (new.id) on conflict (drama_id, episode_id) do nothing;
-  else
-    insert into app.share_codes (drama_id, episode_id) values (new.drama_id, new.id) on conflict (drama_id, episode_id) do nothing;
-  end if;
-  return null;
-end $$;
-revoke all on function app.share_code(), app.make_share_code() from public;
-create trigger make_share_code after update of state on app.dramas for each row
-  when (new.state = 'published' and old.state <> 'published') execute function app.make_share_code();
-create trigger make_share_code after update of state on app.episodes for each row
-  when (new.state = 'published' and old.state <> 'published') execute function app.make_share_code();
