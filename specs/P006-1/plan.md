@@ -221,3 +221,12 @@ Android. A separate in-memory empty value marks an explicit reset
 while a previous read is in flight. Use local English and Hindi
 resources, existing Android libraries and the offline native host.
 No provider, account, activity or extra Android permission.
+
+## 1F · Optional language storage (L2, $9.50 cap)
+
+Separate one language read from the phone initialization effect. Share a
+serial IO dispatcher between reads and edits so a fresh activity can
+follow a queued edit. Keep only the preference handle and selected value
+in the background write. Retain AndroidX asynchronous edits, saved-state
+choice precedence and the separate credential path. Check a held read
+and Android preference XML across fresh activities in the local host.

@@ -28,7 +28,9 @@
  ],
  "apps/android/test/settings.test.mjs": [
   "P006 Settings exposes a single selected option and exits without changing Home",
+  "P006 Settings keeps ordered language edits off the UI thread",
   "P006 Settings language mode follows device changes and keeps the shortcut",
+  "P006 Settings restores once without delaying startup or retry",
   "P006 Settings uses the visible translation for the shortcut and names every choice"
  ],
  "apps/android/test/shell.test.mjs": [

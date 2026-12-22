@@ -108,6 +108,41 @@
    "find": "Modifier.selectableGroup()",
    "replace": "Modifier",
    "covers": "R41. Present options as a single group."
+  },
+  {
+   "id": "retry-language",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt",
+   "find": "LaunchedEffect(Unit)",
+   "replace": "LaunchedEffect(attempt)",
+   "covers": "R42. Local retry must not start another language read."
+  },
+  {
+   "id": "block-startup",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt",
+   "find": "withContext(languageIO)",
+   "replace": "withContext(Dispatchers.Main)",
+   "covers": "R42. Optional storage cannot hold the UI thread."
+  },
+  {
+   "id": "unordered-edits",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt",
+   "find": "Dispatchers.IO.limitedParallelism(1)",
+   "replace": "Dispatchers.IO.limitedParallelism(2)",
+   "covers": "R42. Consecutive selections must reach Android in tap order."
+  },
+  {
+   "id": "parallel-read",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt",
+   "find": "SupervisorJob() + languageIO",
+   "replace": "SupervisorJob() + Dispatchers.IO",
+   "covers": "R42. A fresh activity must read after the previous queued edit."
+  },
+  {
+   "id": "main-editor",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt",
+   "find": "languageEdits.launch {",
+   "replace": "languageEdits.launch(Dispatchers.Main) {",
+   "covers": "R42. Opening the editor must not block the picker."
   }
  ]
 }

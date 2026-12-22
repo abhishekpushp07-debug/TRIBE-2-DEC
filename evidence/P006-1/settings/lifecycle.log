@@ -1,0 +1,62 @@
+P006-A.1F · Optional language storage during startup
+Robolectric 4.18.1 · API 37 · English · 320 × 640 dp xhdpi · native graphics
+Each case launches the app activity locally and uses Compose semantics.
+All 24 src/main inputs matched the host before and after every run.
+AndroidKeyStore unavailable in host. The retry panel identifies completed local startup.
+Host launches and XML checks do not establish behavior after process death.
+
+MainActivity.kt before at 74a1237 · a51c81171469e63cd3afb45cb6a1a36809fffd8f3a4d6f3da28eaeb9d50db366
+delayedRead · java.lang.AssertionError: Blocked Home while optional language still loading
+
+MainActivity.kt after · 2224eb8ab99730315df32c0e876a52e4194b5fd038b1af26c90bd5948132aa8c
+
+delayedRead · passed
+CHECK Home retry visible while old Hindi value is held
+CHECK selected हिन्दी
+CHECK Android preferences and XML override removed
+CHECK selected Phone language
+CHECK one read, two ordered off-main edits, reset wins over late Hindi
+
+durableMode · passed
+CHECK selected Phone language
+CHECK Android preferences and XML hi
+CHECK selected हिन्दी
+CHECK Android preferences and XML override removed
+CHECK selected Phone language
+CHECK Android preferences and XML en
+CHECK selected English
+CHECK fresh activity distinguishes explicit English from English phone
+
+immediateRelaunch · passed
+CHECK Hindi visible while editor held, finishing first activity
+CHECK fresh activity reached local retry with second read still queued
+CHECK Android preferences and XML hi
+CHECK selected हिन्दी
+CHECK new activity read after the previous pending edit
+
+failedReset · passed
+CHECK selected हिन्दी
+CHECK failed reset edit, Home follows the English phone
+CHECK selected Phone language
+CHECK reset retained through Bundle and Parcel after failed edit
+CHECK selected हिन्दी
+CHECK a fresh task used the previous preference, no phantom writes
+
+$ node scripts/suite.mjs --dir .lint/settings-only --list apps/android/test/known-red.json --no-build --write-names
+✔ P006 Settings restores once without delaying startup or retry (0.367433ms)
+✔ P006 Settings keeps ordered language edits off the UI thread (0.3712ms)
+{"suite_ok":true,"tests":27,"pass":27,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}
+
+$ ./gradlew --offline --console=plain --max-workers=2 :app:assembleDebug :app:lintDebug
+> Task :app:assembleDebug
+> Task :app:lintDebug
+BUILD SUCCESSFUL in 46s
+No issues found.
+Same verified signing certificate as the previous local debug APK.
+zipalign -c -P 16 4 passed.
+package: name='dev.tribe.local' versionCode='1' versionName='0.1.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='dev.tribe.local.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+launchable-activity: name='dev.tribe.app.MainActivity'  label='' icon=''
+fd6f97185dde1ad2bcfe4be04c9479831a8197703b8fa790af2541d094736cab  apps/android/app/build/outputs/apk/debug/app-debug.apk
+9951144 bytes

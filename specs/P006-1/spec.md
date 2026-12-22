@@ -283,3 +283,15 @@ returns to Home. The controls scroll at large text sizes.
 - P006 Settings language mode follows device changes and keeps the shortcut
 - P006 Settings uses the visible translation for the shortcut and names every choice
 - P006 Settings exposes a single selected option and exits without changing Home
+
+## 1F · Optional language storage during startup
+
+R42 (R23, R27, R31, R40). A slow language read must not hold up local
+startup or retry. Read once for the activity. Reflect a tap immediately,
+including reset while an older read is pending. Queue edits off the UI
+thread in tap order. A fresh activity must see completed edits, including
+the difference between explicitly choosing English and following an
+English phone. Keep the existing private file and the single language key.
+
+- P006 Settings restores once without delaying startup or retry
+- P006 Settings keeps ordered language edits off the UI thread

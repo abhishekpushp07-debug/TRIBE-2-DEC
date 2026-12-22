@@ -57,3 +57,25 @@ test("P006 Settings exposes a single selected option and exits without changing 
   assert.ok(picker.includes("choose(tag)"));
   assert.doesNotMatch(picker, /maxLines|ellipsis|android\.net|android\.content/u);
 });
+
+test("P006 Settings restores once without delaying startup or retry", () => {
+  const read = activity.indexOf("LaunchedEffect(Unit)");
+  const start = activity.indexOf("LaunchedEffect(attempt)");
+  assert.ok(read >= 0 && start > read, "language and phone startup need separate effects");
+  const restore = activity.slice(read, start);
+  assert.ok(restore.includes("withContext(languageIO)"));
+  assert.ok(restore.includes('settings.all["language"]'));
+  assert.ok(restore.includes("if (choice == null) choice = saved"));
+  assert.ok(activity.slice(start).includes("PhoneStore.update(applicationContext)"));
+  assert.doesNotMatch(activity.slice(start), /settings\.all/u);
+});
+
+test("P006 Settings keeps ordered language edits off the UI thread", () => {
+  assert.ok(activity.includes("val languageIO = Dispatchers.IO.limitedParallelism(1)"));
+  assert.ok(activity.includes("val languageEdits = CoroutineScope(SupervisorJob() + languageIO)"));
+  assert.match(
+    activity,
+    /choice = next\.orEmpty\(\)\s*languageEdits\.launch \{\s*displayOption \{ settings\?\.edit \{/u,
+  );
+  assert.doesNotMatch(activity, /\.commit\(|runBlocking/u);
+});

@@ -27,12 +27,21 @@ import dev.tribe.app.shell.displayOption
 import dev.tribe.app.shell.offlineStatus
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private fun String?.supportedLanguage() = this?.takeIf { it == "hi" || it == "en" }
 
 class MainActivity : ComponentActivity() {
+    private companion object {
+        // Keep file access ordered across activity replacements. Edits hold no activity.
+        val languageIO = Dispatchers.IO.limitedParallelism(1)
+        val languageEdits = CoroutineScope(SupervisorJob() + languageIO)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val dark = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
@@ -49,15 +58,18 @@ class MainActivity : ComponentActivity() {
         var attempt by remember { mutableIntStateOf(0) }
         var state by remember { mutableStateOf<ScreenState<String>>(ScreenState.Loading) }
 
-        LaunchedEffect(attempt) {
-            state = ScreenState.Loading
-            val saved = withContext(Dispatchers.IO) {
+        LaunchedEffect(Unit) {
+            val saved = withContext(languageIO) {
                 displayOption {
                     val language = if (settings == null) null else settings.all["language"] as? String
                     language.supportedLanguage()
                 }
             }
             if (choice == null) choice = saved
+        }
+
+        LaunchedEffect(attempt) {
+            state = ScreenState.Loading
             state = try {
                 withContext(Dispatchers.IO) {
                     PhoneStore.update(applicationContext)
@@ -85,7 +97,9 @@ class MainActivity : ComponentActivity() {
             Home(state, offline, choice.supportedLanguage()) { next ->
                 // null clears the preference. An empty choice also wins over a late read.
                 choice = next.orEmpty()
-                displayOption { settings?.edit { putString("language", next) } }
+                languageEdits.launch {
+                    displayOption { settings?.edit { putString("language", next) } }
+                }
             }
         }
     }
