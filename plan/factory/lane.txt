@@ -3,7 +3,7 @@ export const meta = {
   description: 'The builders of one machine side by side, each with its own share of the plan; an independent reader only where people can be hurt',
   phases: [{ title: 'Build' }, { title: 'Read' }, { title: 'Mend' }],
 }
-// Kept as text: args, agent, pipeline and log exist only inside the tool that runs it. open.sh puts it at /tmp/tribe-factory/lane.js.
+// Kept as text: args, agent, pipeline and log exist only inside the tool that runs it. open.sh puts it at node_modules/.factory/lane.js.
 const A = typeof args === 'string' ? JSON.parse(args) : args
 const text = { type: 'string' }
 const BUILT = {

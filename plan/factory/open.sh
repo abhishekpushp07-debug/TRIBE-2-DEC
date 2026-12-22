@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# D-246: opens the seats of one machine: the machine itself, then for each seat a worktree, a database cluster and a
-# folder /tmp/tribe-seat-<seat> with env.sh, trailer.txt and tmp/. It may run again at any time.
-#   bash plan/factory/open.sh E1 <link of this session for the commit trailer>
+# D-246: opens the seats of one machine: the machine itself, then for each seat a worktree, a
+# database cluster and a folder /tmp/tribe-seat-<seat> with env.sh, trailer.txt and tmp/. It may run
+# again at any time.
+#   bash plan/factory/open.sh M1 <link of this session for the commit trailer>
 set -euo pipefail
 machine=${1:?machine} session=${2:?session link}
 cd "$(dirname "$0")/../.."
@@ -12,9 +13,10 @@ mapfile -t seats < <(python3 plan/factory/units.py seats "$machine")
 }
 bash scripts/new-machine.sh
 if [[ "$machine" = P* ]]; then bash scripts/new-machine.sh --android; fi
-mkdir -p /tmp/tribe-factory
-cp plan/factory/lane.txt /tmp/tribe-factory/lane.js
-python3 plan/factory/units.py args "$machine" >/tmp/tribe-factory/args.json
+run=node_modules/.factory # git ignores it, and the tool that runs lane.js wants it in the checkout
+mkdir -p "$run"
+cp plan/factory/lane.txt "$run/lane.js"
+python3 plan/factory/units.py args "$machine" >"$run/args.json"
 port=5461
 for seat in "${seats[@]}"; do
   place=/tmp/tribe-seat-$seat
@@ -28,7 +30,8 @@ for seat in "${seats[@]}"; do
     [[ ! -d "$HOME/android-sdk" ]] || echo "export ANDROID_HOME=$HOME/android-sdk"
     sed -n 's/^cd /cd /p' <<<"$out"
   } >"$place/env.sh"
-  printf 'Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: %s\n' "$session" >"$place/trailer.txt"
+  printf '%s\n' "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>" \
+    "Claude-Session: $session" >"$place/trailer.txt"
   echo "seat $seat: $(sed -n 's/^cd //p' <<<"$out"), port $port, $place"
   port=$((port + 1))
 done
