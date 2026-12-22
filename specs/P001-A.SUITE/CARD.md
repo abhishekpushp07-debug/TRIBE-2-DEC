@@ -4,9 +4,9 @@
 - `scripts/suite.mjs [--dir d] [--list f] [--no-build]` prints the spec output and one JSON line. Exit 0: clean. Exit 1: a new failure, a listed test that did not fail as expected, a skip or todo, no tests, an exit code no known failure explains, or a repeated path. Exit 2: the list or the build. It sets its exit code, so a pipe gets all its output (V1).
 - `scripts/suite-events.mjs`: the node test reporter that writes one JSON line per test or suite.
 - P003 adds six checks for local database tools and configuration in the generated manifest.
-- `scripts/test/known-red.json` (two P007-A02 items, each with its expected message) and `scripts/test/test-names.json` (written by `--write-names`; rewritten on 14 Dec with the six tests CRUCIAL added, 489 tests). P002-A.E adds five readiness cases. P002-A.S adds three offline recovery cases. The actual PostgreSQL restart runs separately. Rewritten on 22 Dec when the eleven branches were joined: 511 tests, 509 pass and the two known-red items fail as expected.
+- `scripts/test/known-red.json` (one P007-A02 item with its expected message; the second left on 22 Dec with the stand-in e-mail issuer and its test, because sign-in is by phone number and PIN) and `scripts/test/test-names.json` (written by `--write-names`; rewritten on 14 Dec with the six tests CRUCIAL added, 489 tests). P002-A.E adds five readiness cases. P002-A.S adds three offline recovery cases. The actual PostgreSQL restart runs separately. Rewritten on 22 Dec when the eleven branches were joined: 511 tests, 509 pass and the two known-red items fail as expected.
 - `scripts/mobile-lint.mjs <app>`: the session rule (R3, F4, G1, SN1 to SN5, V2 to V4); the output names the reader.
-- `legacy/tribe-21-final.json` (R4), `scripts/ui-runner.mjs` (R5), `Makefile` (R6), `scripts/test/p007-issuer.test.mjs` (R7), and `package.json` (`test:harness`, F6).
+- `legacy/tribe-21-final.json` (R4), `scripts/ui-runner.mjs` (R5), `Makefile` (R6), and `package.json` (`test:harness`, F6).
 **Tests:** `scripts/test/suite.test.mjs` and `scripts/test/mobile-lint.test.mjs`, with the R4 to R7 cases in their own files; red logs `evidence/redlogs/P001-A.SUITE.r1.json` to `evidence/redlogs/P001-A.SUITE.r28.json`.
 **Mutation evidence:**
 - `evidence/P001-A.SUITE.mut-suite/mutations.json`: 80 defects of `specs/P001-A.SUITE/defects/suite.json` on the reporter, its event reporter and `package.json`, all caught; re-run after P001-A.LINT changed `package.json` (`type: module`, and `lint` through LINT's make include, which no SUITE evidence reads): 80 of 80 caught again. The reporter and `package.json` changed on 22 Dec (VD-103), so this evidence is stale; it was not run again (D-239).
@@ -18,7 +18,7 @@
 **Rulings:** F1 to F6 (review of 10 Dec), G1 to G4 and SN1 to SN6 (fix checks), V1 to V4 (version 3), in `specs/P001-A.SUITE/spec.md`.
 **Open:**
 - The files named test-names.json are no longer read by anything here; a person decides on removing them.
-- The two known-red items belong to P007-A02. `scripts/rollback-legacy.sh` is noted for P001-A.S4.
+- The one known-red item belongs to P007-A02. R7 went with the issuer test. `scripts/rollback-legacy.sh` is noted for P001-A.S4.
 - SUITE follow-up pocket (S3's minors, review of 10 Dec): killing cases for `kind` without a type (a failing file-level `after` hook), .tsx or .jsx parsed as plain TS, and the join after `==`; the line reader's mention inside a quoted string; a thrown BigInt's message; a hook that throws a plain string (its cause read as text, fix check of 84172c5); and four plants that lived (the runner's stderr, a set call on secureCopy, a blank line inside a multi-line import, a second declarator's export).
 - Known limits: SN6, and an exit 2 after the run can still cut the printed output short through a pipe.
 **Cost:** see the cost ledger, plan/cost-ledger.csv.
