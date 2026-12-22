@@ -182,6 +182,26 @@ test("the old number gets one notice that it was changed, with no code in it", a
   assert.deepEqual(left, { payload: {} });
 });
 
+test("a notice to an account that is no longer there leaves no number; one that failed keeps it for a replay", async () => {
+  const sealed = policy.seal(PEPPER, "phone", given.to);
+  const [nobody, key] = [randomUUID(), "number.changed:" + randomUUID()];
+  const insert = `insert into app.outbox_events (topic, payload, op_key, actor_id, subject_id)
+    values ('number.changed', jsonb_build_object('sealed', $1::text), $2, $3, $3)`;
+  await outbox().tx("number.changed", (c) => c.query(insert, [sealed, key, nobody]));
+  const engine = outbox(sender, "sms-notice", { maxAttempts: 1 });
+  const [job] = await engine.claim(1, undefined, ["number.changed"]);
+  assert.ok(job);
+  assert.equal(await engine.process(job), "skipped_stale");
+  const payload = "select payload from app.outbox_events where op_key = $1";
+  assert.deepEqual(await read(payload, key), { payload: {} });
+  await outbox().tx("number.changed", (c) => c.query(insert, [sealed, key + ":2", nobody]));
+  const [next] = await engine.claim(1, undefined, ["number.changed"]);
+  assert.ok(next);
+  assert.equal(await engine.fail(next, "SMS_FAILED"), "dead");
+  assert.deepEqual(await read(payload, key + ":2"), { payload: { sealed } });
+  assert.equal(sent.length, 0);
+});
+
 test("six thousand new PINs, two workers, one of them killed: one code and one message each", async () => {
   const EACH = 6000;
   const other = { ...given, to: "+919000000003" };

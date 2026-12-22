@@ -36,6 +36,7 @@ export function a02Handlers(sender: Sender, pepper: string): Record<string, Hand
       reread: exists(ACTIVE, (j) => j.subject_id),
       remote: (j) => send({ id: j.op_key, kind: "number_changed", to: unsealAny(pepper, "phone", String(j.payload.sealed)) }),
       apply: async (c, j) => { await audit("number.changed", (x) => x.subject_id, "NUMBER_CHANGED")(c, j); await wipe(c, j); },
+      dropped: async (c, j, why) => { if (why !== "dead") await wipe(c, j); },  // a dead one keeps the number: a replay still sends it
     },
     "pin.changed": { reread: exists(ACTIVE, (j) => j.subject_id), apply: audit("pin.changed", (j) => j.subject_id, "PIN_CHANGED") },
     "account.created": { reread: exists(ACTIVE, (j) => j.subject_id), apply: audit("account.created", (j) => j.subject_id, "SIGN_UP") },
