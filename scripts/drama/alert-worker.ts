@@ -26,3 +26,4 @@ async function end(): Promise<void> {
   process.disconnect();
 }
 process.once("SIGTERM", () => void end());
+process.once("disconnect", () => process.exit()); // also when the run was killed
