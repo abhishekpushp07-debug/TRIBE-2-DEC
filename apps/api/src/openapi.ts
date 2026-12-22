@@ -2,7 +2,11 @@
 // this document, and `contract check` compares the two.
 import { AuthCallbackInput, AuthStartInput, RecoveryInput } from "@tribe/validators";
 import * as catalogue from "./drama/catalogue";
+import * as feed from "./drama/feed";
 import * as playback from "./drama/playback";
+import * as safety from "./drama/safety";
+import * as social from "./drama/social";
+import * as studio from "./drama/studio";
 import * as uploads from "./drama/uploads";
 import * as watch from "./drama/watch";
 import { idempotencyHeader as idem } from "./inputs/api";
@@ -17,6 +21,7 @@ export const OPERATIONS = [
       "429": problemResponse("RATE_LIMITED") } },
   ...authOperations(),
   ...catalogue.OPERATIONS, ...uploads.OPERATIONS, ...playback.OPERATIONS, ...watch.OPERATIONS,
+  ...feed.OPERATIONS, ...social.OPERATIONS, ...safety.OPERATIONS, ...studio.OPERATIONS,
 ] as const;
 function authOperations() {
   const json = (schema: Record<string, unknown>) => ({ content: { "application/json": { schema } } });
