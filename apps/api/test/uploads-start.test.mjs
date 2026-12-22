@@ -46,6 +46,12 @@ test("VD-202 the owner starts an upload and learns how to cut the file", async (
   assert.equal((await world.row(id)).object_key, `m/${drama}/${id}`);
 });
 
+test("VD-122.05 an upload also starts in the 24 hours after a forgotten PIN", async () => {
+  const { who, start } = await creator();
+  await world.admin.query("update app.accounts set pin_reset_at = now() where id = $1", [who.id]);
+  assert.equal((await start([trailer])).status, 201);
+});
+
 test("VD-202 twenty starts at once with one key make one upload, here and at the store", async () => {
   const { who, start } = await creator();
   const key = randomUUID();
