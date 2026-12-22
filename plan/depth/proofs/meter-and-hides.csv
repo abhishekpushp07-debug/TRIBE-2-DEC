@@ -1,0 +1,10 @@
+id,file,test,open
+VD-316.04,apps/api/test/drama-call.test.mjs,VD-316.04 how long somebody waited who left before the first picture is kept with his record,
+VD-316.04,apps/worker/test/drama-doors.test.mjs,"VD-316.04 100 who left before the first picture and 100 failures: 100 and 100, each wait within 100 ms","the phone that measures the wait"
+VD-610.01,apps/worker/test/drama-doors.test.mjs,VD-610.01 the watch time of 500 plays is the sum of the seconds of picture in their records,"the phone that measures the seconds of picture, with pauses, stalls and seeks"
+VD-613.01,apps/worker/test/drama-doors.test.mjs,"VD-613.01 50,000 plays from 8 doors: every view has one door, and they add up to the views of each episode, drama and channel","the phone that says the door"
+VD-806.13,apps/api/test/drama-call.test.mjs,"VD-806.13 100 views of 90 s, half at double speed: place and watch time are 90 s for all, real time 90 s and 45 s, one view each","the phone at double speed, and a load sheet that holds 10% at 2x"
+VD-824.22,apps/api/test/drama-call.test.mjs,"VD-824.22 a crash, a hang and a kill arrive with the next records, once, and no text or person is in them","the phone that notes a crash, a hang and a kill"
+VD-824.22,apps/api/test/drama-call.test.mjs,"VD-824.22 a note with a sentence in it, of a kind or a version nobody knows is set aside and takes nothing with it",
+VD-824.22,apps/worker/test/drama-faults.test.mjs,"VD-824.22 1% of the phones of a version crash: the next look names version, kind and place; fewer, or a handful, name nothing",
+VD-909.05,apps/api/test/drama-call.test.mjs,"VD-909.05 every answer says how often to send: 30 s, and 60 s while the server asks for half as many calls","the phones that obey: 45% fewer calls within 2 min, the own place within 2 s, the second phone's within 65 s"

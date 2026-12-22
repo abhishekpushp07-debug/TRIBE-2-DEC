@@ -3,15 +3,16 @@
 import { randomBytes } from "node:crypto";
 import { Body, Controller, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import type { ErrorCode } from "@tribe/policy";
 import { isId } from "../shared";
 import { answer, Refusal } from "../watch/answer";
 import { asViewer, caller, type Caller, tickets } from "../watch/ticket";
+import { readGrants } from "./grants";
 import { FINISH, HARD, isRunning, makePasses, type Open, renewPasses, signer } from "./play";
 
 const LIFE = 75 * 60;
 const DOWNLOAD = 7 * 86_400;
 
+type ErrorCode = Refusal["code"];
 /** `closed` is the refusal when no episode is open. */
 type Row = { refusal: ErrorCode | null; closed: ErrorCode } & (
   Open | { id: null; whole: number | null }
@@ -68,10 +69,12 @@ async function read(who: Caller, { drama, number, life }: Ask): Promise<Row[]> {
   if (!isId(drama)) return [];
   const longest = Math.max(life, HARD); // how far a renewal can reach
   const values = [drama, who.grown, number, who.session?.sessionId ?? null, longest];
-  return asViewer(who, async (c) => {
-    await c.query(LOCK, [who.viewer]);
-    return (await c.query<Row>(ACCESS, values)).rows;
-  });
+  return readGrants(() =>
+    asViewer(who, async (c) => {
+      await c.query(LOCK, [who.viewer]);
+      return (await c.query<Row>(ACCESS, values)).rows;
+    }),
+  );
 }
 const startOf = (value: unknown) =>
   typeof value === "string" && /^\d{1,3}$/u.test(value) ? Number(value) : 0;

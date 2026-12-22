@@ -3,6 +3,7 @@
 import { network } from "../../http";
 import { log } from "../../log";
 import { Refusal } from "./answer";
+import { keepFaults } from "./faults";
 import { intake } from "./intake";
 import { Budget, now } from "./limit";
 import type { Call } from "./parse";
@@ -62,6 +63,7 @@ export async function store(claims: Claims, call: Call, address: string): Promis
     b.counted = claims.member || crowd.counts(address, view);
   }
   try {
+    if (call.faults.length > 0) await keepFaults(call.faults);
     await intake.add(call);
   } catch (error) {
     for (const budget of [minute, day]) budget.giveBack(claims.viewer, call.sent, at);

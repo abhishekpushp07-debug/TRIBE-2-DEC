@@ -15,6 +15,10 @@ function databaseBusy(error: unknown): boolean {
   if (!(error instanceof Error)) return false;
   return BUSY_TEXTS.has(error.message) || BUSY_CODES.has(String((error as { code?: unknown }).code));
 }
+// What is done to a creator is written into these tables in the same step (VD-706). When they take no row, the act did not happen.
+const NOTICE_TABLES = new Set(["notices", "inbox"]);
+const untold = (error: unknown): boolean =>
+  error instanceof Error && "table" in error && NOTICE_TABLES.has(String(error.table));
 // Framework payloads can contain submitted values. Only the catalogue supplies public details.
 function classify(error: unknown): ErrorCode {
   if (!(error instanceof HttpException)) return "INTERNAL";
@@ -39,7 +43,7 @@ export class ProblemFilter implements ExceptionFilter {
     if (error instanceof Refused) return sendProblem(res, error.code, error.extra);
     // One to five seconds, at random, so a crowd does not come back in the same second.
     if (databaseBusy(error)) return sendProblem(res, "DB_UNAVAILABLE", {}, { "retry-after": String(randomInt(1, 6)) });
-    const code = classify(error);
+    const code = untold(error) ? "NOTICE_UNAVAILABLE" : classify(error);
     if (code === "INTERNAL") {
       log("error", { correlationId: res.locals.correlationId, error: code });
     }

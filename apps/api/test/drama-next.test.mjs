@@ -22,8 +22,9 @@ test("the next five after episode 3 of 40: addresses on 4 and 5 only, and nothin
   assert.equal(r.status, 200);
   assert.match(String(r.headers.get("cache-control")), /^public, max-age=\d+, s-maxage=\d+/u);
   const text = await r.text();
-  const { episodes, ...drama } = JSON.parse(text);
+  const { episodes, wall, ...drama } = JSON.parse(text);
   assert.deepEqual(drama, { completed: false, age_step: false });
+  assert.equal(wall.words.en, "First 5 of 40 free, 6 to 40 locked");
   assert.deepEqual(
     episodes.map((/** @type {any} */ e) => [e.number, e.free, "play" in e]),
     [
@@ -49,7 +50,9 @@ test("the next card is right at every edge of a drama", async () => {
       drama.id,
       n,
     ]);
-  await set(5, "season = 2");
+  await admin.query("update app.episodes set season = 2 where drama_id = $1 and number >= 5", [
+    drama.id,
+  ]);
   await set(7, "held = true");
   await set(9, "state = 'removed'");
   await set(11, "state = 'hidden'");
@@ -70,11 +73,9 @@ test("the next card is right at every edge of a drama", async () => {
   await set(15, "state = 'published', published_at = now()");
   assert.deepEqual(await numbers(drama.id, 14), [15], "added while 14 was playing");
   await admin.query("update app.dramas set completed = true where id = $1", [drama.id]);
-  assert.deepEqual(await read(await next(drama.id, 15)), {
-    episodes: [],
-    completed: true,
-    age_step: false,
-  });
+  const { wall, ...end } = await read(await next(drama.id, 15));
+  assert.deepEqual(end, { episodes: [], completed: true, age_step: false });
+  assert.deepEqual([wall.free, wall.of], [5, 15]);
 });
 
 test("the same bytes for a guest, a holder and the owner, from every process, and 304 for who has them", async () => {

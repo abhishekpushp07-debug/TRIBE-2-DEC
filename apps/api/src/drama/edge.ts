@@ -3,9 +3,11 @@
 import { createHash, randomInt } from "node:crypto";
 import type { Request, Response } from "express";
 import { systemClock } from "@tribe/policy";
+import type { Store } from "@tribe/store";
 import { log } from "../log";
 import { sendProblem } from "../problem";
 import { Changes } from "./changes";
+import { listen, without } from "./stops";
 
 /** Seconds a phone and the edge keep an answer, and how long the edge may serve an old one while it asks or we fail. */
 interface Rule {
@@ -25,6 +27,7 @@ export const RULES = {
   episodes: { phone: 10, edge: 30, refill: 10, error: DAY },
   share: { phone: 10, edge: 30, refill: 10, error: DAY },
   feed: { phone: 10, edge: 30, refill: 10, error: DAY },
+  playlists: { phone: 10, edge: 30, refill: 10, error: DAY },
   // One word and its filters, for guest and member alike (VD-413.03).
   search: { phone: 10, edge: 30, refill: 10, error: DAY },
   // Rules, notice, officer and monthly reports (VD-717, VD-718, VD-724).
@@ -103,11 +106,13 @@ function stateOf(loaded: object | null): State {
   if (loaded === null) return "unknown";
   return loaded instanceof Gone ? loaded.reason : "shown";
 }
+const written = (text: string) => {
+  const bytes = Buffer.from(text);
+  return { bytes, etag: `"${createHash("sha256").update(bytes).digest("base64url")}"` };
+};
 function copyOf(loaded: object | null): Copy {
   const { body, about, until } = loaded instanceof Page ? loaded : new Page(loaded ?? {});
-  const bytes = Buffer.from(JSON.stringify(body));
-  const etag = `"${createHash("sha256").update(bytes).digest("base64url")}"`;
-  return { state: stateOf(loaded), bytes, etag, about, until };
+  return { state: stateOf(loaded), ...written(JSON.stringify(body)), about, until };
 }
 const clock = () => systemClock.now().getTime();
 
@@ -120,6 +125,7 @@ export class Snapshots {
   private readonly heard = new Map<string, number>();
   private changes = 0;
   private cleared = 0;
+  private stopped: ReadonlySet<string> = new Set();
 
   constructor(limit: number, maxBytes = 24_000_000) {
     this.limit = limit;
@@ -137,7 +143,7 @@ export class Snapshots {
     const copy = now >= entry.madeAt ? entry.copy : undefined;
     if (copy && now < entry.freshUntil) return copy;
     const old = now < entry.oldUntil ? copy : undefined;
-    entry.refill ??= this.fill(entry, load);
+    entry.refill ??= this.fill(key, entry, load);
     return old ?? entry.refill;
   }
 
@@ -157,6 +163,20 @@ export class Snapshots {
     this.changes += 1;
     this.cleared = this.changes;
     this.forget(() => true);
+  }
+
+  /** From now on no copy shows one of these dramas, the old ones too: they are changed without the database (VD-424.05). */
+  stop(dramas: ReadonlySet<string>): void {
+    this.stopped = dramas;
+    for (const [key, entry] of this.entries) entry.copy &&= this.kept(key, entry.copy);
+  }
+  private kept(key: string, copy: Copy): Copy {
+    const named = [...this.stopped].filter((id) => key.includes(id) || copy.bytes.includes(id));
+    if (named.length === 0 || copy.state !== "shown") return copy;
+    const own = named.some((id) => key.includes(id));
+    const left = own ? "null" : without(copy.bytes.toString(), this.stopped);
+    if (left === "null") return copyOf(new Gone("unavailable", copy.about));
+    return { ...copy, ...written(left) };
   }
 
   /** The copy goes out of its place as well: readers who wait for a refill of it get a 503 when that fails, not this copy. */
@@ -202,9 +222,10 @@ export class Snapshots {
   }
 
   /** Rejects only when there is no copy young enough to serve instead. */
-  private async fill(entry: Entry, load: Load): Promise<Copy> {
+  private async fill(key: string, entry: Entry, load: Load): Promise<Copy> {
     try {
-      const { copy, start } = await this.read(load);
+      const { copy: made, start } = await this.read(load);
+      const copy = this.kept(key, made);
       // Past its moment the change is due: ask again soon.
       const end = copy.until > start ? copy.until : start + RETRY_MS;
       entry.copy = copy;
@@ -233,6 +254,12 @@ function trim(map: Map<string, unknown>, limit: number): void {
 
 const snapshots = new Snapshots(2_000);
 const changes = new Changes(snapshots);
+/** From the start of the process on. */
+export function hearStops(store: Store): void {
+  listen(store, (dramas) => {
+    snapshots.stop(dramas);
+  });
+}
 
 /** Whether the caller already has these bytes. An edge may have weakened the tag on its way. */
 const holds = (header = "", etag: string): boolean =>

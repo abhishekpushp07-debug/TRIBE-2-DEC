@@ -9,10 +9,10 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.core.content.edit
+import dev.tribe.app.OffMain
 import dev.tribe.app.displayOption
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,7 +24,7 @@ internal val LANGUAGES = listOf("hi", "en")
 /** The language chosen inside the app; null follows the phone. Kept on the phone, read and written off the main thread. */
 internal class Language(context: Context, private val scope: CoroutineScope) {
     private val app = context.applicationContext
-    private val disk = Dispatchers.IO.limitedParallelism(1)
+    private val disk = OffMain.lanes(1)
     private val chosen = MutableStateFlow<String?>(null)
     private var touched = false
     val choice: StateFlow<String?> = chosen.asStateFlow()

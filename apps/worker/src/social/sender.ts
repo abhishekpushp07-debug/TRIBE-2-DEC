@@ -8,15 +8,21 @@ export interface PushMessage {
   /** One tag per release or notice: a phone that gets the message twice shows it once. */
   tag: string;
   /** Ids and names of public things, or of the creator's own; the phone words the alert in its own language. */
-  data: {
-    kind: "episode" | "held" | "failed";
-    drama_id: string;
-    episode_id: string;
-    title: string;
-    number: number;
-    /** Why a creator's release is held or failed: a rule's name, not a sentence. */
-    note?: string;
-  };
+  data: EpisodeAlert | DecisionAlert;
+}
+interface EpisodeAlert {
+  kind: "episode" | "held" | "failed";
+  drama_id: string;
+  episode_id: string;
+  title: string;
+  number: number;
+  /** Why a creator's release is held or failed: a rule's name, not a sentence. */
+  note?: string;
+}
+/** Something was decided about the creator's work. What and why is read in the app: the supplier learns neither. */
+interface DecisionAlert {
+  kind: "decision" | "strike";
+  notice_id: string;
 }
 /** A message whose address is still sealed. */
 export interface Phone extends Pick<PushMessage, "tag" | "data"> {

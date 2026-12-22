@@ -11,16 +11,17 @@ import { cloneDb, ensureTemplate, urls } from "./testdb.mjs";
 const NOT_PROTECTED = new Set(["platform.jobs", "platform.worker_heartbeats", "public.schema_migrations"]);
 // Keep this list in step with protected-table migrations. pg_class alone cannot show a missing table.
 const REQUIRED = Object.freeze([
-  "app.accounts", "app.appeals", "app.audit_log", "app.blocks", "app.bound_phones", "app.broadcasts", "app.case_alerts",
+  "app.accounts", "app.app_faults", "app.appeals", "app.audit_log", "app.blocks", "app.bound_phones", "app.broadcasts", "app.case_alerts",
   "app.cases", "app.channels", "app.choices", "app.claim_targets", "app.claims", "app.clocks", "app.comment_rules",
   "app.comments", "app.consents", "app.continue_removed", "app.count_deltas", "app.count_passes", "app.data_map",
   "app.day_counts", "app.deletions", "app.departures", "app.devices", "app.draft_probes", "app.drama_rights", "app.dramas",
   "app.edge_blocks", "app.episode_days", "app.episodes", "app.episodes_gone", "app.erase_tasks", "app.exports",
   "app.feed_lists", "app.fingerprints", "app.grant_events", "app.grants", "app.handles", "app.hides",
   "app.idempotency_keys", "app.inbox", "app.inbox_seen", "app.kept_comments", "app.key_steps", "app.key_words",
+  "app.list_days",
   "app.known_files", "app.legal_holds", "app.legal_orders", "app.log_links", "app.marks", "app.media_assets",
   "app.media_jobs", "app.notices", "app.otp_challenges", "app.outbox_events", "app.outside_lines", "app.paces",
-  "app.pass_blocks", "app.passes", "app.pick_shelves", "app.picks", "app.pin_tries", "app.playlist_items", "app.playlists",
+  "app.pass_blocks", "app.passes", "app.pick_shelves", "app.picks", "app.pin_tries", "app.player_choices", "app.playlist_items", "app.playlists",
   "app.posts", "app.premieres", "app.print_bands", "app.print_matches", "app.provider_inbox", "app.push_control",
   "app.rank_days", "app.rank_inputs", "app.recovery_request_history", "app.recovery_requests", "app.related",
   "app.releases", "app.reports", "app.restriction_lifts", "app.restrictions", "app.rule_acceptances", "app.rule_editions",
@@ -28,6 +29,7 @@ const REQUIRED = Object.freeze([
   "app.search_names", "app.search_secret", "app.search_settings", "app.search_words", "app.searches",
   "app.season_trailers", "app.session_epochs", "app.sessions", "app.share_codes", "app.share_sources", "app.shares",
   "app.sms_days", "app.staff_log", "app.staff_members", "app.staff_roles", "app.staff_sessions", "app.strike_cases",
+  "app.strikes", "app.target_counts", "app.velocity_counts", "app.velocity_rules", "app.votes", "app.watch_aside", "app.watch_cards",
   "app.strikes", "app.target_counts", "app.velocity_counts", "app.velocity_rules", "app.votes", "app.watch_cards",
   "app.text_signatures",
   "app.watch_events", "app.watch_joins", "app.watch_rolls", "app.watch_salts", "app.watch_signals", "app.watch_spans",

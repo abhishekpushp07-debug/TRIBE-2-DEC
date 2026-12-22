@@ -19,11 +19,11 @@ const rawBytes = async (admin: pg.Client): Promise<number> => {
 };
 
 const TYPES =
-  "uuid,uuid,uuid,bigint,bigint,integer,integer,integer,integer,integer,integer,smallint,smallint,text,text,text,text,text,text,text,text,text,boolean";
+  "uuid,uuid,uuid,bigint,bigint,integer,integer,integer,integer,integer,integer,smallint,smallint,text,text,text,text,text,text,text,text,text,boolean,integer";
 const SEND = `select app.beacons(${TYPES.split(",")
   .map((type, i) => `$${i + 1}::${type}[]`)
   .join(", ")})`;
-/** The 23 columns of a batch as the API writes them: every field filled, the rare ones as often as in life. */
+/** The 24 columns of a batch as the API writes them: every field filled, the rare ones as often as in life. */
 function batch(site: Site, n: number): string[] {
   const now = Date.now();
   const each = (value: () => string | number) => array(Array.from({ length: n }, value));
@@ -46,6 +46,7 @@ function batch(site: Site, n: number): string[] {
     share,
     ...call,
     each(() => "true"),
+    each(sometimes(0.02, 2300)),
   ];
 }
 

@@ -56,7 +56,8 @@ internal class PhoneHttp : Http {
             if (!waiting.isActive) return@execute
             try {
                 val connection = URI(request.address).toURL().openConnection() as HttpURLConnection
-                waiting.invokeOnCancellation { threads.execute(connection::disconnect) }
+                // Never behind the calls that hang: those may hold every one of their threads.
+                waiting.invokeOnCancellation { Dispatchers.IO.asExecutor().execute(connection::disconnect) }
                 try {
                     waiting.resume(connection.exchange(request))
                 } finally {

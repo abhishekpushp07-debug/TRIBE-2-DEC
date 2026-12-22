@@ -4,7 +4,7 @@ import type { Request, Response } from "express";
 import { answer, Refusal } from "./answer";
 import { book, store } from "./crowd";
 import { gone } from "./gone";
-import { now } from "./limit";
+import { now, pace } from "./limit";
 import { parseCall } from "./parse";
 import { lateTicket, regionOf } from "./ticket";
 
@@ -12,7 +12,8 @@ async function take(req: Request, body: unknown) {
   const claims = lateTicket(req);
   const call = parseCall(body, { claims, region: regionOf(req), now: now() });
   if (!call) throw new Refusal("VALIDATION_FAILED");
-  const accepted = call.beacons.length + call.signals.length + call.cards.length;
+  const { beacons, signals, cards, faults } = call;
+  const accepted = beacons.length + signals.length + cards.length + faults.length;
   if (accepted === 0 && claims.expires <= now() / 1000) throw new Refusal("TICKET_INVALID");
   book(claims, call);
   if (accepted > 0) await store(claims, call, req.ip ?? "");
@@ -21,7 +22,8 @@ async function take(req: Request, body: unknown) {
     late: call.late,
     dropped: call.dropped,
     reasons: Object.fromEntries(call.reasons),
-    stop: await gone.among(call.beacons.map((b) => b.said.episode)),
+    stop: await gone.among(beacons.map((b) => b.said.episode)),
+    every: pace.every,
   };
 }
 

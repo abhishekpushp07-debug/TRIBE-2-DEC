@@ -9,6 +9,7 @@ const REST = [
     (v) => `${v}::text`,
   ),
   "true",
+  "null::int",
 ]
   .flat()
   .map((v) => `array_fill(${v}, $6::int[])`)

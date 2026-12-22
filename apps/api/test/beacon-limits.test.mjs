@@ -20,8 +20,8 @@ const bad = [
   [{ start: 120_001 }, "start"],
   [{ stall: 900_001 }, "stall"],
   [{ quality: 0 }, "quality"],
-  [{ source: "x" }, "source"],
-  [{ first: "constructor" }, "first"],
+  [{ source: "x y" }, "source"],
+  [{ first: "__proto__" }, "first"],
   [{ outcome: "won" }, "outcome"],
   [{ share: "a,b" }, "share"],
   [{ share: "a".repeat(17) }, "share"],
@@ -40,6 +40,7 @@ test("impossible values are set aside by reason and never reach the database", a
     dropped: bad.length,
     reasons: want,
     stop: [],
+    every: 30,
   });
   const shapes = [null, [], 7, beacon({ at: Date.now() - 31 * DAY })];
   const answer = await read(await send(ticket(viewer), shapes));

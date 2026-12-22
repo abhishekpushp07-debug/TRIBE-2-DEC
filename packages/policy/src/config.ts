@@ -9,11 +9,12 @@ export const REGISTRY = {
   HOST: { scope: "api", default: "127.0.0.1" },
   TRUST_PROXY_HOPS: { scope: "api", default: "" },
   CORS_ALLOWLIST: { scope: "api", default: "" },
-  // Connections per API process. Every process also holds one for readiness, so (DB_POOL_MAX + 1) x processes, the
-  // worker's and the migration's must stay under the database's max_connections less its 3 reserved ones. Behind a
+  // Connections per API process. Every process also holds one for readiness, so (DB_POOL_MAX + DB_STUDIO_POOL_MAX + 1) x
+  // processes, the worker's and the migration's must stay under the database's max_connections less its 3 reserved ones. Behind a
   // transaction-mode pooler the same sum counts against the pooler's client limit instead: this API keeps no state on a
   // connection between transactions (identity is bound with set_config(..., true), no named statement, no LISTEN).
   DB_POOL_MAX: { scope: "api", default: "10" },
+  DB_STUDIO_POOL_MAX: { scope: "api", default: "4" },                   // the Studio's own, open only while creators ask
   DB_CONNECT_TIMEOUT_MS: { scope: "api", default: "1000" },
   DB_QUERY_TIMEOUT_MS: { scope: "api", default: "1000" },
   DB_IDLE_TIMEOUT_MS: { scope: "api", default: "30000" },
@@ -54,6 +55,7 @@ export const REGISTRY = {
   EDGE_KEY_ID: { scope: "api", default: "" },                           // CloudFront's public key id
   EDGE_SIGNING_KEY: { scope: "api", default: "", secret: true },       // RSA 2048 PEM, or Bunny's token key
   VIEWER_TICKET_KEYS: { scope: "api", default: "", secret: true },     // VD-311: "new" or "new,old", 32 characters or more each
+  WATCH_EVERY_S: { scope: "api", default: "30" },                       // VD-909.05: a phone sends the record of a running play so often; 60 halves the calls
   EDGE_PURGE_TARGET: { scope: "worker", default: "" },                  // CloudFront's distribution id
   EDGE_PURGE_KEY_ID: { scope: "worker", default: "" },                  // the AWS access key id
   EDGE_PURGE_SECRET: { scope: "worker", default: "", secret: true },   // its secret, or Bunny's API key

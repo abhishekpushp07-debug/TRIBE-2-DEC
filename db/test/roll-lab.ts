@@ -62,6 +62,7 @@ const PLAIN = {
   from: 0,
   to: 5000,
   start: 400,
+  waited: null,
   stall: 0,
   source: "feed",
   first: "feed",
@@ -98,10 +99,11 @@ export async function event(more: Row = {}): Promise<Row> {
     "share",
     "cover",
     "region",
+    "waited",
   ];
   await admin.query(
-    `insert into app.watch_events (day, happened, at, id, viewer_id, episode_id, play, watched_ms, played_ms, from_ms, to_ms, start_ms, stall_ms, source, first, outcome, share, cover, region)
-    values ((to_timestamp($2 / 1000.0) at time zone 'Asia/Kolkata')::date, to_timestamp($1 / 1000.0), to_timestamp($2 / 1000.0), $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)`,
+    `insert into app.watch_events (day, happened, at, id, viewer_id, episode_id, play, watched_ms, played_ms, from_ms, to_ms, start_ms, stall_ms, source, first, outcome, share, cover, region, waited_ms)
+    values ((to_timestamp($2 / 1000.0) at time zone 'Asia/Kolkata')::date, to_timestamp($1 / 1000.0), to_timestamp($2 / 1000.0), $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)`,
     [now.ms - e.watchedAgo, now.ms - e.ago, ...fields.map((field) => e[field])],
   );
   return e;

@@ -14,6 +14,7 @@ import {
 import type { Controllers, Operation } from "../shared";
 import { BeaconController } from "./beacons";
 import { HistoryController } from "./history";
+import { FAULTS, OUTCOMES, SIGNALS, SOURCES } from "./parse";
 import { ViewerController } from "./viewer";
 
 export const CONTROLLERS: Controllers = [ViewerController, BeaconController, HistoryController];
@@ -32,23 +33,8 @@ const body = (required: readonly string[], properties: Record<string, unknown>) 
 });
 const items = (required: readonly string[], properties: Record<string, unknown>) =>
   list({ type: "object", required, properties });
-const SOURCE = {
-  type: "string",
-  enum: ["feed", "search", "share", "channel", "next", "list", "alert", "other"],
-};
-const OUTCOME = { type: "string", enum: ["playing", "finished", "left", "failed"] };
-const KIND = {
-  type: "string",
-  enum: [
-    "wall_seen",
-    "wall_tapped",
-    "tell_me",
-    "card_seen",
-    "card_tapped",
-    "start_intent",
-    "comments_opened",
-  ],
-};
+const oneOf = (words: readonly string[]) => ({ type: "string", enum: words });
+const SOURCE = oneOf(SOURCES);
 const BEACON = items(
   ["id", "episode", "at", "play", "watched", "played", "from", "to", "stall", "source", "outcome"],
   {
@@ -61,19 +47,20 @@ const BEACON = items(
     from: whole,
     to: whole,
     start: whole,
+    waited: { ...whole, description: "from the tap to the end of a play without a picture, in ms" },
     stall: whole,
     quality: whole,
     cover: whole,
     source: SOURCE,
     first: SOURCE,
-    outcome: OUTCOME,
+    outcome: oneOf(OUTCOMES),
     share: text,
   },
 );
 const SIGNAL = items(["id", "at", "kind", "drama"], {
   id: text,
   at: whole,
-  kind: KIND,
+  kind: oneOf(SIGNALS),
   drama: text,
   episode: text,
 });
@@ -87,6 +74,13 @@ const SHOWN = {
     shown: items(["drama", "place"], { drama: text, place: whole, cover: whole }),
   },
 };
+const FAULT = items(["id", "at", "app", "kind"], {
+  id: text,
+  at: whole,
+  app: { ...text, description: "the version that ran then" },
+  kind: oneOf(FAULTS),
+  place: { ...text, description: "the error and the line of our own code, never a sentence" },
+});
 const RECORDS = body(["sent"], {
   sent: { ...whole, description: "the phone's clock when it sends this call, in ms" },
   app: text,
@@ -96,6 +90,7 @@ const RECORDS = body(["sent"], {
   beacons: BEACON,
   signals: SIGNAL,
   cards: SHOWN,
+  faults: FAULT,
 });
 const STORED = object({
   accepted: whole,
@@ -103,6 +98,7 @@ const STORED = object({
   dropped: whole,
   reasons: { type: "object", additionalProperties: whole },
   stop: list(text),
+  every: { ...whole, description: "seconds of play until the next record of it is wanted" },
 });
 const CARD = object({
   id: text,
@@ -174,7 +170,7 @@ export const OPERATIONS: readonly Operation[] = [
     path: "/api/v1/viewer/beacons",
     operationId: "sendWatchRecords",
     summary:
-      "Up to 20 watch records, signals and the cards shown; 200 means stored. stop names episodes that were taken down",
+      "Up to 20 watch records, signals, faults of the app and the cards shown; 200 means stored. stop names episodes that were taken down",
     security: [],
     parameters: [{ ...ticketHeader, required: true }],
     requestBody: RECORDS,

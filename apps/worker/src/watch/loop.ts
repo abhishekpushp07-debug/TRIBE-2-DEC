@@ -4,6 +4,7 @@ import type { Pool } from "pg";
 import type { Clock } from "@tribe/policy";
 import { type Keeper, keepDays } from "./days";
 import { type Edge, writeBlocks } from "./edge-purge";
+import { tellFaults } from "./faults";
 import { roll, rollLess } from "./rollup";
 import { asWorker } from "./tx";
 
@@ -62,6 +63,10 @@ export function watchLoops(every: Every, { clock, edge, ...keeper }: Watch): voi
   });
   every("watch_late", MINUTE, async () => {
     await tellLate(edge.pool, keeper);
+    return false;
+  });
+  every("watch_faults", MINUTE, async () => {
+    await tellFaults(keeper);
     return false;
   });
   const { purge, store, pool } = edge;

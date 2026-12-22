@@ -9,8 +9,9 @@ import {
 } from "@tribe/validators";
 import type { Operation } from "../shared";
 import { unseal } from "./contact";
+import { FilingsController, filingOperations } from "./filings";
 import { bodyOf, idAndBody, idParam, listOf, obj, operation, text, whole, yes } from "./kit";
-import { allRows, asStaff, oneRow } from "./staff";
+import { allRows, asStaff, oneRow, seenAt } from "./staff";
 
 const LIST = `select c.id, c.target_kind as kind, c.target_id as "targetId", c.category, c.sealed, c.state, c.version, c.reports,
     c.owner_id is not null as owned, coalesce(c.owner_id = app.me(), false) as mine, c.due_at as "dueAt", c.acknowledge_by as "acknowledgeBy",
@@ -35,7 +36,7 @@ const readable = (file: File): File => ({
 const DECIDE = `select abs(v) as version, v < 0 as waits from app.case_decide($1, $2, $3, $4) v`;
 
 @Controller("api/v1/staff/cases")
-export class CasesController {
+class CasesController {
   @Get() async list(@Res() res: Response): Promise<void> {
     await asStaff(res, "listCases", allRows(LIST));
   }
@@ -72,7 +73,7 @@ export class CasesController {
     if (given === null) return;
     const { id, input } = given;
     const args = [id, input.version, input.decision, input.strike];
-    await asStaff(res, "decideCase", oneRow(DECIDE, args));
+    await asStaff(res, "decideCase", seenAt(input.place, oneRow(DECIDE, args)));
   }
 
   @Post(":id/outside") async outside(@Req() req: Request, @Res() res: Response): Promise<void> {
@@ -85,6 +86,8 @@ export class CasesController {
     await asStaff(res, "outsideCase", oneRow(sql, [id, version, state, ...told]));
   }
 }
+/** The cases, and the reports to the authorities that they owe. */
+export const CASES = [CasesController, FilingsController];
 
 const words = { type: "array", items: text };
 const CARD = obj({
@@ -145,4 +148,5 @@ export const caseOperations: readonly Operation[] = [
   step("claim", "Staff: take the case; the version stops a second reviewer", CaseClaimInput),
   step("decide", "Staff: the one decision, by the owner of the case", CaseDecideInput),
   step("outside", "Child safety: the report to the authorities", CaseOutsideInput),
+  ...filingOperations,
 ];

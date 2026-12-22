@@ -13,7 +13,7 @@ internal fun Answer.Problem.fault(): Fault = when {
     status == 429 || status == 503 -> Fault.Busy(retryAfterSeconds)
     status in 200..299 -> Fault.Unreadable
     // Something in front of our server said it.
-    code == ProblemCode.UNKNOWN -> Fault.Busy(retryAfterSeconds)
+    status >= 500 && code == ProblemCode.UNKNOWN -> Fault.Busy(retryAfterSeconds)
     else -> Fault.Refused(code, issues.firstOrNull()?.path)
 }
 

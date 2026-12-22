@@ -1,0 +1,287 @@
+{
+ "pocket": "meter-and-hides-1",
+ "recorded_at": "2026-12-22T17:58:09.634Z",
+ "head": "a8d2508ebc003c6703a002e7317a69804dec0669",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/roll-lab.ts",
+  "?? apps/api/test/drama-call.test.mjs",
+  "?? apps/worker/test/drama-doors.test.mjs",
+  "?? apps/worker/test/drama-faults.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/drama-call.test.mjs apps/worker/test/drama-doors.test.mjs apps/worker/test/drama-faults.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/watch/index.ts",
+   "at_base": null,
+   "at_record": "1d74b7558e47c51f9fd62e76c3a3fc3080596ac4"
+  },
+  {
+   "path": "apps/api/src/drama/watch/parse.ts",
+   "at_base": null,
+   "at_record": "5dcee54583e224f891576027c13ad5de37440727"
+  },
+  {
+   "path": "apps/api/src/drama/watch/beacons.ts",
+   "at_base": null,
+   "at_record": "45e55d035c7becd1e412e3486bb4802a6235af4f"
+  },
+  {
+   "path": "apps/api/src/drama/watch/intake.ts",
+   "at_base": null,
+   "at_record": "a20146b46cec9855adb16ab55f7fad1f5e3eb3b9"
+  },
+  {
+   "path": "apps/api/src/drama/watch/pace.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/watch/faults.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/watch/crowd.ts",
+   "at_base": null,
+   "at_record": "a0540b9e7401476fe1134c89758136e74d6918c0"
+  },
+  {
+   "path": "apps/api/src/main.ts",
+   "at_base": "0b2ccde0fc23b855c3c49089c5851acac80932b4",
+   "at_record": "a3a3d6436e60e7d46e6ff8a968a99556541f0a09"
+  },
+  {
+   "path": "apps/worker/src/watch/rollup.ts",
+   "at_base": null,
+   "at_record": "64dc128ff00176af1854ac213d247e188012c3ce"
+  },
+  {
+   "path": "apps/worker/src/watch/loop.ts",
+   "at_base": null,
+   "at_record": "e2dd8816912e796f857b961ae03e1375130eb095"
+  },
+  {
+   "path": "apps/worker/src/watch/faults.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/watch/days.ts",
+   "at_base": null,
+   "at_record": "7c6f7935d31db43d8082b5b87496bbd6760fd346"
+  },
+  {
+   "path": "apps/worker/src/main.ts",
+   "at_base": "62aa7f9f9b304337fd449ce118fd97a1bd257ef8",
+   "at_record": "563feb8b6faf42ca748c421965f324587120ea1d"
+  },
+  {
+   "path": "packages/policy/src/config.ts",
+   "at_base": "0431ed6caf1747a4095914d07bf58c839c610dc9",
+   "at_record": "22aef9a8918e678d1c540594790c3feb8540abbe"
+  },
+  {
+   "path": "db/migrations/0286_early_leaves_and_faults.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0286_early_leaves_and_faults.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0287_hides.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0287_hides.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "895fa209d4b3ee81a5dfb9931b328175ecf03d63"
+  },
+  {
+   "path": "scripts/drama/watch-load.ts",
+   "at_base": null,
+   "at_record": "c771fcb27cea4e603e43ed4f8b8198fc86d1730b"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/watch/Meter.kt",
+   "at_base": null,
+   "at_record": "4f76516651c91f9a3ad8fbd88ff6bd97b295aa64"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/watch/Attempt.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/watch/WatchRow.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/watch/Records.kt",
+   "at_base": null,
+   "at_record": "643c1bbb5bd6a4adb45c42a703452c7f40915c4b"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/watch/Places.kt",
+   "at_base": null,
+   "at_record": "51128f49e0c0d74d0a2d1269c7a85708e597cb1c"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/watch/WatchTables.kt",
+   "at_base": null,
+   "at_record": "f38a82048b51515ee777de21d2be7eb1602c912a"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/watch/Viewers.kt",
+   "at_base": null,
+   "at_record": "2aa720158152d482b07a70a1893ab1a22fe5c023"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/watch/ViewerDb.kt",
+   "at_base": null,
+   "at_record": "073d2c7583cf095974f25679592d543896882bc4"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/watch/WishRows.kt",
+   "at_base": null,
+   "at_record": "a5a0c82df80230e5082ef318a3aac5358ba3d9c7"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/watch/Settings.kt",
+   "at_base": null,
+   "at_record": "37a3dd6fe34423ad185d8c9057b950f58da6487a"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/watch/Drafts.kt",
+   "at_base": null,
+   "at_record": "e4a51f6a94a737a6ee31bc1824cac9d40f5693df"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/watch/Seen.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/watch/Hides.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/watch/Join.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/watch/Notes.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/watch/Boot.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Faults.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Folders.kt",
+   "at_base": null,
+   "at_record": "33f9808cccaa769887bd9b1dc9235d3a64719eef"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Language.kt",
+   "at_base": null,
+   "at_record": "7f8c52d25e3007202e34f217a807fbd2daed2a4f"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/net/Wishes.kt",
+   "at_base": null,
+   "at_record": "099b4c32ee5c5a33f5359420639d0a80747c7883"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/net/NetTables.kt",
+   "at_base": null,
+   "at_record": "a15383112321bb53aa7059134df82d3ab751b579"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/net/PhoneSession.kt",
+   "at_base": null,
+   "at_record": "3f6a045c064a8bcbcfe7d5a2fdb19dd656e721a4"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/net/Hides.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/play/PlayerOwner.kt",
+   "at_base": null,
+   "at_record": "57be8cb3860f12a3a0d4726b1819fe2b4462901d"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/play/Door.kt",
+   "at_base": null,
+   "at_record": "df3cabb93262a9c7319b9122fdcc051aa9dfe9a9"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/play/Attempt.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/Graph.kt",
+   "at_base": null,
+   "at_record": "dc376dee1d7deb3b91c4ff017862a5d1e2549869"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/PlayEvent.kt",
+   "at_base": null,
+   "at_record": "85a0faa3019d7d3d92f6edc7f64294342aefb43a"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/PlayItem.kt",
+   "at_base": null,
+   "at_record": "b69711d981c6c25897fb97b6653d0bea76807498"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/Target.kt",
+   "at_base": null,
+   "at_record": "0490792dca2ed326e336e4d5b5068e4329ddc5ab"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/Nav.kt",
+   "at_base": null,
+   "at_record": "355d2036205406fe3b8b394aad5f92a58e592de4"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/Way.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/TribeApplication.kt",
+   "at_base": null,
+   "at_record": "2730181254eb2fb1ff88a63dc235319731c3b91d"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt",
+   "at_base": null,
+   "at_record": "ea9f2b57f887d76109c494ca2d16781dd70e8930"
+  }
+ ],
+ "log": "meter-and-hides-1.log"
+}
