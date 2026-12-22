@@ -635,6 +635,7 @@ export interface StartUploadUpload {
   type: string;
   state: string;
   reason?: string;
+  notes?: string[];
   bytes: number;
   part_bytes: number;
   parts_total: number;
