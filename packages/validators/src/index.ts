@@ -27,6 +27,8 @@ export * from "./wall";
 export * from "./feed";
 export * from "./feed-own";
 export * from "./feed-shelves";
+export * from "./player";
 export * from "./social";
 export * from "./search";
 export * from "./safety";
+export * from "./studio";

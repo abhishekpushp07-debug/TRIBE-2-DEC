@@ -225,16 +225,9 @@ test("the number of a pass, written in another way, is no way around the list", 
       query: one.query.replace(`v=${n}`, `v=${other}`),
     });
     for (const other of [n.toUpperCase(), `${n}%20`, `${n}&v=${n}`, ""])
-      assert.equal(
-        (await get(as(other), LOCKED)).status,
-        403,
-        `${String(env.EDGE_SUPPLIER)} v=${other}`,
-      );
+      assert.equal((await get(as(other), LOCKED)).status, 403, `${env.EDGE_SUPPLIER} v=${other}`);
     const first = `%${n.charCodeAt(0).toString(16)}`;
-    same.push(
-      [String(env.EDGE_SUPPLIER), one],
-      [`${String(env.EDGE_SUPPLIER)} encoded`, as(first + n.slice(1))],
-    );
+    same.push([env.EDGE_SUPPLIER, one], [`${env.EDGE_SUPPLIER} encoded`, as(first + n.slice(1))]);
   }
   const [plain] = same;
   assert.ok(plain);
