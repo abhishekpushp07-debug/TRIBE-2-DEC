@@ -4,9 +4,11 @@ import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
 import { TEST_KEY, served } from "../../../db/test/safety-api.ts";
 import { caller, shown } from "../../../db/test/safety-kit.ts";
+import { ticketDesk } from "../dist/src/drama/watch/ticket.js";
 import { startApi } from "../dist/test/harness.js";
 
-const { db, api, call, close } = await served("reports");
+const TICKETS = "synthetic-viewer-ticket-key-of-this-test"; // used nowhere else
+const { db, api, call, close } = await served("reports", { VIEWER_TICKET_KEYS: TICKETS });
 after(close);
 
 /** @param {string} id @param {object} [more] */
@@ -172,6 +174,28 @@ test("a flood from one account stops; 500 people behind one address do not", asy
   for (let i = 0; i < 10; i++) crowd.push(...(await statuses(50, () => report(about(d.id)))));
   assert.equal(crowd.filter((s) => s === 201).length, 500);
   assert.equal((await db.admin("select 1 from app.cases where target_id = $1", [d.id])).length, 1);
+});
+
+test("a flood from one guest stops too, counted by the phone's viewer ticket, and the report keeps that guest", async () => {
+  const d = await db.drama();
+  /** @param {boolean} member */
+  const phone = (member) => {
+    const viewer = randomUUID();
+    const expires = Math.floor(Date.now() / 1000) - 3600; // ran out an hour ago: a guest stays the same guest
+    const claims = { viewer, member, grown: false, beacons: 100, expires };
+    return { viewer, ticket: ticketDesk(TICKETS).make(claims) };
+  };
+  const [guest, member] = [phone(false), phone(true)];
+  const flood = await statuses(25, () => report(about(d.id), guest));
+  assert.equal(flood.filter((s) => s === 201).length, 20);
+  assert.equal(flood.filter((s) => s === 429).length, 5);
+  assert.equal((await report(about(d.id), member)).status, 201);
+  const kept = `select reporter_id as account, viewer_id as guest, count(*)::int as n from app.reports
+    where case_id in (select id from app.cases where target_id = $1) group by 1, 2 order by n desc`;
+  assert.deepEqual(await db.admin(kept, [d.id]), [
+    { account: null, guest: guest.viewer, n: 20 },
+    { account: null, guest: null, n: 1 }, // an account is only who signed in: a member's ticket alone names nobody
+  ]);
 });
 
 test("who was just refused is refused from memory, without a question to the database; nobody else is", async () => {

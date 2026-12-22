@@ -195,7 +195,7 @@ test("B installed receipts and grants survive sweep rollback and reapplication",
   const state =
     await admin.query(`select 1 from pg_class c where c.oid in ('${keys}'::regclass,'${audit}'::regclass)
     and relrowsecurity and relforcerowsecurity and not exists(select from pg_policy p where p.polrelid=c.oid
-    and 'owner_migrator'::regrole=any(p.polroles))`);
+    and 'owner_migrator'::regrole=any(p.polroles) and p.polname<>'idempotency_keys_erase')`); // that one erases who has left (0039)
   assert.equal(state.rowCount, 2);
   assert.equal((await api.query(`delete from ${keys}`)).rowCount, 0);
   await apply();

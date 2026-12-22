@@ -1,0 +1,24 @@
+{
+ "pocket": "VD-j2-3",
+ "recorded_at": "2026-12-22T16:40:20.790Z",
+ "head": "b4158a2ad1cd69d4cc91937f1eda2f61774b18ae",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/src/drama/safety/account.ts",
+  " M apps/api/test/safety-account.test.mjs",
+  " M apps/api/test/safety-reports.test.mjs",
+  " M db/test/safety-kit.ts",
+  " M packages/contracts/openapi.json",
+  "?? evidence/redlogs/VD-j2-2.json"
+ ],
+ "command": "node --test --test-reporter=spec --test-timeout=120000 --test-name-pattern=a flood from one guest apps/api/test/safety-reports.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/safety/viewer.ts",
+   "at_base": null,
+   "at_record": "803fc8b74bde8e9de45a0b115ca1890796633034"
+  }
+ ],
+ "log": "VD-j2-3.log"
+}

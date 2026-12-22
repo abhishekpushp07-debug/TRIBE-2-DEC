@@ -2,11 +2,13 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { inflateRawSync } from "node:zlib";
+import { issueAccess } from "../dist/src/access/api.js";
 import { served } from "../../../db/test/safety-api.ts";
 import { owned, rowsOf, signIn } from "../../../db/test/safety-kit.ts";
 import { shift } from "../../../db/test/safety-worker.ts";
 
-const { db, api, call, close } = await served("accountapi");
+const KEY = "synthetic-access-key-of-this-test"; // used nowhere else
+const { db, api, call, close } = await served("accountapi", { ACCESS_TOKEN_KEYS: KEY });
 after(close);
 
 test("leave: counted first, confirmed, signed out; come back: whole again", async () => {
@@ -115,4 +117,40 @@ test("a file ends after seven days, and at once when its owner leaves", async ()
   await shift(db, 7.1).round();
   assert.deepEqual(await db.admin(files, [ids[0]]), [{ gone: true }]);
   assert.equal((await fetchFile(String(ids[0]), a)).status, 404, "on the eighth day");
+});
+
+test("leaving waits a day after a forgotten PIN, and a phone signed out a moment ago cannot do it", async () => {
+  const me = await db.person();
+  /** @param {string} age */
+  const reset = (age) =>
+    db.admin("update app.accounts set pin_reset_at = now() - $2::interval where id = $1", [
+      me.id,
+      age,
+    ]);
+  await reset("1 hour");
+  const held = await call("POST /me/deletion", { confirm: true }, me);
+  assert.deepEqual([held.status, held.body.code], [409, "HELD_AFTER_RESET"]);
+  assert.ok(Date.parse(String(held.body.opensAt)) > Date.now() + 22 * 3_600_000, "it says when");
+  assert.equal((await call("GET /me/deletion", null, me)).body.state, "none", "nothing has begun");
+  await reset("25 hours");
+  const rows = await db.admin("select id from app.sessions where account_id = $1", [me.id]);
+  const sessionId = String(rows[0]?.id);
+  // The ten-minute token of the app: a read believes it without the database.
+  const { accessToken } = issueAccess(
+    [KEY],
+    { accountId: me.id, sessionId, generation: 1, shared: false },
+    { now: new Date(), sessionEnds: new Date(Date.now() + 3_600_000) },
+  );
+  const phone = { id: me.id, token: accessToken };
+  assert.equal((await call("GET /me/deletion", null, phone)).status, 200);
+  await db.admin(
+    "update app.sessions set revoked_at = now(), end_reason = 'signed_out' where id = $1",
+    [sessionId],
+  );
+  const late = await call("POST /me/deletion", { confirm: true }, phone);
+  assert.deepEqual([late.status, late.body.code], [401, "SESSION_EXPIRED"]);
+  assert.deepEqual(
+    await db.admin("select 1 from app.deletions where account_id = $1", [me.id]),
+    [],
+  );
 });

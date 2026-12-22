@@ -172,12 +172,15 @@ export interface Answer {
 export interface Sender {
   token?: string | undefined;
   key?: string | undefined;
+  /** The viewer ticket of a phone nobody signed in on. */
+  ticket?: string | undefined;
 }
 export type Call = (route: string, body?: object | null, sender?: Sender) => Promise<Answer>;
 function headersOf(method: string, sender: Sender): Record<string, string> {
   const headers: Record<string, string> = { "content-type": "application/json" };
   if (sender.token !== undefined) headers.authorization = `Bearer ${sender.token}`;
   if (method !== "GET") headers["idempotency-key"] = sender.key ?? randomUUID();
+  if (sender.ticket !== undefined) headers["x-viewer-ticket"] = sender.ticket;
   return headers;
 }
 /** Calls one API: `route` is "GET /me/reports" under /api/v1. A write carries a new Idempotency-Key unless one is given. */
