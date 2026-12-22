@@ -30,6 +30,9 @@ export interface Answer {
     uploads: { id: string; kind: string; episode_id?: string }[];
     code?: string;
     max_bytes?: number;
+    day_max?: number;
+    again_at?: string;
+    until?: string;
     missing?: number[];
     present?: number[];
     parts: Grant[];

@@ -3,10 +3,10 @@ package dev.tribe.app.net
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.LruCache
+import dev.tribe.app.OffMain
 import dev.tribe.app.Picture
 import java.io.File
 import java.io.IOException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
@@ -18,6 +18,7 @@ import kotlinx.coroutines.withContext
 internal class Pictures(private val http: Http, folder: () -> File) {
     private val files = KeptFiles(folder, FILES)
     private val lines = Semaphore(LINES)
+    private val decoding = OffMain.lanes(2)
     private val memory = object : LruCache<String, Bitmap>((Runtime.getRuntime().maxMemory() / 8).toInt()) {
         override fun sizeOf(key: String, value: Bitmap): Int = value.allocationByteCount
     }
@@ -29,7 +30,7 @@ internal class Pictures(private val http: Http, folder: () -> File) {
         val name = "${storedWidth(picture.widths, width)}.jpg"
         val address = picture.address.base + name
         val bytes = files.read(address) ?: fetch(picture, name)?.also { files.write(address, it) } ?: return null
-        val drawn = withContext(Dispatchers.Default) { decoded(bytes, width) }
+        val drawn = withContext(decoding) { decoded(bytes, width) }
         if (drawn == null) files.drop(address) else memory.put(key(picture, width), drawn)
         drawn
     }
