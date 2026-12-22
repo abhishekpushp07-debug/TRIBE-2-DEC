@@ -83,7 +83,8 @@ export const rightsOperations: readonly Operation[] = [
   operation({
     route: "put /api/v1/dramas/{id}/rights",
     id: "declareDramaRights",
-    summary: "Whose picture, story and music it is; a release waits until all three are answered",
+    summary:
+      "Whose picture, story and music it is, and whether a real person made by AI has agreed; a release waits for these answers",
     input: RightsInput,
     output: RIGHTS,
     refuses: ["VALIDATION_FAILED", "NOT_FOUND"],

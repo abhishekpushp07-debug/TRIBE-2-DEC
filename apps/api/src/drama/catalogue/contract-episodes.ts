@@ -33,6 +33,8 @@ const Episodes = object({ episodes: list(Episode) });
 const ALL = "/api/v1/dramas/{id}/episodes";
 const EDITS = ["NOT_FOUND", "REMOVED_BY_PLATFORM", "CHANNEL_SUSPENDED"] as const;
 const MOVES = [...EDITS, "MOVE_REFUSED"] as const;
+/** What the creator has still to state before anything goes out. */
+const STATED = [...MOVES, "DETAILS_MISSING", "PERSON_CONSENT_MISSING"] as const;
 
 export const EPISODES = [
   operation("get", ALL, {
@@ -81,14 +83,14 @@ export const EPISODES = [
     summary: "Release a range now, all or none",
     body: EpisodeRange,
     ok: Episodes,
-    refuses: [...MOVES, "VIDEO_NOT_READY", "FREE_EPISODES_FIRST"],
+    refuses: [...STATED, "VIDEO_NOT_READY", "FREE_EPISODES_FIRST"],
   }),
   operation("post", `${ALL}/schedule`, {
     id: "scheduleEpisodes",
     summary: "Release a range at a time, or take the plan back with null",
     body: EpisodeSchedule,
     ok: Episodes,
-    refuses: MOVES,
+    refuses: STATED,
   }),
   operation("post", `${ALL}/hide`, {
     id: "hideEpisodes",
@@ -102,6 +104,6 @@ export const EPISODES = [
     summary: "Show a hidden range again",
     body: EpisodeRange,
     ok: Episodes,
-    refuses: [...MOVES, "VIDEO_NOT_READY", "FREE_EPISODES_FIRST"],
+    refuses: [...STATED, "VIDEO_NOT_READY", "FREE_EPISODES_FIRST"],
   }),
 ];

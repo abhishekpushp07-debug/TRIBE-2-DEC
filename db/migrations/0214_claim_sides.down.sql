@@ -89,7 +89,7 @@ begin
     case when o.law is null then 'law' end, case when o.links is null then 'links' end], null);
   perform app.log_act('order.enter', order_enter.case_id, v_target, case when cardinality(missing) = 0 then 'complete' else 'incomplete' end);
 end $$;
-drop function app.order_on(text, uuid), app.drama_of(text, uuid);
+drop function app.order_on(text, uuid), app.drama_of(app.claim_targets);
 -- Takes this migration's words out of the two lists and leaves the others.
 delete from app.notices where claim_target_id is not null;
 delete from app.otp_challenges where purpose = 'claim';

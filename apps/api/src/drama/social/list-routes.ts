@@ -20,6 +20,7 @@ const card = shape({
   gone: { type: ["string", "null"], enum: [...Object.keys(GONE_REASONS), null] },
   title: maybe("string"),
   language: maybe("string"),
+  ai_made: maybe("boolean"),
   completed: maybe("boolean"),
   channel_id: maybe("string"),
   channel: maybe("string"),

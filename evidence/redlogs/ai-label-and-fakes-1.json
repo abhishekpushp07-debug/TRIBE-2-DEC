@@ -1,0 +1,169 @@
+{
+ "pocket": "ai-label-and-fakes-1",
+ "recorded_at": "2026-12-22T17:26:51.611Z",
+ "head": "e7455390b5e8eb44b7c9fe31a4b10cc1545a85fa",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/safety-kit.ts",
+  " M packages/contracts/scripts/check.test.mjs",
+  "?? apps/api/test/ai-answers.test.mjs",
+  "?? apps/api/test/ai-label.test.mjs",
+  "?? apps/worker/test/ai-files.test.mjs",
+  "?? apps/worker/test/media/marked.ts"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/ai-label.test.mjs apps/api/test/ai-answers.test.mjs packages/contracts/scripts/check.test.mjs apps/worker/test/ai-files.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0218_ai_label.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0218_ai_label.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "895fa209d4b3ee81a5dfb9931b328175ecf03d63"
+  },
+  {
+   "path": "packages/policy/src/index.ts",
+   "at_base": "3da08dae3dd28a54a26a77ed2d0c441cd9f92a75",
+   "at_record": "7a79742519b5d36b0ab179c70423bf02916884a4"
+  },
+  {
+   "path": "packages/validators/src/safety.ts",
+   "at_base": null,
+   "at_record": "a6438b90bb01ee1a888748bcaf725ce6a1e4359d"
+  },
+  {
+   "path": "apps/api/src/drama/shared.ts",
+   "at_base": null,
+   "at_record": "18e6197bf4eb9594d57037aad3d7df85004f8b48"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/rows.ts",
+   "at_base": null,
+   "at_record": "b373b14aa08cac3e5f0476dec9bf172bb966beae"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/contract.ts",
+   "at_base": null,
+   "at_record": "c464de43107602a2310b7bf0c070cc1e8145f32b"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/contract-episodes.ts",
+   "at_base": null,
+   "at_record": "82c27beb40ff00f1eae48a3b8d120f48ef9a870e"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/contract-public.ts",
+   "at_base": null,
+   "at_record": "36b127f44d687ffdeb7de0ea3a15366b8bee55f0"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/pages.ts",
+   "at_base": null,
+   "at_record": "9bad2e2eec79d77d50bd3feebfbcc6863bd8027c"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-list.ts",
+   "at_base": null,
+   "at_record": "6f5f3d949c0c19aae7e74ebbbdc52f3158e21242"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-contract.ts",
+   "at_base": null,
+   "at_record": "dcf961ceb7286d1c7b8ae7aec8449ad251fab6fb"
+  },
+  {
+   "path": "apps/api/src/drama/feed/continue.ts",
+   "at_base": null,
+   "at_record": "b39ee334642a052eae23a4066b7b44237e230842"
+  },
+  {
+   "path": "apps/api/src/drama/feed/contract-own.ts",
+   "at_base": null,
+   "at_record": "6f4d14302a9647e26cf3555698f564427b26d215"
+  },
+  {
+   "path": "apps/api/src/drama/social/lists.ts",
+   "at_base": null,
+   "at_record": "e8d259f1333048bea1cedd6435b7259e1ac66bbf"
+  },
+  {
+   "path": "apps/api/src/drama/social/list-routes.ts",
+   "at_base": null,
+   "at_record": "6a0b4f5a78d182868cf607d868d0527db15dba60"
+  },
+  {
+   "path": "apps/api/src/drama/playback/pass.ts",
+   "at_base": null,
+   "at_record": "5426bb33fcbc8de73eb46eb4ed3480c9bf0aead6"
+  },
+  {
+   "path": "apps/api/src/drama/playback/next.ts",
+   "at_base": null,
+   "at_record": "1ed8090ad4d27f780744a4751f1e44a1a4d9fc18"
+  },
+  {
+   "path": "apps/api/src/drama/playback/index.ts",
+   "at_base": null,
+   "at_record": "a8d7495f83b6b2e276be8ddbb66ddb0b470e4f4a"
+  },
+  {
+   "path": "apps/api/src/drama/safety/notices.ts",
+   "at_base": null,
+   "at_record": "5dd761965d7e3f67c6942b2a4105feb51d78aa74"
+  },
+  {
+   "path": "apps/api/src/drama/safety/notice-texts.ts",
+   "at_base": null,
+   "at_record": "dfae23e39a39edb24c8bc393057b00c257094bd9"
+  },
+  {
+   "path": "apps/api/src/drama/safety/cases.ts",
+   "at_base": null,
+   "at_record": "8b8cd3a3346de18a50caab5fbe58b856811e8a4a"
+  },
+  {
+   "path": "apps/api/src/drama/safety/appeals.ts",
+   "at_base": null,
+   "at_record": "b52715724788215eeca7e2c5547c34b159572f28"
+  },
+  {
+   "path": "apps/api/src/drama/safety/rights-contract.ts",
+   "at_base": null,
+   "at_record": "2784daaeacd8bd60417128877698b4e8783fb891"
+  },
+  {
+   "path": "apps/worker/src/media/marks.ts",
+   "at_base": null,
+   "at_record": "b653b10d476e0e18d55bb3cd904fad2168d38bcf"
+  },
+  {
+   "path": "apps/worker/src/media/whose.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/ops.ts",
+   "at_base": "addae6546bead94366a6aef3ca2ecaa8221fd7a0",
+   "at_record": "c9027c940aba8e661e965937ea563130b098c591"
+  },
+  {
+   "path": "packages/contracts/scripts/lib.mjs",
+   "at_base": "7e5adb463c09c1c554c72fb9068294213272c69b",
+   "at_record": "906f33af22ec0a1eb909d670f6f6e11abadfc264"
+  },
+  {
+   "path": "packages/contracts/scripts/check.mjs",
+   "at_base": "e76e619b9055394033d14d2cb80b0e7b74ce2fac",
+   "at_record": "d21f7921241072d39c68e197f8426ba337f34847"
+  }
+ ],
+ "log": "ai-label-and-fakes-1.log"
+}

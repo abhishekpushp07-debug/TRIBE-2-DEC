@@ -74,7 +74,7 @@ create function app.tell_claim(t app.claim_targets, p_kind text) returns void la
 create function app.claim_filed() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   if not exists (select from app.claim_targets x join app.notices n on n.claim_target_id = x.id where x.claim_id = new.claim_id and n.kind = 'claimed'
-      and app.drama_of(x.target_kind, x.target_id) = app.drama_of(new.target_kind, new.target_id)) then perform app.tell_claim(new, 'claimed'); end if;
+      and app.drama_of(x) = app.drama_of(new)) then perform app.tell_claim(new, 'claimed'); end if;
   return null;
 end $$;
 create trigger claim_filed after insert on app.claim_targets for each row execute function app.claim_filed();
@@ -90,13 +90,13 @@ begin
 end $$;
 create trigger claim_moved after update of state, countered_at, court_at on app.claim_targets for each row execute function app.claim_moved();
 
-create function app.drama_of(p_kind text, p_id uuid) returns uuid language sql stable set search_path = '' as $$
-  select case p_kind when 'episode' then (select e.drama_id from app.episodes e where e.id = p_id) else p_id end $$;
+create function app.drama_of(t app.claim_targets) returns uuid language sql stable set search_path = '' as $$
+  select case t.target_kind when 'drama' then t.target_id else (select e.drama_id from app.episodes e where e.id = t.target_id) end $$;
 -- What a notice about a claim states beside its words: nothing of the other side but the number both of them hold.
 create function app.claim_facts(n app.notices) returns jsonb language sql stable set search_path = '' as $$
   select jsonb_build_object('number', c.receipt, 'dueAt', c.created_at + (app.clock('copyright')).decide_in, 'returnAt', t.return_at, 'courtAt', t.court_at,
       'episodes', array(select e.number from app.claim_targets x join app.episodes e on e.id = x.target_id where x.target_kind = 'episode'
-        and (x.id = t.id or n.kind = 'claimed' and x.claim_id = t.claim_id and e.drama_id = app.drama_of(t.target_kind, t.target_id)) order by e.number))
+        and (x.id = t.id or n.kind = 'claimed' and x.claim_id = t.claim_id and e.drama_id = app.drama_of(t)) order by e.number))
     from app.claim_targets t join app.claims c on c.id = t.claim_id
    where t.id = n.claim_target_id or n.claim_target_id is null and t.restriction_id = n.restriction_id $$;
 create function app.notice_claim(p_notice uuid) returns jsonb language sql stable security definer set search_path = '' as $$
@@ -198,6 +198,6 @@ begin
   perform app.log_act('order.enter', order_enter.case_id, v_target, case when cardinality(missing) = 0 then 'complete' else 'incomplete' end);
 end $$;
 
-revoke all on function app.guard_claim(), app.claim_lifted(), app.tell_claim(app.claim_targets, text), app.claim_filed(), app.claim_moved(), app.drama_of(text, uuid),
+revoke all on function app.guard_claim(), app.claim_lifted(), app.tell_claim(app.claim_targets, text), app.claim_filed(), app.claim_moved(), app.drama_of(app.claim_targets),
   app.claim_facts(app.notices), app.notice_claim(uuid), app.claim_state(text), app.case_claims(uuid), app.order_on(text, uuid) from public;
 grant execute on function app.notice_claim(uuid), app.claim_state(text), app.case_claims(uuid) to app_user;

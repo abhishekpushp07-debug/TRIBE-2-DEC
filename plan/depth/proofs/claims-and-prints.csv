@@ -1,4 +1,5 @@
 id,file,test,open
+VD-303.02,apps/api/test/claims-grants.test.mjs,"VD-709.14 ten grants on a claimed drama: no row changes, the pass call says why and gives no address, and on its return all ten play",
 VD-709.01,apps/api/test/claims-file.test.mjs,VD-709.01 twenty whole claims without an account give twenty numbers; twenty with a gap name that part; one on nothing is 404; nothing is hidden,
 VD-709.01,,,the form on the web page and the one in the app: the API behind both is shown
 VD-709.02,apps/api/test/claims-notices.test.mjs,"VD-709.02 ten claims with planted contacts: neither side, no log and no readable cell of the database holds one",

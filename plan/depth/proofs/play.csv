@@ -1,0 +1,127 @@
+id,file,test,open
+VD-301.01,apps/api/test/drama-play.test.mjs,"a pass opens every kind of file of its own drama and nothing of another, at both suppliers","no test shows that the supplier is named in one file alone (the intake of records names both too), and no single run holds all suites once for each supplier"
+VD-301.01,apps/worker/test/drama-purge.test.mjs,"commit to refused: a warm playlist and segment stop at both suppliers, and the files wait at the new address",
+VD-301.02,apps/api/test/drama-play.test.mjs,"a pass opens every kind of file of its own drama and nothing of another, at both suppliers","1,000 policies checked by openssl, and the example text of the supplier's page: here Node's own verify checks them in the local double"
+VD-301.03,apps/api/test/drama-play.test.mjs,"a pass opens every kind of file of its own drama and nothing of another, at both suppliers","the test vector of the supplier's page: the relative name inside a playlist is shown, at a double made from that page"
+VD-301.04,apps/api/test/play-away.test.mjs,no edge: the pass says so and free plays are empty; a bad setting stops the boot by name only,
+VD-301.05,apps/api/test/play-away.test.mjs,no edge: the pass says so and free plays are empty; a bad setting stops the boot by name only,"the drama page with play null (catalogue lane), and the search for stack traces"
+VD-301.06,apps/api/test/drama-logs.test.mjs,"200 passes, 50 refusals and 20 crashes at both suppliers: no line of the log and no refusal holds an address, a token or a package",
+VD-302.01,apps/api/test/drama-next.test.mjs,"a free episode of the answer plays at both suppliers with the API stopped, its locked neighbour does not","500 plays with the calls and the queries counted, begun on the drama page (catalogue lane)"
+VD-302.02,apps/api/test/drama-next.test.mjs,"a free episode of the answer plays at both suppliers with the API stopped, its locked neighbour does not","100 written journeys with the worker and the database stopped too, on a phone (VD-306.06); here only the API is stopped"
+VD-302.03,apps/api/test/play-away.test.mjs,"a free play has the same text in every process, opens one package only, and costs the edge one read per file","3 processes asked 100 times each, and the ETag of the drama page (catalogue lane)"
+VD-302.04,apps/api/test/drama-tries.test.mjs,"a free address asked for at 100 moments of a day lives 48 to 72 hours, and a page of 47 hours still plays all five",the page itself kept on a phone for 23 hours (Android lane): here every file of its five episodes answers 200 when 47 hours have passed
+VD-302.06,apps/api/test/drama-tries.test.mjs,"1,000 tries with free addresses on locked episodes, other dramas, folders and changed paths: not one byte","all 403: a path such as ..%2f stays inside the signed folder and gives 404 there, without a byte; the edge function (apps/edge/check.ts) has to refuse it"
+VD-302.07,apps/worker/test/drama-block.test.mjs,"a free episode that goes behind the lock, or a rating raised to UA16, ends the shared address while passes play on",episodes 6 to 8 in one change; the edge function that reads edge/blocked.json (VD-304.02): here the local double reads the list in its place
+VD-302.08,apps/api/test/drama-next.test.mjs,a UA16 drama gives no address and no package before the age step,"the drama page, the feed card and the share answer (catalogue and feed lanes): here the next cards alone"
+VD-302.09,apps/api/test/drama-viewer.test.mjs,"UA16: one age step per device opens the free episodes for a guest, and only then",an age pass that the edge checks by itself: today the phone asks the API for the passes of each UA16 drama
+VD-302.10,apps/worker/test/drama-block.test.mjs,"a free episode that goes behind the lock, or a rating raised to UA16, ends the shared address while passes play on","20 plays, and the age step on the drama page (catalogue lane); the edge function that reads edge/blocked.json (VD-304.02): here the local double reads the list in its place"
+VD-303.01,apps/api/test/drama-play.test.mjs,"a pass opens every kind of file of its own drama and nothing of another, at both suppliers",
+VD-303.02,apps/api/test/drama-play.test.mjs,"who gets a pass: only a live session with a live grant, or the owner",
+VD-303.03,apps/api/test/drama-grants.test.mjs,a grant for episodes 6 and 8 opens those two and does not grow when episode 9 is released,
+VD-303.04,,,"an episode released during play, opened with the pass in hand, and its card on the phone (Android lane)"
+VD-303.05,apps/api/test/drama-tries.test.mjs,"1,000 passes with their number changed, dropped or swapped: none opens anything",
+VD-303.05,apps/api/test/drama-pass.test.mjs,"every pass has its own number inside the signed part; dropped, changed or swapped it opens nothing",
+VD-303.06,apps/api/test/drama-tries.test.mjs,"10,000 made-up, changed, ended and foreign passes on every kind of file: no byte, and one answer for every cause",
+VD-303.07,apps/api/test/play-away.test.mjs,"database away: no pass is given from nothing, and the refusal is quick and says when to come back",the app's words while it checks the access (Android lane)
+VD-303.08,apps/api/test/drama-grants.test.mjs,"two pass calls with one Idempotency-Key give two fresh passes, and nothing keeps their answers",
+VD-304.01,apps/api/test/drama-play.test.mjs,"no pass, an expired pass and a changed pass are refused on every kind of file, cached or not",
+VD-304.03,apps/worker/test/drama-block.test.mjs,"one viewer cut off a drama or off everything: those passes stop within 60 s at both suppliers, all others play on",one table with a line of each of the four kinds and its neighbours; the edge function that reads edge/blocked.json (VD-304.02): here the local double reads the list in its place
+VD-304.03,apps/api/test/drama-cuts.test.mjs,a shared free address that was taken off does not come back with a number written onto it,
+VD-305.01,apps/api/test/drama-grants.test.mjs,"200 grants that end during play: from that moment no new pass, and every last pass is dead within 2 hours",
+VD-305.02,apps/api/test/drama-pass.test.mjs,"a pass lives 30 minutes to 2 hours, is renewed well before its end, and never after a revoke","1,000 passes, and the phone that obeys the server's time (Android lane)"
+VD-305.03,apps/api/test/drama-pass.test.mjs,"a grant that ends: the pass goes on 10 minutes for the open episode, says both times, and is not asked for again",
+VD-305.08,apps/api/test/drama-grants.test.mjs,"two grants on one drama: taking back one changes nothing, taking back the other closes it, and both rows stay with their dates",
+VD-305.09,apps/worker/test/drama-block.test.mjs,"one viewer cut off a drama or off everything: those passes stop within 60 s at both suppliers, all others play on",50 accounts cut one by one beside 200 others; the edge function that reads edge/blocked.json (VD-304.02): here the local double reads the list in its place
+VD-305.09,apps/api/test/drama-cuts.test.mjs,"a pass that was given is taken back, in whatever order the reasons come and go, at both suppliers",
+VD-305.09,apps/api/test/drama-cuts.test.mjs,a pass that is renewed after the cut stays refused until its last second,
+VD-305.10,apps/worker/test/drama-purge.test.mjs,"the API's login cannot move an address, write a purge or touch the block list by hand","the staff call that makes a cut (safety lane): 422 without a case, 403 for viewer and creator, a row that nobody can change"
+VD-305.11,apps/worker/test/drama-block.test.mjs,"a phone signed out from another phone loses its running pass, the other phone keeps its own","episodes 1 to 5 playing on at the phone that was signed out, in the same run; the edge function that reads edge/blocked.json (VD-304.02): here the local double reads the list in its place"
+VD-305.11,apps/api/test/drama-back.test.mjs,a phone that is being signed out gets no pass that the list does not know,
+VD-305.11,apps/api/test/drama-back.test.mjs,"a signed access token gives no pass once its session has ended, although the process still knows it as good",
+VD-307.01,apps/worker/test/drama-purge.test.mjs,"commit to refused: a warm playlist and segment stop at both suppliers, and the files wait at the new address","50 episodes, all file kinds asked for each second; the edge function that reads edge/blocked.json (VD-304.02): here the local double reads the list in its place"
+VD-307.01,apps/worker/test/drama-takedown.test.mjs,"a drama of 100 episodes is taken down in one try, with one purge, at 30 ms a store call and 100 ms a purge",
+VD-307.02,apps/worker/test/drama-purge.test.mjs,"every way out of the public state gives the files a new address and one event, in the same transaction","the changes made by the API's own commands and by the worker (studio and safety lanes): here direct SQL as the creator, the worker and the platform"
+VD-307.02,apps/worker/test/drama-purge.test.mjs,a new package on a released episode deletes the old one; other edits and drafts make no event,
+VD-307.02,apps/api/test/drama-back.test.mjs,a channel that is stopped or closed takes every address of its dramas back and gives no new pass but its owner's,
+VD-307.03,apps/worker/test/drama-worker.test.mjs,"a worker killed at any of six points of a takedown: the next one ends it, and every file is there once","a probe as the last step, and a second viewer who tries to fill the edge again after the purge"
+VD-307.03,apps/worker/test/drama-takedown.test.mjs,a purge that is taken but not finished opens nothing: the line goes when the supplier says it is done,
+VD-307.06,apps/worker/test/drama-takedown.test.mjs,a purge that is taken but not finished opens nothing: the line goes when the supplier says it is done,"the probe from outside, with its time stored: the order now waits for the supplier's own word that the purge is done"
+VD-307.07,apps/worker/test/drama-worker.test.mjs,"a worker killed at any of six points of a takedown: the next one ends it, and every file is there once","100 removals, a supplier that answers 500 for 3 minutes, and an alert that reaches a person: here one kill at each of the 6 points and one log line a minute"
+VD-307.07,apps/worker/test/drama-purge.test.mjs,"a purge is retried until it is done, and nothing is lost on the way",
+VD-307.07,apps/worker/test/drama-worker.test.mjs,a takedown that stays open gives one line a minute; the list is written again and the rollup goes on beside it,
+VD-311.01,benchmarks/drama/play.csv,ticket checks,
+VD-311.02,apps/api/test/drama-tickets.test.mjs,"10,000 broken tickets of six kinds get one answer, without a database and without a word in the log",
+VD-311.03,apps/api/test/drama-records.test.mjs,"100 guests, each with a device, an advertising and a network number: a state is kept, and none of these in any table or log",
+VD-311.05,apps/api/test/drama-tickets.test.mjs,"each mark set by hand in 1,000 tickets: none is taken",
+VD-311.05,apps/api/test/drama-pause.test.mjs,"a pause holds at once on every phone, although their tickets are older; the plays still count, under no name",
+VD-311.05,apps/worker/test/drama-script.test.mjs,"100 paused plays by 100 viewers are 100 views, and no raw or counted row holds one of their ids",
+VD-311.06,apps/api/test/drama-tickets.test.mjs,"the keys change under 500 records a second: no record is refused, and an old ticket ends in a fresh one, not in an error",
+VD-311.07,apps/api/test/drama-viewer.test.mjs,"one person cannot use up an address for everybody behind it: after 3,000 new guests in an hour the next ones get a small budget, not a refusal","the line asks for 429 after 3,000 new guests an hour from one address; the review of this lane asked for no refusal, so the next ones get a small budget: needs a ruling"
+VD-311.08,apps/api/test/drama-tickets.test.mjs,"the ticket of an ended session reads nothing in any of its 24 hours, and what was watched before the end is kept once",
+VD-311.10,apps/api/test/drama-tickets.test.mjs,"a guest ticket joins the first who signs in: 12 dramas for A, none for B, who gets only what was played after A had left",
+VD-312.01,apps/api/test/drama-next.test.mjs,"the next five after episode 3 of 40: addresses on 4 and 5 only, and nothing of the locked ones but their card",
+VD-312.02,apps/api/test/drama-next.test.mjs,the next card is right at every edge of a drama,
+VD-312.07,apps/api/test/drama-next.test.mjs,"odd questions get one clean answer each: past the end, words, and dramas nobody may see","at most 41 copies at the edge for 1,000 random values: needs the rule for the edge's cache key (delivery at the edge)"
+VD-316.01,apps/worker/test/drama-numbers.test.mjs,"the start time is that of the plays that started, failures are counted beside it, and a stall is in the numbers","planted tries that were rightly refused and tries of unknown end, the two shares, and their page: here started plays and failures alone"
+VD-316.11,apps/api/test/drama-beacons.test.mjs,"a call is stored with the ticket's viewer, the state from the edge and the phone's own words","100 records read field by field, and the phone's model: only its class is stored"
+VD-316.11,apps/api/test/drama-beacons.test.mjs,"words the server does not know become 'other', and nothing that names a person is kept",
+VD-317.01,apps/worker/test/drama-numbers.test.mjs,"the start time is that of the plays that started, failures are counted beside it, and a stall is in the numbers","the stall figure by network and size: here by episode and day, in the first minute after the record"
+VD-321.03,apps/api/test/drama-pass.test.mjs,a download pass ends at the earlier of 7 days and the end of the grant,"a grant of exactly 7 days, one that has ended, and the end date on the phone before the download starts (Android lane)"
+VD-501.01,apps/api/test/drama-records.test.mjs,"a call holds 1 to 20 records, and at its 200 another connection finds every row",
+VD-501.01,apps/api/test/drama-intake.test.mjs,"the phone gets its answer only after the commit, and many phones share one",
+VD-501.02,apps/api/test/drama-intake.test.mjs,"the buffer writes after 100 ms or 1,000 rows, two writes at once and never more","p99 under 250 ms: 400 calls at once made 11 commits and a lone call took 107 ms, but p99 was 1,439 ms at a load of 17 with the driver on the same machine; needs a calm one"
+VD-501.03,apps/api/test/drama-intake.test.mjs,above its bound the buffer turns calls away and the phone keeps its records; a failed write is said to be failed,"a database paused for 60 s at 3,000 records a second, with the heap and the rows held measured"
+VD-501.03,apps/api/test/drama-intake.test.mjs,nobody waits in the buffer without end: a call that is too old is turned away and never written,
+VD-501.04,apps/api/test/drama-records.test.mjs,"SIGTERM with 900 records waiting: every one is written and answered, and a call after the signal is told to come back",
+VD-501.05,apps/api/test/drama-intake.test.mjs,a hard kill loses nothing that was acknowledged,"50 kills, half of them of PostgreSQL: here one of the API"
+VD-501.06,apps/api/test/drama-records.test.mjs,"40 false and 40 good records in one run: 40 rows, 40 counted by reason, every call 200",
+VD-501.07,apps/worker/test/drama-rollup.test.mjs,"resends, unknown and unreleased episodes and the creator's own plays add nothing","not built: no limit of 60 minutes in a clock hour and no list of what was set aside; a viewer's time counts for at most ten times the episode a day, and unknown episodes count nowhere"
+VD-501.08,apps/api/test/drama-flood.test.mjs,"one ticket sends 10,000 records beside 2,000 tickets on its address: 120 are stored, 429 for the rest, and no other phone is refused",
+VD-501.08,apps/api/test/drama-tickets.test.mjs,the 429 of a flood comes before the database: a process without one gives it too,
+VD-501.09,apps/api/test/drama-beacons.test.mjs,a wrong phone clock: the time is corrected by the send time and is never in the future,
+VD-501.10,apps/api/test/drama-fields.test.mjs,"wall seen and tapped, the wish to be told, the share link, the cover, the end card seen and tapped: each is counted as it was sent",
+VD-501.11,apps/api/test/drama-records.test.mjs,"the Indian state comes from the edge's header alone: missing, foreign or made up it is unknown",
+VD-501.11,apps/api/test/drama-records.test.mjs,"100 guests, each with a device, an advertising and a network number: a state is kept, and none of these in any table or log",
+VD-501.12,apps/api/test/drama-beacons.test.mjs,"a call is stored with the ticket's viewer, the state from the edge and the phone's own words","one share link and the four episodes after it; and an unknown source is set aside, as VD-501.06 asks, while this line wants it stored as other: needs a ruling"
+VD-501.13,apps/api/test/drama-records.test.mjs,"app, network and phone are said once in a call and stand on each of its 20 rows; a made-up phone of 300 letters is 'other'",
+VD-501.15,benchmarks/drama/play.csv,batch alone,"10 million records at 100, 300, 1,000 and 5,000 rows a batch, from pg_stat_statements: here 10 seconds at 1,000 rows"
+VD-502.04,apps/worker/test/drama-views.test.mjs,"1,000 records, each sent five times over two days, count like a run that sent each once",
+VD-502.05,apps/worker/test/drama-rollup.test.mjs,"offline plays count once on the day they were made, up to 7 days back, however often they are sent","one run over days 4, 5 and 8 that lists every late one: a lost answer sent again on day 4 adds nothing, and is not listed as late"
+VD-502.05,db/test/drama-spans.test.mjs,a record older than 7 days moves the place but is not counted,
+VD-502.06,apps/api/test/drama-tickets.test.mjs,"three days offline: the old ticket brings back the same guest, whose stored records are all taken; a changed one brings a new guest",
+VD-503.01,apps/worker/test/drama-numbers.test.mjs,the worker makes 8 days of partitions at its start and says so when the default partition holds rows,"a worker stopped for 6 days under load, and the switch at 00:00 in India: needs a clock that PostgreSQL follows"
+VD-503.01,db/test/drama-watch.test.mjs,a partition is made beside a rollup or a batch that is under way: it waits for them and nobody meets a deadlock,
+VD-503.02,db/test/drama-watch.test.mjs,"a day without its partition loses nothing, and its partition can still be made while records arrive",
+VD-503.03,apps/worker/test/drama-numbers.test.mjs,the worker makes 8 days of partitions at its start and says so when the default partition holds rows,"an alert that reaches a person, names the day and the command to mend it, and stays silent on a normal day: here one log line"
+VD-503.04,db/test/drama-watch.test.mjs,"dropping a full day with writers running: under 1 s, and no writer waits 50 ms for a lock","days of 100 and 300 million rows beside 20,000 records a second: here 300,000 rows beside three writers"
+VD-503.05,db/test/drama-watch.test.mjs,"a raw day goes after 3 days, the counting state after 8, passes when they have ended; never before all is counted","the alert that names the day, and totals equal to a full recount after the job has caught up"
+VD-503.06,benchmarks/drama/play.csv,bytes of a raw row,"192 bytes a row against 180, and the days of room that are left"
+VD-503.08,db/test/drama-watch.test.mjs,"no raw day table, the default one included, can be read by the API's login, and a new one is closed at once",
+VD-504.01,db/test/drama-spans.test.mjs,"the newest watch wins: 100 late records move nothing, the same time writes once, a newer rewind wins",
+VD-504.02,apps/api/test/drama-places.test.mjs,"500 episodes with places and finished marks: one call, one query under 10 ms, and nobody else's rows",
+VD-505.02,apps/api/test/drama-history.test.mjs,"remove an episode or a drama: late records bring nothing back, watching again does","a second phone within 5 s, and the lists of other lanes (Continue, My List)"
+VD-505.03,apps/api/test/drama-clear.test.mjs,"clear the last hour, the last day or everything out of 1,000 rows over 3 days: exactly those go, and late records bring none back",
+VD-505.04,apps/api/test/drama-clear.test.mjs,"50 late batches with times before, inside and after two pauses: only what lies outside of them is saved",
+VD-505.05,apps/api/test/drama-pause.test.mjs,"a pause holds at once on every phone, although their tickets are older; the plays still count, under no name","30 episodes from two phones whose tickets are 23 hours old, and Continue before and after (feed lane)"
+VD-505.07,apps/worker/test/drama-script.test.mjs,"100 paused plays by 100 viewers are 100 views, and no raw or counted row holds one of their ids",
+VD-505.07,db/test/drama-spans.test.mjs,"a paused play is counted under a one-day code: the same all day, another tomorrow, and never the viewer",
+VD-505.12,apps/api/test/drama-history.test.mjs,"a member's history needs the member's live session, not just a ticket","the drama's owner and a staff login by name, and the pause setting of somebody else"
+VD-505.12,db/test/drama-watch.test.mjs,"no raw day table, the default one included, can be read by the API's login, and a new one is closed at once",
+VD-505.14,apps/api/test/drama-history.test.mjs,"10,000 places and 500 removed dramas: the first page still comes, in the right order","100 million rows with 33,300 records a second coming in, p95 under 20 ms: here 437 ms for the whole call with 10,000 places and 500 removals"
+VD-506.01,apps/api/test/drama-merge.test.mjs,200 random pairs of guest and account: every joined place equals the written rule,"1,000 pairs, here 200; and My List"
+VD-506.02,apps/api/test/drama-merge.test.mjs,"guest history joins the account once: the newest position wins, nothing is lost or doubled",the written table of 16 cases; and My List
+VD-506.03,apps/api/test/drama-merge.test.mjs,"guest history joins the account once: the newest position wins, nothing is lost or doubled","a join cut at each of its steps, and the phone's own file (Android lane): here five calls at once"
+VD-506.04,db/test/drama-spans.test.mjs,"a guest's records that arrive an hour after the sign-in go to the account, once; later ones stay the guest's",
+VD-506.05,apps/api/test/drama-tickets.test.mjs,"a guest ticket joins the first who signs in: 12 dramas for A, none for B, who gets only what was played after A had left",
+VD-506.06,apps/api/test/drama-merge.test.mjs,a guest history joins one account only; a joined ticket comes back as a new guest; a paused account takes nothing until the pause ends,10 places beside 4 entries of My List
+VD-507.01,apps/worker/test/drama-views.test.mjs,"30 patterns of plays, one of them over midnight: starts, views and engaged views equal the written answer in each",
+VD-507.02,apps/worker/test/drama-script.test.mjs,"10,000 scripted plays with reloads, robots and the creator's own are 4,217 views, also when they are counted again",
+VD-507.03,apps/worker/test/drama-rollup.test.mjs,"resends, unknown and unreleased episodes and the creator's own plays add nothing","two editors of the drama's team (studio lane), 50 plays, and their places kept"
+VD-507.04,apps/worker/test/drama-rollup.test.mjs,"starts, views and engaged views: the thresholds, once per viewer, and at most 10 starts",the reason repeats: removed plays are one number without a reason; and 25 starts with all three answers in one test
+VD-507.05,apps/worker/test/drama-rollup.test.mjs,"offline plays count once on the day they were made, up to 7 days back, however often they are sent","1,000 plays, late ones as dated lines of their own, and the word that a day may still grow"
+VD-507.06,,,"guest view, sign-in, the same episode again on that day: today these are 2 views, because the account's play does not look for the guest's; only a record sent again is known"
+VD-507.07,apps/api/test/drama-crowd.test.mjs,past the day's limit of an address its phones are served as before and keep their places; only the public numbers stop,"1,000 tickets from 5 addresses: the limit is 200,000 views a day for one address in one process, so such a farm still counts; needs one count for all processes"
+VD-507.08,apps/api/test/drama-crowd.test.mjs,"a real crowd: 5,000 phones behind one address watch one hit drama with pauses and swipes, none is removed and every view counts",
+VD-507.09,apps/worker/test/drama-rollup.test.mjs,"a 60 s episode at double speed: 60 s of picture, 30 s of real time, and the same view and finish as at normal speed",
+VD-508.10,benchmarks/drama/play.csv,"count of 2,000 episodes","33,300 records a second for an hour: two workers count 23,714 a second over 2,000 episodes, 4,586 over 20,000 and 6,664 over 100,000; the next step is plain rows of change, folded once a minute"
+VD-704.06,apps/api/test/drama-beacons.test.mjs,"the answer tells a phone to stop an episode that was taken down, and only that one, in under 10 seconds","five plays on phones and a TV, one wholly loaded and one with the next episode ready (Android lane): here the answer to the record alone"

@@ -37,10 +37,11 @@ $(LAYERS): test-%:
 # P005 B/M (REQ-1409, D-145): every production file changed in this phase has an earlier red log.
 gate:
 	@node scripts/gate.mjs check
-# VD-103: the Android unit tests in full, the contrast and direction checks among them; not a part of verify.
+# VD-103: every check of the Android app. It needs a JDK and the Android kit, so it is not a part of verify.
 .PHONY: verify-android
 verify-android:
-	@cd apps/android && ./gradlew :app:testDebugUnitTest
+	@node --test --test-timeout=120000 apps/android/test/*.test.mjs
+	@cd apps/android && ./gradlew --continue :app:testDebugUnitTest
 # P005 N/V: no failing, skipped, todo or focused tests, no warnings; failing tests by name.
 suite:
 	@node scripts/suite-check.mjs .run/test-output.log apps packages db scripts

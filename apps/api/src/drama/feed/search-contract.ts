@@ -15,6 +15,7 @@ const Card = object({
   language: str,
   genres: list(str),
   rating: str,
+  ai_made: bool,
   episodes: { ...int, description: "How many episodes are out" },
   length_ms: { ...int, description: "The length of all of them together" },
   completed: bool,

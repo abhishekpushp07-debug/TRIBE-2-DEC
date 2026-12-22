@@ -28,7 +28,7 @@ with mine as materialized (
       where e.drama_id = m.drama_id and e.number = m.number + m.finished::integer and e.state = 'published' and not e.held limit 1) n -- by its key
     where not exists (select from app.continue_removed r where r.account_id = $1 and r.drama_id = m.drama_id and r.seq >= m.seq)),
   page as (select * from cards where (at, drama_id) < ($2::bigint, $3::uuid) order by at desc, drama_id desc limit ${PAGE + 1})
-select p.at, json_build_object('id', d.id, 'title', d.title, 'language', d.language, 'rating', d.rating) as drama,
+select p.at, json_build_object('id', d.id, 'title', d.title, 'language', d.language, 'rating', d.rating, 'ai_made', d.ai_made) as drama,
   json_build_object('package', c.package, 'manifest', c.manifest) as cover,
   json_build_object('id', p.id, 'number', p.number, 'position_ms', p.position_ms, 'duration_ms', v.duration_ms, 'poster', v.manifest ->> 'card',
     'of', greatest(p.number, coalesce(d.planned_episodes, (select count(*) from app.episodes e where e.drama_id = d.id and e.state = 'published' and not e.held)))) as episode,

@@ -64,10 +64,11 @@ export class CasesController {
   @Get(":id") async file(@Param("id") id: string, @Res() res: Response): Promise<void> {
     if (!idParam(id, res)) return;
     await asStaff(res, "getCase", async (c) => {
-      const sql = "select app.case_file($1) as file";
-      const { rows } = await c.query<{ file: File }>(sql, [id]);
+      const sql = "select app.case_file($1) as file, app.case_statement($1) as statement";
+      const { rows } = await c.query<{ file: File; statement: object | null }>(sql, [id]);
       const beside = await c.query<Beside>("select * from app.case_claims($1)", [id]);
-      return rows[0] ? readable(rows[0].file, beside.rows) : null;
+      const [row] = rows;
+      return row ? { ...readable(row.file, beside.rows), statement: row.statement } : null;
     });
   }
 
@@ -151,7 +152,8 @@ export const caseOperations: readonly Operation[] = [
   operation({
     route: "get /api/v1/staff/cases/{id}",
     id: "getCase",
-    summary: "Staff: one case with its reports; every reading is written down",
+    summary:
+      "Staff: one case with its reports and what the creator stated about a real person; every reading is written down",
     output: { type: "object" },
     refuses: ["FORBIDDEN", "NOT_FOUND"],
   }),
