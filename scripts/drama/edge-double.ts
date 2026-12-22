@@ -4,7 +4,9 @@
 import { createHmac, createPublicKey, type KeyObject, timingSafeEqual, verify } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
-import { extname, join, normalize } from "node:path";
+import { join, normalize } from "node:path";
+import { openPath } from "../../apps/edge/path-form.ts";
+import { sendFile } from "./file-double.ts";
 import { purged, purger, type Settings } from "./purge-double.ts";
 
 interface Stats {
@@ -29,13 +31,6 @@ type Check = (url: URL) => Signed | null;
 
 const BLOCK_LIST = "edge/blocked.json";
 const BLOCK_LIST_MS = 5_000;
-const TYPES: Record<string, string> = {
-  ".m3u8": "application/vnd.apple.mpegurl",
-  ".mp4": "video/mp4",
-  ".m4s": "video/iso.segment",
-  ".jpg": "image/jpeg",
-  ".vtt": "text/vtt",
-};
 const now = () => Date.now() / 1000;
 /** One value inside parsed JSON as text, "" when it is not there. */
 function textAt(value: unknown, ...path: (string | number)[]): string {
@@ -121,14 +116,22 @@ function bunny(key: string): Check {
   };
 }
 
+/** The edge function's own form, for players that cannot add a query to each file (VD-322.02). */
+function pathForm(signingKey: string): Check {
+  const key = createHmac("sha256", signingKey).update("tribe path form 1").digest("hex");
+  const sign = (text: string) => createHmac("sha256", key).update(text).digest("base64url");
+  return ({ pathname, search }) => (search === "" ? openPath(pathname, now(), sign) : null);
+}
 function checker(env: Settings): Check {
   const key = env.EDGE_SIGNING_KEY ?? "";
   if (env.EDGE_SUPPLIER === "bunny") return bunny(key);
-  return cloudFront(
+  const inPath = pathForm(key);
+  const inQuery = cloudFront(
     env.EDGE_BASE_URL ?? "",
     env.EDGE_KEY_ID ?? "",
     createPublicKey(key.replaceAll("\\n", "\n")),
   );
+  return (url) => (url.pathname.startsWith("/t/") ? inPath : inQuery)(url);
 }
 
 /**
@@ -192,14 +195,19 @@ async function listen(server: Server, base: string): Promise<Edge["close"]> {
   };
 }
 
-/** `env` is the same set of EDGE_* values the API and the worker get; the edge listens at EDGE_BASE_URL. */
-export async function startEdge(env: Settings, folder: string): Promise<Edge> {
+type Handle = (req: IncomingMessage, res: ServerResponse) => Promise<void>;
+const isPage = (path = "/"): boolean => /^\/(?:$|\?|s\/|api\/)/u.test(path);
+/**
+ * `env` is the same set of EDGE_* values the API and the worker get; the edge listens at EDGE_BASE_URL. `pages` answers for the
+ * web host and the API, when they are the same edge (ruling 37).
+ */
+export async function startEdge(env: Settings, folder: string, pages?: Handle): Promise<Edge> {
   const stats: Stats = { hits: 0, reads: 0, refused: 0, purges: 0 };
   const cache = cacheOf(folder, stats);
   const check = checker(env);
   const blocked = blocker(folder);
-  const base = env.EDGE_BASE_URL ?? "";
-
+  // VD-322.19: one fixed name, ours, may read every answer. It does not follow who asks, so the edge keeps one copy of a file.
+  const { EDGE_BASE_URL: base = "", WEB_ORIGIN: reader = "" } = env;
   const { hold, take } = purger(cache.forget);
 
   const purge = async (req: IncomingMessage, url: URL, res: ServerResponse) => {
@@ -209,22 +217,28 @@ export async function startEdge(env: Settings, folder: string): Promise<Edge> {
     const answer = take(asked);
     return res.writeHead(answer === "" ? 400 : 201).end(answer);
   };
+  /** What an address opens. A cover is open to everybody (VD-215), until its drama is taken down. */
+  const opens = (url: URL): Signed | null => {
+    if (url.pathname.startsWith("/c/")) return { path: url.pathname, number: null };
+    const signed = check(url);
+    return signed?.path.startsWith("/p/") === true ? signed : null;
+  };
   const serve = async (req: IncomingMessage, res: ServerResponse) => {
     const url = new URL(base + (req.url ?? "/"));
     if (req.method === "POST") return purge(req, url, res);
-    const signed = check(url);
-    if (signed?.path.startsWith("/p/") !== true || (await blocked(signed))) {
+    const signed = opens(url);
+    if (!signed || (await blocked(signed))) {
       stats.refused++;
-      return res.writeHead(403).end();
+      return res.writeHead(signed?.path.startsWith("/c/") === true ? 410 : 403).end();
     }
-    const { path } = signed;
-    const file = await cache.load(path);
+    const file = await cache.load(signed.path);
     if (!file) return res.writeHead(404).end();
-    const type = TYPES[extname(path)] ?? "application/octet-stream";
-    return res.writeHead(200, { "content-type": type }).end(file);
+    sendFile(req, res, { path: signed.path, file });
   };
   const server = createServer((req, res) => {
-    serve(req, res).catch((error: unknown) => {
+    const page = isPage(req.url) ? pages : undefined;
+    if (!page && reader !== "") res.setHeader("access-control-allow-origin", reader);
+    (page ?? serve)(req, res).catch((error: unknown) => {
       res.writeHead(403).end(String(error)); // closed on a fault, never open
     });
   });

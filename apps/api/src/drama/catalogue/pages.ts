@@ -127,15 +127,21 @@ const EPISODE_CARDS = `(select coalesce(json_agg(card), '[]') from (
   where e.drama_id = d.id and e.number > $2 and e.state = 'published' and not e.held
   order by e.number limit ${CARDS + 1}) card)`;
 
+/** What the public reads of an episode: of a locked one neither its text nor anything that lies in its package. */
+export interface EpisodeBody extends Omit<EpisodeCard, "package" | "synopsis"> {
+  synopsis?: Nullable<string>;
+  play?: Nullable<Play>;
+}
+interface EpisodesBody {
+  episodes: EpisodeBody[];
+  next: Nullable<number>;
+}
 interface Cards {
   readonly id: string;
   readonly rating: string;
   readonly episodes: readonly EpisodeCard[];
 }
-function episodePage({ id, rating, episodes: found }: Cards): {
-  episodes: object[];
-  next: Nullable<number>;
-} {
+function episodePage({ id, rating, episodes: found }: Cards): EpisodesBody {
   const page = found.slice(0, CARDS);
   const episodes = page.map(({ package: files, synopsis, ...card }) =>
     card.free ? { ...card, synopsis, play: playable(rating, id, files) } : card,
@@ -143,8 +149,17 @@ function episodePage({ id, rating, episodes: found }: Cards): {
   return { episodes, next: found.length > CARDS ? (page.at(-1)?.number ?? null) : null };
 }
 
-interface DramaPage extends Cards {
-  channel: { id: string };
+/** The words of a drama, as they stand in its row. */
+interface Words {
+  title: string;
+  synopsis: string;
+  language: string;
+  descriptors: string[];
+  ai_made: boolean;
+  age_step: boolean;
+}
+interface DramaPage extends Cards, Words {
+  channel: { id: string; name: string };
   cover: Nullable<File>;
   trailer: Nullable<File>;
   /** The next release, when the page changes by itself. */
@@ -172,7 +187,15 @@ export const DRAMA = `
     from app.episodes e where e.drama_id = d.id and e.state = 'published' and not e.held) counts
   where d.id = $1 and ${VISIBLE}`;
 
-export async function dramaPage(id: string): Promise<Nullable<Page>> {
+/** The part of the page that our own web page reads as well. */
+export interface DramaBody extends Words, EpisodesBody {
+  id: string;
+  rating: string;
+  channel: { name: string };
+  free_episodes: number;
+  cover: Nullable<Shown>;
+}
+export async function dramaPage(id: string): Promise<Nullable<Page<DramaBody> | Gone>> {
   const found = await db().query<DramaPage>(DRAMA, [id, 0]);
   const drama = found.rows[0];
   if (!drama) return departed(AWAY, id);
@@ -193,7 +216,10 @@ export const EPISODES = `select d.id, d.rating, ${CHANNEL_CARD} as channel, app.
   from app.dramas d ${CHANNEL_OF_D}
   where d.id = $1 and ${VISIBLE}`;
 
-export async function moreEpisodes(id: string, after: number): Promise<Nullable<Page>> {
+export async function moreEpisodes(
+  id: string,
+  after: number,
+): Promise<Nullable<Page<EpisodesBody> | Gone>> {
   const found = await db().query<DramaPage>(EPISODES, [id, after]);
   const page = found.rows[0];
   if (!page) return departed(AWAY, id);
@@ -205,7 +231,9 @@ interface SharePage {
   rating: string;
   channel: { id: string };
   cover: Nullable<File>;
+  episode: Nullable<{ number: number }>;
 }
+type ShareBody = Pick<SharePage, "drama_id" | "episode">;
 export const SHARE = `
   select d.id as drama_id, d.rating, d.title, ${CHANNEL_CARD} as channel, ${file("cover_id")} as cover,
     case when e.id is not null then
@@ -215,7 +243,7 @@ export const SHARE = `
   left join app.episodes e on e.id = s.episode_id and e.state = 'published' and not e.held
   where s.code = $1 and (s.episode_id is null or e.id is not null)`;
 
-export async function sharePage(code: string): Promise<Nullable<Page>> {
+export async function sharePage(code: string): Promise<Nullable<Page<ShareBody> | Gone>> {
   const found = await db().query<SharePage>(SHARE, [code]);
   const row = found.rows[0];
   if (!row) return departed(AWAY_CODE, code);

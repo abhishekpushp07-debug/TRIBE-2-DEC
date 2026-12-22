@@ -9,8 +9,9 @@ import * as social from "./drama/social";
 import * as studio from "./drama/studio";
 import * as uploads from "./drama/uploads";
 import * as watch from "./drama/watch";
+import * as web from "./drama/web";
 
 @Module({ controllers: [HealthController, AuthController, MeController,
   ...catalogue.CONTROLLERS, ...uploads.CONTROLLERS, ...playback.CONTROLLERS, ...watch.CONTROLLERS,
-  ...feed.CONTROLLERS, ...social.CONTROLLERS, ...safety.CONTROLLERS, ...studio.CONTROLLERS] })
+  ...feed.CONTROLLERS, ...social.CONTROLLERS, ...safety.CONTROLLERS, ...studio.CONTROLLERS, ...web.CONTROLLERS] })
 export class AppModule {}

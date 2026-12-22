@@ -72,6 +72,30 @@ function bunny(origin: string, key: string): Signer {
   };
 }
 
+/**
+ * VD-322.02: Safari's own player, and most TVs, ask for the files of a playlist by their relative names, and a query is lost on the
+ * way. So the token stands in the path, before the folder it opens: /t/<end>.<names in the folder>.<number or 0>.<token>/. Our
+ * edge function checks it (apps/edge/path-form.ts) with a key that comes out of the signing key, and takes it away before the
+ * cache, so a file is kept once.
+ */
+function pathForm(origin: string, key: string): Signer {
+  return (folder, until, number = "0") => {
+    const names = folder.split("/").length - 1;
+    const text = `${until}.${names}.${number}`;
+    const token = createHmac("sha256", key).update(`${text}/${folder}`).digest("base64url");
+    return { base: `${origin}/t/${text}.${token}/${folder}`, query: "" };
+  };
+}
+/** The edge function gets this and never the signing key; one cannot be made back into the other. */
+export const pathKey = (signingKey: string): string =>
+  createHmac("sha256", signingKey).update("tribe path form 1").digest("hex");
+
+/** The signer whose addresses keep their token in the path. Bunny's are of that kind anyway. */
+export function openPathEdge(cfg: EdgeConfig): Signer | null {
+  if (cfg.EDGE_SUPPLIER !== "cloudfront") return openEdge(cfg);
+  return pathForm(edgeOrigin(cfg.EDGE_BASE_URL), pathKey(cfg.EDGE_SIGNING_KEY));
+}
+
 /** Null: no edge is configured. A bad setting throws by its name, never its value. */
 export function openEdge(cfg: EdgeConfig): Signer | null {
   switch (cfg.EDGE_SUPPLIER) {

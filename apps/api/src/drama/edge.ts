@@ -56,12 +56,12 @@ interface Limits {
   /** When it changes by itself. */
   readonly until?: Date | null;
 }
-/** A public answer with what ends it early. */
-export class Page {
-  readonly body: object;
+/** A public answer with what ends it early. A body that is text already is a page for a browser. */
+export class Page<Body extends object | string = object | string> {
+  readonly body: Body;
   readonly about: readonly string[];
   readonly until: number;
-  constructor(body: object, { about = [], until = null }: Limits = {}) {
+  constructor(body: Body, { about = [], until = null }: Limits = {}) {
     this.body = body;
     this.about = about;
     this.until = until?.getTime() ?? Infinity;
@@ -84,6 +84,7 @@ type Load = () => Promise<object | null>;
 type State = "shown" | "unknown" | Reason;
 interface Copy {
   readonly state: State;
+  readonly type: "html" | "json";
   readonly bytes: Buffer;
   readonly etag: string;
   readonly about: readonly string[];
@@ -101,11 +102,13 @@ function stateOf(loaded: object | null): State {
   if (loaded === null) return "unknown";
   return loaded instanceof Gone ? loaded.reason : "shown";
 }
+const isPage = (loaded: object | null): loaded is Page => loaded instanceof Page;
 function copyOf(loaded: object | null): Copy {
-  const { body, about, until } = loaded instanceof Page ? loaded : new Page(loaded ?? {});
-  const bytes = Buffer.from(JSON.stringify(body));
+  const { body, about, until } = isPage(loaded) ? loaded : new Page(loaded ?? {});
+  const type = typeof body === "string" ? "html" : "json";
+  const bytes = Buffer.from(typeof body === "string" ? body : JSON.stringify(body));
   const etag = `"${createHash("sha256").update(bytes).digest("base64url")}"`;
-  return { state: stateOf(loaded), bytes, etag, about, until };
+  return { state: stateOf(loaded), type, bytes, etag, about, until };
 }
 const clock = () => systemClock.now().getTime();
 
@@ -236,36 +239,51 @@ const changes = new Changes(snapshots);
 const holds = (header = "", etag: string): boolean =>
   header.split(",").some((tag) => tag.trim().replace(/^W\//u, "") === etag);
 
-/** The same status, headers and bytes for everyone. `key` names the answer, so it holds every input of `load`. */
+/** Why a public address shows nothing: nobody ever saw anything there, it is gone, or we cannot look right now. */
+export type Why = Reason | "unknown" | "away";
+type Absent = (res: Response, why: Why) => void;
+
+/**
+ * The same status, headers and bytes for everyone. `key` names the answer, so it holds every input of `load`. `absent` says that
+ * there is nothing: to a program, unless the caller has a page for a person.
+ */
 export async function publicJson(
   req: Request,
   res: Response,
-  ...[key, rule, load]: [key: string, rule: RuleName, load: Load]
+  ...[key, rule, load, absent = missing]: [key: string, rule: RuleName, load: Load, absent?: Absent]
 ): Promise<void> {
   changes.listen();
   try {
     const copy = await snapshots.get(key, load);
     if (copy.state !== "shown") {
-      missing(res, copy.state);
+      absent(res, copy.state);
       return;
     }
     res.removeHeader("x-correlation-id"); // it would name the first caller in every cached copy
     res.setHeader("cache-control", cacheControl(rule, (copy.until - clock()) / 1000));
     res.setHeader("etag", copy.etag);
     if (holds(req.headers["if-none-match"], copy.etag)) res.status(304).end();
-    else res.status(200).type("json").send(copy.bytes);
+    else res.status(200).type(copy.type).send(copy.bytes);
   } catch (error) {
     const reason = error instanceof Error ? error.message : "error";
     log("public_read_failed", { correlationId: res.locals.correlationId, error: reason });
-    const later = { "cache-control": "no-store", "retry-after": String(randomInt(2, 9)) };
-    sendProblem(res, "DB_UNAVAILABLE", {}, later);
+    absent(res, "away");
   }
 }
 
+export const absentHeaders = (why: Why): Record<string, string> =>
+  why === "away"
+    ? { "cache-control": "no-store", "retry-after": String(randomInt(2, 9)) }
+    : { "cache-control": cacheControl("missing") };
+
 /** The one 404 of every public route, or the one 410 of each reason. A fixed correlation id keeps the bytes the same. */
-export function missing(res: Response, why: Reason | "unknown" = "unknown"): void {
+export function missing(res: Response, why: Why = "unknown"): void {
+  const headers = absentHeaders(why);
+  if (why === "away") {
+    sendProblem(res, "DB_UNAVAILABLE", {}, headers);
+    return;
+  }
   res.removeHeader("x-correlation-id");
-  const headers = { "cache-control": cacheControl("missing") };
   if (why === "unknown") sendProblem(res, "NOT_FOUND", { correlationId: "public" }, headers);
   else sendProblem(res, "GONE", { correlationId: "public", reason: why }, headers);
 }

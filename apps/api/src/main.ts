@@ -12,6 +12,8 @@ import { closeDb, db, watchPool } from "./db";
 import { openPlay } from "./drama/playback/play";
 import { uploadSweep } from "./drama/uploads/sweep";
 import { openTickets } from "./drama/watch/ticket";
+import { loadScripts } from "./drama/web/files";
+import { openWeb } from "./drama/web/settings";
 import { ProblemFilter } from "./filter";
 import { watchDatabase } from "./health.controller";
 import { accountLimit, addressLimit, body, correlation, drain, headers, isPublic, refuseReservedIdentity, requestLimits, state } from "./http";
@@ -32,6 +34,8 @@ async function listen(root: Type, ingress: RequestHandler, limits: ReturnType<ty
   signInSettings(cfg, isLoopback(cfg.HOST));
   openPlay(cfg);
   openTickets(cfg.VIEWER_TICKET_KEYS);
+  openWeb(cfg);
+  await loadScripts();
   const keys = accessKeys(cfg.ACCESS_TOKEN_KEYS, isLoopback(cfg.HOST));
   const own = watchPool(cfg.DATABASE_URL, cfg.CA_CERT);
   const ended = new EndedSessions(own, () => log("ended_list_stale", { overSeconds: 5 }));
