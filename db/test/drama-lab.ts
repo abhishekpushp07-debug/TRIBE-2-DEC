@@ -68,6 +68,18 @@ export async function failure(work: Promise<unknown>): Promise<Json> {
     return error;
   }
 }
+/** Does the work for every item, some at a time. */
+export async function inLines<T>(
+  items: Iterable<T>,
+  work: (item: T) => Promise<unknown>,
+  lines = 20,
+): Promise<void> {
+  const rest = [...items].values();
+  const line = async () => {
+    for (const item of rest) await work(item);
+  };
+  await Promise.all(Array.from({ length: lines }, line));
+}
 export const uuid = (): string => randomUUID();
 export const uuids = (n: number): Json => Array.from({ length: n }, uuid);
 export const rowsOf = async (sql: string, values: unknown[] = []): Promise<Json> =>

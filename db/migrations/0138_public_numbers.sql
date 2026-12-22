@@ -64,8 +64,6 @@ grant execute on function app.counts_me() to app_user;
 -- A mark that does not count has a number of its own, 'likes_left_out' beside 'likes': the folder and the recount need no rule.
 alter table app.marks add column counted boolean not null default app.counts_me();
 alter table app.marks alter column metric set expression as (kind || case when counted then 's' else 's_left_out' end);
-revoke select on app.marks from app_user;
-grant select (account_id, target_id, kind, position, alerts, created_at) on app.marks to app_user;
 grant update (counted) on app.marks to app_worker;
 
 create index sessions_device_idx on app.sessions (device_hash);

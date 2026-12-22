@@ -175,11 +175,12 @@ export class World {
     return { id: first.drama_id, channel: first.channel_id, episodes: episodes === 0 ? [] : ids };
   }
 
-  /** `route` is "GET /path", or "GET http://…" for a second process; the session goes in the header, the body as JSON. */
+  /** `route` is "GET /path", or "GET http://…" for a second process, and a third word is the revision for If-Match; the session goes in the header, the body as JSON. */
   async call(route: string, who?: Person | null, body?: unknown): Promise<Answer> {
-    const [method = "GET", path = "/"] = route.split(" ");
+    const [method = "GET", path = "/", revision] = route.split(" ");
     const url = new URL(path, this.api.url);
     const headers = {
+      ...(revision === undefined ? {} : { "if-match": `"${revision}"` }),
       ...(who ? { authorization: `Bearer ${who.token}` } : {}),
       ...(body === undefined ? {} : { "content-type": "application/json" }),
     };

@@ -98,20 +98,27 @@ test("VD-511.07 a withdrawn drama leaves the list with one line, and a second se
   const me = await w.person();
   const ids = (await followed(me, 10, 3)).map(({ id }) => id);
   const [oldest = "", gone = ""] = ids;
+  const { channel } = await story(w);
+  await w.call(`PUT /api/v1/me/channels/${channel}/follow`, me);
   await w.admin.query("update app.dramas set state = 'hidden' where id = $1", [gone]);
+  await w.admin.query("update app.channels set state = 'suspended' where id = $1", [channel]);
   const read = await w.call(`GET ${FOLLOWS}`, me);
   assert.deepEqual(
     items(read.body).map((row) => at(row, "id")),
     ids.filter((id) => id !== gone).toReversed(),
     "nine are left, the oldest is the last",
   );
-  const line = { id: gone, kind: "drama", reason: "withdrawn" };
-  assert.deepEqual(at(read.body, "gone"), [line], "and one line");
+  const lines = [
+    { id: gone, kind: "drama", reason: "unavailable" },
+    { id: channel, kind: "channel", reason: "rules" },
+  ];
+  assert.deepEqual(at(read.body, "gone"), lines, "and one line for each that went away");
 
   const season = await release(w, { id: oldest, number: 4 });
   await w.admin.query("update app.episodes set season = 2 where id = $1", [season]);
   const next = await w.call(`GET ${FOLLOWS}`, me);
   assert.partialDeepStrictEqual(items(next.body)[0], { id: oldest, unseen: 4 });
   assert.equal((await w.call(`DELETE /api/v1/me/dramas/${gone}/follow`, me)).status, 200);
-  assert.deepEqual(at((await w.call(`GET ${FOLLOWS}`, me)).body, "gone"), [], "no line any more");
+  const [, left] = lines;
+  assert.deepEqual(at((await w.call(`GET ${FOLLOWS}`, me)).body, "gone"), [left], "one line less");
 });

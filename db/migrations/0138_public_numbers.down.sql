@@ -3,7 +3,6 @@
 revoke select (device_hash, known_since, created_at) on app.sessions from app_worker;
 drop index app.sessions_created_idx, app.sessions_device_idx;
 revoke update (counted) on app.marks from app_worker;
-grant select on app.marks to app_user;
 alter table app.marks alter column metric set expression as (kind || 's');
 alter table app.marks drop column counted;
 drop function app.counts_me();

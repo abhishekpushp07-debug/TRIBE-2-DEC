@@ -4,6 +4,7 @@ import type { ErrorCode } from "@tribe/policy";
 import { validate } from "@tribe/validators";
 import { sendProblem } from "../../problem";
 import type { Session } from "../../session";
+import { Refused } from "../catalogue/reply";
 import { isId, signedIn } from "../shared";
 
 /** The caller's live session with well-formed ids in the path, or null after the refusal has been sent. */
@@ -48,10 +49,12 @@ export function cursor(value: unknown, kind: keyof typeof WIDEST): Cursor {
   if (place === undefined || !isId(id)) return [null, null];
   return Math.abs(Number(place)) <= WIDEST[kind] ? [place, id] : [null, null];
 }
-/** The same for a list that refuses a made-up end (ruling 66): null. No end at all is the first page. */
-export function pageEnd(value: unknown, kind: keyof typeof WIDEST): Cursor | null {
-  const end = cursor(value, kind);
-  return value !== undefined && end[0] === null ? null : end;
+/** Where the page before ended, the start when nothing was sent, or null after a made-up key was refused (ruling 66). */
+export function pageEnd(res: Response, after: unknown, kind: keyof typeof WIDEST): Cursor | null {
+  const end = cursor(after, kind);
+  if (end[0] !== null || after === undefined || after === "") return end;
+  sendProblem(res, "VALIDATION_FAILED", { issues: [{ path: "after", code: "invalid" }] });
+  return null;
 }
 export interface Page<T> {
   items: Omit<T, "place">[];
@@ -70,7 +73,7 @@ export function paged<T extends { place: string }>(
   };
 }
 
-// 42501 is row security: the caller cannot see the target. 22023 is a time zone that does not exist. The TR03x codes are raised in 0031 to 0034.
+// 42501 is row security: the caller cannot see the target. 22023 is a time zone that does not exist. The TR03x codes are raised in 0031 to 0034, 0140 and 0141.
 const REFUSED = {
   "42501": "NOT_FOUND",
   "22023": "VALIDATION_FAILED",
@@ -80,16 +83,21 @@ const REFUSED = {
   TR033: "RATE_LIMITED",
   TR034: "EPISODE_LOCKED",
   TR035: "NAME_NEEDED",
+  TR036: "LIST_DAY_LIMIT",
 } as const satisfies Record<string, ErrorCode>;
 const isRefusal = (code: unknown): code is keyof typeof REFUSED =>
   typeof code === "string" && Object.hasOwn(REFUSED, code);
 
 function refused(res: Response, error: unknown): null {
+  if (error instanceof Refused) {
+    sendProblem(res, error.code, error.extra);
+    return null;
+  }
   const code = error instanceof Error && "code" in error ? error.code : undefined;
   if (!isRefusal(code)) throw error;
   sendProblem(res, REFUSED[code], {}, code === "TR033" ? { "retry-after": "60" } : {});
   return null;
 }
-/** Runs one write; the database's refusals become answers, and null means one was sent. */
+/** Runs one write; a refusal, the database's or one thrown in it, becomes the answer, and null means one was sent. */
 export const written = <T>(res: Response, write: () => Promise<T>): Promise<T | null> =>
   write().catch((error: unknown) => refused(res, error));

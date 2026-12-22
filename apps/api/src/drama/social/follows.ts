@@ -2,11 +2,9 @@
 // not seen. What went away stands beside the list with its reason, so the phone says one line, and comes back with it.
 import { Controller, Get, Query, Res } from "@nestjs/common";
 import type { Response } from "express";
-import { sendProblem } from "../../problem";
 import { SEEN } from "../feed/continue";
 import { asMember } from "../feed/member";
 import { caller, pageEnd, paged, reply } from "./input";
-import { whyGone } from "./likes";
 
 const PAGE = 50;
 const OUT = "e.state = 'published' and not e.held";
@@ -30,7 +28,10 @@ const FOLLOWS = `with ${MINE},
         select from app.viewer_places w where w.viewer_id = $1 and w.episode_id = e.id and ${SEEN})) end as unseen,
       extract(epoch from p.at)::text as place
     from page p order by p.at desc, p.id desc`;
-const GONE = `with ${MINE} select id, case when app.gone_reason(id) is null then 'channel' else 'drama' end as kind, ${whyGone("id", "id")} as reason
+// A channel is known by what its departure says; his own he can see, whatever became of it.
+const GONE = `with ${MINE} select id, coalesce(app.gone_reason(id), 'unavailable') as reason,
+    case when exists (select from app.channels c where c.id = mine.id) or exists (select from app.departures x where x.id = mine.id and x.channel_id is not null)
+      then 'channel' else 'drama' end as kind
   from mine where kind is null order by id`;
 
 @Controller("api/v1/me/follows")
@@ -38,12 +39,8 @@ export class FollowsController {
   @Get()
   async read(@Query("after") after: unknown, @Res() res: Response): Promise<void> {
     const session = caller(res);
-    if (!session) return;
-    const end = pageEnd(after, "time");
-    if (end === null) {
-      sendProblem(res, "VALIDATION_FAILED");
-      return;
-    }
+    const end = session && pageEnd(res, after, "time");
+    if (!end) return;
     const me = session.accountId;
     const body = await asMember(session, async (c) => {
       const page = await c.query<{ id: string; place: string }>(FOLLOWS, [me, ...end]);

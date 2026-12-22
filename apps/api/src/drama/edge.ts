@@ -25,6 +25,7 @@ export const RULES = {
   episodes: { phone: 10, edge: 30, refill: 10, error: DAY },
   share: { phone: 10, edge: 30, refill: 10, error: DAY },
   feed: { phone: 10, edge: 30, refill: 10, error: DAY },
+  playlists: { phone: 10, edge: 30, refill: 10, error: DAY },
   // One word and its filters, for guest and member alike (VD-413.03).
   search: { phone: 10, edge: 30, refill: 10, error: DAY },
   // Up to 40 s old when they leave the database, and each says its time (VD-509.02).
