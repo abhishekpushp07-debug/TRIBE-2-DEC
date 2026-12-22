@@ -3,10 +3,12 @@
 // Every test builds a throwaway git repository with two small guide phases, so the checks run against real commits.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { spawn, spawnSync } from "node:child_process";
+import { execFile, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
+import { lstat, mkdtemp, readdir, readlink, rm, stat, symlink, unlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
+import { promisify } from "node:util";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { deflateSync } from "node:zlib";
@@ -1570,13 +1572,93 @@ repoTest("R11 update refuses a text option that is not UTF-8 before anything is 
     "each refusal names its argument and writes nothing: PROGRESS.md and the ledger keep their bytes and no temporary file is left; UTF-8 beyond ASCII is kept");
 });
 
-repoTest("R11 update writes PROGRESS.md through a temporary file that os.replace moves into place: its mode is kept, and a write that fails leaves it as it was", (dir) => {
+// T077–T079 use this same fixture. No process below runs against the calling checkout.
+const linkRefusal = "progress: refused: PROGRESS.md is a symbolic link. Use a regular file.\n";
+/** @param {string} dir @param {string} target */
+async function refusedReportLink(dir, target) {
+  const report = join(dir, "PROGRESS.md"), ledgerPath = join(dir, "plan/progress.csv");
+  const before = await stat(ledgerPath);
+  await symlink(target, report);
+  const { code, out } = await pyAsync(dir, ["update"]);
+  assert.deepEqual({ code, out }, { code: 2, out: linkRefusal });
+  assert.equal(await readlink(report), target);
+  assert.equal((await stat(ledgerPath)).ino, before.ino);
+  assert.equal(ledger(dir), LEDGER);
+  await assert.rejects(lstat(join(dir, ".git/progress.lock")), { code: "ENOENT" });
+  await unlink(report);
+}
+
+/** @param {string} dir @param {string} driver */
+const runFixture = (dir, driver) =>
+  promisify(execFile)("python3", ["-IB", "-c", driver, SCRIPT], { cwd: dir, env: baseEnv() });
+
+/** @param {string} dir */
+async function lateReportLink(dir) {
+  const before = await stat(join(dir, "plan/progress.csv"));
+  const inject = [
+    "import os, runpy, sys",
+    "progress = runpy.run_path(sys.argv[1])",
+    "def recheck(*args):",
+    "    os.symlink('other', 'PROGRESS.md')",
+    "    return {}, [], []",
+    "progress['cmd_update'].__globals__['summarize'] = recheck",
+    "sys.argv[1:] = ['--root', '.', 'update']",
+    "sys.exit(progress['main']())",
+  ];
+  await assert.rejects(runFixture(dir, inject.join("\n")), { code: 2, stderr: linkRefusal });
+  const report = join(dir, "PROGRESS.md");
+  assert.equal(await readlink(report), "other");
+  assert.equal((await stat(join(dir, "plan/progress.csv"))).ino, before.ino);
+  await unlink(report);
+}
+
+/** @param {string} dir */
+async function updateAcrossDevices(dir) {
+  const root = (await stat(dir)).dev === (await stat("/dev/shm")).dev ? "/tmp" : "/dev/shm";
+  const other = await mkdtemp(join(root, "progress-tmp-"));
+  try {
+    assert.notEqual((await stat(other)).dev, (await stat(dir)).dev);
+    const result = await pyAsync(dir, ["update"], {
+      env: { TMPDIR: other, PROGRESS_NOW: "2026-12-08T17:00:00+05:30" },
+    });
+    assert.equal(result.code, 0, result.out);
+    assert.deepEqual(await readdir(other), []);
+  } finally {
+    await rm(other, { recursive: true, force: true });
+  }
+}
+
+/** @param {string} dir */
+async function interruptedReport(dir) {
+  const original = read(dir, "PROGRESS.md");
+  const inject = [
+    "import runpy, sys",
+    "from pathlib import Path",
+    "from unittest.mock import patch",
+    "replace = runpy.run_path(sys.argv[1])['replaced']",
+    "with patch('os.replace', side_effect=SystemExit(143)):",
+    "    replace(Path('PROGRESS.md'), 'interrupted')",
+  ];
+  await assert.rejects(runFixture(dir, inject.join("\n")), { code: 143 });
+  assert.equal(read(dir, "PROGRESS.md"), original);
+  assert.deepEqual((await readdir(dir)).filter((file) => file.endsWith(".tmp")), []);
+}
+
+repoTest("R11 update writes PROGRESS.md through a temporary file that os.replace moves into place: its mode is kept, and a write that fails leaves it as it was", async (dir) => {
   const path = join(dir, "PROGRESS.md");
+  put(dir, "other", "<!-- progress damaged -->\n");
+  await refusedReportLink(dir, "other");
+  await refusedReportLink(dir, "missing");
+  await assert.rejects(lstat(join(dir, "missing")), { code: "ENOENT" });
+  await lateReportLink(dir);
+  assert.equal(read(dir, "other"), "<!-- progress damaged -->\n");
   assert.equal(py(dir, ["update"]).code, 0);
-  const made = statSync(path).mode & 0o777;
+  const initial = await stat(path), made = initial.mode & 0o777;
   chmodSync(path, 0o640);
-  assert.equal(py(dir, ["update"], { PROGRESS_NOW: "2026-12-08T17:00:00+05:30" }).code, 0);
-  const kept = statSync(path).mode & 0o777;
+  await updateAcrossDevices(dir);
+  const updated = await stat(path), kept = updated.mode & 0o777;
+  assert.notEqual(updated.ino, initial.ino, "replace the report instead of copying into it");
+  await interruptedReport(dir);
   // older entries past what a write may reach (ulimit -f 64: 32 KiB in dash's 512-byte blocks, 64 KiB in bash's), so the next write
   // fails part way
   const md = read(dir, "PROGRESS.md") + "\n## 2026-12-01 09:00 IST\n" + "an older line\n".repeat(8000);

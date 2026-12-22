@@ -1,0 +1,9 @@
+✔ R11 update writes PROGRESS.md through a temporary file that os.replace moves into place: its mode is kept, and a write that fails leaves it as it was (1676.713267ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1830.916549

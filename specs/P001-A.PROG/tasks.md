@@ -77,6 +77,8 @@ Follow-ups from the narrow check of version 4i (PROGi at a624f9e: no blocker or 
 - [x] T033 [US1] After the merge, from the main checkout (full history, D-166): `record P001-A.PROG`, commit, independent review (D-172), then `mark P001-A.PROG done`.
 
 Follow-ups from the fix check of version 4j (at 4cd9bf6: MERGE OK, no blocker or major; three minor, for a later pocket under the convergence rule):
-- [ ] T077 [head] R11 and a symlinked PROGRESS.md: 4j replaces the link with a file and leaves its target stale. Either say so in R11, as for the ledger, or refuse a symlinked PROGRESS.md before anything is written (`scripts/progress.py`, the write through a temp file).
-- [ ] T078 [head] Killing tests for plants C and D: assert that PROGRESS.md's inode changes on update (an in-place copy instead of os.replace), and run one update with TMPDIR on another file system (a temp file made outside the folder).
-- [ ] T079 [head] Plant B (`except OSError` for `except BaseException` around the write): no cheap killing test; name it in `evidence/P001-A.PROG/mutations.py` as accepted, with the reason (a signal during the write leaves the temp file).
+- [x] T077 [head] R11 and a symlinked PROGRESS.md: 4j replaces the link with a file and leaves its target stale. Refuse a symlinked PROGRESS.md before anything is written (`scripts/progress.py`, the write through a temp file).
+- [x] T078 [head] In `scripts/test/p001-progress.test.mjs`, killing tests for plants C and D: assert that PROGRESS.md's inode changes on update (an in-place copy instead of os.replace), and run one update with TMPDIR on another file system (a temp file made outside the folder).
+- [x] T079 [head] Plant B (`except OSError` for `except BaseException` around the write): use a deterministic interruption in `scripts/test/p001-progress.test.mjs` to test cleanup. The deterministic test catches the defect, so no exception is needed.
+- [x] T079a [head] Record `evidence/redlogs/P001-A.PROG.r53.json`, `evidence/redlogs/P001-A.PROG.r53.log` and scoped results in `evidence/P001-A.PROG/atomic.log` and `evidence/P001-A.PROG/atomic-plants.log`.
+- [x] T079b [head] Run the focused defects in `specs/P001-A.PROG/defects/atomic.json` on a temporary copy and save `evidence/P001-A.PROG.mut-atomic/mutations.json`. Register the new paths in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.

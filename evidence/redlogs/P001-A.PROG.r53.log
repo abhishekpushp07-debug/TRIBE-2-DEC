@@ -1,0 +1,36 @@
+✖ R11 update writes PROGRESS.md through a temporary file that os.replace moves into place: its mode is kept, and a write that fails leaves it as it was (365.465066ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1187.418723
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:117:56
+✖ R11 update writes PROGRESS.md through a temporary file that os.replace moves into place: its mode is kept, and a write that fails leaves it as it was (365.465066ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      code: 2,
+  +   out: "progress: refused: PROGRESS.md: the newest progress comment cannot be read (JSONDecodeError('Expecting value: line 1 column 1 (char 0)'))\n"
+  -   out: 'progress: refused: PROGRESS.md is a symbolic link. Use a regular file.\n'
+    }
+  
+      at refusedReportLink (file://<repo>/scripts/test/p001-progress.test.mjs:1583:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async file://<repo>/scripts/test/p001-progress.test.mjs:1650:3
+      at async TestContext.<anonymous> (file://<repo>/scripts/test/p001-progress.test.mjs:121:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { code: 2, out: "progress: refused: PROGRESS.md: the newest progress comment cannot be read (JSONDecodeError('Expecting value: line 1 column 1 (char 0)'))\n" },
+    expected: { code: 2, out: 'progress: refused: PROGRESS.md is a symbolic link. Use a regular file.\n' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

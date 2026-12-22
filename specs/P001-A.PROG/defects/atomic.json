@@ -1,0 +1,63 @@
+{
+ "id": "P001-A.PROG.mut-atomic",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "--test-name-pattern",
+  "^R11 update writes PROGRESS",
+  "scripts/test/p001-progress.test.mjs"
+ ],
+ "timeout_s": 60,
+ "defects": [
+  {
+   "id": "read-before-refusal",
+   "file": "scripts/progress.py",
+   "find": "    refuse_report_link(root)\n    at, prev",
+   "replace": "    at, prev",
+   "covers": "R11 the link target is read before refusal"
+  },
+  {
+   "id": "late-link",
+   "file": "scripts/progress.py",
+   "find": "        refuse_report_link(root)  # A re-check can run for an hour before this lock is acquired.\n",
+   "replace": "",
+   "covers": "R11 a link introduced during re-check replaces the ledger and report"
+  },
+  {
+   "id": "dangling-link",
+   "file": "scripts/progress.py",
+   "find": "(root / PROGRESS_MD).is_symlink()",
+   "replace": "(root / PROGRESS_MD).is_symlink() and (root / PROGRESS_MD).exists()",
+   "covers": "R11 a dangling link is treated as a new file"
+  },
+  {
+   "id": "regular-file-refused",
+   "file": "scripts/progress.py",
+   "find": "(root / PROGRESS_MD).is_symlink()",
+   "replace": "(root / PROGRESS_MD).is_symlink() or (root / PROGRESS_MD).is_file()",
+   "covers": "R11 an existing regular report must still be updated"
+  },
+  {
+   "id": "B-oserror-only",
+   "file": "scripts/progress.py",
+   "find": "    except BaseException:\n        os.unlink(tmp)",
+   "replace": "    except OSError:\n        os.unlink(tmp)",
+   "covers": "R11 interruption leaves the temporary file behind"
+  },
+  {
+   "id": "C-copy-in-place",
+   "file": "scripts/progress.py",
+   "find": "        os.replace(tmp, path)\n    except BaseException:",
+   "replace": "        shutil.copyfile(tmp, path)\n        os.unlink(tmp)\n    except BaseException:",
+   "covers": "R11 a copy into the existing file keeps its inode"
+  },
+  {
+   "id": "D-wrong-device",
+   "file": "scripts/progress.py",
+   "find": "tempfile.mkstemp(dir=path.parent, prefix=f\".{path.name}.\", suffix=\".tmp\")",
+   "replace": "tempfile.mkstemp(prefix=f\".{path.name}.\", suffix=\".tmp\")",
+   "covers": "R11 a temporary file on a different device cannot be renamed into place"
+  }
+ ]
+}
