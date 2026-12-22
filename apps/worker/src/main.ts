@@ -16,6 +16,7 @@ import { refreshLinks } from "./feed/related";
 import { startSearch } from "./feed/search-loop";
 import { indiaDay } from "./feed/tx";
 import { startSocial } from "./social/loop";
+import { forgetMarks } from "./edge/marks";
 import { clearOrphans } from "./media/orphans";
 import { startSafety } from "./safety";
 import { smsSender } from "./sms/api";
@@ -146,6 +147,7 @@ async function outboxLoop() {
     return false;
   });
   watchLoops(every, { pool, worker: workerId, log, clock, edge });  // VD-307, VD-502, VD-503
+  every("play_marks", 3_600_000, () => forgetMarks(desk, clock.now()));  // VD-320: the codes of plays leave after 180 days
   const stopSocial = startSocial((fn) => outbox.tx("social", fn), log);  // counts, alerts and pushes (plan 07, phase 5)
   const stopSearch = startSearch(desk, log);  // search rows, their numbers and words (VD-413 to VD-419)
   // Without a store nothing of a person or a removed file is erased and no line leaves for the list outside: both wait.

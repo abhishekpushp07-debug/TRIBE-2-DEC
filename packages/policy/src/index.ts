@@ -69,6 +69,7 @@ export const ERROR_CODES = {
   LIST_LIMIT: { status: 409, title: "This list is full" },
   AGE_CHECK_REQUIRED: { status: 403, title: "Confirm your age first" },
   TICKET_INVALID: { status: 401, title: "Get a new viewer ticket" },
+  DOWNLOAD_PHONES: { status: 409, title: "Three phones already hold your downloads; free one first" },
 } as const;
 export type ErrorCode = keyof typeof ERROR_CODES;
 export const problemType = (code: ErrorCode) =>
