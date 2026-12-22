@@ -106,7 +106,7 @@ test("words the server does not know become 'other', and nothing that names a pe
   const [row] = await events(viewer);
   assert.deepEqual(
     [row.region, row.app, row.net, row.phone, row.supplier],
-    [null, null, "other", "other", "other"],
+    ["unknown", null, "other", "other", "other"],
   );
   assert.ok(!api.logs.join("\n").includes("Asha"));
 });

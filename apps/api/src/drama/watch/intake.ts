@@ -1,6 +1,6 @@
 // VD-501: many phones share one commit. Calls wait in one buffer until 1,000 rows or 100 ms are together; at most two writes are
-// under way; a phone hears 200 only after the commit of its own rows. When the buffer is full, or a call has waited too long, the
-// phone keeps its records and comes back.
+// under way; a phone hears 200 only after the commit of its own rows. When the buffer is full, a call has waited too long, or the
+// database is away, the phone keeps its records and comes back.
 import { randomInt } from "node:crypto";
 import { db } from "../../db";
 import { databaseAway, Refusal } from "./answer";
@@ -14,6 +14,8 @@ const WRITES = 2;
 const BOUND = 8_000;
 /** Nobody waits longer than this for a write to begin. */
 const PATIENCE = 4_000;
+/** The pause between two questions to a database that is away. */
+const PAUSE = 1_000;
 
 interface Waiting {
   batch: Batch;
@@ -24,6 +26,11 @@ interface Waiting {
 }
 type Write = (batch: Batch) => Promise<void>;
 
+/** Whether the database answers at all. */
+async function answers(): Promise<boolean> {
+  const [asked] = await Promise.allSettled([db().query("select 1")]);
+  return asked.status === "fulfilled";
+}
 const busy = () => new Refusal("PLAYBACK_UNAVAILABLE", randomInt(5, 31)); // spread, so that phones do not come back together
 const sizeOf = (batch: Batch) => batch.beacons.length + batch.signals.length + batch.cards.length;
 const join = (calls: readonly Waiting[]): Batch => ({
@@ -35,20 +42,24 @@ const join = (calls: readonly Waiting[]): Batch => ({
 export class Intake {
   private readonly write: Write;
   private readonly patience: number;
+  private readonly isBack: () => Promise<boolean>;
   private readonly queue: Waiting[] = [];
   private waiting = 0;
   private held = 0;
   private writes = 0;
   private timer: NodeJS.Timeout | null = null;
+  /** After a write without an answer the database is asked; while it is away nobody is taken in. */
+  private base: "here" | "asked" | "away" = "here";
 
-  constructor(write: Write, patience = PATIENCE) {
+  constructor(write: Write, patience = PATIENCE, isBack = answers) {
     this.write = write;
     this.patience = patience;
+    this.isBack = isBack;
   }
 
   add(batch: Batch): Promise<void> {
     const rows = sizeOf(batch);
-    if (this.held + rows > BOUND) return Promise.reject(busy());
+    if (this.base === "away" || this.held + rows > BOUND) return Promise.reject(busy());
     return new Promise((done, failed) => {
       this.queue.push({ batch, rows, since: now(), done, failed });
       this.waiting += rows;
@@ -58,7 +69,8 @@ export class Intake {
   }
 
   private next(): void {
-    this.turnAway();
+    if (this.base !== "here") return;
+    this.turnAway(now() - this.patience);
     while (this.writes < WRITES && this.queue[0]) {
       const left = this.queue[0].since + WAIT - now();
       if (this.waiting < FULL && left > 0) {
@@ -71,14 +83,25 @@ export class Intake {
       this.start(this.cut());
     }
   }
-  private turnAway(): void {
-    const old = this.queue.filter((call) => now() - call.since > this.patience);
-    this.queue.splice(0, old.length); // the oldest stand first
-    for (const { rows, failed } of old) {
-      this.waiting -= rows;
-      this.held -= rows;
-      failed(busy());
+  /** The calls that came before this time; the oldest stand first. */
+  private turnAway(before: number): void {
+    const young = this.queue.findIndex((call) => call.since >= before);
+    for (const call of this.queue.splice(0, young < 0 ? this.queue.length : young)) {
+      this.waiting -= call.rows;
+      this.held -= call.rows;
+      call.failed(busy());
     }
+  }
+  /** No write begins until the database answers a small question, and nobody waits for one that does not. */
+  private async ask(): Promise<void> {
+    if (await this.isBack()) {
+      this.base = "here";
+      this.next();
+      return;
+    }
+    this.base = "away";
+    this.turnAway(Infinity);
+    setTimeout(() => void this.ask(), PAUSE).unref();
   }
   /** The oldest calls, whole, up to about 1,000 rows. */
   private cut(): Waiting[] {
@@ -113,6 +136,9 @@ export class Intake {
       return;
     }
     for (const c of calls) c.failed(away ? busy() : error);
+    if (!away || this.base !== "here") return;
+    this.base = "asked";
+    void this.ask();
   }
 }
 
@@ -172,7 +198,8 @@ const textOf = <T>(rows: readonly T[], [type, of]: Column<T>) =>
 
 const callOf = <T>(name: string, columns: readonly Column<T>[], from: number) =>
   `app.${name}(${columns.map(([type], i) => `$${from + i}::${type}[]`).join(", ")})`;
-const ALONE = `select ${callOf("beacons", BEACONS, 1)}`;
+// $4 and $6 say when each record happened and what was watched: those that came too late to count are listed.
+const ALONE = `select ${callOf("beacons", BEACONS, 1)}, app.list_late($4::bigint[], $6::integer[])`;
 const ALL = `${ALONE}, ${callOf("signals", SIGNALS, BEACONS.length + 1)}, ${callOf("cards", CARDS, BEACONS.length + SIGNALS.length + 1)}`;
 
 /** One statement, so one commit for everything these phones said. */

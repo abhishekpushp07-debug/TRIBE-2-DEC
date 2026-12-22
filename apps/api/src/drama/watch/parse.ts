@@ -35,6 +35,8 @@ export const SIGNALS = [
 ];
 export const FAULTS = ["crash", "hang", "kill"];
 const isSource = oneOf(SOURCES);
+/** The name of a door. One that we do not know belongs to a newer app: its record is kept, under "other". */
+const isDoor = like(/^[a-z][a-z_-]{0,19}$/u);
 // The name of a field is also the reason under which its fault is counted.
 const BEACON = {
   id: isId,
@@ -50,8 +52,8 @@ const BEACON = {
   stall: upTo(900_000),
   quality: maybe(upTo(4320, 1)),
   cover: maybe(upTo(99)),
-  source: isSource,
-  first: maybe(isSource),
+  source: isDoor,
+  first: maybe(isDoor),
   outcome: oneOf(OUTCOMES),
   share: maybe(like(/^[A-Za-z0-9]{1,16}$/u)),
 };
@@ -87,7 +89,7 @@ const isSupplier = oneOf(["cloudfront", "bunny", "saved", "other"]);
 
 /** Said once for a call, stored on every record of it. */
 interface Setting {
-  region: string | null;
+  region: string;
   app: string | null;
   net: string | null;
   phone: string | null;
@@ -120,7 +122,7 @@ export interface Call extends Batch {
 }
 export interface From {
   claims: Claims;
-  region: string | null;
+  region: string;
   now: number;
 }
 
@@ -178,17 +180,18 @@ class Reader {
   }
 }
 
-/** A word we know, "other" for one we do not know yet, null when the phone said nothing. */
-function known(isWord: ReturnType<typeof oneOf>, value: unknown): string | null {
-  if (value === undefined) return null;
-  return isWord(value) ? value : "other";
-}
-const settingOf = (body: Json, region: string | null): Setting => ({
+/** A word we know, or "other". */
+const known = (isWord: ReturnType<typeof oneOf>, value: unknown): string =>
+  isWord(value) ? value : "other";
+/** Null when the phone said nothing. */
+const maybeKnown = (isWord: ReturnType<typeof oneOf>, value: unknown): string | null =>
+  value === undefined || value === null ? null : known(isWord, value);
+const settingOf = (body: Json, region: string): Setting => ({
   region,
   app: isVersion(body.app) ? body.app : null,
-  net: known(isNet, body.net),
-  phone: known(isPhone, body.phone),
-  supplier: known(isSupplier, body.supplier),
+  net: maybeKnown(isNet, body.net),
+  phone: maybeKnown(isPhone, body.phone),
+  supplier: maybeKnown(isSupplier, body.supplier),
 });
 
 /** Null: this is not a call at all, or an empty one. */
@@ -199,7 +202,12 @@ export function parseCall(body: unknown, from: From): Call | null {
   const { call } = reader;
   call.beacons = (body.beacons ?? []).flatMap((item) => {
     const row = reader.read(item, BEACON);
-    return row ? [{ ...row, call: setting, counted: true }] : [];
+    if (!row) return [];
+    const doors = {
+      source: known(isSource, row.said.source),
+      first: maybeKnown(isSource, row.said.first),
+    };
+    return [{ ...row, said: { ...row.said, ...doors }, call: setting, counted: true }];
   });
   call.signals = (body.signals ?? []).flatMap((item) => reader.read(item, SIGNAL) ?? []);
   if (body.cards !== undefined) call.cards = reader.cards(body.cards);

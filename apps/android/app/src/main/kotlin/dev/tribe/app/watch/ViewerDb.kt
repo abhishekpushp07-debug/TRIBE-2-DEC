@@ -5,9 +5,9 @@ import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import androidx.core.database.sqlite.transaction
+import dev.tribe.app.OffMain
 import java.io.File
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -29,8 +29,10 @@ internal class ViewerDb(
     context: Context,
     private val file: File,
     private val tables: List<Tables>,
-    private val thread: CoroutineDispatcher = Dispatchers.IO.limitedParallelism(1),
 ) : SQLiteOpenHelper(context, file.path, null, 1) {
+    private val thread = OffMain.lanes(1)
+    private var gone = false
+
     /** How often each table was written in this process. */
     private val changes = MutableStateFlow(emptyMap<String, Int>())
 
@@ -55,11 +57,15 @@ internal class ViewerDb(
         }
     }
 
-    suspend fun <T> read(block: SQLiteDatabase.() -> T): T = withContext(thread) { readableDatabase.block() }
+    /** A question that comes after the viewer has left this phone ends its caller. */
+    suspend fun <T> read(block: SQLiteDatabase.() -> T): T = withContext(thread) {
+        if (gone) throw CancellationException("this viewer has left the phone")
+        readableDatabase.block()
+    }
 
     /** Tells everybody who watches [table]. */
     suspend fun write(table: String, block: SQLiteDatabase.() -> Unit) {
-        withContext(thread) { writableDatabase.block() }
+        withContext(thread) { if (!gone) writableDatabase.block() }
         changes.update { it + (table to (it[table] ?: 0) + 1) }
     }
 
@@ -67,7 +73,9 @@ internal class ViewerDb(
     fun <T> watch(table: String, block: SQLiteDatabase.() -> T): Flow<T> =
         changes.map { it[table] }.distinctUntilChanged().map { read(block) }.distinctUntilChanged()
 
+    /** For good: a late write does not bring the file back. */
     suspend fun delete(): Unit = withContext(thread) {
+        gone = true
         close()
         SQLiteDatabase.deleteDatabase(file)
     }
