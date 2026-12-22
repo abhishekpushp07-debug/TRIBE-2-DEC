@@ -1612,6 +1612,8 @@ data class GetPublicDramaEpisode(
     val season: Long,
     val title: String,
     val durationMs: Long?,
+    /** What its creator wrote beside a new video */
+    val note: String? = null,
     val free: Boolean,
     val share: String?,
     val synopsis: Given<String?>? = null,
@@ -1631,6 +1633,7 @@ internal object GetPublicDramaEpisodeForm : Form<GetPublicDramaEpisode> {
             season = from.must("season", WholeForm),
             title = from.must("title", TextForm),
             durationMs = from.must("duration_ms", MaybeForm(WholeForm)),
+            note = from.may("note", TextForm),
             free = from.must("free", FlagForm),
             share = from.must("share", MaybeForm(TextForm)),
             synopsis = from.given("synopsis", MaybeForm(TextForm)),
@@ -1645,6 +1648,7 @@ internal object GetPublicDramaEpisodeForm : Form<GetPublicDramaEpisode> {
         "season" to WholeForm.write(value.season),
         "title" to TextForm.write(value.title),
         "duration_ms" to MaybeForm(WholeForm).write(value.durationMs),
+        "note" to value.note?.let { TextForm.write(it) },
         "free" to FlagForm.write(value.free),
         "share" to MaybeForm(TextForm).write(value.share),
         "synopsis" to value.synopsis?.let { MaybeForm(TextForm).write(it.value) },
@@ -1752,6 +1756,8 @@ data class StartUploadBodyFile(
     val episodeId: String? = null,
     val type: StartUploadBodyFileType,
     val bytes: Long,
+    val why: StartUploadBodyFileWhy? = null,
+    val note: String? = null,
 )
 
 internal object StartUploadBodyFileForm : Form<StartUploadBodyFile> {
@@ -1762,6 +1768,8 @@ internal object StartUploadBodyFileForm : Form<StartUploadBodyFile> {
             episodeId = from.may("episode_id", TextForm),
             type = from.must("type", StartUploadBodyFileTypeForm),
             bytes = from.must("bytes", WholeForm),
+            why = from.may("why", StartUploadBodyFileWhyForm),
+            note = from.may("note", TextForm),
         )
     }
 
@@ -1770,6 +1778,8 @@ internal object StartUploadBodyFileForm : Form<StartUploadBodyFile> {
         "episode_id" to value.episodeId?.let { TextForm.write(it) },
         "type" to StartUploadBodyFileTypeForm.write(value.type),
         "bytes" to WholeForm.write(value.bytes),
+        "why" to value.why?.let { StartUploadBodyFileWhyForm.write(it) },
+        "note" to value.note?.let { TextForm.write(it) },
     )
 }
 
@@ -1792,6 +1802,17 @@ enum class StartUploadBodyFileType(override val text: String) : Word {
 }
 
 internal object StartUploadBodyFileTypeForm : Form<StartUploadBodyFileType> by WordForm(StartUploadBodyFileType.entries)
+
+enum class StartUploadBodyFileWhy(override val text: String) : Word {
+    PICTURE("picture"),
+    SOUND("sound"),
+    CUT("cut"),
+    MISTAKE("mistake"),
+    RIGHTS("rights"),
+    OTHER("other"),
+}
+
+internal object StartUploadBodyFileWhyForm : Form<StartUploadBodyFileWhy> by WordForm(StartUploadBodyFileWhy.entries)
 
 data class StartUploadAnswer(
     val uploads: List<StartUploadUpload>,
@@ -1975,6 +1996,143 @@ internal object SignUploadPartsPartForm : Form<SignUploadPartsPart> {
         "number" to WholeForm.write(value.number),
         "url" to TextForm.write(value.url),
         "headers" to MapForm(TextForm).write(value.headers),
+    )
+}
+
+data class ListEpisodeFilesAnswer(
+    val files: List<ListEpisodeFilesFile>,
+    val changes: List<ListEpisodeFilesChange>,
+)
+
+internal object ListEpisodeFilesAnswerForm : Form<ListEpisodeFilesAnswer> {
+    override fun read(json: Json): ListEpisodeFilesAnswer {
+        val from = json.fields()
+        return ListEpisodeFilesAnswer(
+            files = from.must("files", ListForm(ListEpisodeFilesFileForm)),
+            changes = from.must("changes", ListForm(ListEpisodeFilesChangeForm)),
+        )
+    }
+
+    override fun write(value: ListEpisodeFilesAnswer): Json = fieldsOf(
+        "files" to ListForm(ListEpisodeFilesFileForm).write(value.files),
+        "changes" to ListForm(ListEpisodeFilesChangeForm).write(value.changes),
+    )
+}
+
+data class ListEpisodeFilesFile(
+    val id: String,
+    val state: String,
+    val reason: String?,
+    val note: String?,
+    val durationMs: Long?,
+    val createdAt: Moment,
+    val live: Boolean,
+    val offer: ListEpisodeFilesFileOffer?,
+    val until: Moment?,
+)
+
+internal object ListEpisodeFilesFileForm : Form<ListEpisodeFilesFile> {
+    override fun read(json: Json): ListEpisodeFilesFile {
+        val from = json.fields()
+        return ListEpisodeFilesFile(
+            id = from.must("id", TextForm),
+            state = from.must("state", TextForm),
+            reason = from.must("reason", MaybeForm(TextForm)),
+            note = from.must("note", MaybeForm(TextForm)),
+            durationMs = from.must("duration_ms", MaybeForm(WholeForm)),
+            createdAt = from.must("created_at", MomentForm),
+            live = from.must("live", FlagForm),
+            offer = from.must("offer", MaybeForm(ListEpisodeFilesFileOfferForm)),
+            until = from.must("until", MaybeForm(MomentForm)),
+        )
+    }
+
+    override fun write(value: ListEpisodeFilesFile): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "state" to TextForm.write(value.state),
+        "reason" to MaybeForm(TextForm).write(value.reason),
+        "note" to MaybeForm(TextForm).write(value.note),
+        "duration_ms" to MaybeForm(WholeForm).write(value.durationMs),
+        "created_at" to MomentForm.write(value.createdAt),
+        "live" to FlagForm.write(value.live),
+        "offer" to MaybeForm(ListEpisodeFilesFileOfferForm).write(value.offer),
+        "until" to MaybeForm(MomentForm).write(value.until),
+    )
+}
+
+enum class ListEpisodeFilesFileOffer(override val text: String) : Word {
+    USE("use"),
+    BACK("back"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object ListEpisodeFilesFileOfferForm : Form<ListEpisodeFilesFileOffer> by WordForm(ListEpisodeFilesFileOffer.entries, ListEpisodeFilesFileOffer.UNKNOWN)
+
+data class ListEpisodeFilesChange(
+    val at: Moment,
+    val by: ListEpisodeFilesChangeBy?,
+    val note: String?,
+    val reason: ListEpisodeFilesChangeReason,
+)
+
+internal object ListEpisodeFilesChangeForm : Form<ListEpisodeFilesChange> {
+    override fun read(json: Json): ListEpisodeFilesChange {
+        val from = json.fields()
+        return ListEpisodeFilesChange(
+            at = from.must("at", MomentForm),
+            by = from.must("by", MaybeForm(ListEpisodeFilesChangeByForm)),
+            note = from.must("note", MaybeForm(TextForm)),
+            reason = from.must("reason", ListEpisodeFilesChangeReasonForm),
+        )
+    }
+
+    override fun write(value: ListEpisodeFilesChange): Json = fieldsOf(
+        "at" to MomentForm.write(value.at),
+        "by" to MaybeForm(ListEpisodeFilesChangeByForm).write(value.by),
+        "note" to MaybeForm(TextForm).write(value.note),
+        "reason" to ListEpisodeFilesChangeReasonForm.write(value.reason),
+    )
+}
+
+data class ListEpisodeFilesChangeBy(
+    val id: String,
+    val name: String?,
+)
+
+internal object ListEpisodeFilesChangeByForm : Form<ListEpisodeFilesChangeBy> {
+    override fun read(json: Json): ListEpisodeFilesChangeBy {
+        val from = json.fields()
+        return ListEpisodeFilesChangeBy(
+            id = from.must("id", TextForm),
+            name = from.must("name", MaybeForm(TextForm)),
+        )
+    }
+
+    override fun write(value: ListEpisodeFilesChangeBy): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "name" to MaybeForm(TextForm).write(value.name),
+    )
+}
+
+data class ListEpisodeFilesChangeReason(
+    val en: String,
+    val hi: String,
+)
+
+internal object ListEpisodeFilesChangeReasonForm : Form<ListEpisodeFilesChangeReason> {
+    override fun read(json: Json): ListEpisodeFilesChangeReason {
+        val from = json.fields()
+        return ListEpisodeFilesChangeReason(
+            en = from.must("en", TextForm),
+            hi = from.must("hi", TextForm),
+        )
+    }
+
+    override fun write(value: ListEpisodeFilesChangeReason): Json = fieldsOf(
+        "en" to TextForm.write(value.en),
+        "hi" to TextForm.write(value.hi),
     )
 }
 
@@ -3248,7 +3406,7 @@ data class GetHomeShelf(
     /** trending, fresh, picks, genre or complete; an app shows the title of a kind it does not know */
     val kind: String,
     val genre: String?,
-    val title: GetHomeShelfTitle,
+    val title: ListEpisodeFilesChangeReason,
     /** The list behind the shelf: these cards first, then the list without them */
     val more: GetHomeShelfMore?,
     val dramas: List<GetFeedPageDrama>,
@@ -3260,7 +3418,7 @@ internal object GetHomeShelfForm : Form<GetHomeShelf> {
         return GetHomeShelf(
             kind = from.must("kind", TextForm),
             genre = from.must("genre", MaybeForm(TextForm)),
-            title = from.must("title", GetHomeShelfTitleForm),
+            title = from.must("title", ListEpisodeFilesChangeReasonForm),
             more = from.must("more", MaybeForm(GetHomeShelfMoreForm)),
             dramas = from.must("dramas", ListForm(GetFeedPageDramaForm)),
         )
@@ -3269,29 +3427,9 @@ internal object GetHomeShelfForm : Form<GetHomeShelf> {
     override fun write(value: GetHomeShelf): Json = fieldsOf(
         "kind" to TextForm.write(value.kind),
         "genre" to MaybeForm(TextForm).write(value.genre),
-        "title" to GetHomeShelfTitleForm.write(value.title),
+        "title" to ListEpisodeFilesChangeReasonForm.write(value.title),
         "more" to MaybeForm(GetHomeShelfMoreForm).write(value.more),
         "dramas" to ListForm(GetFeedPageDramaForm).write(value.dramas),
-    )
-}
-
-data class GetHomeShelfTitle(
-    val en: String,
-    val hi: String,
-)
-
-internal object GetHomeShelfTitleForm : Form<GetHomeShelfTitle> {
-    override fun read(json: Json): GetHomeShelfTitle {
-        val from = json.fields()
-        return GetHomeShelfTitle(
-            en = from.must("en", TextForm),
-            hi = from.must("hi", TextForm),
-        )
-    }
-
-    override fun write(value: GetHomeShelfTitle): Json = fieldsOf(
-        "en" to TextForm.write(value.en),
-        "hi" to TextForm.write(value.hi),
     )
 }
 
@@ -7413,6 +7551,12 @@ typealias CancelUploadJob = StartUploadUploadJob
 typealias FinishUploadAnswer = StartUploadUpload
 typealias FinishUploadKind = StartUploadUploadKind
 typealias FinishUploadJob = StartUploadUploadJob
+typealias UseUploadAnswer = ListEpisodeFilesAnswer
+typealias UseUploadFile = ListEpisodeFilesFile
+typealias UseUploadFileOffer = ListEpisodeFilesFileOffer
+typealias UseUploadChange = ListEpisodeFilesChange
+typealias UseUploadChangeBy = ListEpisodeFilesChangeBy
+typealias UseUploadChangeReason = ListEpisodeFilesChangeReason
 typealias RenewPassPasse = CreatePassPasse
 typealias SendWatchRecordsBodyBeaconFirst = SendWatchRecordsBodyBeaconSource
 typealias GetFeedPageLanguage = CreateDramaBodyLanguage
@@ -7432,6 +7576,7 @@ typealias DeleteChannelHideAnswer = ClearHidesAnswer
 typealias SetChoicesBodyLanguage = CreateDramaBodyLanguage
 typealias SetChoicesBodyGenre = CreateDramaBodyGenre
 typealias SetChoicesAnswer = GetChoicesAnswer
+typealias GetHomeShelfTitle = ListEpisodeFilesChangeReason
 typealias GetHomeShelfDrama = GetFeedPageDrama
 typealias GetHomeShelfDramaChannel = GetPublicDramaChannel
 typealias GetHomeShelfDramaCover = GetPublicChannelDramaCover

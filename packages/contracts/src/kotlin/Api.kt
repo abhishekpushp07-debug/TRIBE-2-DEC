@@ -671,6 +671,32 @@ class Api(private val calls: Calls) {
         json(StartUploadUploadForm),
     )
 
+    /** The videos of my episode, what each can still do, and who changed it when and why */
+    suspend fun listEpisodeFiles(
+        id: String,
+    ): Answer<ListEpisodeFilesAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/episodes/${part(id)}/files",
+            Signed.ALWAYS,
+        ),
+        json(ListEpisodeFilesAnswerForm),
+    )
+
+    /** Yes to a new video that waits, or back to one that was live in the last seven days */
+    suspend fun useUpload(
+        id: String,
+        retryKey: RetryKey,
+    ): Answer<ListEpisodeFilesAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/uploads/${part(id)}/use",
+            Signed.ALWAYS,
+            headers = listOf("Idempotency-Key" to retryKey.text),
+        ),
+        json(ListEpisodeFilesAnswerForm),
+    )
+
     /** Signed addresses for the episodes the caller may play; ask again after renew_after */
     suspend fun createPass(
         id: String,

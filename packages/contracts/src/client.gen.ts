@@ -589,6 +589,8 @@ export interface GetPublicDramaEpisode {
   season: number;
   title: string;
   duration_ms: number | null;
+  /** What its creator wrote beside a new video */
+  note?: string;
   free: boolean;
   share: string | null;
   synopsis?: string | null;
@@ -621,9 +623,12 @@ export interface StartUploadBodyFile {
   episode_id?: string;
   type: StartUploadBodyFileType;
   bytes: number;
+  why?: StartUploadBodyFileWhy;
+  note?: string;
 }
 export type StartUploadBodyFileKind = "episode" | "trailer" | "cover";
 export type StartUploadBodyFileType = "video/mp4" | "video/quicktime" | "video/webm" | "video/x-matroska" | "image/jpeg" | "image/png" | "image/webp";
+export type StartUploadBodyFileWhy = "picture" | "sound" | "cut" | "mistake" | "rights" | "other";
 export interface StartUploadAnswer {
   uploads: StartUploadUpload[];
 }
@@ -662,6 +667,36 @@ export interface SignUploadPartsPart {
   number: number;
   url: string;
   headers: Record<string, string>;
+}
+export interface ListEpisodeFilesAnswer {
+  files: ListEpisodeFilesFile[];
+  changes: ListEpisodeFilesChange[];
+}
+export interface ListEpisodeFilesFile {
+  id: string;
+  state: string;
+  reason: string | null;
+  note: string | null;
+  duration_ms: number | null;
+  created_at: string;
+  live: boolean;
+  offer: ListEpisodeFilesFileOffer | null;
+  until: string | null;
+}
+export type ListEpisodeFilesFileOffer = "use" | "back" | (string & {});
+export interface ListEpisodeFilesChange {
+  at: string;
+  by: ListEpisodeFilesChangeBy | null;
+  note: string | null;
+  reason: ListEpisodeFilesChangeReason;
+}
+export interface ListEpisodeFilesChangeBy {
+  id: string;
+  name: string | null;
+}
+export interface ListEpisodeFilesChangeReason {
+  en: string;
+  hi: string;
 }
 export type CreatePassDownload = "1";
 export interface CreatePassAnswer {
@@ -949,14 +984,10 @@ export interface GetHomeShelf {
   /** trending, fresh, picks, genre or complete; an app shows the title of a kind it does not know */
   kind: string;
   genre: string | null;
-  title: GetHomeShelfTitle;
+  title: ListEpisodeFilesChangeReason;
   /** The list behind the shelf: these cards first, then the list without them */
   more: GetHomeShelfMore | null;
   dramas: GetFeedPageDrama[];
-}
-export interface GetHomeShelfTitle {
-  en: string;
-  hi: string;
 }
 export interface GetHomeShelfMore {
   list: string;
@@ -1903,6 +1934,12 @@ export type CancelUploadJob = StartUploadUploadJob;
 export type FinishUploadAnswer = StartUploadUpload;
 export type FinishUploadKind = StartUploadUploadKind;
 export type FinishUploadJob = StartUploadUploadJob;
+export type UseUploadAnswer = ListEpisodeFilesAnswer;
+export type UseUploadFile = ListEpisodeFilesFile;
+export type UseUploadFileOffer = ListEpisodeFilesFileOffer;
+export type UseUploadChange = ListEpisodeFilesChange;
+export type UseUploadChangeBy = ListEpisodeFilesChangeBy;
+export type UseUploadChangeReason = ListEpisodeFilesChangeReason;
 export type RenewPassPasse = CreatePassPasse;
 export type SendWatchRecordsBodyBeaconFirst = SendWatchRecordsBodyBeaconSource;
 export type GetFeedPageLanguage = CreateDramaBodyLanguage;
@@ -1922,6 +1959,7 @@ export type DeleteChannelHideAnswer = ClearHidesAnswer;
 export type SetChoicesBodyLanguage = CreateDramaBodyLanguage;
 export type SetChoicesBodyGenre = CreateDramaBodyGenre;
 export type SetChoicesAnswer = GetChoicesAnswer;
+export type GetHomeShelfTitle = ListEpisodeFilesChangeReason;
 export type GetHomeShelfDrama = GetFeedPageDrama;
 export type GetHomeShelfDramaChannel = GetPublicDramaChannel;
 export type GetHomeShelfDramaCover = GetPublicChannelDramaCover;
@@ -2200,6 +2238,12 @@ export function createClient(base: string, options: Options = {}) {
     /** Join the parts and queue the video; safe to repeat */
     finishUpload: (input: { id: string }, init?: Init) =>
       call<StartUploadUpload>(client, { method: "POST", path: `/api/v1/uploads/${part(input.id)}/finish`, session: true }, init),
+    /** The videos of my episode, what each can still do, and who changed it when and why */
+    listEpisodeFiles: (input: { id: string }, init?: Init) =>
+      call<ListEpisodeFilesAnswer>(client, { method: "GET", path: `/api/v1/episodes/${part(input.id)}/files`, session: true }, init),
+    /** Yes to a new video that waits, or back to one that was live in the last seven days */
+    useUpload: (input: { id: string; retryKey: string }, init?: Init) =>
+      call<ListEpisodeFilesAnswer>(client, { method: "POST", path: `/api/v1/uploads/${part(input.id)}/use`, session: true, headers: { "Idempotency-Key": input.retryKey } }, init),
     /** Signed addresses for the episodes the caller may play; ask again after renew_after */
     createPass: (input: { viewerTicket?: string; id: string; download?: CreatePassDownload; from?: number }, init?: Init) =>
       call<CreatePassAnswer>(client, { method: "POST", path: `/api/v1/dramas/${part(input.id)}/pass`, session: true, query: { "download": input.download, "from": input.from }, headers: { "X-Viewer-Ticket": input.viewerTicket } }, init),
