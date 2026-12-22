@@ -1,0 +1,49 @@
+P002-A.L · R78–R81 · D-181 and V-43
+Node 24.22.3. Loop under virtual time. Local compiled listener with process-local pg instrumentation.
+$ node_modules/.bin/tsc -b apps/api
+$ node --test --test-reporter=spec apps/api/test/maintenance*.test.mjs
+✔ L public listen starts cleanup after readiness on the existing pool (913.40834ms)
+✔ L the separate fixture entry starts no maintenance (950.121834ms)
+✔ L shutdown waits for its active batch then closes the shared pool (1437.24864ms)
+✔ L sweep at startup and hourly on the shared pool (7.854476ms)
+✔ L yield between full batches and report only nonempty counts (2.218465ms)
+✔ L errors and invalid results never leak or terminate scheduling (3.061997ms)
+✔ L rotate trusted recoveries independently of failed sweeps (1.63278ms)
+✔ L a slow operation prevents overlapping work (1.7279ms)
+✔ L stopping while a batch is active skips the next batch and recovery (1.199894ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3453.363328
+$ node_modules/.bin/tsc -p apps/api/tsconfig.prod.json
+$ TRIBE_ENTRY_BUILD=preview node --test --test-reporter=spec --test-name-pattern="^L (public|shutdown)" apps/api/test/maintenance-entry.test.mjs
+✔ L public listen starts cleanup after readiness on the existing pool (1177.874539ms)
+✔ L shutdown waits for its active batch then closes the shared pool (1425.390631ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2754.022626
+
+Local integration with p004-commands b9b75642. Disposable PostgreSQL 18.7, Unix socket only.
+Migrations 0001–0015. No credentials, external requests, provider SDK or durable outbox.
+The provisioner inserted one synthetic actor’s receipt rows and observed the live row and audits.
+A process-local signer supplied an event to receive(). The first projection wrote then failed,
+leaving only the accepted event. The built API timer registered recover() with the same service,
+a successful projection and one app_user pool connection. Wait for two real recovery turns,
+then stop, compare the original live ID, check the audit counts and replay the delivery.
+{"ok":true,"node":"v24.22.3","postgres":180007,"migrations":15,"runtime":"app_user","sharedPoolMax":1,"workerLogin":false,"before":{"actors":1,"expired":501,"live":1},"reported":[500,1],"audited":[500,1],"after":{"actors":1,"expired":0,"live":1},"sameLiveRow":true,"intake":"accepted","pendingAfterFailure":true,"partialEffects":0,"recovered":["applied","empty"],"replay":"duplicate","finalState":"applied","effects":1,"idleAfterStop":true}
+
+$ node scripts/mutate.mjs specs/P002/defects/maintenance.json
+{"planted":19,"caught":19,"survived":[],"list":"specs/P002/defects/maintenance.json","list_blob":"f4121d64c7117f7e87208687d416fb7b0aa479df","test":["node","--test","--test-reporter=spec","apps/api/test/maintenance.test.mjs"],"blobs":{"apps/api/test/maintenance.test.mjs":"a952ff4f56d5b8c1ddf146adc1a8f4bc9879f860","apps/api/src/maintenance/package.json":"560c1953acec81fc6a8e9c09da6f76e199d71a35","apps/api/src/maintenance/loop.ts":"19600b76063a174d9d30147b8ce7465502c39cfd"}}
+$ node scripts/mutate.mjs specs/P002/defects/maintenance-entry.json
+{"planted":6,"caught":6,"survived":[],"list":"specs/P002/defects/maintenance-entry.json","list_blob":"d3bda2753c170ec4203737ceecb24f504aff05c7","test":["bash","-ec","node_modules/.bin/tsc -b apps/api && node --test --test-reporter=spec apps/api/test/maintenance-entry.test.mjs"],"blobs":{"apps/api/test/maintenance-entry.test.mjs":"37bd00cef14b10ae55dc5ce2912396ca8e7cfa0f","apps/api/src/maintenance/loop.ts":"19600b76063a174d9d30147b8ce7465502c39cfd","apps/api/src/maintenance/package.json":"560c1953acec81fc6a8e9c09da6f76e199d71a35","apps/api/src/main.ts":"a5ed0412c9319d77e5d25daefce514d87f8eefc5"}}
+$ node scripts/mutate.mjs specs/P002/defects/entry.json
+{"planted":14,"caught":14,"survived":[],"list":"specs/P002/defects/entry.json","list_blob":"4d137ed65fb0a1e18ba66fe4b347cc6754122d26","test":["bash","-c","node_modules/.bin/tsc -b apps/api && node --test --test-reporter=spec apps/api/test/entry.test.mjs apps/api/test/account-limit.test.mjs apps/api/test/origins.test.mjs"],"blobs":{"apps/api/test/entry.test.mjs":"c39bb96ca7dd7320628302969a98c4b3ead665f4","apps/api/test/account-limit.test.mjs":"8ae7490200f43f501c6000e024ef76573a0ba469","apps/api/test/origins.test.mjs":"b98965fca8c21d03309c435bb078a0ed8a3e384d","packages/policy/src/config.ts":"4050f359af44ef4c514679ff7f12a32b76a973ae","apps/api/src/main.ts":"a5ed0412c9319d77e5d25daefce514d87f8eefc5","apps/api/src/http.ts":"43be0a4f85355e457608390d59a72c47f80c3a5a"}}

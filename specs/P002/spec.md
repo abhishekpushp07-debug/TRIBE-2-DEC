@@ -593,3 +593,37 @@ field paths or change the handling of an explicit application refusal.
 - R76 — P002-A.STORE duplicate and uncertain starts cannot send another request
 - R76 — P002-A.STORE only a current actor can use a committed start
 - R77 — P002-A.STORE uncertain starts require reconciliation without a second attempt
+
+## A.L · Maintain the shared API database
+
+- R78. Start one local loop after a successful public listen. Use the
+  same pool. The separate test entry starts no loop. Never delay the
+  ready signal to wait for maintenance. Give production no test knobs.
+- R79. Sweep on startup and hourly after a completed pass, using only
+  the no-argument database routine. Yield between batches of 500.
+  Keep the cutoff, access rules and atomic audit inside PostgreSQL.
+  Report only bounded counts and fixed error categories. A failed
+  pass must not stop the API or prevent a later pass.
+- R80. Accept server-registered P004 recovery callbacks. With no
+  supplier, sleep until the sweep. With multiple suppliers, rotate
+  through them. Failed or deferred events cannot prevent another
+  supplier or cleanup from running. Never overlap calls or accumulate
+  timers while the database is busy.
+- R81. On shutdown cancel future work immediately. Finish an active
+  batch inside the existing grace wait before closing the database.
+  Keep HTTP counts separate and retain the late-arrival window.
+
+In apps/api/test/maintenance.test.mjs
+
+- R79: L sweep at startup and hourly on the shared pool
+- R79: L yield between full batches and report only nonempty counts
+- R79: L errors and invalid results never leak or terminate scheduling
+- R80: L rotate trusted recoveries independently of failed sweeps
+- R80: L a slow operation prevents overlapping work
+- R81: L stopping while a batch is active skips the next batch and recovery
+
+In apps/api/test/maintenance-entry.test.mjs
+
+- R78: L public listen starts cleanup after readiness on the existing pool
+- R78: L the separate fixture entry starts no maintenance
+- R81: L shutdown waits for its active batch then closes the shared pool

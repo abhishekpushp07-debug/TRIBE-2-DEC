@@ -25,6 +25,19 @@
   "P002-A.J request logs only name registered routes and match response IDs",
   "P002-A.J startup failures only report the known configuration classifications"
  ],
+ "apps/api/test/maintenance-entry.test.mjs": [
+  "L public listen starts cleanup after readiness on the existing pool",
+  "L shutdown waits for its active batch then closes the shared pool",
+  "L the separate fixture entry starts no maintenance"
+ ],
+ "apps/api/test/maintenance.test.mjs": [
+  "L a slow operation prevents overlapping work",
+  "L errors and invalid results never leak or terminate scheduling",
+  "L rotate trusted recoveries independently of failed sweeps",
+  "L stopping while a batch is active skips the next batch and recovery",
+  "L sweep at startup and hourly on the shared pool",
+  "L yield between full batches and report only nonempty counts"
+ ],
  "apps/api/test/origins.test.mjs": [
   "P002-A.O a variable response keeps prior Vary values even without a grant",
   "P002-A.O invalid origin settings never authorize a preflight",

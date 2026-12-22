@@ -10,6 +10,7 @@ import { closeDb, db } from "./db";
 import { ProblemFilter } from "./filter";
 import { body, correlation, drain, headers, rateLimit, refuseReservedIdentity, state } from "./http";
 import { bootFailure, log } from "./log";
+import { startMaintenance } from "./maintenance/loop";
 import { sessions } from "./session";
 
 const SHUTDOWN_GRACE_MS = 10_000;
@@ -17,7 +18,7 @@ const SHUTDOWN_GRACE_MS = 10_000;
 async function listen(root: Type, ingress: RequestHandler, limiter: RequestHandler): Promise<void> {
   const cfg = loadConfig("api");
   const trust = proxyTrust(cfg.TRUST_PROXY_HOPS);
-  db(cfg.DATABASE_URL, cfg.CA_CERT);
+  const pool = db(cfg.DATABASE_URL, cfg.CA_CERT);
   const app = await NestFactory.create<NestExpressApplication>(root, { bodyParser: false, logger: false });
   app.set("trust proxy", trust);
   app.disable("x-powered-by");
@@ -25,12 +26,16 @@ async function listen(root: Type, ingress: RequestHandler, limiter: RequestHandl
   app.useGlobalFilters(new ProblemFilter());
   await app.listen(Number(cfg.PORT), cfg.HOST);
   log("listening", { port: Number(cfg.PORT) });
+  const maintenance = root === AppModule
+    ? startMaintenance(pool, { now: () => systemClock.now().getTime(), report: log })
+    : undefined;
   const stop = async (): Promise<void> => {
     if (state.draining) return;
+    maintenance?.stop();
     state.draining = true; log("draining", { inflight: state.inflight });
     const until = systemClock.now().getTime() + SHUTDOWN_GRACE_MS;
     await new Promise((r) => setTimeout(r, 100));
-    while (state.inflight > 0 && systemClock.now().getTime() < until) await new Promise((r) => setTimeout(r, 50));
+    while ((state.inflight > 0 || maintenance?.busy) && systemClock.now().getTime() < until) await new Promise((r) => setTimeout(r, 50));
     await new Promise((r) => setTimeout(r, 300)); // late arrivals still get the 503 with Retry-After
     await app.close(); await closeDb(); log("stopped", {}); process.exit(0);
   };

@@ -154,6 +154,8 @@ specs/P002/defects/database.json
 specs/P002/defects/migration.json
 specs/P002/defects/preview.json
 specs/P002/defects/entry.json
+specs/P002/defects/maintenance.json
+specs/P002/defects/maintenance-entry.json
 specs/P002/defects/lifetimes.json
 specs/P002/defects/bodies.json
 specs/P002/defects/retry.json
@@ -240,6 +242,9 @@ evidence/P002-A.J/
 evidence/redlogs/P002-A.K.*
 evidence/P002-A.K/
 evidence/P002-A.K.mut-*/
+evidence/redlogs/P002-A.L.*
+evidence/P002-A.L/
+evidence/P002-A.L.mut-*/
 evidence/redlogs/P002-A.M.*
 evidence/P002-A.M/
 evidence/redlogs/P002-A.O.*

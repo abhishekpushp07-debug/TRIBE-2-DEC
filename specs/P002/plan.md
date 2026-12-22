@@ -444,3 +444,25 @@ The operation can replay an existing server record without sending
 again. An uncertain first attempt requires reconciliation. Exercise
 the port with local callbacks. D-181 keeps durable outbox work with
 the first real supplier. Do not infer any live SDK response format.
+
+## A.L · Periodic loop inside the API
+
+L1, cap $35. D-181 and D-235 require one API pool. Retain guide V-43's
+startup and hourly cadence and 500-row cap. D-183 keeps timing in the
+server. P004 owns the no-argument SECURITY DEFINER routine and per-batch
+audit. The local P004 branch supplies 0011 through 0015. Reconcile
+migrations before enabling this build on a shared database.
+
+Use one unreferenced timeout after work settles. Yield 25 milliseconds
+between full batches. Retry a failed sweep after one minute. Take one
+registered recovery callback every five seconds in round-robin order.
+A callback closes over the trusted P004 endpoint and its recovery
+transaction. No live supplier is registered yet. No second login,
+environment setting, new dependency or public test route. Stop before
+the ten-second HTTP drain begins. Do not let a slow query extend that
+wait. Keep the production hooks out of the fixture entry.
+
+Use Node mock timers for the isolated loop. Exercise startup and shutdown
+on the compiled Nest entry with a process-local pool and listener. Test
+the built loop with a private PostgreSQL 18 fixture and P004's recovery
+callback. Refresh the bound A.K entry proof when changing main.ts.
