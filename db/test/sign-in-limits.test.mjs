@@ -132,6 +132,30 @@ test("past the day's codes a new number gets the same answer and no SMS; a known
   await owner("delete from app.sms_days");
 });
 
+test("ten thousand asks in a hundred minutes: one code a minute and five a day for a number, ten a day for a phone", async () => {
+  const [numbers, devices] = [Array.from({ length: 20 }, hash), Array.from({ length: 10 }, hash)];
+  for (let now = 0; now < 100; now++) {
+    // Half flood twenty people from ever new phones, half ask for ever new numbers on ten phones.
+    const asks = Array.from({ length: 100 }, (_, i) =>
+      start(i < 50 ? { phone: numbers[i % 20] } : { device: devices[i % 10] }),
+    );
+    await Promise.all(asks);
+    await minute();
+  }
+  const seen = await owner(
+    `with mine as (select * from app.otp_challenges where phone_hash = any ($1) or device_hash = any ($2)),
+       numbers as (select count(*)::int as n from mine group by phone_hash),
+       phones as (select count(*)::int as n from mine group by device_hash)
+     select (select max(n) from numbers) as a_number, (select max(n) from phones) as a_phone, (select count(*)::int from mine) as codes,
+       (select count(*)::int from app.outbox_events e join mine m on m.id = e.subject_id) as messages,
+       (select count(*)::int from mine a join mine b on a.phone_hash = b.phone_hash and a.id < b.id
+         and a.created_at - b.created_at between interval '-1 minute' and interval '1 minute') as within_a_minute`,
+    [numbers, devices],
+  );
+  const most = { a_number: 5, a_phone: 10, codes: 200, messages: 200, within_a_minute: 0 };
+  assert.deepEqual(seen, [most]);
+});
+
 test("ten wrong codes a day for one number, from any phones; after that no code is looked at", async () => {
   const phone = hash();
   let wrong = 0;

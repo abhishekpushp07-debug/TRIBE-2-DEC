@@ -82,7 +82,7 @@ export function handset(url: string, worker: Pool, phone = `+919${String(randomI
   const device = randomBytes(32).toString("base64url");
   const post = async (path: string, body: unknown, token?: string, to = url): Promise<Reply> =>
     readAnswer(await fetch(to + path, { method: "POST", body: JSON.stringify(body),
-      headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) } }));
+      headers: { "content-type": "application/json", "idempotency-key": randomUUID(), ...(token ? { authorization: `Bearer ${token}` } : {}) } }));
   const start = (purpose = "sign_in", to = phone) => post("/api/v1/auth/start", { phone: to, device, purpose });
   const codeOf = async (challengeId: string, pepper = PEPPER): Promise<string> => {
     const c = await worker.connect();

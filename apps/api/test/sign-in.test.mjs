@@ -177,6 +177,36 @@ test("a code of a number that has an account never costs a hash at sign-up", asy
   assert.equal((await early.enterCode(before, PIN)).status, 200, "the code still signs in");
 });
 
+test("past the day's codes one line of one process calls for help: new numbers hear nothing, known ones get their code", async (t) => {
+  const mine = phone();
+  assert.equal((await mine.join(PIN)).status, 201);
+  const [day] = await owner("select sent from app.sms_days");
+  const env = { DATABASE_URL: db.urls.app_user, SMS_DAILY_LIMIT: String(Number(day?.sent) + 3) };
+  const small = await Promise.all([startApi(env), startApi(env)]);
+  t.after(() => Promise.all(small.map((api) => api.stop())));
+  const ask = (/** @type {ReturnType<typeof phone>} */ who, /** @type {number} */ process) =>
+    who.post(
+      "/api/v1/auth/start",
+      { phone: who.phone, device: who.device, purpose: "pin_reset" },
+      undefined,
+      small[process]?.url,
+    );
+  const ids = [];
+  for (let i = 0; i < 8; i++) {
+    const { status, body } = await ask(phone(), i % 2);
+    assert.deepEqual([status, Object.keys(body)], [202, ["challengeId", "resendAfterS"]]);
+    ids.push(body.challengeId);
+  }
+  const sent = "select count(*)::int as n from app.outbox_events where subject_id = any ($1)";
+  assert.deepEqual(await owner(sent, [ids]), [{ n: 3 }]);
+  await minute();
+  const { challengeId } = (await ask(mine, 1)).body;
+  assert.match(await mine.codeOf(challengeId), /^\d{6}$/u, "a known number");
+  const lines = small.flatMap((api) => api.logs).filter((line) => line.includes("sms_day_stop"));
+  assert.equal(lines.length, 1);
+  assert.match(String(lines), /"closed":"new numbers"/u);
+});
+
 test("a public server with the test sender promises a code to the review phone alone", async (t) => {
   const pub = await startApi({
     ...review,

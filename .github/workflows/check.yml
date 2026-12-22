@@ -56,10 +56,7 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund --loglevel=error
       - name: Build
-        run: |
-          parts=(packages/validators packages/policy packages/fixtures packages/contracts apps/api apps/worker)
-          for p in packages/store apps/issuer; do if [ -d "$p" ]; then parts+=("$p"); fi; done
-          npx tsc -b "${parts[@]}"
+        run: npx tsc -b packages/validators packages/policy packages/store packages/fixtures packages/contracts apps/api apps/worker
       - name: Lint tools, and the workbook reader of the plan's tests
         if: matrix.part == 'code'
         run: |

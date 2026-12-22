@@ -1,8 +1,8 @@
 // VD-121: the hashes, the PIN rule, the two hashing slots and the hourly alarm, without a database.
 import assert from "node:assert/strict";
-import { randomBytes, scryptSync } from "node:crypto";
+import { argon2Sync, randomBytes, scryptSync } from "node:crypto";
 import { test } from "node:test";
-import { loadConfig, seal, TestClock, unseal, unsealAny } from "@tribe/policy";
+import { deriveKey, loadConfig, seal, TestClock, unseal, unsealAny } from "@tribe/policy";
 import { addressLimit, requestLimits } from "../dist/src/http.js";
 import { HashSlots, Identity, isAdult, pinRefusal } from "../dist/src/identity/api.js";
 import logger from "../dist/src/log.js";
@@ -17,6 +17,25 @@ test("a stored PIN opens only with its own PIN and the secret outside the databa
   assert.equal(await keys.pinMatches("480914", stored), false);
   assert.equal(await new Identity(other).pinMatches("480913", stored), false);
   assert.equal(await keys.pinMatches("480913", "$argon2id$none"), false);
+});
+
+test("the stored PIN is Argon2id at 19 MiB and two passes, with the secret and a salt of its own", async () => {
+  const keys = new Identity(pepper);
+  const [stored, again] = [await keys.newPin("480913"), await keys.newPin("480913")];
+  const [salt = "", hash] = stored.split("$").slice(4);
+  // Made here with the numbers of the plan, so a cheaper hash under the same label is found.
+  const made = argon2Sync("argon2id", {
+    message: "480913",
+    nonce: Buffer.from(salt, "base64url"),
+    secret: deriveKey(pepper, "pin"),
+    memory: 19 * 1024,
+    passes: 2,
+    parallelism: 1,
+    tagLength: 32,
+  });
+  assert.equal(made.toString("base64url"), hash);
+  const [otherSalt, otherHash] = again.split("$").slice(4);
+  assert.ok(otherSalt !== salt && otherHash !== hash, "one PIN never looks the same twice");
 });
 
 test("a PIN check costs at most an eighth of scrypt with N = 2^17", async () => {
