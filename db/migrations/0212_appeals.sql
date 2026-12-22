@@ -176,15 +176,15 @@ language sql stable security definer set search_path = '' as $$
     cross join lateral app.appeal_row(a) x order by a.due_at, a.id $$;
 
 -- A decision that no longer stands takes its strike with it, unless another fault of the same strike still does. The notice of
--- the same step says that it is gone too.
+-- the same step names it.
 create or replace function app.void_strikes(p_case uuid) returns void language plpgsql set search_path = '' as $$
-declare v_level text;
+declare v_strike uuid;
 begin
   update app.strike_cases set voided_at = now() where case_id = p_case and voided_at is null;
   update app.strikes s set voided_at = now() where s.voided_at is null and s.id in (select x.strike_id from app.strike_cases x where x.case_id = p_case)
-    and not exists (select from app.strike_cases x where x.strike_id = s.id and x.voided_at is null) returning s.level into v_level;
-  update app.notices n set detail = v_level from app.restrictions r
-    where v_level is not null and r.case_id = p_case and n.restriction_id = r.id and n.kind = 'lifted' and n.created_at = now();
+    and not exists (select from app.strike_cases x where x.strike_id = s.id and x.voided_at is null) returning s.id into v_strike;
+  update app.notices n set strike_id = v_strike from app.restrictions r
+    where v_strike is not null and r.case_id = p_case and n.restriction_id = r.id and n.kind = 'lifted' and n.created_at = now();
 end $$;
 -- Hidden content comes back under a higher age rating, without its strike, and its creator cannot go below.
 create function app.keep_rated(a app.appeals, n app.notices, p_rating text, p_descriptors text[]) returns void language plpgsql set search_path = '' as $$
@@ -232,14 +232,14 @@ begin
       perform app.void_strikes(a.case_id);
     when n.strike_id is not null then
       update app.strike_cases set voided_at = now() where strike_id = n.strike_id and voided_at is null;
-      update app.strikes set voided_at = now() where id = n.strike_id and voided_at is null returning level, 'strike_lifted' into v_detail, v_kind;
+      update app.strikes set voided_at = now() where id = n.strike_id and voided_at is null returning 'strike_lifted' into v_kind;
     when n.kind = 'labelled' then
       update app.dramas set ai_made = false, ai_locked = false where id = n.target_id and ai_locked returning case when not ai_made then 'label_removed' end into v_kind;
     else v_detail := app.unrate(n); v_kind := case when v_detail is not null then 'rating_lifted' end;
   end case;
   if v_kind is null and a.restriction_id is null and a.report_id is null then raise exception 'it stands no longer, or the file itself says that AI made it' using errcode = 'TS004'; end if;
   if v_kind is not null and n.id is not null then
-    insert into app.notices (owner_id, kind, rule, target_kind, target_id, episode_id, at_second, detail, until) values (n.owner_id, v_kind, n.rule, n.target_kind, n.target_id, n.episode_id, n.at_second, v_detail,
+    insert into app.notices (owner_id, kind, rule, target_kind, target_id, episode_id, at_second, strike_id, detail, until) values (n.owner_id, v_kind, n.rule, n.target_kind, n.target_id, n.episode_id, n.at_second, n.strike_id, v_detail,
       case when p_outcome <> 'overturned' then now() + interval '30 days' end);                          -- the last day for the committee of the government
   end if;
   update app.cases c set state = 'closed', version = version + 1 where c.id = a.case_id and c.state = 'appealed' and not exists (select from app.appeals o where o.case_id = c.id and o.outcome is null);

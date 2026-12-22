@@ -1,6 +1,7 @@
 id,file,test,open
 VD-707.01,apps/api/test/appeal-kinds.test.mjs,"five kinds of decision: an appeal on the last day is taken, one on the day after is refused and names the day",
 VD-707.01,apps/api/test/appeal-kinds.test.mjs,"two phones at once make one appeal; the other hears 409, and so does everybody who may not",
+VD-707.01,apps/api/test/appeal-kinds.test.mjs,"an AI label has its appeal too: a won one takes the label off, and never a mark of the file itself",
 VD-707.01,apps/api/test/appeal-kinds.test.mjs,"what tells of a good end, or was taken back already, has no appeal",
 VD-707.02,apps/api/test/appeal-reviewer.test.mjs,"six ways for the first reviewer to open, take or decide: six times SAME_REVIEWER, six log rows, the appeal unchanged",
 VD-707.02,apps/api/test/appeal-reviewer.test.mjs,"the first reviewer sees it in no list, is never given it as the next one, and does not read its words in the case",

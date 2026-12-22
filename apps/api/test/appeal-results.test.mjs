@@ -12,6 +12,7 @@ import {
   settled,
   taken,
 } from "../../../db/test/appeal-kit.ts";
+import { Desk } from "../../../db/test/safety-acts.ts";
 import { served } from "../../../db/test/safety-api.ts";
 import { removal } from "../../../db/test/safety-kit.ts";
 
@@ -71,7 +72,8 @@ test("won: the drama is back with the same link, number, counts, comments and gr
   assert.deepEqual(now, before);
   assert.deepEqual(await strikes(owner.id), [{ level: "warning", counts: false }]);
   const notice = await noticeOf(world, owner, "lifted");
-  assert.deepEqual([notice.left, notice.link], [null, null]);
+  assert.deepEqual([notice.left, notice.level, notice.link], [null, "warning", null]);
+  assert.match(JSON.stringify(notice.en), /Nothing else.*The warning that came with it is gone/su);
 });
 
 test("kept with a higher age rating: public again as UA16, no strike, and one notice with the way to go on", async () => {
@@ -99,13 +101,18 @@ test("kept with a higher age rating: public again as UA16, no strike, and one no
 
 test("refused: the removal stays and costs nothing more: 0 new strikes", async () => {
   const { d, owner } = await known(db);
-  await removal(db, { strike: true, drama: d });
+  await db.report(d.id, "violence");
+  const place = { episode: d.episodes[1], second: 65 };
+  const remove = { decision: "remove", strike: true, place };
+  assert.equal((await (await (await Desk.open(world)).taken(d.id, remove))()).status, 200);
   const before = await strikes(owner.id);
+  assert.deepEqual(before, [{ level: "warning", counts: true }]);
   await settled(world, await appealed(world, owner, "removed"), { outcome: "upheld" });
   assert.deepEqual(await strikes(owner.id), before);
   assert.equal((await seen(world, `dramas/${d.id}`, 410)).body.reason, "rules");
   const notice = await noticeOf(world, owner, "appeal_refused");
   assert.deepEqual([notice.rule, notice.link], ["violence", LINK]);
+  assert.deepEqual([notice.episode, notice.second], [2, 65], "the place of the decision");
 });
 
 test("a strike and an age change have appeals of their own: a won one takes back that alone", async () => {
@@ -125,6 +132,7 @@ test("a strike and an age change have appeals of their own: a won one takes back
   assert.deepEqual(row, { rating: "U", descriptors: [], rating_floor: null, held: true });
   const kinds = (await noticesOf(world, owner)).map((n) => n.kind);
   assert.ok(kinds.includes("strike_lifted") && kinds.includes("rating_lifted"), kinds.join());
+  assert.match(JSON.stringify((await noticeOf(world, owner, "strike_lifted")).en), /Your warning/u);
 });
 
 test("an ended channel is never kept with a rating; a rating its creator has raised since stays when ours goes", async () => {

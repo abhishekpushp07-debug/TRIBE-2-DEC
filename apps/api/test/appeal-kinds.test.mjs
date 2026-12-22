@@ -4,6 +4,7 @@ import { after, test } from "node:test";
 import {
   another,
   appeal,
+  appealed,
   judged,
   noticeOf,
   noticesOf,
@@ -62,6 +63,8 @@ const EDGE = `select d::date::text as first, ((d - interval '1 day') + $1::inter
   from (select (now() at time zone 'Asia/Kolkata')::date as today) t
   cross join lateral generate_series(t.today - 370, t.today, interval '1 day') d
   where (d + $1::interval)::date >= t.today order by d limit 1`;
+/** The mark in a video's own file that says how it was made. */
+const MARKED = `update app.media_assets set ai_marks = '{"ai": "yes"}' where drama_id = $1`;
 /** Decided at half past eleven at night in India, `before` days before that first day. */
 const MOVE = `update app.notices set created_at = ($2::date - $3::int + time '23:30') at time zone 'Asia/Kolkata' where id = $1`;
 
@@ -103,6 +106,24 @@ test("two phones at once make one appeal; the other hears 409, and so does every
   const rows = await db.admin("select outcome from app.appeals where notice_id = $1", [notice.id]);
   assert.deepEqual(rows, [{ outcome: null }]);
   assert.equal((await appeal(world, owner, notice)).status, 409, "and never a second one");
+});
+
+test("an AI label has its appeal too: a won one takes the label off, and never a mark of the file itself", async () => {
+  const label = { ai: true, reason: "own_look" };
+  for (const marked of [false, true]) {
+    const [{ d, owner }, staff] = [await owned(db), await db.staff("reviewer")];
+    assert.equal((await call(`POST /staff/dramas/${d.id}/label`, label, staff)).status, 200);
+    if (marked) await db.admin(MARKED, [d.id]);
+    const id = await appealed(world, owner, "labelled");
+    const decide = `POST /staff/appeals/${id}/decide`;
+    assert.equal((await call(decide, { outcome: "overturned" }, staff)).status, 403, "the first");
+    const answer = await call(decide, { outcome: "overturned" }, await db.staff("reviewer"));
+    assert.equal(answer.status, marked ? 409 : 200);
+    const [now] = await db.admin("select ai_made, ai_locked from app.dramas where id = $1", [d.id]);
+    assert.deepEqual(now, { ai_made: marked, ai_locked: marked });
+    const kinds = (await noticesOf(world, owner)).map((n) => n.kind);
+    assert.equal(kinds.includes("label_removed"), !marked);
+  }
 });
 
 test("what tells of a good end, or was taken back already, has no appeal", async () => {

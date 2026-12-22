@@ -7,7 +7,7 @@ const maybe = { type: ["string", "null"] };
 const maybeWhole = { type: ["integer", "null"] };
 const appeal = {
   type: ["string", "null"],
-  enum: ["possible", "open", "upheld", "overturned", null],
+  enum: ["possible", "open", "upheld", "overturned", "rated", null],
 };
 /** What was met, and where it was seen. */
 const THING = {
@@ -30,6 +30,9 @@ const NOTICE = {
   detail: maybe,
   createdAt: text,
   appealUntil: maybe,
+  left: maybe,
+  level: maybe,
+  link: maybe,
   count: whole,
   en: SAID,
   hi: SAID,

@@ -47,6 +47,7 @@
     <string name="problem_episodes_stay_free">An episode that was free once stays free. Choose a later episode.</string>
     <string name="problem_episode_locked">This episode is locked. Watch episodes 1 to 5 for free.</string>
     <string name="problem_age_check_required">This drama is not for every age. Confirm your age to watch it.</string>
+    <string name="problem_same_reviewer">You took part in this decision. Another person must look at the appeal.</string>
     <string name="problem_upload_limit">Too many uploads are running. Wait until one is done, then add more.</string>
     <string name="problem_upload_incomplete">A part of the file hasn’t arrived. Keep the app open and continue the upload.</string>
     <string name="problem_upload_closed">This upload has ended. Choose the file again to start a new one.</string>
@@ -55,6 +56,7 @@
     <string name="problem_store_unavailable">Uploads aren’t working right now. Keep your file and try again in a few minutes.</string>
     <string name="problem_playback_unavailable">Videos aren’t playing right now. Try again in a minute.</string>
     <string name="problem_ticket_invalid">This video has to start afresh. Open the drama again.</string>
+    <string name="problem_notice_unavailable">This wasn’t saved. Try again in a minute.</string>
     <string name="problem_push_unavailable">Phone alerts aren’t working right now. Open your alerts list in the app.</string>
     <string name="problem_name_needed">You need a public name first. Choose one, then try again.</string>
     <string name="problem_text_refused">Some of these words can’t be used here. Write it in other words.</string>

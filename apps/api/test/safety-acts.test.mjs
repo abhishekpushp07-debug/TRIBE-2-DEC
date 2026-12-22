@@ -33,8 +33,10 @@ async function only(owner, kind) {
   assert.equal(more.length, 0, `${kind}: one notice`);
   return n;
 }
-/** From the act to the last moment of an appeal. @param {import("../../../db/test/safety-kit.ts").Row} n */
-const daysOpen = (n) => (Date.parse(String(n.appealUntil)) - Date.parse(String(n.createdAt))) / DAY;
+/** From the act to the last moment of an appeal: to the end of that day in India, so up to one day more. @param {import("../../../db/test/safety-kit.ts").Row} n */
+const daysOpen = (n) =>
+  Math.floor((Date.parse(String(n.appealUntil)) - Date.parse(String(n.createdAt))) / DAY);
+const YEAR = [365, 366];
 
 test("eight kinds of decision and a claim: one notice each with the rule, the thing, the act and the last day to appeal", async () => {
   for (const [kind, { rule, ready }] of Object.entries(ACTS)) {
@@ -46,13 +48,16 @@ test("eight kinds of decision and a claim: one notice each with the rule, the th
     assert.partialDeepStrictEqual(n, { rule, targetKind, targetId, episode: 3, second: SECOND });
     const open = daysOpen(n);
     const halfYear = kind === "warning" || kind === "strike";
-    assert.ok(halfYear ? open >= 181 && open <= 184 : open === 365, `${kind}: ${String(open)}`);
+    assert.ok(
+      halfYear ? open >= 181 && open <= 184 : YEAR.includes(open),
+      `${kind}: ${String(open)}`,
+    );
   }
   const { d, owner, act } = await before((desk, d) => desk.claimed(placeOf(d)));
   assert.equal((await act()).status, 200);
   const n = await only(owner, "removed");
   assert.partialDeepStrictEqual(n, { rule: "copyright", targetId: placeOf(d), episode: 3 });
-  assert.equal(daysOpen(n), 365);
+  assert.ok(YEAR.includes(daysOpen(n)));
 });
 
 /** Everything an act could have changed for one creator. @param {Drama} d @param {string} owner */
