@@ -1,0 +1,154 @@
+✖ G mandatory account scope survives a permissive policy and a shared connection (402.672107ms)
+✖ G all four tables force row security with a statement-level owner lookup (212.148273ms)
+✖ G missing malformed unknown and expired settings read nothing (212.752525ms)
+✖ G an API caller cannot manufacture or change an epoch (225.905985ms)
+✖ G recovery writes require a live owner and reveal no other row (201.621035ms)
+✖ G reverting only the new policies preserves the predecessor and its rows (297.878513ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1995.24088
+
+✖ failing tests:
+
+test at db/test/row-guard.test.mjs:81:1
+✖ G mandatory account scope survives a permissive policy and a shared connection (402.672107ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+  +     n: 15,
+  +     own: false
+  -     n: 4,
+  -     own: true
+      }
+    ]
+  
+      at own (file://<repo>/db/test/row-guard.test.mjs:76:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/db/test/row-guard.test.mjs:83:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { n: 15, own: false } ],
+    expected: [ { n: 4, own: true } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/row-guard.test.mjs:87:1
+✖ G all four tables force row security with a statement-level owner lookup (212.148273ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   {
+  -     relname: 'accounts'
+  -   },
+  -   {
+  -     relname: 'recovery_requests'
+  -   },
+  -   {
+  -     relname: 'session_epochs'
+  -   },
+  -   {
+  -     relname: 'sessions'
+  -   }
+  - ]
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/row-guard.test.mjs:94:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ { relname: 'accounts' }, { relname: 'recovery_requests' }, { relname: 'session_epochs' }, { relname: 'sessions' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/row-guard.test.mjs:108:1
+✖ G missing malformed unknown and expired settings read nothing (212.752525ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  15 !== 0
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/row-guard.test.mjs:110:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 15,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/row-guard.test.mjs:137:1
+✖ G an API caller cannot manufacture or change an epoch (225.905985ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/db/test/row-guard.test.mjs:140:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { code: '42501' },
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at db/test/row-guard.test.mjs:150:1
+✖ G recovery writes require a live owner and reveal no other row (201.621035ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/row-guard.test.mjs:154:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/row-guard.test.mjs:168:1
+✖ G reverting only the new policies preserves the predecessor and its rows (297.878513ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+  +     n: 15,
+  +     own: false
+  -     n: 4,
+  -     own: true
+      }
+    ]
+  
+      at own (file://<repo>/db/test/row-guard.test.mjs:76:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/db/test/row-guard.test.mjs:170:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { n: 15, own: false } ],
+    expected: [ { n: 4, own: true } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

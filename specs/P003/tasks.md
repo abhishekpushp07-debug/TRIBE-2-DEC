@@ -38,3 +38,6 @@
 - [x] T036 [head] Check R18 and R19 first in `db/test/roles.test.mjs`. Save `evidence/redlogs/P003-A.B.r1.log` and `evidence/redlogs/P003-A.B.r1.json`. Record the migration ownership requirement in `evidence/redlogs/P003-A.B.r2.log` and `evidence/redlogs/P003-A.B.r2.json`.
 - [x] T037 [head] Install limited roles with `db/provision/roles.sql` and record the PostgreSQL 18 checks in `evidence/P003/roles.txt`.
 - [x] T038 [head] Add `specs/P003/defects/roles.json` to `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Capture `evidence/P003.mut-roles/mutations.json`.
+- [x] T039 [head] Pin R20 to R23 in `db/test/row-guard.test.mjs` before writing SQL. Record `evidence/redlogs/P003-A.G.r1.json` and `evidence/redlogs/P003-A.G.r1.log`. Pin lowercase binding in `evidence/redlogs/P003-A.G.r2.json` and `evidence/redlogs/P003-A.G.r2.log`.
+- [x] T040 [head] Add `db/migrations/0010_account_scope.sql` and `db/migrations/0010_account_scope.down.sql`. Check the production chain and record `evidence/P003/row-guard.txt`.
+- [x] T041 [head] Register `specs/P003/defects/row-guard.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Save `evidence/P003.mut-row-guard/mutations.json`.

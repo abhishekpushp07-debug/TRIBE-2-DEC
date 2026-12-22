@@ -122,3 +122,21 @@ SET for epoch_admin for the numbered chain. Port the worker URL check
 in spine.test.mjs and the worker outbox read in accounts.test.mjs with
 D-181 before changing the dev setup. Provider provisioning and secret
 issuance remain separate under D-190.
+
+## A.G · Account isolation (L1, $40 cap)
+
+D-234 excludes the original implementation. Use the P003 guide and the
+account and isolation tests. Start with only permissive grants in a
+disposable database and two seeded accounts. Exercise the API role,
+not the migration owner. Add a restrictive policy per table in 0010.
+The actor lookup reads session_epochs directly without looking back
+into accounts (D-182). Keep the admin and worker paths unchanged.
+Use EXPLAIN ANALYZE on synthetic rows. Rehearse the pair after 0008 and
+0009 on a second disposable database. Keep legacy worker fixture setup
+separate from application privileges (D-181, D-184, D-235).
+
+The numbered predecessor already rejected uppercase actor bindings.
+The permissive seed exposed that the first independent check allowed
+them. R21 now requires canonical lowercase spelling in both places.
+The worker's historical outbox and sweep fixtures directly insert an
+epoch. Port those fixtures to the real test sign-in before integration.

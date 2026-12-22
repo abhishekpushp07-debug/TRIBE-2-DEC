@@ -219,3 +219,37 @@ In db/test/roles.test.mjs
 
 - R18, R19 — B fresh cluster limits login, membership and DDL to each role
 - R19 — B a reserved name collision rolls back the entire installation
+
+## A.G · Mandatory account isolation (C-063, REQ-1207, 1210 to 1212)
+
+**Owner restatement** — Ek hi phone par doosra account kholne par
+pichhle account ki jaankari nahin dikhegi. Purana session ya galat
+pehchaan dene par database koi private record nahin dega.
+
+- R20. Even alongside permissive grants, enable and force row security
+  for accounts, sessions, recovery requests and the authoritative
+  epochs. Restrict the API role. With a valid transaction-local actor
+  and current epoch it can see only its own records. Read the actor
+  once per statement through an uncorrelated subquery.
+- R21. Without context or with a malformed, unknown or stale identity,
+  return no records. Only a lowercase hyphenated UUID and the exact positive
+  decimal epoch are valid. Reject even a huge number without a cast
+  error. Forget the context at the transaction boundary.
+- R22. Never let the API create or change its own authoritative epoch.
+  A valid caller can open a recovery request for itself. A forged
+  actor cannot write or distinguish an existing row by its update
+  count. Reject a change of owner via INSERT or UPDATE.
+- R23. Preserve data, grants and earlier policies on down and up again.
+  The actual predecessor already enables and forces all four tables.
+  Keep those flags. Confirm sign-in, revocation and a second account on
+  the numbered chain. The server remains responsible for validating
+  identity before binding it. No installation on an existing service.
+
+In db/test/row-guard.test.mjs
+
+- R20 — G mandatory account scope survives a permissive policy and a shared connection
+- R20 — G all four tables force row security with a statement-level owner lookup
+- R21 — G missing malformed unknown and expired settings read nothing
+- R22 — G an API caller cannot manufacture or change an epoch
+- R22 — G recovery writes require a live owner and reveal no other row
+- R23 — G reverting only the new policies preserves the predecessor and its rows

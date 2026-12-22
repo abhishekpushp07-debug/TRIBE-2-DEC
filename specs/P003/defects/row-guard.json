@@ -1,0 +1,169 @@
+{
+ "id": "P003.mut-row-guard",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "db/test/row-guard.test.mjs"
+ ],
+ "binds": [
+  "db/testdb.mjs"
+ ],
+ "timeout_s": 30,
+ "defects": [
+  {
+   "id": "permissive-accounts",
+   "file": "db/migrations/0010_account_scope.sql",
+   "find": "on app.accounts as restrictive for all to app_user",
+   "replace": "on app.accounts as permissive for all to app_user",
+   "covers": "R20 require a mandatory policy for accounts"
+  },
+  {
+   "id": "permissive-sessions",
+   "file": "db/migrations/0010_account_scope.sql",
+   "find": "on app.sessions as restrictive for all to app_user",
+   "replace": "on app.sessions as permissive for all to app_user",
+   "covers": "R20 require a mandatory policy for sessions"
+  },
+  {
+   "id": "permissive-recovery_requests",
+   "file": "db/migrations/0010_account_scope.sql",
+   "find": "on app.recovery_requests as restrictive for all to app_user",
+   "replace": "on app.recovery_requests as permissive for all to app_user",
+   "covers": "R20 require a mandatory policy for recovery_requests"
+  },
+  {
+   "id": "permissive-session_epochs",
+   "file": "db/migrations/0010_account_scope.sql",
+   "find": "on app.session_epochs as restrictive for all to app_user",
+   "replace": "on app.session_epochs as permissive for all to app_user",
+   "covers": "R20 require a mandatory policy for session_epochs"
+  },
+  {
+   "id": "no-force",
+   "file": "db/migrations/0010_account_scope.sql",
+   "find": "alter table app.accounts force row level security;",
+   "replace": "select 1;",
+   "covers": "R20 force row security"
+  },
+  {
+   "id": "disabled",
+   "file": "db/migrations/0010_account_scope.sql",
+   "find": "alter table app.sessions enable row level security;",
+   "replace": "select 1;",
+   "covers": "R20 enable row security"
+  },
+  {
+   "id": "foreign-accounts",
+   "file": "db/migrations/0010_account_scope.sql",
+   "find": "using (id = (select actor_id from app.session_epochs))",
+   "replace": "using (id is not null)",
+   "covers": "R20 limit account reads"
+  },
+  {
+   "id": "wrong-account",
+   "file": "db/migrations/0010_account_scope.sql",
+   "find": "using (id = (select actor_id from app.session_epochs))",
+   "replace": "using (id <> (select actor_id from app.session_epochs))",
+   "covers": "R20 preserve own row"
+  },
+  {
+   "id": "other-account",
+   "file": "db/migrations/0010_account_scope.sql",
+   "find": "with check (id = (select actor_id from app.session_epochs))",
+   "replace": "with check (true)",
+   "covers": "R22 deny writes for a different account"
+  },
+  {
+   "id": "sessions-using",
+   "file": "db/migrations/0010_account_scope.sql",
+   "find": "create policy request_scope on app.sessions as restrictive for all to app_user\n  using (account_id = (select actor_id from app.session_epochs))\n  with check (account_id = (select actor_id from app.session_epochs));",
+   "replace": "create policy request_scope on app.sessions as restrictive for all to app_user\n  using (true)\n  with check (account_id = (select actor_id from app.session_epochs));",
+   "covers": "R22 restrict using for sessions"
+  },
+  {
+   "id": "sessions-with-check",
+   "file": "db/migrations/0010_account_scope.sql",
+   "find": "create policy request_scope on app.sessions as restrictive for all to app_user\n  using (account_id = (select actor_id from app.session_epochs))\n  with check (account_id = (select actor_id from app.session_epochs));",
+   "replace": "create policy request_scope on app.sessions as restrictive for all to app_user\n  using (account_id = (select actor_id from app.session_epochs))\n  with check (true);",
+   "covers": "R22 restrict with check for sessions"
+  },
+  {
+   "id": "recovery_requests-using",
+   "file": "db/migrations/0010_account_scope.sql",
+   "find": "create policy request_scope on app.recovery_requests as restrictive for all to app_user\n  using (account_id = (select actor_id from app.session_epochs))\n  with check (account_id = (select actor_id from app.session_epochs));",
+   "replace": "create policy request_scope on app.recovery_requests as restrictive for all to app_user\n  using (true)\n  with check (account_id = (select actor_id from app.session_epochs));",
+   "covers": "R22 restrict using for recovery_requests"
+  },
+  {
+   "id": "recovery_requests-with-check",
+   "file": "db/migrations/0010_account_scope.sql",
+   "find": "create policy request_scope on app.recovery_requests as restrictive for all to app_user\n  using (account_id = (select actor_id from app.session_epochs))\n  with check (account_id = (select actor_id from app.session_epochs));",
+   "replace": "create policy request_scope on app.recovery_requests as restrictive for all to app_user\n  using (account_id = (select actor_id from app.session_epochs))\n  with check (true);",
+   "covers": "R22 restrict with check for recovery_requests"
+  },
+  {
+   "id": "deny-own-recovery",
+   "file": "db/migrations/0010_account_scope.sql",
+   "find": "create policy request_scope on app.recovery_requests as restrictive for all to app_user\n  using (account_id = (select actor_id from app.session_epochs))\n  with check (account_id = (select actor_id from app.session_epochs));",
+   "replace": "create policy request_scope on app.recovery_requests as restrictive for all to app_user\n  using (account_id = (select actor_id from app.session_epochs))\n  with check (false);",
+   "covers": "R22 allow own requests"
+  },
+  {
+   "id": "ignore-epoch",
+   "file": "db/migrations/0010_account_scope.sql",
+   "find": "and epoch::text collate \"C\" = (select current_setting('try.session_epoch', true))",
+   "replace": "",
+   "covers": "R21 deny an expired session"
+  },
+  {
+   "id": "allow-zero",
+   "file": "db/migrations/0010_account_scope.sql",
+   "find": "and epoch > 0",
+   "replace": "and epoch >= 0",
+   "covers": "R21 reject invalid epoch zero"
+  },
+  {
+   "id": "trim-epoch",
+   "file": "db/migrations/0010_account_scope.sql",
+   "find": "and epoch::text collate \"C\" = (select current_setting('try.session_epoch', true))",
+   "replace": "and epoch::text collate \"C\" = (select trim(current_setting('try.session_epoch', true)))",
+   "covers": "R21 no trailing whitespace"
+  },
+  {
+   "id": "uppercase-actor",
+   "file": "db/migrations/0010_account_scope.sql",
+   "find": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}",
+   "replace": "[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}",
+   "covers": "R21 require a lowercase canonical UUID"
+  },
+  {
+   "id": "allow-epoch-write",
+   "file": "db/migrations/0010_account_scope.sql",
+   "find": "with check (false);",
+   "replace": "with check (true);",
+   "covers": "R22 forbid self-issued epochs"
+  },
+  {
+   "id": "allow-epoch-delete",
+   "file": "db/migrations/0010_account_scope.sql",
+   "find": "using (false);",
+   "replace": "using (true);",
+   "covers": "R22 retain authoritative rows"
+  },
+  {
+   "id": "down-leaves-policy",
+   "file": "db/migrations/0010_account_scope.down.sql",
+   "find": "drop policy request_scope on app.accounts;",
+   "replace": "select 1;",
+   "covers": "R23 remove the exact set of added policies"
+  },
+  {
+   "id": "down-unforce",
+   "file": "db/migrations/0010_account_scope.down.sql",
+   "find": "drop policy retain_epoch on app.session_epochs;",
+   "replace": "drop policy retain_epoch on app.session_epochs;\nalter table app.accounts no force row level security;",
+   "covers": "R23 rollback keeps forced protection"
+  }
+ ]
+}
