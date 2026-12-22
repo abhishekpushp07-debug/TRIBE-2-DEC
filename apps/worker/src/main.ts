@@ -11,7 +11,10 @@ const clock = systemClock;
 const me = cfg.WORKER_ID || `${hostname()}-${process.pid}`;
 const pool = new Pool({ connectionString: cfg.DATABASE_URL, application_name: "tribe-worker", max: 3 });
 // An idle client whose server connection drops emits "error"; unhandled, that would crash the worker.
+// The same for a client in use: its statement already rejects, and the loops log that.
+pool.on("connect", (c) => c.on("error", () => undefined));
 pool.on("error", (e: Error & { code?: string }) => log("db_idle_error", { code: e.code ?? "error" }));
+const code = (e: unknown) => (e as { code?: string }).code ?? "error";
 const log = (msg: string, f: Record<string, unknown> = {}) => process.stdout.write(JSON.stringify({ t: clock.now().toISOString(), msg, worker: me, ...f }) + "\n");
 let stopping = false;
 let current: { id: number; done: Promise<void>; abort: AbortController } | null = null;
@@ -52,13 +55,13 @@ async function run(id: number, signal: AbortSignal): Promise<void> {
   } finally { c.release(); }
 }
 async function loop() {
-  await beat("running"); log("started");
+  await beat("running").catch((e) => log("beat_error", { code: code(e) })); log("started");  // the next beat tries again
   const hb = setInterval(() => void beat(stopping ? "draining" : "running").catch(() => {}), Number(cfg.WORKER_HEARTBEAT_MS));
   while (!stopping) {
     const id = await claim().catch((e) => { log("claim_error", { code: (e as { code?: string }).code ?? "error" }); return null; });
     if (id === null) { await new Promise((r) => setTimeout(r, Number(cfg.WORKER_POLL_MS))); continue; }
     const abort = new AbortController();
-    current = { id, abort, done: run(id, abort.signal) };
+    current = { id, abort, done: run(id, abort.signal).catch((e) => { log("job_error", { job: id, error: code(e) }); }) };  // its lease ends, then it is taken again
     await current.done; current = null;
   }
   clearInterval(hb);
@@ -77,8 +80,8 @@ async function outboxLoop() {
   while (!stopping) {
     pendingBatch = await outbox.claim().catch((e) => { log("outbox_claim_error", { code: (e as { code?: string }).code ?? "error" }); return []; });
     if (!pendingBatch.length) { await new Promise((r) => setTimeout(r, Number(cfg.OUTBOX_POLL_MS))); continue; }
-    while (pendingBatch.length && !stopping) { const j = pendingBatch.shift()!; const r = await outbox.process(j); if (r !== "done") log("outbox_job", { job: j.id, topic: j.topic, result: r }); }
-    if (pendingBatch.length) { await outbox.release(pendingBatch); log("outbox_released", { jobs: pendingBatch.length }); pendingBatch = []; }
+    while (pendingBatch.length && !stopping) { const j = pendingBatch.shift()!; const r = await outbox.process(j).catch((e) => { log("outbox_job_error", { job: j.id, code: code(e) }); return "lost"; }); if (r !== "done") log("outbox_job", { job: j.id, topic: j.topic, result: r }); }
+    if (pendingBatch.length) { await outbox.release(pendingBatch).catch((e) => log("outbox_release_error", { code: code(e) })); log("outbox_released", { jobs: pendingBatch.length }); pendingBatch = []; }
   }
 }
 const outboxDone = outboxLoop().catch((e) => { log("fatal", { error: e instanceof Error ? e.message : "error" }); process.exit(1); });

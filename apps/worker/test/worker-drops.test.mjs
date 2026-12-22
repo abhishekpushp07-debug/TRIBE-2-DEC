@@ -1,0 +1,96 @@
+// The worker stays alive when PostgreSQL drops its connections, goes away for a while, or starts after it.
+import assert from "node:assert/strict";
+import { after, before, test } from "node:test";
+import { Outbox } from "../dist/src/outbox.js";
+import { gate, lab, pause, startWorker, until } from "../../../db/test/outbox-kit.ts";
+
+/** @type {import("../../../db/test/outbox-kit.ts").Lab} */
+let db;
+before(async () => {
+  db = await lab("drops");
+});
+after(() => db.close());
+
+/** An event the probe consumer skips at once (its note does not exist). @param {string} key */
+const waiting = (key) =>
+  db.sql("insert into app.outbox_events (topic, op_key) values ('probe.deliver', $1)", [key]);
+/** @param {string} key */
+const finished = (key) =>
+  until(async () => {
+    const [row] = await db.sql("select state from app.outbox_events where op_key = $1", [key]);
+    return row?.state === "skipped_stale";
+  });
+
+test("forty drops at any moment of its transactions do not end it, and it works on", async (t) => {
+  const w = startWorker(t, db.url, { OUTBOX_POLL_MS: "1", WORKER_POLL_MS: "1" });
+  await waiting("drops:before");
+  assert.equal(await finished("drops:before"), true, "it works before the first drop");
+  let dropped = 0;
+  for (let i = 0; i < 40; i++) {
+    const cut = await db.sql(
+      "select pg_terminate_backend(pid) from pg_stat_activity where application_name = 'tribe-worker' and datname = current_database()",
+    );
+    dropped += cut.length;
+    await pause(25);
+  }
+  await waiting("drops:after");
+  const worked = await finished("drops:after");
+  assert.equal(w.child.exitCode, null, w.out().slice(-600));
+  assert.equal(worked, true, "it works after the last drop");
+  assert.ok(dropped >= 40, `only ${dropped} connections were dropped`);
+  assert.equal(await w.stop(), 0);
+});
+
+test("a database that is away while a job is in hand costs that job one lease, not the worker", async (t) => {
+  const door = await gate(t, db.url);
+  const w = startWorker(t, door.url, { OUTBOX_POLL_MS: "20", WORKER_POLL_MS: "20" });
+  for (let i = 0; i < 5; i++) {
+    await waiting(`away:${i}:before`);
+    await pause(15 * i);
+    door.shut();
+    await pause(300);
+    door.open();
+  }
+  await waiting("away:after");
+  const worked = await finished("away:after");
+  assert.equal(w.child.exitCode, null, w.out().slice(-600));
+  assert.equal(worked, true);
+  assert.equal(await w.stop(), 0);
+});
+
+test("a worker that starts before its database waits for it", async (t) => {
+  const door = await gate(t, db.url);
+  door.shut();
+  const w = startWorker(t, door.url, { OUTBOX_POLL_MS: "20", WORKER_POLL_MS: "20" });
+  await pause(1500);
+  assert.equal(w.child.exitCode, null, w.out().slice(-600));
+  door.open();
+  await waiting("early:job");
+  assert.equal(await finished("early:job"), true);
+  assert.equal(await w.stop(), 0);
+});
+
+test("a consumer that throws before its remote call begins fails that attempt and leaves no late rejection", async () => {
+  /** @type {unknown[]} */
+  const late = [];
+  /** @param {unknown} e */
+  const note = (e) => late.push(e);
+  process.on("unhandledRejection", note);
+  const handlers = {
+    "probe.throws": {
+      remote: () => {
+        throw new Error("no key");
+      },
+      apply: () => Promise.resolve(),
+    },
+  };
+  const options = { leaseMs: 1000, batch: 1, maxAttempts: 1, backoffMs: 1, remoteTimeoutMs: 50 };
+  const ob = new Outbox(db.pool, { now: () => new Date() }, "w-throws", handlers, options);
+  await db.sql("insert into app.outbox_events (topic, op_key) values ('probe.throws', 'throws:1')");
+  const job = (await ob.claim(50)).find((j) => j.topic === "probe.throws");
+  assert.ok(job);
+  assert.equal(await ob.process(job), "dead");
+  await pause(150);
+  process.off("unhandledRejection", note);
+  assert.deepEqual(late, []);
+});

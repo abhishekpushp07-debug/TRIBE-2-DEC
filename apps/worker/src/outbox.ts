@@ -69,7 +69,8 @@ export class Outbox {
   private timed<T>(what: string, fn: (signal: AbortSignal) => Promise<T>): Promise<T> {
     const ms = this.o.remoteTimeoutMs ?? 10_000; const ac = new AbortController(); let timer: NodeJS.Timeout | undefined;
     const t = new Promise<never>((_, no) => { timer = setTimeout(() => { ac.abort(); no(new Error(`${what} timeout after ${ms} ms`)); }, ms); });
-    return Promise.race([fn(ac.signal), t]).finally(() => clearTimeout(timer));
+    return Promise.race([(async () => fn(ac.signal))(), t])  // async: a throw before the call must also clear the timer
+      .finally(() => clearTimeout(timer));
   }
   /** Exponential backoff with jitter (0.5×–1.5×); after maxAttempts the job is `dead` with its reason. */
   async fail(job: Job, reason: string): Promise<"retry" | "dead"> {
