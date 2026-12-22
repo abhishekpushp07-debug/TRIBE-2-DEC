@@ -6,6 +6,7 @@ import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as lib from "./lib.mjs";
+import { readContract } from "../../../scripts/contracts/model.ts";
 const ROOT = join(import.meta.dirname, "..");
 const run = (dir) => spawnSync(process.execPath, [join(ROOT, "scripts", "check.mjs")], { env: { ...process.env, CONTRACT_DIR: dir }, encoding: "utf8" });
 const copy = () => { const d = mkdtempSync(join(tmpdir(), "contract-")); cpSync(join(ROOT, "openapi.json"), join(d, "openapi.json")); cpSync(join(ROOT, "src"), join(d, "src"), { recursive: true }); return d; };
@@ -36,4 +37,13 @@ test("VD-713.05 an answer that shows a drama and leaves out whether AI made it f
     const d = copy(); writeFileSync(join(d, "openapi.json"), JSON.stringify(doc));
     const r = run(d); assert.equal(r.status, 1); assert.match(r.stdout, /shows a drama and does not say whether AI made it: POST \/api\/v1\/dramas/);
   }
+});
+// VD-714.04: a new name answers 200, or 202 while a person has to look at it; both hold the channel.
+test("VD-714.04 a second good answer is one with the first when both hold the same, and is refused otherwise", () => {
+  const doc = JSON.parse(readFileSync(join(ROOT, "openapi.json"), "utf8"));
+  const { responses } = doc.paths["/api/v1/me/channel"].patch;
+  responses["202"] = responses["200"];
+  assert.doesNotThrow(() => readContract(doc));
+  responses["202"] = { description: "Another", content: { "application/json": { schema: { type: "object", properties: {} } } } };
+  assert.throws(() => readContract(doc), /editChannel: the answers 200,202/);
 });

@@ -140,10 +140,12 @@ function readBody(body: Json, id: string): Operation["body"] {
   return { required: whole.required === true, shape: readShape(schema, { at, side: "request" }) };
 }
 
+/** Both clients read every good answer in one way, so a second one is taken when it holds the same. */
 function readAnswers(responses: JsonObject, id: string): Shape | undefined {
   const done = Object.keys(responses).filter((status) => /^2\d\d$/u.test(status));
-  const [only200] = done;
-  if (only200 === undefined || done.length > 1) return refuse(id, `the answers ${done.join()}`);
+  const [good] = done;
+  const held = new Set(done.map((status) => JSON.stringify(record(responses[status], id).content)));
+  if (good === undefined || held.size > 1) return refuse(id, `the answers ${done.join()}`);
   for (const [status, response] of Object.entries(responses)) {
     const at = `${id} ${status}`;
     const whole = record(response, at);
@@ -153,9 +155,9 @@ function readAnswers(responses: JsonObject, id: string): Shape | undefined {
       new Set(["Retry-After"]),
       at,
     );
-    if (status !== only200) checkRefusal(whole, status, at);
+    if (!done.includes(status)) checkRefusal(whole, status, at);
   }
-  return readAnswer(record(responses[only200], id).content, `${id} answer`);
+  return readAnswer(record(responses[good], id).content, `${id} answer`);
 }
 
 function checkRefusal(response: JsonObject, status: string, at: string): void {
