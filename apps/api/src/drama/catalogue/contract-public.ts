@@ -105,7 +105,8 @@ export const PUBLIC = [
   }),
   operation("get", "/api/v1/public/dramas/{id}/episodes", {
     id: "listPublicEpisodes",
-    summary: "The next 50 released episodes after a number",
+    summary:
+      "The released episodes after a number, up to the next multiple of 50: 300 gives the page of episode 312",
     after: { type: "integer", minimum: 0, maximum: 500 },
     ok: object(episodes),
     refuses: ["NOT_FOUND", "GONE"],
@@ -114,6 +115,14 @@ export const PUBLIC = [
     id: "openShareCode",
     summary: "What a share code leads to, with a preview",
     ok: SharePage,
+    refuses: ["NOT_FOUND", "GONE"],
+  }),
+  operation("get", "/api/v1/public/preview/{code}", {
+    id: "openSharePreview",
+    summary:
+      "The page behind a sent link: title, episode, text and pictures in its head for the readers of chat apps",
+    ok: str,
+    media: "text/html",
     refuses: ["NOT_FOUND", "GONE"],
   }),
 ];

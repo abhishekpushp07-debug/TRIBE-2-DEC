@@ -58,10 +58,11 @@ interface Limits {
 }
 /** A public answer with what ends it early. */
 export class Page {
-  readonly body: object;
+  /** An object goes out as JSON, a text as HTML. */
+  readonly body: object | string;
   readonly about: readonly string[];
   readonly until: number;
-  constructor(body: object, { about = [], until = null }: Limits = {}) {
+  constructor(body: object | string, { about = [], until = null }: Limits = {}) {
     this.body = body;
     this.about = about;
     this.until = until?.getTime() ?? Infinity;
@@ -84,6 +85,7 @@ type Load = () => Promise<object | null>;
 type State = "shown" | "unknown" | Reason;
 interface Copy {
   readonly state: State;
+  readonly type: "json" | "html";
   readonly bytes: Buffer;
   readonly etag: string;
   readonly about: readonly string[];
@@ -103,9 +105,10 @@ function stateOf(loaded: object | null): State {
 }
 function copyOf(loaded: object | null): Copy {
   const { body, about, until } = loaded instanceof Page ? loaded : new Page(loaded ?? {});
-  const bytes = Buffer.from(JSON.stringify(body));
+  const type = typeof body === "string" ? "html" : "json";
+  const bytes = Buffer.from(typeof body === "string" ? body : JSON.stringify(body));
   const etag = `"${createHash("sha256").update(bytes).digest("base64url")}"`;
-  return { state: stateOf(loaded), bytes, etag, about, until };
+  return { state: stateOf(loaded), type, bytes, etag, about, until };
 }
 const clock = () => systemClock.now().getTime();
 
@@ -236,6 +239,8 @@ const changes = new Changes(snapshots);
 const holds = (header = "", etag: string): boolean =>
   header.split(",").some((tag) => tag.trim().replace(/^W\//u, "") === etag);
 
+/** A page of ours runs nothing, loads nothing and stands in no other page. */
+const TEXT_ONLY = "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 /** The same status, headers and bytes for everyone. `key` names the answer, so it holds every input of `load`. */
 export async function publicJson(
   req: Request,
@@ -252,8 +257,9 @@ export async function publicJson(
     res.removeHeader("x-correlation-id"); // it would name the first caller in every cached copy
     res.setHeader("cache-control", cacheControl(rule, (copy.until - clock()) / 1000));
     res.setHeader("etag", copy.etag);
+    if (copy.type === "html") res.setHeader("content-security-policy", TEXT_ONLY);
     if (holds(req.headers["if-none-match"], copy.etag)) res.status(304).end();
-    else res.status(200).type("json").send(copy.bytes);
+    else res.status(200).type(copy.type).send(copy.bytes);
   } catch (error) {
     const reason = error instanceof Error ? error.message : "error";
     log("public_read_failed", { correlationId: res.locals.correlationId, error: reason });

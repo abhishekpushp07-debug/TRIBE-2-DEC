@@ -9,6 +9,8 @@ interface Line {
   readonly id: string;
   readonly summary: string;
   readonly ok: Schema;
+  /** What the answer is written in; JSON unless named. */
+  readonly media?: "text/html";
   readonly status?: "200" | "201";
   readonly body?: { toJSONSchema(options: { io: "input" }): Schema };
   /** The query member that continues a list. */
@@ -31,7 +33,9 @@ export const object = (properties: Record<string, Schema>): { type: string } & S
   additionalProperties: false,
   properties,
 });
-const json = (schema: Schema): Schema => ({ content: { "application/json": { schema } } });
+const written = (schema: Schema, media = "application/json"): Schema => ({
+  content: { [media]: { schema } },
+});
 
 function refusals(codes: readonly ErrorCode[]): Operation["responses"] {
   const schema = { $ref: "#/components/schemas/Problem" };
@@ -71,7 +75,7 @@ function sent({ body, after }: Line) {
   if (!body) return { parameters, refuses };
   const schema = body.toJSONSchema({ io: "input" });
   delete schema.$schema; // the surrounding document supplies the dialect
-  return { parameters, refuses, requestBody: { required: true, ...json(schema) } };
+  return { parameters, refuses, requestBody: { required: true, ...written(schema) } };
 }
 
 export function operation(method: Method, path: string, line: Line): Operation {
@@ -95,7 +99,7 @@ export function operation(method: Method, path: string, line: Line): Operation {
     ...(open ? {} : { security: [{ session: [] }] }),
     ...request,
     responses: {
-      [line.status ?? "200"]: { description: line.summary, ...json(line.ok) },
+      [line.status ?? "200"]: { description: line.summary, ...written(line.ok, line.media) },
       ...refusals([...codes, "RATE_LIMITED", "DB_UNAVAILABLE"]),
     },
   };
