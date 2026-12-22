@@ -10,15 +10,9 @@
     <string name="other_language">हिन्दी</string>
     <string name="change_language">Switch to Hindi</string>
     <string name="offline">You’re offline</string>
-    <string name="problem_limit">Too many tries. Wait a little and try again.</string>
-    <string name="problem_unavailable">Tribe is temporarily unavailable. Try again shortly.</string>
-    <string name="problem_sign_in">Please sign in again.</string>
-    <string name="problem_forbidden">You don’t have access to this.</string>
-    <string name="problem_missing">This is no longer available.</string>
-    <string name="problem_invalid">Check the details you entered.</string>
-    <string name="problem_size">This is too large to send.</string>
     <string name="problem_generic">Something went wrong. Try again later.</string>
     <string name="problem_network">Check your connection and try again.</string>
+    <string name="update_to_see">Update the app to see this</string>
     <string name="settings">Settings</string>
     <string name="back">Back</string>
     <string name="language">Language</string>
