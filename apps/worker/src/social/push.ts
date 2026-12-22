@@ -52,8 +52,11 @@ const BEGIN = `update app.releases r set push_day = coalesce(r.push_day, x.today
         and e.state = 'published' and not e.held and d.state = 'published' and not d.held)
     then 'skipped' else 'sending' end
   from (select ($2::timestamptz at time zone 'Asia/Kolkata')::date as today) x where r.episode_id = $1 returning r.push`;
-export const FOLLOWERS = `select account_id from app.marks
-  where target_id = $1 and metric = 'follows' and ($2::uuid is null or account_id > $2) order by account_id limit $3`;
+// Who moves no public number (0138) still hears of what he follows.
+const followers = (metric: string) =>
+  `select account_id from app.marks where target_id = $1 and metric = '${metric}' and ($2::uuid is null or account_id > $2)`;
+export const FOLLOWERS = `select account_id from (${followers("follows")} union all ${followers("follows_left_out")}) x
+  order by account_id limit $3`;
 const ADVANCE = `update app.releases set push = $2, push_to = $3, push_after = $4, paged_at = $5 where episode_id = $1`;
 
 const LEASE = "interval '2 minutes'";

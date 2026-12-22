@@ -16,6 +16,7 @@ import { refreshLinks } from "./feed/related";
 import { startSearch } from "./feed/search-loop";
 import { indiaDay } from "./feed/tx";
 import { startSocial } from "./social/loop";
+import { tellStill } from "./social/still";
 import { clearOrphans } from "./media/orphans";
 import { startSafety } from "./safety";
 import { smsSender } from "./sms/api";
@@ -118,6 +119,7 @@ const engine = (on: Pool, handlers: Record<string, Handler>) => new Outbox(on, c
 async function outboxLoop() {
   if (MEDIA) {  // before the handlers: this process has no message sender and no edge, and takes no event
     const { mediaLoops } = await import("./media/role.js"), box = engine(pool, {});
+    every("still", 60_000, async () => { await tellStill((work) => box.tx(null, work), log); return false; });  // VD-509.08: the quick role counts, and when it is away only this one can say so
     return mediaLoops({ tx: (work) => box.tx(null, work), me: workerId, log, settings: cfg }, stop.signal);
   }
   const handlers: Record<string, Handler> = {};

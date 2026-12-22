@@ -8,17 +8,19 @@ import { isId } from "../shared";
 import { asMember } from "./member";
 
 const PAGE = 20;
+/** SQL: the place w in the episode e says that it was seen, for 30 seconds or half of it. */
+export const SEEN = `(w.finished or w.position_ms >= 30000
+  or w.position_ms * 2 >= (select m.duration_ms from app.media_assets m where m.id = e.media_id))`;
 /**
- * $1 is the viewer, $2 and $3 the card before this page. An episode counts from 30 seconds or half of it, so one swiped past
- * neither makes a card nor moves one. A finished episode gives way to the next; a drama without a next one has no card until
- * one is released, and then stands in front. What is held has no card, and its place is kept.
+ * $1 is the viewer, $2 and $3 the card before this page. An episode that was not seen neither makes a card nor moves one. A
+ * finished episode gives way to the next; a drama without a next one has no card until one is released, and then stands in
+ * front. What is held has no card, and its place is kept.
  */
 const ROW = `
 with mine as materialized (
     select distinct on (e.drama_id) e.drama_id, e.number, w.position_ms, w.finished, w.seq
     from app.viewer_places w join app.episodes e on e.id = w.episode_id
-    where w.viewer_id = $1 and (w.finished or w.position_ms >= 30000
-      or w.position_ms * 2 >= (select m.duration_ms from app.media_assets m where m.id = e.media_id))
+    where w.viewer_id = $1 and ${SEEN}
     order by e.drama_id, w.seq desc),
   cards as (
     select m.drama_id, n.id, n.number, n.media_id, case when m.finished then 0 else m.position_ms end as position_ms,

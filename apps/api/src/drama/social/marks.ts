@@ -5,7 +5,6 @@ import type { Request, Response } from "express";
 import { AlertChoice } from "@tribe/validators";
 import { db, withActor } from "../../db";
 import { sendProblem } from "../../problem";
-import { isId } from "../shared";
 import { caller, idList, sentBody, written } from "./input";
 
 type Mark = "like" | "save" | "follow";
@@ -50,15 +49,6 @@ const MINE = `select t.id, coalesce(bool_or(m.kind = 'like'), false) as "like",
   left join app.marks m on m.account_id = $1 and m.target_id = t.id
   group by t.id, t.place order by t.place`;
 
-// In the order of the key, so a page stays right while follows come and go. A target that went away has no name.
-const FOLLOWS = `select m.target_id as id, case when d.id is not null then 'drama' when c.id is not null then 'channel' end as kind,
-    coalesce(d.title, c.name) as name, m.alerts, d.id is null and c.id is null as gone
-  from app.marks m
-  left join app.dramas d on d.id = m.target_id and d.state = 'published' and not d.held
-  left join app.channels c on c.id = m.target_id and c.state = 'active'
-  where m.account_id = $1 and m.kind = 'follow' and ($2::uuid is null or m.target_id < $2)
-  order by m.target_id desc limit 50`;
-
 @Controller("api/v1/me")
 export class MarksController {
   @Put("dramas/:id/:mark")
@@ -101,16 +91,5 @@ export class MarksController {
     }
     const mine = await withActor(db(), session.ctx, (c) => c.query(MINE, [session.accountId, ids]));
     res.status(200).json({ items: mine.rows });
-  }
-
-  @Get("follows")
-  async follows(@Query("after") after: unknown, @Res() res: Response): Promise<void> {
-    const session = caller(res);
-    if (!session) return;
-    const values = [session.accountId, isId(after) ? after : null];
-    const { rows } = await withActor(db(), session.ctx, (c) =>
-      c.query<{ id: string }>(FOLLOWS, values),
-    );
-    res.status(200).json({ items: rows, next: rows.length === 50 ? rows.at(-1)?.id : null });
   }
 }

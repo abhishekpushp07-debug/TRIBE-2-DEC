@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
-import { at, items, World } from "./social-world.ts";
+import { publicCounts } from "./numbers-lab.ts";
+import { at, World } from "./social-world.ts";
 
 /** @type {World} */
 let w;
@@ -34,9 +35,7 @@ const guestShare = (viewers, target, from) =>
   w.as(creator, "select app.share($1, $2, $3, $4)", [viewers, target, link(), from]);
 /** @param {string} id */
 async function shown(id) {
-  await counts.foldCounts(w.work);
-  const read = await w.call(`GET /api/v1/public/counts?ids=${id}`);
-  return Number(at(items(read.body)[0] ?? null, "shares"));
+  return Number(at((await publicCounts(w, [id]))[0] ?? null, "shares"));
 }
 
 test("one viewer, one target, one day is one share, and the next day is another", async () => {

@@ -48,6 +48,11 @@ export function cursor(value: unknown, kind: keyof typeof WIDEST): Cursor {
   if (place === undefined || !isId(id)) return [null, null];
   return Math.abs(Number(place)) <= WIDEST[kind] ? [place, id] : [null, null];
 }
+/** The same for a list that refuses a made-up end (ruling 66): null. No end at all is the first page. */
+export function pageEnd(value: unknown, kind: keyof typeof WIDEST): Cursor | null {
+  const end = cursor(value, kind);
+  return value !== undefined && end[0] === null ? null : end;
+}
 export interface Page<T> {
   items: Omit<T, "place">[];
   next: string | null;

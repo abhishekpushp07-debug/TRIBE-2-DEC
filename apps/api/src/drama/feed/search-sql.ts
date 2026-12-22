@@ -3,6 +3,7 @@
 import { db } from "../../db";
 import { type SearchQuery, filtersOf } from "@tribe/validators";
 import { Page } from "../edge";
+import { numberOf } from "../social/numbers";
 import { type Asked, asks, corrected, signOf } from "./search-ask";
 import { offer } from "./search-empty";
 import { type Card, SIZE, SIZES, cards, shown } from "./search-list";
@@ -44,11 +45,10 @@ export const SEARCH = `
   select ${FOUND} as dramas, (
     select coalesce(json_agg(to_jsonb(own) - 'place' order by own.place), '[]') from (
       select own.*, case when own.place = 1 and own.step <= $13 then ${OWN_DRAMAS} else '[]' end as dramas from (
-        select f.place, f.step, c.id, h.handle, c.name, coalesce(t.n, 0) as followers,
+        select f.place, f.step, c.id, h.handle, c.name, ${numberOf("c.id", "follows")} as followers,
           (select count(*)::int from app.dramas d where d.channel_id = c.id and d.state = 'published' and not d.held and d.listed) as drama_count
         from homes f join app.channels c on c.id = f.channel_id and c.state = 'active'
         join app.handles h on h.channel_id = c.id and h.current
-        left join app.target_counts t on t.target_id = c.id and t.metric = 'follows'
         where f.place <= ${CARDS}) own) own) as channels,
     (select $16 || '.' || e.step || '.' || e.rank || '.' || e.id from ends e where e.place = ${CARDS} and exists (select from ends where place = ${CARDS + 1})) as next,
     (select json_build_object('id', x.id, 'free', x.number <= d.free_episodes) from found f join app.episodes x on x.drama_id = f.drama_id

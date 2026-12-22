@@ -122,11 +122,12 @@ export class World {
     await this.#drop();
   }
 
-  async person(): Promise<Person> {
+  /** The same name twice is one person with two phones. */
+  async person(name: string = randomUUID()): Promise<Person> {
     const token = randomBytes(32).toString("base64url");
     const made = await this.#user.query<{ account_id: string; session_id: string }>(
       "select account_id, session_id from app.sign_in('https://issuer.test', $1, null, $2, false, 3600)",
-      [randomUUID(), createHash("sha256").update(token).digest()],
+      [name, createHash("sha256").update(token).digest()],
     );
     const [row] = made.rows;
     assert.ok(row);

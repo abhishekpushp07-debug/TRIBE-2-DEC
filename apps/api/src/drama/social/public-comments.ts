@@ -6,6 +6,7 @@ import { db } from "../../db";
 import { isId } from "../shared";
 import { publicJson } from "./edge";
 import { type Cursor, cursor, paged } from "./input";
+import { numberOf } from "./numbers";
 
 const RULE = { phone: 1, edge: 3 };
 const PAGE = 20;
@@ -16,8 +17,7 @@ interface Shown {
 }
 
 // Also under a premiere, from half an hour before its start (0034).
-const HEAD = `select not p.closed as open, coalesce(t.n, 0)::int as count from app.comment_place($1) p
-  left join app.target_counts t on t.target_id = $1 and t.metric = 'comments'`;
+const HEAD = `select not p.closed as open, ${numberOf("$1", "comments")}::int as count from app.comment_place($1) p`;
 
 /** The public face of a comment. A deleted one keeps its place in the tree and nothing else. */
 const view = (

@@ -2,7 +2,9 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { systemClock } from "@tribe/policy";
 import { foldCounts, recount, recountDue, type Work } from "./counts";
+import { leaveOut } from "./left-out";
 import { type Pushing, pushPage } from "./push";
+import { tellStill } from "./still";
 import { sweepSocial } from "./sweep";
 
 interface Timed {
@@ -46,7 +48,8 @@ export function startSocial(
     report("social_swept", { rows: await sweepSocial(work, signal) });
   };
   const jobs: Timed[] = [
-    { ms: 3_000, run: () => foldCounts(work) },
+    { ms: 3_000, run: () => leaveOut(work).finally(() => foldCounts(work)) },
+    { ms: 60_000, run: () => tellStill(work, report) },
     { ms: 600_000, run: nightly },
   ];
   const unread = (phones: number) => {

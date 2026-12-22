@@ -38,7 +38,7 @@ export async function shelfPage(
   const page = await c.query<Card>(
     `select s.${drama} as drama_id, case when d.id is null then coalesce(app.gone_reason(s.${drama}), 'withdrawn') end as gone, d.title, d.language, d.completed,
         ch.id as channel_id, ch.name as channel, s.position::text as place
-      from (select * from ${table} where ${rows}) s
+      from (select ${drama}, position from ${table} where ${rows}) s
       left join app.dramas d on d.id = s.${drama} and d.state = 'published' and not d.held
       left join app.channels ch on ch.id = d.channel_id and ch.state = 'active'
       where ($2::numeric is null or (s.position, s.${drama}) > ($2::bigint, $3::uuid)) and (d.id is not null or not $4)

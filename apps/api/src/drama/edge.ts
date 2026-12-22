@@ -27,6 +27,8 @@ export const RULES = {
   feed: { phone: 10, edge: 30, refill: 10, error: DAY },
   // One word and its filters, for guest and member alike (VD-413.03).
   search: { phone: 10, edge: 30, refill: 10, error: DAY },
+  // Up to 40 s old when they leave the database, and each says its time (VD-509.02).
+  counts: { phone: 5, edge: 10, refill: 10, error: DAY },
   missing: { phone: 5, edge: 10, refill: 5, error: 60 },
 } as const satisfies Record<string, Rule>;
 export type RuleName = keyof typeof RULES;

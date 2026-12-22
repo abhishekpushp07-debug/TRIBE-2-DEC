@@ -1,0 +1,162 @@
+{
+ "pocket": "numbers-likes-follows-1",
+ "recorded_at": "2026-12-22T17:26:36.206Z",
+ "head": "e7455390b5e8eb44b7c9fe31a4b10cc1545a85fa",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/social-world.ts",
+  "?? apps/api/test/followers-private.test.mjs",
+  "?? db/test/follows-hold.test.mjs",
+  "?? db/test/follows-state.test.mjs",
+  "?? db/test/likes-taps.test.mjs",
+  "?? db/test/numbers-lab.ts",
+  "?? db/test/numbers-mix.ts",
+  "?? db/test/numbers-places.test.mjs",
+  "?? db/test/numbers-public.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec --test-concurrency=2 db/test/numbers-public.test.mjs db/test/numbers-places.test.mjs db/test/likes-taps.test.mjs db/test/follows-state.test.mjs apps/api/test/followers-private.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0138_public_numbers.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0138_public_numbers.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0139_my_likes.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0139_my_likes.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "895fa209d4b3ee81a5dfb9931b328175ecf03d63"
+  },
+  {
+   "path": "apps/api/src/drama/edge.ts",
+   "at_base": null,
+   "at_record": "378a8561fc63d243e77b15241f1b19848b415cf8"
+  },
+  {
+   "path": "apps/api/src/drama/social/counts.ts",
+   "at_base": null,
+   "at_record": "954fd132541d1120a70d3922818175afa79ed373"
+  },
+  {
+   "path": "apps/api/src/drama/social/numbers.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/social/marks.ts",
+   "at_base": null,
+   "at_record": "4761e7e2116b5d6e1c104d370372dc7e147ca3d9"
+  },
+  {
+   "path": "apps/api/src/drama/social/mark-routes.ts",
+   "at_base": null,
+   "at_record": "61a69d0b06246412cab33b06f401c4be08a105a1"
+  },
+  {
+   "path": "apps/api/src/drama/social/input.ts",
+   "at_base": null,
+   "at_record": "701f069e42b431d7151e8af871568a2cbdfeb767"
+  },
+  {
+   "path": "apps/api/src/drama/social/likes.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/social/follows.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/social/public-comments.ts",
+   "at_base": null,
+   "at_record": "37e34e18a73b4c6771f9050f77607f3c1e589b6e"
+  },
+  {
+   "path": "apps/api/src/drama/social/index.ts",
+   "at_base": null,
+   "at_record": "79eedb369a8114d09545965ee110e5b18ddc8f4f"
+  },
+  {
+   "path": "apps/api/src/drama/social/contract.ts",
+   "at_base": null,
+   "at_record": "88fe542ada0b69eefb708da865f5b3dc94e72410"
+  },
+  {
+   "path": "apps/api/src/drama/social/lists.ts",
+   "at_base": null,
+   "at_record": "e8d259f1333048bea1cedd6435b7259e1ac66bbf"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-sql.ts",
+   "at_base": null,
+   "at_record": "35c33d8192d53fba09a5680d35edccadbc7d8882"
+  },
+  {
+   "path": "apps/api/src/drama/feed/continue.ts",
+   "at_base": null,
+   "at_record": "b39ee334642a052eae23a4066b7b44237e230842"
+  },
+  {
+   "path": "apps/worker/src/social/counts.ts",
+   "at_base": null,
+   "at_record": "6e88987e2e8263ab6bc0a161b13af49cc00ed16b"
+  },
+  {
+   "path": "apps/worker/src/social/loop.ts",
+   "at_base": null,
+   "at_record": "b2c3ddef11956437e324d5df89759d58dc4a41bb"
+  },
+  {
+   "path": "apps/worker/src/social/still.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/social/left-out.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/social/push.ts",
+   "at_base": null,
+   "at_record": "47e19eadbd0516cf85aad00e470b3e12d480ecfd"
+  },
+  {
+   "path": "apps/worker/src/main.ts",
+   "at_base": "62aa7f9f9b304337fd449ce118fd97a1bd257ef8",
+   "at_record": "563feb8b6faf42ca748c421965f324587120ea1d"
+  },
+  {
+   "path": "apps/worker/src/media/role.ts",
+   "at_base": null,
+   "at_record": "83f49710c5398bd0e950b6af5a31187e0029db1b"
+  },
+  {
+   "path": "apps/worker/src/watch/rollup.ts",
+   "at_base": null,
+   "at_record": "64dc128ff00176af1854ac213d247e188012c3ce"
+  },
+  {
+   "path": "apps/worker/src/watch/loop.ts",
+   "at_base": null,
+   "at_record": "e2dd8816912e796f857b961ae03e1375130eb095"
+  }
+ ],
+ "log": "numbers-likes-follows-1.log"
+}

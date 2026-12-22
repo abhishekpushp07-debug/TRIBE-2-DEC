@@ -186,8 +186,8 @@ test("one counts answer covers 50 cards, is the same bytes for everyone and leav
   assert.equal(guest.status, 200);
   assert.equal(guest.text, signed.text);
   assert.deepEqual(items(guest.body), [
-    { id: drama.id, likes: 0, saves: 1, follows: 0, shares: 0, comments: 0 },
-    { id: episode, likes: 1, saves: 0, follows: 0, shares: 0, comments: 0 },
+    { id: drama.id, views: 0, likes: 0, saves: 1, follows: 0, shares: 0, comments: 0 },
+    { id: episode, views: 0, likes: 1, saves: 0, follows: 0, shares: 0, comments: 0 },
   ]);
   assert.ok(new Date(word(guest.body, "as_of")) >= new Date(folded.getTime() - 1000));
   assert.match(guest.headers.get("cache-control") ?? "", /^public, .*s-maxage=/u);

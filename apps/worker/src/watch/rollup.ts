@@ -115,10 +115,11 @@ insert into app.day_counts as c (day, drama_id, kind, key, n, viewers)
   select day, d, kind, key, sum(n), count(*) filter (where newly) from per where (select count(*) from put) >= 0 group by 1, 2, 3, 4 order by 1, 2, 3, 4
   on conflict (day, drama_id, kind, key) do update set n = c.n + excluded.n, viewers = c.viewers + excluded.viewers`;
 
-// The API's own statements end within 5 seconds, so 10 seconds after a minute nothing of that minute can still be on its way.
+// The API's own statements end within 5 seconds, so 10 seconds after a moment nothing from before it can still be on its way. Every
+// 20 seconds a span closes, so that a view is in the public number within a minute (VD-509.02).
 const NEXT = `
 select shard, done_to::text as "from", least(closed, done_to + make_interval(secs => span_s))::text as "to"
-  from app.watch_rolls, (select date_trunc('minute', now() - interval '10 seconds') as closed) t
+  from app.watch_rolls, (select date_bin('20 seconds', now() - interval '10 seconds', timestamptz '2000-01-01') as closed) t
   where done_to < closed order by done_to, shard limit 1 for update of watch_rolls skip locked`;
 // A step that was quick may read more next time, so that a worker that was away catches up; a slow one reads less.
 const DONE = `
