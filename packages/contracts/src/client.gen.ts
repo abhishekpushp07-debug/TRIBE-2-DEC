@@ -1996,6 +1996,55 @@ export interface DeclareDramaRightsBody {
 }
 export type DeclareDramaRightsBodyPicture = "own" | "licensed" | "unsure";
 export type DeclareDramaRightsBodyMusic = "own" | "licensed" | "library" | "none" | "unsure";
+export interface GetStudioHomeAnswer {
+  channel: string;
+  card: GetStudioHomeCard;
+  dramas: GetStudioHomeDrama[];
+}
+export interface GetStudioHomeCard {
+  day: string;
+  views: number;
+  watch_ms: number;
+  followers: number;
+  unanswered: number;
+}
+export interface GetStudioHomeDrama {
+  id: string;
+  title: string;
+  state: GetStudioHomeDramaState;
+  reason: GetStudioHomeDramaReason | null;
+}
+export type GetStudioHomeDramaState = "live" | "draft" | "scheduled" | "hidden" | "held" | "removed" | (string & {});
+export interface GetStudioHomeDramaReason {
+  code: GetStudioHomeDramaReasonCode;
+  /** Nothing to do for the creator: we or the clock end it */
+  wait: boolean;
+  field: string | null;
+  episode: number | null;
+  detail: string | null;
+  percent: number | null;
+  seconds_left: number | null;
+}
+export type GetStudioHomeDramaReasonCode = "VIDEO_FORMAT" | "VIDEO_SOUND" | "VIDEO_LENGTH" | "VIDEO_REFUSED" | "CONVERSION_FAILED" | "COVER_MISSING" | "TITLE_REFUSED" | "LANGUAGE_NOT_OPEN" | "GENRE_MISSING" | "RATING_MISSING" | "RATING_REASON_MISSING" | "AI_ANSWER_MISSING" | "RIGHTS_MISSING" | "UPLOAD_UNFINISHED" | "FREE_FIVE_MISSING" | "RULES_NOT_ACCEPTED" | "MISSED_TIME" | "NOT_RELEASED" | "HIDDEN" | "REMOVED" | "WAITING_FOR_CHECK" | "CONVERTING" | "HELD" | "PAUSED" | "SCHEDULED" | (string & {});
+export type FindInStudioState = "live" | "draft" | "scheduled" | "hidden" | "held" | "removed";
+export type FindInStudioSort = "newest" | "views" | "comments";
+export interface FindInStudioAnswer {
+  items: FindInStudioItem[];
+  next: string | null;
+}
+export interface FindInStudioItem {
+  kind: FindInStudioItemKind;
+  id: string;
+  drama_id: string;
+  number: number | null;
+  title: string;
+  drama: string;
+  state: GetStudioHomeDramaState;
+  views: number;
+  comments: number;
+  created_at: string;
+}
+export type FindInStudioItemKind = "drama" | "episode" | (string & {});
 export type SignInAnswer = SignUpAnswer;
 export type CreateDraftProbeAnswer = ListDraftProbesItem;
 export type GetDraftProbeAnswer = ListDraftProbesItem;
@@ -2261,6 +2310,7 @@ export type CounterClaimBodyContact = FileClaimBodyClaimant;
 export type CounterClaimAnswer = KeepDeviceAnswer;
 export type DeclareDramaRightsBodyStory = DeclareDramaRightsBodyPicture;
 export type DeclareDramaRightsAnswer = GetDramaRightsAnswer;
+export type FindInStudioItemState = GetStudioHomeDramaState;
 
 export function createClient(base: string, options: Options = {}) {
   const client = clientOf(base, options);
@@ -2865,5 +2915,11 @@ export function createClient(base: string, options: Options = {}) {
     /** Whose picture, story and music it is; a release waits until all three are answered */
     declareDramaRights: (input: { id: string; body: DeclareDramaRightsBody }, init?: Init) =>
       call<GetDramaRightsAnswer>(client, { method: "PUT", path: `/api/v1/dramas/${part(input.id)}/rights`, session: true, body: input.body }, init),
+    /** Every drama of the channel with its state and the first open item its creator can mend */
+    getStudioHome: (input: { channel?: string } = {}, init?: Init) =>
+      call<GetStudioHomeAnswer>(client, { method: "GET", path: `/api/v1/me/studio/home`, session: true, query: { "channel": input.channel } }, init),
+    /** The channel's dramas and episodes by title or number, 50 to a page */
+    findInStudio: (input: { channel?: string; q?: string; state?: FindInStudioState; sort?: FindInStudioSort; after?: string } = {}, init?: Init) =>
+      call<FindInStudioAnswer>(client, { method: "GET", path: `/api/v1/me/studio/find`, session: true, query: { "channel": input.channel, "q": input.q, "state": input.state, "sort": input.sort, "after": input.after } }, init),
   };
 }

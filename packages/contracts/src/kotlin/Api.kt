@@ -2591,4 +2591,34 @@ class Api(private val calls: Calls) {
         ),
         json(GetDramaRightsAnswerForm),
     )
+
+    /** Every drama of the channel with its state and the first open item its creator can mend */
+    suspend fun getStudioHome(
+        channel: String? = null,
+    ): Answer<GetStudioHomeAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/studio/home",
+            Signed.ALWAYS,
+            query = listOf("channel" to channel),
+        ),
+        json(GetStudioHomeAnswerForm),
+    )
+
+    /** The channel's dramas and episodes by title or number, 50 to a page */
+    suspend fun findInStudio(
+        channel: String? = null,
+        q: String? = null,
+        state: FindInStudioState? = null,
+        sort: FindInStudioSort? = null,
+        after: String? = null,
+    ): Answer<FindInStudioAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/studio/find",
+            Signed.ALWAYS,
+            query = listOf("channel" to channel, "q" to q, "state" to state?.text, "sort" to sort?.text, "after" to after),
+        ),
+        json(FindInStudioAnswerForm),
+    )
 }

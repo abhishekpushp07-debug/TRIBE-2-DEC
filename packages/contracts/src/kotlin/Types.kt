@@ -8015,6 +8015,264 @@ enum class DeclareDramaRightsBodyMusic(override val text: String) : Word {
 
 internal object DeclareDramaRightsBodyMusicForm : Form<DeclareDramaRightsBodyMusic> by WordForm(DeclareDramaRightsBodyMusic.entries)
 
+data class GetStudioHomeAnswer(
+    val channel: String,
+    val card: GetStudioHomeCard,
+    val dramas: List<GetStudioHomeDrama>,
+)
+
+internal object GetStudioHomeAnswerForm : Form<GetStudioHomeAnswer> {
+    override fun read(json: Json): GetStudioHomeAnswer {
+        val from = json.fields()
+        return GetStudioHomeAnswer(
+            channel = from.must("channel", TextForm),
+            card = from.must("card", GetStudioHomeCardForm),
+            dramas = from.must("dramas", ListForm(GetStudioHomeDramaForm)),
+        )
+    }
+
+    override fun write(value: GetStudioHomeAnswer): Json = fieldsOf(
+        "channel" to TextForm.write(value.channel),
+        "card" to GetStudioHomeCardForm.write(value.card),
+        "dramas" to ListForm(GetStudioHomeDramaForm).write(value.dramas),
+    )
+}
+
+data class GetStudioHomeCard(
+    val day: String,
+    val views: Long,
+    val watchMs: Long,
+    val followers: Long,
+    val unanswered: Long,
+)
+
+internal object GetStudioHomeCardForm : Form<GetStudioHomeCard> {
+    override fun read(json: Json): GetStudioHomeCard {
+        val from = json.fields()
+        return GetStudioHomeCard(
+            day = from.must("day", TextForm),
+            views = from.must("views", WholeForm),
+            watchMs = from.must("watch_ms", WholeForm),
+            followers = from.must("followers", WholeForm),
+            unanswered = from.must("unanswered", WholeForm),
+        )
+    }
+
+    override fun write(value: GetStudioHomeCard): Json = fieldsOf(
+        "day" to TextForm.write(value.day),
+        "views" to WholeForm.write(value.views),
+        "watch_ms" to WholeForm.write(value.watchMs),
+        "followers" to WholeForm.write(value.followers),
+        "unanswered" to WholeForm.write(value.unanswered),
+    )
+}
+
+data class GetStudioHomeDrama(
+    val id: String,
+    val title: String,
+    val state: GetStudioHomeDramaState,
+    val reason: GetStudioHomeDramaReason?,
+)
+
+internal object GetStudioHomeDramaForm : Form<GetStudioHomeDrama> {
+    override fun read(json: Json): GetStudioHomeDrama {
+        val from = json.fields()
+        return GetStudioHomeDrama(
+            id = from.must("id", TextForm),
+            title = from.must("title", TextForm),
+            state = from.must("state", GetStudioHomeDramaStateForm),
+            reason = from.must("reason", MaybeForm(GetStudioHomeDramaReasonForm)),
+        )
+    }
+
+    override fun write(value: GetStudioHomeDrama): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "title" to TextForm.write(value.title),
+        "state" to GetStudioHomeDramaStateForm.write(value.state),
+        "reason" to MaybeForm(GetStudioHomeDramaReasonForm).write(value.reason),
+    )
+}
+
+enum class GetStudioHomeDramaState(override val text: String) : Word {
+    LIVE("live"),
+    DRAFT("draft"),
+    SCHEDULED("scheduled"),
+    HIDDEN("hidden"),
+    HELD("held"),
+    REMOVED("removed"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object GetStudioHomeDramaStateForm : Form<GetStudioHomeDramaState> by WordForm(GetStudioHomeDramaState.entries, GetStudioHomeDramaState.UNKNOWN)
+
+data class GetStudioHomeDramaReason(
+    val code: GetStudioHomeDramaReasonCode,
+    /** Nothing to do for the creator: we or the clock end it */
+    val wait: Boolean,
+    val field: String?,
+    val episode: Long?,
+    val detail: String?,
+    val percent: Long?,
+    val secondsLeft: Long?,
+) {
+    override fun toString(): String = "GetStudioHomeDramaReason"
+}
+
+internal object GetStudioHomeDramaReasonForm : Form<GetStudioHomeDramaReason> {
+    override fun read(json: Json): GetStudioHomeDramaReason {
+        val from = json.fields()
+        return GetStudioHomeDramaReason(
+            code = from.must("code", GetStudioHomeDramaReasonCodeForm),
+            wait = from.must("wait", FlagForm),
+            field = from.must("field", MaybeForm(TextForm)),
+            episode = from.must("episode", MaybeForm(WholeForm)),
+            detail = from.must("detail", MaybeForm(TextForm)),
+            percent = from.must("percent", MaybeForm(WholeForm)),
+            secondsLeft = from.must("seconds_left", MaybeForm(WholeForm)),
+        )
+    }
+
+    override fun write(value: GetStudioHomeDramaReason): Json = fieldsOf(
+        "code" to GetStudioHomeDramaReasonCodeForm.write(value.code),
+        "wait" to FlagForm.write(value.wait),
+        "field" to MaybeForm(TextForm).write(value.field),
+        "episode" to MaybeForm(WholeForm).write(value.episode),
+        "detail" to MaybeForm(TextForm).write(value.detail),
+        "percent" to MaybeForm(WholeForm).write(value.percent),
+        "seconds_left" to MaybeForm(WholeForm).write(value.secondsLeft),
+    )
+}
+
+enum class GetStudioHomeDramaReasonCode(override val text: String) : Word {
+    VIDEO_FORMAT("VIDEO_FORMAT"),
+    VIDEO_SOUND("VIDEO_SOUND"),
+    VIDEO_LENGTH("VIDEO_LENGTH"),
+    VIDEO_REFUSED("VIDEO_REFUSED"),
+    CONVERSION_FAILED("CONVERSION_FAILED"),
+    COVER_MISSING("COVER_MISSING"),
+    TITLE_REFUSED("TITLE_REFUSED"),
+    LANGUAGE_NOT_OPEN("LANGUAGE_NOT_OPEN"),
+    GENRE_MISSING("GENRE_MISSING"),
+    RATING_MISSING("RATING_MISSING"),
+    RATING_REASON_MISSING("RATING_REASON_MISSING"),
+    AI_ANSWER_MISSING("AI_ANSWER_MISSING"),
+    RIGHTS_MISSING("RIGHTS_MISSING"),
+    UPLOAD_UNFINISHED("UPLOAD_UNFINISHED"),
+    FREE_FIVE_MISSING("FREE_FIVE_MISSING"),
+    RULES_NOT_ACCEPTED("RULES_NOT_ACCEPTED"),
+    MISSED_TIME("MISSED_TIME"),
+    NOT_RELEASED("NOT_RELEASED"),
+    HIDDEN("HIDDEN"),
+    REMOVED("REMOVED"),
+    WAITING_FOR_CHECK("WAITING_FOR_CHECK"),
+    CONVERTING("CONVERTING"),
+    HELD("HELD"),
+    PAUSED("PAUSED"),
+    SCHEDULED("SCHEDULED"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object GetStudioHomeDramaReasonCodeForm : Form<GetStudioHomeDramaReasonCode> by WordForm(GetStudioHomeDramaReasonCode.entries, GetStudioHomeDramaReasonCode.UNKNOWN)
+
+enum class FindInStudioState(override val text: String) : Word {
+    LIVE("live"),
+    DRAFT("draft"),
+    SCHEDULED("scheduled"),
+    HIDDEN("hidden"),
+    HELD("held"),
+    REMOVED("removed"),
+}
+
+internal object FindInStudioStateForm : Form<FindInStudioState> by WordForm(FindInStudioState.entries)
+
+enum class FindInStudioSort(override val text: String) : Word {
+    NEWEST("newest"),
+    VIEWS("views"),
+    COMMENTS("comments"),
+}
+
+internal object FindInStudioSortForm : Form<FindInStudioSort> by WordForm(FindInStudioSort.entries)
+
+data class FindInStudioAnswer(
+    val items: List<FindInStudioItem>,
+    val next: String?,
+)
+
+internal object FindInStudioAnswerForm : Form<FindInStudioAnswer> {
+    override fun read(json: Json): FindInStudioAnswer {
+        val from = json.fields()
+        return FindInStudioAnswer(
+            items = from.must("items", ListForm(FindInStudioItemForm)),
+            next = from.must("next", MaybeForm(TextForm)),
+        )
+    }
+
+    override fun write(value: FindInStudioAnswer): Json = fieldsOf(
+        "items" to ListForm(FindInStudioItemForm).write(value.items),
+        "next" to MaybeForm(TextForm).write(value.next),
+    )
+}
+
+data class FindInStudioItem(
+    val kind: FindInStudioItemKind,
+    val id: String,
+    val dramaId: String,
+    val number: Long?,
+    val title: String,
+    val drama: String,
+    val state: GetStudioHomeDramaState,
+    val views: Long,
+    val comments: Long,
+    val createdAt: Moment,
+) {
+    override fun toString(): String = "FindInStudioItem"
+}
+
+internal object FindInStudioItemForm : Form<FindInStudioItem> {
+    override fun read(json: Json): FindInStudioItem {
+        val from = json.fields()
+        return FindInStudioItem(
+            kind = from.must("kind", FindInStudioItemKindForm),
+            id = from.must("id", TextForm),
+            dramaId = from.must("drama_id", TextForm),
+            number = from.must("number", MaybeForm(WholeForm)),
+            title = from.must("title", TextForm),
+            drama = from.must("drama", TextForm),
+            state = from.must("state", GetStudioHomeDramaStateForm),
+            views = from.must("views", WholeForm),
+            comments = from.must("comments", WholeForm),
+            createdAt = from.must("created_at", MomentForm),
+        )
+    }
+
+    override fun write(value: FindInStudioItem): Json = fieldsOf(
+        "kind" to FindInStudioItemKindForm.write(value.kind),
+        "id" to TextForm.write(value.id),
+        "drama_id" to TextForm.write(value.dramaId),
+        "number" to MaybeForm(WholeForm).write(value.number),
+        "title" to TextForm.write(value.title),
+        "drama" to TextForm.write(value.drama),
+        "state" to GetStudioHomeDramaStateForm.write(value.state),
+        "views" to WholeForm.write(value.views),
+        "comments" to WholeForm.write(value.comments),
+        "created_at" to MomentForm.write(value.createdAt),
+    )
+}
+
+enum class FindInStudioItemKind(override val text: String) : Word {
+    DRAMA("drama"),
+    EPISODE("episode"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object FindInStudioItemKindForm : Form<FindInStudioItemKind> by WordForm(FindInStudioItemKind.entries, FindInStudioItemKind.UNKNOWN)
+
 typealias SignInAnswer = SignUpAnswer
 typealias CreateDraftProbeAnswer = ListDraftProbesItem
 typealias GetDraftProbeAnswer = ListDraftProbesItem
@@ -8280,3 +8538,4 @@ typealias CounterClaimBodyContact = FileClaimBodyClaimant
 typealias CounterClaimAnswer = KeepDeviceAnswer
 typealias DeclareDramaRightsBodyStory = DeclareDramaRightsBodyPicture
 typealias DeclareDramaRightsAnswer = GetDramaRightsAnswer
+typealias FindInStudioItemState = GetStudioHomeDramaState
