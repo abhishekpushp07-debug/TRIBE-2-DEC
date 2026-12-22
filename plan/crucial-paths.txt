@@ -245,3 +245,5 @@ evidence/redlogs/P006-A.2P.*
 evidence/P006-2/contrast.log
 specs/P006-2/defects/contrast.json
 evidence/P006-A.2P.mut-contrast/
+apps/android/test/contrast-make.test.mjs
+evidence/P006-2/contrast-make.log

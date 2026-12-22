@@ -352,3 +352,14 @@ Back action, vertical scrolling, 48 dp targets and 200% text support.
 - P006 the Home preview advances independently and retries locally
 - P006 the glass panel replaces content across all five shell states
 - P006 state preview copy includes the current step in both languages
+
+## 2P · Root integration
+
+R43. Run the contrast checks alone with `make android-contrast` using the
+existing Android wrapper and just ContrastTest and DirectionTest. The
+standalone target must run even when a file has its name. Root `verify`
+must run it after the gate and fail if it fails. Keep the five existing
+test layers, their order and their combined output untouched.
+
+- P006 standalone contrast runs only the two named Android checks
+- P006 root verification waits for the gate and propagates contrast failure

@@ -167,3 +167,15 @@ highlight on the skeleton until the device quality policy allows motion.
 Reuse Panel and GuideAction for consistent contrast and accessibility.
 Exercise both scripts on the Android host, check the ready-to-denied
 transition and retry, and verify that the release Home remains untouched.
+
+### 2P · Root integration
+
+Make the narrow Android task a phony prerequisite of verify after gate.
+When verifying, require the gate even if Make has parallel jobs. Allow
+direct use without booting unrelated services. In a temporary copy,
+replace the wrapper and gate with local fixtures and omit other recipes.
+Check both exit statuses and the exact class filters. Run the standalone
+target against the real wrapper. Refresh the bound Makefile mutation
+evidence on the five fake test layers. Keep p006-android's separate
+android-copy lint prerequisite at integration and refresh the binding on
+the combined file. S4 still owns migration of the inherited test layers.

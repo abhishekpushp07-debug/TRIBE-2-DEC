@@ -78,8 +78,10 @@
 - [x] T076 [head-band] Reproduce the opacity and reversed text errors in `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Direction.test.kt` and reuse the corrected check.
 - [x] T077 [head] Cover the role matrix and failing pairs in `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Contrast.test.kt`. Implement `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Contrast.kt` and apply the checks in `specs/P006-2/defects/contrast.json` and register the paths in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
 - [x] T078 [overview] Save the focused Android checks in `evidence/P006-2/contrast.log` and document their scope in `design/scorecard.md`.
-- [ ] T079 [overview] Connect the Android contrast check to the root verification recipe during integration and verify its bound P001-A.B cases.
+- [x] T079 [overview] Connect the Android contrast check to the root verification recipe during integration and verify its bound P001-A.B cases.
 - [x] T080 [head-band] Pin R41 and R42 in `apps/android/test/guide.test.mjs`.
 - [x] T081 [head-band] Add the state panel to `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/DesignGuide.kt` with labels in `apps/android/app/src/debug/res/values/guide.xml` and `apps/android/app/src/debug/res/values-hi/guide.xml`.
 - [x] T082 [overview] Update `apps/android/test/test-names.json`, `PREVIEW.md` and `evidence/P006-2/guide-states.log`.
 - [x] T083 [overview] Check the sample on the native host and record scope and limits in `evidence/P006-2/guide-states-host.log` and `reports/P006-2.md`.
+- [x] T084 [head] Pin R43 in `apps/android/test/contrast-make.test.mjs`, connect `Makefile` and register the checks in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
+- [x] T085 [overview] Refresh `apps/android/test/test-names.json`, `specs/P001-A.SUITE/CARD.md`, `evidence/P001-A.B.mut-make/mutations.json`, `evidence/P006-2/contrast-make.log` and the command in `design/scorecard.md`.

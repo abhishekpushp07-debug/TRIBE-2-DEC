@@ -85,8 +85,10 @@ quality level has a measured 60 fps result.
 
 ## Run the Android contrast check
 
-From `apps/android`, use the app's debug JVM task with the SDK and
-verified dependencies installed.
+Run `make android-contrast` from the repository root with the Android SDK
+and JDK configured. This uses the app's pinned Gradle wrapper and only the
+two contrast test classes. With a populated dependency cache, the equivalent
+offline command from `apps/android` is
 
 ```sh
 ./gradlew --offline :app:testDebugUnitTest --tests dev.tribe.app.glass.ContrastTest --tests dev.tribe.app.glass.DirectionTest
@@ -100,6 +102,8 @@ limiting pair in the table. The table remains the original four-pair
 estimate. The test also uses the alpha values stored by Compose.
 
 A failure gives the direction, role, surface, observed ratio and floor.
-The tests run through the Android check task. Root verification wiring
-is pending. New material or foreground roles need a matching pair before
-use. This check covers static comparison tokens, not screen pixels.
+Root verification runs this check after the gate. The
+[wiring evidence](../evidence/P006-2/contrast-make.log) covers the
+standalone Android run and the exit status in an isolated verification
+fixture. New material or foreground roles need a matching pair before
+use. This check covers static comparison tokens. Inspect pixels separately.

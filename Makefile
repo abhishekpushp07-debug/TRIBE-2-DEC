@@ -1,8 +1,8 @@
 # P002 (REQ-1123) + P003: one command for typecheck, lint, database lints, unit, isolation, contract and migration checks.
 SHELL := /bin/bash
-.PHONY: verify install build lint lint-tools gate testdb migrations dblint test suite numbers scans contract restore-smoke
+.PHONY: verify install build lint lint-tools gate android-contrast testdb migrations dblint test suite numbers scans contract restore-smoke
 # P005: the tests-first gate runs before any test; the suite check, number labels and scanners after them.
-verify: install build lint gate testdb migrations dblint test suite numbers scans contract
+verify: install build lint gate android-contrast testdb migrations dblint test suite numbers scans contract
 	@echo "verify: OK"
 install:
 	@npm ci --no-audit --no-fund --loglevel=error
@@ -30,6 +30,9 @@ test:
 # P005 B/M (REQ-1409, D-145): every production file changed in this phase has an earlier red log.
 gate:
 	@node scripts/gate.mjs check
+# P006-A.2P. Require the gate even under parallel verify. Direct contrast checks stand alone.
+android-contrast: $(if $(filter verify,$(or $(MAKECMDGOALS),verify)),gate)
+	@cd apps/android && ./gradlew :app:testDebugUnitTest --tests dev.tribe.app.glass.ContrastTest --tests dev.tribe.app.glass.DirectionTest
 # P005 N/V: no failing, skipped, todo or focused tests, no warnings; failing tests by name.
 suite:
 	@node scripts/suite-check.mjs .run/test-output.log apps packages db scripts
