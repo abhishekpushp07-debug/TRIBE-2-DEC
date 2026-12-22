@@ -18,18 +18,23 @@ const isTool = (value: string): value is Tool => Object.hasOwn(MOVES, value);
 const UNPIN = `update app.comments set pinned = false where pinned and id <> $1 and owner_id = $2
   and episode_id = (select episode_id from app.comments where id = $1 and owner_id = $2)`;
 
+// What someone the creator blocked writes is in no list and no tool, whatever else is wrong with it (VD-517.03). The creator
+// may read their own blocks, so this is no secret; without the block the comment waits here like any other.
+const unblocked = (owner: string, writer: string) =>
+  `not exists (select from app.blocks b where b.owner_id = ${owner} and b.account_id = ${writer})`;
+
 const PAGE = 30;
 const LIST = `select c.id, c.drama_id, c.episode_id, c.parent_id, c.body as text, c.reason, ch.name as by, c.created_at,
     extract(epoch from c.created_at)::text as place
   from app.comments c left join app.channels ch on ch.owner_id = c.account_id and ch.state = 'active'
-  where c.owner_id = $1 and c.state = $4 and c.reason is distinct from 'BLOCKED'
+  where c.owner_id = $1 and c.state = $4 and ${unblocked("$1", "c.account_id")}
     and ($5::uuid is null or c.drama_id = $5) and ($6::text is null or position($6 in c.plain) > 0)
     and (not $7 or (c.parent_id is null and c.account_id <> $1
       and not exists (select from app.comments a where a.parent_id = c.id and a.account_id = $1 and a.state = 'shown')))
     and ($2::numeric is null or (c.created_at, c.id) < (to_timestamp($2::float8), $3::uuid))
   order by c.created_at desc, c.id desc limit ${String(PAGE)}`;
 const SETTLE = `update app.comments set state = $3 where id = any ($1::uuid[]) and owner_id = $2 and state <> 'deleted' and state <> $3
-  and reason is distinct from 'BLOCKED'`;
+  and ${unblocked("$2", "comments.account_id")}`;
 interface Filter {
   state?: string;
   drama?: string;
@@ -65,7 +70,7 @@ async function use(res: Response, path: { id: string; tool: string }, way: "put"
     withActor(db(), session.ctx, async (c) => {
       if (tool === "pin" && way === "put") await c.query(UNPIN, values);
       return c.query(
-        `update app.comments set ${MOVES[tool][way]} where id = $1 and owner_id = $2 and state <> 'deleted' and reason is distinct from 'BLOCKED'`,
+        `update app.comments set ${MOVES[tool][way]} where id = $1 and owner_id = $2 and state <> 'deleted' and ${unblocked("$2", "comments.account_id")}`,
         values,
       );
     }),

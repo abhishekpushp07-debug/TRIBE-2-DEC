@@ -160,6 +160,8 @@ create trigger comment_change before update on app.comments for each row execute
 create function app.block_changed() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   if tg_op = 'INSERT' then
+    -- An edit may be turning a held row into a shown one at this moment: wait for it, then the update below sees what it left.
+    perform from app.comments where owner_id = new.owner_id and account_id = new.account_id and state = 'held' order by id for update;
     update app.comments set state = 'held', reason = 'BLOCKED', pinned = false
       where owner_id = new.owner_id and account_id = new.account_id and state = 'shown';
   else
