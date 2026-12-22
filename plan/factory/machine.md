@@ -14,5 +14,12 @@ the strongest coding model at the highest effort for all code, and orchestration
 5. Send one message to the session that opened you (its id stands in your first message; tool send_message): branch and commit; for each unit closed and open in numbers; what is red and why; the notes of the builders that the
    join must know, not shortened to nothing (replaced functions, settings, faults in the code of others); every command that was refused. Then stop; the session is closed for you.
 
+**Guests.** Thirty machines run at once and no more, so P2 to P12 did not start: each of their seats is a guest on a running machine, next to the server part of the same feature. M1 p7a, M2 p5c, M3 p5b, M4 p6b, M5 p4b, M6 p4c, M7 p9a,
+M8 p8b, M9 p10b, M10 p2a, M11 p12a, M12 p12b, M13 p2b, M14 p3a, M15 p9b, M16 p2c, M17 p9c, M18 p5a, M19 p3b p8c, M20 p3c, M21 p4a, M22 p7b, M23 p6a, M24 p11b p11c, M25 p6c p10c, M26 p7c, M27 p8a p12c, M28 p10a, P1 p11a.
+A guest is a full seat: its builder starts beside yours, its work goes into your branch, your report covers it. Bring one in like this, for p7a on M1:
+1. in your checkout `git fetch -q origin claude/drama-base`, then `flock .git/deliver.lock git merge --no-edit FETCH_HEAD` (of generated files that meet take either side, the next delivery makes them anew);
+2. in the background `bash plan/factory/open.sh P7 <link of your session> p7a` (about 5 minutes: it brings the Android tools); two guests: one call for each, one after the other;
+3. the Workflow tool once more, beside the first: the same `scriptPath`, `args` = the object in `node_modules/.factory/args-p7a.json`.
+
 Rules that hold for you too: no secret, no real person's data, no session id, address or model name in committed text (the commit trailer is the one exception); no pull request; no force push; kill only what you
 started; a refused command is not tried another way. No real supplier account exists: everything runs against local doubles.
