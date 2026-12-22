@@ -41,42 +41,40 @@ create function app.frozen(p_account uuid) returns boolean language sql stable s
 revoke all on function app.frozen(uuid) from public;
 grant execute on function app.frozen(uuid) to app_worker;
 
--- A channel hides with everything under it. Its public row goes too.
-alter table app.channels add column held boolean not null default false;
-drop policy channels_public on app.channels;
-create policy channels_public on app.channels for select to app_user using (state = 'active' and not held);
+-- The word of a page (0020) for what these rows decided. An order and a claim are the law, whoever asked to leave took it along,
+-- and a hold says nothing: nobody is told that something is being looked at.
+create or replace function app.ruled_word(p_kind text, p_id uuid) returns text language sql stable set search_path = '' as $$
+  select case when bool_or(r.effect = 'removal' and (r.source = 'claim' or r.rule in ('court_order', 'copyright'))) then 'legal'
+      when bool_or(r.effect = 'removal') then 'rules' when bool_or(r.source = 'deletion') then 'creator' end
+    from app.restrictions r where r.effect <> 'freeze' and not exists (select from app.restriction_lifts l where l.restriction_id = r.id)
+      and (r.target_kind = p_kind and r.target_id = p_id
+        or p_kind = 'channel' and r.target_kind = 'account' and r.target_id = (select c.owner_id from app.channels c where c.id = p_id)) $$;
 -- What is held is evidence: its owner cannot destroy it, a draft that was never released included.
 create policy dramas_sealed on app.dramas as restrictive for delete to app_user using (not held);
 create policy episodes_sealed on app.episodes as restrictive for delete to app_user using (not held);
 
--- Writes held again from the rows. Each step locks first and then reads, so a lift and a new reason that race each other
--- always end with what is true. The purge event follows from held itself (0024), so it cannot be forgotten or doubled.
+-- Writes held again from the rows, also where it stays as it is: a page then says the reason that stands now (0020). Each step
+-- locks first and then reads, so a lift and a new reason that race each other always end with what is true. The purge event follows from held itself (0024), so it cannot be forgotten or doubled.
 create function app.settle_dramas(p_dramas uuid[]) returns void language plpgsql set search_path = '' as $$
 begin
   perform from app.dramas where id = any (p_dramas) order by id for update;
   update app.dramas d set held = t.held from (
     select x.id, c.held or c.state <> 'active' or app.restricted('drama', x.id) as held
       from app.dramas x join app.channels c on c.id = x.channel_id where x.id = any (p_dramas)) t
-   where d.id = t.id and d.held <> t.held;
+   where d.id = t.id;
 end $$;
--- A drama that only its stopped or closed channel hides: its creator may still watch it (0024), nobody watches one that is held.
-create function app.own_stopped(p_drama uuid) returns boolean language sql stable security definer set search_path = '' as $$
-  select exists (select from app.dramas d join app.channels c on c.id = d.channel_id
-    where d.id = p_drama and d.owner_id = app.me() and c.state <> 'active' and not c.held and not app.restricted('drama', d.id)) $$;
-revoke all on function app.own_stopped(uuid) from public;
-grant execute on function app.own_stopped(uuid) to app_user;
 create function app.settle_hold(p_kind text, p_id uuid) returns void language plpgsql set search_path = '' as $$
 declare v_channel uuid;
 begin
   case p_kind
     when 'episode' then
       perform from app.episodes where id = p_id for update;
-      update app.episodes set held = app.restricted('episode', p_id) where id = p_id and held <> app.restricted('episode', p_id);
+      update app.episodes set held = app.restricted('episode', p_id) where id = p_id;
     when 'drama' then perform app.settle_dramas(array[p_id]);
     when 'channel', 'account' then
       select id into v_channel from app.channels where case p_kind when 'channel' then id else owner_id end = p_id for update;
       update app.channels c set held = t.held from (select app.restricted('channel', x.id) or app.restricted('account', x.owner_id) as held
-        from app.channels x where x.id = v_channel) t where c.id = v_channel and c.held <> t.held;
+        from app.channels x where x.id = v_channel) t where c.id = v_channel;
       perform app.settle_dramas(array(select id from app.dramas where channel_id = v_channel));
     else null;                                                               -- comments: their own table asks app.restricted()
   end case;
@@ -330,7 +328,7 @@ begin
   elsif exists (select from app.accounts a where a.id = p_account and a.created_at < now() - interval '30 days')
     and exists (select from app.dramas d where d.owner_id = p_account and d.published_at is not null)
     and not exists (select from app.strikes s where s.account_id = p_account and s.voided_at is null and s.ends_at > now()) then per_day := 500;
-  else per_day := 200; end if;
+  else per_day := 100; end if;
 end $$;
 create function app.upload_limit(out per_day integer, out paused_until timestamptz) language sql stable security definer set search_path = '' as $$
   select * from app.upload_limit_of(app.me()) $$;

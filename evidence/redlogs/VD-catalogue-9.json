@@ -1,0 +1,78 @@
+{
+ "pocket": "VD-catalogue-9",
+ "recorded_at": "2026-12-22T13:40:25.657Z",
+ "head": "b7968a6279f3c0e3f8b4d19dd19573f34a6e10e7",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/drama-away.test.mjs",
+  " M apps/api/test/drama-channel.test.mjs",
+  " M apps/api/test/drama-copies.test.mjs",
+  " M apps/worker/test/release.test.mjs",
+  " M db/test/drama-api.ts",
+  " M db/test/drama-changes.test.mjs",
+  " M db/test/drama-handles.test.mjs",
+  "?? apps/api/test/drama-five.test.mjs",
+  "?? db/test/drama-five.test.mjs",
+  "?? db/test/drama-migrate.test.mjs"
+ ],
+ "command": "node --test --test-concurrency=3 --test-timeout=30000 --test-reporter=spec db/test/drama-five.test.mjs db/test/drama-migrate.test.mjs db/test/drama-changes.test.mjs db/test/drama-handles.test.mjs apps/api/test/drama-five.test.mjs apps/api/test/drama-copies.test.mjs apps/api/test/drama-channel.test.mjs apps/api/test/drama-away.test.mjs apps/worker/test/release.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0020_drama_rules.sql",
+   "at_base": null,
+   "at_record": "f22cd58545d55a3b5b229497d4fdfac23d1d5cd3"
+  },
+  {
+   "path": "db/migrations/0020_drama_rules.down.sql",
+   "at_base": null,
+   "at_record": "e16cdb05e0da94b3a33b4ff7601b166a9b2906da"
+  },
+  {
+   "path": "db/migrations/0021_drama_pages.sql",
+   "at_base": null,
+   "at_record": "393ff0edea25297e943a94d20f573438eba56c9e"
+  },
+  {
+   "path": "apps/api/src/drama/edge.ts",
+   "at_base": null,
+   "at_record": "9fe490cb07ef334d6d4c36c08f118afc9ad1e963"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/moves.ts",
+   "at_base": null,
+   "at_record": "fb4c143ba6f690e5ba95f55ae77d1c799453c15d"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/rows.ts",
+   "at_base": null,
+   "at_record": "52edb4833d3cdf2404c1c53f77054b5833717445"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/contract.ts",
+   "at_base": null,
+   "at_record": "fc64dc832b2691917285a17779b69251c62c0355"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/contract-episodes.ts",
+   "at_base": null,
+   "at_record": "5d4c551d4df95eba0f33c68178dd1fec4e380e41"
+  },
+  {
+   "path": "apps/worker/src/release.ts",
+   "at_base": null,
+   "at_record": "401c1cdf4a6ced22c8b99fe34392608580155d5c"
+  },
+  {
+   "path": "apps/api/src/http.ts",
+   "at_base": "bb136b53d7e000761e7bd4114d70f0a0de546a2a",
+   "at_record": "b0fdfcef176dcfbbe6897bf9acc76950c105c16c"
+  },
+  {
+   "path": "apps/api/src/main.ts",
+   "at_base": "0b2ccde0fc23b855c3c49089c5851acac80932b4",
+   "at_record": "3be9887ae4465f86300b32f50073c7e6f7be8a50"
+  }
+ ],
+ "log": "VD-catalogue-9.log"
+}

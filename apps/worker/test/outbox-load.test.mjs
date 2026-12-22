@@ -60,6 +60,23 @@ test("the metrics read a few rows of a long backlog, count up to a thousand and 
   assert.ok(blocks < 500, `the metrics touched ${blocks} blocks`);
 });
 
+test("an event that came inside this millisecond is due: the clock counts whole ones, the database thousandths", async () => {
+  const instant = new Date();
+  await db.sql(
+    `insert into app.outbox_events (topic, op_key, run_after) values
+       ('load.now', 'load-now:1', $1::timestamptz + interval '999 microseconds'),
+       ('load.now', 'load-now:2', $1::timestamptz + interval '1 millisecond')`,
+    [instant],
+  );
+  const still = { now: () => instant };
+  const worker = new Outbox(db.pool, still, "w-now", { "load.now": done }, OPTIONS);
+  assert.deepEqual(
+    (await worker.claim()).map((j) => j.op_key),
+    ["load-now:1"],
+  );
+  await db.sql("delete from app.outbox_events where topic = 'load.now'");
+});
+
 test("an event whose consumer this worker does not have waits for a worker that has it", async () => {
   await db.sql(
     "insert into app.outbox_events (topic, op_key) values ('load.new', 'load-new:1'), ('load.old', 'load-old:1')",

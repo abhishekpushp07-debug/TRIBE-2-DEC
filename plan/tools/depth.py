@@ -2,7 +2,9 @@
 
 check                             every rule of the plan holds; exit 1 with the faults when one does not
 score                             points per parameter from the pockets marked done
-unit VD-112 [VD-113 ...]          the builder's sheet: the pockets of these parents and their checks
+unit VD-112 [VD-113 ...]          the builder's sheet: the pockets of these parents, which tests show them,
+                                  what is still open, and their checks
+book T15 [V22 ...]                the rules of a book unit that a pocket names under `reuses`
 done VD-112.01 ... --commit SHA   marks pockets done; a full commit id of this branch
 count RUN.log [TEST-x.xml ...]    marks the pockets done whose tests, named in plan/depth/proofs/*.csv,
                                   all passed in this run of the current commit (D-246)
@@ -10,6 +12,7 @@ count RUN.log [TEST-x.xml ...]    marks the pockets done whose tests, named in p
 
 import csv
 import html
+import json
 import re
 import subprocess
 import sys
@@ -184,7 +187,8 @@ def show_score(params: list[Row], checks: list[Row], pockets: list[Row]) -> None
 
 def show_unit(parents: list[str], checks: list[Row], pockets: list[Row]) -> None:
     """Print the builder's sheet of these parents."""
-    mine = [p for p in pockets if p["id"][:PARENT] in parents]
+    mine = [p for p in pockets if {p["id"], p["id"][:PARENT]} & set(parents)]
+    told = proofs()
     for p in mine:
         print(f"{p['id']} [{p['risk']}{', done' if p['status'] == 'done' else ''}] {p['what']}")
         print(f"    proof: {p['proof']}")
@@ -193,6 +197,8 @@ def show_unit(parents: list[str], checks: list[Row], pockets: list[Row]) -> None
             end="; ",
         )
         print(f"checks: {p['checks'] or '-'}")
+        for r in (r for r in told if r["id"] == p["id"]):
+            print(f"    open: {r['open']}" if r["open"] else f"    shown: {r['file']}: {r['test']}")
     wanted = {c for p in mine for c in p["checks"].split()}
     print("\nChecks behind them:")
     for c in checks:
@@ -200,6 +206,19 @@ def show_unit(parents: list[str], checks: list[Row], pockets: list[Row]) -> None
             print(
                 f"{c['id']} ({c['points']} points, {c['reach']}) {c['true_when']} | measured: {c['measured']}"
             )
+
+
+def show_books(names: list[str]) -> None:
+    """Print what the readers of the two books kept of these units."""
+    books = json.loads((DIR / "books.json").read_text())
+    for name in names:
+        unit = books.get(name, {"title": "has no rules here"})
+        print(name, unit["title"])
+        for part in ("edit", "rules", "tests"):
+            lines = unit.get(part, [])
+            if lines:
+                print(f"{part}:", *([lines] if isinstance(lines, str) else lines), sep="\n- ")
+        print()
 
 
 def mark_done(ids: list[str], commit: str, pockets: list[Row]) -> None:
@@ -237,6 +256,8 @@ def main(args: list[str]) -> int:
             show_score(params, checks, pockets)
         case ["unit", *parents] if parents:
             show_unit(parents, checks, pockets)
+        case ["book", *names] if names:
+            show_books(names)
         case ["done", *ids, "--commit", commit] if ids:
             mark_done(ids, commit, pockets)
         case ["count", *logs] if logs:

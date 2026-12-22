@@ -54,10 +54,10 @@ test("only the owner writes and reads a declaration", async () => {
 });
 
 test("the AI label goes on at any time and comes off after release by staff alone", async () => {
-  const [d, draft, staff] = [await db.drama(), await db.drama(0), await db.staff("reviewer")];
+  const [d, staff] = [await db.drama(), await db.staff("reviewer")];
   const set = "update app.dramas set ai_made = $2 where id = $1";
   await db.as(d.owner, set, [d.id, true]);
-  await assert.rejects(db.as(d.owner, set, [d.id, false]), { code: "TS004" });
+  await assert.rejects(db.as(d.owner, set, [d.id, false]), { code: "TR006" });
   const label = "select app.staff_label($1, $2, $3)";
   await assert.rejects(db.as(d.owner, label, [d.id, false, "wrong_label"]), { code: "TS003" });
   await db.as(staff.id, label, [d.id, false, "wrong_label"]);
@@ -66,15 +66,16 @@ test("the AI label goes on at any time and comes off after release by staff alon
     false,
   );
   // A label that staff set stays, before the release too.
-  await db.admin("update app.dramas set state = 'draft', published_at = null where id = $1", [
-    draft.id,
-  ]);
-  await db.as(draft.owner, set, [draft.id, true]);
-  await db.as(draft.owner, set, [draft.id, false]);
-  await db.as(staff.id, label, [draft.id, true, "own_look"]);
-  await assert.rejects(db.as(draft.owner, set, [draft.id, false]), { code: "TS004" });
-  const kinds = (await db.as(d.owner, "select kind from app.notices")).map((r) => r.kind);
-  assert.deepEqual(kinds, ["label_removed"]);
+  const make = `insert into app.dramas (channel_id, owner_id, title, language) values ($1, $2, 'Draft', 'hi') returning id`;
+  const draft = String((await db.as(d.owner, make, [d.channel, d.owner]))[0]?.id);
+  await db.as(d.owner, set, [draft, true]);
+  await db.as(d.owner, set, [draft, false]);
+  await db.as(staff.id, label, [draft, true, "own_look"]);
+  await assert.rejects(db.as(d.owner, set, [draft, false]), { code: "TR006" });
+  const kinds = (await db.as(d.owner, "select kind from app.notices order by created_at, id")).map(
+    (r) => r.kind,
+  );
+  assert.deepEqual(kinds, ["label_removed", "labelled"]);
   const log = await db.admin(
     "select reason from app.staff_log where act = 'drama.label' order by at",
   );
@@ -99,7 +100,7 @@ test("a rating raised by staff cannot be lowered by the creator", async () => {
   const [d, staff] = [await db.drama(), await db.staff("reviewer")];
   await db.as(staff.id, "select app.staff_rate($1, 'UA16', '{violence}')", [d.id]);
   const set = "update app.dramas set rating = $2, descriptors = '{violence}' where id = $1";
-  await assert.rejects(db.as(d.owner, set, [d.id, "UA13"]), { code: "TS004" });
+  await assert.rejects(db.as(d.owner, set, [d.id, "UA13"]), { code: "TR006" });
   await assert.rejects(
     db.as(staff.id, "select app.staff_rate($1, 'UA7', '{}')", [d.id]),
     { code: "TS003" },

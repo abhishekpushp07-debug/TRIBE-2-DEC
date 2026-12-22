@@ -1,0 +1,20 @@
+{
+ "pocket": "VD-catalogue-4",
+ "recorded_at": "2026-12-22T12:05:21.849Z",
+ "head": "1808f5e273d4f5695e0157feacdcb8c31381bd1e",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? .venv-lint",
+  "?? apps/api/test/drama-access.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/drama-access.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/catalogue/access.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "VD-catalogue-4.log"
+}

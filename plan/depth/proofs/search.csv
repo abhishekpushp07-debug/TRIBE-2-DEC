@@ -1,0 +1,97 @@
+id,file,test,open
+VD-413.01,db/test/search-rows.test.mjs,"VD-413.01 a draft, held, unlisted, hidden or removed drama has no row, and its row leaves with the change",
+VD-413.01,db/test/search-rows.test.mjs,"VD-413.01 the row changes in the same step as the drama, or not at all",
+VD-413.01,db/test/search-rows.test.mjs,VD-413.01 no login reads or writes the rows: only the search itself does,
+VD-413.01,db/test/search-rows.test.mjs,"VD-413.01, VD-413.15 a suspended or closed channel leaves with its dramas, and comes back whole",
+VD-413.02,db/test/search-answers.test.mjs,"VD-413.02 a stale row never shows a withdrawn drama, and one search is one statement",case: the count of 1 query is not exact: the test allows 6 statements for all pages and does not check that there are six pages (shown: 0 of 100 stale rows)
+VD-413.03,db/test/search-answers.test.mjs,"VD-413.03 one word in five letter cases and spacings is one query and one answer, the same for everyone",case: exactly 1 query (the test allows 3 messages to the database for 15 requests)
+VD-413.04,db/test/search-find.test.mjs,"VD-413.04 an exact title comes first, in Hindi or English, whatever the letter case and the signs","case: 1,000 titles among 1,000,000 dramas (the test asks 200 among 1,500). By hand on 1,000,000: 259 of 300 first, the other 41 ran into the API's limit of 1 s at a load of up to 21; needs a faster search"
+VD-413.05,db/test/search-find.test.mjs,"VD-413.05 watching decides only between dramas of the same step, and equal ones stand by age, always the same","other lane: 50 pairs with a different next-episode rate, which comes with VD-420; the test sets the rank by hand for 2 of 12 dramas"
+VD-413.06,db/test/search-find.test.mjs,"VD-413.06 two words in any order, the start of a title, the channel and the synopsis find the drama",case: 200 searches (the test asks 160 and finds 152)
+VD-413.07,,,"build: p95 under 50 ms is not met: 300 mixed searches on 1,000,000 dramas took 115 ms in the middle and 311 ms at p95, at a load of 5 to 21; needs a faster search, then 1,000 searches and the plan of the slowest one (driver benchmarks/drama/search.ts)"
+VD-413.09,db/test/search-answers.test.mjs,"VD-413.09 200 releases are found and 200 takedowns leave within 10 s behind the edge, whose copies live 50 s","case: timed at the edge double (the test times the API, 3.5 s for the releases and 5.1 s for the takedowns, and the copies behind it live 50 s)"
+VD-413.10,db/test/search-channels.test.mjs,"VD-413.10 an exact handle puts its channel first, with or without the @ and in any letter case","case: 1,000 handles from 100,000 channels (the test asks 60 handles in 4 forms; by hand 300 of 300 were first among 100,000 channels)"
+VD-413.11,db/test/search-channels.test.mjs,"VD-413.11 channels of one name stand by how much they are watched, all of them on top","case: 200 names, 50 of them shared (the test has one name shared by 3 channels); phone: the followed one moves up and the shared answer stays the same"
+VD-413.12,db/test/search-channels.test.mjs,"VD-413.12 a copy never stands before the real channel, and an old handle finds the renamed one",case: 100 copies and 50 renames (the test has 80 and 20)
+VD-413.14,db/test/search-channels.test.mjs,"VD-413.14 the dramas under a channel are the first of its page, and the channel tab holds no drama",case: 30 handles (the test has 1); phone: read out in Hindi and English
+VD-413.15,db/test/search-channels.test.mjs,"VD-413.15 a suspended or closed channel is never found, nor are its dramas, by guest, member or its own creator","phone: a viewer who blocked the channel; case: a fourth state (shown: active, suspended and closed, for guest, member and creator)"
+VD-413.15,db/test/search-rows.test.mjs,"VD-413.01, VD-413.15 a suspended or closed channel leaves with its dramas, and comes back whole",
+VD-413.16,db/test/search-answers.test.mjs,"VD-413.16 a title and an episode number bring the drama with that episode: free, locked or not out",case: 100 searches (the test asks 43)
+VD-413.17,db/test/search-answers.test.mjs,VD-413.17 nothing that can be typed gives an error or a slow answer,"case: 1,000 different inputs (370 of the 1,000 are different; the slowest took 142 ms)"
+VD-413.19,,,"machine: 10 minutes at 2,550 calls a second on 1,000,000 dramas (driver benchmarks/drama/search-load.ts, run for 5 s on 20,000 dramas only); a single search is too slow for it today, see VD-413.07"
+VD-413.20,db/test/search-answers.test.mjs,VD-413.20 300 results stand in pages without a repeat while 50 more are released; another search's mark is refused,"case: that there are 15 pages, and that all 50 dramas are released between them, is not checked"
+VD-413.21,db/test/search-names.test.mjs,"VD-414.08, VD-413.21 every other name finds the drama, in any script, and a removed one does not",case: 100 searches by actor or story word with 95 in the top 5 (the test asks 6 and looks at the whole first page)
+VD-413.21,db/test/search-rows.test.mjs,"VD-414.08, VD-413.21 other names belong to the drama's owner, in fixed places, and a held one is not searched",
+VD-414.01,db/test/search-key.test.mjs,VD-414.01 a Hindi word and its usual Roman spelling give one key,case: that the original text is stored unchanged beside the key is not checked
+VD-414.01,db/test/search-twin.test.mjs,"VD-414.01 the API and the database give one key for 5,000 texts in every script",
+VD-414.02,db/test/search-key.test.mjs,VD-414.02 a database made with locale C and one with C.UTF-8 give the same keys,case: equal results of 100 searches on both databases (the test compares the keys)
+VD-414.03,db/test/search-find.test.mjs,"VD-414.03 Hindi, English and Roman Hindi typing find the same drama, whichever script its title has",
+VD-414.03,db/test/search-find.test.mjs,VD-414.03 the words the key was never fitted to are found as well,
+VD-414.04,db/test/search-find.test.mjs,VD-414.04 300 other spellings of 100 titles find them,case: 300 other spellings (157 of the 300 typed ones equal the word itself; all 100 titles were found)
+VD-414.04,db/test/search-key.test.mjs,VD-414.04 the common Roman spellings of one word give one key,
+VD-414.05,db/test/search-find.test.mjs,"VD-414.05 mixed searches work, also with small words the title has or lacks",case: 100 searches (the test asks 96 and finds all)
+VD-414.06,db/test/search-key.test.mjs,"VD-414.06 hidden signs, dots under letters, half letters and Hindi digits change no key",case: 500 equal result lists (the test compares the 500 keys)
+VD-414.07,db/test/search-find.test.mjs,VD-414.07 of two titles that sound alike the typed spelling comes first and the other right after it,
+VD-414.08,db/test/search-names.test.mjs,"VD-414.08, VD-413.21 every other name finds the drama, in any script, and a removed one does not",
+VD-414.08,db/test/search-names.test.mjs,"VD-414.08 a sixth spelling or an eleventh actor is refused, and so is a link",
+VD-414.08,db/test/search-names.test.mjs,"VD-414.08 a blocked word is held: its creator sees that, nobody finds it",
+VD-414.08,db/test/search-names.test.mjs,"VD-414.08 another account, a guest and an ended session change and read nothing",
+VD-414.08,db/test/search-rows.test.mjs,"VD-414.08, VD-413.21 other names belong to the drama's owner, in fixed places, and a held one is not searched",
+VD-414.10,db/test/search-find.test.mjs,"VD-414.10, VD-414.14 titles in ten scripts are found by their own text, and in eight by Roman typing",
+VD-414.10,db/test/search-key.test.mjs,"VD-414.10, VD-414.14 titles in every script keep a key of their own, and Roman typing meets eight of them",
+VD-414.11,,,"machine: p95 at 1,700 searches a second with and without the key on 1,000,000 dramas (driver benchmarks/drama/search-load.ts); only the key itself was timed, 56 microseconds for one text"
+VD-414.12,db/test/search-keys.test.mjs,"VD-414.12 a new rule goes in while search runs: nothing is lost, a stopped run goes on, no step holds a row for long","case: no lock over 50 ms (a step held its rows 72 ms in the middle and 147 ms at most, at a load of 16; the test allows 500 ms), and 1,000,000 rows (the test has 1,200)"
+VD-414.12,db/test/search-keys.test.mjs,VD-414.12 a member or guest cannot start these jobs,
+VD-414.12,db/test/search-key.test.mjs,"VD-414.12 a rule is data: every step of the rule in use is there, and the key of nothing is nothing",
+VD-414.13,db/test/search-people.test.mjs,VD-414.13 every miss of a real person that was written down is found now,people: 20 Hindi viewers who type 100 searches; the list of their misses is still empty
+VD-414.13,db/test/search-people.test.mjs,VD-414.13 a sheet of typed words gives a score and one line for each miss,
+VD-414.14,db/test/search-find.test.mjs,"VD-414.10, VD-414.14 titles in ten scripts are found by their own text, and in eight by Roman typing",people: a speaker of each of the eight languages reads the 100 titles and their Roman spellings once
+VD-414.14,db/test/search-key.test.mjs,"VD-414.10, VD-414.14 titles in every script keep a key of their own, and Roman typing meets eight of them",
+VD-415.01,,,"case: no test times the near lookup or reads its plan. By hand over 97,508 words: 1.0 ms in the plan, 3.9 ms in the middle and 16.3 ms at p95 at a load of 15, and only the table of words is read"
+VD-415.02,db/test/search-near.test.mjs,"VD-415.02 one wrong, missing, extra or swapped letter still finds the title in the top 3","case: 1,000 slips (the test makes 500 and finds all)"
+VD-415.03,db/test/search-near.test.mjs,VD-415.03 two slips in a title of 8 or more letters still find it in the top 5,"case: 1,000 searches with two slips (the test makes 300 and finds 277)"
+VD-415.04,db/test/search-near.test.mjs,"VD-415.04 part of a word, two words joined and one word split find the title in the top 3",
+VD-415.05,db/test/search-near.test.mjs,"VD-415.05 an exact match stands above a near one in 200 pairs, and nonsense finds nothing","case: 500 pairs (the test has 200, and the 100 nonsense words)"
+VD-415.06,db/test/search-near.test.mjs,"VD-415.06 words under 4 letters, numbers and handles are never changed",
+VD-415.07,db/test/search-near.test.mjs,"VD-415.07 the corrected text is written as the typed one is, and exact=1 searches the typed words",phone: 30 changed words with the line read out and the tap that gives the typed word's own results (shown: the server's part for 2 searches)
+VD-415.08,,,"machine: 1,700 searches a second for 10 minutes on 1,000,000 dramas (driver benchmarks/drama/search-load.ts). By hand one at a time: 103 ms in the middle and 237 ms at p95 with one slip"
+VD-415.09,db/test/search-near.test.mjs,VD-415.09 a word that stands only in withdrawn dramas is neither offered nor named,
+VD-416.01,db/test/search-suggest.test.mjs,"VD-416.01 the list for each start is that of a simple model, per language, best watched first","case: the model compares titles only, not channels and words. To confirm: a title that begins with the text stands before one with a later word, whoever is watched more"
+VD-416.01,db/test/search-staff.test.mjs,"VD-416.01 a new popular word is suggested at once, and a changed title within the hour",
+VD-416.02,db/test/search-suggest.test.mjs,VD-416.02 in part: after three Hindi letters 270 of 300 titles are in the top 5; Roman letters stay below that and are held at 225,"build: 270 of 300 in Roman letters (233 are found, 278 in Hindi letters), and English asked by itself; made-up titles allow at most 264, so it needs real titles"
+VD-416.03,db/test/search-suggest.test.mjs,"VD-416.03 one start is one query at most, the same bytes for everyone, and nothing else is accepted","machine: 10,000 starts on 1,000,000 dramas with p95 and the plan (driver benchmarks/drama/suggest.ts, never run); case: at most 1 query each (the test allows 60 messages for 50 starts)"
+VD-416.05,db/test/search-suggest.test.mjs,"VD-416.05 a typed word is suggested from its 50th person in 7 days on, and only if something is found for it","case: 500 words (the test reads 60), and shown within 10 minutes by the worker's own loop of 5 minutes (the test starts the job)"
+VD-416.06,db/test/search-suggest.test.mjs,"VD-416.06 phone numbers, mail addresses and blocked words are never suggested, however many type them",case: 500 different forms (206 are different)
+VD-416.08,,,"machine: 10 minutes of typing against the edge double (driver benchmarks/drama/suggest.ts, never run)"
+VD-416.09,db/test/search-suggest.test.mjs,"VD-416.09 a withdrawn title or channel is suggested no more, also not as a popular word","case: read at the edge double after 60 s (the test reads the API: gone after 1.1 s, and the copies behind it live 50 s)"
+VD-416.10,db/test/search-suggest.test.mjs,"VD-416.10 while the database has a queue suggestions are an empty answer at once, and come back after it","other lane: the switch that sheds load, VD-909 (until then a queue of 10 at the database turns suggestions off); machine: p95 of searches unchanged meanwhile; phone: the app shows its own recents"
+VD-417.01,db/test/search-filters.test.mjs,"VD-417.01 240 combinations of filters and orders answer what a simple model answers, with and without a word","case: 240 different combinations (213 are different), and every line of a long list (the first 20 are compared, 40 for every twentieth)"
+VD-417.02,db/test/search-keys.test.mjs,"VD-417.02 most watched counts who kept watching: 10,000 starts with 500 finishes stand below 1,000 with 500",
+VD-417.03,db/test/search-rows.test.mjs,"VD-417.03 the length is every released episode added up, in three steps",case: 100 dramas (the test has one at each of the four lengths)
+VD-417.03,db/test/search-filters.test.mjs,VD-417.03 a card shows how many episodes are out and how long they are together,
+VD-417.04,db/test/search-filters.test.mjs,VD-417.04 when filters leave nothing the answer names the one to take off and how many dramas that shows,phone: one tap takes the filter off and shows them
+VD-417.05,,,"build: under 50 ms each is not met: 182 pairs on 1,000,000 dramas took 87 ms in the middle and 129 ms at p95, at a load of 5 to 21; no test reads the plan"
+VD-417.08,,,"machine: 10 minutes with 30% of the searches filtered on 1,000,000 dramas (driver benchmarks/drama/search-load.ts). By hand one at a time with all filters: 97 ms in the middle and 228 ms at p95"
+VD-417.09,db/test/search-empty.test.mjs,"VD-417.09 every empty search offers playable dramas, and a search with a result offers none","phone: the right sentence, and the cases no network and our fault; case: 100 searches with filters that are too tight (the test has 1), and that the cards play"
+VD-417.10,db/test/search-empty.test.mjs,VD-417.10 a title within two letters is offered first when nothing is near enough to show,"case: 100 near misses (52 of the 100 typed ones gave an empty page, and all 52 were offered their title); phone: the tap that opens its results"
+VD-417.11,db/test/search-empty.test.mjs,"VD-417.11 the offered dramas follow a genre or language word in either script, and none is away or UA16","phone: a drama the viewer has finished or hidden is left out (shown: 57 searches, none away or UA16)"
+VD-417.12,db/test/search-staff.test.mjs,"VD-417.12 staff see the words that found nothing this week, without a person in any row","other lane: the staff page, VD-721 (until then the operator command empty-words); case: the limit of 100 words for each language"
+VD-417.14,db/test/search-empty.test.mjs,"VD-417.14 one address is slowed after 60 searches without a result in a minute, and nobody else is","machine: 500 new nonsense words a second with p95 under 150 ms; case: 5,000 people on one address (the test has 500)"
+VD-418.01,db/test/search-own.test.mjs,"VD-418.01 100 searches are 100 rows for their member, and nobody else reads or writes one",phone: the network capture of a guest
+VD-418.01,db/test/search-own.test.mjs,"VD-418.01 without a session, or with one that ended, nothing is read or kept",
+VD-418.01,db/test/search-own.test.mjs,VD-418.01 what a member typed stands in no log line,
+VD-418.02,db/test/search-own.test.mjs,"VD-418.02 the list is the last 20 words, newest first, each once",
+VD-418.04,db/test/search-own.test.mjs,"VD-418.04 cleared searches never come back, also not from a phone that was offline","phone: the viewer's own words among the suggestions; other lane: the reasons in the feed, VD-418.10"
+VD-418.05,db/test/search-own.test.mjs,"VD-418.05 one search, the last hour, the last day or all goes, and the watch history only when chosen",
+VD-418.06,db/test/search-own.test.mjs,"VD-418.06 while paused nothing is kept or counted, on any phone and after a new sign-in","other lane: the same feed while paused, VD-418.10"
+VD-418.07,db/test/search-own.test.mjs,"VD-418.07 searches older than the chosen months are erased, newer ones and those of others stay",phone: the text in Hindi and English; case: the clock moved forward (the test moves the rows back)
+VD-418.08,,,"machine: 10 minutes with 1% of the viewers clearing (driver benchmarks/drama/searches.ts, run for 5 s on 20,000 dramas only: 42 ms to clear 10,000 rows, no lock wait)"
+VD-418.09,db/test/search-own.test.mjs,"VD-418.09 the export holds all searches of one account, and its erasure leaves no row and no mark","other lane: the export and the erasure of an account, VD-720 and VD-719, do not take the searches yet: app.data_map needs lines for searches and search_settings, and the marks go only with app.forget_searches (the test calls both directly)"
+VD-419.01,db/test/search-trending.test.mjs,"VD-419.01 10,000 searches of one account are one mark, which names nobody and is gone after 8 days",
+VD-419.02,db/test/search-trending.test.mjs,"VD-419.02 500 accounts of today and one phone with 10,000 searches push no word into the list",case: the 500 accounts share one network (in the test they have no address; only the age of an account counts)
+VD-419.03,db/test/search-trending.test.mjs,"VD-419.03 no blocked word shows, in any spelling","case: 10,000 different forms (1,355 are different)"
+VD-419.04,db/test/search-trending.test.mjs,"VD-419.04 private names, phone numbers and empty words never show, and a quiet day shows fewer lines",case: 500 different ones (360 are different)
+VD-419.05,db/test/search-trending.test.mjs,"VD-419.05 a rise in Tamil shows in the Tamil list alone, marked as rising, with the time of the list",case: seen within 20 minutes by the worker's own loop of 5 minutes (the test starts the job)
+VD-419.06,db/test/search-staff.test.mjs,VD-419.06 20 words that staff take out are gone within a minute and stay out in all their spellings,"case: the edge copy read after 60 s (the test reads the API: gone after 2.8 s, and the copies behind it live 50 s); other lane: the staff page, VD-721 (until then the operator command take-out)"
+VD-419.07,db/test/search-trending.test.mjs,"VD-419.07 10,000 readers cost the list one query for each refill","machine: 1,700 searches a second for 10 minutes without a lock wait over 50 ms (driver benchmarks/drama/searches.ts); case: exactly 1 query for each refill (the test allows 5 messages for each 2 s)"
+VD-419.09,db/test/search-trending.test.mjs,VD-419.09 a word leaves when a takedown leaves fewer than 3 dramas behind it,"case: the edge copy read within 60 s (the test reads the API: gone after 1.4 s, and the copies behind it live 50 s)"

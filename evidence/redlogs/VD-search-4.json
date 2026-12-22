@@ -1,0 +1,25 @@
+{
+ "pocket": "VD-search-4",
+ "recorded_at": "2026-12-22T14:39:34.417Z",
+ "head": "8d6db67a24367c8a7defbda91bc16dc48a8efe1f",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/search-app.ts",
+  "?? db/test/search-jobs.ts",
+  "?? db/test/search-lists.ts",
+  "?? db/test/search-marks.ts",
+  "?? db/test/search-own.test.mjs",
+  "?? db/test/search-suggest.test.mjs",
+  "?? db/test/search-trending.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec db/test/search-own.test.mjs db/test/search-trending.test.mjs db/test/search-suggest.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0044_search_words.sql,db/migrations/0044_search_words.down.sql,db/migrations/0043_search.sql,db/lint.mjs,apps/api/src/drama/feed/suggest.ts,apps/api/src/drama/feed/suggest-list.ts,apps/api/src/drama/feed/searches.ts,apps/api/src/drama/feed/searches-contract.ts,apps/api/src/drama/feed/trending-words.ts,apps/api/src/drama/feed/search-empty.ts,apps/api/src/drama/feed/index.ts,apps/worker/src/feed/suggest.ts,apps/worker/src/feed/trending-words.ts,apps/worker/src/feed/search-own.ts,apps/worker/src/feed/search-staff.ts,apps/worker/src/feed/search-loop.ts,apps/worker/src/ops.ts,packages/validators/src/search.ts,packages/validators/src/index.ts,packages/contracts/src/client.gen.ts,benchmarks/drama/suggest.ts,benchmarks/drama/searches.ts,benchmarks/drama/search-load.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "VD-search-4.log"
+}

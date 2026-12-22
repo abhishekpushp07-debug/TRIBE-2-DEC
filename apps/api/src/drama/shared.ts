@@ -30,12 +30,15 @@ export function sessionOf(res: Response): Session | null {
   return isSession(held) ? held : null;
 }
 
-// The database's own refusals (0017, 0018), as answers.
+// The database's own refusals (0017, 0018, 0020), as answers.
 const REFUSED: Record<string, ErrorCode> = {
   TR001: "EPISODE_NUMBER_FROZEN",
   TR002: "REMOVED_BY_PLATFORM",
   TR003: "FREE_EPISODES_FIRST",
   TR004: "VIDEO_NOT_READY",
+  TR005: "MOVE_REFUSED",
+  TR006: "DECLARATION_FINAL",
+  TR007: "EPISODES_STAY_FREE",
   // Safety (0035 to 0039)
   TS001: "NOT_FOUND",
   TS002: "REVISION_CHANGED",

@@ -1,0 +1,76 @@
+{
+ "pocket": "VD-social-2",
+ "recorded_at": "2026-12-22T11:56:10.673Z",
+ "head": "b1f9aeb19e94607e215bcb32d41fbca41deba7af",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? .venv-lint",
+  "?? db/test/social-lists.test.mjs",
+  "?? evidence/redlogs/VD-social-1.log"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec db/test/social-lists.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0031_lists.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0031_lists.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0030_marks.sql",
+   "at_base": null,
+   "at_record": "faf5000640fdb29744cf5aaaf5bbff694d3bd9bc"
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "b13449f7f9bf97ec795adc04fc1ad806c3420f44"
+  },
+  {
+   "path": "apps/api/src/drama/social/index.ts",
+   "at_base": null,
+   "at_record": "1a91fcb29b98ca726696918afd1d660f8af259a7"
+  },
+  {
+   "path": "apps/api/src/drama/social/input.ts",
+   "at_base": null,
+   "at_record": "3b08114ccfbe7387546436c3cfae2b9784a4a89c"
+  },
+  {
+   "path": "apps/api/src/drama/social/lists.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/social/playlists.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/social/marks.ts",
+   "at_base": null,
+   "at_record": "f5775ca1983eeda93a38be9e1020be06765c7a2a"
+  },
+  {
+   "path": "packages/policy/src/index.ts",
+   "at_base": "3da08dae3dd28a54a26a77ed2d0c441cd9f92a75",
+   "at_record": "3a2e096961cf5843e45dbd2c325534a2ddf075eb"
+  },
+  {
+   "path": "packages/validators/src/social.ts",
+   "at_base": null,
+   "at_record": "23f06303f4999e3f099653f5f6e04525a10ddb97"
+  },
+  {
+   "path": "packages/contracts/src/client.gen.ts",
+   "at_base": "ed463273cfe462a60d03a4830c6fb09edfa361ec",
+   "at_record": "8cc1efd30be3685c03250b06a15753c83fc07cef"
+  }
+ ],
+ "log": "VD-social-2.log"
+}

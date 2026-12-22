@@ -1,0 +1,39 @@
+{
+ "pocket": "VD-social-r4",
+ "recorded_at": "2026-12-22T15:12:47.894Z",
+ "head": "62cae60574152218bdfa6dac9b14927aecd4479b",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? db/test/social-scale.test.mjs"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec db/test/social-scale.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/social/sweep.ts",
+   "at_base": null,
+   "at_record": "ab65c5ba8c032d9bb7e4cc322479dd31ff4e2d8d"
+  },
+  {
+   "path": "db/migrations/0032_comments.sql",
+   "at_base": null,
+   "at_record": "b7129bc1cddcbd3b47c966fba923dad59e0dba8d"
+  },
+  {
+   "path": "db/migrations/0033_alerts.sql",
+   "at_base": null,
+   "at_record": "cae834e831197427c43168c97483d5c70c92804c"
+  },
+  {
+   "path": "db/migrations/0034_shares_posts.sql",
+   "at_base": null,
+   "at_record": "eca63ace53cdd6056933bd55f1099ab77b751b60"
+  },
+  {
+   "path": "db/migrations/0034_shares_posts.down.sql",
+   "at_base": null,
+   "at_record": "01ba78b238e8ec46fb02abafc42efa81fd9734be"
+  }
+ ],
+ "log": "VD-social-r4.log"
+}

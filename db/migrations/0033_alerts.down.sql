@@ -1,0 +1,17 @@
+revoke select (actor_id, epoch) on app.session_epochs from app_worker;
+revoke select (id, account_id, generation, expires_at, revoked_at) on app.sessions from app_worker;
+revoke execute on function app.blocked_by(uuid, uuid) from app_worker;
+drop policy epochs_push on app.session_epochs;
+drop policy sessions_push on app.sessions;
+alter policy blocks_answer on app.blocks using (session_user = 'app_user');
+alter policy dramas_gone on app.dramas using (session_user = 'app_user');
+drop policy episodes_note on app.episodes;
+drop policy channels_note on app.channels;
+drop policy handles_note on app.handles;
+drop trigger drama_released on app.dramas;
+drop trigger episode_released on app.episodes;
+drop trigger comment_noted_again on app.comments;
+drop trigger comment_noted on app.comments;
+drop function app.push_fit(app.devices, uuid, timestamptz), app.owe(uuid[], uuid), app.phone_live(app.devices);
+drop table app.inbox, app.inbox_seen, app.releases, app.devices, app.push_control;
+drop function app.note_comment(), app.note_release(), app.keep_device(uuid, uuid, bytea, text, text, text), app.quiet_until(text, timestamptz);

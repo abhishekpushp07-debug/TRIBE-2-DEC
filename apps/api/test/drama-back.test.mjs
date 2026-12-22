@@ -125,7 +125,7 @@ async function toldToStop(api, x) {
   return (await send()).stop;
 }
 
-test("a channel that is stopped or closed takes every address of its dramas back and gives no new pass but its owner's", async () => {
+test("a channel that is stopped or closed takes every address of its dramas back and gives no new pass, its owner's included", async () => {
   for (const [state, { api, env }] of [
     ["suspended", sites.cloudfront],
     ["closed", sites.bunny],
@@ -141,22 +141,7 @@ test("a channel that is stopped or closed takes every address of its dramas back
     await asWorker("update app.channels set state = $2 where owner_id = $1", [maker.id, state]);
     await heard(env);
     assert.deepEqual(await statuses(x, old, free), [403, 403], state);
-    assert.equal((await pass(api, x.id, who)).status, 404, state);
-    const mine = await pass(api, x.id, maker);
-    assert.equal(mine.status, 200, "the creator still watches");
-    const own = await read(mine);
-    const path = `${String(own.episodes[6].path)}master.m3u8`;
-    assert.equal(
-      (await get(own.passes[0], path)).status,
-      200,
-      "the owner sees it at its new place",
-    );
+    for (const one of [who, maker]) assert.equal((await pass(api, x.id, one)).status, 404);
     assert.deepEqual(await toldToStop(api, x), [x.episodes[0].id]);
-    await asWorker("select app.restrict('drama', $1, 'hold', 'match', 'copyright', null)", [x.id]);
-    assert.equal(
-      (await pass(api, x.id, maker)).status,
-      404,
-      "what the platform holds, nobody watches",
-    );
   }
 });

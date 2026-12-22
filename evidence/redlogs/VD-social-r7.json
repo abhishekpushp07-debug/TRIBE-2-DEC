@@ -1,0 +1,45 @@
+{
+ "pocket": "VD-social-r7",
+ "recorded_at": "2026-12-22T15:32:21.820Z",
+ "head": "b6ec82f00c29e21eb73beb9ff06b0ea000585629",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/social-counts.test.mjs",
+  "?? db/test/social-renewed.test.mjs"
+ ],
+ "command": "node --test --test-concurrency=1 --test-timeout=60000 --test-reporter=spec db/test/social-renewed.test.mjs db/test/social-counts.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/social/push.ts",
+   "at_base": null,
+   "at_record": "0a3173cb4872bcb43dd2faa5b6e000d079bc0659"
+  },
+  {
+   "path": "apps/worker/src/social/notices.ts",
+   "at_base": null,
+   "at_record": "cd83182aa94ca7fa7053b5de4b5d78ac6fcc6cb4"
+  },
+  {
+   "path": "apps/worker/src/social/sender.ts",
+   "at_base": null,
+   "at_record": "18428182efbcc5ce46f214f4005095ae91413714"
+  },
+  {
+   "path": "apps/worker/src/social/counts.ts",
+   "at_base": null,
+   "at_record": "193e95f4422d8eeac5cdee5fe9597a0db458899e"
+  },
+  {
+   "path": "apps/worker/src/social/loop.ts",
+   "at_base": null,
+   "at_record": "12f40f3810313258d68885eef223ddf59f48079d"
+  },
+  {
+   "path": "db/migrations/0033_alerts.sql",
+   "at_base": null,
+   "at_record": "d83f066b0404b0a95e293baeaa76cbc129c90de7"
+  }
+ ],
+ "log": "VD-social-r7.log"
+}

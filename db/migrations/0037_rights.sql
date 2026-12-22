@@ -183,7 +183,7 @@ declare v_drama uuid := case tg_table_name when 'dramas' then new.id else (to_js
 begin
   if exists (select from app.drama_rights r where r.drama_id = v_drama and 'unsure' not in (r.picture, r.story, r.music)
     and (r.proof is not null or 'licensed' not in (r.picture, r.story, r.music)) and (r.person_consent or not r.real_person)) then return new; end if;
-  if session_user = 'app_user' then raise exception 'state whose work this is' using errcode = 'TS007'; end if;
+  if session_user = 'app_user' then raise exception 'state whose work this is' using errcode = 'TS007', detail = '{"path": "rights", "code": "missing"}'; end if;
   return null;                                                             -- the worker's release round passes over this one
 end $$;
 create trigger guard_rights before update of state on app.dramas for each row
@@ -191,22 +191,7 @@ create trigger guard_rights before update of state on app.dramas for each row
 create trigger guard_rights before update of state on app.episodes for each row
   when (session_user in ('app_user', 'app_worker') and old.state <> new.state and new.state in ('scheduled', 'published')) execute function app.guard_rights();
 
--- The AI label goes on at any time. After release, or once staff set it, only staff take it off. A rating that staff raised
--- is the lowest one its creator may choose.
-alter table app.dramas
-  add column ai_locked    boolean not null default false,
-  add column rating_floor text check (rating_floor in ('U', 'UA7', 'UA13', 'UA16'));
-create function app.guard_label() returns trigger language plpgsql set search_path = '' as $$
-declare v_steps text[] := array['U', 'UA7', 'UA13', 'UA16'];
-begin
-  if old.ai_made and new.ai_made is distinct from true and (old.ai_locked or old.published_at is not null) then
-    raise exception 'only staff take the label off' using errcode = 'TS004'; end if;
-  if old.rating_floor is not null and coalesce(array_position(v_steps, new.rating), 0) < array_position(v_steps, old.rating_floor) then
-    raise exception 'staff set this rating' using errcode = 'TS004'; end if;
-  return new;
-end $$;
-create trigger guard_label before update of ai_made, rating on app.dramas for each row
-  when (current_user = 'app_user') execute function app.guard_label();
+-- The AI label goes on at any time. Once staff set it, or a rating, 0020 keeps it from its creator.
 create function app.staff_label(p_drama uuid, p_ai boolean, p_reason text) returns boolean language plpgsql security definer set search_path = '' as $$
 declare v_owner uuid := app.owner_of('drama', p_drama);
 begin
@@ -382,7 +367,7 @@ do $$ declare t text; f text; begin
     execute format('grant execute on function %s to app_user', f);
   end loop;
 end $$;
-revoke all on function app.settle_claims(app.cases, boolean), app.end_claim(app.claim_targets, text, text), app.return_claims(timestamptz), app.guard_rights(), app.guard_label() from public;
+revoke all on function app.settle_claims(app.cases, boolean), app.end_claim(app.claim_targets, text, text), app.return_claims(timestamptz), app.guard_rights() from public;
 revoke all on function app.save_print(uuid, text, integer, bytea, integer[]), app.print_candidates(uuid, integer[]), app.hold_match(uuid, bigint, jsonb),
   app.block_prints(), app.forget_print(), app.load_known(text, text[]), app.check_known(uuid, text) from public;
 grant execute on function app.return_claims(timestamptz), app.save_print(uuid, text, integer, bytea, integer[]), app.print_candidates(uuid, integer[]),

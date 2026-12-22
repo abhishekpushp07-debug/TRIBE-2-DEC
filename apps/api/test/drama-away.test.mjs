@@ -1,199 +1,206 @@
-// VD-302 and VD-305: free plays, and what still plays while the database or the edge is away.
+// VD-104, VD-105, VD-109, VD-118 (plan 07): what leaves the public, how fast, and what is still served without a database.
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { generateKeyPairSync } from "node:crypto";
-import { test } from "node:test";
+import { once } from "node:events";
+import { connect, createServer } from "node:net";
+import { after, test } from "node:test";
+import { startApi } from "../dist/test/harness.js";
 import {
-  viewer,
-  dramaA,
-  dramaB,
-  sites,
-  pass,
-  grant,
-  granted,
-  minutes,
-  number,
-  code,
-  PLAY,
-  signed,
-  tokenEnv,
-} from "../../../db/test/play-lab.ts";
-import { get } from "../../../db/test/edge-lab.ts";
-import { openLine } from "../../../db/test/cut-lab.ts";
-import {
-  KEY,
-  links,
-  adminOf,
-  admin,
-  newAccount,
-  ask,
-  boot,
-  wait,
-  ms,
-  read,
-  built,
-} from "../../../db/test/drama-lab.ts";
+  caller,
+  creator,
+  draft,
+  mover,
+  openApi,
+  released as release,
+} from "../../../db/test/drama-api.ts";
 
-// An API that has given two passes and then lost its database.
-const line = await openLine(links.app_user);
-const away = await boot({ ...sites.cloudfront.env, ...tokenEnv, DATABASE_URL: line.url });
-const { who, body } = await granted({ api: away }, dramaA.id);
-const phone = await signed(who);
-const single = await newAccount();
-await grant(single, dramaA.id, dramaA.episodes[6].id, new Date(Date.now() + 60_000));
-const short = await read(await pass(away, dramaA.id, single));
-await line.cut();
-/** @type {(text: unknown, drama?: string) => Promise<Response>} */
-const renew = (text, drama = String(dramaA.id)) =>
-  ask(away, `POST /api/v1/dramas/${drama}/pass/renew`, { body: { renew: text } });
+const { s, call, close } = await openApi("away", startApi);
+after(close);
+const { account: as, handle, channel } = await creator(s, call);
 
-test("database away: no pass is given from nothing, and the refusal is quick and says when to come back", async () => {
-  const guest = await read(await ask(sites.cloudfront.api, "POST /api/v1/viewer/ticket"));
-  const guestCall = () =>
-    ask(away, `POST /api/v1/dramas/${String(dramaA.id)}/pass`, { ticket: guest.ticket });
-  /** @type {[string, string, () => Promise<Response>][]} */
-  const callers = [
-    ["a guest", "PLAYBACK_UNAVAILABLE", guestCall],
-    ["a holder", "DB_UNAVAILABLE", () => pass(away, dramaA.id, who)],
-    ["a holder with a signed token", "PLAYBACK_UNAVAILABLE", () => pass(away, dramaA.id, phone)],
-  ];
-  /** @type {number[]} */
-  const took = [];
-  for (let i = 0; i < 500; i++) {
-    const [name, want, call] = callers[i % 3] ?? callers[0];
-    const from = performance.now();
-    const refused = await call();
-    took.push(Math.round(performance.now() - from));
-    const said = await read(refused);
-    assert.deepEqual([refused.status, said.code, said.passes], [503, want, undefined], name);
-    assert.ok(Number(refused.headers.get("retry-after")) > 0, name);
+const PUBLIC = "/api/v1/public/dramas";
+/** @param {number} ms */
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+/** Waits up to 5 s for a change to reach the answer. @param {() => Promise<boolean>} seen */
+async function untilChanged(seen) {
+  const end = performance.now() + 5000;
+  while (!(await seen())) {
+    assert.ok(performance.now() < end, "the change did not arrive within 5 s");
+    await wait(50);
   }
-  const [p95 = 0, worst = 0] = [475, 499].map((at) => took.toSorted((a, b) => a - b)[at]);
-  console.log(JSON.stringify({ evidence: "VD-303.07", calls: took.length, p95, worst }));
-  assert.ok(p95 < 200, `95 of 100 calls within ${p95} ms`);
-});
+}
+/** @param {number} count */
+const released = (count) => release(s, call, [as, count]);
 
-test("database away: a running pass renews from its own signature, with its number and the end of its grant", async () => {
-  const r = await renew(body.renew);
-  assert.equal(r.status, 200);
-  assert.match(String(r.headers.get("cache-control")), /no-store/u);
-  const [one] = (await read(r)).passes;
-  assert.equal(number(one), number(body.passes[0]), "the same number, so a block still holds");
-  assert.equal((await get(one, `${String(dramaA.episodes[5].package)}/master.m3u8`)).status, 200);
-  const life = minutes(one.expires_at);
-  assert.ok(life > minutes(body.passes[0].expires_at) && life <= 90, `${life} minutes`);
-  const [late] = (await read(await renew(short.renew))).passes;
-  assert.equal(
-    ms(late.expires_at) - ms(late.access_until),
-    600_000,
-    "the end of the grant still counts",
+/** The database behind a line that can be cut, as when it stops. @param {string} url */
+async function cuttable(url) {
+  const real = new URL(url);
+  const [port, host] = [Number(real.port), real.hostname];
+  /** @type {Set<import("node:net").Socket>} */
+  const open = new Set();
+  const server = createServer((inward) => {
+    const outward = connect(port, host);
+    open.add(inward).add(outward);
+    inward.on("error", () => outward.destroy()).pipe(outward);
+    outward.on("error", () => inward.destroy()).pipe(inward);
+  }).listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const address = server.address();
+  assert.ok(address !== null && typeof address === "object");
+  real.host = `127.0.0.1:${address.port}`;
+  const cut = () => {
+    server.close();
+    for (const socket of open) socket.destroy();
+  };
+  return { url: real.toString(), cut };
+}
+
+/** The one answer of the page and the episodes of each of these dramas. @param {string[]} ids @param {number} status */
+async function same(ids, status) {
+  const answers = await Promise.all(
+    ids
+      .flatMap((id) => [`${PUBLIC}/${id}`, `${PUBLIC}/${id}/episodes`])
+      .map((r) => call(`GET ${r}`, { as })),
   );
-  assert.equal((await get(late, "master.m3u8")).status, 200);
-});
+  for (const answer of answers) {
+    assert.equal(answer.status, status);
+    assert.match(answer.headers.get("cache-control") ?? "", /^public, max-age=5, s-maxage=10,/u);
+    assert.equal(answer.text, answers[0]?.text);
+  }
+  const [first] = answers;
+  assert.ok(first);
+  return first;
+}
 
-test("database away: a changed, borrowed or ended renewal opens nothing", async () => {
-  const { ticketDesk } = await built("apps/api/dist/src/drama/watch/ticket.js");
-  const text = String(body.renew);
-  // The proof of a sealed text is 23 characters long; as many of two bytes each are no proof and no fault of the server.
-  const head = text.slice(0, text.indexOf("."));
-  for (const bad of [`${text}A`, `A${text.slice(1)}`, `${head}.${"é".repeat(23)}`, null])
-    assert.equal((await renew(bad)).status, 401);
-  assert.equal((await renew(text, String(dramaB.id))).status, 401);
-  const past = Math.floor(Date.now() / 1000) - 1;
-  const over = ticketDesk(KEY).seal("pass", {
-    drama: dramaA.id,
-    number: "a".repeat(16),
-    hard: past,
-    open: [["", null]],
-  });
-  assert.equal((await renew(over)).status, 503, "after 90 minutes only the database can say yes");
-  assert.equal((await renew(ticketDesk(KEY).seal("other", { drama: dramaA.id }))).status, 401);
-});
-
-test("connections that die in the middle of a statement end no process: 503, and the next call works", async (t) => {
-  const api = await boot({ ...sites.cloudfront.env });
-  const { ticket } = await read(await fetch(`${api.url}/api/v1/viewer/ticket`, { method: "POST" }));
-  const call = () =>
-    fetch(`${api.url}/api/v1/dramas/${String(dramaA.id)}/pass`, {
-      method: "POST",
-      headers: { "x-viewer-ticket": ticket },
-    });
-  const lock = await adminOf();
-  t.after(() => lock.end());
-  await lock.query("begin");
-  await lock.query("lock table app.pass_blocks in access exclusive mode");
-  const waiting = Array.from({ length: 5 }, call);
-  await wait(300);
-  await admin.query(
-    "select pg_terminate_backend(pid) from pg_stat_activity where datname = current_database() and usename = 'app_user' and wait_event_type = 'Lock'",
-  );
+test("ruling 20: once public answers 410 with a reason; never released, unknown and malformed one 404", async () => {
+  const [hidden, held, removed, legal] = [
+    await released(1),
+    await released(1),
+    await released(1),
+    await released(1),
+  ];
+  const other = await creator(s, call);
+  const shut = await release(s, call, [other.account, 1]);
+  await hidden.move("hide");
+  /** @param {string} change @param {{ id: string }} drama */
+  const platform = (change, drama) =>
+    s.asWorker(`update app.dramas set ${change} where id = $1`, [drama.id]);
+  await platform("held = true", held);
+  await platform("state = 'removed'", removed);
+  await platform("state = 'removed', by_law = true", legal);
+  await s.asWorker("update app.channels set state = 'suspended' where id = $1", [other.channel.id]);
+  const [bare, kept] = [await draft(call, as), await draft(call, as)];
+  await platform("held = true", kept);
+  await mover(call, as, kept.id)("release"); // nobody saw it, so there is nothing to explain
+  await same([as.id, "x", bare.id, kept.id], 404);
+  const gone = [
+    await same([hidden.id, held.id], 410),
+    await same([removed.id, shut.id], 410),
+    await same([legal.id], 410),
+  ];
   assert.deepEqual(
-    (await Promise.all(waiting)).map((r) => r.status),
-    [503, 503, 503, 503, 503],
+    gone.map((answer) => answer.body.reason),
+    ["unavailable", "rules", "legal"],
   );
-  await lock.query("rollback");
-  assert.equal(await code(await call()), "NOT_AUTHENTICATED");
-  assert.equal(api.proc.exitCode, null);
+  for (const { text } of gone)
+    for (const word of ["Rang", handle, channel.id]) assert.equal(text.includes(word), false, word);
 });
 
-test("a free play has the same text in every process, opens one package only, and costs the edge one read per file", async () => {
-  for (const [name, { env, edge }] of Object.entries(sites)) {
-    const [one, two] = dramaB.episodes;
-    const script = `const p = require(process.argv[1]); p.openPlay(process.env); process.stdout.write(JSON.stringify([p.freePlay(process.argv[2], process.argv[3], "U"), p.freePlay(process.argv[2], process.argv[3], "UA16")]));`;
-    const other = () =>
-      execFileSync(process.execPath, ["-e", script, PLAY, dramaB.id, one.package], {
-        env: { ...process.env, ...env },
-        encoding: "utf8",
-      });
-    const a = other();
-    assert.equal(a, other(), name);
-    const [play, grown] = JSON.parse(a);
-    assert.equal(grown, null, "a UA16 drama has no public address");
-    const hours = (ms(play.expires_at) - Date.now()) / 3_600_000;
-    assert.ok(hours >= 48 && hours <= 72, `${name} ${hours} hours`);
-    assert.deepEqual(
-      [play.file, play.spare],
-      ["master.m3u8", null],
-      "a plain name, and room for a second base address",
-    );
-    const before = edge.stats.reads;
-    const answers = await Promise.all(Array.from({ length: 50 }, () => get(play, play.file)));
-    assert.ok(
-      answers.every((x) => x.status === 200),
-      name,
-    );
-    assert.equal(edge.stats.reads - before, 1, "50 callers at once, one read of the store");
-    const next = { base: play.base.replace(one.package, two.package), query: play.query };
-    assert.equal((await get(next, play.file)).status, 403, `${name} next package`);
+test("VD-118.03 a UA16 drama plays nothing here and asks for the age step; UA13 does not", async () => {
+  const { id } = await released(6);
+  await s.seed("update app.dramas set rating = 'UA13', descriptors = '{sex}' where id = $1", [id]);
+  const plays = async () => {
+    const page = await call(`GET ${PUBLIC}/${id}`);
+    return { step: page.body.age_step, open: page.body.episodes.filter((e) => "play" in e).length };
+  };
+  assert.deepEqual(await plays(), { step: false, open: 5 });
+  await s.as(as, "update app.dramas set rating = 'UA16' where id = $1", [id]);
+  await untilChanged(async () => (await plays()).step);
+  const page = await call(`GET ${PUBLIC}/${id}`);
+  assert.deepEqual(
+    page.body.episodes.slice(0, 5).map((e) => e.play),
+    [null, null, null, null, null],
+  );
+  assert.equal(page.text.includes("master.m3u8"), false);
+});
+
+test("VD-104.04 any web page may read a public answer; a private route still refuses its origin", async () => {
+  const { id } = await released(1);
+  const texts = new Set();
+  for (const origin of ["https://a.example", "https://b.example", undefined]) {
+    const answer = await call(`GET ${PUBLIC}/${id}`, { origin });
+    assert.equal(answer.headers.get("access-control-allow-origin"), "*");
+    assert.equal(answer.headers.get("access-control-allow-credentials"), null);
+    assert.equal((answer.headers.get("vary") ?? "").toLowerCase().includes("origin"), false);
+    texts.add(answer.text);
+  }
+  assert.equal(texts.size, 1);
+  const own = await call("GET /api/v1/me/dramas", { as, origin: "https://a.example" });
+  assert.equal(own.headers.get("access-control-allow-origin"), null);
+});
+
+test("VD-104.01 a public address in other letters is the same public answer, for everyone", async (t) => {
+  const { id } = await released(1);
+  const origin = "https://app.example";
+  const api = await startApi({ DATABASE_URL: s.url, CORS_ALLOWLIST: origin });
+  t.after(api.stop);
+  await s.seed("alter function app.session_actor(bytea) rename to session_actor_away");
+  const read = (/** @type {string} */ path) => caller(api.url)(`GET ${path}/${id}`, { as, origin });
+  const [usual, odd] = [await read(PUBLIC), await read("/api/v1/PUBLIC/Dramas")];
+  await s.seed("alter function app.session_actor_away(bytea) rename to session_actor");
+  assert.deepEqual([usual.status, odd.status], [200, 200], "no session was looked up");
+  for (const { headers } of [usual, odd]) {
+    assert.equal(headers.get("access-control-allow-origin"), "*");
+    assert.equal(headers.get("access-control-allow-credentials"), null);
+    assert.equal(headers.get("vary"), null);
   }
 });
 
-test("no edge: the pass says so and free plays are empty; a bad setting stops the boot by name only", async () => {
-  const off = await boot({ EDGE_SUPPLIER: "" });
-  await grant(viewer, dramaB.id);
-  const r = await pass(off, dramaB.id, viewer);
-  assert.deepEqual([r.status, await code(r)], [503, "PLAYBACK_UNAVAILABLE"]);
-  await off.stop();
-  const good = sites.cloudfront.env;
-  const secret = "not-a-key-0123456789";
-  const ec = generateKeyPairSync("ec", {
-    namedCurve: "prime256v1",
-    publicKeyEncoding: { type: "spki", format: "pem" },
-    privateKeyEncoding: { type: "pkcs8", format: "pem" },
-  }).privateKey;
-  /** @type {[string, string][]} */
-  const wrong = [
-    ["EDGE_SIGNING_KEY", secret],
-    ["EDGE_SIGNING_KEY", ec],
-    ["EDGE_KEY_ID", ""],
-    ["EDGE_BASE_URL", "http://plain.edge.example"],
-    ["EDGE_SUPPLIER", "nobody-we-know"],
-  ];
-  for (const [key, value] of wrong) {
-    const api = await boot({ ...good, [key]: value });
-    assert.equal(await api.exited, 1, key);
-    const out = api.logs.join("\n");
-    assert.match(out, new RegExp(`Invalid ${key}`, "u"));
-    for (const line of value.split("\n").filter(Boolean)) assert.ok(!out.includes(line), key);
-  }
+test("VD-105 a withdrawn drama is gone from a busy API within seconds of the commit", async (t) => {
+  const { id, move } = await released(1);
+  assert.equal((await call(`GET ${PUBLIC}/${id}`)).status, 200);
+  await move("hide");
+  const start = performance.now();
+  while ((await call(`GET ${PUBLIC}/${id}`)).status === 200)
+    await new Promise((done) => setTimeout(done, 50));
+  const took = performance.now() - start;
+  t.diagnostic(`hidden for every reader after ${Math.round(took)} ms`);
+  assert.ok(took < 5000);
+});
+
+test("VD-105 a stopped database still serves the pages it has served", async (t) => {
+  const { id } = await released(2);
+  const line = await cuttable(s.url);
+  t.after(line.cut);
+  const own = await startApi({ DATABASE_URL: line.url });
+  t.after(() => own.stop());
+  const read = caller(own.url);
+  const live = await read(`GET ${PUBLIC}/${id}`);
+  assert.equal(live.status, 200);
+  line.cut();
+  await wait(3200); // past the copy's fresh time
+  const old = await read(`GET ${PUBLIC}/${id}`);
+  assert.deepEqual([old.status, old.text], [200, live.text]);
+  await wait(8000); // past the refill window too
+  assert.equal((await read(`GET ${PUBLIC}/${id}`)).text, live.text);
+  const never = await read(`GET ${PUBLIC}/${as.id}`);
+  assert.deepEqual([never.status, never.headers.get("cache-control")], [503, "no-store"]);
+});
+
+test("VD-105.03 three processes drop a held page within 5 s, also when the database dies right after", async (t) => {
+  const { id } = await released(1);
+  const line = await cuttable(s.url);
+  t.after(line.cut);
+  const three = await Promise.all([1, 2, 3].map(() => startApi({ DATABASE_URL: line.url })));
+  t.after(() => Promise.all(three.map((api) => api.stop())));
+  const readers = three.map((api) => caller(api.url));
+  const read = () => Promise.all(readers.map((get) => get(`GET ${PUBLIC}/${id}`)));
+  assert.deepEqual(
+    (await read()).map((a) => a.status),
+    [200, 200, 200],
+  );
+  await s.asWorker("update app.dramas set held = true where id = $1", [id]);
+  await wait(5000);
+  line.cut();
+  for (let i = 0; i < 100; i += 1)
+    for (const { status } of await read()) assert.ok([410, 503].includes(status), String(status));
 });

@@ -2,7 +2,7 @@
 // episode is only ever made after the access check (plan 07, VD-301 to VD-304).
 import { randomInt } from "node:crypto";
 import { systemClock } from "@tribe/policy";
-import { type EdgeConfig, openEdge, type Signed, type Signer } from "./edge";
+import { type EdgeConfig, edgeOrigin, openEdge, type Signed, type Signer } from "./edge";
 
 const PLAYLIST = "master.m3u8";
 export interface Play extends Signed {
@@ -33,11 +33,16 @@ function cached(sign: Signer): Signer {
   };
 }
 
-const edge: { sign: Signer | null; free: Signer | null } = { sign: null, free: null };
+const edge: { sign: Signer | null; free: Signer | null; origin: string } = {
+  sign: null,
+  free: null,
+  origin: "",
+};
 /** Called once at boot. A bad key or setting throws and the API does not start. */
 export function openPlay(cfg: EdgeConfig): void {
   edge.sign = openEdge(cfg);
   edge.free = edge.sign && cached(edge.sign);
+  edge.origin = edge.sign ? edgeOrigin(cfg.EDGE_BASE_URL) : "";
 }
 export const signer = (): Signer | null => edge.sign;
 
@@ -45,11 +50,23 @@ export const signer = (): Signer | null => edge.sign;
  * The shared answer for a free episode: the same text for everyone and from every process within one window of 24 hours, valid
  * for 48 to 72 hours, so a page that is a day old at the edge and a day old on the phone still plays. Null: no edge, or a UA16 drama, whose address is only given by the pass route after the age step.
  */
+const freeUntil = (): number => (Math.floor(nowSecond() / WINDOW) + 3) * WINDOW;
 export function freePlay(drama: string, pack: string, rating: string | null): Play | null {
   if (!edge.free || rating === "UA16") return null;
-  const until = (Math.floor(nowSecond() / WINDOW) + 3) * WINDOW;
+  const until = freeUntil();
   const signed = edge.free(`p/${drama}/${pack}/`, until);
   return { ...signed, file: PLAYLIST, expires_at: iso(until), spare: null };
+}
+
+/**
+ * The pictures of a drama's cover: they lie in a folder of their own that the edge opens to everybody (VD-215). The manifest
+ * names the widths, and each picture is "<width>.jpg". Null for a UA16 drama: its card in a shared list has no picture. A caller
+ * whose reader has already chosen the drama gives no rating.
+ */
+export function coverPlay(drama: string, pack: string, rating: string | null): Play | null {
+  if (!edge.free || rating === "UA16") return null;
+  const base = `${edge.origin}/c/${drama}/${pack}/`;
+  return { base, query: "", file: "720.jpg", expires_at: iso(freeUntil()), spare: null };
 }
 
 /** Passes for single episodes in one answer; `next` names where the rest starts. */

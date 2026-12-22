@@ -1,0 +1,32 @@
+{
+ "pocket": "VD-catalogue-3-contract",
+ "recorded_at": "2026-12-22T12:00:11.414Z",
+ "head": "fd3c2961c48f48e30d2778b29143defa12e7058e",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/drama-channel.test.mjs",
+  " M db/test/drama.ts",
+  "?? .venv-lint",
+  "?? apps/api/test/drama-create.test.mjs",
+  "?? apps/api/test/drama-episodes.test.mjs",
+  "?? apps/api/test/drama-moves.test.mjs",
+  "?? apps/worker/test/release.test.mjs",
+  "?? db/test/drama-api.ts",
+  "?? evidence/redlogs/VD-catalogue-3.json"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/drama-episodes.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/catalogue/operation.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/contract-episodes.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "VD-catalogue-3-contract.log"
+}

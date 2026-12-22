@@ -8,6 +8,14 @@ import { isLoopback, loadConfig, systemClock } from "@tribe/policy";
 import { openStore } from "@tribe/store";
 import { type Handler, Outbox, codeOf } from "./outbox";
 import { a02Handlers } from "./a02";
+import { dramaHandlers } from "./drama-events";
+import { releaseDue } from "./release";
+import { buildFeed } from "./feed/build";
+import { refreshInputs } from "./feed/inputs";
+import { refreshLinks } from "./feed/related";
+import { startSearch } from "./feed/search-loop";
+import { indiaDay } from "./feed/tx";
+import { startSocial } from "./social/loop";
 import { clearOrphans } from "./media/orphans";
 import { startSafety } from "./safety";
 import { smsSender } from "./sms/api";
@@ -20,7 +28,7 @@ const wrong = !MEDIA && cfg.WORKER_ROLE !== "quick" ? "WORKER_ROLE" : MEDIA && !
 if (wrong) { console.error(JSON.stringify({ msg: "config_invalid", key: wrong })); process.exit(78); }
 const clock = systemClock;
 const me = cfg.WORKER_ID || `${hostname()}-${process.pid}`;
-const workerId = me.toLowerCase().replace(/[^a-z0-9._-]/g, "-").slice(0, 80);
+const workerId = me.toLowerCase().replace(/[^a-z0-9._-]/g, "-").slice(0, 80);  // the form app.worker_id() accepts
 /** A database on another machine is reached only over TLS that its own authority signed, as in the API. */
 function database() {
   const url = new URL(cfg.DATABASE_URL);
@@ -118,17 +126,32 @@ async function outboxLoop() {
     const path = ["./testing", "probe-handlers"].join("/");
     Object.assign(handlers, (await import(path)).probeHandlers(cfg.PROBE_PROVIDER_URL));
   }
-  Object.assign(handlers, a02Handlers(smsSender(cfg.SMS_PROVIDER), cfg.AUTH_PEPPER));  // P007, VD-122
+  Object.assign(handlers, a02Handlers(smsSender(cfg.SMS_PROVIDER), cfg.AUTH_PEPPER), dramaHandlers);  // P007, VD-122, VD-104
   const store = openStore(cfg), edge = { purge: openPurge(cfg), store, pool: urgentPool };
   Object.assign(handlers, edgeHandlers(edge));  // VD-307
   const outbox = engine(pool, only((topic) => !URGENT.includes(topic))), urgent = engine(urgentPool, only((topic) => URGENT.includes(topic)));
   every("sweep", 10_000, async () => { const n = await outbox.sweep(SWEEP); if (n === SWEEP) await pause(100); return n === SWEEP; });  // small batches with a breath between
   if (store) every("orphans", DAY_MS, async () => { log("orphans", await clearOrphans(pool, store, clock.now())); return false; });  // removed 0 while found is not: a person must look
+  const desk = { pool, worker: workerId };
+  every("release", Number(cfg.WORKER_POLL_MS), async () => { const rows = await releaseDue(pool, workerId); if (rows) log("released", { rows }); return rows > 0; });  // VD-115: scheduled dramas and episodes
+  // VD-401, VD-420: the shared feed lists once a minute, what they rank by every five, what people watched next once a day
+  const failed = (msg: string) => (e: unknown) => { log(msg, { code: codeOf(e) }); return 0; };
+  let turn = 0; let linked = "";
+  every("feed", 60_000, async () => {
+    if (turn++ % 5 === 0) await refreshInputs(desk, clock.now()).catch(failed("feed_inputs_error"));
+    const versions = await buildFeed(desk, clock.now()).catch(failed("feed_error"));
+    if (linked !== indiaDay(clock.now())) await refreshLinks(desk, clock.now()).catch(failed("feed_links_error"));
+    linked = indiaDay(clock.now());
+    if (versions) log("feed_built", { versions });
+    return false;
+  });
   watchLoops(every, { pool, worker: workerId, log, clock, edge });  // VD-307, VD-502, VD-503
+  const stopSocial = startSocial((fn) => outbox.tx("social", fn), log);  // counts, alerts and pushes (plan 07, phase 5)
+  const stopSearch = startSearch(desk, log);  // search rows, their numbers and words (VD-413 to VD-419)
   // Without a store nothing of a person or a removed file is erased and no line leaves for the list outside: both wait.
   const stopSafety = startSafety(outbox, clock, { log, ...(store && { shelf: store, remove: (prefix: string) => store.remove(prefix) }) });
   await Promise.all([outbox, urgent].map((one) => one.run(stop.signal, Number(cfg.OUTBOX_POLL_MS), log)));
-  await stopSafety();
+  await Promise.all([stopSocial(), stopSearch(), stopSafety()]);
 }
 const outboxDone = outboxLoop().catch((e) => { log("fatal", { error: e instanceof Error ? e.message : "error" }); process.exit(1); });
 async function shutdown() {

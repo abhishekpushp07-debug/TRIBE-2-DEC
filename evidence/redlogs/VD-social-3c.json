@@ -1,0 +1,74 @@
+{
+ "pocket": "VD-social-3c",
+ "recorded_at": "2026-12-22T12:28:21.376Z",
+ "head": "bc63158478bb844c3735b230140f1aa5815db9c3",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/social-comments.test.mjs",
+  " M db/test/social-filter.test.mjs",
+  " M db/test/social-lists.test.mjs",
+  " M db/test/social-marks.test.mjs",
+  " M db/test/social-world.ts",
+  "?? .venv-lint",
+  "?? db/test/social-words.test.mjs",
+  "?? evidence/redlogs/VD-social-1.log",
+  "?? evidence/redlogs/VD-social-2.log",
+  "?? evidence/redlogs/VD-social-3.log",
+  "?? evidence/redlogs/VD-social-3b.log"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec db/test/social-words.test.mjs db/test/social-marks.test.mjs db/test/social-lists.test.mjs db/test/social-comments.test.mjs db/test/social-filter.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "packages/policy/src/words/api.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/policy/src/words/package.json",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/policy/src/gone.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/policy/src/index.ts",
+   "at_base": "3da08dae3dd28a54a26a77ed2d0c441cd9f92a75",
+   "at_record": "79284d205dddacbc15cc28ef4393a1b65cc1a03b"
+  },
+  {
+   "path": "apps/worker/src/social/sweep.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/social/loop.ts",
+   "at_base": null,
+   "at_record": "86afd1eef777e480f67b738d1e02e42946b25322"
+  },
+  {
+   "path": "apps/api/src/drama/social/mine.ts",
+   "at_base": null,
+   "at_record": "bf84035c8776aa37af95783ab768eb0bbd86c965"
+  },
+  {
+   "path": "db/migrations/0030_marks.sql",
+   "at_base": null,
+   "at_record": "0407997aaadebf1fb3216cd575bd05cd71aa37f9"
+  },
+  {
+   "path": "db/migrations/0031_lists.sql",
+   "at_base": null,
+   "at_record": "6702d5a5d283cbd8761a9b2dab266458eabb151c"
+  },
+  {
+   "path": "db/migrations/0032_comments.sql",
+   "at_base": null,
+   "at_record": "11c6ee3cc9a73b12f64cd2a79443325b2fec8bb6"
+  }
+ ],
+ "log": "VD-social-3c.log"
+}

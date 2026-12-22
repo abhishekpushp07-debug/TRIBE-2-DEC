@@ -1,0 +1,84 @@
+{
+ "pocket": "VD-feed-2",
+ "recorded_at": "2026-12-22T13:07:32.664Z",
+ "head": "d5f31e5011e446f1cd5d4d961565708b1faff753",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/feed-app.ts",
+  "?? apps/worker/test/feed-inputs.test.mjs",
+  "?? apps/worker/test/feed-rank.test.mjs",
+  "?? apps/worker/test/feed-score.test.mjs",
+  "?? db/test/feed-ranked.test.mjs",
+  "?? db/test/feed-watch.ts"
+ ],
+ "command": "node --test --test-reporter=spec apps/worker/test/feed-score.test.mjs apps/worker/test/feed-inputs.test.mjs apps/worker/test/feed-rank.test.mjs db/test/feed-ranked.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0041_ranking.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0041_ranking.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0040_feed.sql",
+   "at_base": null,
+   "at_record": "af72b956754fe336ffc6a56632f72a2b829bb2c5"
+  },
+  {
+   "path": "apps/worker/src/feed/score.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/feed/inputs.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/feed/sources.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/feed/build.ts",
+   "at_base": null,
+   "at_record": "79822310dda29e9eade0a6bd821941f1e6c2e8dc"
+  },
+  {
+   "path": "apps/worker/src/feed/spread.ts",
+   "at_base": null,
+   "at_record": "58d44a1013c7d9cc8fdd7fc58857a879a0576932"
+  },
+  {
+   "path": "apps/worker/src/main.ts",
+   "at_base": "62aa7f9f9b304337fd449ce118fd97a1bd257ef8",
+   "at_record": "116d882f86f227e5d7711d3524c78d383c8afc71"
+  },
+  {
+   "path": "apps/api/src/drama/feed/feed.ts",
+   "at_base": null,
+   "at_record": "d5a5c270e3eb44500a55127a6a5fe4f88694599f"
+  },
+  {
+   "path": "apps/api/src/drama/feed/contract.ts",
+   "at_base": null,
+   "at_record": "78ab1225ae6f6f3dd690a0df7dc9fdb375b09319"
+  },
+  {
+   "path": "packages/validators/src/feed.ts",
+   "at_base": null,
+   "at_record": "0d2e537d826d38acf838a7e089d1b29a1ae1b74b"
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "09812949f2cfcd5b2d1988ef99c8695b30829345"
+  }
+ ],
+ "log": "VD-feed-2.log"
+}

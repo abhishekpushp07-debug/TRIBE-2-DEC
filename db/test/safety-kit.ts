@@ -96,10 +96,6 @@ async function drama(admin: Sql, released: number, count: number): Promise<Drama
   const id = String(rows[0]?.id);
   const episodes = (await admin(EPISODES, [id, owner, count])).map((e) => String(e.id));
   await admin(FILES, [id]);
-  await admin(
-    "insert into app.drama_rights (drama_id, owner_id, picture, story, music) values ($1, $2, 'own', 'own', 'none')",
-    [id, owner],
-  );
   const release =
     "update app.episodes set state = 'published', published_at = now() where drama_id = $1 and number <= $2 and state = 'draft'";
   for (const last of [Math.min(released, 5), released]) await admin(release, [id, last]);

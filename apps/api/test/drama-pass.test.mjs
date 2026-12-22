@@ -16,7 +16,7 @@ import {
   code,
 } from "../../../db/test/play-lab.ts";
 import { get } from "../../../db/test/edge-lab.ts";
-import { user, admin, ms, wait, rowsOf, read } from "../../../db/test/drama-lab.ts";
+import { user, admin, ms, newAccount, wait, rowsOf, read } from "../../../db/test/drama-lab.ts";
 
 test("a pass lives 30 minutes to 2 hours, is renewed well before its end, and never after a revoke", async () => {
   const site = sites.cloudfront;
@@ -52,6 +52,16 @@ test("a grant that ends: the pass goes on 10 minutes for the open episode, says 
   assert.equal(body.renew_after, null, "50,000 phones do not come back at midnight");
   await admin.query("update app.grants set valid_until = now() where id = $1", [id]);
   assert.equal((await pass(site.api, dramaA.id, who)).status, 403);
+});
+
+test("a grant that begins tomorrow opens nothing yet", async () => {
+  const who = await newAccount();
+  const id = await grant(who, dramaA.id);
+  const begin = "update app.grants set valid_from = now() + $2::interval where id = $1";
+  await admin.query(begin, [id, "1 day"]);
+  assert.equal(await code(await pass(sites.cloudfront.api, dramaA.id, who)), "EPISODE_LOCKED");
+  await admin.query(begin, [id, "-1 second"]);
+  assert.equal((await pass(sites.cloudfront.api, dramaA.id, who)).status, 200);
 });
 
 test("every pass has its own number inside the signed part; dropped, changed or swapped it opens nothing", async () => {

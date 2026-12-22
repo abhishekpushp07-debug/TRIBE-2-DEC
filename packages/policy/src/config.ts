@@ -47,6 +47,7 @@ export const REGISTRY = {
   STORE_BUCKET: { scope: "both", default: "" },
   STORE_KEY_ID: { scope: "both", default: "", secret: true },
   STORE_SECRET: { scope: "both", default: "", secret: true },
+  PUSH_TOKEN_KEYS: { scope: "both", default: "", secret: true },        // "new,old", 32 characters or more: the first seals push addresses, all open them
   // VD-301 (plan 07): the video edge. An empty supplier switches playback off. The purge keys are the worker's only.
   EDGE_SUPPLIER: { scope: "both", default: "" },                        // cloudfront or bunny
   EDGE_BASE_URL: { scope: "both", default: "" },                        // https://<edge host>, no path
