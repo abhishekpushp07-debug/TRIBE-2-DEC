@@ -184,7 +184,7 @@ test("two hashes run at once; the others wait up to a second, then nothing is do
   await Promise.all(after);
 });
 
-test("three thousand sign-in calls an hour from one address raise one alarm and refuse nobody", (t) => {
+test("five thousand people an hour behind one address, one in ten twice: one alarm, and nobody is refused", (t) => {
   const logged = t.mock.method(logger, "log", () => {
     // Kept in the mock's own list.
   });
@@ -196,11 +196,11 @@ test("three thousand sign-in calls an hour from one address raise one alarm and 
   const next = () => {
     passed += 1;
   };
-  for (let i = 0; i < 3200; i++) {
+  for (let i = 0; i < 5500; i++) {
     Reflect.apply(guard, null, [request, {}, next]);
-    clock.advance(1000);
+    clock.advance(3_600_000 / 5500);
   }
-  assert.equal(passed, 3200);
+  assert.equal(passed, 5500);
   assert.deepEqual(
     logged.mock.calls.map((call) => call.arguments),
     [["address_alarm", { perHour: 3000 }]],

@@ -21,9 +21,6 @@ services:
       deploy_on_push: false
     environment_slug: node-js
     # Two, so that one can be replaced or fail. The smallest size that may run more than one, 12 dollars a month each.
-    # A PIN check cost 29 to 37 ms of processor time in our runs, none of them on this machine type (sign-in-load.test.mjs prints
-    # it). One processor kept at 70% then does 19 to 24 sign-ins a second, and 500 a second need 21 to 27 of these, 252 to 324
-    # dollars a month. Raise the count before such an evening.
     instance_count: 2
     instance_size_slug: apps-s-1vcpu-1gb
     build_command: npm run build:preview --workspace @tribe/api
@@ -52,7 +49,7 @@ services:
       - key: LOG_SAMPLE
         scope: RUN_TIME
         value: "100"
-      # OA-09 names the supplier. The API refuses to start on this placeholder.
+      # "http" once OA-09 gave quick-worker the suppliers. The API refuses to start on this placeholder.
       - key: SMS_PROVIDER
         scope: RUN_TIME
         value: REPLACE_SMS_PROVIDER
@@ -68,12 +65,6 @@ services:
       - key: AUTH_PEPPER
         scope: RUN_TIME
         type: SECRET
-      - key: REVIEW_PHONE
-        scope: RUN_TIME
-        type: SECRET
-      - key: REVIEW_CODE
-        scope: RUN_TIME
-        type: SECRET
       # Any S3-type object store. Uploads stay off until all five have a value.
       - key: STORE_ENDPOINT
         scope: RUN_TIME
@@ -85,6 +76,60 @@ services:
         scope: RUN_TIME
         type: SECRET
       - key: STORE_SECRET
+        scope: RUN_TIME
+        type: SECRET
+  # The same program again, for /api/v1/auth alone: 50 sign-ins at once made page reads on shared machines up to six times
+  # slower (ruling 56). Every setting it shares with the first has the same value there and here.
+  - name: sign-in
+    github:
+      repo: abhishekpushp07-debug/TRIBE-2-DEC
+      branch: tribe
+      deploy_on_push: false
+    environment_slug: node-js
+    # A PIN check cost 29 to 37 ms of processor time in our runs, none of them on this machine type (sign-in-load.test.mjs prints
+    # it). One processor kept at 70% then does 19 to 24 sign-ins a second, and 500 a second need 21 to 27 of these, 252 to 324
+    # dollars a month. Raise the count before such an evening.
+    instance_count: 2
+    instance_size_slug: apps-s-1vcpu-1gb
+    build_command: npm run build:preview --workspace @tribe/api
+    run_command: node apps/api/dist-prod/src/main.js
+    http_port: 8002
+    health_check:
+      http_path: /api/health/machine
+      timeout_seconds: 3
+    liveness_health_check:
+      port: 8002
+    termination:
+      grace_period_seconds: 30
+    envs:
+      - key: HOST
+        scope: RUN_TIME
+        value: "0.0.0.0"
+      - key: CA_CERT
+        scope: RUN_TIME
+        value: ${db.CA_CERT}
+      - key: TRUST_PROXY_HOPS
+        scope: RUN_TIME
+        value: REPLACE_PROXY_HOPS
+      - key: LOG_SAMPLE
+        scope: RUN_TIME
+        value: "100"
+      - key: SMS_PROVIDER
+        scope: RUN_TIME
+        value: REPLACE_SMS_PROVIDER
+      - key: DATABASE_URL
+        scope: RUN_TIME
+        type: SECRET
+      - key: ACCESS_TOKEN_KEYS
+        scope: RUN_TIME
+        type: SECRET
+      - key: AUTH_PEPPER
+        scope: RUN_TIME
+        type: SECRET
+      - key: REVIEW_PHONE
+        scope: RUN_TIME
+        type: SECRET
+      - key: REVIEW_CODE
         scope: RUN_TIME
         type: SECRET
 
@@ -191,8 +236,15 @@ static_sites:
     source_dir: apps/web
     output_dir: public
 
+# The longest path first.
 ingress:
   rules:
+    - match:
+        path:
+          prefix: /api/v1/auth
+      component:
+        name: sign-in
+        preserve_path_prefix: true
     - match:
         path:
           prefix: /api

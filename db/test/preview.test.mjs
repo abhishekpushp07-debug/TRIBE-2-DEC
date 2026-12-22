@@ -68,8 +68,13 @@ test("Q preview requires a private managed database and explicit deployment", ()
 });
 
 test("Q preview preserves the API path and limits static output to the landing page", () => {
+  // Ruling 56: PIN work has machines of its own. The rules stand from the longest path to the shortest.
   check("ingress", {
     rules: [
+      {
+        match: { path: { prefix: "/api/v1/auth" } },
+        component: { name: "sign-in", preserve_path_prefix: true },
+      },
       {
         match: { path: { prefix: "/api" } },
         component: { name: "api", preserve_path_prefix: true },
@@ -107,31 +112,30 @@ const store = [
   ...["STORE_KEY_ID", "STORE_SECRET"].map(secret),
 ];
 
-test("Q preview runs two API machines with separate readiness and liveness", () => {
+test("Q preview runs the same API twice, two machines for pages and two for PIN work, each with readiness and liveness", () => {
+  const program = {
+    ...runtime,
+    instance_size_slug: "apps-s-1vcpu-1gb",
+    instance_count: 2,
+    build_command: "npm run build:preview --workspace @tribe/api",
+    run_command: "node apps/api/dist-prod/src/main.js",
+    http_port: 8002,
+    health_check: { http_path: "/api/health/machine", timeout_seconds: 3 },
+    liveness_health_check: { port: 8002 },
+    termination: { grace_period_seconds: 30 },
+  };
+  const envs = [
+    plain("HOST", "0.0.0.0"),
+    ca,
+    plain("TRUST_PROXY_HOPS", "REPLACE_PROXY_HOPS"),
+    plain("LOG_SAMPLE", "100"),
+    sms,
+    ...["DATABASE_URL", "ACCESS_TOKEN_KEYS", "AUTH_PEPPER"].map(secret),
+  ];
+  const review = ["REVIEW_PHONE", "REVIEW_CODE"].map(secret);
   check("services", [
-    {
-      name: "api",
-      ...runtime,
-      instance_size_slug: "apps-s-1vcpu-1gb",
-      instance_count: 2,
-      build_command: "npm run build:preview --workspace @tribe/api",
-      run_command: "node apps/api/dist-prod/src/main.js",
-      http_port: 8002,
-      health_check: { http_path: "/api/health/machine", timeout_seconds: 3 },
-      liveness_health_check: { port: 8002 },
-      termination: { grace_period_seconds: 30 },
-      envs: [
-        plain("HOST", "0.0.0.0"),
-        ca,
-        plain("TRUST_PROXY_HOPS", "REPLACE_PROXY_HOPS"),
-        plain("LOG_SAMPLE", "100"),
-        sms,
-        ...["DATABASE_URL", "ACCESS_TOKEN_KEYS", "AUTH_PEPPER", "REVIEW_PHONE", "REVIEW_CODE"].map(
-          secret,
-        ),
-        ...store,
-      ],
-    },
+    { name: "api", ...program, envs: [...envs, ...store] },
+    { name: "sign-in", ...program, envs: [...envs, ...review] },
   ]);
 });
 
