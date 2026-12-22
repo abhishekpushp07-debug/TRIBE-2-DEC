@@ -37,7 +37,6 @@ export interface Upload {
 }
 
 const UNFINISHED = 100;
-const A_DAY = 200;
 const TRAVELLING = 4;
 // A published drama shows its ready files to everyone, so ownership is asked for by name and not left to row security.
 const OWN = "owner_id = (select app.me())";
@@ -83,17 +82,28 @@ async function lockChannel(c: PoolClient): Promise<void> {
   if (channel.rowCount === 0) throw new Refusal("REMOVED_BY_PLATFORM");
 }
 
+interface Quota {
+  unfinished: number;
+  today: number;
+  /** From the creator's record: more when it is clean, fewer under a strike, 0 in a pause. */
+  per_day: number;
+  paused_until: Date | null;
+}
 /** Counted, never stored: a finished, cancelled or dead upload gives its place back by itself. */
 async function checkQuota(c: PoolClient, more: number): Promise<void> {
-  const { rows } = await c.query<{ unfinished: number; today: number }>(
+  const { rows } = await c.query<Quota>(
     `select (select count(*)::int from app.media_assets where ${OWN} and ${OPEN}) as unfinished,
-       (select count(*)::int from app.media_assets where ${OWN} and created_at > now() - interval '1 day') as today`,
+       (select count(*)::int from app.media_assets where ${OWN} and created_at > now() - interval '1 day') as today,
+       per_day, paused_until from app.upload_limit()`,
   );
-  const { unfinished = 0, today = 0 } = rows[0] ?? {};
+  const [quota] = rows;
+  if (!quota) throw new Error("no answer from the database");
+  const { unfinished, today, per_day, paused_until } = quota;
+  if (per_day === 0) throw new Refusal("CHANNEL_PAUSED", { paused_until });
   if (unfinished + more > UNFINISHED) {
     throw new Refusal("UPLOAD_LIMIT", { unfinished_max: UNFINISHED });
   }
-  if (today + more > A_DAY) throw new Refusal("UPLOAD_LIMIT", { day_max: A_DAY });
+  if (today + more > per_day) throw new Refusal("UPLOAD_LIMIT", { day_max: per_day });
 }
 
 const partsOf = ({ kind, bytes }: UploadFile) =>

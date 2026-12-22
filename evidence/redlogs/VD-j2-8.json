@@ -1,0 +1,26 @@
+{
+ "pocket": "VD-j2-8",
+ "recorded_at": "2026-12-22T16:55:20.867Z",
+ "head": "d5989a977662bf121402d849fb49f9f92aa0b039",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/drama-back.test.mjs",
+  " M apps/api/test/uploads-start.test.mjs",
+  "?? evidence/redlogs/VD-j2-7.json"
+ ],
+ "command": "node --test --test-reporter=spec --test-timeout=120000 --test-name-pattern=a hundred unfinished|two hundred uploads|the number of a day apps/api/test/uploads-start.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/uploads/rows.ts",
+   "at_base": null,
+   "at_record": "f2bf1d10b3c9a875e80d0d8738f2e8f15aaf8ba3"
+  },
+  {
+   "path": "db/migrations/0036_restrictions.sql",
+   "at_base": null,
+   "at_record": "404d664a44885398ff37e3b2d8ba7aa49317f180"
+  }
+ ],
+ "log": "VD-j2-8.log"
+}

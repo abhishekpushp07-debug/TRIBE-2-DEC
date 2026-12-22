@@ -1,0 +1,25 @@
+{
+ "pocket": "VD-j2-7",
+ "recorded_at": "2026-12-22T16:55:17.139Z",
+ "head": "d5989a977662bf121402d849fb49f9f92aa0b039",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/drama-back.test.mjs",
+  " M apps/api/test/uploads-start.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec --test-timeout=120000 --test-name-pattern=a channel that is stopped apps/api/test/drama-back.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/playback/pass.ts",
+   "at_base": null,
+   "at_record": "5426bb33fcbc8de73eb46eb4ed3480c9bf0aead6"
+  },
+  {
+   "path": "db/migrations/0036_restrictions.sql",
+   "at_base": null,
+   "at_record": "404d664a44885398ff37e3b2d8ba7aa49317f180"
+  }
+ ],
+ "log": "VD-j2-7.log"
+}

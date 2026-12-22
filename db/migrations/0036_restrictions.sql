@@ -59,6 +59,12 @@ begin
       from app.dramas x join app.channels c on c.id = x.channel_id where x.id = any (p_dramas)) t
    where d.id = t.id and d.held <> t.held;
 end $$;
+-- A drama that only its stopped or closed channel hides: its creator may still watch it (0024), nobody watches one that is held.
+create function app.own_stopped(p_drama uuid) returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select from app.dramas d join app.channels c on c.id = d.channel_id
+    where d.id = p_drama and d.owner_id = app.me() and c.state <> 'active' and not c.held and not app.restricted('drama', d.id)) $$;
+revoke all on function app.own_stopped(uuid) from public;
+grant execute on function app.own_stopped(uuid) to app_user;
 create function app.settle_hold(p_kind text, p_id uuid) returns void language plpgsql set search_path = '' as $$
 declare v_channel uuid;
 begin
@@ -324,7 +330,7 @@ begin
   elsif exists (select from app.accounts a where a.id = p_account and a.created_at < now() - interval '30 days')
     and exists (select from app.dramas d where d.owner_id = p_account and d.published_at is not null)
     and not exists (select from app.strikes s where s.account_id = p_account and s.voided_at is null and s.ends_at > now()) then per_day := 500;
-  else per_day := 100; end if;
+  else per_day := 200; end if;
 end $$;
 create function app.upload_limit(out per_day integer, out paused_until timestamptz) language sql stable security definer set search_path = '' as $$
   select * from app.upload_limit_of(app.me()) $$;

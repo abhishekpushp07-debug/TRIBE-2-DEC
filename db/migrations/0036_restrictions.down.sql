@@ -15,4 +15,4 @@ drop policy channels_public on app.channels;
 create policy channels_public on app.channels for select to app_user using (state = 'active');
 alter table app.channels drop column held;
 drop table app.legal_holds, app.restriction_lifts, app.restrictions;
-drop function app.channel_changed(), app.restriction_changed(), app.settle_hold(text, uuid), app.settle_dramas(uuid[]), app.restricted(text, uuid), app.frozen(uuid);
+drop function app.channel_changed(), app.restriction_changed(), app.settle_hold(text, uuid), app.own_stopped(uuid), app.settle_dramas(uuid[]), app.restricted(text, uuid), app.frozen(uuid);

@@ -71,10 +71,10 @@ export const OPERATIONS: readonly Operation[] = [
       },
       ...problems({
         "400": "VALIDATION_FAILED or IDEMPOTENCY_KEY_REQUIRED",
-        "403": "REMOVED_BY_PLATFORM",
+        "403": "REMOVED_BY_PLATFORM, or CHANNEL_PAUSED with paused_until",
         "409": "IDEMPOTENCY_CONFLICT",
         "413": "UPLOAD_TOO_LARGE with max_bytes",
-        "429": "UPLOAD_LIMIT or RATE_LIMITED",
+        "429": "UPLOAD_LIMIT with day_max or unfinished_max, or RATE_LIMITED",
         "503": "STORE_UNAVAILABLE",
       }),
     },

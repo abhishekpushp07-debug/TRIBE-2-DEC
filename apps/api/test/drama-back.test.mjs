@@ -142,7 +142,9 @@ test("a channel that is stopped or closed takes every address of its dramas back
     await heard(env);
     assert.deepEqual(await statuses(x, old, free), [403, 403], state);
     assert.equal((await pass(api, x.id, who)).status, 404, state);
-    const own = await read(await pass(api, x.id, maker));
+    const mine = await pass(api, x.id, maker);
+    assert.equal(mine.status, 200, "the creator still watches");
+    const own = await read(mine);
     const path = `${String(own.episodes[6].path)}master.m3u8`;
     assert.equal(
       (await get(own.passes[0], path)).status,
@@ -150,5 +152,11 @@ test("a channel that is stopped or closed takes every address of its dramas back
       "the owner sees it at its new place",
     );
     assert.deepEqual(await toldToStop(api, x), [x.episodes[0].id]);
+    await asWorker("select app.restrict('drama', $1, 'hold', 'match', 'copyright', null)", [x.id]);
+    assert.equal(
+      (await pass(api, x.id, maker)).status,
+      404,
+      "what the platform holds, nobody watches",
+    );
   }
 });

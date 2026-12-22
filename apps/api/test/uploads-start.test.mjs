@@ -161,6 +161,24 @@ test("VD-202 two hundred uploads a day, whatever became of them", async () => {
   assert.equal((await start([trailer])).status, 201);
 });
 
+test("VD-202 the number of a day follows the creator's record: 20 under a strike, none in a pause, and it says until when", async () => {
+  const { who, start } = await creator();
+  await world.admin.query(
+    `insert into app.strikes (account_id, about, rule, day, level, by_id, ends_at)
+       values ($1, gen_random_uuid(), 'violence', current_date, 'strike', $1, now() + interval '90 days')`,
+    [who.id],
+  );
+  const many = await start(Array.from({ length: 21 }, () => trailer));
+  assert.deepEqual([many.status, many.body.code, many.body.day_max], [429, "UPLOAD_LIMIT", 20]);
+  assert.equal((await start(Array.from({ length: 20 }, () => trailer))).status, 201);
+  const pause =
+    "update app.strikes set paused_until = now() + interval '7 days' where account_id = $1";
+  await world.admin.query(pause, [who.id]);
+  const { status, body } = await start([trailer]);
+  assert.deepEqual([status, body.code], [403, "CHANNEL_PAUSED"]);
+  assert.ok(Date.parse(String(body.paused_until)) > Date.now() + 6 * 86_400_000);
+});
+
 test("VD-202 four uploads travel at once; a finished or a quiet one makes room", async () => {
   const { who, drama } = await creator();
   const ids = await world.start(
