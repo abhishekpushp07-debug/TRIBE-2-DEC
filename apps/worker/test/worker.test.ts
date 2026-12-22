@@ -1,7 +1,7 @@
 // P002 L (REQ-1114): the worker starts, heartbeats, and on SIGTERM finishes or releases its claimed job.
 import { test, after, before } from "node:test";
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { type ChildProcess, spawn } from "node:child_process";
 import { join } from "node:path";
 import { Pool } from "pg";
 // P003 U: a disposable clone per test file; the worker and this file connect as app_worker.
@@ -13,9 +13,11 @@ before(async () => {
   await testdb.ensureTemplate(); const d = await testdb.cloneDb("worker"); dropDb = d.drop;
   process.env.DATABASE_URL = d.urls.app_worker; pool = new Pool({ connectionString: d.urls.app_worker, max: 2 });
 });
-after(async () => { await pool.end(); await dropDb(); });
+const started: ChildProcess[] = [];  // a failed test leaves its worker running, and the file would not end
+after(async () => { for (const p of started) p.kill("SIGKILL"); await pool.end(); await dropDb(); });
 function startWorker(id: string, env: Record<string, string> = {}) {
   const p = spawn(process.execPath, [MAIN], { env: { ...process.env, WORKER_ID: id, WORKER_POLL_MS: "50", WORKER_HEARTBEAT_MS: "100", ...env }, stdio: ["ignore", "pipe", "pipe"] });
+  started.push(p);
   const logs: string[] = []; p.stdout.on("data", (b) => logs.push(b.toString())); p.stderr.on("data", (b) => logs.push(b.toString()));
   return { p, logs, exited: new Promise<number | null>((ok) => p.on("exit", (c) => ok(c))) };
 }

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { loadavg } from "node:os";
 import { after, before, test } from "node:test";
 import { Outbox } from "../dist/src/outbox.js";
+import { adminClient } from "../../../db/testdb.mjs";
 import { blocksOf, lab, pause, until } from "../../../db/test/outbox-kit.ts";
 
 /** @type {import("../../../db/test/outbox-kit.ts").Lab} */
@@ -46,7 +47,7 @@ test("the metrics read a few rows of a long backlog, count up to a thousand and 
     seen = await new Outbox(pool, clock, "w-metrics", {}, OPTIONS).metrics();
   });
   assert.ok(seen);
-  const { oldest_queued_age_s: age, ...rest } = seen;
+  const { oldest_queued_age_s: age, waiting, ...rest } = seen;
   assert.deepEqual(rest, {
     queued: 1001,
     leased: 15,
@@ -55,6 +56,7 @@ test("the metrics read a few rows of a long backlog, count up to a thousand and 
     oldest_queued_topic: "load.1",
   });
   assert.ok(age >= 7200 && age < 7260, `${age} s`);
+  assert.deepEqual(waiting[0], { topic: "load.1", age_s: age });
   assert.ok(blocks < 500, `the metrics touched ${blocks} blocks`);
 });
 
@@ -160,4 +162,92 @@ test("a late failure of a job that was taken again, even by the same worker, cha
   const [row] = await db.sql("select state, attempts, last_error from app.outbox_events");
   assert.deepEqual(row, { state: "leased", attempts: 2, last_error: null });
   assert.equal(await engine.process(second), "done");
+});
+
+test("a claim that was given up behind a lock takes nothing: every purge starts when the lock goes, on its first try", async () => {
+  await db.sql("delete from app.outbox_events");
+  /** @type {number[]} */
+  const started = [];
+  const purge = {
+    ...done,
+    remote: () => Promise.resolve(started.push(performance.now())),
+  };
+  const engine = new Outbox(
+    db.pool,
+    clock,
+    "w-lock",
+    { "edge.purge": purge },
+    { ...OPTIONS, batch: 4 },
+  );
+  await db.sql("begin");
+  await db.sql("lock table app.outbox_events in share row exclusive mode");
+  await db.sql(
+    "insert into app.outbox_events (topic, op_key) select 'edge.purge', 'purge-lock:' || n from generate_series(1, 6) n",
+  );
+  const stop = new AbortController();
+  /** @type {string[]} */
+  const trouble = [];
+  const ended = engine.run(stop.signal, 100, (msg) => trouble.push(msg));
+  await pause(7000);
+  await db.sql("commit");
+  const free = performance.now();
+  await until(() => Promise.resolve(started.length >= 6), 10_000);
+  const waits = started.map((at) => Math.round(at - free));
+  stop.abort();
+  await ended;
+  assert.deepEqual(trouble, ["outbox_claim_error"], "one claim was given up");
+  assert.equal(waits.length, 6, `started after ${waits.join(", ")} ms`);
+  assert.ok(Math.max(...waits) < 1000, `started after ${waits.join(", ")} ms`);
+  const tries = await db.sql("select distinct attempts from app.outbox_events");
+  assert.deepEqual(tries, [{ attempts: 1 }]);
+});
+
+test("while an old snapshot is held, ending a job does not read every lease that ended since", async (t) => {
+  await db.sql("truncate app.outbox_events");
+  await db.sql(`insert into app.outbox_events (topic, op_key, state, done_at)
+    select 'load.done', 'load-done:' || n, 'done', now() from generate_series(1, 120000) n`);
+  const [here] = await db.sql("select current_database() as name");
+  const old = await adminClient(String(here?.name));
+  t.after(() => old.end());
+  await old.query("begin isolation level repeatable read");
+  await old.query("select 1");
+  await db.sql(`insert into app.outbox_events (topic, op_key, state, leased_by, lease_until, attempts)
+    select 'load.past', 'load-past:' || n, 'leased', 'w-past', now() - random() * interval '1 minute', 1 from generate_series(1, 5000) n`);
+  await db.sql(
+    "update app.outbox_events set state = 'done', done_at = now(), leased_by = null, lease_until = null where state = 'leased'",
+  );
+  await db.sql("vacuum (analyze) app.outbox_events");
+  await db.sql("insert into app.outbox_events (topic, op_key) values ('load.end', 'load-end:1')");
+  const [job] = await new Outbox(db.pool, clock, "w-end", { "load.end": done }, OPTIONS).claim();
+  assert.ok(job);
+  const blocks = await blocksOf(db, async (pool) => {
+    const engine = new Outbox(pool, clock, "w-end", { "load.end": done }, OPTIONS);
+    assert.equal(await engine.process(job), "done");
+  });
+  console.log(`the end of one job touched ${String(blocks)} blocks`);
+  assert.ok(blocks < 200, `the end of one job touched ${blocks} blocks`);
+});
+
+test("the metrics name every topic that waits, and count a lease that is over as waiting", async () => {
+  await db.sql("delete from app.outbox_events");
+  await db.sql(`insert into app.outbox_events (topic, op_key, run_after, state, leased_by, lease_until, attempts)
+    select 'load.orphan', 'orphan:1', now() - interval '9 days', 'queued', null, null::timestamptz, 0
+    union all select 'edge.purge', 'late-purge:' || n, now() - interval '10 minutes', 'queued', null, null, 0 from generate_series(1, 50) n
+    union all select 'load.later', 'later-job:1', now() + interval '1 hour', 'queued', null, null, 1
+    union all select 'edge.block', 'left-block:' || n, now() - interval '3 hours', 'leased', 'w-gone', now() - interval '2 hours', 1 from generate_series(1, 4) n`);
+  const engine = new Outbox(db.pool, clock, "w-metrics", {}, OPTIONS);
+  const { waiting, oldest_queued_topic: topic } = await engine.metrics();
+  assert.deepEqual(
+    waiting.map((w) => [w.topic, Math.floor(w.age_s / 60)]),
+    [
+      ["load.orphan", 9 * 24 * 60],
+      ["edge.block", 120],
+      ["edge.purge", 10],
+    ],
+  );
+  assert.equal(topic, "load.orphan");
+  await db.sql("delete from app.outbox_events where state = 'queued'");
+  const left = await engine.metrics();
+  assert.deepEqual([left.leased, left.oldest_queued_topic], [4, "edge.block"]);
+  assert.ok(left.oldest_queued_age_s >= 7200);
 });

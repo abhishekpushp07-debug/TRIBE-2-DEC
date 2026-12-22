@@ -56,7 +56,7 @@ test("a sweep takes finished events older than a week, a batch at a time, and no
   assert.deepEqual(await left(), KEPT);
 });
 
-test("the database itself refuses any other deletion, also to the worker's own login", async () => {
+test("a delete that forgets its condition removes no unfinished and no recent event", async () => {
   const gone = await engine().tx("sweep", (c) => c.query("delete from app.outbox_events"));
   assert.equal(gone.rowCount, 0);
   assert.deepEqual(await left(), KEPT);
