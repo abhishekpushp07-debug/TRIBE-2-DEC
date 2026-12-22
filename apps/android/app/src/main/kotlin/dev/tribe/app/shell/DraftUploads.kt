@@ -16,9 +16,11 @@ internal class DraftUploads(private val drafts: DraftStore, private val work: Se
         put: suspend (Draft) -> String?,
     ): Upload = work.run(tag) {
         if (!running.add(tag)) return@run Upload.BUSY
+        var attempted: Draft? = null
         try {
             val draft = drafts.next(tag) ?: return@run Upload.IDLE
             if (!online()) return@run Upload.WAITING
+            attempted = draft
             val allowed = authorize(draft) ?: return@run Upload.WAITING
             if (drafts.get(tag, draft.id) !== draft) return@run Upload.STALE
             if (allowed && !online()) return@run Upload.WAITING
@@ -34,6 +36,7 @@ internal class DraftUploads(private val drafts: DraftStore, private val work: Se
             Upload.WAITING
         } finally {
             running.remove(tag)
+            attempted?.let { drafts.retryLast(tag, it) }
         }
     } ?: Upload.STALE
 }

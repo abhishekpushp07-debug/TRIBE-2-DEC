@@ -248,3 +248,18 @@ shared phones memory-only and never extend the lifetime by reading.
 - QueryAgeTest.expiryWhileReturningToTheCallerDropsTheResult
 - QueryAgeTest.lastFreshMillisecondIsUsable
 - QueryAgeTest.newRequestWithDenialSuppressesSuspendedSummary
+
+## 1P · Independent retries
+
+R39 (REQ-1516, R11, R19). In the current activation, an unavailable
+authorization or a missing, failed or unusable reply for one queued
+draft must give another pending draft the next online turn. Retry
+the same body, If-Match and operation only after a fresh authorization.
+Keep one foreground attempt at a time. A busy or offline check does
+not use a turn. Never restore a settled, replaced or signed-out revision.
+This ordering is in memory. No background scheduling or transfer is added.
+
+- UploadTurnTest.lostAndInvalidRepliesLetOtherDraftsThrough
+- UploadTurnTest.authorizationTimeoutAndTransportFailureKeepTheirPlaceInRotation
+- UploadTurnTest.busyAndOfflineChecksLeaveTheQueueAlone
+- UploadTurnTest.lateFailureNeverRestoresAnEditedOrSignedOutDraft

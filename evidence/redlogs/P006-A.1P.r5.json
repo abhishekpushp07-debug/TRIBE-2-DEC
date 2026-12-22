@@ -1,0 +1,27 @@
+{
+ "pocket": "P006-A.1P.r5",
+ "recorded_at": "2026-12-22T03:46:02.879Z",
+ "head": "2ddeb0f2d647d178bd86ce2789447b513d22b680",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M specs/P006-1/plan.md",
+  " M specs/P006-1/spec.md",
+  " M specs/P006-1/tasks.md",
+  "?? apps/android/app/src/test/kotlin/dev/tribe/app/shell/UploadTurnTest.kt"
+ ],
+ "command": "bash -o pipefail -c cd apps/android && ./gradlew --offline --console=plain --max-workers=2 --info :app:testDebugUnitTest --tests '*UploadTurnTest' 2>&1 | sed -nE 's/^[[:space:]]*java\\.lang\\.(AssertionError:.*)/\\1/p; /UploadTurnTest.* (FAILED|PASSED)/p; /BUILD (FAILED|SUCCESSFUL)/p'",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftStore.kt",
+   "at_base": null,
+   "at_record": "6232e48233f8ce4295bef22045baa3e3bb2b56c2"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftUploads.kt",
+   "at_base": null,
+   "at_record": "076d601afcd3548acba979ccc9330f07a8f6fe1f"
+  }
+ ],
+ "log": "P006-A.1P.r5.log"
+}

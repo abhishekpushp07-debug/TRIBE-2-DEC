@@ -1,0 +1,7 @@
+UploadTurnTest > busyAndOfflineChecksLeaveTheQueueAlone FAILED
+AssertionError: expected:<[dev.tribe.app.shell.Draft@3cfdd820, dev.tribe.app.shell.Draft@928763c, dev.tribe.app.shell.Draft@e25951c]> but was:<[dev.tribe.app.shell.Draft@e25951c, dev.tribe.app.shell.Draft@3cfdd820, dev.tribe.app.shell.Draft@928763c]>
+UploadTurnTest > authorizationTimeoutAndTransportFailureKeepTheirPlaceInRotation FAILED
+AssertionError: expected:<[dev.tribe.app.shell.Draft@42e25b0b, dev.tribe.app.shell.Draft@39b43d60, dev.tribe.app.shell.Draft@44be0077]> but was:<[dev.tribe.app.shell.Draft@44be0077, dev.tribe.app.shell.Draft@42e25b0b, dev.tribe.app.shell.Draft@39b43d60]>
+UploadTurnTest > lostAndInvalidRepliesLetOtherDraftsThrough FAILED
+AssertionError: expected same:<dev.tribe.app.shell.Draft@7e19ebf0> was not:<dev.tribe.app.shell.Draft@2474f125>
+BUILD FAILED in 4s

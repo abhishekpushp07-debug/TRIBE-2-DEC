@@ -79,3 +79,6 @@
 - [x] T077 [head] Reproduce R38 in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/QueryAgeTest.kt`.
 - [x] T078 [head] Check freshness in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryFiles.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryCache.kt`. Pass the clock in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/QueryCacheTest.kt`.
 - [x] T079 [head] Check `specs/P006-1/defects/query-age.json` and record `evidence/P006-1/queries/` and `evidence/P006-A.1J.mut-age/`. Update `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
+- [x] T080 [head] Pin R39 in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/UploadTurnTest.kt`. Record `evidence/redlogs/P006-A.1P.r5.log` and `evidence/redlogs/P006-A.1P.r5.json`. Check the replacement in `evidence/redlogs/P006-A.1P.r6.log` and `evidence/redlogs/P006-A.1P.r6.json`.
+- [x] T081 [head] Schedule independent retries in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftUploads.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftStore.kt`.
+- [x] T082 [head] Extend `specs/P006-1/defects/ack.json` and refresh `evidence/P006-A.1P.mut-ack/` and `evidence/P006-1/ack/`.

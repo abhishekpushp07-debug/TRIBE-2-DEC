@@ -5,10 +5,11 @@
   "-o",
   "pipefail",
   "-c",
-  "cd apps/android && ./gradlew --offline --console=plain --max-workers=2 --info :app:testDebugUnitTest --tests '*UploadTest.unusableReplies*' --tests '*UploadTest.versionMust*' 2>&1 | sed -nE 's/^[[:space:]]*java\\.lang\\.(AssertionError:.*)/\\1/p; /BUILD (FAILED|SUCCESSFUL)/p'"
+  "cd apps/android && ./gradlew --offline --console=plain --max-workers=2 --info :app:testDebugUnitTest --tests '*UploadTest.unusableReplies*' --tests '*UploadTest.versionMust*' --tests '*UploadTurnTest' 2>&1 | sed -nE 's/^[[:space:]]*java\\.lang\\.(AssertionError:.*)/\\1/p; /BUILD (FAILED|SUCCESSFUL)/p'"
  ],
  "binds": [
-  "apps/android/app/src/test/kotlin/dev/tribe/app/shell/UploadTest.kt"
+  "apps/android/app/src/test/kotlin/dev/tribe/app/shell/UploadTest.kt",
+  "apps/android/app/src/test/kotlin/dev/tribe/app/shell/UploadTurnTest.kt"
  ],
  "timeout_s": 95,
  "defects": [
@@ -60,6 +61,48 @@
    "find": "else -> 3",
    "replace": "else -> 2",
    "covers": "R36 Count three-byte code units"
+  },
+  {
+   "id": "retry-first",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftUploads.kt",
+   "find": "attempted?.let { drafts.retryLast(tag, it) }",
+   "replace": "attempted?.let { if (it.operation == null) drafts.retryLast(tag, it) }",
+   "covers": "R39 A failed first draft must yield to others."
+  },
+  {
+   "id": "offline-turn",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftUploads.kt",
+   "find": "if (!online()) return@run Upload.WAITING\n            attempted = draft",
+   "replace": "attempted = draft\n            if (!online()) return@run Upload.WAITING",
+   "covers": "R39 Checking connectivity offline keeps the original order."
+  },
+  {
+   "id": "late-turn",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftUploads.kt",
+   "find": "attempted = draft\n            val allowed = authorize(draft) ?: return@run Upload.WAITING",
+   "replace": "val allowed = authorize(draft) ?: return@run Upload.WAITING\n            attempted = draft",
+   "covers": "R39 An unanswered authorization gives others a turn."
+  },
+  {
+   "id": "stale-revision",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftStore.kt",
+   "find": "get(tag, attempted.id) !== attempted",
+   "replace": "get(tag, attempted.id) == null",
+   "covers": "R39 No older attempt can resurrect an edited or settled operation."
+  },
+  {
+   "id": "lose-intent",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftStore.kt",
+   "find": "local[attempted.id] = attempted",
+   "replace": "",
+   "covers": "R39 Keep each pending draft in the queue."
+  },
+  {
+   "id": "replace-intent",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftStore.kt",
+   "find": "local[attempted.id] = attempted",
+   "replace": "local[attempted.id] = Draft(attempted.id, attempted.body, attempted.ifMatch, UUID.randomUUID())",
+   "covers": "R39 The same revision retries with its original operation."
   }
  ]
 }

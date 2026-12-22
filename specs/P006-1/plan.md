@@ -202,3 +202,12 @@ caller can consume it. Recheck the session and pending request on return.
 Keep file version, bytes, keys, storage policy and login behavior unchanged.
 Advance the fixture clock while opening the key and while a completed
 read awaits its caller. Use the query JVM cases only. No network or UI.
+
+## 1P · Independent retries (L2, $9.50 cap)
+
+At 2ddeb0f a failed head draft can take every online turn. Reproduce
+with distinct queued edits and the injected sender. Reuse the draft
+map's insertion order. Move only a still-pending attempted revision to
+the back of the same account's queue. No extra copy, timer, disk write
+or change to D-187. Check the reconnect and draft JVM cases, the new
+turn cases and the bound acknowledgement receipt. P012 owns sending.

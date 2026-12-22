@@ -39,7 +39,7 @@ internal class DraftStore(
 ) {
     private val writer = Mutex()
     private var owner: SessionRoutes.Session? = null
-    private val local = mutableMapOf<UUID, Draft>()
+    private val local = linkedMapOf<UUID, Draft>()
     private var durable = files != null
 
     private fun owns(tag: SessionRoutes.Session) = current() === tag && owner === tag
@@ -57,6 +57,13 @@ internal class DraftStore(
 
     fun next(tag: SessionRoutes.Session): Draft? =
         if (owns(tag)) local.values.firstOrNull { it.operation != null } else null
+
+    /** Give other drafts a turn without rewriting the file or changing a retry's identity. */
+    fun retryLast(tag: SessionRoutes.Session, attempted: Draft) {
+        if (local.size < 2 || get(tag, attempted.id) !== attempted) return
+        local.remove(attempted.id)
+        local[attempted.id] = attempted
+    }
 
     suspend fun save(
         tag: SessionRoutes.Session,
