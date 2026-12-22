@@ -38,7 +38,7 @@ VD-405.03,db/test/feed-mine.test.mjs,"VD-405.03 the answer is numbers for this v
 VD-405.03,apps/api/test/feed-order.test.mjs,"VD-405.03, VD-405.04, VD-405.06 every order is short, needs few pages first, and mixes channels and genres",
 VD-405.04,apps/api/test/feed-order.test.mjs,"VD-405.03, VD-405.04, VD-405.06 every order is short, needs few pages first, and mixes channels and genres",
 VD-405.06,apps/api/test/feed-order.test.mjs,"VD-405.03, VD-405.04, VD-405.06 every order is short, needs few pages first, and mixes channels and genres","100,000 personal feeds (1,000 in the test; 100,000 once by hand, 0 breaches) and 10,000 shared ones: a shared list keeps the channel rule only"
-VD-405.07,db/test/feed-mine.test.mjs,"VD-405.02, VD-405.07 with a yes each act moves the order; without one, or with it taken back, nothing does",the yes is a stand-in: app.history_allowed has to read app.consents (safety lane) and says no until then
+VD-405.07,db/test/feed-mine.test.mjs,"VD-405.02, VD-405.07 with a yes each act moves the order; without one, or with it taken back, nothing does",
 VD-405.08,db/test/feed-mine.test.mjs,VD-405.08 cleared history stops steering: the order is a new viewer's,paused plays change nothing: the pause stops the record at the intake (play lane)
 VD-405.12,db/test/feed-mine.test.mjs,"VD-405.12 a row says which drama it follows from, until that drama is hidden","20 rows read in Hindi and English on the phone, and the sentence after a cleared history"
 VD-406.03,db/test/feed-mine.test.mjs,VD-406.03 what was finished or swiped past on one phone is not in the first 200 on the other,two phones: the test reads and writes with one session; the phone has to ask again within 60 s

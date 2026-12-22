@@ -7383,6 +7383,8 @@ internal object GetMyStandingStrikeForm : Form<GetMyStandingStrike> {
 
 data class GetRulesAnswer(
     val items: List<GetRulesItem>,
+    val editions: List<GetRulesEdition>,
+    val codes: Map<String, String>,
 )
 
 internal object GetRulesAnswerForm : Form<GetRulesAnswer> {
@@ -7390,11 +7392,15 @@ internal object GetRulesAnswerForm : Form<GetRulesAnswer> {
         val from = json.fields()
         return GetRulesAnswer(
             items = from.must("items", ListForm(GetRulesItemForm)),
+            editions = from.must("editions", ListForm(GetRulesEditionForm)),
+            codes = from.must("codes", MapForm(TextForm)),
         )
     }
 
     override fun write(value: GetRulesAnswer): Json = fieldsOf(
         "items" to ListForm(GetRulesItemForm).write(value.items),
+        "editions" to ListForm(GetRulesEditionForm).write(value.editions),
+        "codes" to MapForm(TextForm).write(value.codes),
     )
 }
 
@@ -7427,6 +7433,165 @@ internal object GetRulesItemForm : Form<GetRulesItem> {
         "body" to TextForm.write(value.body),
         "digest" to TextForm.write(value.digest),
         "publishedAt" to TextForm.write(value.publishedAt),
+    )
+}
+
+data class GetRulesEdition(
+    val scope: String,
+    val edition: Long,
+    val publishedAt: String,
+)
+
+internal object GetRulesEditionForm : Form<GetRulesEdition> {
+    override fun read(json: Json): GetRulesEdition {
+        val from = json.fields()
+        return GetRulesEdition(
+            scope = from.must("scope", TextForm),
+            edition = from.must("edition", WholeForm),
+            publishedAt = from.must("publishedAt", TextForm),
+        )
+    }
+
+    override fun write(value: GetRulesEdition): Json = fieldsOf(
+        "scope" to TextForm.write(value.scope),
+        "edition" to WholeForm.write(value.edition),
+        "publishedAt" to TextForm.write(value.publishedAt),
+    )
+}
+
+data class GetRuleEditionAnswer(
+    val scope: String,
+    val edition: Long,
+    val items: List<GetRuleEditionItem>,
+)
+
+internal object GetRuleEditionAnswerForm : Form<GetRuleEditionAnswer> {
+    override fun read(json: Json): GetRuleEditionAnswer {
+        val from = json.fields()
+        return GetRuleEditionAnswer(
+            scope = from.must("scope", TextForm),
+            edition = from.must("edition", WholeForm),
+            items = from.must("items", ListForm(GetRuleEditionItemForm)),
+        )
+    }
+
+    override fun write(value: GetRuleEditionAnswer): Json = fieldsOf(
+        "scope" to TextForm.write(value.scope),
+        "edition" to WholeForm.write(value.edition),
+        "items" to ListForm(GetRuleEditionItemForm).write(value.items),
+    )
+}
+
+data class GetRuleEditionItem(
+    val locale: String,
+    val body: String,
+    val digest: String,
+    val publishedAt: String,
+)
+
+internal object GetRuleEditionItemForm : Form<GetRuleEditionItem> {
+    override fun read(json: Json): GetRuleEditionItem {
+        val from = json.fields()
+        return GetRuleEditionItem(
+            locale = from.must("locale", TextForm),
+            body = from.must("body", TextForm),
+            digest = from.must("digest", TextForm),
+            publishedAt = from.must("publishedAt", TextForm),
+        )
+    }
+
+    override fun write(value: GetRuleEditionItem): Json = fieldsOf(
+        "locale" to TextForm.write(value.locale),
+        "body" to TextForm.write(value.body),
+        "digest" to TextForm.write(value.digest),
+        "publishedAt" to TextForm.write(value.publishedAt),
+    )
+}
+
+data class GetNoticeLanguagesAnswer(
+    val items: List<GetNoticeLanguagesItem>,
+)
+
+internal object GetNoticeLanguagesAnswerForm : Form<GetNoticeLanguagesAnswer> {
+    override fun read(json: Json): GetNoticeLanguagesAnswer {
+        val from = json.fields()
+        return GetNoticeLanguagesAnswer(
+            items = from.must("items", ListForm(GetNoticeLanguagesItemForm)),
+        )
+    }
+
+    override fun write(value: GetNoticeLanguagesAnswer): Json = fieldsOf(
+        "items" to ListForm(GetNoticeLanguagesItemForm).write(value.items),
+    )
+}
+
+data class GetNoticeLanguagesItem(
+    val locale: String,
+    val edition: Long?,
+    val digest: String?,
+    val lawyer: String?,
+    val reader: String?,
+    val name: String,
+)
+
+internal object GetNoticeLanguagesItemForm : Form<GetNoticeLanguagesItem> {
+    override fun read(json: Json): GetNoticeLanguagesItem {
+        val from = json.fields()
+        return GetNoticeLanguagesItem(
+            locale = from.must("locale", TextForm),
+            edition = from.must("edition", MaybeForm(WholeForm)),
+            digest = from.must("digest", MaybeForm(TextForm)),
+            lawyer = from.must("lawyer", MaybeForm(TextForm)),
+            reader = from.must("reader", MaybeForm(TextForm)),
+            name = from.must("name", TextForm),
+        )
+    }
+
+    override fun write(value: GetNoticeLanguagesItem): Json = fieldsOf(
+        "locale" to TextForm.write(value.locale),
+        "edition" to MaybeForm(WholeForm).write(value.edition),
+        "digest" to MaybeForm(TextForm).write(value.digest),
+        "lawyer" to MaybeForm(TextForm).write(value.lawyer),
+        "reader" to MaybeForm(TextForm).write(value.reader),
+        "name" to TextForm.write(value.name),
+    )
+}
+
+data class GetPrivacyNoticeAnswer(
+    val locale: String,
+    val edition: Long?,
+    val digest: String?,
+    val lawyer: String?,
+    val reader: String?,
+    val body: String,
+    val publishedAt: String,
+    val line: String?,
+)
+
+internal object GetPrivacyNoticeAnswerForm : Form<GetPrivacyNoticeAnswer> {
+    override fun read(json: Json): GetPrivacyNoticeAnswer {
+        val from = json.fields()
+        return GetPrivacyNoticeAnswer(
+            locale = from.must("locale", TextForm),
+            edition = from.must("edition", MaybeForm(WholeForm)),
+            digest = from.must("digest", MaybeForm(TextForm)),
+            lawyer = from.must("lawyer", MaybeForm(TextForm)),
+            reader = from.must("reader", MaybeForm(TextForm)),
+            body = from.must("body", TextForm),
+            publishedAt = from.must("publishedAt", TextForm),
+            line = from.must("line", MaybeForm(TextForm)),
+        )
+    }
+
+    override fun write(value: GetPrivacyNoticeAnswer): Json = fieldsOf(
+        "locale" to TextForm.write(value.locale),
+        "edition" to MaybeForm(WholeForm).write(value.edition),
+        "digest" to MaybeForm(TextForm).write(value.digest),
+        "lawyer" to MaybeForm(TextForm).write(value.lawyer),
+        "reader" to MaybeForm(TextForm).write(value.reader),
+        "body" to TextForm.write(value.body),
+        "publishedAt" to TextForm.write(value.publishedAt),
+        "line" to MaybeForm(TextForm).write(value.line),
     )
 }
 
@@ -7535,6 +7700,124 @@ internal object PublishRulesAnswerForm : Form<PublishRulesAnswer> {
     )
 }
 
+data class AddNoticeLanguageBody(
+    val edition: Long,
+    val locale: AddNoticeLanguageBodyLocale,
+    val body: String,
+)
+
+internal object AddNoticeLanguageBodyForm : Form<AddNoticeLanguageBody> {
+    override fun read(json: Json): AddNoticeLanguageBody {
+        val from = json.fields()
+        return AddNoticeLanguageBody(
+            edition = from.must("edition", WholeForm),
+            locale = from.must("locale", AddNoticeLanguageBodyLocaleForm),
+            body = from.must("body", TextForm),
+        )
+    }
+
+    override fun write(value: AddNoticeLanguageBody): Json = fieldsOf(
+        "edition" to WholeForm.write(value.edition),
+        "locale" to AddNoticeLanguageBodyLocaleForm.write(value.locale),
+        "body" to TextForm.write(value.body),
+    )
+}
+
+enum class AddNoticeLanguageBodyLocale(override val text: String) : Word {
+    EN("en"),
+    AS("as"),
+    BN("bn"),
+    BRX("brx"),
+    DOI("doi"),
+    GU("gu"),
+    HI("hi"),
+    KN("kn"),
+    KS("ks"),
+    KOK("kok"),
+    MAI("mai"),
+    ML("ml"),
+    MNI("mni"),
+    MR("mr"),
+    NE("ne"),
+    OR("or"),
+    PA("pa"),
+    SA("sa"),
+    SAT("sat"),
+    SD("sd"),
+    TA("ta"),
+    TE("te"),
+    UR("ur"),
+}
+
+internal object AddNoticeLanguageBodyLocaleForm : Form<AddNoticeLanguageBodyLocale> by WordForm(AddNoticeLanguageBodyLocale.entries)
+
+data class AddNoticeLanguageAnswer(
+    val digest: String,
+)
+
+internal object AddNoticeLanguageAnswerForm : Form<AddNoticeLanguageAnswer> {
+    override fun read(json: Json): AddNoticeLanguageAnswer {
+        val from = json.fields()
+        return AddNoticeLanguageAnswer(
+            digest = from.must("digest", TextForm),
+        )
+    }
+
+    override fun write(value: AddNoticeLanguageAnswer): Json = fieldsOf(
+        "digest" to TextForm.write(value.digest),
+    )
+}
+
+data class SignNoticeBody(
+    val digest: String,
+    val role: SignNoticeBodyRole,
+    val name: String,
+    val signedOn: Day,
+)
+
+internal object SignNoticeBodyForm : Form<SignNoticeBody> {
+    override fun read(json: Json): SignNoticeBody {
+        val from = json.fields()
+        return SignNoticeBody(
+            digest = from.must("digest", TextForm),
+            role = from.must("role", SignNoticeBodyRoleForm),
+            name = from.must("name", TextForm),
+            signedOn = from.must("signedOn", DayForm),
+        )
+    }
+
+    override fun write(value: SignNoticeBody): Json = fieldsOf(
+        "digest" to TextForm.write(value.digest),
+        "role" to SignNoticeBodyRoleForm.write(value.role),
+        "name" to TextForm.write(value.name),
+        "signedOn" to DayForm.write(value.signedOn),
+    )
+}
+
+enum class SignNoticeBodyRole(override val text: String) : Word {
+    LAWYER("lawyer"),
+    READER("reader"),
+}
+
+internal object SignNoticeBodyRoleForm : Form<SignNoticeBodyRole> by WordForm(SignNoticeBodyRole.entries)
+
+data class SignNoticeAnswer(
+    val signed: Boolean,
+)
+
+internal object SignNoticeAnswerForm : Form<SignNoticeAnswer> {
+    override fun read(json: Json): SignNoticeAnswer {
+        val from = json.fields()
+        return SignNoticeAnswer(
+            signed = from.must("signed", FlagForm),
+        )
+    }
+
+    override fun write(value: SignNoticeAnswer): Json = fieldsOf(
+        "signed" to FlagForm.write(value.signed),
+    )
+}
+
 data class GetConsentsAnswer(
     val messages: Boolean,
     val suggestions: Boolean,
@@ -7565,7 +7848,7 @@ data class SetConsentBody(
     val purpose: SetConsentBodyPurpose,
     val given: Boolean,
     val edition: Long,
-    val locale: SetConsentBodyLocale,
+    val locale: AddNoticeLanguageBodyLocale,
     val at: Moment,
 )
 
@@ -7576,7 +7859,7 @@ internal object SetConsentBodyForm : Form<SetConsentBody> {
             purpose = from.must("purpose", SetConsentBodyPurposeForm),
             given = from.must("given", FlagForm),
             edition = from.must("edition", WholeForm),
-            locale = from.must("locale", SetConsentBodyLocaleForm),
+            locale = from.must("locale", AddNoticeLanguageBodyLocaleForm),
             at = from.must("at", MomentForm),
         )
     }
@@ -7585,7 +7868,7 @@ internal object SetConsentBodyForm : Form<SetConsentBody> {
         "purpose" to SetConsentBodyPurposeForm.write(value.purpose),
         "given" to FlagForm.write(value.given),
         "edition" to WholeForm.write(value.edition),
-        "locale" to SetConsentBodyLocaleForm.write(value.locale),
+        "locale" to AddNoticeLanguageBodyLocaleForm.write(value.locale),
         "at" to MomentForm.write(value.at),
     )
 }
@@ -7598,13 +7881,6 @@ enum class SetConsentBodyPurpose(override val text: String) : Word {
 }
 
 internal object SetConsentBodyPurposeForm : Form<SetConsentBodyPurpose> by WordForm(SetConsentBodyPurpose.entries)
-
-enum class SetConsentBodyLocale(override val text: String) : Word {
-    EN("en"),
-    HI("hi"),
-}
-
-internal object SetConsentBodyLocaleForm : Form<SetConsentBodyLocale> by WordForm(SetConsentBodyLocale.entries)
 
 data class GetDeletionAnswer(
     val state: GetDeletionState,
@@ -8527,6 +8803,7 @@ typealias GetMyNoticeEn = ListMyNoticesItemEn
 typealias GetMyNoticeHi = ListMyNoticesItemEn
 typealias GetMyNoticeLineAppeal = ListMyNoticesItemAppeal
 typealias PublishRulesBodyScope = AcceptRulesBodyScope
+typealias SetConsentBodyLocale = AddNoticeLanguageBodyLocale
 typealias SetConsentAnswer = GetConsentsAnswer
 typealias DeleteAccountAnswer = GetDeletionAnswer
 typealias DeleteAccountState = GetDeletionState

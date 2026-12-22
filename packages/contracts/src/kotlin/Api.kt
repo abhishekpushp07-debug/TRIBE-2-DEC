@@ -2376,7 +2376,7 @@ class Api(private val calls: Calls) {
         json(GetMyStandingAnswerForm),
     )
 
-    /** The current community rules, creator terms and privacy notice in both languages */
+    /** The current community rules and creator terms in both languages, every edition with its date, and the paragraph that explains each code */
     suspend fun getRules(): Answer<GetRulesAnswer> = calls.ask(
         Ask(
             "GET",
@@ -2384,6 +2384,41 @@ class Api(private val calls: Calls) {
             Signed.NEVER,
         ),
         json(GetRulesAnswerForm),
+    )
+
+    /** One edition as it was published; an older privacy notice in English */
+    suspend fun getRuleEdition(
+        scope: String,
+        edition: String,
+    ): Answer<GetRuleEditionAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/public/rules/${part(scope)}/${part(edition)}",
+            Signed.NEVER,
+        ),
+        json(GetRuleEditionAnswerForm),
+    )
+
+    /** The privacy notice in English and 22 languages: which text is there, and when a lawyer and a native reader signed it */
+    suspend fun getNoticeLanguages(): Answer<GetNoticeLanguagesAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/public/privacy",
+            Signed.NEVER,
+        ),
+        json(GetNoticeLanguagesAnswerForm),
+    )
+
+    /** The notice in one language; while that one is missing or not signed, in English with one line that says so */
+    suspend fun getPrivacyNotice(
+        locale: String,
+    ): Answer<GetPrivacyNoticeAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/public/privacy/${part(locale)}",
+            Signed.NEVER,
+        ),
+        json(GetPrivacyNoticeAnswerForm),
     )
 
     /** Which rules the caller has to accept before the next upload, release or comment */
@@ -2420,6 +2455,32 @@ class Api(private val calls: Calls) {
             body = PublishRulesBodyForm.write(body),
         ),
         json(PublishRulesAnswerForm),
+    )
+
+    /** Staff: the current privacy notice in one more language; it shows once it is signed */
+    suspend fun addNoticeLanguage(
+        body: AddNoticeLanguageBody,
+    ): Answer<AddNoticeLanguageAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/staff/rules/languages",
+            Signed.ALWAYS,
+            body = AddNoticeLanguageBodyForm.write(body),
+        ),
+        json(AddNoticeLanguageAnswerForm),
+    )
+
+    /** Staff: write down who signed a text on paper, and when */
+    suspend fun signNotice(
+        body: SignNoticeBody,
+    ): Answer<SignNoticeAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/staff/rules/signatures",
+            Signed.ALWAYS,
+            body = SignNoticeBodyForm.write(body),
+        ),
+        json(SignNoticeAnswerForm),
     )
 
     /** What the caller allows: messages, suggestions from history, research, offers */

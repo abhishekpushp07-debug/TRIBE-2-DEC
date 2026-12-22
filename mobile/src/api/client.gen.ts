@@ -1861,6 +1861,8 @@ export interface GetMyStandingStrike {
 }
 export interface GetRulesAnswer {
   items: GetRulesItem[];
+  editions: GetRulesEdition[];
+  codes: Record<string, string>;
 }
 export interface GetRulesItem {
   scope: string;
@@ -1869,6 +1871,43 @@ export interface GetRulesItem {
   body: string;
   digest: string;
   publishedAt: string;
+}
+export interface GetRulesEdition {
+  scope: string;
+  edition: number;
+  publishedAt: string;
+}
+export interface GetRuleEditionAnswer {
+  scope: string;
+  edition: number;
+  items: GetRuleEditionItem[];
+}
+export interface GetRuleEditionItem {
+  locale: string;
+  body: string;
+  digest: string;
+  publishedAt: string;
+}
+export interface GetNoticeLanguagesAnswer {
+  items: GetNoticeLanguagesItem[];
+}
+export interface GetNoticeLanguagesItem {
+  locale: string;
+  edition: number | null;
+  digest: string | null;
+  lawyer: string | null;
+  reader: string | null;
+  name: string;
+}
+export interface GetPrivacyNoticeAnswer {
+  locale: string;
+  edition: number | null;
+  digest: string | null;
+  lawyer: string | null;
+  reader: string | null;
+  body: string;
+  publishedAt: string;
+  line: string | null;
 }
 export interface GetOpenRulesAnswer {
   open: string[];
@@ -1890,6 +1929,25 @@ export interface PublishRulesBody {
 export interface PublishRulesAnswer {
   edition: number;
 }
+export interface AddNoticeLanguageBody {
+  edition: number;
+  locale: AddNoticeLanguageBodyLocale;
+  body: string;
+}
+export type AddNoticeLanguageBodyLocale = "en" | "as" | "bn" | "brx" | "doi" | "gu" | "hi" | "kn" | "ks" | "kok" | "mai" | "ml" | "mni" | "mr" | "ne" | "or" | "pa" | "sa" | "sat" | "sd" | "ta" | "te" | "ur";
+export interface AddNoticeLanguageAnswer {
+  digest: string;
+}
+export interface SignNoticeBody {
+  digest: string;
+  role: SignNoticeBodyRole;
+  name: string;
+  signedOn: string;
+}
+export type SignNoticeBodyRole = "lawyer" | "reader";
+export interface SignNoticeAnswer {
+  signed: boolean;
+}
 export interface GetConsentsAnswer {
   messages: boolean;
   suggestions: boolean;
@@ -1900,11 +1958,10 @@ export interface SetConsentBody {
   purpose: SetConsentBodyPurpose;
   given: boolean;
   edition: number;
-  locale: SetConsentBodyLocale;
+  locale: AddNoticeLanguageBodyLocale;
   at: string;
 }
 export type SetConsentBodyPurpose = "messages" | "suggestions" | "research" | "offers";
-export type SetConsentBodyLocale = "en" | "hi";
 export interface GetDeletionAnswer {
   state: GetDeletionState;
   receipt: string | null;
@@ -2299,6 +2356,7 @@ export type GetMyNoticeEn = ListMyNoticesItemEn;
 export type GetMyNoticeHi = ListMyNoticesItemEn;
 export type GetMyNoticeLineAppeal = ListMyNoticesItemAppeal;
 export type PublishRulesBodyScope = AcceptRulesBodyScope;
+export type SetConsentBodyLocale = AddNoticeLanguageBodyLocale;
 export type SetConsentAnswer = GetConsentsAnswer;
 export type DeleteAccountAnswer = GetDeletionAnswer;
 export type DeleteAccountState = GetDeletionState;
@@ -2861,9 +2919,18 @@ export function createClient(base: string, options: Options = {}) {
     /** The caller's strikes that still count, a pause, and how many uploads a day are open */
     getMyStanding: (init?: Init) =>
       call<GetMyStandingAnswer>(client, { method: "GET", path: `/api/v1/me/standing`, session: true }, init),
-    /** The current community rules, creator terms and privacy notice in both languages */
+    /** The current community rules and creator terms in both languages, every edition with its date, and the paragraph that explains each code */
     getRules: (init?: Init) =>
       call<GetRulesAnswer>(client, { method: "GET", path: `/api/v1/public/rules`, session: false }, init),
+    /** One edition as it was published; an older privacy notice in English */
+    getRuleEdition: (input: { scope: string; edition: string }, init?: Init) =>
+      call<GetRuleEditionAnswer>(client, { method: "GET", path: `/api/v1/public/rules/${part(input.scope)}/${part(input.edition)}`, session: false }, init),
+    /** The privacy notice in English and 22 languages: which text is there, and when a lawyer and a native reader signed it */
+    getNoticeLanguages: (init?: Init) =>
+      call<GetNoticeLanguagesAnswer>(client, { method: "GET", path: `/api/v1/public/privacy`, session: false }, init),
+    /** The notice in one language; while that one is missing or not signed, in English with one line that says so */
+    getPrivacyNotice: (input: { locale: string }, init?: Init) =>
+      call<GetPrivacyNoticeAnswer>(client, { method: "GET", path: `/api/v1/public/privacy/${part(input.locale)}`, session: false }, init),
     /** Which rules the caller has to accept before the next upload, release or comment */
     getOpenRules: (init?: Init) =>
       call<GetOpenRulesAnswer>(client, { method: "GET", path: `/api/v1/me/rules`, session: true }, init),
@@ -2873,6 +2940,12 @@ export function createClient(base: string, options: Options = {}) {
     /** Staff: publish the next edition of a text in both languages at once */
     publishRules: (input: { body: PublishRulesBody }, init?: Init) =>
       call<PublishRulesAnswer>(client, { method: "POST", path: `/api/v1/staff/rules`, session: true, body: input.body }, init),
+    /** Staff: the current privacy notice in one more language; it shows once it is signed */
+    addNoticeLanguage: (input: { body: AddNoticeLanguageBody }, init?: Init) =>
+      call<AddNoticeLanguageAnswer>(client, { method: "POST", path: `/api/v1/staff/rules/languages`, session: true, body: input.body }, init),
+    /** Staff: write down who signed a text on paper, and when */
+    signNotice: (input: { body: SignNoticeBody }, init?: Init) =>
+      call<SignNoticeAnswer>(client, { method: "POST", path: `/api/v1/staff/rules/signatures`, session: true, body: input.body }, init),
     /** What the caller allows: messages, suggestions from history, research, offers */
     getConsents: (init?: Init) =>
       call<GetConsentsAnswer>(client, { method: "GET", path: `/api/v1/me/consents`, session: true }, init),

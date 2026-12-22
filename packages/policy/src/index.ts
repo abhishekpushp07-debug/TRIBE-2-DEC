@@ -1,4 +1,5 @@
 // @tribe/policy (P002): the error-code catalogue shared by the API, the worker and the app. No business rules yet.
+import { RULES_PAGE } from "./paragraphs";
 export const ERROR_CODES = {
   NOT_FOUND: { status: 404, title: "Not found" },
   VALIDATION_FAILED: { status: 400, title: "The request is not valid" },
@@ -65,7 +66,7 @@ export const ERROR_CODES = {
   DECLARATION_FINAL: { status: 403, title: "After release this cannot be taken back" },
   EPISODES_STAY_FREE: { status: 409, title: "An episode that was free once stays free" },
   EPISODE_LOCKED: { status: 403, title: "This episode is locked" },
-  RULES_NOT_ACCEPTED: { status: 409, title: "Accept the current rules first" },
+  RULES_NOT_ACCEPTED: { status: 409, title: "Accept the current rules first", link: RULES_PAGE },
   REQUEST_OPEN: { status: 409, title: "A request is already open" },
   CHANNEL_PAUSED: { status: 403, title: "Uploads and releases are paused for this channel" },
   UPLOAD_LIMIT: { status: 429, title: "Too many uploads at once" },
@@ -103,3 +104,4 @@ export * from "./gone";
 export * from "./words/api";
 export * from "./address";
 export * from "./studio";
+export * from "./paragraphs";

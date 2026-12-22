@@ -1,4 +1,6 @@
 // VD-520: the one way out for pushes. A supplier's adapter implements PushSender; nothing else knows its protocol.
+import type { Allowed } from "../safety/consent";
+
 export interface PushMessage {
   /** Our id of the phone. */
   device: string;
@@ -29,8 +31,8 @@ export interface Phone extends Pick<PushMessage, "tag" | "data"> {
   sealed: string;
 }
 /** Hands messages over and answers the devices whose address is dead. It throws when none was taken. The signal ends a call
- * that takes too long. */
+ * that takes too long. It takes only what the question of consent let through (VD-718.02). */
 export type PushSender = (
-  messages: PushMessage[],
+  messages: Allowed<PushMessage>[],
   signal: AbortSignal,
 ) => Promise<{ dead: string[] }>;

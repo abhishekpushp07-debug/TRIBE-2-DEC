@@ -3,6 +3,7 @@
 // sent again two minutes later under the same tag. The one row of push_control keeps all workers inside one pace.
 import { openAddress, outbound } from "@tribe/policy";
 import type { PoolClient } from "pg";
+import { allowed, service } from "../safety/consent";
 import type { Work } from "./counts";
 import { ringing, rung } from "./notices";
 import type { Phone, PushMessage, PushSender } from "./sender";
@@ -29,6 +30,8 @@ interface Release {
 /** What one call sends, and how what was sent is marked afterwards. */
 interface Page {
   phones: Phone[];
+  /** About the receiver's own release: it goes out without a yes to messages. */
+  own?: true;
   settle: (c: PoolClient, sent: Phone[]) => Promise<void>;
 }
 
@@ -74,6 +77,7 @@ const mark = (now: string): string => {
 const OWE = `with fit as (select d.id, d.owed, d.owed_at, q.quiet
       from app.devices d cross join lateral (select app.quiet_until(d.zone, $3) as quiet) q
       where d.account_id = any ($1::uuid[]) and not $2 = any (d.owed) and app.push_fit(d, $2, coalesce(q.quiet, $3::timestamptz))
+        and app.may_use(d.account_id, 'messages')
       order by d.id for update of d),
     x as (select fit.id, fit.quiet, fit.quiet is null as rings, app.owe(fit.owed, e.id) as owed, fit.owed_at, e.id as episode_id, e.drama_id
       from fit join app.episodes e on e.id = $2),
@@ -87,7 +91,7 @@ const DUE = `with due as (select d as phone, app.quiet_until(d.zone, $1) as quie
       from due cross join unnest((due.phone).owed) with ordinality o(id, n) join app.episodes e on e.id = o.id
         join app.releases r on r.episode_id = e.id cross join lateral (select e.drama_id = any ((due.phone).pushed)
           and (due.phone).pushed_on >= (r.released_at at time zone (due.phone).zone)::date as yes) rang  -- as in push_fit
-      where app.push_fit(due.phone, e.id, coalesce(due.quiet, $1::timestamptz))),
+      where app.push_fit(due.phone, e.id, coalesce(due.quiet, $1::timestamptz)) and app.may_use((due.phone).account_id, 'messages')),
     kept as (select id, array_agg(episode_id order by n) as owed, array_agg(drama_id order by n) as dramas
       from fit where rang or newest = 1 or quiet is not null group by id),
     x as (select (due.phone).id, due.quiet, due.quiet is null and kept.id is not null as rings, coalesce(kept.owed, '{}') as owed,
@@ -130,7 +134,7 @@ async function take(c: PoolClient, now: Date): Promise<Page | number | null> {
   const size = Math.floor(rule.pace / 10);
   const notices = await ringing(c, now);
   if (notices.ids.length > 0)
-    return { phones: notices.phones, settle: (d) => rung(d, notices.ids) };
+    return { phones: notices.phones, own: true, settle: (d) => rung(d, notices.ids) };
   const due = await c.query<Phone>(DUE, [now, size]);
   if (due.rows.length > 0) return { phones: due.rows, settle: pushed };
   const { rows } = await c.query<Release>(NEXT, [now]);
@@ -187,8 +191,10 @@ export async function pushPage(pushing: Pushing, now: Date): Promise<number | nu
   });
   if (typeof page !== "object" || page === null) return page;
   const { sent, messages } = opened(pushing, page.phones);
-  const call = () => within(limit_ms, (signal) => send(messages, signal));
-  const { dead } = messages.length === 0 ? { dead: [] } : await outbound("push", call);
+  // Asked again at the last moment; whoever said no since the page was taken is settled like the others and hears nothing.
+  const fit = page.own ? service(messages) : await work((c) => allowed(c, "messages", messages));
+  const call = () => within(limit_ms, (signal) => send(fit, signal));
+  const { dead } = fit.length === 0 ? { dead: [] } : await outbound("push", call);
   await work(async (c) => {
     await page.settle(c, sent);
     await c.query(DEAD, [dead]);

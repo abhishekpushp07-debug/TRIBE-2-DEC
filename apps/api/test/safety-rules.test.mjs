@@ -1,6 +1,7 @@
 // VD-717, VD-718 through the API: the rules anybody reads, the acceptance, the choices, and what a second account sees.
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
+import { texts } from "../../../db/test/rule-texts.ts";
 import { served } from "../../../db/test/safety-api.ts";
 import { rowsOf } from "../../../db/test/safety-kit.ts";
 
@@ -9,8 +10,7 @@ after(close);
 
 /** @param {string} scope */
 async function publish(scope) {
-  const input = { scope, en: `${scope} rules`, hi: "नियम" };
-  const r = await call("POST /staff/rules", input, await db.staff("admin"));
+  const r = await call("POST /staff/rules", texts(scope), await db.staff("admin"));
   assert.equal(r.status, 201);
   return r.body.edition;
 }
@@ -25,7 +25,8 @@ async function read(locale) {
 test("anybody reads the current rules in both languages; an acceptance names edition and digest", async () => {
   const edition = await publish("community");
   const [en, hi] = [await read("en"), await read("hi")];
-  assert.deepEqual([en.edition, en.body, hi.body], [edition, "community rules", "नियम"]);
+  const { en: english, hi: hindi } = texts("community");
+  assert.deepEqual([en.edition, en.body, hi.body], [edition, english, hindi]);
   const [me, other] = [await db.person(), await db.person()];
   const input = { scope: "community", edition, digest: hi.digest };
   assert.equal((await call("POST /me/rules", input)).status, 401);

@@ -58,9 +58,7 @@ test("no push from 23:00 to 08:00 in the phone's own zone; the night's news come
 
 test("one push a day for a drama and three in all for a person", async () => {
   const dramas = [await story(), await story(), await story(), await story()];
-  const me = await w.person();
-  const mine = await p.phone(me);
-  for (const { id } of dramas) await w.call(`PUT /api/v1/me/dramas/${id}/follow`, me);
+  const mine = await p.fan(dramas.map((drama) => drama.id));
   for (const hour of ["10:00", "12:00", "14:00"]) {
     for (const { id } of dramas) await p.release(id, india(3, hour));
     await run(india(3, hour));

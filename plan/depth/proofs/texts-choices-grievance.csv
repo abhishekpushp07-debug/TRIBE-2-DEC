@@ -1,0 +1,29 @@
+id,file,test,open
+VD-717.02,apps/api/test/safety-texts.test.mjs,"an acceptance is one row of edition 7; while 8 comes out each is saved as 7 or refused with 412, none as 8",
+VD-717.03,apps/api/test/safety-texts.test.mjs,"with a new edition out, upload, release and comment answer 409 with the link; drafts, live dramas and watching stay",
+VD-717.03,,,a phone screen: after the 409 the typed comment stays in its field and the link opens the paragraph
+VD-717.04,scripts/test/drama/rules.test.mjs,"VD-717.04 0 codes without a paragraph in both languages, 0 dead links",
+VD-717.04,scripts/test/drama/rules.test.mjs,"VD-717.04 a new code without a paragraph stops the build, wherever it is written",
+VD-717.04,scripts/test/drama/rules.test.mjs,"VD-717.04 a paragraph that one language lacks, one without an example and a link to nowhere are named",
+VD-717.04,apps/api/test/safety-notice.test.mjs,"VD-717.04 every code leads to a paragraph that both languages have; a text without one, or with a blank, is not published",
+VD-717.04,apps/web/test/rules-page.test.mjs,VD-717.04 a link with the name of a code or a paragraph opens that paragraph,
+VD-717.05,apps/api/test/safety-notice.test.mjs,"VD-717.05 guests read both languages, with the date of every edition and the older ones",
+VD-717.05,apps/api/test/safety-notice.test.mjs,VD-717.05 guests read the rules and an older edition also while the database is stopped,
+VD-717.05,apps/web/test/rules-page.test.mjs,"VD-717.05 a guest reads the rules in Hindi and in English, with their date and the older editions",
+VD-717.05,apps/web/test/rules-page.test.mjs,VD-717.05 the notice names a language that is not ready in one line and shows it in English,
+VD-717.05,apps/web/test/rules-page.test.mjs,"VD-717.05 after one read the page opens in airplane mode, and at 200% text nothing is cut off",
+VD-717.05,,,the screen of the app that reads the same two addresses and keeps the answer; the web page and the server are shown
+VD-718.02,db/test/consent-purposes.test.mjs,"a row that is gone, a row with a hole and a lookup that fails: nothing is sent, nothing is used, 12 of 12",
+VD-718.02,apps/worker/test/consent-skip.test.mjs,a sender takes only what the question let through: a caller that skips it stops the build,
+VD-718.03,db/test/social-consent.test.mjs,"1,000 pushes wait for the morning, 100 people say no at 07:58: at 08:00 none of theirs leaves, the other 900 leave once",
+VD-718.03,db/test/social-consent.test.mjs,"without a yes no place of the day is taken, so whoever says yes in the evening hears of the evening",
+VD-718.03,db/test/social-consent.test.mjs,what a creator must know of their own drama does not ask: a held release rings without any yes,
+VD-718.03,apps/api/test/safety-texts.test.mjs,VD-718.03 the notices of a removal and a strike reach a creator who said no to all messages,
+VD-718.04,apps/api/test/safety-texts.test.mjs,"a yes given offline at 10:00 arrives after the no of 10:05: 412, still no; an older text gives 412 and asks nothing",
+VD-718.07,,,"the run with 1,000,000 rows on a calm machine"
+VD-718.08,apps/api/test/safety-notice.test.mjs,"VD-718.08 the notice has 23 slots, each with its version and both signatures",
+VD-718.08,apps/api/test/safety-notice.test.mjs,VD-718.08 a language that is missing or not signed twice is read in English with one line; a new edition is signed anew,
+VD-718.08,apps/api/test/safety-notice.test.mjs,"VD-718.08 only an admin loads a language or a signature; an older edition, a second text and an unknown digest are refused",
+VD-718.08,,,the owner: a lawyer and a native reader sign each of the 23 texts
+VD-405.07,db/test/consent-purposes.test.mjs,"a row that is gone, a row with a hole and a lookup that fails: nothing is sent, nothing is used, 12 of 12",
+VD-520.08,db/test/social-consent.test.mjs,a page that is already on its way asks once more: a no between the choice of the page and the send counts,

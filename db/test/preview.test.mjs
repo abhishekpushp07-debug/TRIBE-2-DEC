@@ -81,13 +81,13 @@ test("Q preview preserves the API path and limits static output to the landing p
     {
       name: "website",
       github,
-      environment_slug: "html",
-      source_dir: "apps/web",
-      output_dir: "public",
+      environment_slug: "node-js",
+      build_command: "npx tsc -p apps/web",
+      output_dir: "apps/web/public",
     },
   ]);
   assert.ok(lstatSync("apps/web/public").isDirectory());
-  assert.deepEqual(readdirSync("apps/web/public"), ["index.html"]);
+  assert.deepEqual(readdirSync("apps/web/public"), ["index.html", "legal"]);
   assert.ok(lstatSync("apps/web/public/index.html").isFile());
   const html = readFileSync("apps/web/public/index.html", "utf8");
   assert.match(html, /<title>Tribe/);

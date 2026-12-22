@@ -63,7 +63,7 @@ test("VD-405.02, VD-405.07 with a yes each act moves the order; without one, or 
       await Member.join(app, true),
     ];
     for (const who of [yes, no, back]) await act(who);
-    await app.s.seed("delete from app.stand_yes where account_id = $1", [back.account.id]);
+    await back.say(false);
     assert.ok(moved((await yes.mine()).ids), name);
     assert.deepEqual((await no.mine()).ids, plain.ids, `${name} without a yes`);
     assert.deepEqual((await back.mine()).ids, plain.ids, `${name} with the yes taken back`);

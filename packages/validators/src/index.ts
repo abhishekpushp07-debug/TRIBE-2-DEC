@@ -32,3 +32,4 @@ export * from "./social";
 export * from "./search";
 export * from "./safety";
 export * from "./studio";
+export * from "./languages";

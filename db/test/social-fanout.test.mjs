@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { loadavg } from "node:os";
 import { after, before, test } from "node:test";
+import { followers as people } from "./social-phones.ts";
 import { World } from "./social-world.ts";
 
 /** @typedef {import("../../apps/worker/dist/src/social/sender.js").PushSender} PushSender */
@@ -12,8 +13,6 @@ const NOON = new Date("2027-03-01T12:00:00+05:30");
 let w;
 /** @type {typeof import("../../apps/worker/dist/src/social/push.js")} */
 let push;
-/** @type {typeof import("../../packages/policy/dist/address.js")} */
-let policy;
 /** @type {typeof import("../../apps/worker/dist/src/testing/push-sender.js")} */
 let testing;
 /** @type {import("./social-world.ts").Person} */
@@ -22,7 +21,6 @@ let creator;
 before(async () => {
   w = await World.open("socfan", "app.releases");
   push = await import("../../apps/worker/dist/src/social/push.js");
-  policy = await import("../../packages/policy/dist/address.js");
   testing = await import("../../apps/worker/dist/src/testing/push-sender.js");
   creator = await w.person();
 });
@@ -34,21 +32,7 @@ after(async () => {
 async function crowd(followers) {
   const { id } = await w.drama(creator, 5);
   await w.admin.query("update app.releases set push = 'skipped' where drama_id = $1", [id]);
-  const kept = policy.sealAddress(KEYS, "test-address");
-  assert.ok(kept);
-  await w.admin.query("set session_replication_role = replica");
-  await w.admin.query(
-    `with people as (insert into app.accounts (id) select gen_random_uuid() from generate_series(1, $2::int) returning id),
-       epochs as (insert into app.session_epochs (actor_id, epoch) select id, 1 from people),
-       live as (insert into app.sessions (account_id, generation, token_hash, device_hash, expires_at)
-         select id, 1, sha256(uuid_send(id)), sha256(uuid_send(id)), now() + interval '10 years' from people returning id, account_id),
-       phones as (insert into app.devices (account_id, session_id, token_hash, token_sealed, key_id, zone)
-         select account_id, id, sha256(uuid_send(account_id)), $3, $4, 'Asia/Kolkata' from live)
-     insert into app.marks (account_id, target_id, kind, alerts) select id, $1::uuid, 'follow', 'all' from people`,
-    [id, followers, kept.sealed, kept.key_id],
-  );
-  await w.admin.query("set session_replication_role = origin");
-  await w.admin.query("analyze app.marks, app.devices, app.sessions");
+  await people(w, KEYS, [id, followers]);
   await w.admin.query(
     `insert into app.episodes (drama_id, owner_id, number, state, published_at) values ($1, $2, 6, 'published', $3)`,
     [id, creator.id, NOON],
