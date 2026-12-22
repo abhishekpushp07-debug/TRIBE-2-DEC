@@ -3,11 +3,11 @@
 // takes purges. A path stays as it was sent until the store is asked, and the store follows every dot in it.
 //   node scripts/drama/edge-double.ts <folder>     with the EDGE_* settings of the API and the worker in the environment
 import { createHmac, createPublicKey, type KeyObject, timingSafeEqual, verify } from "node:crypto";
-import { readFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { join, normalize } from "node:path";
 import type { Asked } from "../../apps/edge/check.ts";
-import { give } from "./edge-answer.ts";
+import { give, readOrNull } from "./edge-answer.ts";
+import { type HeldLines, listDouble } from "./edge-list-double.ts";
 import { askedOf, type BlockList, packed, running, sha256 } from "./edge-rules.ts";
 import { purged, purger, type Settings } from "./purge-double.ts";
 
@@ -22,6 +22,8 @@ export interface Edge {
   stats: Stats;
   /** From now on a purge is taken but not finished, as at CloudFront; what comes back finishes them all. */
   hold: () => () => void;
+  /** The supplier's own block list. */
+  list: HeldLines;
   /** From now on our check cannot read its block list; what comes back mends it. */
   unread: () => () => void;
   /** The SHA-256 of our check as it runs here, and the lines that it wrote. */
@@ -36,23 +38,12 @@ export interface Options {
 /** What a good signature opens: the path of the file, or null. */
 type Check = (asked: Asked, search: string) => string | null;
 
-const BLOCK_LIST = "edge/blocked.json";
-const BLOCK_LIST_MS = 5_000;
 const now = () => Date.now() / 1000;
 /** One value inside parsed JSON as text, "" when it is not there. */
 function textAt(value: unknown, ...path: (string | number)[]): string {
   let at: unknown = value;
   for (const key of path) at = typeof at === "object" && at !== null ? Reflect.get(at, key) : "";
   return typeof at === "string" || typeof at === "number" ? String(at) : "";
-}
-/** Null when there is no such file; any other failure is a fault of the double. */
-async function readOrNull(path: string): Promise<Buffer | null> {
-  try {
-    return await readFile(path);
-  } catch (error) {
-    if (["ENOENT", "ENOTDIR", "EISDIR"].includes(textAt(error, "code"))) return null;
-    throw error;
-  }
 }
 const fromWeb = (text: string) =>
   Buffer.from(text.replaceAll("-", "+").replaceAll("_", "=").replaceAll("~", "/"), "base64");
@@ -123,27 +114,6 @@ function checker(env: Settings): Check {
   );
 }
 
-interface List extends BlockList {
-  broken: boolean;
-}
-/** The block list as our check sees it. The file is read again every few seconds, and a line ends by itself. */
-function listOf(folder: string): List {
-  let lines: unknown = {};
-  let read = -Infinity;
-  const list = {
-    broken: false,
-    exists: async (name: string) => {
-      if (list.broken) throw new Error("the block list is away");
-      if (performance.now() - read > BLOCK_LIST_MS) {
-        read = performance.now();
-        lines = JSON.parse(String((await readOrNull(join(folder, BLOCK_LIST))) ?? "{}"));
-      }
-      return Number(textAt(lines, name)) > now();
-    },
-  };
-  return list;
-}
-
 interface Cache {
   load: (path: string) => Promise<Buffer | null>;
   forget: (folders: readonly string[]) => void;
@@ -185,14 +155,15 @@ async function listen(server: Server, base: string): Promise<Edge["close"]> {
   };
 }
 
-interface Gate extends Pick<Edge, "unread" | "rules" | "log"> {
+interface Gate extends Pick<Edge, "rules" | "log"> {
   /** The path of the file once both checks have let the request by, or the answer that ends it. */
   settle: (req: IncomingMessage) => Promise<string | number>;
 }
 /** The two checks of one edge: the supplier's own, and ours. */
-async function gateOf(env: Settings, folder: string): Promise<Gate> {
+async function gateOf(env: Settings, list: BlockList): Promise<Gate> {
   const signed = checker(env);
-  const [code, list, log]: [string, List, string[]] = [await packed(), listOf(folder), []];
+  const code = await packed();
+  const log: string[] = [];
   const ours = running(code, list, (line) => log.push(line));
   return {
     settle: async (req) => {
@@ -201,12 +172,6 @@ async function gateOf(env: Settings, folder: string): Promise<Gate> {
       const open = asked.method === "OPTIONS" || asked.uri === "/edge/state";
       const path = open ? asked.uri : signed(asked, (req.url ?? "").slice(asked.uri.length + 1));
       return path === null ? 403 : ((await ours(asked)) ?? path);
-    },
-    unread: () => {
-      list.broken = true;
-      return () => {
-        list.broken = false;
-      };
     },
     rules: () => sha256(code),
     log,
@@ -221,7 +186,8 @@ export async function startEdge(
 ): Promise<Edge> {
   const stats: Stats = { hits: 0, reads: 0, refused: 0, purges: 0 };
   const cache = cacheOf(folder, stats);
-  const { settle, ...gate } = await gateOf(env, folder);
+  const { held, serve: change, unread, ...list } = listDouble(env, folder);
+  const { settle, ...gate } = await gateOf(env, list);
   const base = env.EDGE_BASE_URL ?? "";
 
   const { hold, take } = purger(cache.forget);
@@ -234,6 +200,7 @@ export async function startEdge(
     return res.writeHead(answer === "" ? 400 : 201).end(answer);
   };
   const serve = async (req: IncomingMessage, res: ServerResponse) => {
+    if ((req.url ?? "").startsWith("/key-value-stores/")) return change(req, res);
     if (req.method === "POST") return purge(req, res);
     const path = await settle(req);
     if (typeof path === "number") {
@@ -250,7 +217,8 @@ export async function startEdge(
       res.writeHead(500).end();
     });
   });
-  return { ...gate, url: base, stats, hold, close: await listen(server, base) };
+  const close = await listen(server, base);
+  return { ...gate, url: base, stats, list: held, hold, unread, close };
 }
 
 if (import.meta.main) {

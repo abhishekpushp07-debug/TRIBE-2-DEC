@@ -2,8 +2,9 @@
 // a minute for what stays open too long.
 import type { Pool } from "pg";
 import type { Clock } from "@tribe/policy";
+import { listWatch } from "../edge/lines";
 import { type Keeper, keepDays } from "./days";
-import { type Edge, writeBlocks } from "./edge-purge";
+import { bringLines, type Edge } from "./edge-purge";
 import { roll, rollLess } from "./rollup";
 import { asWorker } from "./tx";
 
@@ -18,6 +19,8 @@ interface Late {
 const HOUR = 3_600_000;
 const MINUTE = 60_000;
 const ROLL_MS = 5_000;
+/** Staff hear within a minute that our check at the edge has lost its block list (VD-304.05). */
+const STATE_MS = 20_000;
 // The age counts from the order itself, because every retry moves run_after. The second sweep of a takedown starts after half a
 // minute and is asked about until the supplier has finished, so it has longer.
 const LATE = `
@@ -64,11 +67,12 @@ export function watchLoops(every: Every, { clock, edge, ...keeper }: Watch): voi
     await tellLate(edge.pool, keeper);
     return false;
   });
-  const { purge, store, pool } = edge;
-  if (!purge || !store) return;
+  if (edge.list) every("edge_state", STATE_MS, listWatch(edge.list, keeper.log));
+  if (!edge.purge || !edge.store) return;
   // A write that was given up can still arrive and put an old list over the new one: a minute later the list is right again.
   every("edge_list", MINUTE, async () => {
-    await writeBlocks(store, pool);
+    const left = await bringLines(edge);
+    if (left > 0) keeper.log("edge_list_full", { left });
     return false;
   });
 }

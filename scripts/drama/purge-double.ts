@@ -9,10 +9,14 @@ interface Purge {
   /** CloudFront: the same reference with the same folders is the same purge, asked about again. */
   reference: string;
 }
-/** What a purge names, or null when its login is wrong. */
-export async function purged(req: IncomingMessage, url: URL, env: Settings): Promise<Purge | null> {
+export async function bodyOf(req: IncomingMessage): Promise<string> {
   let body = "";
   for await (const part of req) body += String(part);
+  return body;
+}
+/** What a purge names, or null when its login is wrong. */
+export async function purged(req: IncomingMessage, url: URL, env: Settings): Promise<Purge | null> {
+  const body = await bodyOf(req);
   return env.EDGE_SUPPLIER === "bunny" ? atBunny(req, url, env) : atCloudFront(req, body, env);
 }
 function atBunny(req: IncomingMessage, url: URL, env: Settings): Purge | null {
