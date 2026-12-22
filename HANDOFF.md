@@ -42,16 +42,25 @@ being changed. Do not repeat unchanged suites or start duplicate long runs.
 | Unit | Local work | Next |
 |---|---|---|
 | P001 | p001-platform at c5c5c3d records the five Plan 05 checks. The existing X row points to f83a099. All 3,738 statuses match the ledger. A.PROG refuses a symlink at both report checks. S4 at 20edeab checks the seven build files. Lint at 57e6d35 caught 172 defects. | S4 T008 needs the integrated parent. Keep D-230's budget separate from Plan 05's historical rates. The legacy folders are intact. |
-| P002 | p002-health at 8f56488 requires a current permission check before signing each private part and before returning the link. Keep its bound session, revision and byte reservation with the caller. D-234 and D-235 are in the local register. | Supply trusted callbacks and SDK checksums. Recheck authorization for idempotent completion and recover conflicts. Initiation, processing and purge remain open. A.L needs the replacement P004-A.B. |
+| P002 | p002-health at 130fb4c rechecks permission for the verified completion manifest. Lost or mismatched confirmations require reconciliation. D-234 and D-235 are in the local register. | Supply durable claims, recovery, trusted SDK checksums and caller authorization. Initiation, processing and purge remain open. A.L must integrate the P004 storage work. |
 | P003 | p003-pg18 at c7899c7 rejects ambiguous migration arguments before database access. The session resolver reads only exact data fields. Local rehearsal and event counts work without a worker login. | Keep 0008 from p003-epoch at 92976a8 before 0009 and 0010. Use fresh roles only for new installs. Reconcile P002 db.ts and migrate.mjs and refresh their proofs. Keep the older API and worker command tests separate until D-234 replacement. |
-| P006-1 | p006-android at 74a1237 adds Home settings for the phone language, Hindi and English. The existing one-tap switch remains available. Four host configurations and 12 captures passed. | Verify disk persistence, startup, resizing, TalkBack, key storage and client integration on devices. P012 owns transfers. Keep android-copy and android-contrast when reconciling the Makefile. |
+| P004 | p004-commands at 6baee81 starts from p003-pg18 at c7899c7. A.B through A.G add 0011 to 0013 and the authenticated local command adapter. PostgreSQL 18 observed real lock waits followed by both commit and rollback. | Supply the real session lookup and renderers. Reconcile P002 R24 and R46. Keep sign-in separate and finalize revoke before changing epoch. Then add expiry cleanup and audit. |
+| P006-1 | p006-android at 7612da0 reads language independently of Home startup and serializes edits off the main thread. Four Android host cases checked activity startup, preference files, immediate relaunch and failed reset. | Verify process death, startup timing, resizing, TalkBack, key storage and client integration on devices. P012 owns transfers. Keep android-copy and android-contrast when reconciling the Makefile. |
 | P006-2 | p006-glass at bfafb04 adds a bilingual upload example to the five Home states. The host verified 28 upload states, 48 Home observations and 18 mini player gestures. | Use design/galaxy-glass.md. Recheck width flags, focus, feedback, TalkBack and performance on physical devices before choosing a direction. |
 | P007 A02 | p007-a02 contains the first feature spec and the Node 24 generator in `scripts/unit-new.ts` (D-200). | Implement sign-in after P002 and P003 S1. Keep SMS off. |
 
 The 0010 policies require a lowercase validated actor and its exact
 current epoch. An API role cannot create its own epoch. In 6555191 the
 three direct inserts by worker fixtures moved to synthetic sign-in.
-Keep the legacy P004 command probe separate until its D-234 replacement.
+Keep the legacy P004 command probe separate. Its operation-specific JSON
+must be reconciled before replacing any live caller. The local adapter
+accepts only an empty acknowledgement or one canonical UUID. It rejects
+unexpected historical data on read. The test chain included 0008 from
+p003-epoch. Preserve P003 withActor, the fixed 24-hour database lifetime,
+the 8 to 128 character P002 key contract and both sides of the lock test.
+Q-1301 passed 500 retries and 500 blocked concurrent requests with zero
+duplicate writes. Keep the remote double-delivery case open.
+No remote work belongs in that transaction. Follow D-181 and D-182.
 The D-146 sweeper now reads fixture time from PostgreSQL. A swallowed
 SQL error can end COMMIT with a ROLLBACK tag. Return a failure to the
 caller and never automatically rerun that callback.
@@ -66,7 +75,7 @@ checks, leave MIGRATE_DIRS unset so that fixtures stay separate.
 The migration CLI refuses non-integer rollback counts, unknown options
 and extra arguments before opening the ledger.
 
-The Settings host changed language in memory. See evidence/P006-1/settings.
+The Settings host now exercises XML preferences. See evidence/P006-1/settings.
 The selected PNG prefix identifies the starting phone language. The local
 gallery groups captures by the language displayed after the selection.
 P006-1 uses one session owner across activities.
@@ -91,7 +100,7 @@ guard in dcb7032 uses an injected sender. The Android client in P002 needs
 the approved transport and contract integration before a live request.
 The two historical P001 lint validations are distinct from the 1b receipt.
 The interrupted lint runs finished in 15 groups. Inspect the committed
-receipts before resuming work. Avoid starting the old queues. Database defect evidence is in the two local branches.
+receipts before resuming work. Avoid starting the old queues. Database defect evidence is in the P003 and P004 branches.
 
 Use `./gradlew --offline -PtribeCompare=true :app:assembleDebug` in
 p006-glass for the separate offline comparison. Its app ID ends in
