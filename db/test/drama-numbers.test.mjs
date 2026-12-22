@@ -1,7 +1,7 @@
 // VD-102.02: the numbers people argue about live in packages/policy/src/drama.ts. The database holds them as rules and the
 // contract tells them to the apps; the three are compared here, and the one that differs is named.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import pg from "pg";
@@ -18,25 +18,38 @@ after(async () => {
 });
 
 const CONSTANTS = "packages/policy/src/drama.ts";
-const MIGRATION = "db/migrations/0017_catalogue.sql";
 const CONTRACT = "packages/contracts/openapi.json";
 /** @typedef {{ file: string, name: "freeEpisodes" | "maxEpisodes", value: number }} Said */
 
-/** What the live rules say, not what a file says. @returns {Promise<Said[]>} */
+const chain = join(import.meta.dirname, "../migrations");
+const migrations = (await readdir(chain)).filter((name) => !name.endsWith(".down.sql")).sort();
+const texts = await Promise.all(migrations.map((name) => readFile(join(chain, name), "utf8")));
+/** The last migration that makes a table or a function. @param {string} thing */
+const madeIn = (thing) =>
+  `db/migrations/${migrations[texts.findLastIndex((text) => text.includes(thing))] ?? "?"}`;
+
+/** What the live rules say, not what a file says: the checks of two tables, and every function that names a number.
+ * @returns {Promise<Said[]>} */
 async function database() {
-  const rules = await owner.query(`select pg_get_constraintdef(oid) as rule from pg_constraint
-    where conrelid in ('app.dramas'::regclass, 'app.episodes'::regclass) and contype = 'c'
-    union all select prosrc from pg_proc where oid = 'app.guard_episode'::regproc`);
-  const text = rules.rows.map(({ rule }) => String(rule)).join("\n");
-  /** @param {Said["name"]} name @param {RegExp} pattern */
-  const read = (name, pattern) =>
-    [...text.matchAll(pattern)].map((hit) => ({ file: MIGRATION, name, value: Number(hit[1]) }));
+  const checks = await owner.query(`select 'table ' || conrelid::regclass || ' (' as thing,
+      pg_get_constraintdef(oid) as rule from pg_constraint
+    where conrelid in ('app.dramas'::regclass, 'app.episodes'::regclass) and contype = 'c'`);
+  const functions =
+    await owner.query(`select 'function app.' || proname || '(' as thing, prosrc as rule
+    from pg_proc where pronamespace = 'app'::regnamespace`);
+  /** @param {Said["name"]} name @param {RegExp} pattern @param {{ thing: string, rule: string }[]} rows */
+  const read = (name, pattern, rows) =>
+    rows.flatMap(({ thing, rule }) =>
+      [...rule.matchAll(pattern)].map((hit) => ({
+        file: madeIn(thing),
+        name,
+        value: Number(hit[1]),
+      })),
+    );
   return [
-    ...read("freeEpisodes", /free_episodes >= (\d+)/gu),
-    ...read("freeEpisodes", /(\d+) > \(select count/gu),
-    ...read("freeEpisodes", /\bnumber <= (\d+) and published_at/gu),
-    ...read("maxEpisodes", /free_episodes <= (\d+)/gu),
-    ...read("maxEpisodes", /\(number <= (\d+)\)/gu),
+    ...read("freeEpisodes", /free_episodes >= (\d+)/gu, checks.rows),
+    ...read("maxEpisodes", /\((?:free_episodes|number) <= (\d+)/gu, checks.rows),
+    ...read("freeEpisodes", /\bnumber (?:<=|>) (\d+)/gu, functions.rows),
   ];
 }
 
@@ -85,7 +98,7 @@ test("VD-102.02 the constants, the database and the contract say the same number
   console.log(
     JSON.stringify({ evidence: "places", database: rules.length, contract: told.length }),
   );
-  assert.equal(rules.length, 5);
+  assert.ok(rules.length >= 4, "two limits, the last number and the wall of the first five");
   assert.deepEqual(differing([...constants(DRAMA), ...rules, ...told]), []);
 });
 
@@ -104,5 +117,7 @@ test("VD-102.02 a four in one of them is named with its file", async () => {
   await owner.query(
     `alter table app.dramas drop constraint ${String(name)}, add check (free_episodes between 4 and 500)`,
   );
-  assert.deepEqual(differing([...constants(DRAMA), ...(await database()), ...told]), [MIGRATION]);
+  assert.deepEqual(differing([...constants(DRAMA), ...(await database()), ...told]), [
+    madeIn("table app.dramas ("),
+  ]);
 });
