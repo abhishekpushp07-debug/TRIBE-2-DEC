@@ -1,0 +1,68 @@
+Source e7be53b6fa8cedae4b0bd824a4acee1a54e280a2
+P006-A.2O · design guide state preview
+Source e7be53b6fa8cedae4b0bd824a4acee1a54e280a2 · 46 byte-matched inputs
+Robolectric 4.18.1 · native graphics · API 37 · 320 × 640 dp · xhdpi · night
+CompareActivity · en-US, hi-IN · 100% and 200% · touchscreen taps and swipes
+All 46 source files matched before and after the host run.
+56 taps, 27 swipes. At 200%, Android and Compose both mapped 14/16/28 sp to 52/56/74.67 px.
+The host reported width flags on 193 text reads. All 232 reads reached the final character without ellipsis, and all flagged final lines fit their measured text boxes.
+Checked the polite live region and its panel independently, excluding the earlier type specimen.
+The example appeared only in Ready. Retry was clickable only in Failed. All tapped controls were at least 48 dp.
+Observed state sequence in each configuration
+Loading → Empty → Ready → AccessChanged → Failed → Loading → Empty → Ready → AccessChanged → Failed → Retry → Ready → AccessChanged → Back to picker
+STATE en-100 open -> loading | Screen states · 1/5 / Loading your home… / Next state
+STATE en-100 next -> empty | Screen states · 2/5 / Your space is ready / Your classes, series and clubs will appear here. / Next state
+STATE en-100 next -> ready | Screen states · 3/5 / Your home / After the rain / Next state
+STATE en-100 next -> access | Screen states · 4/5 / This content is no longer available to you. / Next state
+STATE en-100 next -> failed | Screen states · 5/5 / Couldn’t load your home / Try again / Next state
+STATE en-100 next -> loading | Screen states · 1/5 / Loading your home… / Next state
+STATE en-100 next -> empty | Screen states · 2/5 / Your space is ready / Your classes, series and clubs will appear here. / Next state
+STATE en-100 next -> ready | Screen states · 3/5 / Your home / After the rain / Next state
+STATE en-100 next -> access | Screen states · 4/5 / This content is no longer available to you. / Next state
+STATE en-100 next -> failed | Screen states · 5/5 / Couldn’t load your home / Try again / Next state
+STATE en-100 retry -> ready | Screen states · 3/5 / Your home / After the rain / Next state
+STATE en-100 next -> access | Screen states · 4/5 / This content is no longer available to you. / Next state
+BACK en-100 picker
+STATE hi-100 open -> loading | स्क्रीन की स्थितियाँ · 1/5 / होम खुल रहा है… / अगली स्थिति
+STATE hi-100 next -> empty | स्क्रीन की स्थितियाँ · 2/5 / आपकी जगह तैयार है / आपकी क्लास, सीरीज़ और क्लब यहाँ दिखेंगे। / अगली स्थिति
+STATE hi-100 next -> ready | स्क्रीन की स्थितियाँ · 3/5 / आपका होम / बारिश के बाद / अगली स्थिति
+STATE hi-100 next -> access | स्क्रीन की स्थितियाँ · 4/5 / अब आप यह सामग्री नहीं देख सकते। / अगली स्थिति
+STATE hi-100 next -> failed | स्क्रीन की स्थितियाँ · 5/5 / होम लोड नहीं हो पाया / फिर कोशिश करें / अगली स्थिति
+STATE hi-100 next -> loading | स्क्रीन की स्थितियाँ · 1/5 / होम खुल रहा है… / अगली स्थिति
+STATE hi-100 next -> empty | स्क्रीन की स्थितियाँ · 2/5 / आपकी जगह तैयार है / आपकी क्लास, सीरीज़ और क्लब यहाँ दिखेंगे। / अगली स्थिति
+STATE hi-100 next -> ready | स्क्रीन की स्थितियाँ · 3/5 / आपका होम / बारिश के बाद / अगली स्थिति
+STATE hi-100 next -> access | स्क्रीन की स्थितियाँ · 4/5 / अब आप यह सामग्री नहीं देख सकते। / अगली स्थिति
+STATE hi-100 next -> failed | स्क्रीन की स्थितियाँ · 5/5 / होम लोड नहीं हो पाया / फिर कोशिश करें / अगली स्थिति
+STATE hi-100 retry -> ready | स्क्रीन की स्थितियाँ · 3/5 / आपका होम / बारिश के बाद / अगली स्थिति
+STATE hi-100 next -> access | स्क्रीन की स्थितियाँ · 4/5 / अब आप यह सामग्री नहीं देख सकते। / अगली स्थिति
+BACK hi-100 picker
+STATE en-200 open -> loading | Screen states · 1/5 / Loading your home… / Next state
+STATE en-200 next -> empty | Screen states · 2/5 / Your space is ready / Your classes, series and clubs will appear here. / Next state
+STATE en-200 next -> ready | Screen states · 3/5 / Your home / After the rain / Next state
+STATE en-200 next -> access | Screen states · 4/5 / This content is no longer available to you. / Next state
+STATE en-200 next -> failed | Screen states · 5/5 / Couldn’t load your home / Try again / Next state
+STATE en-200 next -> loading | Screen states · 1/5 / Loading your home… / Next state
+STATE en-200 next -> empty | Screen states · 2/5 / Your space is ready / Your classes, series and clubs will appear here. / Next state
+STATE en-200 next -> ready | Screen states · 3/5 / Your home / After the rain / Next state
+STATE en-200 next -> access | Screen states · 4/5 / This content is no longer available to you. / Next state
+STATE en-200 next -> failed | Screen states · 5/5 / Couldn’t load your home / Try again / Next state
+STATE en-200 retry -> ready | Screen states · 3/5 / Your home / After the rain / Next state
+STATE en-200 next -> access | Screen states · 4/5 / This content is no longer available to you. / Next state
+BACK en-200 picker
+STATE hi-200 open -> loading | स्क्रीन की स्थितियाँ · 1/5 / होम खुल रहा है… / अगली स्थिति
+STATE hi-200 next -> empty | स्क्रीन की स्थितियाँ · 2/5 / आपकी जगह तैयार है / आपकी क्लास, सीरीज़ और क्लब यहाँ दिखेंगे। / अगली स्थिति
+STATE hi-200 next -> ready | स्क्रीन की स्थितियाँ · 3/5 / आपका होम / बारिश के बाद / अगली स्थिति
+STATE hi-200 next -> access | स्क्रीन की स्थितियाँ · 4/5 / अब आप यह सामग्री नहीं देख सकते। / अगली स्थिति
+STATE hi-200 next -> failed | स्क्रीन की स्थितियाँ · 5/5 / होम लोड नहीं हो पाया / फिर कोशिश करें / अगली स्थिति
+STATE hi-200 next -> loading | स्क्रीन की स्थितियाँ · 1/5 / होम खुल रहा है… / अगली स्थिति
+STATE hi-200 next -> empty | स्क्रीन की स्थितियाँ · 2/5 / आपकी जगह तैयार है / आपकी क्लास, सीरीज़ और क्लब यहाँ दिखेंगे। / अगली स्थिति
+STATE hi-200 next -> ready | स्क्रीन की स्थितियाँ · 3/5 / आपका होम / बारिश के बाद / अगली स्थिति
+STATE hi-200 next -> access | स्क्रीन की स्थितियाँ · 4/5 / अब आप यह सामग्री नहीं देख सकते। / अगली स्थिति
+STATE hi-200 next -> failed | स्क्रीन की स्थितियाँ · 5/5 / होम लोड नहीं हो पाया / फिर कोशिश करें / अगली स्थिति
+STATE hi-200 retry -> ready | स्क्रीन की स्थितियाँ · 3/5 / आपका होम / बारिश के बाद / अगली स्थिति
+STATE hi-200 next -> access | स्क्रीन की स्थितियाँ · 4/5 / अब आप यह सामग्री नहीं देख सकते। / अगली स्थिति
+BACK hi-200 picker
+PASS · StateTouch.statePreview · 48 state observations, 20 PNGs
+56 taps and 27 swipes. 232 full text checks reached the last character without ellipsis.
+193 width flags. All flagged final lines fit their boxes. No height flags.
+This host run does not measure device focus, speech or frame timing.

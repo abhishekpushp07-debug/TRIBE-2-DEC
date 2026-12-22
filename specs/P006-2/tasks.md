@@ -82,4 +82,4 @@
 - [x] T080 [head-band] Pin R41 and R42 in `apps/android/test/guide.test.mjs`.
 - [x] T081 [head-band] Add the state panel to `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/DesignGuide.kt` with labels in `apps/android/app/src/debug/res/values/guide.xml` and `apps/android/app/src/debug/res/values-hi/guide.xml`.
 - [x] T082 [overview] Update `apps/android/test/test-names.json`, `PREVIEW.md` and `evidence/P006-2/guide-states.log`.
-- [ ] T083 [overview] Check the sample on the native host and record scope and limits in `evidence/P006-2/guide-states-host.log` and `reports/P006-2.md`.
+- [x] T083 [overview] Check the sample on the native host and record scope and limits in `evidence/P006-2/guide-states-host.log` and `reports/P006-2.md`.
