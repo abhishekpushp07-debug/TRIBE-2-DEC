@@ -1,0 +1,3 @@
+name,pocket,what,measured,limit,load,result
+bulk save,VD-603.08,"200 saves of 100 rows one after the other through the API, each sent twice; the slowest took 70 ms",57 ms p95,under 1 s,1.9,ok
+bulk save of 102 clients,VD-603.09,"100 creators and two phones on one drama save 100 rows within ten seconds, one API process; without the 33,300 watch rows a second beside it",114 ms p95,under 2 s,3.0,smaller
