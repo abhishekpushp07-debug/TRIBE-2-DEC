@@ -1,0 +1,34 @@
+{
+ "pocket": "VD-uploads-7",
+ "recorded_at": "2026-12-22T15:10:39.188Z",
+ "head": "efc66f0efdb85df368a8bbea9685f6d0f7a7261c",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/uploads-join.test.mjs",
+  " M apps/api/test/uploads-parts.test.mjs",
+  " M apps/worker/test/orphans.test.mjs",
+  " M packages/store/test/faults.test.mjs",
+  " M packages/store/test/front.ts",
+  " M packages/store/test/store.test.mjs"
+ ],
+ "command": "node --test --test-concurrency=1 --test-timeout=60000 --test-reporter=spec packages/store/test/store.test.mjs apps/worker/test/orphans.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "packages/store/src/client.ts",
+   "at_base": null,
+   "at_record": "31ff60fa0097beeeb18023136ad27236cd08f9d2"
+  },
+  {
+   "path": "packages/store/src/index.ts",
+   "at_base": null,
+   "at_record": "3de01b6f9ce42a1f4917884b3914357447ac6eeb"
+  },
+  {
+   "path": "apps/worker/src/media/orphans.ts",
+   "at_base": null,
+   "at_record": "32b4f4274e8743775f2709f1d0734b3fd8c1e00a"
+  }
+ ],
+ "log": "VD-uploads-7.log"
+}

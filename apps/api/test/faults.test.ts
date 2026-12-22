@@ -46,5 +46,5 @@ test("F a session used after it was revoked (log out everywhere) is refused, thr
   assert.equal(typeof faults.useAfterExpiry, "function", "useAfterExpiry is exported"); assert.equal(typeof faults.sessionViaEpoch, "function", "sessionViaEpoch is exported");
   const A = await newActor(a.url);
   const r = await faults.useAfterExpiry(faults.sessionViaEpoch(a.url, A), () => cmd(a.url, A, `k-${randomUUID()}`));
-  assert.equal(r.status, 401); assert.equal((await r.json()).code, "NOT_AUTHENTICATED");
+  assert.equal(r.status, 401); assert.equal((await r.json()).code, "SESSION_EXPIRED");
 });

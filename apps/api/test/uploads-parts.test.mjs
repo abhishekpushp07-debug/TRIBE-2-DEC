@@ -160,6 +160,29 @@ test("VD-203 addresses given just before the end outlive it, and their parts sav
   assert.ok((await left()) > 167);
 });
 
+test("VD-203 the extra hour for a question is given once; only a part moves the end again", async () => {
+  const upload = await world.begin(film);
+  /** The row as it was so many minutes ago. @param {number} minutes */
+  const age = (minutes) =>
+    world.admin.query(
+      `update app.media_assets set granted_at = granted_at - make_interval(mins => $2),
+         expires_at = expires_at - make_interval(mins => $2) where id = $1`,
+      [upload.id, minutes],
+    );
+  /** Minutes the upload has left. */
+  const left = async () =>
+    Math.round(((await world.row(upload.id)).expires_at.getTime() - Date.now()) / 60_000);
+  await age(7 * 24 * 60 - 10);
+  await world.grants(upload, film, [1]);
+  assert.equal(await left(), 60);
+  await age(50);
+  await world.grants(upload, film, [1]);
+  assert.equal(await left(), 10, "asked again and nothing sent");
+  await world.fill(upload, film, [1]);
+  await world.grants(upload, film, [2]);
+  assert.equal(await left(), 7 * 24 * 60);
+});
+
 test("VD-201 without a store the API starts, and an upload is a 503 that leaves no row", async () => {
   const off = await studio("upoff", testdb, { STORE_SECRET: "" });
   try {

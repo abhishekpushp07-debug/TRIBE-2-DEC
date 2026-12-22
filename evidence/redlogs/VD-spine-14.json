@@ -1,0 +1,20 @@
+{
+ "pocket": "VD-spine-14",
+ "recorded_at": "2026-12-22T15:29:06.170Z",
+ "head": "3b9a6e9f5b5713a891f4ec8aa2ca83a3e15d5f5d",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/worker/src/testing/probe-handlers.ts",
+  "?? apps/worker/test/worker-pools.test.mjs"
+ ],
+ "command": "node --test --test-timeout=80000 --test-reporter=spec apps/worker/test/worker-pools.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/main.ts",
+   "at_base": "62aa7f9f9b304337fd449ce118fd97a1bd257ef8",
+   "at_record": "c0aa916c50480444510b501765e0faabb2c319e7"
+  }
+ ],
+ "log": "VD-spine-14.log"
+}

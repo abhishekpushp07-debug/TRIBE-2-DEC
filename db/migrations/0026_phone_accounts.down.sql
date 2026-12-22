@@ -12,6 +12,7 @@ create policy outbox_auth_read on app.outbox_events for select to auth_admin
   using (topic in ('account.created', 'session.revoked') and (select app.auth_op()) is not null);
 
 drop function app.recovery_open(integer, bytea[], text, bytea, text);
+drop function app.epoch_held();
 drop function app.ended_sessions(integer);
 drop policy recovery_auth on app.recovery_requests;
 revoke all on app.recovery_requests from auth_admin;

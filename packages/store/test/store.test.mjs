@@ -57,6 +57,15 @@ async function plant(key, text) {
   await store.put(key, file, "video/mp4");
 }
 
+/** Puts the same small file under each name, eight at a time. @param {string[]} names */
+async function plantAll(names) {
+  const file = folder + "/small";
+  await writeFile(file, "x");
+  for (let i = 0; i < names.length; i += 8) {
+    await Promise.all(names.slice(i, i + 8).map((name) => store.put(name, file, "text/plain")));
+  }
+}
+
 test("VD-201 files of 0, 1 and 8 MiB + 1 bytes come back byte for byte; a missing one is null", async () => {
   const [from, to] = [folder + "/a", folder + "/b"];
   const bodies = [0, 1, 8 * MIB + 1].map((size) => Buffer.alloc(size, 7));
@@ -79,11 +88,8 @@ test("VD-201 files of 0, 1 and 8 MiB + 1 bytes come back byte for byte; a missin
 });
 
 test("VD-201 list and remove by prefix work past one page and touch nothing beside it", async () => {
-  const file = folder + "/small";
-  await writeFile(file, "x");
   const names = Array.from({ length: 1001 }, (_, i) => `p/drama/many/${i}`);
-  await store.put("p/drama/many-more/0", file, "text/plain");
-  await Promise.all(names.map((name) => store.put(name, file, "text/plain")));
+  await plantAll(["p/drama/many-more/0", ...names]);
   assert.equal((await store.list("p/drama/many/")).length, 1001);
   await store.remove("p/drama/many");
   assert.deepEqual(await store.list("p/drama/many/"), []);
@@ -93,6 +99,34 @@ test("VD-201 list and remove by prefix work past one page and touch nothing besi
     await assert.rejects(store.remove(short), /one folder/u);
   }
   assert.equal(door.calls.length, calls, "refused before the store is called");
+});
+
+test("VD-201 bulk work takes eight files at a time, so it never waits in its own line, and stops at a failure", async (t) => {
+  const other = await front();
+  t.after(other.close);
+  const second = api.openStore(other.env);
+  assert.ok(second);
+  const pack = "p/drama/bulk";
+  await plantAll(Array.from({ length: 40 }, (_, i) => `${pack}/${i}`));
+  const digest = await store.digest(pack);
+  /** The most calls at once during this work. @param {() => Promise<unknown>} work */
+  const most = async (work) => {
+    const fast = door.slow(50);
+    await work();
+    return fast();
+  };
+  const calls = door.calls.length;
+  const heal = door.plant((req) => req.method === "DELETE", "<Error><Code>Teapot</Code></Error>");
+  await assert.rejects(store.remove(pack), api.StoreUnavailable);
+  heal();
+  assert.ok(door.calls.length - calls < 20, "forty files, and the first refusal ends the work");
+  const seen = {
+    digest: await most(() => store.digest(pack)),
+    copyTo: await most(() => store.copyTo(second, pack, digest)),
+    remove: await most(() => store.remove(pack)),
+  };
+  assert.deepEqual(seen, { digest: 8, copyTo: 8, remove: 8 });
+  assert.deepEqual(await store.list(pack), []);
 });
 
 test("VD-201 VD-204 parts signed with their checksum arrive, and the finish carries every checksum", async () => {

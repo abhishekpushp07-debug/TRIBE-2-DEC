@@ -1,7 +1,8 @@
 -- VD-121, VD-122: the steps of sign-in before an account is known. Each runs as auth_admin and only while it has bound
 -- try.auth_op. The API makes every hash; the database counts, decides and records, so the limits hold for all processes.
 -- A number comes as its hashes: the first with today's secret, the rest with others that may name an account.
--- Two calls for one account take their rows in one order: the account first, then a code, the counts, the sessions.
+-- Two calls for one account take their rows in one order: the account first, then a code, the counts, the sessions. Among the
+-- counts the paths of the account come first, then the phone, then the address.
 
 -- What allows a PIN try: a verified code of this phone, a binding of this phone, or a live session. A number alone never does.
 create function app.pin_proof(p_challenge uuid, p_phones bytea[], p_device bytea, p_session uuid)
@@ -60,16 +61,20 @@ create function app.first_this_hour(p_key text) returns boolean language sql set
   update app.pin_tries t set strikes = 1 where t.key = p_key and t.strikes = 0 returning true
 $$;
 
--- A new PIN clears the counts and ends every live code and every other session; with p_only ("not me") that one phone alone,
--- which is unknown again. The caller has bound and locked the account.
+-- A new PIN clears the counts of every path but p_but. The caller does this before it touches any other count.
+create function app.paths_end(p_account uuid, p_but text) returns void language sql set search_path = '' as $$
+  -- A range, not LIKE: under row security only a range follows the primary key.
+  delete from app.pin_tries t where t.key is distinct from p_but and (t.key = 'number:' || p_account
+    or t.key >= 'phone:' || p_account || ':' and t.key < 'phone:' || p_account || ';')
+$$;
+
+-- A new PIN ends every live code and every other session; with p_only ("not me") that one phone alone, which is unknown again.
+-- The caller has bound and locked the account and cleared its paths.
 create function app.pin_write(p_account uuid, p_pin text, p_keep uuid, p_only uuid) returns bigint
 language plpgsql set search_path = '' as $$
 declare v_epoch bigint;
 begin
   update app.accounts a set pin_hash = p_pin where a.id = p_account;
-  -- A range, not LIKE: under row security only a range follows the primary key.
-  delete from app.pin_tries t where t.key = 'number:' || p_account
-    or t.key >= 'phone:' || p_account || ':' and t.key < 'phone:' || p_account || ';';
   perform app.codes_end(p_account);
   if p_only is null then
     v_epoch := app.logout_everywhere(p_account);
@@ -225,6 +230,11 @@ begin
   perform set_config('try.auth_op', '', true);
 end $$;
 
+-- How long a path is locked after so many locks before this one.
+create function app.lock_time(p_before integer) returns interval language sql immutable set search_path = '' as $$
+  select least(interval '15 minutes' * 2 ^ least(p_before, 7), interval '1 day')
+$$;
+
 -- Count a PIN try, then hand out the hash to compare with: parallel guesses cannot pass five. The fifth wrong try in a row
 -- locks its path for 15 minutes, then 30, 60 … up to a day. A path also stops at 60 tries an hour, right ones too, a phone at
 -- 20 wrong ones over all numbers, an address at 3,000; a try that is refused counts no further. alarm: the address passed 300,
@@ -240,8 +250,9 @@ begin
     account_id := p.account_id; phone_sealed := p.phone_sealed;
     -- One order for every try, path then phone then address, so two tries never wait for each other.
     insert into app.pin_tries as t (key) values (p.path) on conflict (key) do update set key = excluded.key
-      returning ceil(extract(epoch from t.locked_until - now())) into wait_s;
-    if coalesce(wait_s, 0) <= 0 then
+      returning case when t.locked_until > now()  -- a call that began before the lock has an older now(): never more than the lock
+        then ceil(extract(epoch from least(t.locked_until - now(), app.lock_time(t.strikes - 1)))) end into wait_s;
+    if wait_s is null then
       wait_s := 3600;
       if app.count_hour('checks:' || p.path) <= 60 then
         if app.count_hour('device:' || coalesce(encode(p_device, 'hex'), p_session::text)) <= 20 then
@@ -252,8 +263,7 @@ begin
       if v_address <= 3000 then
         wait_s := null;
         update app.pin_tries t set failures = t.failures % 5 + 1, strikes = t.strikes + (t.failures = 4)::integer,
-            locked_until = case when t.failures = 4
-              then now() + least(interval '15 minutes' * 2 ^ least(t.strikes, 7), interval '1 day') end
+            locked_until = case when t.failures = 4 then now() + app.lock_time(t.strikes) end
           where t.key = p.path returning 5 - t.failures into tries_left;
         pin_hash := p.pin_hash;
       end if;
@@ -318,13 +328,26 @@ begin
   if v_id is not null then
     perform set_config('try.actor_id', v_id::text, true), set_config('try.session_epoch', e.epoch::text, true)
       from app.session_epochs e where e.actor_id = v_id;
-    perform app.pin_write(v_id, p_pin, null, null);
+    perform app.paths_end(v_id, null), app.pin_write(v_id, p_pin, null, null);
     perform set_config('try.actor_id', '', true), set_config('try.session_epoch', '', true);
     update app.accounts a set pin_reset_at = now() where a.id = v_id;
     update app.otp_challenges c set expires_at = now() + interval '10 minutes' where c.id = p_challenge;
   end if;
   perform set_config('try.auth_op', '', true);
   return v_id is not null;
+end $$;
+
+-- The same reset again, because its answer was lost, with the PIN that is stored: its try is given back. False: the PIN was
+-- changed since it was compared.
+create function app.pin_again(p_challenge uuid, p_device bytea, p_address text, p_compared text) returns boolean
+language plpgsql security definer set search_path = '' as $$
+declare p record;
+begin
+  perform set_config('try.auth_op', 'pin_again', true);
+  select * into p from app.pin_proof(p_challenge, null, p_device, null);
+  if p.pin_hash = p_compared then perform app.pin_right(p.path, encode(p_device, 'hex'), p_address); end if;
+  perform set_config('try.auth_op', '', true);
+  return coalesce(p.pin_hash = p_compared, false);
 end $$;
 
 -- A verified new number for the locked account. The old number is told, from its own sealed form, and its codes end. NULL: the
@@ -360,6 +383,7 @@ begin
   if p.pin_hash <> p_compared then
     v_epoch := 0;
   elsif p.account_id is not null then
+    if p_pin is not null then perform app.paths_end(p.account_id, p.path); end if;
     perform app.pin_right(p.path, p_session::text, p_address);
     v_epoch := case when p_pin is null then app.number_write(p.account_id, p.device, p.phone_sealed, p_challenge)
       else app.pin_write(p.account_id, p_pin, p_session, p_only) end;
@@ -394,9 +418,9 @@ end $$;
 grant create on schema app to auth_admin;  -- ALTER … OWNER needs it at that moment only
 do $$ declare f record; begin
   for f in select p.oid::regprocedure as signature, p.proname = any (inner_steps) as inner_step
-    from pg_proc p, (select array['pin_proof', 'open_session', 'codes_end', 'count_hour', 'first_this_hour', 'pin_write', 'pin_right', 'number_write']) i(inner_steps)
+    from pg_proc p, (select array['pin_proof', 'open_session', 'codes_end', 'count_hour', 'first_this_hour', 'paths_end', 'lock_time', 'pin_write', 'pin_right', 'number_write']) i(inner_steps)
    where p.pronamespace = 'app'::regnamespace and p.proname = any (inner_steps || array['code_start', 'code_verify', 'code_proof',
-     'age_wait', 'sign_up', 'pin_try', 'pin_passed', 'pin_reset', 'account_change', 'sweep_sign_in']) loop
+     'age_wait', 'sign_up', 'pin_try', 'pin_passed', 'pin_reset', 'pin_again', 'account_change', 'sweep_sign_in']) loop
     execute format('revoke all on function %s from public', f.signature);
     execute format('alter function %s owner to auth_admin', f.signature);
     if not f.inner_step then execute format('grant execute on function %s to app_user', f.signature); end if;

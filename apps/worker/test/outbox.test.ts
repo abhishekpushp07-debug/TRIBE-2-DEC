@@ -1,5 +1,5 @@
 // P004 H–M, P, Q/R, S, T and the D-144 backfill: the outbox engine on a clone, as app_worker, with a TestClock.
-import { test, before, after } from "node:test";
+import { test, before, after, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
@@ -110,41 +110,44 @@ test("D-144 backfill: small batches as a worker job, rows re-read under lock, on
 });
 
 // ---- process-level: crash between the remote call and the commit (P), and SIGTERM drain (T) ----
-function provider(delayMs = 0) {
+/** Ends with its test, also when that fails; else the file never ends. The same for `worker`. */
+function provider(t: TestContext, delayMs = 0) {
   const calls = new Map<string, number>(); let posts = 0;
   const s = createServer((req, res) => { let b = ""; req.on("data", (d) => (b += d)).on("end", () => setTimeout(() => {
     if (req.method === "POST") { posts++; const k = JSON.parse(b).op_key; calls.set(k, (calls.get(k) ?? 0) + 1); res.end(JSON.stringify({ ok: true })); return; }
     const k = decodeURIComponent(String(req.url).split("/status/")[1] ?? ""); if (calls.has(k)) res.end(JSON.stringify({ ok: true, reconciled: true })); else { res.statusCode = 404; res.end("{}"); } }, req.method === "POST" ? delayMs : 0)); });
-  return new Promise<{ url: string; posts: () => number; close: () => void }>((ok) => s.listen(0, "127.0.0.1", () => ok({ url: `http://127.0.0.1:${(s.address() as { port: number }).port}`, posts: () => posts, close: () => s.close() })));
+  t.after(() => { s.closeAllConnections(); s.close(); });
+  return new Promise<{ url: string; posts: () => number }>((ok) => s.listen(0, "127.0.0.1", () => ok({ url: `http://127.0.0.1:${(s.address() as { port: number }).port}`, posts: () => posts })));
 }
-function worker(env: Record<string, string>) {
+function worker(t: TestContext, env: Record<string, string>) {
   const p = spawn(process.execPath, [join(__dirname, "../src/main.js")], { env: { ...process.env, DATABASE_URL: urls.app_worker, OUTBOX_PROBE_HANDLERS: "1", OUTBOX_POLL_MS: "50", WORKER_POLL_MS: "200", ...env }, stdio: ["ignore", "pipe", "pipe"] });
+  t.after(() => { p.kill("SIGKILL"); });
   let out = ""; p.stdout.on("data", (d) => (out += d)); p.stderr.on("data", (d) => (out += d));
   return { p, exited: new Promise<number>((ok) => p.on("exit", (c) => ok(c ?? -1))), out: () => out };
 }
 const until = async (f: () => Promise<boolean>, ms = 10_000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await f()) return true; await new Promise((r) => setTimeout(r, 100)); } return false; };
 
-test("P crash after the remote call: on restart the worker reconciles with the provider and the effect happens once", async () => {
-  await drainAll(ob("w-clean")); const prov = await provider();
+test("P crash after the remote call: on restart the worker reconciles with the provider and the effect happens once", async (t) => {
+  await drainAll(ob("w-clean")); const prov = await provider(t);
   const real = new TestClock(new Date()); clock.set(real.now());  // the worker processes use the system clock
   const { notes } = await seed(1); const key = `note:${notes[0]}`;
-  const w1 = worker({ PROBE_PROVIDER_URL: prov.url, WORKER_CRASH_AFTER_REMOTE: "1", OUTBOX_LEASE_MS: "800" });
+  const w1 = worker(t, { PROBE_PROVIDER_URL: prov.url, WORKER_CRASH_AFTER_REMOTE: "1", OUTBOX_LEASE_MS: "800" });
   assert.equal(await w1.exited, 86, "crashed at the planned point"); assert.equal(prov.posts(), 1);
-  const w2 = worker({ PROBE_PROVIDER_URL: prov.url, OUTBOX_LEASE_MS: "800" });
+  const w2 = worker(t, { PROBE_PROVIDER_URL: prov.url, OUTBOX_LEASE_MS: "800" });
   assert.ok(await until(async () => (await w("select state from app.outbox_events where op_key = $1", [key]))[0]!.state === "done"));
-  w2.p.kill("SIGTERM"); await w2.exited; prov.close();
+  w2.p.kill("SIGTERM"); await w2.exited;
   const job = (await w("select attempts from app.outbox_events where op_key = $1", [key]))[0]!;
   assert.equal(prov.posts(), 1, "no second remote call"); assert.equal(job.attempts, 2);
   assert.equal((await w("select count(*)::int n from _spine_probe.effects where op_key = $1", [key]))[0]!.n, 1);
 });
 
-test("T SIGTERM drain: the two jobs in hand finish, the waiting ones stay queued, exit 0", async () => {
-  await drainAll(ob("w-clean")); const prov = await provider(1500);
+test("T SIGTERM drain: the two jobs in hand finish, the waiting ones stay queued, exit 0", async (t) => {
+  await drainAll(ob("w-clean")); const prov = await provider(t, 1500);
   const { notes } = await seed(5);
-  const wk = worker({ PROBE_PROVIDER_URL: prov.url, OUTBOX_BATCH: "2" });
+  const wk = worker(t, { PROBE_PROVIDER_URL: prov.url, OUTBOX_BATCH: "2" });
   assert.ok(await until(async () => (await w("select count(*)::int n from app.outbox_events where state = 'leased' and op_key = any($1)", [notes.map((n) => `note:${n}`)]))[0]!.n === 2));
   await new Promise((r) => setTimeout(r, 300)); wk.p.kill("SIGTERM");
-  assert.equal(await wk.exited, 0); prov.close();
+  assert.equal(await wk.exited, 0);
   const states = await w("select state, count(*)::int n from app.outbox_events where op_key = any($1) group by 1 order by 1", [notes.map((n) => `note:${n}`)]);
   assert.deepEqual(states, [{ state: "done", n: 2 }, { state: "queued", n: 3 }]);
 });
@@ -153,31 +156,31 @@ test("T SIGTERM drain: the two jobs in hand finish, the waiting ones stay queued
 // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-explicit-any
 const faults = ((): any => { try { return require("@tribe/fixtures"); } catch { return {}; } })();
 
-test("E provider timeout: a hanging provider fails the attempt within the remote timeout, no effect; the next attempt after recovery completes once", async () => {
+test("E provider timeout: a hanging provider fails the attempt within the remote timeout, no effect; the next attempt after recovery completes once", async (t) => {
   assert.equal(typeof faults.hangingServer, "function", "hangingServer is exported from @tribe/fixtures"); assert.equal(typeof faults.providerDouble, "function", "providerDouble is exported");
-  await drainAll(ob("w-clean-e1")); const hang = await faults.hangingServer();
+  await drainAll(ob("w-clean-e1")); const hang = await faults.hangingServer(); t.after(() => hang.close());
   const { notes } = await seed(1); const key = `note:${notes[0]}`;
   const o = new Outbox(wpool, clock, "w-timeout", probeHandlers(hang.url), { ...opts, remoteTimeoutMs: 300 } as typeof opts);
   const [j] = await o.claim(); const t0 = performance.now(); const r = await o.process(j!); const took = performance.now() - t0;
   assert.equal(r, "retry"); assert.ok(took < 2000, `gave up after ${Math.round(took)} ms, not the lease`); assert.equal(hang.hits(), 1);
   const row = (await w("select state, last_error from app.outbox_events where op_key = $1", [key]))[0]!; assert.equal(row.state, "queued"); assert.match(String(row.last_error), /timeout/);
   assert.equal((await w("select count(*)::int n from _spine_probe.effects where op_key = $1", [key]))[0]!.n, 0);
-  await hang.close(); const prov = await faults.providerDouble(); clock.advance(60_000);
+  const prov = await faults.providerDouble(); t.after(() => prov.close()); clock.advance(60_000);
   const o2 = new Outbox(wpool, clock, "w-timeout-2", probeHandlers(prov.url), { ...opts, remoteTimeoutMs: 300 } as typeof opts);
-  await drainAll(o2); await prov.close();
+  await drainAll(o2);
   assert.equal((await w("select state from app.outbox_events where op_key = $1", [key]))[0]!.state, "done");
   assert.equal((await w("select count(*)::int n from _spine_probe.effects where op_key = $1", [key]))[0]!.n, 1);
 });
 
-test("E worker killed mid-job (SIGKILL during the remote call): the next worker reconciles after the lease; one remote effect, one consumer effect", async () => {
+test("E worker killed mid-job (SIGKILL during the remote call): the next worker reconciles after the lease; one remote effect, one consumer effect", async (t) => {
   assert.equal(typeof faults.providerDouble, "function", "providerDouble is exported");
   await drainAll(ob("w-clean-e2")); clock.set(new Date());
-  const prov = await faults.providerDouble({ delayMs: 1500 }); const { notes } = await seed(1); const key = `note:${notes[0]}`;
-  const w1 = worker({ PROBE_PROVIDER_URL: prov.url, OUTBOX_LEASE_MS: "800" });
+  const prov = await faults.providerDouble({ delayMs: 1500 }); t.after(() => prov.close()); const { notes } = await seed(1); const key = `note:${notes[0]}`;
+  const w1 = worker(t, { PROBE_PROVIDER_URL: prov.url, OUTBOX_LEASE_MS: "800" });
   assert.ok(await until(async () => prov.started() === 1, 10_000), "the remote call started"); w1.p.kill("SIGKILL"); assert.equal(await w1.exited, -1);
   assert.ok(await until(async () => prov.posts() === 1, 5000), "the provider finished its side anyway");
-  const w2 = worker({ PROBE_PROVIDER_URL: prov.url, OUTBOX_LEASE_MS: "800" });
+  const w2 = worker(t, { PROBE_PROVIDER_URL: prov.url, OUTBOX_LEASE_MS: "800" });
   assert.ok(await until(async () => (await w("select state from app.outbox_events where op_key = $1", [key]))[0]!.state === "done"));
-  w2.p.kill("SIGTERM"); await w2.exited; await prov.close();
+  w2.p.kill("SIGTERM"); await w2.exited;
   assert.equal(prov.started(), 1, "no second remote call: reconciled"); assert.equal((await w("select count(*)::int n from _spine_probe.effects where op_key = $1", [key]))[0]!.n, 1);
 });

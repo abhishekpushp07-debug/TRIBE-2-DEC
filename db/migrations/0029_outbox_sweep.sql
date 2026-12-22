@@ -1,5 +1,7 @@
+-- The strongest lock first, as in 0028.
+lock table app.outbox_events in access exclusive mode;
 -- Finished events leave the outbox a week after they ended; the index finds the oldest without reading the rest. The worker's
--- login may delete those and no other row, whatever its code asks: waiting, running and dead events stay.
+-- login may delete those alone, so a delete that forgets its condition removes no waiting, running, dead or recent event.
 create index outbox_events_finished_idx on app.outbox_events (done_at) where state in ('done', 'skipped_stale');
 grant delete on app.outbox_events to app_worker;
 create policy outbox_sweep on app.outbox_events as restrictive for delete to app_worker

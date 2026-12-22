@@ -1,0 +1,24 @@
+{
+ "pocket": "VD-door-8",
+ "recorded_at": "2026-12-22T15:16:02.837Z",
+ "head": "70979868e01426491f5456a06cfba32390227bd7",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/log-sample.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec --test-timeout=60000 apps/api/test/log-sample.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/http.ts",
+   "at_base": "bb136b53d7e000761e7bd4114d70f0a0de546a2a",
+   "at_record": "0a3626ad9e26391457156f2a0ed389c93174b20c"
+  },
+  {
+   "path": "apps/api/src/main.ts",
+   "at_base": "0b2ccde0fc23b855c3c49089c5851acac80932b4",
+   "at_record": "c01be766650037f5b1f6d77ef37270e3cee19361"
+  }
+ ],
+ "log": "VD-door-8.log"
+}

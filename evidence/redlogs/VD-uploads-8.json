@@ -1,0 +1,30 @@
+{
+ "pocket": "VD-uploads-8",
+ "recorded_at": "2026-12-22T15:11:14.551Z",
+ "head": "efc66f0efdb85df368a8bbea9685f6d0f7a7261c",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/uploads-join.test.mjs",
+  " M apps/api/test/uploads-parts.test.mjs",
+  " M apps/worker/test/orphans.test.mjs",
+  " M packages/store/test/faults.test.mjs",
+  " M packages/store/test/front.ts",
+  " M packages/store/test/store.test.mjs",
+  "?? evidence/redlogs/VD-uploads-7.json"
+ ],
+ "command": "node --test --test-concurrency=1 --test-timeout=60000 --test-reporter=spec apps/api/test/uploads-join.test.mjs apps/api/test/uploads-parts.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/uploads/flow.ts",
+   "at_base": null,
+   "at_record": "597874c0d3291a7f78aedf8d4ce0c26ca6d7bf5e"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/rows.ts",
+   "at_base": null,
+   "at_record": "c88572575388a058b1cf9b10b30f92b47c2278c9"
+  }
+ ],
+ "log": "VD-uploads-8.log"
+}

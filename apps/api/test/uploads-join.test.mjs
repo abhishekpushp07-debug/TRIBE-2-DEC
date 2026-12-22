@@ -47,22 +47,28 @@ test("VD-204 six finishes, reads and a question for addresses during a join of 2
     pause(ms).then(work);
   const finishes = Array.from({ length: 6 }, (_, i) => after(i * i * 40, finish));
   const reads = Array.from({ length: 7 }, (_, i) => after(150 + i * 250, read));
-  const asks = after(1300, () => ask(small));
+  const asks = [300, 1300].map((ms) => after(ms, () => ask(small)));
   assert.deepEqual(
     new Set((await Promise.all(finishes)).map(({ said }) => said)),
     new Set(["200 queued"]),
   );
-  for (const { status, said } of await Promise.all(reads)) assert.equal(status, 200, said);
-  assert.deepEqual([(await asks).status, (await asks).body.parts], [200, []]);
+  for (const { said, body } of await Promise.all(reads)) {
+    if (said !== "200 queued") assert.deepEqual([said, body.present], ["200 uploading", [1]]);
+  }
+  for (const { status, body } of await Promise.all(asks)) {
+    assert.deepEqual([status, body.parts], [200, []], "nobody is asked to send a part again");
+  }
   assert.equal(await world.end(id), "queued 1 file");
 });
 
 test("VD-204 a join that outlasts one call is a 503 to repeat, never an end, and then the file is queued", async (t) => {
-  const { id, finish } = await filled();
+  const { id, finish, read, ask } = await filled();
   t.after(world.door.slowJoin(8500));
+  const others = pause(300).then(() => Promise.all([read(), ask(small)]));
   const seen = [];
   do seen.push((await finish()).said);
   while (seen.at(-1) === "503 STORE_UNAVAILABLE" && seen.length < 8);
+  for (const { said } of await others) assert.equal(said, "503 STORE_UNAVAILABLE");
   assert.equal(seen.pop(), "200 queued");
   assert.ok(seen.length > 1, "the first call and at least one repeat came too early");
   assert.deepEqual(new Set(seen), new Set(["503 STORE_UNAVAILABLE"]));
@@ -84,7 +90,7 @@ test("VD-204 the row names the bytes that were joined, also when another file wa
   t.after(world.door.slowJoin(1500));
   const done = finish();
   await pause(400);
-  assert.equal((await ask(other)).status, 200);
+  assert.equal((await ask(other)).said, "503 STORE_UNAVAILABLE");
   assert.equal((await done).said, "200 queued");
   const { rows } = await world.admin.query("select checksums from app.media_assets where id = $1", [
     id,

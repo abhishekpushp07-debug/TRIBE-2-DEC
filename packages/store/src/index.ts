@@ -104,7 +104,7 @@ export class Store {
   }
   async remove(prefix: string): Promise<void> {
     const { keys } = await this.#within(prefix);
-    await Promise.all(keys.map((key) => this.#delete(key)));
+    await calls.each(keys, (key) => this.#delete(key));
   }
   async #delete(key: string): Promise<void> {
     const ask = new s3.DeleteObjectCommand(this.#at(key));
@@ -114,15 +114,14 @@ export class Store {
   /** Reads a whole folder back: SHA-256 over the sorted lines `name:sha256`, joined by line ends. */
   async digest(prefix: string): Promise<string> {
     const { base, keys } = await this.#within(prefix);
-    const lines = await Promise.all(
-      keys.map(async (key) => {
-        const sum = createHash("sha256");
-        await this.#bucket.call("store.digest", async () =>
-          pipeline((await this.#body(key)).from, sum),
-        );
-        return `${key.slice(base.length + 1)}:${sum.digest("hex")}`;
-      }),
-    );
+    const lines: string[] = [];
+    await calls.each(keys, async (key) => {
+      const sum = createHash("sha256");
+      await this.#bucket.call("store.digest", async () =>
+        pipeline((await this.#body(key)).from, sum),
+      );
+      lines.push(`${key.slice(base.length + 1)}:${sum.digest("hex")}`);
+    });
     return createHash("sha256").update(lines.sort().join("\n")).digest("hex");
   }
   /**
@@ -132,19 +131,17 @@ export class Store {
   async copyTo(second: Store, prefix: string, digest: string): Promise<void> {
     if ((await second.digest(prefix)) === digest) return;
     const { keys } = await this.#within(prefix);
-    await Promise.all(
-      keys.map((key) =>
-        this.#bucket.call("store.copy", async () => {
-          const { from, how } = await this.#body(key);
-          // A body that nobody reads to its end keeps its socket, and the first store has only so many.
-          try {
-            await second.#take(key, from, how);
-          } finally {
-            from.destroy();
-          }
-        }),
-      ),
-    );
+    await calls.each(keys, async (key) => {
+      await this.#bucket.call("store.copy", async () => {
+        const { from, how } = await this.#body(key);
+        // A body that nobody reads to its end keeps its socket, and the first store has only so many.
+        try {
+          await second.#take(key, from, how);
+        } finally {
+          from.destroy();
+        }
+      });
+    });
     if ((await second.digest(prefix)) === digest) return;
     await second.remove(prefix);
     throw new CopyDiffers("the second copy is not the judged package");
@@ -242,6 +239,9 @@ export class Store {
     const own = open.filter((upload) => upload.key === key);
     await Promise.all(own.map(({ uploadId }) => this.abort(key, uploadId)));
     await this.#delete(key);
+  }
+  abandonAll(keys: readonly string[]): Promise<void> {
+    return calls.each(keys, (key) => this.abandon(key));
   }
 }
 
