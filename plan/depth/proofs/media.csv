@@ -11,9 +11,9 @@ VD-206.08,apps/worker/test/media-jobs.test.mjs,VD-206 only the owner sees the pr
 VD-206.08,apps/worker/test/media-jobs.test.mjs,VD-206 progress is written at most once a second and a lost lease stops the work,
 VD-206.10,apps/worker/test/media-jobs.test.mjs,VD-206 a file its owner took back stops the work and stays taken back,taking back at each step with the time of its end; the API with its 404: uploads lane
 VD-206.10,apps/worker/test/media-pipeline.test.mjs,VD-206 taken back while it is worked on: the tools stop and nothing is left,
-VD-206.17,apps/worker/test/media-pipeline.test.mjs,VD-206 its creator can look at 360 before the judge begins; an AI drama says so in every quality,50 files at p95 under 90 s on 4 free cores (one file of 90 s in 1080: 26 s at load 9 to 15); the 404 of the API
+VD-206.17,apps/worker/test/media-pipeline.test.mjs,VD-206 its creator can look at 360 before the judge begins; an AI drama says so in every quality,50 files at p95 under 90 s on 4 free cores (one file of 90 s in 1080: 30 s at load 10); the 404 of the API
 VD-206.17,apps/worker/test/media-rules.test.mjs,VD-206 the early preview belongs to its creator alone,
-VD-206.18,,,50 real-size clips at p95 under 300 s on 4 free cores: one file took 339 s at load 9 to 15
+VD-206.18,,,"50 real-size clips at p95 under 300 s on 4 free cores: one file took 557 s at load 10 to 29, 522 s of processor time"
 VD-206.20,apps/worker/test/media-line.test.mjs,"VD-206 one table for all kinds: a cover has its own line, a kind nobody knows ends dead",10 covers within 10 s at p95 beside 50 waiting episodes; sound tracks and caption drafts as kinds: second media lane
 VD-207.01,apps/worker/test/media-role.test.mjs,"VD-207 a hundred videos in the line delay a quick job by under 5 s, and no role takes the other's work","20 real hides: this tree has no handler for a hide, the test times the test job of the quick role (slowest 0.4 s at load 20)"
 VD-207.02,apps/worker/test/media-role.test.mjs,VD-207 an unknown role or no store stops the start and names the setting,
