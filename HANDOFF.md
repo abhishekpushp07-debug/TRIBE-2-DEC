@@ -42,10 +42,10 @@ being changed. Do not repeat unchanged suites or start duplicate long runs.
 | Unit | Local work | Next |
 |---|---|---|
 | P001 | p001-platform at c5c5c3d records the five Plan 05 checks. The existing X row points to f83a099. All 3,738 statuses match the ledger. A.PROG refuses a symlink at both report checks. S4 at 20edeab checks the seven build files. Lint at 57e6d35 caught 172 defects. | S4 T008 needs the integrated parent. Keep D-230's budget separate from Plan 05's historical rates. The legacy folders are intact. |
-| P002 | p002-health at bf85f17d binds a proposed multipart upload to a server-generated key, exact size, digests, reservation and current access. A lost confirmation still requires reconciliation. D-234 and D-235 are in the local register. | Supply durable claims, recovery and live SDK integration. Never retry an uncertain start blindly. Processing and purge remain separate. A.L must integrate P004. |
+| P002 | p002-health at d8b4512a retires a specific public photo at origin before requesting its path purge. Reconcile any uncertain remote result. A.L at c36cfa94 starts one timer on the public API pool and drains it on shutdown. | Bind committed actor and revision claims, durable recovery and the real SDKs only with the approved supplier. Retain D-234 and D-235 at integration. Install 0015 before starting this loop. |
 | P003 | p003-pg18 at c7899c7 rejects ambiguous migration arguments before database access. The session resolver reads only exact data fields. Local rehearsal and event counts work without a worker login. | Keep 0008 from p003-epoch at 92976a8 before 0009 and 0010. Use fresh roles only for new installs. Reconcile P002 db.ts and migrate.mjs and refresh their proofs. Keep the older API and worker command tests separate until D-234 replacement. |
-| P004 | p004-commands at dcd7c079 starts from p003-pg18 at c7899c7. A.B through A.G add 0011 to 0013 and authenticated local commands. A.N and A.O add 0014 and verified supplier intake. A.Q, A.R and A.V establish database time, India display and the caller contract. | Read specs/P004/usage.md. Wire the real session lookup, audit, separate revoke ordering and expiry loop. Select trusted supplier adapters before raw JSON parsing. No live dispatch. Reconcile P002 R24 and R46. |
-| P006-1 | p006-android at d356c216 adds keyboard focus outlines and restores Settings focus on return. The host observed 40 focused controls and four touch events. See evidence/P006-1/keyboard. Language edits stay off the main thread. | Verify hardware keyboard, process death, startup, TalkBack, key storage and client integration on devices. Keep android-copy and android-contrast when reconciling the Makefile. P012 owns transfers. |
+| P004 | p004-commands at 778339dc builds on p003-pg18 at c7899c7. Migrations 0011 to 0016 add command receipts, event recovery, a 500-key audited sweep and role checks. The 0016 policies resolve both lint findings recorded at b9b75642. | Read specs/P004/usage.md. Wire the real session lookup, audit and revoke ordering. Keep raw verified events separate from ordinary JSON. Only trusted server adapters may register recovery. No provider in production yet. |
+| P006-1 | p006-android at 227f7800 retains the newest route status across callback bursts. A captive or suspended network stays offline. A denied listener falls back to a foreground snapshot. See evidence/P006-1/offline. | Check live transitions including Android 26 and 27, keyboard focus, process death, startup, TalkBack, key storage and generated client integration on devices. Keep android-copy and android-contrast. P012 owns transfers. |
 | P006-2 | p006-glass at bfafb04 adds a bilingual upload example to the five Home states. The host verified 28 upload states, 48 Home observations and 18 mini player gestures. | Use design/galaxy-glass.md. Recheck width flags, focus, feedback, TalkBack and performance on physical devices before choosing a direction. |
 | P007 A02 | p007-a02 contains the first feature spec and the Node 24 generator in `scripts/unit-new.ts` (D-200). | Implement sign-in after P002 and P003 S1. Keep SMS off. |
 
@@ -74,6 +74,20 @@ enable LOGIN on the production worker. For production-only migration
 checks, leave MIGRATE_DIRS unset so that fixtures stay separate.
 The migration CLI refuses non-integer rollback counts, unknown options
 and extra arguments before opening the ledger.
+
+After a public listen the first sweep runs immediately. A short batch
+waits an hour. A full batch yields 25 ms. Only a failed sweep retries
+in one minute. Do not launch a worker or run migrations at API startup.
+In a private PostgreSQL 18.7 rehearsal through 0016 a single app_user
+pool connection removed 501 expired keys in batches of 500 and 1.
+The audit matched and the original live row survived. A synthetic signed
+event survived a failed projection. A registered callback applied it
+once. The next turn found no work and redelivery was a duplicate.
+
+A retired copy has its own permanent opaque key. Confirm origin removal
+and persist it before purging that path. A receipt means the purge
+was accepted. The edge may still have a copy for the one-hour TTL.
+Use separate public and private buckets with versioning off.
 
 For supplier deliveries, preserve exact raw bytes. Reject unverified
 events before opening a database transaction. After migration 0014
