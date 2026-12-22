@@ -1,0 +1,24 @@
+{
+ "pocket": "VD-j1-5",
+ "recorded_at": "2026-12-22T18:28:08.471Z",
+ "head": "7359ae4bd11b5748301dd628e197a440443e01d8",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? apps/api/test/drama-strict.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/drama-strict.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/session.ts",
+   "at_base": "73b45f2854505f16a1f8b7eb67ea2bcb937d5ddf",
+   "at_record": "f91b542fbed588e7fff1d781964b809f5709858b"
+  },
+  {
+   "path": "apps/api/src/main.ts",
+   "at_base": "0b2ccde0fc23b855c3c49089c5851acac80932b4",
+   "at_record": "409d1d0ff44eed865c851b85cd1f91e478e50d21"
+  }
+ ],
+ "log": "VD-j1-5.log"
+}
