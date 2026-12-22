@@ -98,7 +98,7 @@ begin
     order by r.owner_id = new.owner_id desc limit 1;
   if v_id is null then return new; end if;
   raise exception 'the channel of this number was ended' using errcode = 'TS012',             -- nobody learns of another one's notice
-    detail = jsonb_build_object('notice', (select coalesce(n.head_id, n.id) from app.notices n where n.restriction_id = v_id and n.owner_id = new.owner_id and n.kind = 'channel_ended'))::text;
+    detail = jsonb_build_object('notice', (select coalesce(n.head_id, n.id) from app.notices n where n.restriction_id = v_id and n.owner_id = new.owner_id order by n.id limit 1))::text;
 end $$;
 create trigger guard_ended before insert on app.channels for each row when (session_user = 'app_user') execute function app.guard_ended();
 alter table app.ended_numbers enable row level security; alter table app.ended_numbers force row level security;
@@ -109,7 +109,8 @@ insert into app.data_map (relation, mine, why) values
 alter table app.data_map force row level security;
 
 -- VD-708.12. {"kind": "channel"}: one grave breach takes the whole channel. Whatever its rank, a second person says yes to exactly this,
--- a senior, or in a sealed case one more of child safety. Each end of a channel reads as one.
+-- a senior, or in a sealed case one more of child safety. Each end of a channel reads as one; the channel of somebody who shows nothing
+-- there is a public name (ruling 35) and goes as one (VD-707.11).
 select pg_temp.mend('app.case_only(uuid, integer, jsonb)', $q$    when 'cover' then select$q$,
   $q$    when 'channel' then select c.id into v_id from app.channels c where c.owner_id = app.owner_of(v.target_kind, v.target_id);
     when 'cover' then select$q$);
@@ -122,7 +123,9 @@ select pg_temp.mend('app.case_decide(uuid, integer, text, boolean)', 'v.second_b
 select pg_temp.mend('app.case_decide(uuid, integer, text, boolean)', 'v.rank > 3 and v.second_by is null and app.needs_second(v) then',
   $q$v.second_by is null and (v.part ->> 'kind' = 'channel' or v.rank > 3 and app.needs_second(v)) then$q$);
 select pg_temp.mend('app.restriction_changed()', $q$when v.rule = 'channel_end' then$q$,
-  $q$when v.target_kind in ('channel', 'account') then$q$);
+  $q$when v.target_kind = 'account' or v.target_kind = 'channel' and exists (select from app.dramas d where d.channel_id = v.target_id) then$q$);
+select pg_temp.mend('app.restriction_changed()', $q$array_to_string(v.parts, '_') when$q$,
+  $q$array_to_string(v.parts, '_') when v.target_kind = 'channel' and not exists (select from app.dramas d where d.channel_id = v.target_id) then 'name' when$q$);
 select pg_temp.mend('app.tell_owner()', $q$if new.kind = 'channel_ended' then$q$,
   $q$if new.kind = 'channel_ended' and new.rule = 'channel_end' then$q$);
 

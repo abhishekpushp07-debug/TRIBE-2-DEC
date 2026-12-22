@@ -6,7 +6,9 @@ begin
 end $$;
 select pg_temp.mend('app.tell_owner()', $q$if new.kind = 'channel_ended' and new.rule = 'channel_end' then$q$,
   $q$if new.kind = 'channel_ended' then$q$);
-select pg_temp.mend('app.restriction_changed()', $q$when v.target_kind in ('channel', 'account') then$q$,
+select pg_temp.mend('app.restriction_changed()', $q$array_to_string(v.parts, '_') when v.target_kind = 'channel' and not exists (select from app.dramas d where d.channel_id = v.target_id) then 'name' when$q$,
+  $q$array_to_string(v.parts, '_') when$q$);
+select pg_temp.mend('app.restriction_changed()', $q$when v.target_kind = 'account' or v.target_kind = 'channel' and exists (select from app.dramas d where d.channel_id = v.target_id) then$q$,
   $q$when v.rule = 'channel_end' then$q$);
 select pg_temp.mend('app.case_decide(uuid, integer, text, boolean)', $q$v.second_by is null and (v.part ->> 'kind' = 'channel' or v.rank > 3 and app.needs_second(v)) then$q$,
   'v.rank > 3 and v.second_by is null and app.needs_second(v) then');
