@@ -39,6 +39,7 @@
 - [x] T037 [overview] Reject missing or repeated cases and mismatched PNG dimensions in `apps/android/test/comparison-images.test.mjs`. Record the R8 result with the captures.
 - [x] T038 [overview] Exercise 200% text with both languages in the 320 × 640 dp Android host. Preserve width flags in `evidence/P006-2/large-text.log` and record the limits in `reports/P006-2.md`.
 - [x] T039 [head-band] Pin R24–R26 in `apps/android/test/quality.test.mjs` and `apps/android/app/src/test/kotlin/dev/tribe/app/design/QualitySession.test.kt`.
-- [x] T040 [head-band] Implement `apps/android/app/src/main/kotlin/dev/tribe/app/design/QualitySession.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/design/PhoneSignals.kt`. Initialize once in `apps/android/app/src/main/kotlin/dev/tribe/app/TribeApplication.kt`.
+- [x] T040 [head-band] Implement `apps/android/app/src/main/kotlin/dev/tribe/app/design/QualitySession.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/design/PhoneSignals.kt`.
 - [x] T041 [overview] Save the scoped results in `evidence/P006-2/quality.log` and refresh `apps/android/test/test-names.json`.
 - [x] T042 [overview] Supplement the large-type trace with `evidence/P006-2/price-text.log` and `reports/P006-2.md`.
+- [x] T043 [head] Initialize once in `apps/android/app/src/main/kotlin/dev/tribe/app/TribeApplication.kt`.
