@@ -34,16 +34,18 @@ Use the five lanes in `plan/queue.md`. The sections above are historical.
 The newer rulebook is GODS-PLAN.md v5. Read current branch tips and uncommitted
 edits before starting work. These are local checkpoints based on tribe at
 73ae061. No additional unit has passed its integration review. The accepted
-count is 27 of 3,738. The owner requests checks scoped to the pocket or phase
+count is 27 of 3,738. The local P002 register now ends at D-234. Read that
+decision before replacing the first build's P003 controls or P004 command
+code. The owner requests checks scoped to the pocket or phase
 being changed. Do not repeat unchanged suites or start duplicate long runs.
 
 | Unit | Local work | Next |
 |---|---|---|
-| P001 | p001-platform at c7b58c6 checks Plan 05 without writing files. CSV and workbook match all 3,738 ledger rows. The workbook's old rates are historical. S4 at 20edeab checks the seven build files. Lint at 57e6d35 caught 172 defects. | S4 T008 needs the integrated parent. The original folders are intact. Keep D-230's current budget separate from the 12 December estimates. |
-| P002 | p002-health at 4d3792f adds a Kotlin readiness retry interval, private read grants and a per-bucket alert at 400 per second. Small private PUT requests bind the length, ACL and checksum. Multipart resume identifies gaps in a complete listing. | Use the provider SDK after dependency review. Check the current actor and asset before each grant. Real signing, multipart transfer and completion, re-encoding, purge and provider setup remain open. A.L waits for P004-A.B. |
-| P003 | p003-pg18 at 614a9da audits changes to protected tables, including column and PUBLIC write grants on history. p003-epoch at 92976a8 uses a single account epoch. | Include inventory edits with schema changes. Reconcile both specs. Recheck the migration runner and both db.ts receipts with P002 before S1 review. |
-| P006-1 | p006-android at 79e9e05 keeps a pending revision and its operation ID after an invalid server version. Home retains the selected language and drops obsolete navigation. | Device startup, resizing, TalkBack, key storage and generated client integration remain open. Reconcile Makefile changes before integration. |
-| P006-2 | p006-glass at 92dbd1b provides screen titles, touch feedback and a paused mini player. Eight dialog labels now follow the language switch. The Android host verified 24 pane observations and six feedback requests. | Use design/galaxy-glass.md. Measure feedback, focus, TalkBack, large text and performance on real devices before choosing a direction. |
+| P001 | p001-platform at a432e35 checks Plan 05 without writing. All 3,738 statuses match the ledger. A.PROG refuses a symlink at both report checks. S4 at 20edeab checks the seven build files. Lint at 57e6d35 caught 172 defects. | S4 T008 needs the integrated parent. Keep D-230's budget separate from Plan 05's historical rates. The legacy folders are intact. |
+| P002 | p002-health at e1a3726 includes the layout ADR and D-234 for C-063. The Kotlin client exposes the readiness retry interval. Private reads require 120 seconds before counting toward the 400/s alert. Resume verifies all pages before granting a missing part with the right size and SHA-256. | Use the approved SDK and recheck the current actor and asset. Provider setup, private initiation, completion, re-encoding and purge remain open. A.L needs the replacement P004-A.B. |
+| P003 | p003-pg18 at 83c95af checks the full seeded values across rollback and reapply. A.O audits history permissions. p003-epoch at 92976a8 uses a single account epoch. | Follow D-234 in p002-health for B, G and O. Reconcile inventories, specs, the migration runner and both db.ts receipts before S1 review. |
+| P006-1 | p006-android at ad01cc5 counts the whole UTF-8 draft before opening the key. Over 1 MiB the latest edit stays in memory. Invalid replies retain the pending operation. | Device startup, resizing, TalkBack, key storage and generated client integration remain open. Preserve android-copy and android-contrast and refresh the shared Makefile evidence. |
+| P006-2 | p006-glass at dec8da7 adds five bilingual Home states to the design guide, ten-direction contrast checks and a paused mini player. The host verified all 48 guide state observations and 18 mini player gestures. | Use design/galaxy-glass.md. Measure feedback, focus, TalkBack, large text and performance on real devices before choosing a direction. |
 | P007 A02 | p007-a02 contains the first feature spec and the Node 24 generator in `scripts/unit-new.ts` (D-200). | Implement sign-in after P002 and P003 S1. Keep SMS off. |
 
 P006-1 uses one session owner across activities.
@@ -74,8 +76,14 @@ Use `./gradlew --offline -PtribeCompare=true :app:assembleDebug` in
 p006-glass for the separate offline comparison. Its app ID ends in
 `.compare`. Earlier Class Demo installations share that ID. The launcher
 opens a music lesson. Tap the design name to choose a screen, language
-or direction. The design guide opens from the same menu. The player
+or direction. The design guide opens from the same menu. Below the
+timeline, Next state previews Loading, Empty, Ready, Access changed
+and Failed. Try again returns the example to Ready. The player
 shows a still frame. Minimize leaves a card on Feed. Reopen through the
-card or the episode to recover time and speed. Dismiss to clear both.
+card or the episode to recover time and speed. Tap × or swipe at
+least 40% of the card width to the left or right and release to dismiss.
 No sign-in, media call, money movement or access grant takes place.
+The P001-A.E scanner CLI patch was checked separately against a432e35.
+It remains outside Git pending the two bound PostgreSQL 18 proofs.
+Do not use the unsupported staged option. Use the normal tree scan.
 Keep current local evidence and queued work separate from accepted pockets.
