@@ -88,6 +88,25 @@ test("a sealed value opens with its own secret and purpose, unchanged, and never
   assert.throws(() => unseal(pepper, "sms", changed.toString("base64url")));
 });
 
+test("a long login shows who made it: a changed or foreign one is refused, also while the secret is replaced", () => {
+  const before = new Identity(pepper);
+  const [both, late] = [new Identity(`2:${other},1:${pepper}`), new Identity(`2:${other}`)];
+  const token = before.newSession();
+  assert.match(token, /^[\w-]{43}$/u);
+  assert.notEqual(before.newSession(), token);
+  const known = [before, both, late].map((one) => one.madeSession(token));
+  assert.deepEqual(known, [true, true, false]);
+  assert.equal(late.madeSession(both.newSession()), true, "a new one is made with today's secret");
+  assert.equal(before.madeSession(randomBytes(32).toString("base64url")), false);
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+  // The next letter in the last place changes two bits that belong to no byte.
+  for (let at = 0; at < token.length; at++) {
+    const letter = letters[(letters.indexOf(token.charAt(at)) + 1) % 64] ?? "";
+    const changed = token.slice(0, at) + letter + token.slice(at + 1);
+    assert.equal(before.madeSession(changed), false, changed);
+  }
+});
+
 test("the first PINs anybody tries, the own number and the own birth date are refused", () => {
   const own = { phone: "+919305174862", birthDate: "1990-05-14" };
   const common = ["000000", "111111", "123456", "654321", "121212", "123123", "890123", "112233"];

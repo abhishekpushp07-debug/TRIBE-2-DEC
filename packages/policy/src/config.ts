@@ -35,7 +35,8 @@ export const REGISTRY = {
   // Phone and PIN sign-in. The pepper keys every phone, code and PIN hash: losing it loses every account's sign-in. 32
   // characters or more. The first makes, all of them open. It is replaced in three rollouts of the API and the worker:
   // "1:old,2:new", then "2:new,1:old", then "2:new". Going to the second at once gives one number two accounts. The last
-  // waits until no account has phone_key 1: a person who did not sign in since the second is not found without the old one.
+  // waits until no account has phone_key 1: a person who did not sign in since the second is not found without the old one. A
+  // phone that signed in before the second enters its PIN once after the last: its long login shows the old one.
   AUTH_PEPPER: { scope: "both", default: "", secret: true },
   SMS_DAILY_LIMIT: { scope: "api", default: "20000" },                  // codes the whole app sends in a day; then one alert and no more
   SMS_PROVIDER: { scope: "both", default: "" },                         // "http", or "test": sends nothing, and never on a public host

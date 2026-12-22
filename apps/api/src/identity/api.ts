@@ -73,8 +73,11 @@ interface Keys {
   readonly code: Buffer;
   readonly pin: Buffer;
   readonly address: Buffer;
+  readonly session: Buffer;
 }
-const mac = (key: Buffer, text: string): Buffer => createHmac("sha256", key).update(text).digest();
+const mac = (key: Buffer, text: string | Buffer): Buffer =>
+  createHmac("sha256", key).update(text).digest();
+const OWN_BYTES = 20; // of the 32 in a long login; the other 12 say who made it
 
 /** Everything that needs AUTH_PEPPER. Today's secret makes; an older one still finds and opens what it made. */
 export class Identity {
@@ -92,6 +95,7 @@ export class Identity {
         code: of("code"),
         pin: of("pin"),
         address: of("address"),
+        session: of("session"),
       };
     });
     const [today] = this.#all;
@@ -113,6 +117,23 @@ export class Identity {
    */
   codeHashes(challenge: string, code: string): Buffer[] {
     return this.#all.map((keys) => mac(keys.code, `${challenge}:${code}`));
+  }
+  /** A phone's long login. */
+  newSession(): string {
+    const own = randomBytes(OWN_BYTES);
+    return Buffer.concat([own, mac(this.#today.session, own).subarray(OWN_BYTES)]).toString(
+      "base64url",
+    );
+  }
+  /** Did this server make it? A made-up one is refused without a question to the database. */
+  madeSession(token: string): boolean {
+    const bytes = Buffer.from(token, "base64url");
+    // Written another way the same bytes are another token: the database knows only one of them.
+    if (bytes.length !== 32 || bytes.toString("base64url") !== token) return false;
+    const [own, rest] = [bytes.subarray(0, OWN_BYTES), bytes.subarray(OWN_BYTES)];
+    return this.#all.some((keys) =>
+      timingSafeEqual(mac(keys.session, own).subarray(OWN_BYTES), rest),
+    );
   }
   /** An address is only ever counted, so the database gets its keyed hash. */
   address(ip: string): string {
@@ -197,4 +218,10 @@ export function signInSettings(cfg: Settings, loopback: boolean): void {
   checkReview(cfg);
   const senders = loopback ? ["", "test", "http"] : ["http"];
   if (!senders.includes(cfg.SMS_PROVIDER)) throw new Error("Invalid SMS_PROVIDER");
+}
+/** Which long logins are looked up. A loopback listener takes any: only this machine reaches it, and tests write their own. */
+export function sessionCheck(cfg: Settings, loopback: boolean): (token: string) => boolean {
+  if (loopback) return () => true;
+  const keys = new Identity(cfg.AUTH_PEPPER);
+  return (token) => keys.madeSession(token);
 }

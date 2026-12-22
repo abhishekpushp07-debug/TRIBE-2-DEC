@@ -1,7 +1,7 @@
 // VD-121 to VD-123 (D-196): sign-in with a phone number and a PIN. A PIN is tried only on a phone that is bound to the
 // number or has just entered its code, so a number alone opens, locks and tells nothing. The database counts and decides
 // (0027); identity/api.ts makes every hash.
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { Body, Controller, Delete, Get, Headers, Param, Post, Res } from "@nestjs/common";
 import type { Response } from "express";
 import type { PoolClient } from "pg";
@@ -38,7 +38,6 @@ const access = (who: Access, sessionEnds: Date): Issued =>
 const later = (res: Response, code: "RATE_LIMITED" | "PIN_LOCKED" | "NOT_ELIGIBLE", seconds: number): void =>
   sendProblem(res, code, {}, { "retry-after": String(seconds) });
 const addressOf = (res: Response): string => identity().address(network(res.req.ip ?? ""));
-const newToken = (): string => randomBytes(32).toString("base64url");
 type Row = { account_id: string; session_id: string; generation: string; expires_at: Date };
 const sessionBody = (token: string, r: Row, shared: boolean) =>
   ({ sessionToken: token, accountId: r.account_id, expiresAt: r.expires_at.toISOString(),
@@ -116,7 +115,7 @@ export class AuthController {
     if (wait) return later(res, "NOT_ELIGIBLE", wait);
     if (!goodPin(res, pin, { phone: identity().phone(p.phone_sealed), birthDate })) return;
     const stored = await newPin(res, pin); if (!stored) return;
-    const token = newToken();
+    const token = identity().newSession();
     const r = await one("select * from app.sign_up($1,$2,$3,$4,$5,$6,$7)", [challengeId, device, stored, TERMS_VERSION, tokenHash(token), shared, v.deviceName]);
     if (r.outcome !== "created") return sendProblem(res, r.outcome === "exists" ? "ACCOUNT_EXISTS" : "CODE_EXPIRED");
     log("signed_in", { correlationId: res.locals.correlationId, created: true, shared });
@@ -132,7 +131,7 @@ export class AuthController {
       return [key, hashes[0], sealed, await keys.newPin(v.pin)];
     });
     if (!right) return;
-    const token = newToken(), shared = v.kind === "code" && v.shared === true;
+    const token = keys.newSession(), shared = v.kind === "code" && v.shared === true;
     const r = await one("select * from app.pin_passed($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)",
       [challenge, phones, device, address, right.compared, tokenHash(token), shared, v.deviceName, ...right.value]);
     if (!r) return sendProblem(res, missing);
