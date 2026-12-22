@@ -5,10 +5,10 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { Body, Controller, Get, Headers, Param, Post, Res } from "@nestjs/common";
 import type { Response } from "express";
 import type { PoolClient } from "pg";
-import { loadConfig, systemClock, type ErrorCode } from "@tribe/policy";
+import { loadConfig, systemClock } from "@tribe/policy";
 import { AuthCallbackInput, AuthStartInput, DraftProbeInput, RecoveryInput, validate } from "@tribe/validators";
 import { isIdempotencyKey } from "./inputs/api";
-import { runCommand, type Outcome } from "./commands";
+import { answer, command } from "./commands";
 import { db, withActor } from "./db";
 import { log } from "./log";
 import { sendProblem } from "./problem";
@@ -102,17 +102,15 @@ function need(res: Response): Session | null {
   const s = res.locals.session as Session | undefined; if (s) return s;
   sendProblem(res, res.locals.sessionRefused ? "SESSION_EXPIRED" : "NOT_AUTHENTICATED"); return null;
 }
-function answer(res: Response, out: Outcome, refusal?: { status: number; code: ErrorCode }): void {
-  if ("unauthenticated" in out) return sendProblem(res, "SESSION_EXPIRED");
-  if ("conflict" in out || "pending" in out) return sendProblem(res, "IDEMPOTENCY_CONFLICT");
-  if (refusal && out.status === refusal.status) return sendProblem(res, refusal.code);
-  res.status(out.status).json(out.body);
+/** The actor's own row under row security, or null. */
+async function recovery(c: PoolClient, id: string | undefined) {
+  const r = (await c.query("select id, state, requested_at, expires_at from app.recovery_requests where id = $1", [id])).rows[0];
+  return r ? { id: r.id, state: r.state, requestedAt: r.requested_at.toISOString(), expiresAt: r.expires_at.toISOString() } : null;
 }
-const isUnique = (e: unknown) => (e as { code?: string }).code === "23505";
-async function guarded<T>(c: PoolClient, fn: () => Promise<T>): Promise<T | "duplicate"> {
-  await c.query("savepoint s"); try { const r = await fn(); await c.query("release savepoint s"); return r; } catch (e) { if (!isUnique(e)) throw e; await c.query("rollback to savepoint s"); return "duplicate"; }
+async function draft(c: PoolClient, id: string | undefined) {
+  const r = (await c.query("select id, title, created_at from app.draft_probes where id = $1", [id])).rows[0];
+  return r ? { id: r.id, title: r.title, createdAt: r.created_at.toISOString() } : null;
 }
-const recovery = (r: { id: string; state: string; requested_at: Date; expires_at: Date }) => ({ id: r.id, state: r.state, requestedAt: new Date(r.requested_at).toISOString(), expiresAt: new Date(r.expires_at).toISOString() });
 
 @Controller("api/v1")
 export class MeController {
@@ -137,40 +135,43 @@ export class MeController {
     const s = need(res); if (!s) return;
     if (!isIdempotencyKey(key)) return sendProblem(res, "IDEMPOTENCY_KEY_REQUIRED");
     const v = validate(RecoveryInput, b); if (!v.ok) return invalid(res, v.issues);
-    const out = await runCommand(db(), s.ctx, "recovery.open", key, v.value, async (c) => {
-      const r = await guarded(c, async () => (await c.query("insert into app.recovery_requests (account_id, email, note, state, reason_code) values ($1, $2, $3, 'proof_needed', 'PROOF_NEEDED') returning id, state, requested_at, expires_at",
-        [s.accountId, v.value.email, v.value.note ?? null])).rows[0]);
-      return r === "duplicate" ? { status: 409, ref: {} } : { status: 202, ref: recovery(r) };  // neutral: the same answer whatever the email matches
-    }, (ref) => ref);
-    answer(res, out, { status: 409, code: "REQUEST_OPEN" });
+    const out = await command(s.ctx, { operation: "recovery.open", key, body: v.value }, {
+      effect: async (c) => {  // neutral: the same answer whatever the email matches
+        const r = (await c.query("insert into app.recovery_requests (account_id, email, note, state, reason_code) values ($1, $2, $3, 'proof_needed', 'PROOF_NEEDED') returning id",
+          [s.accountId, v.value.email, v.value.note ?? null])).rows[0];
+        return { status: 202, ref: { id: r.id } };
+      },
+      render: (c, ref) => recovery(c, ref.id),
+    }).catch((e: { constraint?: string }) => { if (e.constraint === "recovery_requests_one_open") return null; throw e; });
+    if (out) answer(res, out); else sendProblem(res, "REQUEST_OPEN");
   }
   @Get("recovery-requests/:id") async getRecovery(@Param("id") id: string, @Res() res: Response): Promise<void> {
     const s = need(res); if (!s) return;
     if (!UUID.test(id)) return sendProblem(res, "NOT_FOUND");
-    const r = await withActor(db(), s.ctx, async (c) => (await c.query("select id, state, requested_at, expires_at from app.recovery_requests where id = $1", [id])).rows[0]);
+    const r = await withActor(db(), s.ctx, (c) => recovery(c, id));
     if (!r) return sendProblem(res, "NOT_FOUND");
-    res.status(200).json(recovery(r));
+    res.status(200).json(r);
   }
   @Get("me/draft-probes") async drafts(@Res() res: Response): Promise<void> {
     const s = need(res); if (!s) return;
     const rows = await withActor(db(), s.ctx, async (c) => (await c.query("select id, title, created_at from app.draft_probes order by created_at desc limit 50")).rows);
-    res.status(200).json({ items: rows.map((r) => ({ id: r.id, title: r.title, createdAt: new Date(r.created_at).toISOString() })) });
+    res.status(200).json({ items: rows.map((r) => ({ id: r.id, title: r.title, createdAt: r.created_at.toISOString() })) });
   }
   @Get("me/draft-probes/:id") async draft(@Param("id") id: string, @Res() res: Response): Promise<void> {
     const s = need(res); if (!s) return;
     if (!UUID.test(id)) return sendProblem(res, "NOT_FOUND");
-    const r = await withActor(db(), s.ctx, async (c) => (await c.query("select id, title, created_at from app.draft_probes where id = $1", [id])).rows[0]);
+    const r = await withActor(db(), s.ctx, (c) => draft(c, id));
     if (!r) return sendProblem(res, "NOT_FOUND");
-    res.status(200).json({ id: r.id, title: r.title, createdAt: new Date(r.created_at).toISOString() });
+    res.status(200).json(r);
   }
   @Post("me/draft-probes") async makeDraft(@Headers("idempotency-key") key: string | undefined, @Body() b: unknown, @Res() res: Response): Promise<void> {
     const s = need(res); if (!s) return;
     if (!isIdempotencyKey(key)) return sendProblem(res, "IDEMPOTENCY_KEY_REQUIRED");
     const v = validate(DraftProbeInput, b); if (!v.ok) return invalid(res, v.issues);
-    const out = await runCommand(db(), s.ctx, "draft_probe.create", key, v.value, async (c) => {
-      const r = (await c.query("insert into app.draft_probes (account_id, title) values ($1, $2) returning id, title, created_at", [s.accountId, v.value.title])).rows[0];
-      return { status: 201, ref: { id: r.id, title: r.title, createdAt: new Date(r.created_at).toISOString() } };
-    }, (ref) => ref);
+    const out = await command(s.ctx, { operation: "draft_probe.create", key, body: v.value }, {
+      effect: async (c) => ({ status: 201, ref: { id: (await c.query("insert into app.draft_probes (account_id, title) values ($1, $2) returning id", [s.accountId, v.value.title])).rows[0].id } }),
+      render: (c, ref) => draft(c, ref.id),
+    });
     answer(res, out);
   }
 }

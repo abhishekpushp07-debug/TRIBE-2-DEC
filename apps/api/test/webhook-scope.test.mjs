@@ -14,11 +14,11 @@ test("P002-A.K public API config omits the test webhook settings", () => {
 
 test("P002-A.K public commands expose intake without the test helpers", async () => {
   const build = process.env.TRIBE_ENTRY_BUILD === "preview" ? "dist-prod" : "dist";
-  const commands = new URL("../" + build + "/src/commands.js", import.meta.url);
+  const intake = new URL("../" + build + "/src/receipts/intake.js", import.meta.url);
   /** @type {unknown} */
-  const exports = await import(commands.href);
+  const exports = await import(intake.href);
   assert.ok(typeof exports === "object" && exports !== null);
-  assert.ok(Object.hasOwn(exports, "intake"));
+  assert.ok(Object.hasOwn(exports, "receive"));
   for (const key of helpers) assert.equal(Object.hasOwn(exports, key), false, key);
 });
 

@@ -1,0 +1,340 @@
+✖ H rule: two subjects that share one email are two accounts; the second has no drafts (3155.914888ms)
+✔ I rule: a replayed callback state is 400 STATE_CONSUMED and an unregistered return route is 400 CLIENT_NOT_REGISTERED; no new rows (419.760728ms)
+✔ J second account: after sign-out, account B reads none of A's drafts, even by direct id (202.642798ms)
+✔ K retry: auth/start repeated with one Idempotency-Key returns the same transaction (one row) (43.986758ms)
+✔ L lost connection: the callback retried with the same key returns the same session (one account, one session) (279.746337ms)
+✔ M expired: after Sign out all devices, the other device's next permission call is 401 SESSION_EXPIRED; the caller keeps going (232.82825ms)
+✔ N race: two callbacks arriving together for a new subject create exactly one account and one account.created (182.059721ms)
+✔ O adversarial: a forged adult verdict, a forged token, a replayed consumed transaction and a stale success after a newer denial grant nothing (257.29801ms)
+✖ recovery: Find my work opens one request in 'proof needed' (neutral 202), shows its status, and a second open is 409 REQUEST_OPEN (137.272811ms)
+✖ H recovery refuses unstorable notes before reserving a key and preserves a corrected note (144.095435ms)
+✔ issuer down: auth/start is 503 ISSUER_UNAVAILABLE and opens no attempt (605.906555ms)
+✔ rate limit keys on the session's account: two tokens of one account share one budget (D-146, V-33) (2593.378054ms)
+✔ K fixed sign-in and session lifetimes follow database time (183.114917ms)
+✖ C same key + same body: one effect, one outbox row, the stored outcome replayed (signed link re-derived, not stored) (2157.606511ms)
+✖ D same key + different body: 409 IDEMPOTENCY_CONFLICT, no second effect (44.757957ms)
+✖ E concurrent duplicates overlap (barrier proven by timings and transaction ids) and produce one effect (40.219879ms)
+✖ F keys are scoped by actor: B reusing A's key runs B's own command and never sees A's outcome (64.113704ms)
+✖ I a failure after the effect and the outbox write rolls back both (22.18004ms)
+✖ G response_ref refuses secret-like keys (CHECK), so a stored outcome can never hold a link or token (29.558686ms)
+✖ N/O provider inbox: signature over the raw body; duplicate is a no-op; same id with different bytes goes to review (135.439197ms)
+{"evidence":"Q-1305","accepted":620,"max_in_any_rolling_60s":300}
+✖ D-144 log out everywhere: the old epoch is denied at once, another actor's epoch cannot be moved, an audit row is written (51.179703ms)
+✔ D-143 limiter: a boundary-straddling burst never puts more than the limit in any rolling 60 s window (Q-1305) (140.933294ms)
+✔ W limiter: a request refused by one limit uses no slot of the other; health is not limited (1.837082ms)
+✖ W webhook: a signed event with a bad id is 400 (not retryable); a repeated mismatch adds one review row only (136.002117ms)
+✖ W command expiry uses one database day on first use and concurrent renewal (15.512762ms)
+✖ E response dropped after the server acted: the client sees a network error; its retry with the same key replays; one effect (1838.110692ms)
+✖ E slow network: 400 ms each way still completes once; a client that gives up and retries gets the replay, not a second effect (29.887999ms)
+✖ F a session used after it was revoked (log out everywhere) is refused, through the shared expiry helper (59.180944ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 12
+ℹ fail 16
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18650.578775
+
+✖ failing tests:
+
+test at apps/api/dist/test/auth.test.js:123:22
+✖ H rule: two subjects that share one email are two accounts; the second has no drafts (3155.914888ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  500 !== 201
+  
+      at TestContext.<anonymous> (<repo>/apps/api/dist/test/auth.test.js:128:22)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/auth.test.js:254:22
+✖ recovery: Find my work opens one request in 'proof needed' (neutral 202), shows its status, and a second open is 409 REQUEST_OPEN (137.272811ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  500 !== 202
+  
+      at TestContext.<anonymous> (<repo>/apps/api/dist/test/auth.test.js:257:22)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 202,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/auth.test.js:270:22
+✖ H recovery refuses unstorable notes before reserving a key and preserves a corrected note (144.095435ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  500 !== 202
+  
+      at TestContext.<anonymous> (<repo>/apps/api/dist/test/auth.test.js:284:22)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 202,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/commands.test.js:81:22
+✖ C same key + same body: one effect, one outbox row, the stored outcome replayed (signed link re-derived, not stored) (2157.606511ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  401 !== 201
+  
+      at newActor (<repo>/apps/api/dist/test/commands.test.js:77:119)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (<repo>/apps/api/dist/test/commands.test.js:82:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 401,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/commands.test.js:99:22
+✖ D same key + different body: 409 IDEMPOTENCY_CONFLICT, no second effect (44.757957ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  401 !== 201
+  
+      at newActor (<repo>/apps/api/dist/test/commands.test.js:77:119)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (<repo>/apps/api/dist/test/commands.test.js:100:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 401,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/commands.test.js:108:22
+✖ E concurrent duplicates overlap (barrier proven by timings and transaction ids) and produce one effect (40.219879ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  401 !== 201
+  
+      at newActor (<repo>/apps/api/dist/test/commands.test.js:77:119)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (<repo>/apps/api/dist/test/commands.test.js:109:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 401,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/commands.test.js:120:22
+✖ F keys are scoped by actor: B reusing A's key runs B's own command and never sees A's outcome (64.113704ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  401 !== 201
+  
+      at newActor (<repo>/apps/api/dist/test/commands.test.js:77:119)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (<repo>/apps/api/dist/test/commands.test.js:121:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 401,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/commands.test.js:132:22
+✖ I a failure after the effect and the outbox write rolls back both (22.18004ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  401 !== 201
+  
+      at newActor (<repo>/apps/api/dist/test/commands.test.js:77:119)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (<repo>/apps/api/dist/test/commands.test.js:133:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 401,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/commands.test.js:138:22
+✖ G response_ref refuses secret-like keys (CHECK), so a stored outcome can never hold a link or token (29.558686ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  401 !== 201
+  
+      at newActor (<repo>/apps/api/dist/test/commands.test.js:77:119)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (<repo>/apps/api/dist/test/commands.test.js:139:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 401,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/commands.test.js:154:22
+✖ N/O provider inbox: signature over the raw body; duplicate is a no-op; same id with different bytes goes to review (135.439197ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'accepted'
+  
+      at TestContext.<anonymous> (<repo>/apps/api/dist/test/commands.test.js:157:22)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'accepted',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/commands.test.js:169:22
+✖ D-144 log out everywhere: the old epoch is denied at once, another actor's epoch cannot be moved, an audit row is written (51.179703ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  401 !== 201
+  
+      at newActor (<repo>/apps/api/dist/test/commands.test.js:77:119)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (<repo>/apps/api/dist/test/commands.test.js:170:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 401,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/commands.test.js:212:22
+✖ W webhook: a signed event with a bad id is 400 (not retryable); a repeated mismatch adds one review row only (136.002117ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '0' !== '1'
+  
+      at TestContext.<anonymous> (<repo>/apps/api/dist/test/commands.test.js:219:22)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '0',
+    expected: '1',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/commands.test.js:221:22
+✖ W command expiry uses one database day on first use and concurrent renewal (15.512762ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  401 !== 201
+  
+      at newActor (<repo>/apps/api/dist/test/commands.test.js:77:119)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (<repo>/apps/api/dist/test/commands.test.js:223:21)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 401,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/faults.test.js:49:22
+✖ E response dropped after the server acted: the client sees a network error; its retry with the same key replays; one effect (1838.110692ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  401 !== 201
+  
+      at newActor (<repo>/apps/api/dist/test/faults.test.js:46:122)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (<repo>/apps/api/dist/test/faults.test.js:51:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 401,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/faults.test.js:62:22
+✖ E slow network: 400 ms each way still completes once; a client that gives up and retries gets the replay, not a second effect (29.887999ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  401 !== 201
+  
+      at newActor (<repo>/apps/api/dist/test/faults.test.js:46:122)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (<repo>/apps/api/dist/test/faults.test.js:64:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 401,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/faults.test.js:80:22
+✖ F a session used after it was revoked (log out everywhere) is refused, through the shared expiry helper (59.180944ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  401 !== 201
+  
+      at newActor (<repo>/apps/api/dist/test/faults.test.js:46:122)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (<repo>/apps/api/dist/test/faults.test.js:83:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 401,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

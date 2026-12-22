@@ -1,8 +1,11 @@
 # P004 · Calling the local command and supplier adapters
 
-This is the contract for the replacement branch. Integration must first
-reconcile P002, the P003 epoch migration and the historical routes.
-The functions below do not publish an HTTP endpoint.
+This is the contract every later feature uses. A route calls `command` and
+`answer` from `apps/api/src/commands.ts`: they bind the functions below to
+the API's pool, the session's actor and the error catalogue. A route that
+finds its own domain refusal, such as a second open request, throws inside
+the effect. Nothing is stored, not even the receipt, and the route answers.
+Work for the worker goes through `enqueue` in the same transaction.
 
 ## A signed-in member changes a local resource
 

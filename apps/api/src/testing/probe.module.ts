@@ -5,10 +5,12 @@ import { AppModule } from "../app.module";
 import { start } from "../main";
 import { Body, Controller, Get, Headers, Module, Param, Post, Query, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { createHmac } from "node:crypto";
-import { systemClock } from "@tribe/policy";
-import { ContextRefused, db, resolveContext, withActor } from "../db";
-import { enqueue, intake, runCommand } from "../commands";
+import { createHmac, randomBytes, randomUUID } from "node:crypto";
+import type { PoolClient } from "pg";
+import { type ErrorCode, systemClock } from "@tribe/policy";
+import { ContextRefused, db, resolveContext, withActor, withoutActor } from "../db";
+import { answer, command, enqueue } from "../commands";
+import { receive } from "../receipts/intake";
 import { verifyProbe } from "../../test/harness";
 import { ProbeInput, validate } from "@tribe/validators";
 import { rateLimit, requestLimits } from "../http";
@@ -46,15 +48,11 @@ function ctxOf(h: Record<string, string | undefined>) { return resolveContext({ 
 const link = (id: string) => { const exp = Math.floor(clock.now().getTime() / 1000) + 300; return `https://media.invalid/n/${id}?exp=${exp}&sig=${createHmac("sha256", "probe-link").update(`${id}.${exp}`).digest("hex").slice(0, 16)}`; };
 @Controller("api/_probe")
 class CommandProbeController {
-  @Post("actors") async actor(@Headers() h: Record<string, string>, @Res() res: Response): Promise<void> {
-    try {
-      const ctx = ctxOf(h);
-      await withActor(db(), ctx, async (c) => {
-        await c.query("insert into app.session_epochs (actor_id) values ($1) on conflict do nothing", [ctx.actorId]);
-        await c.query("insert into _spine_probe.accounts (id) values ($1) on conflict do nothing", [ctx.actorId]);
-      });
-      res.status(201).json({ ok: true });
-    } catch (e) { if (e instanceof ContextRefused) return sendProblem(res, "NOT_AUTHENTICATED"); throw e; }
+  // Only sign-in may open an epoch (0010), so the account service names the actor.
+  @Post("actors") async actor(@Res() res: Response): Promise<void> {
+    const actorId = (await db().query("select account_id from app.sign_in('https://issuer.test',$1,null,$2,false,3600)", [randomUUID(), randomBytes(32)])).rows[0].account_id;
+    await withActor(db(), resolveContext({ actorId, sessionEpoch: 1 }), (c) => c.query("insert into _spine_probe.accounts (id) values ($1)", [actorId]));
+    res.status(201).json({ actorId });
   }
   @Post("commands/notes") async note(@Headers() h: Record<string, string>, @Body() b: { body?: unknown }, @Res() res: Response): Promise<void> {
     let ctx; try { ctx = ctxOf(h); } catch { return sendProblem(res, "NOT_AUTHENTICATED"); }
@@ -62,19 +60,20 @@ class CommandProbeController {
     if (typeof b?.body !== "string" || b.body.length > 500) return sendProblem(res, "VALIDATION_FAILED", { issues: [{ path: "body", code: "invalid" }] });
     const started = Date.now(); const hold = Math.min(Number(h["x-probe-hold-ms"] ?? 0), 3000);  // barrier evidence (E)
     let txid = "";
-    const out = await runCommand(db(), ctx, "probe.note.create", key, b, async (c) => {
-      txid = (await c.query("select txid_current()::text t")).rows[0].t; if (hold) await new Promise((r) => setTimeout(r, hold));
-      const id = (await c.query("insert into _spine_probe.notes (owner_id, body) values ($1, $2) returning id", [ctx.actorId, b.body])).rows[0].id;
-      await enqueue(c, clock, { topic: "probe.deliver", opKey: `note:${id}`, actorId: ctx.actorId, subjectId: id });
-      if (h["x-probe-fail-after-effect"] === "1") throw new Error("planned failure after the effect and the outbox write");
-      return { status: 201, ref: { noteId: id } };
-    }, (ref) => ({ noteId: ref.noteId, link: link(String(ref.noteId)) })).catch((e) => { if (/planned failure/.test(String(e))) return "failed" as const; throw e; });
-    if (out === "failed") return sendProblem(res, "INTERNAL");
-    if ("unauthenticated" in out) return sendProblem(res, "NOT_AUTHENTICATED");
-    if ("conflict" in out) return sendProblem(res, "IDEMPOTENCY_CONFLICT");
-    if ("pending" in out) { res.status(202).json({ pending: true }); return; }
+    const out = await command(ctx, { operation: "probe.note.create", key, body: b }, {
+      effect: async (c) => {
+        txid = (await c.query("select txid_current()::text t")).rows[0].t; if (hold) await new Promise((r) => setTimeout(r, hold));
+        const id = (await c.query("insert into _spine_probe.notes (owner_id, body) values ($1, $2) returning id", [ctx.actorId, b.body])).rows[0].id;
+        await enqueue(c, { topic: "probe.deliver", opKey: `note:${id}`, actorId: ctx.actorId, subjectId: id });
+        if (h["x-probe-fail-after-effect"] === "1") throw new Error("planned failure after the effect and the outbox write");
+        return { status: 201, ref: { id } };
+      },
+      render: async (c, { id }) => (await c.query("select 1 from _spine_probe.notes where id = $1", [id])).rowCount ? { noteId: id, link: link(String(id)) } : null,
+    }).catch((e) => { if (/planned failure/.test(String(e))) return null; throw e; });
+    if (!out) return sendProblem(res, "INTERNAL");
+    if (out.status === 401) return sendProblem(res, "NOT_AUTHENTICATED");
     res.setHeader("x-probe-started", String(started)); res.setHeader("x-probe-committed", String(Date.now())); res.setHeader("x-probe-txid", txid);
-    res.status(out.status).setHeader("idempotent-replayed", String(out.replayed)); res.json(out.body);
+    res.setHeader("idempotent-replayed", String(out.replayed)); answer(res, out);
   }
   @Post("notes/:id/withdraw") async withdraw(@Headers() h: Record<string, string>, @Param("id") id: string, @Res() res: Response): Promise<void> {
     const n = await withActor(db(), ctxOf(h), (c) => c.query("update _spine_probe.notes set state = 'closed' where id = $1", [id]));
@@ -92,14 +91,21 @@ class CommandProbeController {
     } catch (e) { if (e instanceof ContextRefused || /refused/.test(String(e))) return sendProblem(res, "FORBIDDEN"); throw e; }
   }
   @Post("webhooks/:channel") async hook(@Param("channel") channel: string, @Req() req: Request, @Res() res: Response): Promise<void> {
-    const raw = (req as unknown as { rawBody?: Buffer }).rawBody;
-    if (channel !== "probe" || !verifyProbe(webhookSecret, req.headers["x-probe-signature"] as string | undefined, raw, clock.now())) return sendProblem(res, "SIGNATURE_INVALID");
-    const ev = req.body as { event_id?: unknown; merchant?: unknown };
-    if (ev?.merchant !== merchant) return sendProblem(res, "SIGNATURE_INVALID");
-    // A signed but malformed event is permanent: 400, so the provider stops retrying it.
-    if (typeof ev.event_id !== "string" || ev.event_id.length < 1 || ev.event_id.length > 128) return sendProblem(res, "VALIDATION_FAILED", { issues: [{ path: "event_id", code: "invalid" }] });
-    try { res.status(200).json({ result: await intake(db(), clock, channel, ev.merchant as string, ev.event_id, raw!, ev) }); }
-    catch { sendProblem(res, "INTAKE_UNAVAILABLE", {}, { "retry-after": "5" }); }
+    const raw = (req as unknown as { rawBody?: Buffer }).rawBody ?? Buffer.alloc(0);
+    let refusal: ErrorCode = "SIGNATURE_INVALID";
+    const source = { channel, merchant,
+      authenticate: (bytes: Uint8Array, signature: string) => channel === "probe" && verifyProbe(webhookSecret, signature, Buffer.from(bytes), clock.now()),
+      // Reached only with a good signature. A malformed event of this merchant is permanent: 400, so the provider stops retrying it.
+      decode: (body: unknown) => { const ev = body as Record<string, unknown>; if (ev.merchant === merchant) refusal = "VALIDATION_FAILED"; return { eventId: ev.event_id, merchant: ev.merchant, kind: "probe.event", ref: ev.event_id }; },
+    };
+    const project = async (c: PoolClient, e: { channel: string; merchant: string; eventId: string }): Promise<void> => {
+      await c.query("select set_config('try.channel', $1, true)", [e.channel]);  // the outbox takes an actorless row from a verified channel only (0003)
+      await enqueue(c, { topic: "probe.event", opKey: `inbox:${e.channel}:${e.merchant}:${e.eventId}` });
+    };
+    const out = await receive({ pool: db(), withoutActor }, { source, project }, { bytes: raw, signature: String(req.headers["x-probe-signature"]) });
+    if (out.status === 400) return sendProblem(res, refusal);
+    if (out.status === 503) return sendProblem(res, "INTAKE_UNAVAILABLE", {}, { "retry-after": "5" });
+    res.status(200).json({ result: out.result });
   }
 }
 @Module({ imports: [AppModule], controllers: [ProbeController, CommandProbeController] })

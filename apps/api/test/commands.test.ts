@@ -2,28 +2,29 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { Pool } from "pg";
+import { type Client, Pool } from "pg";
 import { SlidingLimiter, TestClock } from "@tribe/policy";
 import { signProbe, startApi as api, type Api } from "./harness";
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const testdb = require("../../../../db/testdb.mjs");
 // TEST-DOUBLE(provider=payments-webhook, paid=yes)
 const SECRET = "test-double-signing-secret-not-a-provider-key";
-let a: Api; let worker: Pool; let drop: () => Promise<void>;
+let a: Api; let worker: Pool; let admin: Client; let drop: () => Promise<void>;
 before(async () => {
   await testdb.ensureTemplate(); const d = await testdb.cloneDb("cmd"); drop = d.drop;
   process.env.DATABASE_URL = d.urls.app_user; worker = new Pool({ connectionString: d.urls.app_worker, max: 2 });
+  admin = await testdb.adminClient(d.name);  // no login may read the event ledger (0014)
   a = await api({ IDEMPOTENCY_TTL_HOURS: "5", PROBE_WEBHOOK_SECRET: SECRET, PROBE_MERCHANT: "m-1" });
 });
-after(async () => { await a.stop(); await worker.end(); await drop(); });
+after(async () => { await a.stop(); await worker.end(); await admin.end(); await drop(); });
 async function asWorker<T = Record<string, unknown>>(sql: string, p: unknown[] = [], kind = ""): Promise<T[]> {
   const c = await worker.connect();
   try { await c.query("begin"); await c.query("select set_config('try.worker_id','test-reader',true), set_config('try.job_kind',$1,true)", [kind]); const r = await c.query(sql, p); await c.query("commit"); return r.rows; } finally { c.release(); }
 }
-async function newActor() { const id = randomUUID(); const r = await fetch(`${a.url}/api/_probe/actors`, { method: "POST", headers: { "x-probe-actor": id } }); assert.equal(r.status, 201); return id; }
+async function newActor() { const r = await fetch(`${a.url}/api/_probe/actors`, { method: "POST" }); assert.equal(r.status, 201); return (await r.json() as { actorId: string }).actorId; }
 const cmd = (actor: string, key: string, body: unknown, extra: Record<string, string> = {}) => fetch(`${a.url}/api/_probe/commands/notes`, { method: "POST", headers: { "content-type": "application/json", "x-probe-actor": actor, "idempotency-key": key, ...extra }, body: JSON.stringify(body) });
 const notesOf = async (actor: string) => Number((await asWorker<{ n: string }>("select count(*) n from _spine_probe.notes where owner_id = $1", [actor], "probe.deliver"))[0]!.n);
-const outboxOf = async (actor: string) => Number((await asWorker<{ n: string }>("select count(*) n from app.outbox_events where actor_id = $1", [actor]))[0]!.n);
+const outboxOf = async (actor: string) => Number((await asWorker<{ n: string }>("select count(*) n from app.outbox_events where actor_id = $1 and topic = 'probe.deliver'", [actor]))[0]!.n);
 
 test("C same key + same body: one effect, one outbox row, the stored outcome replayed (signed link re-derived, not stored)", async () => {
   const A = await newActor(); const key = `k-${randomUUID()}`;
@@ -87,8 +88,8 @@ test("N/O provider inbox: signature over the raw body; duplicate is a no-op; sam
   assert.equal((await hook({ ...ev, event_id: `evt_${randomUUID()}`, merchant: "someone-else" })).status, 401, "wrong merchant");
   const raw = JSON.stringify(ev).replace(":", ": "); // same JSON meaning, different bytes: the signature is over the bytes
   assert.equal((await fetch(`${a.url}/api/_probe/webhooks/probe`, { method: "POST", headers: { "content-type": "application/json", "x-probe-signature": signProbe(SECRET, Math.floor(Date.now() / 1000), JSON.stringify(ev)) }, body: raw })).status, 401);
-  const rows = await asWorker<{ state: string }>("select state from app.provider_inbox where event_id = $1 order by state", [id]);
-  assert.deepEqual(rows.map((r) => r.state), ["accepted", "review"]);
+  const rows = (await admin.query<{ state: string }>("select state from app.provider_inbox where event_id = $1 order by state", [id])).rows;
+  assert.deepEqual(rows.map((r) => r.state), ["applied", "review"]);
   assert.equal((await asWorker<{ n: string }>("select count(*) n from app.outbox_events where op_key = $1", [`inbox:probe:m-1:${id}`]))[0]!.n, "1");
 });
 
@@ -125,7 +126,7 @@ test("W webhook: a signed event with a bad id is 400 (not retryable); a repeated
   assert.equal((await hook({ event_id: "x".repeat(129), merchant: "m-1" })).status, 400);
   const id = `evt_${randomUUID()}`; await hook({ event_id: id, merchant: "m-1", n: 1 });
   for (let i = 0; i < 3; i++) await hook({ event_id: id, merchant: "m-1", n: 2 });
-  assert.equal((await asWorker<{ n: string }>("select count(*) n from app.provider_inbox where event_id = $1 and state = 'review'", [id]))[0]!.n, "1");
+  assert.equal((await admin.query<{ n: string }>("select count(*) n from app.provider_inbox where event_id = $1 and state = 'review'", [id])).rows[0]!.n, "1");
 });
 
 test("W command expiry uses one database day on first use and concurrent renewal", async (t) => {
@@ -135,7 +136,7 @@ test("W command expiry uses one database day on first use and concurrent renewal
   const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 1 });
   t.after(() => pool.end());
   const ctx = resolveContext({ actorId, sessionEpoch: 1 });
-  const lifetime = () => withActor(pool, ctx, async (c) => {
+  const lifetime = (key: string) => withActor(pool, ctx, async (c) => {
     const result = await c.query(`select created_at::text as started,
       expires_at = created_at + interval '24 hours' as exact,
       created_at <= now() and expires_at > now() as live
@@ -148,23 +149,21 @@ test("W command expiry uses one database day on first use and concurrent renewal
   });
   const first = await cmd(actorId, key, { body: "one" });
   assert.equal(first.status, 201);
-  const start = await lifetime();
+  const start = await lifetime(key);
   const retry = await cmd(actorId, key, { body: "one" });
   assert.equal(retry.headers.get("idempotent-replayed"), "true");
-  assert.equal(await lifetime(), start, "replay does not extend the key");
-  await withActor(pool, ctx, async (c) => {
-    const updated = await c.query(`update app.idempotency_keys set
-      created_at = now() - interval '25 hours', expires_at = now() - interval '1 hour'
-      where operation = 'probe.note.create' and key = $1`, [key]);
-    assert.equal(updated.rowCount, 1);
-  });
-  const pair = await Promise.all([cmd(actorId, key, { body: "two" }), cmd(actorId, key, { body: "two" })]);
+  assert.equal(await lifetime(key), start, "replay does not extend the key");
+  // A receipt never moves its own window (0011), so the expired one is written expired.
+  const old = "k-expiry-2";
+  await withActor(pool, ctx, (c) => c.query(`insert into app.idempotency_keys (actor_id, operation, key, request_hash, created_at, expires_at)
+    values ($1, 'probe.note.create', $2, repeat('a', 64), now() - interval '25 hours', now() - interval '1 hour')`, [actorId, old]));
+  const pair = await Promise.all([cmd(actorId, old, { body: "two" }), cmd(actorId, old, { body: "two" })]);
   assert.deepEqual(pair.map((r) => r.status), [201, 201]);
   assert.deepEqual(pair.map((r) => r.headers.get("idempotent-replayed")).sort(), ["false", "true"]);
   const ids = await Promise.all([first, ...pair].map(async (r) => ((await r.json()) as { noteId: string }).noteId));
   assert.notEqual(ids[1], ids[0]);
   assert.equal(ids[1], ids[2]);
-  assert.notEqual(await lifetime(), start);
+  await lifetime(old);
   assert.equal(await notesOf(actorId), 2);
-  assert.equal((await cmd(actorId, key, { body: "one" })).status, 409);
+  assert.equal((await cmd(actorId, old, { body: "one" })).status, 409);
 });

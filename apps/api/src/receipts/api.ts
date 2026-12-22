@@ -11,20 +11,20 @@ interface Session {
     fn: (c: PoolClient) => Promise<R>,
   ) => Promise<R>;
 }
-interface Response<T> {
+export interface Response<T> {
   status: number;
   body: T | { code: string } | { pending: boolean };
   replayed: boolean;
 }
 
-type Request = Readonly<{
+export type Request = Readonly<{
   operation: string;
   key: string | undefined;
   body: unknown;
 }>;
 
 type Reference = Readonly<{ id?: string }>;
-interface Action<T> {
+export interface Action<T> {
   effect: (client: PoolClient) => Promise<{ status: number; ref: Reference }>;
   render: (client: PoolClient, ref: Reference) => Promise<T>;
 }

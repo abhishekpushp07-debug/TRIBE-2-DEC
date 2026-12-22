@@ -1,0 +1,33 @@
+{
+ "pocket": "P004-A.C.r4",
+ "recorded_at": "2026-12-22T11:23:41.510Z",
+ "head": "78a8e9524634ed3e78ea2380af5c441d5ec8013f",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/commands.test.ts",
+  " M apps/api/test/faults.test.ts",
+  " M apps/api/test/webhook-scope.test.mjs",
+  " M scripts/test/test-names.json",
+  "?? .venv-lint"
+ ],
+ "command": "node --test --test-concurrency=1 --test-reporter=spec apps/api/dist/test/commands.test.js apps/api/dist/test/faults.test.js apps/api/dist/test/auth.test.js",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/commands.ts",
+   "at_base": "a07f32a5b9d3a941645007c6396f7a8205b20293",
+   "at_record": "4fd0eb9a72b4f95e747a194b70b27719c8111c78"
+  },
+  {
+   "path": "apps/api/src/auth.ts",
+   "at_base": "d0ac82c837018052ce9d6a39ff012fcf8d755bc3",
+   "at_record": "068a86ed39962a14751a1fbec4c51dc4eed3811a"
+  },
+  {
+   "path": "apps/api/src/testing/probe.module.ts",
+   "at_base": "83861977a8430687e7399149efa8b524d2ef65e7",
+   "at_record": "9e1115f82d24c3e5405ce607b3f50cd62084dc64"
+  }
+ ],
+ "log": "P004-A.C.r4.log"
+}

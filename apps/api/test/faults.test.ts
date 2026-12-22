@@ -19,7 +19,7 @@ async function notesOf(actor: string): Promise<number> {
   try { await c.query("begin"); await c.query("select set_config('try.worker_id','test-reader',true), set_config('try.job_kind','probe.deliver',true)");
     const r = await c.query("select count(*)::int n from _spine_probe.notes where owner_id = $1", [actor]); await c.query("commit"); return r.rows[0].n; } finally { c.release(); }
 }
-async function newActor(base: string) { const id = randomUUID(); const r = await fetch(`${base}/api/_probe/actors`, { method: "POST", headers: { "x-probe-actor": id } }); assert.equal(r.status, 201); return id; }
+async function newActor(base: string) { const r = await fetch(`${base}/api/_probe/actors`, { method: "POST" }); assert.equal(r.status, 201); return (await r.json() as { actorId: string }).actorId; }
 const cmd = (base: string, actor: string, key: string, signal?: AbortSignal) => fetch(`${base}/api/_probe/commands/notes`, { method: "POST", signal,
   headers: { "content-type": "application/json", "x-probe-actor": actor, "idempotency-key": key }, body: JSON.stringify({ body: "fault test" }) });
 

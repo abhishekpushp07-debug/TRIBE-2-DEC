@@ -1,5 +1,8 @@
 # The command spine: how every later feature uses it (P004 V)
 
+> 22 Dec 2026: `specs/P004/usage.md` replaces sections 1 and 4. In section 2, `enqueue(c, {topic, opKey, actorId, subjectId})`
+> takes no clock, payload or delay. Sections 3, 5, 6 and 7 stand.
+
 **1. A command is one transaction, as the actor.** Every state-changing route calls
 `runCommand(pool, ctx, "<area>.<verb>", idempotencyKey, body, effect, render)` (`apps/api/src/commands.ts`).
 - PostgreSQL fixes the lifetime at 24 hours from the start of the command transaction. A replay keeps the original expiry. Once the key expires, one new request can reserve it again.
