@@ -1,0 +1,142 @@
+{
+ "id": "P006-A.1O.mut-body",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "apps/android/test/health-body.test.mjs"
+ ],
+ "timeout_s": 12,
+ "binds": [
+  "apps/android/test/health-body.test.mjs",
+  "apps/android/test/HealthBodyCases.kt"
+ ],
+ "defects": [
+  {
+   "id": "larger-body",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/HealthBody.kt",
+   "find": "bytes.size > 16 * 1024",
+   "replace": "bytes.size > 32 * 1024",
+   "covers": "R49 reject the first byte over the cap"
+  },
+  {
+   "id": "short-body",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/HealthBody.kt",
+   "find": "bytes.size > 16 * 1024",
+   "replace": "bytes.size >= 16 * 1024",
+   "covers": "R49 include exactly 16 KiB"
+  },
+  {
+   "id": "replace-utf8",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/HealthBody.kt",
+   "find": "throwOnInvalidSequence = true",
+   "replace": "throwOnInvalidSequence = false",
+   "covers": "R49 reject invalid sequences before parsing"
+  },
+  {
+   "id": "wrong-root",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/HealthBody.kt",
+   "find": "beginObject()",
+   "replace": "beginArray()",
+   "covers": "R49 one object"
+  },
+  {
+   "id": "duplicates",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/HealthBody.kt",
+   "find": "if (name in fields) return emptyMap()",
+   "replace": "if (name.isEmpty()) return emptyMap()",
+   "covers": "R49 decoded field names are unique"
+  },
+  {
+   "id": "allow-suffix",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/HealthBody.kt",
+   "find": "return if (peek() == JsonToken.END_DOCUMENT) fields else emptyMap()",
+   "replace": "return fields",
+   "covers": "R49 no trailing document"
+  },
+  {
+   "id": "coerce-text",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/HealthBody.kt",
+   "find": "JsonToken.STRING -> nextString()",
+   "replace": "JsonToken.STRING -> nextString().toBoolean()",
+   "covers": "R50 preserve strings"
+  },
+  {
+   "id": "round-status",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/HealthBody.kt",
+   "find": "JsonToken.NUMBER -> nextString().toIntOrNull()",
+   "replace": "JsonToken.NUMBER -> nextDouble().toInt()",
+   "covers": "R50 only integer tokens become a status"
+  },
+  {
+   "id": "boolean-text",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/HealthBody.kt",
+   "find": "JsonToken.BOOLEAN -> nextBoolean()",
+   "replace": "JsonToken.BOOLEAN -> nextBoolean().toString()",
+   "covers": "R50 keep booleans"
+  },
+  {
+   "id": "lose-extra",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/HealthBody.kt",
+   "find": "skipValue()\n                null",
+   "replace": "skipValue()\n                continue",
+   "covers": "R50 retain extra fields"
+  },
+  {
+   "id": "accept-relaxed",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/HealthBody.kt",
+   "find": "if (!validLiterals(text)) return emptyMap()",
+   "replace": "if (text.isEmpty()) return emptyMap()",
+   "covers": "R50 reject relaxed keywords"
+  },
+  {
+   "id": "ignore-letters",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/HealthBody.kt",
+   "find": "in 'A'..'Z'",
+   "replace": "in 'A'..'D'",
+   "covers": "R50 reject mixed-case literals"
+  },
+  {
+   "id": "quotes",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/HealthBody.kt",
+   "find": "quoted = !quoted",
+   "replace": "quoted = true",
+   "covers": "R50 distinguish strings from literals"
+  },
+  {
+   "id": "allow-period",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/HealthBody.kt",
+   "find": "if (next !in '0'..'9') return false",
+   "replace": "if (next == ' ') return false",
+   "covers": "R51 malformed skipped fractions cannot be ignored"
+  },
+  {
+   "id": "short-fraction",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/HealthBody.kt",
+   "find": "text.getOrNull(i + 1) ?: return false",
+   "replace": "text.getOrNull(i + 2) ?: return false",
+   "covers": "R51 first fractional digit"
+  },
+  {
+   "id": "skip-escape",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/HealthBody.kt",
+   "find": "if (c == 'u' && !hexEscape(text, i)) return false",
+   "replace": "if (c == 'x' && !hexEscape(text, i)) return false",
+   "covers": "R52 validate Unicode escapes"
+  },
+  {
+   "id": "three-digits",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/HealthBody.kt",
+   "find": "1..4)",
+   "replace": "1..3)",
+   "covers": "R52 fourth digit is required"
+  },
+  {
+   "id": "unicode-digit",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/HealthBody.kt",
+   "find": "digit !in '0'..'9'",
+   "replace": "!digit.isDigit()",
+   "covers": "R52 digits are ASCII"
+  }
+ ]
+}

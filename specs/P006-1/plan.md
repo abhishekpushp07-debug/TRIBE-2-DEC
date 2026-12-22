@@ -265,3 +265,18 @@ Check the captive flag directly. Read the suspension capability only
 when the SDK supports it. Keep the independent per-app block and the
 existing default-route lifecycle. Use the local network fixture, the
 SDK API index and Android lint. No service calls or new dependencies.
+
+## 1O · Android response decoding
+
+Android JsonReader is already available on every supported API level.
+Use it for structure and JSON escapes. Reject relaxed literal spelling
+before the reader converts the original tokens to booleans. A string is
+always a string. A numeric token uses its exact decimal text. Consume
+each extension without allocating its contents as a separate tree.
+The cap is local to this tiny response. The network transport must
+also stop reading at the first byte over the limit.
+
+The generated GET still owns response validation. Exercise this body
+reader against the exact generated Kotlin on an isolated Android host.
+Verify readiness, the two declared problems, and the local message
+mapping. Keep the real Android connection and CI emulator in T038.

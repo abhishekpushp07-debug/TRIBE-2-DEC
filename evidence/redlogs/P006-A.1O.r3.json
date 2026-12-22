@@ -1,0 +1,25 @@
+{
+ "pocket": "P006-A.1O.r3",
+ "recorded_at": "2026-12-22T05:43:36.804Z",
+ "head": "227f7800fa1c9e425d7f7af5b7145c72df08632b",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M specs/P006-1/plan.md",
+  " M specs/P006-1/spec.md",
+  " M specs/P006-1/tasks.md",
+  "?? apps/android/app/src/main/kotlin/dev/tribe/app/shell/HealthBody.kt",
+  "?? apps/android/test/health-body.test.mjs",
+  "?? evidence/redlogs/P006-A.1O.r2.json",
+  "?? evidence/redlogs/P006-A.1O.r2.log"
+ ],
+ "command": "node --test --test-reporter=spec apps/android/test/health-body.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/HealthBody.kt",
+   "at_base": null,
+   "at_record": "11dcf1e604b48c8dd0c498c2726e17c64777514b"
+  }
+ ],
+ "log": "P006-A.1O.r3.log"
+}

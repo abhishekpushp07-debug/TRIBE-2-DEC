@@ -267,3 +267,8 @@ apps/android/test/offline.test.mjs
 specs/P006-1/defects/offline.json
 evidence/P006-A.1P.mut-offline/
 evidence/P006-1/offline/
+# P006-A.1O · Android response decoding
+apps/android/test/health-body.test.mjs
+specs/P006-1/defects/health-body.json
+evidence/P006-A.1O.mut-body/
+evidence/P006-1/health/

@@ -102,3 +102,10 @@
 - [x] T100 [head] Pin the R48 route checks in `apps/android/test/offline.test.mjs` and `apps/android/test/test-names.json`.
 - [x] T101 [head-band] Handle suspended and captive routes in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt`.
 - [x] T102 [overview] Refresh `specs/P006-1/defects/offline.json` and `evidence/P006-A.1P.mut-offline/`. Record host behavior in `evidence/P006-1/offline/` and `reports/P006-1.md`.
+- [x] T103 [head] Pin R49 and R50 in `apps/android/test/health-body.test.mjs` and `apps/android/test/test-names.json`. Record `evidence/redlogs/P006-A.1O.r2.json` and `evidence/redlogs/P006-A.1O.r2.log`. Update `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
+- [x] T104 [head-band] Decode only the response body in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/HealthBody.kt`.
+- [x] T105 [overview] Verify `specs/P006-1/defects/health-body.json` and `evidence/P006-A.1O.mut-body/`. Record Android host and compiler evidence in `evidence/P006-1/health/` and update `reports/P006-1.md`.
+- [x] T106 [head] Pin R51 in `apps/android/test/health-body.test.mjs` and `apps/android/test/test-names.json`. Record `evidence/redlogs/P006-A.1O.r3.json` and `evidence/redlogs/P006-A.1O.r3.log`.
+- [x] T107 [head-band] Reject an unfinished fraction before skipping extensions in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/HealthBody.kt`.
+- [x] T108 [head] Pin R52 in `apps/android/test/health-body.test.mjs` and `apps/android/test/test-names.json`. Record `evidence/redlogs/P006-A.1O.r4.json` and `evidence/redlogs/P006-A.1O.r4.log`.
+- [x] T109 [head-band] Validate ASCII escapes in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/HealthBody.kt`. Keep the integration cases in `apps/android/test/HealthBodyCases.kt`.

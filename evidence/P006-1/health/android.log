@@ -1,0 +1,78 @@
+P006-A.1O · R49–52 · Android health fields
+Shared health fixtures from the P002-A.I client and the Android shell.
+The generated public client was unchanged between d8b4512a and 2825cdbd.
+The host calls checkHealthBodies() from the Kotlin fixture, plus eleven focused host cases.
+The Android activity is offline. No real network or emulator was used.
+
+Raw reader behavior before guards
+Android API 37 via Robolectric 4.18.1, offline, strict Gradle dependency verification
+tests=1 failures=0 errors=0 skipped=0
+PASS parseAndroidTokens
+ANDROID true = BOOLEAN true
+ANDROID TRUE = BOOLEAN true
+ANDROID True = BOOLEAN true
+ANDROID tRuE = BOOLEAN true
+ANDROID FaLsE = BOOLEAN false
+ANDROID NULL = NULL kotlin.Unit
+ANDROID 503 = NUMBER 503
+ANDROID 503.0 = NUMBER 503.0
+ANDROID 503e0 = NUMBER 503e0
+ANDROID 0503 = MalformedJsonException
+ANDROID +503 = MalformedJsonException
+ANDROID 503. = NUMBER 503.
+ANDROID -0 = NUMBER -0
+ANDROID 503E+ = MalformedJsonException
+ANDROID 503e+2 = NUMBER 503e+2
+ANDROID 503_0 = MalformedJsonException
+ANDROID 01.2 = MalformedJsonException
+
+Initial Android reader integration · rejections still needed for incomplete fractions and invalid escapes
+Android API 37 via Robolectric 4.18.1, offline, strict Gradle dependency verification
+tests=11 failures=2 errors=0 skipped=0
+PASS requireOneValidJsonObject
+PASS rejectDuplicatesAfterUnescaping
+PASS preserveTypedProblemsAndMapOnlyTheirStatusAndCode
+PASS statusMustBeAnIntegerToken
+PASS limitIsInclusiveAndCountsRawBytes
+FAIL rejectInvalidProblemSyntax
+  java.lang.AssertionError: Mismatches: [bad extension number (AssertionError), missing fractional digit (AssertionError)]
+PASS strictKeywordCase
+PASS actualBooleansOnly
+PASS allowValidEscapesAndExtensionNumbers
+PASS rejectInvalidUtf8EvenInsideAnOtherwiseValidProblemString
+FAIL rejectNonHexUnicodeEscapes
+  java.lang.AssertionError: Mismatches: [signed hex (AssertionError), non-ASCII digit (AssertionError), full-width hex (AssertionError)]
+CHECK rejected empty, blank, non-object null, non-object number, non-object array, truncated, second object, extra primitive, trailing junk, trailing comma, comment, unquoted key, bad unicode escape, invalid escape
+CHECK rejected duplicate ok, overwritten ok, escaped db, escaped ok first
+CHECK rejected "503", 503.0, 503.1, 503e0, 5.03E2, 503., +503, 0503, 429, 4294967799, null, [], {}
+CHECK rejected uppercase TRUE, mixed True, mixed tRuE
+CHECK rejected string ok, string db, zero, false, null, extra, extra object, nested, missing
+
+Final Android host after guards
+Android API 37 via Robolectric 4.18.1, offline, strict Gradle dependency verification
+tests=12 failures=0 errors=0 skipped=0
+PASS requireOneValidJsonObject
+PASS rejectDuplicatesAfterUnescaping
+PASS preserveTypedProblemsAndMapOnlyTheirStatusAndCode
+PASS standaloneContract
+PASS statusMustBeAnIntegerToken
+PASS limitIsInclusiveAndCountsRawBytes
+PASS rejectInvalidProblemSyntax
+PASS strictKeywordCase
+PASS actualBooleansOnly
+PASS allowValidEscapesAndExtensionNumbers
+PASS rejectInvalidUtf8EvenInsideAnOtherwiseValidProblemString
+PASS rejectNonHexUnicodeEscapes
+CHECK rejected empty, blank, non-object null, non-object number, non-object array, truncated, second object, extra primitive, trailing junk, trailing comma, comment, unquoted key, bad unicode escape, invalid escape
+CHECK rejected duplicate ok, overwritten ok, escaped db, escaped ok first
+CHECK rejected "503", 503.0, 503.1, 503e0, 5.03E2, 503., +503, 0503, 429, 4294967799, null, [], {}
+CHECK rejected duplicate status escape, raw newline, upper NULL, upper FALSE, bad extension number, missing fractional digit, invalid string escape, trailing document
+CHECK rejected uppercase TRUE, mixed True, mixed tRuE
+CHECK rejected string ok, string db, zero, false, null, extra, extra object, nested, missing
+CHECK rejected signed hex, non-ASCII digit, full-width hex, short unicode
+
+Verified host inputs
+425f9de72159fb8ac453ec5105e72323ce857ce4204111dff1874d3a2fad9191  HealthBody.kt
+028ab0588e11ba02e135753f9f700d706eb7345eae3692aae98f90ff82eb74c0  ScreenState.kt
+53e058e2f048005a87c3054d6714dc54f8f3b365bbed443f41121caaf8f56287  HealthBodyCases.kt
+bb1dcc059a5cddd75d9ac99c998a935e5a5931d795b10914574722b5b859d5cc  HealthClient.kt

@@ -1,0 +1,31 @@
+P006-A.1O · Build and static controls
+$ node --test --test-reporter=spec apps/android/test/health-body.test.mjs
+✔ P006 health bodies require a bounded strict UTF-8 document (1.423034ms)
+✔ P006 health bodies reject repeated keys and trailing values (0.377192ms)
+✔ P006 health fields preserve primitive types and extension presence (2.117274ms)
+✔ P006 health bodies reject Android mixed-case literal coercion (0.178717ms)
+✔ P006 health bodies check fractional syntax inside skipped values (0.16412ms)
+✔ P006 health bodies reject nonstandard digits in Unicode escapes (2.266258ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 119.022028
+
+$ node scripts/mutate.mjs specs/P006-1/defects/health-body.json
+First run 16 of 18. Two conversions passed the prefix checks for primitive reads.
+The checks now compare entire statements. Final run 18 of 18 caught.
+See evidence/P006-A.1O.mut-body/mutations.json for the final bindings.
+
+JDK 21 · Kotlin compiler 2.5.0 · -Werror · Android 37.2
+$ cd apps/android
+$ ./gradlew --offline --dependency-verification strict --console plain --max-workers=2 :app:assembleDebug :app:lintDebug
+BUILD SUCCESSFUL in 11s
+46 actionable tasks: 14 executed, 32 up-to-date
+zipalign -c -P 16 4 and apksigner verify passed. The local debug signer matches the previous APK.
+The APK includes the body reader in classes4.dex. No OkHttpClient or Internet permission.
+9951144 bytes
+28fdf92103b746f1a9f744db42ed7b8e0cbbe0cb910b668d696042716ae63c16  apps/android/app/build/outputs/apk/debug/app-debug.apk

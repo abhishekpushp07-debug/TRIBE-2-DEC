@@ -22,6 +22,14 @@
   "P006 the app invalidates the old account before clearing its drafts",
   "P006 unusable upload acknowledgements leave the pending version alone"
  ],
+ "apps/android/test/health-body.test.mjs": [
+  "P006 health bodies check fractional syntax inside skipped values",
+  "P006 health bodies reject Android mixed-case literal coercion",
+  "P006 health bodies reject nonstandard digits in Unicode escapes",
+  "P006 health bodies reject repeated keys and trailing values",
+  "P006 health bodies require a bounded strict UTF-8 document",
+  "P006 health fields preserve primitive types and extension presence"
+ ],
  "apps/android/test/notifications.test.mjs": [
   "P006 each tap supersedes both deferred and in-flight navigation before validation",
   "P006 notification routing requires a delivery session and an eligibility check"

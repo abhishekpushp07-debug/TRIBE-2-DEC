@@ -354,3 +354,39 @@ route. Preserve the same rule for snapshots and callbacks.
 
 - P006 offline Home rejects a captive route even with stale validation
 - P006 offline Home requires an unsuspended route only from Android 28
+
+## 1O · Read the generated health client's response body
+
+R49 (REQ-1515, P002 R16–18). Limit the small readiness body to
+16 KiB of uncompressed UTF-8. The caller bounds the incoming stream.
+Reject oversized, incomplete or malformed bytes before using any
+field. Read one JSON object. Reject a second value or a duplicate
+top-level name, including escaped equivalents. Never log the body.
+
+R50. Preserve JSON strings and booleans as distinct types. Convert
+integer tokens within Int range without rounding or accepting decimal
+or exponent notation as a status. Android accepts mixed-case literals.
+Reject them even when they would otherwise become true. Keep unknown
+members visible to the generated client, including nulls and containers.
+Do not materialize nested extension trees. Leave the readiness decision,
+problem fields, HTTP status, headers and media type to P002-A.I. Return
+an empty field map for an invalid body, which the client rejects.
+No dependency, HTTP permission, retry, endpoint or screen change.
+
+- P006 health bodies require a bounded strict UTF-8 document
+- P006 health bodies reject repeated keys and trailing values
+- P006 health fields preserve primitive types and extension presence
+- P006 health bodies reject Android mixed-case literal coercion
+
+R51. A decimal point in an unquoted numeric token needs a following
+ASCII digit. Apply this before skipping an extension. Accept ordinary
+fractions, numeric exponents and periods in text.
+
+- P006 health bodies check fractional syntax inside skipped values
+
+R52. A JSON Unicode escape needs exactly four ASCII hexadecimal digits.
+The Android reader may otherwise accept a sign, a non-ASCII digit or a
+full-width letter in a field name. Keep valid escaped names and literal
+backslashes working. Verify with the generated client in the host.
+
+- P006 health bodies reject nonstandard digits in Unicode escapes
