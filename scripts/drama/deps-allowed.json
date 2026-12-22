@@ -33,6 +33,8 @@
     "androidx.compose.foundation:foundation": "base",
     "androidx.compose.runtime:runtime": "base",
     "androidx.compose.ui:ui": "base",
+    "androidx.compose.ui:ui-test-junit4": "0 bytes in the app people get: it is on the class path of the tests only (plan/depth/android.md)",
+    "androidx.compose.ui:ui-test-manifest": "0 bytes in the app people get: it is on the class path of the tests only (plan/depth/android.md)",
     "androidx.compose:compose-bom": "base",
     "androidx.concurrent:concurrent-futures": "base",
     "androidx.lifecycle:lifecycle-runtime-compose": "base",
@@ -41,12 +43,17 @@
     "androidx.savedstate:savedstate": "base",
     "androidx.test.ext:junit": "base",
     "androidx.test.uiautomator:uiautomator": "base",
+    "androidx.test:core": "0 bytes in the app people get: it is on the class path of the tests only (plan/depth/android.md)",
+    "androidx.test:runner": "0 bytes in the app people get: it is on the class path of the tests only (plan/depth/android.md)",
     "com.android.application": "base",
     "com.android.test": "base",
+    "com.squareup.okhttp3:mockwebserver": "0 bytes in the app people get: it is on the class path of the tests only (plan/depth/android.md)",
     "junit:junit": "base",
     "org.jetbrains.kotlin.plugin.compose": "base",
     "org.jetbrains.kotlin:kotlin-gradle-plugin": "base",
-    "org.jetbrains.kotlinx:kotlinx-coroutines-core": "base"
+    "org.jetbrains.kotlinx:kotlinx-coroutines-core": "base",
+    "org.robolectric:android-all-instrumented": "0 bytes in the app people get: it is on the class path of the tests only (plan/depth/android.md)",
+    "org.robolectric:robolectric": "0 bytes in the app people get: it is on the class path of the tests only (plan/depth/android.md)"
   },
   "engines": {
     "PG": "base"
