@@ -94,3 +94,18 @@ Use committed snapshots only. Do not read the contents of any moved file.
 Return counts on success and a fixed diagnostic on rejection. Never print
 paths or Git command output on failure. Plumbing and active references
 remain separate reviews.
+
+## R2 and R3 · Verify the build and scanner changes
+
+Use only the seven committed inputs listed in T011. Check the current parent
+before the move. Given a direct child, require exactly the planned edits and
+unchanged modes. Keep engine build targets, validators, active gate paths,
+lint scope, scanner literals and test_reports coverage. Change both scanner
+pattern filters together. Never execute a recipe or print input text. This
+covers the listed files. The archive proof and the remaining R2 reference
+review are separate.
+
+- `R3 accepts the parent and the exact plumbing transition`
+- `R3 refuses a missing parent rule, changed mode or wrong parent`
+- `R2 R3 refuse an old build path or a lost active check`
+- `R3 refuses a scanner gap or a widened exemption`

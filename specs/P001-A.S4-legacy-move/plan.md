@@ -103,6 +103,12 @@ Keep the raw test output elsewhere under the existing harness policy.
 
 ## Review the two revisions
 
+Run `node scripts/p001/plumbing.ts --parent PARENT` before moving. It
+checks the expected parent rules without executing them. Preserve formatting
+outside the edits, change the description's location to `legacy/emergent-v1/`
+and run all three commands on the same pair afterward.
+
+    node scripts/p001/plumbing.ts PARENT MOVE
     node scripts/p001/archive.ts PARENT MOVE
     node scripts/p001/compare-layers.ts --revisions PARENT MOVE BEFORE_DIR AFTER_DIR
 

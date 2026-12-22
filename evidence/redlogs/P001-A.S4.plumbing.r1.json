@@ -1,0 +1,25 @@
+{
+ "pocket": "P001-A.S4.plumbing.r1",
+ "recorded_at": "2026-12-22T02:03:29.761Z",
+ "head": "75681caa93224498972f1e963a3ac32e226a0be6",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M plan/crucial-paths.txt",
+  " M specs/P001-A.CRUCIAL/CARD.md",
+  " M specs/P001-A.S4-legacy-move/plan.md",
+  " M specs/P001-A.S4-legacy-move/spec.md",
+  " M specs/P001-A.S4-legacy-move/tasks.md",
+  "?? .venv-lint",
+  "?? scripts/test/s4/plumbing.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern R3 accepts scripts/test/s4/plumbing.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/p001/plumbing.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P001-A.S4.plumbing.r1.log"
+}

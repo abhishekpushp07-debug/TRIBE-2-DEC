@@ -24,7 +24,9 @@ red-log lists for each later task before work. T010–T011 share one move commit
 
 - [x] T006 [head] Test both mobile commands in `scripts/test/s4/revisions.test.mjs` and record `evidence/redlogs/P001-A.S4.inputs.r2.log` and `evidence/redlogs/P001-A.S4.inputs.r2.json`.
 - [x] T006a [head] Select the mobile command by tracked layout in `scripts/p001/layer-inputs.ts` and update `scripts/test/s4/test-names.json` and `evidence/P001-A.S4/mobile-inputs.log`.
-- [ ] T007 [head] Pin R2 and R3 active paths and scanner coverage with `scripts/test/s4/plumbing.test.mjs` and fixtures under `scripts/test/s4/`.
+- [x] T007 [head] Pin R2 and R3 active paths and scanner coverage with `scripts/test/s4/plumbing.test.mjs` and fixtures under `scripts/test/s4/`.
+- [x] T007a [head] Register `scripts/p001/plumbing.ts` and `evidence/redlogs/P001-A.S4.plumbing.r1.json` and its log in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
+- [x] T007b [head] Check the seven T011 inputs in `scripts/p001/plumbing.ts`, update `scripts/test/s4/test-names.json` and save `evidence/P001-A.S4/plumbing.log`.
 - [ ] T008 [overview] Map the surviving tag test, cards, mutation lists and removal causes in `specs/P001-A.S4-legacy-move/plan.md` against the integrated parent candidate.
 - [ ] T009 [head] Capture the clean parent with `scripts/p001/capture-layer.ts` and reserve the checked result for `evidence/P001-A.S4/before.log`.
 - [ ] T010 [head] Apply R1, R4 and R7 to `backend/`, `frontend/`, `mobile/`, `test_reports/`, `.gitconfig` and the exact script list in `scripts/p001/archive.ts`.

@@ -40,6 +40,12 @@
   "R5b unchanged runs tolerate order and redact failure messages",
   "R5c real Node events retain a nested test under its suite"
  ],
+ "scripts/test/s4/plumbing.test.mjs": [
+  "R2 R3 refuse an old build path or a lost active check",
+  "R3 accepts the parent and the exact plumbing transition",
+  "R3 refuses a missing parent rule, changed mode or wrong parent",
+  "R3 refuses a scanner gap or a widened exemption"
+ ],
  "scripts/test/s4/revisions.test.mjs": [
   "R5e compares the two full revisions and rejects mixed layer evidence",
   "R5e mobile captures only validators after archival and rechecks the receipt",
