@@ -5,6 +5,7 @@ import type { ErrorCode } from "@tribe/policy";
 import { type Issue, validate } from "@tribe/validators";
 import { Refused } from "../catalogue/reply";
 import { type Drama, openDrama } from "../catalogue/rows";
+import { check } from "../catalogue/texts";
 import { mayStudio } from "./rights";
 
 /** The drama, locked, if the caller may do `wanted` in its channel. */
@@ -67,13 +68,42 @@ const WRITE = {
     on conflict (drama_id) do update set closed = excluded.closed returning drama_id as id`,
 } as const;
 export type Kind = keyof typeof WRITE;
+interface Row {
+  readonly id: string;
+}
+interface Text extends Row {
+  kind: "episode";
+  field: string;
+  text: string;
+  state: string;
+  language: string;
+}
+const TEXTS = `select 'episode' as kind, e.id, f.field, f.text, e.state, d.language
+  from jsonb_to_recordset($1::jsonb) x (id uuid, revision integer, title text, synopsis text)
+  join app.episodes e using (id, revision) join app.dramas d on d.id = e.drama_id
+  cross join lateral (values ('title', x.title), ('synopsis', x.synopsis)) f (field, text)
+  where f.text is not null order by e.number for no key update of e`;
+/**
+ * The words of a save go through the one word check (VD-223), and so do those that its undo brings back: what waited there
+ * waits no more. An episode that is out keeps its words until the new ones have passed.
+ */
+async function checked(c: PoolClient, rows: readonly Row[]): Promise<readonly object[]> {
+  const { rows: texts } = await c.query<Text>(TEXTS, [JSON.stringify(rows)]);
+  const held = await check(c, texts[0]?.language ?? null, texts);
+  const out = new Set(texts.filter(({ state }) => state === "published").map(({ id }) => id));
+  const stay = new Set(held.filter(({ id }) => out.has(id)).map(({ id, field }) => id + field));
+  return rows.map((row) =>
+    Object.fromEntries(Object.entries(row).filter(([field]) => !stay.has(row.id + field))),
+  );
+}
 /** Writes the members that each row names, where its revision is still the row's, and says which rows that were. */
 export async function put(
   c: PoolClient,
   kind: Kind,
-  rows: readonly object[],
+  rows: readonly Row[],
 ): Promise<Set<string | null>> {
-  const done = await c.query<{ id: string | null }>(WRITE[kind], [JSON.stringify(rows)]);
+  const wanted = kind === "episodes" ? await checked(c, rows) : rows;
+  const done = await c.query<{ id: string | null }>(WRITE[kind], [JSON.stringify(wanted)]);
   return new Set(done.rows.map(({ id }) => id));
 }
 

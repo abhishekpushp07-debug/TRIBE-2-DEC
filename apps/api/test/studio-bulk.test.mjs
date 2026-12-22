@@ -3,10 +3,13 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
 import { creator, draft, key, openApi, slots } from "../../../db/test/drama-api.ts";
+import { mover, prepared } from "../../../db/test/drama-api.ts";
 import { startApi } from "../dist/test/harness.js";
 
 const { s, call, close } = await openApi("bulk", startApi);
 after(close);
+// The tests' own pass for words that no check has read (9006) would hide a save that does not ask.
+await s.seed("drop trigger declare_texts on app.episodes");
 
 /** @typedef {import("../../../db/test/drama.ts").Account} Account */
 /** @typedef {import("../../../db/test/drama-api.ts").Body} Body */
@@ -104,6 +107,30 @@ test("VD-603.01 a hundred texts of a thousand Hindi letters fit into one save; o
   const body = { title: "Rang", language: "hi", synopsis: "क".repeat(30_000) };
   const other = await call("POST /api/v1/dramas", { as, key: key(), body });
   assert.deepEqual([other.status, other.body.code], [413, "BODY_TOO_LARGE"]);
+});
+
+test("VD-603.01 the words of one save pass the word check (VD-223): what is out keeps the old ones until then, what is planned goes out", async () => {
+  const { account: as } = await creator(s, call);
+  const id = await prepared(s, call, [as, 4]);
+  const move = mover(call, as, id);
+  await move("episodes/release", { from: 1, to: 2 });
+  await move("release");
+  const release_at = new Date(Date.now() + 3_600_000).toISOString();
+  await move("episodes/schedule", { from: 3, to: 4, release_at });
+  const { episodes } = (await call(`GET /api/v1/dramas/${id}/episodes`, { as })).body;
+  const titles = ["Raat 1", "Gandu 2", "Raat 3", "Gandu 4"];
+  const wanted = episodes.map((e, i) => ({ id: e.id, revision: e.revision, title: titles[i] }));
+  const saved = await save(id, as, wanted);
+  assert.equal(saved.status, 200, saved.text);
+  assert.deepEqual(
+    saved.body.episodes.map((e) => [e.title, e.held_texts.map(({ text }) => text), e.waiting]),
+    [
+      ["Raat 1", [], null],
+      ["", ["Gandu 2"], null],
+      ["Raat 3", [], null],
+      ["Gandu 4", ["Gandu 4"], "RELEASE_HELD"],
+    ],
+  );
 });
 
 test("VD-603.03 one episode of somebody else among 99: 404 that names nothing, and no row changes", async () => {

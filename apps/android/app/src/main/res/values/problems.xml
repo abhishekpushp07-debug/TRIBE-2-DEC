@@ -40,6 +40,7 @@
     <string name="problem_season_backwards">A season can’t go back to an earlier one. Choose the season of the episode before it, or a later one.</string>
     <string name="problem_free_episodes_first">Episodes 1 to 5 come first. Add and release those before this one.</string>
     <string name="problem_video_not_ready">The video is still being prepared. Wait until it is ready, then try again.</string>
+    <string name="problem_release_held">A title, a text or the cover has not passed its check yet. Change what is marked, or wait for the answer.</string>
     <string name="problem_move_refused">This can’t be done right now. Open it again to see where it stands.</string>
     <string name="problem_removed_by_platform">Tribe removed this. Open your alerts to see why and what you can do.</string>
     <string name="problem_gone">This is no longer here. Go back and choose something else.</string>

@@ -1,3 +1,5 @@
+import java.time.Duration
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -80,6 +82,8 @@ tasks.withType<Test>().configureEach {
     jvmArgumentProviders.add(RobolectricSdk(robolectricSdk))
     maxHeapSize = "1g"
     maxParallelForks = 1
+    // One test that hangs must not hold everybody up.
+    timeout = Duration.ofMinutes(15)
 }
 
 dependencies {

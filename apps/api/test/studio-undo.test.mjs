@@ -2,11 +2,13 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
-import { creator, draft, key, openApi, slots } from "../../../db/test/drama-api.ts";
+import { creator, draft, key, openApi, released, slots } from "../../../db/test/drama-api.ts";
 import { startApi } from "../dist/test/harness.js";
 
 const { s, call, close } = await openApi("undo", startApi);
 after(close);
+// The tests' own pass for words that no check has read (9006) would hide a save that does not ask.
+await s.seed("drop trigger declare_texts on app.episodes");
 
 /** @typedef {import("../../../db/test/drama.ts").Account} Account */
 /** A drama with a hundred episodes, and what one save of all of them left behind. */
@@ -82,6 +84,27 @@ test("VD-603.05 edit 100, change 3 on another phone, undo: 97 return and 3 are n
   assert.deepEqual([again.status, again.text], [200, first.text]);
   assert.equal((await undo(edit, as)).text, first.text);
   assert.deepEqual([await words(id), await revisions(id)], [now, at]);
+});
+
+test("VD-603.05 an undo of episodes that are out: the old words stand, and new ones that wait for their check (VD-223) wait no more", async () => {
+  const { account: as } = await creator(s, call);
+  const { id } = await released(s, call, [as, 2]);
+  await bulk(id, as, "Raat");
+  const before = await words(id);
+  for (const [word, stand, wait] of [
+    ["Din", "Din 1", 0],
+    ["Gandu", "Raat 1", 2],
+  ]) {
+    const { edit, saved } = await bulk(id, as, String(word));
+    assert.deepEqual([saved[0]?.title, saved[0]?.held_texts.length], [stand, wait]);
+    assert.equal((await undo(edit, as)).body.returned, 2);
+    assert.deepEqual(await words(id), before);
+    const { episodes } = (await call(`GET /api/v1/dramas/${id}/episodes`, { as })).body;
+    assert.deepEqual(
+      episodes.flatMap(({ held_texts }) => held_texts),
+      [],
+    );
+  }
 });
 
 test("VD-603.05 at minute 11, or after another bulk edit: 409 UNDO_ENDED and no row changes", async () => {

@@ -29,6 +29,7 @@ VD-602.07,apps/api/test/studio-form.test.mjs,VD-602.07 one wrong or foreign epis
 VD-603.01,apps/api/test/studio-bulk.test.mjs,"VD-603.01 one save changes title, season, synopsis and language of 100 episodes",
 VD-603.01,apps/api/test/studio-bulk.test.mjs,VD-603.01 one wrong row of 100 and none is changed; a title of 121 letters in row 57 is named,
 VD-603.01,apps/api/test/studio-bulk.test.mjs,VD-603.01 a hundred texts of a thousand Hindi letters fit into one save; other bodies stay small,
+VD-603.01,apps/api/test/studio-bulk.test.mjs,"VD-603.01 the words of one save pass the word check (VD-223): what is out keeps the old ones until then, what is planned goes out",
 VD-603.02,apps/api/test/studio-language.test.mjs,"VD-603.02 episode 4 in Tamil inside a Hindi drama: page and search say so, and cleared it is Hindi again",
 VD-603.02,apps/api/test/studio-language.test.mjs,"VD-603.02 a private episode's language is in no public answer, and the edge hears of a public one",
 VD-603.02,,,the caption offer that reads the episode's language (VD-217)
@@ -37,6 +38,7 @@ VD-603.04,apps/api/test/studio-bulk.test.mjs,"VD-603.04 two sessions edit row 12
 VD-603.04,,,the text box of the page that keeps the refused words
 VD-603.05,apps/api/test/studio-undo.test.mjs,"VD-603.05 edit 100, change 3 on another phone, undo: 97 return and 3 are named; a second undo changes nothing",
 VD-603.05,apps/api/test/studio-undo.test.mjs,"VD-603.05 at minute 11, or after another bulk edit: 409 UNDO_ENDED and no row changes",
+VD-603.05,apps/api/test/studio-undo.test.mjs,"VD-603.05 an undo of episodes that are out: the old words stand, and new ones that wait for their check (VD-223) wait no more",
 VD-603.05,apps/api/test/studio-undo.test.mjs,"VD-603.05 nobody takes the edit of another back: signed out 401, ended session 401, a stranger 409 as for any other id",
 VD-603.06,,,"the Studio's page of the episodes, on the frame of VD-601.03"
 VD-603.08,apps/api/test/studio-load.test.mjs,"VD-603.08 200 saves of 100 rows, each sent twice: the second changes no revision, 20,000 of 20,000",

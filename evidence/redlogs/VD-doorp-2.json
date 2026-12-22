@@ -1,0 +1,25 @@
+{
+ "pocket": "VD-doorp-2",
+ "recorded_at": "2026-12-22T16:34:24.207Z",
+ "head": "2814a262ef3ce61c8a408664ba2a79c13ac8bc5e",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/identity.test.mjs",
+  " M apps/api/test/sign-in.test.mjs"
+ ],
+ "command": "node --test --test-timeout=100000 apps/api/test/identity.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/identity/api.ts",
+   "at_base": null,
+   "at_record": "7bb5759b96d06ea0f635aa62c1529a7881948855"
+  },
+  {
+   "path": "apps/api/src/identity/common-pins.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "VD-doorp-2.log"
+}
