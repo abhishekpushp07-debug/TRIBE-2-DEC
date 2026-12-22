@@ -47,7 +47,7 @@ test("VD-401.03 a card holds what a list shows, and nobody's account", async () 
   const card = only((await app.page("language=en&version=1&page=3")).body.dramas.slice(0, 1));
   assert.deepEqual(
     Object.keys(card).toSorted().join(" "),
-    "ai_made channel completed cover episode genres id language mark published_at rating title",
+    "ai_made channel completed cover episode genres id language mark published_at rating title wall",
   );
   assert.deepEqual([card.episode.number, card.episode.poster], [1, "card.jpg"]);
   const owner = only(
@@ -158,8 +158,9 @@ test("VD-401.10 a small language says how many it has and where it ends; one wit
 
 test("VD-401.11 an unknown word, language or genre is refused before the store and the database", async () => {
   await app.page("language=te");
-  // The process reads the news of changed dramas every few seconds by itself; that is nobody's request.
-  const asked = () => app.line.sent("app.") - app.line.sent("outbox_events");
+  // The process reads the news of changed dramas and the ended sessions every few seconds by itself; that is nobody's request.
+  const own = () => app.line.sent("outbox_events") + app.line.sent("ended_sessions");
+  const asked = () => app.line.sent("app.") - own();
   const before = asked();
   const wrong = [
     "",

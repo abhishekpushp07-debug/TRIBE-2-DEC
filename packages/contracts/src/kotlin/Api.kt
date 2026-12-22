@@ -424,7 +424,7 @@ class Api(private val calls: Calls) {
         json(ListEpisodesAnswerForm),
     )
 
-    /** Make 1 to 100 slots; one without a number gets the lowest free number */
+    /** Make 1 to 100 slots; one without a number gets the lowest free number, one without a season that of the slot before it */
     suspend fun addEpisodes(
         id: String,
         retryKey: RetryKey,
@@ -456,7 +456,7 @@ class Api(private val calls: Calls) {
         json(ListEpisodesAnswerForm),
     )
 
-    /** Give the named drafts, in this order, the numbers they hold between them */
+    /** Give the named drafts, in this order, the numbers they hold between them, each with its season */
     suspend fun orderEpisodes(
         id: String,
         retryKey: RetryKey,

@@ -1,6 +1,7 @@
 // The card of a drama in a search answer (plan 07, VD-413): read from the live rows, under the rights of a guest.
 import { coverPlay } from "../playback/play";
 import { MARK, MARKED } from "../shared";
+import { type Counts, WALL, wall } from "../wall";
 
 /**
  * A list of cards as JSON. `from` gives one row `e` of app.eligible_dramas for each drama, `place` its place in the list, and
@@ -8,7 +9,7 @@ import { MARK, MARKED } from "../shared";
  */
 export const cards = (from: string, place: string, more: string): string => `(
   select coalesce(json_agg(to_jsonb(card) - 'place' order by card.place), '[]') from (
-    select ${place} as place, d.id, d.title, d.language, d.genres, d.rating, ${MARK}, d.published_at, ${more},
+    select ${place} as place, d.id, d.title, d.language, d.genres, d.rating, ${MARK}, d.published_at, ${WALL} as wall, ${more},
       (select json_build_object('name', n.name, 'language', n.language) from app.search_names n
         where n.drama_id = d.id and n.kind = 'title' and not n.held) as title_other,
       json_build_object('id', c.id, 'handle', h.handle, 'name', c.name) as channel,
@@ -30,8 +31,10 @@ export interface Card {
   title: string;
   rating: string;
   cover: { package: string; manifest: unknown };
+  wall: Counts;
 }
 export const shown = ({ cover, ...card }: Card): object => ({
   ...card,
+  wall: wall(card.wall),
   cover: { manifest: cover.manifest, play: coverPlay(card.id, cover.package, card.rating) },
 });
