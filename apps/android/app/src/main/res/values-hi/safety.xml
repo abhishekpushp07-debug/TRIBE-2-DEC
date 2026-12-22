@@ -1,0 +1,9 @@
+<resources>
+    <string name="safety_report_title">शिकायत करें</string>
+    <string name="safety_age_title">आपकी उम्र</string>
+    <string name="safety_child_title">बच्चों के लिए मोड</string>
+    <string name="safety_lock_title">पिन लॉक</string>
+    <string name="safety_blocked_title">ब्लॉक किए हुए लोग</string>
+    <string name="safety_rules_title">नियम</string>
+    <string name="safety_complaint_title">शिकायत अधिकारी</string>
+</resources>

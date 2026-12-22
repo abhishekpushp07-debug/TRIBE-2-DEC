@@ -2170,7 +2170,7 @@
       </component>
       <component group="com.google.guava" name="guava-parent" version="33.7.2-jre">
          <artifact name="guava-parent-33.7.2-jre.pom">
-            <sha256 value="a81570d53c8710355e0216a4405afa93834b17c4cdd0ed9aa8beede3a132bbbe" origin="Published checksum and signature on Maven Central"/>
+            <sha256 value="a81570d53c8710355e0216a4405afa93834b17c4cdd0ed9aa8beede3a132bbbe" origin="The same bytes at Maven Central and its Google mirror, signed by BDB5FA4FE719D787FB3D3197F6D4A1D411E9D1AE"/>
          </artifact>
       </component>
       <component group="com.google.guava" name="listenablefuture" version="1.0">
