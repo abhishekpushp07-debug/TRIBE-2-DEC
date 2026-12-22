@@ -744,6 +744,34 @@ internal object EditChannelBodyForm : Form<EditChannelBody> {
     )
 }
 
+data class AskHandleAnswer(
+    val answer: AskHandleAnswerValue,
+)
+
+internal object AskHandleAnswerForm : Form<AskHandleAnswer> {
+    override fun read(json: Json): AskHandleAnswer {
+        val from = json.fields()
+        return AskHandleAnswer(
+            answer = from.must("answer", AskHandleAnswerValueForm),
+        )
+    }
+
+    override fun write(value: AskHandleAnswer): Json = fieldsOf(
+        "answer" to AskHandleAnswerValueForm.write(value.answer),
+    )
+}
+
+enum class AskHandleAnswerValue(override val text: String) : Word {
+    AVAILABLE("available"),
+    UNAVAILABLE("unavailable"),
+    INVALID("invalid"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object AskHandleAnswerValueForm : Form<AskHandleAnswerValue> by WordForm(AskHandleAnswerValue.entries, AskHandleAnswerValue.UNKNOWN)
+
 data class CreateDramaBody(
     val title: String,
     val language: CreateDramaBodyLanguage,

@@ -384,6 +384,10 @@ export interface EditChannelBody {
   name?: string;
   bio?: string;
 }
+export interface AskHandleAnswer {
+  answer: AskHandleAnswerValue;
+}
+export type AskHandleAnswerValue = "available" | "unavailable" | "invalid" | (string & {});
 export interface CreateDramaBody {
   title: string;
   language: CreateDramaBodyLanguage;
@@ -2188,6 +2192,9 @@ export function createClient(base: string, options: Options = {}) {
     /** Change the name, the text or the handle; an old handle keeps pointing here */
     editChannel: (input: { ifMatch: string; body: EditChannelBody }, init?: Init) =>
       call<GetMyChannelAnswer>(client, { method: "PATCH", path: `/api/v1/me/channel`, session: true, headers: { "If-Match": input.ifMatch }, body: input.body }, init),
+    /** Whether the caller may have this handle, and never why not; 30 questions a minute */
+    askHandle: (input: { handle: string }, init?: Init) =>
+      call<AskHandleAnswer>(client, { method: "GET", path: `/api/v1/handles/${part(input.handle)}`, session: true }, init),
     /** Make a draft */
     createDrama: (input: { retryKey: string; body: CreateDramaBody }, init?: Init) =>
       call<CreateDramaAnswer>(client, { method: "POST", path: `/api/v1/dramas`, session: true, headers: { "Idempotency-Key": input.retryKey }, body: input.body }, init),
@@ -2197,7 +2204,7 @@ export function createClient(base: string, options: Options = {}) {
     /** One of the caller's dramas */
     getDrama: (input: { id: string }, init?: Init) =>
       call<CreateDramaAnswer>(client, { method: "GET", path: `/api/v1/dramas/${part(input.id)}`, session: true }, init),
-    /** Change the details named in the body */
+    /** Change the details named in the body; a 412 holds the newer drama as `current` */
     editDrama: (input: { id: string; ifMatch: string; body: EditDramaBody }, init?: Init) =>
       call<CreateDramaAnswer>(client, { method: "PATCH", path: `/api/v1/dramas/${part(input.id)}`, session: true, headers: { "If-Match": input.ifMatch }, body: input.body }, init),
     /** Delete a drama that never went out, with its slots and files */

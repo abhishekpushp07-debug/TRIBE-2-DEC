@@ -272,6 +272,18 @@ class Api(private val calls: Calls) {
         json(GetMyChannelAnswerForm),
     )
 
+    /** Whether the caller may have this handle, and never why not; 30 questions a minute */
+    suspend fun askHandle(
+        handle: String,
+    ): Answer<AskHandleAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/handles/${part(handle)}",
+            Signed.ALWAYS,
+        ),
+        json(AskHandleAnswerForm),
+    )
+
     /** Make a draft */
     suspend fun createDrama(
         retryKey: RetryKey,
@@ -312,7 +324,7 @@ class Api(private val calls: Calls) {
         json(CreateDramaAnswerForm),
     )
 
-    /** Change the details named in the body */
+    /** Change the details named in the body; a 412 holds the newer drama as `current` */
     suspend fun editDrama(
         id: String,
         ifMatch: String,
