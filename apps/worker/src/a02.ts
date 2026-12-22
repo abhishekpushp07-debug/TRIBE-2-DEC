@@ -1,7 +1,9 @@
-// P007 P (REQ-1618): the A02 outbox consumers. Each re-reads the current row before acting (a stale event is skipped)
+// P007 P (REQ-1618), VD-122: the account outbox consumers. Each re-reads the current row before acting (a stale event is skipped)
 // and writes one audit effect keyed by the event's deterministic op key, so a second delivery has no effect.
 import type { PoolClient } from "pg";
+import { unsealAny } from "@tribe/policy";
 import type { Handler, Job } from "./outbox";
+import type { Message, Sender } from "./sms/api";
 
 const audit = (action: string, subject: (j: Job) => string | null, why: string) => async (c: PoolClient, job: Job): Promise<void> => {
   await c.query(`insert into app.audit_log (actor_kind, actor_ref, action, subject, detail) values ('worker', 'a02-consumer', $1, $2, $3)
@@ -10,8 +12,26 @@ const audit = (action: string, subject: (j: Job) => string | null, why: string) 
 const exists = (sql: string, id: (j: Job) => string | null) => async (c: PoolClient, job: Job) => (await c.query(sql, [id(job)])).rowCount === 1;
 const ACTIVE = "select 1 from app.accounts where id = $1 and status = 'active'";
 
-export function a02Handlers(): Record<string, Handler> {
+export function a02Handlers(sender: Sender, pepper: string): Record<string, Handler> {
+  // The supplier's own words may repeat the number, and an outbox error is kept: only the fact goes on.
+  const send = (message: Message) => sender.send(message).then(() => true, () => { throw new Error("SMS_FAILED"); });
+  const wipe = (c: PoolClient, j: Job) => c.query("update app.outbox_events set payload = '{}' where id = $1", [j.id]);
   return {
+    "code.send": {
+      reread: exists("select 1 from app.otp_challenges where id = $1 and state = 'sent' and expires_at > now()", (j) => j.subject_id),
+      remote: (j) => send({ id: j.op_key, kind: "code", ...JSON.parse(unsealAny(pepper, "sms", String(j.payload.sealed))) as { to: string; code: string } }),
+      apply: async (c, j) => {
+        await audit("code.sent", (x) => x.subject_id, "SIGN_IN_CODE")(c, j);
+        await wipe(c, j);
+      },
+    },
+    // To the number that was given up: its owner may be the one who did not ask for it.
+    "number.changed": {
+      reread: exists(ACTIVE, (j) => j.subject_id),
+      remote: (j) => send({ id: j.op_key, kind: "number_changed", to: unsealAny(pepper, "phone", String(j.payload.sealed)) }),
+      apply: async (c, j) => { await audit("number.changed", (x) => x.subject_id, "NUMBER_CHANGED")(c, j); await wipe(c, j); },
+    },
+    "pin.changed": { reread: exists(ACTIVE, (j) => j.subject_id), apply: audit("pin.changed", (j) => j.subject_id, "PIN_CHANGED") },
     "account.created": { reread: exists(ACTIVE, (j) => j.subject_id), apply: audit("account.created", (j) => j.subject_id, "SIGN_UP") },
     "session.revoked": { reread: exists(ACTIVE, (j) => j.actor_id), apply: audit("session.revoked", (j) => j.actor_id, "SIGN_OUT_ALL_DEVICES") },
     "recovery.opened": { reread: exists("select 1 from app.recovery_requests where id = $1 and state in ('open', 'proof_needed')", (j) => j.subject_id),

@@ -3,13 +3,22 @@
 // WORKER_GRACE_MS, or it is released (queued again, lease cleared) so another worker can take it.
 import { hostname } from "node:os";
 import { Pool } from "pg";
-import { loadConfig, systemClock } from "@tribe/policy";
+import { isLoopback, loadConfig, systemClock } from "@tribe/policy";
 import { type Handler, type Job, Outbox } from "./outbox";
 import { a02Handlers } from "./a02";
+import { smsSender } from "./sms/api";
 const cfg = loadConfig("worker");
 const clock = systemClock;
 const me = cfg.WORKER_ID || `${hostname()}-${process.pid}`;
-const pool = new Pool({ connectionString: cfg.DATABASE_URL, application_name: "tribe-worker", max: 3 });
+/** A database on another machine is reached only over TLS that its own authority signed, as in the API. */
+function database() {
+  const url = new URL(cfg.DATABASE_URL);
+  if (isLoopback(url.hostname)) return { connectionString: cfg.DATABASE_URL };
+  if (!cfg.CA_CERT) throw new Error("Invalid CA_CERT");
+  url.search = "";  // pg lets sslmode in the address replace the options below
+  return { connectionString: url.href, ssl: { ca: cfg.CA_CERT, rejectUnauthorized: true } };
+}
+const pool = new Pool({ ...database(), application_name: "tribe-worker", max: 3 });
 // An idle client whose server connection drops emits "error"; unhandled, that would crash the worker.
 pool.on("error", (e: Error & { code?: string }) => log("db_idle_error", { code: e.code ?? "error" }));
 const log = (msg: string, f: Record<string, unknown> = {}) => process.stdout.write(JSON.stringify({ t: clock.now().toISOString(), msg, worker: me, ...f }) + "\n");
@@ -66,7 +75,7 @@ async function loop() {
 // ---- P004 outbox loop (runs beside the platform.jobs loop) ----
 let outbox: Outbox | null = null; let pendingBatch: Job[] = [];
 async function outboxLoop() {
-  const handlers: Record<string, Handler> = { ...a02Handlers() };  // P007: account.created, session.revoked, recovery.opened
+  const handlers: Record<string, Handler> = { ...a02Handlers(smsSender(cfg.SMS_PROVIDER), cfg.AUTH_PEPPER) };  // P007, VD-122
   if (process.env.OUTBOX_PROBE_HANDLERS === "1") {
     const path = ["./testing", "probe-handlers"].join("/");
     Object.assign(handlers, (await import(path)).probeHandlers(cfg.PROBE_PROVIDER_URL));
