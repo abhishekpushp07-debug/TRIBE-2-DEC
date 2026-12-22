@@ -3,16 +3,14 @@ import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { finish } from "../../apps/worker/src/media/finish.ts";
 import { converted } from "../../apps/worker/test/media/converted.ts";
-import { clip, scratch } from "../../apps/worker/test/media/files.ts";
+import { type Clip, clip, scratch } from "../../apps/worker/test/media/files.ts";
 import { folder } from "./edge-lab.ts";
 
 const root = await scratch("web");
 
 /** A clip with a moving picture and a tone, converted as an upload is; what comes back is the folder of its package. */
-export async function packageOf(name: string, seconds = 7): Promise<string> {
-  const made = await converted(join(root, name), null, (file) =>
-    clip(file, { seconds, rate: "25" }),
-  );
+export async function packageOf(name: string, about: Clip = {}): Promise<string> {
+  const made = await converted(join(root, name), null, (file) => clip(file, about));
   const { files } = await finish({ ...made, posters: [] });
   const out = join(root, `${name}-out`);
   for (const file of Object.keys(files)) await cp(join(made.dir, file), join(out, file));

@@ -3,6 +3,7 @@
 import { createHash } from "node:crypto";
 import type { Response } from "express";
 import { videoOrigin } from "../playback/play";
+import { fileNamed } from "./files";
 import { ICONS, LOOK } from "./look";
 import type { Language } from "./texts";
 
@@ -55,6 +56,7 @@ export function pageText({ title, language, head = NOTHING, body }: Parts): stri
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
       <meta name="theme-color" content="#05060F">
+      <link rel="icon" href="${fileNamed("mark")}" type="image/svg+xml">
       <title>${title}</title>
       ${head}
       <style>${new Markup(LOOK)}</style>

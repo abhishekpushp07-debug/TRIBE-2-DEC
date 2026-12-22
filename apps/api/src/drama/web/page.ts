@@ -10,7 +10,7 @@ import {
 } from "../catalogue/pages";
 import { inPath } from "../playback/play";
 import { data, icon, type Markup, markup, NOTHING, pageText } from "./html";
-import { scriptAt } from "./files";
+import { fileNamed } from "./files";
 import { web } from "./settings";
 import { type Language, say, spoken, type Word } from "./texts";
 import type { Address, Episode, Told } from "./told";
@@ -75,7 +75,7 @@ function head(place: Place): Markup {
     <meta property="og:description" content="${text}">
     <meta property="og:url" content="${address}">
     ${picture(place.drama)}
-    <script src="${scriptAt("screen")}" defer></script>`;
+    <script src="${fileNamed("screen")}" defer></script>`;
 }
 
 /** The picture fills a phone, and the height of a computer. */

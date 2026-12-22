@@ -26,10 +26,13 @@ export const OPERATIONS: readonly Operation[] = [
     method: "get",
     path: "/api/v1/public/web/{file}",
     operationId: "getWebFile",
-    summary: "A script of the web pages; its name holds the hash of its text",
+    summary: "A file of the web pages, a script or the sign; its name holds the hash of its text",
     parameters: inPath("file"),
     responses: {
-      "200": { description: "The script", content: { "text/javascript": { schema: text } } },
+      "200": {
+        description: "The file",
+        content: { "text/javascript": { schema: text }, "image/svg+xml": { schema: text } },
+      },
       "404": page("No such file"),
     },
   },

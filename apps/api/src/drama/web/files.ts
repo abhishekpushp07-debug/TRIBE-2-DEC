@@ -1,8 +1,10 @@
-// The scripts of the web pages. The build writes each file of this folder as one module; a page gets all that its first one asks
-// for in a single file, so that a slow line pays one way there and back. The name holds the hash of the text.
+// The files of the web pages: their scripts and the sign of the app. The build writes each file of this folder as one module; a
+// page gets all that its first one asks for in a single file, so that a slow line pays one way there and back. The name of a file
+// holds the hash of its text.
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { MARK } from "./look";
 
 const PAGES = ["screen"] as const;
 export type Script = (typeof PAGES)[number];
@@ -29,22 +31,25 @@ async function script(name: Script): Promise<string> {
 interface File {
   name: string;
   text: string;
+  type: "text/javascript" | "image/svg+xml";
 }
+const hashOf = (text: string): string =>
+  createHash("sha256").update(text).digest("hex").slice(0, 16);
 async function named(page: Script): Promise<[Script, File]> {
   const text = await script(page);
-  const hash = createHash("sha256").update(text).digest("hex").slice(0, 16);
-  return [page, { name: `${page}.${hash}.js`, text }];
+  return [page, { name: `${page}.${hashOf(text)}.js`, text, type: "text/javascript" }];
 }
+const mark: File = { name: `mark.${hashOf(MARK)}.svg`, text: MARK, type: "image/svg+xml" };
 const kept: { files: Readonly<Record<string, File>> } = { files: {} };
 /** Called once at boot. A script that is not there stops the start, not the first viewer. */
 export async function loadScripts(): Promise<void> {
-  kept.files = Object.fromEntries(await Promise.all(PAGES.map(named)));
+  kept.files = { mark, ...Object.fromEntries(await Promise.all(PAGES.map(named))) };
 }
 
-export const scriptAt = (page: Script): string =>
-  `/api/v1/public/web/${kept.files[page]?.name ?? ""}`;
+export const fileNamed = (name: Script | "mark"): string =>
+  `/api/v1/public/web/${kept.files[name]?.name ?? ""}`;
 /** By the name in an address. An old page asks for an old hash and gets today's file. `now`: the hash is today's. */
-export function fileAt(name: string): { text: string; now: boolean } | null {
+export function fileAt(name: string): (File & { now: boolean }) | null {
   const found = kept.files[name.split(".")[0] ?? ""];
-  return found ? { text: found.text, now: found.name === name } : null;
+  return found ? { ...found, now: found.name === name } : null;
 }

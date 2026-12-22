@@ -10,6 +10,14 @@ export const ICONS = {
   lock: "M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3",
 } as const;
 
+/** The sign of the app (its launcher icon), for the tab of a browser. */
+export const MARK = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="19 19 70 70" fill="none">
+<rect x="19" y="19" width="70" height="70" rx="16" fill="#0A0D24"/><g transform="rotate(-25 54 54)">
+<path d="M24 54A30 9 0 1 1 84 54" stroke="#B7CAFA" stroke-width="2.5"/><circle cx="54" cy="54" r="17" fill="#59BEFD"/>
+<path d="M37 54C44 65 67 62 68 45A17 17 0 0 1 37 54" fill="#485487"/>
+<path d="M24 54A30 9 0 0 0 84 54" stroke="#F5F7FF" stroke-width="3" stroke-linecap="round"/>
+<circle cx="83.5" cy="54" r="4" fill="#FCA3A4"/></g></svg>`;
+
 export const LOOK = `
 :root{--void:#05060F;--deep:#0A0D24;--nebula:#1B1F4B;--action:#64C5FC;--text:#F5F7FF;--muted:#B7C3E8;--glass:#B7CAFA14;--rim:#FFFFFF2E;color-scheme:dark}
 *{box-sizing:border-box;margin:0}

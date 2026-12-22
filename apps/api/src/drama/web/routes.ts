@@ -35,6 +35,6 @@ export class WebController {
     }
     res.removeHeader("x-correlation-id");
     res.setHeader("cache-control", file.now ? FOR_EVER : A_MINUTE);
-    res.status(200).type("text/javascript").send(file.text);
+    res.status(200).type(file.type).send(file.text);
   }
 }
