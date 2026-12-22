@@ -145,14 +145,23 @@ export class Outbox {
       return true;
     });
   }
-  /** REQ-1321: outbox age, queue depth, retries and dead letters. */
-  metrics(): Promise<{ queued: number; leased: number; dead: number; done: number; retries: number; oldest_queued_age_s: number }> {
-    return this.tx(null, async (c) => {
-      const r = (await c.query(`select count(*) filter (where state = 'queued')::int queued, count(*) filter (where state = 'leased')::int leased,
-          count(*) filter (where state = 'dead')::int dead, count(*) filter (where state = 'done')::int done, coalesce(sum(greatest(attempts - 1, 0)), 0)::int retries,
-          coalesce(extract(epoch from ($1 - min(created_at) filter (where state = 'queued'))), 0)::float oldest_queued_age_s from app.outbox_events`, [this.clock.now()])).rows[0];
-      return r;
-    });
+  /**
+   * REQ-1321: outbox age, queue depth, retries and dead letters, from a few index rows however long the backlog is. A count stops at
+   * 1,001, which reads "more than a thousand". `retries` are events waiting for another try. The age is how long the event that is
+   * most overdue has been due; its topic names what is stuck, also one that no worker here knows.
+   */
+  metrics(): Promise<{ queued: number; leased: number; dead: number; retries: number; oldest_queued_age_s: number; oldest_queued_topic: string | null }> {
+    const upTo = (where: string, order: string) => `(select count(*)::int from (select 1 from app.outbox_events where ${where} order by ${order} limit 1001) q)`;
+    return this.tx(null, async (c) => (await c.query(
+      `with recursive first (topic, due) as (
+         (select topic, run_after from app.outbox_events where state = 'queued' order by topic, run_after limit 1)
+         union all
+         select n.topic, n.run_after from first f cross join lateral (
+           select topic, run_after from app.outbox_events where state = 'queued' and topic > f.topic order by topic, run_after limit 1) n
+       ), oldest as (select topic, due from first where due <= $1 order by due limit 1)
+       select ${upTo("state = 'queued'", "topic, run_after")} queued, ${upTo("state = 'leased'", "lease_until")} leased,
+         ${upTo("state = 'dead'", "run_after")} dead, ${upTo("state = 'queued' and attempts > 0", "run_after")} retries,
+         coalesce((select extract(epoch from $1 - due) from oldest), 0)::float oldest_queued_age_s, (select topic from oldest) oldest_queued_topic`, [this.clock.now()])).rows[0]);
   }
 }
 

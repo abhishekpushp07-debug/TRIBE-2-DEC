@@ -93,8 +93,9 @@ test("Q display in IST only; storage in UTC", () => {
 });
 
 test("S metrics: depth, oldest age, retries and dead letters", async () => {
-  await drainAll(ob("w-s")); await seed(2, "probe.deliver"); clock.advance(5_000);
-  const m = await ob("w-s").metrics(); assert.equal(m.queued, 2); assert.ok(m.oldest_queued_age_s >= 5); assert.ok(m.retries >= 2); assert.ok(m.dead >= 0);
+  await drainAll(ob("w-s")); await seed(1, "probe.fail"); const [f] = await ob("w-s").claim(); await ob("w-s").process(f!);
+  await seed(2, "probe.deliver"); clock.advance(5_000);
+  const m = await ob("w-s").metrics(); assert.equal(m.queued, 3); assert.ok(m.oldest_queued_age_s >= 5); assert.equal(m.retries, 1); assert.ok(m.dead >= 0);
   await drainAll(ob("w-s"));
 });
 

@@ -32,6 +32,32 @@ test("a claim reads the rows it takes, not the rows that wait or are finished", 
   assert.ok(blocks < 500, `a claim of ${taken} jobs touched ${blocks} blocks`);
 });
 
+test("the metrics read a few rows of a long backlog, count up to a thousand and name the topic that waits longest", async () => {
+  await db.sql(
+    `insert into app.outbox_events (topic, op_key, state, attempts, run_after) values
+      ('load.0', 'load-dead:1', 'dead', 3, now()), ('load.0', 'load-dead:2', 'dead', 3, now()),
+      ('load.2', 'load-again:1', 'queued', 1, now() + interval '1 minute'),
+      ('load.1', 'load-stuck:1', 'queued', 0, now() - interval '2 hours')`,
+  );
+  await db.sql("vacuum (analyze) app.outbox_events");
+  /** @type {Awaited<ReturnType<Outbox["metrics"]>> | undefined} */
+  let seen;
+  const blocks = await blocksOf(db, async (pool) => {
+    seen = await new Outbox(pool, clock, "w-metrics", {}, OPTIONS).metrics();
+  });
+  assert.ok(seen);
+  const { oldest_queued_age_s: age, ...rest } = seen;
+  assert.deepEqual(rest, {
+    queued: 1001,
+    leased: 15,
+    dead: 2,
+    retries: 1,
+    oldest_queued_topic: "load.1",
+  });
+  assert.ok(age >= 7200 && age < 7260, `${age} s`);
+  assert.ok(blocks < 500, `the metrics touched ${blocks} blocks`);
+});
+
 test("an event whose consumer this worker does not have waits for a worker that has it", async () => {
   await db.sql(
     "insert into app.outbox_events (topic, op_key) values ('load.new', 'load-new:1'), ('load.old', 'load-old:1')",

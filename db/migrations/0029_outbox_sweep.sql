@@ -6,3 +6,7 @@ create policy outbox_sweep on app.outbox_events as restrictive for delete to app
   using (state in ('done', 'skipped_stale') and done_at < now() - interval '7 days');
 -- Each event leaves three dead row versions. The default waits until a fifth of the table is dead: more than a day of them.
 alter table app.outbox_events set (autovacuum_vacuum_scale_factor = 0.02, autovacuum_analyze_scale_factor = 0.02);
+-- The metrics read these two and the topic index, never the finished rows. The index over every state served only them.
+create index outbox_events_dead_idx on app.outbox_events (run_after) where state = 'dead';
+create index outbox_events_retry_idx on app.outbox_events (run_after) where state = 'queued' and attempts > 0;
+drop index app.outbox_events_state_idx;
