@@ -25,7 +25,8 @@ async function unknownOf(pool: Pool, keys: string[]): Promise<string[]> {
     await c.query("select set_config('try.worker_id', 'orphans', true)");
     const { rows } = await c.query<{ key: string }>(
       `select key from unnest($1::text[]) key where not exists
-         (select from app.media_assets m where m.object_key = key and m.cleared_at is null)`,
+         (select from app.media_assets m where m.object_key = key and m.cleared_at is null)
+         and not exists (select from app.ticket_files f where f.sent_key = key or f.clean_key = key)`,
       [keys],
     );
     return rows.map(({ key }) => key);

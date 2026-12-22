@@ -1,0 +1,48 @@
+{
+ "pocket": "guides-2",
+ "recorded_at": "2026-12-22T17:39:39.237Z",
+ "head": "be8c051c6d18dae4c1d1591ba6b610ca8a21d04f",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/src/drama/safety/staff.ts",
+  " M apps/api/src/drama/studio/index.ts",
+  " M apps/api/src/drama/uploads/index.ts",
+  " M apps/api/test/safety-staff.test.mjs",
+  " M apps/worker/test/media-room.test.mjs",
+  " M db/lint.mjs",
+  " M db/test/safety-kit.ts",
+  " M packages/policy/src/index.ts",
+  " M packages/store/src/index.ts",
+  " M packages/validators/src/index.ts",
+  " M packages/validators/src/safety.ts",
+  "?? apps/api/src/drama/studio/ticket-contract.ts",
+  "?? apps/api/src/drama/studio/ticket-desk.ts",
+  "?? apps/api/src/drama/studio/ticket-rows.ts",
+  "?? apps/api/src/drama/studio/tickets.ts",
+  "?? apps/api/src/drama/uploads/ticket-files-contract.ts",
+  "?? apps/api/src/drama/uploads/ticket-files.ts",
+  "?? apps/api/test/tickets-staff.test.mjs",
+  "?? apps/api/test/tickets.test.mjs",
+  "?? db/migrations/0248_tickets.down.sql",
+  "?? db/migrations/0248_tickets.sql",
+  "?? db/migrations/0249_ticket_files.down.sql",
+  "?? db/migrations/0249_ticket_files.sql",
+  "?? db/test/ticket-files.test.mjs",
+  "?? db/test/ticket-kit.ts",
+  "?? evidence/redlogs/guides-1.json",
+  "?? evidence/redlogs/guides-1.log",
+  "?? packages/policy/src/guides.ts",
+  "?? packages/policy/test/guides.test.mjs",
+  "?? packages/validators/src/tickets.ts"
+ ],
+ "command": "node --test --test-reporter=spec apps/worker/test/media-room.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/media/sweep.ts",
+   "at_base": null,
+   "at_record": "2166801ee11e53620098e4c1654089bfc524084f"
+  }
+ ],
+ "log": "guides-2.log"
+}

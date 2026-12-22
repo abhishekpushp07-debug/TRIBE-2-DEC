@@ -29,12 +29,39 @@ async function eraseFiles(outbox: Outbox, account: string, remove?: Remove): Pro
     await removeFiles(outbox, remove, files);
   }
 }
+/** Files beside questions to our staff: those of this account, and those of others in its questions. */
+const TICKET_FILES = `select f.id, f.sent_key, f.clean_key from app.ticket_files f join app.tickets t on t.id = f.ticket_id
+   where $1 in (f.account_id, t.account_id) order by f.id limit 100`;
+interface TicketFile {
+  id: string;
+  sent_key: string | null;
+  clean_key: string | null;
+}
+async function eraseTicketFiles(outbox: Outbox, account: string, remove?: Remove): Promise<void> {
+  const next = async (): Promise<TicketFile[]> =>
+    (await outbox.tx("safety.erase", (c) => c.query<TicketFile>(TICKET_FILES, [account]))).rows;
+  for (let files = await next(); files.length > 0; files = await next()) {
+    if (remove === undefined) throw new Error("no store is configured");
+    const keys = files.flatMap((f) => [f.sent_key, f.clean_key]).filter((key) => key !== null);
+    for (const key of keys) await remove(key);
+    const gone = [files.map(({ id }) => id)];
+    await outbox.tx("safety.erase", (c) =>
+      c.query("delete from app.ticket_files where id = any ($1)", gone),
+    );
+  }
+}
+/** What must leave the store before the rows of a table go. A question takes its files' rows along, so both tables ask for them. */
+const FIRST = new Map([
+  ["media_assets", eraseFiles],
+  ["tickets", eraseTicketFiles],
+  ["ticket_files", eraseTicketFiles],
+]);
 /** The tasks whose files are gone, or that have none. A store that is away holds back its own tasks only. */
 async function ready(outbox: Outbox, tasks: Task[], { log, remove }: Tools): Promise<string[]> {
   const ids: string[] = [];
   for (const { id, relation, account_id } of tasks)
     try {
-      if (relation === "media_assets") await eraseFiles(outbox, account_id, remove);
+      await FIRST.get(relation)?.(outbox, account_id, remove);
       ids.push(id);
     } catch (e) {
       const error = e instanceof Error ? e.message : "error";

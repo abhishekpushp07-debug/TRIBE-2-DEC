@@ -72,7 +72,7 @@ export const StaffInviteInput = z.strictObject({
 });
 export const StaffRoleInput = z.strictObject({
   accountId: id,
-  role: z.enum(["reviewer", "senior", "child_safety", "admin"]),
+  role: z.enum(["reviewer", "senior", "child_safety", "admin", "support"]),
   days: z.int().min(1).max(90),
 });
 

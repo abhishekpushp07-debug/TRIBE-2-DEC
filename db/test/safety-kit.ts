@@ -245,8 +245,8 @@ export async function removal(
 }
 
 /** A drama whose creator has a session. */
-export async function owned(db: Lab): Promise<{ d: Drama; owner: Person }> {
-  const [d, owner] = [await db.drama(), await db.person()];
+export async function owned(db: Lab, made?: Drama): Promise<{ d: Drama; owner: Person }> {
+  const [d, owner] = [made ?? (await db.drama()), await db.person()];
   await db.admin("update app.channels set owner_id = $2 where id = $1", [d.channel, owner.id]);
   for (const table of ["dramas", "drama_rights", "episodes", "media_assets"]) {
     const column = table === "dramas" ? "id" : "drama_id";

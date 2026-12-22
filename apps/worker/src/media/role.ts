@@ -18,6 +18,8 @@ interface Role {
     "MEDIA_WORK_DIR" | "MEDIA_STORE_DIR" | "MEDIA_KEEP_FREE" | "MEDIA_UNCAGED" | "JUDGE_MODEL_PATH",
     string
   >;
+  /** One more line of light work inside the same cage; it gives the pause before its next step. */
+  beside: () => Promise<number>;
 }
 const POLL_MS = 500;
 const SWEEP_MS = 5 * 60_000;
@@ -57,7 +59,7 @@ async function closed(root: string, log: Shop["log"], allowed: boolean): Promise
 }
 
 export async function mediaLoops(
-  { tx, me, log, settings }: Role,
+  { tx, me, log, settings, beside }: Role,
   stop: AbortSignal,
 ): Promise<void> {
   const root = settings.MEDIA_WORK_DIR;
@@ -78,6 +80,7 @@ export async function mediaLoops(
     return job ? 0 : POLL_MS;
   };
   await Promise.all([
+    loop({ log }, stop, beside),
     loop({ log }, stop, line("quick")),
     loop({ log }, stop, line("long")),
     loop({ log }, stop, () => sweep({ tx, store, root }).then(() => SWEEP_MS)),

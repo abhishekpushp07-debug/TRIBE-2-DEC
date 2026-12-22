@@ -57,3 +57,31 @@ test("VD-213 the sweep removes what ended jobs left, and nothing that is live or
     null,
   );
 });
+
+test("VD-624.07 the folder of a ticket's file stays while somebody looks at it, and leaves with a dead worker", async () => {
+  const { owner } = await seed(admin);
+  const [{ id: ticket }] = (
+    await admin.query(
+      `insert into app.tickets (channel_id, account_id, reason, language, due_at)
+       select c.id, c.owner_id, 'OTHER', 'hi', now() from app.channels c where c.owner_id = $1 returning id`,
+      [owner],
+    )
+  ).rows;
+  /** @param {string} letter @param {string} lease */
+  const file = async (letter, lease) => {
+    const { rows } = await admin.query(
+      `insert into app.ticket_files (ticket_id, account_id, type, bytes, checksum, sent_key, state, tries, lease_until)
+       values ($1, $2, 'image/png', 1, $3, $3, 'checking', 2, now() + $4::interval) returning id`,
+      [ticket, owner, `${letter.repeat(43)}=`, lease],
+    );
+    return String(rows[0].id);
+  };
+  const [live, dead] = [await file("a", "5 minutes"), await file("b", "-1 second")];
+  for (const name of [`${live}-2`, `${live}-1`, `${dead}-2`]) await mkdir(`${shop.root}/${name}`);
+  await sweep({ tx: asWorker(pool, "w"), store, root: shop.root });
+  assert.equal((await readdir(shop.root)).includes(`${live}-2`), true, "somebody is looking at it");
+  assert.equal(
+    (await readdir(shop.root)).some((n) => n === `${live}-1` || n === `${dead}-2`),
+    false,
+  );
+});
