@@ -42,6 +42,7 @@ const REFUSED: Record<string, ErrorCode> = {
   TR006: "DECLARATION_FINAL",
   TR007: "EPISODES_STAY_FREE",
   TR106: "SEASON_BACKWARDS", // 0106
+  TR162: "RELEASE_HELD",
   // Safety (0035 to 0039)
   TS001: "NOT_FOUND",
   TS002: "REVISION_CHANGED",
@@ -55,11 +56,11 @@ const REFUSED: Record<string, ErrorCode> = {
   TS010: "RATE_LIMITED",
   TS011: "VALIDATION_FAILED",
 };
-/** The detail of the database's own refusal is the issue itself, as JSON. */
+/** The detail of the database's own refusal is the issue itself, as JSON; 0162 names all of them at once. */
 export function issueIn(error: unknown): Parameters<typeof sendProblem>[2] {
   if (!(error instanceof DatabaseError) || error.detail === undefined) return {};
   const issue: unknown = JSON.parse(error.detail);
-  return { issues: [issue] };
+  return { issues: Array.isArray(issue) ? issue : [issue] };
 }
 export function refusal(error: unknown): ErrorCode | undefined {
   if (typeof error !== "object" || error === null || !("code" in error)) return undefined;

@@ -1,8 +1,8 @@
 // Channels, handles, dramas, episodes, grants and their public pages (VD-104 to VD-120).
 import type { Controllers } from "../shared";
 import { AccessController } from "./access";
-import { ChannelController, HandleController } from "./channel";
-import { DramaController } from "./drama";
+import { ChannelController } from "./channel";
+import { DramaController, HandleController } from "./drama";
 import { EpisodeController } from "./episodes";
 import { MoveController } from "./moves";
 import { PublicController } from "./public";

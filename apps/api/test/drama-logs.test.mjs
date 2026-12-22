@@ -34,7 +34,7 @@ test("200 passes, 50 refusals and 20 crashes at both suppliers: no line of the l
     );
     const out = api.logs.join("\n");
     assert.match(out, /"status":500/u, "the crashes are in the log");
-    for (const line of String(env.EDGE_SIGNING_KEY).split("\n"))
+    for (const line of env.EDGE_SIGNING_KEY.split("\n"))
       if (line.length > 8) assert.ok(!out.includes(line));
   }
 });

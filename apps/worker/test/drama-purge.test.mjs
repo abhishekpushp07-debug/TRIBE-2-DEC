@@ -30,27 +30,30 @@ const STOP =
   "update app.channels c set state = $2 from app.dramas d where d.id = $1 and c.id = d.channel_id";
 /** @param {any} x @param {string} state */
 const stopped = (x, state) => asWorker(STOP, [x.id, state]);
-/** @type {[string, number, (x: any) => Promise<unknown>][]} */
+const FIRST = [0, 1];
+const LAST = [5, 6];
+const ALL = [0, 6];
+/** Whose files move, of six episodes. @type {[string, number[], (x: any) => Promise<unknown>][]} */
 const ways = [
   [
-    "the creator hides an episode",
-    1,
-    (x) => asCreator("update app.episodes set state = 'hidden' where id = $1", [x.episodes[0].id]),
+    "the creator hides an episode", // one of the first five only after the later ones (TR003)
+    LAST,
+    (x) => asCreator("update app.episodes set state = 'hidden' where id = $1", [x.episodes[5].id]),
   ],
   [
     "the platform holds an episode",
-    1,
+    FIRST,
     (x) => admin.query("update app.episodes set held = true where id = $1", [x.episodes[0].id]),
   ],
   [
     "the platform removes an episode",
-    1,
+    FIRST,
     (x) =>
       admin.query("update app.episodes set state = 'removed' where id = $1", [x.episodes[0].id]),
   ],
   [
     "the file is judged again and blocked",
-    1,
+    FIRST,
     (x) =>
       admin.query(
         "update app.media_assets set state = 'rejected', reason = 'NUDITY' where package = $1",
@@ -59,35 +62,41 @@ const ways = [
   ],
   [
     "the creator hides the drama",
-    6,
+    ALL,
     (x) => asCreator("update app.dramas set state = 'hidden' where id = $1", [x.id]),
   ],
   [
     "the platform holds the drama",
-    6,
+    ALL,
     (x) => admin.query("update app.dramas set held = true where id = $1", [x.id]),
   ],
-  ["the channel is suspended", 6, (x) => stopped(x, "suspended")],
-  ["the channel is closed", 6, (x) => stopped(x, "closed")],
+  ["the channel is suspended", ALL, (x) => stopped(x, "suspended")],
+  ["the channel is closed", ALL, (x) => stopped(x, "closed")],
 ];
 /** @param {any[]} episodes */
 const names = (episodes) => episodes.map((e) => String(e.package));
 
 test("every way out of the public state gives the files a new address and one event, in the same transaction", async () => {
-  for (const [name, count, leave] of ways) {
+  for (const [name, [from, to], leave] of ways) {
     const own = name.startsWith("the channel"); // the others are dramas of one creator
     const x = await (own ? newDrama((await newAccount()).id) : seed());
     await leave(x);
     const now = await packages(x.id);
-    const old = names(x.episodes.slice(0, count));
-    const [event, ...rest] = await events(x.id);
-    assert.equal(rest.length, 0, name);
-    assert.deepEqual(event.payload.moves, Object.fromEntries(old.map((p, i) => [p, now[i]])), name);
-    for (const p of now.slice(0, count)) {
+    const [old, moved] = [names(x.episodes.slice(from, to)), now.slice(from, to)];
+    const [event, ...more] = await events(x.id);
+    assert.equal(more.length, 0, name);
+    assert.deepEqual(
+      event.payload.moves,
+      Object.fromEntries(old.map((p, i) => [p, moved[i]])),
+      name,
+    );
+    for (const p of moved) {
       assert.match(p, /^[0-9a-f]{32}$/u, name);
       assert.ok(!old.includes(p), name);
     }
-    assert.deepEqual(now.slice(count), names(x.episodes.slice(count)), name);
+    const rest = (/** @type {string[]} */ all) =>
+      all.filter((_, i) => i < Number(from) || i >= Number(to));
+    assert.deepEqual(rest(now), rest(names(x.episodes)), name);
   }
 });
 
@@ -104,7 +113,7 @@ test("a new package on a released episode deletes the old one; other edits and d
   );
   await asCreator("update app.episodes set title = 'x' where drama_id = $1", [x.id]);
   await asCreator(
-    "update app.episodes set season = 2, state = 'hidden' where drama_id = $1 and number = 7",
+    "update app.episodes set season = 2, state = 'scheduled', release_at = now() + interval '1 day' where drama_id = $1 and number = 7",
     [x.id],
   );
   await asCreator("update app.dramas set title = 'x', completed = true where id = $1", [x.id]);
@@ -198,7 +207,7 @@ test("a purge is retried until it is done, and nothing is lost on the way", asyn
   const x = await seed();
   await putFiles(x);
   await admin.query("update app.outbox_events set state = 'done' where state = 'queued'");
-  await asCreator("update app.episodes set state = 'hidden' where id = $1", [x.episodes[0].id]);
+  await admin.query("update app.episodes set held = true where id = $1", [x.episodes[0].id]);
   await admin.query("update app.outbox_events set state = 'done' where topic = 'edge.block'");
   const handlers = edgeHandlers({ purge: openPurge(env), store, pool: worker });
   const { outbox, clock } = stepped(handlers, { batch: 5, maxAttempts: 2 });

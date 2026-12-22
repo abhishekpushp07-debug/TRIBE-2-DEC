@@ -1,9 +1,9 @@
 // The contract of one viewer's own part of the feed. Every line needs a session; no change needs an Idempotency-Key, because
 // each is an upsert or a delete under its natural key.
 import { ChoicesInput, HIDE_REASONS, HideInput } from "@tribe/validators";
+import { Play } from "../catalogue/contract-public";
 import { bool, int, list, object, operation, orNull, str, time } from "../catalogue/operation";
 import type { Operation } from "../shared";
-import { Play } from "./contract";
 
 type Line = Parameters<typeof operation>[2];
 export const own = (route: `${"get" | "put" | "delete"} ${string}`, line: Line): Operation => {

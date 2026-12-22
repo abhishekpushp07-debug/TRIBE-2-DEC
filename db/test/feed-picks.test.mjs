@@ -1,5 +1,6 @@
 // VD-412 (plan 07): the shelf the house picks: who may set it, what may stand on it, and when it is seen.
 import assert from "node:assert/strict";
+import { createHash, randomBytes } from "node:crypto";
 import { after, before, test } from "node:test";
 import { FeedApp } from "./feed-app.ts";
 import { ask } from "./feed-member.ts";
@@ -20,16 +21,21 @@ before(async () => {
     times(60, (i) => ({ channel: app.channel(i), minutes: 10 + i })),
   );
   await app.build(0);
-  editor = await app.s.account();
-  for (const sql of [
-    "create table app.stand_editors (account_id uuid)",
-    "grant select on app.stand_editors to app_user",
-    `create or replace function app.edits_picks() returns boolean language sql stable set search_path = '' as $$
-       select exists (select from app.stand_editors where account_id = app.me()) $$`,
-  ])
-    await app.s.seed(sql);
-  await app.s.seed("insert into app.stand_editors values ($1)", [editor.id]);
+  editor = await staff("editor");
 });
+/** Somebody with a staff session of his own and one role, given by two admins. @param {string} role */
+async function staff(role) {
+  const [one, asked, gave] = [await app.s.account(), await app.s.account(), await app.s.account()];
+  const token = randomBytes(32).toString("base64url");
+  await app.s.seed(
+    `with m as (insert into app.staff_members (account_id, name) values ($1::uuid, 't' || replace($1::text, '-', '')) returning account_id),
+      r as (insert into app.staff_roles (account_id, role, days, asked_by, approved_by, starts_at, ends_at)
+        select account_id, $2, 30, $3, $4, now(), now() + interval '30 days' from m)
+     insert into app.staff_sessions (account_id, token_hash) select account_id, $5 from m`,
+    [one.id, role, asked.id, gave.id, createHash("sha256").update(token).digest()],
+  );
+  return { id: one.id, token };
+}
 const at = (/** @type {number} */ seconds) => new Date(Date.now() + seconds * 1000).toISOString();
 /** @param {number} revision @param {readonly string[]} ids @param {[number, number]} [span] */
 const save = (revision, ids, [from, to] = [-60, 3600]) =>
@@ -47,11 +53,12 @@ async function shelf() {
 const drama = (/** @type {number} */ i) => dramas[i] ?? "";
 
 test("VD-412.01 only an editor reads and sets the shelf", async () => {
-  const other = await app.s.account();
+  const [other, reviewer] = [await app.s.account(), await staff("reviewer")];
   const body = { picks: [] };
   for (const [as, status] of /** @type {const} */ ([
     [undefined, 401],
-    [other, 403],
+    [other, 404], // to somebody signed in to the app the page does not exist
+    [reviewer, 403],
   ])) {
     assert.equal((await ask(app, `GET ${ROUTE}`, { as })).status, status);
     assert.equal((await ask(app, `PUT ${ROUTE}`, { as, match: 0, body })).status, status);
@@ -66,6 +73,10 @@ test("VD-412.01 only an editor reads and sets the shelf", async () => {
 test("VD-412.02, VD-412.05 picks stand on home in their order, named in both languages, and leave at their end", async () => {
   const lists = await listsOf(app.s);
   assert.equal((await save(0, [drama(45), drama(40)])).status, 200);
+  assert.deepEqual(
+    await app.s.seed("select staff_id as id, reason from app.staff_log where act = 'picks.set'"),
+    [{ id: editor.id, reason: "hi_1" }],
+  );
   const shown = await shelf();
   assert.deepEqual(
     shown?.dramas.map((card) => card.id),

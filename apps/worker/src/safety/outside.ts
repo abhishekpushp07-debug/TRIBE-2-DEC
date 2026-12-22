@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { systemClock } from "@tribe/policy";
 import { LIST_SECONDS } from "../watch/edge-purge";
 import type { Outbox } from "./tx";
 
@@ -14,6 +15,7 @@ export interface Shelf {
   putJson: (key: string, text: string, seconds: number) => Promise<void>;
   list: (prefix: string) => Promise<{ key: string }[]>;
 }
+const now = () => systemClock.now().getTime();
 const LIST = "outside/";
 const URGENT = "outside/urgent/";
 /** The play lane's file: what the edge refuses, each with the Unix second its line ends. */
@@ -87,7 +89,7 @@ const TAKE = `insert into app.edge_blocks (kind, name, until) select b ->> 'kind
 export async function takeUrgent(outbox: Outbox, shelf: Shelf): Promise<void> {
   const open = (await keysOf(shelf, URGENT))
     .map((key) => ({ key, name: /(\d+)-([0-9a-f-]{36})\.json$/u.exec(key) }))
-    .filter(({ name }) => name !== null && Number(name[1]) > Date.now());
+    .filter(({ name }) => name !== null && Number(name[1]) > now());
   if (open.length === 0) return;
   const there = await outbox.tx("safety.urgent", (c) => c.query<{ yes: boolean }>(THERE));
   if (there.rows[0]?.yes !== true) return;
@@ -109,7 +111,7 @@ interface Block {
 export async function blockNow(shelf: Shelf, block: Block): Promise<void> {
   const { kind, name, hours, by, why } = block;
   if (!(hours > 0 && hours <= 672)) throw new Error("between 1 and 672 hours");
-  const until = Date.now() + hours * 3_600_000;
+  const until = now() + hours * 3_600_000;
   const there = (await keysOf(shelf, EDGE)).includes(BLOCKED);
   const list: unknown = there ? JSON.parse(await read(shelf, BLOCKED)) : {};
   const lines = Object.entries(list instanceof Object ? list : {});

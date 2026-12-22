@@ -28,7 +28,7 @@ internal class PlayerSlots(
 
 /** What an open sheet may ask of the player page. As they stand here, the values change nothing. */
 internal data class SheetRoom(
-    /** Pixels that the sheet takes at the bottom; the video keeps its shape above it. */
+    /** Pixels that the sheet takes at the bottom, measured by the shell; the video keeps its shape above it. */
     val height: Int = 0,
     /** The screen reader finds only the sheet. */
     val hidesPlayer: Boolean = false,
