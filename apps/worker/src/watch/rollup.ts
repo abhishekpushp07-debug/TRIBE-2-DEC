@@ -3,7 +3,7 @@
 // counted for a viewer is kept with the hashes of the records, so reading a span again, or a resend, adds nothing. What is left out
 // or comes late has its line in app.watch_aside, once for each time it came.
 import type { Pool, PoolClient } from "pg";
-import { endings } from "./endcard";
+import { FOLLOWED, taps } from "./endcard";
 import { MINUTES } from "./live";
 import { asWorker } from "./tx";
 
@@ -13,7 +13,7 @@ const SPAN = `at >= $2 and at < $3 and uuid_hash(viewer_id) & 7 = $1
 /** What is counted already for one row: `what` gives its day, viewer, subject, kind and key, in this order. */
 const stateOf = (what: string) =>
   `left join lateral (select * from app.watch_viewers w where (w.day, w.viewer_id, w.subject_id, w.kind, w.key) = (${what}) limit 1) s on true`;
-const ENDINGS = endings(SPAN, stateOf);
+const TAPS = taps(SPAN, stateOf);
 
 // A play belongs to the day of its first record: records of the first two hours look for their play on the day before, and those of
 // the last half hour on the day after, for a beginning that is counted late or a resend that slipped over midnight. Plays after the tenth of a viewer on one episode
@@ -49,7 +49,7 @@ with raw as materialized (
         else greatest(0, least(watched_ms, watched_ms + 3600000 - used - sum(watched_ms) over (partition by f.day, f.v, hour order by happened, play, h rows unbounded preceding))) end as real_ms
     from fresh f left join (select * from hours where is_over) o on o.day = f.day and o.v = f.v and hour = extract(hour from clock)),
   play as (
-    select on_day, v, e, play, drama_id, dur, p0, w0, y0, r0, f0, pos, min(at) as came, max(start_ms) as start_ms, bool_or(late) as late, bool_or(outcome = 'failed') as failed,
+    select on_day, v, e, play, drama_id, dur, p0, w0, y0, r0, f0, pos, min(at) as came, min(happened) as began, max(start_ms) as start_ms, bool_or(late) as late, bool_or(outcome = 'failed') as failed,
       bool_or(outcome = 'finished') as finished, sum(watched_ms) as claimed, sum(real_ms) as w, sum(case when real_ms < watched_ms then played_ms * real_ms / watched_ms else played_ms end) as y,
       max(to_ms) as far, sum(stall_ms) as stall, max(source) as source,
       max(first) as first, max(share) as share, max(cover) as cover, min(region collate "C") as region, array_agg(h) as ids -- a state before 'unknown'
@@ -73,9 +73,9 @@ with raw as materialized (
     select day, v, e, 'play', starts, f1, w1, y1, r1, plays, ids[1:500] from per
     on conflict (day, viewer_id, subject_id, kind, key) do update set n = s.n + excluded.n, finishes = excluded.finishes, watched_ms = excluded.watched_ms,
       played_ms = excluded.played_ms, reached = excluded.reached, plays = s.plays || excluded.plays, seen = (s.seen || excluded.seen)[1:500] returning 1),
-  opened as materialized (select on_day as day, v, e, drama_id, source, first, case when app.known_share(drama_id, share) then share end as share, cover, region,
+  opened as materialized (select on_day as day, v, e, drama_id, began, source, first, case when app.known_share(drama_id, share) then share end as share, cover, region,
       case when never then 210 when start_ms <= 10000 then (start_ms + 99) / 100 else 100 + (start_ms - 10000 + 999) / 1000 end as bucket
-    from ranked where pos is null and nth <= 10),
+    from ranked where pos is null and nth <= 10),${FOLLOWED}
   marks as materialized (
     select o.day, o.v, o.drama_id, k.kind, k.key, count(*) as n from opened o,
       lateral (values ('share', o.share), ('cover', o.cover::text), ('region', o.region), ('first', o.first)) k (kind, key) where k.key is not null group by 1, 2, 3, 4, 5),
@@ -159,7 +159,7 @@ async function step(c: PoolClient): Promise<boolean> {
   // A partition that fills all day has no statistics worth trusting: read it by its time index, whatever the planner guesses. A
   // step sorts some ten thousand rows a few times, and does it in memory.
   await c.query("set local enable_seqscan = off; set local work_mem = '32MB'");
-  for (const sql of [ENDINGS, PLAYS, SIGNALS]) await c.query(sql, [next.shard, next.from, next.to]);
+  for (const sql of [TAPS, PLAYS, SIGNALS]) await c.query(sql, [next.shard, next.from, next.to]);
   await c.query(DONE, [next.shard, next.to]);
   return true;
 }

@@ -15,7 +15,9 @@ end $$;
 create trigger guard_next before update of next_drama_id on app.dramas for each row
   when (session_user = 'app_user' and new.next_drama_id is distinct from old.next_drama_id) execute function app.guard_next();
 
--- VD-609.08 · What people watched next after a tap on the end card of drama_id. Its sights and taps stand in day_counts.
+-- VD-609.08 · What people watched next after a tap on the end card of drama_id. Its sights and taps stand in day_counts. The index
+-- finds the taps that still wait for a play: a row of kind 'tap' holds their times in ms.
+create index watch_viewers_tap_idx on app.watch_viewers (viewer_id) where kind = 'tap' and plays <> '{}';
 create table app.next_plays (
   day      date not null,
   drama_id uuid not null references app.dramas (id) on delete cascade,

@@ -8,19 +8,20 @@ const ON_TIME = "interval '2 hours'";
 /** Watch time and pictures of one viewer on one episode and day count for at most ten times the episode, as in the day. */
 const MOST = "case when f.dur > 0 then least(86400000, f.dur * 10) else 86400000 end";
 const PLAYED =
-  "case when f.real_ms < f.watched_ms then f.played_ms * f.real_ms / f.watched_ms else f.played_ms end";
+  "(case when f.real_ms < f.watched_ms then f.played_ms * f.real_ms / f.watched_ms else f.played_ms end)::integer";
 /** A part of PLAYS: after timed, the new records with the time that counts, and ranked, which says which plays count. */
 export const MINUTES = `
-  stamped as (
-    select date_trunc('minute', f.happened) as minute, f.at, f.v, f.e, f.drama_id,
-      least(${MOST}, f.w0 + sum(f.real_ms) over mine) - least(${MOST}, f.w0 + sum(f.real_ms) over mine - f.real_ms) as watched,
-      least(${MOST}, f.y0 + sum(${PLAYED}) over mine - ${PLAYED}) as y0, least(${MOST}, f.y0 + sum(${PLAYED}) over mine) as y1
+  summed as (
+    select date_trunc('minute', f.happened) as minute, f.at, f.v, f.e, f.drama_id, ${MOST} as most, f.real_ms::integer as w, f.w0 + sum(f.real_ms::integer) over mine as w1,
+      ${PLAYED} as y, f.y0 + sum(${PLAYED}) over mine as y1
     from timed f join ranked r using (on_day, v, e, play) where r.nth <= 10
     window mine as (partition by f.on_day, f.v, f.e order by f.happened, f.h)),
   put_minutes as (
     insert into app.live_minutes as m (at, episode_id, drama_id, channel_id, views, watched_ms, viewers)
-    select s.minute, s.e, s.drama_id, d.channel_id, count(*) filter (where s.y0 < 3000 and s.y1 >= 3000), sum(s.watched), (array_agg(distinct uuid_hash(s.v)))[1:10]
-      from stamped s join app.dramas d on d.id = s.drama_id where s.at < s.minute + ${ON_TIME} and s.watched + s.y1 - s.y0 > 0 group by 1, 2, 3, 4 order by 1, 2
+    select s.minute, s.e, s.drama_id, d.channel_id, sum(s.views), sum(s.watched), (array_agg(uuid_hash(s.v)))[1:10]
+      from (select minute, e, drama_id, v, count(*) filter (where y1 - y < 3000 and least(most, y1) >= 3000)::integer as views, sum((least(most, w1) - least(most, w1 - w))::integer) as watched
+          from summed where at < minute + ${ON_TIME} and w + y > 0 group by 1, 2, 3, 4) s
+      join app.dramas d on d.id = s.drama_id group by 1, 2, 3, 4 order by 1, 2
     on conflict (at, episode_id) do update set views = m.views + excluded.views, watched_ms = m.watched_ms + excluded.watched_ms,
       viewers = app.ten_people(m.viewers, excluded.viewers)),`;
 
