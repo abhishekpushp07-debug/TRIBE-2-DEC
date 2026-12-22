@@ -34,6 +34,7 @@ export interface Answer {
     present?: number[];
     parts: Grant[];
     job?: { step: string; percent: number };
+    accessToken?: string;
   };
 }
 export interface Row {
