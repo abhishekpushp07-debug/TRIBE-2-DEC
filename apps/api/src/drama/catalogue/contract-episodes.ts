@@ -46,6 +46,7 @@ const Episodes = object({ episodes: list(Episode) });
 const ALL = "/api/v1/dramas/{id}/episodes";
 const EDITS = ["NOT_FOUND", "REMOVED_BY_PLATFORM", "CHANNEL_SUSPENDED"] as const;
 const MOVES = [...EDITS, "MOVE_REFUSED"] as const;
+const SEASONS = "SEASON_BACKWARDS";
 
 export const EPISODES = [
   operation("get", ALL, {
@@ -56,22 +57,24 @@ export const EPISODES = [
   }),
   operation("post", ALL, {
     id: "addEpisodes",
-    summary: "Make 1 to 100 slots; one without a number gets the lowest free number",
+    summary:
+      "Make 1 to 100 slots; one without a number gets the lowest free number, one without a season that of the slot before it",
     body: EpisodesInput,
     status: "201",
     ok: Episodes,
-    refuses: [...MOVES, "EPISODE_NUMBER_TAKEN"],
+    refuses: [...EDITS, "EPISODE_NUMBER_TAKEN", "EPISODES_FULL", SEASONS],
   }),
   operation("post", `${ALL}/rename`, {
     id: "renameEpisodes",
     summary: "Change the title or season of 1 to 100 slots, all or none",
     body: EpisodesRename,
     ok: Episodes,
-    refuses: EDITS,
+    refuses: [...EDITS, SEASONS],
   }),
   operation("post", `${ALL}/order`, {
     id: "orderEpisodes",
-    summary: "Give the named drafts, in this order, the numbers they hold between them",
+    summary:
+      "Give the named drafts, in this order, the numbers they hold between them, each with its season",
     body: EpisodesOrder,
     ok: Episodes,
     refuses: [...MOVES, "EPISODE_NUMBER_FROZEN"],
@@ -85,6 +88,7 @@ export const EPISODES = [
       ...EDITS,
       "EPISODE_NUMBER_TAKEN",
       "EPISODE_NUMBER_FROZEN",
+      SEASONS,
       "DETAILS_MISSING",
       "DECLARATION_FINAL",
     ],

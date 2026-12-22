@@ -4,6 +4,10 @@ import { randomUUID } from "node:crypto";
 import { type Account, Stage } from "./drama.ts";
 
 type Nullable<T> = T | null;
+interface Words {
+  en: string;
+  hi: string;
+}
 /** Every member a drama answer may have; a test reads the ones its route returns. */
 export interface Body {
   id: string;
@@ -32,6 +36,15 @@ export interface Body {
   reason: string;
   released: number;
   total: number;
+  /** The numbers that went out and are away now. */
+  away: { number: number; words: Words }[];
+  wall: { free: number; of: number; words: Words };
+  order: {
+    free: number;
+    released: [number, number][];
+    seasons: [number, number][];
+    next_at: Nullable<string>;
+  };
   channel: { id: string; handle: string; name: string };
   cover: Nullable<object>;
   trailer: Nullable<object>;
@@ -44,6 +57,8 @@ export interface Body {
   ranges: { from: number; to: number; access: string }[];
   /** VD-223: words that wait for their check. */
   held_texts: { field: string; reason: string; text: string }[];
+  /** What a refused save hands back. */
+  current: Body;
 }
 export interface Answer {
   status: number;
@@ -57,19 +72,22 @@ export interface Call {
   match?: number;
   ifNone?: string;
   origin?: string | undefined;
+  /** The number of this request, so that two answers can be the same in every byte. */
+  trace?: string;
   body?: object;
 }
 export type Caller = (route: string, call?: Call) => Promise<Answer>;
 
 const isBody = (value: unknown): value is Body => typeof value === "object" && value !== null;
 
-function headersOf({ as, key: once, match, ifNone, origin, body }: Call): Headers {
+function headersOf({ as, key: once, match, ifNone, origin, trace, body }: Call): Headers {
   const headers = new Headers();
   if (as) headers.set("authorization", `Bearer ${as.token}`);
   if (once !== undefined) headers.set("idempotency-key", once);
   if (match !== undefined) headers.set("if-match", `"${match}"`);
   if (ifNone !== undefined) headers.set("if-none-match", ifNone);
   if (origin !== undefined) headers.set("origin", origin);
+  if (trace !== undefined) headers.set("x-correlation-id", trace);
   if (body) headers.set("content-type", "application/json");
   return headers;
 }

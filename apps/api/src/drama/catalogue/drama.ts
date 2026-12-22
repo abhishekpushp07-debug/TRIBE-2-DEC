@@ -7,6 +7,8 @@ import { db, withActor } from "../../db";
 import { Refused, expected, input, pageAfter, pathId, perform, signed } from "./reply";
 import { DRAMA, type OwnDrama, add, change, current, ownDrama } from "./rows";
 
+export { HandleController } from "./handle";
+
 const PAGE = 30;
 
 @Controller("api/v1")
@@ -62,14 +64,12 @@ export class DramaController {
     return signed(res, async (me) => {
       const [id, revision] = [pathId(req), expected(req)];
       await withActor(db(), me.ctx, async (c) => {
-        const drama = await current(c, id, revision);
-        if (drama.published_at) throw new Refused("MOVE_REFUSED");
-        const files = await c.query("select from app.media_assets where drama_id = $1 limit 1", [
-          id,
-        ]);
+        await current(c, id, revision);
         const event = { topic: "drama.deleted", opKey: `drama.deleted:${id}`, subjectId: id };
-        if (files.rowCount === 1) await enqueue(c, { ...event, actorId: me.accountId });
-        await c.query("delete from app.dramas where id = $1", [id]);
+        await enqueue(c, { ...event, actorId: me.accountId }); // the worker clears the store
+        const gone = await c.query("delete from app.dramas where id = $1", [id]);
+        // Row security keeps what was public once and what is held.
+        if (gone.rowCount === 0) throw new Refused("MOVE_REFUSED");
       });
       res.json({ deleted: true });
     });

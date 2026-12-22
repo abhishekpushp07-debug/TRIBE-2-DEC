@@ -2,7 +2,7 @@
 import type { Controllers } from "../shared";
 import { AccessController } from "./access";
 import { ChannelController } from "./channel";
-import { DramaController } from "./drama";
+import { DramaController, HandleController } from "./drama";
 import { EpisodeController } from "./episodes";
 import { MoveController } from "./moves";
 import { PublicController } from "./public";
@@ -11,6 +11,7 @@ import { PublicController } from "./public";
 export const CONTROLLERS: Controllers = [
   AccessController,
   ChannelController,
+  HandleController,
   DramaController,
   MoveController,
   EpisodeController,

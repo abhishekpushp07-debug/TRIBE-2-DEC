@@ -38,6 +38,11 @@ const channels = [
     ok: Channel,
     refuses: ["NOT_FOUND", "HANDLE_TAKEN", "TEXT_REFUSED", "MOVE_REFUSED", "CHANNEL_SUSPENDED"],
   }),
+  operation("get", "/api/v1/handles/{handle}", {
+    id: "askHandle",
+    summary: "Whether the caller may have this handle, and never why not; 30 questions a minute",
+    ok: object({ answer: { type: "string", enum: ["available", "unavailable", "invalid"] } }),
+  }),
 ];
 
 const Drama = object({
@@ -88,7 +93,7 @@ const dramas = [
   }),
   operation("patch", ONE, {
     id: "editDrama",
-    summary: "Change the details named in the body",
+    summary: "Change the details named in the body; a 412 holds the newer drama as `current`",
     body: DramaEdit,
     ok: Drama,
     refuses: [

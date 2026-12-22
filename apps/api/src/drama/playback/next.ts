@@ -5,6 +5,7 @@ import type { Request, Response } from "express";
 import { db } from "../../db";
 import { sendProblem } from "../../problem";
 import { isId } from "../shared";
+import { type Counts, WALL, wall } from "../wall";
 import { freePlay } from "./play";
 import { missing, publicJson } from "./shared-answer";
 
@@ -31,10 +32,11 @@ interface Found {
   rating: string;
   completed: boolean;
   episodes: Card[];
+  wall: Counts;
 }
 /** Read without an account: row security shows only what a guest may see, and the conditions say it once more. */
 const NEXT = `
-  select d.rating, d.completed, (select coalesce(json_agg(card), '[]') from (
+  select d.rating, d.completed, ${WALL} as wall, (select coalesce(json_agg(card), '[]') from (
       select e.id, e.number, e.season, e.title, m.duration_ms,
         case when e.number <= d.free_episodes then json_build_object('package', m.package, 'poster', m.manifest ->> 'card') end as inside
       from app.episodes e left join app.media_assets m on m.id = e.media_id and m.state = 'ready'
@@ -53,7 +55,7 @@ async function nextCards(drama: string, after: number): Promise<object | null> {
     const play = inside.package === null ? null : freePlay(drama, inside.package, rating);
     return { ...card, free: true, poster: inside.poster, play };
   });
-  return { episodes, completed, age_step: rating === "UA16" };
+  return { episodes, completed, age_step: rating === "UA16", wall: wall(found.wall) };
 }
 
 @Controller("api/v1/public/dramas")

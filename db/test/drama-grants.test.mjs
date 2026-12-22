@@ -77,9 +77,10 @@ test("VD-117.06 messages twice, late or in the wrong order end in one right stat
     back: i % 2 === 0,
   }));
   const messages = keys.flatMap(({ key, back }) => [
-    ...Array.from({ length: 5 }, () => ({ key, text: GIVE })),
-    ...Array.from({ length: back ? 5 : 0 }, () => ({ key, text: TAKE })),
+    ...Array.from({ length: 6 }, () => ({ key, text: GIVE })),
+    ...Array.from({ length: back ? 8 : 0 }, () => ({ key, text: TAKE })),
   ]);
+  assert.equal(messages.length, 1000);
   const mixed = messages.map((m) => ({ m, at: Math.random() })).toSorted((a, b) => a.at - b.at);
   await Promise.all(
     mixed.map(({ m }) => studio.s.asWorker(m.text, [reader.id, drama, "purchase", m.key])),
@@ -95,7 +96,7 @@ test("VD-117.06 messages twice, late or in the wrong order end in one right stat
 test("VD-117.05 every move adds a dated line with who and why; no line can change", async () => {
   const reader = await studio.s.account();
   const ids = [];
-  for (let i = 0; i < 20; i += 1) {
+  for (let i = 0; i < 100; i += 1) {
     const [row] = await studio.s.asWorker(GIVE, [reader.id, drama, "pass", `${reader.id}:e${i}`]);
     ids.push(row?.id);
   }
@@ -118,13 +119,13 @@ test("VD-117.05 every move adds a dated line with who and why; no line can chang
   const rebuilt = `select count(*)::int as n from app.grants g join lateral (select * from app.grant_events e
       where e.grant_id = g.id order by e.id desc limit 1) e on true
     where (g.valid_from, g.valid_until, g.revoked_at) is not distinct from (e.valid_from, e.valid_until, e.revoked_at) and g.id = any($1)`;
-  assert.equal(only(await studio.s.seed(rebuilt, [ids])).n, 20);
+  assert.equal(only(await studio.s.seed(rebuilt, [ids])).n, 100);
   for (const change of ["update app.grant_events set why = 'x'", "delete from app.grant_events"]) {
     await assert.rejects(studio.s.asWorker(change), { code: "42501" });
     await assert.rejects(studio.s.as(reader, change), { code: "42501" });
   }
   const own = "select from app.grant_events";
-  assert.equal((await studio.s.as(reader, own)).length, 80);
+  assert.equal((await studio.s.as(reader, own)).length, 400, "100 given and 300 moves");
   assert.equal((await studio.s.as(await studio.s.account(), own)).length, 0);
 });
 

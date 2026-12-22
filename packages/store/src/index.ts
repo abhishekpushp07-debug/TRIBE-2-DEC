@@ -17,6 +17,8 @@ interface Limit {
 }
 export const GRANT_SECONDS = 15 * 60;
 const SUM = "x-amz-checksum-sha256";
+/** A name never gets other bytes: a changed file has a new name, so whoever holds one never asks for it again. */
+const FOREVER = "public, max-age=31536000, immutable";
 
 /** The second store does not hold what was judged. */
 export class CopyDiffers extends Error {
@@ -60,12 +62,18 @@ export class Store {
       await pipeline((await this.#body(key)).from, createWriteStream(file));
     });
   }
+  /** A small text, or null when the store holds none of this name. */
+  async text(key: string): Promise<string | null> {
+    const read = async () => (await this.#body(key)).how.Body?.transformToString() ?? "";
+    return this.#bucket.call("store.text", read, ["NoSuchKey"]);
+  }
   async put(key: string, file: string, type: string): Promise<void> {
     const { size } = await stat(file);
     await this.#bucket.call("store.put", async () => {
       // The SDK leaves the file of a failed put open.
       const from = createReadStream(file);
-      const body = { Body: from, ContentLength: size, ContentType: type };
+      const how = { ContentLength: size, ContentType: type, CacheControl: FOREVER };
+      const body = { Body: from, ...how };
       try {
         await this.#client.send(
           new s3.PutObjectCommand({ ...this.#at(key), ...body }),
@@ -112,7 +120,7 @@ export class Store {
   /** One folder of one drama, or one file in it; never a neighbour whose name begins the same, never the whole bucket. */
   async #within(prefix: string): Promise<{ base: string; keys: string[] }> {
     const base = prefix.replace(/\/$/u, "");
-    if (!/^[mp]\/[^/]+\/[^/]+/u.test(base)) throw new Error("this takes one folder of one drama");
+    if (!/^[mpc]\/[^/]+\/[^/]+/u.test(base)) throw new Error("this takes one folder of one drama");
     const keys = (await this.list(base)).map(({ key }) => key);
     return { base, keys: keys.filter((key) => key === base || key.startsWith(base + "/")) };
   }

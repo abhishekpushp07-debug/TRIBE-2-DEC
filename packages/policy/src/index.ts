@@ -44,6 +44,8 @@ export const ERROR_CODES = {
     title: "This drama already has an episode with that number",
   },
   EPISODE_NUMBER_FROZEN: { status: 409, title: "A released episode keeps its number" },
+  EPISODES_FULL: { status: 409, title: "A drama holds 500 episodes at most" },
+  SEASON_BACKWARDS: { status: 409, title: "A season never goes back along the episode numbers" },
   FREE_EPISODES_FIRST: { status: 409, title: "Episodes 1 to 5 come first" },
   VIDEO_NOT_READY: { status: 409, title: "The video is not ready" },
   RELEASE_HELD: { status: 409, title: "Something here has not passed its check yet" },
@@ -70,6 +72,7 @@ export const ERROR_CODES = {
   LIST_LIMIT: { status: 409, title: "This list is full" },
   AGE_CHECK_REQUIRED: { status: 403, title: "Confirm your age first" },
   TICKET_INVALID: { status: 401, title: "Get a new viewer ticket" },
+  NOTICE_UNAVAILABLE: { status: 503, title: "Nothing was changed, because its notice could not be written; try again" },
 } as const;
 export type ErrorCode = keyof typeof ERROR_CODES;
 export const problemType = (code: ErrorCode) =>

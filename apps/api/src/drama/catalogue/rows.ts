@@ -1,9 +1,13 @@
 // What a creator sees of the own dramas, and how a drama is written. Row security also shows everyone's released rows, so each
 // query names the owner.
 import type { PoolClient } from "pg";
+import { DRAMA as LIMITS } from "@tribe/policy";
 import type { DramaEdit, DramaInput } from "@tribe/validators";
 import { Refused } from "./reply";
 import { HELD_TEXTS, type HeldText, fit, passed } from "./texts";
+
+/** The highest number a slot can have (0017), so also how many slots a drama has at most. */
+export const LAST = LIMITS.maxEpisodes;
 
 type Nullable<T> = T | null;
 export interface Drama {
@@ -78,10 +82,11 @@ export async function openDrama(c: PoolClient, id: string): Promise<Drama> {
   return drama;
 }
 
-/** The drama, locked, in the revision the caller last read. */
+/** The drama, locked, in the revision the caller last read. A caller with an older one gets the drama as it stands now. */
 export async function current(c: PoolClient, id: string, revision: number): Promise<Drama> {
   const drama = await openDrama(c, id);
-  if (drama.revision !== revision) throw new Refused("REVISION_CHANGED");
+  if (drama.revision !== revision)
+    throw new Refused("REVISION_CHANGED", { current: await ownDrama(c, id) });
   return drama;
 }
 
@@ -121,7 +126,7 @@ export async function change(c: PoolClient, drama: Drama, body: DramaEdit): Prom
 export async function ownEpisodes(
   c: PoolClient,
   drama: string,
-  { from, to }: { from: number; to: number } = { from: 1, to: 500 },
+  { from, to }: { from: number; to: number } = { from: 1, to: LAST },
 ): Promise<{ episodes: Episode[] }> {
   const found = await c.query<Episode>(
     `select e.id, e.number, e.season, e.title, e.synopsis, e.rating, e.descriptors, e.state, e.held, video.ready as video_ready,
