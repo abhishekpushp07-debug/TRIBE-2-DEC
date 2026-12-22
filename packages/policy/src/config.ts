@@ -24,6 +24,12 @@ export const REGISTRY = {
   ISSUER_PUBLIC_URL: { scope: "api", default: "" },                     // what the browser opens
   ISSUER_ID: { scope: "api", default: "" },                             // the expected `iss`
   ISSUER_SIGNING_SECRET: { scope: "api", default: "", secret: true },  // HS256 key shared with the issuer double only
+  // Drama safety (plan 07, phase 7). Without a key a report that carries a contact is refused (503), never stored readable.
+  SAFETY_KEY: { scope: "api", default: "", secret: true },              // 64 hex digits: contacts and claimants
+  GRIEVANCE_NAME: { scope: "api", default: "" },                        // the officer the law asks for; empty until named
+  GRIEVANCE_EMAIL: { scope: "api", default: "" },
+  GRIEVANCE_PHONE: { scope: "api", default: "" },
+  GRIEVANCE_ADDRESS: { scope: "api", default: "" },
   WORKER_ID: { scope: "worker", default: "" },
   WORKER_POLL_MS: { scope: "worker", default: "500" },
   WORKER_HEARTBEAT_MS: { scope: "worker", default: "5000" },

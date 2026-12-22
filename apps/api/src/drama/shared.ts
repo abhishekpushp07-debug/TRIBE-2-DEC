@@ -21,9 +21,13 @@ export interface Operation {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 export const isId = (value: unknown): value is string => typeof value === "string" && UUID.test(value);
 
+/** The caller's live session, or null. */
+export const sessionOf = (res: Response): Session | null =>
+  (res.locals.session as Session | undefined) ?? null;
+
 /** The caller's live session, or null after the refusal has been sent. */
 export function signedIn(res: Response): Session | null {
-  const session = res.locals.session as Session | undefined;
+  const session = sessionOf(res);
   if (session) return session;
   sendProblem(res, res.locals.sessionRefused === true ? "SESSION_EXPIRED" : "NOT_AUTHENTICATED");
   return null;
@@ -35,6 +39,11 @@ const REFUSED: Record<string, ErrorCode> = {
   TR002: "REMOVED_BY_PLATFORM",
   TR003: "FREE_EPISODES_FIRST",
   TR004: "VIDEO_NOT_READY",
+  // Safety (0035 to 0039)
+  TS001: "NOT_FOUND",
+  TS002: "REVISION_CHANGED",
+  TS003: "FORBIDDEN",
+  TS004: "MOVE_REFUSED",
 };
 export function refusal(error: unknown): ErrorCode | undefined {
   const code = (error as { code?: unknown } | null)?.code;

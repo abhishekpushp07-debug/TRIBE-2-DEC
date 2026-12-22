@@ -1,0 +1,12 @@
+drop function app.report_state(text), app.file_report(jsonb, bytea, jsonb), app.join_case(text, uuid, app.clocks), app.reportable(text, uuid);
+drop function app.velocity(text, jsonb), app.clock(text);
+drop table app.reports, app.cases, app.velocity_counts, app.velocity_rules, app.clocks;
+drop policy session_epochs_program on app.session_epochs;
+drop policy accounts_program on app.accounts;
+drop policy channels_program on app.channels;
+drop policy dramas_program on app.dramas;
+drop policy episodes_program on app.episodes;
+drop policy staff_roles_own on app.staff_roles;
+drop function app.has_role(text[]);
+drop table app.staff_roles;
+drop function app.by_program();
