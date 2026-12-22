@@ -6,7 +6,7 @@
     <string name="guide_surface">सतह</string>
     <string name="guide_action">बटन</string>
     <string name="guide_type">अक्षरों का आकार</string>
-    <string name="guide_sizes">शीर्षक %1$d sp · पाठ %2$d sp</string>
+    <string name="guide_sizes">शीर्षक\u00a0%1$d\u00a0sp · पाठ\u00a0%2$d\u00a0sp</string>
     <string name="guide_timeline">टाइमलाइन आज़माएँ</string>
     <string name="guide_reset">रीसेट करें</string>
 </resources>

@@ -64,6 +64,12 @@ test("P006 both scripts describe the guide and keep matching format arguments", 
     assert.match(a, /[a-z]/iu, key);
     assert.match(b, /\p{Script=Devanagari}/u, key);
     assert.deepEqual(a.match(/%\d+\$[ds]/gu), b.match(/%\d+\$[ds]/gu));
+    if (key === "sizes") {
+      for (const copy of [a, b]) {
+        assert.ok(copy.includes("\\u00a0%1$d\\u00a0sp"), copy);
+        assert.ok(copy.includes("\\u00a0%2$d\\u00a0sp"), copy);
+      }
+    }
     assert.ok((host + guide).includes("R.string.guide_" + key));
   }
 });

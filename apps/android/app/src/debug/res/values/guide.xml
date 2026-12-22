@@ -6,7 +6,7 @@
     <string name="guide_surface">Surface</string>
     <string name="guide_action">Action</string>
     <string name="guide_type">Type</string>
-    <string name="guide_sizes">Title %1$d sp · Body %2$d sp</string>
+    <string name="guide_sizes">Title\u00a0%1$d\u00a0sp · Body\u00a0%2$d\u00a0sp</string>
     <string name="guide_timeline">Try the timeline</string>
     <string name="guide_reset">Reset</string>
 </resources>

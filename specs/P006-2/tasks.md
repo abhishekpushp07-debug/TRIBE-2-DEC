@@ -58,3 +58,4 @@
 - [x] T056 [overview] Record the checks in `evidence/P006-2/guide.log` and update `apps/android/test/test-names.json`.
 - [ ] T057 [overview] Refresh `apps/android/app/src/test/screenshots/picker/`, add `apps/android/app/src/test/screenshots/guide/` and document navigation in `PREVIEW.md` and `reports/P006-2.md`.
 - [x] T058 [head-band] Publish the local reference for future screens in `design/galaxy-glass.md` and link it from `design/scorecard.md`.
+- [x] T059 [head-band] Keep the type sizes together at large scale in `apps/android/app/src/debug/res/values/guide.xml` and `apps/android/app/src/debug/res/values-hi/guide.xml` with a regression check in `apps/android/test/guide.test.mjs`.

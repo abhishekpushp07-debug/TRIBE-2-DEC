@@ -241,7 +241,8 @@ the current display and body sizes and a working timeline with Reset.
 Scrubbing changes only the guide sample. Reopening starts with the same
 13 seconds as the player demo. Keep the return action above the scrolling
 content. Localize all copy in English and Hindi. No network, disk or
-session state. No release entry.
+session state. No release entry. At 200% keep each text size, its role
+and its unit on the same line in both languages.
 
 ## 2X · Rules for later screens
 
