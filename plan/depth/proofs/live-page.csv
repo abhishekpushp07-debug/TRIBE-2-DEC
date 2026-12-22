@@ -1,0 +1,15 @@
+id,file,test,open
+VD-913.01,apps/worker/test/live-figures.test.mjs,nine known figures go in and nine come back,the page that shows them: the next step of this unit
+VD-913.03,apps/worker/test/live-figures.test.mjs,"10,000 people watch, 500 pause and 500 leave without a word: the count is right within 90 seconds",
+VD-913.03,apps/worker/test/live-figures.test.mjs,"one person counts once: on two phones, and as a guest who signs in while he watches",
+VD-913.04,apps/worker/test/live-splits.test.mjs,"every split equals a count by hand, and the inner split of one operator names the app version",the page and the script that clicks: the next step of this unit
+VD-913.04,apps/worker/test/live-splits.test.mjs,"one call of a phone puts its version, network, operator, state, class and supplier on every record",
+VD-913.05,apps/worker/test/live-splits.test.mjs,"minutes stay 14 days, inner splits two hours, days a year, and the day that ended is added up once",one minute at a million and the printed size: the benchmark of this unit
+VD-913.05,apps/worker/test/live-splits.test.mjs,a large crowd is read from a sample of its people and the sums stay right,
+VD-913.07,apps/api/test/live-access.test.mjs,"every kind of person calls every route of the page: two roles see it, everybody else is refused by the right code",
+VD-913.07,apps/api/test/live-access.test.mjs,"each opening is one row of the staff log, a refused one too, and nothing is read before the opening",
+VD-913.07,apps/worker/test/live-splits.test.mjs,"a group of fewer than ten people is written nowhere, and what is left over never gives it away",the scan of every answer for names and numbers: the next step of this unit
+VD-913.08,apps/worker/test/live-figures.test.mjs,"each of nine sources is switched off in turn: its figure keeps the old moment, the other eight are right and new",the page at 360 dp and 200% text: the next step of this unit
+VD-913.08,apps/worker/test/live-figures.test.mjs,"an empty night is zero, and a night in which records are lost or no API process speaks is unknown",
+VD-913.10,apps/worker/test/live-marks.test.mjs,"one of each kind stands on the line at once, with who and what","200 marks as one with a number: the page, the next step of this unit"
+VD-913.10,apps/worker/test/live-marks.test.mjs,"a small channel's episode, a second try of the same release round and a word the table refuses leave no mark",
