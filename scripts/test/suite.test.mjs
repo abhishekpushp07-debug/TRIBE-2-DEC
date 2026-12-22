@@ -37,7 +37,7 @@ test("R1 the reporter builds first: tsc -b on the projects the harness reads; no
     const other = run(files, [], { flags: [], tsc: stub }); assert.equal(other.code, 2, `${stub} ${other.out}`); assert.match(other.raw, /build failed/); assert.doesNotMatch(other.raw, /ℹ tests/);
   }
   const built = run(files, [], { flags: ["--write-names"], tsc: '#!/bin/sh\necho "$@" > tsc-args.txt\n' });
-  assert.equal(built.code, 0, built.out); assert.equal(readFileSync(join(built.d, "tsc-args.txt"), "utf8").trim(), "-b packages/fixtures apps/api apps/issuer");
+  assert.equal(built.code, 0, built.out); assert.equal(readFileSync(join(built.d, "tsc-args.txt"), "utf8").trim(), "-b packages/fixtures apps/api");
 });
 
 test("R1 R2 a failure not on the known-red list makes the reporter exit 1 and is named; a clean run exits 0", () => {

@@ -13,8 +13,8 @@ import { pathToFileURL } from "node:url";
 const argv = process.argv.slice(2); const opt = (k, d) => (argv.includes(k) ? argv[argv.indexOf(k) + 1] : d);
 const dir = opt("--dir", "scripts/test"), listFile = opt("--list", join(dir, "known-red.json")), namesFile = opt("--names", join(dir, "test-names.json"));
 const stop = (msg) => { console.error(`suite: ${msg}`); process.exit(2); };
-// The build output the harness reads: apps/api (p007-contract), apps/issuer (p007-issuer), packages/fixtures (planted).
-const BUILD = ["packages/fixtures", "apps/api", "apps/issuer"];
+// The build output the harness reads: apps/api (p007-contract), packages/fixtures (planted).
+const BUILD = ["packages/fixtures", "apps/api"];
 if (!argv.includes("--no-build")) {
   const tsc = join("node_modules", ".bin", "tsc"); if (!existsSync(tsc)) stop("node_modules is missing: run npm ci first");
   const b = spawnSync(tsc, ["-b", ...BUILD], { encoding: "utf8" }); if (b.status !== 0) stop(`the build failed (tsc -b ${BUILD.join(" ")}):\n${b.stdout}${b.stderr}`);

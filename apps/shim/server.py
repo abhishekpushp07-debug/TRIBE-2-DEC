@@ -20,14 +20,13 @@ import aiohttp
 ROOT = Path("/app")
 RUN = ROOT / ".run"
 UP = "http://127.0.0.1:8002"
-UP_ISSUER = "http://127.0.0.1:8003"  # D-149: the OIDC issuer double, preview only, under /api/_issuer
 HOP = {b"connection", b"keep-alive", b"transfer-encoding", b"te", b"trailer", b"upgrade", b"proxy-authorization", b"host"}
 MAX_BODY = 1_048_576  # the API's own ceiling is 64 KB; media never goes through the API
 # uvicorn's access log would write full paths and queries (personal data, signed links) to the supervisor log.
 logging.getLogger("uvicorn.access").disabled = True
 session: "aiohttp.ClientSession | None" = None
-backoff = {"api": 1.0, "worker": 1.0, "issuer": 1.0}
-next_try = {"api": 0.0, "worker": 0.0, "issuer": 0.0, "pg": 0.0}
+backoff = {"api": 1.0, "worker": 1.0}
+next_try = {"api": 0.0, "worker": 0.0, "pg": 0.0}
 
 
 def _note(msg: str) -> None:  # shim events only (never request data)
@@ -69,14 +68,9 @@ def _public_urls() -> list:
     return out
 
 
-def _auth_env() -> dict:  # P007 / D-149: sign-in against the local issuer double (preview only)
-    urls = _public_urls()
-    base = urls[0] if urls else "http://127.0.0.1:8001"
-    routes = ["tribe://auth/callback"] + sorted({f"{u}/auth/callback" for u in urls}) + ["http://localhost:3000/auth/callback"]
-    return {"AUTH_SECRET": _probe_secret("auth-derivation"), "ISSUER_SIGNING_SECRET": _probe_secret("issuer-double"),
-            "ISSUER_ID": "https://issuer.tribe.test", "ISSUER_URL": UP_ISSUER + "/api/_issuer", "ISSUER_PUBLIC_URL": base + "/api/_issuer",
-            "ISSUER_PORT": "8003", "AUTH_CLIENTS": json.dumps({"tribe-mobile": routes}),
-            "CORS_ALLOWLIST": ",".join(sorted(set(urls + ["http://localhost:3000", "http://localhost:8081"])))}
+def _auth_env() -> dict:  # VD-121: phone and PIN sign-in; the test sender sends nothing (preview only)
+    return {"AUTH_PEPPER": _probe_secret("auth-pepper"), "SMS_PROVIDER": "test",
+            "CORS_ALLOWLIST": ",".join(sorted(set(_public_urls() + ["http://localhost:3000", "http://localhost:8081"])))}
 
 
 def _run(cmd: list, **kw) -> int:
@@ -124,13 +118,12 @@ async def _ensure() -> None:
         backoff["api"] = min(backoff["api"] * 2, 30.0)
     elif code:
         backoff["api"] = 1.0
-    for child in ("worker", "issuer"):
-        if not _alive(child) and now >= next_try[child]:
-            _spawn(child)
-            next_try[child] = now + backoff[child]
-            backoff[child] = min(backoff[child] * 2, 30.0)
-        elif _alive(child):
-            backoff[child] = 1.0
+    if not _alive("worker") and now >= next_try["worker"]:
+        _spawn("worker")
+        next_try["worker"] = now + backoff["worker"]
+        backoff["worker"] = min(backoff["worker"] * 2, 30.0)
+    elif _alive("worker"):
+        backoff["worker"] = 1.0
 
 
 async def _supervise() -> None:
@@ -148,7 +141,7 @@ async def boot() -> None:
     session = aiohttp.ClientSession(connector=aiohttp.TCPConnector(limit=200, keepalive_timeout=30),
                                     timeout=aiohttp.ClientTimeout(total=None, sock_connect=2, sock_read=30), auto_decompress=False)
     await asyncio.to_thread(_run, ["bash", str(ROOT / "scripts" / "pg-bootstrap.sh")])
-    if not all((ROOT / "apps" / n / "dist" / "src" / "main.js").exists() for n in ("api", "worker", "issuer")):
+    if not all((ROOT / "apps" / n / "dist" / "src" / "main.js").exists() for n in ("api", "worker")):
         await asyncio.to_thread(_run, ["npm", "run", "-s", "build"], cwd=ROOT)
     await asyncio.to_thread(_run, ["node", str(ROOT / "db" / "migrate.mjs"), "up"], env=_env("migrate"))
     await _ensure()
@@ -194,8 +187,7 @@ async def _proxy(scope, receive, send) -> None:
         headers.append(("x-forwarded-for", ", ".join(chain)))
     if not any(k.lower() == "x-forwarded-proto" for k, _ in headers):
         headers.append(("x-forwarded-proto", scope.get("scheme", "http")))
-    up = UP_ISSUER if scope["path"].startswith("/api/_issuer/") else UP
-    url = up + scope["raw_path"].decode("latin-1") + ("?" + scope["query_string"].decode("latin-1") if scope["query_string"] else "")
+    url = UP + scope["raw_path"].decode("latin-1") + ("?" + scope["query_string"].decode("latin-1") if scope["query_string"] else "")
     started = False
     try:
         async with session.request(scope["method"], url, headers=headers, data=b"".join(chunks) if size else None,
