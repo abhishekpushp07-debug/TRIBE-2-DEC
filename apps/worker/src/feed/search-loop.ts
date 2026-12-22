@@ -69,7 +69,12 @@ export function startSearch(desk: Desk, report: Report): () => Promise<void> {
     },
     // Suggestions and trending words are never older than ten minutes, with the time the work itself takes.
     { name: "search_words", first: 5_000, every: 5 * MINUTE, run: wordsAgain(desk) },
-    { name: "searches_ended", first: 2 * MINUTE, every: 12 * HOUR, run: () => endSearches(desk) },
+    {
+      name: "searches_ended",
+      first: 2 * MINUTE,
+      every: 12 * HOUR,
+      run: () => endSearches(desk, systemClock.now()),
+    },
   ];
   const running = jobs.map((job) => repeat(job, stopping.signal, report));
   return async () => {

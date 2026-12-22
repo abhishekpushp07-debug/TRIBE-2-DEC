@@ -6,8 +6,8 @@ import { test } from "node:test";
 import { check, copyOf } from "./tree.ts";
 
 const SCRIPT = "words-check.ts";
-const ENGLISH = "apps/android/app/src/main/res/values/strings.xml";
-const HINDI = "apps/android/app/src/main/res/values-hi/strings.xml";
+const ENGLISH = "apps/android/app/src/main/res/values/ui.xml";
+const HINDI = "apps/android/app/src/main/res/values-hi/ui.xml";
 const SCREEN = "apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt";
 const TITLES = "packages/policy/src/index.ts";
 const CONTRACT = "packages/contracts/openapi.json";

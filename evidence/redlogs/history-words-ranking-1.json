@@ -1,0 +1,255 @@
+{
+ "pocket": "history-words-ranking-1",
+ "recorded_at": "2026-12-22T17:48:14.634Z",
+ "head": "e7455390b5e8eb44b7c9fe31a4b10cc1545a85fa",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "M  apps/api/test/safety-account.test.mjs",
+  "M  benchmarks/drama/suggest.ts",
+  "A  db/test/feed-searched.test.mjs",
+  "M  db/test/safety-kit.ts",
+  "M  db/test/search-app.ts",
+  "A  db/test/search-forms.ts",
+  "M  db/test/search-jobs.ts",
+  "A  db/test/search-leave.test.mjs",
+  "M  db/test/search-lists.ts",
+  "AM db/test/search-loop.test.mjs",
+  "A  db/test/search-loop.ts",
+  "M  db/test/search-own.test.mjs",
+  "M  db/test/search-staff.test.mjs",
+  "M  db/test/search-titles.ts",
+  "M  db/test/search-trending.test.mjs",
+  "A  db/test/search-words-out.test.mjs",
+  "A  db/test/unzip.ts"
+ ],
+ "command": "node --test --test-reporter=spec --test-concurrency=3 db/test/search-loop.test.mjs db/test/search-own.test.mjs db/test/search-trending.test.mjs db/test/search-words-out.test.mjs db/test/feed-searched.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0124_words_out.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0124_words_out.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0125_rank_weights.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0125_rank_weights.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "895fa209d4b3ee81a5dfb9931b328175ecf03d63"
+  },
+  {
+   "path": "apps/api/src/drama/feed/staff-words.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/feed/staff-rank.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/feed/staff-contract.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/feed/searched.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/feed/taste.ts",
+   "at_base": null,
+   "at_record": "c45a4bfb64b6ed2ffabfaff40688c8eb08c60f19"
+  },
+  {
+   "path": "apps/api/src/drama/feed/me-feed.ts",
+   "at_base": null,
+   "at_record": "adee3aeb65e81e40efc694498fafa2c8df376e82"
+  },
+  {
+   "path": "apps/api/src/drama/feed/searches.ts",
+   "at_base": null,
+   "at_record": "7bb04233de1f19dc4d6ce89d36f32fdf897d0b6a"
+  },
+  {
+   "path": "apps/api/src/drama/feed/searches-contract.ts",
+   "at_base": null,
+   "at_record": "da1de72731512202d7d626c9f21e59e479f548e4"
+  },
+  {
+   "path": "apps/api/src/drama/feed/trending-words.ts",
+   "at_base": null,
+   "at_record": "9323f25c7ef503d79d91495a65ae2c84e8912253"
+  },
+  {
+   "path": "apps/api/src/drama/feed/index.ts",
+   "at_base": null,
+   "at_record": "49fd2827f7727ee2b124bcd10c66f0478f1d5090"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-parts.ts",
+   "at_base": null,
+   "at_record": "6a4b3b5f54b4fd13d31a233cd15a58a049991f21"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-empty.ts",
+   "at_base": null,
+   "at_record": "86542b8f5a6af92cbacb5a5ea626248fdb329c56"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-key.ts",
+   "at_base": null,
+   "at_record": "6b6a57a4eb6d12c42137fd22e25d7b2e086dcf26"
+  },
+  {
+   "path": "apps/api/src/drama/feed/decks.ts",
+   "at_base": null,
+   "at_record": "1f48df912eb5e2118a2d843cd65055f30f6e2ad4"
+  },
+  {
+   "path": "apps/api/src/drama/feed/order.ts",
+   "at_base": null,
+   "at_record": "721ec2f1ce496c7317328202113fff8fbe60d793"
+  },
+  {
+   "path": "apps/api/src/drama/safety/staff.ts",
+   "at_base": null,
+   "at_record": "1e1a1a614d555fb7d23056eabd5967585c7da5d3"
+  },
+  {
+   "path": "apps/worker/src/feed/search-own.ts",
+   "at_base": null,
+   "at_record": "d09e0911a2241155f2a46d860e14fe2c959bbc7e"
+  },
+  {
+   "path": "apps/worker/src/feed/search-loop.ts",
+   "at_base": null,
+   "at_record": "7f670dbbc6876b6e90f07baadaa6cad616ed30dc"
+  },
+  {
+   "path": "apps/worker/src/feed/search-popular.ts",
+   "at_base": null,
+   "at_record": "b30ca412a754412b4a98268e49f531fd57300c61"
+  },
+  {
+   "path": "apps/worker/src/feed/trending-words.ts",
+   "at_base": null,
+   "at_record": "3ce3e4e8826d10fafb874fa2efa7f391131bc181"
+  },
+  {
+   "path": "apps/worker/src/feed/search-staff.ts",
+   "at_base": null,
+   "at_record": "fbc95ac68a7db1c9d6307fc0e464be93e8cb039e"
+  },
+  {
+   "path": "apps/worker/src/feed/inputs.ts",
+   "at_base": null,
+   "at_record": "ce4521a8ad08cd2abdc53414b1c88f8b6b66b5c1"
+  },
+  {
+   "path": "apps/worker/src/feed/score.ts",
+   "at_base": null,
+   "at_record": "38fc4d6eb1a0b5a7b4dc9e7bdbaba9a7154d9886"
+  },
+  {
+   "path": "apps/worker/src/feed/weights.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/feed/sources.ts",
+   "at_base": null,
+   "at_record": "51667dbffee7d2d9b6e2ee277640e84e60533de3"
+  },
+  {
+   "path": "apps/worker/src/feed/build.ts",
+   "at_base": null,
+   "at_record": "205b9b8f3ce86318988a38d65def0456eae62362"
+  },
+  {
+   "path": "apps/worker/src/feed/spread.ts",
+   "at_base": null,
+   "at_record": "2cdfbed82c84fb665daa2c5f9cc873a2166f59fc"
+  },
+  {
+   "path": "apps/worker/src/feed/tx.ts",
+   "at_base": null,
+   "at_record": "927121b36ebddeb42746d3c7d40a4dc26435b058"
+  },
+  {
+   "path": "apps/worker/src/feed/related.ts",
+   "at_base": null,
+   "at_record": "f601033904a79850ac796826ff487bb1e25c2d07"
+  },
+  {
+   "path": "apps/worker/src/feed/suggest.ts",
+   "at_base": null,
+   "at_record": "cce21a6983c234c51de9640ed789822f73ea0423"
+  },
+  {
+   "path": "apps/worker/src/ops.ts",
+   "at_base": "addae6546bead94366a6aef3ca2ecaa8221fd7a0",
+   "at_record": "c9027c940aba8e661e965937ea563130b098c591"
+  },
+  {
+   "path": "apps/worker/src/main.ts",
+   "at_base": "62aa7f9f9b304337fd449ce118fd97a1bd257ef8",
+   "at_record": "563feb8b6faf42ca748c421965f324587120ea1d"
+  },
+  {
+   "path": "packages/validators/src/index.ts",
+   "at_base": "1b68f8e8e52a07521758ba48ff229aaba947d571",
+   "at_record": "3820f58b1f6128eb78b77ff568f31a36aaa8667f"
+  },
+  {
+   "path": "packages/validators/src/search.ts",
+   "at_base": null,
+   "at_record": "5af3ca564ca9972d03a46c46f98819e0de5d8aa0"
+  },
+  {
+   "path": "packages/validators/src/feed.ts",
+   "at_base": null,
+   "at_record": "66f1ca0de1d89cf7037bc1642b168e33a611161f"
+  },
+  {
+   "path": "packages/validators/src/safety.ts",
+   "at_base": null,
+   "at_record": "a6438b90bb01ee1a888748bcaf725ce6a1e4359d"
+  },
+  {
+   "path": "packages/validators/src/rank.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/policy/src/index.ts",
+   "at_base": "3da08dae3dd28a54a26a77ed2d0c441cd9f92a75",
+   "at_record": "7a79742519b5d36b0ab179c70423bf02916884a4"
+  },
+  {
+   "path": "scripts/drama/replay-export.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/drama/feed-score.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "history-words-ranking-1.log"
+}

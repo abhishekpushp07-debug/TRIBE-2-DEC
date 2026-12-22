@@ -42,7 +42,7 @@ async function badPasses(site, drama, [right, foreign, other]) {
   const past = Math.floor(Date.now() / 1000) - 1;
   /** @type {Record<string, Signed>} */
   const bad = {
-    none: { base: `${String(site.env.EDGE_BASE_URL)}/p/${drama.id}/`, query: "" },
+    none: { base: `${site.env.EDGE_BASE_URL}/p/${drama.id}/`, query: "" },
     wrong: { base: foreign.base.replaceAll(other.id, drama.id), query: foreign.query },
     ended: openEdge(site.env)(`p/${drama.id}/`, past, "a".repeat(16)),
     changed: { base: spoil(right.base), query: spoil(right.query) },

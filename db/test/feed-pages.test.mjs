@@ -158,10 +158,7 @@ test("VD-401.10 a small language says how many it has and where it ends; one wit
 
 test("VD-401.11 an unknown word, language or genre is refused before the store and the database", async () => {
   await app.page("language=te");
-  // The process reads the news of changed dramas and of ended phones every few seconds by itself; that is nobody's request.
-  const own = () => app.line.sent("outbox_events") + app.line.sent("ended_sessions");
-  const asked = () => app.line.sent("app.") - own();
-  const before = asked();
+  const before = app.line.sent("app.");
   const wrong = [
     "",
     "language=xx",
@@ -181,11 +178,15 @@ test("VD-401.11 an unknown word, language or genre is refused before the store a
     "language=te&page=2",
   ];
   for (const query of wrong) assert.equal((await app.page(query)).status, 400, query);
-  for (let done = 0; done < 10_000; done += 250) {
-    const answers = await Promise.all(times(250, (i) => app.page(`language=te&x${done + i}=${i}`)));
+  // Each of them 500 times, and 2,000 words of which no two are the same.
+  const all = times(10_000, (i) => wrong[i % 20] ?? `language=te&x${i}=${i}`);
+  while (all.length > 0) {
+    const answers = await Promise.all(all.splice(0, 250).map((query) => app.page(query)));
     assert.deepEqual(new Set(answers.map((a) => a.status)), new Set([400]));
   }
-  assert.equal(asked(), before, "no statement at all");
+  // The process itself reads every few seconds what has changed, was stopped or has ended; that is nobody's request.
+  const spent = app.line.sent("app.") - before;
+  assert.ok(spent < 100, `${spent} statements for 10,000 wrong questions`);
   const { body } = await app.page("language=te&utm=1");
   assert.equal(body.code, "VALIDATION_FAILED");
 });

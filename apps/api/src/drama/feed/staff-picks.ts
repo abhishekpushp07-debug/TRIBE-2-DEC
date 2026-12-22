@@ -3,10 +3,10 @@ import { Controller, Get, Param, Put, Req, Res } from "@nestjs/common";
 import { PicksInput, PicksLanguage } from "@tribe/validators";
 import type { Request, Response } from "express";
 import type { PoolClient } from "pg";
-import { Refused, expected, input, signed } from "../catalogue/reply";
-import { asMember } from "./member";
+import { sendProblem } from "../../problem";
+import { Refused, expected, input } from "../catalogue/reply";
+import { type Act, type Work, asStaff } from "../safety/staff";
 
-const MAY = "select app.edits_picks() as may";
 const READ = `select coalesce((select revision from app.pick_shelves where language = $1), 0) as revision,
   (select coalesce(json_agg(json_build_object('drama_id', drama_id, 'starts_at', starts_at, 'ends_at', ends_at) order by place), '[]')
     from app.picks where language = $1) as picks`;
@@ -29,25 +29,25 @@ const languageOf = (word: string): string => {
   if (!known.success) throw new Refused("NOT_FOUND");
   return known.data;
 };
-async function editorOnly(c: PoolClient): Promise<void> {
-  const { rows } = await c.query<{ may: boolean }>(MAY);
-  if (rows[0]?.may !== true) throw new Refused("FORBIDDEN");
+async function shelf(c: PoolClient, language: string): Promise<object | null> {
+  return (await c.query<{ revision: number }>(READ, [language])).rows[0] ?? null;
 }
-async function shelf(c: PoolClient, language: string): Promise<object | undefined> {
-  return (await c.query<{ revision: number }>(READ, [language])).rows[0];
+
+/** Only an editor's staff session comes this far. A refusal here may carry more than a code. */
+async function atShelf(res: Response, act: Act, work: Work): Promise<void> {
+  try {
+    await asStaff(res, act, work);
+  } catch (error) {
+    if (!(error instanceof Refused)) throw error;
+    sendProblem(res, error.code, error.extra);
+  }
 }
 
 @Controller("api/v1/staff/picks")
 export class StaffPicksController {
   @Get(":language")
   async read(@Param("language") word: string, @Res() res: Response): Promise<void> {
-    await signed(res, async (me) => {
-      const found = await asMember(me, async (c) => {
-        await editorOnly(c);
-        return shelf(c, languageOf(word));
-      });
-      res.status(200).json(found);
-    });
+    await atShelf(res, "getPicks", (c) => shelf(c, languageOf(word)));
   }
 
   @Put(":language")
@@ -56,25 +56,21 @@ export class StaffPicksController {
     @Param("language") word: string,
     @Res() res: Response,
   ): Promise<void> {
-    await signed(res, async (me) => {
-      const saved = await asMember(me, async (c) => {
-        await editorOnly(c);
-        const [language, revision, { picks }] = [
-          languageOf(word),
-          expected(req),
-          input(PicksInput, req),
-        ];
-        const ids = picks.map((pick) => pick.drama_id);
-        const bad = await c.query<{ path: string }>(BAD, [language, ids]);
-        if (bad.rows.length > 0) throw new Refused("VALIDATION_FAILED", { issues: bad.rows });
-        const raised = await c.query(RAISE, [language, revision]);
-        if (raised.rowCount === 0) throw new Refused("REVISION_CHANGED");
-        await c.query(EMPTY, [language]);
-        const times = [picks.map((pick) => pick.starts_at), picks.map((pick) => pick.ends_at)];
-        await c.query(FILL, [language, ids, ...times]);
-        return shelf(c, language);
-      });
-      res.status(200).json(saved);
+    await atShelf(res, "setPicks", async (c) => {
+      const [language, revision, { picks }] = [
+        languageOf(word),
+        expected(req),
+        input(PicksInput, req),
+      ];
+      const ids = picks.map((pick) => pick.drama_id);
+      const bad = await c.query<{ path: string }>(BAD, [language, ids]);
+      if (bad.rows.length > 0) throw new Refused("VALIDATION_FAILED", { issues: bad.rows });
+      const raised = await c.query(RAISE, [language, revision]);
+      if (raised.rowCount === 0) throw new Refused("REVISION_CHANGED");
+      await c.query(EMPTY, [language]);
+      const times = [picks.map((pick) => pick.starts_at), picks.map((pick) => pick.ends_at)];
+      await c.query(FILL, [language, ids, ...times]);
+      return shelf(c, language);
     });
   }
 }
