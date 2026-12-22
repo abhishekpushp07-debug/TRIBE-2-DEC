@@ -1,6 +1,7 @@
 // VD-502, VD-507, VD-316, VD-317: raw watch records become day numbers, on the day each play happened. One step reads a span of
 // closed time for one of eight shards of viewers, in one transaction with its cursor, so several workers share a peak. What was
-// counted for a viewer is kept with the hashes of the records, so reading a span again, or a resend, adds nothing.
+// counted for a viewer is kept with the hashes of the records, so reading a span again, or a resend, adds nothing. What is left out
+// or comes late has its line in app.watch_aside, once for each time it came.
 import type { Pool, PoolClient } from "pg";
 import { asWorker } from "./tx";
 
@@ -13,11 +14,12 @@ const stateOf = (what: string) =>
 
 // A play belongs to the day of its first record: records of the first two hours look for their play on the day before, and those of
 // the last half hour on the day after, for a beginning that is counted late or a resend that slipped over midnight. Plays after the tenth of a viewer on one episode
-// and day are not counted. A viewer's time counts for at most ten times the episode. The creator's own plays count nowhere.
+// and day are not counted. A viewer's time counts for at most ten times the episode, and for sixty minutes in one hour of the clock:
+// who claims more gets the first sixty. The creator's own plays count nowhere.
 const PLAYS = `
 with raw as materialized (
-    select (happened at time zone 'Asia/Kolkata')::date as day, (happened at time zone 'Asia/Kolkata')::time as clock, at - happened > interval '2 days' as late,
-      at, viewer_id as v, episode_id as e, play, uuid_hash_extended(id, 0) as h, watched_ms, played_ms, to_ms, start_ms, stall_ms, source, first, outcome, share, cover, region
+    select day as arrived, (happened at time zone 'Asia/Kolkata')::date as day, (happened at time zone 'Asia/Kolkata')::time as clock, at - happened > interval '2 days' as late,
+      happened, at, viewer_id as v, episode_id as e, play, uuid_hash_extended(id, 0) as h, watched_ms, played_ms, to_ms, start_ms, stall_ms, source, first, outcome, share, cover, region
     from app.watch_events where ${SPAN}),
   known as materialized (
     select e.id, e.drama_id, d.owner_id, coalesce(m.duration_ms, 0)::bigint as dur
@@ -33,13 +35,24 @@ with raw as materialized (
       coalesce(s.reached, 0) as r0, coalesce(s.finishes, 0) as f0
     from placed p ${stateOf("p.on_day, p.v, p.e, 'play', ''")}
     where s.seen is null or (cardinality(s.seen) < 500 and p.h <> all (s.seen))),
+  -- What each viewer claims in each hour of the clock; 3600001 stands for more than the hour has.
+  hours as (
+    insert into app.watch_viewers as s (day, viewer_id, subject_id, kind, key, n, watched_ms)
+      select day, v, v, 'hour', extract(hour from clock)::text, 1, least(3600001, sum(watched_ms)) from fresh group by day, v, extract(hour from clock)
+    on conflict (day, viewer_id, subject_id, kind, key) do update set watched_ms = least(3600001, s.watched_ms + excluded.watched_ms)
+    returning day, viewer_id as v, key::integer as hour, watched_ms > 3600000 as is_over, coalesce(old.watched_ms, 0) as used),
+  timed as materialized (
+    select f.*, case when used is null then watched_ms
+        else greatest(0, least(watched_ms, watched_ms + 3600000 - used - sum(watched_ms) over (partition by f.day, f.v, hour order by happened, play, h rows unbounded preceding))) end as real_ms
+    from fresh f left join (select * from hours where is_over) o on o.day = f.day and o.v = f.v and hour = extract(hour from clock)),
   play as (
     select on_day, v, e, play, drama_id, dur, p0, w0, y0, r0, f0, pos, min(at) as came, max(start_ms) as start_ms, bool_or(late) as late, bool_or(outcome = 'failed') as failed,
-      bool_or(outcome = 'finished') as finished, sum(watched_ms) as w, sum(played_ms) as y, max(to_ms) as far, sum(stall_ms) as stall, max(source) as source,
-      max(first) as first, max(share) as share, max(cover) as cover, max(region) as region, array_agg(h) as ids
-    from fresh group by on_day, v, e, play, drama_id, dur, p0, w0, y0, r0, f0, pos),
+      bool_or(outcome = 'finished') as finished, sum(watched_ms) as claimed, sum(real_ms) as w, sum(case when real_ms < watched_ms then played_ms * real_ms / watched_ms else played_ms end) as y,
+      max(to_ms) as far, sum(stall_ms) as stall, max(source) as source,
+      max(first) as first, max(share) as share, max(cover) as cover, min(region collate "C") as region, array_agg(h) as ids -- a state before 'unknown'
+    from timed group by on_day, v, e, play, drama_id, dur, p0, w0, y0, r0, f0, pos),
   ranked as materialized (
-    select *, failed and start_ms is null and w = 0 as never,
+    select *, failed and start_ms is null and claimed = 0 as never,
       coalesce(pos, p0 + rank() over (partition by on_day, v, e, pos is null order by came, play)) as nth from play),
   per as materialized (
     select on_day as day, v, e, drama_id, w0, y0, r0, f0, case when dur > 0 then least(30000, dur / 2) else 30000 end as goal,
@@ -78,7 +91,14 @@ with raw as materialized (
     insert into app.day_counts as c (day, drama_id, kind, key, n, viewers) select day, drama_id, kind, key, n, viewers
       from (select *, row_number() over (partition by day, drama_id, kind, there order by n desc, key) as place from keys) k
       where (kind <> 'share' or there or place + (select count(*) from app.day_counts x where x.day = k.day and x.drama_id = k.drama_id and x.kind = 'share') <= 500) order by day, drama_id, kind, key
-    on conflict (day, drama_id, kind, key) do update set n = c.n + excluded.n, viewers = c.viewers + excluded.viewers)
+    on conflict (day, drama_id, kind, key) do update set n = c.n + excluded.n, viewers = c.viewers + excluded.viewers),
+  aside as (
+    insert into app.watch_aside as a (day, shard, reason, records, watched_ms)
+      select arrived, $1, reason, count(*), sum(ms) from (
+        select arrived, 'over_hour' as reason, watched_ms - real_ms as ms from timed where real_ms < watched_ms
+        union all select arrived, 'late', watched_ms from raw where day < arrived - 3
+        union all select arrived, 'unknown', watched_ms from raw where not exists (select from known where id = e)) x group by arrived, reason
+    on conflict (day, shard, reason) do update set records = a.records + excluded.records, watched_ms = a.watched_ms + excluded.watched_ms)
 insert into app.episode_days as d (day, episode_id, drama_id, starts, views, engaged, removed, late, watched_ms, played_ms, finishes, failures, stall_ms, sources, curve, start_hist)
   select p.day, p.e, p.drama_id, p.starts, p.views, p.engaged, p.removed, p.late, p.watched, p.played, p.finishes, p.failures, p.stall, coalesce(o.sources, '{}'), p.curve, coalesce(o.hist, '{}')
     from (select day, e, drama_id, sum(starts) as starts, count(*) filter (where y0 < 3000 and y1 >= 3000) as views, count(*) filter (where y0 < goal and y1 >= goal) as engaged,
@@ -133,8 +153,9 @@ interface Step {
 async function step(c: PoolClient): Promise<boolean> {
   const [next] = (await c.query<Step>(NEXT)).rows;
   if (!next) return false;
-  // A partition that fills all day has no statistics worth trusting: read it by its time index, whatever the planner guesses.
-  await c.query("set local enable_seqscan = off");
+  // A partition that fills all day has no statistics worth trusting: read it by its time index, whatever the planner guesses. A
+  // step sorts some ten thousand rows a few times, and does it in memory.
+  await c.query("set local enable_seqscan = off; set local work_mem = '32MB'");
   for (const sql of [PLAYS, SIGNALS]) await c.query(sql, [next.shard, next.from, next.to]);
   await c.query(DONE, [next.shard, next.to]);
   return true;

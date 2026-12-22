@@ -1,0 +1,14 @@
+<resources>
+    <string name="studio_studio_title">स्टूडियो</string>
+    <string name="studio_mychannel_title">आपका चैनल</string>
+    <string name="studio_mydrama_title">ड्रामा की जानकारी</string>
+    <string name="studio_myepisodes_title">एपिसोड</string>
+    <string name="studio_plan_title">रिलीज़ की योजना</string>
+    <string name="studio_cover_title">कवर</string>
+    <string name="studio_captions_title">कैप्शन</string>
+    <string name="studio_numbers_title">आँकड़े</string>
+    <string name="studio_curve_title">दर्शक कहाँ छोड़ते हैं</string>
+    <string name="studio_codes_title">कोड</string>
+    <string name="studio_team_title">टीम</string>
+    <string name="studio_guides_title">मदद</string>
+</resources>

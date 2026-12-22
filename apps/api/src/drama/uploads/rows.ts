@@ -2,6 +2,7 @@
 import type { PoolClient } from "pg";
 import type { ErrorCode } from "@tribe/policy";
 import { UPLOAD_PART_BYTES, type UploadFile, type UploadPart } from "@tribe/validators";
+import { refusal } from "../shared";
 
 /** Ends a request with one catalogued problem and rolls back what it had begun. */
 export class Refusal extends Error {
@@ -14,6 +15,12 @@ export class Refusal extends Error {
     this.extra = extra;
   }
 }
+/** The refusal an error stands for: our own, or a rule of the database (0036). */
+export function refusalIn(error: unknown): Refusal | undefined {
+  if (error instanceof Refusal) return error;
+  const code = refusal(error);
+  return code && new Refusal(code);
+}
 
 export interface Upload {
   id: string;
@@ -23,6 +30,8 @@ export interface Upload {
   /** An upload whose time is over reads as expired, also before the sweep has seen it. */
   state: string;
   reason: string | null;
+  /** What the inspection noted: a code and its numbers, such as SOUND_ENDS 45.2. */
+  notes: string[];
   type: UploadFile["type"];
   bytes: number;
   /** One place for each part; null until its address is asked for. */
@@ -37,7 +46,6 @@ export interface Upload {
 }
 
 const UNFINISHED = 100;
-const A_DAY = 200;
 const TRAVELLING = 4;
 // A published drama shows its ready files to everyone, so ownership is asked for by name and not left to row security.
 const OWN = "owner_id = (select app.me())";
@@ -46,7 +54,7 @@ const OPEN = "state = 'uploading' and expires_at > now()";
 
 async function find(c: PoolClient, which: string, id: string): Promise<Upload[]> {
   const { rows } = await c.query<Upload>(
-    `select m.id, m.drama_id, m.episode_id, m.kind, m.reason, m.content_type as type, m.bytes::float8 as bytes,
+    `select m.id, m.drama_id, m.episode_id, m.kind, m.reason, m.notes, m.content_type as type, m.bytes::float8 as bytes,
        case when m.state = 'uploading' and m.expires_at <= now() then 'expired' else m.state end as state,
        m.checksums, m.object_key, m.upload_id, m.expires_at, j.step, j.percent,
        extract(epoch from now() - m.joining_at)::float8 as joining_for
@@ -83,17 +91,31 @@ async function lockChannel(c: PoolClient): Promise<void> {
   if (channel.rowCount === 0) throw new Refusal("REMOVED_BY_PLATFORM");
 }
 
-/** Counted, never stored: a finished, cancelled or dead upload gives its place back by itself. */
+interface Quota {
+  unfinished: number;
+  today: number;
+  first: Date | null;
+  per_day: number;
+  paused_until: Date | null;
+}
+/**
+ * Counted, never stored: a finished, cancelled or dead upload gives its place back by itself. How many a day somebody may
+ * start follows from their record (app.upload_limit, VD-708.09).
+ */
 async function checkQuota(c: PoolClient, more: number): Promise<void> {
-  const { rows } = await c.query<{ unfinished: number; today: number }>(
-    `select (select count(*)::int from app.media_assets where ${OWN} and ${OPEN}) as unfinished,
-       (select count(*)::int from app.media_assets where ${OWN} and created_at > now() - interval '1 day') as today`,
+  const { rows } = await c.query<Quota>(
+    `select (select count(*)::int from app.media_assets where ${OWN} and ${OPEN}) as unfinished, d.today, d.first, l.per_day, l.paused_until
+     from app.upload_limit() l, (select count(*)::int as today, min(created_at) as first from app.media_assets
+       where ${OWN} and created_at > now() - interval '1 day') d`,
   );
-  const { unfinished = 0, today = 0 } = rows[0] ?? {};
-  if (unfinished + more > UNFINISHED) {
+  const [quota] = rows;
+  if (!quota || quota.per_day === 0)
+    throw new Refusal("CHANNEL_PAUSED", { until: quota?.paused_until ?? null });
+  if (quota.unfinished + more > UNFINISHED)
     throw new Refusal("UPLOAD_LIMIT", { unfinished_max: UNFINISHED });
-  }
-  if (today + more > A_DAY) throw new Refusal("UPLOAD_LIMIT", { day_max: A_DAY });
+  if (quota.today + more <= quota.per_day) return;
+  const again = quota.first && new Date(quota.first.getTime() + 86_400_000);
+  throw new Refusal("UPLOAD_LIMIT", { day_max: quota.per_day, again_at: again });
 }
 
 const partsOf = ({ kind, bytes }: UploadFile) =>

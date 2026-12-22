@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { RATES, soundFile } from "../dist/src/media/ladder.js";
 import { level } from "../dist/src/media/loudness.js";
 import { ffmpeg, scratch } from "../dist/test/media/files.js";
-import { heard, kinds, sound } from "../dist/test/media/sounds.js";
+import { heard, kinds, sound } from "../dist/test/media/voices.js";
 import { several } from "../dist/test/media/several.js";
 
 const root = await scratch("dramas");

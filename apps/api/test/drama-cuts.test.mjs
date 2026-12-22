@@ -225,18 +225,13 @@ test("the number of a pass, written in another way, is no way around the list", 
       query: one.query.replace(`v=${n}`, `v=${other}`),
     });
     for (const other of [n.toUpperCase(), `${n}%20`, `${n}&v=${n}`, ""])
-      assert.equal(
-        (await get(as(other), LOCKED)).status,
-        403,
-        `${String(env.EDGE_SUPPLIER)} v=${other}`,
-      );
+      assert.equal((await get(as(other), LOCKED)).status, 403, `${env.EDGE_SUPPLIER} v=${other}`);
     const first = `%${n.charCodeAt(0).toString(16)}`;
-    same.push(
-      [String(env.EDGE_SUPPLIER), one],
-      [`${String(env.EDGE_SUPPLIER)} encoded`, as(first + n.slice(1))],
-    );
+    same.push([env.EDGE_SUPPLIER, one], [`${env.EDGE_SUPPLIER} encoded`, as(first + n.slice(1))]);
   }
-  assert.equal((await get(same[0][1], LOCKED)).status, 200);
+  const [plain] = same;
+  assert.ok(plain);
+  assert.equal((await get(plain[1], LOCKED)).status, 200);
   await cut(who);
   await heard();
   for (const [name, one] of same) assert.equal((await get(one, LOCKED)).status, 403, name);
@@ -261,7 +256,10 @@ test("a shared free address that was taken off does not come back with a number 
       }),
     );
   assert.deepEqual(await status(""), [200, 200]);
-  await admin.query("update app.dramas set rating = 'UA16' where id = $1", [x.id]);
+  await admin.query(
+    "update app.dramas set rating = 'UA16', descriptors = '{violence}' where id = $1",
+    [x.id],
+  );
   await heard();
   assert.deepEqual(await status(""), [403, 403]);
   assert.deepEqual(await status("v=0123456789abcdef"), [403, 403]);

@@ -18,8 +18,9 @@ export interface Desk {
 export const configuredStore = (): s3.Store | null => s3.openStore(loadConfig("api"));
 /** What the caller is told when the work ended early; undefined for a fault of our own. */
 export function refusalOf(error: unknown): Refusal | undefined {
-  if (error instanceof Refusal) return error;
-  return error instanceof s3.StoreUnavailable ? new Refusal("STORE_UNAVAILABLE") : undefined;
+  return error instanceof s3.StoreUnavailable
+    ? new Refusal("STORE_UNAVAILABLE")
+    : rows.refusalIn(error);
 }
 
 /** What a creator sees of an upload. The store's key and ids stay here. */
@@ -31,6 +32,7 @@ interface View {
   type: string;
   state: string;
   reason?: string | undefined;
+  notes?: string[] | undefined;
   bytes: number;
   part_bytes: number;
   parts_total: number;
@@ -70,6 +72,7 @@ function view(upload: Upload, present?: number[]): View {
     type,
     state,
     reason: reason ?? undefined,
+    notes: upload.notes.length > 0 ? upload.notes : undefined,
     bytes,
     part_bytes: partBytes(upload),
     parts_total: upload.checksums.length,

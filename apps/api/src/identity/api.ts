@@ -140,10 +140,14 @@ export class Identity {
   }
 }
 
-/** At most two hashes at once. The rest wait a second in order; then `run` answers undefined and nothing was done. */
+/** At most two hashes at once, or `atOnce` of other work. The rest wait a second in order; then `run` answers undefined and nothing was done. */
 export class HashSlots {
   #busy = 0;
   readonly #waiting = new Set<(free: boolean) => void>();
+  readonly #atOnce: number;
+  constructor(atOnce = AT_ONCE) {
+    this.#atOnce = atOnce;
+  }
 
   async run<T>(work: () => Promise<T>): Promise<T | undefined> {
     if (!(await this.#take())) return undefined;
@@ -157,7 +161,7 @@ export class HashSlots {
   }
 
   #take(): Promise<boolean> {
-    if (this.#busy < AT_ONCE) {
+    if (this.#busy < this.#atOnce) {
       this.#busy += 1;
       return Promise.resolve(true);
     }

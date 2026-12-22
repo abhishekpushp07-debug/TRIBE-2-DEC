@@ -6,6 +6,8 @@ import { ChannelEdit, ChannelInput } from "@tribe/validators";
 import { db, withActor } from "../../db";
 import { Refused, expected, input, perform, signed } from "./reply";
 
+export { HandleController } from "./handle";
+
 const HANDLES = 10; // a channel keeps every handle it ever had, so the number of them has an end
 
 interface Channel {

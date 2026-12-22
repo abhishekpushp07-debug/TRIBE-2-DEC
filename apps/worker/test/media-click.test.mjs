@@ -4,7 +4,7 @@ import { appendFile, readFile, writeFile } from "node:fs/promises";
 import { test } from "node:test";
 import { converted } from "../dist/test/media/converted.js";
 import { ffmpeg, scratch } from "../dist/test/media/files.js";
-import { sound } from "../dist/test/media/sounds.js";
+import { sound } from "../dist/test/media/voices.js";
 import { several } from "../dist/test/media/several.js";
 
 const HZ = 440;

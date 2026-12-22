@@ -5,11 +5,11 @@ import { test } from "node:test";
 import { converted } from "../dist/test/media/converted.js";
 import { ffmpeg, scratch } from "../dist/test/media/files.js";
 import { list } from "../dist/test/media/probe.js";
-import { heard, kinds, sound } from "../dist/test/media/sounds.js";
+import { heard, kinds, sound } from "../dist/test/media/voices.js";
 import { several } from "../dist/test/media/several.js";
 
 const root = await scratch("loudness");
-/** @typedef {import("../dist/test/media/sounds.js").Kind} Kind */
+/** @typedef {import("../dist/test/media/voices.js").Kind} Kind */
 
 /** A still picture of full size with a sound, through the whole conversion. @param {string} name @param {string} from */
 const episode = (name, from) =>
@@ -31,7 +31,7 @@ const MIXED = Array.from({ length: 30 }, (_, i) => {
 /** Quiet voices with bangs as loud as a file can hold. @type {[Kind, number][]} */
 const BANGED = Array.from({ length: 10 }, (_, i) => [kinds[i % 6] ?? "awb", -29 + i]);
 
-/** @type {{ before: import("../dist/test/media/sounds.js").Heard, after: Awaited<ReturnType<typeof five>> }[]} */
+/** @type {{ before: import("../dist/test/media/voices.js").Heard, after: Awaited<ReturnType<typeof five>> }[]} */
 const forty = [];
 test(
   "VD-211 forty mixed sounds from -29 to -5 LUFS, ten of them quiet with full peaks: all within 1 LU of -14 in five qualities",

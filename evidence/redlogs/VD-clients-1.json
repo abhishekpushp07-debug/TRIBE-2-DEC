@@ -1,0 +1,266 @@
+{
+ "pocket": "VD-clients-1",
+ "recorded_at": "2026-12-22T16:25:31.066Z",
+ "head": "4d3878f5ff4972ae329b4fc2e12cfc18e2a35c23",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? packages/contracts/test/breaks.test.mjs",
+  "?? packages/contracts/test/client.test.mjs",
+  "?? packages/contracts/test/words.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec packages/contracts/test/client.test.mjs packages/contracts/test/words.test.mjs packages/contracts/test/breaks.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/contracts/schema.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/contracts/model.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/contracts/names.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/contracts/types.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/contracts/kotlin.ts",
+   "at_base": null,
+   "at_record": "5c5bdd28c3b246875ad867236799fde1986e7164"
+  },
+  {
+   "path": "scripts/contracts/kotlin-types.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/contracts/kotlin-api.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/contracts/kotlin-keys.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/contracts/typescript.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/contracts/web-calls.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/contracts/words.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/contracts/breaks.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/contracts/break-rules.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/contracts/saved.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/contracts/save.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/contracts/files.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/contracts/record.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/contracts/record-hook.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/contracts/record-mask.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/contract-diff.mjs",
+   "at_base": "b04c3b36afae09de874ac7f16e1ca4d07802492a",
+   "at_record": "b04c3b36afae09de874ac7f16e1ca4d07802492a"
+  },
+  {
+   "path": "packages/contracts/src/client.gen.ts",
+   "at_base": "ed463273cfe462a60d03a4830c6fb09edfa361ec",
+   "at_record": "b548d376819a597f9280a8a4c399e69307b68238"
+  },
+  {
+   "path": "packages/contracts/src/index.ts",
+   "at_base": "c8a819334d9eb33f0b7be6095fbe2431d1cac8b3",
+   "at_record": "c8a819334d9eb33f0b7be6095fbe2431d1cac8b3"
+  },
+  {
+   "path": "packages/contracts/src/kotlin/Json.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/contracts/src/kotlin/JsonReader.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/contracts/src/kotlin/Forms.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/contracts/src/kotlin/Answer.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/contracts/src/kotlin/Calls.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/contracts/src/kotlin/Waits.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/contracts/src/kotlin/Transport.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/contracts/src/kotlin/Moment.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/contracts/src/kotlin/RetryKey.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/contracts/src/kotlin/Api.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/contracts/src/kotlin/Types.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/contracts/src/kotlin/ProblemCode.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/contracts/src/kotlin/IdempotencyKey.kt",
+   "at_base": null,
+   "at_record": "258fc24957e5b9668956061556aac3e965065aa9"
+  },
+  {
+   "path": "packages/contracts/src/kotlin/HealthClient.kt",
+   "at_base": null,
+   "at_record": "4bda72800e4f47619c0d90bd8abf13e12ae5361d"
+  },
+  {
+   "path": "apps/android/app/build.gradle.kts",
+   "at_base": null,
+   "at_record": "d2fdda696945d8e582daa81bee0e258c41ab982f"
+  },
+  {
+   "path": "apps/android/app/proguard-rules.pro",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/res/values/problems.xml",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/res/values-hi/problems.xml",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/res/values/strings.xml",
+   "at_base": null,
+   "at_record": "5a89e0c288d8ce63ca826e3cd86cd63e2584a8b4"
+  },
+  {
+   "path": "apps/android/app/src/main/res/values-hi/strings.xml",
+   "at_base": null,
+   "at_record": "6021cd76801b0acc3a38b30fc16ddccda32f7437"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/ProblemText.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/ScreenState.kt",
+   "at_base": null,
+   "at_record": "5ae5bf28d8121d47da0a65d3370dd140fd39f040"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/StateText.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/HealthBody.kt",
+   "at_base": null,
+   "at_record": "d571c2b32823a5e42269e4c2a73ed4c0d99cc9f3"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/net/PhoneTransport.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/net/ApiClient.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "mobile/src/api/client.gen.ts",
+   "at_base": "ed463273cfe462a60d03a4830c6fb09edfa361ec",
+   "at_record": "b548d376819a597f9280a8a4c399e69307b68238"
+  },
+  {
+   "path": "mobile/src/api/health.ts",
+   "at_base": "055719acef9fc26d66f37815270a04b17fb1e98f",
+   "at_record": "055719acef9fc26d66f37815270a04b17fb1e98f"
+  }
+ ],
+ "log": "VD-clients-1.log"
+}
