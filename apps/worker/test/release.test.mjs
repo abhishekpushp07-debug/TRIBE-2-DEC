@@ -179,9 +179,19 @@ test("the running worker does it by itself", async () => {
   const env = { ...process.env, DATABASE_URL: connectionString, WORKER_ID: "w-release" };
   const child = spawn(process.execPath, [join(DIST, "main.js")], { env, stdio: "ignore" });
   const exited = new Promise((done) => child.once("exit", done));
-  for (let i = 0; i < 200 && (await out(id)).length < 6; i += 1)
+  const told = async () => {
+    const events =
+      "select state from app.outbox_events where topic = 'page.changed' and subject_id = $1";
+    return (await s.seed(events, [id])).map((event) => event.state);
+  };
+  const finished = async () => {
+    const states = await told();
+    return (await out(id)).length === 6 && states.length > 0 && states.every((e) => e === "done");
+  };
+  for (let i = 0; i < 200 && !(await finished()); i += 1)
     await new Promise((done) => setTimeout(done, 50));
   child.kill("SIGTERM");
   assert.equal(await exited, 0);
   assert.equal((await out(id)).length, 6);
+  assert.equal(await finished(), true, "every change of a page was told and dealt with");
 });

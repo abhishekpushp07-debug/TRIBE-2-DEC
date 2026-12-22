@@ -36,22 +36,33 @@ test("the page carries a code for the drama and each episode; each leads to its 
   const sixth = page.episodes[5];
   const episode = await open(String(sixth?.share).toUpperCase());
   assert.deepEqual(episode.body.episode, { id: sixth?.id, number: 6, title: "", free: false });
-  assert.match(episode.headers.get("cache-control") ?? "", /^public, max-age=30, s-maxage=60,/u);
+  assert.match(episode.headers.get("cache-control") ?? "", /^public, max-age=10, s-maxage=30,/u);
 });
 
-test("a withdrawn target, a private one and an unknown or malformed code are the same 404 bytes", async () => {
+test("VD-120.02 a code of what left the public says why; an unknown and a malformed code are one 404", async () => {
   const [one, two] = [await released(), await released()];
   await one.move("episodes/hide", { from: 2 });
   await two.move("hide");
-  const gone = [one.page.episodes[1]?.share, two.page.share, two.page.episodes[0]?.share];
-  const answers = await Promise.all(["0000000000", "x", ...gone.map(String)].map(open));
+  await s.asWorker("update app.episodes set state = 'removed' where drama_id = $1 and number = 3", [
+    one.id,
+  ]);
+  const missing = await Promise.all(["0000000000", "x"].map(open));
   assert.deepEqual(
-    answers.map((a) => a.status),
-    [404, 404, 404, 404, 404],
+    missing.map((a) => a.status),
+    [404, 404],
   );
-  assert.equal(new Set(answers.map((a) => a.text)).size, 1);
-  const unknown = await call(`GET /api/v1/public/dramas/${as.id}`);
-  assert.equal(answers[0]?.text, unknown.text);
+  assert.equal(new Set(missing.map((a) => a.text)).size, 1);
+  assert.equal(missing[0]?.text, (await call(`GET /api/v1/public/dramas/${as.id}`)).text);
+  const code = (/** @type {typeof one} */ { page }, /** @type {number} */ n) =>
+    String(page.episodes[n - 1]?.share);
+  const gone = await Promise.all(
+    [two.page.share, code(two, 1), code(one, 2), code(one, 3)].map(open),
+  );
+  assert.deepEqual(
+    gone.map((a) => `${a.status} ${a.body.reason}`),
+    ["410 unavailable", "410 unavailable", "410 unavailable", "410 rules"],
+  );
+  for (const { text } of gone) assert.equal(text.includes("Rang"), false);
   assert.equal((await open(one.page.share)).status, 200, "the drama's own code still leads home");
 });
 

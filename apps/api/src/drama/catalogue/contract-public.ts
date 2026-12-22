@@ -35,12 +35,13 @@ const card = {
   duration_ms: orNull(int),
   free: bool,
   share: orNull(str),
+  synopsis: orNull(str),
   poster: { ...orNull(str), description: "A file of the package; null for a locked episode" },
 };
 const EpisodeCard = {
   ...object({ ...card, play: orNull(Play) }),
-  required: Object.keys(card),
-  description: "A free episode has the member play; a locked one never does",
+  required: Object.keys(card).filter((name) => name !== "synopsis"),
+  description: "A free episode has the members synopsis and play; a locked one has neither",
 };
 const episodes = { episodes: list(EpisodeCard), next: orNull(int) };
 const DramaPage = object({
@@ -54,6 +55,12 @@ const DramaPage = object({
   ai_made: bool,
   free_episodes: int,
   completed: bool,
+  planned_episodes: orNull(int),
+  age_step: {
+    type: "boolean",
+    description: "True: nothing here plays; ask for a pass after the age step",
+  },
+  next_drama_id: orNull(str),
   published_at: time,
   channel: ChannelCard,
   cover: orNull(Shown),
@@ -84,19 +91,19 @@ export const PUBLIC = [
     id: "getPublicDrama",
     summary: "A released drama with its first 50 released episodes",
     ok: DramaPage,
-    refuses: ["NOT_FOUND"],
+    refuses: ["NOT_FOUND", "GONE"],
   }),
   operation("get", "/api/v1/public/dramas/{id}/episodes", {
     id: "listPublicEpisodes",
     summary: "The next 50 released episodes after a number",
     after: { type: "integer", minimum: 0, maximum: 500 },
     ok: object(episodes),
-    refuses: ["NOT_FOUND"],
+    refuses: ["NOT_FOUND", "GONE"],
   }),
   operation("get", "/api/v1/public/s/{code}", {
     id: "openShareCode",
     summary: "What a share code leads to, with a preview",
     ok: SharePage,
-    refuses: ["NOT_FOUND"],
+    refuses: ["NOT_FOUND", "GONE"],
   }),
 ];
