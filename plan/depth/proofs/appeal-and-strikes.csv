@@ -1,0 +1,23 @@
+id,file,test,open
+VD-707.01,apps/api/test/appeal-kinds.test.mjs,"five kinds of decision: an appeal on the last day is taken, one on the day after is refused and names the day",
+VD-707.01,apps/api/test/appeal-kinds.test.mjs,"two phones at once make one appeal; the other hears 409, and so does everybody who may not",
+VD-707.01,apps/api/test/appeal-kinds.test.mjs,"what tells of a good end, or was taken back already, has no appeal",
+VD-707.02,apps/api/test/appeal-reviewer.test.mjs,"six ways for the first reviewer to open, take or decide: six times SAME_REVIEWER, six log rows, the appeal unchanged",
+VD-707.02,apps/api/test/appeal-reviewer.test.mjs,"the first reviewer sees it in no list, is never given it as the next one, and does not read its words in the case",
+VD-707.02,apps/api/test/appeal-reviewer.test.mjs,"below the functions the table refuses the first reviewer too, and nobody writes it by hand",
+VD-707.03,apps/api/test/appeal-results.test.mjs,"won: the drama is back with the same link, number, counts, comments and grants, and its strike is gone",
+VD-707.03,apps/api/test/appeal-results.test.mjs,"kept with a higher age rating: public again as UA16, no strike, and one notice with the way to go on",
+VD-707.03,apps/api/test/appeal-results.test.mjs,refused: the removal stays and costs nothing more: 0 new strikes,
+VD-707.03,apps/api/test/appeal-results.test.mjs,"an ended channel is never kept with a rating; a rating its creator has raised since stays when ours goes",
+VD-707.04,apps/api/test/appeal-results.test.mjs,"two holds on one drama: the first appeal won, still 410 and the notice names the other; the second won, public again",
+VD-707.04,apps/api/test/appeal-results.test.mjs,"a strike and an age change have appeals of their own: a won one takes back that alone",
+VD-707.06,apps/api/test/appeal-week.test.mjs,"twenty open appeals ring on day 5, once each; twenty ends name the reason, the committee and its last day in both languages",
+VD-707.07,apps/api/test/second-look.test.mjs,"ten rejected reports: ten second looks, none for the first reviewer, and the next try is 409",
+VD-707.07,apps/api/test/second-look.test.mjs,a wrong code and a stranger's try answer as an unknown ticket does,
+VD-707.07,apps/api/test/second-look.test.mjs,"the second look finds the breach: the reporter reads the new end; one that finds none stays as it was",
+VD-707.09,apps/api/test/duty.test.mjs,a month with one short day is refused and the day is named; nothing of it is kept,
+VD-707.09,apps/api/test/duty.test.mjs,"a full month is saved, read by every reviewer and replaced as a whole",
+VD-707.09,,,"owner: names two real reviewers and a third for leave days (OWNER-ACTIONS.md, OA-11)"
+VD-707.10,benchmarks/drama/appeals.csv,next appeal,
+VD-707.10,apps/api/test/appeal-reviewer.test.mjs,"reviewers who ask at the same moment get different appeals, each once, what is due first before the rest",
+VD-707.10,,,"machine: the same 2,000 while the load run of VD-903 goes on (driver scripts/drama/appeal-load.ts)"

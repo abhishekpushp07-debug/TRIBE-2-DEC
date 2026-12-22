@@ -11,8 +11,9 @@ export async function checkHolds(outbox: Outbox, log: Log): Promise<void> {
   for (const drama of rows.flatMap((r) => r.ids)) log("held_without_reason", { drama });
 }
 
-// The year for an appeal is over; the words of a case live 180 days after its decision.
-const CLOSE = `update app.cases c set state = 'closed' where c.state = 'decided' and c.decided_at < $1::timestamptz - interval '366 days'
+// The year for an appeal is over, or the last one ended; the words of a case live 180 days after its decision.
+const CLOSE = `update app.cases c set state = 'closed'
+  where (c.state = 'appealed' or (c.state = 'decided' and c.decided_at < $1::timestamptz - interval '367 days'))
   and not exists (select from app.appeals a where a.case_id = c.id and a.outcome is null)`;
 export async function closeOld(outbox: Outbox, clock: Clock): Promise<void> {
   await outbox.tx("safety.close", (c) => c.query(CLOSE, [clock.now()]));

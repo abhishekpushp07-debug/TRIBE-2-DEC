@@ -1,7 +1,9 @@
 // Shared by every drama lane (plan 07): the contract entry type, the signed-in guards and the id check.
 import type { Type } from "@nestjs/common";
 import type { Response } from "express";
+import { DatabaseError } from "pg";
 import type { ErrorCode } from "@tribe/policy";
+import type { sendProblem } from "../problem";
 import type { Session } from "../session";
 
 export { signedIn, strict } from "../session";
@@ -52,6 +54,12 @@ const REFUSED: Record<string, ErrorCode> = {
   TS010: "RATE_LIMITED",
   TS011: "VALIDATION_FAILED",
 };
+/** The detail of the database's own refusal is the issue itself, as JSON. */
+export function issueIn(error: unknown): Parameters<typeof sendProblem>[2] {
+  if (!(error instanceof DatabaseError) || error.detail === undefined) return {};
+  const issue: unknown = JSON.parse(error.detail);
+  return { issues: [issue] };
+}
 export function refusal(error: unknown): ErrorCode | undefined {
   if (typeof error !== "object" || error === null || !("code" in error)) return undefined;
   return typeof error.code === "string" && Object.hasOwn(REFUSED, error.code)

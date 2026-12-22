@@ -1,10 +1,17 @@
 // What a creator reads (VD-706), in English and in Hindi: what happened, by which rule, and what can be done.
-interface Said {
-  title: string;
-  body: string;
-}
-type Both<T> = Record<"en" | "hi", T>;
-const both = (en: string, hi: string): Both<string> => ({ en, hi });
+import {
+  ANOTHER_LEFT,
+  APPEAL_TEXTS,
+  type AppealKind,
+  type Both,
+  COMMITTEE,
+  LEVELS,
+  NOTHING_LEFT,
+  STRIKE_GONE,
+  type Said,
+  TAKEN_BACK,
+  both,
+} from "./appeal-texts";
 
 const RULES: Readonly<Record<string, Both<string>>> = {
   nudity: both("nudity or sexual content", "नग्नता या यौन सामग्री"),
@@ -32,20 +39,21 @@ const THINGS: Readonly<Record<string, Both<string>>> = {
 const ACCOUNT = both("your account", "आपका खाता");
 
 export type Kind =
+  | AppealKind
   | "held"
   | "removed"
   | "frozen"
   | "lifted"
   | "channel_ended"
-  | "appeal_refused"
   | "warning"
   | "strike"
   | "labelled"
   | "label_removed"
   | "rated"
   | "rules_reminder";
-/** {it} the thing, {rule} the rule, {day} the last day of a pause, {new} the new rating. */
+/** {it} the thing, {rule} the rule, {day} the last day, {new} the new rating, {left} the rule of what is left. */
 const TEXTS: Record<Kind, Both<Said>> = {
+  ...APPEAL_TEXTS,
   held: {
     en: {
       title: "Under review",
@@ -79,11 +87,11 @@ const TEXTS: Record<Kind, Both<Said>> = {
   lifted: {
     en: {
       title: "Restriction lifted",
-      body: "This restriction on {it} has ended: {rule}. If nothing else stands against it, everybody can see it again.",
+      body: "This restriction on {it} has ended: {rule}.",
     },
     hi: {
       title: "रोक हटी",
-      body: "{it}: यह रोक हट गई है: {rule}। अगर कोई और रोक नहीं है, तो सब इसे फिर देख सकते हैं।",
+      body: "{it}: यह रोक हट गई है: {rule}।",
     },
   },
   channel_ended: {
@@ -94,16 +102,6 @@ const TEXTS: Record<Kind, Both<Said>> = {
     hi: {
       title: "आपका चैनल बंद कर दिया गया",
       body: "हमने आपका चैनल बंद कर दिया है। कारण: {rule}। आप देख सकते हैं। अगर आपको यह ग़लत लगता है तो यहीं अपील करें। 7 दिनों में कोई दूसरा व्यक्ति फ़ैसला करेगा।",
-    },
-  },
-  appeal_refused: {
-    en: {
-      title: "The decision stays",
-      body: "A second person looked at {it} again. The decision stays. Reason: {rule}. Your appeal costs you nothing more.",
-    },
-    hi: {
-      title: "फ़ैसला वही रहेगा",
-      body: "किसी दूसरे व्यक्ति ने {it} फिर से देखा। फ़ैसला वही रहेगा। कारण: {rule}। अपील करने से आपका और कोई नुक़सान नहीं होगा।",
     },
   },
   warning: {
@@ -169,18 +167,42 @@ export interface Notice {
   targetKind: string;
   until: Date | null;
   detail: string | null;
+  /** The rule of what still hides it, or creator: their own wish. */
+  left: string | null;
 }
-function said(n: Notice, language: "en" | "hi"): Said {
-  const { title, body } = TEXTS[n.kind][language];
+/** A lift says what is left, and that a strike went with it. */
+function bodyFor({ kind, left, detail }: Notice, language: "en" | "hi"): string {
+  const { body } = TEXTS[kind][language];
+  if (kind !== "lifted") return body;
+  const hidden = left === "creator" ? TAKEN_BACK : ANOTHER_LEFT;
+  const rest = [left === null ? NOTHING_LEFT : hidden, ...(detail === null ? [] : [STRIKE_GONE])];
+  return [body, ...rest.map((part) => part[language])].join(" ");
+}
+const ruleOf = (name: string | null): Both<string> => RULES[name ?? ""] ?? OTHER;
+function wordsOf(n: Notice, language: "en" | "hi"): Readonly<Record<string, string>> {
   const day = new Intl.DateTimeFormat(LOCALE[language], {
     dateStyle: "long",
     timeZone: "Asia/Kolkata",
   });
-  const words = body
-    .replace("{it}", (THINGS[n.targetKind] ?? ACCOUNT)[language])
-    .replace("{rule}", (RULES[n.rule] ?? OTHER)[language])
-    .replace("{new}", n.detail ?? "")
-    .replace("{day}", n.until === null ? "" : day.format(n.until));
-  return { title, body: words.charAt(0).toUpperCase() + words.slice(1) };
+  return {
+    it: (THINGS[n.targetKind] ?? ACCOUNT)[language],
+    rule: ruleOf(n.rule)[language],
+    left: ruleOf(n.left)[language],
+    level: (LEVELS[n.detail ?? ""] ?? OTHER)[language],
+    new: n.detail ?? "",
+    day: n.until === null ? "" : day.format(n.until),
+    link: COMMITTEE,
+  };
 }
+function said(n: Notice, language: "en" | "hi"): Said {
+  const words = wordsOf(n, language);
+  const filled = (text: string): string => {
+    const all = text.replace(/\{(\w+)\}/gu, (_, name: string) => words[name] ?? "");
+    return all.charAt(0).toUpperCase() + all.slice(1);
+  };
+  return { title: filled(TEXTS[n.kind][language].title), body: filled(bodyFor(n, language)) };
+}
+/** The way on for whoever does not agree with the end of an appeal. */
+export const linkOf = ({ kind }: Notice): string | null =>
+  kind === "appeal_refused" || kind === "appeal_rated" ? COMMITTEE : null;
 export const inBoth = (n: Notice): Both<Said> => ({ en: said(n, "en"), hi: said(n, "hi") });

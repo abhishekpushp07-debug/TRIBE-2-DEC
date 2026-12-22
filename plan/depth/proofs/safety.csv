@@ -109,21 +109,16 @@ VD-706.04,apps/api/test/safety-notices.test.mjs,"the owner reads the rule, the a
 VD-706.04,apps/api/test/safety-notices.test.mjs,"the appeal goes to a second person, and the owner reads the end of it",
 VD-706.04,db/test/safety-appeals.test.mjs,"the owner cannot write a notice, an appeal or a strike by hand, nor see who decided",
 VD-706.04,,,an editor and a viewer role of the channel (studio lane); a notice of another person opened by its number
-VD-707.01,db/test/safety-appeals.test.mjs,a refused appeal keeps the removal and says so; a hold and a removal of last year have no appeal,
+VD-707.01,db/test/safety-appeals.test.mjs,a refused appeal keeps the removal and says so; a removal of last year has none any more,
 VD-707.01,db/test/safety-appeals.test.mjs,"one appeal, decided by someone else; overturning lifts that reason alone and voids its strike",
 VD-707.01,apps/api/test/safety-notices.test.mjs,"the appeal goes to a second person, and the owner reads the end of it",
-VD-707.01,,,strikes and age changes have no appeal of their own yet; the last day and the day after for each kind; two phones at once
 VD-707.02,db/test/safety-appeals.test.mjs,"one appeal, decided by someone else; overturning lifts that reason alone and voids its strike",
 VD-707.02,apps/api/test/safety-notices.test.mjs,"the appeal goes to a second person, and the owner reads the end of it",
-VD-707.02,,,the six ways with SAME_REVIEWER and a log row each: only the decision and the list are shown
 VD-707.03,db/test/safety-appeals.test.mjs,"one appeal, decided by someone else; overturning lifts that reason alone and voids its strike",
-VD-707.03,db/test/safety-appeals.test.mjs,a refused appeal keeps the removal and says so; a hold and a removal of last year have no appeal,
-VD-707.03,,,"kept with a higher age rating: not built; link, counts, comments and grants compared after a restore"
+VD-707.03,db/test/safety-appeals.test.mjs,a refused appeal keeps the removal and says so; a removal of last year has none any more,
 VD-707.04,db/test/safety-restrictions.test.mjs,"two reasons on one drama: lifting one keeps it hidden, lifting both brings it back",
 VD-707.04,db/test/safety-appeals.test.mjs,"one appeal, decided by someone else; overturning lifts that reason alone and voids its strike",
-VD-707.04,,,the notice that names the hold that is left: not built; 410 at the public address (catalogue)
-VD-707.06,apps/worker/test/safety-sweeps.test.mjs,a removal nobody appealed closes after a year; one with an open appeal waits and rings a day before its end,
-VD-707.06,,,"the alert comes a day before the end, the line says day 5; the way to the Grievance Appellate Committee and its last day in the notice: not built"
+VD-707.06,apps/worker/test/safety-sweeps.test.mjs,a removal nobody appealed closes after a year; one with an open appeal waits and rings on day 5,
 VD-708.01,db/test/safety-strikes.test.mjs,"the ladder runs from dates alone, and the third strike within 90 days goes to a person",
 VD-708.01,db/test/safety-strikes.test.mjs,a third strike 89 or 90 days after the first goes to a person; 91 days after it the ladder starts again at 7 days,
 VD-708.02,db/test/safety-strikes.test.mjs,"strikes given at the same moment all count, and none is given without a person",

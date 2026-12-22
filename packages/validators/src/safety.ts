@@ -1,5 +1,6 @@
 // Drama safety inputs (plan 07, phase 7). Strict: an unknown member, an attachment for one, is a validation failure.
 import { z } from "zod";
+import { DESCRIPTORS } from "./drama";
 
 const id = z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
 // PostgreSQL text cannot contain NUL. Unicode mode treats a valid surrogate pair as a single scalar.
@@ -77,7 +78,30 @@ export const StaffRoleInput = z.strictObject({
 });
 
 export const AppealInput = z.strictObject({ text: words(1000).min(3) });
-export const AppealDecideInput = z.strictObject({ outcome: z.enum(["upheld", "overturned"]) });
+const reasons = z.array(z.enum(DESCRIPTORS)).max(DESCRIPTORS.length);
+/** rated: what was hidden comes back under a higher age rating, which names its reasons. */
+export const AppealDecideInput = z.discriminatedUnion("outcome", [
+  z.strictObject({ outcome: z.literal("upheld") }),
+  z.strictObject({ outcome: z.literal("overturned") }),
+  z.strictObject({
+    outcome: z.literal("rated"),
+    rating: z.enum(["UA7", "UA13", "UA16"]),
+    descriptors: reasons.min(1),
+  }),
+]);
+const dutyDay = z.strictObject({
+  day: z.iso.date(),
+  reviewers: z.array(id).max(2),
+  night: id.nullable(),
+});
+/** Who may do it, and that no day is short, is checked against the roles, so the answer can name the day. */
+export const DutyInput = z.strictObject({
+  month: z.string().regex(/^20\d\d-(0[1-9]|1[0-2])$/),
+  days: z
+    .array(dutyDay)
+    .max(31)
+    .refine((all) => new Set(all.map((d) => d.day)).size === all.length),
+});
 
 // Rights
 const person = z.strictObject({ name: line, address: line, email: z.email().max(200) });
@@ -115,10 +139,9 @@ export const LabelInput = z.strictObject({
   ai: z.boolean(),
   reason: z.enum(["file_mark", "viewer_report", "own_look", "wrong_label"]),
 });
-export const RatingInput = z.strictObject({
-  rating: z.enum(["U", "UA7", "UA13", "UA16"]),
-  descriptors: z.array(z.enum(["violence", "language", "fear", "substance", "themes"])).max(5),
-});
+export const RatingInput = z
+  .strictObject({ rating: z.enum(["U", "UA7", "UA13", "UA16"]), descriptors: reasons })
+  .refine((r) => r.rating === "U" || r.descriptors.length > 0, { path: ["descriptors"] });
 export const OrderInput = z.strictObject({
   kind: z.enum(["drama", "episode", "channel", "account"]),
   id,

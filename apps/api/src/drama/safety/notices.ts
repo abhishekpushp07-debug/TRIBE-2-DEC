@@ -4,19 +4,17 @@ import type { Request, Response } from "express";
 import { AppealInput } from "@tribe/validators";
 import type { Operation } from "../shared";
 import { idAndBody, listOf, obj, operation, text, whole, yes } from "./kit";
-import { type Notice, inBoth } from "./notice-texts";
+import { type Notice, inBoth, linkOf } from "./notice-texts";
 import { asMember, oneRow } from "./staff";
 
-// appeal: how it stands, or "possible" as long as one can be sent.
+// appeal: how it stands, or "possible" as long as one can be sent. left: what still hides a thing whose restriction ended.
 const LIST = `select n.id, n.kind, n.rule, n.target_kind as "targetKind", n.target_id as "targetId", n.until, n.detail, n.created_at as "createdAt",
-    case when n.kind in ('removed', 'channel_ended') then n.created_at + interval '365 days' end as "appealUntil",
-    case when a.id is not null then coalesce(a.outcome, 'open')
-      when n.kind in ('removed', 'channel_ended') and n.created_at > now() - interval '365 days' and l.restriction_id is null then 'possible' end as appeal,
+    e.until as "appealUntil", case when a.id is not null then coalesce(a.outcome, 'open') when e.until >= now() then 'possible' end as appeal,
+    case when n.kind = 'lifted' then app.still_held(n.target_kind, n.target_id) end as "left",
     app.can_counter(n.restriction_id) as "canCounter"
-  from app.notices n left join app.appeals a on a.restriction_id = n.restriction_id
-    left join app.restriction_lifts l on l.restriction_id = n.restriction_id
+  from app.notices n left join app.appeals a on a.notice_id = n.id cross join lateral (select app.appeal_end(n.id) as until) e
   where n.owner_id = app.me()
-  union all select b.id, b.kind, 'rules', 'service', b.id, null, null, b.created_at, null, null, false from app.broadcasts b
+  union all select b.id, b.kind, 'rules', 'service', b.id, null, null, b.created_at, null, null, null, false from app.broadcasts b
   order by "createdAt" desc, id desc limit 100`;
 const STANDING = `select l.per_day as "uploadsPerDay", l.paused_until as "pausedUntil", coalesce((select jsonb_agg(jsonb_build_object(
       'level', s.level, 'rule', s.rule, 'createdAt', s.created_at, 'endsAt', s.ends_at, 'pausedUntil', s.paused_until) order by s.created_at desc)
@@ -28,7 +26,7 @@ export class NoticesController {
   @Get("notices") async list(@Res() res: Response): Promise<void> {
     await asMember(res, async (c) => {
       const { rows } = await c.query<Notice>(LIST);
-      return { items: rows.map((n) => ({ ...n, ...inBoth(n) })) };
+      return { items: rows.map((n) => ({ ...n, link: linkOf(n), ...inBoth(n) })) };
     });
   }
 
@@ -61,8 +59,10 @@ const NOTICE = obj({
   appealUntil: maybe,
   appeal: {
     type: ["string", "null"],
-    enum: ["possible", "open", "upheld", "overturned", null],
+    enum: ["possible", "open", "upheld", "overturned", "rated", null],
   },
+  left: maybe,
+  link: maybe,
   canCounter: yes,
   en: SAID,
   hi: SAID,
@@ -79,7 +79,8 @@ export const noticeOperations: readonly Operation[] = [
   operation({
     route: "post /api/v1/me/notices/{id}/appeal",
     id: "appealNotice",
-    summary: "One appeal against a removal, within a year; another person decides",
+    summary:
+      "One appeal against what a notice tells: a strike for six months, else a year; another person decides",
     input: AppealInput,
     status: 201,
     output: obj({ id: text }),
