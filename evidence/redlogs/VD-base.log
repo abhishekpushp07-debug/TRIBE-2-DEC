@@ -1,0 +1,118 @@
+✖ no creator can give fewer than five free episodes, and may give more (153.225154ms)
+✖ episode 6 waits until episodes 1 to 5 have been released (0.952941ms)
+✖ a released episode keeps its number, a draft may move (0.355944ms)
+✖ one access answer: free for guests, locked, then granted, then locked again when revoked or expired (0.12414ms)
+✖ a hidden drama and a draft episode give no answer at all, and a stranger cannot write (0.114715ms)
+✖ no video, no release; the platform's hold cannot be lifted by the creator (0.19481ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1628.652721
+
+✖ failing tests:
+
+test at db/test/drama-free.test.mjs:66:1
+✖ no creator can give fewer than five free episodes, and may give more (153.225154ms)
+  AssertionError [ERR_ASSERTION]: the drama catalogue exists
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/drama-free.test.mjs:23:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestHook.run (node:internal/test_runner/test:1409:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/drama-free.test.mjs:73:1
+✖ episode 6 waits until episodes 1 to 5 have been released (0.952941ms)
+  AssertionError [ERR_ASSERTION]: the drama catalogue exists
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/drama-free.test.mjs:23:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestHook.run (node:internal/test_runner/test:1409:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/drama-free.test.mjs:81:1
+✖ a released episode keeps its number, a draft may move (0.355944ms)
+  AssertionError [ERR_ASSERTION]: the drama catalogue exists
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/drama-free.test.mjs:23:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestHook.run (node:internal/test_runner/test:1409:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/drama-free.test.mjs:89:1
+✖ one access answer: free for guests, locked, then granted, then locked again when revoked or expired (0.12414ms)
+  AssertionError [ERR_ASSERTION]: the drama catalogue exists
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/drama-free.test.mjs:23:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestHook.run (node:internal/test_runner/test:1409:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/drama-free.test.mjs:106:1
+✖ a hidden drama and a draft episode give no answer at all, and a stranger cannot write (0.114715ms)
+  AssertionError [ERR_ASSERTION]: the drama catalogue exists
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/drama-free.test.mjs:23:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestHook.run (node:internal/test_runner/test:1409:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/drama-free.test.mjs:117:1
+✖ no video, no release; the platform's hold cannot be lifted by the creator (0.19481ms)
+  AssertionError [ERR_ASSERTION]: the drama catalogue exists
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/drama-free.test.mjs:23:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestHook.run (node:internal/test_runner/test:1409:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

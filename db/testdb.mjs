@@ -10,7 +10,9 @@ import { dirname, join } from "node:path";
 import pg from "pg";
 
 const ROOT = join(import.meta.dirname, "..");
-const TEMPLATE = "tribe_template";
+// All linked worktrees share one cluster (D-223). A worktree with its own migrations names its own template, so one tree
+// never replaces another's while its tests run.
+const TEMPLATE = /^tribe_template_[a-z0-9]{1,20}$/.test(process.env.TESTDB_TEMPLATE ?? "") ? String(process.env.TESTDB_TEMPLATE) : "tribe_template";
 const DISPOSABLE = /^t_[a-z0-9_]+$/;
 // D-223: pg-bootstrap.sh gives all linked worktrees one cluster, with its env file beside the data folder.
 const dataDir = () => process.env.PGDATA || join(dirname(execFileSync("git",

@@ -1,6 +1,10 @@
 // The contract (P002 F, I): one operation per endpoint and method. packages/contracts generates the typed client from
 // this document, and `contract check` compares the two.
 import { AuthCallbackInput, AuthStartInput, RecoveryInput } from "@tribe/validators";
+import * as catalogue from "./drama/catalogue";
+import * as playback from "./drama/playback";
+import * as uploads from "./drama/uploads";
+import * as watch from "./drama/watch";
 import { idempotencyHeader as idem } from "./inputs/api";
 const ready = { type: "boolean", const: true };
 const retry = { required: true, schema: { type: "integer", const: 5 } };
@@ -12,6 +16,7 @@ export const OPERATIONS = [
       "503": { ...problemResponse("DB_UNAVAILABLE or SHUTTING_DOWN"), headers: { "Retry-After": retry } },
       "429": problemResponse("RATE_LIMITED") } },
   ...authOperations(),
+  ...catalogue.OPERATIONS, ...uploads.OPERATIONS, ...playback.OPERATIONS, ...watch.OPERATIONS,
 ] as const;
 function authOperations() {
   const json = (schema: Record<string, unknown>) => ({ content: { "application/json": { schema } } });
