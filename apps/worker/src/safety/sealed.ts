@@ -5,7 +5,7 @@ import type { Outbox } from "../outbox";
 /** Deletes every object under a prefix; answers only when they are gone, and deleting nothing is fine. */
 export type Remove = (prefix: string) => Promise<void>;
 
-interface Sealed {
+export interface Sealed {
   id: string;
   object_key: string;
   package: string | null;
@@ -26,7 +26,15 @@ export async function eraseSealed(outbox: Outbox, clock: Clock, remove: Remove):
   const { rows: due } = await outbox.tx("safety.sealed", (c) =>
     c.query<Sealed>(DUE, [clock.now()]),
   );
-  for (const a of due) {
+  await removeFiles(outbox, remove, due);
+}
+/** The store first, then the row: a file that could not be removed is met again by the next round. */
+export async function removeFiles(
+  outbox: Outbox,
+  remove: Remove,
+  files: readonly Sealed[],
+): Promise<void> {
+  for (const a of files) {
     await remove(a.object_key);
     if (a.package !== null) await remove(`p/${a.drama_id}/${a.package}/`);
     await outbox.tx("safety.sealed", (c) => c.query(GONE, [a.id]));

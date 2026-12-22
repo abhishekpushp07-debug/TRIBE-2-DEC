@@ -2,6 +2,8 @@
 import type { Clock } from "@tribe/policy";
 import type { Outbox } from "../outbox";
 import { alertCases, countReports, keepLog } from "./alerts";
+import { eraseAccounts } from "./erasure";
+import { makeExports } from "./export";
 import { type Remove, eraseSealed } from "./sealed";
 import { checkHolds, closeOld, hideUnseen, remindRules, returnClaims } from "./sweeps";
 
@@ -27,11 +29,13 @@ export async function safetyRound(
   await alertCases(outbox, clock, log);
   await countReports(outbox);
   await returnClaims(outbox, clock);
+  await makeExports(outbox, clock, log);
   if (size === "minute") return;
   await keepLog(outbox);
   await checkHolds(outbox, log);
   await closeOld(outbox, clock);
   await remindRules(outbox, clock);
+  await eraseAccounts(outbox, clock, { log, remove });
   if (remove !== undefined) await eraseSealed(outbox, clock, remove);
 }
 

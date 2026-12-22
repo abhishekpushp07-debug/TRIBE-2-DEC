@@ -48,6 +48,12 @@ export type AcceptRulesOk = { accepted: boolean };
 export type PublishRulesOk = { edition: number };
 export type GetConsentsOk = { messages: boolean; suggestions: boolean; research: boolean; offers: boolean };
 export type SetConsentOk = { messages: boolean; suggestions: boolean; research: boolean; offers: boolean };
+export type GetDeletionOk = { state: string; receipt: Record<string, unknown>; askedAt: Record<string, unknown>; eraseAt: Record<string, unknown>; dueAt: Record<string, unknown>; dramas: number; planned: number; uploads: number; holders: number };
+export type DeleteAccountOk = { state: string; receipt: Record<string, unknown>; askedAt: Record<string, unknown>; eraseAt: Record<string, unknown>; dueAt: Record<string, unknown>; dramas: number; planned: number; uploads: number; holders: number };
+export type UndoDeletionOk = { undone: boolean };
+export type ListExportsOk = { items: { id: string; state: string; askedAt: string; endsAt: Record<string, unknown>; bytes: Record<string, unknown>; downloadsLeft: number }[] };
+export type AskExportOk = { id: string };
+export type GetExportFileOk = unknown;
 export type FileClaimOk = { receipt: string; code: Record<string, unknown>; dueAt: string };
 export type GetClaimStateOk = { work: string; createdAt: string; targets: { kind: string; id: string; state: string; dueAt: string; returnAt: Record<string, unknown>; courtOrder: boolean; counter: Record<string, unknown>; counteredAt: Record<string, unknown> }[] };
 export type WithdrawClaimOk = { withdrawn: boolean };
@@ -61,7 +67,7 @@ async function call<T>(base: string, method: string, path: string, init?: Reques
   const body = await r.json();
   return r.ok ? { ok: true, status: r.status, data: body as T } : { ok: false, status: r.status, problem: body as Problem };
 }
-export const OPERATION_IDS = ["getHealth","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe","fileReport","getReportState","listMyReports","listCases","openCase","getCase","claimCase","decideCase","outsideCase","listCaseFiles","liftRestriction","setLegalHold","endLegalHold","staffLogin","staffLogout","enrolStaff","inviteStaff","endStaffSessions","listStaffRoles","askStaffRole","giveStaffRole","endStaffRole","listAppeals","decideAppeal","enterOrder","labelDrama","rateDrama","listMyNotices","appealNotice","getMyStanding","getRules","getOpenRules","acceptRules","publishRules","getConsents","setConsent","fileClaim","getClaimState","withdrawClaim","counterClaim","getDramaRights","declareDramaRights"] as const;
+export const OPERATION_IDS = ["getHealth","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe","fileReport","getReportState","listMyReports","listCases","openCase","getCase","claimCase","decideCase","outsideCase","listCaseFiles","liftRestriction","setLegalHold","endLegalHold","staffLogin","staffLogout","enrolStaff","inviteStaff","endStaffSessions","listStaffRoles","askStaffRole","giveStaffRole","endStaffRole","listAppeals","decideAppeal","enterOrder","labelDrama","rateDrama","listMyNotices","appealNotice","getMyStanding","getRules","getOpenRules","acceptRules","publishRules","getConsents","setConsent","getDeletion","deleteAccount","undoDeletion","listExports","askExport","getExportFile","fileClaim","getClaimState","withdrawClaim","counterClaim","getDramaRights","declareDramaRights"] as const;
 export function createClient(base: string) {
   return {
   getHealth: (init?: RequestInit) => call<GetHealthOk>(base, "GET", "/api/health", init),
@@ -111,6 +117,12 @@ export function createClient(base: string) {
   publishRules: (init?: RequestInit) => call<PublishRulesOk>(base, "POST", "/api/v1/staff/rules", init),
   getConsents: (init?: RequestInit) => call<GetConsentsOk>(base, "GET", "/api/v1/me/consents", init),
   setConsent: (init?: RequestInit) => call<SetConsentOk>(base, "POST", "/api/v1/me/consents", init),
+  getDeletion: (init?: RequestInit) => call<GetDeletionOk>(base, "GET", "/api/v1/me/deletion", init),
+  deleteAccount: (init?: RequestInit) => call<DeleteAccountOk>(base, "POST", "/api/v1/me/deletion", init),
+  undoDeletion: (init?: RequestInit) => call<UndoDeletionOk>(base, "POST", "/api/v1/me/deletion/undo", init),
+  listExports: (init?: RequestInit) => call<ListExportsOk>(base, "GET", "/api/v1/me/exports", init),
+  askExport: (init?: RequestInit) => call<AskExportOk>(base, "POST", "/api/v1/me/exports", init),
+  getExportFile: (path: { id: string }, init?: RequestInit) => call<GetExportFileOk>(base, "GET", "/api/v1/me/exports/{id}/file".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   fileClaim: (init?: RequestInit) => call<FileClaimOk>(base, "POST", "/api/v1/public/claims", init),
   getClaimState: (init?: RequestInit) => call<GetClaimStateOk>(base, "POST", "/api/v1/public/claims/state", init),
   withdrawClaim: (init?: RequestInit) => call<WithdrawClaimOk>(base, "POST", "/api/v1/public/claims/withdraw", init),

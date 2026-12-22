@@ -287,7 +287,7 @@ create index velocity_counts_bucket_idx on app.velocity_counts (bucket);
 insert into app.velocity_rules (action, scope, every, most) values
   ('hide_first', 'viewer', '1 day', 3), ('hide_first', 'address', '1 hour', 10),
   ('takedown', 'staff', '1 hour', 20),
-  ('claim', 'viewer', '1 day', 20), ('claim', 'address', '1 day', 200),
+  ('export', 'viewer', '1 day', 3), ('claim', 'viewer', '1 day', 20), ('claim', 'address', '1 day', 200),
   ('report', 'viewer', '1 day', 20), ('report', 'address', '1 hour', 3000);
 
 -- 0: go on, and it is counted. Above 0: seconds to wait, and nothing is counted. A scope without a key is not checked.

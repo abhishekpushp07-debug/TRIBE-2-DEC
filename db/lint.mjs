@@ -54,7 +54,11 @@ const REQUIRED = Object.freeze([
   "app.claim_targets",
   "app.claims",
   "app.consents",
+  "app.data_map",
+  "app.deletions",
   "app.drama_rights",
+  "app.erase_tasks",
+  "app.exports",
   "app.fingerprints",
   "app.known_files",
   "app.legal_holds",
@@ -172,6 +176,13 @@ export async function lintDb(url) {
     // Recheck effective grants after all migrations. UPDATE may apply to just one column.
     const history = tables.filter((t) => APPEND_ONLY.includes(t.rel));
     const apps = ROLES.filter((role) => role.startsWith("app_"));
+    // A table that knows a person says in app.data_map how it is erased and exported (0039).
+    if (
+      (await c.query("select to_regprocedure('app.data_gaps()') is not null as here")).rows[0].here
+    )
+      for (const g of (await c.query("select relation, problem from app.data_gaps()")).rows)
+        problems.push(`app.${g.relation}: ${g.problem}`);
+
     const grants = await c.query(
       `
       select t.rel, r.rolname, p.op

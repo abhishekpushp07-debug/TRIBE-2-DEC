@@ -148,3 +148,6 @@ export const ConsentInput = z.strictObject({
   locale: z.enum(["en", "hi"]),
   at: z.iso.datetime({ offset: true }),
 });
+
+// Account
+export const DeletionInput = z.strictObject({ confirm: stated });

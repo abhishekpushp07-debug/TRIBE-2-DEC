@@ -241,7 +241,7 @@ export async function removal(
 export async function owned(db: Lab): Promise<{ d: Drama; owner: Person }> {
   const [d, owner] = [await db.drama(), await db.person()];
   await db.admin("update app.channels set owner_id = $2 where id = $1", [d.channel, owner.id]);
-  for (const table of ["dramas", "drama_rights", "episodes"]) {
+  for (const table of ["dramas", "drama_rights", "episodes", "media_assets"]) {
     const column = table === "dramas" ? "id" : "drama_id";
     const sql = `update app.${table} set owner_id = $2 where ${column} = $1`;
     await db.admin(sql, [d.id, owner.id]);
@@ -254,4 +254,9 @@ export async function ops(db: Lab, ...args: string[]): Promise<string> {
   const env = { ...process.env, DATABASE_URL: db.urls.app_worker };
   const command = ["apps/worker/dist/src/ops.js", ...args];
   return (await promisify(execFile)(process.execPath, command, { env })).stdout.trim();
+}
+/** Signs somebody in again whose sessions were ended. */
+export async function signIn(db: Lab, id: string): Promise<void> {
+  await db.admin("update app.session_epochs set epoch = 1 where actor_id = $1", [id]);
+  await db.admin("update app.sessions set revoked_at = null where account_id = $1", [id]);
 }

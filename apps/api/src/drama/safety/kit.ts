@@ -26,6 +26,8 @@ interface Line {
   keyed?: true;
   status?: number;
   output: Schema;
+  /** What the answer is, when it is not JSON. */
+  media?: string;
   refuses: readonly ErrorCode[];
 }
 const METHODS = ["get", "post", "put", "delete"] as const;
@@ -53,6 +55,9 @@ function requestBody(input: Line["input"]): Pick<Operation, "requestBody"> {
   delete schema.$schema;
   return { requestBody: { required: true, content: json(schema) } };
 }
+function done({ status = 200, media = "application/json", output }: Line): Record<string, Answer> {
+  return { [String(status)]: { description: "Done", content: { [media]: { schema: output } } } };
+}
 /** One contract entry. Every path outside /public/ needs a session. */
 export function operation(line: Line): Operation {
   const [verb = "", path = ""] = line.route.split(" ");
@@ -64,7 +69,6 @@ export function operation(line: Line): Operation {
   }));
   const open = path.startsWith("/api/v1/public/");
   const always: ErrorCode[] = open ? ["RATE_LIMITED"] : ["SESSION_EXPIRED", "RATE_LIMITED"];
-  const ok = { description: "Done", content: json(line.output) };
   return {
     method: METHODS.find((name) => name === verb) ?? "get",
     path,
@@ -73,7 +77,7 @@ export function operation(line: Line): Operation {
     parameters: line.keyed === true ? [...inPath, idempotencyHeader] : inPath,
     ...(open ? {} : { security: [{ session: [] }] }),
     ...requestBody(line.input),
-    responses: { [String(line.status ?? 200)]: ok, ...refusals([...line.refuses, ...always]) },
+    responses: { ...done(line), ...refusals([...line.refuses, ...always]) },
   };
 }
 
