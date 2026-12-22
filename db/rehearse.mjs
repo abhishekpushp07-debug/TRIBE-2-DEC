@@ -41,7 +41,14 @@ try {
   migrate(db.name, ["up", "--with-test"]); const S1 = dump(db.name); steps.push({ step: "up all", row_counts: rowCounts(db.name) });
   const a = randomUUID(), b = randomUUID();
   for (const id of [a, b]) await asActor(db.urls.app_user, id, async (c) => { await c.query("insert into _spine_probe.accounts(id) values ($1)", [id]); await c.query("insert into _spine_probe.notes(owner_id, body) values ($1, 'seed'), ($1, 'seed 2')", [id]); });
-  const w = new pg.Client({ connectionString: db.urls.app_worker }); await w.connect(); await w.query("insert into platform.jobs(kind) values ('seed')"); await w.end();
+  // Historical fixture until D-181 retires platform.jobs. D-235 gives this role no login.
+  if (!/^t_rehearse_[a-f0-9]{8}$/.test(db.name)) throw new Error("expected a rehearsal clone");
+  const seeded = local("psql", "-XqAt", "-v", "ON_ERROR_STOP=1", "-d", db.name, "-c", `
+    begin;
+    set local role app_worker;
+    insert into platform.jobs(kind) select 'seed' where current_user = 'app_worker' returning current_user;
+    commit;`);
+  if (seeded.trim() !== "app_worker") throw new Error("missing worker job seed");
   const count = async () => { const r = []; for (const id of [a, b]) r.push(await asActor(db.urls.app_user, id, async (c) => Number((await c.query("select count(*) n from _spine_probe.notes")).rows[0].n))); return r; };
   const before = await count();
   const original = seededRows(db.name);

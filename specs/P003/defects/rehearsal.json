@@ -49,6 +49,20 @@
    "find": "changed_seed_tables: changed,",
    "replace": "changed_seed_tables: changed, fixture_rows: restored,",
    "covers": "R14 keep row content out of the report"
+  },
+  {
+   "id": "role-not-selected",
+   "file": "db/rehearse.mjs",
+   "find": "set local role app_worker;",
+   "replace": "select 1 where false;",
+   "covers": "R31 never seed as the test administrator"
+  },
+  {
+   "id": "deny-fresh",
+   "file": "db/rehearse.mjs",
+   "find": "if (seeded.trim() !==",
+   "replace": "if (seeded.trim() ===",
+   "covers": "R31 a worker seed remains valid without a login"
   }
  ]
 }

@@ -327,3 +327,27 @@ In db/test/worker-url.test.mjs
 - R30: U refuse an unrelated URL protocol
 - R30: U legacy clones retain the worker role and connection options
 - R30: U connection options cannot select a second worker identity
+
+## A.D and A.B · Exercise historical grants without a login (D-181, D-235)
+
+- R31. Keep the historical job in the migration rehearsal. Insert it as
+  app_worker within one transaction on the local rehearsal clone. A role
+  error must fail the rehearsal. Up, down and up again still detects a
+  changed job even when the total number of jobs stays the same.
+- R32. On a fresh installation, verify that the worker cannot log in.
+  Legacy login fixtures still use their dedicated role. Neither
+  installation makes a runtime role an owner, superuser or bypass role.
+  Count setup, revoke and recovery events with a read-only transaction as
+  app_worker. Return only the three test counts. Leave login rights,
+  memberships and table grants unchanged.
+
+In db/test/spine.test.mjs
+
+- R31: D rehearsal: up, down, up on a seeded database gives empty schema diffs and intact seeded rows
+- R32: B roles: no privileged runtimes and only the configured logins
+
+In db/test/accounts.test.mjs
+
+- R32: F sign-in: one account per (issuer, subject) even under a race, one account.created; same email at another issuer is never merged
+- R32: F revoke: other devices lose access at once through the D-144 epoch; the calling device keeps its session; session.revoked is emitted
+- R32: G row security: an account sees only its own account, sessions and recovery requests; a forged epoch sees zero rows

@@ -23,16 +23,22 @@ function plantedChain(edit) {
   edit(dir); return { dirs: `${join(dir, "m")}:${join(dir, "t")}`, dir };
 }
 
-test("B roles: none superuser or BYPASSRLS; guest and staff cannot log in; runtime roles own no table; API and worker URLs use their roles", async () => {
+test("B roles: no privileged runtimes and only the configured logins", async () => {
   const d = await clone("roles");
   const r = (await q(d.urls.migrator, "select rolname, rolsuper, rolbypassrls, rolcanlogin from pg_roles where rolname in ('owner_migrator','app_user','app_worker','app_guest','app_staff') order by 1")).rows;
   assert.equal(r.length, 5);
   for (const x of r) { assert.equal(x.rolsuper, false, x.rolname); assert.equal(x.rolbypassrls, false, x.rolname); }
-  assert.deepEqual(r.filter((x) => !x.rolcanlogin).map((x) => x.rolname), ["app_guest", "app_staff"]);
+  const legacy = Boolean(env().PG_APP_WORKER_URL);
+  const logins = legacy ? ["app_user", "app_worker", "owner_migrator"] : ["app_user", "owner_migrator"];
+  assert.deepEqual(r.filter((x) => x.rolcanlogin).map((x) => x.rolname), logins);
   const owned = (await q(d.urls.migrator, "select n.nspname||'.'||c.relname t, pg_get_userbyid(c.relowner) o from pg_class c join pg_namespace n on n.oid=c.relnamespace where c.relkind in ('r','p','v','m','S') and pg_get_userbyid(c.relowner) like 'app\\_%'")).rows;
   assert.deepEqual(owned, [], "runtime roles own nothing");
-  const e = env();
-  assert.match(e.PG_APP_USER_URL, /^postgresql:\/\/app_user:/); assert.match(e.PG_APP_WORKER_URL, /^postgresql:\/\/app_worker:/); assert.match(e.PG_MIGRATOR_URL, /^postgresql:\/\/owner_migrator:/);
+  assert.equal(new URL(d.urls.app_user).protocol, "postgresql:");
+  assert.equal(new URL(d.urls.migrator).protocol, "postgresql:");
+  assert.equal(new URL(d.urls.app_user).username, "app_user");
+  assert.equal(new URL(d.urls.migrator).username, "owner_migrator");
+  if (legacy) assert.equal(new URL(d.urls.app_worker).username, "app_worker");
+  else assert.throws(() => d.urls.app_worker, { message: "testdb: no worker login configured" });
 });
 
 test("C runner: a migration without its rollback file is refused before anything runs, naming the file", async () => {

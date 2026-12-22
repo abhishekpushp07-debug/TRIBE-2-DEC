@@ -191,3 +191,13 @@ as the other roles. Never use a fallback URL. Check inert connection
 values and run the API role on a clean local PostgreSQL 18 cluster where
 app_worker cannot log in. Retain the test provisioner only for test tools.
 An API-only production installation has no test provisioner (D-235).
+
+## A.D and A.B · Legacy jobs and account events on fresh roles
+
+Use the existing local test launcher and fixed SQL for the historical
+job seed and aggregate event checks. Switch to app_worker inside a
+short transaction. Require a disposable clone before running either.
+Rehearse with 0008 from the epoch branch and the normal test chain.
+Keep the worker and the command probe untouched until D-181 and D-234
+retirement. The host supplies the administrator for its own local
+cluster only. No production role or grant changes.

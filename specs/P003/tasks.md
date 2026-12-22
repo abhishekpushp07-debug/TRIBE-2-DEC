@@ -53,3 +53,6 @@
 - [x] T051 [head] Pin R29 and R30 in `db/test/worker-url.test.mjs` with `evidence/redlogs/P003-A.U.r3.json` and `evidence/redlogs/P003-A.U.r3.log`.
 - [x] T052 [head] Isolate worker configuration in `db/testdb.mjs` and capture the results in `evidence/P003/worker-url.txt`.
 - [x] T053 [head] Add `specs/P003/defects/worker-url.json` to `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Save `evidence/P003.mut-worker-url/mutations.json` and refresh the five proofs bound to the helper.
+- [x] T054 [head] Record the login failures from the original cases in `evidence/redlogs/P003-A.D.r3.log` and `evidence/redlogs/P003-A.D.r3.json`.
+- [x] T055 [head] Scope role use in `db/rehearse.mjs`, `db/test/accounts.test.mjs` and `db/test/spine.test.mjs`. Save the fresh and historical checks in `evidence/P003/worker-role.txt`.
+- [x] T056 [head] Verify `specs/P003/defects/rehearsal.json` and refresh `evidence/P003.mut-rehearsal/mutations.json` and the four proofs for the role inventory tests.
