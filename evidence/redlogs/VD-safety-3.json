@@ -1,0 +1,30 @@
+{
+ "pocket": "VD-safety-3",
+ "recorded_at": "2026-12-22T12:07:35.106Z",
+ "head": "2968c1a83ce41a7545a27b776a9d595f97302d38",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? .venv-lint",
+  "?? apps/api/test/safety-restrictions.test.mjs",
+  "?? apps/worker/test/safety-takedown.test.mjs",
+  "?? db/test/safety-restrictions.test.mjs",
+  "?? evidence/redlogs/VD-safety-1.log",
+  "?? evidence/redlogs/VD-safety-2.log",
+  "?? evidence/redlogs/VD-safety-2b.log"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec db/test/safety-restrictions.test.mjs apps/api/test/safety-restrictions.test.mjs apps/worker/test/safety-takedown.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/safety/restrictions.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/safety/sealed.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "VD-safety-3.log"
+}

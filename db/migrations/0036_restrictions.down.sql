@@ -1,0 +1,18 @@
+drop trigger guard_pause_new on app.dramas;
+drop trigger guard_pause on app.dramas;
+drop trigger guard_pause on app.episodes;
+drop trigger guard_upload on app.media_assets;
+drop function app.guard_pause(), app.guard_upload(), app.upload_limit(), app.upload_limit_of(uuid), app.check_holds(), app.forget_words(timestamptz);
+drop function app.appeal_decide(uuid, text), app.appeal_list(), app.appeal(uuid, text), app.case_decide(uuid, integer, text, boolean), app.give_strike(app.cases), app.void_strikes(uuid);
+drop function app.case_files(uuid), app.restriction_lift(uuid, text), app.undo_hides(uuid[]), app.legal_hold_end(uuid), app.legal_hold(text, uuid, text, date);
+drop table app.strike_cases, app.strikes, app.appeals, app.notices;
+drop function app.kept_by_law(uuid, uuid, uuid), app.hide_unseen(timestamptz), app.hide_first(uuid, text, jsonb), app.cleared_by(app.cases), app.lift(uuid, text), app.restrict(text, uuid, text, text, text, uuid);
+drop trigger channel_changed on app.channels;
+drop policy media_program on app.media_assets;
+drop policy dramas_sealed on app.dramas;
+drop policy episodes_sealed on app.episodes;
+drop policy channels_public on app.channels;
+create policy channels_public on app.channels for select to app_user using (state = 'active');
+alter table app.channels drop column held;
+drop table app.legal_holds, app.restriction_lifts, app.restrictions;
+drop function app.channel_changed(), app.restriction_changed(), app.settle_hold(text, uuid), app.settle_dramas(uuid[]), app.restricted(text, uuid), app.frozen(uuid);

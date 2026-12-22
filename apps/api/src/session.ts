@@ -44,6 +44,19 @@ export function sessions(pool: () => Pool, keys: readonly string[], list: Pick<E
   };
 }
 
+type Identify = ReturnType<typeof sessions>;
+const door: { identify?: Identify } = {};
+/** Called once at boot. */
+export const openIdentity = (identify: Identify): Identify => (door.identify = identify);
+/** Who sends something on a public path, where main.ts looks nobody up. An ended session counts as signed out here. */
+export async function senderOf(req: Request, res: Response): Promise<Session | null> {
+  await new Promise<void>((known, failed) => {
+    if (!door.identify) return known();
+    door.identify(req, res, (error?: unknown) => (error instanceof Error ? failed(error) : known()));
+  });
+  return (res.locals.session as Session | undefined) ?? null;
+}
+
 /** The caller's session, or null after the refusal has been sent. An ended phone passes for five seconds at most. */
 export function signedIn(res: Response): Session | null {
   const session = res.locals.session as Session | undefined;

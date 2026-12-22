@@ -57,6 +57,12 @@ export const REGISTRY = {
   EDGE_PURGE_KEY_ID: { scope: "worker", default: "" },                  // the AWS access key id
   EDGE_PURGE_SECRET: { scope: "worker", default: "", secret: true },   // its secret, or Bunny's API key
   EDGE_PURGE_URL: { scope: "worker", default: "" },                     // only to aim at a local double
+  // Drama safety (plan 07, phase 7). Without a key a report that carries a contact is refused (503), never stored readable.
+  SAFETY_KEY: { scope: "api", default: "", secret: true },              // 64 hex digits: contacts and claimants
+  GRIEVANCE_NAME: { scope: "api", default: "" },                        // the officer the law asks for; empty until named
+  GRIEVANCE_EMAIL: { scope: "api", default: "" },
+  GRIEVANCE_PHONE: { scope: "api", default: "" },
+  GRIEVANCE_ADDRESS: { scope: "api", default: "" },
   WORKER_ID: { scope: "worker", default: "" },
   WORKER_POLL_MS: { scope: "worker", default: "500" },
   WORKER_HEARTBEAT_MS: { scope: "worker", default: "5000" },

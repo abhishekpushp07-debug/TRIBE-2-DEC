@@ -9,6 +9,7 @@ import { openStore } from "@tribe/store";
 import { type Handler, Outbox, codeOf } from "./outbox";
 import { a02Handlers } from "./a02";
 import { clearOrphans } from "./media/orphans";
+import { startSafety } from "./safety";
 import { smsSender } from "./sms/api";
 import { openPurge } from "./watch/edge";
 import { edgeHandlers } from "./watch/edge-purge";
@@ -124,7 +125,10 @@ async function outboxLoop() {
   every("sweep", 10_000, async () => { const n = await outbox.sweep(SWEEP); if (n === SWEEP) await pause(100); return n === SWEEP; });  // small batches with a breath between
   if (store) every("orphans", DAY_MS, async () => { log("orphans", await clearOrphans(pool, store, clock.now())); return false; });  // removed 0 while found is not: a person must look
   watchLoops(every, { pool, worker: workerId, log, clock, edge });  // VD-307, VD-502, VD-503
+  // Without a store nothing of a person or a removed file is erased and no line leaves for the list outside: both wait.
+  const stopSafety = startSafety(outbox, clock, { log, ...(store && { shelf: store, remove: (prefix: string) => store.remove(prefix) }) });
   await Promise.all([outbox, urgent].map((one) => one.run(stop.signal, Number(cfg.OUTBOX_POLL_MS), log)));
+  await stopSafety();
 }
 const outboxDone = outboxLoop().catch((e) => { log("fatal", { error: e instanceof Error ? e.message : "error" }); process.exit(1); });
 async function shutdown() {

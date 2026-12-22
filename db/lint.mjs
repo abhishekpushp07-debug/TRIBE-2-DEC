@@ -11,13 +11,18 @@ import { cloneDb, ensureTemplate, urls } from "./testdb.mjs";
 const NOT_PROTECTED = new Set(["platform.jobs", "platform.worker_heartbeats", "public.schema_migrations"]);
 // Keep this list in step with protected-table migrations. pg_class alone cannot show a missing table.
 const REQUIRED = Object.freeze([
-  "app.accounts", "app.audit_log", "app.bound_phones", "app.channels", "app.day_counts", "app.draft_probes", "app.dramas",
-  "app.edge_blocks", "app.episode_days", "app.episodes", "app.episodes_gone", "app.grants", "app.handles",
-  "app.idempotency_keys", "app.media_assets", "app.media_jobs", "app.otp_challenges", "app.outbox_events", "app.pass_blocks",
-  "app.passes", "app.pin_tries", "app.provider_inbox", "app.recovery_request_history", "app.recovery_requests",
-  "app.safety_verdicts", "app.session_epochs", "app.sessions", "app.sms_days", "app.watch_cards", "app.watch_events",
-  "app.watch_joins", "app.watch_rolls", "app.watch_salts", "app.watch_signals", "app.watch_spans", "app.watch_state",
-  "app.watch_viewers",
+  "app.accounts", "app.appeals", "app.audit_log", "app.bound_phones", "app.broadcasts", "app.case_alerts", "app.cases",
+  "app.channels", "app.claim_targets", "app.claims", "app.clocks", "app.consents", "app.data_map", "app.day_counts",
+  "app.deletions", "app.draft_probes", "app.drama_rights", "app.dramas", "app.edge_blocks", "app.episode_days",
+  "app.episodes", "app.episodes_gone", "app.erase_tasks", "app.exports", "app.fingerprints", "app.grants", "app.handles",
+  "app.idempotency_keys", "app.known_files", "app.legal_holds", "app.legal_orders", "app.log_links", "app.media_assets",
+  "app.media_jobs", "app.notices", "app.otp_challenges", "app.outbox_events", "app.outside_lines", "app.pass_blocks",
+  "app.passes", "app.pin_tries", "app.print_bands", "app.print_matches", "app.provider_inbox", "app.recovery_request_history",
+  "app.recovery_requests", "app.reports", "app.restriction_lifts", "app.restrictions", "app.rule_acceptances",
+  "app.rule_editions", "app.safety_verdicts", "app.session_epochs", "app.sessions", "app.sms_days", "app.staff_log",
+  "app.staff_members", "app.staff_roles", "app.staff_sessions", "app.strike_cases", "app.strikes", "app.velocity_counts",
+  "app.velocity_rules", "app.watch_cards", "app.watch_events", "app.watch_joins", "app.watch_rolls", "app.watch_salts",
+  "app.watch_signals", "app.watch_spans", "app.watch_state", "app.watch_viewers",
 ]);
 const FIXTURES = Object.freeze({
   "_spine_probe.accounts": "9001_spine_probe",
@@ -31,6 +36,9 @@ const PLATFORM_ONLY = ["held", "media_assets.package", "media_assets.digest", "m
 const APPEND_ONLY = Object.freeze([
   "app.audit_log",
   "app.recovery_request_history",
+  "app.restriction_lifts",
+  "app.restrictions",
+  "app.staff_log",
   "_spine_probe.events",
 ]);
 const ROLES = ["owner_migrator", "app_user", "app_worker", "app_guest", "app_staff", "epoch_admin", "auth_admin"];
@@ -104,6 +112,11 @@ export async function lintDb(url) {
       order by t.rel collate "C", r.rolname, p.op`, [history.map((t) => t.rel), history.map((t) => t.oid), apps]);
     for (const g of grants.rows)
       problems.push(`${g.rel}: append-only table grants ${g.op} to ${g.rolname}`);
+
+    // A table that knows a person says in app.data_map how it is erased and exported (0039).
+    if ((await c.query("select to_regprocedure('app.data_gaps()') is not null as here")).rows[0].here)
+      for (const g of (await c.query("select relation, problem from app.data_gaps()")).rows)
+        problems.push(`app.${g.relation}: ${g.problem}`);
 
     for (const w of (await c.query(`select n.nspname||'.'||c.relname rel, p.polname from pg_policy p join pg_class c on c.oid=p.polrelid join pg_namespace n on n.oid=c.relnamespace
         where pg_get_expr(p.polqual, p.polrelid) = 'true' or pg_get_expr(p.polwithcheck, p.polrelid) = 'true'`)).rows)

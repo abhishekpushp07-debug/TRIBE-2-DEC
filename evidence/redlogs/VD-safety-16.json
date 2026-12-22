@@ -1,0 +1,25 @@
+{
+ "pocket": "VD-safety-16",
+ "recorded_at": "2026-12-22T14:50:31.329Z",
+ "head": "cb5ba63f7748bae3ca1a2d6f9005af9d2a08b03a",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/safety-reports.test.mjs",
+  "?? apps/api/test/safety-refusals.test.mjs"
+ ],
+ "command": "node --test --test-force-exit --test-timeout=60000 --test-reporter=spec apps/api/test/safety-refusals.test.mjs apps/api/test/safety-reports.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/safety/refusals.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/safety/intake.ts",
+   "at_base": null,
+   "at_record": "6c9ffa14327a048182a70dc5f59974ba950706a2"
+  }
+ ],
+ "log": "VD-safety-16.log"
+}
