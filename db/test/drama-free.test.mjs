@@ -67,9 +67,7 @@ async function as(who, sql, args = []) {
   }
 }
 
-// Without a word about the rights nothing is released.
-const EPISODES = `with r as (insert into app.drama_rights (drama_id, owner_id, picture, story, music) values ($1, $2, 'own', 'own', 'none'))
-  insert into app.episodes (drama_id, owner_id, number) select $1, $2, n from generate_series(1, $3::int) n`;
+const EPISODES = `insert into app.episodes (drama_id, owner_id, number) select $1, $2, n from generate_series(1, $3::int) n`;
 /** A published drama with `count` episode slots and ready files. @param {number} count */
 async function drama(count) {
   await as(
