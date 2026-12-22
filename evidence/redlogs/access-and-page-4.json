@@ -1,0 +1,47 @@
+{
+ "pocket": "access-and-page-4",
+ "recorded_at": "2026-12-22T18:03:45.714Z",
+ "head": "1be50eb6fa473e240ff9f1dd84143dee857d189b",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "M  apps/api/src/drama/catalogue/contract-public.ts",
+  "M  apps/api/src/drama/catalogue/contract.ts",
+  "M  apps/api/src/drama/catalogue/drama.ts",
+  "M  apps/api/src/drama/catalogue/pages.ts",
+  "M  apps/api/src/drama/catalogue/rows.ts",
+  "M  apps/api/src/drama/feed/cards.ts",
+  "M  apps/api/src/drama/feed/contract.ts",
+  "M  apps/api/src/drama/feed/search-contract.ts",
+  "M  apps/api/src/drama/feed/search-list.ts",
+  "M  apps/api/src/drama/playback/next.ts",
+  "M  apps/api/src/drama/shared.ts",
+  "M  apps/api/src/drama/social/lists.ts",
+  "M  apps/api/test/drama-create.test.mjs",
+  "AM apps/api/test/drama-mark.test.mjs",
+  "M  apps/api/test/drama-page.test.mjs",
+  "A  apps/api/test/mark-places.test.mjs",
+  "M  apps/worker/src/feed/sources.ts",
+  "M  apps/worker/src/main.ts",
+  "A  apps/worker/src/quiet.ts",
+  "M  apps/worker/test/drama-purge.test.mjs",
+  "AM apps/worker/test/drama-quiet.test.mjs",
+  "A  db/migrations/0111_drama_mark.down.sql",
+  "A  db/migrations/0111_drama_mark.sql",
+  "A  db/test/drama-mark.test.mjs",
+  "M  db/test/feed-pages.test.mjs",
+  "A  evidence/redlogs/access-and-page-3.json",
+  "?? evidence/redlogs/access-and-page-1.log",
+  "?? evidence/redlogs/access-and-page-2.log",
+  "?? evidence/redlogs/access-and-page-3.log"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/drama-mark.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/social/alert-routes.ts",
+   "at_base": null,
+   "at_record": "0d9f2d09f293f08d5ac2ea44b54ab7f7b8904dbd"
+  }
+ ],
+ "log": "access-and-page-4.log"
+}

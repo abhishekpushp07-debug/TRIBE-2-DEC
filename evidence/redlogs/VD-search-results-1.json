@@ -1,0 +1,151 @@
+{
+ "pocket": "VD-search-results-1",
+ "recorded_at": "2026-12-22T17:53:14.218Z",
+ "head": "da066f5b19c1c07a74c63b85f90c0b03eda36f91",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/search-app.ts",
+  "?? apps/android/test/search-results.test.mjs",
+  "?? db/test/search-results.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec db/test/search-results.test.mjs apps/android/test/search-results.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/feed/search-bold.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-sql.ts",
+   "at_base": null,
+   "at_record": "35c33d8192d53fba09a5680d35edccadbc7d8882"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-ask.ts",
+   "at_base": null,
+   "at_record": "897eee5d68232d193e3136457a935b7a158f3f8e"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-contract.ts",
+   "at_base": null,
+   "at_record": "dcf961ceb7286d1c7b8ae7aec8449ad251fab6fb"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-list.ts",
+   "at_base": null,
+   "at_record": "6f5f3d949c0c19aae7e74ebbbdc52f3158e21242"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-empty.ts",
+   "at_base": null,
+   "at_record": "86542b8f5a6af92cbacb5a5ea626248fdb329c56"
+  },
+  {
+   "path": "apps/api/src/drama/social/blocks.ts",
+   "at_base": null,
+   "at_record": "743cbd1fe5361652061099b07786d30b4d6e289f"
+  },
+  {
+   "path": "apps/api/src/drama/social/comment-routes.ts",
+   "at_base": null,
+   "at_record": "7ee0e5d16f3bf3422ac36f87f9d96ad9b3e1e438"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/search/Asked.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/search/Mine.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/search/Arrange.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/search/Results.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/search/ResultsPage.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/search/DramaRow.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/search/ChannelCard.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/search/Titles.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/search/Filters.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/search/FilterChips.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/search/FilterSheet.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/search/EmptyResult.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/search/SearchScreen.kt",
+   "at_base": null,
+   "at_record": "7db3ce93c90dba775c75a75bcea069780141e04a"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/search/SearchTables.kt",
+   "at_base": null,
+   "at_record": "a47e977de277544ac52b88655e6e69358f4404bf"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/watch/WishRows.kt",
+   "at_base": null,
+   "at_record": "a5a0c82df80230e5082ef318a3aac5358ba3d9c7"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/watch/Places.kt",
+   "at_base": null,
+   "at_record": "51128f49e0c0d74d0a2d1269c7a85708e597cb1c"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/net/Wishes.kt",
+   "at_base": null,
+   "at_record": "099b4c32ee5c5a33f5359420639d0a80747c7883"
+  },
+  {
+   "path": "apps/android/app/src/main/res/values/search_results.xml",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/res/values-hi/search_results.xml",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "VD-search-results-1.log"
+}

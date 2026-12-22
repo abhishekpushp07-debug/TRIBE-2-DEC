@@ -11,12 +11,14 @@ import { a02Handlers } from "./a02";
 import { dramaHandlers } from "./drama-events";
 import { goneHandlers } from "./drama-gone";
 import { releaseDue } from "./release";
+import { tellQuiet } from "./quiet";
 import { buildFeed } from "./feed/build";
 import { refreshInputs } from "./feed/inputs";
 import { refreshLinks } from "./feed/related";
 import { startSearch } from "./feed/search-loop";
 import { indiaDay } from "./feed/tx";
 import { startSocial } from "./social/loop";
+import { captionHandlers } from "./media/captions";
 import { clearOrphans } from "./media/orphans";
 import { startSafety } from "./safety";
 import { rereader } from "./safety/reread";
@@ -132,12 +134,14 @@ async function outboxLoop() {
   Object.assign(handlers, a02Handlers(sms, cfg.AUTH_PEPPER), dramaHandlers);  // P007, VD-122, VD-104
   const edge = { purge: openPurge(cfg), store, pool: urgentPool };
   Object.assign(handlers, edgeHandlers(edge));  // VD-307
+  Object.assign(handlers, captionHandlers(store, pool));  // VD-217
   if (store) Object.assign(handlers, goneHandlers(store));  // VD-109.05
   const outbox = engine(pool, only((topic) => !URGENT.includes(topic))), urgent = engine(urgentPool, only((topic) => URGENT.includes(topic)));
   every("sweep", 10_000, async () => { const n = await outbox.sweep(SWEEP); if (n === SWEEP) await pause(100); return n === SWEEP; });  // small batches with a breath between
   if (store) every("orphans", DAY_MS, async () => { log("orphans", await clearOrphans(pool, store, clock.now())); return false; });  // removed 0 while found is not: a person must look
   const desk = { pool, worker: workerId };
   every("release", Number(cfg.WORKER_POLL_MS), async () => { const rows = await releaseDue(pool, workerId); if (rows) log("released", { rows }); return rows > 0; });  // VD-115: scheduled dramas and episodes
+  every("quiet", 3_600_000, async () => { const rows = await tellQuiet(pool, workerId); if (rows) log("quiet_told", { rows }); return rows > 0; });  // VD-118.07: a drama that goes on pause in three days
   // VD-401, VD-420: the shared feed lists once a minute, what they rank by every five, what people watched next once a day
   const failed = (msg: string) => (e: unknown) => { log(msg, { code: codeOf(e) }); return 0; };
   let turn = 0; let linked = "";

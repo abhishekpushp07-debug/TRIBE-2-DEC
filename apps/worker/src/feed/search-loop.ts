@@ -58,7 +58,7 @@ export function startSearch(desk: Desk, report: Report): () => Promise<void> {
       name: "search_filled",
       first: 1_000,
       every: 24 * HOUR,
-      run: (signal) => fillMissing(desk, signal),
+      run: (signal) => fillMissing(desk, { signal }),
     },
     { name: "search_rewritten", first: 1_000, every: 4 * SETTLE_MS, run: rewriteLater(desk) },
     {

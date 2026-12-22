@@ -32,9 +32,8 @@ const UNSCORED = others("r.score > 0");
 const QUIET = others(RECENT);
 
 /** Finished, with every planned episode out and none in the making. */
-const COMPLETE = `select ${CARD} from app.eligible_dramas e join app.dramas d on d.id = e.id left join app.rank_inputs r on r.drama_id = e.id
-  where ${CALM} and d.completed
-    and coalesce(d.planned_episodes, 1) <= (select count(*) from app.episodes o where o.drama_id = d.id and o.state = 'published' and not o.held)
+const COMPLETE = `select ${CARD} from app.eligible_dramas e join app.dramas d on d.id = e.id cross join lateral app.drama_mark(d) k left join app.rank_inputs r on r.drama_id = e.id
+  where ${CALM} and d.completed and k.word = 'complete'
     and not exists (select from app.episodes n where n.drama_id = d.id and n.state in ('draft', 'scheduled'))
   order by r.score desc nulls last, e.published_at desc, e.id desc`;
 

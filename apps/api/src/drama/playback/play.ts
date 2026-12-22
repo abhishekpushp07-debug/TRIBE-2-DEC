@@ -5,8 +5,16 @@ import { systemClock } from "@tribe/policy";
 import { type EdgeConfig, edgeOrigin, openEdge, type Signed, type Signer } from "./edge";
 
 const PLAYLIST = "master.m3u8";
+/** A video that is ready: its folder, and the name of its main playlist once captions have given it a new one (VD-217.08). */
+export interface Pack {
+  package: string;
+  playlist: string | null;
+}
+/** The Pack of row `m` of app.media_assets as JSON, or null. */
+export const packOf = (m: string): string =>
+  `case when ${m}.package is not null then json_build_object('package', ${m}.package, 'playlist', ${m}.manifest ->> 'playlist') end`;
 export interface Play extends Signed {
-  /** The playlist inside `base`; today always the same name, but an app must take whatever stands here. */
+  /** The main playlist inside `base`. Its name changes with the captions, so an app takes whatever stands here. */
   file: string;
   expires_at: string;
   /** The same package at a second supplier, for an app to try when `base` does not answer. Null: there is none. */
@@ -51,11 +59,11 @@ export const signer = (): Signer | null => edge.sign;
  * for 48 to 72 hours, so a page that is a day old at the edge and a day old on the phone still plays. Null: no edge, or a UA16 drama, whose address is only given by the pass route after the age step.
  */
 const freeUntil = (): number => (Math.floor(nowSecond() / WINDOW) + 3) * WINDOW;
-export function freePlay(drama: string, pack: string, rating: string | null): Play | null {
+export function freePlay(drama: string, pack: Pack, rating: string | null): Play | null {
   if (!edge.free || rating === "UA16") return null;
   const until = freeUntil();
-  const signed = edge.free(`p/${drama}/${pack}/`, until);
-  return { ...signed, file: PLAYLIST, expires_at: iso(until), spare: null };
+  const signed = edge.free(`p/${drama}/${pack.package}/`, until);
+  return { ...signed, file: pack.playlist ?? PLAYLIST, expires_at: iso(until), spare: null };
 }
 
 /**
@@ -78,10 +86,9 @@ export const FINISH = 600;
 export const HARD = 90 * 60;
 
 /** An episode the caller may play. `whole` and `single` are the Unix seconds until which the drama or this episode is open. */
-export interface Open {
+export interface Open extends Pack {
   id: string;
   number: number;
-  package: string;
   whole: number | null;
   single: number | null;
 }
@@ -98,10 +105,11 @@ interface Order extends Mark {
 }
 export type Pass = Signed & { expires_at: string; access_until: string | null };
 export interface Passes {
+  /** The first name of every main playlist. It goes on playing, without what came later: `file` of the episode has that. */
   file: string;
   passes: Pass[];
-  /** `pass` is the index of its pass, `path` its folder under that pass's base. */
-  episodes: { id: string; number: number; pass: number; path: string }[];
+  /** `pass` is the index of its pass, `path` its folder under that pass's base, `file` its main playlist in there. */
+  episodes: { id: string; number: number; pass: number; path: string; file: string }[];
   /** Ask again after this moment; spread out, so that viewers who start together do not come back together. Null: do not. */
   renew_after: string | null;
   next: number | null;
@@ -152,11 +160,12 @@ export function makePasses(
   const answer = {
     file: PLAYLIST,
     passes: folders.map((folder) => makePass(sign, order, folder)),
-    episodes: part.map((e, i) =>
-      whole === null
-        ? { id: e.id, number: e.number, pass: i, path: "" }
-        : { id: e.id, number: e.number, pass: 0, path: `${e.package}/` },
-    ),
+    episodes: part.map(({ id, number, package: pack, playlist }, i) => ({
+      id,
+      number,
+      ...(whole === null ? { pass: i, path: "" } : { pass: 0, path: `${pack}/` }),
+      file: playlist ?? PLAYLIST,
+    })),
     renew_after: renewAfter(
       order.life,
       folders.map(([, end]) => end),

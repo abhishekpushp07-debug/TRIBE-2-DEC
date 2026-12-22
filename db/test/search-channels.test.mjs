@@ -79,28 +79,44 @@ test("VD-413.11 channels of one name stand by how much they are watched, all of 
   );
 });
 
-test("VD-413.12 a copy never stands before the real channel, and an old handle finds the renamed one", async () => {
-  const names = times(20, (n) => `Rang Bhoomi ${letters(n + 200)}`);
-  const real = await open(
-    names.map((name, n) => ({ name, handle: `rang_bhoomi_${letters(n + 200)}`, watched: 10 })),
+test("VD-413.12 none of 100 copies stands before the real channel, and 50 old handles find the renamed one: 150 of 150", async (t) => {
+  const real = times(100, (n) => ({
+    name: `Rang Bhoomi ${letters(n + 200)}`,
+    handle: `rang_bhoomi_${letters(n + 200)}`,
+    watched: 10,
+  }));
+  /** A look-alike letter, a number for a letter, a dot, one more letter; watched far more than the real one. */
+  const copies = [
+    (/** @type {string} */ name) => name.replace("a", "а"),
+    (/** @type {string} */ name) => name.replaceAll("o", "0"),
+    (/** @type {string} */ name) => `${name}.`,
+    (/** @type {string} */ name) => name.replace("oo", "ooo"),
+  ];
+  const ids = await open(real);
+  const fakes = await open(
+    real.map(({ name }, n) => ({
+      name: copies[n % 4]?.(name) ?? "",
+      watched: n % 4 === 2 ? 0 : 9000,
+    })),
   );
-  await open(
-    names.flatMap((name) => [
-      { name: name.replace("a", "а"), watched: 9000 },
-      { name: name.replaceAll("o", "0"), watched: 9000 },
-      { name: `${name}.` },
-      { name: name.replace("oo", "ooo"), watched: 9000 },
-    ]),
-  );
-  for (const [n, name] of names.entries()) {
-    assert.equal((await cards(name))[0]?.id, real[n], name);
-    assert.equal((await cards(`@rang_bhoomi_${letters(n + 200)}`))[0]?.id, real[n]);
+  let [right, close] = [0, 0];
+  for (const [n, { name, handle }] of real.entries()) {
+    const found = (await cards(name)).map((card) => card.id);
+    assert.equal(found[0], ids[n], name);
+    if (found.includes(fakes[n] ?? "")) close += 1;
+    assert.equal((await cards(`@${handle}`))[0]?.id, ids[n], handle);
+    right += 1;
   }
-  for (const [n, id] of real.entries()) {
-    await rename(id, `naya_manch_${letters(n + 300)}`);
-    const card = only((await cards(`rang_bhoomi_${letters(n + 200)}`)).slice(0, 1));
-    assert.deepEqual([card.id, card.handle], [id, `naya_manch_${letters(n + 300)}`]);
+  for (const [n, { handle }] of real.slice(0, 50).entries()) {
+    const now = `naya_manch_${letters(n + 300)}`;
+    await rename(ids[n], now);
+    const card = only((await cards(handle)).slice(0, 1));
+    assert.deepEqual([card.id, card.handle], [ids[n], now]);
+    right += 1;
   }
+  assert.equal(right, 150);
+  t.diagnostic(`${close} of the 100 copies stood right behind the real one`);
+  assert.ok(close >= 50, "the copies match what is typed as well");
 });
 
 test("VD-413.14 the dramas under a channel are the first of its page, and the channel tab holds no drama", async () => {

@@ -116,7 +116,7 @@ test("a new package on a released episode deletes the old one; other edits and d
     "update app.episodes set season = 2, state = 'scheduled', release_at = now() + interval '1 day' where drama_id = $1 and number = 7",
     [x.id],
   );
-  await asCreator("update app.dramas set title = 'x', completed = true where id = $1", [x.id]);
+  await asCreator("update app.dramas set title = 'x', listed = false where id = $1", [x.id]);
   assert.equal((await events(x.id)).length, 1);
   await admin.query("begin");
   await admin.query("update app.dramas set state = 'hidden' where id = $1", [x.id]);

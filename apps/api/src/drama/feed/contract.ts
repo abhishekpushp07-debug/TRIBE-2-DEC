@@ -1,6 +1,6 @@
 // The contract of the feed. No session, the same bytes for every caller; the words of a query are those of FeedQuery.
 import { FeedQuery } from "@tribe/validators";
-import { Play } from "../catalogue/contract-public";
+import { Mark, Play } from "../catalogue/contract-public";
 import { bool, int, list, object, operation, orNull, str, time } from "../catalogue/operation";
 import type { Operation } from "../shared";
 import { WallMember } from "../wall";
@@ -13,6 +13,7 @@ export const Card = object({
   rating: str,
   ai_made: bool,
   completed: bool,
+  mark: Mark,
   published_at: time,
   channel: object({ id: str, handle: str, name: str }),
   cover: object({ manifest: { type: "object" }, play: orNull(Play) }),

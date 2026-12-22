@@ -34,7 +34,8 @@ export function mainPlaylist(list: readonly Told[], fps: number): string {
   return `#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-INDEPENDENT-SEGMENTS\n${lines.join("")}`;
 }
 
-const clock = (seconds: number): string =>
+/** A time inside a day, as the text files write it. */
+export const clock = (seconds: number): string =>
   new Date(Math.round(seconds * 1000)).toISOString().slice(11, 23);
 
 /** WebVTT with one line per small picture: its time, its sheet and its place on it. */

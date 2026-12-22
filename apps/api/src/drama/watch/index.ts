@@ -14,6 +14,7 @@ import {
 import type { Controllers, Operation } from "../shared";
 import { BeaconController } from "./beacons";
 import { HistoryController } from "./history";
+import { JOIN } from "./join";
 import { ViewerController } from "./viewer";
 
 export const CONTROLLERS: Controllers = [ViewerController, BeaconController, HistoryController];
@@ -135,8 +136,6 @@ const query = (name: string, required = false, schema: unknown = text) => ({
 
 const AGE = { type: "object", additionalProperties: false, properties: { age_confirmed: flag } };
 
-const MERGED = object({ moved: whole, state: { enum: ["joined", "paused", "taken"] } });
-
 export const OPERATIONS: readonly Operation[] = [
   {
     method: "post",
@@ -155,20 +154,7 @@ export const OPERATIONS: readonly Operation[] = [
       "503": problem("PLAYBACK_UNAVAILABLE"),
     },
   },
-  {
-    method: "post",
-    path: "/api/v1/viewer/merge",
-    operationId: "mergeGuestHistory",
-    summary:
-      "Move the history of this phone's guest ticket to the signed-in account; may be repeated",
-    security: [{ session: [] }],
-    parameters: [{ ...ticketHeader, required: true }],
-    responses: {
-      "200": answer("paused: none, ask again later; taken: the guest is another's", MERGED),
-      "401": problem("NOT_AUTHENTICATED, SESSION_EXPIRED or TICKET_INVALID"),
-      "429": problem("RATE_LIMITED"),
-    },
-  },
+  JOIN,
   {
     method: "post",
     path: "/api/v1/viewer/beacons",

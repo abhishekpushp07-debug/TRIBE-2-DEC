@@ -1,12 +1,11 @@
 // VD-414 (plan 07): the search key: one Roman spelling for a title and for what people type, in every script and in either
 // kind of database. The word sets lie in tests/drama.
 import assert from "node:assert/strict";
-import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
-import pg from "pg";
-import { dropDb, migrate, urls } from "../testdb.mjs";
 import { Stage, only } from "./drama.ts";
+import { utf8Db } from "./locale-db.ts";
+import { release } from "./search-world.ts";
 
 /** @param {string} name */
 const read = (name) =>
@@ -25,7 +24,7 @@ before(async () => {
 });
 after(() => s.close());
 
-/** The keys of many texts, in order. @param {readonly string[]} texts @param {pg.Client} [from] */
+/** The keys of many texts, in order. @param {readonly string[]} texts @param {Stage["admin"]} [from] */
 async function keys(texts, from = s.admin) {
   const { rows } = await from.query(
     "select app.search_key(x) as key from unnest($1::text[]) with ordinality as t (x, n) order by n",
@@ -57,6 +56,27 @@ test("VD-414.04 the common Roman spellings of one word give one key", async () =
     ["kyun", "kyu", "kyon"],
   ];
   for (const group of same) assert.equal(new Set(await keys(group)).size, 1, group.join(" "));
+});
+
+test("VD-414.01 the text itself stays byte for byte as it was written, beside its key", async () => {
+  const written = ["आवाज़", "आवाज\u093c", "  Awaaz\u200d  ka  BADLA! ", "É\u0301 ज़ ৯", "বদলা"];
+  const ids = await release(
+    s,
+    written.map((title) => ({ title, synopsis: `${title} ${title}` })),
+  );
+  const rows = await s.seed(
+    `select convert_to(d.title, 'UTF8') = convert_to(x.title, 'UTF8') and convert_to(d.synopsis, 'UTF8') = convert_to(x.title || ' ' || x.title, 'UTF8') as ok,
+       r.sound as word
+     from unnest($1::uuid[], $2::text[]) with ordinality as x (id, title, n) join app.dramas d on d.id = x.id
+       join app.search_dramas r on r.drama_id = x.id order by x.n`,
+    [ids, written],
+  );
+  assert.deepEqual(
+    rows.map((row) => row.ok),
+    written.map(() => true),
+  );
+  for (const [n, row] of rows.entries())
+    assert.ok(row.word !== "" && row.word !== written[n], String(row.word));
 });
 
 /** Five code forms of one Hindi text that look the same on a screen. @param {string} text */
@@ -103,38 +123,22 @@ test("VD-414.10, VD-414.14 titles in every script keep a key of their own, and R
 });
 
 test("VD-414.02 a database made with locale C and one with C.UTF-8 give the same keys", async () => {
-  const name = `t_searchlocale_${randomBytes(4).toString("hex")}`;
-  const maker = new pg.Client({ connectionString: urls("postgres").provisioner });
-  await maker.connect();
-  /** @type {pg.Client | undefined} */
-  let other;
+  const other = await Stage.open("searchlocale", utf8Db);
   try {
-    await maker.query(
-      `create database ${name} template template0 encoding 'UTF8' locale_provider builtin builtin_locale 'C.UTF-8' locale 'C.UTF-8'`,
-    );
-    await maker.query(`comment on database ${name} is '${String(process.env.TESTDB_TEMPLATE)}'`);
-    await maker.query(`grant create on database ${name} to owner_migrator`);
-    const root = new pg.Client({ connectionString: urls(name).provisioner });
-    await root.connect();
-    await root.query("grant create on schema public to owner_migrator");
-    await root.end();
-    migrate(name, ["up", "--with-test"]);
-    other = new pg.Client({ connectionString: urls(name).migrator });
-    await other.connect();
     const texts = [...WORDS, ...Object.values(SCRIPTS).flat()]
       .flat()
       .concat("ÉTÉ à Paris", "МОСКВА");
     const kinds = await Promise.all(
-      [s.admin, other].map((c) =>
-        c.query("select datlocprovider as p from pg_database where datname = current_database()"),
+      [s, other].map(({ admin }) =>
+        admin.query(
+          "select datlocprovider as p from pg_database where datname = current_database()",
+        ),
       ),
     );
     assert.notEqual(only(kinds[0]?.rows ?? []).p, only(kinds[1]?.rows ?? []).p);
-    assert.deepEqual(await keys(texts, other), await keys(texts));
+    assert.deepEqual(await keys(texts, other.admin), await keys(texts));
   } finally {
-    await other?.end();
-    await maker.end();
-    await dropDb(name);
+    await other.close();
   }
 });
 

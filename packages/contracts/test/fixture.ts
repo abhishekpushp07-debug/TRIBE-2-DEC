@@ -179,6 +179,16 @@ const PATHS = {
         404: refusal("NOT_FOUND"),
       },
     },
+    put: {
+      operationId: "putShowFile",
+      ...member,
+      parameters: [id],
+      requestBody: {
+        required: true,
+        content: { "application/octet-stream": { schema: { ...text, format: "binary" } } },
+      },
+      responses: { 200: json(object({ bytes: whole })), 404: refusal("NOT_FOUND") },
+    },
   },
   "/api/v1/enter": {
     post: {
