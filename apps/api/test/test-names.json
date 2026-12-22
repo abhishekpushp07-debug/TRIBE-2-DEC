@@ -1,5 +1,6 @@
 {
  "apps/api/test/account-limit.test.mjs": [
+  "P002-A.N each listener has independent fixed rolling minute budgets",
   "P002-A.N only a validated session receives an account budget"
  ],
  "apps/api/test/body.test.mjs": [
@@ -13,7 +14,8 @@
  ],
  "apps/api/test/entry.test.mjs": [
   "P002-A.K ordinary config omits the legacy probe setting",
-  "P002-A.K public entry stays public even with the retired setting"
+  "P002-A.K public entry stays public even with the retired setting",
+  "P002-A.K rate tuning is absent from both environment scopes"
  ],
  "apps/api/test/logging.test.mjs": [
   "P002-A.J PIN and device fields are dropped at every depth without hiding public facts",

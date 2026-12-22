@@ -12,14 +12,14 @@ import { body, correlation, drain, headers, rateLimit, refuseReservedIdentity, s
 import { bootFailure, log } from "./log";
 import { sessions } from "./session";
 
-async function listen(root: Type, ingress: RequestHandler): Promise<void> {
+async function listen(root: Type, ingress: RequestHandler, limiter: RequestHandler): Promise<void> {
   const cfg = loadConfig("api");
   const trust = proxyTrust(cfg.TRUST_PROXY_HOPS);
   db(cfg.DATABASE_URL, cfg.CA_CERT);
   const app = await NestFactory.create<NestExpressApplication>(root, { bodyParser: false, logger: false });
   app.set("trust proxy", trust);
   app.disable("x-powered-by");
-  app.use(correlation, drain, ingress, headers(cfg), sessions(() => db()), rateLimit(cfg), body);  // the limiter keys on the resolved session (P007)
+  app.use(correlation, drain, ingress, headers(cfg), sessions(() => db()), limiter, body);  // the limiter keys on the resolved session (P007)
   app.useGlobalFilters(new ProblemFilter());
   await app.listen(Number(cfg.PORT), cfg.HOST);
   log("listening", { port: Number(cfg.PORT) });
@@ -35,8 +35,8 @@ async function listen(root: Type, ingress: RequestHandler): Promise<void> {
   process.on("SIGTERM", () => void stop()); process.on("SIGINT", () => void stop());
 }
 
-export function start(root: Type, ingress: RequestHandler): void {
-  void listen(root, ingress).catch((e) => { bootFailure(e); process.exit(1); });
+export function start(root: Type, ingress: RequestHandler, limiter: RequestHandler = rateLimit()): void {
+  void listen(root, ingress, limiter).catch((e) => { bootFailure(e); process.exit(1); });
 }
 
 if (require.main === module) start(AppModule, refuseReservedIdentity);

@@ -3,7 +3,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { NextFunction, Request, Response } from "express";
 import { json } from "express";
-import { SlidingLimiter, systemClock, type Clock, type Config } from "@tribe/policy";
+import { SlidingLimiter, systemClock, type Config } from "@tribe/policy";
 import { log } from "./log";
 import { sendProblem } from "./problem";
 type Mw = (req: Request, res: Response, next: NextFunction) => void;
@@ -60,13 +60,13 @@ export function headers(cfg: Config): Mw {
   };
 }
 // D-143 (REQ-1320): exact sliding windows, 300/min per actor and a 1200/min ceiling per IP (P004).
-export const rateKeys = { get size() { return limiters.reduce((n, l) => n + l.size, 0); } };
-const limiters: SlidingLimiter[] = [];
-export function rateLimit(cfg: Config, clock: Clock = systemClock): Mw {
-  const max = Number(cfg.RATE_LIMIT_MAX_KEYS);
-  const actor = new SlidingLimiter(Number(cfg.RATE_LIMIT_PER_MIN), 60_000, max, clock);
-  const ip = new SlidingLimiter(Number(cfg.RATE_LIMIT_IP_PER_MIN), 60_000, max, clock);
-  limiters.push(actor, ip);
+export function requestLimits({ account = 300, address = 1_200, maxKeys = 10_000, clock = systemClock } = {}) {
+  return {
+    actor: new SlidingLimiter(account, 60_000, maxKeys, clock),
+    ip: new SlidingLimiter(address, 60_000, maxKeys, clock),
+  };
+}
+export function rateLimit({ actor, ip } = requestLimits()): Mw {
   return (req, res, next) => {
     if (req.path === "/api/health") return next();  // Readiness checks do not consume a request budget.
     // P007 (REQ-1620, V-33): the actor is the validated session's account, so every token of one account shares a budget.

@@ -48,3 +48,6 @@
 - [x] T046 [head] Move the helpers from `apps/api/src/commands.ts` to `apps/api/test/harness.ts` and adjust `apps/api/test/commands.test.ts`. Remove the fixture settings from `packages/policy/src/config.ts` and read them in `apps/api/src/testing/probe.module.ts`.
 - [x] T047 [head-band] Use the test harness in `scripts/p004-meters.mjs`.
 - [x] T048 [head] Refresh `specs/P002/defects/entry.json` results and save the scope checks in `evidence/P002-A.K/`.
+- [x] T049 [head] Pin R43 and R44 in `apps/api/test/entry.test.mjs`, `apps/api/test/account-limit.test.mjs` and `apps/api/test/test-names.json`.
+- [x] T050 [head] Fix the limits in `apps/api/src/http.ts` and `apps/api/src/main.ts`. Remove tuning from `packages/policy/src/config.ts`. Keep the fixture sizes in `apps/api/src/testing/probe.module.ts`.
+- [x] T051 [head] Check request limits in `specs/P002/defects/entry.json` and save focused results under `evidence/P002-A.K/`.

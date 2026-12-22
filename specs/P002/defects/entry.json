@@ -45,6 +45,34 @@
    "find": "const wait = ip.peek(ik) || (ak ? actor.peek(ak) : 0);",
    "replace": "const wait = ip.peek(ik);",
    "covers": "R41 a member uses one budget"
+  },
+  {
+   "id": "account-window",
+   "file": "apps/api/src/http.ts",
+   "find": "account = 300",
+   "replace": "account = 301",
+   "covers": "R43 exact account limit"
+  },
+  {
+   "id": "address-window",
+   "file": "apps/api/src/http.ts",
+   "find": "address = 1_200",
+   "replace": "address = 1_199",
+   "covers": "R43 exact address limit"
+  },
+  {
+   "id": "bound-keys",
+   "file": "apps/api/src/http.ts",
+   "find": "maxKeys = 10_000",
+   "replace": "maxKeys = 10_001",
+   "covers": "R43 cap both limiter maps"
+  },
+  {
+   "id": "minute-edge",
+   "file": "apps/api/src/http.ts",
+   "find": "account, 60_000,",
+   "replace": "account, 59_999,",
+   "covers": "R43 only expired actions leave the minute"
   }
  ]
 }

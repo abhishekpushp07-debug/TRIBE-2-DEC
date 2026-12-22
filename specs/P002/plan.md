@@ -238,3 +238,10 @@ It already serves command tests and loads no application or database on
 import. The excluded test entry reads the two mock settings itself. Keep
 the old defaults. Check export membership in both builds and keep the
 actual inbox writer in the ordinary command module.
+
+## A.K and A.N · Fixed request budgets
+
+Construct two sliding limiters together per listener. Pass their middleware
+to the shared bootstrap. The fixture supplies its own pair and reports only
+their combined size. Check the production thresholds and expiry on a fixed
+clock, then exercise the existing IP and hop cases against the fixture.

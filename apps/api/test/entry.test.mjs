@@ -8,7 +8,8 @@ import { loadConfig } from "@tribe/policy";
 import { freePort, MAIN } from "../dist/test/harness.js";
 
 const synthetic = "postgresql://app_user:x@127.0.0.1:1/none";
-const retired = { DATABASE_URL: synthetic, API_ENABLE_TEST_PROBE: "1" };
+const tuning = { RATE_LIMIT_IP_PER_MIN: "1", RATE_LIMIT_PER_MIN: "1", RATE_LIMIT_MAX_KEYS: "1" };
+const retired = { DATABASE_URL: synthetic, API_ENABLE_TEST_PROBE: "1", ...tuning };
 const target =
   process.env.TRIBE_ENTRY_BUILD === "preview"
     ? fileURLToPath(new URL("../dist-prod/src/main.js", import.meta.url))
@@ -16,6 +17,13 @@ const target =
 
 test("P002-A.K ordinary config omits the legacy probe setting", () => {
   assert.equal(Object.hasOwn(loadConfig("api", retired), "API_ENABLE_TEST_PROBE"), false);
+});
+
+test("P002-A.K rate tuning is absent from both environment scopes", () => {
+  for (const scope of /** @type {const} */ (["api", "worker"])) {
+    const cfg = loadConfig(scope, retired);
+    for (const key of Object.keys(tuning)) assert.equal(Object.hasOwn(cfg, key), false, key);
+  }
 });
 
 test("P002-A.K public entry stays public even with the retired setting", async (t) => {
@@ -46,6 +54,9 @@ test("P002-A.K public entry stays public even with the retired setting", async (
   const result = await fetch(url + "_probe/stats");
   assert.equal(result.status, 404);
   assert.partialDeepStrictEqual(await result.json(), { code: "NOT_FOUND" });
+  const next = await fetch(url + "_probe/stats");
+  assert.equal(next.status, 404, "the retired one-request limit has no effect");
+  await next.body?.cancel();
   const denial = await fetch(url + "health", { headers: { "x-probe-actor": "fixture" } });
   assert.equal(denial.status, 400);
   assert.partialDeepStrictEqual(await denial.json(), { code: "VALIDATION_FAILED" });

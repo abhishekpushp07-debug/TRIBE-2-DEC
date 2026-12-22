@@ -260,3 +260,13 @@ field paths or change the handling of an explicit application refusal.
   build of the public command library may export the two mock helpers.
   The test harness still supplies both helpers to the fixture entry,
   command tests and P004 measurement script. Preserve existing behavior.
+
+## A.K and A.N · Fixed request budgets (D-143, D-183)
+
+- R43. Ignore retired rate settings in both scopes and at startup. Each
+  listener owns fresh rolling minute limits of 300 per resolved account
+  and 1,200 per IP, with at most 10,000 keys per limiter. A blocked
+  request consumes neither budget. Readiness stays exempt.
+- R44. The separate test entry can use smaller windows of requests and
+  inspect its own key count. Production keeps no list of past limiters.
+  Retain the trusted proxy boundary and existing IP derivation.

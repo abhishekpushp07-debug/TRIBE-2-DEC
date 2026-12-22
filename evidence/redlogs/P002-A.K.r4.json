@@ -1,0 +1,37 @@
+{
+ "pocket": "P002-A.K.r4",
+ "recorded_at": "2026-12-22T01:26:14.374Z",
+ "head": "45decdfeac80f01a86c88e64fda13f024d537526",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/entry.test.mjs",
+  " M specs/P002/plan.md",
+  " M specs/P002/spec.md",
+  " M specs/P002/tasks.md"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/entry.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "packages/policy/src/config.ts",
+   "at_base": "0431ed6caf1747a4095914d07bf58c839c610dc9",
+   "at_record": "7e7601ed5548c77de7d3703f3483b9465a412f69"
+  },
+  {
+   "path": "apps/api/src/main.ts",
+   "at_base": "0b2ccde0fc23b855c3c49089c5851acac80932b4",
+   "at_record": "2591856102157c55452dc7283231e91bae15b95e"
+  },
+  {
+   "path": "apps/api/src/http.ts",
+   "at_base": "bb136b53d7e000761e7bd4114d70f0a0de546a2a",
+   "at_record": "cfcd3c933417250f8b08fd18db1ce54f5e68c041"
+  },
+  {
+   "path": "apps/api/src/testing/probe.module.ts",
+   "at_base": "83861977a8430687e7399149efa8b524d2ef65e7",
+   "at_record": "56524469f4d377973b5c7cae1578ae7aae02cff3"
+  }
+ ],
+ "log": "P002-A.K.r4.log"
+}
