@@ -6,12 +6,12 @@ set -euo pipefail
 machine=${1:?machine} session=${2:?session link}
 cd "$(dirname "$0")/../.."
 mapfile -t seats < <(python3 plan/factory/units.py seats "$machine")
-[ "${#seats[@]}" -gt 0 ] || {
+[[ "${#seats[@]}" -gt 0 ]] || {
   echo "open: units.csv has no machine $machine" >&2
   exit 2
 }
 bash scripts/new-machine.sh
-case "$machine" in P*) bash scripts/new-machine.sh --android ;; esac
+if [[ "$machine" = P* ]]; then bash scripts/new-machine.sh --android; fi
 mkdir -p /tmp/tribe-factory
 cp plan/factory/lane.txt /tmp/tribe-factory/lane.js
 python3 plan/factory/units.py args "$machine" >/tmp/tribe-factory/args.json
@@ -25,7 +25,7 @@ for seat in "${seats[@]}"; do
     echo "unset NODE_OPTIONS"
     echo "export GIT_AUTHOR_NAME=Claude GIT_AUTHOR_EMAIL=noreply@anthropic.com"
     echo "export GIT_COMMITTER_NAME=Claude GIT_COMMITTER_EMAIL=noreply@anthropic.com"
-    [ ! -d "$HOME/android-sdk" ] || echo "export ANDROID_HOME=$HOME/android-sdk"
+    [[ ! -d "$HOME/android-sdk" ]] || echo "export ANDROID_HOME=$HOME/android-sdk"
     sed -n 's/^cd /cd /p' <<<"$out"
   } >"$place/env.sh"
   printf 'Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: %s\n' "$session" >"$place/trailer.txt"

@@ -15,11 +15,11 @@ stop() {
   exit "$1"
 }
 
-[ "$(git rev-parse --show-toplevel)" != "$main" ] || stop 2 "run it in a seat, not in the machine's own checkout"
-case "$branch" in tribe | main) stop 2 "the machine's checkout stands on $branch, not on a branch of its own" ;; esac
-[ -f "plan/depth/proofs/$unit.csv" ] || stop 2 "plan/depth/proofs/$unit.csv is not there"
+[[ "$(git rev-parse --show-toplevel)" != "$main" ]] || stop 2 "run it in a seat, not in the machine's own checkout"
+[[ "$branch" != tribe && "$branch" != main ]] || stop 2 "the machine's checkout stands on $branch, not on a branch of its own"
+[[ -f "plan/depth/proofs/$unit.csv" ]] || stop 2 "plan/depth/proofs/$unit.csv is not there"
 git checkout -q -- "${generated[@]}" # what a seat generated for its own tests is made again below
-[ -z "$(git status --porcelain --untracked-files=no)" ] || stop 2 "commit your work first"
+[[ -z "$(git status --porcelain --untracked-files=no)" ]] || stop 2 "commit your work first"
 
 log=$(mktemp)
 quiet() { "$@" >"$log" 2>&1 || {
@@ -53,14 +53,14 @@ print(*sorted({r["file"] for r in csv.DictReader(open(sys.argv[1])) if r["file"]
 }
 mapfile -t tests < <(named .mjs .ts)
 mapfile -t phone < <(named .kt | sed -E 's#.*/src/test/(java|kotlin)/##; s#\.kt$##; s#/#.#g; s#^#--tests=#')
-if [ "${#phone[@]}" -gt 0 ]; then
+if [[ "${#phone[@]}" -gt 0 ]]; then
   (
     cd apps/android
     quiet timeout 1500 ./gradlew --offline --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g \
       -Dkotlin.compiler.execution.strategy=in-process :app:assembleDebug :app:testDebugUnitTest "${phone[@]}"
   )
 fi
-if [ "${#tests[@]}" -gt 0 ]; then
+if [[ "${#tests[@]}" -gt 0 ]]; then
   timeout 1200 node --test --test-reporter=spec --test-concurrency=2 --test-timeout=120000 "${tests[@]}" >"$log" 2>&1 || {
     grep -E '^ *(✖|ℹ (pass|fail))' "$log" | head -20
     stop 1 "tests of $unit are red after the join; the whole log is $log"
@@ -75,7 +75,7 @@ rm -f "$log"
 git -C "$main" merge -q --ff-only "$(git rev-parse HEAD)"
 for wait in 2 4 8 16 0; do
   git -C "$main" push -q origin "$branch" && break
-  [ "$wait" -gt 0 ] || stop 1 "the push did not go through; the work stands in the machine's branch"
+  [[ "$wait" -gt 0 ]] || stop 1 "the push did not go through; the work stands in the machine's branch"
   sleep "$wait"
 done
 echo "delivered $unit: $branch is at $(git rev-parse --short HEAD), $((${#tests[@]} + ${#phone[@]})) test files green"
