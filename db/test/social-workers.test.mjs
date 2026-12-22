@@ -62,6 +62,7 @@ test("the night gives one message: the newest release that still stands in the m
   const nights = [india(4, "23:10"), india(4, "23:40"), india(5, "02:00")];
   const made = [];
   for (const drama of await p.follower(3)) {
+    /** @type {Date} */
     const when = nights[made.length] ?? india(5, "02:00");
     made.push(await p.release(drama, when));
     await p.run(send, when);
