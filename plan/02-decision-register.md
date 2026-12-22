@@ -1567,6 +1567,11 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
   4. All server machines start from one joined tree. It is pushed as a work branch as soon as it builds, applies its migrations and passes the secret scan; its whole run goes on beside them, and what that run mends reaches the machines through `tribe`. The
      phone's machines start when the ground of the app stands (`plan/depth/android.md`, section 14).
   5. The join is a tree: seat, machine, joiner, `tribe`. The whole suites run once on the end of it, and there the program counts the pockets (D-246).
+  6. No more than thirty machines run at once here. So the machines P2 to P12 did not start, and their 33 seats are guests on the running ones, as a fourth builder (four machines have a fifth), each next to the server part of the same feature. `machine.md` holds
+     the list. All 120 builders work at once.
+  7. The lint hands its lists of files to its recipes through files in `.lint/`: on the joined tree they were longer than one argument of a program may be (128 KiB), so `make lint` could not start at all. Rules and scope of the lint stay as they were.
+  8. GitHub's own machines, which cost nothing for a public repository, run every whole suite of the base in parts side by side after each push (`.github/workflows/check.yml`), the phone's tests too. The program counts the pockets from that output. So the factory's machines
+     run only what they touch, and the one whole run no longer waits for a quiet machine.
 - **Reason:** the owner wants speed, and the work splits well: the first ten lanes met in few files. What could collide has one owner: migration numbers by row of the table, generated files by delivery, lists with one line for each entry.
 - **Cost:** about 60 dollars a seat by the first lanes, so about 7,500 for all; ordinary work still stops at 15,300 of the owner's 17,000.
 - **Undo:** the owner's word; or machines whose deliveries are red more than twice in a row, then fewer builders on more time.

@@ -35,7 +35,7 @@ const FOUND = {
 }
 const place = (s) => {
   const phone = A.machine.startsWith('P')
-  return `Your seat is ${s.seat}: worktree ${A.root}/tribe-${s.seat}, branch ${s.seat}, folder /tmp/tribe-seat-${s.seat} (env.sh, trailer.txt, tmp/). Begin every command with \`. /tmp/tribe-seat-${s.seat}/env.sh\`; it also takes you into the worktree.${phone ? ' Gradle runs with --no-daemon --max-workers=2, one call for many tests; two other seats use the same machine.' : ''}`
+  return `Your seat is ${s.seat}: worktree ${A.root}/tribe-${s.seat}, branch ${s.seat}, folder /tmp/tribe-seat-${s.seat} (env.sh, trailer.txt, tmp/). Begin every command with \`. /tmp/tribe-seat-${s.seat}/env.sh\`; it also takes you into the worktree.${phone ? ' Gradle runs with --no-daemon --max-workers=2, one call for many tests; other seats use the same machine.' : ''}`
 }
 const brief = (s) => `\`python3 plan/factory/units.py brief ${s.seat}\``
 

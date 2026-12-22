@@ -1,57 +1,64 @@
 package dev.tribe.app.shell
 
 import android.content.Context
-import android.os.Looper
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.AtomicFile
+import dev.tribe.app.net.Login
+import dev.tribe.app.net.Vault
 import java.io.File
-import java.io.FileNotFoundException
 import java.security.KeyStore
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
-/** One writer per app process. Invoke on an IO dispatcher, never during composition. */
+/** The sealed record of this phone as the place where a login is kept. */
+internal class PhoneVault(private val context: Context) : Vault {
+    override suspend fun read(): Login? = withContext(Dispatchers.IO) { PhoneStore.read(context)?.login }
+
+    override suspend fun write(login: Login?) {
+        withContext(Dispatchers.IO) {
+            PhoneStore.update(context) { if (login == null) it.signOut() else it.personal(login) }
+        }
+    }
+}
+
+/**
+ * One small file, sealed with a key of Android's key store. A key that is lost or a file that is damaged holds nobody: the
+ * app is signed out and everything free goes on. The next change writes a fresh record. Never on the main thread.
+ */
 internal object PhoneStore {
     private const val PROVIDER = "AndroidKeyStore"
-    private const val DRAFT_ALIAS = "tribe.drafts.v1"
     private const val ALIAS = "tribe.phone.v1"
 
+    /** Null when there is no record that can be read. */
     @Synchronized
-    fun update(context: Context, change: (PhoneRecord) -> PhoneRecord = { it }): PhoneRecord {
-        check(Looper.myLooper() != Looper.getMainLooper())
-        val file = AtomicFile(File(context.noBackupFilesDir, "phone"))
-        val saved = try {
-            read(file)
-        } catch (missing: FileNotFoundException) {
-            if (file.baseFile.exists()) throw missing
-            null
-        }
-        val key = key(create = saved == null)
-        val current = if (saved == null) PhoneRecord.create() else PhoneRecord.open(saved, key)
-        val next = change(current)
-        if (saved == null || next !== current) write(file, next.seal(key))
+    fun read(context: Context): PhoneRecord? = try {
+        val key = keys().getKey(ALIAS, null) as? SecretKey
+        key?.let { PhoneRecord.open(bytes(file(context)), it) }
+    } catch (_: Exception) {
+        // The key store of some phones throws what its papers do not name, so every fault means the same here.
+        null
+    }
+
+    @Synchronized
+    fun update(context: Context, change: (PhoneRecord) -> PhoneRecord): PhoneRecord {
+        val current = read(context)
+        val next = change(current ?: PhoneRecord.create())
+        if (next !== current) write(file(context), next.seal(if (current == null) freshKey() else key()))
         return next
     }
 
-    fun draftFiles(context: Context) = DraftFiles(
-        File(context.noBackupFilesDir, "drafts"),
-        forgetKey = { KeyStore.getInstance(PROVIDER).apply { load(null) }.deleteEntry(DRAFT_ALIAS) },
-    ) { create -> key(create, DRAFT_ALIAS) }
+    private fun file(context: Context) = AtomicFile(File(context.noBackupFilesDir, "phone"))
 
-    fun queryFiles(context: Context): QueryFiles {
-        val directory = context.cacheDir
-        return QueryFiles(directory) { key(create = true, alias = "tribe.queries.v1") }
-    }
+    private fun keys() = KeyStore.getInstance(PROVIDER).apply { load(null) }
 
-    @Synchronized
-    private fun key(create: Boolean, alias: String = ALIAS): SecretKey {
-        val store = KeyStore.getInstance(PROVIDER).apply { load(null) }
-        val existing = store.getKey(alias, null)
-        if (existing is SecretKey) return existing
-        check(create && existing == null)
+    private fun key(): SecretKey = keys().getKey(ALIAS, null) as SecretKey
+
+    private fun freshKey(): SecretKey {
         val purposes = KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
-        val spec = KeyGenParameterSpec.Builder(alias, purposes)
+        val spec = KeyGenParameterSpec.Builder(ALIAS, purposes)
             .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
             .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
             .setKeySize(256)
@@ -62,7 +69,7 @@ internal object PhoneStore {
         }
     }
 
-    private fun read(file: AtomicFile) = file.openRead().use(PhoneRecord::readBounded)
+    private fun bytes(file: AtomicFile) = file.openRead().use(PhoneRecord::readBounded)
 
     private fun write(file: AtomicFile, encrypted: ByteArray) {
         val stream = file.startWrite()
@@ -73,6 +80,6 @@ internal object PhoneStore {
             file.failWrite(stream)
             throw failure
         }
-        check(read(file).contentEquals(encrypted))
+        check(bytes(file).contentEquals(encrypted))
     }
 }
