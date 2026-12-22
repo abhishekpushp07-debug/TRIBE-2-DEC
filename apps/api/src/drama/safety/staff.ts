@@ -10,7 +10,7 @@ import { refusal, sessionOf, signedIn } from "../shared";
 import { answering } from "./kit";
 
 export type Work = (c: PoolClient) => Promise<object | null>;
-type Role = "reviewer" | "senior" | "child_safety" | "admin";
+type Role = "reviewer" | "senior" | "child_safety" | "admin" | "editor";
 interface Line {
   roles: readonly Role[];
   status?: number;
@@ -21,6 +21,7 @@ export const MAY = lines({
   listCases: { roles: READERS },
   openCase: { roles: READERS, status: 201 },
   getCase: { roles: READERS },
+  getCaseAccess: { roles: READERS },
   claimCase: { roles: READERS },
   decideCase: { roles: READERS },
   outsideCase: { roles: READERS },
@@ -30,6 +31,7 @@ export const MAY = lines({
   enterOrder: { roles: ["reviewer", "senior"], status: 201 },
   labelDrama: { roles: ["reviewer", "senior"] },
   rateDrama: { roles: ["reviewer", "senior"] },
+  takeOutWord: { roles: ["reviewer", "senior"], status: 201 },
   getMonthlyReport: { roles: ["senior", "admin"] },
   publishRules: { roles: ["admin"], status: 201 },
   liftRestriction: { roles: ["senior"] },
@@ -45,6 +47,8 @@ export const MAY = lines({
   openLive: { roles: ["senior", "admin"], status: 201 },
   readLive: { roles: ["senior", "admin"] },
   splitLive: { roles: ["senior", "admin"] },
+  getPicks: { roles: ["editor"] },
+  setPicks: { roles: ["editor"] },
 });
 export type Act = keyof typeof MAY;
 
@@ -125,6 +129,15 @@ export const oneRow =
   async (c) => {
     const { rows } = await c.query<Record<string, unknown>>(sql, [...args]);
     return rows[0] ?? null;
+  };
+/** An act that tells a creator about it: their notice names the episode and the second that staff saw. */
+export const seenAt =
+  (place: { episode: string; second?: number | undefined } | undefined, work: Work): Work =>
+  async (c) => {
+    const sql =
+      "select set_config('try.seen_episode', $1, true), set_config('try.seen_second', $2, true)";
+    if (place !== undefined) await c.query(sql, [place.episode, String(place.second ?? "")]);
+    return await work(c);
   };
 /** Work of one statement whose rows are the answer's items. */
 export const allRows =

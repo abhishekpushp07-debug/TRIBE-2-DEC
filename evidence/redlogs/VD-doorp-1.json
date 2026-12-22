@@ -1,0 +1,22 @@
+{
+ "pocket": "VD-doorp-1",
+ "recorded_at": "2026-12-22T16:24:22.604Z",
+ "head": "59eedf670c08b6b2c2075a249859b6d1dc013f8a",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/forgot-pin.test.mjs",
+  " M apps/api/test/harness.ts",
+  " M apps/api/test/sessions.test.mjs",
+  "?? apps/api/test/help.test.mjs"
+ ],
+ "command": "node --test --test-timeout=100000 apps/api/test/sessions.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/auth.ts",
+   "at_base": "d0ac82c837018052ce9d6a39ff012fcf8d755bc3",
+   "at_record": "f999811b2fceea100254734883b86b4fc025fe96"
+  }
+ ],
+ "log": "VD-doorp-1.log"
+}

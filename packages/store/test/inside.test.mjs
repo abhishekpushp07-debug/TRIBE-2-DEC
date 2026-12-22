@@ -32,7 +32,9 @@ test("VD-307 a copy inside the store keeps bytes, type and cache rule; the list 
   await writeFile(folder + "/a", "abc");
   await store.put("p/drama/one/a.m4s", folder + "/a", "video/iso.segment");
   await store.copy("p/drama/one/a.m4s", "p/drama/two/a.m4s");
-  assert.deepEqual(await look("p/drama/two/a.m4s"), ["abc", "video/iso.segment", undefined]);
+  // A name never gets other bytes, so whoever has a file never asks for it again.
+  const rule = "public, max-age=31536000, immutable";
+  assert.deepEqual(await look("p/drama/two/a.m4s"), ["abc", "video/iso.segment", rule]);
   await store.putJson("edge/blocked.json", '{"a":1}', 5);
   assert.deepEqual(await look("edge/blocked.json"), ['{"a":1}', "application/json", "max-age=5"]);
   await store.copy("edge/blocked.json", "edge/copy.json");

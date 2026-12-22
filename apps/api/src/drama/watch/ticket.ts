@@ -156,11 +156,11 @@ export function lateTicket(req: Request): Claims {
   if (!claims || claims.expires + LATE < now() / 1000) throw new Refusal("TICKET_INVALID");
   return claims;
 }
-/** The Indian state, as the edge works it out from the address; the address itself is never kept. */
-export function regionOf(req: Request): string | null {
+/** The Indian state, as the edge works it out from the address, or "unknown"; the address itself is never kept. */
+export function regionOf(req: Request): string {
   const region = String(req.headers["cloudfront-viewer-country-region"]);
   const inIndia = req.headers["cloudfront-viewer-country"] === "IN";
-  return inIndia && /^[A-Z]{2}$/u.test(region) ? region : null;
+  return inIndia && /^[A-Z]{2}$/u.test(region) ? region : "unknown";
 }
 
 /** The numbers under which the internet knows the networks of the four operators. */

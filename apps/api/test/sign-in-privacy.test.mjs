@@ -1,7 +1,7 @@
 // VD-121.07 and VD-121.08: nobody learns whether a number has an account, and no table, event or log holds what was typed.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { join } from "node:path";
+import path from "node:path";
 import { after, test } from "node:test";
 import { cloneDb, ensureTemplate } from "../../../db/testdb.mjs";
 import { Identity } from "../dist/src/identity/api.js";
@@ -9,7 +9,10 @@ import { calm, PEPPER, stage } from "../dist/test/harness.js";
 
 await ensureTemplate();
 const db = await cloneDb("privacy");
-const { phone, owner, secrets, close, apis } = await stage(db, 1);
+// A fast machine asks for more than one round in a minute, which is more than one address may.
+const { phone, owner, secrets, close, apis } = await stage(db, 1, {
+  RATE_LIMIT_IP_PER_MIN: "100000",
+});
 after(close);
 const EACH = 200;
 const keys = new Identity(PEPPER);
@@ -87,38 +90,102 @@ test("start, sign-in, new PIN and help answer 200 known and 200 unknown numbers 
   assert.deepEqual(apart, [], "p50 and p95 of these doors are over a tenth apart each time");
 });
 
-test("no number, PIN, code, device secret or token is in any table, event or log", async () => {
+const [PIN, NEXT, THIRD] = ["480913", "730264", "915372"];
+const BORN = "1971-03-29";
+/** One phone on its way through every step. It keeps what was typed or handed out, and what each refusal said. */
+function walker() {
   const mine = phone();
-  const [pin, next] = ["480913", "730264"];
-  const { challengeId } = (await mine.start()).body;
-  const code = await mine.codeOf(challengeId);
-  await mine.verify(challengeId, code);
-  const joined = await mine.signUp(challengeId, pin, { birthDate: "1971-03-29" });
-  const { sessionToken, accessToken } = joined.body;
-  await mine.enter(next);
-  await mine.post("/api/v1/me/pin", { currentPin: pin, newPin: next }, sessionToken);
-  await mine.post("/api/v1/auth/sign-in", { phone: mine.phone, pin });
-  const planted = [
-    ...secrets,
-    mine.phone.slice(3),
-    pin,
-    next,
-    "1971-03-29",
-    sessionToken,
-    accessToken,
-  ];
-  const root = join(import.meta.dirname, "../../..");
+  const typed = [PIN, NEXT, THIRD, BORN, "x".repeat(43)];
+  /** @type {string[]} */
+  const refusals = [];
+  /** @param {number} status @param {ReturnType<typeof mine.start>} call */
+  const says = async (status, call) => {
+    const reply = await call;
+    assert.equal(reply.status, status, reply.text);
+    if (status >= 400) refusals.push(reply.text);
+    typed.push(...[reply.body.sessionToken, reply.body.accessToken].filter(Boolean));
+    return reply.body;
+  };
+  /** A code asked for, entered wrong, right and once more. @param {string} purpose @param {string} [to] */
+  const ask = async (purpose, to = mine.phone) => {
+    await owner("update app.otp_challenges set created_at = created_at - interval '61 seconds'");
+    const { challengeId } = await says(202, mine.start(purpose, to));
+    const code = await mine.codeOf(challengeId);
+    typed.push(code);
+    await says(400, mine.verify(challengeId, code === "000000" ? "000001" : "000000"));
+    await says(200, mine.verify(challengeId, code));
+    await says(410, mine.verify(challengeId, code));
+    return challengeId;
+  };
+  return { mine, typed, refusals, says, ask };
+}
+/** @typedef {ReturnType<typeof walker>} Walker */
+
+/** Joins, signs in, changes the PIN and renews the token. @param {Walker} walk */
+async function join({ mine, says, ask }) {
+  const challenge = await ask("sign_in");
+  await says(400, mine.signUp(challenge, "111111"));
+  const { sessionToken } = await says(201, mine.signUp(challenge, PIN, { birthDate: BORN }));
+  await says(401, mine.enter(NEXT));
+  await says(400, mine.post("/api/v1/auth/sign-in", { phone: mine.phone, pin: PIN }));
+  const change = { currentPin: PIN, newPin: NEXT };
+  await says(200, mine.post("/api/v1/me/pin", change, sessionToken));
+  await says(401, mine.post("/api/v1/me/pin", change, sessionToken));
+  await says(200, mine.post("/api/v1/auth/refresh", {}, sessionToken));
+  await says(401, mine.post("/api/v1/auth/refresh", {}, "x".repeat(43)));
+  return sessionToken;
+}
+/** Moves to a new number, forgets the PIN, asks for help and signs out. @param {Walker} walk @param {string} session */
+async function move({ mine, says, ask }, session) {
+  const number = phone().phone;
+  const challengeId = await ask("new_number", number);
+  for (const [status, currentPin] of /** @type {const} */ ([
+    [401, PIN],
+    [204, NEXT],
+  ])) {
+    await says(status, mine.post("/api/v1/me/number", { currentPin, challengeId }, session));
+  }
+  const reset = await ask("pin_reset", number);
+  await says(400, mine.resetPin(reset, "123456"));
+  for (let i = 0; i < 2; i++) await says(204, mine.resetPin(reset, THIRD));
+  await says(401, mine.resetPin(reset, NEXT));
+  const { accountId, sessionToken } = await says(200, mine.enterCode(reset, THIRD));
+  const help = { phone: number, device: mine.device, reason: "lost_number" };
+  await says(202, mine.post("/api/v1/recovery-requests", help));
+  await says(200, mine.post("/api/v1/me/session/end", {}, sessionToken));
+  await says(401, mine.post("/api/v1/auth/refresh", {}, sessionToken));
+  return { accountId, number };
+}
+
+test("no number, PIN, code, device secret or token is in any table, event, log or refusal", async () => {
+  const walk = walker();
+  const { accountId, number } = await move(walk, await join(walk));
   const tables = execFileSync(
     "bash",
-    [join(root, "scripts/pg-local.sh"), "pg_dump", "-a", "--inserts", "-d", db.name],
+    [
+      path.join(import.meta.dirname, "../../../scripts/pg-local.sh"),
+      "pg_dump",
+      "-a",
+      "--inserts",
+      "-d",
+      db.name,
+    ],
     { encoding: "utf8", maxBuffer: 2 ** 28 },
   );
-  assert.ok(tables.includes(joined.body.accountId), "the copy holds this account");
+  assert.ok(tables.includes(accountId), "the copy holds this account");
   const logs = apis.flatMap((api) => api.logs).join("\n");
   assert.ok(logs.includes('"msg":"request"'));
   // Six digits also stand inside ids and times, so short values are looked for as whole words.
-  const inside = (/** @type {string} */ text) =>
-    planted.filter((value) => new RegExp(`(?<![\\w.-])${value}(?![\\w-])`, "u").test(text)).length;
-  assert.deepEqual([inside(tables), inside(logs)], [0, 0]);
-  assert.equal(new RegExp(`(?<![\\w.:-])${code}(?![\\w-])`, "u").test(logs), false);
+  const found = [tables, logs, walk.refusals.join("\n")].map((text) =>
+    [...secrets, ...walk.typed].filter((value) =>
+      new RegExp(`(?<![\\w.-])${value}(?![\\w-])`, "u").test(text),
+    ),
+  );
+  assert.deepEqual(found, [[], [], []]);
+  const kept = "select phone_hash, phone_sealed from app.accounts where id = $1";
+  const [row] = await owner(kept, [accountId]);
+  const other = new Identity("another-synthetic-pepper-for-tests-0001");
+  assert.deepEqual(row?.phone_hash, keys.number(number).hashes[0]);
+  assert.notDeepEqual(row?.phone_hash, other.number(number).hashes[0], "a hash with a key");
+  assert.equal(keys.phone(String(row?.phone_sealed)), number, "and the number sealed");
 });

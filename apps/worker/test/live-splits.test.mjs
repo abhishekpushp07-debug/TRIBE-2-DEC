@@ -167,7 +167,7 @@ test("one call of a phone puts its version, network, operator, state, class and 
   const { setting, stored } = await sent({});
   assert.deepEqual(
     stored,
-    [{ ...setting, region: null, carrier: null, n: 20 }],
+    [{ ...setting, region: "unknown", carrier: null, n: 20 }],
     "no edge in front",
   );
 });

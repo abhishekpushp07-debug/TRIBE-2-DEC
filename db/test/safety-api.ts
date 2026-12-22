@@ -11,9 +11,14 @@ export interface Served {
   close: () => Promise<void>;
 }
 export const TEST_KEY = `t1:${"11".repeat(32)}`; // used nowhere else
-/** Call `close` in an after hook. */
-export async function served(tag: string, env: Record<string, string> = {}): Promise<Served> {
+/** Call `close` in an after hook. `first` changes the database before the API connects to it. */
+export async function served(
+  tag: string,
+  env: Record<string, string> = {},
+  first?: (db: Lab) => Promise<void>,
+): Promise<Served> {
   const db = await lab(tag);
+  await first?.(db);
   const base = { DATABASE_URL: db.urls.app_user, SAFETY_KEY: TEST_KEY, API_ENABLE_TEST_PROBE: "0" };
   const api = await startApi({ ...base, ...env });
   const running = [api];

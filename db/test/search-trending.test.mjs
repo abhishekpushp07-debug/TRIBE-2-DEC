@@ -2,8 +2,9 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { times } from "./feed-world.ts";
+import { allowed, disguised, keysOf, strangers } from "./search-forms.ts";
 import { openWords } from "./search-jobs.ts";
-import { trending, trendingWords, until } from "./search-lists.ts";
+import { PageEdge, trending, trendingWords, until } from "./search-lists.ts";
 import { Own, counted, member, typed } from "./search-marks.ts";
 import { release } from "./search-world.ts";
 
@@ -66,61 +67,35 @@ test("VD-419.01 10,000 searches of one account are one mark, which names nobody 
   );
 });
 
-test("VD-419.02 500 accounts of today and one phone with 10,000 searches push no word into the list", async () => {
+test("VD-419.02 500 accounts of today on one network and one phone with 10,000 searches push no word into the list", async () => {
   await three("dhamaka");
-  const young = await app.s.seed(
-    "insert into app.accounts (id) select gen_random_uuid() from generate_series(1, 500) returning id",
-  );
-  await app.s.seed(
-    "insert into app.session_epochs (actor_id, epoch) select unnest($1::uuid[]), 1",
-    [young.map((row) => row.id)],
-  );
-  const send =
-    "select app.keep_searches('hi', '{dhamaka}', array[app.search_key('dhamaka')], '{0}', '{false}')";
-  for (const { id } of young) await app.s.as({ id, token: "" }, send);
+  // Every request of this test comes from one address.
+  for (let n = 0; n < 500; n += 10) {
+    const young = await Promise.all(times(10, () => member(app.s, 0)));
+    await Promise.all(young.map((one) => new Own(app, one).send([{ word: "dhamaka" }])));
+  }
+  const kept = "app.searches where word = 'dhamaka'";
+  assert.equal(await count(kept), 500, "each of them has his own list");
   const own = new Own(app, await member(app.s));
   for (let n = 0; n < 200; n += 1) await own.send(times(50, () => ({ word: "dhamaka" })));
   await jobs.build();
   assert.deepEqual(await trendingWords(app), normal.slice(0, 10));
 });
 
-test("VD-419.03 no blocked word shows, in any spelling", async () => {
-  const blocked = [
-    "kutta",
-    "kameena",
-    "harami",
-    "haramkhor",
-    "porn",
-    "nude",
-    "कुत्ता",
-    "कमीना",
-    "हरामी",
-  ];
+test("VD-419.03 none of 10,000 forms of blocked words shows, by itself or at the top of the counts", async () => {
   for (const title of ["Kutta Kamina", "Harami Haramkhor", "Porn Nude", "कुत्ता कमीना हरामी"])
     await three(title);
-  const digits = new Map(Object.entries({ o: "0", i: "1", e: "3", a: "4", s: "5", t: "7" }));
-  const isDigit = (/** @type {string} */ letter) => digits.get(letter) ?? letter;
-  const ways = [
-    (/** @type {string} */ x) => x,
-    (/** @type {string} */ x) => x.toUpperCase(),
-    (/** @type {string} */ x) => Array.from(x).join(" "),
-    (/** @type {string} */ x) => Array.from(x, isDigit).join(""),
-    (/** @type {string} */ x) => Array.from(x, (letter) => letter + letter).join(""),
-    (/** @type {string} */ x) => `${x} ek`,
-    (/** @type {string} */ x) => x.replaceAll("a", "aa"),
-  ];
-  const forms = times(10_000, (n) => {
-    const form = ways[n % 7]?.(blocked[Math.floor(n / 7) % 9] ?? "") ?? "";
-    const at = Math.floor(n / 63) % Array.from(form).length;
-    const letters = Array.from(form);
-    // One letter stretched, at another place each time.
-    return n < 63
-      ? form
-      : letters.toSpliced(at, 1, (letters[at] ?? "").repeat(1 + (Math.floor(n / 63) % 5))).join("");
-  });
-  await counted(app.s, [...new Set(forms)], 5000);
+  const forms = disguised(10_000);
+  assert.deepEqual([new Set(forms).size, forms.filter((form) => form.length > 100)], [10_000, []]);
+  assert.deepEqual(await allowed(app.s, forms), []);
+  assert.deepEqual(await allowed(app.s, normal), normal, "and ordinary words are not blocked");
+  await counted(app.s, forms, 5000);
+  assert.ok(((await count("app.search_counts where people = 5000")) ?? 0) > 500);
   await jobs.build();
   assert.deepEqual(await trendingWords(app), normal.slice(0, 10));
+  const lines = `app.word_lists, jsonb_array_elements(lines) x where kind = 'suggest' and x ->> 'kind' = 'word' and language = 'hi'`;
+  const suggested = await app.s.seed(`select x ->> 'text' as word from ${lines}`);
+  assert.deepEqual(suggested.map(({ word }) => word).toSorted(), normal.toSorted());
 });
 
 test("VD-419.04 private names, phone numbers and empty words never show, and a quiet day shows fewer lines", async (t) => {
@@ -129,23 +104,12 @@ test("VD-419.04 private names, phone numbers and empty words never show, and a q
     { title: "Verma Niwas" },
     { title: "Akela Titli" },
   ]);
-  const planted = times(500, (n) => {
-    const digits = String(9_000_000_000 + n * 7_654_321);
-    return (
-      [
-        `ramesh verma ${n}`,
-        `sunita ${n} sharma`,
-        digits,
-        `${digits.slice(0, 5)} ${digits.slice(5)}`,
-        "akela titli",
-        "nahin milega",
-        `suresh${n} gmail com`,
-      ][n % 7] ?? ""
-    );
-  });
+  const planted = strangers(500);
+  const { size } = new Set(await keysOf(app.s, planted));
+  assert.equal(size, 500, "as many different words");
   await typed(
     app.s,
-    [...new Set(planted)].map((text) => ({ text, people: 200, language: "mr" })),
+    planted.map((text) => ({ text, people: 200, language: "mr" })),
   );
   await typed(app.s, [
     ...normal.slice(0, 2).map((text) => ({ text, people: 100, language: "mr" })),
@@ -188,21 +152,24 @@ test("VD-419.05 a rise in Tamil shows in the Tamil list alone, marked as rising,
 });
 
 test("VD-419.07 10,000 readers cost the list one query for each refill", async (t) => {
-  const start = performance.now();
-  await trending(app);
-  const before = app.line.sent();
-  for (let n = 0; n < 100; n += 1) await Promise.all(times(100, () => trending(app)));
-  const refills = Math.ceil((performance.now() - start) / 2000);
-  const sent = app.line.sent() - before;
-  t.diagnostic(`${sent} messages to the database in ${refills} times 2 s`);
-  assert.ok(sent <= refills * 5, `${sent} messages`);
+  const [start, before] = [performance.now(), app.line.sent("app.word_lists")];
+  for (let n = 0; n < 100; n += 1) await Promise.all(times(100, () => trending(app, "gu")));
+  const seconds = (performance.now() - start) / 1000;
+  const sent = app.line.sent("app.word_lists") - before;
+  t.diagnostic(`${sent} queries in ${seconds.toFixed(1)} s`);
+  // A copy stands for two seconds at least, so this many refills there are at most.
+  assert.ok(sent >= 1 && sent <= 1 + Math.floor(seconds / 2), `${sent} queries`);
 });
 
-test("VD-419.09 a word leaves when a takedown leaves fewer than 3 dramas behind it", async (t) => {
+test("VD-419.09 a word leaves the edge's copy within 60 s when holds leave 2 dramas behind it", async () => {
+  const page = "/api/v1/public/trending-words?language=hi";
+  const isThere = (/** @type {string} */ text) => text.includes('"toofan"');
   const [first] = await app.s.seed("select id from app.dramas where title = 'toofan Ek'");
-  assert.ok((await trendingWords(app)).includes("toofan"));
+  const edge = new PageEdge(app.url);
+  assert.ok(isThere(await edge.read(page)));
   await app.s.asWorker("update app.dramas set held = true where id = $1", [first?.id]);
-  t.diagnostic(
-    `gone after ${await until(20_000, async () => !(await trendingWords(app)).includes("toofan"))} ms`,
-  );
+  await edge.keepOld(page, isThere);
+  assert.ok(isThere(await edge.read(page)), "the edge still has the copy it fetched last");
+  edge.forward(60);
+  assert.ok(!isThere(await edge.read(page)));
 });

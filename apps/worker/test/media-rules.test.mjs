@@ -2,11 +2,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setTimeout as pause } from "node:timers/promises";
-import { adminClient, cloneDb, ensureTemplate } from "../../../db/testdb.mjs";
-import { doors, finished, one, seed, signedIn } from "../dist/test/media/kit.js";
+import * as databases from "../../../db/testdb.mjs";
+import { one, seed } from "../dist/test/media/kit.js";
 import {
-  answerOf,
   decide,
+  desk,
   live,
   machine,
   OTHER,
@@ -15,17 +15,9 @@ import {
   stand,
 } from "../dist/test/media/verdicts.js";
 
-await ensureTemplate();
-const { admin, api, pool } = await doors(await cloneDb("medrules"), adminClient);
-/** @param {string} who @param {string} sql @param {unknown[]} args */
-const as = (who, sql, args) => signedIn(api, who, [sql, args]);
+const { admin, pool, as, converted, work, staff } = await desk("medrules", databases);
 /** @param {string} drama @returns {Promise<{ ai_made: boolean }>} */
 const label = (drama) => one(admin, "select ai_made from app.dramas where id = $1", [drama]);
-
-/** @param {Parameters<typeof finished>[1]} [file] */
-const converted = (file) => finished(admin, file);
-const work = answerOf(pool);
-const staff = async () => (await seed(admin)).owner;
 
 test("a mark found in a file sets the drama's AI label and the creator cannot take it off", async () => {
   const s = await seed(admin);

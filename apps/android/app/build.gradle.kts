@@ -1,3 +1,5 @@
+import java.time.Duration
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -18,6 +20,9 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Our server. A build against another one: -Ptribe.api=https://…
+        val api = providers.gradleProperty("tribe.api").getOrElse("https://api.tribe.invalid")
+        buildConfigField("String", "API", "\"$api\"")
     }
 
     buildTypes {
@@ -37,13 +42,18 @@ android {
     // The client of the API is made from the contract and compiled into the app where it stands.
     sourceSets.getByName("main").kotlin.directories.add("../../../packages/contracts/src/kotlin")
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        buildConfig = true
+        compose = true
+    }
 
     testOptions.unitTests.isIncludeAndroidResources = true
 
     lint {
         warningsAsErrors = true
         checkDependencies = true
+        // The player is made of parts that Media3 calls unstable; its version is pinned with a checksum.
+        disable += "UnsafeOptInUsageError"
     }
 }
 
@@ -72,6 +82,8 @@ tasks.withType<Test>().configureEach {
     jvmArgumentProviders.add(RobolectricSdk(robolectricSdk))
     maxHeapSize = "1g"
     maxParallelForks = 1
+    // One test that hangs must not hold everybody up.
+    timeout = Duration.ofMinutes(15)
 }
 
 dependencies {

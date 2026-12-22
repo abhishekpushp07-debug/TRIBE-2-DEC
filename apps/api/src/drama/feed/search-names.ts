@@ -1,7 +1,8 @@
 // VD-414.08, VD-413.21 (plan 07): what else a creator calls a drama: a title in a second language, other spellings, the lead
-// actors and a few story words. All of it finds the drama. A link or a phone number is refused; a blocked word is held.
+// actors and a few story words. All of it finds the drama. A link or a phone number is refused; a blocked word is held, and so
+// is a name in a language without a word list (VD-223).
 import { Controller, Get, Post, Req, Res } from "@nestjs/common";
-import { plain, signOf } from "@tribe/policy";
+import { type Reading, readingOf } from "@tribe/policy";
 import { NamesInput } from "@tribe/validators";
 import type { Request, Response } from "express";
 import type { PoolClient } from "pg";
@@ -39,7 +40,7 @@ async function read(c: PoolClient, id: string): Promise<Names> {
   };
 }
 
-type Row = Omit<Name, "held"> & { place: number; plain: string };
+type Row = Omit<Name, "held"> & { place: number; plain: string; reading: Reading };
 function rowsOf({ title, spellings, actors, story }: NamesInput): Row[] {
   const lists: [string, Kind, readonly string[]][] = [
     ["title.name", "title", title ? [title.name] : []],
@@ -49,10 +50,11 @@ function rowsOf({ title, spellings, actors, story }: NamesInput): Row[] {
   ];
   return lists.flatMap(([path, kind, names]) =>
     names.map((name, i) => {
-      if (signOf(name) !== null)
-        throw new Refused("VALIDATION_FAILED", { issues: [{ path, code: "invalid" }] });
       const language = kind === "title" ? (title?.language ?? null) : null;
-      return { kind, place: i + 1, name, language, plain: plain(name) };
+      const reading = readingOf(name, language);
+      if (reading.sign !== null)
+        throw new Refused("VALIDATION_FAILED", { issues: [{ path, code: "invalid" }] });
+      return { kind, place: i + 1, name, language, plain: reading.plain, reading };
     }),
   );
 }
@@ -82,8 +84,8 @@ export class NamesController {
           await openDrama(c, id);
           await c.query("delete from app.search_names where drama_id = $1", [id]);
           await c.query(
-            `insert into app.search_names (drama_id, kind, place, name, language, plain)
-             select $1, x.* from json_to_recordset($2) as x (kind text, place int, name text, language text, plain text)`,
+            `insert into app.search_names (drama_id, kind, place, name, language, plain, reading)
+             select $1, x.* from json_to_recordset($2) as x (kind text, place int, name text, language text, plain text, reading jsonb)`,
             [id, JSON.stringify(rows)],
           );
           return { status: 200, ref: { id } };
