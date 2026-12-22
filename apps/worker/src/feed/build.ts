@@ -80,6 +80,8 @@ async function buildLanguage(client: PoolClient, language: string, at: Moment): 
 /** Builds every list in one transaction, so no reader ever sees half of a build. Answers how many versions it wrote. */
 export function buildFeed(desk: Desk, now: Date): Promise<number> {
   return inTurn(desk, "app.feed_lists", async (client) => {
+    // A list needs a small part of any table; which plan looks cheaper changes with every count of the rows (VD-401.12).
+    await client.query("set local enable_seqscan = off");
     const found = await client.query<{ language: string; dramas: string[] }>(POOLS, [now, PLACES]);
     const pools = new Map(found.rows.map(({ language, dramas }) => [language, dramas]));
     const at = { now, today: indiaDay(now), pools };

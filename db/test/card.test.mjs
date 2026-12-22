@@ -5,13 +5,13 @@ import { after, before, test } from "node:test";
 import { MEMBERS, cardsIn, cover, openCards, reviewer, shared, sixCards } from "./card-lab.ts";
 import { creator, key, mover, prepared } from "./drama-api.ts";
 import { edgeEnv } from "./edge-lab.ts";
+import { EdgeMinute } from "./edge-minute.ts";
 import { Member } from "./feed-member.ts";
 import { force, plant, times } from "./feed-world.ts";
-import { PageEdge } from "./page-edge.ts";
 
 const { app, apis } = await openCards("card", await edgeEnv("cloudfront"));
 after(() => app.close());
-const edge = () => new PageEdge(apis[0]?.url ?? "");
+const edge = () => new EdgeMinute(apis[0]?.url ?? "");
 
 /** 30 dramas of others, and one made by its creator: 40 episodes planned and there, 24 of them out. */
 /** @type {string[]} */
@@ -116,7 +116,7 @@ test("VD-402.03 1,000 cards hold no name that is not on the list, and a planted 
   const whole = NAMES.filter((name) => !name.includes("."));
   assert.deepEqual(new Set(MEMBERS), new Set(whole), "the contract names the same");
   for (const card of cards)
-    assert.deepEqual(new Set(Object.keys(card)).difference(extra), new Set(whole));
+    assert.deepEqual(new Set(Object.keys(card).filter((name) => !extra.has(name))), new Set(whole));
   const [card] = cards;
   assert.ok(card);
   const planted = { ...card, owner_id: known.id, episode: { ...card.episode, package: "x" } };

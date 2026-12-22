@@ -40,7 +40,7 @@ test("VD-413.03 one word in five letter cases and spacings is one query and one 
   const answers = await Promise.all(
     forms.flatMap((q) => [undefined, member, ended].map((as) => app.ask(q, { as }))),
   );
-  assert.ok(app.line.sent() - before <= 3, `${app.line.sent() - before} statements`);
+  assert.equal(app.line.sent() - before, 1);
   const seen = answers.map(({ status, text, headers }) =>
     [status, text, headers.get("cache-control"), headers.get("etag")].join(),
   );
@@ -66,7 +66,8 @@ test("VD-413.02 a stale row never shows a withdrawn drama, and one search is one
   const before = app.line.sent();
   const seen = await pages({ q: "baasi roti" });
   assert.deepEqual(seen.toSorted(), ids.slice(100).toSorted());
-  assert.ok(app.line.sent() - before <= 6, "one statement for each of six pages");
+  const sent = app.line.sent() - before;
+  assert.ok(sent > 0 && sent <= 6, `${sent} statements for at most six pages`);
 });
 
 /** Every page of one search. @param {Record<string, string>} query @param {(page: number) => Promise<unknown>} [between] */

@@ -122,9 +122,9 @@ test("VD-401.12 readers while the lists are built, measured", async (t) => {
   t.diagnostic(
     `the slowest build ${Math.round(Math.max(...builds))} ms; ${whole} reads of all episodes or files`,
   );
+  assert.equal(whole, 0);
   assert.ok(p95(busy) < 100);
   if (!LARGE) return;
-  assert.equal(whole, 0);
   assert.ok(Math.max(...builds) < 60_000);
   if (calm(t)) assert.ok(more < 0.1, `${more}`);
 });

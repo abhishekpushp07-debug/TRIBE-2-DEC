@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { openCards } from "./card-lab.ts";
 import { plant, times } from "./feed-world.ts";
-import { PageEdge } from "./page-edge.ts";
+import { EdgeMinute } from "./edge-minute.ts";
 
 const { app, apis } = await openCards("feed_edge", {});
 after(() => app.close());
@@ -21,7 +21,7 @@ test("VD-401.08 100 held dramas are out of 25 pages of three versions within 60 
     times(25, (i) => `language=hi&version=${version}&page=${i + 1}`),
   );
   const paths = pages.map((query) => `/api/v1/public/feed?${query}`);
-  const edge = new PageEdge(apis[0]?.url ?? "");
+  const edge = new EdgeMinute(apis[0]?.url ?? "");
   await edge.warm(paths);
   const gone = new Set(all.filter((_, i) => i % 5 === 0));
   /** @param {string} text */
@@ -39,5 +39,9 @@ test("VD-401.08 100 held dramas are out of 25 pages of three versions within 60 
   );
   assert.ok(last > 0 && last < 60, `${last} s`);
   const there = all.filter((id) => texts.join().includes(id));
-  assert.deepEqual(new Set(there), new Set(all).difference(gone), "and every other drama stays");
+  assert.deepEqual(
+    there,
+    all.filter((id) => !gone.has(id)),
+    "and every other drama stays",
+  );
 });

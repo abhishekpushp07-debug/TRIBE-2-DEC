@@ -190,12 +190,12 @@ test("VD-419.05 a rise in Tamil shows in the Tamil list alone, marked as rising,
 test("VD-419.07 10,000 readers cost the list one query for each refill", async (t) => {
   const start = performance.now();
   await trending(app);
-  const before = app.line.sent();
+  const before = app.line.sent("word_lists");
   for (let n = 0; n < 100; n += 1) await Promise.all(times(100, () => trending(app)));
   const refills = Math.ceil((performance.now() - start) / 2000);
-  const sent = app.line.sent() - before;
-  t.diagnostic(`${sent} messages to the database in ${refills} times 2 s`);
-  assert.ok(sent <= refills * 5, `${sent} messages`);
+  const sent = app.line.sent("word_lists") - before;
+  t.diagnostic(`${sent} statements in ${refills} times 2 s`);
+  assert.ok(sent > 0 && sent <= refills, `${sent} statements`);
 });
 
 test("VD-419.09 a word leaves when a takedown leaves fewer than 3 dramas behind it", async (t) => {

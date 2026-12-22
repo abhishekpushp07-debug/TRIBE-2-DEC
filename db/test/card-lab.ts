@@ -49,6 +49,9 @@ export interface Card {
   views: number;
   cover: Nullable<{ play: Nullable<Signed> }>;
   episode: Nullable<{ play: Nullable<Signed> }>;
+  /** These two in a search only. */
+  title_other?: Nullable<object>;
+  length_ms?: number;
 }
 const isObject = (value: unknown): value is object => typeof value === "object" && value !== null;
 const isCard = (value: unknown): value is Card =>

@@ -1,5 +1,6 @@
-// An edge in front of the API for the shared pages (VD-104): it keeps an answer for as long as the answer's own Cache-Control
-// says, by a clock that the test moves, so that a minute at the edge passes in seconds.
+// TEST-DOUBLE(provider=cloudfront+bunny, paid=yes): the edge before the shared lists, for the minute after a change (VD-401,
+// VD-402). It keeps an answer for as long as the answer's own Cache-Control says, one for each whole address, and a phone keeps
+// it longer. Its clock runs, and a test moves it on, so that a minute passes in seconds.
 import assert from "node:assert/strict";
 
 interface Kept {
@@ -15,7 +16,7 @@ const MINUTE = 60;
 const REAL = 6;
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
-export class PageEdge {
+export class EdgeMinute {
   private readonly kept = new Map<string, Kept>();
   private readonly url: string;
   private refills: Promise<Kept>[] = [];

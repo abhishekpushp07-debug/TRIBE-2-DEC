@@ -5,7 +5,7 @@ import { after, before, test } from "node:test";
 import { cardsIn, openCards, shared } from "./card-lab.ts";
 import { only } from "./drama.ts";
 import { plant, times } from "./feed-world.ts";
-import { PageEdge } from "./page-edge.ts";
+import { EdgeMinute } from "./edge-minute.ts";
 import { foldCounts, recount } from "../../apps/worker/dist/src/social/counts.js";
 import { roll } from "../../apps/worker/dist/src/watch/rollup.js";
 
@@ -64,7 +64,7 @@ const views = (/** @type {string} */ text) =>
 
 test("VD-402.07 10,000 starts with 4,000 views: every card says 4,000 within 60 seconds of the count, as a recount does", async (t) => {
   const paths = Object.values(shared(known));
-  const edge = new PageEdge(apis[0]?.url ?? "");
+  const edge = new EdgeMinute(apis[0]?.url ?? "");
   await edge.warm(paths);
   await start([1, 4000], 5000);
   await start([1, 4000], 1000); // the same people once more

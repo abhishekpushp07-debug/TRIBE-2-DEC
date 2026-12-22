@@ -65,9 +65,8 @@ test("VD-101.05 an empty body is a wrong request, whatever it calls itself", asy
     headers.set("authorization", `Bearer ${as.token}`);
     headers.set("idempotency-key", key());
     const answer = await fetch(url + DRAMAS, { ...sent, method: "POST", headers });
-    /** @type {{ code: string }} */
-    const { code } = await answer.json();
-    assert.deepEqual([answer.status, code], [400, "VALIDATION_FAILED"], what);
+    assert.equal(answer.status, 400, what);
+    assert.match(await answer.text(), /"code":"VALIDATION_FAILED"/u, what);
   }
   assert.equal((await s.seed("select id from app.dramas where owner_id = $1", [as.id])).length, 0);
 });

@@ -1,0 +1,29 @@
+{
+ "pocket": "VD-lists-1",
+ "recorded_at": "2026-12-22T18:06:18.915Z",
+ "head": "0a5a4bb7b6e81e552338b8eae4fdabafb063add2",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/drama-create-cost.test.mjs",
+  " M db/test/card-lab.ts",
+  " M db/test/card-views.test.mjs",
+  " M db/test/card.test.mjs",
+  "RM db/test/page-edge.ts -> db/test/edge-minute.ts",
+  " M db/test/feed-edge.test.mjs",
+  " M db/test/feed-scale.test.mjs",
+  " M db/test/search-answers.test.mjs",
+  " M db/test/search-app.ts",
+  " M db/test/search-suggest.test.mjs",
+  " M db/test/search-trending.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec db/test/feed-scale.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/feed/build.ts",
+   "at_base": null,
+   "at_record": "205b9b8f3ce86318988a38d65def0456eae62362"
+  }
+ ],
+ "log": "VD-lists-1.log"
+}
