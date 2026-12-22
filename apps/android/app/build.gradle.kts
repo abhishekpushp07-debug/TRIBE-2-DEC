@@ -1,3 +1,5 @@
+import java.time.Duration
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -82,6 +84,8 @@ tasks.withType<Test>().configureEach {
     maxParallelForks = 1
     // RatingTest reads the server's written cases, so a change of them runs it again.
     inputs.file(rootProject.file("../../packages/validators/test/rating.json")).withPathSensitivity(PathSensitivity.RELATIVE)
+    // One test that hangs must not hold everybody up.
+    timeout = Duration.ofMinutes(15)
 }
 
 dependencies {

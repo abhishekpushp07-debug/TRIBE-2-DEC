@@ -309,6 +309,17 @@
       "post": {
         "operationId": "signUp",
         "summary": "Make the account after a verified code. The birth date is checked and not kept; under 18 waits 24 hours",
+        "parameters": [
+          {
+            "name": "X-App-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The version as the app names it, for the list of phones"
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -452,6 +463,17 @@
       "post": {
         "operationId": "signIn",
         "summary": "Enter the PIN on a phone that is bound to the number, or right after its code",
+        "parameters": [
+          {
+            "name": "X-App-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The version as the app names it, for the list of phones"
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -708,6 +730,17 @@
       "post": {
         "operationId": "refreshAccess",
         "summary": "A new ten-minute access token. The bearer is the session token from sign-in, never an access token",
+        "parameters": [
+          {
+            "name": "X-App-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The version as the app names it, for the list of phones"
+          }
+        ],
         "security": [
           {
             "session": []
@@ -1128,7 +1161,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The sessions. newer: a phone that came after this one, to be told once. No token and no hash",
+            "description": "The sessions. newer: a phone that came after this one, to be told once. appVersion: what its app said in x-app-version when it last signed in or refreshed. place: its state or city then. No token, hash or address",
             "content": {
               "application/json": {
                 "schema": {
@@ -1145,6 +1178,8 @@
                         "required": [
                           "id",
                           "device",
+                          "appVersion",
+                          "place",
                           "shared",
                           "current",
                           "newer",
@@ -1157,6 +1192,18 @@
                             "type": "string"
                           },
                           "device": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "appVersion": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "place": {
                             "type": [
                               "string",
                               "null"
@@ -1697,7 +1744,8 @@
                     "bio",
                     "state",
                     "revision",
-                    "created_at"
+                    "created_at",
+                    "held_texts"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -1727,6 +1775,44 @@
                     "created_at": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "held_texts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "field",
+                          "reason",
+                          "text"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "enum": [
+                              "title",
+                              "synopsis",
+                              "name",
+                              "bio"
+                            ]
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "WORD",
+                              "LINK",
+                              "NUMBER",
+                              "UPI",
+                              "LANGUAGE",
+                              "PERSON"
+                            ],
+                            "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -1842,7 +1928,8 @@
                     "bio",
                     "state",
                     "revision",
-                    "created_at"
+                    "created_at",
+                    "held_texts"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -1872,6 +1959,44 @@
                     "created_at": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "held_texts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "field",
+                          "reason",
+                          "text"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "enum": [
+                              "title",
+                              "synopsis",
+                              "name",
+                              "bio"
+                            ]
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "WORD",
+                              "LINK",
+                              "NUMBER",
+                              "UPI",
+                              "LANGUAGE",
+                              "PERSON"
+                            ],
+                            "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -1899,7 +2024,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or CHANNEL_EXISTS or HANDLE_TAKEN",
+            "description": "IDEMPOTENCY_CONFLICT or CHANNEL_EXISTS or HANDLE_TAKEN or TEXT_REFUSED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1990,7 +2115,8 @@
                     "bio",
                     "state",
                     "revision",
-                    "created_at"
+                    "created_at",
+                    "held_texts"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -2020,6 +2146,44 @@
                     "created_at": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "held_texts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "field",
+                          "reason",
+                          "text"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "enum": [
+                              "title",
+                              "synopsis",
+                              "name",
+                              "bio"
+                            ]
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "WORD",
+                              "LINK",
+                              "NUMBER",
+                              "UPI",
+                              "LANGUAGE",
+                              "PERSON"
+                            ],
+                            "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -2067,7 +2231,7 @@
             }
           },
           "409": {
-            "description": "HANDLE_TAKEN or MOVE_REFUSED",
+            "description": "HANDLE_TAKEN or TEXT_REFUSED or MOVE_REFUSED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2347,7 +2511,8 @@
                     "published_at",
                     "revision",
                     "created_at",
-                    "updated_at"
+                    "updated_at",
+                    "held_texts"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -2446,6 +2611,44 @@
                     "updated_at": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "held_texts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "field",
+                          "reason",
+                          "text"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "enum": [
+                              "title",
+                              "synopsis",
+                              "name",
+                              "bio"
+                            ]
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "WORD",
+                              "LINK",
+                              "NUMBER",
+                              "UPI",
+                              "LANGUAGE",
+                              "PERSON"
+                            ],
+                            "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -2571,7 +2774,8 @@
                           "published_at",
                           "revision",
                           "created_at",
-                          "updated_at"
+                          "updated_at",
+                          "held_texts"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -2670,6 +2874,44 @@
                           "updated_at": {
                             "type": "string",
                             "format": "date-time"
+                          },
+                          "held_texts": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "field",
+                                "reason",
+                                "text"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "field": {
+                                  "type": "string",
+                                  "enum": [
+                                    "title",
+                                    "synopsis",
+                                    "name",
+                                    "bio"
+                                  ]
+                                },
+                                "reason": {
+                                  "type": "string",
+                                  "enum": [
+                                    "WORD",
+                                    "LINK",
+                                    "NUMBER",
+                                    "UPI",
+                                    "LANGUAGE",
+                                    "PERSON"
+                                  ],
+                                  "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                                },
+                                "text": {
+                                  "type": "string"
+                                }
+                              }
+                            }
                           }
                         }
                       }
@@ -2774,7 +3016,8 @@
                     "published_at",
                     "revision",
                     "created_at",
-                    "updated_at"
+                    "updated_at",
+                    "held_texts"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -2873,6 +3116,44 @@
                     "updated_at": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "held_texts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "field",
+                          "reason",
+                          "text"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "enum": [
+                              "title",
+                              "synopsis",
+                              "name",
+                              "bio"
+                            ]
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "WORD",
+                              "LINK",
+                              "NUMBER",
+                              "UPI",
+                              "LANGUAGE",
+                              "PERSON"
+                            ],
+                            "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -3102,7 +3383,8 @@
                     "published_at",
                     "revision",
                     "created_at",
-                    "updated_at"
+                    "updated_at",
+                    "held_texts"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -3201,6 +3483,44 @@
                     "updated_at": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "held_texts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "field",
+                          "reason",
+                          "text"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "enum": [
+                              "title",
+                              "synopsis",
+                              "name",
+                              "bio"
+                            ]
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "WORD",
+                              "LINK",
+                              "NUMBER",
+                              "UPI",
+                              "LANGUAGE",
+                              "PERSON"
+                            ],
+                            "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -3248,7 +3568,7 @@
             }
           },
           "409": {
-            "description": "MOVE_REFUSED or DETAILS_MISSING or EPISODES_STAY_FREE",
+            "description": "MOVE_REFUSED or DETAILS_MISSING or EPISODES_STAY_FREE or RELEASE_HELD",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3485,7 +3805,8 @@
                     "published_at",
                     "revision",
                     "created_at",
-                    "updated_at"
+                    "updated_at",
+                    "held_texts"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -3584,6 +3905,44 @@
                     "updated_at": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "held_texts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "field",
+                          "reason",
+                          "text"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "enum": [
+                              "title",
+                              "synopsis",
+                              "name",
+                              "bio"
+                            ]
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "WORD",
+                              "LINK",
+                              "NUMBER",
+                              "UPI",
+                              "LANGUAGE",
+                              "PERSON"
+                            ],
+                            "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -3631,7 +3990,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING or FREE_EPISODES_FIRST",
+            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING or FREE_EPISODES_FIRST or RELEASE_HELD",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3748,7 +4107,8 @@
                     "published_at",
                     "revision",
                     "created_at",
-                    "updated_at"
+                    "updated_at",
+                    "held_texts"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -3847,6 +4207,44 @@
                     "updated_at": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "held_texts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "field",
+                          "reason",
+                          "text"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "enum": [
+                              "title",
+                              "synopsis",
+                              "name",
+                              "bio"
+                            ]
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "WORD",
+                              "LINK",
+                              "NUMBER",
+                              "UPI",
+                              "LANGUAGE",
+                              "PERSON"
+                            ],
+                            "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -3983,7 +4381,8 @@
                     "published_at",
                     "revision",
                     "created_at",
-                    "updated_at"
+                    "updated_at",
+                    "held_texts"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -4082,6 +4481,44 @@
                     "updated_at": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "held_texts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "field",
+                          "reason",
+                          "text"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "enum": [
+                              "title",
+                              "synopsis",
+                              "name",
+                              "bio"
+                            ]
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "WORD",
+                              "LINK",
+                              "NUMBER",
+                              "UPI",
+                              "LANGUAGE",
+                              "PERSON"
+                            ],
+                            "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -4218,7 +4655,8 @@
                     "published_at",
                     "revision",
                     "created_at",
-                    "updated_at"
+                    "updated_at",
+                    "held_texts"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -4317,6 +4755,44 @@
                     "updated_at": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "held_texts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "field",
+                          "reason",
+                          "text"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "enum": [
+                              "title",
+                              "synopsis",
+                              "name",
+                              "bio"
+                            ]
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "WORD",
+                              "LINK",
+                              "NUMBER",
+                              "UPI",
+                              "LANGUAGE",
+                              "PERSON"
+                            ],
+                            "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -4364,7 +4840,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING or FREE_EPISODES_FIRST",
+            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING or FREE_EPISODES_FIRST or RELEASE_HELD",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4573,7 +5049,8 @@
                           "waiting",
                           "release_at",
                           "published_at",
-                          "revision"
+                          "revision",
+                          "held_texts"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -4629,6 +5106,7 @@
                             "enum": [
                               "VIDEO_NOT_READY",
                               "DETAILS_MISSING",
+                              "RELEASE_HELD",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
                               null
@@ -4651,6 +5129,44 @@
                           },
                           "revision": {
                             "type": "integer"
+                          },
+                          "held_texts": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "field",
+                                "reason",
+                                "text"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "field": {
+                                  "type": "string",
+                                  "enum": [
+                                    "title",
+                                    "synopsis",
+                                    "name",
+                                    "bio"
+                                  ]
+                                },
+                                "reason": {
+                                  "type": "string",
+                                  "enum": [
+                                    "WORD",
+                                    "LINK",
+                                    "NUMBER",
+                                    "UPI",
+                                    "LANGUAGE",
+                                    "PERSON"
+                                  ],
+                                  "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                                },
+                                "text": {
+                                  "type": "string"
+                                }
+                              }
+                            }
                           }
                         }
                       }
@@ -4803,7 +5319,8 @@
                           "waiting",
                           "release_at",
                           "published_at",
-                          "revision"
+                          "revision",
+                          "held_texts"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -4859,6 +5376,7 @@
                             "enum": [
                               "VIDEO_NOT_READY",
                               "DETAILS_MISSING",
+                              "RELEASE_HELD",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
                               null
@@ -4881,6 +5399,44 @@
                           },
                           "revision": {
                             "type": "integer"
+                          },
+                          "held_texts": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "field",
+                                "reason",
+                                "text"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "field": {
+                                  "type": "string",
+                                  "enum": [
+                                    "title",
+                                    "synopsis",
+                                    "name",
+                                    "bio"
+                                  ]
+                                },
+                                "reason": {
+                                  "type": "string",
+                                  "enum": [
+                                    "WORD",
+                                    "LINK",
+                                    "NUMBER",
+                                    "UPI",
+                                    "LANGUAGE",
+                                    "PERSON"
+                                  ],
+                                  "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                                },
+                                "text": {
+                                  "type": "string"
+                                }
+                              }
+                            }
                           }
                         }
                       }
@@ -5068,7 +5624,8 @@
                           "waiting",
                           "release_at",
                           "published_at",
-                          "revision"
+                          "revision",
+                          "held_texts"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -5124,6 +5681,7 @@
                             "enum": [
                               "VIDEO_NOT_READY",
                               "DETAILS_MISSING",
+                              "RELEASE_HELD",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
                               null
@@ -5146,6 +5704,44 @@
                           },
                           "revision": {
                             "type": "integer"
+                          },
+                          "held_texts": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "field",
+                                "reason",
+                                "text"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "field": {
+                                  "type": "string",
+                                  "enum": [
+                                    "title",
+                                    "synopsis",
+                                    "name",
+                                    "bio"
+                                  ]
+                                },
+                                "reason": {
+                                  "type": "string",
+                                  "enum": [
+                                    "WORD",
+                                    "LINK",
+                                    "NUMBER",
+                                    "UPI",
+                                    "LANGUAGE",
+                                    "PERSON"
+                                  ],
+                                  "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                                },
+                                "text": {
+                                  "type": "string"
+                                }
+                              }
+                            }
                           }
                         }
                       }
@@ -5314,7 +5910,8 @@
                           "waiting",
                           "release_at",
                           "published_at",
-                          "revision"
+                          "revision",
+                          "held_texts"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -5370,6 +5967,7 @@
                             "enum": [
                               "VIDEO_NOT_READY",
                               "DETAILS_MISSING",
+                              "RELEASE_HELD",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
                               null
@@ -5392,6 +5990,44 @@
                           },
                           "revision": {
                             "type": "integer"
+                          },
+                          "held_texts": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "field",
+                                "reason",
+                                "text"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "field": {
+                                  "type": "string",
+                                  "enum": [
+                                    "title",
+                                    "synopsis",
+                                    "name",
+                                    "bio"
+                                  ]
+                                },
+                                "reason": {
+                                  "type": "string",
+                                  "enum": [
+                                    "WORD",
+                                    "LINK",
+                                    "NUMBER",
+                                    "UPI",
+                                    "LANGUAGE",
+                                    "PERSON"
+                                  ],
+                                  "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                                },
+                                "text": {
+                                  "type": "string"
+                                }
+                              }
+                            }
                           }
                         }
                       }
@@ -5594,7 +6230,8 @@
                     "waiting",
                     "release_at",
                     "published_at",
-                    "revision"
+                    "revision",
+                    "held_texts"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -5650,6 +6287,7 @@
                       "enum": [
                         "VIDEO_NOT_READY",
                         "DETAILS_MISSING",
+                        "RELEASE_HELD",
                         "FREE_EPISODES_FIRST",
                         "RELEASE_MISSED",
                         null
@@ -5672,6 +6310,44 @@
                     },
                     "revision": {
                       "type": "integer"
+                    },
+                    "held_texts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "field",
+                          "reason",
+                          "text"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "enum": [
+                              "title",
+                              "synopsis",
+                              "name",
+                              "bio"
+                            ]
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "WORD",
+                              "LINK",
+                              "NUMBER",
+                              "UPI",
+                              "LANGUAGE",
+                              "PERSON"
+                            ],
+                            "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -5857,7 +6533,8 @@
                           "waiting",
                           "release_at",
                           "published_at",
-                          "revision"
+                          "revision",
+                          "held_texts"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -5913,6 +6590,7 @@
                             "enum": [
                               "VIDEO_NOT_READY",
                               "DETAILS_MISSING",
+                              "RELEASE_HELD",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
                               null
@@ -5935,6 +6613,44 @@
                           },
                           "revision": {
                             "type": "integer"
+                          },
+                          "held_texts": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "field",
+                                "reason",
+                                "text"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "field": {
+                                  "type": "string",
+                                  "enum": [
+                                    "title",
+                                    "synopsis",
+                                    "name",
+                                    "bio"
+                                  ]
+                                },
+                                "reason": {
+                                  "type": "string",
+                                  "enum": [
+                                    "WORD",
+                                    "LINK",
+                                    "NUMBER",
+                                    "UPI",
+                                    "LANGUAGE",
+                                    "PERSON"
+                                  ],
+                                  "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                                },
+                                "text": {
+                                  "type": "string"
+                                }
+                              }
+                            }
                           }
                         }
                       }
@@ -5985,7 +6701,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or VIDEO_NOT_READY or FREE_EPISODES_FIRST",
+            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or VIDEO_NOT_READY or FREE_EPISODES_FIRST or RELEASE_HELD",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6116,7 +6832,8 @@
                           "waiting",
                           "release_at",
                           "published_at",
-                          "revision"
+                          "revision",
+                          "held_texts"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -6172,6 +6889,7 @@
                             "enum": [
                               "VIDEO_NOT_READY",
                               "DETAILS_MISSING",
+                              "RELEASE_HELD",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
                               null
@@ -6194,6 +6912,44 @@
                           },
                           "revision": {
                             "type": "integer"
+                          },
+                          "held_texts": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "field",
+                                "reason",
+                                "text"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "field": {
+                                  "type": "string",
+                                  "enum": [
+                                    "title",
+                                    "synopsis",
+                                    "name",
+                                    "bio"
+                                  ]
+                                },
+                                "reason": {
+                                  "type": "string",
+                                  "enum": [
+                                    "WORD",
+                                    "LINK",
+                                    "NUMBER",
+                                    "UPI",
+                                    "LANGUAGE",
+                                    "PERSON"
+                                  ],
+                                  "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                                },
+                                "text": {
+                                  "type": "string"
+                                }
+                              }
+                            }
                           }
                         }
                       }
@@ -6362,7 +7118,8 @@
                           "waiting",
                           "release_at",
                           "published_at",
-                          "revision"
+                          "revision",
+                          "held_texts"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -6418,6 +7175,7 @@
                             "enum": [
                               "VIDEO_NOT_READY",
                               "DETAILS_MISSING",
+                              "RELEASE_HELD",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
                               null
@@ -6440,6 +7198,44 @@
                           },
                           "revision": {
                             "type": "integer"
+                          },
+                          "held_texts": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "field",
+                                "reason",
+                                "text"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "field": {
+                                  "type": "string",
+                                  "enum": [
+                                    "title",
+                                    "synopsis",
+                                    "name",
+                                    "bio"
+                                  ]
+                                },
+                                "reason": {
+                                  "type": "string",
+                                  "enum": [
+                                    "WORD",
+                                    "LINK",
+                                    "NUMBER",
+                                    "UPI",
+                                    "LANGUAGE",
+                                    "PERSON"
+                                  ],
+                                  "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                                },
+                                "text": {
+                                  "type": "string"
+                                }
+                              }
+                            }
                           }
                         }
                       }
@@ -6608,7 +7404,8 @@
                           "waiting",
                           "release_at",
                           "published_at",
-                          "revision"
+                          "revision",
+                          "held_texts"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -6664,6 +7461,7 @@
                             "enum": [
                               "VIDEO_NOT_READY",
                               "DETAILS_MISSING",
+                              "RELEASE_HELD",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
                               null
@@ -6686,6 +7484,44 @@
                           },
                           "revision": {
                             "type": "integer"
+                          },
+                          "held_texts": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "field",
+                                "reason",
+                                "text"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "field": {
+                                  "type": "string",
+                                  "enum": [
+                                    "title",
+                                    "synopsis",
+                                    "name",
+                                    "bio"
+                                  ]
+                                },
+                                "reason": {
+                                  "type": "string",
+                                  "enum": [
+                                    "WORD",
+                                    "LINK",
+                                    "NUMBER",
+                                    "UPI",
+                                    "LANGUAGE",
+                                    "PERSON"
+                                  ],
+                                  "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                                },
+                                "text": {
+                                  "type": "string"
+                                }
+                              }
+                            }
                           }
                         }
                       }
@@ -6736,7 +7572,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or VIDEO_NOT_READY or FREE_EPISODES_FIRST",
+            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or VIDEO_NOT_READY or FREE_EPISODES_FIRST or RELEASE_HELD",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6892,7 +7728,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -6908,6 +7745,26 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same package at a second supplier, for when base does not answer"
                                   }
                                 }
                               }
@@ -7129,7 +7986,8 @@
                             "base",
                             "file",
                             "query",
-                            "expires_at"
+                            "expires_at",
+                            "spare"
                           ],
                           "additionalProperties": false,
                           "properties": {
@@ -7145,6 +8003,26 @@
                             "expires_at": {
                               "type": "string",
                               "format": "date-time"
+                            },
+                            "spare": {
+                              "type": [
+                                "object",
+                                "null"
+                              ],
+                              "required": [
+                                "base",
+                                "query"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "base": {
+                                  "type": "string"
+                                },
+                                "query": {
+                                  "type": "string"
+                                }
+                              },
+                              "description": "The same package at a second supplier, for when base does not answer"
                             }
                           }
                         }
@@ -7173,7 +8051,8 @@
                             "base",
                             "file",
                             "query",
-                            "expires_at"
+                            "expires_at",
+                            "spare"
                           ],
                           "additionalProperties": false,
                           "properties": {
@@ -7189,6 +8068,26 @@
                             "expires_at": {
                               "type": "string",
                               "format": "date-time"
+                            },
+                            "spare": {
+                              "type": [
+                                "object",
+                                "null"
+                              ],
+                              "required": [
+                                "base",
+                                "query"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "base": {
+                                  "type": "string"
+                                },
+                                "query": {
+                                  "type": "string"
+                                }
+                              },
+                              "description": "The same package at a second supplier, for when base does not answer"
                             }
                           }
                         }
@@ -7380,7 +8279,8 @@
                               "base",
                               "file",
                               "query",
-                              "expires_at"
+                              "expires_at",
+                              "spare"
                             ],
                             "additionalProperties": false,
                             "properties": {
@@ -7396,11 +8296,31 @@
                               "expires_at": {
                                 "type": "string",
                                 "format": "date-time"
+                              },
+                              "spare": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "base",
+                                  "query"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "base": {
+                                    "type": "string"
+                                  },
+                                  "query": {
+                                    "type": "string"
+                                  }
+                                },
+                                "description": "The same package at a second supplier, for when base does not answer"
                               }
                             }
                           }
                         },
-                        "description": "A free episode has the members synopsis and play; a locked one has neither"
+                        "description": "A free episode has the members synopsis and play; a locked one has neither. A play of null: ask for a pass after the age step"
                       }
                     },
                     "next": {
@@ -7559,7 +8479,8 @@
                               "base",
                               "file",
                               "query",
-                              "expires_at"
+                              "expires_at",
+                              "spare"
                             ],
                             "additionalProperties": false,
                             "properties": {
@@ -7575,11 +8496,31 @@
                               "expires_at": {
                                 "type": "string",
                                 "format": "date-time"
+                              },
+                              "spare": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "base",
+                                  "query"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "base": {
+                                    "type": "string"
+                                  },
+                                  "query": {
+                                    "type": "string"
+                                  }
+                                },
+                                "description": "The same package at a second supplier, for when base does not answer"
                               }
                             }
                           }
                         },
-                        "description": "A free episode has the members synopsis and play; a locked one has neither"
+                        "description": "A free episode has the members synopsis and play; a locked one has neither. A play of null: ask for a pass after the age step"
                       }
                     },
                     "next": {
@@ -7726,7 +8667,8 @@
                             "base",
                             "file",
                             "query",
-                            "expires_at"
+                            "expires_at",
+                            "spare"
                           ],
                           "additionalProperties": false,
                           "properties": {
@@ -7742,6 +8684,26 @@
                             "expires_at": {
                               "type": "string",
                               "format": "date-time"
+                            },
+                            "spare": {
+                              "type": [
+                                "object",
+                                "null"
+                              ],
+                              "required": [
+                                "base",
+                                "query"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "base": {
+                                  "type": "string"
+                                },
+                                "query": {
+                                  "type": "string"
+                                }
+                              },
+                              "description": "The same package at a second supplier, for when base does not answer"
                             }
                           }
                         }
@@ -8003,6 +8965,12 @@
                           "reason": {
                             "type": "string"
                           },
+                          "notes": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
                           "bytes": {
                             "type": "integer"
                           },
@@ -8193,6 +9161,12 @@
                     "reason": {
                       "type": "string"
                     },
+                    "notes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
                     "bytes": {
                       "type": "integer"
                     },
@@ -8347,6 +9321,12 @@
                     },
                     "reason": {
                       "type": "string"
+                    },
+                    "notes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     },
                     "bytes": {
                       "type": "integer"
@@ -8693,6 +9673,12 @@
                     },
                     "reason": {
                       "type": "string"
+                    },
+                    "notes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     },
                     "bytes": {
                       "type": "integer"
@@ -9350,6 +10336,7 @@
                           "title",
                           "duration_ms",
                           "free",
+                          "share",
                           "poster"
                         ],
                         "additionalProperties": false,
@@ -9375,13 +10362,30 @@
                           "free": {
                             "type": "boolean"
                           },
-                          "poster": {
+                          "share": {
                             "type": [
                               "string",
                               "null"
                             ]
                           },
+                          "synopsis": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "poster": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "A file of the package; null for a locked episode"
+                          },
                           "play": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
                             "required": [
                               "base",
                               "file",
@@ -9405,6 +10409,10 @@
                                 "format": "date-time"
                               },
                               "spare": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
                                 "required": [
                                   "base",
                                   "query"
@@ -9418,19 +10426,12 @@
                                     "type": "string"
                                   }
                                 },
-                                "type": [
-                                  "object",
-                                  "null"
-                                ]
+                                "description": "The same package at a second supplier, for when base does not answer"
                               }
-                            },
-                            "type": [
-                              "object",
-                              "null"
-                            ]
+                            }
                           }
                         },
-                        "description": "Only a free episode has the member play; null means ask for a pass after the age step"
+                        "description": "A free episode has the members synopsis and play; a locked one has neither. A play of null: ask for a pass after the age step"
                       }
                     },
                     "completed": {
@@ -9490,6 +10491,16 @@
           },
           "404": {
             "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "GONE, with its reason",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -10743,7 +11754,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -10759,6 +11771,26 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same package at a second supplier, for when base does not answer"
                                   }
                                 }
                               }
@@ -10802,7 +11834,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -10818,6 +11851,26 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same package at a second supplier, for when base does not answer"
                                   }
                                 }
                               }
@@ -11128,7 +12181,8 @@
                                       "base",
                                       "file",
                                       "query",
-                                      "expires_at"
+                                      "expires_at",
+                                      "spare"
                                     ],
                                     "additionalProperties": false,
                                     "properties": {
@@ -11144,6 +12198,26 @@
                                       "expires_at": {
                                         "type": "string",
                                         "format": "date-time"
+                                      },
+                                      "spare": {
+                                        "type": [
+                                          "object",
+                                          "null"
+                                        ],
+                                        "required": [
+                                          "base",
+                                          "query"
+                                        ],
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "base": {
+                                            "type": "string"
+                                          },
+                                          "query": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "description": "The same package at a second supplier, for when base does not answer"
                                       }
                                     }
                                   }
@@ -11198,7 +12272,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -11214,6 +12289,26 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same package at a second supplier, for when base does not answer"
                                   }
                                 }
                               }
@@ -12366,7 +13461,8 @@
                                         "base",
                                         "file",
                                         "query",
-                                        "expires_at"
+                                        "expires_at",
+                                        "spare"
                                       ],
                                       "additionalProperties": false,
                                       "properties": {
@@ -12382,6 +13478,26 @@
                                         "expires_at": {
                                           "type": "string",
                                           "format": "date-time"
+                                        },
+                                        "spare": {
+                                          "type": [
+                                            "object",
+                                            "null"
+                                          ],
+                                          "required": [
+                                            "base",
+                                            "query"
+                                          ],
+                                          "additionalProperties": false,
+                                          "properties": {
+                                            "base": {
+                                              "type": "string"
+                                            },
+                                            "query": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "description": "The same package at a second supplier, for when base does not answer"
                                         }
                                       }
                                     }
@@ -12425,7 +13541,8 @@
                                         "base",
                                         "file",
                                         "query",
-                                        "expires_at"
+                                        "expires_at",
+                                        "spare"
                                       ],
                                       "additionalProperties": false,
                                       "properties": {
@@ -12441,6 +13558,26 @@
                                         "expires_at": {
                                           "type": "string",
                                           "format": "date-time"
+                                        },
+                                        "spare": {
+                                          "type": [
+                                            "object",
+                                            "null"
+                                          ],
+                                          "required": [
+                                            "base",
+                                            "query"
+                                          ],
+                                          "additionalProperties": false,
+                                          "properties": {
+                                            "base": {
+                                              "type": "string"
+                                            },
+                                            "query": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "description": "The same package at a second supplier, for when base does not answer"
                                         }
                                       }
                                     }
@@ -12665,7 +13802,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -12681,6 +13819,26 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same package at a second supplier, for when base does not answer"
                                   }
                                 }
                               }
@@ -12724,7 +13882,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -12740,6 +13899,26 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same package at a second supplier, for when base does not answer"
                                   }
                                 }
                               }
@@ -13470,7 +14649,8 @@
                                         "base",
                                         "file",
                                         "query",
-                                        "expires_at"
+                                        "expires_at",
+                                        "spare"
                                       ],
                                       "additionalProperties": false,
                                       "properties": {
@@ -13486,6 +14666,26 @@
                                         "expires_at": {
                                           "type": "string",
                                           "format": "date-time"
+                                        },
+                                        "spare": {
+                                          "type": [
+                                            "object",
+                                            "null"
+                                          ],
+                                          "required": [
+                                            "base",
+                                            "query"
+                                          ],
+                                          "additionalProperties": false,
+                                          "properties": {
+                                            "base": {
+                                              "type": "string"
+                                            },
+                                            "query": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "description": "The same package at a second supplier, for when base does not answer"
                                         }
                                       }
                                     }
@@ -13646,7 +14846,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -13662,6 +14863,26 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same package at a second supplier, for when base does not answer"
                                   }
                                 }
                               }
@@ -13882,7 +15103,8 @@
                                           "base",
                                           "file",
                                           "query",
-                                          "expires_at"
+                                          "expires_at",
+                                          "spare"
                                         ],
                                         "additionalProperties": false,
                                         "properties": {
@@ -13898,6 +15120,26 @@
                                           "expires_at": {
                                             "type": "string",
                                             "format": "date-time"
+                                          },
+                                          "spare": {
+                                            "type": [
+                                              "object",
+                                              "null"
+                                            ],
+                                            "required": [
+                                              "base",
+                                              "query"
+                                            ],
+                                            "additionalProperties": false,
+                                            "properties": {
+                                              "base": {
+                                                "type": "string"
+                                              },
+                                              "query": {
+                                                "type": "string"
+                                              }
+                                            },
+                                            "description": "The same package at a second supplier, for when base does not answer"
                                           }
                                         }
                                       }
@@ -14602,7 +15844,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -14618,6 +15861,26 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same package at a second supplier, for when base does not answer"
                                   }
                                 }
                               }
@@ -15210,6 +16473,111 @@
             "session": []
           }
         ]
+      }
+    },
+    "/api/v1/staff/words-out": {
+      "post": {
+        "operationId": "takeOutWord",
+        "summary": "Reviewers and seniors: a word leaves suggestions and trending words in every spelling",
+        "parameters": [],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120,
+                    "pattern": "^[^\\p{Cc}\\p{Cs}]*$"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "private_person",
+                      "hurts",
+                      "misleads",
+                      "court_order"
+                    ]
+                  }
+                },
+                "required": [
+                  "text",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/me/dramas/{id}/{mark}": {
@@ -16202,7 +17570,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -16218,6 +17587,26 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same package at a second supplier, for when base does not answer"
                                   }
                                 }
                               }
@@ -16674,7 +18063,8 @@
                                     "base",
                                     "file",
                                     "query",
-                                    "expires_at"
+                                    "expires_at",
+                                    "spare"
                                   ],
                                   "additionalProperties": false,
                                   "properties": {
@@ -16690,6 +18080,26 @@
                                     "expires_at": {
                                       "type": "string",
                                       "format": "date-time"
+                                    },
+                                    "spare": {
+                                      "type": [
+                                        "object",
+                                        "null"
+                                      ],
+                                      "required": [
+                                        "base",
+                                        "query"
+                                      ],
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "base": {
+                                          "type": "string"
+                                        },
+                                        "query": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "description": "The same package at a second supplier, for when base does not answer"
                                     }
                                   }
                                 }
@@ -17036,7 +18446,8 @@
                               "base",
                               "file",
                               "query",
-                              "expires_at"
+                              "expires_at",
+                              "spare"
                             ],
                             "additionalProperties": false,
                             "properties": {
@@ -17052,6 +18463,26 @@
                               "expires_at": {
                                 "type": "string",
                                 "format": "date-time"
+                              },
+                              "spare": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "base",
+                                  "query"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "base": {
+                                    "type": "string"
+                                  },
+                                  "query": {
+                                    "type": "string"
+                                  }
+                                },
+                                "description": "The same package at a second supplier, for when base does not answer"
                               }
                             }
                           }
@@ -17192,7 +18623,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -17208,6 +18640,26 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same package at a second supplier, for when base does not answer"
                                   }
                                 }
                               }
@@ -17655,7 +19107,8 @@
                               "base",
                               "file",
                               "query",
-                              "expires_at"
+                              "expires_at",
+                              "spare"
                             ],
                             "additionalProperties": false,
                             "properties": {
@@ -17671,6 +19124,26 @@
                               "expires_at": {
                                 "type": "string",
                                 "format": "date-time"
+                              },
+                              "spare": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "base",
+                                  "query"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "base": {
+                                    "type": "string"
+                                  },
+                                  "query": {
+                                    "type": "string"
+                                  }
+                                },
+                                "description": "The same package at a second supplier, for when base does not answer"
                               }
                             }
                           }
@@ -17811,7 +19284,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -17827,6 +19301,26 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same package at a second supplier, for when base does not answer"
                                   }
                                 }
                               }
@@ -17938,7 +19432,8 @@
                                     "base",
                                     "file",
                                     "query",
-                                    "expires_at"
+                                    "expires_at",
+                                    "spare"
                                   ],
                                   "additionalProperties": false,
                                   "properties": {
@@ -17954,6 +19449,26 @@
                                     "expires_at": {
                                       "type": "string",
                                       "format": "date-time"
+                                    },
+                                    "spare": {
+                                      "type": [
+                                        "object",
+                                        "null"
+                                      ],
+                                      "required": [
+                                        "base",
+                                        "query"
+                                      ],
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "base": {
+                                          "type": "string"
+                                        },
+                                        "query": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "description": "The same package at a second supplier, for when base does not answer"
                                     }
                                   }
                                 }
@@ -23923,7 +25438,8 @@
                       "reviewer",
                       "senior",
                       "child_safety",
-                      "admin"
+                      "admin",
+                      "editor"
                     ]
                   },
                   "days": {

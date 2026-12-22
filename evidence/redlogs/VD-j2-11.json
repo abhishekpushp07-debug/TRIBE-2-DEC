@@ -1,0 +1,19 @@
+{
+ "pocket": "VD-j2-11",
+ "recorded_at": "2026-12-22T18:17:17.627Z",
+ "head": "4cabf8a06976d1c5a2281b62fe6b940212e54472",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/meet.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec scripts/test/meet.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "plan/factory/meet.py",
+   "at_base": null,
+   "at_record": "98991ffaabcd683e1c83e3e6d9777db3cb420b5a"
+  }
+ ],
+ "log": "VD-j2-11.log"
+}

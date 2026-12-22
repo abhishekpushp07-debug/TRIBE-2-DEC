@@ -245,6 +245,11 @@ test("VD-110.03 every mix of rating and reasons over the API: what is unrated, A
 });
 
 test("VD-110.12 a drama goes out in each of the 14 languages, and in none or another it does not exist", async () => {
+  // By itself a drama goes out only in a language whose word list is signed; in another a person reads it first (VD-223.15).
+  await s.asWorker(
+    "insert into app.open_languages select l, 'a reader', '2026-12-22' from unnest($1::text[]) l on conflict do nothing",
+    [LANGUAGES],
+  );
   /** @param {string} [language] */
   const make = (language) => {
     const details = { genres: ["family"], rating: "U", ai_made: false };

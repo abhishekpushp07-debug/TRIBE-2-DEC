@@ -1,0 +1,46 @@
+{
+ "pocket": "VD-doorp-4",
+ "recorded_at": "2026-12-22T16:56:09.991Z",
+ "head": "a82b926f01ea59f3b535c6d30f24654022f01f6b",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/boot.test.mjs",
+  " M apps/api/test/sign-in.test.mjs",
+  "?? apps/worker/test/sms-suppliers.test.mjs"
+ ],
+ "command": "node --test --test-timeout=110000 --test-concurrency=2 apps/api/test/boot.test.mjs apps/worker/test/sms-suppliers.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "packages/policy/src/config.ts",
+   "at_base": "0431ed6caf1747a4095914d07bf58c839c610dc9",
+   "at_record": "60dabdf994b039ba8485ed17f54587dcb192754e"
+  },
+  {
+   "path": "apps/worker/src/sms/api.ts",
+   "at_base": null,
+   "at_record": "8c74205bf5eea96023ee5757311953d90a3c5049"
+  },
+  {
+   "path": "apps/worker/src/a02.ts",
+   "at_base": "7541cb19069b45184baa54736c1e4dcd8acadd43",
+   "at_record": "aab5faf3e198cecd1a6a0b467a5e4143f632619c"
+  },
+  {
+   "path": "apps/worker/src/main.ts",
+   "at_base": "62aa7f9f9b304337fd449ce118fd97a1bd257ef8",
+   "at_record": "c0aa916c50480444510b501765e0faabb2c319e7"
+  },
+  {
+   "path": "apps/api/src/identity/api.ts",
+   "at_base": null,
+   "at_record": "101d54d543b25e277d23e3734e4ca728d40fc910"
+  },
+  {
+   "path": "apps/api/src/auth.ts",
+   "at_base": "d0ac82c837018052ce9d6a39ff012fcf8d755bc3",
+   "at_record": "48284c05db22bf55bff90768cf5b034cfda63cac"
+  }
+ ],
+ "log": "VD-doorp-4.log"
+}

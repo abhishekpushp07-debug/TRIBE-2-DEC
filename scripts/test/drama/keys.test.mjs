@@ -94,10 +94,10 @@ test("VD-103.03 a scan that read nothing says so with exit 2, and a full one say
   assert.equal(full.status, 0);
 });
 
-// The lines of the pipeline's code part that look for keys, as the file has them.
+// The lines of the pipeline that look for keys, as the file has them.
 const pipeline = read(".github/workflows/check.yml")
   .split("\n")
-  .map((line) => line.trim())
+  .map((line) => line.trim().replace(/^run: /u, ""))
   .filter((line) => /^(?:node|bash) scripts\/(?:gate\.mjs|secret-scan\.sh)/u.test(line));
 
 test("VD-919.01 the pipeline's own commands stop a key in code, in history and in a test file", (t) => {

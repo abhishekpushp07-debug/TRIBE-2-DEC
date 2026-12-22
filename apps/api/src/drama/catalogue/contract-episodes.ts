@@ -9,6 +9,18 @@ import {
 } from "@tribe/validators";
 import { bool, int, list, object, operation, orNull, str, time } from "./operation";
 
+/** VD-223: words the caller wrote that nobody else reads before they have passed. */
+export const HeldTexts = list(
+  object({
+    field: { type: "string", enum: ["title", "synopsis", "name", "bio"] },
+    reason: {
+      type: "string",
+      enum: ["WORD", "LINK", "NUMBER", "UPI", "LANGUAGE", "PERSON"],
+      description: "LANGUAGE: a person reads it; PERSON: a person refused it",
+    },
+    text: str,
+  }),
+);
 const Episode = object({
   id: str,
   number: int,
@@ -22,13 +34,21 @@ const Episode = object({
   video_ready: bool,
   waiting: {
     type: ["string", "null"],
-    enum: ["VIDEO_NOT_READY", "DETAILS_MISSING", "FREE_EPISODES_FIRST", "RELEASE_MISSED", null],
+    enum: [
+      "VIDEO_NOT_READY",
+      "DETAILS_MISSING",
+      "RELEASE_HELD",
+      "FREE_EPISODES_FIRST",
+      "RELEASE_MISSED",
+      null,
+    ],
     description:
       "What keeps a scheduled episode from going out. DETAILS_MISSING: a new video asks again whether AI made it",
   },
   release_at: orNull(time),
   published_at: orNull(time),
   revision: int,
+  held_texts: HeldTexts,
 });
 const Episodes = object({ episodes: list(Episode) });
 const ALL = "/api/v1/dramas/{id}/episodes";
@@ -86,7 +106,7 @@ export const EPISODES = [
     summary: "Release a range now, all or none",
     body: EpisodeRange,
     ok: Episodes,
-    refuses: [...MOVES, "VIDEO_NOT_READY", "FREE_EPISODES_FIRST"],
+    refuses: [...MOVES, "VIDEO_NOT_READY", "FREE_EPISODES_FIRST", "RELEASE_HELD"],
   }),
   operation("post", `${ALL}/schedule`, {
     id: "scheduleEpisodes",
@@ -107,6 +127,6 @@ export const EPISODES = [
     summary: "Show a hidden range again",
     body: EpisodeRange,
     ok: Episodes,
-    refuses: [...MOVES, "VIDEO_NOT_READY", "FREE_EPISODES_FIRST"],
+    refuses: [...MOVES, "VIDEO_NOT_READY", "FREE_EPISODES_FIRST", "RELEASE_HELD"],
   }),
 ];
