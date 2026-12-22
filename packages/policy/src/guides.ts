@@ -29,12 +29,13 @@ export const GUIDES = [
 ] as const;
 export type Guide = (typeof GUIDES)[number];
 
-/** The codes of the API, of the looks at a file, of the Studio's home (studio.ts) and of the notices (0035, 0036). */
+/** The codes of the API, of the looks at a file, of the check of words (0162), of the Studio's home (studio.ts) and of the notices (0035, 0036). */
 const OPENED_BY: Partial<Record<Guide, string>> = {
   "film-upright": "NOT_VERTICAL",
   sound: "TOO_QUIET VIDEO_SOUND",
   cover: "NOT_PICTURE COVER_MISSING",
-  title: "DETAILS_MISSING TITLE_REFUSED GENRE_MISSING LANGUAGE_NOT_OPEN",
+  title:
+    "DETAILS_MISSING TITLE_REFUSED TEXT_REFUSED WORD LINK NUMBER UPI LANGUAGE PERSON GENRE_MISSING LANGUAGE_NOT_OPEN",
   "episode-length": "TOO_LONG TOO_SHORT VIDEO_LENGTH",
   "video-file":
     "NOT_VIDEO TWO_VIDEOS CODEC DAMAGED CONVERSION_FAILED TOO_LARGE TOO_SMALL VIDEO_FORMAT VIDEO_NOT_READY CONVERTING",
@@ -47,7 +48,7 @@ const OPENED_BY: Partial<Record<Guide, string>> = {
   "ai-label": "unlabelled_ai AI_ANSWER_MISSING DECLARATION_FINAL",
   rights: "copyright copyright_return RIGHTS_MISSING",
   "safety-check":
-    "SAFETY_REVIEW SAFETY_BLOCKED SAFETY_REJECTED JUDGE_AWAY safety_review WAITING_FOR_CHECK HELD VIDEO_REFUSED",
+    "SAFETY_REVIEW SAFETY_BLOCKED SAFETY_REJECTED JUDGE_AWAY safety_review WAITING_FOR_CHECK HELD VIDEO_REFUSED RELEASE_HELD",
   people: "privacy intimate_image impersonation",
   rules: "nudity violence hate harassment spam court_order other RULES_NOT_ACCEPTED",
   strikes: "channel_end CHANNEL_PAUSED PAUSED",

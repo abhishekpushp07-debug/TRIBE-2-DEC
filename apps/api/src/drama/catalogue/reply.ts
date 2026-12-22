@@ -35,11 +35,11 @@ function refusedBy(error: unknown): Refused | undefined {
   if (reason) return new Refused(reason);
   return error.code === ROW_SECURITY ? new Refused("CHANNEL_SUSPENDED") : undefined;
 }
-/** The detail of a rule of 0020 is the issue itself, as JSON. */
+/** The detail of a rule of 0020 is the issue itself, as JSON; 0162 names all of them at once. */
 function issueIn({ detail }: DatabaseError): ConstructorParameters<typeof Refused>[1] {
   if (detail === undefined) return {};
   const issue: unknown = JSON.parse(detail);
-  return { issues: [issue] };
+  return { issues: Array.isArray(issue) ? issue : [issue] };
 }
 
 /** Runs one signed-in request; every refusal in it becomes its problem answer. */

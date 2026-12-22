@@ -58,6 +58,7 @@ export const ERROR_CODES = {
   SEASON_BACKWARDS: { status: 409, title: "A season never goes back along the episode numbers" },
   FREE_EPISODES_FIRST: { status: 409, title: "Episodes 1 to 5 come first" },
   VIDEO_NOT_READY: { status: 409, title: "The video is not ready" },
+  RELEASE_HELD: { status: 409, title: "Something here has not passed its check yet" },
   MOVE_REFUSED: { status: 409, title: "This cannot be done in its present state" },
   REMOVED_BY_PLATFORM: { status: 403, title: "The platform removed this" },
   GONE: { status: 410, title: "This is no longer available" },
@@ -101,6 +102,8 @@ export * from "./guard";
 export * from "./seal/api";
 export * from "./gone";
 export * from "./words/api";
+export * from "./words/check";
+export * from "./words/compare";
 export * from "./address";
 export * from "./guides";
 export * from "./studio";

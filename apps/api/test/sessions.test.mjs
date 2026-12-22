@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
 import pg from "pg";
-import { cloneDb, ensureTemplate } from "../../../db/testdb.mjs";
-import { member, readAnswer, startApi } from "../dist/test/harness.js";
+import { adminClient, cloneDb, ensureTemplate } from "../../../db/testdb.mjs";
+import { member, readAnswer, rowsOf, startApi, untilRefused } from "../dist/test/harness.js";
 
 await ensureTemplate();
 const db = await cloneDb("phones");
@@ -16,9 +16,11 @@ const env = {
   RATE_LIMIT_PER_MIN: "2000",
 };
 const [api, second, third] = await Promise.all([startApi(env), startApi(env), startApi(env)]);
+/** Sees through row security, to compare every row of an account. */
+const admin = await adminClient(db.name);
 after(async () => {
   await Promise.all([api.stop(), second.stop(), third.stop()]);
-  await user.end();
+  await Promise.all([user.end(), admin.end()]);
   await db.drop();
 });
 const LIST = "/api/v1/me/sessions";
@@ -27,6 +29,17 @@ async function call(path, token, method = "GET") {
   const auth = token === undefined ? {} : { authorization: "Bearer " + token };
   const headers = { ...auth, "idempotency-key": randomUUID() };
   return readAnswer(await fetch(new URL(path, api.url), { method, headers }));
+}
+/** This many phones of one new account, each known to it. @param {number} count */
+async function phonesOf(count) {
+  const name = randomUUID();
+  const phones = [];
+  for (let i = 0; i < count; i++) phones.push(await member(user, name));
+  await admin.query(
+    "insert into app.bound_phones (account_id, device_hash) select account_id, device_hash from app.sessions where account_id = $1",
+    [phones[0]?.accountId],
+  );
+  return phones;
 }
 
 test("the list names each phone, marks this one and holds no token or hash", async () => {
@@ -42,7 +55,8 @@ test("the list names each phone, marks this one and holds no token or hash", asy
       [other.sessionId, false],
     ].sort(),
   );
-  const fields = ["createdAt", "current", "device", "id", "lastSeenOn", "newer", "shared"];
+  const told = ["appVersion", "device", "place", "createdAt", "lastSeenOn", "newer", "shared"];
+  const fields = [...told, "current", "id"].sort();
   for (const one of body.items) {
     assert.deepEqual(Object.keys(one).sort(), fields);
     assert.equal(one.lastSeenOn, new Date().toISOString().slice(0, 10));
@@ -95,6 +109,32 @@ test("ending all others keeps this phone, whatever the request says", async () =
   assert.equal((await call(LIST, ended.body.accessToken)).body.items.length, 1);
 });
 
+test("five phones: one is ended and four go on, then all others are and this one goes on; the same call says the same", async () => {
+  const phones = await phonesOf(5);
+  const [mine, gone, other] = phones;
+  assert.ok(mine && gone && other);
+  const open = async () => {
+    const seen = [];
+    for (const { token } of phones) seen.push((await call("/api/v1/me", token)).status);
+    return seen;
+  };
+  assert.equal((await call(LIST + "/" + gone.sessionId, mine.token, "DELETE")).status, 204);
+  assert.deepEqual(await open(), [200, 401, 200, 200, 200]);
+  const headers = { authorization: "Bearer " + mine.token, "idempotency-key": randomUUID() };
+  // It names another phone as the one to keep: the server knows which one asks.
+  const revoke = new URL(LIST + "/revoke?keep=" + other.sessionId, api.url);
+  const end = async () => readAnswer(await fetch(revoke, { method: "POST", headers }));
+  const { status, body } = await end();
+  assert.partialDeepStrictEqual({ status, body }, { status: 200, body: { revoked: 3 } });
+  assert.deepEqual(await open(), [200, 401, 401, 401, 401]);
+  const again = await end();
+  assert.deepEqual(
+    [again.status, again.body.revoked, again.body.generation],
+    [200, 3, body.generation],
+  );
+  assert.equal((await call(LIST, again.body.accessToken)).body.items.length, 1);
+});
+
 test("a phone that is ended is refused by every process within five seconds, with its access token too", async () => {
   const owner = randomUUID();
   const [mine, other] = [await member(user, owner), await member(user, owner)];
@@ -102,27 +142,22 @@ test("a phone that is ended is refused by every process within five seconds, wit
   const all = [api.url, second.url, third.url];
   for (const url of all) assert.equal((await call(url + LIST, accessToken)).status, 200);
   assert.equal((await call(LIST + "/" + other.sessionId, mine.token, "DELETE")).status, 204);
-  const started = performance.now();
-  const waits = await Promise.all(
-    all.map(async (url) => {
-      for (;;) {
-        const { status, body } = await call(url + "/api/v1/me", accessToken);
-        const ms = performance.now() - started;
-        if (status === 401) return { ms, reason: body.reason };
-        assert.ok(ms < 5_000, "still open after five seconds");
-        await new Promise((resolve) => setTimeout(resolve, 100));
-      }
-    }),
-  );
+  const waits = await Promise.all(all.map((url) => untilRefused(url, accessToken)));
   const ms = waits.map((wait) => Math.round(wait.ms));
   console.log(JSON.stringify({ evidence: "ms until each process refuses an ended phone", ms }));
   assert.deepEqual(new Set(waits.map((wait) => wait.reason)), new Set(["ended"]));
+  for (const url of all) {
+    const made = await call(url + "/api/v1/me/draft-probes", accessToken, "POST");
+    assert.partialDeepStrictEqual(made, { status: 401, body: { reason: "ended" } }, "a command");
+  }
+  const drafts = "select from app.draft_probes where account_id = $1";
+  assert.equal((await admin.query(drafts, [mine.accountId])).rowCount, 0);
 });
 
 test("another account's five phones and a thousand made-up ids: the same 404, and nothing ends", async () => {
-  const [mine, name] = [await member(user), randomUUID()];
-  const theirs = [];
-  for (let i = 0; i < 5; i++) theirs.push(await member(user, name));
+  const [mine, theirs] = [await member(user), await phonesOf(5)];
+  const account = theirs[0]?.accountId ?? "";
+  const before = await rowsOf(admin, account);
   const { accessToken } = (await call("/api/v1/auth/refresh", mine.token, "POST")).body;
   const ids = [...theirs.map((one) => one.sessionId), ...Array.from({ length: 1000 }, randomUUID)];
   const answers = new Set();
@@ -132,8 +167,22 @@ test("another account's five phones and a thousand made-up ids: the same 404, an
   }
   assert.equal(answers.size, 1);
   assert.match(String([...answers][0]), /"status":404/u);
-  const left = (await call(LIST, theirs[0]?.token)).body.items;
-  assert.equal(left.length, 5);
+  assert.deepEqual(await rowsOf(admin, account), before, "0 rows changed");
+  assert.equal((await call(LIST, theirs[0]?.token)).body.items.length, 5);
+});
+
+test("two accounts on one phone: ending the login of one leaves the other's rows alone", async () => {
+  const [[mine], [other]] = [await phonesOf(1), await phonesOf(1)];
+  assert.ok(mine && other);
+  const same = `set device_hash = (select device_hash from app.sessions where id = $1) where account_id = $2`;
+  for (const table of ["sessions", "bound_phones"]) {
+    await admin.query(`update app.${table} ${same}`, [mine.sessionId, other.accountId]);
+  }
+  const before = await rowsOf(admin, other.accountId);
+  assert.equal((await call(LIST + "/" + mine.sessionId, mine.token, "DELETE")).status, 204);
+  assert.equal((await call(LIST, mine.token)).status, 401);
+  assert.deepEqual(await rowsOf(admin, other.accountId), before);
+  assert.equal((await call(LIST, other.token)).status, 200);
 });
 
 test("after ending all others the access token this phone still holds says renew, never an empty list", async () => {

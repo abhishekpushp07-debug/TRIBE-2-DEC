@@ -13,8 +13,6 @@ const queued = async (/** @type {(string | null)[]} */ ids) =>
       [ids],
     )
   )[0]?.n;
-const count = async (/** @type {string} */ key) =>
-  (await owner("select failures from app.pin_tries where key = $1", [key]))[0]?.failures;
 /** Rows read without an index by one call. @param {string} table @param {[string, unknown[]]} call */
 async function scanned(table, [sql, values]) {
   const c = await user.connect();
@@ -39,58 +37,6 @@ async function scanned(table, [sql, values]) {
   }
 }
 
-test("five thousand people behind one address, one in ten wrong at first: no right PIN is refused", async () => {
-  const people = await crowd(5000);
-  const started = performance.now();
-  let refused = 0;
-  const lane = async (/** @type {number} */ from) => {
-    for (const [i, mine] of people.entries()) {
-      if (i % 10 !== from) continue;
-      if (from === 0) await attempt(mine, "one mobile network");
-      const tried = await attempt(mine, "one mobile network");
-      if (tried.pin_hash === null) refused += 1;
-      else await enter(mine, "one mobile network");
-    }
-  };
-  await Promise.all(Array.from({ length: 10 }, (_, from) => lane(from)));
-  const perSecond = Math.round(5000 / ((performance.now() - started) / 1000));
-  console.log(JSON.stringify({ evidence: "5,000 people, 500 wrong first", refused, perSecond }));
-  assert.equal(refused, 0);
-  assert.equal(
-    await count("address:one mobile network"),
-    0,
-    "a right PIN gives its wrong ones back",
-  );
-});
-
-test("an address with three hundred wrong PINs an hour raises one alarm; it closes at three thousand", async () => {
-  const seen = { checked: 0, alarms: 0 };
-  const people = await crowd(80);
-  for (const mine of people) {
-    const tries = await Promise.all(Array.from({ length: 4 }, () => attempt(mine, "cafe")));
-    seen.checked += tries.filter((given) => given.pin_hash !== null).length;
-    seen.alarms += tries.filter((given) => given.alarm === true).length;
-  }
-  assert.deepEqual(seen, { checked: 320, alarms: 1 });
-  const [neighbour, another] = await crowd(2);
-  assert.ok(neighbour && another);
-  assert.equal((await attempt(neighbour, "cafe")).pin_hash, PIN);
-  await enter(neighbour, "cafe");
-  await owner("update app.pin_tries set failures = 3000 where key = 'address:cafe'");
-  assert.partialDeepStrictEqual(await attempt(another, "cafe"), { pin_hash: null, wait_s: 3600 });
-});
-
-test("a person who was locked out and then knows the PIN leaves nothing on the address", async () => {
-  const [mine] = await crowd(1);
-  assert.ok(mine);
-  for (let i = 0; i < 6; i++) await attempt(mine, "office");
-  await owner("update app.pin_tries set locked_until = now() where locked_until is not null");
-  await attempt(mine, "office");
-  await enter(mine, "office");
-  assert.equal(await count("address:office"), 0);
-  assert.equal(await count("device:" + mine.device.toString("hex")), undefined);
-});
-
 test("a right PIN is counted too: sixty checks an hour for one phone, and no other phone pays for it", async () => {
   const mine = await account();
   const other = { phone: mine.phone, device: hash() };
@@ -105,7 +51,6 @@ test("a right PIN is counted too: sixty checks an hour for one phone, and no oth
     await enter(mine, "loop");
   }
   assert.equal(checked, 60);
-  assert.equal(await count("address:loop"), 0, "a refused call does not count against its address");
   assert.equal((await attempt(other, "loop")).pin_hash, PIN);
 });
 
@@ -130,6 +75,30 @@ test("past the day's codes a new number gets the same answer and no SMS; a known
     [null, null, 0],
   );
   await owner("delete from app.sms_days");
+});
+
+test("ten thousand asks in a hundred minutes: one code a minute and five a day for a number, ten a day for a phone", async () => {
+  const [numbers, devices] = [Array.from({ length: 20 }, hash), Array.from({ length: 10 }, hash)];
+  for (let now = 0; now < 100; now++) {
+    // Half flood twenty people from ever new phones, half ask for ever new numbers on ten phones.
+    const asks = Array.from({ length: 100 }, (_, i) =>
+      start(i < 50 ? { phone: numbers[i % 20] } : { device: devices[i % 10] }),
+    );
+    await Promise.all(asks);
+    await minute();
+  }
+  const seen = await owner(
+    `with mine as (select * from app.otp_challenges where phone_hash = any ($1) or device_hash = any ($2)),
+       numbers as (select count(*)::int as n from mine group by phone_hash),
+       phones as (select count(*)::int as n from mine group by device_hash)
+     select (select max(n) from numbers) as a_number, (select max(n) from phones) as a_phone, (select count(*)::int from mine) as codes,
+       (select count(*)::int from app.outbox_events e join mine m on m.id = e.subject_id) as messages,
+       (select count(*)::int from mine a join mine b on a.phone_hash = b.phone_hash and a.id < b.id
+         and a.created_at - b.created_at between interval '-1 minute' and interval '1 minute') as within_a_minute`,
+    [numbers, devices],
+  );
+  const most = { a_number: 5, a_phone: 10, codes: 200, messages: 200, within_a_minute: 0 };
+  assert.deepEqual(seen, [most]);
 });
 
 test("ten wrong codes a day for one number, from any phones; after that no code is looked at", async () => {

@@ -10,4 +10,4 @@ drop table app.ticket_lines, app.tickets;
 alter table app.staff_roles no force row level security;
 delete from app.staff_roles where role = 'support';
 alter table app.staff_roles force row level security;
-alter table app.staff_roles drop constraint staff_roles_role_check, add constraint staff_roles_role_check check (role in ('reviewer', 'senior', 'child_safety', 'admin'));
+alter table app.staff_roles drop constraint staff_roles_role_check, add constraint staff_roles_role_check check (role in ('reviewer', 'senior', 'child_safety', 'admin', 'editor'));

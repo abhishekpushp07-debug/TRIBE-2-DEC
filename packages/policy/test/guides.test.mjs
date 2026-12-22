@@ -23,6 +23,11 @@ const media = texts("apps/worker/src/media", /\.ts$/u);
 const migrations = texts("db/migrations", /\.sql$/u);
 const from = migrations.indexOf("insert into app.clocks");
 const CLOCKS = migrations.slice(from, migrations.indexOf(") as t (c, d", from));
+const slots = readFileSync(
+  new URL("apps/api/src/drama/catalogue/contract-episodes.ts", root),
+  "utf8",
+);
+const HELD = slots.slice(slots.indexOf("const HeldTexts"), slots.indexOf("description:"));
 const DATABASE = readFileSync(new URL("apps/api/src/drama/shared.ts", root), "utf8");
 
 /** Who says a code to a creator, and how many different ones there are at the least. @type {[string, string[], number][]} */
@@ -39,6 +44,7 @@ const SOURCES = [
     [...found(media, THROWN), ...found(media, /"(TOO_QUIET|CONVERSION_FAILED)"/gu)],
     12,
   ],
+  ["the check of words", found(HELD, /"([A-Z]+)"/gu), 6],
   ["checks of its content", found(migrations, /'(SAFETY_[A-Z]+|JUDGE_AWAY)'/gu), 4],
   ["strikes, holds and notices", found(RULES, /^ {2}([a-z_]+): both/gmu), 14],
   ["cases", found(CLOCKS, /^ {2}\('([a-z_]+)'/gmu), 18],

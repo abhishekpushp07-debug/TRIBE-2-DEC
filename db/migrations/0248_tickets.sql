@@ -1,9 +1,9 @@
 -- VD-624.06 and VD-624.08: a creator who finds no answer asks our staff. A ticket has two sides and no third: a channel, and staff
 -- with the role support. It names nobody else, so no question and no answer can go from one user to another.
 
--- The fifth and last role of staff (VD-721.02): it answers tickets and opens nothing else.
+-- A role of its own for staff (VD-721.02): it answers tickets and opens nothing else.
 alter table app.staff_roles drop constraint staff_roles_role_check,
-  add constraint staff_roles_role_check check (role in ('reviewer', 'senior', 'child_safety', 'admin', 'support'));
+  add constraint staff_roles_role_check check (role in ('reviewer', 'senior', 'child_safety', 'admin', 'editor', 'support'));
 
 create table app.tickets (
   id              uuid primary key default uuidv7(),

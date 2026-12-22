@@ -6,7 +6,7 @@ import { FeedController } from "./feed";
 import { HomeController } from "./home";
 import { MyFeedController } from "./me-feed";
 import { CONTROLLERS as SEARCH, OPERATIONS as SEARCHES } from "./search-parts";
-import { StaffPicksController } from "./staff-picks";
+import { CONTROLLERS as STAFF, OPERATIONS as DESK } from "./staff-contract";
 
 export const CONTROLLERS = [
   FeedController,
@@ -15,7 +15,7 @@ export const CONTROLLERS = [
   ContinueController,
   HidesController,
   ChoicesController,
-  StaffPicksController,
+  ...STAFF,
   ...SEARCH,
 ];
-export const OPERATIONS = [...SHELVES, ...SEARCHES];
+export const OPERATIONS = [...SHELVES, ...SEARCHES, ...DESK];

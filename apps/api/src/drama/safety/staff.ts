@@ -10,7 +10,7 @@ import { refusal, sessionOf, signedIn } from "../shared";
 import { answering } from "./kit";
 
 export type Work = (c: PoolClient) => Promise<object | null>;
-type Role = "reviewer" | "senior" | "child_safety" | "admin" | "support";
+type Role = "reviewer" | "senior" | "child_safety" | "admin" | "editor" | "support";
 interface Line {
   roles: readonly Role[];
   status?: number;
@@ -31,6 +31,7 @@ export const MAY = lines({
   enterOrder: { roles: ["reviewer", "senior"], status: 201 },
   labelDrama: { roles: ["reviewer", "senior"] },
   rateDrama: { roles: ["reviewer", "senior"] },
+  takeOutWord: { roles: ["reviewer", "senior"], status: 201 },
   getMonthlyReport: { roles: ["senior", "admin"] },
   publishRules: { roles: ["admin"], status: 201 },
   liftRestriction: { roles: ["senior"] },
@@ -50,6 +51,8 @@ export const MAY = lines({
   answerTicket: { roles: ["support"] },
   seeTicketFile: { roles: ["support"] },
   getTicketTimes: { roles: ["support", "senior", "admin"] },
+  getPicks: { roles: ["editor"] },
+  setPicks: { roles: ["editor"] },
 });
 export type Act = keyof typeof MAY;
 

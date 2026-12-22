@@ -196,13 +196,13 @@ const bodies = {
   setLegalHold: { kind: "drama", id, reason: "test", reviewOn: "2099-01-01" },
   inviteStaff: { accountId: id, name: "some.name" },
   askStaffRole: { accountId: id, role: "support", days: 1 },
+  takeOutWord: { text: "naam", reason: "misleads" },
   claimTicket: { version: 1 },
   answerTicket: { version: 1, text: "Done", language: "en" },
 };
 
 test("every staff route has its line in the table of roles, and each role gets what the line says", async () => {
-  // The shelves of the feed are no safety work: they ask for their role in feed/staff-picks.ts.
-  const routes = OPERATIONS.filter((o) => /^\/api\/v1\/staff\/(?!picks\/)/u.test(o.path));
+  const routes = OPERATIONS.filter(({ path }) => path.startsWith("/api/v1/staff/"));
   const ids = routes
     .map((o) => o.operationId)
     .filter((id) => id !== "staffLogin" && id !== "staffLogout");
@@ -213,6 +213,7 @@ test("every staff route has its line in the table of roles, and each role gets w
     senior: await db.staff("senior"),
     child_safety: await db.staff("child_safety"),
     admin: await db.staff("admin"),
+    editor: await db.staff("editor"),
     support: await db.staff("support"),
   };
   const [ended, viewer] = [await db.staff("senior", "admin"), await db.person()];
