@@ -49,3 +49,7 @@
 - [x] T047 [head-band] Distinguish completion by shape in `apps/android/test/lesson.test.mjs`, check worst-case contrast in `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Direction.test.kt` and update `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClassScene.kt`.
 - [x] T048 [overview] Refresh the isolated build and progress checks in `evidence/P006-2/segments.log` and `apps/android/test/test-names.json`.
 - [x] T049 [overview] Recheck `apps/android/app/src/test/screenshots/class/` and `apps/android/app/src/test/screenshots/picker/`. Record the new scope in `reports/P006-2.md` and `evidence/P006-2/segment-captures.log`.
+- [x] T050 [head-band] Check R29 in `apps/android/test/scenes.test.mjs` and `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Direction.test.kt`.
+- [x] T051 [head-band] Outline the selected screen in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/CompareActivity.kt`.
+- [x] T052 [overview] Update `apps/android/test/test-names.json` and save the focused checks in `evidence/P006-2/screen-outline.log`.
+- [ ] T053 [overview] Refresh `apps/android/app/src/test/screenshots/club-picker/`, `reports/P006-2.md` and `PREVIEW.md` with the separate comparison build.

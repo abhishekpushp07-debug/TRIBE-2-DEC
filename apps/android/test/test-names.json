@@ -62,6 +62,7 @@
  ],
  "apps/android/test/scenes.test.mjs": [
   "P006 scene picker offers localized scene labels and a reachable close action",
+  "P006 screen picker outlines only the active radio row",
   "P006 the demo routes to all five scenes and keeps feed state when returning"
  ],
  "apps/android/test/shell.test.mjs": [

@@ -40,6 +40,17 @@ class DirectionTest {
         }
     }
 
+    @Test
+    fun screenOutlineContrastsWithRowAndSheet() {
+        for (direction in Direction.entries) {
+            val row = direction.fill.compositeOver(Glass.Deep)
+            for (surface in listOf(row, Glass.Deep)) {
+                val contrast = (direction.action.luminance() + 0.05f) / (surface.luminance() + 0.05f)
+                assertTrue("${direction.label} screen outline $contrast", contrast >= 3f)
+            }
+        }
+    }
+
     private fun checkInk(light: Color, dark: Color, label: String) {
         val ratio = (light.luminance() + 0.05f) / (dark.luminance() + 0.05f)
         assertTrue("$label contrast is $ratio", ratio >= 4.5f)

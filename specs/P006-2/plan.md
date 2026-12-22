@@ -81,3 +81,11 @@ parts of progress. Keep that rim on cards. Make a hollow segment with
 a 1 dp Muted stroke. Preserve the complete step, description and panel
 height. Compare the changed rows with the original captures. Leave the
 other four scenes alone.
+
+## 2U · Current screen
+
+The screen picker used a faint tint alone. Draw the existing action colour
+inside the rounded edge of the current row. Share its selection flag with
+the radio control. A border preserves the existing space for both scripts
+and needs no new icon or speech. Measure against the actual tinted row
+and the solid sheet. Recheck only the four screen picker captures.

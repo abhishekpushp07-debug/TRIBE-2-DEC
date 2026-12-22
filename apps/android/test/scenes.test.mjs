@@ -40,3 +40,19 @@ test("P006 scene picker offers localized scene labels and a reachable close acti
     }
   }
 });
+
+test("P006 screen picker outlines only the active radio row", () => {
+  const list = host.slice(
+    host.indexOf("private fun ScreenList("),
+    host.indexOf("private fun DesignList("),
+  );
+  assert.ok(list.includes("val active = scene == current"));
+  assert.ok(
+    list.includes("if (active) Modifier.border(2.dp, selected.action, shape) else Modifier"),
+  );
+  assert.ok(list.includes(".background(if (active) selected.fill else Glass.Deep, shape)"));
+  assert.ok(list.includes(".selectable(selected = active, role = Role.RadioButton)"));
+  assert.ok(list.includes(".sizeIn(minHeight = 48.dp)"));
+  assert.equal(list.match(/\.selectable\(/gu)?.length, 1);
+  assert.doesNotMatch(list, /contentDescription|\.clickable|\.semantics/u);
+});

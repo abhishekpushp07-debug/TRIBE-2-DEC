@@ -216,3 +216,14 @@ R28. Distinguish the five segments by shape as well as color. Use a
 solid completed step and an outlined empty step. Both must reach at least
 3 to 1 against the brightest possible panel in all ten directions. Keep
 the existing spoken count and the same five positions, spacing and height.
+
+## 2U · Current screen in the picker
+
+R29. The screen picker shows which of the five screens is open even without
+colour. Give just the current row a 2 dp outline. It must reach 3 to 1
+against both the tinted row and its surrounding sheet in all ten directions.
+Keep the full 48 dp minimum target, localized name and single selected radio
+role. Keep the design list and the scenes unchanged.
+
+- P006 screen picker outlines only the active radio row
+- DirectionTest.screenOutlineContrastsWithRowAndSheet

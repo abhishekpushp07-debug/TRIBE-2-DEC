@@ -159,7 +159,9 @@ private fun ScreenList(current: Scene, selected: Direction, designs: () -> Unit,
     Column(Modifier.verticalScroll(rememberScrollState())) {
         MenuButton(stringResource(R.string.scenes_designs), selected, designs)
         Column(Modifier.selectableGroup()) {
+            val shape = RoundedCornerShape(16.dp)
             Scene.entries.forEach { scene ->
+                val active = scene == current
                 val label = when (scene) {
                     Scene.CLASS -> R.string.scenes_class
                     Scene.CLUB -> R.string.scenes_club
@@ -170,8 +172,9 @@ private fun ScreenList(current: Scene, selected: Direction, designs: () -> Unit,
                 BasicText(
                     stringResource(label),
                     Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp)
-                        .background(if (scene == current) selected.fill else Glass.Deep, RoundedCornerShape(16.dp))
-                        .selectable(selected = scene == current, role = Role.RadioButton) { open(scene) }
+                        .background(if (active) selected.fill else Glass.Deep, shape)
+                        .then(if (active) Modifier.border(2.dp, selected.action, shape) else Modifier)
+                        .selectable(selected = active, role = Role.RadioButton) { open(scene) }
                         .padding(12.dp),
                     style = Glass.Body,
                 )
