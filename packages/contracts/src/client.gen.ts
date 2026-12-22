@@ -13,18 +13,108 @@ export type RevokeSessionsOk = { revoked: number; generation: number; accessToke
 export type GetMeOk = { accountId: string; generation: number; shared: boolean };
 export type ChangePinOk = { generation: number; accessToken: string; accessExpiresAt: string };
 export type ChangeNumberOk = unknown;
-export type ListSessionsOk = { items: { id: string; device: Record<string, unknown>; shared: boolean; current: boolean; newer: boolean; createdAt: string; lastSeenOn: string }[] };
+export type ListSessionsOk = { items: { id: string; device: string | null; shared: boolean; current: boolean; newer: boolean; createdAt: string; lastSeenOn: string }[] };
 export type EndOneSessionOk = unknown;
 export type OpenRecoveryRequestOk = { requestId: string; state: string };
 export type EndSessionOk = { ended: boolean };
 export type ListDraftProbesOk = { items: { id: string; title: string; createdAt: string }[] };
 export type CreateDraftProbeOk = { id: string; title: string; createdAt: string };
 export type GetDraftProbeOk = { id: string; title: string; createdAt: string };
+export type GetMyChannelOk = { id: string; handle: string; name: string; bio: string; state: string; revision: number; created_at: string };
+export type CreateChannelOk = { id: string; handle: string; name: string; bio: string; state: string; revision: number; created_at: string };
+export type EditChannelOk = { id: string; handle: string; name: string; bio: string; state: string; revision: number; created_at: string };
+export type CreateDramaOk = { id: string; title: string; synopsis: string; language: string; genres: string[]; rating: string | null; descriptors: string[]; ai_made: boolean | null; free_episodes: number; completed: boolean; planned_episodes: number | null; listed: boolean; next_drama_id: string | null; state: string; held: boolean; release_at: string | null; published_at: string | null; revision: number; created_at: string; updated_at: string };
+export type ListMyDramasOk = { dramas: { id: string; title: string; synopsis: string; language: string; genres: string[]; rating: string | null; descriptors: string[]; ai_made: boolean | null; free_episodes: number; completed: boolean; planned_episodes: number | null; listed: boolean; next_drama_id: string | null; state: string; held: boolean; release_at: string | null; published_at: string | null; revision: number; created_at: string; updated_at: string }[]; next: string | null };
+export type GetDramaOk = { id: string; title: string; synopsis: string; language: string; genres: string[]; rating: string | null; descriptors: string[]; ai_made: boolean | null; free_episodes: number; completed: boolean; planned_episodes: number | null; listed: boolean; next_drama_id: string | null; state: string; held: boolean; release_at: string | null; published_at: string | null; revision: number; created_at: string; updated_at: string };
+export type EditDramaOk = { id: string; title: string; synopsis: string; language: string; genres: string[]; rating: string | null; descriptors: string[]; ai_made: boolean | null; free_episodes: number; completed: boolean; planned_episodes: number | null; listed: boolean; next_drama_id: string | null; state: string; held: boolean; release_at: string | null; published_at: string | null; revision: number; created_at: string; updated_at: string };
+export type DeleteDramaOk = { deleted: boolean };
+export type ReleaseDramaOk = { id: string; title: string; synopsis: string; language: string; genres: string[]; rating: string | null; descriptors: string[]; ai_made: boolean | null; free_episodes: number; completed: boolean; planned_episodes: number | null; listed: boolean; next_drama_id: string | null; state: string; held: boolean; release_at: string | null; published_at: string | null; revision: number; created_at: string; updated_at: string };
+export type ScheduleDramaOk = { id: string; title: string; synopsis: string; language: string; genres: string[]; rating: string | null; descriptors: string[]; ai_made: boolean | null; free_episodes: number; completed: boolean; planned_episodes: number | null; listed: boolean; next_drama_id: string | null; state: string; held: boolean; release_at: string | null; published_at: string | null; revision: number; created_at: string; updated_at: string };
+export type HideDramaOk = { id: string; title: string; synopsis: string; language: string; genres: string[]; rating: string | null; descriptors: string[]; ai_made: boolean | null; free_episodes: number; completed: boolean; planned_episodes: number | null; listed: boolean; next_drama_id: string | null; state: string; held: boolean; release_at: string | null; published_at: string | null; revision: number; created_at: string; updated_at: string };
+export type ShowDramaOk = { id: string; title: string; synopsis: string; language: string; genres: string[]; rating: string | null; descriptors: string[]; ai_made: boolean | null; free_episodes: number; completed: boolean; planned_episodes: number | null; listed: boolean; next_drama_id: string | null; state: string; held: boolean; release_at: string | null; published_at: string | null; revision: number; created_at: string; updated_at: string };
+export type GetDramaAccessOk = { ranges: { from: number; to: number; access: string }[] };
+export type ListEpisodesOk = { episodes: { id: string; number: number; season: number; title: string; synopsis: string; rating: string | null; descriptors: string[]; state: string; held: boolean; video_ready: boolean; waiting: string | null; release_at: string | null; published_at: string | null; revision: number }[] };
+export type AddEpisodesOk = { episodes: { id: string; number: number; season: number; title: string; synopsis: string; rating: string | null; descriptors: string[]; state: string; held: boolean; video_ready: boolean; waiting: string | null; release_at: string | null; published_at: string | null; revision: number }[] };
+export type RenameEpisodesOk = { episodes: { id: string; number: number; season: number; title: string; synopsis: string; rating: string | null; descriptors: string[]; state: string; held: boolean; video_ready: boolean; waiting: string | null; release_at: string | null; published_at: string | null; revision: number }[] };
+export type OrderEpisodesOk = { episodes: { id: string; number: number; season: number; title: string; synopsis: string; rating: string | null; descriptors: string[]; state: string; held: boolean; video_ready: boolean; waiting: string | null; release_at: string | null; published_at: string | null; revision: number }[] };
+export type EditEpisodeOk = { id: string; number: number; season: number; title: string; synopsis: string; rating: string | null; descriptors: string[]; state: string; held: boolean; video_ready: boolean; waiting: string | null; release_at: string | null; published_at: string | null; revision: number };
+export type ReleaseEpisodesOk = { episodes: { id: string; number: number; season: number; title: string; synopsis: string; rating: string | null; descriptors: string[]; state: string; held: boolean; video_ready: boolean; waiting: string | null; release_at: string | null; published_at: string | null; revision: number }[] };
+export type ScheduleEpisodesOk = { episodes: { id: string; number: number; season: number; title: string; synopsis: string; rating: string | null; descriptors: string[]; state: string; held: boolean; video_ready: boolean; waiting: string | null; release_at: string | null; published_at: string | null; revision: number }[] };
+export type HideEpisodesOk = { episodes: { id: string; number: number; season: number; title: string; synopsis: string; rating: string | null; descriptors: string[]; state: string; held: boolean; video_ready: boolean; waiting: string | null; release_at: string | null; published_at: string | null; revision: number }[] };
+export type ShowEpisodesOk = { episodes: { id: string; number: number; season: number; title: string; synopsis: string; rating: string | null; descriptors: string[]; state: string; held: boolean; video_ready: boolean; waiting: string | null; release_at: string | null; published_at: string | null; revision: number }[] };
+export type GetPublicChannelOk = { id: string; handle: string; name: string; bio: string; drama_count: number; dramas: { id: string; title: string; language: string; genres: string[]; rating: string; ai_made: boolean; completed: boolean; published_at: string; cover: { manifest: Record<string, unknown>; play: { base: string; file: string; query: string; expires_at: string } | null } | null }[]; next: string | null };
+export type GetPublicDramaOk = { id: string; title: string; synopsis: string; language: string; genres: string[]; rating: string; descriptors: string[]; ai_made: boolean; free_episodes: number; completed: boolean; planned_episodes: number | null; age_step: boolean; next_drama_id: string | null; published_at: string; channel: { id: string; handle: string; name: string }; cover: { manifest: Record<string, unknown>; play: { base: string; file: string; query: string; expires_at: string } | null } | null; trailer: { manifest: Record<string, unknown>; play: { base: string; file: string; query: string; expires_at: string } | null } | null; share: string | null; total: number; released: number; episodes: { id: string; number: number; season: number; title: string; duration_ms: number | null; free: boolean; share: string | null; synopsis?: string | null; poster: string | null; play?: { base: string; file: string; query: string; expires_at: string } | null }[]; next: number | null };
+export type ListPublicEpisodesOk = { episodes: { id: string; number: number; season: number; title: string; duration_ms: number | null; free: boolean; share: string | null; synopsis?: string | null; poster: string | null; play?: { base: string; file: string; query: string; expires_at: string } | null }[]; next: number | null };
+export type OpenShareCodeOk = { drama_id: string; title: string; channel: { id: string; handle: string; name: string }; cover: { manifest: Record<string, unknown>; play: { base: string; file: string; query: string; expires_at: string } | null } | null; episode: { id: string; number: number; title: string; free: boolean } | null };
 export type StartUploadOk = { uploads: { id: string; drama_id: string; episode_id?: string; kind: string; type: string; state: string; reason?: string; bytes: number; part_bytes: number; parts_total: number; present?: number[]; job?: { step: string; percent: number }; expires_at: string }[] };
 export type GetUploadOk = { id: string; drama_id: string; episode_id?: string; kind: string; type: string; state: string; reason?: string; bytes: number; part_bytes: number; parts_total: number; present?: number[]; job?: { step: string; percent: number }; expires_at: string };
 export type CancelUploadOk = { id: string; drama_id: string; episode_id?: string; kind: string; type: string; state: string; reason?: string; bytes: number; part_bytes: number; parts_total: number; present?: number[]; job?: { step: string; percent: number }; expires_at: string };
 export type SignUploadPartsOk = { parts: { number: number; url: string; headers: Record<string, unknown> }[]; expires_at: string };
 export type FinishUploadOk = { id: string; drama_id: string; episode_id?: string; kind: string; type: string; state: string; reason?: string; bytes: number; part_bytes: number; parts_total: number; present?: number[]; job?: { step: string; percent: number }; expires_at: string };
+export type GetFeedPageOk = { version: number; total: number; next: number | null; dramas: { id: string; title: string; language: string; genres: string[]; rating: string; ai_made: boolean; completed: boolean; published_at: string; channel: { id: string; handle: string; name: string }; cover: { manifest: Record<string, unknown>; play: { base: string; file: string; query: string; expires_at: string } | null }; episode: { id: string; number: number; duration_ms: number | null; poster: string | null; play: { base: string; file: string; query: string; expires_at: string } | null } }[] };
+export type SearchDramasOk = { q: string; said: string | null; episode: { number: number; state: Record<string, unknown>; id: string | null } | null; channels: { id: string; handle: string; name: string; followers: number; drama_count: number; dramas: { id: string; title: string; title_other: { name: string; language: string } | null; language: string; genres: string[]; rating: string; episodes: number; length_ms: number; completed: boolean; cover: { manifest: Record<string, unknown>; play: { base: string; file: string; query: string; expires_at: string } | null }; channel: { id: string; handle: string; name: string }; published_at: string }[] }[]; dramas: { id: string; title: string; title_other: { name: string; language: string } | null; language: string; genres: string[]; rating: string; episodes: number; length_ms: number; completed: boolean; cover: { manifest: Record<string, unknown>; play: { base: string; file: string; query: string; expires_at: string } | null }; channel: { id: string; handle: string; name: string }; published_at: string }[]; next: string | null; empty: { maybe: string | null; without: { filter: string; dramas: number } | null; instead: { language: string; genre: string | null; dramas: { id: string; title: string; title_other: { name: string; language: string } | null; language: string; genres: string[]; rating: string; episodes: number; length_ms: number; completed: boolean; cover: { manifest: Record<string, unknown>; play: { base: string; file: string; query: string; expires_at: string } | null }; channel: { id: string; handle: string; name: string }; published_at: string }[] } } | null };
+export type GetDramaNamesOk = { title: { name: string; language: string } | null; spellings: string[]; actors: string[]; story: string[]; held: string[] };
+export type SetDramaNamesOk = { title: { name: string; language: string } | null; spellings: string[]; actors: string[]; story: string[]; held: string[] };
+export type SuggestWordsOk = { suggestions: { kind: Record<string, unknown>; text: string; id: string | null }[] };
+export type GetTrendingWordsOk = { made_at: string | null; words: { text: string; rising: boolean; cover: { manifest: Record<string, unknown>; play: { base: string; file: string; query: string; expires_at: string } | null } }[] };
+export type GetMySearchesOk = { paused: boolean; months: number | null; searches: { word: string; at: string }[] };
+export type KeepMySearchesOk = { paused: boolean; months: number | null; searches: { word: string; at: string }[] };
+export type ClearMySearchesOk = { paused: boolean; months: number | null; searches: { word: string; at: string }[] };
+export type SetMySearchesOk = { paused: boolean; months: number | null; searches: { word: string; at: string }[] };
+export type PutMarkOk = { on: boolean };
+export type RemoveMarkOk = { on: boolean };
+export type FollowChannelOk = { on: boolean };
+export type UnfollowChannelOk = { on: boolean };
+export type MyReactionsOk = { items: { id: string; like: boolean; save: boolean; follow: boolean; alerts: string | null }[] };
+export type MyFollowsOk = { items: { id: string; kind: string | null; name: string | null; alerts: string; gone: boolean }[]; next: string | null };
+export type LikeEpisodeOk = { on: boolean };
+export type UnlikeEpisodeOk = { on: boolean };
+export type PublicCountsOk = { items: { id: string; likes: number; saves: number; follows: number; shares: number; comments: number }[]; as_of: string | null };
+export type MyListOk = { items: { drama_id: string; gone: string | null; title: string | null; language: string | null; completed: boolean | null; channel_id: string | null; channel: string | null }[]; next: string | null };
+export type PlaceInMyListOk = { on: boolean };
+export type MyPlaylistsOk = { items: { id: string; title: string; visibility: string; code: string; size: number }[] };
+export type SavePlaylistOk = { id: string; title: string; visibility: string; code: string };
+export type RemovePlaylistOk = { on: boolean };
+export type PlaylistItemsOk = { items: { drama_id: string; gone: string | null; title: string | null; language: string | null; completed: boolean | null; channel_id: string | null; channel: string | null }[]; next: string | null };
+export type PutPlaylistItemOk = { on: boolean };
+export type RemovePlaylistItemOk = { on: boolean };
+export type PublicPlaylistOk = { title: string; items: { drama_id: string; gone: string | null; title: string | null; language: string | null; completed: boolean | null; channel_id: string | null; channel: string | null }[]; next: string | null };
+export type ChannelPlaylistsOk = { items: { title: string; code: string }[] };
+export type EpisodeCommentsOk = { open: boolean; count: number; items: { id: string; deleted: boolean; text: string; by: { name?: string; handle?: string | null } | null; creator: boolean; likes: number; replies: number; pinned: boolean; hearted: boolean; edited: boolean; created_at: string }[]; next: string | null };
+export type OneCommentOk = { episode_id: string; drama_id: string; comment: { id: string; deleted: boolean; text: string; by: { name?: string; handle?: string | null } | null; creator: boolean; likes: number; replies: number; pinned: boolean; hearted: boolean; edited: boolean; created_at: string }; reply: Record<string, unknown> };
+export type CommentRepliesOk = { items: { id: string; deleted: boolean; text: string; by: { name?: string; handle?: string | null } | null; creator: boolean; likes: number; replies: number; pinned: boolean; hearted: boolean; edited: boolean; created_at: string }[]; next: string | null };
+export type PostCommentOk = { id: string; parent_id: string | null; text: string; edited: boolean; created_at: string };
+export type MyCommentsOk = { items: { id: string; parent_id: string | null; text: string; edited: boolean; created_at: string }[]; liked: string[]; blocked: string[] };
+export type EditCommentOk = { id: string; parent_id: string | null; text: string; edited: boolean; created_at: string };
+export type DeleteCommentOk = { on: boolean };
+export type LikeCommentOk = { on: boolean };
+export type UnlikeCommentOk = { on: boolean };
+export type BlockWriterOk = { on: boolean };
+export type MyBlocksOk = { items: { id: string; name: string | null; created_at: string }[] };
+export type UnblockOk = { on: boolean };
+export type WaitingCommentsOk = { items: { id: string; drama_id: string; episode_id: string; parent_id: string | null; text: string; reason: string | null; by: string | null; created_at: string }[]; next: string | null };
+export type SettleCommentsOk = { changed: number };
+export type UseCommentToolOk = { on: boolean };
+export type UndoCommentToolOk = { on: boolean };
+export type OpenCommentsOk = { open: boolean };
+export type MyWordsOk = { words: string[] };
+export type ReplaceWordsOk = { words: string[] };
+export type MyInboxOk = { unread: number; items: { id: string; kind: string; comment_id: string | null; parent_id: string | null; episode_id: string | null; drama_id: string | null; text: string | null; note: string; new: boolean; created_at: string; by: string | null }[]; next: string | null };
+export type SeenInboxOk = { on: boolean };
+export type MyAlertsOk = { items: { drama_id: string; title: string; episode_id: string; first: number; last: number; count: number; released_at: string; new: boolean }[] };
+export type KeepDeviceOk = { id: string };
+export type ForgetDeviceOk = { on: boolean };
+export type ShareOk = { link: string };
+export type SharedLinkOk = { drama_id: string; episode_id: string | null };
+export type ChannelPostsOk = { items: { id: string; text: string; drama: { id?: string; title?: string } | null; choices: string[] | null; closes_at: string | null; votes: number[] | null; publish_at: string; edited: boolean }[]; next: string | null };
+export type MyPostsOk = { items: { id: string; text: string; drama: { id?: string; title?: string } | null; choices: string[] | null; closes_at: string | null; votes: number[] | null; publish_at: string; edited: boolean; state: string; reason: string | null }[]; next: string | null };
+export type SavePostOk = { id: string; text: string; drama: { id?: string; title?: string } | null; choices: string[] | null; closes_at: string | null; votes: number[] | null; publish_at: string; edited: boolean; state: string; reason: string | null };
+export type DeletePostOk = { on: boolean };
+export type PremiereOk = { episode_id: string; drama_id: string; title: string; number: number; starts_at: string; started: boolean; comments_open: boolean; server_time: string };
+export type AnnouncePremiereOk = { on: boolean };
+export type TakePremiereBackOk = { on: boolean };
+export type MyPollsOk = { items: { id: string; choice: number | null; votes: number[] | null }[] };
+export type VoteOk = { choice: number };
 
 export type Result<T> = { ok: true; status: number; data: T } | { ok: false; status: number; problem: Problem };
 async function call<T>(base: string, method: string, path: string, init?: RequestInit): Promise<Result<T>> {
@@ -32,7 +122,7 @@ async function call<T>(base: string, method: string, path: string, init?: Reques
   const body = await r.json();
   return r.ok ? { ok: true, status: r.status, data: body as T } : { ok: false, status: r.status, problem: body as Problem };
 }
-export const OPERATION_IDS = ["getHealth","getMachine","startSignIn","verifyCode","signUp","signIn","resetPin","refreshAccess","revokeSessions","getMe","changePin","changeNumber","listSessions","endOneSession","openRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe","startUpload","getUpload","cancelUpload","signUploadParts","finishUpload"] as const;
+export const OPERATION_IDS = ["getHealth","getMachine","startSignIn","verifyCode","signUp","signIn","resetPin","refreshAccess","revokeSessions","getMe","changePin","changeNumber","listSessions","endOneSession","openRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe","getMyChannel","createChannel","editChannel","createDrama","listMyDramas","getDrama","editDrama","deleteDrama","releaseDrama","scheduleDrama","hideDrama","showDrama","getDramaAccess","listEpisodes","addEpisodes","renameEpisodes","orderEpisodes","editEpisode","releaseEpisodes","scheduleEpisodes","hideEpisodes","showEpisodes","getPublicChannel","getPublicDrama","listPublicEpisodes","openShareCode","startUpload","getUpload","cancelUpload","signUploadParts","finishUpload","getFeedPage","searchDramas","getDramaNames","setDramaNames","suggestWords","getTrendingWords","getMySearches","keepMySearches","clearMySearches","setMySearches","putMark","removeMark","followChannel","unfollowChannel","myReactions","myFollows","likeEpisode","unlikeEpisode","publicCounts","myList","placeInMyList","myPlaylists","savePlaylist","removePlaylist","playlistItems","putPlaylistItem","removePlaylistItem","publicPlaylist","channelPlaylists","episodeComments","oneComment","commentReplies","postComment","myComments","editComment","deleteComment","likeComment","unlikeComment","blockWriter","myBlocks","unblock","waitingComments","settleComments","useCommentTool","undoCommentTool","openComments","myWords","replaceWords","myInbox","seenInbox","myAlerts","keepDevice","forgetDevice","share","sharedLink","channelPosts","myPosts","savePost","deletePost","premiere","announcePremiere","takePremiereBack","myPolls","vote"] as const;
 export function createClient(base: string) {
   return {
   getHealth: (init?: RequestInit) => call<GetHealthOk>(base, "GET", "/api/health", init),
@@ -54,10 +144,100 @@ export function createClient(base: string) {
   listDraftProbes: (init?: RequestInit) => call<ListDraftProbesOk>(base, "GET", "/api/v1/me/draft-probes", init),
   createDraftProbe: (init?: RequestInit) => call<CreateDraftProbeOk>(base, "POST", "/api/v1/me/draft-probes", init),
   getDraftProbe: (path: { id: string }, init?: RequestInit) => call<GetDraftProbeOk>(base, "GET", "/api/v1/me/draft-probes/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  getMyChannel: (init?: RequestInit) => call<GetMyChannelOk>(base, "GET", "/api/v1/me/channel", init),
+  createChannel: (init?: RequestInit) => call<CreateChannelOk>(base, "POST", "/api/v1/me/channel", init),
+  editChannel: (init?: RequestInit) => call<EditChannelOk>(base, "PATCH", "/api/v1/me/channel", init),
+  createDrama: (init?: RequestInit) => call<CreateDramaOk>(base, "POST", "/api/v1/dramas", init),
+  listMyDramas: (init?: RequestInit) => call<ListMyDramasOk>(base, "GET", "/api/v1/me/dramas", init),
+  getDrama: (path: { id: string }, init?: RequestInit) => call<GetDramaOk>(base, "GET", "/api/v1/dramas/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  editDrama: (path: { id: string }, init?: RequestInit) => call<EditDramaOk>(base, "PATCH", "/api/v1/dramas/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  deleteDrama: (path: { id: string }, init?: RequestInit) => call<DeleteDramaOk>(base, "DELETE", "/api/v1/dramas/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  releaseDrama: (path: { id: string }, init?: RequestInit) => call<ReleaseDramaOk>(base, "POST", "/api/v1/dramas/{id}/release".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  scheduleDrama: (path: { id: string }, init?: RequestInit) => call<ScheduleDramaOk>(base, "POST", "/api/v1/dramas/{id}/schedule".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  hideDrama: (path: { id: string }, init?: RequestInit) => call<HideDramaOk>(base, "POST", "/api/v1/dramas/{id}/hide".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  showDrama: (path: { id: string }, init?: RequestInit) => call<ShowDramaOk>(base, "POST", "/api/v1/dramas/{id}/show".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  getDramaAccess: (path: { id: string }, init?: RequestInit) => call<GetDramaAccessOk>(base, "GET", "/api/v1/dramas/{id}/access".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  listEpisodes: (path: { id: string }, init?: RequestInit) => call<ListEpisodesOk>(base, "GET", "/api/v1/dramas/{id}/episodes".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  addEpisodes: (path: { id: string }, init?: RequestInit) => call<AddEpisodesOk>(base, "POST", "/api/v1/dramas/{id}/episodes".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  renameEpisodes: (path: { id: string }, init?: RequestInit) => call<RenameEpisodesOk>(base, "POST", "/api/v1/dramas/{id}/episodes/rename".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  orderEpisodes: (path: { id: string }, init?: RequestInit) => call<OrderEpisodesOk>(base, "POST", "/api/v1/dramas/{id}/episodes/order".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  editEpisode: (path: { id: string; episode: string }, init?: RequestInit) => call<EditEpisodeOk>(base, "PATCH", "/api/v1/dramas/{id}/episodes/{episode}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  releaseEpisodes: (path: { id: string }, init?: RequestInit) => call<ReleaseEpisodesOk>(base, "POST", "/api/v1/dramas/{id}/episodes/release".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  scheduleEpisodes: (path: { id: string }, init?: RequestInit) => call<ScheduleEpisodesOk>(base, "POST", "/api/v1/dramas/{id}/episodes/schedule".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  hideEpisodes: (path: { id: string }, init?: RequestInit) => call<HideEpisodesOk>(base, "POST", "/api/v1/dramas/{id}/episodes/hide".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  showEpisodes: (path: { id: string }, init?: RequestInit) => call<ShowEpisodesOk>(base, "POST", "/api/v1/dramas/{id}/episodes/show".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  getPublicChannel: (path: { handle: string }, init?: RequestInit) => call<GetPublicChannelOk>(base, "GET", "/api/v1/public/channels/{handle}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  getPublicDrama: (path: { id: string }, init?: RequestInit) => call<GetPublicDramaOk>(base, "GET", "/api/v1/public/dramas/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  listPublicEpisodes: (path: { id: string }, init?: RequestInit) => call<ListPublicEpisodesOk>(base, "GET", "/api/v1/public/dramas/{id}/episodes".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  openShareCode: (path: { code: string }, init?: RequestInit) => call<OpenShareCodeOk>(base, "GET", "/api/v1/public/s/{code}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   startUpload: (path: { id: string }, init?: RequestInit) => call<StartUploadOk>(base, "POST", "/api/v1/dramas/{id}/uploads".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   getUpload: (path: { id: string }, init?: RequestInit) => call<GetUploadOk>(base, "GET", "/api/v1/uploads/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   cancelUpload: (path: { id: string }, init?: RequestInit) => call<CancelUploadOk>(base, "DELETE", "/api/v1/uploads/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   signUploadParts: (path: { id: string }, init?: RequestInit) => call<SignUploadPartsOk>(base, "POST", "/api/v1/uploads/{id}/parts".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   finishUpload: (path: { id: string }, init?: RequestInit) => call<FinishUploadOk>(base, "POST", "/api/v1/uploads/{id}/finish".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  getFeedPage: (init?: RequestInit) => call<GetFeedPageOk>(base, "GET", "/api/v1/public/feed", init),
+  searchDramas: (init?: RequestInit) => call<SearchDramasOk>(base, "GET", "/api/v1/public/search", init),
+  getDramaNames: (path: { id: string }, init?: RequestInit) => call<GetDramaNamesOk>(base, "GET", "/api/v1/dramas/{id}/names".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  setDramaNames: (path: { id: string }, init?: RequestInit) => call<SetDramaNamesOk>(base, "POST", "/api/v1/dramas/{id}/names".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  suggestWords: (init?: RequestInit) => call<SuggestWordsOk>(base, "GET", "/api/v1/public/suggest", init),
+  getTrendingWords: (init?: RequestInit) => call<GetTrendingWordsOk>(base, "GET", "/api/v1/public/trending-words", init),
+  getMySearches: (init?: RequestInit) => call<GetMySearchesOk>(base, "GET", "/api/v1/me/searches", init),
+  keepMySearches: (init?: RequestInit) => call<KeepMySearchesOk>(base, "POST", "/api/v1/me/searches", init),
+  clearMySearches: (init?: RequestInit) => call<ClearMySearchesOk>(base, "POST", "/api/v1/me/searches/clear", init),
+  setMySearches: (init?: RequestInit) => call<SetMySearchesOk>(base, "PUT", "/api/v1/me/searches/settings", init),
+  putMark: (path: { id: string; mark: string }, init?: RequestInit) => call<PutMarkOk>(base, "PUT", "/api/v1/me/dramas/{id}/{mark}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  removeMark: (path: { id: string; mark: string }, init?: RequestInit) => call<RemoveMarkOk>(base, "DELETE", "/api/v1/me/dramas/{id}/{mark}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  followChannel: (path: { id: string }, init?: RequestInit) => call<FollowChannelOk>(base, "PUT", "/api/v1/me/channels/{id}/follow".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  unfollowChannel: (path: { id: string }, init?: RequestInit) => call<UnfollowChannelOk>(base, "DELETE", "/api/v1/me/channels/{id}/follow".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  myReactions: (init?: RequestInit) => call<MyReactionsOk>(base, "GET", "/api/v1/me/reactions", init),
+  myFollows: (init?: RequestInit) => call<MyFollowsOk>(base, "GET", "/api/v1/me/follows", init),
+  likeEpisode: (path: { id: string }, init?: RequestInit) => call<LikeEpisodeOk>(base, "PUT", "/api/v1/me/episodes/{id}/like".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  unlikeEpisode: (path: { id: string }, init?: RequestInit) => call<UnlikeEpisodeOk>(base, "DELETE", "/api/v1/me/episodes/{id}/like".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  publicCounts: (init?: RequestInit) => call<PublicCountsOk>(base, "GET", "/api/v1/public/counts", init),
+  myList: (init?: RequestInit) => call<MyListOk>(base, "GET", "/api/v1/me/list", init),
+  placeInMyList: (path: { id: string }, init?: RequestInit) => call<PlaceInMyListOk>(base, "PUT", "/api/v1/me/list/{id}/place".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  myPlaylists: (init?: RequestInit) => call<MyPlaylistsOk>(base, "GET", "/api/v1/me/playlists", init),
+  savePlaylist: (path: { id: string }, init?: RequestInit) => call<SavePlaylistOk>(base, "PUT", "/api/v1/me/playlists/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  removePlaylist: (path: { id: string }, init?: RequestInit) => call<RemovePlaylistOk>(base, "DELETE", "/api/v1/me/playlists/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  playlistItems: (path: { id: string }, init?: RequestInit) => call<PlaylistItemsOk>(base, "GET", "/api/v1/me/playlists/{id}/items".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  putPlaylistItem: (path: { id: string; drama: string }, init?: RequestInit) => call<PutPlaylistItemOk>(base, "PUT", "/api/v1/me/playlists/{id}/items/{drama}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  removePlaylistItem: (path: { id: string; drama: string }, init?: RequestInit) => call<RemovePlaylistItemOk>(base, "DELETE", "/api/v1/me/playlists/{id}/items/{drama}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  publicPlaylist: (path: { code: string }, init?: RequestInit) => call<PublicPlaylistOk>(base, "GET", "/api/v1/public/playlists/{code}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  channelPlaylists: (path: { id: string }, init?: RequestInit) => call<ChannelPlaylistsOk>(base, "GET", "/api/v1/public/channels/{id}/playlists".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  episodeComments: (path: { id: string }, init?: RequestInit) => call<EpisodeCommentsOk>(base, "GET", "/api/v1/public/episodes/{id}/comments".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  oneComment: (path: { id: string }, init?: RequestInit) => call<OneCommentOk>(base, "GET", "/api/v1/public/comments/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  commentReplies: (path: { id: string }, init?: RequestInit) => call<CommentRepliesOk>(base, "GET", "/api/v1/public/comments/{id}/replies".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  postComment: (path: { id: string }, init?: RequestInit) => call<PostCommentOk>(base, "POST", "/api/v1/episodes/{id}/comments".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  myComments: (init?: RequestInit) => call<MyCommentsOk>(base, "GET", "/api/v1/me/comments", init),
+  editComment: (path: { id: string }, init?: RequestInit) => call<EditCommentOk>(base, "PATCH", "/api/v1/me/comments/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  deleteComment: (path: { id: string }, init?: RequestInit) => call<DeleteCommentOk>(base, "DELETE", "/api/v1/me/comments/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  likeComment: (path: { id: string }, init?: RequestInit) => call<LikeCommentOk>(base, "PUT", "/api/v1/me/comments/{id}/like".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  unlikeComment: (path: { id: string }, init?: RequestInit) => call<UnlikeCommentOk>(base, "DELETE", "/api/v1/me/comments/{id}/like".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  blockWriter: (path: { id: string }, init?: RequestInit) => call<BlockWriterOk>(base, "PUT", "/api/v1/me/comments/{id}/block".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  myBlocks: (init?: RequestInit) => call<MyBlocksOk>(base, "GET", "/api/v1/me/blocks", init),
+  unblock: (path: { id: string }, init?: RequestInit) => call<UnblockOk>(base, "DELETE", "/api/v1/me/blocks/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  waitingComments: (init?: RequestInit) => call<WaitingCommentsOk>(base, "GET", "/api/v1/creator/comments", init),
+  settleComments: (init?: RequestInit) => call<SettleCommentsOk>(base, "PUT", "/api/v1/creator/comments", init),
+  useCommentTool: (path: { id: string; tool: string }, init?: RequestInit) => call<UseCommentToolOk>(base, "PUT", "/api/v1/creator/comments/{id}/{tool}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  undoCommentTool: (path: { id: string; tool: string }, init?: RequestInit) => call<UndoCommentToolOk>(base, "DELETE", "/api/v1/creator/comments/{id}/{tool}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  openComments: (path: { id: string }, init?: RequestInit) => call<OpenCommentsOk>(base, "PUT", "/api/v1/creator/dramas/{id}/comments".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  myWords: (init?: RequestInit) => call<MyWordsOk>(base, "GET", "/api/v1/creator/words", init),
+  replaceWords: (init?: RequestInit) => call<ReplaceWordsOk>(base, "PUT", "/api/v1/creator/words", init),
+  myInbox: (init?: RequestInit) => call<MyInboxOk>(base, "GET", "/api/v1/me/inbox", init),
+  seenInbox: (init?: RequestInit) => call<SeenInboxOk>(base, "PUT", "/api/v1/me/inbox/seen", init),
+  myAlerts: (init?: RequestInit) => call<MyAlertsOk>(base, "GET", "/api/v1/me/alerts", init),
+  keepDevice: (init?: RequestInit) => call<KeepDeviceOk>(base, "PUT", "/api/v1/me/devices", init),
+  forgetDevice: (path: { id: string }, init?: RequestInit) => call<ForgetDeviceOk>(base, "DELETE", "/api/v1/me/devices/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  share: (init?: RequestInit) => call<ShareOk>(base, "POST", "/api/v1/viewer/share", init),
+  sharedLink: (path: { link: string }, init?: RequestInit) => call<SharedLinkOk>(base, "GET", "/api/v1/public/links/{link}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  channelPosts: (path: { id: string }, init?: RequestInit) => call<ChannelPostsOk>(base, "GET", "/api/v1/public/channels/{id}/posts".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  myPosts: (init?: RequestInit) => call<MyPostsOk>(base, "GET", "/api/v1/creator/posts", init),
+  savePost: (path: { id: string }, init?: RequestInit) => call<SavePostOk>(base, "PUT", "/api/v1/creator/posts/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  deletePost: (path: { id: string }, init?: RequestInit) => call<DeletePostOk>(base, "DELETE", "/api/v1/creator/posts/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  premiere: (path: { id: string }, init?: RequestInit) => call<PremiereOk>(base, "GET", "/api/v1/public/premieres/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  announcePremiere: (path: { id: string }, init?: RequestInit) => call<AnnouncePremiereOk>(base, "PUT", "/api/v1/creator/episodes/{id}/premiere".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  takePremiereBack: (path: { id: string }, init?: RequestInit) => call<TakePremiereBackOk>(base, "DELETE", "/api/v1/creator/episodes/{id}/premiere".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  myPolls: (init?: RequestInit) => call<MyPollsOk>(base, "GET", "/api/v1/me/polls", init),
+  vote: (path: { id: string }, init?: RequestInit) => call<VoteOk>(base, "PUT", "/api/v1/me/polls/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   };
 }

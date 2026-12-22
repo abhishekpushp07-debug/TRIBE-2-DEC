@@ -1,0 +1,44 @@
+{
+ "pocket": "VD-social-3b",
+ "recorded_at": "2026-12-22T12:06:34.681Z",
+ "head": "f352cc58ad4b148e6f428ddf5479f5c5f0b9f9f0",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/src/drama/social/index.ts",
+  " M apps/api/src/drama/social/input.ts",
+  " M apps/api/src/drama/social/marks.ts",
+  " M apps/worker/src/social/counts.ts",
+  " M db/lint.mjs",
+  " M packages/validators/src/social.ts",
+  "?? .venv-lint",
+  "?? apps/api/src/drama/social/blocks.ts",
+  "?? apps/api/src/drama/social/comment-operations.ts",
+  "?? apps/api/src/drama/social/comments.ts",
+  "?? apps/api/src/drama/social/creator.ts",
+  "?? apps/api/src/drama/social/plain.ts",
+  "?? apps/api/src/drama/social/public-comments.ts",
+  "?? db/migrations/0032_comments.down.sql",
+  "?? db/migrations/0032_comments.sql",
+  "?? db/test/social-comments.test.mjs",
+  "?? db/test/social-filter.test.mjs",
+  "?? evidence/redlogs/VD-social-1.log",
+  "?? evidence/redlogs/VD-social-2.log",
+  "?? evidence/redlogs/VD-social-3.json",
+  "?? evidence/redlogs/VD-social-3.log"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec db/test/social-filter.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/social/comment-routes.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/social/mark-routes.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "VD-social-3b.log"
+}

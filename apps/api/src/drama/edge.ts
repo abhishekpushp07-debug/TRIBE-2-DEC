@@ -1,0 +1,249 @@
+// VD-104, VD-105, VD-306 (plan 07): the one way out for every answer under /api/v1/public/. The edge keeps the answer, one
+// in-process copy stands behind it, and only a refill reaches the database. A load never binds an actor.
+import { createHash, randomInt } from "node:crypto";
+import type { Request, Response } from "express";
+import { systemClock } from "@tribe/policy";
+import { log } from "../log";
+import { sendProblem } from "../problem";
+import { Changes } from "./changes";
+
+/** Seconds a phone and the edge keep an answer, and how long the edge may serve an old one while it asks or we fail. */
+interface Rule {
+  readonly phone: number;
+  readonly edge: number;
+  readonly refill: number;
+  readonly error: number;
+}
+/**
+ * One row per public answer. The phone, the edge, its refill and this process together keep no answer for more than 55 s after
+ * a change, without any purge (VD-104.05). With our server dead the edge goes on for a day.
+ */
+const DAY = 86_400;
+export const RULES = {
+  channel: { phone: 10, edge: 30, refill: 10, error: DAY },
+  drama: { phone: 10, edge: 30, refill: 10, error: DAY },
+  episodes: { phone: 10, edge: 30, refill: 10, error: DAY },
+  share: { phone: 10, edge: 30, refill: 10, error: DAY },
+  // The feed's own sum stays inside the minute of a takedown: phone, edge, refill and this process's copy (VD-401.08).
+  feed: { phone: 10, edge: 30, refill: 10, error: DAY },
+  // One word and its filters, for guest and member alike (VD-413.03).
+  search: { phone: 10, edge: 30, refill: 10, error: DAY },
+  missing: { phone: 5, edge: 10, refill: 5, error: 60 },
+} as const satisfies Record<string, Rule>;
+export type RuleName = keyof typeof RULES;
+
+export const FRESH_MS = 2_000;
+/** An expired copy is served up to this age while its refill runs. */
+export const PROCESS_MS = 5_000;
+const ERROR_MS = 3_600_000; // and up to this age while the database is away
+const RETRY_MS = 1_000;
+const HEARD = 10_000; // changes remembered, far more than fall into one slow read
+
+/** `left`: the seconds until the answer changes by itself. Close to that moment only the edge keeps it, and only until then. */
+export function cacheControl(name: RuleName, left = Infinity): string {
+  const { phone, edge, refill, error } = RULES[name];
+  const ends = left < phone + edge + refill + PROCESS_MS / 1000;
+  const until = Math.min(edge, Math.max(1, Math.floor(left)));
+  const [own, shared, more] = ends ? [0, until, 0] : [phone, edge, refill];
+  return `public, max-age=${own}, s-maxage=${shared}, stale-while-revalidate=${more}, stale-if-error=${error}`;
+}
+
+/** Jittered, so copies made together do not expire together. */
+export const freshFor = (): number => FRESH_MS * (1 + Math.random() / 2);
+
+interface Limits {
+  /** The dramas and channels it shows: a change of one of them drops it. */
+  readonly about?: readonly string[];
+  /** When it changes by itself. */
+  readonly until?: Date | null;
+}
+/** A public answer with what ends it early. */
+export class Page {
+  readonly body: object;
+  readonly about: readonly string[];
+  readonly until: number;
+  constructor(body: object, { about = [], until = null }: Limits = {}) {
+    this.body = body;
+    this.about = about;
+    this.until = until?.getTime() ?? Infinity;
+  }
+}
+/** The words of app.departures (0021). */
+export type Reason = "creator" | "rules" | "legal" | "unavailable";
+/** Something that was public once: 410 with its reason, and never what it was (rulings 20 and 43). */
+export class Gone extends Page {
+  readonly reason: Reason;
+  constructor(reason: Reason, about: readonly string[]) {
+    super({ reason }, { about });
+    this.reason = reason;
+  }
+}
+
+/** Reads one answer: a page, a plain body, or null for what is unknown or was never public; nobody can tell those apart. */
+type Load = () => Promise<object | null>;
+/** On show, never there, or gone with its reason. */
+type State = "shown" | "unknown" | Reason;
+interface Copy {
+  readonly state: State;
+  readonly bytes: Buffer;
+  readonly etag: string;
+  readonly about: readonly string[];
+  readonly until: number;
+}
+interface Entry {
+  copy: Copy | undefined;
+  madeAt: number;
+  freshUntil: number;
+  oldUntil: number;
+  refill: Promise<Copy> | undefined;
+}
+
+function stateOf(loaded: object | null): State {
+  if (loaded === null) return "unknown";
+  return loaded instanceof Gone ? loaded.reason : "shown";
+}
+function copyOf(loaded: object | null): Copy {
+  const { body, about, until } = loaded instanceof Page ? loaded : new Page(loaded ?? {});
+  const bytes = Buffer.from(JSON.stringify(body));
+  const etag = `"${createHash("sha256").update(bytes).digest("base64url")}"`;
+  return { state: stateOf(loaded), bytes, etag, about, until };
+}
+const clock = () => systemClock.now().getTime();
+
+/** Finished answers by key: one refill at a time per key, least used key out first. */
+export class Snapshots {
+  private readonly entries = new Map<string, Entry>();
+  private readonly limit: number;
+  /** The change that last named an id, by its place in the order in which this process heard them. */
+  private readonly heard = new Map<string, number>();
+  private changes = 0;
+  private cleared = 0;
+
+  constructor(limit: number) {
+    this.limit = limit;
+  }
+
+  get size(): number {
+    return this.entries.size;
+  }
+
+  async get(key: string, load: Load): Promise<Copy> {
+    const entry = this.entry(key);
+    const now = clock();
+    if (entry.copy && now < entry.freshUntil) return entry.copy;
+    const old = now < entry.oldUntil ? entry.copy : undefined;
+    entry.refill ??= this.fill(entry, load);
+    return old ?? entry.refill;
+  }
+
+  /** Forgets every copy that shows one of these, and every read of them that is still on its way. */
+  drop(ids: readonly string[]): void {
+    this.changes += 1;
+    for (const id of ids) {
+      this.heard.delete(id);
+      this.heard.set(id, this.changes);
+    }
+    trim(this.heard, HEARD);
+    const named = new Set(ids);
+    for (const [key, { copy }] of this.entries)
+      if (copy?.about.some((id) => named.has(id)) === true) this.entries.delete(key);
+  }
+
+  clear(): void {
+    this.changes += 1;
+    this.cleared = this.changes;
+    this.entries.clear();
+  }
+
+  private entry(key: string): Entry {
+    const known = this.entries.get(key);
+    const entry = known ?? {
+      copy: undefined,
+      madeAt: 0,
+      freshUntil: 0,
+      oldUntil: 0,
+      refill: undefined,
+    };
+    this.entries.delete(key);
+    this.entries.set(key, entry);
+    trim(this.entries, this.limit);
+    return entry;
+  }
+
+  /** A read that began before a change of what it shows is thrown away and made again. */
+  private async read(load: Load): Promise<{ copy: Copy; start: number }> {
+    const [began, start] = [this.changes, clock()];
+    const copy = copyOf(await Promise.resolve().then(load));
+    const late = copy.about.some((id) => (this.heard.get(id) ?? 0) > began);
+    return late || this.cleared > began ? this.read(load) : { copy, start };
+  }
+
+  /** Rejects only when there is no copy young enough to serve instead. */
+  private async fill(entry: Entry, load: Load): Promise<Copy> {
+    try {
+      const { copy, start } = await this.read(load);
+      // Past its moment the change is due: ask again soon.
+      const end = copy.until > start ? copy.until : start + RETRY_MS;
+      entry.copy = copy;
+      entry.madeAt = start;
+      entry.freshUntil = Math.min(start + freshFor(), end);
+      entry.oldUntil = Math.min(start + PROCESS_MS, end);
+      return copy;
+    } catch (error) {
+      if (!entry.copy || clock() >= entry.madeAt + ERROR_MS) throw error;
+      entry.freshUntil = clock() + RETRY_MS;
+      return entry.copy;
+    } finally {
+      entry.refill = undefined;
+    }
+  }
+}
+
+/** Takes the first entries out until `limit` are left. */
+function trim(map: Map<string, unknown>, limit: number): void {
+  for (const oldest of map.keys()) {
+    if (map.size <= limit) return;
+    map.delete(oldest);
+  }
+}
+
+const snapshots = new Snapshots(2_000);
+const changes = new Changes(snapshots);
+
+/** Whether the caller already has these bytes. An edge may have weakened the tag on its way. */
+const holds = (header = "", etag: string): boolean =>
+  header.split(",").some((tag) => tag.trim().replace(/^W\//u, "") === etag);
+
+/** The same status, headers and bytes for everyone. `key` names the answer, so it holds every input of `load`. */
+export async function publicJson(
+  req: Request,
+  res: Response,
+  ...[key, rule, load]: [key: string, rule: RuleName, load: Load]
+): Promise<void> {
+  changes.listen();
+  try {
+    const copy = await snapshots.get(key, load);
+    if (copy.state !== "shown") {
+      missing(res, copy.state);
+      return;
+    }
+    res.removeHeader("x-correlation-id"); // it would name the first caller in every cached copy
+    res.setHeader("cache-control", cacheControl(rule, (copy.until - clock()) / 1000));
+    res.setHeader("etag", copy.etag);
+    if (holds(req.headers["if-none-match"], copy.etag)) res.status(304).end();
+    else res.status(200).type("json").send(copy.bytes);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "error";
+    log("public_read_failed", { correlationId: res.locals.correlationId, error: reason });
+    const later = { "cache-control": "no-store", "retry-after": String(randomInt(2, 9)) };
+    sendProblem(res, "DB_UNAVAILABLE", {}, later);
+  }
+}
+
+/** The one 404 of every public route, or the one 410 of each reason. A fixed correlation id keeps the bytes the same. */
+export function missing(res: Response, why: Reason | "unknown" = "unknown"): void {
+  res.removeHeader("x-correlation-id");
+  const headers = { "cache-control": cacheControl("missing") };
+  if (why === "unknown") sendProblem(res, "NOT_FOUND", { correlationId: "public" }, headers);
+  else sendProblem(res, "GONE", { correlationId: "public", reason: why }, headers);
+}

@@ -8,11 +8,17 @@ import { isLoopback, loadConfig, systemClock } from "@tribe/policy";
 import { openStore } from "@tribe/store";
 import { type Handler, Outbox, codeOf } from "./outbox";
 import { a02Handlers } from "./a02";
+import { dramaHandlers } from "./drama-events";
+import { releaseDue } from "./release";
+import { buildFeed } from "./feed/build";
+import { startSearch } from "./feed/search-loop";
+import { startSocial } from "./social/loop";
 import { clearOrphans } from "./media/orphans";
 import { smsSender } from "./sms/api";
 const cfg = loadConfig("worker");
 const clock = systemClock;
 const me = cfg.WORKER_ID || `${hostname()}-${process.pid}`;
+const actor = me.toLowerCase().replace(/[^a-z0-9._-]/g, "-").slice(0, 80);  // the form app.worker_id() accepts
 /** A database on another machine is reached only over TLS that its own authority signed, as in the API. */
 function database() {
   const url = new URL(cfg.DATABASE_URL);
@@ -89,18 +95,24 @@ async function loop() {
 const SWEEP = 50;  // rows of one deletion
 const DAY_MS = 86_400_000;
 async function outboxLoop() {
-  const handlers: Record<string, Handler> = { ...a02Handlers(smsSender(cfg.SMS_PROVIDER), cfg.AUTH_PEPPER) };  // P007, VD-122
+  const handlers: Record<string, Handler> = { ...a02Handlers(smsSender(cfg.SMS_PROVIDER), cfg.AUTH_PEPPER), ...dramaHandlers };  // P007, VD-122, VD-104
   if (process.env.OUTBOX_PROBE_HANDLERS === "1") {
     const path = ["./testing", "probe-handlers"].join("/");
     Object.assign(handlers, (await import(path)).probeHandlers(cfg.PROBE_PROVIDER_URL));
   }
-  const outbox = new Outbox(pool, clock, me.toLowerCase().replace(/[^a-z0-9._-]/g, "-").slice(0, 80), handlers, { leaseMs: Number(cfg.OUTBOX_LEASE_MS), batch: Number(cfg.OUTBOX_BATCH),
+  const outbox = new Outbox(pool, clock, actor, handlers, { leaseMs: Number(cfg.OUTBOX_LEASE_MS), batch: Number(cfg.OUTBOX_BATCH),
     maxAttempts: Number(cfg.OUTBOX_MAX_ATTEMPTS), backoffMs: Number(cfg.OUTBOX_BACKOFF_MS), crashAfterRemote: cfg.WORKER_CRASH_AFTER_REMOTE === "1",
     remoteTimeoutMs: Number(cfg.OUTBOX_REMOTE_TIMEOUT_MS) });
   every("sweep", 10_000, async () => { const n = await outbox.sweep(SWEEP); if (n === SWEEP) await pause(100); return n === SWEEP; });  // small batches with a breath between
   const store = openStore(cfg);
   if (store) every("orphans", DAY_MS, async () => { log("orphans", await clearOrphans(pool, store, clock.now())); return false; });  // removed 0 while found is not: a person must look
+  const desk = { pool, worker: actor };
+  every("release", Number(cfg.WORKER_POLL_MS), async () => { const rows = await releaseDue(pool, actor); if (rows) log("released", { rows }); return rows > 0; });  // VD-115: scheduled dramas and episodes
+  every("feed", 60_000, async () => { const versions = await buildFeed(desk, clock.now()); if (versions) log("feed_built", { versions }); return false; });  // VD-401: the shared lists
+  const stopSocial = startSocial((fn) => outbox.tx("social", fn), log);  // counts, alerts and pushes (plan 07, phase 5)
+  const stopSearch = startSearch(desk, log);  // search rows, their numbers and words (VD-413 to VD-419)
   await outbox.run(stop.signal, Number(cfg.OUTBOX_POLL_MS), log);
+  await Promise.all([stopSocial(), stopSearch()]);
 }
 const outboxDone = outboxLoop().catch((e) => { log("fatal", { error: e instanceof Error ? e.message : "error" }); process.exit(1); });
 async function shutdown() {

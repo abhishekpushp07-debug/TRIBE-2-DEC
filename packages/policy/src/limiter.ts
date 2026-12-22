@@ -18,6 +18,12 @@ export class WindowLimiter {
     entry.used += 1;
     return 0;
   }
+  /** What hit() would answer, without counting the question. */
+  peek(key: string): number {
+    const now = this.clock.now().getTime();
+    const entry = this.keys.get(key);
+    return entry && entry.until > now && entry.used >= this.limit ? Math.max(1, Math.ceil((entry.until - now) / 1000)) : 0;
+  }
   /** Takes one accepted hit back. */
   giveBack(key: string): void {
     const entry = this.keys.get(key);

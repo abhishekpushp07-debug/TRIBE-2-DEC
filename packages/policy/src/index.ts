@@ -42,6 +42,10 @@ export const ERROR_CODES = {
   VIDEO_NOT_READY: { status: 409, title: "The video is not ready" },
   MOVE_REFUSED: { status: 409, title: "This cannot be done in its present state" },
   REMOVED_BY_PLATFORM: { status: 403, title: "The platform removed this" },
+  GONE: { status: 410, title: "This is no longer available" },
+  CHANNEL_SUSPENDED: { status: 403, title: "This channel is suspended and cannot change anything" },
+  DECLARATION_FINAL: { status: 403, title: "After release this cannot be taken back" },
+  EPISODES_STAY_FREE: { status: 409, title: "An episode that was free once stays free" },
   EPISODE_LOCKED: { status: 403, title: "This episode is locked" },
   UPLOAD_LIMIT: { status: 429, title: "Too many uploads at once" },
   UPLOAD_INCOMPLETE: { status: 409, title: "Some parts of the file have not arrived" },
@@ -50,6 +54,10 @@ export const ERROR_CODES = {
   UPLOAD_TOO_LARGE: { status: 413, title: "This file is too large" },
   STORE_UNAVAILABLE: { status: 503, title: "Uploads are unavailable; try again shortly" },
   PLAYBACK_UNAVAILABLE: { status: 503, title: "Playback is unavailable; try again shortly" },
+  PUSH_UNAVAILABLE: { status: 503, title: "Phone alerts are unavailable; your alerts list still works" },
+  NAME_NEEDED: { status: 409, title: "Choose a public name first" },
+  TEXT_REFUSED: { status: 409, title: "Please choose other words" },
+  LIST_LIMIT: { status: 409, title: "This list is full" },
   TICKET_INVALID: { status: 401, title: "Get a new viewer ticket" },
 } as const;
 export type ErrorCode = keyof typeof ERROR_CODES;
@@ -59,3 +67,6 @@ export * from "./clock";
 export * from "./limiter";
 export * from "./guard";
 export * from "./seal/api";
+export * from "./gone";
+export * from "./words/api";
+export * from "./address";

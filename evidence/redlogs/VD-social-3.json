@@ -1,0 +1,93 @@
+{
+ "pocket": "VD-social-3",
+ "recorded_at": "2026-12-22T12:02:46.566Z",
+ "head": "f352cc58ad4b148e6f428ddf5479f5c5f0b9f9f0",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? .venv-lint",
+  "?? db/test/social-comments.test.mjs",
+  "?? db/test/social-filter.test.mjs",
+  "?? evidence/redlogs/VD-social-1.log",
+  "?? evidence/redlogs/VD-social-2.log"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec db/test/social-comments.test.mjs db/test/social-filter.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0032_comments.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0032_comments.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "320037b76a5c33b91314fb62412c4065377b1d33"
+  },
+  {
+   "path": "apps/api/src/drama/social/index.ts",
+   "at_base": null,
+   "at_record": "b80e51044c8c31376fc510df993d333c788ecc58"
+  },
+  {
+   "path": "apps/api/src/drama/social/contract.ts",
+   "at_base": null,
+   "at_record": "88fe542ada0b69eefb708da865f5b3dc94e72410"
+  },
+  {
+   "path": "apps/api/src/drama/social/input.ts",
+   "at_base": null,
+   "at_record": "c33ad6e791db94f90ea84bea1b1b1e531b5c4b95"
+  },
+  {
+   "path": "apps/api/src/drama/social/marks.ts",
+   "at_base": null,
+   "at_record": "db05d2d84449469d20c11e36305d088f5e2716a2"
+  },
+  {
+   "path": "apps/api/src/drama/social/plain.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/social/comments.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/social/public-comments.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/social/creator.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/social/blocks.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/social/counts.ts",
+   "at_base": null,
+   "at_record": "2040ec4327e1ac240633b26438a272dfe33beaa4"
+  },
+  {
+   "path": "packages/validators/src/social.ts",
+   "at_base": null,
+   "at_record": "be244c9bba75d09019c8d83fc89aa2e4fac2a48d"
+  },
+  {
+   "path": "packages/contracts/src/client.gen.ts",
+   "at_base": "ed463273cfe462a60d03a4830c6fb09edfa361ec",
+   "at_record": "bc5bab2065e16c92ed48275d892d0615c294910b"
+  }
+ ],
+ "log": "VD-social-3.log"
+}

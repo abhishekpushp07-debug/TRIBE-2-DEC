@@ -47,6 +47,7 @@ export const REGISTRY = {
   STORE_BUCKET: { scope: "both", default: "" },
   STORE_KEY_ID: { scope: "both", default: "", secret: true },
   STORE_SECRET: { scope: "both", default: "", secret: true },
+  PUSH_TOKEN_KEYS: { scope: "both", default: "", secret: true },        // "new,old", 32 characters or more: the first seals push addresses, all open them
   WORKER_ID: { scope: "worker", default: "" },
   WORKER_POLL_MS: { scope: "worker", default: "500" },
   WORKER_HEARTBEAT_MS: { scope: "worker", default: "5000" },

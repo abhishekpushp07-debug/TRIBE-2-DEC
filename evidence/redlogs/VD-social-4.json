@@ -1,0 +1,123 @@
+{
+ "pocket": "VD-social-4",
+ "recorded_at": "2026-12-22T12:44:08.631Z",
+ "head": "2128f895e45bc1a857ef6cbb4b81818305d34875",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/social-world.ts",
+  "?? .venv-lint",
+  "?? db/test/social-fanout.test.mjs",
+  "?? db/test/social-inbox.test.mjs",
+  "?? db/test/social-push.test.mjs",
+  "?? evidence/redlogs/VD-social-1.log",
+  "?? evidence/redlogs/VD-social-2.log",
+  "?? evidence/redlogs/VD-social-3.log",
+  "?? evidence/redlogs/VD-social-3b.log",
+  "?? evidence/redlogs/VD-social-3c.log"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec db/test/social-inbox.test.mjs db/test/social-push.test.mjs db/test/social-fanout.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0033_alerts.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0033_alerts.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "f69ec1ad4511df578949e005bf9adcb5b57941fe"
+  },
+  {
+   "path": "apps/api/src/drama/social/inbox.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/social/devices.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/social/alert-routes.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/social/index.ts",
+   "at_base": null,
+   "at_record": "808889498ab0dd753411c6183846dde7c549019a"
+  },
+  {
+   "path": "apps/worker/src/social/push.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/social/sender.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/social/loop.ts",
+   "at_base": null,
+   "at_record": "b96af8303855e9aaf5ee06556d4c669c6c330c13"
+  },
+  {
+   "path": "apps/worker/src/social/sweep.ts",
+   "at_base": null,
+   "at_record": "95eadc98726dd79bd42b41f849a7e33a41495ede"
+  },
+  {
+   "path": "apps/worker/src/testing/push-sender.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/main.ts",
+   "at_base": "62aa7f9f9b304337fd449ce118fd97a1bd257ef8",
+   "at_record": "4aade4cd066430f6e8bed4aa4d5f70b99dee8173"
+  },
+  {
+   "path": "packages/policy/src/seal/api.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/policy/src/seal/package.json",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/policy/src/address.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/policy/src/config.ts",
+   "at_base": "0431ed6caf1747a4095914d07bf58c839c610dc9",
+   "at_record": "fdb127b621395bf09ca55cd0d3b41fae104404a3"
+  },
+  {
+   "path": "packages/policy/src/index.ts",
+   "at_base": "3da08dae3dd28a54a26a77ed2d0c441cd9f92a75",
+   "at_record": "7170da41ee3b6fe2a0c29598669a0c6128d26f53"
+  },
+  {
+   "path": "packages/validators/src/social.ts",
+   "at_base": null,
+   "at_record": "fca29c0911e76dea138b2bbe84bd638863e0d009"
+  },
+  {
+   "path": "packages/contracts/src/client.gen.ts",
+   "at_base": "ed463273cfe462a60d03a4830c6fb09edfa361ec",
+   "at_record": "ed94bc13c0b005cccf3f1c80be32e69e14c2211a"
+  }
+ ],
+ "log": "VD-social-4.log"
+}

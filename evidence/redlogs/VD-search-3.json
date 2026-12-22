@@ -1,0 +1,111 @@
+{
+ "pocket": "VD-search-3",
+ "recorded_at": "2026-12-22T13:57:48.939Z",
+ "head": "719dbfb5ac640063ace173eed90a5919b030c5d4",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/search-app.ts",
+  "?? db/test/search-empty.test.mjs",
+  "?? db/test/search-filters.test.mjs",
+  "?? db/test/search-keys.test.mjs",
+  "?? db/test/search-near.test.mjs",
+  "?? db/test/search-people.test.mjs",
+  "?? db/test/search-slips.ts",
+  "?? tests/drama/words-people.json"
+ ],
+ "command": "node --test --test-reporter=spec db/test/search-near.test.mjs db/test/search-filters.test.mjs db/test/search-empty.test.mjs db/test/search-keys.test.mjs db/test/search-people.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0043_search.sql",
+   "at_base": null,
+   "at_record": "b73e4a916f357597e2a255b30808f8c3222bb334"
+  },
+  {
+   "path": "db/migrations/0043_search.down.sql",
+   "at_base": null,
+   "at_record": "7fda630438779360e828b499148c9a9bb260261b"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-ask.ts",
+   "at_base": null,
+   "at_record": "62667be8c8867ca29e7c7f306af7e2e264de92e8"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-sql.ts",
+   "at_base": null,
+   "at_record": "4a1371cda7272193a542e607ffdb971ae2b46daf"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search.ts",
+   "at_base": null,
+   "at_record": "0e39da2d38c675796dc171f855c16d48e8488a65"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-contract.ts",
+   "at_base": null,
+   "at_record": "97140025bf64f8e90cf61c355421b169503add4f"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-empty.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-list.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/feed/search-keys.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/feed/search-watched.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/feed/search-loop.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/main.ts",
+   "at_base": "62aa7f9f9b304337fd449ce118fd97a1bd257ef8",
+   "at_record": "8d2b2cd78ee6b1918d2cd9cafcfccfac89c7a3aa"
+  },
+  {
+   "path": "packages/validators/src/search.ts",
+   "at_base": null,
+   "at_record": "41888200187b4e6226f5ef33643a69273c7b95de"
+  },
+  {
+   "path": "scripts/drama/word-test.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "benchmarks/drama/search.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "benchmarks/drama/search-load.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "benchmarks/drama/search-fill.ts",
+   "at_base": null,
+   "at_record": "84db30bda63297c383f7615678328f1b450fdad4"
+  },
+  {
+   "path": "packages/contracts/src/client.gen.ts",
+   "at_base": "ed463273cfe462a60d03a4830c6fb09edfa361ec",
+   "at_record": "c118f6576842799a5398ecad4713e2cc6bca2aa7"
+  }
+ ],
+ "log": "VD-search-3.log"
+}

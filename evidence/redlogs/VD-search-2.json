@@ -1,0 +1,80 @@
+{
+ "pocket": "VD-search-2",
+ "recorded_at": "2026-12-22T13:36:48.046Z",
+ "head": "447067df02f9797b670b3674ddfdae4ccc0a62eb",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? db/test/search-answers.test.mjs",
+  "?? db/test/search-app.ts",
+  "?? db/test/search-channels.test.mjs",
+  "?? db/test/search-find.test.mjs",
+  "?? db/test/search-names.test.mjs",
+  "?? db/test/search-titles.ts",
+  "?? db/test/search-twin.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec db/test/search-find.test.mjs db/test/search-answers.test.mjs db/test/search-channels.test.mjs db/test/search-names.test.mjs db/test/search-twin.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/feed/search.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-key.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-ask.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-sql.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-contract.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-names.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/feed/index.ts",
+   "at_base": null,
+   "at_record": "e063498cd988bc50e9396d258816bd3b1dfdf518"
+  },
+  {
+   "path": "apps/api/src/drama/edge.ts",
+   "at_base": null,
+   "at_record": "ee9c8cbaac22492055d54a1a0149b66a0139c977"
+  },
+  {
+   "path": "packages/validators/src/search.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/validators/src/index.ts",
+   "at_base": "1b68f8e8e52a07521758ba48ff229aaba947d571",
+   "at_record": "3b3e5c13812d0d88ea8526e5cd0d2e9b7ea7a8b2"
+  },
+  {
+   "path": "db/migrations/0043_search.sql",
+   "at_base": null,
+   "at_record": "2c18159a09ba76c8870cbf6a4b1eb6c35eedb320"
+  },
+  {
+   "path": "packages/contracts/src/client.gen.ts",
+   "at_base": "ed463273cfe462a60d03a4830c6fb09edfa361ec",
+   "at_record": "40d4abb343f927531b4eda1488110eff0bbb7019"
+  }
+ ],
+ "log": "VD-search-2.log"
+}

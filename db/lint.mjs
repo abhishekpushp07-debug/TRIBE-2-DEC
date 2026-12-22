@@ -16,6 +16,14 @@ const REQUIRED = Object.freeze([
   "app.recovery_request_history", "app.recovery_requests", "app.session_epochs", "app.sessions", "app.sms_days",
   "app.channels", "app.dramas", "app.episode_days", "app.episodes", "app.grants", "app.handles", "app.media_assets",
   "app.media_jobs", "app.safety_verdicts", "app.watch_events", "app.watch_settings", "app.watch_state",
+  "app.feed_lists", "app.departures", "app.grant_events", "app.season_trailers", "app.share_codes",
+  "app.marks", "app.count_deltas", "app.target_counts", "app.count_passes",
+  "app.playlists", "app.playlist_items",
+  "app.comments", "app.comment_rules", "app.blocks", "app.words", "app.kept_comments", "app.paces",
+  "app.inbox", "app.inbox_seen", "app.releases", "app.devices", "app.push_control",
+  "app.shares", "app.share_sources", "app.posts", "app.votes", "app.premieres",
+  "app.key_steps", "app.key_words", "app.search_names", "app.search_dramas", "app.search_channels", "app.search_words",
+  "app.searches", "app.search_settings", "app.search_secret", "app.search_marks", "app.search_counts", "app.word_lists", "app.words_out",
 ]);
 const FIXTURES = Object.freeze({
   "_spine_probe.accounts": "9001_spine_probe",

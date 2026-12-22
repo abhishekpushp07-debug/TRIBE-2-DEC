@@ -20,12 +20,15 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 export const isId = (value: unknown): value is string =>
   typeof value === "string" && UUID.test(value);
 
-// The database's own refusals (0017, 0018), as answers.
+// The database's own refusals (0017, 0018, 0020), as answers.
 const REFUSED: Record<string, ErrorCode> = {
   TR001: "EPISODE_NUMBER_FROZEN",
   TR002: "REMOVED_BY_PLATFORM",
   TR003: "FREE_EPISODES_FIRST",
   TR004: "VIDEO_NOT_READY",
+  TR005: "MOVE_REFUSED",
+  TR006: "DECLARATION_FINAL",
+  TR007: "EPISODES_STAY_FREE",
 };
 export function refusal(error: unknown): ErrorCode | undefined {
   if (typeof error !== "object" || error === null || !("code" in error)) return undefined;
