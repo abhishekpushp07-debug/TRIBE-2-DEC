@@ -10,13 +10,6 @@ comparison, 1 requires review and 2 rejects incomplete input. Scan evidence befo
 retaining it. Only the comparison is safe to publish after scanning. Do not retain
 raw errors. The original scripts and map stay on their current branches.
 
-For the next stage, instrument the five existing commands once per revision.
-Keep evidence of the process exit and completion independently of the JSON lines.
-The comparator counts test and suite events. A file with a missing final newline,
-a directory alias or an unknown failure type is invalid. Whole missing events in
-both captures cannot be inferred from these files. Preserve the harness inventory.
-Use the exact failure messages in the existing harness check for known-red cases.
-
 When a heavy slot opens, plant both sides of each rule. For R5a omit a layer,
 allow a directory alias, accept a duplicate record, reject a genuine nested name,
 allow a skip and treat a suite-only report as complete. For R5b ignore a removal,
@@ -33,8 +26,7 @@ timeout. Publish only after the existing log scanner passes. Include count
 and digest information in the JSON lines so a single private file is enough.
 Do not change the shared reporter, the Makefile or baseline harness.
 
-From the root of each checkout, use a fresh output directory and expand
-the file arguments in the same order as the corresponding npm command.
+For synthetic fixtures only, supply explicit paths in the npm order.
 
     node scripts/p001/capture-layer.ts DIR LAYER FILE...
     node scripts/p001/capture-layer.ts --check DIR LAYER
@@ -47,45 +39,78 @@ header is rejected. Raw reporter files remain readable for comparison fixtures.
 Names can contain private data, so the scanner must pass before publication.
 Keep the raw test output elsewhere under the existing harness policy.
 
-The check detects incomplete reports and accidental edits. It cannot prove
-the caller selected every intended file, the revision under test, or the
-origin of the file. Bind those to the two clean checkout runs before moving.
-Keep the shared suite judge and the mobile lint step when wiring those runs.
+## T005 · Capture the parent and its single child (D-168, D-219)
 
+1. Finish the pre-move tasks below first. Freeze the full parent ID. Use fresh
+   private checkouts, locked dependencies, Node 24 and equivalent seeded disposable
+   databases. Record versions and exits. Run `make -k -s verify` per checkout
+   (add `-o testdb` only for an already prepared database). Require a clean build.
+   Keep the Makefile loop, suite judge, inventory and scans. Stop on incomplete
+   inputs. Never reuse dist, the B baseline or real data.
+2. From each root, in Makefile order, run both commands below for each LAYER
+   (`harness`, `api-unit`, `mobile-unit`, `worker`, `api-integration`).
+   COMMIT is that checkout's full ID. DIR is fresh, private and outside Git.
 
-## R5e · Select inputs for each revision
+       node scripts/p001/capture-layer.ts --revision COMMIT DIR LAYER
+       node scripts/p001/capture-layer.ts --check-revision COMMIT DIR LAYER
 
-Start from two fresh worktrees. Install the locked dependencies and build
-the test outputs in each one. Use the full commit ID from each checkout.
-For each of the five layers run the first two commands at the relevant root.
-Use separate private directories outside Git. Compare after checking both.
+   S4/2 binds the revision, ordered paths and digest of runtime tests. It checks
+   the inputs at both ends, but cannot prove a rebuild. Record 0 for pass,
+   1 for complete failures and reject 2. Compare names and outcomes with the
+   normal run. Capture runs Node files only. Keep `scripts/suite.mjs`'s exact
+   known-red message checks. Prove Expo lint separately on the parent if
+   `test:mobile-unit` short-circuits at `&&`. The npm `test` chain also stops
+   early. Nested S4 fixtures use their own inventory outside the harness.
+3. Keep the parent clean. In a separate clean checkout make the single move
+   below. Capture its committed ID by repeating steps 1–2. No unrelated changes
+   between runs. If the parent changes, repeat both sides.
 
-    node scripts/p001/capture-layer.ts --revision COMMIT DIR LAYER
-    node scripts/p001/capture-layer.ts --check-revision COMMIT DIR LAYER
-    node scripts/p001/compare-layers.ts --revisions BEFORE AFTER BEFORE_DIR AFTER_DIR
+## Before and during the move (R1–R4, R7)
 
-An S4/2 receipt includes the selected revision, ordered paths and SHA-256
-digest of the runtime test inputs. Both ends of a run must see the same
-tracked checkout and selected files. The selector supports the current
-npm shapes only. For shell globs it rejects hidden tests. The harness reads
-the directory directly and includes those files. A changed command during
-the move requires explicit review and a revised mapping on that side.
+- At 5771328 the selector matches the five current commands. Pin both mobile
+  layouts in fixtures before moving. Keep the layer name and validator glob.
+  Omit Expo tests and lint only with the archived tree. Reject mixed layouts,
+  altered commands, missing or extra emitted tests. Keep shell glob and harness
+  dotfile semantics. Pin the old command in fixtures independently of the live
+  package so the move cannot silently change the baseline.
+- Reconcile other branches before freezing the parent. With P002 at fde3c73,
+  the Expo test still requires the same generated client in mobile and contracts.
+  Keep equality until archival. Afterward freeze the archived blob. Generate
+  only under `packages/contracts/` (openapi.json, TypeScript and Kotlin), check
+  drift and keep the runtime schema route absent (D-184). If S4 lands first,
+  reconcile P002 without recreating mobile. Preserve P006's android-copy lint
+  dependency if present. Recheck the npm mapping on the actual parent.
+- Record red tests first for active references, build, harness, lint and scanner.
+  Exempt only documented history, fixture or pod references with reasons. Keep
+  the issuer and e2e tests, shim and switch/rollback until their owning pockets
+  (D-229), Metro until P006-A.1B, and scanner pod retirement for P005-A.U.
+- Use `git mv` for the four trees and six paths enumerated in `scripts/p001/archive.ts`
+  into `legacy/emergent-v1/`. Remove the tracked root `.gitconfig` only here.
+  Drop Expo install, build, lint and gate production paths. Adjust ignores.
+  Lint uses `scripts/lint/skip.txt` with legacy already covered. Trim obsolete
+  entries. Remove mobile from the summaries corpus with a negative fixture.
+  Relocate the scanner's three pattern exemptions only. Keep literal checks
+  and test_reports in scope. Leave the map untouched until after merge (D-220).
+- Preserve the separate legacy/mobile tag-record assertion in an active test.
+  Regenerate harness names with `node scripts/suite.mjs --write-names` and
+  inspect the exact diff. Remove only the archived mobile-switch expo-crypto
+  known failure. Keep the P007 issuer entry and its expected message unchanged.
+- Resolve mutation bindings before committing. Rerun B make, E install/restart,
+  GP summaries (update its corpus plant), SUITE suite and rest (retarget the
+  surviving record test). Retire SUITE lint's list and output together into
+  history only with reviewed replacement evidence. Never edit results or run
+  archived code. Recheck bindings, cards and gate on the final diff.
 
-The checks detect accidental changes and mixed receipts. A clean rebuild
-is still required. They cannot prove where the build came from or validate
-unrelated untracked files. Record the build and run exits separately.
-Keep the shared known-red judge, harness inventory check and mobile lint.
-The move and its real before and after evidence remain pending.
+## Review the two revisions
 
-## T005i · Verify archived paths
+    node scripts/p001/archive.ts PARENT MOVE
+    node scripts/p001/compare-layers.ts --revisions PARENT MOVE BEFORE_DIR AFTER_DIR
 
-Run `node scripts/p001/archive.ts PARENT MOVE` with full commit IDs.
-Check direct ancestry and compare the scoped Git tree entries, splitting
-on NUL and only the first tab. Reject ambiguous filename decoding.
-Compare the four folders and the six files below scripts classified in
-the old plan at d4ed0ff. Include the tracked root configuration only
-on the parent side. A match returns the counts. Any mismatch exits 2.
-
-This check reads objects only. It must also run against the real move
-commit before acceptance. Review changes outside the selected paths
-separately for R2 and R3. The fixture counts do not describe the real tree.
+Require archive exit 0 for direct ancestry, paths, blob IDs and modes. Inspect
+all changes outside that scope. Compare every layer. Exit 2 invalidates a run.
+Keep exit 1 visible for deliberate losses. Pair every changed key with one
+cause and replacement, including the relocated harness assertion, archived
+tests and Expo core. List inherited failures with owners. Block on any other
+loss, new failure, changed failure type or unexplained difference. Save only
+scanned results and exits in a later evidence commit. Apply D-233 review,
+fix and closure before integration. No map test or retired step runner (D-178).
