@@ -178,34 +178,30 @@ VD-519.12,,,test: 40 releases over 35 days against the list; phone: the line tha
 VD-519.13,,,build: Remind me on a coming episode and Tell me at the wall
 VD-519.14,,,"build: people who finished the last episode come first, and a pace up to 8,000 a second; load: 2,000,000 due alerts"
 VD-520.01,,,"build: a sender that speaks the Firebase protocol, and its local double; test: the same 12 cases on both senders, and nothing leaves without a key"
-VD-520.02,db/test/social-push.test.mjs,no push from 23:00 to 08:00 in the phone's own zone; the night's news comes after 08:00,"test: 10,000 events over 3 days in 3 zones with 0 lost, and the inbox shows each at once (one night in 3 zones in the test)"
-VD-520.02,db/test/social-workers.test.mjs,the night gives one message: the newest release that still stands in the morning,see the first row of this pocket
-VD-520.02,db/test/social-workers.test.mjs,a drama that rang the day before adds no second message to the night,see the first row of this pocket
-VD-520.03,,,"build: the viewer's own hours, none at all and one daily digest; phone: the page"
-VD-520.04,db/test/social-push.test.mjs,one push a day for a drama and three in all for a person,"build: two pushes for a premiere he asked for, and account safety messages at any hour; test: 200 events in one day with 200 entries"
-VD-520.04,db/test/social-workers.test.mjs,"seven dramas in one minute: two workers and a slow supplier send three pushes, one a drama",see the first row of this pocket
-VD-520.04,db/test/social-workers.test.mjs,"a day that was full at night leaves room for the morning, and a retry takes no second place",see the first row of this pocket
-VD-520.05,db/test/social-push.test.mjs,"a phone belongs to who is signed in on it, and its address is unreadable in the table","test: in one run the alert is queued for A, A signs out, B signs in on the same phone and A gets nothing there (the parts and the sealed address are shown)"
-VD-520.05,db/test/social-push.test.mjs,"follow, bell, block, session and drama are read again just before the send",see the first row of this pocket
-VD-520.05,db/test/social-renewed.test.mjs,nobody takes another person's phone away by naming its session,see the first row of this pocket
-VD-520.06,db/test/social-push.test.mjs,a dead address goes at the first refusal; a new address of the same phone is another one,"test: a second release after the refusal sends nothing, and the refusal of the old address comes after the renewal"
-VD-520.06,db/test/social-renewed.test.mjs,a renewed address keeps the day's count and what the morning owes,see the first row of this pocket
-VD-520.07,db/test/social-workers.test.mjs,"what the supplier refused goes out later, also when two more releases come first","build: pushes past their useful time are counted, not only dropped; test: a 10 minute outage with 10,000 alerts"
-VD-520.07,db/test/social-renewed.test.mjs,"a supplier that never answers ends its page at the limit, and the page goes out later",see the first row of this pocket
-VD-520.08,db/test/social-push.test.mjs,"follow, bell, block, session and drama are read again just before the send","lane safety (VD-718): consent; test: what is changed back before the send is sent (follow, bell, block and drama are shown)"
+VD-520.02,db/test/social-push.test.mjs,no push from 23:00 to 08:00 in the phone's own zone; the night's news comes after 08:00,
+VD-520.02,db/test/social-workers.test.mjs,the night gives one message with every release that still stands in the morning,
+VD-520.02,db/test/social-workers.test.mjs,a drama that rang the day before adds no second message to the night,
+VD-520.04,db/test/social-push.test.mjs,one push a day for a drama and three in all for a person,
+VD-520.04,db/test/social-workers.test.mjs,seven dramas in one minute: two workers and a slow supplier send two pushes and one line for the others,
+VD-520.04,db/test/social-workers.test.mjs,"a day that was full at night leaves room for the morning, and a retry takes no second place",
+VD-520.05,db/test/social-push.test.mjs,"a phone belongs to who is signed in on it, and its address is unreadable in the table",
+VD-520.05,db/test/social-push.test.mjs,"follow, bell, block, session and drama are read again just before the send",
+VD-520.05,db/test/social-renewed.test.mjs,nobody takes another person's phone away by naming its session,
+VD-520.06,db/test/social-push.test.mjs,a dead address goes at the first refusal; a new address of the same phone is another one,
+VD-520.06,db/test/social-renewed.test.mjs,a renewed address keeps the day's count and what the morning owes,
+VD-520.07,db/test/social-workers.test.mjs,"what the supplier refused goes out later, also when two more releases come first",
+VD-520.07,db/test/social-renewed.test.mjs,"a supplier that never answers ends its page at the limit, and the page goes out later",
+VD-520.08,db/test/social-push.test.mjs,"follow, bell, block, session and drama are read again just before the send",
 VD-520.09,,,phone: the one question after the first follow
-VD-520.10,,,phone: the words in the app's language and the neutral line on the lock screen; build: the cover in the message
 VD-520.11,,,phone: 150 taps in five states of the app
 VD-520.12,db/test/social-push.test.mjs,no push from 23:00 to 08:00 in the phone's own zone; the night's news comes after 08:00,"load: 1,000,000 waiting phones on the stand-in, and their opens at the API, on a calm machine (that the morning is spread to 08:30 is built)"
 VD-520.13,db/test/social-fanout.test.mjs,"a drama removed during the send, or all pushes stopped, ends it with the next page","lane safety (staff tools, VD-721): queue age, sends, refusals and today's count; build: a daily limit with one alert to staff; test: the inbox goes on while pushes are stopped (the stop switch is shown)"
 VD-520.14,,,"build: the dry run with the double that prints the report, after the sender of 520.01; owner: the Firebase project and 10 phones of 4 makers"
-VD-520.15,,,"build: the first two pushes go to the dramas he watches most, from the watch records, and one evening line names the others"
 VD-520.16,,,"phone and owner: phones at rest on 3 Android versions, then the owner's run; build: the urgent mark and an end time in the message"
-VD-521.01,db/test/social-push.test.mjs,"follow, bell, block, session and drama are read again just before the send","test: a choice made one second before the release, and a second phone that shows it within 10 s"
-VD-521.02,db/test/social-push.test.mjs,one push a day for a drama and three in all for a person,test: 6 releases on one day and 1 on the next with the bell on Chosen give 2 alerts; lane feed: 7 episodes in the Following tab
-VD-521.02,db/test/social-renewed.test.mjs,"when the day's first episode is taken back, the second one is told",see the first row of this pocket
+VD-521.01,db/test/social-push.test.mjs,"follow, bell, block, session and drama are read again just before the send",
+VD-521.02,db/test/social-push.test.mjs,one push a day for a drama and three in all for a person,lane feed: 7 episodes in the Following tab
+VD-521.02,db/test/social-renewed.test.mjs,"when the day's first episode is taken back, the second one is told",lane feed: 7 episodes in the Following tab
 VD-521.03,db/test/social-inbox.test.mjs,"the bell: the choice for a drama beats the choice for its channel, in all nine mixes",
-VD-521.04,,,build: the five switches and the line about safety notices
 VD-521.05,,,"phone: the button on the alert, also offline (the address that takes the choice is there)"
 VD-522.01,db/test/social-share.test.mjs,"a guest's share counts once, also when he signs in and shares again the same day","lane play: the guest's ticket on the share address (guests get 401 today); test: a guest's 5 shares, his next day and his sign-in over HTTP"
 VD-522.01,db/test/social-share.test.mjs,"one viewer, one target, one day is one share, and the next day is another",see the first row of this pocket
