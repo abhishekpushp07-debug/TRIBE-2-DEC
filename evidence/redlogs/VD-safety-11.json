@@ -1,0 +1,39 @@
+{
+ "pocket": "VD-safety-11",
+ "recorded_at": "2026-12-22T13:42:32.041Z",
+ "head": "568a63eb3cf290c33979e7d47509397f97bcb556",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/worker/test/safety-erasure.test.mjs"
+ ],
+ "command": "node --test --test-force-exit --test-timeout=60000 --test-reporter=spec apps/worker/test/safety-erasure.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0039_account_rights.sql",
+   "at_base": null,
+   "at_record": "2c153da8716ab42c1da1be549eaa3a827b042aa5"
+  },
+  {
+   "path": "db/migrations/0039_account_rights.down.sql",
+   "at_base": null,
+   "at_record": "ef5677f9e24835b13ab844a3d9311537cfcf9943"
+  },
+  {
+   "path": "db/migrations/0035_safety_cases.sql",
+   "at_base": null,
+   "at_record": "5f2db9ba21a64327a3112f2a6159d4700864fef1"
+  },
+  {
+   "path": "apps/worker/src/safety/erasure.ts",
+   "at_base": null,
+   "at_record": "23c1145cfa18a97795961308d497f1b475397d2b"
+  },
+  {
+   "path": "apps/worker/src/safety/index.ts",
+   "at_base": null,
+   "at_record": "3d22fe326fa61b0962e2cf669e55ddbbacf8f672"
+  }
+ ],
+ "log": "VD-safety-11.log"
+}

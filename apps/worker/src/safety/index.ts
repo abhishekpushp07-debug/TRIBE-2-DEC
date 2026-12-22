@@ -33,13 +33,13 @@ export async function safetyRound(
   await countReports(outbox);
   await returnClaims(outbox, clock);
   await makeExports(outbox, clock, log);
+  await eraseAccounts(outbox, clock, { log, remove });
   if (size === "minute") return;
   await keepLog(outbox);
   await tidy(outbox, clock);
   await checkHolds(outbox, log);
   await closeOld(outbox, clock);
   await remindRules(outbox, clock);
-  await eraseAccounts(outbox, clock, { log, remove });
   if (remove !== undefined) await eraseSealed(outbox, clock, remove);
 }
 

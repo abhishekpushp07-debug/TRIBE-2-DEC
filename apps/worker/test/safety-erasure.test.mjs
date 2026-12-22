@@ -1,6 +1,7 @@
 // VD-719.06 to .08: every table is a task of its own; what fails is tried again and named; what the law keeps goes later.
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { loadavg } from "node:os";
 import { after, before, test } from "node:test";
 import { lab, owned } from "../../../db/test/safety-kit.ts";
 import { shift } from "../../../db/test/safety-worker.ts";
@@ -114,4 +115,33 @@ test("a legal hold on anything of the person stops the erase until it ends", asy
     await db.admin("select state from app.deletions where account_id = $1", [owner.id]),
     [{ state: "done" }],
   );
+});
+
+test("many leave on one day: held ones in front stop nobody, a broken table does not either, and it is done in minutes", async () => {
+  const people = Number(process.env.LEAVERS ?? 300);
+  const seed = `with p as (insert into app.accounts (issuer, subject) select 'https://issuer.example', gen_random_uuid()::text from generate_series(1, $1::int) n returning id),
+      r as (insert into app.restrictions (target_kind, target_id, owner_id, effect, source, rule) select 'account', id, id, 'hold', 'deletion', 'account_deleted' from p returning id, owner_id)
+    insert into app.deletions (account_id, receipt, restriction_id, asked_at, erase_at, due_at) select owner_id, gen_random_uuid()::text, id, now(), now() + $2::interval, now() + interval '30 days' from r returning account_id`;
+  await db.admin("alter table app.deletions disable trigger note_outside");
+  const held = await db.admin(seed, [210, "13 days"]);
+  await db.admin(
+    "insert into app.legal_holds (target_kind, target_id, reason, review_on, set_by) select 'account', unnest($1::uuid[]), 'court 8', current_date + 300, $2",
+    [held.map((h) => h.account_id), (await db.staff("admin")).id],
+  );
+  const going = await db.admin(seed, [people, "14 days"]);
+  await db.admin("alter table app.grants rename column account_id to gone");
+  const from = performance.now();
+  const remove = () => Promise.resolve();
+  await shift(db, 15).round({ remove, size: "minute" });
+  await db.admin("alter table app.grants rename column gone to account_id");
+  const open =
+    "select count(*)::int as n from app.deletions where account_id = any ($1) and state <> 'done'";
+  const ids = [going.map((g) => g.account_id)];
+  let rounds = 1;
+  for (; Number((await db.admin(open, ids))[0]?.n) > 0 && rounds < 100; rounds++)
+    await shift(db, 15).round({ remove, size: "minute" });
+  const seconds = Math.round((performance.now() - from) / 1000);
+  console.log("accounts erased", { people, seconds, rounds, load: loadavg()[0] });
+  assert.deepEqual(await db.admin(open, ids), [{ n: 0 }]);
+  assert.deepEqual(await db.admin(open, [held.map((h) => h.account_id)]), [{ n: 210 }]);
 });

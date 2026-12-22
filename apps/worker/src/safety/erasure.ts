@@ -5,6 +5,8 @@ import type { Outbox } from "../outbox";
 import type { Log } from ".";
 import { type Remove, removeFiles, type Sealed } from "./sealed";
 
+const BUDGET_MS = 20_000;
+
 interface Task {
   id: string;
   relation: string;
@@ -27,28 +29,55 @@ async function eraseFiles(outbox: Outbox, account: string, remove?: Remove): Pro
     await removeFiles(outbox, remove, files);
   }
 }
-async function run(outbox: Outbox, task: Task, { log, remove }: Tools): Promise<void> {
-  try {
-    if (task.relation === "media_assets") await eraseFiles(outbox, task.account_id, remove);
-    await outbox.tx("safety.erase", (c) => c.query("select app.erase_run($1)", [task.id]));
-  } catch (error) {
-    const why = error instanceof Error ? error.message : "error";
-    log("erase_task_failed", { task: task.id, relation: task.relation, error: why });
+/** The tasks whose files are gone, or that have none. A store that is away holds back its own tasks only. */
+async function ready(outbox: Outbox, tasks: Task[], { log, remove }: Tools): Promise<string[]> {
+  const ids: string[] = [];
+  for (const { id, relation, account_id } of tasks)
+    try {
+      if (relation === "media_assets") await eraseFiles(outbox, account_id, remove);
+      ids.push(id);
+    } catch (e) {
+      const error = e instanceof Error ? e.message : "error";
+      log("erase_task_failed", { task: id, relation, error });
+    }
+  return ids;
+}
+interface Failed {
+  task: string;
+  relation: string;
+  problem: string;
+}
+const OPEN = "select * from app.erase_open($1, $2)";
+async function runTasks(outbox: Outbox, clock: Clock, tools: Tools): Promise<void> {
+  const until = performance.now() + BUDGET_MS;
+  const tried: string[] = [];
+  while (performance.now() < until) {
+    const { rows: tasks } = await outbox.tx("safety.erase", (c) =>
+      c.query<Task>(OPEN, [clock.now(), tried]),
+    );
+    if (tasks.length === 0) return;
+    const ids = await ready(outbox, tasks, tools);
+    const { rows: failed } = await outbox.tx("safety.erase", (c) =>
+      c.query<Failed>("select * from app.erase_run($1)", [ids]),
+    );
+    for (const { task, relation, problem } of failed)
+      tools.log("erase_task_failed", { task, relation, error: problem });
+    const waiting = tasks.map((t) => t.id).filter((id) => !ids.includes(id));
+    tried.push(...waiting, ...failed.map((f) => f.task));
   }
 }
+/** Runs every minute for at most a third of it, so that hides and alerts never wait for a day with many leavers. */
 export async function eraseAccounts(outbox: Outbox, clock: Clock, tools: Tools): Promise<void> {
-  const now = clock.now();
-  const { rows: begun } = await outbox.tx("safety.erase", (c) =>
-    c.query<{ waits: string[] }>("select app.erase_begin($1) as waits", [now]),
+  const now = [clock.now()];
+  await outbox.tx("safety.erase", (c) => c.query("select app.erase_begin($1)", now));
+  await runTasks(outbox, clock, tools);
+  const { rows } = await outbox.tx("safety.erase", (c) =>
+    c.query<{ late: string | null; waits: string | null }>(
+      "select * from app.erase_finish($1)",
+      now,
+    ),
   );
-  for (const deletion of begun.flatMap((r) => r.waits))
-    tools.log("erase_waits_for_hold", { deletion });
-  const { rows: tasks } = await outbox.tx("safety.erase", (c) =>
-    c.query<Task>("select * from app.erase_open($1)", [now]),
-  );
-  for (const task of tasks) await run(outbox, task, tools);
-  const { rows: late } = await outbox.tx("safety.erase", (c) =>
-    c.query<{ late: string[] }>("select app.erase_finish($1) as late", [now]),
-  );
-  for (const relation of late.flatMap((r) => r.late)) tools.log("erase_late", { relation });
+  for (const { late, waits } of rows)
+    if (late === null) tools.log("erase_waits_for_hold", { deletion: waits });
+    else tools.log("erase_late", { relation: late });
 }

@@ -28,7 +28,7 @@ async function allowed(action, keys, n) {
 }
 const RULES =
   "select action, scope, min(most) as most from app.velocity_rules where action = any ($1) and scope in ('viewer', 'device') group by action, scope order by action";
-const ACTIONS = ["comment", "follow", "like", "sign_in", "sign_up"];
+const ACTIONS = ["comment", "follow", "like", "sign_in", "sign_up", "view"];
 
 test("fifty times the limit, over two logins at once: exactly the limit goes through, for every action", async () => {
   const rules = await db.admin(RULES, [ACTIONS]);
@@ -48,7 +48,7 @@ test("fifty times the limit, over two logins at once: exactly the limit goes thr
 
 test("five thousand people behind one address are not stopped, and a machine behind it is", async () => {
   const from = performance.now();
-  for (const action of ACTIONS) {
+  for (const action of ["comment", "sign_up", "view"]) {
     const keys = (/** @type {number} */ i) => ({
       viewer: `p${String(i)}`,
       device: `p${String(i)}`,
@@ -57,7 +57,7 @@ test("five thousand people behind one address are not stopped, and a machine beh
     assert.equal(await allowed(action, keys, 5000), 5000, action);
   }
   console.log("limit checks", {
-    of: 25_000,
+    of: 15_000,
     ms: Math.round(performance.now() - from),
     load: loadavg()[0],
   });

@@ -139,43 +139,46 @@ begin
 end $$;
 
 -- The worker. Whoever is under a legal hold, with a channel, drama or episode of theirs, waits for its end and is named.
-create function app.erase_begin(p_now timestamptz) returns uuid[] language plpgsql security definer set search_path = '' as $$
-declare d app.deletions; v_waits uuid[] := '{}';
+create function app.law_waits(p_account uuid) returns boolean language sql stable set search_path = '' as $$
+  select app.kept_by_law(p_account) or exists (select from app.legal_holds h where h.ended_at is null and h.target_id in (
+    select x.id from app.dramas x where x.owner_id = p_account union all select x.id from app.episodes x where x.owner_id = p_account)) $$;
+-- Starts what is due. A person under a legal hold waits and holds up nobody else.
+create function app.erase_begin(p_now timestamptz) returns integer language plpgsql security definer set search_path = '' as $$
+declare v_ids uuid[];
 begin
-  for d in select * from app.deletions x where x.state = 'waiting' and x.erase_at <= p_now order by x.erase_at limit 200 for update skip locked loop
-    if app.kept_by_law(d.account_id) or exists (select from app.legal_holds h where h.ended_at is null and h.target_id in (
-        select x.id from app.dramas x where x.owner_id = d.account_id union all select x.id from app.episodes x where x.owner_id = d.account_id)) then
-      v_waits := v_waits || d.id; continue;
-    end if;
-    update app.deletions set state = 'erasing' where id = d.id;
-    insert into app.erase_tasks (deletion_id, relation, days, due_at) select d.id, m.relation, m.days, p_now + make_interval(days => m.days)
-      from app.data_map m where m.days is not null and to_regclass('app.' || m.relation) is not null;
-  end loop;
-  return v_waits;
+  v_ids := array(select x.id from app.deletions x where x.state = 'waiting' and x.erase_at <= p_now and not app.law_waits(x.account_id) order by x.erase_at limit 500 for update skip locked);
+  update app.deletions set state = 'erasing' where id = any (v_ids);
+  insert into app.erase_tasks (deletion_id, relation, days, due_at) select d, m.relation, m.days, p_now + make_interval(days => m.days)
+    from unnest(v_ids) d cross join app.data_map m where m.days is not null and to_regclass('app.' || m.relation) is not null;
+  return cardinality(v_ids);
 end $$;
-create function app.erase_open(p_now timestamptz) returns table (id uuid, relation text, account_id uuid) language sql stable security definer set search_path = '' as $$
+create function app.erase_open(p_now timestamptz, p_skip uuid[]) returns table (id uuid, relation text, account_id uuid) language sql stable security definer set search_path = '' as $$
   select t.id, t.relation, d.account_id from app.erase_tasks t join app.deletions d on d.id = t.deletion_id
-    where t.done_at is null and t.due_at <= p_now order by t.due_at, t.relation collate "C", t.id limit 2000 $$;
-create function app.erase_run(p_task uuid) returns integer language plpgsql security definer set search_path = '' as $$
+    where t.done_at is null and t.due_at <= p_now and t.id <> all (p_skip) and (t.days = 0 or not app.law_waits(d.account_id)) order by t.due_at, t.relation collate "C", t.id limit 200 $$;
+-- Each task by itself: one that fails is named and undone alone.
+create function app.erase_run(p_tasks uuid[]) returns table (task uuid, relation text, problem text) language plpgsql security definer set search_path = '' as $$
 declare t record; v_n integer;
 begin
-  select x.id, m.*, d.account_id into t from app.erase_tasks x join app.data_map m on m.relation = x.relation join app.deletions d on d.id = x.deletion_id
-    where x.id = p_task and x.done_at is null for update of x skip locked;
-  if t.id is null then return null; end if;
   perform set_config('try.erasing', 'on', true);
-  execute app.erase_text(t.relation, t.account_id);
-  get diagnostics v_n = row_count;
-  update app.erase_tasks set done_at = now(), changed = v_n where id = t.id;
-  return v_n;
+  for t in select x.id, x.relation as rel, d.account_id from app.erase_tasks x join app.deletions d on d.id = x.deletion_id
+      where x.id = any (p_tasks) and x.done_at is null order by x.id for update of x skip locked loop
+    begin
+      execute app.erase_text(t.rel, t.account_id);
+      get diagnostics v_n = row_count;
+      update app.erase_tasks set done_at = now(), changed = v_n where id = t.id;
+    exception when others then task := t.id; relation := t.rel; problem := sqlerrm; return next;
+    end;
+  end loop;
 end $$;
 create function app.erase_text(p_relation text, p_account uuid) returns text language sql stable set search_path = '' as $$
   select case when m.sets is null then format('delete from app.%I where ', m.relation) else format('update app.%I set %s where ', m.relation, m.sets) end
     || replace(m.mine, '$1', quote_literal(p_account) || '::uuid') from app.data_map m where m.relation = p_relation $$;
--- Closes what is finished; returns the tables a late one still waits for.
-create function app.erase_finish(p_now timestamptz) returns text[] language plpgsql security definer set search_path = '' as $$
+-- Closes what is finished; names the tables a late one still waits for, and the requests a legal hold stops.
+create function app.erase_finish(p_now timestamptz) returns table (late text, waits uuid) language plpgsql security definer set search_path = '' as $$
 begin
   update app.deletions d set state = 'done', done_at = now() where d.state = 'erasing' and not exists (select from app.erase_tasks t where t.deletion_id = d.id and t.days = 0 and t.done_at is null);
-  return array(select distinct t.relation from app.erase_tasks t join app.deletions d on d.id = t.deletion_id where d.state = 'erasing' and d.due_at < p_now and t.days = 0 and t.done_at is null order by 1);
+  return query select distinct t.relation, null::uuid from app.erase_tasks t join app.deletions d on d.id = t.deletion_id where d.state = 'erasing' and d.due_at < p_now and t.days = 0 and t.done_at is null;
+  return query select null::text, d.id from app.deletions d where d.state = 'waiting' and d.erase_at <= p_now and app.law_waits(d.account_id) order by d.erase_at limit 100;
 end $$;
 -- Tables that know a person and have no line, and lines the database cannot carry out any more.
 create function app.data_gaps() returns table (relation text, problem text) language plpgsql set search_path = '' as $$
@@ -368,15 +371,16 @@ do $$ declare t text; f text; begin
     execute format('revoke all on function %s from public', f);
     execute format('grant execute on function %s to app_user', f);
   end loop;
-  foreach f in array array['app.erase_begin(timestamptz)', 'app.erase_open(timestamptz)', 'app.erase_run(uuid)', 'app.erase_finish(timestamptz)', 'app.export_rows(uuid, text)',
+  foreach f in array array['app.erase_begin(timestamptz)', 'app.erase_open(timestamptz, uuid[])', 'app.erase_run(uuid[])', 'app.erase_finish(timestamptz)', 'app.export_rows(uuid, text)',
       'app.export_save(uuid, bytea, timestamptz)', 'app.export_end(timestamptz)', 'app.outside_sent(uuid[])', 'app.urgent_new(uuid, jsonb)', 'app.replay_line(text, jsonb)', 'app.tidy_safety(timestamptz)'] loop
     execute format('revoke all on function %s from public', f);
     execute format('grant execute on function %s to app_worker', f);
   end loop;
 end $$;
-revoke all on function app.erase_text(text, uuid), app.export_text(text, uuid), app.data_gaps(), app.note_outside(), app.replay_deletion(jsonb) from public;
+revoke all on function app.erase_text(text, uuid), app.export_text(text, uuid), app.data_gaps(), app.note_outside(), app.replay_deletion(jsonb), app.law_waits(uuid) from public;
 create policy session_epochs_leave on app.session_epochs for update to owner_migrator using (actor_id = (select app.actor_id())) with check (actor_id = (select app.actor_id()));
 -- The lint reads the list as the owner of the tables; it holds no person.
 create policy data_map_lint on app.data_map for select to owner_migrator using (current_user = 'owner_migrator');
+create policy outside_lines_trigger on app.outside_lines for insert to owner_migrator with check (pg_trigger_depth() > 0);
 create policy exports_own on app.exports for select to app_user using (account_id = (select app.me()));
 grant select (id, account_id, state, asked_at, ready_at, ends_at, bytes, downloads) on app.exports to app_user;
