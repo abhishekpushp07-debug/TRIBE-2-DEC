@@ -41,7 +41,8 @@ export const CaseDecideInput = z.strictObject({
 });
 /** "filed" needs the authority and the number it gave; nothing else has one. */
 export const CaseOutsideInput = z.discriminatedUnion("state", [
-  z.strictObject({ version, state: z.enum(["to_file", "not_needed"]) }),
+  z.strictObject({ version, state: z.literal("to_file") }),
+  z.strictObject({ version, state: z.literal("not_needed") }),
   z.strictObject({
     version,
     state: z.literal("filed"),
