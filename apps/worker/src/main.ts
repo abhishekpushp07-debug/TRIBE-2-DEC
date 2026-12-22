@@ -10,6 +10,8 @@ import { dramaHandlers } from "./drama-events";
 import { releaseDue } from "./release";
 import { buildFeed } from "./feed/build";
 import { refreshInputs } from "./feed/inputs";
+import { refreshLinks } from "./feed/related";
+import { indiaDay } from "./feed/tx";
 const cfg = loadConfig("worker");
 const clock = systemClock;
 const me = cfg.WORKER_ID || `${hostname()}-${process.pid}`;
@@ -95,15 +97,17 @@ async function releaseLoop() {
   }
 }
 const releaseDone = releaseLoop();
-// ---- VD-401, VD-420: the shared feed lists once a minute, what they rank by every five ----
+// ---- VD-401, VD-420: the shared feed lists once a minute, what they rank by every five, what people watched next once a day ----
 async function feedLoop() {
   const desk = { pool, worker: actor };
   const failed = (msg: string) => (e: unknown) => { log(msg, { code: (e as { code?: string }).code ?? "error" }); return 0; };
-  for (let due = 0, turn = 0; !stopping; await new Promise((r) => setTimeout(r, Number(cfg.WORKER_POLL_MS)))) {
+  for (let due = 0, turn = 0, linked = ""; !stopping; await new Promise((r) => setTimeout(r, Number(cfg.WORKER_POLL_MS)))) {
     if (clock.now().getTime() < due) continue;
     due = clock.now().getTime() + 60_000;
     if (turn++ % 5 === 0) await refreshInputs(desk, clock.now()).catch(failed("feed_inputs_error"));
     const made = await buildFeed(desk, clock.now()).catch(failed("feed_error"));
+    if (linked !== indiaDay(clock.now())) await refreshLinks(desk, clock.now()).catch(failed("feed_links_error"));
+    linked = indiaDay(clock.now());
     if (made) log("feed_built", { versions: made });
   }
 }

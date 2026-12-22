@@ -31,6 +31,14 @@ const others = (which: string) => `select ${CARD} from app.eligible_dramas e whe
 const UNSCORED = others("r.score > 0");
 const QUIET = others(RECENT);
 
+/** Finished, with every planned episode out and none in the making. */
+const COMPLETE = `select ${CARD} from app.eligible_dramas e join app.dramas d on d.id = e.id left join app.rank_inputs r on r.drama_id = e.id
+  where ${CALM} and d.completed
+    and coalesce(d.planned_episodes, 1) <= (select count(*) from app.episodes o where o.drama_id = d.id and o.state = 'published' and not o.held)
+    and not exists (select from app.episodes n where n.drama_id = d.id and n.state in ('draft', 'scheduled'))
+  order by r.score desc nulls last, e.published_at desc, e.id desc`;
+
+export const complete = (language: string): Source[] => [{ sql: COMPLETE, values: [language] }];
 export const fresh = (language: string): Source[] => [{ sql: FRESH, values: [language] }];
 export const grown = (language: string): Source[] => [{ sql: GROWN, values: [language] }];
 /** What people watched, by the formula; then what nobody has watched yet, the newest first. */

@@ -44,8 +44,27 @@ interface Said {
   genres: string[];
   chosen_at: string | null;
 }
+interface Shelf {
+  kind: string;
+  genre: string | null;
+  title: { en: string; hi: string };
+  dramas: { id: string }[];
+}
+interface Shared {
+  shelves: Shelf[];
+  chips: { genres: string[]; languages: string[] };
+  revision: number;
+  picks: { drama_id: string }[];
+  issues: { path: string; code: string }[];
+  order: {
+    free: number;
+    released: [number, number][];
+    seasons: [number, number][];
+    next_at: string | null;
+  };
+}
 /** Every member an answer of these routes may have; a test reads the ones its route returns. */
-export type Own = Order & Said & { hidden: boolean };
+export type Own = Order & Said & Shared & { hidden: boolean };
 export type OwnAnswer = Omit<Answer, "body"> & { body: Own };
 const isOwn = (value: unknown): value is Own => typeof value === "object" && value !== null;
 

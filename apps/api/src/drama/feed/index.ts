@@ -1,18 +1,19 @@
 // Feed, search and shelves (VD phase 4).
-import type { Controllers, Operation } from "../shared";
-import { ChoicesController } from "./choices";
+import type { Controllers } from "../shared";
+import { ChoicesController, HidesController } from "./choices";
 import { ContinueController } from "./continue";
-import { OPERATIONS as SHARED } from "./contract";
-import { OWN } from "./contract-own";
 import { FeedController } from "./feed";
-import { HidesController } from "./hides";
+import { HomeController } from "./home";
 import { MyFeedController } from "./me-feed";
+import { StaffPicksController } from "./staff-picks";
 
 export const CONTROLLERS: Controllers = [
   FeedController,
+  HomeController,
   MyFeedController,
   ContinueController,
   HidesController,
   ChoicesController,
+  StaffPicksController,
 ];
-export const OPERATIONS: readonly Operation[] = [...SHARED, ...OWN];
+export { OPERATIONS } from "./contract-shelves";

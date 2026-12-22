@@ -80,8 +80,7 @@ export async function readTaste(me: Session, limit: number): Promise<Known> {
 /** The first 400 places of each feed list of language $1, and their dramas that may be shown now. */
 const DECK = `
 with lists as materialized (
-  select distinct on (genre) genre, version, dramas[1:400] as dramas from app.feed_lists where kind = 'feed' and language = $1
-  order by genre, version desc)
+  select genre, version, dramas[1:400] as dramas from app.newest_lists where kind = 'feed' and language = $1 order by genre)
 select (select coalesce(json_agg(l), '[]') from lists l) as lists,
   (select coalesce(json_agg(json_build_object('id', e.id, 'channel', e.channel_id, 'genres', e.genres)), '[]') from app.eligible_dramas e
     where e.id in (select unnest(dramas) from lists) and e.rating <> 'UA16') as cards`;

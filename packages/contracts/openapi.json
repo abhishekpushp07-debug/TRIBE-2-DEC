@@ -6245,6 +6245,7 @@
                     "share",
                     "total",
                     "released",
+                    "order",
                     "episodes",
                     "next"
                   ],
@@ -6426,6 +6427,47 @@
                     },
                     "released": {
                       "type": "integer"
+                    },
+                    "order": {
+                      "type": "object",
+                      "required": [
+                        "free",
+                        "released",
+                        "seasons",
+                        "next_at"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "free": {
+                          "type": "integer"
+                        },
+                        "released": {
+                          "type": "array",
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer"
+                            }
+                          }
+                        },
+                        "seasons": {
+                          "type": "array",
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer"
+                            }
+                          }
+                        },
+                        "next_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        }
+                      },
+                      "description": "What comes next, without a call: \"released\" holds runs of numbers that are out, [from, to]; a number between two\nruns is away. \"seasons\" holds [season, its first number]. \"next_at\" is the time of the next release, if one is set."
                     },
                     "episodes": {
                       "type": "array",
@@ -6973,6 +7015,7 @@
                 "feed",
                 "trending",
                 "fresh",
+                "complete",
                 "trial",
                 "ua16"
               ]
@@ -8534,6 +8577,890 @@
           },
           "401": {
             "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/home": {
+      "get": {
+        "operationId": "getHome",
+        "summary": "Home of one language: its shelves in order with their first ten cards, and the chips with something behind them",
+        "parameters": [
+          {
+            "name": "language",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Home of one language: its shelves in order with their first ten cards, and the chips with something behind them",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "shelves",
+                    "chips"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "shelves": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "kind",
+                          "genre",
+                          "title",
+                          "more",
+                          "dramas"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "description": "trending, fresh, picks, genre or complete; an app shows the title of a kind it does not know"
+                          },
+                          "genre": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "title": {
+                            "type": "object",
+                            "required": [
+                              "en",
+                              "hi"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "en": {
+                                "type": "string"
+                              },
+                              "hi": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "more": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "required": [
+                              "list",
+                              "genre",
+                              "version"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "list": {
+                                "type": "string"
+                              },
+                              "genre": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "version": {
+                                "type": "integer"
+                              }
+                            },
+                            "description": "The list behind the shelf: these cards first, then the list without them"
+                          },
+                          "dramas": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "id",
+                                "title",
+                                "language",
+                                "genres",
+                                "rating",
+                                "ai_made",
+                                "completed",
+                                "published_at",
+                                "channel",
+                                "cover",
+                                "episode"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "language": {
+                                  "type": "string"
+                                },
+                                "genres": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "rating": {
+                                  "type": "string"
+                                },
+                                "ai_made": {
+                                  "type": "boolean"
+                                },
+                                "completed": {
+                                  "type": "boolean"
+                                },
+                                "published_at": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
+                                "channel": {
+                                  "type": "object",
+                                  "required": [
+                                    "id",
+                                    "handle",
+                                    "name"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "handle": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "cover": {
+                                  "type": "object",
+                                  "required": [
+                                    "manifest",
+                                    "play"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "manifest": {
+                                      "type": "object"
+                                    },
+                                    "play": {
+                                      "type": [
+                                        "object",
+                                        "null"
+                                      ],
+                                      "required": [
+                                        "base",
+                                        "file",
+                                        "query",
+                                        "expires_at"
+                                      ],
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "base": {
+                                          "type": "string"
+                                        },
+                                        "file": {
+                                          "type": "string"
+                                        },
+                                        "query": {
+                                          "type": "string"
+                                        },
+                                        "expires_at": {
+                                          "type": "string",
+                                          "format": "date-time"
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "episode": {
+                                  "type": "object",
+                                  "required": [
+                                    "id",
+                                    "number",
+                                    "duration_ms",
+                                    "poster",
+                                    "play"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "number": {
+                                      "type": "integer"
+                                    },
+                                    "duration_ms": {
+                                      "type": [
+                                        "integer",
+                                        "null"
+                                      ]
+                                    },
+                                    "poster": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "play": {
+                                      "type": [
+                                        "object",
+                                        "null"
+                                      ],
+                                      "required": [
+                                        "base",
+                                        "file",
+                                        "query",
+                                        "expires_at"
+                                      ],
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "base": {
+                                          "type": "string"
+                                        },
+                                        "file": {
+                                          "type": "string"
+                                        },
+                                        "query": {
+                                          "type": "string"
+                                        },
+                                        "expires_at": {
+                                          "type": "string",
+                                          "format": "date-time"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "description": "The first episode, which is always free. A UA16 drama names no address here"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "chips": {
+                      "type": "object",
+                      "required": [
+                        "genres",
+                        "languages"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "genres": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "languages": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/dramas/{id}/related": {
+      "get": {
+        "operationId": "getRelated",
+        "summary": "Twenty dramas beside a drama; one in another language shows it by its own language",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Twenty dramas beside a drama; one in another language shows it by its own language",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "language",
+                    "dramas"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "language": {
+                      "type": "string"
+                    },
+                    "dramas": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "title",
+                          "language",
+                          "genres",
+                          "rating",
+                          "ai_made",
+                          "completed",
+                          "published_at",
+                          "channel",
+                          "cover",
+                          "episode"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "language": {
+                            "type": "string"
+                          },
+                          "genres": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "rating": {
+                            "type": "string"
+                          },
+                          "ai_made": {
+                            "type": "boolean"
+                          },
+                          "completed": {
+                            "type": "boolean"
+                          },
+                          "published_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "channel": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "handle",
+                              "name"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "handle": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "cover": {
+                            "type": "object",
+                            "required": [
+                              "manifest",
+                              "play"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "manifest": {
+                                "type": "object"
+                              },
+                              "play": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "base",
+                                  "file",
+                                  "query",
+                                  "expires_at"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "base": {
+                                    "type": "string"
+                                  },
+                                  "file": {
+                                    "type": "string"
+                                  },
+                                  "query": {
+                                    "type": "string"
+                                  },
+                                  "expires_at": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "episode": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "number",
+                              "duration_ms",
+                              "poster",
+                              "play"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "number": {
+                                "type": "integer"
+                              },
+                              "duration_ms": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "poster": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "play": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "base",
+                                  "file",
+                                  "query",
+                                  "expires_at"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "base": {
+                                    "type": "string"
+                                  },
+                                  "file": {
+                                    "type": "string"
+                                  },
+                                  "query": {
+                                    "type": "string"
+                                  },
+                                  "expires_at": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  }
+                                }
+                              }
+                            },
+                            "description": "The first episode, which is always free. A UA16 drama names no address here"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/picks/{language}": {
+      "get": {
+        "operationId": "getPicks",
+        "summary": "The house shelf of a language with its revision",
+        "parameters": [
+          {
+            "name": "language",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The house shelf of a language with its revision",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "revision",
+                    "picks"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "revision": {
+                      "type": "integer"
+                    },
+                    "picks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "drama_id",
+                          "starts_at",
+                          "ends_at"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "drama_id": {
+                            "type": "string"
+                          },
+                          "starts_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "ends_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "setPicks",
+        "summary": "Saves the house shelf of a language as a whole; If-Match is the revision that was read, 0 for the first",
+        "parameters": [
+          {
+            "name": "language",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "picks": {
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "drama_id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "starts_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        "ends_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        }
+                      },
+                      "required": [
+                        "drama_id",
+                        "starts_at",
+                        "ends_at"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "picks"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saves the house shelf of a language as a whole; If-Match is the revision that was read, 0 for the first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "revision",
+                    "picks"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "revision": {
+                      "type": "integer"
+                    },
+                    "picks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "drama_id",
+                          "starts_at",
+                          "ends_at"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "drama_id": {
+                            "type": "string"
+                          },
+                          "starts_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "ends_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "REVISION_CHANGED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "PRECONDITION_REQUIRED",
             "content": {
               "application/problem+json": {
                 "schema": {

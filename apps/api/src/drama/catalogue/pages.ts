@@ -145,14 +145,24 @@ interface DramaPage extends Cards {
   trailer: Nullable<File>;
   /** The next release, when the page changes by itself. */
   until: Nullable<Date>;
+  free_episodes: number;
+  runs: [number, number][];
+  seasons: [number, number][];
 }
+const OUT = "e.drama_id = d.id and e.state = 'published' and not e.held";
+/** VD-409.03: every number that is out, as runs, and where each season begins: all a phone needs to know what comes next. */
+const RUNS = `(select coalesce(json_agg(json_build_array(first, last) order by first), '[]') from (
+    select min(number) as first, max(number) as last from (
+      select e.number, e.number - row_number() over (order by e.number) as run from app.episodes e where ${OUT}) n group by run) r)`;
+const SEASONS = `(select coalesce(json_agg(json_build_array(season, first) order by first), '[]') from (
+    select e.season, min(e.number) as first from app.episodes e where ${OUT} group by 1) s)`;
 /** `total` is the highest number that went out, so a missing number shows as a gap and a draft is never counted. */
 export const DRAMA = `
   select d.id, d.title, d.synopsis, d.language, d.genres, d.rating, d.descriptors, d.ai_made, d.free_episodes, d.completed,
     d.planned_episodes, d.published_at, d.rating = 'UA16' as age_step, app.next_release(d.id) as until,
     (select n.id from app.dramas n where n.id = d.next_drama_id and n.state = 'published' and not n.held) as next_drama_id, ${CHANNEL_CARD} as channel, ${file("cover_id")} as cover, ${file("trailer_id")} as trailer,
     (select s.code from app.share_codes s where s.drama_id = d.id and s.episode_id is null) as share,
-    counts.total, counts.released, ${EPISODE_CARDS} as episodes
+    counts.total, counts.released, ${RUNS} as runs, ${SEASONS} as seasons, ${EPISODE_CARDS} as episodes
   from app.dramas d ${CHANNEL_OF_D}
   cross join lateral (select coalesce(max(e.number), 0) as total, count(*)::int as released
     from app.episodes e where e.drama_id = d.id and e.state = 'published' and not e.held) counts
@@ -162,11 +172,12 @@ export async function dramaPage(id: string): Promise<Nullable<Page>> {
   const found = await db().query<DramaPage>(DRAMA, [id, 0]);
   const drama = found.rows[0];
   if (!drama) return departed(AWAY, id);
-  const { until, cover, trailer, ...page } = drama;
+  const { until, cover, trailer, runs: released, seasons, ...page } = drama;
+  const order = { free: page.free_episodes, released, seasons, next_at: until };
   const play = playable(page.rating, id, trailer?.package ?? null);
   const files = { cover: shown(id, cover), trailer: trailer && { ...shown(id, trailer), play } };
   return new Page(
-    { ...page, ...files, ...episodePage(page) },
+    { ...page, ...files, order, ...episodePage(page) },
     { about: [id, page.channel.id], until },
   );
 }

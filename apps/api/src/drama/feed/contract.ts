@@ -4,7 +4,7 @@ import { bool, int, list, object, operation, orNull, str, time } from "../catalo
 import type { Operation } from "../shared";
 
 export const Play = object({ base: str, file: str, query: str, expires_at: time });
-const Card = object({
+export const Card = object({
   id: str,
   title: str,
   language: str,
@@ -58,7 +58,7 @@ function asked(): Parameters {
   }));
 }
 
-export const OPERATIONS: readonly Operation[] = [
+export const LISTS: readonly Operation[] = [
   {
     ...operation("get", "/api/v1/public/feed", {
       id: "getFeedPage",

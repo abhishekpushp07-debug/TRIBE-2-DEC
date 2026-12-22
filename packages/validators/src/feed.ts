@@ -10,7 +10,7 @@ const number = (digits: number) =>
 /** A list holds at most 1,000 dramas, 20 to a page. */
 const PAGES = 50;
 
-export const FEED_LISTS = ["feed", "trending", "fresh", "trial", "ua16"];
+export const FEED_LISTS = ["feed", "trending", "fresh", "complete", "trial", "ua16"];
 const BY_GENRE = new Set(["feed", "trending"]);
 export const FeedQuery = z
   .strictObject({

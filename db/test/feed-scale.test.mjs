@@ -36,7 +36,7 @@ test("VD-401.12 every list is built without reading a table of episodes or files
   t.diagnostic(
     `${written} lists of ${DRAMAS} dramas in ${Math.round(took)} ms, load ${loadavg().join(" ")}`,
   );
-  assert.equal(written, 14 * 33);
+  assert.equal(written, 14 * 34);
   assert.ok(took < 60_000);
   for (const sql of [FRESH, SCORED]) {
     const cursor = `declare c cursor for ${sql.replaceAll("$1", "'hi'")}`;

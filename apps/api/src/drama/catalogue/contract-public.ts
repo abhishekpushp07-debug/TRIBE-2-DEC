@@ -68,6 +68,16 @@ const DramaPage = object({
   share: orNull(str),
   total: { type: "integer", description: "The highest episode number that went out" },
   released: int,
+  order: {
+    ...object({
+      free: int,
+      released: list(list(int)),
+      seasons: list(list(int)),
+      next_at: orNull(time),
+    }),
+    description: `What comes next, without a call: "released" holds runs of numbers that are out, [from, to]; a number between two
+runs is away. "seasons" holds [season, its first number]. "next_at" is the time of the next release, if one is set.`,
+  },
   ...episodes,
 });
 const Target = object({ id: str, number: int, title: str, free: bool });

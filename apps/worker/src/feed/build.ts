@@ -4,7 +4,7 @@
 // read itself (feed.ts in the API), so a list never has to be hurried.
 import { GENRES, LANGUAGES } from "@tribe/validators";
 import type { PoolClient } from "pg";
-import { POOLS, type Row, type Source, fresh, grown, scored, trending } from "./sources";
+import { POOLS, type Row, type Source, complete, fresh, grown, scored, trending } from "./sources";
 import { PLACES, Spread } from "./spread";
 import { type Desk, inWorker, indiaDay } from "./tx";
 
@@ -70,6 +70,7 @@ async function buildLanguage(client: PoolClient, language: string, at: Moment): 
   const filled = [
     ...(await fill(client, fresh(language), [list("fresh")])),
     ...(await fill(client, grown(language), [list("ua16")])),
+    ...(await fill(client, complete(language), [list("complete")])),
     ...(await fill(client, scored(language), lists("feed"))),
     ...(await fill(client, trending(language, at.today), lists("trending", TRENDING))),
   ].map(({ kind, genre, order }) => ({ kind, genre, dramas: order.ids() }));

@@ -6,7 +6,7 @@ import type { Operation } from "../shared";
 import { Play } from "./contract";
 
 type Line = Parameters<typeof operation>[2];
-const own = (route: `${"get" | "put" | "delete"} ${string}`, line: Line): Operation => {
+export const own = (route: `${"get" | "put" | "delete"} ${string}`, line: Line): Operation => {
   const [verb, path = ""] = route.split(" ");
   const method = verb === "put" || verb === "delete" ? verb : "get";
   return { ...operation("get", path, line), method };
