@@ -10,7 +10,7 @@ import { refusal, sessionOf, signedIn } from "../shared";
 import { answering } from "./kit";
 
 export type Work = (c: PoolClient) => Promise<object | null>;
-type Role = "reviewer" | "senior" | "child_safety" | "admin";
+type Role = "reviewer" | "senior" | "child_safety" | "admin" | "support";
 interface Line {
   roles: readonly Role[];
   status?: number;
@@ -43,6 +43,13 @@ export const MAY = lines({
   askStaffRole: { roles: ["admin"], status: 201 },
   giveStaffRole: { roles: ["admin"] },
   endStaffRole: { roles: ["admin"] },
+  // Questions of creators (VD-624.08)
+  listTickets: { roles: ["support"] },
+  readTicket: { roles: ["support"] },
+  claimTicket: { roles: ["support"] },
+  answerTicket: { roles: ["support"] },
+  seeTicketFile: { roles: ["support"] },
+  getTicketTimes: { roles: ["support", "senior", "admin"] },
 });
 export type Act = keyof typeof MAY;
 

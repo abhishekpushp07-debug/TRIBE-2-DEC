@@ -200,6 +200,11 @@ export class Store {
     const headers = { "content-length": String(bytes), "content-type": type, [SUM]: checksum };
     return { url: await getSignedUrl(this.#client, ask, exactly(headers)), headers };
   }
+  /** One address that shows one file for `seconds`. Whoever has it can open it, so it goes to nobody but the one who asked. */
+  signGet(key: string, seconds: number): Promise<string> {
+    const ask = new s3.GetObjectCommand(this.#at(key));
+    return getSignedUrl(this.#client, ask, { expiresIn: seconds });
+  }
   /** The parts that arrived, or null when the store no longer holds this upload open. */
   async parts(key: string, uploadId: string): Promise<Part[] | null> {
     const ask = (limit: Limit) => this.#parts({ ...this.#at(key), UploadId: uploadId }, limit);

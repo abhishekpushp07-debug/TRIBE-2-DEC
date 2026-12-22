@@ -2083,6 +2083,114 @@ internal object SignUploadPartsPartForm : Form<SignUploadPartsPart> {
     )
 }
 
+data class StartTicketFileBody(
+    val type: StartTicketFileBodyType,
+    val bytes: Long,
+    val checksum: String,
+)
+
+internal object StartTicketFileBodyForm : Form<StartTicketFileBody> {
+    override fun read(json: Json): StartTicketFileBody {
+        val from = json.fields()
+        return StartTicketFileBody(
+            type = from.must("type", StartTicketFileBodyTypeForm),
+            bytes = from.must("bytes", WholeForm),
+            checksum = from.must("checksum", TextForm),
+        )
+    }
+
+    override fun write(value: StartTicketFileBody): Json = fieldsOf(
+        "type" to StartTicketFileBodyTypeForm.write(value.type),
+        "bytes" to WholeForm.write(value.bytes),
+        "checksum" to TextForm.write(value.checksum),
+    )
+}
+
+enum class StartTicketFileBodyType(override val text: String) : Word {
+    IMAGE_JPEG("image/jpeg"),
+    IMAGE_PNG("image/png"),
+    IMAGE_WEBP("image/webp"),
+    VIDEO_MP4("video/mp4"),
+    VIDEO_QUICKTIME("video/quicktime"),
+    VIDEO_WEBM("video/webm"),
+}
+
+internal object StartTicketFileBodyTypeForm : Form<StartTicketFileBodyType> by WordForm(StartTicketFileBodyType.entries)
+
+data class StartTicketFileAnswer(
+    val id: String,
+    val url: String,
+    val headers: Map<String, String>,
+)
+
+internal object StartTicketFileAnswerForm : Form<StartTicketFileAnswer> {
+    override fun read(json: Json): StartTicketFileAnswer {
+        val from = json.fields()
+        return StartTicketFileAnswer(
+            id = from.must("id", TextForm),
+            url = from.must("url", TextForm),
+            headers = from.must("headers", MapForm(TextForm)),
+        )
+    }
+
+    override fun write(value: StartTicketFileAnswer): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "url" to TextForm.write(value.url),
+        "headers" to MapForm(TextForm).write(value.headers),
+    )
+}
+
+data class FinishTicketFileAnswer(
+    val id: String,
+    val state: FinishTicketFileState,
+)
+
+internal object FinishTicketFileAnswerForm : Form<FinishTicketFileAnswer> {
+    override fun read(json: Json): FinishTicketFileAnswer {
+        val from = json.fields()
+        return FinishTicketFileAnswer(
+            id = from.must("id", TextForm),
+            state = from.must("state", FinishTicketFileStateForm),
+        )
+    }
+
+    override fun write(value: FinishTicketFileAnswer): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "state" to FinishTicketFileStateForm.write(value.state),
+    )
+}
+
+enum class FinishTicketFileState(override val text: String) : Word {
+    CHECKING("checking"),
+    READY("ready"),
+    REFUSED("refused"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object FinishTicketFileStateForm : Form<FinishTicketFileState> by WordForm(FinishTicketFileState.entries, FinishTicketFileState.UNKNOWN)
+
+data class GetMyTicketFileAnswer(
+    val url: String,
+    val type: String,
+)
+
+internal object GetMyTicketFileAnswerForm : Form<GetMyTicketFileAnswer> {
+    override fun read(json: Json): GetMyTicketFileAnswer {
+        val from = json.fields()
+        return GetMyTicketFileAnswer(
+            url = from.must("url", TextForm),
+            type = from.must("type", TextForm),
+        )
+    }
+
+    override fun write(value: GetMyTicketFileAnswer): Json = fieldsOf(
+        "url" to TextForm.write(value.url),
+        "type" to TextForm.write(value.type),
+    )
+}
+
 data class GetPlayerChoiceAnswer(
     val autoplay: Boolean,
     val chosenAt: Moment?,
@@ -6597,6 +6705,7 @@ enum class AskStaffRoleBodyRole(override val text: String) : Word {
     SENIOR("senior"),
     CHILD_SAFETY("child_safety"),
     ADMIN("admin"),
+    SUPPORT("support"),
 }
 
 internal object AskStaffRoleBodyRoleForm : Form<AskStaffRoleBodyRole> by WordForm(AskStaffRoleBodyRole.entries)
@@ -8273,6 +8382,527 @@ enum class FindInStudioItemKind(override val text: String) : Word {
 
 internal object FindInStudioItemKindForm : Form<FindInStudioItemKind> by WordForm(FindInStudioItemKind.entries, FindInStudioItemKind.UNKNOWN)
 
+data class ListMyTicketsAnswer(
+    val items: List<ListMyTicketsItem>,
+)
+
+internal object ListMyTicketsAnswerForm : Form<ListMyTicketsAnswer> {
+    override fun read(json: Json): ListMyTicketsAnswer {
+        val from = json.fields()
+        return ListMyTicketsAnswer(
+            items = from.must("items", ListForm(ListMyTicketsItemForm)),
+        )
+    }
+
+    override fun write(value: ListMyTicketsAnswer): Json = fieldsOf(
+        "items" to ListForm(ListMyTicketsItemForm).write(value.items),
+    )
+}
+
+data class ListMyTicketsItem(
+    val id: String,
+    val number: Long,
+    val reason: String,
+    val language: ListMyTicketsItemLanguage,
+    val state: ListMyTicketsItemState,
+    val openedAt: String,
+    val dueAt: String,
+    val dramaId: String?,
+    val drama: String?,
+    val episodeId: String?,
+    val episode: Long?,
+) {
+    override fun toString(): String = "ListMyTicketsItem"
+}
+
+internal object ListMyTicketsItemForm : Form<ListMyTicketsItem> {
+    override fun read(json: Json): ListMyTicketsItem {
+        val from = json.fields()
+        return ListMyTicketsItem(
+            id = from.must("id", TextForm),
+            number = from.must("number", WholeForm),
+            reason = from.must("reason", TextForm),
+            language = from.must("language", ListMyTicketsItemLanguageForm),
+            state = from.must("state", ListMyTicketsItemStateForm),
+            openedAt = from.must("openedAt", TextForm),
+            dueAt = from.must("dueAt", TextForm),
+            dramaId = from.must("dramaId", MaybeForm(TextForm)),
+            drama = from.must("drama", MaybeForm(TextForm)),
+            episodeId = from.must("episodeId", MaybeForm(TextForm)),
+            episode = from.must("episode", MaybeForm(WholeForm)),
+        )
+    }
+
+    override fun write(value: ListMyTicketsItem): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "number" to WholeForm.write(value.number),
+        "reason" to TextForm.write(value.reason),
+        "language" to ListMyTicketsItemLanguageForm.write(value.language),
+        "state" to ListMyTicketsItemStateForm.write(value.state),
+        "openedAt" to TextForm.write(value.openedAt),
+        "dueAt" to TextForm.write(value.dueAt),
+        "dramaId" to MaybeForm(TextForm).write(value.dramaId),
+        "drama" to MaybeForm(TextForm).write(value.drama),
+        "episodeId" to MaybeForm(TextForm).write(value.episodeId),
+        "episode" to MaybeForm(WholeForm).write(value.episode),
+    )
+}
+
+enum class ListMyTicketsItemLanguage(override val text: String) : Word {
+    EN("en"),
+    HI("hi"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object ListMyTicketsItemLanguageForm : Form<ListMyTicketsItemLanguage> by WordForm(ListMyTicketsItemLanguage.entries, ListMyTicketsItemLanguage.UNKNOWN)
+
+enum class ListMyTicketsItemState(override val text: String) : Word {
+    OPEN("open"),
+    ANSWERED("answered"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object ListMyTicketsItemStateForm : Form<ListMyTicketsItemState> by WordForm(ListMyTicketsItemState.entries, ListMyTicketsItemState.UNKNOWN)
+
+data class OpenTicketBody(
+    val kind: OpenTicketBodyKind,
+    val id: String,
+    val reason: String? = null,
+    val text: String,
+    val language: SetConsentBodyLocale,
+)
+
+internal object OpenTicketBodyForm : Form<OpenTicketBody> {
+    override fun read(json: Json): OpenTicketBody {
+        val from = json.fields()
+        return OpenTicketBody(
+            kind = from.must("kind", OpenTicketBodyKindForm),
+            id = from.must("id", TextForm),
+            reason = from.may("reason", TextForm),
+            text = from.must("text", TextForm),
+            language = from.must("language", SetConsentBodyLocaleForm),
+        )
+    }
+
+    override fun write(value: OpenTicketBody): Json = fieldsOf(
+        "kind" to OpenTicketBodyKindForm.write(value.kind),
+        "id" to TextForm.write(value.id),
+        "reason" to value.reason?.let { TextForm.write(it) },
+        "text" to TextForm.write(value.text),
+        "language" to SetConsentBodyLocaleForm.write(value.language),
+    )
+}
+
+enum class OpenTicketBodyKind(override val text: String) : Word {
+    EPISODE("episode"),
+    DRAMA("drama"),
+    CHANNEL("channel"),
+}
+
+internal object OpenTicketBodyKindForm : Form<OpenTicketBodyKind> by WordForm(OpenTicketBodyKind.entries)
+
+data class OpenTicketAnswer(
+    val id: String,
+    val number: Long,
+    val reason: String,
+    val language: ListMyTicketsItemLanguage,
+    val state: ListMyTicketsItemState,
+    val openedAt: String,
+    val dueAt: String,
+    val dramaId: String?,
+    val drama: String?,
+    val episodeId: String?,
+    val episode: Long?,
+    val lines: List<OpenTicketLine>,
+    val files: List<OpenTicketFile>,
+) {
+    override fun toString(): String = "OpenTicketAnswer"
+}
+
+internal object OpenTicketAnswerForm : Form<OpenTicketAnswer> {
+    override fun read(json: Json): OpenTicketAnswer {
+        val from = json.fields()
+        return OpenTicketAnswer(
+            id = from.must("id", TextForm),
+            number = from.must("number", WholeForm),
+            reason = from.must("reason", TextForm),
+            language = from.must("language", ListMyTicketsItemLanguageForm),
+            state = from.must("state", ListMyTicketsItemStateForm),
+            openedAt = from.must("openedAt", TextForm),
+            dueAt = from.must("dueAt", TextForm),
+            dramaId = from.must("dramaId", MaybeForm(TextForm)),
+            drama = from.must("drama", MaybeForm(TextForm)),
+            episodeId = from.must("episodeId", MaybeForm(TextForm)),
+            episode = from.must("episode", MaybeForm(WholeForm)),
+            lines = from.must("lines", ListForm(OpenTicketLineForm)),
+            files = from.must("files", ListForm(OpenTicketFileForm)),
+        )
+    }
+
+    override fun write(value: OpenTicketAnswer): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "number" to WholeForm.write(value.number),
+        "reason" to TextForm.write(value.reason),
+        "language" to ListMyTicketsItemLanguageForm.write(value.language),
+        "state" to ListMyTicketsItemStateForm.write(value.state),
+        "openedAt" to TextForm.write(value.openedAt),
+        "dueAt" to TextForm.write(value.dueAt),
+        "dramaId" to MaybeForm(TextForm).write(value.dramaId),
+        "drama" to MaybeForm(TextForm).write(value.drama),
+        "episodeId" to MaybeForm(TextForm).write(value.episodeId),
+        "episode" to MaybeForm(WholeForm).write(value.episode),
+        "lines" to ListForm(OpenTicketLineForm).write(value.lines),
+        "files" to ListForm(OpenTicketFileForm).write(value.files),
+    )
+}
+
+data class OpenTicketLine(
+    val from: OpenTicketLineFrom,
+    val language: ListMyTicketsItemLanguage,
+    val text: String,
+    val at: String,
+)
+
+internal object OpenTicketLineForm : Form<OpenTicketLine> {
+    override fun read(json: Json): OpenTicketLine {
+        val from = json.fields()
+        return OpenTicketLine(
+            from = from.must("from", OpenTicketLineFromForm),
+            language = from.must("language", ListMyTicketsItemLanguageForm),
+            text = from.must("text", TextForm),
+            at = from.must("at", TextForm),
+        )
+    }
+
+    override fun write(value: OpenTicketLine): Json = fieldsOf(
+        "from" to OpenTicketLineFromForm.write(value.from),
+        "language" to ListMyTicketsItemLanguageForm.write(value.language),
+        "text" to TextForm.write(value.text),
+        "at" to TextForm.write(value.at),
+    )
+}
+
+enum class OpenTicketLineFrom(override val text: String) : Word {
+    CREATOR("creator"),
+    STAFF("staff"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object OpenTicketLineFromForm : Form<OpenTicketLineFrom> by WordForm(OpenTicketLineFrom.entries, OpenTicketLineFrom.UNKNOWN)
+
+data class OpenTicketFile(
+    val id: String,
+    val kind: OpenTicketFileKind,
+    val state: OpenTicketFileState,
+    val reason: String?,
+)
+
+internal object OpenTicketFileForm : Form<OpenTicketFile> {
+    override fun read(json: Json): OpenTicketFile {
+        val from = json.fields()
+        return OpenTicketFile(
+            id = from.must("id", TextForm),
+            kind = from.must("kind", OpenTicketFileKindForm),
+            state = from.must("state", OpenTicketFileStateForm),
+            reason = from.must("reason", MaybeForm(TextForm)),
+        )
+    }
+
+    override fun write(value: OpenTicketFile): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "kind" to OpenTicketFileKindForm.write(value.kind),
+        "state" to OpenTicketFileStateForm.write(value.state),
+        "reason" to MaybeForm(TextForm).write(value.reason),
+    )
+}
+
+enum class OpenTicketFileKind(override val text: String) : Word {
+    PICTURE("picture"),
+    CLIP("clip"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object OpenTicketFileKindForm : Form<OpenTicketFileKind> by WordForm(OpenTicketFileKind.entries, OpenTicketFileKind.UNKNOWN)
+
+enum class OpenTicketFileState(override val text: String) : Word {
+    SENDING("sending"),
+    CHECKING("checking"),
+    READY("ready"),
+    REFUSED("refused"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object OpenTicketFileStateForm : Form<OpenTicketFileState> by WordForm(OpenTicketFileState.entries, OpenTicketFileState.UNKNOWN)
+
+data class AddToTicketBody(
+    val text: String,
+    val language: SetConsentBodyLocale,
+)
+
+internal object AddToTicketBodyForm : Form<AddToTicketBody> {
+    override fun read(json: Json): AddToTicketBody {
+        val from = json.fields()
+        return AddToTicketBody(
+            text = from.must("text", TextForm),
+            language = from.must("language", SetConsentBodyLocaleForm),
+        )
+    }
+
+    override fun write(value: AddToTicketBody): Json = fieldsOf(
+        "text" to TextForm.write(value.text),
+        "language" to SetConsentBodyLocaleForm.write(value.language),
+    )
+}
+
+data class ListTicketsAnswer(
+    val items: List<ListTicketsItem>,
+)
+
+internal object ListTicketsAnswerForm : Form<ListTicketsAnswer> {
+    override fun read(json: Json): ListTicketsAnswer {
+        val from = json.fields()
+        return ListTicketsAnswer(
+            items = from.must("items", ListForm(ListTicketsItemForm)),
+        )
+    }
+
+    override fun write(value: ListTicketsAnswer): Json = fieldsOf(
+        "items" to ListForm(ListTicketsItemForm).write(value.items),
+    )
+}
+
+data class ListTicketsItem(
+    val id: String,
+    val number: Long,
+    val reason: String,
+    val language: ListMyTicketsItemLanguage,
+    val openedAt: String,
+    val dueAt: String,
+    val version: Long,
+    val taken: Boolean,
+    val mine: Boolean,
+) {
+    override fun toString(): String = "ListTicketsItem"
+}
+
+internal object ListTicketsItemForm : Form<ListTicketsItem> {
+    override fun read(json: Json): ListTicketsItem {
+        val from = json.fields()
+        return ListTicketsItem(
+            id = from.must("id", TextForm),
+            number = from.must("number", WholeForm),
+            reason = from.must("reason", TextForm),
+            language = from.must("language", ListMyTicketsItemLanguageForm),
+            openedAt = from.must("openedAt", TextForm),
+            dueAt = from.must("dueAt", TextForm),
+            version = from.must("version", WholeForm),
+            taken = from.must("taken", FlagForm),
+            mine = from.must("mine", FlagForm),
+        )
+    }
+
+    override fun write(value: ListTicketsItem): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "number" to WholeForm.write(value.number),
+        "reason" to TextForm.write(value.reason),
+        "language" to ListMyTicketsItemLanguageForm.write(value.language),
+        "openedAt" to TextForm.write(value.openedAt),
+        "dueAt" to TextForm.write(value.dueAt),
+        "version" to WholeForm.write(value.version),
+        "taken" to FlagForm.write(value.taken),
+        "mine" to FlagForm.write(value.mine),
+    )
+}
+
+data class GetTicketTimesAnswer(
+    val from: String,
+    val to: String,
+    val lines: List<GetTicketTimesLine>,
+)
+
+internal object GetTicketTimesAnswerForm : Form<GetTicketTimesAnswer> {
+    override fun read(json: Json): GetTicketTimesAnswer {
+        val from = json.fields()
+        return GetTicketTimesAnswer(
+            from = from.must("from", TextForm),
+            to = from.must("to", TextForm),
+            lines = from.must("lines", ListForm(GetTicketTimesLineForm)),
+        )
+    }
+
+    override fun write(value: GetTicketTimesAnswer): Json = fieldsOf(
+        "from" to TextForm.write(value.from),
+        "to" to TextForm.write(value.to),
+        "lines" to ListForm(GetTicketTimesLineForm).write(value.lines),
+    )
+}
+
+data class GetTicketTimesLine(
+    val language: GetTicketTimesLineLanguage,
+    val asked: Long,
+    val answered: Long,
+    val inDay: Long,
+    val late: Long,
+    val waiting: Long,
+    val medianMinutes: Long?,
+    val slowestMinutes: Long?,
+)
+
+internal object GetTicketTimesLineForm : Form<GetTicketTimesLine> {
+    override fun read(json: Json): GetTicketTimesLine {
+        val from = json.fields()
+        return GetTicketTimesLine(
+            language = from.must("language", GetTicketTimesLineLanguageForm),
+            asked = from.must("asked", WholeForm),
+            answered = from.must("answered", WholeForm),
+            inDay = from.must("inDay", WholeForm),
+            late = from.must("late", WholeForm),
+            waiting = from.must("waiting", WholeForm),
+            medianMinutes = from.must("medianMinutes", MaybeForm(WholeForm)),
+            slowestMinutes = from.must("slowestMinutes", MaybeForm(WholeForm)),
+        )
+    }
+
+    override fun write(value: GetTicketTimesLine): Json = fieldsOf(
+        "language" to GetTicketTimesLineLanguageForm.write(value.language),
+        "asked" to WholeForm.write(value.asked),
+        "answered" to WholeForm.write(value.answered),
+        "inDay" to WholeForm.write(value.inDay),
+        "late" to WholeForm.write(value.late),
+        "waiting" to WholeForm.write(value.waiting),
+        "medianMinutes" to MaybeForm(WholeForm).write(value.medianMinutes),
+        "slowestMinutes" to MaybeForm(WholeForm).write(value.slowestMinutes),
+    )
+}
+
+enum class GetTicketTimesLineLanguage(override val text: String) : Word {
+    ALL("all"),
+    EN("en"),
+    HI("hi"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object GetTicketTimesLineLanguageForm : Form<GetTicketTimesLineLanguage> by WordForm(GetTicketTimesLineLanguage.entries, GetTicketTimesLineLanguage.UNKNOWN)
+
+data class ReadTicketAnswer(
+    val id: String,
+    val number: Long,
+    val reason: String,
+    val language: ListMyTicketsItemLanguage,
+    val state: ListMyTicketsItemState,
+    val openedAt: String,
+    val dueAt: String,
+    val dramaId: String?,
+    val drama: String?,
+    val episodeId: String?,
+    val episode: Long?,
+    val version: Long,
+    val taken: Boolean,
+    val mine: Boolean,
+    val lines: List<OpenTicketLine>,
+    val files: List<ReadTicketFile>,
+) {
+    override fun toString(): String = "ReadTicketAnswer"
+}
+
+internal object ReadTicketAnswerForm : Form<ReadTicketAnswer> {
+    override fun read(json: Json): ReadTicketAnswer {
+        val from = json.fields()
+        return ReadTicketAnswer(
+            id = from.must("id", TextForm),
+            number = from.must("number", WholeForm),
+            reason = from.must("reason", TextForm),
+            language = from.must("language", ListMyTicketsItemLanguageForm),
+            state = from.must("state", ListMyTicketsItemStateForm),
+            openedAt = from.must("openedAt", TextForm),
+            dueAt = from.must("dueAt", TextForm),
+            dramaId = from.must("dramaId", MaybeForm(TextForm)),
+            drama = from.must("drama", MaybeForm(TextForm)),
+            episodeId = from.must("episodeId", MaybeForm(TextForm)),
+            episode = from.must("episode", MaybeForm(WholeForm)),
+            version = from.must("version", WholeForm),
+            taken = from.must("taken", FlagForm),
+            mine = from.must("mine", FlagForm),
+            lines = from.must("lines", ListForm(OpenTicketLineForm)),
+            files = from.must("files", ListForm(ReadTicketFileForm)),
+        )
+    }
+
+    override fun write(value: ReadTicketAnswer): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "number" to WholeForm.write(value.number),
+        "reason" to TextForm.write(value.reason),
+        "language" to ListMyTicketsItemLanguageForm.write(value.language),
+        "state" to ListMyTicketsItemStateForm.write(value.state),
+        "openedAt" to TextForm.write(value.openedAt),
+        "dueAt" to TextForm.write(value.dueAt),
+        "dramaId" to MaybeForm(TextForm).write(value.dramaId),
+        "drama" to MaybeForm(TextForm).write(value.drama),
+        "episodeId" to MaybeForm(TextForm).write(value.episodeId),
+        "episode" to MaybeForm(WholeForm).write(value.episode),
+        "version" to WholeForm.write(value.version),
+        "taken" to FlagForm.write(value.taken),
+        "mine" to FlagForm.write(value.mine),
+        "lines" to ListForm(OpenTicketLineForm).write(value.lines),
+        "files" to ListForm(ReadTicketFileForm).write(value.files),
+    )
+}
+
+data class ReadTicketFile(
+    val id: String,
+    val kind: OpenTicketFileKind,
+)
+
+internal object ReadTicketFileForm : Form<ReadTicketFile> {
+    override fun read(json: Json): ReadTicketFile {
+        val from = json.fields()
+        return ReadTicketFile(
+            id = from.must("id", TextForm),
+            kind = from.must("kind", OpenTicketFileKindForm),
+        )
+    }
+
+    override fun write(value: ReadTicketFile): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "kind" to OpenTicketFileKindForm.write(value.kind),
+    )
+}
+
+data class AnswerTicketBody(
+    val version: Long,
+    val text: String,
+    val language: SetConsentBodyLocale,
+)
+
+internal object AnswerTicketBodyForm : Form<AnswerTicketBody> {
+    override fun read(json: Json): AnswerTicketBody {
+        val from = json.fields()
+        return AnswerTicketBody(
+            version = from.must("version", WholeForm),
+            text = from.must("text", TextForm),
+            language = from.must("language", SetConsentBodyLocaleForm),
+        )
+    }
+
+    override fun write(value: AnswerTicketBody): Json = fieldsOf(
+        "version" to WholeForm.write(value.version),
+        "text" to TextForm.write(value.text),
+        "language" to SetConsentBodyLocaleForm.write(value.language),
+    )
+}
+
 typealias SignInAnswer = SignUpAnswer
 typealias CreateDraftProbeAnswer = ListDraftProbesItem
 typealias GetDraftProbeAnswer = ListDraftProbesItem
@@ -8539,3 +9169,38 @@ typealias CounterClaimAnswer = KeepDeviceAnswer
 typealias DeclareDramaRightsBodyStory = DeclareDramaRightsBodyPicture
 typealias DeclareDramaRightsAnswer = GetDramaRightsAnswer
 typealias FindInStudioItemState = GetStudioHomeDramaState
+typealias OpenTicketBodyLanguage = SetConsentBodyLocale
+typealias OpenTicketLanguage = ListMyTicketsItemLanguage
+typealias OpenTicketState = ListMyTicketsItemState
+typealias OpenTicketLineLanguage = ListMyTicketsItemLanguage
+typealias GetMyTicketAnswer = OpenTicketAnswer
+typealias GetMyTicketLanguage = ListMyTicketsItemLanguage
+typealias GetMyTicketState = ListMyTicketsItemState
+typealias GetMyTicketLine = OpenTicketLine
+typealias GetMyTicketLineFrom = OpenTicketLineFrom
+typealias GetMyTicketLineLanguage = ListMyTicketsItemLanguage
+typealias GetMyTicketFile = OpenTicketFile
+typealias GetMyTicketFileKind = OpenTicketFileKind
+typealias GetMyTicketFileState = OpenTicketFileState
+typealias AddToTicketBodyLanguage = SetConsentBodyLocale
+typealias AddToTicketAnswer = OpenTicketAnswer
+typealias AddToTicketLanguage = ListMyTicketsItemLanguage
+typealias AddToTicketState = ListMyTicketsItemState
+typealias AddToTicketLine = OpenTicketLine
+typealias AddToTicketLineFrom = OpenTicketLineFrom
+typealias AddToTicketLineLanguage = ListMyTicketsItemLanguage
+typealias AddToTicketFile = OpenTicketFile
+typealias AddToTicketFileKind = OpenTicketFileKind
+typealias AddToTicketFileState = OpenTicketFileState
+typealias ListTicketsItemLanguage = ListMyTicketsItemLanguage
+typealias ReadTicketLanguage = ListMyTicketsItemLanguage
+typealias ReadTicketState = ListMyTicketsItemState
+typealias ReadTicketLine = OpenTicketLine
+typealias ReadTicketLineFrom = OpenTicketLineFrom
+typealias ReadTicketLineLanguage = ListMyTicketsItemLanguage
+typealias ReadTicketFileKind = OpenTicketFileKind
+typealias ClaimTicketBody = ClaimCaseBody
+typealias ClaimTicketAnswer = ClaimCaseBody
+typealias AnswerTicketBodyLanguage = SetConsentBodyLocale
+typealias AnswerTicketAnswer = ClaimCaseBody
+typealias SeeTicketFileAnswer = GetMyTicketFileAnswer

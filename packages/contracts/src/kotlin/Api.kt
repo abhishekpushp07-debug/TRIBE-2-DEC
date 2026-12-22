@@ -685,6 +685,46 @@ class Api(private val calls: Calls) {
         json(StartUploadUploadForm),
     )
 
+    /** An address for one picture or clip of at most 20 MB, for these exact bytes; five to a question */
+    suspend fun startTicketFile(
+        id: String,
+        body: StartTicketFileBody,
+    ): Answer<StartTicketFileAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/me/studio/tickets/${part(id)}/files",
+            Signed.ALWAYS,
+            body = StartTicketFileBodyForm.write(body),
+        ),
+        json(StartTicketFileAnswerForm),
+    )
+
+    /** The file has been sent: it is looked at next, and drawn again without its place */
+    suspend fun finishTicketFile(
+        id: String,
+        file: String,
+    ): Answer<FinishTicketFileAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/me/studio/tickets/${part(id)}/files/${part(file)}/finish",
+            Signed.ALWAYS,
+        ),
+        json(FinishTicketFileAnswerForm),
+    )
+
+    /** An address that shows the file for a minute */
+    suspend fun getMyTicketFile(
+        id: String,
+        file: String,
+    ): Answer<GetMyTicketFileAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/studio/tickets/${part(id)}/files/${part(file)}",
+            Signed.ALWAYS,
+        ),
+        json(GetMyTicketFileAnswerForm),
+    )
+
     /** Whether the next episode starts by itself; chosen_at is null before the first tap */
     suspend fun getPlayerChoice(): Answer<GetPlayerChoiceAnswer> = calls.ask(
         Ask(
@@ -2620,5 +2660,134 @@ class Api(private val calls: Calls) {
             query = listOf("channel" to channel, "q" to q, "state" to state?.text, "sort" to sort?.text, "after" to after),
         ),
         json(FindInStudioAnswerForm),
+    )
+
+    /** The questions of one channel to our staff: what waits first, by its due time */
+    suspend fun listMyTickets(
+        channel: String,
+    ): Answer<ListMyTicketsAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/studio/tickets",
+            Signed.ALWAYS,
+            query = listOf("channel" to channel),
+        ),
+        json(ListMyTicketsAnswerForm),
+    )
+
+    /** Ask our staff about an episode, a drama or the channel. Due in 24 hours, or before a planned release that is nearer; ten may be open */
+    suspend fun openTicket(
+        retryKey: RetryKey,
+        body: OpenTicketBody,
+    ): Answer<OpenTicketAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/me/studio/tickets",
+            Signed.ALWAYS,
+            headers = listOf("Idempotency-Key" to retryKey.text),
+            body = OpenTicketBodyForm.write(body),
+        ),
+        json(OpenTicketAnswerForm),
+    )
+
+    /** One question with its lines, its files, its state and its due time */
+    suspend fun getMyTicket(
+        id: String,
+    ): Answer<OpenTicketAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/studio/tickets/${part(id)}",
+            Signed.ALWAYS,
+        ),
+        json(OpenTicketAnswerForm),
+    )
+
+    /** One more line; after an answer it opens the question again */
+    suspend fun addToTicket(
+        id: String,
+        retryKey: RetryKey,
+        body: AddToTicketBody,
+    ): Answer<OpenTicketAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/me/studio/tickets/${part(id)}/lines",
+            Signed.ALWAYS,
+            headers = listOf("Idempotency-Key" to retryKey.text),
+            body = AddToTicketBodyForm.write(body),
+        ),
+        json(OpenTicketAnswerForm),
+    )
+
+    /** Staff: open questions of creators, what is due first on top, without their words */
+    suspend fun listTickets(): Answer<ListTicketsAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/staff/tickets",
+            Signed.ALWAYS,
+        ),
+        json(ListTicketsAnswerForm),
+    )
+
+    /** Staff: how long the first answer took over the last 30 days, in each language */
+    suspend fun getTicketTimes(): Answer<GetTicketTimesAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/staff/tickets/times",
+            Signed.ALWAYS,
+        ),
+        json(GetTicketTimesAnswerForm),
+    )
+
+    /** Staff: one question with its lines and files; every reading is written down */
+    suspend fun readTicket(
+        id: String,
+    ): Answer<ReadTicketAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/staff/tickets/${part(id)}",
+            Signed.ALWAYS,
+        ),
+        json(ReadTicketAnswerForm),
+    )
+
+    /** Staff: take a question; the version stops a second one on the same page */
+    suspend fun claimTicket(
+        id: String,
+        body: ClaimCaseBody,
+    ): Answer<ClaimCaseBody> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/staff/tickets/${part(id)}/claim",
+            Signed.ALWAYS,
+            body = ClaimCaseBodyForm.write(body),
+        ),
+        json(ClaimCaseBodyForm),
+    )
+
+    /** Staff: the answer to the creator, by whoever took the question */
+    suspend fun answerTicket(
+        id: String,
+        body: AnswerTicketBody,
+    ): Answer<ClaimCaseBody> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/staff/tickets/${part(id)}/answer",
+            Signed.ALWAYS,
+            body = AnswerTicketBodyForm.write(body),
+        ),
+        json(ClaimCaseBodyForm),
+    )
+
+    /** Staff: the same address for whoever has taken the question; each look is written down */
+    suspend fun seeTicketFile(
+        id: String,
+        file: String,
+    ): Answer<GetMyTicketFileAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/staff/tickets/${part(id)}/files/${part(file)}",
+            Signed.ALWAYS,
+        ),
+        json(GetMyTicketFileAnswerForm),
     )
 }

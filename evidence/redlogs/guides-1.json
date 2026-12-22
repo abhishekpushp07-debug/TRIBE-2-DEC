@@ -1,0 +1,155 @@
+{
+ "pocket": "guides-1",
+ "recorded_at": "2026-12-22T17:34:23.065Z",
+ "head": "be8c051c6d18dae4c1d1591ba6b610ca8a21d04f",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/safety-staff.test.mjs",
+  " M db/test/safety-kit.ts",
+  "?? apps/api/test/tickets-staff.test.mjs",
+  "?? apps/api/test/tickets.test.mjs",
+  "?? db/test/ticket-files.test.mjs",
+  "?? db/test/ticket-kit.ts",
+  "?? packages/policy/test/guides.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/tickets.test.mjs apps/api/test/tickets-staff.test.mjs apps/api/test/safety-staff.test.mjs packages/policy/test/guides.test.mjs db/test/ticket-files.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0248_tickets.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0248_tickets.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0249_ticket_files.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0249_ticket_files.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "895fa209d4b3ee81a5dfb9931b328175ecf03d63"
+  },
+  {
+   "path": "apps/api/src/drama/studio/index.ts",
+   "at_base": null,
+   "at_record": "927723bd18e5482be551aec5106d5287d208e5f2"
+  },
+  {
+   "path": "apps/api/src/drama/studio/tickets.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/ticket-desk.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/ticket-rows.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/ticket-contract.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/safety/staff.ts",
+   "at_base": null,
+   "at_record": "1e1a1a614d555fb7d23056eabd5967585c7da5d3"
+  },
+  {
+   "path": "apps/api/src/drama/shared.ts",
+   "at_base": null,
+   "at_record": "18e6197bf4eb9594d57037aad3d7df85004f8b48"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/index.ts",
+   "at_base": null,
+   "at_record": "7f7d0e51fe834831d594f57a346e80dd9abd6bd0"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/ticket-files.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/uploads/ticket-files-contract.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/media/ticket-files.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/media/role.ts",
+   "at_base": null,
+   "at_record": "83f49710c5398bd0e950b6af5a31187e0029db1b"
+  },
+  {
+   "path": "apps/worker/src/media/cover.ts",
+   "at_base": null,
+   "at_record": "d3d258b5c9d2d943b273a90fe407a0d51bc585ca"
+  },
+  {
+   "path": "apps/worker/src/media/orphans.ts",
+   "at_base": null,
+   "at_record": "21260d39edfbba42018c14c92f9eab24aa48e786"
+  },
+  {
+   "path": "apps/worker/src/safety/erasure.ts",
+   "at_base": null,
+   "at_record": "ffb4feffd5da78dbafa72f812abee90f1b364b96"
+  },
+  {
+   "path": "apps/worker/src/main.ts",
+   "at_base": "62aa7f9f9b304337fd449ce118fd97a1bd257ef8",
+   "at_record": "563feb8b6faf42ca748c421965f324587120ea1d"
+  },
+  {
+   "path": "packages/validators/src/tickets.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/validators/src/safety.ts",
+   "at_base": null,
+   "at_record": "a6438b90bb01ee1a888748bcaf725ce6a1e4359d"
+  },
+  {
+   "path": "packages/validators/src/index.ts",
+   "at_base": "1b68f8e8e52a07521758ba48ff229aaba947d571",
+   "at_record": "3820f58b1f6128eb78b77ff568f31a36aaa8667f"
+  },
+  {
+   "path": "packages/policy/src/guides.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/policy/src/index.ts",
+   "at_base": "3da08dae3dd28a54a26a77ed2d0c441cd9f92a75",
+   "at_record": "7a79742519b5d36b0ab179c70423bf02916884a4"
+  },
+  {
+   "path": "packages/store/src/index.ts",
+   "at_base": null,
+   "at_record": "9b2dc709851a12dfd4ae83660aa534f594aea89c"
+  }
+ ],
+ "log": "guides-1.log"
+}

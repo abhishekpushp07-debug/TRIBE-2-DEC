@@ -30,12 +30,13 @@ async function packages({ tx, store }: Yard): Promise<void> {
   }
 }
 
-/** A folder is named after its job and attempt. It stays only while that very attempt holds a live lease. */
+/** A folder is named after its job, or a ticket's file, and the attempt. It stays only while that very attempt holds a live lease. */
 async function folders({ tx, root }: Yard): Promise<void> {
   const names = (await readdir(root)).filter((name) => /^[0-9a-f-]{36}-\d+$/u.test(name));
   if (names.length === 0) return;
   const sql = `select id || '-' || attempt as name from app.media_jobs
-    where state = 'leased' and lease_until > now() and id || '-' || attempt = any ($1)`;
+    where state = 'leased' and lease_until > now() and id || '-' || attempt = any ($1)
+    union all select id || '-' || tries from app.ticket_files where sent_key is not null and lease_until > now() and id || '-' || tries = any ($1)`;
   const alive = await tx(async (c) => (await c.query<{ name: string }>(sql, [names])).rows);
   const kept = new Set(alive.map(({ name }) => name));
   const dead = names.filter((name) => !kept.has(name));

@@ -31,4 +31,5 @@ export * from "./player";
 export * from "./social";
 export * from "./search";
 export * from "./safety";
+export * from "./tickets";
 export * from "./studio";

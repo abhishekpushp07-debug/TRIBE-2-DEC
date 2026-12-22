@@ -1,0 +1,26 @@
+id,file,test,open
+VD-624.01,,,"list test: 25 guides in 2 languages under 450 words, each with a picture that has a spoken text (being built in this seat)"
+VD-624.02,packages/policy/test/guides.test.mjs,"every reason code of uploads, checks, releases, codes and strikes has its guide, and every guide a name of its own",test: each of these reasons opens its guide in both languages with the fix as its first line (needs the 50 files of VD-624.01)
+VD-624.03,,,set of 100 questions with answers written before the test (being built in this seat)
+VD-624.05,,,run on the edge double over 50 guide files (being built in this seat)
+VD-624.06,apps/api/test/tickets.test.mjs,"from a held episode: a number after the save, drama and episode filled in, open, due in 24 hours; a second send makes no second ticket",
+VD-624.06,apps/api/test/tickets.test.mjs,a ticket about today's release is due before it and stands first in both lists,
+VD-624.06,apps/api/test/tickets.test.mjs,"a second account, whoever lost the channel, and nobody: no door opens and the answer never tells that the ticket exists",
+VD-624.06,apps/api/test/tickets.test.mjs,"ten may be open: of five sent at once beside nine one is taken; an answer makes room, and a line opens a ticket again",
+VD-624.06,apps/api/test/tickets.test.mjs,wrong input is refused by its name and nothing is saved; an unknown reason is kept as OTHER,
+VD-624.06,,,test: a member of the channel's team who was removed gets 404 (needs VD-623: until it is joined only the owner of a channel passes app.may_studio)
+VD-624.07,db/test/ticket-files.test.mjs,"a picture and a clip of 30 s are taken; what is kept was drawn again, holds no place, and the sent files are gone",
+VD-624.07,db/test/ticket-files.test.mjs,"21 MB, another type and a wrong checksum are refused at the door, and no row is left",
+VD-624.07,db/test/ticket-files.test.mjs,"a program named as a picture or a clip and a broken picture are refused by name, and the store keeps nothing of them",
+VD-624.07,db/test/ticket-files.test.mjs,what was promised is what must arrive; five to a question; what never arrives leaves by itself a day later,
+VD-624.07,db/test/ticket-files.test.mjs,"an address goes to the creator alone, and works for a minute; a stranger gets 0 bytes",
+VD-624.07,db/test/ticket-files.test.mjs,"of our staff only whoever has taken the ticket opens its files, and each look is one line of the log",
+VD-624.07,db/test/ticket-files-end.test.mjs,the daily search for lost files leaves a question's files alone; whoever leaves takes the own files along,
+VD-624.08,apps/api/test/tickets-staff.test.mjs,"fifty tickets stand in the order of their due time, and the list holds nobody's words",
+VD-624.08,apps/api/test/tickets-staff.test.mjs,"answers in Hindi and in English reach the creator, from whoever has taken the ticket and has read its last line",
+VD-624.08,apps/api/test/tickets-staff.test.mjs,"each look and each act is one line of the log with who, what, when, the ticket and its reason, and no word of it",
+VD-624.08,apps/api/test/tickets-staff.test.mjs,"no sending route has a field for a person, and no id of another account is a place to write to",
+VD-624.08,apps/api/test/tickets-staff.test.mjs,"the database gives another account nothing of a ticket, and staff never handle one of their own channel",
+VD-624.08,apps/api/test/tickets-staff.test.mjs,"one page tells the time to the first answer over 30 days, in each language, and equals a count by hand",
+VD-624.08,apps/api/test/safety-staff.test.mjs,"every staff route has its line in the table of roles, and each role gets what the line says",
+VD-624.09,,,"the owner names two people and their hours; then 30 days of real tickets with at least 90 of 100 answered in 24 h, page printed with its date"

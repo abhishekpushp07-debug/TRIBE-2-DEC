@@ -3,7 +3,7 @@
 // WORKER_GRACE_MS, or it is released (queued again, lease cleared) so another worker can take it.
 import { hostname } from "node:os";
 import { setTimeout as sleep } from "node:timers/promises";
-import { Pool } from "pg";
+import { Pool, type PoolClient } from "pg";
 import { isLoopback, loadConfig, systemClock } from "@tribe/policy";
 import { openStore } from "@tribe/store";
 import { type Handler, Outbox, codeOf } from "./outbox";
@@ -118,8 +118,10 @@ const engine = (on: Pool, handlers: Record<string, Handler>) => new Outbox(on, c
   crashAfterRemote: cfg.WORKER_CRASH_AFTER_REMOTE === "1", remoteTimeoutMs: Number(cfg.OUTBOX_REMOTE_TIMEOUT_MS) });
 async function outboxLoop() {
   if (MEDIA) {  // before the handlers: this process has no message sender and no edge, and takes no event
-    const { mediaLoops } = await import("./media/role.js"), box = engine(pool, {});
-    return mediaLoops({ tx: (work) => box.tx(null, work), me: workerId, log, settings: cfg }, stop.signal);
+    const { mediaLoops } = await import("./media/role.js"), { ticketFiles } = await import("./media/ticket-files.js"), box = engine(pool, {});
+    const tx = <T>(work: (c: PoolClient) => Promise<T>) => box.tx(null, work);
+    const beside = ticketFiles({ tx, store: openStore(cfg), root: cfg.MEDIA_WORK_DIR, log }, stop.signal);  // VD-624.07
+    return mediaLoops({ tx, me: workerId, log, settings: cfg, beside }, stop.signal);
   }
   const handlers: Record<string, Handler> = {};
   const only = (mine: (topic: string) => boolean) => Object.fromEntries(Object.entries(handlers).filter(([topic]) => mine(topic)));
