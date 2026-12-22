@@ -1,8 +1,8 @@
-// VD-407, VD-422 (plan 07): what a viewer tells his feed: "not interested" in a drama or a channel, and the languages and genres
-// he chose. One statement per tap under the natural key, so a repeat changes nothing, and what a guest said joins his account
+// VD-407, VD-422, VD-822.02 (plan 07): what a viewer tells his feed: "not interested" in a drama or a channel, the languages and
+// genres he chose, and the language of the app. One statement per tap under the natural key, so a repeat changes nothing, and what a guest said joins his account
 // by being sent again after sign-in.
 import { Controller, Delete, Get, Put, Query, Req, Res } from "@nestjs/common";
-import { ChoicesInput, HideInput, validate } from "@tribe/validators";
+import { ChoicesInput, HideInput, ScreenInput, validate } from "@tribe/validators";
 import type { Request, Response } from "express";
 import type { PoolClient } from "pg";
 import type { Session } from "../../session";
@@ -100,14 +100,25 @@ export class HidesController {
 /** The newest tap stands, whichever phone brings it last. */
 const CHOOSE = `insert into app.choices as c (account_id, languages, genres, chosen_at) values ($1, $2, $3, least($4::timestamptz, now()))
   on conflict (account_id) do update set (languages, genres, chosen_at) = (excluded.languages, excluded.genres, excluded.chosen_at)
-  where excluded.chosen_at > c.chosen_at`;
-const CHOSEN = "select languages, genres, chosen_at from app.choices where account_id = $1";
-const NONE = { languages: [], genres: [], chosen_at: null };
+  where excluded.chosen_at > coalesce(c.chosen_at, '-infinity')`;
+/** The same for the language of the app: each has its own time, so neither moves the other. */
+const SHOW = `insert into app.choices as c (account_id, languages, genres, screen, screen_at) values ($1, '{}', '{}', $2, least($3::timestamptz, now()))
+  on conflict (account_id) do update set (screen, screen_at) = (excluded.screen, excluded.screen_at)
+  where excluded.screen_at > coalesce(c.screen_at, '-infinity')`;
+const CHOSEN =
+  "select languages, genres, chosen_at, screen, screen_at from app.choices where account_id = $1";
+const NONE = { languages: [], genres: [], chosen_at: null, screen: null, screen_at: null };
 
 async function standing(c: PoolClient, { accountId }: Session): Promise<object> {
   const { rows } = await c.query<{ chosen_at: Date }>(CHOSEN, [accountId]);
   return rows[0] ?? NONE;
 }
+/** Writes one choice and answers everything that stands now. */
+const say = (me: Session, statement: string, values: readonly unknown[]): Promise<object> =>
+  asMember(me, async (c) => {
+    await c.query(statement, [me.accountId, ...values]);
+    return standing(c, me);
+  });
 
 @Controller("api/v1/me/choices")
 export class ChoicesController {
@@ -122,11 +133,15 @@ export class ChoicesController {
   async choose(@Req() req: Request, @Res() res: Response): Promise<void> {
     await signed(res, async (me) => {
       const { languages, genres, chosen_at } = input(ChoicesInput, req);
-      const now = await asMember(me, async (c) => {
-        await c.query(CHOOSE, [me.accountId, languages, genres, chosen_at]);
-        return standing(c, me);
-      });
-      res.status(200).json(now);
+      res.status(200).json(await say(me, CHOOSE, [languages, genres, chosen_at]));
+    });
+  }
+
+  @Put("screen")
+  async show(@Req() req: Request, @Res() res: Response): Promise<void> {
+    await signed(res, async (me) => {
+      const { language, chosen_at } = input(ScreenInput, req);
+      res.status(200).json(await say(me, SHOW, [language, chosen_at]));
     });
   }
 }

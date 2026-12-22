@@ -970,11 +970,26 @@ export interface GetChoicesAnswer {
   languages: string[];
   genres: string[];
   chosen_at: string | null;
+  /** The language of the app, "en" or "hi"; null follows the phone */
+  screen: string | null;
+  screen_at: string | null;
 }
 export interface SetChoicesBody {
   languages: CreateDramaBodyLanguage[];
   genres: CreateDramaBodyGenre[];
   chosen_at: string;
+}
+export interface SetScreenLanguageBody {
+  language: SetScreenLanguageBodyLanguage | null;
+  chosen_at: string;
+}
+export type SetScreenLanguageBodyLanguage = "en" | "hi";
+export interface GetFollowingSeenAnswer {
+  new: number;
+  seen_at: string | null;
+}
+export interface SetFollowingSeenBody {
+  seen_at: string;
 }
 export interface GetHomeAnswer {
   shelves: GetHomeShelf[];
@@ -1900,11 +1915,10 @@ export interface SetConsentBody {
   purpose: SetConsentBodyPurpose;
   given: boolean;
   edition: number;
-  locale: SetConsentBodyLocale;
+  locale: SetScreenLanguageBodyLanguage;
   at: string;
 }
 export type SetConsentBodyPurpose = "messages" | "suggestions" | "research" | "offers";
-export type SetConsentBodyLocale = "en" | "hi";
 export interface GetDeletionAnswer {
   state: GetDeletionState;
   receipt: string | null;
@@ -2045,6 +2059,132 @@ export interface FindInStudioItem {
   created_at: string;
 }
 export type FindInStudioItemKind = "drama" | "episode" | (string & {});
+export type CompareDramasFirst = "24h" | "7d" | "28d";
+export interface CompareDramasAnswer {
+  unit: CompareDramasUnit;
+  units: number;
+  counted_to: string;
+  items: CompareDramasItem[];
+  best: CompareDramasBest;
+}
+export type CompareDramasUnit = "hour" | "day" | (string & {});
+export interface CompareDramasItem {
+  id: string;
+  title: string;
+  /** The title of the drama */
+  drama: string;
+  /** The number of an episode */
+  number: number | null;
+  released_at: string | null;
+  /** false: it was not out for all of the period, so it is not finished yet */
+  complete: boolean;
+  views: number;
+  /** Milliseconds of the episodes that were shown */
+  watched_ms: number;
+  /** Plays to the end by plays begun; null without a play */
+  finish_share: number | null;
+  /** The share that went on to the next episode; null while it is not counted */
+  next_share: number | null;
+  /** A whole day in which it was open, and how many there were; null for hours */
+  average: CompareDramasItemAverage | null;
+  line: CompareDramasItemLine[];
+}
+export interface CompareDramasItemAverage {
+  units: number;
+  views: number;
+  watched_ms: number;
+}
+export interface CompareDramasItemLine {
+  /** The place in the period, from 1 */
+  at: number;
+  /** null: fewer than ten people in this hour */
+  views: number | null;
+  watched_ms: number | null;
+  /** It was hidden or held, so this is no fall */
+  closed: boolean;
+}
+export interface CompareDramasBest {
+  /** The id of the one with most, or null: one is not finished yet, or two are equal */
+  views: string | null;
+  /** The id of the one with most, or null: one is not finished yet, or two are equal */
+  watched_ms: string | null;
+  /** The id of the one with most, or null: one is not finished yet, or two are equal */
+  finish_share: string | null;
+  /** The id of the one with most, or null: one is not finished yet, or two are equal */
+  next_share: string | null;
+}
+export interface GetUsualAnswer {
+  counted_to: string;
+  episodes: GetUsualEpisode[];
+}
+export interface GetUsualEpisode {
+  id: string;
+  number: number;
+  title: string;
+  /** The hours since its release that are held side by side */
+  hours: number;
+  views: number;
+  usual: GetUsualEpisodeUsual | null;
+  mark: GetUsualEpisodeMark | null;
+  why: GetUsualEpisodeWhy | null;
+}
+export interface GetUsualEpisodeUsual {
+  from: number;
+  to: number;
+}
+export type GetUsualEpisodeMark = "better" | "usual" | "worse" | (string & {});
+export type GetUsualEpisodeWhy = "few_episodes" | "too_new" | "closed" | (string & {});
+export interface GetEarningsPreviewAnswer {
+  /** These words stand beside every number of this answer, in the same size */
+  label: GetEarningsPreviewLabel;
+  state: GetEarningsPreviewState;
+  counted_to: string;
+  /** Under 100 people a band, and their exact count nowhere */
+  people: GetUsualEpisodeUsual;
+  price: GetEarningsPreviewPrice | null;
+  share: GetEarningsPreviewShare;
+  /** Whole rupees, never rounded up */
+  before_fees_and_tax: GetUsualEpisodeUsual | null;
+}
+export type GetEarningsPreviewLabel = "preview_not_money_owed" | (string & {});
+export type GetEarningsPreviewState = "too_early" | "price_missing" | "range" | "number" | (string & {});
+export interface GetEarningsPreviewPrice {
+  rupees: number;
+  since: string | null;
+}
+export interface GetEarningsPreviewShare {
+  percent: number;
+  source: GetEarningsPreviewShareSource;
+  since: string | null;
+}
+export type GetEarningsPreviewShareSource = "own_assumption" | "asked" | (string & {});
+export interface GetSalesAnswer {
+  state: GetSalesState;
+  statement: GetSalesStatement | null;
+}
+export type GetSalesState = "not_open" | "open" | (string & {});
+export interface GetSalesStatement {
+  sales: GetSalesStatementSales;
+  refunds: GetSalesStatementSales;
+  fees_paise: number;
+  tax_paise: number;
+  total_paise: number;
+  payouts: GetSalesStatementPayout[];
+  unmatched: GetSalesStatementUnmatched[];
+}
+export interface GetSalesStatementSales {
+  lines: number;
+  paise: number;
+}
+export interface GetSalesStatementPayout {
+  on: string | null;
+  paise: number;
+}
+export interface GetSalesStatementUnmatched {
+  line: number;
+  why: GetSalesStatementUnmatchedWhy;
+}
+export type GetSalesStatementUnmatchedWhy = "unreadable" | "unknown_drama" | "twice" | (string & {});
 export type SignInAnswer = SignUpAnswer;
 export type CreateDraftProbeAnswer = ListDraftProbesItem;
 export type GetDraftProbeAnswer = ListDraftProbesItem;
@@ -2152,6 +2292,8 @@ export type DeleteChannelHideAnswer = ClearHidesAnswer;
 export type SetChoicesBodyLanguage = CreateDramaBodyLanguage;
 export type SetChoicesBodyGenre = CreateDramaBodyGenre;
 export type SetChoicesAnswer = GetChoicesAnswer;
+export type SetScreenLanguageAnswer = GetChoicesAnswer;
+export type SetFollowingSeenAnswer = GetFollowingSeenAnswer;
 export type GetHomeShelfTitle = GetPublicDramaAwayWords;
 export type GetHomeShelfDrama = GetFeedPageDrama;
 export type GetHomeShelfDramaChannel = GetPublicDramaChannel;
@@ -2299,6 +2441,7 @@ export type GetMyNoticeEn = ListMyNoticesItemEn;
 export type GetMyNoticeHi = ListMyNoticesItemEn;
 export type GetMyNoticeLineAppeal = ListMyNoticesItemAppeal;
 export type PublishRulesBodyScope = AcceptRulesBodyScope;
+export type SetConsentBodyLocale = SetScreenLanguageBodyLanguage;
 export type SetConsentAnswer = GetConsentsAnswer;
 export type DeleteAccountAnswer = GetDeletionAnswer;
 export type DeleteAccountState = GetDeletionState;
@@ -2311,6 +2454,9 @@ export type CounterClaimAnswer = KeepDeviceAnswer;
 export type DeclareDramaRightsBodyStory = DeclareDramaRightsBodyPicture;
 export type DeclareDramaRightsAnswer = GetDramaRightsAnswer;
 export type FindInStudioItemState = GetStudioHomeDramaState;
+export type GetEarningsPreviewPeople = GetUsualEpisodeUsual;
+export type GetEarningsPreviewBeforeFeesAndTax = GetUsualEpisodeUsual;
+export type GetSalesStatementRefunds = GetSalesStatementSales;
 
 export function createClient(base: string, options: Options = {}) {
   const client = clientOf(base, options);
@@ -2543,6 +2689,15 @@ export function createClient(base: string, options: Options = {}) {
     /** Chosen languages and genres; the newest chosen_at stands, whichever phone sends it last */
     setChoices: (input: { body: SetChoicesBody }, init?: Init) =>
       call<GetChoicesAnswer>(client, { method: "PUT", path: `/api/v1/me/choices`, session: true, body: input.body }, init),
+    /** The language of the app, on every phone of the caller; the newest chosen_at stands */
+    setScreenLanguage: (input: { body: SetScreenLanguageBody }, init?: Init) =>
+      call<GetChoicesAnswer>(client, { method: "PUT", path: `/api/v1/me/choices/screen`, session: true, body: input.body }, init),
+    /** How many cards of the following feed came after the caller last saw it */
+    getFollowingSeen: (init?: Init) =>
+      call<GetFollowingSeenAnswer>(client, { method: "GET", path: `/api/v1/me/following/seen`, session: true }, init),
+    /** The following feed was seen up to this moment; an older one changes nothing */
+    setFollowingSeen: (input: { body: SetFollowingSeenBody }, init?: Init) =>
+      call<GetFollowingSeenAnswer>(client, { method: "PUT", path: `/api/v1/me/following/seen`, session: true, body: input.body }, init),
     /** Home of one language: its shelves in order with their first ten cards, and the chips with something behind them */
     getHome: (input: { language: string }, init?: Init) =>
       call<GetHomeAnswer>(client, { method: "GET", path: `/api/v1/public/home`, session: false, query: { "language": input.language } }, init),
@@ -2921,5 +3076,17 @@ export function createClient(base: string, options: Options = {}) {
     /** The channel's dramas and episodes by title or number, 50 to a page */
     findInStudio: (input: { channel?: string; q?: string; state?: FindInStudioState; sort?: FindInStudioSort; after?: string } = {}, init?: Init) =>
       call<FindInStudioAnswer>(client, { method: "GET", path: `/api/v1/me/studio/find`, session: true, query: { "channel": input.channel, "q": input.q, "state": input.state, "sort": input.sort, "after": input.after } }, init),
+    /** Two to five dramas or episodes of one channel over the same days, or each from its own release */
+    compareDramas: (input: { dramas?: string; episodes?: string; first?: CompareDramasFirst; from?: string; to?: string } = {}, init?: Init) =>
+      call<CompareDramasAnswer>(client, { method: "GET", path: `/api/v1/me/studio/compare`, session: true, query: { "dramas": input.dramas, "episodes": input.episodes, "first": input.first, "from": input.from, "to": input.to } }, init),
+    /** Each episode's views beside what is usual for its drama at the same age */
+    getUsual: (input: { id: string }, init?: Init) =>
+      call<GetUsualAnswer>(client, { method: "GET", path: `/api/v1/me/studio/dramas/${part(input.id)}/usual`, session: true }, init),
+    /** What a drama might earn: people who wanted its locked episodes, times a price, times a share. For the owner alone; nothing is stored */
+    getEarningsPreview: (input: { id: string; price?: number; share?: number }, init?: Init) =>
+      call<GetEarningsPreviewAnswer>(client, { method: "GET", path: `/api/v1/me/studio/dramas/${part(input.id)}/earnings`, session: true, query: { "price": input.price, "share": input.share } }, init),
+    /** The real sales of a channel by the supplier's report, for its owner alone */
+    getSales: (input: { id: string }, init?: Init) =>
+      call<GetSalesAnswer>(client, { method: "GET", path: `/api/v1/me/studio/channels/${part(input.id)}/sales`, session: true }, init),
   };
 }

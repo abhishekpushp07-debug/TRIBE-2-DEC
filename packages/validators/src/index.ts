@@ -32,4 +32,6 @@ export * from "./social";
 export * from "./search";
 export * from "./safety";
 export * from "./studio-numbers";
+export * from "./compare";
+export * from "./earnings";
 export * from "./studio";

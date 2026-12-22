@@ -11,8 +11,15 @@ const few = (words: readonly string[]) =>
 export const OwnFeedQuery = z.strictObject({ language: z.enum(LANGUAGES) });
 export const HIDE_REASONS = ["seen", "kind", "language", "quality"];
 export const HideInput = z.strictObject({ reason: z.enum(HIDE_REASONS).optional() });
+const moment = z.iso.datetime({ offset: true });
 export const ChoicesInput = z.strictObject({
   languages: few(LANGUAGES),
   genres: few(GENRES),
-  chosen_at: z.iso.datetime({ offset: true }),
+  chosen_at: moment,
 });
+/** The language of the app itself; null follows the phone. */
+export const ScreenInput = z.strictObject({
+  language: z.enum(["en", "hi"]).nullable(),
+  chosen_at: moment,
+});
+export const FollowingSeenInput = z.strictObject({ seen_at: moment });
