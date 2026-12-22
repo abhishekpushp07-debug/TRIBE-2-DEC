@@ -1,6 +1,7 @@
 id,file,test,open
 VD-217.01,apps/api/test/captions-files.test.mjs,"VD-217.01 two files for each of 14 languages are taken, every line and every time to the millisecond",case: a player shows the lines in time and Urdu from right to left; needs a page in a browser
 VD-217.01,apps/api/test/captions-files.test.mjs,"VD-217.01 what real files hold besides captions is read past: numbers out of order, names, notes, styles, short times",
+VD-217.01,packages/contracts/test/file-body.test.mjs,VD-217.01 a web page sends a file as its bytes and everything else as JSON,
 VD-217.02,apps/api/test/captions-broken.test.mjs,"VD-217.02 forty broken files are refused with the row and one reason, and the live captions stay",
 VD-217.02,apps/api/test/captions-broken.test.mjs,VD-217.02 of several faults the first in the file is the one that is named,
 VD-217.03,apps/api/test/captions-broken.test.mjs,"VD-217.03 a file over 1 MB, over 5,000 lines or with a line of 100,000 letters is refused at once with its limit",
