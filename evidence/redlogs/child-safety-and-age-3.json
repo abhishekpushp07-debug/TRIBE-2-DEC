@@ -1,0 +1,21 @@
+{
+ "pocket": "child-safety-and-age-3",
+ "recorded_at": "2026-12-22T18:19:07.143Z",
+ "head": "ddb18f839b611fc511d31f80381b1ea8ff77fe06",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/child-sealed.test.mjs",
+  "?? evidence/redlogs/child-safety-and-age-1.log",
+  "?? evidence/redlogs/child-safety-and-age-2.log"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/child-sealed.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/safety/notice-rows.ts",
+   "at_base": null,
+   "at_record": "d7cc6bebea5d97dbce9a402cbe0814f0f5e2073f"
+  }
+ ],
+ "log": "child-safety-and-age-3.log"
+}

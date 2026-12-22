@@ -5,7 +5,8 @@ import type { Both } from "./notice-words";
 
 const PLACE = `left join app.episodes e on e.id = n.episode_id
     left join app.dramas d on d.id = coalesce(e.drama_id, case when n.target_kind = 'drama' then n.target_id end)`;
-const THING = `n.id, n.target_kind as "targetKind", n.target_id as "targetId", d.title as drama, e.number as episode, n.at_second as second,
+// The words of a case about a child are repeated nowhere, not even to who wrote them (VD-715.03).
+const THING = `n.id, n.target_kind as "targetKind", n.target_id as "targetId", case when n.rule <> 'safety_review' then d.title end as drama, e.number as episode, n.at_second as second,
     app.can_counter(n.restriction_id) as "canCounter"`;
 // appeal: how it stands, or "possible" as long as one can be sent. Of several lines the one that asks most of the creator counts.
 const HEADS = `with n as (select * from app.notices where owner_id = app.me() and head_id is null and ($1::uuid is null or id = $1)

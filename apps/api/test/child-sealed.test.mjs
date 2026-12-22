@@ -89,10 +89,14 @@ test("a marker in the report, the title, the synopsis and an episode's name is i
   await toTheEnd(owner);
   lines.push(...(await round()));
 
+  const { items } = (await call("GET /me/notices", null, owner)).body;
+  const one = `GET /me/notices/${String(rowsOf(items)[0]?.id)}`;
   const mine = {
     "the uploader's file": await dataFile(db, owner.id, round),
     standing: (await call("GET /me/standing", null, owner)).body,
-    notices: (await call("GET /me/notices", null, owner)).body,
+    notices: items,
+    "one notice": (await call(one, null, owner)).body,
+    inbox: (await call("GET /me/inbox", null, owner)).body,
   };
   const places = {
     ...mine,
@@ -114,6 +118,7 @@ test("a marker in the report, the title, the synopsis and an episode's name is i
   assert.ok(backup(db.urls.app_user).includes(MARK), "the case itself still holds it");
   assert.doesNotMatch(JSON.stringify(mine), /child_safety|underage/, "nobody tells him the rule");
   assert.match(JSON.stringify(mine.standing), /safety_review/);
+  assert.match(JSON.stringify(mine["one notice"]), /safety_review/);
 });
 
 test("an upload takes no file name, so none can be kept", () => {
