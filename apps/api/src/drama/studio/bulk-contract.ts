@@ -1,8 +1,8 @@
 // The contract of the Studio's bulk commands: a set of files, a hundred episodes, fifty dramas, and the way back.
-import { DramasSave, EpisodesSave } from "@tribe/validators";
+import { DramasSave, EpisodeSetInput, EpisodesSave } from "@tribe/validators";
 import { Drama } from "../catalogue/contract";
 import { Episode } from "../catalogue/contract-episodes";
-import { int, list, object, operation, str, time } from "../catalogue/operation";
+import { int, list, object, operation, orNull, str, time } from "../catalogue/operation";
 
 const Undo = {
   ...object({ id: str, until: time }),
@@ -16,6 +16,17 @@ const Stayed = {
 const EDITS = ["NOT_FOUND", "FORBIDDEN", "REMOVED_BY_PLATFORM", "CHANNEL_SUSPENDED"] as const;
 
 export const BULK = [
+  operation("post", "/api/v1/dramas/{id}/set", {
+    id: "makeSet",
+    summary: "Make a draft of each of 1 to 100 films; SET_QUESTIONS lists the numbers to ask about",
+    body: EpisodeSetInput,
+    status: "201",
+    ok: object({
+      files: list(object({ name: str, number: orNull(int), episode_id: orNull(str) })),
+      episodes: list(Episode),
+    }),
+    refuses: [...EDITS, "SET_QUESTIONS", "MOVE_REFUSED"],
+  }),
   operation("post", "/api/v1/dramas/{id}/episodes/save", {
     id: "saveEpisodes",
     summary: "Change title, season, synopsis or language of 1 to 100 episodes, all or none",

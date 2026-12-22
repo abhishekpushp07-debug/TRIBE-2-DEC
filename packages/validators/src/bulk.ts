@@ -3,12 +3,29 @@ import { z } from "zod";
 import { DramaEdit, EpisodeEdit } from "./drama";
 
 const BATCH = 100;
-const { title, season, synopsis, language } = EpisodeEdit.shape;
+const { number, title, season, synopsis, language } = EpisodeEdit.shape;
 const id = z.uuid().toLowerCase();
 const apart = (rows: readonly { id: string }[]) =>
   new Set(rows.map((row) => row.id)).size === rows.length;
 /** An edit names at least one member beside the id and the revision. */
 const some = (row: object) => Object.keys(row).length > 2;
+
+/** A film of a set. Its name says the number and the title; what stands beside it is the creator's own word. */
+const film = z.strictObject({
+  name: z
+    .string()
+    .trim()
+    .min(1)
+    .max(500)
+    .regex(/^[^\p{Cc}\p{Cs}]*$/u),
+  number,
+  season,
+  title,
+  /** For a number that an episode holds already: the new film for it, a new number for the old draft, or neither. */
+  answer: z.enum(["replace", "renumber", "skip"]).optional(),
+});
+export const EpisodeSetInput = z.strictObject({ files: z.array(film).min(1).max(BATCH) });
+export type EpisodeSetInput = z.infer<typeof EpisodeSetInput>;
 
 const saved = z
   .strictObject({ id, revision: z.int().min(1), title, season, synopsis, language })

@@ -8,16 +8,24 @@ import { Refused, expected, input, pathId, perform, signed } from "./reply";
 import { type Episode, openDrama, ownDrama, ownEpisodes } from "./rows";
 
 const LAST = 500; // the highest number a slot can have (0017)
+/** Every number that is not taken, the lowest first. */
+export function freeNumbers(taken: Iterable<number | undefined>): number[] {
+  const used = new Set(taken);
+  return Array.from({ length: LAST }, (_, i) => i + 1).filter((n) => !used.has(n));
+}
 
 /** Slots without a number get the lowest free ones. The drama is locked, so two calls never pick the same. */
-async function add(c: PoolClient, id: string, slots: EpisodesInput["episodes"]): Promise<void> {
+export async function add(
+  c: PoolClient,
+  id: string,
+  slots: EpisodesInput["episodes"],
+): Promise<void> {
   const drama = await openDrama(c, id);
   const held = await c.query<{ number: number }>(
     "select number from app.episodes where drama_id = $1",
     [drama.id],
   );
-  const used = new Set([...held.rows, ...slots].map((slot) => slot.number));
-  const free = Array.from({ length: LAST }, (_, i) => i + 1).filter((n) => !used.has(n));
+  const free = freeNumbers([...held.rows, ...slots].map((slot) => slot.number));
   const numbers = slots.map((slot) => slot.number ?? free.shift());
   if (numbers.includes(undefined)) throw new Refused("MOVE_REFUSED");
   await c.query(
