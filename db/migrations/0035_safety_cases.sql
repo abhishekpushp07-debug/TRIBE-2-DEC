@@ -142,6 +142,13 @@ create table app.cases (
   acknowledge_by timestamptz not null,
   due_at         timestamptz not null,
   acknowledged_at timestamptz,
+  decided_at     timestamptz,
+  decided_by     uuid references app.accounts (id),
+  decision       text check (decision in ('no_breach', 'remove', 'label_ai', 'answered')),
+  in_time        boolean,
+  outside        text check (outside in ('to_assess', 'to_file', 'filed', 'not_needed')),  -- the report to the authorities: a fact of its own
+  outside_at     timestamptz,
+  outside_by     uuid references app.accounts (id),
   foreign key (category, clock_version) references app.clocks (category, version),
   check (state = 'open' or acknowledged_at is not null)
 );
@@ -150,6 +157,26 @@ create index cases_target_idx on app.cases (target_kind, target_id);
 create index cases_due_idx on app.cases (sealed desc, due_at, id) where state in ('open', 'acknowledged', 'appealed');
 create index cases_clock_idx on app.cases (category, clock_version);
 create index cases_owner_idx on app.cases (owner_id);
+create index cases_decided_idx on app.cases (decided_by);
+create index cases_outside_idx on app.cases (outside_by);
+
+create function app.guard_case() returns trigger language plpgsql set search_path = '' as $$
+begin
+  if old.state <> new.state and (old.state, new.state) not in (('open', 'acknowledged'), ('acknowledged', 'decided'), ('acknowledged', 'closed'),
+      ('decided', 'appealed'), ('decided', 'closed'), ('appealed', 'closed')) then
+    raise exception 'a case does not move from % to %', old.state, new.state using errcode = 'TS004';
+  end if;
+  return new;
+end $$;
+create trigger guard_case before update of state on app.cases for each row execute function app.guard_case();
+
+-- One row per case and warning; the worker writes it, so a second round adds nothing.
+create table app.case_alerts (
+  case_id uuid not null references app.cases (id),
+  kind    text not null check (kind in ('unowned', 'acknowledge', 'half', 'last', 'late', 'return')),
+  at      timestamptz not null default now(),
+  primary key (case_id, kind)
+);
 
 create table app.reports (
   id             uuid primary key default uuidv7(),
@@ -189,13 +216,14 @@ end $$;
 revoke all on function app.reportable(text, uuid) from public;
 
 create function app.join_case(p_kind text, p_id uuid, p_clock app.clocks) returns uuid language sql set search_path = '' as $$
-  insert into app.cases as c (target_kind, target_id, category, clock_version, rank, sealed, reports, acknowledge_by, due_at)
-    values (p_kind, p_id, p_clock.category, p_clock.version, p_clock.rank, p_clock.sealed, 1, now() + p_clock.acknowledge_in, now() + p_clock.decide_in)
+  insert into app.cases as c (target_kind, target_id, category, clock_version, rank, sealed, outside, reports, acknowledge_by, due_at)
+    values (p_kind, p_id, p_clock.category, p_clock.version, p_clock.rank, p_clock.sealed, case when p_clock.sealed then 'to_assess' end, 1,
+      now() + p_clock.acknowledge_in, now() + p_clock.decide_in)
   on conflict (target_kind, target_id) where state in ('open', 'acknowledged') do update set
     reports = c.reports + 1, acknowledge_by = least(c.acknowledge_by, excluded.acknowledge_by), due_at = least(c.due_at, excluded.due_at),
     category = case when excluded.rank < c.rank then excluded.category else c.category end,
     clock_version = case when excluded.rank < c.rank then excluded.clock_version else c.clock_version end,
-    rank = least(c.rank, excluded.rank), sealed = c.sealed or excluded.sealed,
+    rank = least(c.rank, excluded.rank), sealed = c.sealed or excluded.sealed, outside = coalesce(c.outside, excluded.outside),
     -- A graver report makes an older view of the case stale; a case that becomes sealed leaves its ordinary reviewer.
     version = c.version + (excluded.rank < c.rank)::integer,
     owner_id = case when excluded.sealed and not c.sealed then null else c.owner_id end
@@ -230,6 +258,103 @@ create function app.report_state(p_receipt text) returns text language sql stabl
 revoke all on function app.file_report(jsonb, bytea, jsonb), app.report_state(text) from public;
 grant execute on function app.file_report(jsonb, bytea, jsonb), app.report_state(text) to app_user;
 
+-- Whose thing is it? Null when nothing with this id exists.
+create function app.owner_of(p_kind text, p_id uuid) returns uuid language plpgsql stable set search_path = '' as $$
+declare v uuid;
+begin
+  case p_kind
+    when 'drama' then select owner_id into v from app.dramas where id = p_id;
+    when 'episode' then select owner_id into v from app.episodes where id = p_id;
+    when 'channel' then select owner_id into v from app.channels where id = p_id;
+    when 'account' then select id into v from app.accounts where id = p_id;
+    when 'comment' then
+      if to_regclass('app.comments') is not null then execute 'select account_id from app.comments where id = $1' into v using p_id; end if;
+    else null;
+  end case;
+  return v;
+end $$;
+revoke all on function app.owner_of(text, uuid) from public;
+
+-- Staff: every entry and every decision leaves one audit row with ids and codes only, never a text, phone or token.
+create policy audit_program on app.audit_log for insert to owner_migrator
+  with check (app.by_program() and actor_kind = 'actor' and actor_ref = (select app.actor_id())::text);
+create policy sessions_program on app.sessions for select to owner_migrator
+  using (app.by_program() and account_id = (select app.me()));
+create function app.audit(p_action text, p_subject text, p_detail jsonb default '{}') returns void language sql set search_path = '' as $$
+  insert into app.audit_log (actor_kind, actor_ref, action, subject, detail) values ('actor', app.actor_id()::text, p_action, p_subject, p_detail) $$;
+revoke all on function app.audit(text, text, jsonb) from public;
+
+-- The staff door: an active role, a session that is not shared, and a sign-in of the last 12 hours.
+create function app.staff_enter(p_session uuid) returns boolean language plpgsql security definer set search_path = '' as $$
+begin
+  if app.has_role('reviewer', 'senior', 'child_safety', 'admin') and exists (select from app.sessions s
+      where s.id = p_session and not s.shared and s.revoked_at is null and s.created_at > now() - interval '12 hours') then return true; end if;
+  if exists (select from app.staff_roles r where r.account_id = app.me()) then perform app.audit('staff.refused', null); end if;
+  return false;
+end $$;
+
+-- The case, locked, for a staff member who may act on it. A case of another kind of staff looks like no case.
+create function app.staff_case(p_case uuid, p_version integer) returns app.cases language plpgsql set search_path = '' as $$
+declare v app.cases;
+begin
+  select * into v from app.cases where id = p_case for update;
+  if v.id is null or not (case when v.sealed then app.has_role('child_safety') else app.has_role('reviewer', 'senior') end) then
+    raise exception 'no such case' using errcode = 'TS001'; end if;
+  if v.version is distinct from p_version then raise exception 'the case has changed' using errcode = 'TS002'; end if;
+  if app.owner_of(v.target_kind, v.target_id) = app.me() or exists (select from app.reports r where r.case_id = v.id and r.reporter_id = app.me()) then
+    raise exception 'nobody judges their own thing' using errcode = 'TS003'; end if;
+  return v;
+end $$;
+revoke all on function app.staff_case(uuid, integer) from public;
+
+create function app.case_claim(p_case uuid, p_version integer) returns integer language plpgsql security definer set search_path = '' as $$
+declare v app.cases := app.staff_case(p_case, p_version);
+begin
+  if v.owner_id is not null and v.owner_id <> app.me() and not app.has_role('senior') then
+    raise exception 'another reviewer has it' using errcode = 'TS004'; end if;
+  update app.cases set state = 'acknowledged', owner_id = app.me(), acknowledged_at = coalesce(acknowledged_at, now()), version = version + 1 where id = v.id;
+  perform app.audit('case.claim', v.id::text);
+  return v.version + 1;
+end $$;
+create function app.case_outside(p_case uuid, p_version integer, p_state text) returns integer language plpgsql security definer set search_path = '' as $$
+declare v app.cases := app.staff_case(p_case, p_version);
+begin
+  if v.outside is null or v.outside = 'filed' then raise exception 'nothing to file' using errcode = 'TS004'; end if;
+  update app.cases set outside = p_state, version = version + 1, outside_at = case when p_state = 'filed' then now() end,
+    outside_by = case when p_state = 'filed' then app.me() end where id = v.id;
+  perform app.audit('case.outside', v.id::text, jsonb_build_object('state', p_state));
+  return v.version + 1;
+end $$;
+create function app.case_open(p_kind text, p_id uuid, p_category text) returns uuid language plpgsql security definer set search_path = '' as $$
+declare v_clock app.clocks := app.clock(p_category); v_case uuid;
+begin
+  if not app.has_role('reviewer', 'senior', 'child_safety') then raise exception 'not staff' using errcode = 'TS003'; end if;
+  if v_clock.category is null or app.owner_of(p_kind, p_id) is null then raise exception 'no such target' using errcode = 'TS001'; end if;
+  v_case := app.join_case(p_kind, p_id, v_clock);
+  perform app.audit('case.open', v_case::text, jsonb_build_object('category', p_category));
+  return v_case;
+end $$;
+-- The only way to the words of a report: it writes who read them. contact stays sealed; the API holds the key.
+create function app.case_file(p_case uuid) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare v jsonb;
+begin
+  select to_jsonb(c) || jsonb_build_object('reports', coalesce((select jsonb_agg(jsonb_build_object('receipt', r.receipt, 'category', r.category, 'text', r.text,
+      'contact', encode(r.contact, 'base64'), 'member', r.reporter_id is not null, 'mediaId', r.media_id, 'createdAt', r.created_at) order by r.created_at desc)
+      from (select * from app.reports x where x.case_id = c.id order by x.created_at desc limit 200) r), '[]')) into v
+    from app.cases c where c.id = p_case and case when c.sealed then app.has_role('child_safety') else app.has_role('reviewer', 'senior') end;
+  if v is null then raise exception 'no such case' using errcode = 'TS001'; end if;
+  perform app.audit('case.read', p_case::text);
+  return v;
+end $$;
+do $$ declare f text; begin
+  foreach f in array array['app.staff_enter(uuid)', 'app.case_claim(uuid, integer)', 'app.case_outside(uuid, integer, text)', 'app.case_open(text, uuid, text)', 'app.case_file(uuid)'] loop
+    execute format('revoke all on function %s from public', f);
+    execute format('grant execute on function %s to app_user', f);
+  end loop;
+end $$;
+
+alter table app.case_alerts     enable row level security; alter table app.case_alerts     force row level security;
+create policy case_alerts_staff on app.case_alerts for select to app_user using (exists (select from app.cases c where c.id = case_id));
 alter table app.staff_roles     enable row level security; alter table app.staff_roles     force row level security;
 alter table app.clocks          enable row level security; alter table app.clocks          force row level security;
 alter table app.velocity_rules  enable row level security; alter table app.velocity_rules  force row level security;
@@ -243,12 +368,13 @@ create policy reports_own     on app.reports     for select to app_user using (r
 create policy cases_staff     on app.cases       for select to app_user
   using ((not sealed and (select app.has_role('reviewer', 'senior'))) or (sealed and (select app.has_role('child_safety'))));
 do $$ declare t text; begin
-  foreach t in array array['staff_roles', 'clocks', 'velocity_rules', 'velocity_counts', 'cases', 'reports'] loop
+  foreach t in array array['staff_roles', 'clocks', 'velocity_rules', 'velocity_counts', 'cases', 'reports', 'case_alerts'] loop
     execute format('create policy %I on app.%I for all to owner_migrator using ((select app.by_program())) with check ((select app.by_program()))', t || '_program', t);
     execute format('create policy %I on app.%I for all to app_worker using ((select app.worker_id()) is not null) with check ((select app.worker_id()) is not null)', t || '_worker', t);
   end loop;
 end $$;
-grant select on app.staff_roles, app.clocks, app.cases to app_user;
+grant select on app.staff_roles, app.clocks, app.cases, app.case_alerts to app_user;
 grant select (id, receipt, reporter_id, category, created_at) on app.reports to app_user;
 grant select on app.staff_roles, app.clocks, app.velocity_rules, app.cases, app.reports to app_worker;
 grant select, delete on app.velocity_counts to app_worker;
+grant select, insert on app.case_alerts to app_worker;

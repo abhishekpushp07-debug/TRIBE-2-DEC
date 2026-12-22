@@ -4,7 +4,7 @@ import { ERROR_CODES, type ErrorCode } from "@tribe/policy";
 import { type Result, validate } from "@tribe/validators";
 import { idempotencyHeader, isIdempotencyKey } from "../../inputs/api";
 import { sendProblem } from "../../problem";
-import { type Operation, refusal } from "../shared";
+import { type Operation, isId, refusal } from "../shared";
 
 type Schema = Record<string, unknown>;
 export const text: Schema = { type: "string" };
@@ -88,6 +88,12 @@ export async function answering(res: Response, work: () => Promise<void>): Promi
   }
 }
 
+/** Whether the id in the path can be one at all; if not, the refusal has been sent. */
+export function idParam(id: string, res: Response): boolean {
+  if (isId(id)) return true;
+  sendProblem(res, "NOT_FOUND");
+  return false;
+}
 /** The checked body, or null after the refusal has been sent. */
 export function bodyOf<T>(
   schema: Parameters<typeof validate<T>>[0],

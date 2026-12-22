@@ -6,6 +6,7 @@ import { Pool } from "pg";
 import { loadConfig, systemClock } from "@tribe/policy";
 import { type Handler, type Job, Outbox } from "./outbox";
 import { a02Handlers } from "./a02";
+import { startSafety } from "./safety";
 const cfg = loadConfig("worker");
 const clock = systemClock;
 const me = cfg.WORKER_ID || `${hostname()}-${process.pid}`;
@@ -64,7 +65,7 @@ async function loop() {
   clearInterval(hb);
 }
 // ---- P004 outbox loop (runs beside the platform.jobs loop) ----
-let outbox: Outbox | null = null; let pendingBatch: Job[] = [];
+let outbox: Outbox | null = null; let pendingBatch: Job[] = []; let stopSafety = async (): Promise<void> => {};
 async function outboxLoop() {
   const handlers: Record<string, Handler> = { ...a02Handlers() };  // P007: account.created, session.revoked, recovery.opened
   if (process.env.OUTBOX_PROBE_HANDLERS === "1") {
@@ -74,6 +75,7 @@ async function outboxLoop() {
   outbox = new Outbox(pool, clock, me.toLowerCase().replace(/[^a-z0-9._-]/g, "-").slice(0, 80), handlers, { leaseMs: Number(cfg.OUTBOX_LEASE_MS), batch: Number(cfg.OUTBOX_BATCH),
     maxAttempts: Number(cfg.OUTBOX_MAX_ATTEMPTS), backoffMs: Number(cfg.OUTBOX_BACKOFF_MS), crashAfterRemote: cfg.WORKER_CRASH_AFTER_REMOTE === "1",
     remoteTimeoutMs: Number(cfg.OUTBOX_REMOTE_TIMEOUT_MS) });
+  stopSafety = startSafety(outbox, clock, log);
   while (!stopping) {
     pendingBatch = await outbox.claim().catch((e) => { log("outbox_claim_error", { code: (e as { code?: string }).code ?? "error" }); return []; });
     if (!pendingBatch.length) { await new Promise((r) => setTimeout(r, Number(cfg.OUTBOX_POLL_MS))); continue; }
@@ -88,7 +90,7 @@ async function shutdown() {
     const t = setTimeout(() => current?.abort.abort(), Number(cfg.WORKER_GRACE_MS));
     await current.done; clearTimeout(t);
   }
-  await done; await outboxDone; await beat("stopped").catch(() => {}); await pool.end(); log("stopped"); process.exit(0);
+  await done; await outboxDone; await stopSafety(); await beat("stopped").catch(() => {}); await pool.end(); log("stopped"); process.exit(0);
 }
 process.on("SIGTERM", () => void shutdown()); process.on("SIGINT", () => void shutdown());
 const done = loop().catch((e) => { log("fatal", { error: e instanceof Error ? e.message : "error" }); process.exit(1); });

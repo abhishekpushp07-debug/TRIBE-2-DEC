@@ -102,7 +102,12 @@ export async function lab(tag: string): Promise<Lab> {
   const root = await adminClient(db.name);
   const api = new pg.Pool({ connectionString: app_user, max: 8 });
   const work = new pg.Pool({ connectionString: app_worker, max: 4 });
-  const admin: Sql = async (sql, args = []) => (await root.query<Row>(sql, args)).rows;
+  let before: Promise<unknown> = Promise.resolve(); // one connection: seeds asked for together run one after another
+  const admin: Sql = (sql, args = []) => {
+    const mine = before.then(async () => (await root.query<Row>(sql, args)).rows);
+    before = Promise.allSettled([mine]);
+    return mine;
+  };
   return {
     urls: { app_user, app_worker, migrator },
     admin,

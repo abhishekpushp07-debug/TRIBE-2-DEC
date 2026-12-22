@@ -1,6 +1,7 @@
 // Reports, cases, restrictions, rights and legal clocks (VD phase 7).
 import type { Controllers, Operation } from "../shared";
+import { CasesController, caseOperations } from "./cases";
 import { ReportsController, reportOperations } from "./reports";
 
-export const CONTROLLERS: Controllers = [ReportsController];
-export const OPERATIONS: readonly Operation[] = [...reportOperations];
+export const CONTROLLERS: Controllers = [ReportsController, CasesController];
+export const OPERATIONS: readonly Operation[] = [...reportOperations, ...caseOperations];

@@ -2,13 +2,15 @@
 import { Controller, Get, Param, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { ReportInput } from "@tribe/validators";
-import { db, withActor } from "../../db";
 import { sendProblem } from "../../problem";
-import { type Operation, signedIn } from "../shared";
-import { type Filed, save } from "./intake";
+import type { Operation } from "../shared";
+import { type Filed, save, stateOf } from "./intake";
 import { bodyOf, keyOf, listOf, obj, operation, text } from "./kit";
+import { allRows, asMember } from "./staff";
 
 const RECEIPT = /^R[0-9A-HJKMNP-TV-Z]{16}$/u;
+const MINE = `select receipt, category, app.report_state(receipt) as state, created_at as "createdAt"
+  from app.reports where reporter_id = app.me() order by created_at desc limit 50`;
 const REFUSED = {
   conflict: "IDEMPOTENCY_CONFLICT",
   category: "VALIDATION_FAILED",
@@ -39,27 +41,13 @@ export class ReportsController {
     @Param("receipt") receipt: string,
     @Res() res: Response,
   ): Promise<void> {
-    const found = RECEIPT.test(receipt)
-      ? await db().query<{ state: string | null }>("select app.report_state($1) as state", [
-          receipt,
-        ])
-      : null;
-    const state = found?.rows[0]?.state ?? null;
+    const state = RECEIPT.test(receipt) ? await stateOf(receipt) : null;
     if (state === null) sendProblem(res, "NOT_FOUND");
     else res.status(200).json({ state });
   }
 
   @Get("me/reports") async mine(@Res() res: Response): Promise<void> {
-    const session = signedIn(res);
-    if (session === null) return;
-    const { rows } = await withActor(db(), session.ctx, (c) =>
-      c.query(
-        `select receipt, category, app.report_state(receipt) as state, created_at as "createdAt"
-        from app.reports where reporter_id = $1 order by created_at desc limit 50`,
-        [session.accountId],
-      ),
-    );
-    res.status(200).json({ items: rows });
+    await asMember(res, allRows(MINE));
   }
 }
 

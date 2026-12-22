@@ -15,6 +15,12 @@ export type GetDraftProbeOk = { id: string; title: string; createdAt: string };
 export type FileReportOk = { receipt: string };
 export type GetReportStateOk = { state: string };
 export type ListMyReportsOk = { items: { receipt: string; category: string; state: string; createdAt: string }[] };
+export type ListCasesOk = { items: { id: string; kind: string; targetId: string; category: string; sealed: boolean; state: string; version: number; reports: number; owned: boolean; mine: boolean; dueAt: string; acknowledgeBy: string; alerts: string[] }[] };
+export type OpenCaseOk = { id: string };
+export type ReadCaseOk = Record<string, unknown>;
+export type ClaimCaseOk = { version: number };
+export type DecideCaseOk = { version: number };
+export type OutsideCaseOk = { version: number };
 
 export type Result<T> = { ok: true; status: number; data: T } | { ok: false; status: number; problem: Problem };
 async function call<T>(base: string, method: string, path: string, init?: RequestInit): Promise<Result<T>> {
@@ -22,7 +28,7 @@ async function call<T>(base: string, method: string, path: string, init?: Reques
   const body = await r.json();
   return r.ok ? { ok: true, status: r.status, data: body as T } : { ok: false, status: r.status, problem: body as Problem };
 }
-export const OPERATION_IDS = ["getHealth","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe","fileReport","getReportState","listMyReports"] as const;
+export const OPERATION_IDS = ["getHealth","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe","fileReport","getReportState","listMyReports","listCases","openCase","readCase","claimCase","decideCase","outsideCase"] as const;
 export function createClient(base: string) {
   return {
   getHealth: (init?: RequestInit) => call<GetHealthOk>(base, "GET", "/api/health", init),
@@ -39,5 +45,11 @@ export function createClient(base: string) {
   fileReport: (init?: RequestInit) => call<FileReportOk>(base, "POST", "/api/v1/public/reports", init),
   getReportState: (path: { receipt: string }, init?: RequestInit) => call<GetReportStateOk>(base, "GET", "/api/v1/public/reports/{receipt}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   listMyReports: (init?: RequestInit) => call<ListMyReportsOk>(base, "GET", "/api/v1/me/reports", init),
+  listCases: (init?: RequestInit) => call<ListCasesOk>(base, "GET", "/api/v1/staff/cases", init),
+  openCase: (init?: RequestInit) => call<OpenCaseOk>(base, "POST", "/api/v1/staff/cases", init),
+  readCase: (path: { id: string }, init?: RequestInit) => call<ReadCaseOk>(base, "GET", "/api/v1/staff/cases/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  claimCase: (path: { id: string }, init?: RequestInit) => call<ClaimCaseOk>(base, "POST", "/api/v1/staff/cases/{id}/claim".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  decideCase: (path: { id: string }, init?: RequestInit) => call<DecideCaseOk>(base, "POST", "/api/v1/staff/cases/{id}/decide".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  outsideCase: (path: { id: string }, init?: RequestInit) => call<OutsideCaseOk>(base, "POST", "/api/v1/staff/cases/{id}/outside".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   };
 }

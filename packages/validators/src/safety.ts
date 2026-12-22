@@ -24,3 +24,20 @@ export const ReportInput = z
     path: ["id"],
   });
 export type ReportInput = z.infer<typeof ReportInput>;
+
+const version = z.int().min(1);
+export const CaseClaimInput = z.strictObject({ version });
+export const CaseDecideInput = z.strictObject({
+  version,
+  decision: z.enum(["no_breach", "remove", "label_ai", "answered"]),
+  strike: z.boolean().default(false),
+});
+export const CaseOutsideInput = z.strictObject({
+  version,
+  state: z.enum(["to_file", "filed", "not_needed"]),
+});
+export const CaseOpenInput = z.strictObject({
+  kind: z.enum(["drama", "episode", "channel", "comment", "account"]),
+  id,
+  category: z.string().regex(/^[a-z][a-z_]{2,29}$/),
+});

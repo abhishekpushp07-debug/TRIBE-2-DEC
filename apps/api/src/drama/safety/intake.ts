@@ -43,3 +43,9 @@ export async function save(req: Request, res: Response, input: ReportInput): Pro
   if (filed === undefined) throw new Error("no answer from file_report");
   return filed;
 }
+
+export async function stateOf(receipt: string): Promise<string | null> {
+  const sql = "select app.report_state($1) as state";
+  const { rows } = await db().query<{ state: string | null }>(sql, [receipt]);
+  return rows[0]?.state ?? null;
+}

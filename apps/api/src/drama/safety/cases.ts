@@ -1,0 +1,125 @@
+// The staff's list of cases (VD-702): what is due first, one owner, one decision.
+import { Controller, Get, Param, Post, Req, Res } from "@nestjs/common";
+import type { Request, Response } from "express";
+import {
+  CaseClaimInput,
+  CaseDecideInput,
+  CaseOpenInput,
+  CaseOutsideInput,
+} from "@tribe/validators";
+import type { Operation } from "../shared";
+import { unseal } from "./contact";
+import { bodyOf, idParam, listOf, obj, operation, text, whole, yes } from "./kit";
+import { allRows, asStaff, oneRow } from "./staff";
+
+const LIST = `select c.id, c.target_kind as kind, c.target_id as "targetId", c.category, c.sealed, c.state, c.version, c.reports,
+    c.owner_id is not null as owned, coalesce(c.owner_id = app.me(), false) as mine, c.due_at as "dueAt", c.acknowledge_by as "acknowledgeBy",
+    array(select a.kind from app.case_alerts a where a.case_id = c.id order by a.at) as alerts
+  from app.cases c where c.state in ('open', 'acknowledged', 'appealed') order by c.sealed desc, c.due_at, c.id limit 100`;
+
+interface FileReport {
+  receipt: string;
+  contact: string | null;
+}
+const readable = (r: FileReport): FileReport => ({
+  ...r,
+  contact: r.contact === null ? null : unseal(Buffer.from(r.contact, "base64"), r.receipt),
+});
+
+@Controller("api/v1/staff/cases")
+export class CasesController {
+  @Get() async list(@Res() res: Response): Promise<void> {
+    await asStaff(res, allRows(LIST));
+  }
+
+  @Post() async open(@Req() req: Request, @Res() res: Response): Promise<void> {
+    const input = bodyOf(CaseOpenInput, req, res);
+    if (input === null) return;
+    const args = [input.kind, input.id, input.category];
+    await asStaff(res, oneRow("select app.case_open($1, $2, $3) as id", args), 201);
+  }
+
+  @Get(":id") async file(@Param("id") id: string, @Res() res: Response): Promise<void> {
+    if (!idParam(id, res)) return;
+    await asStaff(res, async (c) => {
+      const sql = "select app.case_file($1) as file";
+      const { rows } = await c.query<{ file: { reports: FileReport[] } }>(sql, [id]);
+      return rows[0] ? { ...rows[0].file, reports: rows[0].file.reports.map(readable) } : null;
+    });
+  }
+
+  @Post(":id/claim") async claim(@Req() req: Request, @Res() res: Response): Promise<void> {
+    const [id, input] = [String(req.params.id), bodyOf(CaseClaimInput, req, res)];
+    if (input === null || !idParam(id, res)) return;
+    await asStaff(res, oneRow("select app.case_claim($1, $2) as version", [id, input.version]));
+  }
+
+  @Post(":id/decide") async decide(@Req() req: Request, @Res() res: Response): Promise<void> {
+    const [id, input] = [String(req.params.id), bodyOf(CaseDecideInput, req, res)];
+    if (input === null || !idParam(id, res)) return;
+    const args = [id, input.version, input.decision, input.strike];
+    await asStaff(res, oneRow("select app.case_decide($1, $2, $3, $4) as version", args));
+  }
+
+  @Post(":id/outside") async outside(@Req() req: Request, @Res() res: Response): Promise<void> {
+    const [id, input] = [String(req.params.id), bodyOf(CaseOutsideInput, req, res)];
+    if (input === null || !idParam(id, res)) return;
+    const args = [id, input.version, input.state];
+    await asStaff(res, oneRow("select app.case_outside($1, $2, $3) as version", args));
+  }
+}
+
+const words = { type: "array", items: text };
+const CARD = obj({
+  id: text,
+  kind: text,
+  targetId: text,
+  category: text,
+  sealed: yes,
+  state: text,
+  version: whole,
+  reports: whole,
+  owned: yes,
+  mine: yes,
+  dueAt: text,
+  acknowledgeBy: text,
+  alerts: words,
+});
+const VERSION = obj({ version: whole });
+const step = (name: string, summary: string, input: typeof CaseClaimInput): Operation =>
+  operation({
+    route: `post /api/v1/staff/cases/{id}/${name}`,
+    id: `${name}Case`,
+    summary,
+    input,
+    output: VERSION,
+    refuses: ["VALIDATION_FAILED", "FORBIDDEN", "NOT_FOUND", "MOVE_REFUSED", "REVISION_CHANGED"],
+  });
+export const caseOperations: readonly Operation[] = [
+  operation({
+    route: "get /api/v1/staff/cases",
+    id: "listCases",
+    summary: "Staff: open cases, child safety first, then what is due first",
+    output: listOf(CARD),
+    refuses: ["FORBIDDEN"],
+  }),
+  operation({
+    route: "post /api/v1/staff/cases",
+    id: "openCase",
+    summary: "Staff: open a case without a report, for a court order",
+    input: CaseOpenInput,
+    status: 201,
+    output: obj({ id: text }),
+    refuses: ["VALIDATION_FAILED", "FORBIDDEN", "NOT_FOUND"],
+  }),
+  operation({
+    route: "get /api/v1/staff/cases/{id}",
+    id: "readCase",
+    summary: "Staff: one case with its reports; every reading is written down",
+    output: { type: "object" },
+    refuses: ["FORBIDDEN", "NOT_FOUND"],
+  }),
+  step("claim", "Staff: take the case; the version stops a second reviewer", CaseClaimInput),
+  step("decide", "Staff: the one decision, by the owner of the case", CaseDecideInput),
+  step("outside", "Child safety: the report to the authorities", CaseOutsideInput),
+];
