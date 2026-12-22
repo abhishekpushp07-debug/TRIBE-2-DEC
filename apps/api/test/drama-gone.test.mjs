@@ -50,14 +50,14 @@ async function working(who) {
   await world.admin.query("delete from app.media_jobs where asset_id = any ($1)", [ids.slice(1)]);
   return { drama, picture };
 }
-/** Another drama, out, of an old hand, who may send 200 files a day: all but four went into it. @param {Person} who */
+/** Another drama, out, of an old hand with a clean record, who may send 500 files a day: all but four went into it. @param {Person} who */
 async function busy(who) {
   const { drama } = await world.drama(who);
   await world.admin.query(
     `with a as (update app.accounts set created_at = now() - interval '31 days' where id = $1),
        d as (update app.dramas set genres = '{family}', rating = 'U', ai_made = false, state = 'published' where id = $2)
      insert into app.media_assets (owner_id, drama_id, kind, bytes, checksums, object_key, state)
-       select $1, $2, 'trailer', 1, '{x}', 'x/' || n, 'expired' from generate_series(1, 196) n`,
+       select $1, $2, 'trailer', 1, '{x}', 'x/' || n, 'expired' from generate_series(1, 496) n`,
     [who.id, drama],
   );
   return drama;

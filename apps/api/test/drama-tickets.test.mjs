@@ -14,6 +14,7 @@ import {
   state,
   ticket,
 } from "../../../db/test/beacon-lab.ts";
+import { gate } from "../../../db/test/outbox-kit.ts";
 import { creator, merge, open, row, rows, ticketFor } from "../../../db/test/viewer-lab.ts";
 import {
   asActor,
@@ -92,13 +93,17 @@ test("10,000 broken tickets of six kinds get one answer, without a database and 
   );
 });
 
-test("the 429 of a flood comes before the database: a process without one gives it too", async () => {
+test("the 429 of a flood comes before the database: a process without one gives it too", async (t) => {
+  // It has not noticed yet that its database is away: one that has takes nobody in and answers 503 to every call.
+  const door = await gate(t, links.app_user);
+  door.hold();
+  const at = await boot({ DATABASE_URL: door.url });
   const flood = ticket();
   const calls = count(10).map(() =>
     send(
       flood,
       count(20).map(() => beacon()),
-      { at: alone },
+      { at },
     ),
   );
   const codes = (await Promise.all(calls)).map((r) => r.status).sort();

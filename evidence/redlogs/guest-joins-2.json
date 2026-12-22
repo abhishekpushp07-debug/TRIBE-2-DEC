@@ -1,0 +1,22 @@
+{
+ "pocket": "guest-joins-2",
+ "recorded_at": "2026-12-22T18:12:02.049Z",
+ "head": "4c4b6e328de08fba4c323b3fde89271231144682",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M benchmarks/drama/search-rate.ts",
+  " M db/test/guest-joins.test.mjs",
+  "?? benchmarks/drama/guest-joins.ts",
+  "?? evidence/redlogs/guest-joins-1.log"
+ ],
+ "command": "node --test --test-reporter=spec db/test/guest-joins.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0134_guest_joins.sql",
+   "at_base": null,
+   "at_record": "7d86f98cf6832d3a3a286dd6e24235e9eba65782"
+  }
+ ],
+ "log": "guest-joins-2.log"
+}

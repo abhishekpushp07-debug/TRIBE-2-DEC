@@ -1,4 +1,4 @@
-// VD-407 (plan 07): "not interested" in a drama or a channel, kept once and read by nobody else.
+// VD-407 (plan 07): "not interested" in a drama or a channel, kept once and read by nobody else; and two people who are apart.
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { outcome } from "./drama.ts";
@@ -117,4 +117,24 @@ test("VD-420.06 the ranking hears of a hidden drama, but not when it was only se
     [drama(20)],
   );
   assert.deepEqual(marks, [{ id: a.account.id, kind: "hide" }]);
+});
+
+test("a block of either side keeps the creator's dramas out of the viewer's own feed, and nothing says so", async () => {
+  await app.build(0);
+  const [who, other] = [await Member.join(app), await Member.join(app)];
+  const owner = async (/** @type {number} */ i) => {
+    const sql = "select owner_id as id from app.channels where id = $1";
+    return (await app.s.seed(sql, [app.channel(i)]))[0]?.id;
+  };
+  const block = "insert into app.blocks (owner_id, account_id) values ($1, $2)";
+  await app.s.seed(block, [await owner(8), who.account.id]);
+  await app.s.seed(block, [who.account.id, await owner(9)]);
+  const [own, plain] = [await who.mine(), await other.mine()];
+  for (const id of [8, 9, 108, 109].map(drama)) {
+    assert.deepEqual([plain.ids.includes(id), own.ids.includes(id)], [true, false], id);
+    const page = await app.call(`GET /api/v1/public/dramas/${id}`, { as: who.account });
+    assert.equal(page.status, 200, "he may still open and watch it (VD-517.02)");
+  }
+  assert.ok(own.ids.length > 100, "everybody else's dramas stay");
+  assert.deepEqual((await who.ask("GET /api/v1/me/hides")).body.items, []);
 });

@@ -1,0 +1,10 @@
+id,file,test,open
+VD-210.17,,,a real phone
+VD-211.01,apps/worker/test/media-loudness.test.mjs,"VD-211 forty mixed sounds from -29 to -5 LUFS, ten of them quiet with full peaks: all within 1 LU of -14 in five qualities",
+VD-211.01,apps/worker/test/media-loudness.test.mjs,VD-211 two voices and a street at -35 LUFS come out 15 dB louder and are named as too quiet,
+VD-211.02,apps/worker/test/media-loudness.test.mjs,VD-211 the same forty sounds: none of the 200 true peaks is over -1 dB,
+VD-211.03,apps/worker/test/media-dramas.test.mjs,"VD-211 ten dramas of ten episodes: each drama within 1 LU, the range of each episode at most 3 LU smaller",
+VD-211.06,apps/worker/test/media-dramas.test.mjs,"VD-211 a film with six channels and speech only in the middle: the voice keeps its level, both sides are equal",
+VD-211.07,apps/worker/test/media-click.test.mjs,"VD-211 a steady tone through 15 segments, 4 changes of quality and 3 episodes has no click and no gap",
+VD-211.08,apps/worker/test/media-dramas.test.mjs,"VD-211 five episodes with three sound tracks each at -28, -16 and -6 LUFS: the languages lie under 1 LU apart",VD-219.01: the job of an uploaded language must finish its sound with level() of loudness.ts
+VD-211.09,,,a real phone

@@ -16,6 +16,9 @@ const LADDER = [
   { w: 1080, video: 3000, audio: 96 },
 ];
 export type Rung = Size & { video: number; audio: number };
+/** The rates of the sound. Each has one finished file in the job's folder (loudness.ts). */
+export const RATES = [...new Set(LADDER.map(({ audio }) => audio))];
+export const soundFile = (kbps: number): string => `sound-${kbps}.mp4`;
 
 const even = (n: number): number => 2 * Math.round(n / 2);
 /** The quality that is made first: enough for the creator to look at the episode while the others are made. */
@@ -36,10 +39,11 @@ export function ladder(video: Video): { rungs: Rung[]; skipped: number[] } {
 }
 
 /** One HLS output in its own folder, up to its file name: fMP4 segments of 6 s, a closed group of pictures every 2 s and nowhere
- * else, sound and picture in short turns, so that both start after the first bytes. */
+ * else, sound and picture in short turns, so that both start after the first bytes. The finished sound files follow the master
+ * as inputs, in the order of RATES. */
 export function output({ w, video: most, audio }: Rung, video: Video): string[] {
   const group = GROUP * video.fps;
-  const sound = `-map [a${w}] -c:a aac -b:a ${audio}k -ar 48000 `;
+  const sound = `-map ${RATES.indexOf(audio) + 1}:a -c:a copy `;
   return words(
     `-map [v${w}] -c:v libx264 -threads 4 -profile:v high -preset fast -crf 23 -maxrate ${most}k -bufsize ${most}k ` +
       `-g ${group} -keyint_min ${group} -sc_threshold 0 -flags +cgop ${video.audio === null ? "" : sound}` +

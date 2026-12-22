@@ -1,0 +1,83 @@
+<resources>
+    <plurals name="search_results_count">
+        <item quantity="one">%d result</item>
+        <item quantity="other">%d results</item>
+    </plurals>
+    <string name="search_results_more">More than %d results</string>
+    <string name="search_results_said">Showing results for “%s”</string>
+    <string name="search_results_exact">Search “%s” instead</string>
+    <string name="search_results_age">A drama with this name is for viewers of 16 and older. Say once that you are, then it opens.</string>
+    <string name="search_results_age_open">Confirm my age</string>
+    <string name="search_results_play">Play episode %d</string>
+    <string name="search_results_later">Episode %d is not out yet.</string>
+    <string name="search_results_all">All</string>
+    <string name="search_results_dramas_only">Dramas</string>
+    <string name="search_results_channels_only">Channels</string>
+    <string name="search_results_hidden_drama">You hid this drama.</string>
+    <string name="search_results_hidden_channel">You hid this channel.</string>
+    <string name="search_results_show_again">Show it again</string>
+    <string name="search_results_blocked">You blocked the channel %s.</string>
+    <string name="search_results_blocked_open">Whom I blocked</string>
+    <string name="search_results_follow">Follow</string>
+    <string name="search_results_following">Following</string>
+    <string name="search_results_follow_channel">Follow %s</string>
+    <string name="search_results_following_channel">Following %s</string>
+    <string name="search_results_unfollow">stop following</string>
+    <plurals name="search_results_followers">
+        <item quantity="one">%s follower</item>
+        <item quantity="other">%s followers</item>
+    </plurals>
+    <plurals name="search_results_dramas">
+        <item quantity="one">%s drama</item>
+        <item quantity="other">%s dramas</item>
+    </plurals>
+    <plurals name="search_results_episodes">
+        <item quantity="one">%s episode</item>
+        <item quantity="other">%s episodes</item>
+    </plurals>
+    <string name="search_results_filters">Filters</string>
+    <plurals name="search_results_filters_on">
+        <item quantity="one">%d is on</item>
+        <item quantity="other">%d are on</item>
+    </plurals>
+    <string name="search_results_filters_off">None is on</string>
+    <string name="search_results_remove">Remove the filter %s</string>
+    <string name="search_results_clear">Clear all</string>
+    <string name="search_results_show">Show results</string>
+    <string name="search_results_language">Language</string>
+    <string name="search_results_genre">Genre</string>
+    <string name="search_results_length">Length of the whole story</string>
+    <string name="search_results_story">Story</string>
+    <string name="search_results_order">Order</string>
+    <string name="search_results_any">Any</string>
+    <string name="search_results_short">Under 30 minutes</string>
+    <string name="search_results_medium">30 to 90 minutes</string>
+    <string name="search_results_long">Over 90 minutes</string>
+    <string name="search_results_complete">Complete dramas</string>
+    <string name="search_results_best">Best match</string>
+    <string name="search_results_newest">Newest first</string>
+    <string name="search_results_watched">Most watched</string>
+    <string name="search_results_none">Nothing found for “%s”. Check the spelling, or try fewer words.</string>
+    <string name="search_results_none_any">There is no drama here yet.</string>
+    <string name="search_results_tight">No drama fits all of these filters.</string>
+    <plurals name="search_results_without">
+        <item quantity="one">Remove “%2$s”: %1$d drama</item>
+        <item quantity="other">Remove “%2$s”: %1$d dramas</item>
+    </plurals>
+    <string name="search_results_maybe">Did you mean “%s”?</string>
+    <string name="search_results_instead">Watch now</string>
+    <string name="search_results_romance">Romance</string>
+    <string name="search_results_family">Family</string>
+    <string name="search_results_revenge">Revenge</string>
+    <string name="search_results_thriller">Thriller</string>
+    <string name="search_results_crime">Crime</string>
+    <string name="search_results_mystery">Mystery</string>
+    <string name="search_results_comedy">Comedy</string>
+    <string name="search_results_horror">Horror</string>
+    <string name="search_results_fantasy">Fantasy</string>
+    <string name="search_results_action">Action</string>
+    <string name="search_results_youth">Youth</string>
+    <string name="search_results_history">History</string>
+    <string name="search_results_devotional">Devotional</string>
+    <string name="search_results_social">Society</string>
+</resources>

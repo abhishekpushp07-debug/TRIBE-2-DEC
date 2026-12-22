@@ -1,9 +1,9 @@
 // Writes one Kotlin function for each operation of the contract. What the contract asks for is a parameter without a
 // default, so a call that forgets If-Match or the retry key does not compile.
 import { formOf, HEAD, identifier, note, quoted, typeOf } from "./kotlin-types.ts";
-import type { Input, Operation } from "./model.ts";
+import type { Body, Input, Operation } from "./model.ts";
 import { addressOf, type Names } from "./names.ts";
-import { refuse } from "./schema.ts";
+import { refuse, type Shape } from "./schema.ts";
 
 const SIGNED = { never: "NEVER", maybe: "IF_POSSIBLE", always: "ALWAYS" } as const;
 const RETRY_KEY = "Idempotency-Key";
@@ -51,9 +51,12 @@ function parametersOf({ inputs, body }: Operation, names: Names): Parameter[] {
   const sent =
     body === undefined
       ? []
-      : [{ name: "body", type: typeOf(body.shape, names), required: body.required }];
+      : [{ name: "body", type: bodyType(body.shape, names), required: body.required }];
   return [...at("path"), ...at("header"), ...sent, ...at("query")];
 }
+
+const bodyType = (shape: Shape, names: Names) =>
+  shape.kind === "binary" ? "ByteArray" : typeOf(shape, names);
 
 function parameterOf(input: Input, names: Names): Parameter {
   const { required, shape } = input;
@@ -80,12 +83,16 @@ function asked(operation: Operation, names: Names): string[] {
   const lines = [quoted(method), address, `Signed.${SIGNED[session]}`];
   if (pairs("query").length > 0) lines.push(`query = listOf(${pairs("query").join(", ")})`);
   if (pairs("header").length > 0) lines.push(`headers = listOf(${pairs("header").join(", ")})`);
-  if (body !== undefined) {
-    const form = formOf(body.shape, names);
-    lines.push(`body = ${body.required ? `${form}.write(body)` : `body?.let(${form}::write)`}`);
-  }
+  if (body !== undefined) lines.push(bodyLine(body, names));
   if (operation.answer?.kind === "binary") lines.push(`accept = "*/*"`);
   return lines;
+}
+
+/** A file goes as its own bytes, everything else in its form. */
+function bodyLine({ shape, required }: Body, names: Names): string {
+  if (shape.kind === "binary") return "file = body";
+  const form = formOf(shape, names);
+  return `body = ${required ? `${form}.write(body)` : `body?.let(${form}::write)`}`;
 }
 
 function answerOf({ answer }: Operation, names: Names): [type: string, reader: string] {

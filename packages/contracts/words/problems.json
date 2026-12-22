@@ -212,6 +212,18 @@
       "en": "Too many uploads are running. Wait until one is done, then add more.",
       "hi": "बहुत सारे अपलोड चल रहे हैं। एक पूरा होने तक रुकें, फिर और जोड़ें।"
     },
+    "CAPTIONS_BROKEN": {
+      "en": "These captions can’t be read. Look at the line that is named, then send the file again.",
+      "hi": "ये कैप्शन पढ़े नहीं जा सके। बताई गई लाइन देखें, फिर फ़ाइल दोबारा भेजें।"
+    },
+    "LANGUAGE_DOUBT": {
+      "en": "This text looks like another language. Check the language you chose, then try again.",
+      "hi": "यह टेक्स्ट किसी और भाषा का लगता है। चुनी हुई भाषा जाँचें, फिर कोशिश करें।"
+    },
+    "TRACK_EXISTS": {
+      "en": "This episode already has captions in this language. Open them to change them.",
+      "hi": "इस एपिसोड में इस भाषा के कैप्शन पहले से हैं। उन्हें बदलने के लिए खोलें।"
+    },
     "UPLOAD_INCOMPLETE": {
       "en": "A part of the file hasn’t arrived. Keep the app open and continue the upload.",
       "hi": "फ़ाइल का कुछ हिस्सा अभी नहीं पहुँचा। ऐप खुला रखें और अपलोड जारी रखें।"

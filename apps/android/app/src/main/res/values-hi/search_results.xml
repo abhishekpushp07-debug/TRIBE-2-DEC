@@ -1,0 +1,83 @@
+<resources>
+    <plurals name="search_results_count">
+        <item quantity="one">%d नतीजा</item>
+        <item quantity="other">%d नतीजे</item>
+    </plurals>
+    <string name="search_results_more">%d से ज़्यादा नतीजे</string>
+    <string name="search_results_said">“%s” के नतीजे दिखाए जा रहे हैं</string>
+    <string name="search_results_exact">“%s” ही खोजें</string>
+    <string name="search_results_age">इस नाम का एक ड्रामा 16 साल या उससे बड़े दर्शकों के लिए है। एक बार बताएँ कि आप इतने बड़े हैं, फिर वह खुलेगा।</string>
+    <string name="search_results_age_open">मेरी उम्र की पुष्टि करें</string>
+    <string name="search_results_play">एपिसोड %d चलाएँ</string>
+    <string name="search_results_later">एपिसोड %d अभी नहीं आया है।</string>
+    <string name="search_results_all">सब</string>
+    <string name="search_results_dramas_only">ड्रामा</string>
+    <string name="search_results_channels_only">चैनल</string>
+    <string name="search_results_hidden_drama">आपने यह ड्रामा छिपाया है।</string>
+    <string name="search_results_hidden_channel">आपने यह चैनल छिपाया है।</string>
+    <string name="search_results_show_again">फिर से दिखाएँ</string>
+    <string name="search_results_blocked">आपने %s चैनल को ब्लॉक किया है।</string>
+    <string name="search_results_blocked_open">मैंने किसे ब्लॉक किया</string>
+    <string name="search_results_follow">फ़ॉलो करें</string>
+    <string name="search_results_following">फ़ॉलो कर रहे हैं</string>
+    <string name="search_results_follow_channel">%s को फ़ॉलो करें</string>
+    <string name="search_results_following_channel">आप %s को फ़ॉलो कर रहे हैं</string>
+    <string name="search_results_unfollow">फ़ॉलो करना बंद करें</string>
+    <plurals name="search_results_followers">
+        <item quantity="one">%s फ़ॉलोअर</item>
+        <item quantity="other">%s फ़ॉलोअर</item>
+    </plurals>
+    <plurals name="search_results_dramas">
+        <item quantity="one">%s ड्रामा</item>
+        <item quantity="other">%s ड्रामा</item>
+    </plurals>
+    <plurals name="search_results_episodes">
+        <item quantity="one">%s एपिसोड</item>
+        <item quantity="other">%s एपिसोड</item>
+    </plurals>
+    <string name="search_results_filters">फ़िल्टर</string>
+    <plurals name="search_results_filters_on">
+        <item quantity="one">%d चालू है</item>
+        <item quantity="other">%d चालू हैं</item>
+    </plurals>
+    <string name="search_results_filters_off">कोई चालू नहीं है</string>
+    <string name="search_results_remove">फ़िल्टर %s हटाएँ</string>
+    <string name="search_results_clear">सब हटाएँ</string>
+    <string name="search_results_show">नतीजे देखें</string>
+    <string name="search_results_language">भाषा</string>
+    <string name="search_results_genre">शैली</string>
+    <string name="search_results_length">पूरी कहानी की लंबाई</string>
+    <string name="search_results_story">कहानी</string>
+    <string name="search_results_order">क्रम</string>
+    <string name="search_results_any">कोई भी</string>
+    <string name="search_results_short">30 मिनट से कम</string>
+    <string name="search_results_medium">30 से 90 मिनट</string>
+    <string name="search_results_long">90 मिनट से ज़्यादा</string>
+    <string name="search_results_complete">पूरे ड्रामा</string>
+    <string name="search_results_best">सबसे मिलते-जुलते</string>
+    <string name="search_results_newest">सबसे नए पहले</string>
+    <string name="search_results_watched">सबसे ज़्यादा देखे गए</string>
+    <string name="search_results_none">“%s” के लिए कुछ नहीं मिला। वर्तनी देखें, या कम शब्द लिखें।</string>
+    <string name="search_results_none_any">यहाँ अभी कोई ड्रामा नहीं है।</string>
+    <string name="search_results_tight">इन सब फ़िल्टर के साथ कोई ड्रामा नहीं है।</string>
+    <plurals name="search_results_without">
+        <item quantity="one">“%2$s” हटाएँ: %1$d ड्रामा</item>
+        <item quantity="other">“%2$s” हटाएँ: %1$d ड्रामा</item>
+    </plurals>
+    <string name="search_results_maybe">क्या आप “%s” खोज रहे हैं?</string>
+    <string name="search_results_instead">अभी देखें</string>
+    <string name="search_results_romance">रोमांस</string>
+    <string name="search_results_family">परिवार</string>
+    <string name="search_results_revenge">बदला</string>
+    <string name="search_results_thriller">थ्रिलर</string>
+    <string name="search_results_crime">अपराध</string>
+    <string name="search_results_mystery">रहस्य</string>
+    <string name="search_results_comedy">कॉमेडी</string>
+    <string name="search_results_horror">डरावनी</string>
+    <string name="search_results_fantasy">फैंटेसी</string>
+    <string name="search_results_action">एक्शन</string>
+    <string name="search_results_youth">युवा</string>
+    <string name="search_results_history">इतिहास</string>
+    <string name="search_results_devotional">भक्ति</string>
+    <string name="search_results_social">समाज</string>
+</resources>

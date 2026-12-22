@@ -53,6 +53,9 @@
     <string name="problem_age_check_required">This drama is not for every age. Confirm your age to watch it.</string>
     <string name="problem_same_reviewer">You took part in this decision. Another person must look at the appeal.</string>
     <string name="problem_upload_limit">Too many uploads are running. Wait until one is done, then add more.</string>
+    <string name="problem_captions_broken">These captions can’t be read. Look at the line that is named, then send the file again.</string>
+    <string name="problem_language_doubt">This text looks like another language. Check the language you chose, then try again.</string>
+    <string name="problem_track_exists">This episode already has captions in this language. Open them to change them.</string>
     <string name="problem_upload_incomplete">A part of the file hasn’t arrived. Keep the app open and continue the upload.</string>
     <string name="problem_upload_closed">This upload has ended. Choose the file again to start a new one.</string>
     <string name="problem_upload_expired">This upload waited too long. Choose the file again to start a new one.</string>

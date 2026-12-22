@@ -4,6 +4,7 @@ import type { Answer, Call } from "./drama-api.ts";
 import type { Account, Row, Stage } from "./drama.ts";
 import type { FeedApp } from "./feed-app.ts";
 import { force } from "./feed-world.ts";
+import { secondSession } from "./second-session.ts";
 
 interface List {
   list: string;
@@ -43,6 +44,8 @@ interface Said {
   languages: string[];
   genres: string[];
   chosen_at: string | null;
+  screen: string | null;
+  screen_at: string | null;
 }
 interface Shelf {
   kind: string;
@@ -108,6 +111,11 @@ export class Member {
     const member = new Member(app, await app.s.account());
     if (yes) await member.agree();
     return member;
+  }
+  /** The same person on another phone. */
+  async again(): Promise<Member> {
+    const { id } = this.account;
+    return new Member(this.app, { id, token: await secondSession(this.app.s.admin, id) });
   }
   agree(): Promise<Row[]> {
     return say(this.app.s, [this.account.id], true);

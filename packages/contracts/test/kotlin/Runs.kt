@@ -32,8 +32,9 @@ internal fun <T> Answer<T>.seen(form: Form<T>): Json = when (this) {
     )
 }
 
+/** A file: one that is sent holds a JSON text, so that the script below reads it back; of one that came only its size is told. */
 internal object SizeForm : Form<ByteArray> {
-    override fun read(json: Json): ByteArray = error("never read")
+    override fun read(json: Json): ByteArray = json.encoded().encodeToByteArray()
 
     override fun write(value: ByteArray): Json = WholeForm.write(value.size.toLong())
 }
