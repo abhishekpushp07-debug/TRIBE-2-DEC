@@ -5,12 +5,19 @@ import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { createHash, randomBytes } from "node:crypto";
 import pg from "pg";
-import { cloneDb, ensureTemplate } from "../testdb.mjs";
+import { execFile } from "node:child_process";
+import { copyFile, mkdtemp, readdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { promisify } from "node:util";
+import { cloneDb, emptyDb, ensureTemplate } from "../testdb.mjs";
 
 const dbs = [];
 after(async () => { for (const d of dbs) await d.drop(); });
-await ensureTemplate();
-async function clone(tag) { const d = await cloneDb(tag); dbs.push(d); return d; }
+async function clone(tag) {
+  if (!dbs.length) await ensureTemplate();
+  const d = await cloneDb(tag); dbs.push(d); return d;
+}
 async function q(url, sql, params = []) { const c = new pg.Client({ connectionString: url }); await c.connect(); try { return await c.query(sql, params); } finally { await c.end(); } }
 const h = (s) => createHash("sha256").update(s).digest();
 const tok = () => randomBytes(32).toString("base64url");
@@ -150,4 +157,104 @@ test("G draft probes: an account reads and writes only its own probe rows", asyn
   await assert.rejects(asActor(d.urls.app_user, B.account_id, 1, (c) => c.query("insert into app.draft_probes(account_id, title) values ($1, 'x')", [A.account_id])), /row-level security/);
   const titles = (actor) => asActor(d.urls.app_user, actor, 1, async (c) => (await c.query("select title from app.draft_probes")).rows.map((r) => r.title));
   assert.deepEqual(await titles(A.account_id), ["Tara draft"]); assert.deepEqual(await titles(B.account_id), []);
+});
+
+// P003-A.J. Run the real migration pair alone against populated 0007 databases.
+// Neither later product migrations nor changes to the shared template affect these cases.
+async function beforeEpoch(t) {
+  const d = await emptyDb("singleepoch");
+  t.after(d.drop);
+  const dir = await mkdtemp(join(tmpdir(), "epoch-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const src = join(import.meta.dirname, "../migrations");
+  const files = await readdir(src);
+  const copy = (match) => Promise.all(files.filter(match).map((name) => copyFile(join(src, name), join(dir, name))));
+  const migrate = async (command) => {
+    const { stdout } = await promisify(execFile)(process.execPath, [join(import.meta.dirname, "../migrate.mjs"), command], {
+      env: { ...process.env, DATABASE_URL: d.urls.migrator, MIGRATE_DIRS: dir },
+    });
+    return JSON.parse(stdout);
+  };
+  await copy((name) => name < "0008_");
+  await migrate("up");
+  await copy((name) => name.startsWith("0008_"));
+  const shadow = async () => (await q(d.urls.migrator, `
+    select attnotnull, atttypid::regtype::text as type from pg_attribute
+    where attrelid = 'app.accounts'::regclass and attname = 'session_generation' and not attisdropped`)).rows;
+  const contract = async () => (await q(d.urls.migrator, `
+    select pg_get_userbyid(proowner) as owner, prosecdef, proconfig, proacl::text as grants
+    from pg_proc where oid = 'app.revoke_other_sessions(uuid)'::regprocedure`)).rows[0];
+  const user = d.urls.app_user;
+  const login = (who, token = tok()) => signIn(user, "https://issuer.test", who, null, token);
+  const revoke = (a, epoch, session = a.session_id) => asActor(user, a.account_id, epoch,
+    (c) => c.query("select * from app.revoke_other_sessions($1)", [session]));
+  return { d, user, migrate, shadow, contract, login, revoke };
+}
+
+test("J single epoch keeps the current session and isolates a second account", async (t) => {
+  const { d, user, migrate, shadow, contract, login, revoke } = await beforeEpoch(t);
+  const original = await contract();
+  await migrate("up");
+  assert.deepEqual(await shadow(), []);
+  assert.deepEqual(await contract(), original);
+  const mine = tok(), other = tok(), theirs = tok();
+  const a = await login("first", mine);
+  await login("first", other);
+  const b = await login("second", theirs);
+  const denied = { code: "42501", message: "revoke refused: session is not current" };
+  await assert.rejects(revoke(a, 1, b.session_id), denied);
+  const ended = await login("second");
+  await asActor(user, b.account_id, 1, (c) => c.query("select app.end_session($1)", [ended.session_id]));
+  await assert.rejects(revoke(ended, 1), denied);
+  const expired = await login("second");
+  await asAuth(d, "update app.sessions set expires_at=now() where id=$1", [expired.session_id]);
+  await assert.rejects(revoke(expired, 1), denied);
+  assert.deepEqual((await revoke(a, 1)).rows, [{ revoked: 1, generation: "2" }]);
+  await assert.rejects(revoke(a, 1), denied);
+  const visible = async (id, epoch) => (await asActor(user, id, epoch,
+    (c) => c.query("select id from app.accounts"))).rows;
+  assert.deepEqual(await visible(a.account_id, 1), []);
+  assert.deepEqual(await visible(a.account_id, 2), [{ id: a.account_id }]);
+  assert.deepEqual(await visible(b.account_id, 1), [{ id: b.account_id }]);
+  const active = async (token) => (await q(user, "select session_id, generation from app.session_actor($1)", [h(token)])).rows;
+  assert.deepEqual(await active(other), []);
+  assert.deepEqual(await active(mine), [{ session_id: a.session_id, generation: "2" }]);
+  assert.deepEqual(await active(theirs), [{ session_id: b.session_id, generation: "1" }]);
+  assert.equal(await outbox(d, "session.revoked"), 1);
+});
+
+test("J single epoch rolls back and upgrades again with an account at epoch two", async (t) => {
+  const { d, user, migrate, shadow, contract, login, revoke } = await beforeEpoch(t);
+  const original = await contract();
+  const a = await login("first");
+  const b = await login("second");
+  await revoke(a, 1);
+  await migrate("up");
+  assert.deepEqual(await shadow(), []);
+  const epoch = async (account, n) => (await asActor(user, account.account_id, n,
+    (c) => c.query("select session_generation from app.accounts"))).rows;
+  assert.deepEqual((await migrate("down")).rolled_back, ["0008_single_epoch"]);
+  assert.deepEqual(await contract(), original);
+  assert.deepEqual(await shadow(), [{ attnotnull: true, type: "bigint" }]);
+  assert.deepEqual(await epoch(a, 2), [{ session_generation: "2" }]);
+  assert.deepEqual(await epoch(b, 1), [{ session_generation: "1" }]);
+  assert.deepEqual(await epoch(await login("third"), 1), [{ session_generation: "1" }]);
+  await assert.rejects(asAuth(d, "update app.accounts set session_generation=0"), { code: "23514" });
+  await revoke(a, 2);
+  assert.deepEqual(await epoch(a, 3), [{ session_generation: "3" }]);
+  assert.deepEqual((await migrate("up")).ran, ["0008_single_epoch"]);
+  assert.deepEqual(await shadow(), []);
+  assert.deepEqual((await revoke(a, 3)).rows, [{ revoked: 0, generation: "4" }]);
+});
+
+test("J single epoch refuses a rollback with a missing epoch", async (t) => {
+  const { d, migrate, shadow } = await beforeEpoch(t);
+  await migrate("up");
+  assert.deepEqual(await shadow(), []);
+  await asAuth(d, "insert into app.accounts (issuer,subject) values ('https://issuer.test','missing')");
+  await assert.rejects(migrate("down"), {
+    stderr: 'migrate down refused: column "session_generation" of relation "accounts" contains null values\n',
+  });
+  assert.deepEqual(await shadow(), []);
+  assert.deepEqual((await migrate("up")).ran, []);
 });

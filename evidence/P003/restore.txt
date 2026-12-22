@@ -1,0 +1,28 @@
+$ node --test --test-reporter=spec db/test/restore.test.mjs scripts/test/p003-local.test.mjs
+✔ V smoke streams a private clone to a spare database and checks the restored data (287.413677ms)
+✔ V smoke refuses caller-selected databases and leaves failed creates alone (105.754996ms)
+✔ V smoke fails closed on archive, data, lint and isolation errors and cleans both databases (2217.233911ms)
+✔ local tools use the main checkout from a linked worktree (34.327254ms)
+✔ local tools forward overrides and arguments without splitting them (24.53873ms)
+✔ local tools refuse an unknown command (6.462588ms)
+✔ slow query limits are positive decimal integers (80.313904ms)
+✔ the report uses the configured cluster and database (30.210248ms)
+✔ disposable databases resolve the shared configuration and both overrides (1804.098776ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2942.595461
+exit 0
+
+# Isolated development cluster. The supporting DB tools and built API came from the test container.
+pg_restore (PostgreSQL) 18.7 (Debian 18.7-1.pgdg12+5)
+pg_dump (PostgreSQL) 18.7 (Debian 18.7-1.pgdg12+5)
+$ bash scripts/restore-smoke.sh
+restore-smoke: OK (accounts|notes|migrations: 3|337|10)
+exit 0
+$ SELECT count(*) FROM pg_database WHERE datname ~ '^t_(backup|restore)_[0-9a-f]{16}$';
+0

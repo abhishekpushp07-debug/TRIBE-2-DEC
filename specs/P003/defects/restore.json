@@ -1,0 +1,120 @@
+{
+ "id": "P003.mut-restore",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "db/test/restore.test.mjs"
+ ],
+ "binds": [
+  "scripts/pg-local.sh"
+ ],
+ "timeout_s": 30,
+ "defects": [
+  {
+   "id": "caller-select",
+   "file": "scripts/restore-smoke.sh",
+   "find": "if (($#))",
+   "replace": "if ((0))",
+   "covers": "R5 reject caller-selected databases"
+  },
+  {
+   "id": "reject-default",
+   "file": "scripts/restore-smoke.sh",
+   "find": "if (($#))",
+   "replace": "if (($# == 0))",
+   "covers": "R5 allow zero arguments"
+  },
+  {
+   "id": "empty-source",
+   "file": "scripts/restore-smoke.sh",
+   "find": "TEMPLATE tribe_template",
+   "replace": "TEMPLATE template0",
+   "covers": "R5 source uses migrated template"
+  },
+  {
+   "id": "populated-target",
+   "file": "scripts/restore-smoke.sh",
+   "find": "TEMPLATE template0",
+   "replace": "TEMPLATE tribe_template",
+   "covers": "R5 destination must start empty"
+  },
+  {
+   "id": "lost-dump",
+   "file": "scripts/restore-smoke.sh",
+   "find": "set -euo pipefail",
+   "replace": "set -eu",
+   "covers": "R5 check the archive producer exit"
+  },
+  {
+   "id": "restore-warning",
+   "file": "scripts/restore-smoke.sh",
+   "find": "pg_restore --exit-on-error",
+   "replace": "pg_restore",
+   "covers": "R5 abort a partial restore"
+  },
+  {
+   "id": "skip-seed",
+   "file": "scripts/restore-smoke.sh",
+   "find": "isolation \"$src\"",
+   "replace": ":",
+   "covers": "R5 run isolation before the dump"
+  },
+  {
+   "id": "check-original",
+   "file": "scripts/restore-smoke.sh",
+   "find": "restored=$(counts \"$dst\")",
+   "replace": "restored=$(counts \"$src\")",
+   "covers": "R6 verify the restored copy"
+  },
+  {
+   "id": "empty-counts",
+   "file": "scripts/restore-smoke.sh",
+   "find": "! $before =~ ^[1-9][0-9]*\\|[1-9][0-9]*\\|[1-9][0-9]*$ || ",
+   "replace": "",
+   "covers": "R6 require nonempty data"
+  },
+  {
+   "id": "reverse-comparison",
+   "file": "scripts/restore-smoke.sh",
+   "find": "$before != \"$restored\"",
+   "replace": "$before == \"$restored\"",
+   "covers": "R6 accept identical counts"
+  },
+  {
+   "id": "no-lint",
+   "file": "scripts/restore-smoke.sh",
+   "find": "node db/lint.mjs db \"$dst\"",
+   "replace": "true",
+   "covers": "R6 lint recovered policies and roles"
+  },
+  {
+   "id": "no-isolation",
+   "file": "scripts/restore-smoke.sh",
+   "find": "isolation \"$dst\"",
+   "replace": "true",
+   "covers": "R6 run isolation after the restore"
+  },
+  {
+   "id": "no-drop",
+   "file": "scripts/restore-smoke.sh",
+   "find": "trap cleanup EXIT",
+   "replace": "trap : EXIT",
+   "covers": "R7 clean both disposable databases"
+  },
+  {
+   "id": "ignore-cleanup",
+   "file": "scripts/restore-smoke.sh",
+   "find": "|| rc=1",
+   "replace": "|| true",
+   "covers": "R7 cleanup failure must fail the smoke"
+  },
+  {
+   "id": "drop-unowned",
+   "file": "scripts/restore-smoke.sh",
+   "find": "created+=(\"$src\")",
+   "replace": "created+=(\"$src\" \"$dst\")",
+   "covers": "R7 never drop a failed create"
+  }
+ ]
+}

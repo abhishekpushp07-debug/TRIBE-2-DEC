@@ -1,0 +1,56 @@
+✔ local tools use the main checkout from a linked worktree (36.800763ms)
+✔ local tools forward overrides and arguments without splitting them (6.88183ms)
+✔ local tools refuse an unknown command (4.350145ms)
+✔ slow query limits are positive decimal integers (40.337805ms)
+✔ the report uses the configured cluster and database (37.300756ms)
+✖ disposable databases resolve the shared configuration and both overrides (260.940802ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 642.075768
+
+✖ failing tests:
+
+test at scripts/test/p003-local.test.mjs:130:1
+✖ disposable databases resolve the shared configuration and both overrides (260.940802ms)
+  AssertionError [ERR_ASSERTION]: node:fs:483
+      return binding.readFileUtf8(path, stringToFlags(options.flag));
+                     ^
+  
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file://<tmp>/local%20pg-4q8g7T/linked/db/testdb.mjs:16:19)
+      at file://<tmp>/local%20pg-4q8g7T/linked/[eval1]:1:50
+      at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+      at async node:internal/modules/esm/loader:223:26
+      at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:220:20)
+      at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+  
+  Node.js v24.22.3
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/p003-local.test.mjs:154:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

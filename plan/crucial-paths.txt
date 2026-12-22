@@ -70,6 +70,8 @@ scripts/doubles.mjs
 scripts/briefing-check.mjs
 scripts/mobile-lint.mjs
 scripts/pg-bootstrap.sh
+scripts/pg-local.sh
+scripts/slow-query-report.sh
 scripts/test-db.sh
 scripts/pg-install.sh
 lint.mk
@@ -144,6 +146,7 @@ scripts/test/e2e/auth.e2e.mjs
 scripts/test/known-red.json
 scripts/test/test-names.json
 scripts/test/pg/
+scripts/test/p003-local.test.mjs
 
 # Defect lists
 specs/P001-A.GP-tools/defects/gate.json
@@ -155,6 +158,9 @@ specs/P001-A.CRUCIAL/defects/
 specs/P001-A.E/defects/
 specs/P001-A.LINT/defects/
 specs/P001-A.PROG/defects/atomic.json
+specs/P003/defects/epoch.json
+specs/P003/defects/local.json
+specs/P003/defects/restore.json
 
 # Crucial evidence: red logs, mutation runs and test records
 evidence/redlogs/P001-A.GP.r*
@@ -188,6 +194,9 @@ evidence/redlogs/P001-A.LINT.*
 evidence/redlogs/P001-A.PROG.r53.*
 evidence/P001-A.PROG/atomic.log
 evidence/P001-A.PROG/atomic-plants.log
+evidence/redlogs/P003-A.*
+evidence/P003.mut-*/
+evidence/P003/
 
 # App code and its tests
 apps/api/

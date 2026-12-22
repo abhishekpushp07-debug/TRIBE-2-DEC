@@ -1,0 +1,27 @@
+{
+ "pocket": "P003-A.V.r1",
+ "recorded_at": "2026-12-21T22:31:22.668Z",
+ "head": "d35f60f5ae91b73e94f19b8ba086f5b3424f50bb",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M plan/crucial-paths.txt",
+  " M scripts/test/p003-local.test.mjs",
+  " M specs/P001-A.CRUCIAL/CARD.md",
+  "?? db/test/restore.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=^(V smoke|local tools) db/test/restore.test.mjs scripts/test/p003-local.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/pg-local.sh",
+   "at_base": null,
+   "at_record": "9841ad98851c35405057f405438da9578c1a4ac8"
+  },
+  {
+   "path": "scripts/restore-smoke.sh",
+   "at_base": "b8892f28404c2356ca29c9862c1041af44a458c3",
+   "at_record": "b8892f28404c2356ca29c9862c1041af44a458c3"
+  }
+ ],
+ "log": "P003-A.V.r1.log"
+}

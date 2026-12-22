@@ -1,0 +1,95 @@
+runuser: failed to execute /usr/lib/postgresql/15/bin/psql: No such file or directory
+✖ D rehearsal: up, down, up on a seeded database gives empty schema diffs and intact seeded rows (2450.993717ms)
+✖ D rehearsal: a rollback that forgets an object fails with the diff (2842.219405ms)
+✖ S pg_stat_statements is on and the slow-query report prints the top statements (23.518561ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5959.652758
+
+✖ failing tests:
+
+test at db/test/spine.test.mjs:81:1
+✖ D rehearsal: up, down, up on a seeded database gives empty schema diffs and intact seeded rows (2450.993717ms)
+  AssertionError [ERR_ASSERTION]: {
+   "ok": false,
+   "non_empty_diffs": 0,
+   "steps": [
+    {
+     "error": "runuser: failed to execute /usr/lib/postgresql/15/bin/pg_dump: No such file or directory"
+    }
+   ]
+  }
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///project/db/test/spine.test.mjs:84:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/spine.test.mjs:87:1
+✖ D rehearsal: a rollback that forgets an object fails with the diff (2842.219405ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /effects|already exists/. Input:
+  
+  '{\n' +
+    ' "ok": false,\n' +
+    ' "non_empty_diffs": 0,\n' +
+    ' "steps": [\n' +
+    '  {\n' +
+    '   "error": "runuser: failed to execute /usr/lib/postgresql/15/bin/pg_dump: No such file or directory"\n' +
+    '  }\n' +
+    ' ]\n' +
+    '}\n'
+  
+      at TestContext.<anonymous> (file:///project/db/test/spine.test.mjs:91:37)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '{\n "ok": false,\n "non_empty_diffs": 0,\n "steps": [\n  {\n   "error": "runuser: failed to execute /usr/lib/postgresql/15/bin/pg_dump: No such file or directory"\n  }\n ]\n}\n',
+    expected: /effects|already exists/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at db/test/spine.test.mjs:165:1
+✖ S pg_stat_statements is on and the slow-query report prints the top statements (23.518561ms)
+  Error: Command failed: bash /project/scripts/slow-query-report.sh 5
+  runuser: failed to execute /usr/lib/postgresql/15/bin/psql: No such file or directory
+  
+      at genericNodeError (node:internal/errors:986:15)
+      at wrappedFn (node:internal/errors:540:14)
+      at checkExecSyncError (node:child_process:943:11)
+      at execFileSync (node:child_process:979:15)
+      at TestContext.<anonymous> (file:///project/db/test/spine.test.mjs:166:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    status: 1,
+    signal: null,
+    output: [ null, '', 'runuser: failed to execute /usr/lib/postgresql/15/bin/psql: No such file or directory\n' ],
+    pid: 642,
+    stdout: '',
+    stderr: 'runuser: failed to execute /usr/lib/postgresql/15/bin/psql: No such file or directory\n'
+  }

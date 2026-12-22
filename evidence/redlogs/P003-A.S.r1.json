@@ -1,0 +1,28 @@
+{
+ "pocket": "P003-A.S.r1",
+ "recorded_at": "2026-12-21T22:06:33.069Z",
+ "head": "73ae061abc9cb2e4c606f342a310aa9e5d6ed704",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M plan/crucial-paths.txt",
+  "?? evidence/redlogs/P003-A.D.r1.json",
+  "?? evidence/redlogs/P003-A.D.r1.log",
+  "?? scripts/test/pg/p003-local.test.mjs",
+  "?? specs/P003/"
+ ],
+ "command": "node --test --test-reporter=spec scripts/test/pg/p003-local.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/pg-local.sh",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/slow-query-report.sh",
+   "at_base": "38eb048035508b2989a7df14db184dee5845d495",
+   "at_record": "38eb048035508b2989a7df14db184dee5845d495"
+  }
+ ],
+ "log": "P003-A.S.r1.log"
+}
