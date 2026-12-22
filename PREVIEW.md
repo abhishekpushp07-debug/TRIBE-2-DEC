@@ -27,3 +27,10 @@ Yeh local debug build hai. Koi public release upload nahi hua hai.
 | Warm Studio | [देखें](apps/android/app/src/test/screenshots/class/warm-hi-small.png) | [View](apps/android/app/src/test/screenshots/class/warm-en-small.png) |
 | Sticker Galaxy | [देखें](apps/android/app/src/test/screenshots/class/sticker-hi-small.png) | [View](apps/android/app/src/test/screenshots/class/sticker-en-small.png) |
 | Velocity | [देखें](apps/android/app/src/test/screenshots/class/velocity-hi-small.png) | [View](apps/android/app/src/test/screenshots/class/velocity-en-small.png) |
+
+## Design menu
+
+| Size | हिन्दी | English |
+|---|---|---|
+| Small | [देखें](apps/android/app/src/test/screenshots/picker/picker-hi-small.png) | [View](apps/android/app/src/test/screenshots/picker/picker-en-small.png) |
+| Large | [देखें](apps/android/app/src/test/screenshots/picker/picker-hi-large.png) | [View](apps/android/app/src/test/screenshots/picker/picker-en-large.png) |

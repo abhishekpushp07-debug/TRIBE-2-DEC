@@ -19,3 +19,4 @@
 - [x] T017 [head-band] Bind the opt-in variant in `apps/android/app/build.gradle.kts` and `apps/android/app/src/debug/compare/AndroidManifest.xml`.
 - [x] T018 [head-band] Add the local picker in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/CompareActivity.kt` and `apps/android/app/src/debug/res/values/compare.xml` and `apps/android/app/src/debug/res/values-hi/compare.xml`.
 - [x] T019 [overview] Record package isolation and instructions in `evidence/P006-2/comparison.log` and `PREVIEW.md`.
+- [x] T020 [overview] Record the design dialog at both sizes in `apps/android/app/src/test/screenshots/picker/`, `evidence/P006-2/picker-captures.log`, `reports/P006-2.md` and `PREVIEW.md`.
