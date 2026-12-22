@@ -58,7 +58,9 @@ export const api = await boot();
 /** A page of this drama's numbers as its creator reads it: "walk", "interest?days=7". */
 export const page = async (path: string): Promise<Json> =>
   read(
-    await ask(api, `GET /api/v1/studio/dramas/${String(now.drama.id)}/${path}`, { who: creator }),
+    await ask(api, `GET /api/v1/me/studio/dramas/${String(now.drama.id)}/${path}`, {
+      who: creator,
+    }),
   );
 
 /** What is kept of this drama in one of the walk's tables. */

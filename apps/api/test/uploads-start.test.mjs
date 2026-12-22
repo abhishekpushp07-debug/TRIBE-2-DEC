@@ -161,6 +161,25 @@ test("VD-202 two hundred uploads a day, whatever became of them", async () => {
   assert.equal((await start([trailer])).status, 201);
 });
 
+test("VD-708.09 the start asks the creator's record: a strike leaves 20 a day, a pause none, each with its reason and its time", async () => {
+  const { who, drama, start } = await creator();
+  const strike = `insert into app.strikes (account_id, about, rule, day, level, by_id, ends_at, paused_until)
+    values ($1, $2, 'spam', current_date, 'strike', $1, now() + interval '90 days', now() + interval '7 days')`;
+  await world.admin.query(strike, [who.id, drama]);
+  const paused = await start([trailer]);
+  assert.deepEqual([paused.status, paused.body.code], [403, "CHANNEL_PAUSED"]);
+  const days = (Date.parse(paused.body.until ?? "") - Date.now()) / 86_400_000;
+  assert.ok(days > 6.9 && days <= 7, String(days));
+  await world.admin.query("update app.strikes set paused_until = now() where account_id = $1", [
+    who.id,
+  ]);
+  assert.equal((await start(Array.from({ length: 20 }, () => trailer))).status, 201);
+  const over = await start([trailer]);
+  assert.deepEqual([over.status, over.body.code, over.body.day_max], [429, "UPLOAD_LIMIT", 20]);
+  const hours = (Date.parse(over.body.again_at ?? "") - Date.now()) / 3_600_000;
+  assert.ok(hours > 23.9 && hours <= 24, String(hours));
+});
+
 test("VD-202 four uploads travel at once; a finished or a quiet one makes room", async () => {
   const { who, drama } = await creator();
   const ids = await world.start(

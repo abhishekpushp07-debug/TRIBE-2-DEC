@@ -14,7 +14,7 @@ import {
   granted,
   code,
 } from "../../../db/test/play-lab.ts";
-import { FILES, get } from "../../../db/test/edge-lab.ts";
+import { get, KINDS } from "../../../db/test/edge-lab.ts";
 import { admin, built, newAccount, newDrama, read } from "../../../db/test/drama-lab.ts";
 
 test("a pass opens every kind of file of its own drama and nothing of another, at both suppliers", async () => {
@@ -27,7 +27,7 @@ test("a pass opens every kind of file of its own drama and nothing of another, a
     );
     const six = body.episodes.find((/** @type {any} */ e) => e.number === 6);
     const signed = body.passes[six.pass];
-    for (const file of [body.file, ...FILES]) {
+    for (const file of [body.file, ...KINDS]) {
       const answer = await get(signed, `${String(six.path)}${String(file)}`);
       assert.equal(answer.status, 200, `${name} ${String(file)}`);
       assert.equal(answer.text, `${String(dramaA.episodes[5].package)}:${String(file)}`);
@@ -36,7 +36,7 @@ test("a pass opens every kind of file of its own drama and nothing of another, a
     const other = { base: signed.base.replace(dramaA.id, dramaB.id), query: signed.query };
     assert.notEqual(other.base, signed.base);
     const b = await granted(site, dramaB.id);
-    for (const file of FILES) {
+    for (const file of KINDS) {
       const path = `${String(dramaB.episodes[5].package)}/${file}`;
       assert.equal((await get(other, path)).status, 403, `${name} cold ${file}`);
       assert.equal((await get(b.body.passes[0], path)).status, 200);
@@ -54,7 +54,7 @@ test("no pass, an expired pass and a changed pass are refused on every kind of f
     const sign = openEdge(site.env);
     const good = sign(root, now + 3600);
     const late = sign(root, now - 1);
-    const bare = { base: `${String(site.env.EDGE_BASE_URL)}/${root}`, query: "" };
+    const bare = { base: `${site.env.EDGE_BASE_URL}/${root}`, query: "" };
     const policy = /Policy=[^&]+/u;
     const longer =
       name === "bunny"
@@ -63,7 +63,7 @@ test("no pass, an expired pass and a changed pass are refused on every kind of f
             base: good.base,
             query: good.query.replace(policy, policy.exec(sign(root, now + 2 * 3600).query)?.[0]),
           };
-    for (const file of FILES) {
+    for (const file of KINDS) {
       for (const bad of [bare, late, longer])
         assert.equal(
           (await get(bad, `${String(pkg)}/${file}`)).status,
@@ -153,6 +153,6 @@ test("no signed address, key or policy reaches the log", () => {
   for (const { api, env } of Object.values(sites)) {
     const out = api.logs.join("\n");
     assert.ok(!/Policy=|bcdn_token|Signature=|HS256-/u.test(out));
-    assert.ok(!out.includes(String(env.EDGE_SIGNING_KEY)));
+    assert.ok(!out.includes(env.EDGE_SIGNING_KEY));
   }
 });

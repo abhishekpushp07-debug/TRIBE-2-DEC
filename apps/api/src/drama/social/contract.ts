@@ -7,6 +7,8 @@ interface Spec {
   summary: string;
   ok: Schema;
   query?: Record<string, string>;
+  /** The revision that was read goes along in If-Match. */
+  match?: true;
   body?: Schema;
   refuses?: string;
 }
@@ -25,7 +27,11 @@ export const shape = (properties: Record<string, Schema>): Schema => ({
   properties,
 });
 /** One page of a list; `next` goes back as `after`, null on the last page. */
-export const page = (of: Schema): Schema => shape({ items: list(of), next: maybe("string") });
+export const paging = (of: Schema): Record<string, Schema> => ({
+  items: list(of),
+  next: maybe("string"),
+});
+export const page = (of: Schema): Schema => shape(paging(of));
 
 const METHODS = {
   GET: "get",
@@ -55,12 +61,15 @@ function entry(route: Route, spec: Spec): Operation {
     description,
     schema: text,
   }));
+  const match = spec.match
+    ? [{ name: "If-Match", in: "header", required: true, schema: text }]
+    : [];
   return {
     method: METHODS[verb],
     path,
     operationId: spec.id,
     summary: spec.summary,
-    parameters: [...inPath, ...inQuery],
+    parameters: [...inPath, ...inQuery, ...match],
     ...(spec.body === undefined ? {} : { requestBody: { required: true, ...json(spec.body) } }),
     responses: {
       "200": { description: "The answer", ...json(spec.ok) },

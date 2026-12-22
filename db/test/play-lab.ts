@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { SeededAccount } from "@tribe/fixtures";
 import type { Api } from "../../apps/api/dist/test/harness.js";
 import { ask, boot, built, type Json, newAccount, newDrama, read, rowOf } from "./drama-lab.ts";
-import { edgeEnv, openDouble, putFiles, type Signed, type Supplier } from "./edge-lab.ts";
+import { edgeEnv, openDouble, putFiles, type Signed, type Supplier, KINDS } from "./edge-lab.ts";
 
 export const [creator, viewer, stranger] = [
   await newAccount(),
@@ -13,7 +13,7 @@ export const [creator, viewer, stranger] = [
 ];
 export const dramaA: Json = await newDrama(creator.id, { released: 8, drafts: 1 });
 export const dramaB: Json = await newDrama(creator.id, { released: 6 });
-for (const drama of [dramaA, dramaB]) await putFiles(drama);
+for (const drama of [dramaA, dramaB]) await putFiles(drama, KINDS);
 
 async function openSite(supplier: Supplier) {
   const env = await edgeEnv(supplier);

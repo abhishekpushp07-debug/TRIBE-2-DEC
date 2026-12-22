@@ -14,7 +14,7 @@ import {
 
 const PAGES = ["walk", "interest?days=7", "sources"];
 const page = (/** @type {string} */ name, id = drama.id) =>
-  `GET /api/v1/studio/dramas/${String(id)}/${name}`;
+  `GET /api/v1/me/studio/dramas/${String(id)}/${name}`;
 
 test("only who may read the numbers of a drama gets a page; everyone else hears the same as for a drama that is not there", async () => {
   const stranger = await newAccount();

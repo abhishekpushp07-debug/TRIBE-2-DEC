@@ -2,9 +2,11 @@
 //   node scripts/drama/watch-load.ts db <seconds> <connections> <rows a batch>   app.beacons() without the API
 //   node scripts/drama/watch-load.ts roll <rows> <workers> <episodes>             one minute of raw rows, over so many episodes,
 //                                                                                 counted, and then walked
-// The worker must be built. It works in a database of its own and drops it. 1 in 10 viewers has history paused.
+//   node scripts/drama/watch-load.ts ticket <checks>                             a viewer ticket looked at in memory, on one core
+// API and worker must be built. It works in a database of its own and drops it. 1 in 10 viewers has history paused.
 import { randomInt } from "node:crypto";
 import pg from "pg";
+import { ticketDesk } from "../../apps/api/dist/src/drama/watch/ticket.js";
 import { roll as step } from "../../apps/worker/dist/src/watch/rollup.js";
 import { walk } from "../../apps/worker/dist/src/watch/walk.js";
 import { backends, ids, open, print, processor, round, type Site } from "./load-site.ts";
@@ -132,8 +134,32 @@ async function roll([rows = 400_000, workers = 1, episodes = 2_000]: number[]): 
   await site.close();
 }
 
+function tickets([checks = 1_000_000]: number[]): Promise<void> {
+  const desk = ticketDesk("a key of 32 letters for this run.");
+  const expires = Math.floor(Date.now() / 1000) + 3600;
+  const all = Array.from(ids(1000), (viewer) =>
+    desk.make({ viewer, member: false, grown: false, beacons: 8000, expires }),
+  );
+  const [from, used] = [performance.now(), process.cpuUsage()];
+  let good = 0;
+  for (let i = 0; i < checks; i++) if (desk.live(all[i % 1000] ?? "")) good++;
+  const took = (performance.now() - from) / 1000;
+  const { user, system } = process.cpuUsage(used);
+  if (good !== checks) throw new Error("a good ticket was refused");
+  print("VD-311.01 ticket checks, one core, no database", {
+    checks,
+    checks_per_second: round(checks / took),
+    processor_us_per_check: round((user + system) / checks, 2),
+  });
+  return Promise.resolve();
+}
+
 const [mode = "", ...values] = process.argv.slice(2);
-const modes: Record<string, (values: number[]) => Promise<void>> = { db: database, roll };
+const modes: Record<string, (values: number[]) => Promise<void>> = {
+  db: database,
+  roll,
+  ticket: tickets,
+};
 const run = modes[mode];
-if (!run) throw new Error("say db or roll");
+if (!run) throw new Error("say db, roll or ticket");
 await run(values.map(Number));

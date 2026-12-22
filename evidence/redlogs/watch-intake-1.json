@@ -1,0 +1,143 @@
+{
+ "pocket": "watch-intake-1",
+ "recorded_at": "2026-12-22T17:32:23.347Z",
+ "head": "e7455390b5e8eb44b7c9fe31a4b10cc1545a85fa",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M benchmarks/drama/search-rate.ts",
+  " M db/test/outbox-kit.ts",
+  "?? apps/api/test/watch-call.test.mjs",
+  "?? apps/api/test/watch-offline.test.mjs",
+  "?? apps/api/test/watch-pause.test.mjs",
+  "?? apps/api/test/watch-share.test.mjs",
+  "?? apps/api/test/watch-stop.test.mjs",
+  "?? apps/worker/test/watch-aside.test.mjs",
+  "?? benchmarks/drama/watch-pause.ts",
+  "?? benchmarks/drama/watch-phones.ts"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/watch-call.test.mjs apps/api/test/watch-pause.test.mjs apps/worker/test/watch-aside.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/watch/answer.ts",
+   "at_base": null,
+   "at_record": "54e3dd0652c296d9668427ef26cfd4d3cbf623e6"
+  },
+  {
+   "path": "apps/api/src/drama/watch/beacons.ts",
+   "at_base": null,
+   "at_record": "45e55d035c7becd1e412e3486bb4802a6235af4f"
+  },
+  {
+   "path": "apps/api/src/drama/watch/check.ts",
+   "at_base": null,
+   "at_record": "18e0a4ca946cbac70471fbbd0e0f764957c57276"
+  },
+  {
+   "path": "apps/api/src/drama/watch/crowd.ts",
+   "at_base": null,
+   "at_record": "a0540b9e7401476fe1134c89758136e74d6918c0"
+  },
+  {
+   "path": "apps/api/src/drama/watch/gone.ts",
+   "at_base": null,
+   "at_record": "0c5d318290c1e84d285eb2bc96dd2b83bdb754f5"
+  },
+  {
+   "path": "apps/api/src/drama/watch/history.ts",
+   "at_base": null,
+   "at_record": "d8585db6f4de77e8be990f95d387bfbe74610f0a"
+  },
+  {
+   "path": "apps/api/src/drama/watch/index.ts",
+   "at_base": null,
+   "at_record": "1d74b7558e47c51f9fd62e76c3a3fc3080596ac4"
+  },
+  {
+   "path": "apps/api/src/drama/watch/intake.ts",
+   "at_base": null,
+   "at_record": "a20146b46cec9855adb16ab55f7fad1f5e3eb3b9"
+  },
+  {
+   "path": "apps/api/src/drama/watch/limit.ts",
+   "at_base": null,
+   "at_record": "afe43b0930841a554bfb80c1ffe280b0af78c47b"
+  },
+  {
+   "path": "apps/api/src/drama/watch/parse.ts",
+   "at_base": null,
+   "at_record": "5dcee54583e224f891576027c13ad5de37440727"
+  },
+  {
+   "path": "apps/api/src/drama/watch/rows.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/watch/ticket.ts",
+   "at_base": null,
+   "at_record": "36729579937fb037a17e407d4af7b6774356d1d5"
+  },
+  {
+   "path": "apps/api/src/drama/watch/viewer.ts",
+   "at_base": null,
+   "at_record": "ea479ef2b17fee46538527e87152c0967189b031"
+  },
+  {
+   "path": "apps/worker/src/watch/rollup.ts",
+   "at_base": null,
+   "at_record": "64dc128ff00176af1854ac213d247e188012c3ce"
+  },
+  {
+   "path": "apps/worker/src/watch/plays.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/watch/loop.ts",
+   "at_base": null,
+   "at_record": "e2dd8816912e796f857b961ae03e1375130eb095"
+  },
+  {
+   "path": "apps/worker/src/watch/days.ts",
+   "at_base": null,
+   "at_record": "7c6f7935d31db43d8082b5b87496bbd6760fd346"
+  },
+  {
+   "path": "apps/worker/src/watch/tx.ts",
+   "at_base": null,
+   "at_record": "bad4498d8ccb658f91ffd868536f4afe66dfabc6"
+  },
+  {
+   "path": "db/migrations/0128_watch_aside.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0128_watch_aside.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "895fa209d4b3ee81a5dfb9931b328175ecf03d63"
+  },
+  {
+   "path": "scripts/drama/watch-load.ts",
+   "at_base": null,
+   "at_record": "316a1d2b21f27623fdaf5af4786a16f8a1c2a3a9"
+  },
+  {
+   "path": "scripts/drama/beacon-load.ts",
+   "at_base": null,
+   "at_record": "782f7136232e92aa8c779989916a7a46d458fa81"
+  },
+  {
+   "path": "scripts/drama/load-site.ts",
+   "at_base": null,
+   "at_record": "61aee29eef3b5ff90274789774581fc3e70c4f02"
+  }
+ ],
+ "log": "watch-intake-1.log"
+}

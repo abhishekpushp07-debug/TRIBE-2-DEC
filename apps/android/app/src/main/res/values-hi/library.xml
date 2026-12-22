@@ -1,0 +1,9 @@
+<resources>
+    <string name="library_you_title">आप</string>
+    <string name="library_history_title">देखे हुए एपिसोड</string>
+    <string name="library_mylist_title">मेरी लिस्ट</string>
+    <string name="library_liked_title">पसंद किए हुए</string>
+    <string name="library_playlists_title">प्लेलिस्ट</string>
+    <string name="library_playlist_title">प्लेलिस्ट</string>
+    <string name="library_downloads_title">डाउनलोड</string>
+</resources>

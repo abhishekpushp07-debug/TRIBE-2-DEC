@@ -1,11 +1,11 @@
 // VD-612: how many people watched each episode and went on to the next, where most of them are lost, what the wall does at each
 // place it stood, and which locked episodes people ask for. All from sums that the worker keeps; no raw record is read.
-import { Controller, Get, Param, Query, Res } from "@nestjs/common";
-import type { Response } from "express";
+import { Controller, Get, Req, Res } from "@nestjs/common";
+import type { Request, Response } from "express";
 import type { PoolClient } from "pg";
 import { InterestQuery, WalkQuery } from "@tribe/validators";
 import { FEW, few, shown, sum, untold } from "./few";
-import { numbers, type Page } from "./numbers";
+import { numbers } from "./numbers";
 
 interface Week {
   readonly week: string;
@@ -91,24 +91,21 @@ const hidden = ({ finished, saw, tapped, opened, ...place }: Place) => ({
   opened: shown(opened),
 });
 
-const walk: Page<WalkQuery> = {
-  schema: WalkQuery,
-  async read(c: PoolClient, drama, { week = null }) {
-    const { rows: weeks } = await c.query<Week>(WEEKS, [drama]);
-    const { rows: episodes } = await c.query<Episode>(EPISODES, [drama]);
-    const { rows: walls } = await c.query<Place>(WALLS, [drama]);
-    const chosen = weeks.filter((one) => week === null || one.week === week);
-    const enough = week === null || sum(chosen.map((one) => one.started)) >= FEW;
-    const steps = enough ? episodes.map(({ number }) => stepOf(chosen, number)) : [];
-    return {
-      week,
-      weeks: weeks.filter((one) => one.started >= FEW).map((one) => one.week),
-      episodes: steps,
-      loss: lossOf(steps, episodes),
-      walls: walls.map(hidden),
-    };
-  },
-};
+async function readWalk(c: PoolClient, drama: string, { week }: WalkQuery) {
+  const { rows: weeks } = await c.query<Week>(WEEKS, [drama]);
+  const { rows: episodes } = await c.query<Episode>(EPISODES, [drama]);
+  const { rows: walls } = await c.query<Place>(WALLS, [drama]);
+  const chosen = weeks.filter((one) => week === undefined || one.week === week);
+  const enough = week === undefined || sum(chosen.map((one) => one.started)) >= FEW;
+  const steps = enough ? episodes.map(({ number }) => stepOf(chosen, number)) : [];
+  return {
+    week: week ?? null,
+    weeks: weeks.filter((one) => one.started >= FEW).map((one) => one.week),
+    episodes: steps,
+    loss: lossOf(steps, episodes),
+    walls: walls.map(hidden),
+  };
+}
 
 interface Day {
   readonly day: string;
@@ -119,37 +116,34 @@ interface Day {
 const DAYS = `
   select day::text, finished, asked, wishes from app.walk_days
     where drama_id = $1 and day > (now() at time zone 'Asia/Kolkata')::date - $2::integer order by day desc`;
-const interest: Page<InterestQuery> = {
-  schema: InterestQuery,
-  async read(c, drama, { days }) {
-    const { rows } = await c.query<Day>(DAYS, [drama, days]);
-    return {
-      days: rows.map(({ day, finished, asked, wishes }) => ({
-        day,
-        finished: shown(finished),
-        // Beside the episodes shown, the sum would tell how many asked for the one that is not.
-        asked: Object.values(wishes).some(few) ? null : shown(asked),
-        episodes: Object.entries(wishes)
-          .filter(([, people]) => people >= FEW)
-          .map(([number, people]) => ({
-            number: Number(number),
-            people,
-            of_100:
-              finished < FEW || people > finished ? null : Math.round((100 * people) / finished),
-          })),
-      })),
-    };
-  },
-};
+async function readInterest(c: PoolClient, drama: string, { days }: InterestQuery) {
+  const { rows } = await c.query<Day>(DAYS, [drama, days]);
+  return {
+    days: rows.map(({ day, finished, asked, wishes }) => ({
+      day,
+      finished: shown(finished),
+      // Beside the episodes shown, the sum would tell how many asked for the one that is not.
+      asked: Object.values(wishes).some(few) ? null : shown(asked),
+      episodes: Object.entries(wishes)
+        .filter(([, people]) => people >= FEW)
+        .map(([number, people]) => ({
+          number: Number(number),
+          people,
+          of_100:
+            finished < FEW || people > finished ? null : Math.round((100 * people) / finished),
+        })),
+    })),
+  };
+}
 
-@Controller("api/v1/studio/dramas/:id")
+@Controller("api/v1/me/studio/dramas/:id")
 export class WalkController {
   @Get("walk")
-  walk(@Param("id") id: string, @Query() query: unknown, @Res() res: Response): Promise<void> {
-    return numbers(res, { id, query }, walk);
+  walk(@Req() req: Request, @Res() res: Response): Promise<void> {
+    return numbers(req, res, { query: WalkQuery, read: readWalk });
   }
   @Get("interest")
-  interest(@Param("id") id: string, @Query() query: unknown, @Res() res: Response): Promise<void> {
-    return numbers(res, { id, query }, interest);
+  interest(@Req() req: Request, @Res() res: Response): Promise<void> {
+    return numbers(req, res, { query: InterestQuery, read: readInterest });
   }
 }

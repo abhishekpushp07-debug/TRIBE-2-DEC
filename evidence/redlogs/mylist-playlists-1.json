@@ -1,0 +1,147 @@
+{
+ "pocket": "mylist-playlists-1",
+ "recorded_at": "2026-12-22T17:31:47.752Z",
+ "head": "89d8ad52d0d1d5782138a5084fed7d4b3063efb8",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/social-world.ts",
+  "?? db/test/lists-kit.ts",
+  "?? db/test/mylist-gone.test.mjs",
+  "?? db/test/mylist-scale.test.mjs",
+  "?? db/test/mylist.test.mjs",
+  "?? db/test/page-edge.ts",
+  "?? db/test/playlists-race.test.mjs",
+  "?? db/test/playlists-share.test.mjs",
+  "?? db/test/playlists.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec db/test/mylist.test.mjs db/test/mylist-gone.test.mjs db/test/playlists.test.mjs db/test/playlists-share.test.mjs db/test/playlists-race.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/social/lists.ts",
+   "at_base": null,
+   "at_record": "e8d259f1333048bea1cedd6435b7259e1ac66bbf"
+  },
+  {
+   "path": "apps/api/src/drama/social/cards.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/social/clear.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/social/playlists.ts",
+   "at_base": null,
+   "at_record": "c8d1b8dd334d2bb770973541949a13a1dc3663f0"
+  },
+  {
+   "path": "apps/api/src/drama/social/playlist-items.ts",
+   "at_base": null,
+   "at_record": "656fc56f858421bbce5356b67ad7ba84797ccd68"
+  },
+  {
+   "path": "apps/api/src/drama/social/playlist-page.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/social/public-playlists.ts",
+   "at_base": null,
+   "at_record": "d95f101cb463f508ab21969e62dc26588165a0a2"
+  },
+  {
+   "path": "apps/api/src/drama/social/list-routes.ts",
+   "at_base": null,
+   "at_record": "6a0b4f5a78d182868cf607d868d0527db15dba60"
+  },
+  {
+   "path": "apps/api/src/drama/social/playlist-routes.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/social/input.ts",
+   "at_base": null,
+   "at_record": "701f069e42b431d7151e8af871568a2cbdfeb767"
+  },
+  {
+   "path": "apps/api/src/drama/social/contract.ts",
+   "at_base": null,
+   "at_record": "88fe542ada0b69eefb708da865f5b3dc94e72410"
+  },
+  {
+   "path": "apps/api/src/drama/social/inbox.ts",
+   "at_base": null,
+   "at_record": "9a7fd112f54cd4cd294b15f9cb346ca9b44dbb73"
+  },
+  {
+   "path": "apps/api/src/drama/social/names.ts",
+   "at_base": null,
+   "at_record": "95d4b9377ac4bce8c9643017d7f4e03b3c6f494f"
+  },
+  {
+   "path": "apps/api/src/drama/social/index.ts",
+   "at_base": null,
+   "at_record": "79eedb369a8114d09545965ee110e5b18ddc8f4f"
+  },
+  {
+   "path": "apps/api/src/drama/social/edge.ts",
+   "at_base": null,
+   "at_record": "a7e3be35995798399b9b927a199f3d5412075635"
+  },
+  {
+   "path": "apps/api/src/drama/edge.ts",
+   "at_base": null,
+   "at_record": "378a8561fc63d243e77b15241f1b19848b415cf8"
+  },
+  {
+   "path": "packages/policy/src/gone.ts",
+   "at_base": null,
+   "at_record": "44d8eb15a8b3604ce64e1b550a84f5a106fa46fc"
+  },
+  {
+   "path": "packages/policy/src/index.ts",
+   "at_base": "3da08dae3dd28a54a26a77ed2d0c441cd9f92a75",
+   "at_record": "7a79742519b5d36b0ab179c70423bf02916884a4"
+  },
+  {
+   "path": "packages/validators/src/social.ts",
+   "at_base": null,
+   "at_record": "f1a2f834f3e9641bf2a67ced690e43e15e156aa7"
+  },
+  {
+   "path": "apps/worker/src/social/sweep.ts",
+   "at_base": null,
+   "at_record": "b0a09ab238ff23a51940d24e9375733a967b8c4c"
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "895fa209d4b3ee81a5dfb9931b328175ecf03d63"
+  },
+  {
+   "path": "db/migrations/0140_my_list.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0140_my_list.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0141_playlists.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0141_playlists.down.sql",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "mylist-playlists-1.log"
+}

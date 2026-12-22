@@ -70,5 +70,5 @@ test("D-181 ops CLI has no key sweep: the API's own loop removes expired keys", 
   const r = spawn(process.execPath, [join(__dirname, "..", "src", "ops.js"), "sweep-keys"], { stdio: ["ignore", "ignore", "pipe"] });
   let out = ""; r.stderr.on("data", (b) => (out += b));
   assert.equal(await new Promise<number | null>((ok) => r.on("exit", ok)), 2);
-  assert.match(out, /^usage: ops\.js metrics \| replay <job id> --by <operator> --reason <why>$/m);
+  assert.match(out, /^usage: ops\.js metrics \| /m); assert.doesNotMatch(out, /sweep|keys/);
 });
