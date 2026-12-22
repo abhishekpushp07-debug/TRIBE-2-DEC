@@ -1,0 +1,19 @@
+{
+ "pocket": "VD-spine-18",
+ "recorded_at": "2026-12-22T15:48:56.167Z",
+ "head": "686360352620cca75a2092d0c5942b0877669d2b",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/worker/test/sms.test.mjs"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec --test-name-pattern=no longer there apps/worker/test/sms.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/a02.ts",
+   "at_base": "7541cb19069b45184baa54736c1e4dcd8acadd43",
+   "at_record": "0763cb85af47d9a7afdf28485f847a4641f6e886"
+  }
+ ],
+ "log": "VD-spine-18.log"
+}
