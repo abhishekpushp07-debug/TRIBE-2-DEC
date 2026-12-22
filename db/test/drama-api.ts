@@ -160,6 +160,27 @@ export async function slots(
   }
 }
 
+/** A new drama with `count` slots, as its creator handles it. */
+export async function slotted(
+  s: Stage,
+  call: Caller,
+  count: number,
+): Promise<{ as: Account; id: string; base: string; list: () => Promise<Body[]> }> {
+  const { account: as } = await creator(s, call);
+  const { id } = await draft(call, as, count);
+  const base = `/api/v1/dramas/${id}/episodes`;
+  const list = async () => (await call(`GET ${base}`, { as })).body.episodes;
+  return { as, id, base, list };
+}
+
+/** The routes that read and change the drama itself, each with a body it would accept. */
+export const detailRoutes = (id: string): Record<string, Call> => ({
+  [`GET /api/v1/dramas/${id}`]: {},
+  [`PATCH /api/v1/dramas/${id}`]: { match: 1, body: { title: "Mine" } },
+  [`DELETE /api/v1/dramas/${id}`]: { match: 1 },
+  [`GET /api/v1/dramas/${id}/episodes`]: {},
+});
+
 /** A command on one drama that must succeed. */
 export type Move = (route: string, body?: object) => Promise<Body>;
 export const mover =

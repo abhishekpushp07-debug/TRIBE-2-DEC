@@ -7,6 +7,8 @@
 # works stay, `git add` them, run this again. 1: something is red: mend it here, run this again.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+export PATH=${NODE24:-/opt/node24/bin}:$PATH
+unset NODE_OPTIONS
 client=packages/contracts/src/client.gen.ts
 app=apps/android/app/src/main
 made=(packages/contracts/openapi.json packages/contracts/src mobile/src/api/client.gen.ts)

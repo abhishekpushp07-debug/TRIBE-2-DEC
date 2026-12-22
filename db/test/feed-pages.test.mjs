@@ -158,8 +158,9 @@ test("VD-401.10 a small language says how many it has and where it ends; one wit
 
 test("VD-401.11 an unknown word, language or genre is refused before the store and the database", async () => {
   await app.page("language=te");
-  // The process reads the news of changed dramas every few seconds by itself; that is nobody's request.
-  const asked = () => app.line.sent("app.") - app.line.sent("outbox_events");
+  // The process reads the news of changed dramas and of ended phones every few seconds by itself; that is nobody's request.
+  const own = () => app.line.sent("outbox_events") + app.line.sent("ended_sessions");
+  const asked = () => app.line.sent("app.") - own();
   const before = asked();
   const wrong = [
     "",
