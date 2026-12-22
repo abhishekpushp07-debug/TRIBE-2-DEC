@@ -1724,6 +1724,29 @@ class Api(private val calls: Calls) {
         json(OpenCommentsBodyForm),
     )
 
+    /** What I chose for the comments on my dramas */
+    suspend fun commentRules(): Answer<CommentRulesAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/creator/comment-rules",
+            Signed.ALWAYS,
+        ),
+        json(CommentRulesAnswerForm),
+    )
+
+    /** How strict the filter is from the next comment on */
+    suspend fun chooseCommentLevel(
+        body: ChooseCommentLevelBody,
+    ): Answer<CommentRulesAnswer> = calls.ask(
+        Ask(
+            "PUT",
+            "/api/v1/creator/comment-level",
+            Signed.ALWAYS,
+            body = ChooseCommentLevelBodyForm.write(body),
+        ),
+        json(CommentRulesAnswerForm),
+    )
+
     /** The words I hold comments for */
     suspend fun myWords(): Answer<MyWordsAnswer> = calls.ask(
         Ask(
@@ -1944,6 +1967,41 @@ class Api(private val calls: Calls) {
             body = VoteBodyForm.write(body),
         ),
         json(VoteBodyForm),
+    )
+
+    /** The platform's words that hold a comment */
+    suspend fun listWords(): Answer<ListWordsAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/staff/words",
+            Signed.ALWAYS,
+        ),
+        json(ListWordsAnswerForm),
+    )
+
+    /** Add a word, or move it to another category; all its spellings are one word */
+    suspend fun addWord(
+        body: AddWordBody,
+    ): Answer<KeepDeviceAnswer> = calls.ask(
+        Ask(
+            "PUT",
+            "/api/v1/staff/words",
+            Signed.ALWAYS,
+            body = AddWordBodyForm.write(body),
+        ),
+        json(KeepDeviceAnswerForm),
+    )
+
+    /** Take a word out; comments that wait for it still wait */
+    suspend fun removeWord(
+        id: String,
+    ): Answer<RemoveFromContinueAnswer> = calls.ask(
+        Ask(
+            "DELETE",
+            "/api/v1/staff/words/${part(id)}",
+            Signed.ALWAYS,
+        ),
+        json(RemoveFromContinueAnswerForm),
     )
 
     /** Report a drama, episode, channel, comment, account or the service; signed in or not */

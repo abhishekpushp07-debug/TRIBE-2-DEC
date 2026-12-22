@@ -1400,6 +1400,14 @@ export interface SettleCommentsAnswer {
 export interface OpenCommentsBody {
   open: boolean;
 }
+export interface CommentRulesAnswer {
+  level: CommentRulesLevel;
+}
+export type CommentRulesLevel = "none" | "basic" | "strict" | "all" | (string & {});
+export interface ChooseCommentLevelBody {
+  level: ChooseCommentLevelBodyLevel;
+}
+export type ChooseCommentLevelBodyLevel = "none" | "basic" | "strict" | "all";
 export interface MyWordsAnswer {
   words: string[];
 }
@@ -1516,6 +1524,19 @@ export interface MyPollsItem {
 export interface VoteBody {
   choice: number;
 }
+export interface ListWordsAnswer {
+  items: ListWordsItem[];
+}
+export interface ListWordsItem {
+  id: string;
+  word: string;
+  category: string;
+}
+export interface AddWordBody {
+  word: string;
+  category: AddWordBodyCategory;
+}
+export type AddWordBodyCategory = "abuse" | "threat" | "sexual" | "spam" | "child" | "mild" | "fine";
 export interface FileReportBody {
   kind: FileReportBodyKind;
   id?: string;
@@ -2263,6 +2284,8 @@ export type UnblockAnswer = PutMarkAnswer;
 export type UseCommentToolAnswer = PutMarkAnswer;
 export type UndoCommentToolAnswer = PutMarkAnswer;
 export type OpenCommentsAnswer = OpenCommentsBody;
+export type ChooseCommentLevelAnswer = CommentRulesAnswer;
+export type ChooseCommentLevelLevel = CommentRulesLevel;
 export type ReplaceWordsBody = MyWordsAnswer;
 export type ReplaceWordsAnswer = MyWordsAnswer;
 export type SeenInboxAnswer = PutMarkAnswer;
@@ -2275,6 +2298,8 @@ export type DeletePostAnswer = PutMarkAnswer;
 export type AnnouncePremiereAnswer = PutMarkAnswer;
 export type TakePremiereBackAnswer = PutMarkAnswer;
 export type VoteAnswer = VoteBody;
+export type AddWordAnswer = KeepDeviceAnswer;
+export type RemoveWordAnswer = RemoveFromContinueAnswer;
 export type ListMyReportsItemState = GetReportStateState;
 export type ListMyReportsItemResult = GetReportStateResult;
 export type OpenCaseAnswer = KeepDeviceAnswer;
@@ -2702,6 +2727,12 @@ export function createClient(base: string, options: Options = {}) {
     /** Open or close comments on my drama */
     openComments: (input: { id: string; body: OpenCommentsBody }, init?: Init) =>
       call<OpenCommentsBody>(client, { method: "PUT", path: `/api/v1/creator/dramas/${part(input.id)}/comments`, session: true, body: input.body }, init),
+    /** What I chose for the comments on my dramas */
+    commentRules: (init?: Init) =>
+      call<CommentRulesAnswer>(client, { method: "GET", path: `/api/v1/creator/comment-rules`, session: true }, init),
+    /** How strict the filter is from the next comment on */
+    chooseCommentLevel: (input: { body: ChooseCommentLevelBody }, init?: Init) =>
+      call<CommentRulesAnswer>(client, { method: "PUT", path: `/api/v1/creator/comment-level`, session: true, body: input.body }, init),
     /** The words I hold comments for */
     myWords: (init?: Init) =>
       call<MyWordsAnswer>(client, { method: "GET", path: `/api/v1/creator/words`, session: true }, init),
@@ -2756,6 +2787,15 @@ export function createClient(base: string, options: Options = {}) {
     /** Vote, or change my vote until the poll closes */
     vote: (input: { id: string; body: VoteBody }, init?: Init) =>
       call<VoteBody>(client, { method: "PUT", path: `/api/v1/me/polls/${part(input.id)}`, session: true, body: input.body }, init),
+    /** The platform's words that hold a comment */
+    listWords: (init?: Init) =>
+      call<ListWordsAnswer>(client, { method: "GET", path: `/api/v1/staff/words`, session: true }, init),
+    /** Add a word, or move it to another category; all its spellings are one word */
+    addWord: (input: { body: AddWordBody }, init?: Init) =>
+      call<KeepDeviceAnswer>(client, { method: "PUT", path: `/api/v1/staff/words`, session: true, body: input.body }, init),
+    /** Take a word out; comments that wait for it still wait */
+    removeWord: (input: { id: string }, init?: Init) =>
+      call<RemoveFromContinueAnswer>(client, { method: "DELETE", path: `/api/v1/staff/words/${part(input.id)}`, session: true }, init),
     /** Report a drama, episode, channel, comment, account or the service; signed in or not */
     fileReport: (input: { retryKey: string; body: FileReportBody }, init?: Init) =>
       call<FileReportAnswer>(client, { method: "POST", path: `/api/v1/public/reports`, session: false, headers: { "Idempotency-Key": input.retryKey }, body: input.body }, init),

@@ -5269,6 +5269,61 @@ internal object OpenCommentsBodyForm : Form<OpenCommentsBody> {
     )
 }
 
+data class CommentRulesAnswer(
+    val level: CommentRulesLevel,
+)
+
+internal object CommentRulesAnswerForm : Form<CommentRulesAnswer> {
+    override fun read(json: Json): CommentRulesAnswer {
+        val from = json.fields()
+        return CommentRulesAnswer(
+            level = from.must("level", CommentRulesLevelForm),
+        )
+    }
+
+    override fun write(value: CommentRulesAnswer): Json = fieldsOf(
+        "level" to CommentRulesLevelForm.write(value.level),
+    )
+}
+
+enum class CommentRulesLevel(override val text: String) : Word {
+    NONE("none"),
+    BASIC("basic"),
+    STRICT("strict"),
+    ALL("all"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object CommentRulesLevelForm : Form<CommentRulesLevel> by WordForm(CommentRulesLevel.entries, CommentRulesLevel.UNKNOWN)
+
+data class ChooseCommentLevelBody(
+    val level: ChooseCommentLevelBodyLevel,
+)
+
+internal object ChooseCommentLevelBodyForm : Form<ChooseCommentLevelBody> {
+    override fun read(json: Json): ChooseCommentLevelBody {
+        val from = json.fields()
+        return ChooseCommentLevelBody(
+            level = from.must("level", ChooseCommentLevelBodyLevelForm),
+        )
+    }
+
+    override fun write(value: ChooseCommentLevelBody): Json = fieldsOf(
+        "level" to ChooseCommentLevelBodyLevelForm.write(value.level),
+    )
+}
+
+enum class ChooseCommentLevelBodyLevel(override val text: String) : Word {
+    NONE("none"),
+    BASIC("basic"),
+    STRICT("strict"),
+    ALL("all"),
+}
+
+internal object ChooseCommentLevelBodyLevelForm : Form<ChooseCommentLevelBodyLevel> by WordForm(ChooseCommentLevelBodyLevel.entries)
+
 data class MyWordsAnswer(
     val words: List<String>,
 )
@@ -5800,6 +5855,78 @@ internal object VoteBodyForm : Form<VoteBody> {
         "choice" to WholeForm.write(value.choice),
     )
 }
+
+data class ListWordsAnswer(
+    val items: List<ListWordsItem>,
+)
+
+internal object ListWordsAnswerForm : Form<ListWordsAnswer> {
+    override fun read(json: Json): ListWordsAnswer {
+        val from = json.fields()
+        return ListWordsAnswer(
+            items = from.must("items", ListForm(ListWordsItemForm)),
+        )
+    }
+
+    override fun write(value: ListWordsAnswer): Json = fieldsOf(
+        "items" to ListForm(ListWordsItemForm).write(value.items),
+    )
+}
+
+data class ListWordsItem(
+    val id: String,
+    val word: String,
+    val category: String,
+)
+
+internal object ListWordsItemForm : Form<ListWordsItem> {
+    override fun read(json: Json): ListWordsItem {
+        val from = json.fields()
+        return ListWordsItem(
+            id = from.must("id", TextForm),
+            word = from.must("word", TextForm),
+            category = from.must("category", TextForm),
+        )
+    }
+
+    override fun write(value: ListWordsItem): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "word" to TextForm.write(value.word),
+        "category" to TextForm.write(value.category),
+    )
+}
+
+data class AddWordBody(
+    val word: String,
+    val category: AddWordBodyCategory,
+)
+
+internal object AddWordBodyForm : Form<AddWordBody> {
+    override fun read(json: Json): AddWordBody {
+        val from = json.fields()
+        return AddWordBody(
+            word = from.must("word", TextForm),
+            category = from.must("category", AddWordBodyCategoryForm),
+        )
+    }
+
+    override fun write(value: AddWordBody): Json = fieldsOf(
+        "word" to TextForm.write(value.word),
+        "category" to AddWordBodyCategoryForm.write(value.category),
+    )
+}
+
+enum class AddWordBodyCategory(override val text: String) : Word {
+    ABUSE("abuse"),
+    THREAT("threat"),
+    SEXUAL("sexual"),
+    SPAM("spam"),
+    CHILD("child"),
+    MILD("mild"),
+    FINE("fine"),
+}
+
+internal object AddWordBodyCategoryForm : Form<AddWordBodyCategory> by WordForm(AddWordBodyCategory.entries)
 
 data class FileReportBody(
     val kind: FileReportBodyKind,
@@ -8491,6 +8618,8 @@ typealias UnblockAnswer = PutMarkAnswer
 typealias UseCommentToolAnswer = PutMarkAnswer
 typealias UndoCommentToolAnswer = PutMarkAnswer
 typealias OpenCommentsAnswer = OpenCommentsBody
+typealias ChooseCommentLevelAnswer = CommentRulesAnswer
+typealias ChooseCommentLevelLevel = CommentRulesLevel
 typealias ReplaceWordsBody = MyWordsAnswer
 typealias ReplaceWordsAnswer = MyWordsAnswer
 typealias SeenInboxAnswer = PutMarkAnswer
@@ -8503,6 +8632,8 @@ typealias DeletePostAnswer = PutMarkAnswer
 typealias AnnouncePremiereAnswer = PutMarkAnswer
 typealias TakePremiereBackAnswer = PutMarkAnswer
 typealias VoteAnswer = VoteBody
+typealias AddWordAnswer = KeepDeviceAnswer
+typealias RemoveWordAnswer = RemoveFromContinueAnswer
 typealias ListMyReportsItemState = GetReportStateState
 typealias ListMyReportsItemResult = GetReportStateResult
 typealias OpenCaseAnswer = KeepDeviceAnswer
