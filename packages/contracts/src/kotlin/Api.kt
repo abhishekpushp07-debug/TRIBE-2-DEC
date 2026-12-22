@@ -775,15 +775,17 @@ class Api(private val calls: Calls) {
         json(CreateViewerTicketAnswerForm),
     )
 
-    /** Move the history of this phone's guest ticket to the signed-in account; may be repeated */
+    /** Give what this phone's guest watched and saved to the signed-in account, when no record of his is under way; may be repeated. Records sent later with his ticket follow */
     suspend fun mergeGuestHistory(
         viewerTicket: String,
+        body: MergeGuestHistoryBody? = null,
     ): Answer<MergeGuestHistoryAnswer> = calls.ask(
         Ask(
             "POST",
             "/api/v1/viewer/merge",
             Signed.ALWAYS,
             headers = listOf("X-Viewer-Ticket" to viewerTicket),
+            body = body?.let(MergeGuestHistoryBodyForm::write),
         ),
         json(MergeGuestHistoryAnswerForm),
     )

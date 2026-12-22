@@ -2,9 +2,9 @@
 import { randomUUID } from "node:crypto";
 import { Body, Controller, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { db, withActor } from "../../db";
 import { network } from "../../http";
 import { answer, Refusal } from "./answer";
+import { join } from "./join";
 import { Budget, now } from "./limit";
 import {
   asViewer,
@@ -100,19 +100,16 @@ export class ViewerController {
     });
   }
 
-  /** May be sent again: a beacon that reached the guest late is then moved too. */
+  /** The first sign-in on this phone, or the same one again. */
   @Post("merge")
-  merge(@Req() req: Request, @Res() res: Response): Promise<void> {
-    return answer(res, async () => {
+  merge(@Req() req: Request, @Body() body: unknown, @Res() res: Response): Promise<void> {
+    return answer(res, () => {
       const session = sessionOf(res);
       refuseEnded(res);
       if (!session) throw new Refusal("NOT_AUTHENTICATED");
       const guest = tickets()?.guest(ticketText(req));
       if (!guest) throw new Refusal("TICKET_INVALID");
-      const { rows } = await withActor(db(), session.ctx, (c) =>
-        c.query<{ done: object }>("select app.viewer_merge($1) as done", [guest.viewer]),
-      );
-      return rows[0]?.done;
+      return join(session, guest.viewer, body);
     });
   }
 }

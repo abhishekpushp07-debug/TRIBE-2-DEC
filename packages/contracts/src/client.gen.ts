@@ -775,8 +775,21 @@ export interface CreateViewerTicketAnswer {
   expires_at: string;
 }
 export type CreateViewerTicketKind = "guest" | "member" | (string & {});
+export interface MergeGuestHistoryBody {
+  /** the phone's clock when it sends this call, in ms */
+  sent: number;
+  /** my list as this guest kept it, the top first; taken at the first join only. What is beyond 500 is saved one by one before */
+  list: MergeGuestHistoryBodyList[];
+}
+export interface MergeGuestHistoryBodyList {
+  drama: string;
+  at: number;
+}
 export interface MergeGuestHistoryAnswer {
+  /** places that this call moved */
   moved: number;
+  /** dramas of the list that are in the account's list now */
+  listed: number;
   state: MergeGuestHistoryState;
 }
 export type MergeGuestHistoryState = "joined" | "paused" | "taken" | (string & {});
@@ -2626,9 +2639,9 @@ export function createClient(base: string, options: Options = {}) {
     /** A ticket for whoever watches: the account, the guest of the old ticket, or a new guest */
     createViewerTicket: (input: { viewerTicket?: string; body?: CreateViewerTicketBody } = {}, init?: Init) =>
       call<CreateViewerTicketAnswer>(client, { method: "POST", path: `/api/v1/viewer/ticket`, session: true, headers: { "X-Viewer-Ticket": input.viewerTicket }, body: input.body }, init),
-    /** Move the history of this phone's guest ticket to the signed-in account; may be repeated */
-    mergeGuestHistory: (input: { viewerTicket: string }, init?: Init) =>
-      call<MergeGuestHistoryAnswer>(client, { method: "POST", path: `/api/v1/viewer/merge`, session: true, headers: { "X-Viewer-Ticket": input.viewerTicket } }, init),
+    /** Give what this phone's guest watched and saved to the signed-in account, when no record of his is under way; may be repeated. Records sent later with his ticket follow */
+    mergeGuestHistory: (input: { viewerTicket: string; body?: MergeGuestHistoryBody }, init?: Init) =>
+      call<MergeGuestHistoryAnswer>(client, { method: "POST", path: `/api/v1/viewer/merge`, session: true, headers: { "X-Viewer-Ticket": input.viewerTicket }, body: input.body }, init),
     /** Up to 20 watch records, signals and the cards shown; 200 means stored. stop names episodes that were taken down */
     sendWatchRecords: (input: { viewerTicket: string; body: SendWatchRecordsBody }, init?: Init) =>
       call<SendWatchRecordsAnswer>(client, { method: "POST", path: `/api/v1/viewer/beacons`, session: false, headers: { "X-Viewer-Ticket": input.viewerTicket }, body: input.body }, init),

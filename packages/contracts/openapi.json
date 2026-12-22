@@ -11000,7 +11000,7 @@
     "/api/v1/viewer/merge": {
       "post": {
         "operationId": "mergeGuestHistory",
-        "summary": "Move the history of this phone's guest ticket to the signed-in account; may be repeated",
+        "summary": "Give what this phone's guest watched and saved to the signed-in account, when no record of his is under way; may be repeated. Records sent later with his ticket follow",
         "security": [
           {
             "session": []
@@ -11016,21 +11016,69 @@
             }
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "sent",
+                  "list"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "sent": {
+                    "type": "integer",
+                    "description": "the phone's clock when it sends this call, in ms"
+                  },
+                  "list": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "drama",
+                        "at"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "drama": {
+                          "type": "string"
+                        },
+                        "at": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    "maxItems": 500,
+                    "description": "my list as this guest kept it, the top first; taken at the first join only. What is beyond 500 is saved one by one before"
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
-            "description": "paused: none, ask again later; taken: the guest is another's",
+            "description": "The phone may delete its copy. paused: the account keeps no history, only the list was taken; taken: the guest is another's, nothing was",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "required": [
                     "moved",
+                    "listed",
                     "state"
                   ],
                   "additionalProperties": false,
                   "properties": {
                     "moved": {
-                      "type": "integer"
+                      "type": "integer",
+                      "description": "places that this call moved"
+                    },
+                    "listed": {
+                      "type": "integer",
+                      "description": "dramas of the list that are in the account's list now"
                     },
                     "state": {
                       "enum": [
@@ -11040,6 +11088,16 @@
                       ]
                     }
                   }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -11056,6 +11114,16 @@
           },
           "429": {
             "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PLAYBACK_UNAVAILABLE",
             "content": {
               "application/problem+json": {
                 "schema": {
