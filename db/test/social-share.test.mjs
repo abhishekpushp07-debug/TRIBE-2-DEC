@@ -6,9 +6,9 @@ import { at, items, World } from "./social-world.ts";
 
 /** @type {World} */
 let w;
-/** @type {typeof import("../../apps/worker/src/social/counts.ts")} */
+/** @type {typeof import("../../apps/worker/dist/src/social/counts.js")} */
 let counts;
-/** @type {typeof import("../../apps/worker/src/social/sweep.ts")} */
+/** @type {typeof import("../../apps/worker/dist/src/social/sweep.js")} */
 let sweep;
 /** @type {import("./social-world.ts").Person} */
 let creator;

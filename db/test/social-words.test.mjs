@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { before, test } from "node:test";
 
-/** @type {typeof import("../../packages/policy/src/words/api.ts")} */
+/** @type {typeof import("../../packages/policy/dist/words/api.js")} */
 let filter;
 before(async () => {
   filter = await import("../../packages/policy/dist/words/api.js").catch(() =>

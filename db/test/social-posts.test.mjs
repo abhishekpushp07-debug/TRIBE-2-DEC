@@ -7,7 +7,7 @@ import { at, items, stage } from "./social-world.ts";
 /** @typedef {import("./social-world.ts").Named} Named */
 /** @type {import("./social-world.ts").World} */
 let w;
-/** @type {typeof import("../../apps/worker/src/social/counts.ts")} */
+/** @type {typeof import("../../apps/worker/dist/src/social/counts.js")} */
 let counts;
 /** @type {Named} */
 let creator;

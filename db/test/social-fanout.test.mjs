@@ -5,16 +5,16 @@ import { loadavg } from "node:os";
 import { after, before, test } from "node:test";
 import { World } from "./social-world.ts";
 
-/** @typedef {import("../../apps/worker/src/social/sender.ts").PushSender} PushSender */
+/** @typedef {import("../../apps/worker/dist/src/social/sender.js").PushSender} PushSender */
 const KEYS = randomBytes(32).toString("base64url");
 const NOON = new Date("2027-03-01T12:00:00+05:30");
 /** @type {World} */
 let w;
-/** @type {typeof import("../../apps/worker/src/social/push.ts")} */
+/** @type {typeof import("../../apps/worker/dist/src/social/push.js")} */
 let push;
-/** @type {typeof import("../../packages/policy/src/address.ts")} */
+/** @type {typeof import("../../packages/policy/dist/address.js")} */
 let policy;
-/** @type {typeof import("../../apps/worker/src/testing/push-sender.ts")} */
+/** @type {typeof import("../../apps/worker/dist/src/testing/push-sender.js")} */
 let testing;
 /** @type {import("./social-world.ts").Person} */
 let creator;

@@ -5,13 +5,13 @@ import { after, before, test } from "node:test";
 import { at, word, World } from "./social-world.ts";
 
 /** @typedef {import("./social-world.ts").Person} Person */
-/** @typedef {import("../../apps/worker/src/social/sender.ts").PushMessage} PushMessage */
+/** @typedef {import("../../apps/worker/dist/src/social/sender.js").PushMessage} PushMessage */
 const KEYS = [randomBytes(32), randomBytes(32)].map((key) => key.toString("base64url")).join(",");
 /** @type {World} */
 let w;
-/** @type {typeof import("../../apps/worker/src/social/push.ts")} */
+/** @type {typeof import("../../apps/worker/dist/src/social/push.js")} */
 let push;
-/** @type {{ sent: PushMessage[], dead: Set<string>, send: import("../../apps/worker/src/social/sender.ts").PushSender }} */
+/** @type {{ sent: PushMessage[], dead: Set<string>, send: import("../../apps/worker/dist/src/social/sender.js").PushSender }} */
 let sender;
 /** @type {Person} */
 let creator;

@@ -7,9 +7,9 @@ import { at, items, word, World } from "./social-world.ts";
 /** @typedef {import("./social-world.ts").Person} Person */
 /** @type {World} */
 let w;
-/** @type {typeof import("../../packages/policy/src/words/api.ts")} */
+/** @type {typeof import("../../packages/policy/dist/words/api.js")} */
 let normal;
-/** @type {typeof import("../../apps/worker/src/social/sweep.ts")} */
+/** @type {typeof import("../../apps/worker/dist/src/social/sweep.js")} */
 let sweep;
 /** @type {Person} */
 let creator;
