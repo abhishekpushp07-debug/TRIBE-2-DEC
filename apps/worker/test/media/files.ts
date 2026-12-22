@@ -1,6 +1,6 @@
 // Files for the media tests: a scratch folder that removes itself, and small clips made by ffmpeg on the spot.
 import { execFile } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after } from "node:test";
@@ -45,5 +45,10 @@ export async function clip(file: string, about: Clip = {}): Promise<string> {
   await ffmpeg(
     `-f lavfi -i ${picture}=size=${size}:rate=${rate}${heard} -t ${seconds} ${out} ${file}`,
   );
+  return file;
+}
+
+export async function save(file: string, bytes: Buffer | string): Promise<string> {
+  await writeFile(file, bytes);
   return file;
 }

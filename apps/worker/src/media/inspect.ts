@@ -24,7 +24,8 @@ export interface Video extends Shape {
   seconds: number;
   /** The frame rate to deliver: 24, 25 or 30. */
   fps: number;
-  range: "sdr" | "hdr";
+  /** How brightness is written: ordinary, or one of the two HDR ways that must be mapped down. */
+  transfer: "sdr" | "smpte2084" | "arib-std-b67";
   /** The colour matrix of the pictures; an untagged file follows its size, as players do. */
   matrix: "bt709" | "smpte170m" | "bt2020nc";
 }
@@ -148,11 +149,14 @@ function lengthOf(facts: Facts, { pictures, seconds }: Timing): number {
   return seconds;
 }
 
-function matrixOf(facts: Facts, width: number): Video["matrix"] {
+function colours(facts: Facts, width: number): Pick<Video, "transfer" | "matrix"> {
+  const transfer = facts.get("color_transfer");
+  if (transfer === "smpte2084" || transfer === "arib-std-b67")
+    return { transfer, matrix: "bt2020nc" };
   const tag = facts.get("color_space") ?? "";
-  if (tag.startsWith("bt2020")) return "bt2020nc";
-  if (/^(smpte170m|bt470bg)$/u.test(tag)) return "smpte170m";
-  return tag === "bt709" || width >= 720 ? "bt709" : "smpte170m";
+  if (tag.startsWith("bt2020")) return { transfer: "sdr", matrix: "bt2020nc" };
+  const old = /^(smpte170m|bt470bg)$/u.test(tag) || (tag !== "bt709" && width < 720);
+  return { transfer: "sdr", matrix: old ? "smpte170m" : "bt709" };
 }
 
 /** The picture and the first sound this pipeline can read. */
@@ -174,7 +178,6 @@ export async function inspect(file: string, dir: string): Promise<Video> {
   const { width, height } = shapeOf(picture, 360);
   const video = all.indexOf(picture);
   const time = await timing(file, dir, [demuxer, video]);
-  const hdr = /^(smpte2084|arib-std-b67)$/u.test(picture.get("color_transfer") ?? "");
   return {
     demuxer,
     width,
@@ -183,7 +186,6 @@ export async function inspect(file: string, dir: string): Promise<Video> {
     audio: sound ? all.indexOf(sound) : null,
     seconds: lengthOf(picture, time),
     fps: deliveredRate(time.pictures / time.seconds),
-    range: hdr ? "hdr" : "sdr",
-    matrix: hdr ? "bt2020nc" : matrixOf(picture, width),
+    ...colours(picture, width),
   };
 }
