@@ -97,9 +97,16 @@ test("a worker that stops after the supplier took the code: the next one sends i
       await stopped.promise;
     },
   };
-  const first = outbox(taking, "sms-stopped", { leaseMs: 1 });
+  const first = outbox(taking, "sms-stopped");
   const lost = run(first, id);
   while (sent.length === 0) await new Promise((resolve) => setTimeout(resolve, 10));
+  // What the other workers see once its lease is over.
+  await outbox().tx("code.send", (c) =>
+    c.query(
+      "update app.outbox_events set lease_until = now() - interval '1 second' where subject_id = $1",
+      [id],
+    ),
+  );
   assert.equal(await run(outbox(), id), "done");
   stopped.resolve();
   assert.equal(await lost, "lost", "it no longer owns the message");

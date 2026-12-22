@@ -5,7 +5,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import type { Pool, PoolClient } from "pg";
 import { type Clock, inScope, outbound } from "@tribe/policy";
 
-export type Job = { id: string; topic: string; payload: Record<string, unknown>; op_key: string; subject_id: string | null; actor_id: string | null; attempts: number };
+export type Job = { id: string; topic: string; payload: Record<string, unknown>; op_key: string; subject_id: string | null; actor_id: string | null; attempts: number; lease_until: Date };
 export type Handler = {
   /** In a transaction: is the subject still eligible? false → `skipped_stale`, no effect. */
   reread?: (c: PoolClient, job: Job) => Promise<boolean>;
@@ -29,6 +29,7 @@ const ROLLBACK = { text: "rollback", query_timeout: 1000 };  // on a silent conn
 const KEEP_MS = 7 * 86_400_000;  // 0029 holds the same week: the database refuses an earlier deletion
 
 export class Outbox {
+  private get remoteMs(): number { return this.o.remoteTimeoutMs ?? 10_000; }
   constructor(private pool: Pool, private clock: Clock, private workerId: string, private handlers: Record<string, Handler>, private o: OutboxOptions) {}
 
   /** A worker transaction: worker id (and job kind) bound transaction-locally, remote calls refused inside. */
@@ -57,7 +58,7 @@ export class Outbox {
           where id = any(array(select j.id from unnest($5::text[]) t (topic) cross join lateral (
             select id from app.outbox_events where state = 'queued' and topic = t.topic and run_after <= $3
              order by run_after, id limit $4 for update skip locked) j))
-          returning id, topic, payload, op_key, subject_id, actor_id, attempts, txid_current() as txid`,
+          returning id, topic, payload, op_key, subject_id, actor_id, attempts, lease_until, txid_current() as txid`,
         [this.workerId, new Date(now.getTime() + this.o.leaseMs), now, n, topics])).rows;
       if (beforeCommit) await beforeCommit(rows);
       return rows;
@@ -100,7 +101,13 @@ export class Outbox {
       let remote: unknown = null;
       if (h.remote) {
         if (job.attempts > 1 && h.reconcile) remote = await this.timed("reconcile", (sig) => h.reconcile!(job, sig));
-        if (remote === null || remote === undefined) remote = await outbound(job.topic, () => this.timed("remote call", (sig) => h.remote!(job, sig)));
+        if (remote === null || remote === undefined) {
+          // A worker that stood still past its lease no longer owns the job, and a call must not outlive the lease either: another
+          // worker may be making the same one by then.
+          const left = job.lease_until.getTime() - this.clock.now().getTime();
+          if (left <= 0) return "lost";
+          remote = await outbound(job.topic, () => this.timed("remote call", (sig) => h.remote!(job, sig), Math.min(this.remoteMs, left)));
+        }
         if (this.o.crashAfterRemote) process.exit(86);  // test-only crash point between the remote call and the commit
       }
       const ok = await this.tx(job.topic, async (c) => {
@@ -112,7 +119,7 @@ export class Outbox {
     } catch (e) { return this.fail(job, e instanceof Error ? e.message : String(e)); }
   }
   /** Wall-clock timeout for network calls (the injected clock governs scheduling, not sockets). */
-  private timed<T>(what: string, fn: (signal: AbortSignal) => Promise<T>, ms = this.o.remoteTimeoutMs ?? 10_000): Promise<T> {
+  private timed<T>(what: string, fn: (signal: AbortSignal) => Promise<T>, ms = this.remoteMs): Promise<T> {
     const ac = new AbortController(); let timer: NodeJS.Timeout | undefined;
     const t = new Promise<never>((_, no) => { timer = setTimeout(() => { ac.abort(); no(new Error(`${what} timeout after ${ms} ms`)); }, ms); });
     return Promise.race([(async () => fn(ac.signal))(), t])  // async: a throw before the call must also clear the timer
