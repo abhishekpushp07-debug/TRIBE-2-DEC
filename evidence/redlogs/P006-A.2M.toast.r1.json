@@ -1,0 +1,38 @@
+{
+ "pocket": "P006-A.2M.toast.r1",
+ "recorded_at": "2026-12-22T05:59:04.092Z",
+ "head": "bfafb04fdf06f9b3d258a8668194a646e3d6421f",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M specs/P006-2/plan.md",
+  " M specs/P006-2/spec.md",
+  " M specs/P006-2/tasks.md",
+  "?? .venv-lint",
+  "?? apps/android/test/lesson-toast.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/android/test/lesson-toast.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClassScene.kt",
+   "at_base": null,
+   "at_record": "708bfdb3157593e8531c9ee98c2b29617c556165"
+  },
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/GlassToast.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/debug/res/values/lesson.xml",
+   "at_base": null,
+   "at_record": "0c44fd55a6460ac9b06f0732de175220e8cbdaa5"
+  },
+  {
+   "path": "apps/android/app/src/debug/res/values-hi/lesson.xml",
+   "at_base": null,
+   "at_record": "b3c69d871c0793f800c4acd7395ecea86f865cb2"
+  }
+ ],
+ "log": "P006-A.2M.toast.r1.log"
+}

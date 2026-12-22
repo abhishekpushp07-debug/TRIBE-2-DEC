@@ -401,3 +401,23 @@ English and Hindi. No timer, storage, file selection or network.
 - UploadProgressTest.onlyTheLastByteCompletesTheUpload
 - P006 the guide appends one offline upload with reversible controls
 - P006 the ring exposes localized progress without starting a transfer
+
+### 2M · Lesson confirmation
+
+R48. In the comparison class announce a completion only after a practice
+earns credit. Show the completed lesson number and the remaining count in
+one bottom card. Route its single Undo to that exact completion. Opening
+another lesson, resetting, leaving the scene or undoing clears the card.
+An old callback cannot change a later lesson. Closing practice without
+credit gives no confirmation. Never save a notice across launches.
+
+R49. Use the selected language, a polite announcement, a 48 dp action and
+a static surface. Keep the class scrollable above the card. Reserve room
+for Hindi and English at 200% text. After five seconds or the longer
+Android accessibility timeout, return the regular Undo without losing
+credit. Never expose both actions together.
+
+- P006 a lesson toast belongs only to its completed exercise
+- P006 the lesson toast gives one reversible bilingual announcement
+- On the host finish, undo, close without credit, finish again, wait for
+  expiry and use the regular action. Check both languages and text sizes.

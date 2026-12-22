@@ -28,8 +28,10 @@ wapas 25% par aayega. Koi file nahin bheji jaati.
 
 Wapas dabakar design menu kholein.
 
-- **Music lesson** mein Agla paath dabakar abhyaas karein. Paath poora karke
-  Undo se pichhla kadam wapas le sakte hain.
+- **Music lesson** mein **अगला पाठ** aur phir **पाठ पूरा करें** dabayein.
+  Neeche [paath ka number](evidence/P006-2/lesson-toast/hi-100-3.png)
+  aur **वापस लें** dikhega. Card hatne par bhi **पिछले पाठ को अधूरा करें**
+  se pichhla kadam wapas le sakte hain.
 - **Orbit Club** mein ₹99 mahine ki sample keemat hai. Join karke demo club
   chhod sakte hain. Koi charge nahi lagega.
 - **Feed** mein Latest dabakar kram badlein. Dil dabakar episode ko like

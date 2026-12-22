@@ -1,0 +1,87 @@
+{
+ "id": "P006-A.2M.mut-toast",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "apps/android/test/lesson-toast.test.mjs"
+ ],
+ "binds": [
+  "apps/android/test/lesson-toast.test.mjs",
+  "apps/android/test/glass-source.ts",
+  "apps/android/app/src/debug/res/values/lesson.xml"
+ ],
+ "timeout_s": 20,
+ "defects": [
+  {
+   "id": "ignore-credit",
+   "file": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClassScene.kt",
+   "find": "next.completed > lesson.completed",
+   "replace": "next.completed < lesson.completed",
+   "covers": "R48 skips the new confirmation"
+  },
+  {
+   "id": "no-credit",
+   "file": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClassScene.kt",
+   "find": "next.completed > lesson.completed",
+   "replace": "next.completed >= lesson.completed",
+   "covers": "R48 creates a notice when closing a lesson"
+  },
+  {
+   "id": "old-step",
+   "file": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClassScene.kt",
+   "find": "lesson === before",
+   "replace": "lesson == before",
+   "covers": "R48 permits a callback from an identical earlier exercise"
+  },
+  {
+   "id": "old-timer",
+   "file": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClassScene.kt",
+   "find": "if (confirmation === step) confirmation = null",
+   "replace": "confirmation = null",
+   "covers": "R48 expires a later notice"
+  },
+  {
+   "id": "reset-all",
+   "file": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClassScene.kt",
+   "find": "update(step.undo())",
+   "replace": "update(step.reset())",
+   "covers": "R48 loses earlier credits on Undo"
+  },
+  {
+   "id": "extra-undo",
+   "file": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClassScene.kt",
+   "find": "(!confirming && lesson.completed > 2)",
+   "replace": "(lesson.completed > 2)",
+   "covers": "R49 exposes two simultaneous actions"
+  },
+  {
+   "id": "controls-timeout",
+   "file": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/GlassToast.kt",
+   "find": "containsControls = true",
+   "replace": "containsControls = false",
+   "covers": "R49 ignores extra time for the Undo action"
+  },
+  {
+   "id": "spoken",
+   "file": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/GlassToast.kt",
+   "find": "LiveRegionMode.Polite",
+   "replace": "LiveRegionMode.Assertive",
+   "covers": "R49 interrupts the reader"
+  },
+  {
+   "id": "tiny-undo",
+   "file": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/GlassToast.kt",
+   "find": "minWidth = 48.dp, minHeight = 48.dp",
+   "replace": "minWidth = 32.dp, minHeight = 32.dp",
+   "covers": "R49 shrinks the minimum action"
+  },
+  {
+   "id": "missing-step",
+   "file": "apps/android/app/src/debug/res/values-hi/lesson.xml",
+   "find": "पाठ %1$d पूरा हुआ",
+   "replace": "पाठ पूरा हुआ",
+   "covers": "R49 removes the lesson number in Hindi"
+  }
+ ]
+}

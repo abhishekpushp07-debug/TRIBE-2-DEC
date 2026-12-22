@@ -12,4 +12,7 @@
     <string name="lesson_pulse">Count to four. Clap on the first and third beats.</string>
     <string name="lesson_pause">Clap three beats. Stay silent on the fourth.</string>
     <string name="lesson_rhythm">Tap four steady beats. Clap twice between each pair.</string>
+    <string name="lesson_credit">Finished lesson %1$d</string>
+    <string name="lesson_remaining">Lessons left · %1$d</string>
+    <string name="lesson_revert">Undo</string>
 </resources>

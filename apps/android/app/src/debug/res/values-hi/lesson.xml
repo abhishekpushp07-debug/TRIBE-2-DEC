@@ -12,4 +12,7 @@
     <string name="lesson_pulse">चार तक गिनें। पहली और तीसरी गिनती पर ताली बजाएँ।</string>
     <string name="lesson_pause">तीन बार ताली बजाएँ। चौथी गिनती पर रुकें।</string>
     <string name="lesson_rhythm">चार बार बराबर अंतर से थाप दें। हर दो थापों के बीच दो बार ताली बजाएँ।</string>
+    <string name="lesson_credit">पाठ %1$d पूरा हुआ</string>
+    <string name="lesson_remaining">%1$d बाकी</string>
+    <string name="lesson_revert">वापस लें</string>
 </resources>

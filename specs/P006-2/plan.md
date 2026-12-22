@@ -199,3 +199,12 @@ Keep a confirmed byte offset and accept only larger absolute offsets up
 to the total. Drive the debug example by hand using decimal megabytes.
 Keep it inside the guide lifetime. Check pauses and late confirmations
 on the JVM, then check both scripts and stacked controls on the host.
+
+### A.2M · Lesson confirmation
+
+Use the toast in GALAXY-GLASS §6 row 23 and §12 V4. Keep the existing
+Lesson transition and haptic. Bind the prompt and its Undo to the current
+in-memory step. Reserve its own bottom slot so scrolling cannot hide the
+notice or position it over a control. Use the Static tier with no motion.
+The host exercises only the comparison class. Real TalkBack and phone
+timing remain separate from this preview.

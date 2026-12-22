@@ -1,0 +1,65 @@
+P006-A.2M · R48 and R49 · Local lesson completion
+
+Before the change, two failures in evidence/redlogs/P006-A.2M.toast.r1.log.
+
+$ node scripts/suite.mjs --dir .lint/lesson-toast --list apps/android/test/known-red.json --no-build --write-names
+✔ P006 feedback delegates to Android with no vibration permission or override (17.783796ms)
+✔ P006 feedback follows state changes and intentional release only (51.661207ms)
+✔ P006 a lesson toast belongs only to its completed exercise (1.670551ms)
+✔ P006 the lesson toast gives one reversible bilingual announcement (24.699734ms)
+✔ P006 CLASS keeps practice local while changing the sky (71.625962ms)
+✔ P006 CLASS has the same localized actions and prompts in both scripts (20.534004ms)
+✔ P006 CLASS gives the design button a minimum 48 dp hit area (24.612418ms)
+✔ P006 CLASS outlines pending lessons and fills completed lessons without new speech (2.650009ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 495.48336
+{"suite_ok":true,"tests":8,"pass":8,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}
+
+$ node scripts/mutate.mjs specs/P006-2/defects/lesson-toast.json
+ignore-credit: caught
+no-credit: caught
+old-step: caught
+old-timer: caught
+reset-all: caught
+extra-undo: caught
+controls-timeout: caught
+spoken: caught
+tiny-undo: caught
+missing-step: caught
+10 planted, 10 caught. No survivors.
+
+$ ./gradlew --offline --dependency-verification strict --console plain --max-workers=2 -PtribeCompare=true :app:testDebugUnitTest --tests dev.tribe.app.glass.LessonTest --tests dev.tribe.app.glass.FeedbackTest :app:assembleDebug
+> Task :app:testDebugUnitTest UP-TO-DATE
+> Task :app:assembleDebug
+BUILD SUCCESSFUL in 2s
+43 actionable tasks: 8 executed, 35 up-to-date
+LessonTest.creditIsBoundedAndReversible PASS
+LessonTest.practiceCanCloseWithoutCredit PASS
+FeedbackTest.confirmAndRejectStartAtAndroidEleven PASS
+FeedbackTest.selectionIsAvailableOnEverySupportedSdk PASS
+
+package: name='dev.tribe.local.compare' versionCode='1' versionName='0.1.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+uses-permission: name='dev.tribe.local.compare.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+launchable-activity: name='dev.tribe.app.glass.CompareActivity'  label='' icon=''
+apksigner verified the same debug certificate. zipalign -c -P 16 4 passed.
+10456741 bytes
+c599a32241e66bd37ac4dcca7d185ae1415c621c32a2f1e917768916217c4a21  apps/android/app/build/outputs/apk/debug/app-debug.apk
+
+Separate :app:lintDebug fails on both bfafb04f and this change. Each report has the same 11 errors by rule, severity, message, file and line.
+AppBundleLocaleChanges app/src/main/kotlin/dev/tribe/app/MainActivity.kt 76
+DataExtractionRules app/src/main/AndroidManifest.xml 5
+InlinedApi app/src/debug/kotlin/dev/tribe/app/glass/Feedback.kt 13
+InlinedApi app/src/debug/kotlin/dev/tribe/app/glass/Feedback.kt 14
+ModifierParameter app/src/debug/kotlin/dev/tribe/app/glass/CompareActivity.kt 236
+PluralsCandidate app/src/debug/res/values/lesson.xml 5
+PluralsCandidate app/src/debug/res/values/feed.xml 5
+PluralsCandidate app/src/debug/res/values/player.xml 8
+UnusedResources app/src/debug/res/values/club.xml 12
+UnusedResources app/src/debug/res/values/club.xml 11
+UseKtx app/src/main/kotlin/dev/tribe/app/MainActivity.kt 84

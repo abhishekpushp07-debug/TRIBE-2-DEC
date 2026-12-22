@@ -1,0 +1,70 @@
+P006-A.2M · Lesson completion, expiry and Undo
+CompareActivity · Robolectric 4.18.1 · native graphics · API 37 · xhdpi · night
+320 × 640 dp, en-US and hi-IN, font scales 100% and 200%
+50 Kotlin and resource inputs matched before and after the exercise.
+60 taps, 6 swipes. All taps had at least 48 × 48 dp available.
+Each notice had one polite message, one Undo button and no overlapping scrolling controls.
+The harness advances the main looper and waits for real coroutine deadlines. All timings below use milliseconds.
+The second completion remained after the earlier deadline. The regular Undo returned on expiry.
+60 text layouts inspected. 59 reported an overflow flag. Every line fit within 1 px and reached the final character without ellipsis.
+
+CLEAR en-100 initial 2
+CLEAR en-100 close 2
+TOAST en-100 first | Finished lesson 3 | Lessons left · 2 | Undo 69.5×48.0 dp
+CLEAR en-100 undo 2
+TIMING en-100 since-first=5411 since-second=2142
+TOAST en-100 old-deadline | Finished lesson 3 | Lessons left · 2 | Undo 69.5×48.0 dp
+EXPIRY en-100 since-second=5456 recommended=5000
+CLEAR en-100 timeout 3
+CLEAR en-100 regular-undo 2
+TOAST en-100 repeat | Finished lesson 3 | Lessons left · 2 | Undo 69.5×48.0 dp
+CLEAR en-100 new-step 3
+TOAST en-100 fourth | Finished lesson 4 | Lessons left · 1 | Undo 69.5×48.0 dp
+TOAST en-100 last | Finished lesson 5 | All five lessons complete | Undo 69.5×48.0 dp
+CLEAR en-100 reset 2
+PASS CLASS en-100
+CLEAR hi-100 initial 2
+CLEAR hi-100 close 2
+TOAST hi-100 first | पाठ 3 पूरा हुआ | 2 बाकी | वापस लें 84.0×48.0 dp
+CLEAR hi-100 undo 2
+TIMING hi-100 since-first=5401 since-second=2212
+TOAST hi-100 old-deadline | पाठ 3 पूरा हुआ | 2 बाकी | वापस लें 84.0×48.0 dp
+EXPIRY hi-100 since-second=5442 recommended=5000
+CLEAR hi-100 timeout 3
+CLEAR hi-100 regular-undo 2
+TOAST hi-100 repeat | पाठ 3 पूरा हुआ | 2 बाकी | वापस लें 84.0×48.0 dp
+CLEAR hi-100 new-step 3
+TOAST hi-100 fourth | पाठ 4 पूरा हुआ | 1 बाकी | वापस लें 84.0×48.0 dp
+TOAST hi-100 last | पाठ 5 पूरा हुआ | पाँचों पाठ पूरे हुए | वापस लें 84.0×48.0 dp
+CLEAR hi-100 reset 2
+PASS CLASS hi-100
+CLEAR en-200 initial 2
+CLEAR en-200 close 2
+TOAST en-200 first | Finished lesson 3 | Lessons left · 2 | Undo 98.0×49.0 dp
+CLEAR en-200 undo 2
+TIMING en-200 since-first=5402 since-second=2238
+TOAST en-200 old-deadline | Finished lesson 3 | Lessons left · 2 | Undo 98.0×49.0 dp
+EXPIRY en-200 since-second=5460 recommended=5000
+CLEAR en-200 timeout 3
+CLEAR en-200 regular-undo 2
+TOAST en-200 repeat | Finished lesson 3 | Lessons left · 2 | Undo 98.0×49.0 dp
+CLEAR en-200 new-step 3
+TOAST en-200 fourth | Finished lesson 4 | Lessons left · 1 | Undo 98.0×49.0 dp
+TOAST en-200 last | Finished lesson 5 | All five lessons complete | Undo 98.0×49.0 dp
+CLEAR en-200 reset 2
+PASS CLASS en-200
+CLEAR hi-200 initial 2
+CLEAR hi-200 close 2
+TOAST hi-200 first | पाठ 3 पूरा हुआ | 2 बाकी | वापस लें 122.5×53.5 dp
+CLEAR hi-200 undo 2
+TIMING hi-200 since-first=5401 since-second=2175
+TOAST hi-200 old-deadline | पाठ 3 पूरा हुआ | 2 बाकी | वापस लें 122.5×53.5 dp
+EXPIRY hi-200 since-second=5444 recommended=5000
+CLEAR hi-200 timeout 3
+CLEAR hi-200 regular-undo 2
+TOAST hi-200 repeat | पाठ 3 पूरा हुआ | 2 बाकी | वापस लें 122.5×53.5 dp
+CLEAR hi-200 new-step 3
+TOAST hi-200 fourth | पाठ 4 पूरा हुआ | 1 बाकी | वापस लें 122.5×53.5 dp
+TOAST hi-200 last | पाठ 5 पूरा हुआ | पाँचों पाठ पूरे हुए | वापस लें 122.5×53.5 dp
+CLEAR hi-200 reset 2
+PASS CLASS hi-200

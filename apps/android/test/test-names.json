@@ -53,6 +53,10 @@
   "P006 the guide displays live token values and resets its own timeline",
   "P006 the guide opens in the picker and returns without pushing a scene"
  ],
+ "apps/android/test/lesson-toast.test.mjs": [
+  "P006 a lesson toast belongs only to its completed exercise",
+  "P006 the lesson toast gives one reversible bilingual announcement"
+ ],
  "apps/android/test/lesson.test.mjs": [
   "P006 CLASS gives the design button a minimum 48 dp hit area",
   "P006 CLASS has the same localized actions and prompts in both scripts",

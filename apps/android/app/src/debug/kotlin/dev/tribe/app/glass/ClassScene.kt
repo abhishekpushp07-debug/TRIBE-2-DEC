@@ -54,9 +54,42 @@ import dev.tribe.app.R
 internal fun ClassScene(direction: Direction, changeDirection: () -> Unit) {
     val view = LocalView.current
     var lesson by remember { mutableStateOf(Lesson()) }
-    BoxWithConstraints(
+    var confirmation by remember { mutableStateOf<Lesson?>(null) }
+    val before = lesson
+    val update: (Lesson) -> Unit = {
+        // An earlier button can still be dispatched before the next frame.
+        if (lesson === before) {
+            if (it.completed > lesson.completed) view.signal(Feedback.STEP_COMPLETE)
+            confirmation = it.takeIf { next -> next.completed > lesson.completed }
+            lesson = it
+        }
+    }
+    Column(
         Modifier.fillMaxSize().galaxy(direction).windowInsetsPadding(WindowInsets.safeDrawing),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        ClassBody(Modifier.fillMaxWidth().weight(1f), direction, changeDirection, lesson, confirmation != null, update)
+        confirmation?.let { step ->
+            GlassToast(
+                direction,
+                step,
+                undo = { if (confirmation === step) update(step.undo()) },
+                dismiss = { if (confirmation === step) confirmation = null },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ClassBody(
+    modifier: Modifier,
+    direction: Direction,
+    changeDirection: () -> Unit,
+    lesson: Lesson,
+    confirming: Boolean,
+    update: (Lesson) -> Unit,
+) {
+    BoxWithConstraints(modifier) {
         val margin = if (maxWidth < 400.dp) 16.dp else 24.dp
         val coverHeight = if (maxHeight < 700.dp) 190.dp else 272.dp
         Column(
@@ -81,17 +114,14 @@ internal fun ClassScene(direction: Direction, changeDirection: () -> Unit) {
             }
             Spacer(Modifier.weight(1f))
             Box(Modifier.fillMaxWidth().height(coverHeight).recordCover(direction))
-            LessonPanel(direction, lesson) {
-                if (it.completed > lesson.completed) view.signal(Feedback.STEP_COMPLETE)
-                lesson = it
-            }
+            LessonPanel(direction, lesson, confirming, update)
             Spacer(Modifier.weight(1f))
         }
     }
 }
 
 @Composable
-private fun LessonPanel(direction: Direction, lesson: Lesson, update: (Lesson) -> Unit) {
+private fun LessonPanel(direction: Direction, lesson: Lesson, confirming: Boolean, update: (Lesson) -> Unit) {
     val shape = RoundedCornerShape(24.dp)
     Column(
         modifier = Modifier.widthIn(max = 440.dp).fillMaxWidth().clip(shape)
@@ -106,7 +136,7 @@ private fun LessonPanel(direction: Direction, lesson: Lesson, update: (Lesson) -
         )
         BasicText(
             stringResource(R.string.lesson_progress, lesson.completed, lesson.total),
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            modifier = if (confirming) Modifier else Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             style = Glass.Label,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -130,12 +160,12 @@ private fun LessonPanel(direction: Direction, lesson: Lesson, update: (Lesson) -
             BasicText(stringResource(cue), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, Glass.Body)
         }
         if (lesson.done) BasicText(stringResource(R.string.lesson_done), style = Glass.Body)
-        Controls(direction, lesson, update)
+        Controls(direction, lesson, confirming, update)
     }
 }
 
 @Composable
-private fun Controls(direction: Direction, lesson: Lesson, update: (Lesson) -> Unit) {
+private fun Controls(direction: Direction, lesson: Lesson, confirming: Boolean, update: (Lesson) -> Unit) {
     val label = when {
         lesson.done -> R.string.lesson_reset
         lesson.practicing -> R.string.lesson_finish
@@ -160,7 +190,7 @@ private fun Controls(direction: Direction, lesson: Lesson, update: (Lesson) -> U
             style = Glass.Body.copy(color = Glass.Deep, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center),
         )
     }
-    if (lesson.practicing || lesson.completed > 2) {
+    if (lesson.practicing || (!confirming && lesson.completed > 2)) {
         val secondary = if (lesson.practicing) R.string.lesson_close else R.string.lesson_undo
         Box(
             modifier = Modifier.fillMaxWidth().sizeIn(minWidth = 48.dp, minHeight = 48.dp)
