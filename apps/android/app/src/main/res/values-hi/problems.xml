@@ -32,6 +32,7 @@
     <string name="problem_revision_changed">आपसे पहले किसी ने इसे बदल दिया। इसे फिर से खोलें और अपना बदलाव सेव करें।</string>
     <string name="problem_channel_exists">आपका चैनल पहले से है। ड्रामा जोड़ने के लिए उसे खोलें।</string>
     <string name="problem_channel_required">पहले आपका चैनल होना चाहिए। अपना चैनल बनाएँ, फिर वापस आएँ।</string>
+    <string name="problem_channel_ended">इस फ़ोन नंबर का चैनल बंद कर दिया गया था, इसलिए इससे नया चैनल नहीं बनेगा। आप देख सकते हैं। अगर यह नंबर आपको हाल ही में मिला है, तो हमारे शिकायत अधिकारी को लिखें।</string>
     <string name="problem_handle_taken">यह नाम किसी और के पास है। दूसरा नाम चुनें।</string>
     <string name="problem_details_missing">कुछ जानकारी बाकी है। उसे भरें, फिर कोशिश करें।</string>
     <string name="problem_episode_number_taken">इस ड्रामा में इस नंबर का एपिसोड पहले से है। दूसरा नंबर चुनें।</string>
@@ -50,6 +51,7 @@
     <string name="problem_episodes_stay_free">जो एपिसोड एक बार मुफ़्त था, वह मुफ़्त ही रहेगा। बाद का कोई एपिसोड चुनें।</string>
     <string name="problem_episode_locked">यह एपिसोड लॉक है। एपिसोड 1 से 5 मुफ़्त देखें।</string>
     <string name="problem_age_check_required">यह ड्रामा हर उम्र के लिए नहीं है। देखने के लिए अपनी उम्र की पुष्टि करें।</string>
+    <string name="problem_same_reviewer">इस फ़ैसले में आप शामिल थे। अपील किसी दूसरे व्यक्ति को देखनी होगी।</string>
     <string name="problem_upload_limit">बहुत सारे अपलोड चल रहे हैं। एक पूरा होने तक रुकें, फिर और जोड़ें।</string>
     <string name="problem_captions_broken">ये कैप्शन पढ़े नहीं जा सके। बताई गई लाइन देखें, फिर फ़ाइल दोबारा भेजें।</string>
     <string name="problem_language_doubt">यह टेक्स्ट किसी और भाषा का लगता है। चुनी हुई भाषा जाँचें, फिर कोशिश करें।</string>

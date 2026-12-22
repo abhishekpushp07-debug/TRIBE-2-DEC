@@ -2114,6 +2114,31 @@ class Api(private val calls: Calls) {
         json(GetReportStateAnswerForm),
     )
 
+    /** One more look by another person at a report that was turned down, with its ticket */
+    suspend fun askSecondLook(
+        body: GetReportStateBody,
+    ): Answer<GetReportStateAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/public/reports/second-look",
+            Signed.NEVER,
+            body = GetReportStateBodyForm.write(body),
+        ),
+        json(GetReportStateAnswerForm),
+    )
+
+    /** The same for the caller's own report */
+    suspend fun askMySecondLook(
+        receipt: String,
+    ): Answer<GetReportStateAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/me/reports/${part(receipt)}/second-look",
+            Signed.ALWAYS,
+        ),
+        json(GetReportStateAnswerForm),
+    )
+
     /** The caller's own reports, newest first */
     suspend fun listMyReports(): Answer<ListMyReportsAnswer> = calls.ask(
         Ask(
@@ -2199,6 +2224,19 @@ class Api(private val calls: Calls) {
             body = OutsideCaseBodyForm.write(body),
         ),
         json(ClaimCaseBodyForm),
+    )
+
+    /** Staff: every hold on a thing, under it and over it, oldest first; the look is logged */
+    suspend fun readHolds(
+        kind: String,
+        id: String,
+    ): Answer<ReadHoldsAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/staff/holds/${part(kind)}/${part(id)}",
+            Signed.ALWAYS,
+        ),
+        json(ReadHoldsAnswerForm),
     )
 
     /** Staff: the sealed files of a case; every look is written down */
@@ -2373,7 +2411,7 @@ class Api(private val calls: Calls) {
         json(EndStaffSessionsAnswerForm),
     )
 
-    /** Staff: open appeals the caller may decide; the words are in the case */
+    /** Staff: open appeals the caller may decide, what is due first; opening one is logged */
     suspend fun listAppeals(): Answer<ListAppealsAnswer> = calls.ask(
         Ask(
             "GET",
@@ -2383,18 +2421,52 @@ class Api(private val calls: Calls) {
         json(ListAppealsAnswerForm),
     )
 
-    /** Staff: keep the decision, or lift exactly that restriction and its strike */
+    /** Staff: the next appeal, for the caller alone during 15 minutes; 404 when none is left */
+    suspend fun takeNextAppeal(): Answer<TakeNextAppealAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/staff/appeals/next",
+            Signed.ALWAYS,
+        ),
+        json(TakeNextAppealAnswerForm),
+    )
+
+    /** Staff: one appeal with its words; every reading is written down */
+    suspend fun getAppeal(
+        id: String,
+    ): Answer<TakeNextAppealAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/staff/appeals/${part(id)}",
+            Signed.ALWAYS,
+        ),
+        json(TakeNextAppealAnswerForm),
+    )
+
+    /** Staff: take this appeal; nobody else can take or decide it for 15 minutes */
+    suspend fun takeAppeal(
+        id: String,
+    ): Answer<TakeNextAppealAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/staff/appeals/${part(id)}/take",
+            Signed.ALWAYS,
+        ),
+        json(TakeNextAppealAnswerForm),
+    )
+
+    /** Staff: keep the decision, end exactly what it did, or bring hidden content back with a higher age rating; caseId is the new case of a report that was right */
     suspend fun decideAppeal(
         id: String,
         body: DecideAppealBody,
-    ): Answer<EndStaffSessionsAnswer> = calls.ask(
+    ): Answer<DecideAppealAnswer> = calls.ask(
         Ask(
             "POST",
             "/api/v1/staff/appeals/${part(id)}/decide",
             Signed.ALWAYS,
             body = DecideAppealBodyForm.write(body),
         ),
-        json(EndStaffSessionsAnswerForm),
+        json(DecideAppealAnswerForm),
     )
 
     /** Staff: an order of a court or officer; 3 hours from its arrival, missing parts named */
@@ -2408,6 +2480,20 @@ class Api(private val calls: Calls) {
             body = EnterOrderBodyForm.write(body),
         ),
         json(EnterOrderAnswerForm),
+    )
+
+    /** Staff: a paper of the order: where to send it, or entered once the store has it */
+    suspend fun addPaper(
+        id: String,
+        body: AddPaperBody,
+    ): Answer<AddPaperAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/staff/orders/${part(id)}/papers",
+            Signed.ALWAYS,
+            body = AddPaperBodyForm.write(body),
+        ),
+        json(AddPaperAnswerForm),
     )
 
     /** Staff: put the AI label on, or take a wrong one off; the creator is told */
@@ -2468,6 +2554,29 @@ class Api(private val calls: Calls) {
             Signed.ALWAYS,
         ),
         json(GetCaseAccessAnswerForm),
+    )
+
+    /** Staff: who is on duty on each day of a month (?month=2027-02) */
+    suspend fun listDuty(): Answer<ListDutyAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/staff/duty",
+            Signed.ALWAYS,
+        ),
+        json(ListDutyAnswerForm),
+    )
+
+    /** Admin: a whole month at once; a day without two different reviewers or a person for the night is named and nothing is saved */
+    suspend fun saveDuty(
+        body: SaveDutyBody,
+    ): Answer<SaveDutyAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/staff/duty",
+            Signed.ALWAYS,
+            body = SaveDutyBodyForm.write(body),
+        ),
+        json(SaveDutyAnswerForm),
     )
 
     /** What was hidden, removed, lifted or counted against the caller, in Hindi and English */

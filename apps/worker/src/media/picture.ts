@@ -1,5 +1,6 @@
 // VD-215 and VD-223 for a cover: judged first, and only a cover that passed is written to a public address.
 import { checkCover, writeCovers } from "./cover.ts";
+import { refuseStill } from "./held.ts";
 import { confirm, describe, digestOf, send } from "./pack.ts";
 import { reserve } from "./room.ts";
 import type { Task } from "./task.ts";
@@ -16,6 +17,7 @@ export async function makeCover(task: Task): Promise<string> {
   const least = leastWidth(job.asset.object_key);
   task.report("judge", 30);
   const { verdict, size } = await checkCover(shop.judge, file, { dir, signal, least });
+  await refuseStill(task);
   if ((await task.judged(sha256, verdict)) !== "pass") return task.close(null);
   task.report("convert", 60);
   const files = await describe(dir, await writeCovers({ dir, signal }));

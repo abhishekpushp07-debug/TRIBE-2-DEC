@@ -23,7 +23,7 @@ test("the owner reads the rule, the act and the last day to appeal, in Hindi and
   const n = items.find((x) => x.kind === "removed");
   assert.equal(n?.appeal, "possible");
   const last = (Date.parse(String(n.appealUntil)) - Date.now()) / 86_400_000;
-  assert.ok(last > 364 && last <= 365);
+  assert.ok(last > 364 && last <= 367, "a year, to the end of that day in India");
   assert.match(JSON.stringify(n.en), /your drama.*violence.*appeal/is);
   assert.match(JSON.stringify(n.hi), /ड्रामा.*हिंसा.*अपील/su);
   assert.doesNotMatch(JSON.stringify(items), /undefined|NaN/);

@@ -1,20 +1,13 @@
 // VD-519 to VD-521: pushes for new episodes. One release row; this walks through its followers in pages and never writes a
 // row per follower. A page is marked as owed on its phones before it is sent and settled after, so a killed worker's page is
 // sent again two minutes later under the same tag. The one row of push_control keeps all workers inside one pace.
-import { openAddress, outbound } from "@tribe/policy";
 import type { PoolClient } from "pg";
 import type { Work } from "./counts";
 import { ringing, rung } from "./notices";
-import type { Phone, PushMessage, PushSender } from "./sender";
+import { DEAD, handOver, type Phone, type Supplier } from "./sender";
 
-export interface Pushing {
+export interface Pushing extends Supplier {
   work: Work;
-  send: PushSender;
-  keys: string;
-  /** How long one call to the supplier may take: far less than the lease of its page. */
-  limit_ms?: number;
-  /** Hears how many phones of a page have an address this worker cannot open. */
-  unread?: (phones: number) => void;
 }
 interface Control {
   pace: number;
@@ -100,7 +93,6 @@ const SETTLE = `with mine as (select d.id, x.episode from unnest($1::uuid[], $2:
   update app.devices d set owed = array_remove(d.owed, mine.episode),
       owed_at = case when cardinality(array_remove(d.owed, mine.episode)) > 0 then d.owed_at end
     from mine where d.id = mine.id`;
-const DEAD = "delete from app.devices where id = any ($1::uuid[])";
 
 /** The next followers of a release, marked as owed. Only the phones that may ring now come back. */
 async function walk(
@@ -142,53 +134,16 @@ async function pushed(c: PoolClient, sent: Phone[]): Promise<void> {
   await c.query(SETTLE, [sent.map((phone) => phone.id), episodes]);
 }
 
-/** A supplier that never answers ends only its page, which goes out again when its lease ends. */
-async function within<T>(ms: number, call: (signal: AbortSignal) => Promise<T>): Promise<T> {
-  const stop = new AbortController();
-  let timer: NodeJS.Timeout | undefined;
-  const late = new Promise<never>((_, refuse) => {
-    timer = setTimeout(() => {
-      refuse(new Error(`push: no answer after ${String(ms)} ms`));
-      stop.abort();
-    }, ms);
-  });
-  try {
-    return await Promise.race([call(stop.signal), late]);
-  } finally {
-    clearTimeout(timer);
-  }
-}
-/** The messages of a page whose addresses this worker can open. A phone sealed with another key stays as it is, still owed:
- * another worker, or this one with the right setting, sends to it. */
-function opened(
-  { keys, unread }: Pushing,
-  phones: Phone[],
-): { sent: Phone[]; messages: PushMessage[] } {
-  const sent: Phone[] = [];
-  const messages: PushMessage[] = [];
-  for (const phone of phones) {
-    const address = openAddress(keys, phone);
-    if (address === null) continue;
-    sent.push(phone);
-    messages.push({ device: phone.id, address, tag: phone.tag, data: phone.data });
-  }
-  if (phones.length > sent.length) unread?.(phones.length - sent.length);
-  if (phones.length > 0 && sent.length === 0) throw new Error("push: no key opens this page");
-  return { sent, messages };
-}
-
 /** Sends the next page. Returns the wait in ms before another call is worth it, or null when nothing is waiting. */
 export async function pushPage(pushing: Pushing, now: Date): Promise<number | null> {
-  const { work, send, limit_ms = 10_000 } = pushing;
+  const { work } = pushing;
   const page = await work(async (c) => {
     const taken = await take(c, now);
     if (typeof taken === "object" && taken) await c.query(PACED, [now, taken.phones.length]);
     return taken;
   });
   if (typeof page !== "object" || page === null) return page;
-  const { sent, messages } = opened(pushing, page.phones);
-  const call = () => within(limit_ms, (signal) => send(messages, signal));
-  const { dead } = messages.length === 0 ? { dead: [] } : await outbound("push", call);
+  const { sent, dead } = await handOver(pushing, page.phones);
   await work(async (c) => {
     await page.settle(c, sent);
     await c.query(DEAD, [dead]);

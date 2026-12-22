@@ -39,7 +39,8 @@ test("signed out: a ticket with a code and its due time comes back; both togethe
   const due = r.body.dueAt;
   const hours = (Date.parse(String(due)) - Date.now()) / 3_600_000;
   assert.ok(hours > 35.9 && hours <= 36);
-  assert.deepEqual((await look(r.body)).body, { state: "received", result: null, dueAt: due });
+  const known = { state: "received", result: null, dueAt: due, secondLook: null };
+  assert.deepEqual((await look(r.body)).body, known);
   // A wrong code, an unknown ticket and a ticket with another's code look the same.
   const other = await report(about(d.id));
   const wrong = [

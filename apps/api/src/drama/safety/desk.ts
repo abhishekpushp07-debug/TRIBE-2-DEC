@@ -1,7 +1,7 @@
 // Everything staff do: cases, restrictions, appeals, corrections, and who may do it.
 import { AppealsController, appealOperations } from "./appeals";
 import { CasesController, caseOperations } from "./cases";
-import { CorrectionsController, correctionOperations } from "./corrections";
+import { CORRECTIONS, correctionOperations } from "./corrections";
 import { GrievanceController, grievanceOperations } from "./grievance";
 import { RestrictionsController, restrictionOperations } from "./restrictions";
 import { staffOperations } from "./staff-contract";
@@ -13,7 +13,7 @@ export const DESK = [
   RestrictionsController,
   StaffController,
   AppealsController,
-  CorrectionsController,
+  ...CORRECTIONS,
   GrievanceController,
   SupportController,
 ];

@@ -1,4 +1,5 @@
-drop function app.appeal_lines(uuid, text, uuid), app.appeal_state(app.notices);
+drop policy notices_team on app.notices;
+drop function app.appeal_lines(uuid, text, uuid), app.appeal_state(app.notices), app.may_hear(uuid, text);
 drop trigger tell_second on app.print_matches;
 drop trigger tell_owner on app.notices;
 drop function app.tell_second(), app.tell_owner(), app.appeal_until(text, timestamptz);

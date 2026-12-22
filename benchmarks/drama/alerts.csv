@@ -1,0 +1,2 @@
+name,pocket,what,measured,limit,load,result
+latest call of a case,VD-705.10,"scripts/drama/alert-lag.ts 5000 240: 1,640 calls fall due, 1,000 of them at one moment; then one of two workers is killed with 100 calls in its hand; 20 people use two API processes without a pause, all on one machine; 1,640 sent, 0 before their time, 0 twice",39.7 s at worst,under 60 s,3.5 at the start and 16.8 at the end,ok

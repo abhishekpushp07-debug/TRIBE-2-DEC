@@ -4,8 +4,8 @@ import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
 import { inIndia } from "../../../db/test/safety-clock.ts";
 import { removal, rowsOf } from "../../../db/test/safety-kit.ts";
-import { Phones, reached } from "../../../db/test/safety-phones.ts";
-import { TestSender } from "../dist/src/testing/push-sender.js";
+import { TestSender, pushes, reached } from "../../../db/test/safety-minutes.ts";
+import { Phones } from "../../../db/test/safety-phones.ts";
 
 const phones = new Phones();
 const { served, clock } = await phones.open("told");
@@ -39,14 +39,20 @@ test("all choices at no, no sender, 2 at night: the inbox has it at once, and th
   const door = `/me/notices/${String(entry?.id)}`;
   assert.partialDeepStrictEqual(await read(door, who), { kind: "removed", appeal: "possible" });
 
-  assert.deepEqual(await phones.watch("2027-03-10 02:00", "2027-03-10 02:05", null), []);
+  assert.deepEqual(
+    await pushes(phones, { from: "2027-03-10 02:00", to: "2027-03-10 02:05", sender: null }),
+    [],
+  );
   const appeal = await call(`POST ${door}/appeal`, { text: "please look again" }, who.owner);
   assert.equal(appeal.status, 201);
   assert.equal((await read(door, who)).appeal, "open");
-  assert.deepEqual(await phones.watch("2027-03-10 02:05", "2027-03-10 07:00", null), []);
+  assert.deepEqual(
+    await pushes(phones, { from: "2027-03-10 02:05", to: "2027-03-10 07:00", sender: null }),
+    [],
+  );
 
   const sender = new TestSender();
-  const rang = await phones.watch("2027-03-10 07:00", "2027-03-10 12:00", sender);
+  const rang = await pushes(phones, { from: "2027-03-10 07:00", to: "2027-03-10 12:00", sender });
   assert.equal(rang.length, 1, "one push");
   const [from, to] = [inIndia("2027-03-10 08:00"), inIndia("2027-03-10 08:31")];
   assert.ok(
@@ -62,9 +68,12 @@ test("a sender that is still down at 8 loses nothing: one push when it returns",
   await clock.set(inIndia("2027-03-11 02:00"));
   const who = await phones.creator();
   await removal(db, { drama: who.d });
-  assert.deepEqual(await phones.watch("2027-03-11 02:00", "2027-03-11 09:30", null), []);
+  assert.deepEqual(
+    await pushes(phones, { from: "2027-03-11 02:00", to: "2027-03-11 09:30", sender: null }),
+    [],
+  );
   const sender = new TestSender();
-  const rang = await phones.watch("2027-03-11 09:30", "2027-03-11 12:00", sender);
+  const rang = await pushes(phones, { from: "2027-03-11 09:30", to: "2027-03-11 12:00", sender });
   assert.equal(rang.length, 1);
   assert.deepEqual(reached(sender), [who.phone]);
 });
@@ -102,7 +111,7 @@ test("40 episodes in 3 dramas of 2 creators held in one act: 2 notices with 40 l
   assert.deepEqual((await oneNotice(one, 27)).sort(), first.sort());
   assert.deepEqual((await oneNotice(two, 13)).sort(), second.sort());
   const sender = new TestSender();
-  await phones.watch("2027-03-12 12:01", "2027-03-12 12:10", sender);
+  await pushes(phones, { from: "2027-03-12 12:01", to: "2027-03-12 12:10", sender });
   assert.deepEqual(reached(sender), [one.phone, two.phone].sort());
 });
 
