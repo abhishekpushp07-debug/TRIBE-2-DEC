@@ -89,7 +89,9 @@ export async function adminClient(name) {
 }
 /** @param {string} name */
 export async function dropDb(name) { if (!DISPOSABLE.test(name)) throw new Error("refusing to drop a non-test database"); await admin((c) => c.query(`drop database if exists ${name} with (force)`)); }
-export async function ensureTemplate() {
+// One builder at a time: the test layers run at once, and the second then finds the template ready (VD-103).
+export const ensureTemplate = () => admin(async (c) => { await c.query("select pg_advisory_lock(hashtext($1))", [TEMPLATE]); return buildTemplate(); });
+async function buildTemplate() {
   const hash = migrationsHash();
   const cur = await admin(async (c) => (await c.query("select shobj_description(oid, 'pg_database') d from pg_database where datname=$1", [TEMPLATE])).rows[0]);
   if (cur && cur.d === hash) return { template: TEMPLATE, hash, rebuilt: false };

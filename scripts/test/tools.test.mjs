@@ -51,7 +51,7 @@ test("N suite-check names every failing test and counts warnings as failures", (
 
 test("B one command per layer (api-unit, api-integration, worker, mobile-unit, harness), and make verify runs them all", () => {
   const pkg = JSON.parse(readFileSync(join(S, "..", "package.json"), "utf8")).scripts; const mk = readFileSync(join(S, "..", "Makefile"), "utf8");
-  for (const l of ["api-unit", "api-integration", "worker", "mobile-unit", "harness"]) { assert.ok(pkg[`test:${l}`], `npm run test:${l} exists`); assert.match(mk, new RegExp(`npm run -s test:${l}\\b`), `make verify runs test:${l}`); }
+  for (const l of ["api-unit", "api-integration", "worker", "mobile-unit", "harness"]) { assert.ok(pkg[`test:${l}`], `npm run test:${l} exists`); assert.match(mk, new RegExp(`^LAYERS := .*\\b${l}\\b`, "m"), `make verify runs test:${l}`); }
   for (const t of ["gate", "suite", "numbers", "scans"]) assert.match(mk, new RegExp(`^${t}:`, "m"), `make has a ${t} target`);
   assert.match(mk, /^verify: .*\bgate\b.*\btest\b.*\bsuite\b/m);
 });
