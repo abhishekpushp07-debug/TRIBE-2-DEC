@@ -288,3 +288,22 @@ In apps/api/test/isolation.test.ts
 - R25 — E a rejected recovery write cannot be reported as saved
 - R25 — E a context-free callback cannot suppress a database rollback
 - R26 — H real accounts stay isolated after commits and caught or thrown failures
+
+## A.F · Resolve the checked session record (REQ-1206)
+
+- R27. A server-side lookup hands over exactly two own enumerable data
+  fields on a plain record. Require a lowercase UUID and a positive safe
+  integer epoch. Accept a frozen record or a record without a prototype.
+  Refuse extra keys, accessors, proxies and class instances without
+  executing their properties. Do not reflect input in an error.
+- R28. Return a frozen copy. A structurally equal copy held by the caller
+  cannot take a pool connection. The session lookup remains responsible
+  for establishing identity before resolution. A valid shape alone does
+  not prove sign-in.
+
+In db/test/context.test.mjs
+
+- R27: F exact session records contain no hidden or extra identity fields
+- R27: F resolving a session never invokes getters or proxy handlers
+- R27: F only plain records with two visible data fields are accepted
+- R27, R28: F session snapshots preserve valid values and reject reconstructed identities

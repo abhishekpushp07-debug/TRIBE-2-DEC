@@ -1,3 +1,4 @@
+import { types } from "node:util";
 import { Pool } from "pg";
 import { systemClock } from "@tribe/policy";
 let pool: Pool | null = null;
@@ -23,16 +24,28 @@ export class ContextRefused extends Error { override name = "ContextRefused"; }
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const verified = new WeakSet<object>();
 
+function sessionField(record: object, key: keyof ActorContext): unknown {
+  const field = Object.getOwnPropertyDescriptor(record, key);
+  if (!field?.enumerable || !Object.hasOwn(field, "value")) throw new ContextRefused("malformed session");
+  return field.value;
+}
+
 /**
  * The only way to obtain an ActorContext. `session` must be the server-side session record already looked up and checked
  * by the caller (P004 adds the signed session lookup); nothing a client sends is passed here directly. Anything that is not
  * exactly { actorId: lowercase uuid, sessionEpoch: positive safe integer } is refused.
  */
 export function resolveContext(session: unknown): ActorContext {
-  if (typeof session !== "object" || session === null || Array.isArray(session)) throw new ContextRefused("no session");
-  const keys = Object.keys(session).sort().join(",");
-  const { actorId, sessionEpoch } = session as Record<string, unknown>;
-  if (keys !== "actorId,sessionEpoch" || typeof actorId !== "string" || !UUID.test(actorId) ||
+  if (typeof session !== "object" || session === null) throw new ContextRefused("no session");
+  // Even inspecting a revoked proxy as an array can throw before validation.
+  if (types.isProxy(session)) throw new ContextRefused("malformed session");
+  if (Array.isArray(session)) throw new ContextRefused("no session");
+  const prototype = Object.getPrototypeOf(session);
+  if ((prototype !== null && prototype !== Object.prototype) || Reflect.ownKeys(session).length !== 2)
+    throw new ContextRefused("malformed session");
+  const actorId = sessionField(session, "actorId");
+  const sessionEpoch = sessionField(session, "sessionEpoch");
+  if (typeof actorId !== "string" || !UUID.test(actorId) ||
       typeof sessionEpoch !== "number" || !Number.isSafeInteger(sessionEpoch) || sessionEpoch < 1) throw new ContextRefused("malformed session");
   const ctx = Object.freeze({ actorId, sessionEpoch });
   verified.add(ctx);

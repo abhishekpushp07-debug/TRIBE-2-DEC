@@ -1,0 +1,62 @@
+On PostgreSQL 18.7 with the API login and a private test database.
+The first run used apps/api/test/context.test.ts. Three of four cases
+failed as expected. The shared lint configuration requires ES modules.
+The same checks now live in db/test/context.test.mjs alongside the other
+database cases. A real pool with a spy checks for premature acquisition.
+
+$ node_modules/.bin/tsc -b apps/api
+$ node --test --test-reporter=spec '--test-name-pattern=^F ' db/test/context.test.mjs apps/api/dist/test/isolation.test.js
+✔ F only server-validated values bind identity: arbitrary strings and hand-made objects are refused before any SQL (194.272996ms)
+✔ F exact session records contain no hidden or extra identity fields (1.964416ms)
+✔ F resolving a session never invokes getters or proxy handlers (0.664744ms)
+✔ F only plain records with two visible data fields are accepted (1.380824ms)
+✔ F session snapshots preserve valid values and reject reconstructed identities (3.395204ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 875.601191
+exit 0
+The first 15 defects caught 12 as assertions. Three valid inputs
+failed outside assertions. Explicit success assertions now prove
+that all three remain accepted. No changes to the planted defects.
+$ node scripts/mutate.mjs specs/P003/defects/context.json
+extra-symbol: caught
+hidden-extra: caught
+not-visible: caught
+read-getter: caught
+proxy: caught
+custom-prototype: caught
+no-prototype: caught
+reject-frozen: caught
+upper: caught
+unsafe: caught
+epoch-zero: caught
+reject-one: caught
+writable: caught
+alias: caught
+unverified: caught
+exit 0
+$ node scripts/mutate.mjs specs/P003/defects/commit.json
+actor-only: caught
+miss-actor: caught
+accept-rollback: caught
+reject-commit: caught
+wrong-message: caught
+replace-error: caught
+keep-actor: caught
+keep-epoch: caught
+stale-binding: caught
+exit 0
+$ node scripts/mutate.mjs specs/P003/defects/explain.json
+runtime-export: caught
+other-role: caught
+template: caught
+no-clone-id: caught
+estimates: caught
+omit-buffers: caught
+wrong-owner: caught
+exit 0

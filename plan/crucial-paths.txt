@@ -164,6 +164,7 @@ specs/P003/defects/history-helper.json
 specs/P003/defects/roles.json
 specs/P003/defects/row-guard.json
 specs/P003/defects/commit.json
+specs/P003/defects/context.json
 specs/P003/defects/rehearsal.json
 
 # Crucial evidence: red logs, mutation runs and test records

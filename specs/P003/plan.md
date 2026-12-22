@@ -174,3 +174,11 @@ a pair of server-resolved records through the one-connection adapter
 with context-free checks interspersed. Run the A.T defect receipt
 because it binds the same file. The P002 connection options remain on
 their own branch. No service connections or real accounts are used.
+
+## A.F · Checked session shape (L1, $28 cap)
+
+Use the Node runtime type guard for proxies and read the two own
+descriptors without accessing arbitrary properties. Check the small
+record before any connection is requested. Keep the existing caller
+contract and generic errors. Use the F tests and refresh the two proofs
+bound to the transaction adapter. No live account or lookup involved.
