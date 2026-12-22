@@ -62,7 +62,16 @@ D-195 lets R do (register :721).
 
 ## Tests
 
-None: a doc pocket. The transcript runs twice byte-identical (X3, X4), and the review checks the table against the sources.
+The original X1 to X7 document review used a byte-identical transcript
+(X3, X4) and checked the table against its sources. X8 and X9 add code.
+Their checks in scripts/test/builders/plan.test.mjs are recorded under
+evidence/P001-A.X/tests/ for D-167, checks 1 to 3.
+
+- `X8 checks fresh text without touching it or requiring workbook support`
+- `X8 names stale and absent text without repairing either`
+- `X8 checks a workbook without saving and catches formula and sheet edits`
+- `X8 rejects a missing or corrupt workbook and invalid arguments without writes`
+- `X9 counts this ledger and dates the historical budget without changing its inputs`
 
 ## How success is measured
 
@@ -322,11 +331,6 @@ and cosmetic workbook formatting. Missing, invalid or different outputs fail
 and name each affected format. Unknown or incomplete options fail before writes.
 Keep the existing generation commands and historical pricing inputs unchanged.
 
-- `X8 checks fresh text without touching it or requiring workbook support`
-- `X8 names stale and absent text without repairing either`
-- `X8 checks a workbook without saving and catches formula and sheet edits`
-- `X8 rejects a missing or corrupt workbook and invalid arguments without writes`
-
 ## X9 · Workbook summary and dated budget
 
 Derive Summary B11 from the generated pocket rows on every run. Count only
@@ -334,5 +338,3 @@ status `done` as complete. Label the 12 Dec 2026 budget snapshot superseded
 by D-230, including the Markdown balance. Keep its amounts and formulas.
 Before committing generated files, match every ID and status to the ledger
 exactly once in order, run the read-only check and preserve every source input.
-
-- `X9 counts this ledger and dates the historical budget without changing its inputs`

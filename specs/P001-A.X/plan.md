@@ -76,3 +76,14 @@ parent. It cannot establish the first production edit at the phase base.
 Pin the counts on a small mixed-status ledger first. The generator and fixture
 form one change. Regenerate the CSV, Markdown and workbook together in a
 second commit after checking exact ordered IDs, statuses and historical inputs.
+
+## X8 and X9 · Carry forward the original acceptance
+
+The original fold at cf26e13 had document evidence. Commits b3206ad
+and e469a93 also touched scripts and this pocket. D-167 now requires
+code evidence. Record the five existing generator cases on a clean
+checkout through progress.py record. After committing the receipt,
+use progress.py mark to refresh the already accepted row. Verify that
+only its proof reference changes. The original reviewed scope and the
+number of accepted pockets stay the same. The follow-ups still need
+their own integration review.

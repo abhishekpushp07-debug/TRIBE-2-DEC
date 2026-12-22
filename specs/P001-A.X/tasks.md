@@ -1,6 +1,6 @@
 # P001-A.X · Tasks
 
-A doc pocket: no code, so no test, red log or defect list. Level L3 (D-226). Each line carries one tag (D-208,
+The original X1 to X7 were document work. Level L3 (D-226). Each line carries one tag (D-208,
 `plan/crucial-test.md`).
 
 - [x] T001 [head] Aim, version 1: the restatement, the five items sent to X by name, X1 to X7, three open questions with defaults, and the plan with its transcript and cost estimate: `specs/P001-A.X/spec.md`, `specs/P001-A.X/plan.md`, `specs/P001-A.X/tasks.md`.
@@ -21,3 +21,5 @@ X8 is the follow-up from the fold. The original X1–X7 document scope stands.
 - [x] T013 [head-band] Pin X9 in `scripts/test/builders/plan.test.mjs` and save `evidence/P001-A.X/P001-A.X.plan.r2.log` and `evidence/P001-A.X/P001-A.X.plan.r2.json`.
 - [x] T014 [head-band] Update `plan/tools/builders-plan.py`, `scripts/test/builders/test-names.json` and `evidence/P001-A.X/plan-summary.log`.
 - [x] T015 [head-band] Regenerate `plan/05-builders-all.csv`, `plan/05-builders-all.md` and `plan/05-builders-all.xlsx` with matching ID and status evidence in `evidence/P001-A.X/plan-refresh.log`.
+
+- [x] T016 [head-band] Record the five X8 and X9 cases through `scripts/progress.py` in `evidence/P001-A.X/tests/results.xml` and `evidence/P001-A.X/tests/run.txt`. List their names in `specs/P001-A.X/spec.md`.
