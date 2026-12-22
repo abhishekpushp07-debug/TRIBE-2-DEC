@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
 import { only } from "../../../db/test/drama.ts";
-import { creator, draft, key, openApi } from "../../../db/test/drama-api.ts";
+import { creator, detailRoutes, draft, key, openApi } from "../../../db/test/drama-api.ts";
 import { startApi } from "../dist/test/harness.js";
 
 /** Uploads and playback are switched on; no question of these tests gets as far as a store or an edge. */
@@ -72,10 +72,7 @@ test("VD-109.02 a save from an old screen gets the newer drama back, and the rev
 
 /** The creator's routes on one drama, each with a body it would accept. @param {string} id @returns {Record<string, Call>} */
 const own = (id) => ({
-  [`GET ${DRAMAS}/${id}`]: {},
-  [`PATCH ${DRAMAS}/${id}`]: { match: 1, body: { title: "Mine" } },
-  [`DELETE ${DRAMAS}/${id}`]: { match: 1 },
-  [`GET ${DRAMAS}/${id}/episodes`]: {},
+  ...detailRoutes(id),
   [`POST ${DRAMAS}/${id}/episodes`]: { key: "same-key-1", body: { episodes: [{}] } },
   [`POST ${DRAMAS}/${id}/release`]: { key: "same-key-2" },
   [`POST ${DRAMAS}/${id}/schedule`]: { key: "same-key-3", body: { release_at: null } },

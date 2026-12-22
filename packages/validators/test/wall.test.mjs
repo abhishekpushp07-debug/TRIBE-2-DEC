@@ -1,7 +1,6 @@
 // VD-112.07 (plan 07): the one sentence about free and locked episodes, in both languages.
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
-import { glob } from "node:fs/promises";
+import { existsSync, globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { before, test } from "node:test";
 
@@ -36,9 +35,8 @@ test("VD-112.07 the sentence in both languages: a wall, a wall before one episod
   });
 });
 
-test("VD-112.07 no other file of the server or of the packages writes that sentence", async () => {
-  const sources = glob("{apps/api,apps/worker,packages/*}/src/**/*.ts", { cwd: ROOT });
-  const files = await Array.fromAsync(sources);
+test("VD-112.07 no other file of the server or of the packages writes that sentence", () => {
+  const files = globSync("{apps/api,apps/worker,packages/*}/src/**/*.ts", { cwd: ROOT });
   assert.ok(files.length > 200);
   const writes = (/** @type {string} */ file) =>
     /मुफ़्त|First \$\{/u.test(readFileSync(join(ROOT, file), "utf8"));

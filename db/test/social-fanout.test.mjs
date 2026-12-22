@@ -173,7 +173,7 @@ test("the pace holds in every second, changes while it runs, and a small creator
   let changed = false;
   const pages = await run(async (messages) => {
     const answer = await sender.send(messages);
-    if (messages.some((m) => m.data.kind === "episode" && m.data.drama_id === small))
+    if (messages.some(({ data }) => "drama_id" in data && data.drama_id === small))
       reached.push(sender.sent.length);
     if (sender.sent.length > 8000 && !changed) {
       changed = true;

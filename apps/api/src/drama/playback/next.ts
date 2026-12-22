@@ -4,10 +4,10 @@ import { Controller, Get, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { db } from "../../db";
 import { sendProblem } from "../../problem";
+import { missing, Page, publicJson } from "../edge";
 import { isId } from "../shared";
 import { type Counts, WALL, wall } from "../wall";
 import { freePlay } from "./play";
-import { missing, publicJson } from "./shared-answer";
 
 const CARDS = 5;
 /** Episode numbers end at 500 (0017), so every higher number asks for the same empty end. */
@@ -29,6 +29,7 @@ interface Card {
   inside: Inside | null;
 }
 interface Found {
+  channel: string;
   rating: string;
   completed: boolean;
   episodes: Card[];
@@ -36,7 +37,7 @@ interface Found {
 }
 /** Read without an account: row security shows only what a guest may see, and the conditions say it once more. */
 const NEXT = `
-  select d.rating, d.completed, ${WALL} as wall, (select coalesce(json_agg(card), '[]') from (
+  select d.channel_id as channel, d.rating, d.completed, ${WALL} as wall, (select coalesce(json_agg(card), '[]') from (
       select e.id, e.number, e.season, e.title, m.duration_ms,
         case when e.number <= d.free_episodes then json_build_object('package', m.package, 'poster', m.manifest ->> 'card') end as inside
       from app.episodes e left join app.media_assets m on m.id = e.media_id and m.state = 'ready'
@@ -45,17 +46,19 @@ const NEXT = `
   from app.dramas d join app.channels c on c.id = d.channel_id and c.state = 'active'
   where d.id = $1 and d.state = 'published' and not d.held`;
 
-async function nextCards(drama: string, after: number): Promise<object | null> {
+async function nextCards(drama: string, after: number): Promise<Page | null> {
   const { rows } = await db().query<Found>(NEXT, [drama, after]);
   const [found] = rows;
   if (!found) return null;
-  const { rating, completed } = found;
+  const { channel, rating, completed } = found;
   const episodes = found.episodes.map(({ inside, ...card }) => {
     if (!inside) return { ...card, free: false, poster: null };
     const play = inside.package === null ? null : freePlay(drama, inside.package, rating);
     return { ...card, free: true, poster: inside.poster, play };
   });
-  return { episodes, completed, age_step: rating === "UA16", wall: wall(found.wall) };
+  const about = [drama, channel];
+  const said = { episodes, completed, age_step: rating === "UA16", wall: wall(found.wall) };
+  return new Page(said, { about });
 }
 
 @Controller("api/v1/public/dramas")
