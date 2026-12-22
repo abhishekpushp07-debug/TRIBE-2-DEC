@@ -1,0 +1,60 @@
+{
+ "pocket": "access-and-page-2",
+ "recorded_at": "2026-12-22T17:29:31.041Z",
+ "head": "d67d7d0cc872706e07c7e4461e9bd185bd95f597",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "A  apps/api/test/page-secrets.test.mjs",
+  " M plan/depth/proofs/access-and-page.csv",
+  " M plan/depth/proofs/catalogue.csv",
+  "?? apps/api/test/access-closed.test.mjs",
+  "?? apps/api/test/support-page.test.mjs",
+  "?? apps/worker/test/take-back.test.mjs",
+  "?? evidence/redlogs/access-and-page-1.log"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/access-closed.test.mjs apps/api/test/support-page.test.mjs apps/worker/test/take-back.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0110_access_record.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0110_access_record.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/safety/support.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/safety/desk.ts",
+   "at_base": null,
+   "at_record": "1805c70403c1954397781895a5cd7b201b79b7e0"
+  },
+  {
+   "path": "apps/api/src/drama/safety/staff.ts",
+   "at_base": null,
+   "at_record": "1e1a1a614d555fb7d23056eabd5967585c7da5d3"
+  },
+  {
+   "path": "apps/api/src/drama/safety/account.ts",
+   "at_base": null,
+   "at_record": "4de1de2028f9c00dbfaa92f9d7a0cd8faf9e93e7"
+  },
+  {
+   "path": "apps/worker/src/ops.ts",
+   "at_base": "addae6546bead94366a6aef3ca2ecaa8221fd7a0",
+   "at_record": "c9027c940aba8e661e965937ea563130b098c591"
+  },
+  {
+   "path": "apps/worker/src/grants.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "access-and-page-2.log"
+}

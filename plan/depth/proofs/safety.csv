@@ -1,6 +1,5 @@
 id,file,test,open
 VD-424.05,apps/worker/test/safety-outside.test.mjs,"with the database dead one command still blocks a drama at the edge, and the database learns of it later",
-VD-424.05,,,"20 takedowns with the ranker dead and 20 with the database dead, 0 cards or plays after 60 s at the edge double: play and feed lanes"
 VD-701.01,apps/api/test/safety-reports.test.mjs,"a drama, an episode, a channel, an account and the service can be reported, and what was removed still can",
 VD-701.01,apps/api/test/safety-reports.test.mjs,signed in: the report belongs to the account; a second account and an ended session never see it,
 VD-701.01,apps/api/test/safety-reports.test.mjs,"wrong input is refused by name, a file is refused, and a draft looks like nothing",
@@ -102,13 +101,10 @@ VD-706.01,db/test/safety-appeals.test.mjs,a decision whose notice cannot be writ
 VD-706.01,db/test/safety-rights.test.mjs,the AI label goes on at any time and comes off after release by staff alone,
 VD-706.01,db/test/safety-rights.test.mjs,a rating raised by staff cannot be lowered by the creator,
 VD-706.01,apps/api/test/safety-notices.test.mjs,"the owner reads the rule, the act and the last day to appeal, in Hindi and in English",
-VD-706.01,,,503 by name through the API when the notice cannot be written; all eight kinds with all four parts in one table
 VD-706.02,apps/api/test/safety-notices.test.mjs,"the owner reads the rule, the act and the last day to appeal, in Hindi and in English",
-VD-706.02,,,"the test reads a removal and a warning, not all kinds; the episode's number and the second are not in the texts yet"
 VD-706.04,apps/api/test/safety-notices.test.mjs,"the owner reads the rule, the act and the last day to appeal, in Hindi and in English",
 VD-706.04,apps/api/test/safety-notices.test.mjs,"the appeal goes to a second person, and the owner reads the end of it",
 VD-706.04,db/test/safety-appeals.test.mjs,"the owner cannot write a notice, an appeal or a strike by hand, nor see who decided",
-VD-706.04,,,an editor and a viewer role of the channel (studio lane); a notice of another person opened by its number
 VD-707.01,db/test/safety-appeals.test.mjs,a refused appeal keeps the removal and says so; a hold and a removal of last year have no appeal,
 VD-707.01,db/test/safety-appeals.test.mjs,"one appeal, decided by someone else; overturning lifts that reason alone and voids its strike",
 VD-707.01,apps/api/test/safety-notices.test.mjs,"the appeal goes to a second person, and the owner reads the end of it",
