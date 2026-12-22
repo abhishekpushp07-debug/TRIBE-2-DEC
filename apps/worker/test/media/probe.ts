@@ -31,6 +31,25 @@ export async function pictures(playlist: string): Promise<number> {
   return (await ask(playlist, packets)).length;
 }
 
+/** Seconds of every picture a decoder gives out, in the order it shows them. */
+export const times = async (file: string): Promise<number[]> =>
+  (await ask(file, "-select_streams v:0 -show_entries frame=pts_time -of csv=p=0")).map((line) =>
+    Number.parseFloat(line),
+  );
+/** Seconds at which every packet of the sound begins. */
+export const soundTimes = async (file: string): Promise<number[]> =>
+  (await ask(file, "-select_streams a:0 -show_entries packet=pts_time -of csv=p=0")).map((line) =>
+    Number.parseFloat(line),
+  );
+
+/** Bits of all packets of a stream, without the container around them. */
+export async function weights(playlist: string, stream: string): Promise<number> {
+  const sizes = `-select_streams ${stream} -show_entries packet=size -of csv=p=0`;
+  let bits = 0;
+  for (const size of await ask(playlist, sizes)) bits += Number.parseInt(size, 10) * 8;
+  return bits;
+}
+
 /** Integrated loudness in LUFS. */
 export async function lufs(dir: string, file = "index.m3u8"): Promise<number> {
   const args = `-hide_banner -nostats -i ${file} -vn -af ebur128=framelog=quiet -f null -`;

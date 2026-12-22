@@ -1,11 +1,11 @@
 // VD-210. One ffmpeg run decodes the master once and writes the asked qualities. The pipeline runs it twice: 360 first, so
 // that the creator can look at the episode early, then the others. All runs share one grid of key frames.
-import { readFile } from "node:fs/promises";
+import { readFile, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { caged, source, toolFolder, words } from "./cage.ts";
 import { Refused } from "./jobs.ts";
 import type { Video } from "./inspect.ts";
-import { FIRST, fit, GROUP, output, type Rung } from "./ladder.ts";
+import { ceiling, FIRST, fit, GROUP, output, type Rung, type Weight } from "./ladder.ts";
 import { look, steady } from "./look.ts";
 import { notFull } from "./room.ts";
 
@@ -40,8 +40,8 @@ function graphs(video: Video, { rungs, sound }: Recipe): string[] {
   const top = rungs.at(-1) ?? fit(video, video.width);
   const taps = rungs.map(({ w }) => `[s${w}]`).join("");
   const parts = [
-    `[0:${video.video}]${steady(video.fps)},${look(video, top)},split=${rungs.length + Number(sheets)}${taps}${sheets ? "[sheet]" : ""}`,
-    ...rungs.map(({ w, h }) => `[s${w}]scale=${w}:${h}:flags=bicubic[v${w}]`),
+    `[0:${video.video}]${steady(video.fps)},${look(video, top, "lanczos")},split=${rungs.length + Number(sheets)}${taps}${sheets ? "[sheet]" : ""}`,
+    ...rungs.map(({ w, h }) => `[s${w}]scale=${w}:${h}:flags=lanczos[v${w}]`),
   ];
   const { w, h } = fit(video, SHEET.w);
   const small = `select='not(mod(n\\,${GROUP * video.fps}))',scale=${w}:${h},tile=${SHEET.columns}x${SHEET.rows}`;
@@ -78,10 +78,40 @@ async function written(dir: string, rungs: Rung[], seconds: number): Promise<Ren
   return rungs.map((rung, i) => ({ ...rung, segments: parts[i] ?? [] }));
 }
 
+/** What the segments of a quality really weigh. */
+export async function weigh(dir: string, { w, segments }: Rendition): Promise<Weight> {
+  const files = await Promise.all(segments.map(({ name }) => stat(join(dir, String(w), name))));
+  const parts = segments.map(({ seconds }, i) => ({ seconds, bytes: files[i]?.size ?? 0 }));
+  let bytes = 0;
+  for (const part of parts) bytes += part.bytes;
+  const average = (bytes * 8) / lengthOf(segments);
+  const rates = parts.map((part) => (part.bytes * 8) / Math.max(1, part.seconds));
+  return { parts, bytes, average, peak: Math.max(average, ...rates) };
+}
+
+/** Converts, weighs what came out, and makes a quality again under a lower ceiling while one of its segments is too heavy. */
 export async function convert(file: string, video: Video, recipe: Recipe): Promise<Rendition[]> {
+  let made = await once(file, video, recipe);
+  for (let tries = 0; tries < 3; tries += 1) {
+    const again: Rung[] = [];
+    for (const one of made) {
+      const lower = ceiling(one, await weigh(recipe.dir, one));
+      if (lower !== null) again.push({ ...one, video: lower });
+    }
+    if (again.length === 0) break;
+    const anew = await once(file, video, { ...recipe, rungs: again, onProgress: undefined });
+    made = made.map((one) => anew.find(({ w }) => w === one.w) ?? one);
+  }
+  return made;
+}
+
+async function once(file: string, video: Video, recipe: Recipe): Promise<Rendition[]> {
   const { dir, rungs, tag, signal, onProgress } = recipe;
   const { seconds } = video;
-  await Promise.all(rungs.map(({ w }) => toolFolder(join(dir, String(w)))));
+  for (const { w } of rungs) {
+    await rm(join(dir, String(w)), { recursive: true, force: true });
+    await toolFolder(join(dir, String(w)));
+  }
   const label = tag === null ? [] : ["-metadata", `comment=${tag}`];
   let pictures = 0;
   await caged({

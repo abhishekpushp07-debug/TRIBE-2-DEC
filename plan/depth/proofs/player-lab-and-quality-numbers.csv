@@ -1,0 +1,7 @@
+id,file,test,open
+VD-313.02,apps/worker/test/media-sizes.test.mjs,"VD-313.02 50 episodes with fast cuts and dark rooms: the heaviest 270 segment has at most 240,000 bytes",
+VD-313.02,apps/worker/test/media-sizes.test.mjs,"VD-313.02 a 270 that comes out above 240,000 bytes is made again before anybody gets it",
+VD-313.04,apps/worker/test/media-sizes.test.mjs,"VD-313.04 50 packages name the measured peak and average within 5%, and no segment is above 1.5 times the average",
+VD-313.07,apps/worker/test/media-switch.test.mjs,"VD-313.07 20 of 20 changes between two sizes: no picture missing, double or black, and the same colours",
+VD-313.07,apps/worker/test/media-switch.test.mjs,VD-313.07 20 of 20 changes between two sizes: the sound goes on with a gap of 0 samples and without a click,
+VD-314.01,apps/worker/test/media-sizes.test.mjs,"VD-314.01 50 episodes at 360: picture at most 450 kbit/s, sound 64 within 5%, a minute under 3.7 MB in each",

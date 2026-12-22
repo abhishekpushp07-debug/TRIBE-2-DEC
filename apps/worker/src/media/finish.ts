@@ -1,8 +1,8 @@
 // VD-212. Turns the finished qualities into a package: the pictures around them, the main playlist, the public list and
 // the record of every file.
-import { readFile, stat, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { lengthOf, type Rendition } from "./convert.ts";
+import { weigh, type Rendition } from "./convert.ts";
 import type { Video } from "./inspect.ts";
 import { covers, preview } from "./offer.ts";
 import { describe, digestOf, type Files } from "./pack.ts";
@@ -48,14 +48,9 @@ async function measured(
   one: Rendition,
   silent: boolean,
 ): Promise<Told & { bytes: number }> {
-  const sizes = await Promise.all(
-    one.segments.map(async ({ name }) => (await stat(join(dir, String(one.w), name))).size),
-  );
-  const bytes = sizes.reduce((sum, size) => sum + size, 0);
-  const rates = sizes.map((size, i) => (size * 8) / Math.max(1, one.segments[i]?.seconds ?? 1));
+  const { bytes, average, peak } = await weigh(dir, one);
   const codecs = codecsOf(await readFile(join(dir, String(one.w), "init.mp4")), silent);
-  const average = (bytes * 8) / lengthOf(one.segments);
-  return { w: one.w, h: one.h, bytes, peak: Math.max(average, ...rates), average, codecs };
+  return { w: one.w, h: one.h, bytes, peak, average, codecs };
 }
 
 export async function finish(made: Made): Promise<Package> {

@@ -1,0 +1,27 @@
+{
+ "pocket": "VD-player-lab-2",
+ "recorded_at": "2026-12-22T18:06:27.236Z",
+ "head": "e7455390b5e8eb44b7c9fe31a4b10cc1545a85fa",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/worker/src/media/convert.ts",
+  " M apps/worker/src/media/finish.ts",
+  " M apps/worker/src/media/ladder.ts",
+  " M apps/worker/test/media/probe.ts",
+  "?? apps/worker/test/media-sizes.test.mjs",
+  "?? apps/worker/test/media-switch.test.mjs",
+  "?? apps/worker/test/media/episodes.ts",
+  "?? apps/worker/test/media/score.ts",
+  "?? evidence/redlogs/VD-player-lab-1.json"
+ ],
+ "command": "node apps/worker/dist/test/media/score.js",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/media/look.ts",
+   "at_base": null,
+   "at_record": "88810f4da912fc5f428b83622238716c92ac4587"
+  }
+ ],
+ "log": "VD-player-lab-2.log"
+}
