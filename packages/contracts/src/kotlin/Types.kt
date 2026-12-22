@@ -2143,6 +2143,310 @@ internal object SignUploadPartsPartForm : Form<SignUploadPartsPart> {
     )
 }
 
+data class ListCaptionsAnswer(
+    val tracks: List<ListCaptionsTrack>,
+)
+
+internal object ListCaptionsAnswerForm : Form<ListCaptionsAnswer> {
+    override fun read(json: Json): ListCaptionsAnswer {
+        val from = json.fields()
+        return ListCaptionsAnswer(
+            tracks = from.must("tracks", ListForm(ListCaptionsTrackForm)),
+        )
+    }
+
+    override fun write(value: ListCaptionsAnswer): Json = fieldsOf(
+        "tracks" to ListForm(ListCaptionsTrackForm).write(value.tracks),
+    )
+}
+
+data class ListCaptionsTrack(
+    val episodeId: String,
+    val number: Long,
+    val language: ListCaptionsTrackLanguage,
+    val version: Long,
+    /** unchecked: nobody else sees it before its words were read; held: something in held_lines stops it; waiting: nobody has signed the words of the language in held_lines yet, and then it goes out by itself */
+    val state: ListCaptionsTrackState,
+    val heldLines: List<Long>,
+    /** The version that everybody sees */
+    val live: Long?,
+) {
+    override fun toString(): String = "ListCaptionsTrack"
+}
+
+internal object ListCaptionsTrackForm : Form<ListCaptionsTrack> {
+    override fun read(json: Json): ListCaptionsTrack {
+        val from = json.fields()
+        return ListCaptionsTrack(
+            episodeId = from.must("episode_id", TextForm),
+            number = from.must("number", WholeForm),
+            language = from.must("language", ListCaptionsTrackLanguageForm),
+            version = from.must("version", WholeForm),
+            state = from.must("state", ListCaptionsTrackStateForm),
+            heldLines = from.must("held_lines", ListForm(WholeForm)),
+            live = from.must("live", MaybeForm(WholeForm)),
+        )
+    }
+
+    override fun write(value: ListCaptionsTrack): Json = fieldsOf(
+        "episode_id" to TextForm.write(value.episodeId),
+        "number" to WholeForm.write(value.number),
+        "language" to ListCaptionsTrackLanguageForm.write(value.language),
+        "version" to WholeForm.write(value.version),
+        "state" to ListCaptionsTrackStateForm.write(value.state),
+        "held_lines" to ListForm(WholeForm).write(value.heldLines),
+        "live" to MaybeForm(WholeForm).write(value.live),
+    )
+}
+
+enum class ListCaptionsTrackLanguage(override val text: String) : Word {
+    HI("hi"),
+    EN("en"),
+    BN("bn"),
+    TE("te"),
+    MR("mr"),
+    TA("ta"),
+    UR("ur"),
+    GU("gu"),
+    KN("kn"),
+    OR("or"),
+    ML("ml"),
+    PA("pa"),
+    AS("as"),
+    BHO("bho"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object ListCaptionsTrackLanguageForm : Form<ListCaptionsTrackLanguage> by WordForm(ListCaptionsTrackLanguage.entries, ListCaptionsTrackLanguage.UNKNOWN)
+
+enum class ListCaptionsTrackState(override val text: String) : Word {
+    UNCHECKED("unchecked"),
+    PASSED("passed"),
+    HELD("held"),
+    WAITING("waiting"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object ListCaptionsTrackStateForm : Form<ListCaptionsTrackState> by WordForm(ListCaptionsTrackState.entries, ListCaptionsTrackState.UNKNOWN)
+
+data class GetCaptionsAnswer(
+    val language: ListCaptionsTrackLanguage,
+    val version: Long,
+    /** unchecked: nobody else sees it before its words were read; held: something in held_lines stops it; waiting: nobody has signed the words of the language in held_lines yet, and then it goes out by itself */
+    val state: ListCaptionsTrackState,
+    val heldLines: List<Long>,
+    /** The version that everybody sees */
+    val live: Long?,
+    val lines: List<GetCaptionsLine>,
+    val versions: List<GetCaptionsVersion>,
+)
+
+internal object GetCaptionsAnswerForm : Form<GetCaptionsAnswer> {
+    override fun read(json: Json): GetCaptionsAnswer {
+        val from = json.fields()
+        return GetCaptionsAnswer(
+            language = from.must("language", ListCaptionsTrackLanguageForm),
+            version = from.must("version", WholeForm),
+            state = from.must("state", ListCaptionsTrackStateForm),
+            heldLines = from.must("held_lines", ListForm(WholeForm)),
+            live = from.must("live", MaybeForm(WholeForm)),
+            lines = from.must("lines", ListForm(GetCaptionsLineForm)),
+            versions = from.must("versions", ListForm(GetCaptionsVersionForm)),
+        )
+    }
+
+    override fun write(value: GetCaptionsAnswer): Json = fieldsOf(
+        "language" to ListCaptionsTrackLanguageForm.write(value.language),
+        "version" to WholeForm.write(value.version),
+        "state" to ListCaptionsTrackStateForm.write(value.state),
+        "held_lines" to ListForm(WholeForm).write(value.heldLines),
+        "live" to MaybeForm(WholeForm).write(value.live),
+        "lines" to ListForm(GetCaptionsLineForm).write(value.lines),
+        "versions" to ListForm(GetCaptionsVersionForm).write(value.versions),
+    )
+}
+
+data class GetCaptionsLine(
+    val startMs: Long,
+    val endMs: Long,
+    /** Rows of plain text; <b> and <i> with their ends are the only marks */
+    val text: String,
+)
+
+internal object GetCaptionsLineForm : Form<GetCaptionsLine> {
+    override fun read(json: Json): GetCaptionsLine {
+        val from = json.fields()
+        return GetCaptionsLine(
+            startMs = from.must("start_ms", WholeForm),
+            endMs = from.must("end_ms", WholeForm),
+            text = from.must("text", TextForm),
+        )
+    }
+
+    override fun write(value: GetCaptionsLine): Json = fieldsOf(
+        "start_ms" to WholeForm.write(value.startMs),
+        "end_ms" to WholeForm.write(value.endMs),
+        "text" to TextForm.write(value.text),
+    )
+}
+
+data class GetCaptionsVersion(
+    val version: Long,
+    val state: GetCaptionsVersionState,
+    val at: Moment,
+    /** Null: a machine */
+    val by: String?,
+)
+
+internal object GetCaptionsVersionForm : Form<GetCaptionsVersion> {
+    override fun read(json: Json): GetCaptionsVersion {
+        val from = json.fields()
+        return GetCaptionsVersion(
+            version = from.must("version", WholeForm),
+            state = from.must("state", GetCaptionsVersionStateForm),
+            at = from.must("at", MomentForm),
+            by = from.must("by", MaybeForm(TextForm)),
+        )
+    }
+
+    override fun write(value: GetCaptionsVersion): Json = fieldsOf(
+        "version" to WholeForm.write(value.version),
+        "state" to GetCaptionsVersionStateForm.write(value.state),
+        "at" to MomentForm.write(value.at),
+        "by" to MaybeForm(TextForm).write(value.by),
+    )
+}
+
+enum class GetCaptionsVersionState(override val text: String) : Word {
+    UNCHECKED("unchecked"),
+    PASSED("passed"),
+    HELD("held"),
+    WAITING("waiting"),
+    REMOVED("removed"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object GetCaptionsVersionStateForm : Form<GetCaptionsVersionState> by WordForm(GetCaptionsVersionState.entries, GetCaptionsVersionState.UNKNOWN)
+
+enum class PutCaptionsSure(override val text: String) : Word {
+    N1("1"),
+}
+
+internal object PutCaptionsSureForm : Form<PutCaptionsSure> by WordForm(PutCaptionsSure.entries)
+
+data class PutCaptionsAnswer(
+    val language: ListCaptionsTrackLanguage,
+    val version: Long,
+    /** unchecked: nobody else sees it before its words were read; held: something in held_lines stops it; waiting: nobody has signed the words of the language in held_lines yet, and then it goes out by itself */
+    val state: ListCaptionsTrackState,
+    val heldLines: List<Long>,
+)
+
+internal object PutCaptionsAnswerForm : Form<PutCaptionsAnswer> {
+    override fun read(json: Json): PutCaptionsAnswer {
+        val from = json.fields()
+        return PutCaptionsAnswer(
+            language = from.must("language", ListCaptionsTrackLanguageForm),
+            version = from.must("version", WholeForm),
+            state = from.must("state", ListCaptionsTrackStateForm),
+            heldLines = from.must("held_lines", ListForm(WholeForm)),
+        )
+    }
+
+    override fun write(value: PutCaptionsAnswer): Json = fieldsOf(
+        "language" to ListCaptionsTrackLanguageForm.write(value.language),
+        "version" to WholeForm.write(value.version),
+        "state" to ListCaptionsTrackStateForm.write(value.state),
+        "held_lines" to ListForm(WholeForm).write(value.heldLines),
+    )
+}
+
+sealed interface MendCaptionsBody
+
+data class MendCaptionsBodyLines(
+    val lines: List<MendCaptionsBodyLinesLine>,
+) : MendCaptionsBody
+
+internal object MendCaptionsBodyLinesForm : Form<MendCaptionsBodyLines> {
+    override fun read(json: Json): MendCaptionsBodyLines {
+        val from = json.fields()
+        return MendCaptionsBodyLines(
+            lines = from.must("lines", ListForm(MendCaptionsBodyLinesLineForm)),
+        )
+    }
+
+    override fun write(value: MendCaptionsBodyLines): Json = fieldsOf(
+        "lines" to ListForm(MendCaptionsBodyLinesLineForm).write(value.lines),
+    )
+}
+
+data class MendCaptionsBodyVersion(
+    val version: Long,
+) : MendCaptionsBody
+
+internal object MendCaptionsBodyVersionForm : Form<MendCaptionsBodyVersion> {
+    override fun read(json: Json): MendCaptionsBodyVersion {
+        val from = json.fields()
+        return MendCaptionsBodyVersion(
+            version = from.must("version", WholeForm),
+        )
+    }
+
+    override fun write(value: MendCaptionsBodyVersion): Json = fieldsOf(
+        "version" to WholeForm.write(value.version),
+    )
+}
+
+internal object MendCaptionsBodyForm : Form<MendCaptionsBody> {
+    override fun read(json: Json): MendCaptionsBody {
+        val from = json.fields()
+        return when {
+            "lines" in from -> MendCaptionsBodyLinesForm.read(json)
+            "version" in from -> MendCaptionsBodyVersionForm.read(json)
+            else -> throw Unreadable("no option of the list")
+        }
+    }
+
+    override fun write(value: MendCaptionsBody): Json = when (value) {
+        is MendCaptionsBodyLines -> MendCaptionsBodyLinesForm.write(value)
+        is MendCaptionsBodyVersion -> MendCaptionsBodyVersionForm.write(value)
+    }
+}
+
+data class MendCaptionsBodyLinesLine(
+    val number: Long,
+    val text: String? = null,
+    val startMs: Long? = null,
+    val endMs: Long? = null,
+) {
+    override fun toString(): String = "MendCaptionsBodyLinesLine"
+}
+
+internal object MendCaptionsBodyLinesLineForm : Form<MendCaptionsBodyLinesLine> {
+    override fun read(json: Json): MendCaptionsBodyLinesLine {
+        val from = json.fields()
+        return MendCaptionsBodyLinesLine(
+            number = from.must("number", WholeForm),
+            text = from.may("text", TextForm),
+            startMs = from.may("start_ms", WholeForm),
+            endMs = from.may("end_ms", WholeForm),
+        )
+    }
+
+    override fun write(value: MendCaptionsBodyLinesLine): Json = fieldsOf(
+        "number" to WholeForm.write(value.number),
+        "text" to value.text?.let { TextForm.write(it) },
+        "start_ms" to value.startMs?.let { WholeForm.write(it) },
+        "end_ms" to value.endMs?.let { WholeForm.write(it) },
+    )
+}
+
 data class GetPlayerChoiceAnswer(
     val autoplay: Boolean,
     val chosenAt: Moment?,
@@ -2182,12 +2486,6 @@ internal object SetPlayerChoiceBodyForm : Form<SetPlayerChoiceBody> {
         "chosen_at" to MomentForm.write(value.chosenAt),
     )
 }
-
-enum class CreatePassDownload(override val text: String) : Word {
-    N1("1"),
-}
-
-internal object CreatePassDownloadForm : Form<CreatePassDownload> by WordForm(CreatePassDownload.entries)
 
 data class CreatePassAnswer(
     val file: String,
@@ -2252,6 +2550,7 @@ data class CreatePassEpisode(
     val number: Long,
     val pass: Long,
     val path: String,
+    val file: String,
 ) {
     override fun toString(): String = "CreatePassEpisode"
 }
@@ -2264,6 +2563,7 @@ internal object CreatePassEpisodeForm : Form<CreatePassEpisode> {
             number = from.must("number", WholeForm),
             pass = from.must("pass", WholeForm),
             path = from.must("path", TextForm),
+            file = from.must("file", TextForm),
         )
     }
 
@@ -2272,6 +2572,7 @@ internal object CreatePassEpisodeForm : Form<CreatePassEpisode> {
         "number" to WholeForm.write(value.number),
         "pass" to WholeForm.write(value.pass),
         "path" to TextForm.write(value.path),
+        "file" to TextForm.write(value.file),
     )
 }
 
@@ -8473,7 +8774,18 @@ typealias CancelUploadJob = StartUploadUploadJob
 typealias FinishUploadAnswer = StartUploadUpload
 typealias FinishUploadKind = StartUploadUploadKind
 typealias FinishUploadJob = StartUploadUploadJob
+typealias GetCaptionsLanguage = ListCaptionsTrackLanguage
+typealias GetCaptionsState = ListCaptionsTrackState
+typealias PutCaptionsLanguage = ListCaptionsTrackLanguage
+typealias PutCaptionsState = ListCaptionsTrackState
+typealias MendCaptionsAnswer = PutCaptionsAnswer
+typealias MendCaptionsLanguage = ListCaptionsTrackLanguage
+typealias MendCaptionsState = ListCaptionsTrackState
+typealias RemoveCaptionsAnswer = PutCaptionsAnswer
+typealias RemoveCaptionsLanguage = ListCaptionsTrackLanguage
+typealias RemoveCaptionsState = ListCaptionsTrackState
 typealias SetPlayerChoiceAnswer = GetPlayerChoiceAnswer
+typealias CreatePassDownload = PutCaptionsSure
 typealias RenewPassPasse = CreatePassPasse
 typealias ListNextEpisodesWall = GetPublicDramaWall
 typealias ListNextEpisodesWallWords = GetPublicDramaAwayWords
