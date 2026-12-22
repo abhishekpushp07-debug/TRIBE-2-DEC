@@ -1,7 +1,8 @@
 // VD-102.04 (ruling 18): no service and no library enters the tree without a written measurement.
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { test } from "node:test";
-import { check, copyOf, read } from "./tree.ts";
+import { ROOT, check, copyOf, read } from "./tree.ts";
 
 const SCRIPT = "deps-check.ts";
 const LIST = "scripts/drama/deps-allowed.json";
@@ -16,6 +17,30 @@ test("VD-102.04 every library of the tree is on the list", () => {
   console.log(said.at(-1));
   assert.match(said[0] ?? "", /^deps-check: \d+ files, \d{2,} names, 0 not allowed$/u);
   assert.equal(status, 0);
+});
+
+test("VD-102.04 the list is the libraries of the tree and media3, and no name waits on it for a use", () => {
+  const files = ["package.json", "apps/*package.json", "packages/*package.json"];
+  const args = [
+    "ls-files",
+    "--",
+    ...files,
+    "apps/android/*.toml",
+    "apps/android/*.gradle.kts",
+    HOST,
+  ];
+  const used = execFileSync("git", args, { cwd: ROOT, encoding: "utf8" })
+    .trim()
+    .split("\n")
+    .map(read)
+    .join("\n");
+  const listed = [...read(LIST).matchAll(/^ {4}"([^"]+)": /gmu)].map(([, name = ""]) => name);
+  assert.ok(listed.length > 40, "the list was not read");
+  const idle = listed.filter((name) => !used.includes(name.replace(/\*$/u, "")));
+  assert.deepEqual(
+    idle.filter((name) => name !== "androidx.media3:*"),
+    [],
+  );
 });
 
 test("VD-102.04 redis, a video SDK, a second database engine and a disguised name are each named", (t) => {

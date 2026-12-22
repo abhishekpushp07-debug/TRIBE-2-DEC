@@ -1,0 +1,9 @@
+name,pocket,what,measured,limit,load,result
+a new clone,VD-101.02,"git clone, npm ci and npm run build without mobile/node_modules; both exit 0",12 s and 27 s,exit 0,13.5,ok
+create a drama,VD-101.05,"round trips of POST /api/v1/dramas in a trial join with the catalogue: begin with identity, claim, insert, finish, render, commit",6,5 or fewer,,over
+health on a held pool,VD-101.06,100 calls over 20 s while all ten connections are held; the slowest of each of three runs,16 to 18 ms,under 50 ms,15 to 17,ok
+health after a stop,VD-101.06,from the stop of the database to the first 503; two runs,7.9 and 8.5 s,3 checks of 3 s,17 to 26,ok
+refusals on a full pool,VD-101.07,50 callers at once while a pool of ten is held for 5 s; the slowest refusal of each of three runs,"1106, 1145 and 1171 ms",within 1200 ms,15 to 16,ok
+log of fast calls,VD-101.08,"bytes for 1 million fast good calls at LOG_SAMPLE 100, 168 bytes a line",1679000 bytes,printed,16.8,ok
+hook and gate for one file,VD-103.01,one catalogue file and its test changed: the commit hook and gate.mjs check; five runs,"hook 4.6 to 10.9 s, gate 1.5 to 2.6 s","hook under 6 s, gate under 54 s at load 4",7 to 16,not calm
+unit layer before and after,VD-103.05,npm run test:api-unit with one level of folders (61 tests) and with all of them (192 tests),67 s and 112 s,printed,28 to 30,ok

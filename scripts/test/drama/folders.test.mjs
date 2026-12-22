@@ -3,25 +3,27 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { loadavg, tmpdir } from "node:os";
 import { dirname, join, matchesGlob } from "node:path";
 import { test } from "node:test";
 import { ROOT, read } from "./tree.ts";
 
-test("VD-103.05 npm test names a failing test in a new folder of the API, the worker, a package, the builders and the contract", (t) => {
+const PLANTED_RED = [
+  "apps/api/test/newer/deep/a.test.mjs",
+  "apps/worker/test/newer/b.test.mjs",
+  "packages/brand-new/test/newer/c.test.mjs",
+  "scripts/test/builders/newer/d.test.mjs",
+  "packages/contracts/test/newer/e.test.mjs",
+];
+
+/** A tree with the real Makefile and one failing test in each of five new folders. @param {import("node:test").TestContext} t */
+function fiveRed(t) {
   const dir = mkdtempSync(join(tmpdir(), "folders-"));
   t.after(() => {
     rmSync(dir, { recursive: true, force: true });
   });
-  for (const file of ["package.json", "Makefile"]) cpSync(join(ROOT, file), join(dir, file));
-  const planted = [
-    "apps/api/test/newer/deep/a.test.mjs",
-    "apps/worker/test/newer/b.test.mjs",
-    "packages/brand-new/test/newer/c.test.mjs",
-    "scripts/test/builders/newer/d.test.mjs",
-    "packages/contracts/test/newer/e.test.mjs",
-  ];
-  for (const path of planted) {
+  cpSync(join(ROOT, "Makefile"), join(dir, "Makefile"));
+  for (const path of PLANTED_RED) {
     mkdirSync(dirname(join(dir, path)), { recursive: true });
     const text = `import { test } from "node:test";\ntest("planted ${path}", () => { throw new Error("red"); });\n`;
     writeFileSync(join(dir, path), text);
@@ -29,12 +31,29 @@ test("VD-103.05 npm test names a failing test in a new folder of the API, the wo
   execFileSync("git", ["init", "-q"], { cwd: dir });
   /** @type {NodeJS.ProcessEnv} */
   const env = { ...process.env, MAKEFLAGS: "", MAKELEVEL: "", NODE_TEST_CONTEXT: undefined };
-  const r = spawnSync("npm", ["test"], { cwd: dir, env, encoding: "utf8" });
-  assert.notEqual(r.status, 0);
-  const log = readFileSync(join(dir, ".run/test-output.log"), "utf8");
-  const [, ...failed] = log.split(/^✖ failing tests:$/mu);
-  const named = planted.filter((path) => failed.join("").includes(`✖ planted ${path} (`));
-  assert.deepEqual(named, planted);
+  /** Which of the five `npm test` names with this package file, and how long it takes. @param {string} scripts */
+  return (scripts) => {
+    writeFileSync(join(dir, "package.json"), scripts);
+    const start = performance.now();
+    const { status } = spawnSync("npm", ["test"], { cwd: dir, env, encoding: "utf8" });
+    const seconds = Number(((performance.now() - start) / 1000).toFixed(1));
+    const log = readFileSync(join(dir, ".run/test-output.log"), "utf8");
+    const [, ...failed] = log.split(/^✖ failing tests:$/mu);
+    const named = PLANTED_RED.filter((path) => failed.join("").includes(`✖ planted ${path} (`));
+    return { status, seconds, named };
+  };
+}
+
+test("VD-103.05 one failing test in a new folder of the API, the worker, a package, the builders and the contract: npm test names all five, and none when it looks one level deep as before", (t) => {
+  const npmTest = fiveRed(t);
+  const scripts = read("package.json");
+  const before = npmTest(scripts.replaceAll("/**/", "/"));
+  const after = npmTest(scripts);
+  const seconds = { before: before.seconds, after: after.seconds, load: loadavg()[0]?.toFixed(1) };
+  console.log(JSON.stringify({ evidence: "npm test over five new folders, seconds", ...seconds }));
+  assert.deepEqual(before.named, []);
+  assert.deepEqual(after.named, PLANTED_RED);
+  assert.notEqual(after.status, 0);
 });
 
 /** The patterns of every `node --test` in these npm scripts. @param {string[]} layers */
@@ -54,6 +73,7 @@ const built = (path) =>
 /** Tests that `npm test`, the pipeline or both leave out, each with its reason. A new folder does not get here by itself. */
 const ELSEWHERE = {
   "scripts/test/*.test.mjs": "npm run test:harness; in npm test, not in the pipeline",
+  "scripts/test/clone/*.test.mjs": "installs from the npm registry for over a minute; run by hand",
   "scripts/test/lint/*.test.mjs": "the tests of the lint rules themselves; run by hand",
   "scripts/test/pg/p001-pg-restart.test.mjs": "starts clusters as root for over 100 s; run by hand",
   "scripts/test/s4/*.test.mjs": "the capture tool of P001; run by hand, 3 of its 50 tests are red",

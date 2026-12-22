@@ -4,9 +4,13 @@ check                             every rule of the plan holds; exit 1 with the 
 score                             points per parameter from the pockets marked done
 unit VD-112 [VD-113 ...]          the builder's sheet: the pockets of these parents and their checks
 done VD-112.01 ... --commit SHA   marks pockets done; a full commit id of this branch
+count RUN.log [TEST-x.xml ...]    marks the pockets done whose tests, named in plan/depth/proofs/*.csv,
+                                  all passed in this run of the current commit (D-246)
 """
 
 import csv
+import html
+import re
 import subprocess
 import sys
 from collections.abc import Iterator
@@ -23,6 +27,14 @@ def read(name: str) -> list[Row]:
     """Read one table of the plan."""
     with (DIR / name).open(newline="") as f:
         return list(csv.DictReader(f))
+
+
+def history() -> list[str]:
+    """List the commits of this branch, the newest first."""
+    known = subprocess.run(
+        ["/usr/bin/git", "rev-list", "HEAD"], cwd=ROOT, check=True, capture_output=True, text=True
+    )
+    return known.stdout.split()
 
 
 def circle(pockets: list[Row]) -> str | None:
@@ -86,6 +98,70 @@ def faults(params: list[Row], checks: list[Row], pockets: list[Row]) -> list[str
     return [*out, f"circle in needs: {loop}"] if loop else out
 
 
+def proofs() -> list[Row]:
+    """Read what each lane says shows its pockets: id, file, test, and what is still open."""
+    files = sorted((DIR / "proofs").glob("*.csv"))
+    return [{**row, "lane": f.name} for f in files for row in read(f"proofs/{f.name}")]
+
+
+def proof_faults(ids: set[str]) -> list[str]:
+    """List the proofs that point at nothing."""
+    out: list[str] = []
+    for r in proofs():
+        if r["id"] not in ids:
+            out.append(f"{r['lane']}: unknown pocket {r['id']}")
+        if r["file"] and not (ROOT / r["file"]).is_file():
+            out.append(f"{r['lane']}: {r['id']} names {r['file']}, which is not there")
+        if not r["test"] and not r["open"]:
+            out.append(f"{r['lane']}: {r['id']} names no test and nothing open")
+    return out
+
+
+def outcomes(logs: list[str]) -> dict[str, bool]:
+    """Say of every test in these outputs whether it passed wherever it ran."""
+    out: dict[str, bool] = {}
+    for log in logs:
+        text = Path(log).read_text()
+        if log.endswith(".xml"):  # a case with a child in it failed or was left out
+            cases = re.finditer(r'<testcase name="([^"]*)"[^>]*?(/?)>', text)
+            found = [(html.unescape(m[1]), m[2] == "/") for m in cases]
+        else:
+            lines = re.finditer(r"^\s*([✔✖]) (.+?) \([\d.]+ms\)", text, re.MULTILINE)
+            found = [(m[2], m[1] == "✔") for m in lines]
+        for name, passed in found:
+            out[name] = passed and out.get(name, True)
+    return out
+
+
+def gap(proof: Row, ran: dict[str, bool]) -> str:
+    """Say why this proof does not count; nothing when it does."""
+    file, test = proof["file"], proof["test"]
+    if proof["open"]:
+        return proof["open"]
+    if file.endswith(".csv"):
+        with (ROOT / file).open(newline="") as f:
+            last = [r[-1] for r in csv.reader(f) if r and r[0] == test]
+        return "" if set(last) == {"ok"} else f"not ok in {file}: {test}"
+    if test not in ran:
+        return f"did not run: {test}"
+    return "" if ran[test] else f"failed: {test}"
+
+
+def count(logs: list[str], pockets: list[Row]) -> None:
+    """Mark the pockets done whose every proof holds in this run."""
+    ran, gaps = outcomes(logs), dict[str, list[str]]()
+    for proof in proofs():
+        gaps.setdefault(proof["id"], []).append(gap(proof, ran))
+    for pocket, found in sorted(gaps.items()):
+        if any(found):
+            print(f"{pocket} not counted: {'; '.join(filter(None, found))}")
+    good = {pocket for pocket, found in gaps.items() if not any(found)}
+    new = [p["id"] for p in pockets if p["id"] in good and p["status"] != "done"]
+    if new:
+        mark_done(new, history()[0], pockets)
+    print(f"{len(good)} pockets counted, {len(new)} of them new")
+
+
 def show_score(params: list[Row], checks: list[Row], pockets: list[Row]) -> None:
     """Add up the points of every check whose pockets are all done."""
     done_in: dict[str, list[bool]] = {}
@@ -128,10 +204,7 @@ def show_unit(parents: list[str], checks: list[Row], pockets: list[Row]) -> None
 
 def mark_done(ids: list[str], commit: str, pockets: list[Row]) -> None:
     """Write `done` and the commit beside these pockets."""
-    known = subprocess.run(
-        ["/usr/bin/git", "rev-list", "HEAD"], cwd=ROOT, check=True, capture_output=True, text=True
-    )
-    if commit not in known.stdout.split():
+    if commit not in history():
         sys.exit(f"{commit} is no full commit id on this branch")
     missing = set(ids) - {p["id"] for p in pockets}
     if missing:
@@ -146,21 +219,28 @@ def mark_done(ids: list[str], commit: str, pockets: list[Row]) -> None:
     print(f"{len(ids)} pockets marked done")
 
 
+def show_check(params: list[Row], checks: list[Row], pockets: list[Row]) -> int:
+    """Print the plan's faults, or its sizes when it has none."""
+    bad = faults(params, checks, pockets) + proof_faults({p["id"] for p in pockets})
+    sizes = f"{len(params)} parameters, {len(checks)} checks, {len(pockets)} pockets"
+    print("\n".join(bad[:50]) if bad else f"depth plan ok: {sizes}")
+    return 1 if bad else 0
+
+
 def main(args: list[str]) -> int:
     """Run one command; see the top of the file."""
     params, checks, pockets = read("parameters.csv"), read("checks.csv"), read("pockets.csv")
     match args:
         case ["check"]:
-            bad = faults(params, checks, pockets)
-            sizes = f"{len(params)} parameters, {len(checks)} checks, {len(pockets)} pockets"
-            print("\n".join(bad[:50]) if bad else f"depth plan ok: {sizes}")
-            return 1 if bad else 0
+            return show_check(params, checks, pockets)
         case ["score"]:
             show_score(params, checks, pockets)
         case ["unit", *parents] if parents:
             show_unit(parents, checks, pockets)
         case ["done", *ids, "--commit", commit] if ids:
             mark_done(ids, commit, pockets)
+        case ["count", *logs] if logs:
+            count(logs, pockets)
         case _:
             print(__doc__)
             return 2

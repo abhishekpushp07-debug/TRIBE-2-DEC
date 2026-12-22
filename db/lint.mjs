@@ -25,14 +25,14 @@ const FIXTURES = Object.freeze({
   "_spine_probe.events": "9002_spine_probe_events",
   "_spine_probe.effects": "9003_command_probe",
 });
+// Columns of app that only the platform writes (VD-103.06): a hold, in every table that has one, and what our conversion made.
+const PLATFORM_ONLY = ["held", "media_assets.package", "media_assets.digest", "media_assets.manifest", "media_assets.sha256"];
 // Keep in sync with the relations declared through app.make_append_only.
 const APPEND_ONLY = Object.freeze([
   "app.audit_log",
   "app.recovery_request_history",
   "_spine_probe.events",
 ]);
-// Columns of app that only the platform writes (VD-103.06): a hold, in every table that has one, and what our conversion made.
-const PLATFORM_ONLY = ["held", "media_assets.package", "media_assets.digest", "media_assets.manifest", "media_assets.sha256"];
 const ROLES = ["owner_migrator", "app_user", "app_worker", "app_guest", "app_staff", "epoch_admin", "auth_admin"];
 const SNAKE = /^_?[a-z][a-z0-9_]*$/;
 const USER_SCHEMAS = "n.nspname not in ('pg_catalog','information_schema','pg_toast') and n.nspname not like 'pg_temp%' and n.nspname not like 'pg_toast_temp%'";
@@ -81,6 +81,16 @@ export async function lintDb(url) {
       if (t.writes_without_check) problems.push(`${t.relation}: a write policy has no WITH CHECK`);
     }
 
+    // app_user is the API: whatever it may write, a mistake in one route can write.
+    const open = await c.query(`
+      select n.nspname||'.'||t.relname||'.'||a.attname as place, p.op
+      from pg_attribute a join pg_class t on t.oid = a.attrelid join pg_namespace n on n.oid = t.relnamespace
+      cross join (values ('INSERT'), ('UPDATE')) p(op)
+      where n.nspname = 'app' and t.relkind in ('r','p') and (a.attname = any($1) or t.relname||'.'||a.attname = any($1)) and not a.attisdropped
+        and has_column_privilege('app_user', t.oid, a.attnum, p.op)
+      order by 1, 2`, [PLATFORM_ONLY]);
+    for (const g of open.rows) problems.push(`${g.place}: only the platform writes it, but app_user has ${g.op}`);
+
     // Recheck effective grants after all migrations. UPDATE may apply to just one column.
     const history = tables.filter((t) => APPEND_ONLY.includes(t.rel));
     const apps = ROLES.filter((role) => role.startsWith("app_"));
@@ -94,16 +104,6 @@ export async function lintDb(url) {
       order by t.rel collate "C", r.rolname, p.op`, [history.map((t) => t.rel), history.map((t) => t.oid), apps]);
     for (const g of grants.rows)
       problems.push(`${g.rel}: append-only table grants ${g.op} to ${g.rolname}`);
-
-    // app_user is the API: whatever it may write, a mistake in one route can write.
-    const open = await c.query(`
-      select n.nspname||'.'||t.relname||'.'||a.attname as place, p.op
-      from pg_attribute a join pg_class t on t.oid = a.attrelid join pg_namespace n on n.oid = t.relnamespace
-      cross join (values ('INSERT'), ('UPDATE')) p(op)
-      where n.nspname = 'app' and t.relkind in ('r','p') and (a.attname = any($1) or t.relname||'.'||a.attname = any($1)) and not a.attisdropped
-        and has_column_privilege('app_user', t.oid, a.attnum, p.op)
-      order by 1, 2`, [PLATFORM_ONLY]);
-    for (const g of open.rows) problems.push(`${g.place}: only the platform writes it, but app_user has ${g.op}`);
 
     for (const w of (await c.query(`select n.nspname||'.'||c.relname rel, p.polname from pg_policy p join pg_class c on c.oid=p.polrelid join pg_namespace n on n.oid=c.relnamespace
         where pg_get_expr(p.polqual, p.polrelid) = 'true' or pg_get_expr(p.polwithcheck, p.polrelid) = 'true'`)).rows)
