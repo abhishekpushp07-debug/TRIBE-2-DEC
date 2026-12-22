@@ -68,3 +68,7 @@
 - [x] T066 [head-band] Apply the platform map in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/Feedback.kt` to `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClassScene.kt`, `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/CompareActivity.kt`, `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/PlayerScene.kt` and `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ConfirmationRail.kt`.
 - [x] T067 [overview] Refresh `apps/android/test/test-names.json`, record `evidence/P006-2/feedback.log` and describe behavior in `PREVIEW.md`.
 - [x] T068 [overview] Verify host events and debug permissions in `evidence/P006-2/feedback-host.log` and `reports/P006-2.md`.
+- [x] T069 [head-band] Pin R37 in `apps/android/test/scenes.test.mjs`.
+- [x] T070 [head-band] Give the current scene its localized pane title in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/CompareActivity.kt`.
+- [x] T071 [overview] Update `apps/android/test/test-names.json` and record the checks and comparison build in `evidence/P006-2/pane-title.log`.
+- [ ] T072 [overview] Record the localized native pane checks in `evidence/P006-2/pane-title-host.log` and `reports/P006-2.md`.

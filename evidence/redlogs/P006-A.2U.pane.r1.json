@@ -1,0 +1,23 @@
+{
+ "pocket": "P006-A.2U.pane.r1",
+ "recorded_at": "2026-12-22T02:36:48.434Z",
+ "head": "76a6f67bf7e9cdc2a637aa747f4860749a856a68",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/android/test/scenes.test.mjs",
+  " M specs/P006-2/plan.md",
+  " M specs/P006-2/spec.md",
+  " M specs/P006-2/tasks.md",
+  "?? .venv-lint"
+ ],
+ "command": "node --test --test-reporter=spec apps/android/test/scenes.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/CompareActivity.kt",
+   "at_base": null,
+   "at_record": "235a0394eeb70202d07e3218f09f4624a61004f8"
+  }
+ ],
+ "log": "P006-A.2U.pane.r1.log"
+}

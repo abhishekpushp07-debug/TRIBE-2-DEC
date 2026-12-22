@@ -127,3 +127,11 @@ time, graphics, and recomposition. Keep the old device fallback silent
 for unsupported signals. Verify constants at 26, 29, 30 and 37, unchanged
 selection and cancellation, and the comparison APK. Physical response,
 system settings on a phone and the 100 ms budget still need a device.
+
+### 2U · Accessible navigation
+
+All five scenes share one activity. Give the content a Compose pane
+title inside the localized context, outside the picker dialog. Share one
+exhaustive mapping with the screen picker. Preserve child constraints,
+focus and semantics. Verify the mapping, then inspect native accessibility
+semantics separately. A TalkBack listening pass still requires a phone.

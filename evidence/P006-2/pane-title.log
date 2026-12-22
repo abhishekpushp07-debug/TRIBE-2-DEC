@@ -1,0 +1,23 @@
+$ node scripts/suite.mjs --dir .lint/pane-only --list apps/android/test/known-red.json --no-build --write-names
+✔ P006 the demo routes to all five scenes and keeps feed state when returning (10.718008ms)
+✔ P006 scene picker offers localized scene labels and a reachable close action (15.771054ms)
+✔ P006 screen picker outlines only the active radio row (0.54067ms)
+✔ P006 gives the active scene one localized accessibility pane title (0.489594ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 318.366057
+{"suite_ok":true,"tests":4,"pass":4,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}
+
+$ ./gradlew --offline --console=plain --max-workers=2 -PtribeCompare=true :app:assembleDebug
+> Task :app:assembleDebug
+BUILD SUCCESSFUL in 6s
+package: name='dev.tribe.local.compare' versionCode='1' versionName='0.1.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+uses-permission: name='dev.tribe.local.compare.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+launchable-activity: name='dev.tribe.app.glass.CompareActivity'  label='' icon=''
+84788ba3c26cf037b27d35e1a4ffcca55e8f134951f388c84e54dccdacf7947c  apps/android/app/build/outputs/apk/debug/app-debug.apk
+10210650 apps/android/app/build/outputs/apk/debug/app-debug.apk

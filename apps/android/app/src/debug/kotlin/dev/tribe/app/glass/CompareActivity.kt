@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -82,27 +83,30 @@ internal fun Comparison() {
         LocalContext provides localized,
         LocalConfiguration provides localized.resources.configuration,
     ) {
-        when (history.current) {
-            Scene.CLASS -> ClassScene(direction) { choose() }
-            Scene.CLUB -> ClubScene(direction) { choose() }
-            Scene.PLAYER -> PlayerScene(direction, history.snapshot ?: PlayerState(), choose) {
-                history = history.minimize(it)
+        val title = stringResource(history.current.label)
+        Box(Modifier.semantics { paneTitle = title }, propagateMinConstraints = true) {
+            when (history.current) {
+                Scene.CLASS -> ClassScene(direction) { choose() }
+                Scene.CLUB -> ClubScene(direction) { choose() }
+                Scene.PLAYER -> PlayerScene(direction, history.snapshot ?: PlayerState(), choose) {
+                    history = history.minimize(it)
+                }
+                Scene.PAYWALL -> PaywallScene(direction, back, choose)
+                Scene.FEED -> FeedScene(
+                    direction = direction,
+                    state = feed,
+                    update = {
+                        if (feed != it) view.signal(Feedback.SELECTION)
+                        feed = it
+                    },
+                    openLesson = { history = history.open(Scene.CLASS) },
+                    openEpisode = { history = history.open(Scene.PLAYER) },
+                    openClub = { history = history.open(Scene.CLUB) },
+                    changeDirection = choose,
+                    snapshot = history.snapshot,
+                    dismiss = { history = history.dismiss() },
+                )
             }
-            Scene.PAYWALL -> PaywallScene(direction, back, choose)
-            Scene.FEED -> FeedScene(
-                direction = direction,
-                state = feed,
-                update = {
-                    if (feed != it) view.signal(Feedback.SELECTION)
-                    feed = it
-                },
-                openLesson = { history = history.open(Scene.CLASS) },
-                openEpisode = { history = history.open(Scene.PLAYER) },
-                openClub = { history = history.open(Scene.CLUB) },
-                changeDirection = choose,
-                snapshot = history.snapshot,
-                dismiss = { history = history.dismiss() },
-            )
         }
         if (showing) {
             DesignPicker(
@@ -169,6 +173,15 @@ internal fun DesignPicker(
     }
 }
 
+private val Scene.label: Int
+    get() = when (this) {
+        Scene.CLASS -> R.string.scenes_class
+        Scene.CLUB -> R.string.scenes_club
+        Scene.FEED -> R.string.scenes_feed
+        Scene.PLAYER -> R.string.scenes_player
+        Scene.PAYWALL -> R.string.scenes_paywall
+    }
+
 @Composable
 private fun ScreenList(current: Scene, selected: Direction, designs: () -> Unit, open: (Scene) -> Unit) {
     Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -177,15 +190,8 @@ private fun ScreenList(current: Scene, selected: Direction, designs: () -> Unit,
             val shape = RoundedCornerShape(16.dp)
             Scene.entries.forEach { scene ->
                 val active = scene == current
-                val label = when (scene) {
-                    Scene.CLASS -> R.string.scenes_class
-                    Scene.CLUB -> R.string.scenes_club
-                    Scene.FEED -> R.string.scenes_feed
-                    Scene.PLAYER -> R.string.scenes_player
-                    Scene.PAYWALL -> R.string.scenes_paywall
-                }
                 BasicText(
-                    stringResource(label),
+                    stringResource(scene.label),
                     Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp)
                         .background(if (active) selected.fill else Glass.Deep, shape)
                         .then(if (active) Modifier.border(2.dp, selected.action, shape) else Modifier)

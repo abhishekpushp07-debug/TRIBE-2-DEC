@@ -56,3 +56,24 @@ test("P006 screen picker outlines only the active radio row", () => {
   assert.equal(list.match(/\.selectable\(/gu)?.length, 1);
   assert.doesNotMatch(list, /contentDescription|\.clickable|\.semantics/u);
 });
+
+test("P006 gives the active scene one localized accessibility pane title", () => {
+  const scene = host.slice(
+    host.indexOf("LocalConfiguration provides localized.resources.configuration"),
+    host.indexOf("if (showing)"),
+  );
+  assert.equal(host.match(/paneTitle\s*=/gu)?.length ?? 0, 1);
+  assert.ok(scene.includes("val title = stringResource(history.current.label)"));
+  assert.match(
+    scene,
+    /Box\(Modifier\.semantics \{ paneTitle = title \}, propagateMinConstraints = true\) \{\s+when \(history\.current\)/u,
+  );
+  assert.ok(host.includes("stringResource(scene.label)"));
+  for (const key of ["class", "club", "feed", "player", "paywall"]) {
+    assert.ok(host.includes("Scene." + key.toUpperCase() + " -> R.string.scenes_" + key));
+  }
+  assert.doesNotMatch(
+    host,
+    /announceForAccessibility|requestFocus\(|mergeDescendants|clearAndSetSemantics/u,
+  );
+});

@@ -289,3 +289,14 @@ and behavior regardless of whether a phone plays a signal.
 - R35 — FeedbackTest.confirmAndRejectStartAtAndroidEleven
 - R35 — P006 feedback delegates to Android with no vibration permission or override
 - R36 — P006 feedback follows state changes and intentional release only
+
+## 2U · Accessible screen titles
+
+R37. Expose one accessibility pane title for the current comparison
+screen. Match the screen picker in the active language. Update it when
+the screen changes through navigation, Back, minimizing or reopening the
+player, and when switching languages. Changing the design or an exercise
+keeps the same title. Keep individual controls separate and let Android
+handle announcements. Leave the visible layout and release Home unchanged.
+
+- P006 gives the active scene one localized accessibility pane title
