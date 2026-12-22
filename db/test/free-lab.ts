@@ -28,7 +28,7 @@ import {
 export const FIVE = [1, 2, 3, 4, 5];
 type Api = Awaited<ReturnType<typeof boot>>;
 export interface FreeSite {
-  env: EdgeEnv;
+  env: EdgeEnv & { EDGE_ORIGIN_KEY: string };
   api: Api;
   edge: Edge;
 }
@@ -36,7 +36,7 @@ export interface FreeSite {
 export async function freeSite(supplier: Supplier, more = {}): Promise<FreeSite> {
   const own = { ...(await edgeEnv(supplier)), EDGE_ORIGIN_KEY: randomBytes(24).toString("hex") };
   const api = await boot({ ...own, ...more });
-  return { env: own, api, edge: await openDouble(own, api.url) };
+  return { env: own, api, edge: await openDouble(own, { api: api.url }) };
 }
 /** How many requests an API process has answered. */
 export const calls = ({ logs }: Api): number =>

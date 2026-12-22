@@ -60,7 +60,9 @@ test("database away: no pass is given from nothing, and the refusal is quick and
   /** @type {number[]} */
   const took = [];
   for (let i = 0; i < 500; i++) {
-    const [name, want, call] = callers[i % 3] ?? callers[0];
+    const caller = callers[i % 3];
+    assert.ok(caller);
+    const [name, want, call] = caller;
     const from = performance.now();
     const refused = await call();
     took.push(Math.round(performance.now() - from));

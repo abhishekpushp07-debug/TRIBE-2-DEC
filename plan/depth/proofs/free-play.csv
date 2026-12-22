@@ -12,6 +12,7 @@ VD-302.08,apps/api/test/free-play.test.mjs,"VD-302.08 page, next cards, feed car
 VD-302.08,apps/api/test/free-play.test.mjs,"VD-302.08 a U and a UA13 drama beside it: 5 addresses on the page and in the next cards, one on the feed card, and no age step",
 VD-302.09,apps/api/test/free-age.test.mjs,"VD-302.09 one age step, then 5 episodes of 3 UA16 dramas from the edge: 1 API call in all",
 VD-302.09,apps/api/test/free-age.test.mjs,"VD-302.09 without an age pass, with a forged one and with an ended one the edge says 403",
+VD-302.09,apps/api/test/free-age.test.mjs,"VD-302.09 a page behind the age pass has one plain path: 14 other ways to write it are refused, and nobody asks the API",
 VD-302.09,apps/api/test/free-age.test.mjs,"VD-302.09 the API gives these pages to the edge alone, and gives no age pass while they share no key",
 VD-302.09,apps/api/test/free-age.test.mjs,"VD-302.09 the contract names every member of the free answers, and that nobody signs in for them",
 VD-302.10,apps/worker/test/free-closed.test.mjs,"VD-302.10 a rating raised to UA16 during 20 plays: within 60 s the page shows the age step and the old address gives 403, 20 of 20; a phone after the step plays them",

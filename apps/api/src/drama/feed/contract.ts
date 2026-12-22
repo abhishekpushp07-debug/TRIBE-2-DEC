@@ -12,6 +12,7 @@ import {
   time,
 } from "../catalogue/operation";
 import type { Operation } from "../shared";
+import { WallMember } from "../wall";
 
 export { Play } from "../catalogue/operation";
 export const Card = object({
@@ -36,6 +37,7 @@ export const Card = object({
     }),
     description: "The first episode, which is always free. A UA16 drama names no address here",
   },
+  wall: WallMember,
 });
 const FeedPage = object({
   version: {

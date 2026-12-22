@@ -1,4 +1,5 @@
 // The contract of the pages everyone sees. No session, the same bytes for every caller, and one 404 for all that is not there.
+import { WallMember, Words } from "../wall";
 import { bool, int, list, object, operation, orNull, Play, str, time } from "./operation";
 
 const Shown = object({ manifest: { type: "object" }, play: orNull(Play) });
@@ -65,13 +66,18 @@ const DramaPage = object({
   cover: orNull(Shown),
   trailer: orNull(Shown),
   share: orNull(str),
-  total: { type: "integer", description: "The highest episode number that went out" },
+  total: { type: "integer", description: "The highest episode number that ever went out" },
   released: int,
+  away: {
+    ...list(object({ number: int, words: Words })),
+    description: `The numbers up to "total" whose episodes were out and are gone, with the words for each; a number that is
+neither here nor among the episodes never went out`,
+  },
   missing: {
     ...list(int),
-    description:
-      "The free numbers that were out and are away now; no later episode is free instead",
+    description: "The free numbers among those that are gone; no later episode is free instead",
   },
+  wall: WallMember,
   order: {
     ...object({
       free: int,
@@ -92,6 +98,7 @@ const SharePage = object({
   cover: orNull(Shown),
   episode: orNull(Target),
   age_step: { type: "boolean", description: "True: it plays only after the age step" },
+  wall: WallMember,
 });
 
 export const PUBLIC = [

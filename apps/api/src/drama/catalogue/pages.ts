@@ -1,8 +1,10 @@
 // VD-108, VD-118 to VD-120 (plan 07): what everyone sees. Each page is one statement as app_user with no actor, so row
 // security shows it only what a guest may see, and each member is named here: a new column never becomes public by itself.
+import { awayOf } from "@tribe/validators";
 import { db } from "../../db";
 import { Gone, Page, type Reason } from "../edge";
 import { type Play, coverPlay, freePlay } from "../playback/play";
+import { type Counts, WALL, wall } from "../wall";
 
 const DRAMAS = 30;
 const CARDS = 50;
@@ -152,6 +154,8 @@ interface DramaPage extends Cards {
   free_episodes: number;
   runs: [number, number][];
   seasons: [number, number][];
+  away: number[];
+  wall: Counts;
 }
 const OUT = "e.drama_id = d.id and e.state = 'published' and not e.held";
 /** VD-409.03: every number that is out, as runs, and where each season begins: all a phone needs to know what comes next. */
@@ -159,21 +163,21 @@ const RUNS = `(select coalesce(json_agg(json_build_array(first, last) order by f
     select min(number) as first, max(number) as last from (
       select e.number, e.number - row_number() over (order by e.number) as run from app.episodes e where ${OUT}) n group by run) r)`;
 const SEASONS = `(select coalesce(json_agg(json_build_array(season, first) order by first), '[]') from (
-    select e.season, min(e.number) as first from app.episodes e where ${OUT} group by 1) s)`;
-/** VD-302.11: the free numbers that went out and are away now. The lock stays where it is; nothing moves up for them. */
-const MISSING = `(select coalesce(json_agg(n order by n), '[]') from generate_series(1, least(d.free_episodes,
-    greatest(counts.total, counts.released + (select count(*)::int from app.departures x where x.drama_id = d.id and x.id <> d.id)))) n
-  where not exists (select from app.episodes e where ${OUT} and e.number = n))`;
-/** `total` is the highest number that went out, so a missing number shows as a gap and a draft is never counted. */
+    select season, min(number) as first from went group by 1) s)`;
+/** Every number that ever went out, once: `total` is the highest of them, `away` those that are gone (0106). No draft is named. */
 export const DRAMA = `
+  with went as (
+    select number, season, true as is_out from app.episodes where drama_id = $1 and state = 'published' and not held
+    union all select number, season, false from app.gaps($1))
   select d.id, d.title, d.synopsis, d.language, d.genres, d.rating, d.descriptors, d.ai_made, d.free_episodes, d.completed,
     d.planned_episodes, d.published_at, d.rating = 'UA16' as age_step, app.next_release(d.id) as until,
-    (select n.id from app.dramas n where n.id = d.next_drama_id and n.state = 'published' and not n.held) as next_drama_id, ${CHANNEL_CARD} as channel, ${file("cover_id")} as cover, ${file("trailer_id")} as trailer,
+    (select n.id from app.dramas n where n.id = d.next_drama_id and n.state = 'published' and not n.held
+      and (d.rating = 'UA16' or n.rating <> 'UA16')) as next_drama_id, ${CHANNEL_CARD} as channel, ${file("cover_id")} as cover, ${file("trailer_id")} as trailer,
     (select s.code from app.share_codes s where s.drama_id = d.id and s.episode_id is null) as share,
-    counts.total, counts.released, ${MISSING} as missing, ${RUNS} as runs, ${SEASONS} as seasons, ${EPISODE_CARDS} as episodes
+    counts.*, ${WALL} as wall, ${RUNS} as runs, ${SEASONS} as seasons, ${EPISODE_CARDS} as episodes
   from app.dramas d ${CHANNEL_OF_D}
-  cross join lateral (select coalesce(max(e.number), 0) as total, count(*)::int as released
-    from app.episodes e where e.drama_id = d.id and e.state = 'published' and not e.held) counts
+  cross join (select coalesce(max(number), 0) as total, count(*) filter (where is_out)::int as released,
+    coalesce(json_agg(number order by number) filter (where not is_out), '[]') as away from went) counts
   where d.id = $1 and ${VISIBLE}`;
 
 export async function dramaPage(id: string): Promise<Nullable<Page>> {
@@ -188,7 +192,16 @@ export async function dramaPage(id: string): Promise<Nullable<Page>> {
     trailer: trailer && { manifest: trailer.manifest, play },
   };
   return new Page(
-    { ...page, ...files, order, ...episodePage(page) },
+    {
+      ...page,
+      ...files,
+      order,
+      away: page.away.map(awayOf),
+      // VD-302.11: the lock stays where it is; nothing moves up for a free number that is away.
+      missing: page.away.filter((number) => number <= page.free_episodes),
+      wall: wall(page.wall),
+      ...episodePage(page),
+    },
     { about: [id, page.channel.id], until },
   );
 }
@@ -197,6 +210,8 @@ export const EPISODES = `select d.id, d.rating, ${CHANNEL_CARD} as channel, app.
   from app.dramas d ${CHANNEL_OF_D}
   where d.id = $1 and ${VISIBLE}`;
 
+/** Where a page of episodes ended: an episode number, 0 to 500. */
+export const NUMBER = /^(?:0|[1-9]\d?|[1-4]\d\d|500)$/u;
 export async function moreEpisodes(
   id: string,
   after: number,
@@ -213,9 +228,10 @@ interface SharePage {
   rating: string;
   channel: { id: string };
   cover: Nullable<File>;
+  wall: Counts;
 }
 export const SHARE = `
-  select d.id as drama_id, d.rating, d.title, ${CHANNEL_CARD} as channel, ${file("cover_id")} as cover,
+  select d.id as drama_id, d.rating, d.title, ${CHANNEL_CARD} as channel, ${file("cover_id")} as cover, ${WALL} as wall,
     case when e.id is not null then
       json_build_object('id', e.id, 'number', e.number, 'title', e.title, 'free', e.number <= d.free_episodes) end as episode
   from app.share_codes s
@@ -230,5 +246,8 @@ export async function sharePage(code: string): Promise<Nullable<Page>> {
   const { rating, ...page } = row;
   const about = [page.drama_id, page.channel.id];
   const cover = shown(page.drama_id, page.cover, rating);
-  return new Page({ ...page, cover, age_step: rating === "UA16" }, { about });
+  return new Page(
+    { ...page, cover, age_step: rating === "UA16", wall: wall(page.wall) },
+    { about },
+  );
 }

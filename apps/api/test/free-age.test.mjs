@@ -1,6 +1,7 @@
 // VD-302: the age step is one call for each device. After it the edge hands out the free episodes of UA16 dramas by itself.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { targetOf } from "../../../db/test/check-lab.ts";
 import { openLine } from "../../../db/test/cut-lab.ts";
 import { HOUR, ask, boot, built, links, read, refusal, wait } from "../../../db/test/drama-lab.ts";
 import { edgeEnv, get, number, store, SUPPLIERS } from "../../../db/test/edge-lab.ts";
@@ -16,6 +17,7 @@ import {
   phone,
   playedWith,
   playing,
+  raw,
 } from "../../../db/test/free-lab.ts";
 
 /** @typedef {import("../../../db/test/free-lab.ts").Drama} Drama */
@@ -62,7 +64,7 @@ function forged(pass, count) {
 test("VD-302.09 without an age pass, with a forged one and with an ended one the edge says 403", async (t) => {
   const [drama, plain] = [await onShow(ADULT), await onShow()];
   const { EDGE_SIGNING_KEY: other } = await edgeEnv("cloudfront");
-  const keys = { cloudfront: String(other), bunny: "the-key-of-another-zone" };
+  const keys = { cloudfront: other, bunny: "the-key-of-another-zone" };
   for (const supplier of SUPPLIERS) {
     const { env, api, edge } = await freeSite(supplier, LIMITS);
     const pass = await agePass(api);
@@ -75,6 +77,7 @@ test("VD-302.09 without an age pass, with a forged one and with an ended one the
       { base: folder, query: "" },
       { base: folder, query: String(free?.query) },
       sign("api/v1/grown/", hour, "a".repeat(16)),
+      openEdge(env)("api/v1/grown/", hour), // our key, but no number: that is no pass
       ...forged(pass, 100),
     ];
     for (const [i, one] of wrong.entries())
@@ -91,11 +94,31 @@ test("VD-302.09 without an age pass, with a forged one and with an ended one the
   }
 });
 
+test("VD-302.09 a page behind the age pass has one plain path: 14 other ways to write it are refused, and nobody asks the API", async () => {
+  const drama = await onShow(ADULT);
+  const at = `dramas/${drama.id}/0`;
+  const others = [`${at}/`, `${at}/x`, `${at}.json`, `${at}%00`, `${at}000`, `/${at}`, `./${at}`];
+  others.push(`x/../${at}`, at.toUpperCase(), at.replace("/", "%2f"), at.slice(0, -2), at.slice(1));
+  others.push("", "dramas/");
+  for (const supplier of SUPPLIERS) {
+    const { api, edge } = await freeSite(supplier, LIMITS);
+    const pass = await agePass(api);
+    assert.deepEqual(await playedWith(pass, drama), FIVE);
+    const before = calls(api);
+    for (const path of others) {
+      const refused = { status: 403, bytes: 0 };
+      assert.deepEqual(await raw(edge.url, targetOf(pass, path)), refused, `${supplier}: ${path}`);
+    }
+    await wait(200);
+    assert.equal(calls(api), before, supplier);
+  }
+});
+
 test("VD-302.09 the API gives these pages to the edge alone, and gives no age pass while they share no key", async () => {
   const drama = await onShow(ADULT);
   const { env, api } = await freeSite("cloudfront", LIMITS);
   const path = `/api/v1/grown/dramas/${drama.id}/0`;
-  const key = String(env.EDGE_ORIGIN_KEY);
+  const key = env.EDGE_ORIGIN_KEY;
   const from = (/** @type {string} */ address, /** @type {string} */ given, at = api) =>
     ask(at, `GET ${address}`, { headers: { "x-edge-key": given } });
   assert.equal((await from(path, key)).status, 200);
@@ -139,7 +162,7 @@ function strange({ properties, required = [], items }, value, at = "") {
 test("VD-302.09 the contract names every member of the free answers, and that nobody signs in for them", async () => {
   const dramas = [await onShow({ released: 7 }), await onShow(ADULT)];
   const { env, api } = await freeSite("bunny", LIMITS);
-  const headers = { "x-edge-key": String(env.EDGE_ORIGIN_KEY) };
+  const headers = { "x-edge-key": env.EDGE_ORIGIN_KEY };
   const { share } = await page(api, `dramas/${String(dramas[0]?.id)}`);
   const calls = dramas.flatMap(({ id }) => [
     ["getPublicDrama", `/api/v1/public/dramas/${id}`],

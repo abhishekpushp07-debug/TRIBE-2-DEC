@@ -1,6 +1,5 @@
 package dev.tribe.app.kit
 
-import android.app.Application
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -8,13 +7,10 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.test.core.app.ApplicationProvider
-import dev.tribe.app.Graph
 import dev.tribe.app.Holder
 import dev.tribe.app.LocalGraph
 import dev.tribe.app.LocalHolder
 import dev.tribe.app.LocalNav
-import dev.tribe.app.Outside
 import dev.tribe.app.Screen
 import org.junit.Assert.assertEquals
 import org.junit.rules.TestRule
@@ -29,10 +25,7 @@ internal class AppRule : TestRule {
     val compose = createComposeRule()
     val server = FakeHttp()
     val nav = FakeNav()
-    val graph by lazy {
-        val phone = ApplicationProvider.getApplicationContext<Application>()
-        Graph(phone, Outside(http = server, host = "https://server.test", vault = { MemoryVault() }))
-    }
+    val graph by lazy { phone(server) }
     private var drawn by mutableStateOf<(@Composable () -> Unit)?>(null)
     private var started = false
 

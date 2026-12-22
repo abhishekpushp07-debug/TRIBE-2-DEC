@@ -1,9 +1,18 @@
 // Free and locked play addresses (VD-301 to VD-312).
 import type { Controllers, Operation } from "../shared";
+import { WallMember } from "../wall";
+import { PlayerChoiceController } from "./autoplay";
+import { GrownController } from "./grown";
 import { NextController } from "./next";
 import { PassController } from "./pass";
+import { PLAYER } from "./player-contract";
 
-export const CONTROLLERS: Controllers = [PassController, NextController];
+export const CONTROLLERS: Controllers = [
+  PassController,
+  NextController,
+  GrownController,
+  PlayerChoiceController,
+];
 
 type Schema = Record<string, unknown>;
 export const problem = (description: string): Schema => ({
@@ -74,6 +83,7 @@ const CARD = {
 const RENEW = { type: "object", required: ["renew"], properties: { renew: text } };
 
 export const OPERATIONS: readonly Operation[] = [
+  ...PLAYER,
   {
     method: "post",
     path: "/api/v1/dramas/{id}/pass",
@@ -134,7 +144,7 @@ export const OPERATIONS: readonly Operation[] = [
     responses: {
       "200": answer(
         "The cards. age_step: nothing here plays, ask for a pass after the age step",
-        object({ episodes: list(CARD), completed: flag, age_step: flag }),
+        object({ episodes: list(CARD), completed: flag, age_step: flag, wall: WallMember }),
       ),
       "400": problem("VALIDATION_FAILED"),
       "404": problem("NOT_FOUND"),

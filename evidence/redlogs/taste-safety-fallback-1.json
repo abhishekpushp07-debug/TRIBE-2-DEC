@@ -1,0 +1,74 @@
+{
+ "pocket": "taste-safety-fallback-1",
+ "recorded_at": "2026-12-22T17:24:28.280Z",
+ "head": "e7455390b5e8eb44b7c9fe31a4b10cc1545a85fa",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/feed-app.ts",
+  "?? apps/api/test/drama-stops.test.mjs",
+  "?? apps/api/test/feed-fallback-share.test.mjs",
+  "?? db/test/feed-front.ts",
+  "?? db/test/feed-grown.test.mjs",
+  "?? scripts/test/drama/page-double.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec scripts/test/drama/page-double.test.mjs apps/api/test/drama-stops.test.mjs apps/api/test/feed-fallback-share.test.mjs db/test/feed-grown.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/drama/page-double.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/stops.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/edge.ts",
+   "at_base": null,
+   "at_record": "378a8561fc63d243e77b15241f1b19848b415cf8"
+  },
+  {
+   "path": "apps/api/src/drama/changes.ts",
+   "at_base": null,
+   "at_record": "d968c11f36a019983b816382585013715f1a57d5"
+  },
+  {
+   "path": "apps/api/src/drama/feed/fallback-share.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/feed/me-feed.ts",
+   "at_base": null,
+   "at_record": "adee3aeb65e81e40efc694498fafa2c8df376e82"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/pages.ts",
+   "at_base": null,
+   "at_record": "9bad2e2eec79d77d50bd3feebfbcc6863bd8027c"
+  },
+  {
+   "path": "apps/api/src/main.ts",
+   "at_base": "0b2ccde0fc23b855c3c49089c5851acac80932b4",
+   "at_record": "a3a3d6436e60e7d46e6ff8a968a99556541f0a09"
+  },
+  {
+   "path": "packages/store/src/index.ts",
+   "at_base": null,
+   "at_record": "9b2dc709851a12dfd4ae83660aa534f594aea89c"
+  },
+  {
+   "path": "apps/worker/src/safety/outside.ts",
+   "at_base": null,
+   "at_record": "df7b9f8710159581decb72f38d3019b75b96d12c"
+  },
+  {
+   "path": "apps/worker/src/watch/edge-purge.ts",
+   "at_base": null,
+   "at_record": "ccfff7a9579f8e0ebd4d7fb62acb9f8fe310c4c2"
+  }
+ ],
+ "log": "taste-safety-fallback-1.log"
+}

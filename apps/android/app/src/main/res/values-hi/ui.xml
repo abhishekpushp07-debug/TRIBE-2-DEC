@@ -7,6 +7,8 @@
     <string name="ui_fault_slow">कनेक्शन अभी बहुत धीमा है। फिर कोशिश करें।</string>
     <string name="ui_fault_busy">अभी बहुत लोग आए हुए हैं। हम थोड़ी देर में फिर कोशिश करेंगे।</string>
     <string name="ui_fault_unreadable">इसके लिए नया ऐप चाहिए। ट्राइब अपडेट करके फिर कोशिश करें।</string>
+    <string name="ui_fault_unknown">कुछ गड़बड़ हुई। बाद में फिर कोशिश करें।</string>
+    <string name="ui_sheet_close">बंद करें</string>
     <string name="ui_settings_watching">देखना</string>
     <string name="ui_settings_alerts">अलर्ट</string>
     <string name="ui_settings_safety">सुरक्षा</string>

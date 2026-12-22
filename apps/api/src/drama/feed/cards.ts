@@ -1,5 +1,6 @@
 // The card of a drama in every shared list: one piece of SQL, and what of it leaves the server.
 import { coverPlay, freePlay } from "../playback/play";
+import { type Counts, WALL, wall } from "../wall";
 
 const file = (id: string) =>
   `(select json_build_object('package', m.package, 'manifest', m.manifest) from app.media_assets m where m.id = ${id})`;
@@ -14,7 +15,7 @@ export const WHOLE = `d.completed and coalesce(d.planned_episodes, 1) <=
 export const cardsOf = (spots: string, where: string): string => `(
   select coalesce(json_agg(to_jsonb(card) - 'place' order by card.place), '[]') from (
     select spot.place, d.id, d.title, d.language, d.genres, d.rating, d.ai_made, d.completed, d.published_at,
-      json_build_object('id', c.id, 'handle', h.handle, 'name', c.name) as channel, ${file("e.cover_id")} as cover,
+      json_build_object('id', c.id, 'handle', h.handle, 'name', c.name) as channel, ${file("e.cover_id")} as cover, ${WALL} as wall,
       json_build_object('id', e.episode_id, 'number', 1, 'duration_ms', v.duration_ms, 'poster', v.manifest ->> 'card',
         'package', case when e.rating <> 'UA16' then v.package end) as episode
     from ${spots}
@@ -35,12 +36,14 @@ export interface Card {
   channel: { id: string };
   cover: File;
   episode: { package: string | null };
+  wall: Counts;
 }
 export function shown({ cover, episode, ...card }: Card): object {
   const { package: pack, ...first } = episode;
   return {
     ...card,
     age_step: card.rating === "UA16",
+    wall: wall(card.wall),
     cover: { manifest: cover.manifest, play: coverPlay(card.id, cover.package, card.rating) },
     episode: { ...first, play: pack === null ? null : freePlay(card.id, pack, card.rating) },
   };
