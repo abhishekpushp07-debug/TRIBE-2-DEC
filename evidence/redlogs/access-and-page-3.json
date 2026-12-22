@@ -1,0 +1,98 @@
+{
+ "pocket": "access-and-page-3",
+ "recorded_at": "2026-12-22T17:45:44.532Z",
+ "head": "1be50eb6fa473e240ff9f1dd84143dee857d189b",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? apps/api/test/drama-mark.test.mjs",
+  "?? apps/worker/test/drama-quiet.test.mjs",
+  "?? db/test/drama-mark.test.mjs",
+  "?? evidence/redlogs/access-and-page-1.log",
+  "?? evidence/redlogs/access-and-page-2.log"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/drama-mark.test.mjs apps/worker/test/drama-quiet.test.mjs db/test/drama-mark.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0111_drama_mark.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0111_drama_mark.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/quiet.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/main.ts",
+   "at_base": "62aa7f9f9b304337fd449ce118fd97a1bd257ef8",
+   "at_record": "563feb8b6faf42ca748c421965f324587120ea1d"
+  },
+  {
+   "path": "apps/worker/src/feed/sources.ts",
+   "at_base": null,
+   "at_record": "51667dbffee7d2d9b6e2ee277640e84e60533de3"
+  },
+  {
+   "path": "apps/api/src/drama/shared.ts",
+   "at_base": null,
+   "at_record": "18e6197bf4eb9594d57037aad3d7df85004f8b48"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/pages.ts",
+   "at_base": null,
+   "at_record": "9bad2e2eec79d77d50bd3feebfbcc6863bd8027c"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/contract-public.ts",
+   "at_base": null,
+   "at_record": "36b127f44d687ffdeb7de0ea3a15366b8bee55f0"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/contract.ts",
+   "at_base": null,
+   "at_record": "c464de43107602a2310b7bf0c070cc1e8145f32b"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/rows.ts",
+   "at_base": null,
+   "at_record": "b373b14aa08cac3e5f0476dec9bf172bb966beae"
+  },
+  {
+   "path": "apps/api/src/drama/feed/cards.ts",
+   "at_base": null,
+   "at_record": "8411d59bdc34a445f60f3d86b787ed38437c3f8f"
+  },
+  {
+   "path": "apps/api/src/drama/feed/contract.ts",
+   "at_base": null,
+   "at_record": "e9078fd0e578cdcaed6d841b3095778ae6b048f7"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-list.ts",
+   "at_base": null,
+   "at_record": "6f5f3d949c0c19aae7e74ebbbdc52f3158e21242"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-contract.ts",
+   "at_base": null,
+   "at_record": "dcf961ceb7286d1c7b8ae7aec8449ad251fab6fb"
+  },
+  {
+   "path": "apps/api/src/drama/playback/next.ts",
+   "at_base": null,
+   "at_record": "1ed8090ad4d27f780744a4751f1e44a1a4d9fc18"
+  },
+  {
+   "path": "apps/api/src/drama/social/lists.ts",
+   "at_base": null,
+   "at_record": "e8d259f1333048bea1cedd6435b7259e1ac66bbf"
+  }
+ ],
+ "log": "access-and-page-3.log"
+}

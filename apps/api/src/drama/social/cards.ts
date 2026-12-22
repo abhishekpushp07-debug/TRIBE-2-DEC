@@ -15,11 +15,14 @@ const COVER = `(select json_build_object('package', m.package, 'manifest', m.man
 /** Access that somebody was given waits for the drama to come back; the row says so while it is away. */
 const KEPT = `exists (select from app.grants g where g.account_id = (select app.me()) and g.drama_id = s.drama_id
   and g.revoked_at is null and (g.valid_until is null or g.valid_until > now()))`;
+/** What the drama's mark says (VD-118.05), not what its creator said. */
+const COMPLETED =
+  "case when d.id is not null then (select k.word = 'complete' from app.drama_mark(d) k) end";
 /** The columns of a card; needs one of the joins above and the channel c. */
 export const CARD = `s.item_id, s.drama_id, s.place::text as place,
   case when d.id is not null and e.id is not null then json_build_object('id', e.id, 'number', e.number, 'title', e.title, 'free', e.number <= d.free_episodes) end as episode,
   case when d.id is null then coalesce(app.gone_reason(s.drama_id), app.gone_reason(s.episode_id), 'unavailable') end as gone,
-  d.id is null and ${KEPT} as access_kept, d.title, d.language, d.rating, d.completed, c.id as channel_id, c.name as channel, ${COVER} as cover`;
+  d.id is null and ${KEPT} as access_kept, d.title, d.language, d.rating, ${COMPLETED} as completed, c.id as channel_id, c.name as channel, ${COVER} as cover`;
 export const CHANNEL = "left join app.channels c on c.id = d.channel_id and c.state = 'active'";
 
 /** The pictures of the first four dramas that are there, for the list p of app.playlists. A UA16 drama lends none (ruling 3). */

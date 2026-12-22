@@ -93,6 +93,11 @@ export class Store {
     });
     await this.#bucket.call("store.copy", (limit) => this.#client.send(ask, limit));
   }
+  /** A small file of letters for a package. Like all files there it gets its cache rule from the edge. */
+  async putText(key: string, body: string, type: string): Promise<void> {
+    const ask = new s3.PutObjectCommand({ ...this.#at(key), ContentType: type, Body: body });
+    await this.#bucket.call("store.put", (limit) => this.#client.send(ask, limit));
+  }
   /** A small list that every cache asks for again after `seconds`. */
   async putJson(key: string, text: string, seconds: number): Promise<void> {
     const how = { ContentType: "application/json", CacheControl: `max-age=${seconds}` };

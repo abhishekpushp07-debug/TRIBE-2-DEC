@@ -1,0 +1,13 @@
+id,file,test,open
+VD-110.13,db/test/feed-choices-join.test.mjs,"VD-110.13 a guest's three languages stand whole over the two of his account, five can be chosen and a sixth is refused",the guest's own choice on the phone and his sign-in
+VD-408.08,db/test/feed-continue-join.test.mjs,"VD-408.08 50 dramas on both sides: one card each with the later place, and joining again changes nothing",the row of the phone in flight mode
+VD-422.05,db/test/feed-choices-join.test.mjs,"VD-422.05 a change, a sign-in, a second phone and a second account: the newest change wins four times, and B has his own",the phone's half: settings and the choice that moves
+VD-607.07,apps/api/test/drama-opening.test.mjs,"VD-607.07 a page with a trailer names it, one without or after its removal names episode 1, a held episode 1 leaves the cover",the page on the phone
+VD-810.06,db/test/feed-following-seen.test.mjs,"VD-810.06 three new on two phones: opened on one it is 0 on the other, and an old mark brings nothing back",the dot on the tab
+VD-810.06,db/test/feed-following-seen.test.mjs,"VD-810.06 the count is one of cards: what came out together is one, what a person did not follow yet is none",
+VD-810.06,db/test/feed-following-seen.test.mjs,"VD-810.06 nothing of a held drama, a hidden episode or a blocked creator is counted",
+VD-810.06,db/test/feed-following-seen.test.mjs,"VD-810.06 only the person himself reads and moves his mark, and the inbox keeps its own",
+VD-810.13,db/test/feed-continue-join.test.mjs,"VD-810.13 a card taken off on one phone is off on the other, an old record of that one does not bring it back, a new one does",the long press and its undo
+VD-822.02,db/test/feed-choices-join.test.mjs,"VD-822.02 the language of the app goes with the account to a second install, and the newest one stands",the first open on the phone
+VD-822.02,db/test/feed-choices-join.test.mjs,VD-822.02 the language of the app and the languages to watch in never move each other,
+VD-822.02,db/test/feed-choices-join.test.mjs,"VD-822.02 a language the app has no words for is refused, and nobody without a session has any",

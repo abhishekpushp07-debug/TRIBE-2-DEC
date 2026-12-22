@@ -1,9 +1,12 @@
 // VD-414.08, VD-413.21 (plan 07): the other names of a drama: a second title, spellings, lead actors and story words.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
 import { creator, key, released } from "./drama-api.ts";
 import { times } from "./feed-world.ts";
 import { openSearch } from "./search-app.ts";
+import { inHindi, inRoman, titleOf } from "./search-titles.ts";
+import { release } from "./search-world.ts";
 
 const app = await openSearch("search_names");
 after(() => app.close());
@@ -64,6 +67,60 @@ test("VD-414.08, VD-413.21 every other name finds the drama, in any script, and 
   await send({ ...NAMES, title: null, actors: ["Naina Kapoor"], story: [] });
   for (const q of ["the lost letter", "arjun rathore", "contract marriage"]) await until(q, false);
   assert.equal(await finds("naina kapoor"), true);
+});
+
+/** @type {[string, string][]} */
+const WORDS = JSON.parse(
+  readFileSync(new URL("../../tests/drama/words-100.json", import.meta.url), "utf8"),
+);
+const ENGLISH = [
+  "contract marriage",
+  "secret billionaire",
+  "office romance",
+  "hidden identity",
+  "second chance",
+  "fake wedding",
+  "twin sisters",
+  "lost heir",
+  "arranged marriage",
+  "boss lady",
+  "double revenge",
+  "village love",
+  "single mother",
+  "royal family",
+  "stolen throne",
+  "last witness",
+];
+test("VD-413.21 100 searches by a lead actor or a story word, in Hindi, Roman and English, find the drama in the top five", async (t) => {
+  /** What a creator wrote, and what a viewer types: every second one is written in Roman and typed in Hindi. */
+  const names = [
+    ...times(50, (n) => {
+      const actor = titleOf(70_000 + n, 90_000).slice(0, 2);
+      return { kind: "actor", written: inHindi(actor), typed: inRoman(actor) };
+    }),
+    ...WORDS.slice(40, 74).map(([written, typed]) => ({ kind: "story", written, typed })),
+    ...ENGLISH.map((text) => ({ kind: "story", written: text, typed: text })),
+  ].map(({ kind, written, typed }, n) =>
+    n % 2 === 0 ? { kind, written, typed } : { kind, written: typed, typed: written },
+  );
+  assert.equal(names.length, 100);
+  // Among 400 others, whose titles are made of the same syllables.
+  const ids = await release(
+    app.s,
+    times(500, (n) => ({ title: inHindi(titleOf(80_000 + n, 90_000)) })),
+  );
+  await app.s.seed(
+    `insert into app.search_names (drama_id, kind, place, name, language, plain)
+     select x.id, x.kind, 1, x.name, null, x.name from json_to_recordset($1) as x (id uuid, kind text, name text)`,
+    [JSON.stringify(names.map(({ kind, written }, n) => ({ id: ids[n], kind, name: written })))],
+  );
+  const missed = await app.near(
+    names.map(({ typed }) => typed),
+    ids,
+    5,
+  );
+  t.diagnostic(`missed ${missed.length} of 100: ${missed.join(", ")}`);
+  assert.ok(missed.length <= 5);
 });
 
 test("VD-414.08 a sixth spelling or an eleventh actor is refused, and so is a link", async () => {

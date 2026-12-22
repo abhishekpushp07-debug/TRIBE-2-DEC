@@ -47,10 +47,13 @@ const lastBegun = ({ words }: Text): string =>
   all(words.map((forms, i) => anywhere(forms, i === words.length - 1)));
 type Way = (text: Text) => string;
 const NAMED: readonly Way[] = [title, sameSound];
-const WAYS: readonly Way[] = [...NAMED, otherName, begins, inNames, inText, lastBegun];
+const WHOLE: readonly Way[] = [...NAMED, otherName];
+const WAYS: readonly Way[] = [...WHOLE, begins, inNames, inText, lastBegun];
 
 export interface Asked {
   readonly steps: readonly string[];
+  /** The first `whole` steps are met by a drama that has the text as its whole name. */
+  readonly whole: number;
   /** For near words: the sound of the text, its words, and each word as it stands in a row. */
   readonly sound: string;
   readonly words: readonly string[];
@@ -65,6 +68,7 @@ export interface Asked {
 }
 export const NOTHING: Asked = {
   steps: [],
+  whole: 0,
   sound: "",
   words: [],
   each: [],
@@ -97,6 +101,7 @@ function name(rules: readonly KeyRule[], text: string): Asked {
   return {
     ...NOTHING,
     steps: stepsOf(rules, text, WAYS),
+    whole: WHOLE.length,
     sound: whole[0],
     words: sounds,
     each: words.map((forms) => anywhere(forms)),
@@ -123,7 +128,8 @@ function ask(rules: readonly KeyRule[], text: string): Asked {
   const asked = name(rules, base);
   const named = stepsOf(rules, text, NAMED);
   const steps = [...named, ...asked.steps];
-  return { ...asked, steps, episode: Number(number), named: named.length };
+  const whole = named.length + asked.whole;
+  return { ...asked, steps, whole, episode: Number(number), named: named.length };
 }
 
 /** The ways to a channel; the first `named` of them name it: its handle, one it had, its name or the sound of it. */
@@ -165,6 +171,9 @@ export async function asks(asked: SearchQuery): Promise<Asks> {
   };
 }
 
+/** The steps of a whole name, for a UA16 drama that a first page only tells of. */
+export const wholeName = ({ ua16, after }: SearchQuery, { steps, whole }: Asked): string[] =>
+  ua16 || after !== undefined ? [] : steps.slice(0, whole);
 /** Every member of a query that changes its answer, except the place in it. */
 export const nameOf = ({ after: _, ...asked }: SearchQuery): string => JSON.stringify(asked);
 /** A page's mark begins with the sign of its search, so another search refuses it. */

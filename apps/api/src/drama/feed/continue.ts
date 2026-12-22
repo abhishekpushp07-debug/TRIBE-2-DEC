@@ -3,7 +3,7 @@
 import { Controller, Delete, Get, Query, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { Refused, pathId, signed } from "../catalogue/reply";
-import { coverPlay, freePlay } from "../playback/play";
+import { coverPlay, freePlay, type Pack, packOf } from "../playback/play";
 import { isId } from "../shared";
 import { asMember } from "./member";
 
@@ -32,7 +32,7 @@ select p.at, json_build_object('id', d.id, 'title', d.title, 'language', d.langu
   json_build_object('package', c.package, 'manifest', c.manifest) as cover,
   json_build_object('id', p.id, 'number', p.number, 'position_ms', p.position_ms, 'duration_ms', v.duration_ms, 'poster', v.manifest ->> 'card',
     'of', greatest(p.number, coalesce(d.planned_episodes, (select count(*) from app.episodes e where e.drama_id = d.id and e.state = 'published' and not e.held)))) as episode,
-  case when p.number <= d.free_episodes then 'free' else app.episode_access(p.id) end as access, v.package
+  case when p.number <= d.free_episodes then 'free' else app.episode_access(p.id) end as access, ${packOf("v")} as pack
 from page p join app.dramas d on d.id = p.drama_id
 left join app.media_assets c on c.id = d.cover_id and c.state = 'ready' left join app.media_assets v on v.id = p.media_id
 order by p.at desc, p.drama_id desc`;
@@ -43,10 +43,10 @@ interface Row {
   cover: { package: string | null; manifest: unknown };
   episode: object;
   access: "free" | "granted" | "locked";
-  package: string | null;
+  pack: Pack | null;
 }
 /** Only a free episode has its address here; the pass for a granted one is asked for when it is played (VD-302). */
-function card({ at, drama, cover, episode, access, package: pack }: Row): object {
+function card({ at, drama, cover, episode, access, pack }: Row): object {
   // Who has a place in a UA16 drama has done the age step, and nobody else reads this row: its picture shows.
   const picture = cover.package === null ? null : coverPlay(drama.id, cover.package, null);
   return {
@@ -57,7 +57,7 @@ function card({ at, drama, cover, episode, access, package: pack }: Row): object
     episode: {
       ...episode,
       locked: access === "locked",
-      play: access === "free" && pack !== null ? freePlay(drama.id, pack, drama.rating) : null,
+      play: access === "free" ? pack && freePlay(drama.id, pack, drama.rating) : null,
     },
     at: new Date(Number(at)).toISOString(),
   };

@@ -12,7 +12,7 @@ export interface Shift {
   round: (tools?: Tools) => Promise<string[]>;
 }
 /** A worker whose clock stands `days` from now. */
-export function shift(db: Lab, days = 0): Shift {
+export function shift(db: Pick<Lab, "workers">, days = 0): Shift {
   const clock = new TestClock(new Date(Date.now() + days * 86_400_000));
   const options = { leaseMs: 30_000, batch: 5, maxAttempts: 1, backoffMs: 1 };
   const outbox = new Outbox(db.workers, clock, "w-shift", {}, options);

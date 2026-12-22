@@ -3,6 +3,7 @@
 // counted for a viewer is kept with the hashes of the records, so reading a span again, or a resend, adds nothing. What is left out
 // or comes late has its line in app.watch_aside, once for each time it came.
 import type { Pool, PoolClient } from "pg";
+import { AGES, MOMENTS, PLAYED } from "./ages";
 import { asWorker } from "./tx";
 
 /** Records and time of one step: arrived in [$2, $3), viewers of shard $1. A partition holds one India day of arrival. */
@@ -22,11 +23,11 @@ with raw as materialized (
       happened, at, viewer_id as v, episode_id as e, play, uuid_hash_extended(id, 0) as h, watched_ms, played_ms, to_ms, start_ms, stall_ms, source, first, outcome, share, cover, region
     from app.watch_events where ${SPAN}),
   known as materialized (
-    select e.id, e.drama_id, d.owner_id, coalesce(m.duration_ms, 0)::bigint as dur
+    select e.id, e.drama_id, d.owner_id, coalesce(m.duration_ms, 0)::bigint as dur, e.published_at as out_at, d.published_at as drama_out_at
     from app.episodes e join app.dramas d on d.id = e.drama_id left join app.media_assets m on m.id = e.media_id
     where e.id in (select e from raw) and e.published_at is not null and d.published_at is not null),
   placed as (
-    select r.*, k.drama_id, k.dur, min(coalesce((select n.day from app.watch_viewers n where r.near is not null and n.day = r.near and n.viewer_id = r.v
+    select r.*, k.drama_id, k.dur, k.out_at, k.drama_out_at, min(coalesce((select n.day from app.watch_viewers n where r.near is not null and n.day = r.near and n.viewer_id = r.v
         and n.subject_id = r.e and n.kind = 'play' and n.key = '' and r.play = any (n.plays) limit 1), r.day)) over (partition by r.v, r.e, r.play) as on_day
     from (select distinct on (v, e, play, h) *, case when clock < '02:00' then day - 1 when clock >= '23:30' then day + 1 end as near
         from raw order by v, e, play, h, at) r join known k on k.id = r.e and k.owner_id <> r.v),
@@ -47,13 +48,13 @@ with raw as materialized (
     from fresh f left join (select * from hours where is_over) o on o.day = f.day and o.v = f.v and hour = extract(hour from clock)),
   play as (
     select on_day, v, e, play, drama_id, dur, p0, w0, y0, r0, f0, pos, min(at) as came, max(start_ms) as start_ms, bool_or(late) as late, bool_or(outcome = 'failed') as failed,
-      bool_or(outcome = 'finished') as finished, sum(watched_ms) as claimed, sum(real_ms) as w, sum(case when real_ms < watched_ms then played_ms * real_ms / watched_ms else played_ms end) as y,
+      bool_or(outcome = 'finished') as finished, sum(watched_ms) as claimed, sum(real_ms) as w, sum(${PLAYED}) as y,
       max(to_ms) as far, sum(stall_ms) as stall, max(source) as source,
-      max(first) as first, max(share) as share, max(cover) as cover, min(region collate "C") as region, array_agg(h) as ids -- a state before 'unknown'
+      max(first) as first, max(share) as share, max(cover) as cover, min(region collate "C") as region, array_agg(h) as ids, -- a state before 'unknown'${MOMENTS}
     from timed group by on_day, v, e, play, drama_id, dur, p0, w0, y0, r0, f0, pos),
   ranked as materialized (
     select *, failed and start_ms is null and claimed = 0 as never,
-      coalesce(pos, p0 + rank() over (partition by on_day, v, e, pos is null order by came, play)) as nth from play),
+      coalesce(pos, p0 + rank() over (partition by on_day, v, e, pos is null order by came, play)) as nth from play),${AGES}
   per as materialized (
     select on_day as day, v, e, drama_id, w0, y0, r0, f0, case when dur > 0 then least(30000, dur / 2) else 30000 end as goal,
       count(*) filter (where pos is null and nth <= 10) as starts, count(*) filter (where pos is null and nth > 10 and (start_ms is not null or never)) as removed,

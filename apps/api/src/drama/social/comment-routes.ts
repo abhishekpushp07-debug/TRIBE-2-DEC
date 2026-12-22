@@ -123,7 +123,11 @@ export const COMMENT_OPERATIONS: readonly Operation[] = [
   signed("GET /api/v1/me/blocks", {
     id: "myBlocks",
     summary: "Whom I blocked",
-    ok: shape({ items: list(shape({ id: text, name: maybe("string"), created_at: text })) }),
+    ok: shape({
+      items: list(
+        shape({ id: text, name: maybe("string"), channel: maybe("string"), created_at: text }),
+      ),
+    }),
   }),
   signed("DELETE /api/v1/me/blocks/{id}", { id: "unblock", summary: "Lift a block", ok: on }),
   signed("GET /api/v1/creator/comments", {
