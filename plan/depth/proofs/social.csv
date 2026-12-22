@@ -97,25 +97,22 @@ VD-515.07,,,lane load (edge double): 100 pins under 10 s; phone: 200 switches un
 VD-515.08,db/test/social-scale.test.mjs,"a page of comments, and the news of a drama, read no whole table among 50,000 episodes","load: 500 callers on a cold page cost one query an order, and a refill p95 under 20 ms on a calm machine (that 100,000 comments are not read in full is shown)"
 VD-515.09,,,"phone: who pinned it, and the order that stays for the next episode"
 VD-515.10,db/test/social-comments.test.mjs,"a deleted comment leaves no text anywhere, and its replies stay in the tree",test: 500 replies in pages of 20 without a gap; phone: two at first with the count (replies under a deleted comment are shown)
-VD-516.01,db/test/social-filter.test.mjs,"links, phone numbers, repeats and an edit into a bad word are held, whoever writes them","test: 500 planted comments, 100 of each kind, and 0 seen by a second account (the tests plant one or two of each)"
-VD-516.01,db/test/social-filter.test.mjs,"held text shows only to its writer, unmarked, until the creator lets it through",see the first row of this pocket
-VD-516.02,db/test/social-words.test.mjs,"disguised words are caught, trick by trick","test: 200 forms with at least 190 caught (133 of 135 words here and 36 of 36 links in another test, with the share per trick printed)"
-VD-516.02,db/test/social-filter.test.mjs,"one word on the list catches its spellings, in Roman and in Devanagari",see the first row of this pocket
-VD-516.03,db/test/social-words.test.mjs,ordinary lines and place names pass,"test: 500 clean lines (99 in the test, none held, wrong ones would be printed)"
-VD-516.04,db/test/social-filter.test.mjs,"links, phone numbers, repeats and an edit into a bad word are held, whoever writes them","build: the same text from many accounts (repeats of one writer are held today); test: 20 accounts under 100 episodes and one cheer from 1,000 people"
-VD-516.05,db/test/social-words.test.mjs,"every outside link is seen, however it is written","build: a link to our own drama passes (needs the public address of the app); test: 20 forms through the API from new and old accounts (36 forms are seen by the filter, 2 go through the API)"
-VD-516.05,db/test/social-filter.test.mjs,"links, phone numbers, repeats and an edit into a bad word are held, whoever writes them",see the first row of this pocket
-VD-516.06,,,"build: the four levels None, Basic, Strict and Hold all"
-VD-516.07,db/test/social-filter.test.mjs,my own word list works on my dramas only,"test: word 1,001 is refused, and a Hindi word of his own holds a comment (Roman words, his own dramas only and the closed list are shown)"
-VD-516.08,db/test/social-tools.test.mjs,a creator clears the held list many at a time; another creator touches none of it,"test: 50 let through at once with their first time and 50 removed (3 and 3 in the test, the reason and the second creator are shown)"
-VD-516.08,db/test/social-filter.test.mjs,"held text shows only to its writer, unmarked, until the creator lets it through",see the first row of this pocket
-VD-516.08,db/test/social-guards.test.mjs,what the creator lets through is what he read: a text swapped since then waits,see the first row of this pocket
-VD-516.09,db/test/social-filter.test.mjs,"the text of a reported comment is kept closed for 180 days, whatever its writer does",build: an untouched held comment is dropped after 60 days; lane safety (VD-704): a legal hold past day 241 (the end of a record after 180 days is shown)
+VD-516.01,db/test/social-filter.test.mjs,"links, phone numbers, repeats and an edit into a bad word are held, whoever writes them",
+VD-516.01,db/test/social-filter.test.mjs,"held text shows only to its writer, unmarked, until the creator lets it through",
+VD-516.02,db/test/social-words.test.mjs,"disguised words are caught, trick by trick",
+VD-516.02,db/test/social-filter.test.mjs,"one word on the list catches its spellings, in Roman and in Devanagari",
+VD-516.03,db/test/social-words.test.mjs,ordinary lines and place names pass,
+VD-516.04,db/test/social-filter.test.mjs,"links, phone numbers, repeats and an edit into a bad word are held, whoever writes them",
+VD-516.05,db/test/social-words.test.mjs,"every outside link is seen, however it is written",
+VD-516.05,db/test/social-filter.test.mjs,"links, phone numbers, repeats and an edit into a bad word are held, whoever writes them",
+VD-516.07,db/test/social-filter.test.mjs,my own word list works on my dramas only,
+VD-516.08,db/test/social-tools.test.mjs,a creator clears the held list many at a time; another creator touches none of it,
+VD-516.08,db/test/social-filter.test.mjs,"held text shows only to its writer, unmarked, until the creator lets it through",
+VD-516.08,db/test/social-guards.test.mjs,what the creator lets through is what he read: a text swapped since then waits,
+VD-516.09,db/test/social-filter.test.mjs,"the text of a reported comment is kept closed for 180 days, whatever its writer does",
 VD-516.10,db/test/social-filter.test.mjs,"held text shows only to its writer, unmarked, until the creator lets it through","ruling: the brief of this lane keeps a hold silent, the line wants one sentence (that no answer names rule or word is shown); build: that sentence, once; phone: its words"
-VD-516.11,db/test/social-filter.test.mjs,a line that sexualises a child is hidden at once and never reaches the creator's list,"test: 20 lines in 3 writings (3 and one by an edit are shown); lane safety: 20 cases in the sealed lane, which finds them by the reason CHILD"
-VD-516.11,db/test/social-edits.test.mjs,a hidden comment edited into a line that sexualises a child is in no list and cannot be shown,see the first row of this pocket
-VD-516.12,,,"lane safety (staff tools, VD-721): adding and removing a word with one log line (the filter reads the table for every comment)"
-VD-516.13,,,"load: p99 at 500 comments a second with and without the filter; ruling: the filter runs inside the request, there is no process to kill"
+VD-516.11,db/test/social-filter.test.mjs,a line that sexualises a child is hidden at once and never reaches the creator's list,
+VD-516.11,db/test/social-edits.test.mjs,a hidden comment edited into a line that sexualises a child is in no list and cannot be shown,
 VD-516.14,,,"build: the command that scores marked comments, with a set of 400; owner: two Indian readers mark 2,000"
 VD-517.01,db/test/social-tools.test.mjs,"only the creator hides, lets through and closes; anyone else gets the unknown-comment answer","build: one audit row for each action, the state Pause, and delete by the creator (hide, pin, heart, reply, block and closing are there)"
 VD-517.01,db/test/social-inbox.test.mjs,"a reply, a mention and a heart are one entry each, however often they are sent or edited",see the first row of this pocket

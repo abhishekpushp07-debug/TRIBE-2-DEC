@@ -12,7 +12,7 @@ const NOT_PROTECTED = new Set(["platform.jobs", "platform.worker_heartbeats", "p
 // Keep this list in step with protected-table migrations. pg_class alone cannot show a missing table.
 const REQUIRED = Object.freeze([
   "app.accounts", "app.appeals", "app.audit_log", "app.blocks", "app.bound_phones", "app.broadcasts", "app.case_alerts",
-  "app.cases", "app.channels", "app.choices", "app.claim_targets", "app.claims", "app.clocks", "app.comment_rules",
+  "app.cases", "app.channels", "app.choices", "app.claim_targets", "app.claims", "app.clocks", "app.comment_levels", "app.comment_rules",
   "app.comments", "app.consents", "app.continue_removed", "app.count_deltas", "app.count_passes", "app.data_map",
   "app.day_counts", "app.deletions", "app.departures", "app.devices", "app.draft_probes", "app.drama_rights", "app.dramas",
   "app.edge_blocks", "app.episode_days", "app.episodes", "app.episodes_gone", "app.erase_tasks", "app.exports",

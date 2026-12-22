@@ -6,7 +6,7 @@ import { served } from "../../../db/test/safety-api.ts";
 import { shown } from "../../../db/test/safety-kit.ts";
 import { MAY } from "../dist/src/drama/safety/staff.js";
 import { codeAt } from "../dist/src/drama/safety/totp.js";
-import { OPERATIONS } from "../dist/src/drama/safety/index.js";
+import { OPERATIONS } from "../dist/src/openapi.js";
 
 const { db, api, call, twin, close } = await served("staff");
 after(close);
@@ -196,10 +196,13 @@ const bodies = {
   setLegalHold: { kind: "drama", id, reason: "test", reviewOn: "2099-01-01" },
   inviteStaff: { accountId: id, name: "some.name" },
   askStaffRole: { accountId: id, role: "reviewer", days: 1 },
+  addWord: { word: "aword", category: "abuse" },
 };
 
 test("every staff route has its line in the table of roles, and each role gets what the line says", async () => {
-  const routes = OPERATIONS.filter((o) => o.path.startsWith("/api/v1/staff/"));
+  // Who fills the shelves of the home page is asked elsewhere (0024).
+  const own = /^\/api\/v1\/staff\/(?!picks\/)/u;
+  const routes = OPERATIONS.filter((o) => own.test(o.path));
   const ids = routes
     .map((o) => o.operationId)
     .filter((id) => id !== "staffLogin" && id !== "staffLogout");
@@ -216,7 +219,7 @@ test("every staff route has its line in the table of roles, and each role gets w
   for (const o of routes.filter((r) => r.operationId in MAY)) {
     const line = Object.entries(MAY).find(([id]) => id === o.operationId)?.[1];
     const route = `${o.method.toUpperCase()} ${o.path.replace("/api/v1", "").replaceAll(/\{\w+\}/g, id)}`;
-    const body = o.method === "post" ? (bodies[o.operationId] ?? {}) : null;
+    const body = bodies[o.operationId] ?? (o.method === "post" ? {} : null);
     for (const [role, who] of Object.entries(everyone)) {
       const r = await call(route, body, who);
       const open = line?.roles.some((x) => x === role) ?? false;

@@ -29,6 +29,15 @@ export const CommentsInput = z
   .object({ ids: z.array(id).min(1).max(50), show: z.boolean(), read_at: readAt })
   .strict();
 export const WordsInput = z.object({ words: z.array(line(60)).max(1000) }).strict();
+/** How strict the filter is on all dramas of a creator. */
+export const LevelInput = z.object({ level: z.enum(["none", "basic", "strict", "all"]) }).strict();
+/** A word of the platform's list. A "mild" one counts from Strict on, and a "fine" phrase is read past. */
+export const StaffWordInput = z
+  .object({
+    word: line(60),
+    category: z.enum(["abuse", "threat", "sexual", "spam", "child", "mild", "fine"]),
+  })
+  .strict();
 
 /** Where an item goes: behind another one, or on top with null. */
 export const PlaceInput = z.object({ after: id.nullable() }).strict();

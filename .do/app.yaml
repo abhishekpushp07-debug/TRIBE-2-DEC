@@ -123,6 +123,9 @@ services:
       - key: GRIEVANCE_ADDRESS
         scope: RUN_TIME
         type: SECRET
+      # The address of our own short links, https://<host>: a comment may carry one of them. Without it every link is held.
+      - key: SHARE_BASE_URL
+        scope: RUN_TIME
 
 # Owner supplies app_worker's private URL and the API's AUTH_PEPPER. Work for a video never stands before a code or a hide.
 workers:

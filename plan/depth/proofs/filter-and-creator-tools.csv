@@ -1,0 +1,15 @@
+id,file,test,open
+VD-516.01,db/test/comment-filter.test.mjs,"500 planted comments, a hundred of each kind, are seen by nobody else at any moment",
+VD-516.02,db/test/comment-tricks.test.mjs,"200 disguised words and links in Hindi, English and Roman Hindi: at least 190 are held, told trick by trick",
+VD-516.03,db/test/comment-tricks.test.mjs,"of 500 ordinary comments at most ten are held, and those are named",
+VD-516.04,db/test/comment-copies.test.mjs,"one text from twenty accounts under a hundred episodes is held after the third, a cheer from a thousand people never",
+VD-516.05,db/test/comment-tricks.test.mjs,"twenty forms of a link are held from a new and from an old account, and our own short link shows",
+VD-516.06,db/test/comment-filter.test.mjs,200 comments at four levels are held as the table says,
+VD-516.06,db/test/comment-filter.test.mjs,"a level holds from the next comment on, and never for what the creator says",
+VD-516.07,db/test/comment-filter.test.mjs,"a creator's word 1,001 is refused; a Hindi word of his own holds the next comment on his dramas only",
+VD-516.08,db/test/comment-held.test.mjs,"fifty held comments let through at once are public with their first time, fifty removed ones never",
+VD-516.09,db/test/comment-held.test.mjs,"an untouched held comment leaves the list after 60 days, and its words are erased 180 days later unless the law keeps them",
+VD-516.11,db/test/comment-filter.test.mjs,twenty lines about a child open twenty sealed cases in the same call and none reaches the creator,
+VD-516.12,db/test/comment-words.test.mjs,"a word that staff add holds on both processes and shows again when it is taken out, with one log line each",
+VD-516.12,db/test/comment-words.test.mjs,"a phrase that is fine spares an ordinary comment, and nobody but staff reads or changes the list",
+VD-516.13,db/test/comment-copies.test.mjs,"while the filter is broken for a minute every comment waits, and none is lost","load: p99 at 500 comments a second with and without the filter, on a calm machine"

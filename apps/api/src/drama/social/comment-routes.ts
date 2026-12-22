@@ -1,8 +1,9 @@
 // Comments, the creator's tools and blocks: their controllers and their contract (VD-514 to VD-517).
 import type { Controllers, Operation } from "../shared";
 import { BlocksController } from "./blocks";
+import { CommentRulesController } from "./comment-rules";
 import { CommentsController } from "./comments";
-import { flag, list, maybe, open, page, shape, signed, text, whole } from "./contract";
+import { flag, list, maybe, oneOf, open, page, shape, signed, text, whole } from "./contract";
 import { CreatorCommentsController } from "./creator";
 import { PublicCommentsController } from "./public-comments";
 
@@ -10,6 +11,7 @@ export const COMMENT_CONTROLLERS: Controllers = [
   PublicCommentsController,
   CommentsController,
   CreatorCommentsController,
+  CommentRulesController,
   BlocksController,
 ];
 
@@ -47,6 +49,7 @@ const waiting = shape({
 });
 const on = shape({ on: flag });
 const words = shape({ words: list(text) });
+const level = shape({ level: oneOf("none", "basic", "strict", "all") });
 const after = "next of the last page";
 const sent = {
   type: "object",
@@ -169,6 +172,18 @@ export const COMMENT_OPERATIONS: readonly Operation[] = [
     summary: "Open or close comments on my drama",
     body: shape({ open: flag }),
     ok: shape({ open: flag }),
+  }),
+  signed("GET /api/v1/creator/comment-rules", {
+    id: "commentRules",
+    summary: "What I chose for the comments on my dramas",
+    ok: level,
+  }),
+  signed("PUT /api/v1/creator/comment-level", {
+    id: "chooseCommentLevel",
+    summary: "How strict the filter is from the next comment on",
+    body: level,
+    ok: level,
+    refuses: "VALIDATION_FAILED",
   }),
   signed("GET /api/v1/creator/words", {
     id: "myWords",

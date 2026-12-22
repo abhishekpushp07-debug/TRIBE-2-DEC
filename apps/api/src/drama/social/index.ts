@@ -5,6 +5,7 @@ import { COMMENT_CONTROLLERS, COMMENT_OPERATIONS } from "./comment-routes";
 import { LIST_CONTROLLERS, LIST_OPERATIONS } from "./list-routes";
 import { MARK_CONTROLLERS, MARK_OPERATIONS } from "./mark-routes";
 import { POST_CONTROLLERS, POST_OPERATIONS } from "./post-routes";
+import { STAFF_WORD_OPERATIONS, StaffWordsController } from "./staff-words";
 
 export const CONTROLLERS: Controllers = [
   ...MARK_CONTROLLERS,
@@ -12,6 +13,7 @@ export const CONTROLLERS: Controllers = [
   ...COMMENT_CONTROLLERS,
   ...ALERT_CONTROLLERS,
   ...POST_CONTROLLERS,
+  StaffWordsController,
 ];
 export const OPERATIONS: readonly Operation[] = [
   ...MARK_OPERATIONS,
@@ -19,4 +21,5 @@ export const OPERATIONS: readonly Operation[] = [
   ...COMMENT_OPERATIONS,
   ...ALERT_OPERATIONS,
   ...POST_OPERATIONS,
+  ...STAFF_WORD_OPERATIONS,
 ];

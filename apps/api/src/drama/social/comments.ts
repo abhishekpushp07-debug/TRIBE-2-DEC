@@ -1,9 +1,9 @@
-// VD-514, VD-516: the writer's side of comments. The database judges the text (0032); a held comment looks to its writer
+// VD-514, VD-516: the writer's side of comments. The database judges the text (0144); a held comment looks to its writer
 // like any other, so no answer here says that it waits.
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Res } from "@nestjs/common";
 import type { Response } from "express";
 import type { PoolClient } from "pg";
-import { plain, signOf } from "@tribe/policy";
+import { loadConfig, plain, signOf } from "@tribe/policy";
 import { CommentEdit, CommentInput } from "@tribe/validators";
 import { db, withActor } from "../../db";
 import { caller, reply, sentBody, written } from "./input";
@@ -27,6 +27,9 @@ const LIKED = `select m.target_id as id from app.marks m join app.comments c on 
 const BLOCKED = `select c.id from app.comments c join app.blocks b on b.account_id = c.account_id and b.owner_id = $1
   where c.episode_id = $2 and c.state = 'shown' order by c.created_at desc limit 500`;
 
+/** What the database judges a text by. A link to our own short page is no sign. */
+const judged = (text: string) =>
+  [plain(text), signOf(text, loadConfig("api").SHARE_BASE_URL)] as const;
 async function mine(c: PoolClient, id: string, me: string): Promise<Mine | undefined> {
   const { rows } = await c.query<Mine>(ONE, [id, me]);
   return rows[0];
@@ -42,16 +45,8 @@ export class CommentsController {
     const me = session.accountId;
     const saved = await written(res, () =>
       withActor(db(), session.ctx, async (c) => {
-        const values = [
-          sent.id,
-          id,
-          me,
-          sent.parent_id,
-          sent.text,
-          plain(sent.text),
-          signOf(sent.text),
-        ];
-        await c.query(POST, values);
+        const { parent_id: parent, text } = sent;
+        await c.query(POST, [sent.id, id, me, parent, text, ...judged(text)]);
         return { comment: await mine(c, sent.id, me) };
       }),
     );
@@ -81,7 +76,7 @@ export class CommentsController {
     const me = session.accountId;
     const saved = await written(res, () =>
       withActor(db(), session.ctx, async (c) => {
-        await c.query(EDIT, [id, me, sent.text, plain(sent.text), signOf(sent.text)]);
+        await c.query(EDIT, [id, me, sent.text, ...judged(sent.text)]);
         return { comment: await mine(c, id, me) };
       }),
     );
