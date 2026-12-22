@@ -2479,4 +2479,33 @@ class Api(private val calls: Calls) {
         ),
         json(GetDramaRightsAnswerForm),
     )
+
+    /** Two to five dramas or episodes of one channel over the same days, or each from its own release */
+    suspend fun compareDramas(
+        dramas: String? = null,
+        episodes: String? = null,
+        first: CompareDramasFirst? = null,
+        from: Day? = null,
+        to: Day? = null,
+    ): Answer<CompareDramasAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/studio/compare",
+            Signed.ALWAYS,
+            query = listOf("dramas" to dramas, "episodes" to episodes, "first" to first?.text, "from" to from?.text, "to" to to?.text),
+        ),
+        json(CompareDramasAnswerForm),
+    )
+
+    /** Each episode's views beside what is usual for its drama at the same age */
+    suspend fun getUsual(
+        id: String,
+    ): Answer<GetUsualAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/studio/dramas/${part(id)}/usual",
+            Signed.ALWAYS,
+        ),
+        json(GetUsualAnswerForm),
+    )
 }
