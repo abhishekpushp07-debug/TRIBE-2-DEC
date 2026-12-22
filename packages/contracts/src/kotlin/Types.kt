@@ -4403,42 +4403,60 @@ internal object MyListAnswerForm : Form<MyListAnswer> {
 }
 
 data class MyListItem(
+    val itemId: String,
     val dramaId: String,
+    val episode: OpenShareCodeEpisode?,
     val gone: MyListItemGone?,
+    val accessKept: Boolean,
     val title: String?,
     val language: String?,
+    val rating: String?,
     val completed: Boolean?,
     val channelId: String?,
     val channel: String?,
+    val cover: GetPublicChannelDramaCover?,
+    val new: Boolean,
 )
 
 internal object MyListItemForm : Form<MyListItem> {
     override fun read(json: Json): MyListItem {
         val from = json.fields()
         return MyListItem(
+            itemId = from.must("item_id", TextForm),
             dramaId = from.must("drama_id", TextForm),
+            episode = from.must("episode", MaybeForm(OpenShareCodeEpisodeForm)),
             gone = from.must("gone", MaybeForm(MyListItemGoneForm)),
+            accessKept = from.must("access_kept", FlagForm),
             title = from.must("title", MaybeForm(TextForm)),
             language = from.must("language", MaybeForm(TextForm)),
+            rating = from.must("rating", MaybeForm(TextForm)),
             completed = from.must("completed", MaybeForm(FlagForm)),
             channelId = from.must("channel_id", MaybeForm(TextForm)),
             channel = from.must("channel", MaybeForm(TextForm)),
+            cover = from.must("cover", MaybeForm(GetPublicChannelDramaCoverForm)),
+            new = from.must("new", FlagForm),
         )
     }
 
     override fun write(value: MyListItem): Json = fieldsOf(
+        "item_id" to TextForm.write(value.itemId),
         "drama_id" to TextForm.write(value.dramaId),
+        "episode" to MaybeForm(OpenShareCodeEpisodeForm).write(value.episode),
         "gone" to MaybeForm(MyListItemGoneForm).write(value.gone),
+        "access_kept" to FlagForm.write(value.accessKept),
         "title" to MaybeForm(TextForm).write(value.title),
         "language" to MaybeForm(TextForm).write(value.language),
+        "rating" to MaybeForm(TextForm).write(value.rating),
         "completed" to MaybeForm(FlagForm).write(value.completed),
         "channel_id" to MaybeForm(TextForm).write(value.channelId),
         "channel" to MaybeForm(TextForm).write(value.channel),
+        "cover" to MaybeForm(GetPublicChannelDramaCoverForm).write(value.cover),
+        "new" to FlagForm.write(value.new),
     )
 }
 
 enum class MyListItemGone(override val text: String) : Word {
-    WITHDRAWN("withdrawn"),
+    CREATOR("creator"),
     RULES("rules"),
     LEGAL("legal"),
     UNAVAILABLE("unavailable"),
@@ -4466,6 +4484,64 @@ internal object PlaceInMyListBodyForm : Form<PlaceInMyListBody> {
     )
 }
 
+data class ClearMyListBody(
+    val what: ClearMyListBodyWhat,
+)
+
+internal object ClearMyListBodyForm : Form<ClearMyListBody> {
+    override fun read(json: Json): ClearMyListBody {
+        val from = json.fields()
+        return ClearMyListBody(
+            what = from.must("what", ClearMyListBodyWhatForm),
+        )
+    }
+
+    override fun write(value: ClearMyListBody): Json = fieldsOf(
+        "what" to ClearMyListBodyWhatForm.write(value.what),
+    )
+}
+
+enum class ClearMyListBodyWhat(override val text: String) : Word {
+    FINISHED("finished"),
+    GONE("gone"),
+}
+
+internal object ClearMyListBodyWhatForm : Form<ClearMyListBodyWhat> by WordForm(ClearMyListBodyWhat.entries)
+
+data class ClearMyListAnswer(
+    val undo: Long,
+)
+
+internal object ClearMyListAnswerForm : Form<ClearMyListAnswer> {
+    override fun read(json: Json): ClearMyListAnswer {
+        val from = json.fields()
+        return ClearMyListAnswer(
+            undo = from.must("undo", WholeForm),
+        )
+    }
+
+    override fun write(value: ClearMyListAnswer): Json = fieldsOf(
+        "undo" to WholeForm.write(value.undo),
+    )
+}
+
+data class UndoMyListAnswer(
+    val back: Long,
+)
+
+internal object UndoMyListAnswerForm : Form<UndoMyListAnswer> {
+    override fun read(json: Json): UndoMyListAnswer {
+        val from = json.fields()
+        return UndoMyListAnswer(
+            back = from.must("back", WholeForm),
+        )
+    }
+
+    override fun write(value: UndoMyListAnswer): Json = fieldsOf(
+        "back" to WholeForm.write(value.back),
+    )
+}
+
 data class MyPlaylistsAnswer(
     val items: List<MyPlaylistsItem>,
 )
@@ -4486,9 +4562,12 @@ internal object MyPlaylistsAnswerForm : Form<MyPlaylistsAnswer> {
 data class MyPlaylistsItem(
     val id: String,
     val title: String,
+    val description: String,
     val visibility: MyPlaylistsItemVisibility,
     val code: String,
+    val revision: Long,
     val size: Long,
+    val covers: List<GetPublicChannelDramaCover>,
 ) {
     override fun toString(): String = "MyPlaylistsItem"
 }
@@ -4499,18 +4578,24 @@ internal object MyPlaylistsItemForm : Form<MyPlaylistsItem> {
         return MyPlaylistsItem(
             id = from.must("id", TextForm),
             title = from.must("title", TextForm),
+            description = from.must("description", TextForm),
             visibility = from.must("visibility", MyPlaylistsItemVisibilityForm),
             code = from.must("code", TextForm),
+            revision = from.must("revision", WholeForm),
             size = from.must("size", WholeForm),
+            covers = from.must("covers", ListForm(GetPublicChannelDramaCoverForm)),
         )
     }
 
     override fun write(value: MyPlaylistsItem): Json = fieldsOf(
         "id" to TextForm.write(value.id),
         "title" to TextForm.write(value.title),
+        "description" to TextForm.write(value.description),
         "visibility" to MyPlaylistsItemVisibilityForm.write(value.visibility),
         "code" to TextForm.write(value.code),
+        "revision" to WholeForm.write(value.revision),
         "size" to WholeForm.write(value.size),
+        "covers" to ListForm(GetPublicChannelDramaCoverForm).write(value.covers),
     )
 }
 
@@ -4527,6 +4612,7 @@ internal object MyPlaylistsItemVisibilityForm : Form<MyPlaylistsItemVisibility> 
 
 data class SavePlaylistBody(
     val title: String,
+    val description: String? = null,
     val visibility: SavePlaylistBodyVisibility,
 )
 
@@ -4535,12 +4621,14 @@ internal object SavePlaylistBodyForm : Form<SavePlaylistBody> {
         val from = json.fields()
         return SavePlaylistBody(
             title = from.must("title", TextForm),
+            description = from.may("description", TextForm),
             visibility = from.must("visibility", SavePlaylistBodyVisibilityForm),
         )
     }
 
     override fun write(value: SavePlaylistBody): Json = fieldsOf(
         "title" to TextForm.write(value.title),
+        "description" to value.description?.let { TextForm.write(it) },
         "visibility" to SavePlaylistBodyVisibilityForm.write(value.visibility),
     )
 }
@@ -4556,8 +4644,10 @@ internal object SavePlaylistBodyVisibilityForm : Form<SavePlaylistBodyVisibility
 data class SavePlaylistAnswer(
     val id: String,
     val title: String,
+    val description: String,
     val visibility: MyPlaylistsItemVisibility,
     val code: String,
+    val revision: Long,
 ) {
     override fun toString(): String = "SavePlaylistAnswer"
 }
@@ -4568,39 +4658,151 @@ internal object SavePlaylistAnswerForm : Form<SavePlaylistAnswer> {
         return SavePlaylistAnswer(
             id = from.must("id", TextForm),
             title = from.must("title", TextForm),
+            description = from.must("description", TextForm),
             visibility = from.must("visibility", MyPlaylistsItemVisibilityForm),
             code = from.must("code", TextForm),
+            revision = from.must("revision", WholeForm),
         )
     }
 
     override fun write(value: SavePlaylistAnswer): Json = fieldsOf(
         "id" to TextForm.write(value.id),
         "title" to TextForm.write(value.title),
+        "description" to TextForm.write(value.description),
         "visibility" to MyPlaylistsItemVisibilityForm.write(value.visibility),
         "code" to TextForm.write(value.code),
+        "revision" to WholeForm.write(value.revision),
     )
 }
 
-data class PutPlaylistItemBody(
-    val after: Given<String?>? = null,
-)
+data class PlaylistItemsAnswer(
+    val title: String,
+    val description: String,
+    val visibility: MyPlaylistsItemVisibility,
+    val code: String,
+    val revision: Long,
+    val size: Long? = null,
+    val covers: List<GetPublicChannelDramaCover>? = null,
+    val away: Long? = null,
+    val durationMs: Long? = null,
+    val items: List<PlaylistItemsItem>,
+    val next: String?,
+) {
+    override fun toString(): String = "PlaylistItemsAnswer"
+}
 
-internal object PutPlaylistItemBodyForm : Form<PutPlaylistItemBody> {
-    override fun read(json: Json): PutPlaylistItemBody {
+internal object PlaylistItemsAnswerForm : Form<PlaylistItemsAnswer> {
+    override fun read(json: Json): PlaylistItemsAnswer {
         val from = json.fields()
-        return PutPlaylistItemBody(
-            after = from.given("after", MaybeForm(TextForm)),
+        return PlaylistItemsAnswer(
+            title = from.must("title", TextForm),
+            description = from.must("description", TextForm),
+            visibility = from.must("visibility", MyPlaylistsItemVisibilityForm),
+            code = from.must("code", TextForm),
+            revision = from.must("revision", WholeForm),
+            size = from.may("size", WholeForm),
+            covers = from.may("covers", ListForm(GetPublicChannelDramaCoverForm)),
+            away = from.may("away", WholeForm),
+            durationMs = from.may("duration_ms", WholeForm),
+            items = from.must("items", ListForm(PlaylistItemsItemForm)),
+            next = from.must("next", MaybeForm(TextForm)),
         )
     }
 
-    override fun write(value: PutPlaylistItemBody): Json = fieldsOf(
-        "after" to value.after?.let { MaybeForm(TextForm).write(it.value) },
+    override fun write(value: PlaylistItemsAnswer): Json = fieldsOf(
+        "title" to TextForm.write(value.title),
+        "description" to TextForm.write(value.description),
+        "visibility" to MyPlaylistsItemVisibilityForm.write(value.visibility),
+        "code" to TextForm.write(value.code),
+        "revision" to WholeForm.write(value.revision),
+        "size" to value.size?.let { WholeForm.write(it) },
+        "covers" to value.covers?.let { ListForm(GetPublicChannelDramaCoverForm).write(it) },
+        "away" to value.away?.let { WholeForm.write(it) },
+        "duration_ms" to value.durationMs?.let { WholeForm.write(it) },
+        "items" to ListForm(PlaylistItemsItemForm).write(value.items),
+        "next" to MaybeForm(TextForm).write(value.next),
+    )
+}
+
+data class PlaylistItemsItem(
+    val itemId: String,
+    val dramaId: String,
+    val episode: OpenShareCodeEpisode?,
+    val gone: MyListItemGone?,
+    val accessKept: Boolean,
+    val title: String?,
+    val language: String?,
+    val rating: String?,
+    val completed: Boolean?,
+    val channelId: String?,
+    val channel: String?,
+    val cover: GetPublicChannelDramaCover?,
+)
+
+internal object PlaylistItemsItemForm : Form<PlaylistItemsItem> {
+    override fun read(json: Json): PlaylistItemsItem {
+        val from = json.fields()
+        return PlaylistItemsItem(
+            itemId = from.must("item_id", TextForm),
+            dramaId = from.must("drama_id", TextForm),
+            episode = from.must("episode", MaybeForm(OpenShareCodeEpisodeForm)),
+            gone = from.must("gone", MaybeForm(MyListItemGoneForm)),
+            accessKept = from.must("access_kept", FlagForm),
+            title = from.must("title", MaybeForm(TextForm)),
+            language = from.must("language", MaybeForm(TextForm)),
+            rating = from.must("rating", MaybeForm(TextForm)),
+            completed = from.must("completed", MaybeForm(FlagForm)),
+            channelId = from.must("channel_id", MaybeForm(TextForm)),
+            channel = from.must("channel", MaybeForm(TextForm)),
+            cover = from.must("cover", MaybeForm(GetPublicChannelDramaCoverForm)),
+        )
+    }
+
+    override fun write(value: PlaylistItemsItem): Json = fieldsOf(
+        "item_id" to TextForm.write(value.itemId),
+        "drama_id" to TextForm.write(value.dramaId),
+        "episode" to MaybeForm(OpenShareCodeEpisodeForm).write(value.episode),
+        "gone" to MaybeForm(MyListItemGoneForm).write(value.gone),
+        "access_kept" to FlagForm.write(value.accessKept),
+        "title" to MaybeForm(TextForm).write(value.title),
+        "language" to MaybeForm(TextForm).write(value.language),
+        "rating" to MaybeForm(TextForm).write(value.rating),
+        "completed" to MaybeForm(FlagForm).write(value.completed),
+        "channel_id" to MaybeForm(TextForm).write(value.channelId),
+        "channel" to MaybeForm(TextForm).write(value.channel),
+        "cover" to MaybeForm(GetPublicChannelDramaCoverForm).write(value.cover),
+    )
+}
+
+data class AddPlaylistItemAnswer(
+    val on: Boolean,
+    val revision: Long,
+)
+
+internal object AddPlaylistItemAnswerForm : Form<AddPlaylistItemAnswer> {
+    override fun read(json: Json): AddPlaylistItemAnswer {
+        val from = json.fields()
+        return AddPlaylistItemAnswer(
+            on = from.must("on", FlagForm),
+            revision = from.must("revision", WholeForm),
+        )
+    }
+
+    override fun write(value: AddPlaylistItemAnswer): Json = fieldsOf(
+        "on" to FlagForm.write(value.on),
+        "revision" to WholeForm.write(value.revision),
     )
 }
 
 data class PublicPlaylistAnswer(
+    val by: GetPublicDramaChannel,
     val title: String,
-    val items: List<MyListItem>,
+    val description: String,
+    val size: Long? = null,
+    val covers: List<GetPublicChannelDramaCover>? = null,
+    val away: Long? = null,
+    val durationMs: Long? = null,
+    val items: List<PlaylistItemsItem>,
     val next: String?,
 )
 
@@ -4608,15 +4810,27 @@ internal object PublicPlaylistAnswerForm : Form<PublicPlaylistAnswer> {
     override fun read(json: Json): PublicPlaylistAnswer {
         val from = json.fields()
         return PublicPlaylistAnswer(
+            by = from.must("by", GetPublicDramaChannelForm),
             title = from.must("title", TextForm),
-            items = from.must("items", ListForm(MyListItemForm)),
+            description = from.must("description", TextForm),
+            size = from.may("size", WholeForm),
+            covers = from.may("covers", ListForm(GetPublicChannelDramaCoverForm)),
+            away = from.may("away", WholeForm),
+            durationMs = from.may("duration_ms", WholeForm),
+            items = from.must("items", ListForm(PlaylistItemsItemForm)),
             next = from.must("next", MaybeForm(TextForm)),
         )
     }
 
     override fun write(value: PublicPlaylistAnswer): Json = fieldsOf(
+        "by" to GetPublicDramaChannelForm.write(value.by),
         "title" to TextForm.write(value.title),
-        "items" to ListForm(MyListItemForm).write(value.items),
+        "description" to TextForm.write(value.description),
+        "size" to value.size?.let { WholeForm.write(it) },
+        "covers" to value.covers?.let { ListForm(GetPublicChannelDramaCoverForm).write(it) },
+        "away" to value.away?.let { WholeForm.write(it) },
+        "duration_ms" to value.durationMs?.let { WholeForm.write(it) },
+        "items" to ListForm(PlaylistItemsItemForm).write(value.items),
         "next" to MaybeForm(TextForm).write(value.next),
     )
 }
@@ -4641,6 +4855,8 @@ internal object ChannelPlaylistsAnswerForm : Form<ChannelPlaylistsAnswer> {
 data class ChannelPlaylistsItem(
     val title: String,
     val code: String,
+    val size: Long,
+    val covers: List<GetPublicChannelDramaCover>,
 ) {
     override fun toString(): String = "ChannelPlaylistsItem"
 }
@@ -4651,12 +4867,16 @@ internal object ChannelPlaylistsItemForm : Form<ChannelPlaylistsItem> {
         return ChannelPlaylistsItem(
             title = from.must("title", TextForm),
             code = from.must("code", TextForm),
+            size = from.must("size", WholeForm),
+            covers = from.must("covers", ListForm(GetPublicChannelDramaCoverForm)),
         )
     }
 
     override fun write(value: ChannelPlaylistsItem): Json = fieldsOf(
         "title" to TextForm.write(value.title),
         "code" to TextForm.write(value.code),
+        "size" to WholeForm.write(value.size),
+        "covers" to ListForm(GetPublicChannelDramaCoverForm).write(value.covers),
     )
 }
 
@@ -7968,16 +8188,35 @@ typealias FollowChannelAnswer = PutMarkAnswer
 typealias UnfollowChannelAnswer = PutMarkAnswer
 typealias LikeEpisodeAnswer = PutMarkAnswer
 typealias UnlikeEpisodeAnswer = PutMarkAnswer
+typealias MyListItemEpisode = OpenShareCodeEpisode
+typealias MyListItemCover = GetPublicChannelDramaCover
+typealias MyListItemCoverPlay = GetPublicChannelDramaCoverPlay
 typealias PlaceInMyListAnswer = PutMarkAnswer
+typealias OpenedFromMyListAnswer = PutMarkAnswer
+typealias MyPlaylistsItemCover = GetPublicChannelDramaCover
+typealias MyPlaylistsItemCoverPlay = GetPublicChannelDramaCoverPlay
 typealias SavePlaylistVisibility = MyPlaylistsItemVisibility
 typealias RemovePlaylistAnswer = PutMarkAnswer
-typealias PlaylistItemsAnswer = MyListAnswer
-typealias PlaylistItemsItem = MyListItem
+typealias PlaylistItemsVisibility = MyPlaylistsItemVisibility
+typealias PlaylistItemsCover = GetPublicChannelDramaCover
+typealias PlaylistItemsCoverPlay = GetPublicChannelDramaCoverPlay
+typealias PlaylistItemsItemEpisode = OpenShareCodeEpisode
 typealias PlaylistItemsItemGone = MyListItemGone
-typealias PutPlaylistItemAnswer = PutMarkAnswer
-typealias RemovePlaylistItemAnswer = PutMarkAnswer
-typealias PublicPlaylistItem = MyListItem
+typealias PlaylistItemsItemCover = GetPublicChannelDramaCover
+typealias PlaylistItemsItemCoverPlay = GetPublicChannelDramaCoverPlay
+typealias RemovePlaylistItemAnswer = AddPlaylistItemAnswer
+typealias PlacePlaylistItemBody = PlaceInMyListBody
+typealias PlacePlaylistItemAnswer = AddPlaylistItemAnswer
+typealias PublicPlaylistBy = GetPublicDramaChannel
+typealias PublicPlaylistCover = GetPublicChannelDramaCover
+typealias PublicPlaylistCoverPlay = GetPublicChannelDramaCoverPlay
+typealias PublicPlaylistItem = PlaylistItemsItem
+typealias PublicPlaylistItemEpisode = OpenShareCodeEpisode
 typealias PublicPlaylistItemGone = MyListItemGone
+typealias PublicPlaylistItemCover = GetPublicChannelDramaCover
+typealias PublicPlaylistItemCoverPlay = GetPublicChannelDramaCoverPlay
+typealias ChannelPlaylistsItemCover = GetPublicChannelDramaCover
+typealias ChannelPlaylistsItemCoverPlay = GetPublicChannelDramaCoverPlay
 typealias OneCommentComment = EpisodeCommentsItem
 typealias OneCommentCommentBy = EpisodeCommentsItemBy
 typealias OneCommentReply = EpisodeCommentsItem

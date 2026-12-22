@@ -1206,17 +1206,33 @@ export interface MyListAnswer {
   next: string | null;
 }
 export interface MyListItem {
+  item_id: string;
   drama_id: string;
+  episode: OpenShareCodeEpisode | null;
   gone: MyListItemGone | null;
+  access_kept: boolean;
   title: string | null;
   language: string | null;
+  rating: string | null;
   completed: boolean | null;
   channel_id: string | null;
   channel: string | null;
+  cover: GetPublicChannelDramaCover | null;
+  new: boolean;
 }
-export type MyListItemGone = "withdrawn" | "rules" | "legal" | "unavailable" | (string & {});
+export type MyListItemGone = "creator" | "rules" | "legal" | "unavailable" | (string & {});
 export interface PlaceInMyListBody {
   after: string | null;
+}
+export interface ClearMyListBody {
+  what: ClearMyListBodyWhat;
+}
+export type ClearMyListBodyWhat = "finished" | "gone";
+export interface ClearMyListAnswer {
+  undo: number;
+}
+export interface UndoMyListAnswer {
+  back: number;
 }
 export interface MyPlaylistsAnswer {
   items: MyPlaylistsItem[];
@@ -1224,28 +1240,68 @@ export interface MyPlaylistsAnswer {
 export interface MyPlaylistsItem {
   id: string;
   title: string;
+  description: string;
   visibility: MyPlaylistsItemVisibility;
   code: string;
+  revision: number;
   size: number;
+  covers: GetPublicChannelDramaCover[];
 }
 export type MyPlaylistsItemVisibility = "public" | "unlisted" | "private" | (string & {});
 export interface SavePlaylistBody {
   title: string;
+  description?: string;
   visibility: SavePlaylistBodyVisibility;
 }
 export type SavePlaylistBodyVisibility = "public" | "unlisted" | "private";
 export interface SavePlaylistAnswer {
   id: string;
   title: string;
+  description: string;
   visibility: MyPlaylistsItemVisibility;
   code: string;
+  revision: number;
 }
-export interface PutPlaylistItemBody {
-  after?: string | null;
+export interface PlaylistItemsAnswer {
+  title: string;
+  description: string;
+  visibility: MyPlaylistsItemVisibility;
+  code: string;
+  revision: number;
+  size?: number;
+  covers?: GetPublicChannelDramaCover[];
+  away?: number;
+  duration_ms?: number;
+  items: PlaylistItemsItem[];
+  next: string | null;
+}
+export interface PlaylistItemsItem {
+  item_id: string;
+  drama_id: string;
+  episode: OpenShareCodeEpisode | null;
+  gone: MyListItemGone | null;
+  access_kept: boolean;
+  title: string | null;
+  language: string | null;
+  rating: string | null;
+  completed: boolean | null;
+  channel_id: string | null;
+  channel: string | null;
+  cover: GetPublicChannelDramaCover | null;
+}
+export interface AddPlaylistItemAnswer {
+  on: boolean;
+  revision: number;
 }
 export interface PublicPlaylistAnswer {
+  by: GetPublicDramaChannel;
   title: string;
-  items: MyListItem[];
+  description: string;
+  size?: number;
+  covers?: GetPublicChannelDramaCover[];
+  away?: number;
+  duration_ms?: number;
+  items: PlaylistItemsItem[];
   next: string | null;
 }
 export interface ChannelPlaylistsAnswer {
@@ -1254,6 +1310,8 @@ export interface ChannelPlaylistsAnswer {
 export interface ChannelPlaylistsItem {
   title: string;
   code: string;
+  size: number;
+  covers: GetPublicChannelDramaCover[];
 }
 export interface EpisodeCommentsAnswer {
   open: boolean;
@@ -2111,16 +2169,35 @@ export type FollowChannelAnswer = PutMarkAnswer;
 export type UnfollowChannelAnswer = PutMarkAnswer;
 export type LikeEpisodeAnswer = PutMarkAnswer;
 export type UnlikeEpisodeAnswer = PutMarkAnswer;
+export type MyListItemEpisode = OpenShareCodeEpisode;
+export type MyListItemCover = GetPublicChannelDramaCover;
+export type MyListItemCoverPlay = GetPublicChannelDramaCoverPlay;
 export type PlaceInMyListAnswer = PutMarkAnswer;
+export type OpenedFromMyListAnswer = PutMarkAnswer;
+export type MyPlaylistsItemCover = GetPublicChannelDramaCover;
+export type MyPlaylistsItemCoverPlay = GetPublicChannelDramaCoverPlay;
 export type SavePlaylistVisibility = MyPlaylistsItemVisibility;
 export type RemovePlaylistAnswer = PutMarkAnswer;
-export type PlaylistItemsAnswer = MyListAnswer;
-export type PlaylistItemsItem = MyListItem;
+export type PlaylistItemsVisibility = MyPlaylistsItemVisibility;
+export type PlaylistItemsCover = GetPublicChannelDramaCover;
+export type PlaylistItemsCoverPlay = GetPublicChannelDramaCoverPlay;
+export type PlaylistItemsItemEpisode = OpenShareCodeEpisode;
 export type PlaylistItemsItemGone = MyListItemGone;
-export type PutPlaylistItemAnswer = PutMarkAnswer;
-export type RemovePlaylistItemAnswer = PutMarkAnswer;
-export type PublicPlaylistItem = MyListItem;
+export type PlaylistItemsItemCover = GetPublicChannelDramaCover;
+export type PlaylistItemsItemCoverPlay = GetPublicChannelDramaCoverPlay;
+export type RemovePlaylistItemAnswer = AddPlaylistItemAnswer;
+export type PlacePlaylistItemBody = PlaceInMyListBody;
+export type PlacePlaylistItemAnswer = AddPlaylistItemAnswer;
+export type PublicPlaylistBy = GetPublicDramaChannel;
+export type PublicPlaylistCover = GetPublicChannelDramaCover;
+export type PublicPlaylistCoverPlay = GetPublicChannelDramaCoverPlay;
+export type PublicPlaylistItem = PlaylistItemsItem;
+export type PublicPlaylistItemEpisode = OpenShareCodeEpisode;
 export type PublicPlaylistItemGone = MyListItemGone;
+export type PublicPlaylistItemCover = GetPublicChannelDramaCover;
+export type PublicPlaylistItemCoverPlay = GetPublicChannelDramaCoverPlay;
+export type ChannelPlaylistsItemCover = GetPublicChannelDramaCover;
+export type ChannelPlaylistsItemCoverPlay = GetPublicChannelDramaCoverPlay;
 export type OneCommentComment = EpisodeCommentsItem;
 export type OneCommentCommentBy = EpisodeCommentsItemBy;
 export type OneCommentReply = EpisodeCommentsItem;
@@ -2482,12 +2559,21 @@ export function createClient(base: string, options: Options = {}) {
     /** The counts of up to 50 dramas, episodes or channels, a few seconds late */
     publicCounts: (input: { ids?: string } = {}, init?: Init) =>
       call<PublicCountsAnswer>(client, { method: "GET", path: `/api/v1/public/counts`, session: false, query: { "ids": input.ids } }, init),
-    /** My saved dramas in my order */
-    myList: (input: { after?: string } = {}, init?: Init) =>
-      call<MyListAnswer>(client, { method: "GET", path: `/api/v1/me/list`, session: true, query: { "after": input.after } }, init),
+    /** My saved dramas in my own order, by when they were added or by when they were last watched; new: an episode came out since the drama was last opened */
+    myList: (input: { after?: string; sort?: string } = {}, init?: Init) =>
+      call<MyListAnswer>(client, { method: "GET", path: `/api/v1/me/list`, session: true, query: { "after": input.after, "sort": input.sort } }, init),
     /** Move a saved drama behind another one, or on top with null */
     placeInMyList: (input: { id: string; body: PlaceInMyListBody }, init?: Init) =>
       call<PutMarkAnswer>(client, { method: "PUT", path: `/api/v1/me/list/${part(input.id)}/place`, session: true, body: input.body }, init),
+    /** A saved drama was opened: its New mark goes on every phone */
+    openedFromMyList: (input: { id: string }, init?: Init) =>
+      call<PutMarkAnswer>(client, { method: "PUT", path: `/api/v1/me/list/${part(input.id)}/opened`, session: true }, init),
+    /** Take out every finished drama, or every one that went away; undo is how many come back */
+    clearMyList: (input: { body: ClearMyListBody }, init?: Init) =>
+      call<ClearMyListAnswer>(client, { method: "POST", path: `/api/v1/me/list/clear`, session: true, body: input.body }, init),
+    /** Bring back what the last clearing took out, to its old places; for 30 seconds */
+    undoMyList: (init?: Init) =>
+      call<UndoMyListAnswer>(client, { method: "POST", path: `/api/v1/me/list/undo`, session: true }, init),
     /** My playlists, newest first */
     myPlaylists: (init?: Init) =>
       call<MyPlaylistsAnswer>(client, { method: "GET", path: `/api/v1/me/playlists`, session: true }, init),
@@ -2497,16 +2583,19 @@ export function createClient(base: string, options: Options = {}) {
     /** Delete a playlist, not its dramas */
     removePlaylist: (input: { id: string }, init?: Init) =>
       call<PutMarkAnswer>(client, { method: "DELETE", path: `/api/v1/me/playlists/${part(input.id)}`, session: true }, init),
-    /** The dramas in my playlist */
+    /** My playlist: its words, how much is in it, and its items page by page */
     playlistItems: (input: { id: string; after?: string }, init?: Init) =>
-      call<MyListAnswer>(client, { method: "GET", path: `/api/v1/me/playlists/${part(input.id)}/items`, session: true, query: { "after": input.after } }, init),
-    /** Add a drama at the end, or place it */
-    putPlaylistItem: (input: { id: string; drama: string; body: PutPlaylistItemBody }, init?: Init) =>
-      call<PutMarkAnswer>(client, { method: "PUT", path: `/api/v1/me/playlists/${part(input.id)}/items/${part(input.drama)}`, session: true, body: input.body }, init),
-    /** Take a drama out of my playlist */
-    removePlaylistItem: (input: { id: string; drama: string }, init?: Init) =>
-      call<PutMarkAnswer>(client, { method: "DELETE", path: `/api/v1/me/playlists/${part(input.id)}/items/${part(input.drama)}`, session: true }, init),
-    /** A public or unlisted playlist by its code */
+      call<PlaylistItemsAnswer>(client, { method: "GET", path: `/api/v1/me/playlists/${part(input.id)}/items`, session: true, query: { "after": input.after } }, init),
+    /** Add a drama, or one episode, at the end */
+    addPlaylistItem: (input: { id: string; item: string }, init?: Init) =>
+      call<AddPlaylistItemAnswer>(client, { method: "PUT", path: `/api/v1/me/playlists/${part(input.id)}/items/${part(input.item)}`, session: true }, init),
+    /** Take a drama or an episode out of my playlist */
+    removePlaylistItem: (input: { id: string; item: string }, init?: Init) =>
+      call<AddPlaylistItemAnswer>(client, { method: "DELETE", path: `/api/v1/me/playlists/${part(input.id)}/items/${part(input.item)}`, session: true }, init),
+    /** Move an item behind another one, or on top with null */
+    placePlaylistItem: (input: { id: string; item: string; ifMatch: string; body: PlaceInMyListBody }, init?: Init) =>
+      call<AddPlaylistItemAnswer>(client, { method: "PUT", path: `/api/v1/me/playlists/${part(input.id)}/items/${part(input.item)}/place`, session: true, headers: { "If-Match": input.ifMatch }, body: input.body }, init),
+    /** A public or unlisted playlist by its code; what is away is counted, not shown */
     publicPlaylist: (input: { code: string; after?: string }, init?: Init) =>
       call<PublicPlaylistAnswer>(client, { method: "GET", path: `/api/v1/public/playlists/${part(input.code)}`, session: false, query: { "after": input.after } }, init),
     /** The public playlists of a channel's owner */
