@@ -34,7 +34,7 @@ const AT_ONCE = 8;
 
 /** Runs `work` over a list, a few at a time. After a failure or a stop nothing new begins, and it is passed on only when
  * all that had begun has ended: an upload that lands after its package was removed would stay for ever. */
-async function each<T>(
+export async function each<T>(
   list: readonly T[],
   work: (item: T) => Promise<void>,
   signal?: AbortSignal,

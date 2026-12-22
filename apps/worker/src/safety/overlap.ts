@@ -171,3 +171,16 @@ export function overlap(mine: Print, theirs: Buffer): Overlap | null {
   const turned = best(rowsOf(mine.mirrored), other);
   return turned && { ...turned, change: "mirrored" };
 }
+
+/** How much of my video shows pictures of theirs, 0 to 1, wherever they stand in it. A flat picture counts for nothing. */
+export function share(mine: Print, theirs: Buffer): number {
+  const own = rowsOf(mine.hashes);
+  const grid = gridOf(own, rowsOf(theirs));
+  const wide = grid.theirs + 2;
+  const [whole = new Uint32Array()] = own;
+  const seen = Array.from({ length: grid.mine }, (_, i) => i).filter(
+    (i) => ((whole[2 * i] ?? 0) | (whole[2 * i + 1] ?? 0)) !== 0,
+  );
+  const found = seen.filter((i) => grid.near.subarray(i * wide, (i + 1) * wide).includes(1));
+  return seen.length === 0 ? 0 : found.length / seen.length;
+}

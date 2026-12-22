@@ -1,6 +1,6 @@
 // What every kind of media job shares: the master, the verdict, the package it writes, and the one transaction at its end.
 import { randomBytes } from "node:crypto";
-import type { PoolClient } from "pg";
+import type { PoolClient, QueryResultRow } from "pg";
 import { download, type Master } from "./download.ts";
 import { Lost, type Asset, type Job, type Lease } from "./jobs.ts";
 import { POLICY, type Verdict } from "./judge.ts";
@@ -18,6 +18,9 @@ export interface Result {
   /** What the creator should know although the file goes on. */
   notes: string[];
 }
+
+/** `frames` is what the person who decides has to see. */
+export type Told = Pick<Verdict, "verdict" | "worst" | "away"> & { frames: object };
 
 /** Episodes and trailers are sealed under p/. A cover that passed is public and has its own address under c/. */
 export const folderOf = (asset: Pick<Asset, "kind" | "drama_id">, id: string): string =>
@@ -43,6 +46,15 @@ export class Task {
   /** Writes under the fence, or stops the work. */
   async #write(work: (c: PoolClient) => Promise<unknown>): Promise<void> {
     if (!(await this.shop.jobs.hold(this.job, work))) throw new Lost();
+  }
+
+  /** One row, read while the job is still ours. */
+  async read<T extends QueryResultRow>(sql: string, args: unknown[]): Promise<T | undefined> {
+    let row: T | undefined;
+    await this.#write(async (c) => {
+      row = (await c.query<T>(sql, args)).rows[0];
+    });
+    return row;
   }
 
   /** The uploaded file, checked against its checksums, and whether it says that it was made with AI. */
@@ -82,11 +94,15 @@ export class Task {
     );
   }
 
-  /** Stores the machine's verdict and answers what counts for this exact file; a person's word outranks it. */
-  async judged(sha256: string, verdict: Verdict): Promise<string> {
+  /** Stores a machine's verdict and answers what counts for this exact file; a person's word outranks it. */
+  async judged(
+    sha256: string,
+    verdict: Told,
+    judge = verdict.away ? "away" : this.shop.judge.name,
+  ): Promise<string> {
     const told = {
       verdict: verdict.verdict,
-      judge: verdict.away ? "away" : this.shop.judge.name,
+      judge,
       policy: POLICY,
       worst: verdict.worst,
       frames: verdict.frames,
@@ -106,6 +122,7 @@ export class Task {
     if (result) this.state = "closing";
     let answer = "";
     const held = await this.shop.jobs.finish(this.job, async (c) => {
+      await c.query("select app.hold_place($1)", [asset.id]); // before the file: a hide locks in this order too
       if (result) await take(c, asset.id, { ...result, package: this.#package });
       if (result) await c.query("update app.media_jobs set package = null where id = $1", [id]);
       const sql = "select app.settle_media($1) as answer";

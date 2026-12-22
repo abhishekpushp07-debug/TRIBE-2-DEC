@@ -1,0 +1,125 @@
+// VD-220: a new video in an episode, as the database decides it: which file is live, what waits, and what becomes of the rest.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  asActor,
+  asWorker,
+  built,
+  rowOf,
+  rowsOf,
+  wait,
+  worker,
+} from "../../../db/test/drama-lab.ts";
+import { store } from "../../../db/test/edge-lab.ts";
+import { edgeHandlers, engine, events, seed } from "../../../db/test/purge-lab.ts";
+import { liveOf, sent, SETTLE } from "../../../db/test/replace-lab.ts";
+
+const { releaseDue } = await built("apps/worker/dist/src/release.js");
+/** @param {{ id: string }} file @returns {Promise<string>} */
+const settle = async ({ id }) => String((await asWorker(SETTLE, [id]))[0]?.answer);
+/** @param {string} id */
+const file = (id) =>
+  rowOf("select state, reason, package from app.media_assets where id = $1", [id]);
+const live = (/** @type {string} */ episode) => liveOf(rowsOf, episode);
+/** The creator's own statement, as the API's login. @param {any} drama @param {string} sql @param {unknown[]} args */
+const creator = async (drama, sql, args) =>
+  asActor(
+    (await rowOf("select owner_id from app.dramas where id = $1", [drama.id])).owner_id,
+    sql,
+    args,
+  );
+
+/** Files A and B are sent for one episode; B, the later one, ends first in every other run, else both end at once.
+ * @param {number} run @param {{ id: string, drama: string }} episode */
+async function twoFiles(run, { id, drama }) {
+  const [a, b] = [await sent(rowsOf, id), await sent(rowsOf, id)];
+  const folders = { a: `p/${drama}/${a.package}/`, b: `p/${drama}/${b.package}/` };
+  for (const folder of Object.values(folders)) await store.putJson(`${folder}master.m3u8`, "");
+  const inTurn = async () => [await settle(b), await settle(a)];
+  const [last, first] = await (run % 2 === 0 ? inTurn() : Promise.all([settle(b), settle(a)]));
+  assert.equal(last, "ready");
+  assert.equal(await live(id), b.id, `run ${run}: the one sent last is live`);
+  // A was live for a moment before B ended: it has its seven days like every other.
+  if (first === "ready") return { gone: [], kept: Object.values(folders) };
+  assert.deepEqual(await file(a.id), { state: "rejected", reason: "SUPERSEDED", package: null });
+  return { gone: [folders.a], kept: [folders.b] };
+}
+
+test("VD-220.13 two new files for one episode end in one live file, the one sent last, whatever order they finish in", async () => {
+  /** @type {{ id: string, drama: string }[]} */
+  const episodes = [];
+  while (episodes.length < 100) {
+    const d = await seed({ released: 20 });
+    episodes.push(...d.episodes.map((/** @type {any} */ e) => ({ id: e.id, drama: d.id })));
+  }
+  const runs = [];
+  for (const [i, episode] of episodes.entries()) runs.push(await twoFiles(i, episode));
+  const gone = runs.flatMap((run) => run.gone);
+  assert.ok(gone.length >= 50, `A finished later in ${gone.length} runs`);
+  const waiting =
+    "select from app.outbox_events where topic = 'edge.purge' and state <> 'done' and op_key not like '%:again'";
+  const stop = engine(edgeHandlers({ purge: null, store, pool: worker }));
+  while ((await rowsOf(waiting)).length > 0) await wait(100);
+  await stop();
+  for (const folder of gone)
+    assert.deepEqual(await store.list(folder), [], "its folder is deleted");
+  for (const folder of runs.flatMap((run) => run.kept))
+    assert.equal((await store.list(folder)).length, 1);
+});
+
+test("VD-220.03 a file sent after the episode was scheduled does not go out on the pass of the first one", async () => {
+  const x = await seed({ drafts: 3 });
+  const [open, asked, silent] = x.episodes.slice(6);
+  const first = [await live(open.id), await live(asked.id), await live(silent.id)];
+  await creator(
+    x,
+    "update app.episodes set state = 'scheduled', release_at = now() + interval '1 hour' where drama_id = $1 and state = 'draft'",
+    [x.id],
+  );
+  const [a, b, c] = [
+    await sent(rowsOf, open.id),
+    await sent(rowsOf, asked.id),
+    await sent(rowsOf, silent.id),
+  ];
+  for (const ready of [b, c]) assert.equal(await settle(ready), "ready");
+  assert.deepEqual(
+    [await live(asked.id), await live(silent.id)],
+    first.slice(1),
+    "a ready one waits for its creator",
+  );
+  await creator(x, "update app.episodes set media_id = $2 where id = $1", [asked.id, b.id]);
+  await rowsOf(
+    "update app.episodes set release_at = now() where drama_id = $1 and state = 'scheduled'",
+    [x.id],
+  );
+  assert.equal(await releaseDue(worker, "w-test"), 3);
+  assert.deepEqual(
+    [await live(open.id), await live(asked.id), await live(silent.id)],
+    [first[0], b.id, first[2]],
+  );
+  assert.equal(await settle(a), "ready", "its checks end after the release");
+  assert.equal(
+    await live(open.id),
+    first[0],
+    "the first file stays out until its creator says yes",
+  );
+  await creator(x, "update app.episodes set media_id = $2 where id = $1", [open.id, a.id]);
+  assert.equal(await live(open.id), a.id);
+});
+
+test("VD-220.04 the switch itself moves no file, blocks no address and tells no running play to stop", async () => {
+  const x = await seed();
+  const [one] = x.episodes;
+  const newer = await sent(rowsOf, one.id);
+  assert.equal(await settle(newer), "ready");
+  assert.equal(await live(one.id), newer.id);
+  assert.deepEqual(await events(x.id), []);
+  assert.deepEqual(
+    await rowsOf("select name from app.edge_blocks where name = $1", [one.package]),
+    [],
+  );
+  assert.deepEqual(
+    await rowsOf("select at from app.episodes_gone where episode_id = $1", [one.id]),
+    [],
+  );
+});

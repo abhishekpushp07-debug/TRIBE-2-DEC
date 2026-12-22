@@ -1,4 +1,5 @@
 // VD-206 to VD-216 for an episode or a trailer. 360 first, for its creator alone; then the judge; then the rest.
+import { looked } from "./film.ts";
 import { finish, named, type Made } from "./finish.ts";
 import { inspect } from "./inspect.ts";
 import { confirm, describe, send, type Files, type Place } from "./pack.ts";
@@ -6,7 +7,6 @@ import { qualities } from "./qualities.ts";
 import { reserve } from "./room.ts";
 import { shows } from "./same.ts";
 import type { Result, Task } from "./task.ts";
-import { view } from "./view.ts";
 
 /** More than all five qualities, pictures and checks take for each second of video. */
 const BYTES_A_SECOND = 1_100_000;
@@ -48,8 +48,8 @@ export async function makeVideo(task: Task): Promise<string> {
   await send(place, sent);
   await task.preview();
   const onProgress = between(task, "judge", [25, 45]);
-  const { verdict, posters } = await view(shop.judge, [file, video], { dir, signal, onProgress });
-  if ((await task.judged(sha256, verdict)) === "block") return task.close(null);
+  const { counts, posters } = await looked(task, [file, video], { sha256, onProgress });
+  if (counts === "block") return task.close(null);
   const rest = await plan.make("rest", between(task, "convert", [45, 85]));
   const renditions = [...first, ...rest].sort((a, b) => a.w - b.w);
   const { skipped, loudness, notes } = plan;

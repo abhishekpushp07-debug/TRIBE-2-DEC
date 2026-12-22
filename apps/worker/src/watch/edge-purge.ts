@@ -110,9 +110,9 @@ export async function writeBlocks(
   }
 }
 
-/** More than one folder is always the whole drama, and its new ones are in no cache yet: one purge for all of it. */
-const folderOf = (drama: string, [only, ...more]: [string, string | null][]) =>
-  only && more.length === 0 ? `${drama}${only[0]}/` : drama;
+/** One episode and the videos it had last week are a few folders. More are the whole drama, and its new ones are in no cache yet. */
+const foldersOf = (drama: string, moves: [string, string | null][]): string[] =>
+  moves.length > FOLDERS_AT_ONCE ? [drama] : moves.map(([name]) => `${drama}${name}/`);
 
 export function edgeHandlers({ purge, store, pool }: Edge): Record<string, Handler> {
   const ready = (): PackageStore => {
@@ -134,7 +134,7 @@ export function edgeHandlers({ purge, store, pool }: Edge): Record<string, Handl
       await move(ready(), `${drama}${name}/`, to);
     };
     await each(moves, work, FOLDERS_AT_ONCE);
-    return purge ? purge([folderOf(drama, moves)], job.op_key, signal) : true;
+    return purge ? purge(foldersOf(drama, moves), job.op_key, signal) : true;
   };
   return {
     "edge.purge": {

@@ -10,6 +10,7 @@ import { type Handler, Outbox, codeOf } from "./outbox";
 import { a02Handlers } from "./a02";
 import { dramaHandlers } from "./drama-events";
 import { releaseDue } from "./release";
+import { retireReplaced } from "./retire";
 import { buildFeed } from "./feed/build";
 import { refreshInputs } from "./feed/inputs";
 import { refreshLinks } from "./feed/related";
@@ -134,6 +135,7 @@ async function outboxLoop() {
   if (store) every("orphans", DAY_MS, async () => { log("orphans", await clearOrphans(pool, store, clock.now())); return false; });  // removed 0 while found is not: a person must look
   const desk = { pool, worker: workerId };
   every("release", Number(cfg.WORKER_POLL_MS), async () => { const rows = await releaseDue(pool, workerId); if (rows) log("released", { rows }); return rows > 0; });  // VD-115: scheduled dramas and episodes
+  every("retire", 60_000, async () => { const rows = await retireReplaced(pool, workerId); if (rows) log("retired", { rows }); return rows > 0; });  // VD-220: videos replaced seven days ago
   // VD-401, VD-420: the shared feed lists once a minute, what they rank by every five, what people watched next once a day
   const failed = (msg: string) => (e: unknown) => { log(msg, { code: codeOf(e) }); return 0; };
   let turn = 0; let linked = "";

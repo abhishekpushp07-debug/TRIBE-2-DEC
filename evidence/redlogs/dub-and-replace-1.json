@@ -1,0 +1,240 @@
+{
+ "pocket": "dub-and-replace-1",
+ "recorded_at": "2026-12-22T17:30:26.091Z",
+ "head": "e7455390b5e8eb44b7c9fe31a4b10cc1545a85fa",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? apps/worker/test/replace-rules.test.mjs",
+  "?? db/test/replace-lab.ts"
+ ],
+ "command": "node --test --test-reporter=spec apps/worker/test/replace-rules.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0168_replacements.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0168_replacements.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0169_dubs.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0169_dubs.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/media/task.ts",
+   "at_base": null,
+   "at_record": "d10c97b70672dd955d9d97721bd6f77d6ed2f2f6"
+  },
+  {
+   "path": "apps/worker/src/media/video.ts",
+   "at_base": null,
+   "at_record": "118e4c83fad00f0be61033c98b82084df5ea5866"
+  },
+  {
+   "path": "apps/worker/src/media/film.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/media/jobs.ts",
+   "at_base": null,
+   "at_record": "89eaa8a5e8799e76c7675f85e40d29bf27949de3"
+  },
+  {
+   "path": "apps/worker/src/media/pipeline.ts",
+   "at_base": null,
+   "at_record": "4ed687f3267703c788743ec7660d932f31a24a70"
+  },
+  {
+   "path": "apps/worker/src/media/dub.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/media/sounds.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/media/playlist.ts",
+   "at_base": null,
+   "at_record": "02ef6a9311350e2e985029acde131e60c0fad623"
+  },
+  {
+   "path": "apps/worker/src/media/finish.ts",
+   "at_base": null,
+   "at_record": "88c514ec9d45bd175e769b9e58c75bd0b646e1ea"
+  },
+  {
+   "path": "apps/worker/src/media/inspect.ts",
+   "at_base": null,
+   "at_record": "274b385400ca766e01bdab7ab30054627748841c"
+  },
+  {
+   "path": "apps/worker/src/media/loudness.ts",
+   "at_base": null,
+   "at_record": "b9e25c5794f36d66a1ee6a6583db5dbed422842b"
+  },
+  {
+   "path": "apps/worker/src/media/role.ts",
+   "at_base": null,
+   "at_record": "83f49710c5398bd0e950b6af5a31187e0029db1b"
+  },
+  {
+   "path": "apps/worker/src/media/store.ts",
+   "at_base": null,
+   "at_record": "9081c22933eba40e2662ba5b41e4e9ffbade8d05"
+  },
+  {
+   "path": "apps/worker/src/media/pack.ts",
+   "at_base": null,
+   "at_record": "e75893dcb61d421fd137c2dae9f31b01d811bf2a"
+  },
+  {
+   "path": "apps/worker/src/media/sweep.ts",
+   "at_base": null,
+   "at_record": "2166801ee11e53620098e4c1654089bfc524084f"
+  },
+  {
+   "path": "apps/worker/src/media/cage.ts",
+   "at_base": null,
+   "at_record": "5834cac6bac0dfb01260346248ff8e9d6791e258"
+  },
+  {
+   "path": "apps/worker/src/retire.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/main.ts",
+   "at_base": "62aa7f9f9b304337fd449ce118fd97a1bd257ef8",
+   "at_record": "563feb8b6faf42ca748c421965f324587120ea1d"
+  },
+  {
+   "path": "apps/worker/src/watch/edge-purge.ts",
+   "at_base": null,
+   "at_record": "ccfff7a9579f8e0ebd4d7fb62acb9f8fe310c4c2"
+  },
+  {
+   "path": "apps/worker/src/safety/overlap.ts",
+   "at_base": null,
+   "at_record": "b8fcd6d6a7ec595814ab7f988cb26e53f0c4808e"
+  },
+  {
+   "path": "apps/api/src/drama/shared.ts",
+   "at_base": null,
+   "at_record": "18e6197bf4eb9594d57037aad3d7df85004f8b48"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/rows.ts",
+   "at_base": null,
+   "at_record": "f2bf1d10b3c9a875e80d0d8738f2e8f15aaf8ba3"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/flow.ts",
+   "at_base": null,
+   "at_record": "6aea8e48d662bd08a00a05a44581f66ca76b1c33"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/controller.ts",
+   "at_base": null,
+   "at_record": "ef25e7dac5baed13105e773996f3559a424d4177"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/contract.ts",
+   "at_base": null,
+   "at_record": "e077ad3fc7cd72458c7db8e663fc3e5be701709e"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/index.ts",
+   "at_base": null,
+   "at_record": "7f7d0e51fe834831d594f57a346e80dd9abd6bd0"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/files.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/uploads/files-texts.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/uploads/season.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/pages.ts",
+   "at_base": null,
+   "at_record": "9bad2e2eec79d77d50bd3feebfbcc6863bd8027c"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/contract-public.ts",
+   "at_base": null,
+   "at_record": "36b127f44d687ffdeb7de0ea3a15366b8bee55f0"
+  },
+  {
+   "path": "apps/api/src/drama/playback/play.ts",
+   "at_base": null,
+   "at_record": "b953b1fdf44806d83b92b98d143fb978f3dec3aa"
+  },
+  {
+   "path": "apps/api/src/drama/playback/pass.ts",
+   "at_base": null,
+   "at_record": "5426bb33fcbc8de73eb46eb4ed3480c9bf0aead6"
+  },
+  {
+   "path": "apps/api/src/drama/playback/next.ts",
+   "at_base": null,
+   "at_record": "1ed8090ad4d27f780744a4751f1e44a1a4d9fc18"
+  },
+  {
+   "path": "apps/api/src/drama/feed/cards.ts",
+   "at_base": null,
+   "at_record": "8411d59bdc34a445f60f3d86b787ed38437c3f8f"
+  },
+  {
+   "path": "apps/api/src/drama/feed/continue.ts",
+   "at_base": null,
+   "at_record": "b39ee334642a052eae23a4066b7b44237e230842"
+  },
+  {
+   "path": "packages/validators/src/uploads.ts",
+   "at_base": null,
+   "at_record": "873b61f66938e891b2d02850c4c18d9818887016"
+  },
+  {
+   "path": "packages/validators/src/index.ts",
+   "at_base": "1b68f8e8e52a07521758ba48ff229aaba947d571",
+   "at_record": "3820f58b1f6128eb78b77ff568f31a36aaa8667f"
+  },
+  {
+   "path": "packages/policy/src/index.ts",
+   "at_base": "3da08dae3dd28a54a26a77ed2d0c441cd9f92a75",
+   "at_record": "7a79742519b5d36b0ab179c70423bf02916884a4"
+  },
+  {
+   "path": "scripts/drama/edge-double.ts",
+   "at_base": null,
+   "at_record": "5cfda35193ba93502d37f922c680520ece6cf5d9"
+  },
+  {
+   "path": "scripts/drama/purge-double.ts",
+   "at_base": null,
+   "at_record": "4b4b27e28c68e2e571a55fc107d16a587d4de6a4"
+  }
+ ],
+ "log": "dub-and-replace-1.log"
+}

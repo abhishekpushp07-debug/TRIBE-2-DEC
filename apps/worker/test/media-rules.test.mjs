@@ -81,10 +81,9 @@ test("VD-221 the file is replaced while the old one is judged: its late pass ope
 test("VD-213 an older file that finishes late never replaces a newer one", async () => {
   const older = await converted();
   const newer = await converted({ beside: older });
-  for (const s of [newer, older]) {
-    await machine(admin, s, ["pass"]);
-    assert.equal(await settle(pool, s), "ready");
-  }
+  for (const s of [newer, older]) await machine(admin, s, ["pass"]);
+  assert.equal(await settle(pool, newer), "ready");
+  assert.equal(await settle(pool, older), "superseded");
   assert.equal(await live(admin, newer), true);
   assert.equal(await live(admin, older), false);
 });

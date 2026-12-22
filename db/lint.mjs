@@ -23,7 +23,7 @@ const REQUIRED = Object.freeze([
   "app.pass_blocks", "app.passes", "app.pick_shelves", "app.picks", "app.pin_tries", "app.playlist_items", "app.playlists",
   "app.posts", "app.premieres", "app.print_bands", "app.print_matches", "app.provider_inbox", "app.push_control",
   "app.rank_days", "app.rank_inputs", "app.recovery_request_history", "app.recovery_requests", "app.related",
-  "app.releases", "app.reports", "app.restriction_lifts", "app.restrictions", "app.rule_acceptances", "app.rule_editions",
+  "app.releases", "app.replacements", "app.reports", "app.restriction_lifts", "app.restrictions", "app.rule_acceptances", "app.rule_editions",
   "app.safety_verdicts", "app.search_channels", "app.search_counts", "app.search_dramas", "app.search_marks",
   "app.search_names", "app.search_secret", "app.search_settings", "app.search_words", "app.searches",
   "app.season_trailers", "app.session_epochs", "app.sessions", "app.share_codes", "app.share_sources", "app.shares",
