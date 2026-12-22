@@ -15,7 +15,7 @@ export interface Page<T> {
 }
 const DRAMA = "select channel_id from app.dramas where id = $1";
 /** The time up to which everything is counted. */
-const AS_OF = "select done_to as as_of from app.walk_rolls";
+const AS_OF = "select min(done_to) as as_of from app.walk_rolls";
 
 interface Asked {
   readonly id: string;

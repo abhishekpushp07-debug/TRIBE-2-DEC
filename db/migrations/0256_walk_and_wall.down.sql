@@ -12,7 +12,7 @@ alter table app.data_map no force row level security;
 delete from app.data_map where relation = 'walkers';
 alter table app.data_map force row level security;
 drop trigger note_wall on app.dramas;
-drop function app.note_wall(), app.india_week(timestamptz);
+drop function app.note_wall();
 drop view app.drama_team;
 drop table app.walk_rolls, app.door_weeks, app.walk_days, app.wall_places, app.walk_weeks, app.walkers;
 drop type app.visit;

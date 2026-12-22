@@ -72,18 +72,16 @@ create table app.door_weeks (
   viewers    integer not null,                                            -- who watched an episode opened from it, first or later in a visit
   primary key (drama_id, week, door)
 );
--- One step at a time. done_to: what arrived before is walked. stepped_at: when the last step began.
+-- A shard of the dramas each, so that several workers share a peak and no two of them meet in one drama. done_to: what arrived before
+-- is walked. stepped_at: when the last step began.
 create table app.walk_rolls (
-  one        boolean primary key default true check (one),
+  shard      smallint primary key check (shard between 0 and 3),
   done_to    timestamptz not null,
   stepped_at timestamptz not null default now(),
   span_s     integer not null default 600 check (span_s between 60 and 86400)
 );
-insert into app.walk_rolls (done_to)
-  select least(date_trunc('minute', now()), (select min(day) from app.watch_days() where name = 'watch_events')::timestamp at time zone 'Asia/Kolkata');
-
-create function app.india_week(p_at timestamptz) returns date language sql immutable strict parallel safe set search_path = '' as $$
-  select date_trunc('week', p_at at time zone 'Asia/Kolkata')::date $$;
+insert into app.walk_rolls (shard, done_to)
+  select n, least(date_trunc('minute', now()), (select min(day) from app.watch_days() where name = 'watch_events')::timestamp at time zone 'Asia/Kolkata') from generate_series(0, 3) n;
 
 -- Whose watching and tapping counts nowhere. Until VD-623 is joined, a drama's team is its owner.
 create view app.drama_team with (security_invoker = true) as select id as drama_id, owner_id as account_id from app.dramas;
@@ -100,8 +98,7 @@ begin
   end if;
   return null;
 end $$;
-revoke all on function app.note_wall(), app.india_week(timestamptz) from public;
-grant execute on function app.india_week(timestamptz) to app_worker;
+revoke all on function app.note_wall() from public;
 create trigger note_wall after insert or update of free_episodes on app.dramas for each row execute function app.note_wall();
 alter table app.dramas no force row level security;
 insert into app.wall_places (drama_id, nth, after, since) select id, 1, free_episodes, coalesce(published_at, created_at) from app.dramas;

@@ -6,6 +6,7 @@ import { crowd, signals, walkAll } from "../../../db/test/walk-lab.ts";
 import { now, rollAll } from "../../../db/test/roll-lab.ts";
 import {
   admin,
+  adminOf,
   asActor,
   newAccount,
   rowOf,
@@ -104,25 +105,37 @@ test("the numbers are the same whatever order the records come in, however the s
   assert.deepEqual(await totals(), once);
 });
 
-test("a step goes on where the last one ended, does nothing before five minutes are together, and only one worker takes it", async () => {
+/** The steps of the shard that holds this drama; the others have nothing to do. */
+const SHARD = "shard = (select uuid_hash(id) & 3 from app.dramas where id = $1)";
+/** Everything stands at this moment, only this drama's shard three hours back, to be walked by the hour. */
+async function waiting() {
+  await rollAll();
+  await admin.query("update app.walk_rolls set done_to = now() + interval '1 hour'");
+  await admin.query(
+    `update app.walk_rolls set done_to = date_trunc('minute', now()) - interval '3 hours', span_s = 3600 where ${SHARD}`,
+    [now.drama.id],
+  );
+}
+const at = () =>
+  rowOf(
+    `select extract(epoch from date_trunc('minute', now()) - done_to)::int / 60 as ago, span_s from app.walk_rolls where ${SHARD}`,
+    [now.drama.id],
+  );
+
+test("a step goes on where the last one ended, does nothing before five minutes are together, and only one worker takes it", async (t) => {
   await crowd(
     `select md5('p' || i)::uuid, 1, i, 'feed', 'feed', 5000 from generate_series(3, 122) i`,
   );
-  await rollAll();
-  await admin.query(
-    "update app.walk_rolls set done_to = date_trunc('minute', now()) - interval '3 hours', span_s = 3600",
-  );
-  const at = async () =>
-    await rowOf(
-      "select extract(epoch from date_trunc('minute', now()) - done_to)::int / 60 as ago, span_s from app.walk_rolls",
-    );
-  const both = await Promise.all([walk(worker, "w-1"), walk(worker, "w-2")]);
-  assert.deepEqual(both.toSorted(), [false, true]);
+  await waiting();
+  const other = await adminOf();
+  t.after(() => other.end());
+  await other.query("begin");
+  await other.query("select from app.walk_rolls for update");
+  assert.equal(await walk(worker, "w-2"), false, "another worker is on it");
+  await other.query("rollback");
+  assert.equal(await walk(worker, "w-1"), true);
   assert.deepEqual(await at(), { ago: 120, span_s: 3600 });
-  assert.deepEqual(
-    [await walk(worker, "w-1"), await walk(worker, "w-1"), await walk(worker, "w-1")],
-    [true, true, false],
-  );
+  for (const more of [true, true, false]) assert.equal(await walk(worker, "w-1"), more);
   assert.ok((await at()).ago <= 1);
   assert.equal(
     (
@@ -136,29 +149,18 @@ test("a step goes on where the last one ended, does nothing before five minutes 
 
 test("a step that fails changes nothing and is tried again at half its size", async (t) => {
   await crowd(
-    `select md5('p' || i)::uuid, 1, 100, 'feed', 'feed', 5000 from generate_series(1, 20) i`,
+    `select md5('p' || i)::uuid, 5, 170, 'feed', 'feed', 40000 from generate_series(1, 20) i`,
   );
-  await rollAll();
-  await admin.query(
-    "update app.walk_rolls set done_to = now() - interval '3 hours', span_s = 3600",
-  );
-  const before = await rowOf("select done_to from app.walk_rolls");
+  await waiting();
   await admin.query(
     "alter table app.walk_days add constraint broken check (day is null) not valid",
   );
   const mend = () => admin.query("alter table app.walk_days drop constraint if exists broken");
   t.after(mend);
-  await crowd(
-    `select md5('p' || i)::uuid, 5, 170, 'feed', 'feed', 40000 from generate_series(1, 20) i`,
-  );
-  await rollAll();
+  const people = async () => (await rowOf("select count(*)::int as n from app.walkers")).n;
   await assert.rejects(walk(worker, "w-1"), { code: "23514" });
-  assert.deepEqual(await rowOf("select done_to, span_s from app.walk_rolls"), {
-    ...before,
-    span_s: 1800,
-  });
-  assert.equal((await rowOf("select count(*)::int as n from app.walkers")).n, 0);
+  assert.deepEqual([await at(), await people()], [{ ago: 180, span_s: 1800 }, 0]);
   await mend();
   while (await walk(worker, "w-1")) continue;
-  assert.equal((await rowOf("select count(*)::int as n from app.walkers")).n, 20);
+  assert.equal(await people(), 20);
 });

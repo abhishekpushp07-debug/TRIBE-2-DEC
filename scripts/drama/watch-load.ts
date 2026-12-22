@@ -1,10 +1,12 @@
 // The honest rates of the watch batch and of the rollup, each measured alone, with the machine's load beside it.
 //   node scripts/drama/watch-load.ts db <seconds> <connections> <rows a batch>   app.beacons() without the API
-//   node scripts/drama/watch-load.ts roll <rows> <workers> <episodes>             one minute of raw rows, over so many episodes
+//   node scripts/drama/watch-load.ts roll <rows> <workers> <episodes>             one minute of raw rows, over so many episodes,
+//                                                                                 counted, and then walked
 // The worker must be built. It works in a database of its own and drops it. 1 in 10 viewers has history paused.
 import { randomInt } from "node:crypto";
 import pg from "pg";
 import { roll as step } from "../../apps/worker/dist/src/watch/rollup.js";
+import { walk } from "../../apps/worker/dist/src/watch/walk.js";
 import { backends, ids, open, print, processor, round, type Site } from "./load-site.ts";
 
 const array = (values: readonly (string | number)[]) => `{${values.join(",")}}`;
@@ -85,6 +87,9 @@ insert into app.watch_events (day, happened, at, id, viewer_id, episode_id, play
   from (select n as play, gen_random_uuid() as viewer, $2::uuid[] as list from generate_series(1, $1::int / 2) n) v,
     lateral (select list[1 + play % cardinality(list)] as episode) e, generate_series(0, 1) as half,
     lateral (select date_trunc('minute', now()) - interval '3 minutes' + half * interval '30 seconds' + random() * interval '29 seconds' as at) t`;
+/** The walk begins ten minutes before the first of these rows and takes them all in one step. */
+const BEFORE =
+  "update app.walk_rolls set span_s = 3600, done_to = (select min(at) from app.watch_events) - interval '10 minutes'";
 async function roll([rows = 400_000, workers = 1, episodes = 2_000]: number[]): Promise<void> {
   const site = await open(episodes);
   await site.admin.query(MINUTE, [rows, site.episodes]);
@@ -95,27 +100,34 @@ async function roll([rows = 400_000, workers = 1, episodes = 2_000]: number[]): 
   const pool = new pg.Pool({ connectionString: site.links.app_worker, max: workers });
   await Promise.all(Array.from({ length: workers }, () => pool.query("select pg_sleep(0.2)")));
   const pids = await backends(site.admin, "app_worker");
-  const before = processor(pids);
-  const from = performance.now();
-  const work = async (id: string) => {
-    let more = true;
-    while (more) more = await step(pool, id);
+  /** Takes one kind of step in every worker until nothing is left, and says what a row cost. */
+  const all = async (evidence: string, one: typeof step): Promise<void> => {
+    const before = processor(pids);
+    const from = performance.now();
+    const work = async (id: string) => {
+      let more = true;
+      while (more) more = await one(pool, id);
+    };
+    await Promise.all(Array.from({ length: workers }, (_, i) => work(`w-${i}`)));
+    const took = (performance.now() - from) / 1000;
+    print(evidence, {
+      rows,
+      workers,
+      episodes,
+      seconds: round(took, 1),
+      rows_per_second: round(rows / took),
+      processor_us_per_row: round(((processor(pids) - before) * 1e6) / rows, 1),
+    });
   };
-  await Promise.all(Array.from({ length: workers }, (_, i) => work(`w-${i}`)));
-  const took = (performance.now() - from) / 1000;
-  const counted = await site.admin.query<{ starts: number }>(
-    "select sum(starts)::int as starts from app.episode_days",
+  await all("VD-502 rollup", step);
+  await site.admin.query(BEFORE);
+  await all("VD-612 walk", walk);
+  const counted = await site.admin.query<{ starts: number; people: number }>(
+    "select (select sum(starts)::int from app.episode_days) as starts, (select count(*)::int from app.walkers) as people",
   );
-  // A rate of rows that were not counted says nothing.
-  if (counted.rows[0]?.starts !== rows / 2) throw new Error("the rollup did not count every start");
-  print("VD-502 rollup", {
-    rows,
-    workers,
-    episodes,
-    seconds: round(took, 1),
-    rows_per_second: round(rows / took),
-    processor_us_per_row: round(((processor(pids) - before) * 1e6) / rows, 1),
-  });
+  // A rate of rows that were not counted says nothing. Every viewer of this minute has one play.
+  const { starts, people } = counted.rows[0] ?? {};
+  if (starts !== rows / 2 || people !== rows / 2) throw new Error("not every start was counted");
   await pool.end();
   await site.close();
 }
