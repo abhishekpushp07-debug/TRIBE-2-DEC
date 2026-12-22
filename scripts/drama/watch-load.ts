@@ -81,7 +81,7 @@ async function roll([rows = 400_000, workers = 1]: number[]): Promise<void> {
   await site.admin.query(MINUTE, [rows, Array.from({ length: 2000 }, site.episode)]);
   await site.admin.query("analyze app.watch_events");
   await site.admin.query(
-    "update app.watch_rolls set done_to = date_trunc('minute', now()) - interval '3 minutes'",
+    "update app.watch_rolls set done_to = (select date_trunc('minute', min(at)) from app.watch_events)",
   );
   const pool = new pg.Pool({ connectionString: site.links.app_worker, max: workers });
   await Promise.all(Array.from({ length: workers }, () => pool.query("select pg_sleep(0.2)")));
@@ -97,13 +97,14 @@ async function roll([rows = 400_000, workers = 1]: number[]): Promise<void> {
   const counted = await site.admin.query<{ starts: number }>(
     "select sum(starts)::int as starts from app.episode_days",
   );
+  // A rate of rows that were not counted says nothing.
+  if (counted.rows[0]?.starts !== rows / 2) throw new Error("the rollup did not count every start");
   print("VD-502 rollup", {
     rows,
     workers,
     seconds: round(took, 1),
     rows_per_second: round(rows / took),
     processor_us_per_row: round(((processor(pids) - before) * 1e6) / rows, 1),
-    starts_counted: counted.rows[0]?.starts ?? 0,
   });
   await pool.end();
   await site.close();
