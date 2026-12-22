@@ -58,13 +58,10 @@ named() {
   mapfile -t top < <(git ls-tree --name-only "$1" -- scripts apps packages db plan)
   git archive "$1" -- "${top[@]}" | tar -x -C "$tree"
   cp lint.mk package.json package-lock.json "$tree/"
-  mkdir -p "$tree/.lint"
-  cp .lint/{npm,pip}.stamp "$tree/.lint/"
   cp -r scripts/lint/. "$tree/scripts/lint/"
   printf '' >"$list"
   ln -s "$here/node_modules" "$here/.venv-lint" "$tree/"
   git -C "$tree" init -q
-  git -C "$tree" config core.hooksPath .githooks
   printf '/node_modules\n/.venv-lint\n/.lint\n' >"$tree/.git/info/exclude"
   git -C "$tree" add -A
   git -C "$tree" -c user.name=skip -c user.email=skip@example.invalid -c core.hooksPath=/dev/null \

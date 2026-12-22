@@ -1,4 +1,4 @@
-// L5 (D-200, R5). All hook installs and git config writes are local to disposable repositories.
+// L5 (D-200, R5), VD-103 (D-239). Every hook runs in a disposable repository, by one command's own -c option.
 import assert from "node:assert/strict";
 import {
   chmodSync,
@@ -6,20 +6,20 @@ import {
   existsSync,
   lstatSync,
   readFileSync,
+  readlinkSync,
   symlinkSync,
   unlinkSync,
 } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { ROOT, git, makeLint, need, plant, run, scratch } from "./lint-run.mjs";
-import { copyStamps, tempRepo } from "./gate-run.mjs";
+import { tempRepo } from "./gate-run.mjs";
 
-const FIX = "Fix: run `make lint-tools`, then `git commit`.";
+const FIX = "Lint tools out of date. Fix: run `make lint-tools`.";
 const REGISTER = "plan/02-decision-register.md";
 const CONFIG = "scripts/lint/eslint.config.mjs";
 const CI = ".github/workflows/lint.yml";
 const PRE = ".githooks/pre-commit";
-const MERGE = ".githooks/pre-merge-commit";
 const TIE =
   "Lint policy changed (D-200). Fix: record the decision in plan/02-decision-register.md.";
 const SWITCH = "Lint gate weakened (D-200). Fix: restore noInlineConfig and remove gate switches.";
@@ -27,14 +27,15 @@ const SWITCH = "Lint gate weakened (D-200). Fix: restore noInlineConfig and remo
 
 /** @param {Context} t */
 function fixture(t) {
-  need(PRE, MERGE);
+  need(PRE);
   const { dir } = tempRepo(t, {
     Makefile: "include lint.mk\n",
     [REGISTER]: "D-200\n",
     "scripts/lint/skip.txt": "scripts/lint/\nevidence/\n",
   });
   cpSync(join(ROOT, ".githooks"), join(dir, ".githooks"), { recursive: true });
-  git(dir, "add", ".githooks");
+  cpSync(join(ROOT, "scripts/secret-scan.sh"), join(dir, "scripts/secret-scan.sh"));
+  git(dir, "add", ".githooks", "scripts/secret-scan.sh");
   git(dir, "commit", "-qm", "install hooks");
   git(dir, "config", "user.name", "lint-test");
   git(dir, "config", "user.email", "lint-test@example.invalid");
@@ -53,54 +54,102 @@ function passes(result) {
   assert.equal(result.code, 0, result.out.slice(0, 2000));
 }
 
-/** @param {string} cwd @param {string} bad */
-function tryHooks(cwd, bad) {
-  const head = git(cwd, "rev-parse", "HEAD");
-  const failure = "scripts/bad.sh:2:";
-  plant(cwd, { "scripts/bad.sh": "#!/bin/sh\necho $1\n" });
-  git(cwd, "add", "scripts/bad.sh");
-  refused(run("git", ["commit", "-qm", "bad"], { cwd }), failure);
-  assert.equal(git(cwd, "rev-parse", "HEAD"), head);
-  git(cwd, "rm", "-qf", "scripts/bad.sh");
-  refused(run("git", ["merge", "--no-ff", "--no-edit", bad], { cwd }), failure);
-  assert.equal(git(cwd, "rev-parse", "HEAD"), head);
-  git(cwd, "merge", "--abort");
+/** Commits what is staged with the hook on for this one command, as plan/builder-checklist.md says; no config is written.
+ * @param {string} cwd */
+function commit(cwd) {
+  const on = [
+    "-c",
+    "core.hooksPath=.githooks",
+    "-c",
+    "user.name=t",
+    "-c",
+    "user.email=t@t.invalid",
+  ];
+  return run("git", [...on, "commit", "-qm", "try"], { cwd });
 }
+/** @param {string} cwd */
+const hookPath = (cwd) => run("git", ["config", "--get", "core.hooksPath"], { cwd }).code;
 
-test("L5: lint-tools installs both hooks and a failing commit and merge are refused in a clone and its linked worktree", (t) => {
+test("VD-103: the hook refuses a staged secret and a staged TypeScript failure, and leaves the rest to make lint", (t) => {
   const { dir } = fixture(t);
-  const clone = join(scratch(t), "clone");
-  git(dir, "clone", "-q", dir, clone);
-  git(clone, "config", "user.name", "lint-test");
-  git(clone, "config", "user.email", "lint-test@example.invalid");
   const linked = join(scratch(t), "linked");
-  git(clone, "worktree", "add", "-qb", "linked", linked);
-  git(clone, "switch", "-qc", "bad");
-  plant(clone, { "scripts/bad.sh": "#!/bin/sh\necho $1\n" });
-  git(clone, "add", "scripts/bad.sh");
-  git(clone, "commit", "-qm", "bad");
-  git(clone, "switch", "-q", "tribe");
-  for (const cwd of [clone, linked]) {
-    for (const folder of ["node_modules", ".venv-lint"])
-      symlinkSync(join(ROOT, folder), join(cwd, folder));
-    copyStamps(cwd);
-    passes(make(cwd, "lint-tools"));
-    assert.equal(run("git", ["config", "core.hooksPath"], { cwd }).stdout.trim(), ".githooks");
-    passes(make(cwd, "lint"));
-    tryHooks(cwd, "bad");
+  git(dir, "worktree", "add", "-qb", "linked", linked);
+  for (const folder of ["node_modules", ".venv-lint"])
+    symlinkSync(join(ROOT, folder), join(linked, folder));
+  for (const cwd of [dir, linked]) {
+    const head = git(cwd, "rev-parse", "HEAD");
+    plant(cwd, { "notes.md": ["key AKIA", "QWERTYUIOPASDFGH\n"].join("") });
+    git(cwd, "add", "notes.md");
+    refused(commit(cwd), "in: notes.md");
+    git(cwd, "rm", "-qf", "notes.md");
+    for (const [text, message] of [
+      ["export function f(x: any): any {\n  return x;\n}\n", "no-explicit-any"],
+      ["export const a   = 1;\n", "scripts/bad.ts"],
+    ]) {
+      plant(cwd, { "scripts/bad.ts": text ?? "" });
+      git(cwd, "add", "scripts/bad.ts");
+      refused(commit(cwd), message ?? "");
+      git(cwd, "rm", "-qf", "scripts/bad.ts");
+    }
+    assert.equal(git(cwd, "rev-parse", "HEAD"), head);
+    plant(cwd, { "scripts/ok.ts": "export const ok = 1;\n", "scripts/bad.sh": "echo $1\n" });
+    git(cwd, "add", "scripts");
+    plant(cwd, { "scripts/later.ts": "export const later: any = 1;\n" });
+    passes(commit(cwd));
+    assert.notEqual(git(cwd, "rev-parse", "HEAD"), head);
+    assert.equal(hookPath(cwd), 1, "a hook path was written to the shared config");
   }
 });
 
-test("L5: a stale installation replaces the node_modules link, never its target, then uses the stamps", (t) => {
+test("VD-103: the hook judges what is staged, skips a listed file and passes a commit with no code", (t) => {
+  const { dir } = fixture(t);
+  const bad = "export const a: any = 1;\n";
+  plant(dir, { "scripts/half.ts": bad });
+  git(dir, "add", "scripts/half.ts");
+  plant(dir, { "scripts/half.ts": "export const a = 1;\n" });
+  refused(commit(dir), "scripts/half.ts: the staged version differs from the working copy.");
+  git(dir, "rm", "-qf", "scripts/half.ts");
+  plant(dir, {
+    "scripts/lint/skip.txt": "scripts/lint/\nscripts/old.ts P002\n",
+    "scripts/old.ts": bad,
+  });
+  git(dir, "add", "scripts");
+  passes(commit(dir));
+  plant(dir, { "README.md": "words\n" });
+  git(dir, "add", "README.md");
+  passes(commit(dir));
+});
+
+test("VD-103: lint-tools accepts linked tools of the right versions and writes no git config", (t) => {
+  const { dir, base } = fixture(t);
+  passes(make(dir, "lint-tools"));
+  for (const folder of ["node_modules", ".venv-lint"])
+    assert.ok(lstatSync(join(dir, folder)).isSymbolicLink(), folder);
+  assert.equal(hookPath(dir), 1);
+  passes(makeLint(dir, base));
+});
+
+test("VD-103: lint-tools never deletes a linked tool folder, and replaces only one of its own", (t) => {
   const { dir } = fixture(t);
   const target = scratch(t),
     fake = scratch(t);
   plant(target, { sentinel: "keep" });
+  for (const folder of ["node_modules", ".venv-lint"]) {
+    unlinkSync(join(dir, folder));
+    symlinkSync(target, join(dir, folder));
+    refused(
+      make(dir, "lint-tools"),
+      `${folder} is a link and its tools are not the pinned versions.`,
+    );
+    assert.equal(readlinkSync(join(dir, folder)), target);
+    assert.equal(readFileSync(join(target, "sentinel"), "utf8"), "keep");
+    unlinkSync(join(dir, folder));
+    symlinkSync(join(ROOT, folder), join(dir, folder));
+  }
   unlinkSync(join(dir, "node_modules"));
-  symlinkSync(target, join(dir, "node_modules"));
-  plant(dir, { ".lint/npm.stamp": "stale" });
+  plant(dir, { "node_modules/eslint/package.json": '{"version":"0.0.1"}' });
   plant(fake, {
-    npm: '#!/bin/sh\n[ "$1" = ci ] || exit 9\n[ ! -L node_modules ] || exit 8\nmkdir node_modules\nln -s "$SOURCE"/* "$SOURCE"/.bin node_modules/\necho ci >> .lint/install-count\n',
+    npm: '#!/bin/sh\n[ "$1" = ci ] || exit 9\nrm -r node_modules\nmkdir node_modules\nln -s "$SOURCE"/* "$SOURCE"/.bin node_modules/\necho ci >> installs\n',
   });
   chmodSync(join(fake, "npm"), 0o755);
   const env = {
@@ -108,26 +157,15 @@ test("L5: a stale installation replaces the node_modules link, never its target,
     SOURCE: join(ROOT, "node_modules"),
     PATH: `${fake}:${process.env.PATH ?? ""}`,
   };
-  passes(make(dir, "lint-tools", env));
-  assert.ok(lstatSync(join(dir, "node_modules")).isDirectory());
-  assert.equal(readFileSync(join(target, "sentinel"), "utf8"), "keep");
-  passes(make(dir, "lint-tools", env));
-  assert.equal(readFileSync(join(dir, ".lint/install-count"), "utf8"), "ci\n");
-  unlinkSync(join(dir, "node_modules/eslint"));
-  plant(dir, { "node_modules/eslint/package.json": '{"version":"0.0.1"}' });
-  refused(make(dir, "lint"), FIX);
+  for (let i = 0; i < 2; i++) passes(make(dir, "lint-tools", env));
+  assert.equal(readFileSync(join(dir, "installs"), "utf8"), "ci\n");
 });
 
-test("L5: preflight stops a wrong hook path, stale stamps, a missing tool or mismatched packages before lint", (t) => {
+test("L5: preflight stops a missing tool or mismatched packages before lint, whatever the hook path is", (t) => {
   const { dir, base } = fixture(t);
+  passes(makeLint(dir, base));
   git(dir, "config", "core.hooksPath", "old");
-  refused(makeLint(dir, base), FIX);
-  git(dir, "config", "core.hooksPath", ".githooks");
-  for (const stamp of ["npm.stamp", "pip.stamp"]) {
-    plant(dir, { [`.lint/${stamp}`]: "stale\n" });
-    refused(makeLint(dir, base), FIX);
-    copyStamps(dir);
-  }
+  passes(makeLint(dir, base));
   plant(dir, {
     "package.json": readFileSync(join(dir, "package.json"), "utf8").replace(
       /"eslint": "[\d.]+"/,
@@ -142,7 +180,7 @@ test("L5: preflight stops a wrong hook path, stale stamps, a missing tool or mis
 
 test("L5: every changed lint path and a lint package require a register entry, other packages do not", (t) => {
   const { dir, base } = fixture(t);
-  for (const file of ["lint.mk", PRE, MERGE, CI, "scripts/lint/ruff.toml"]) {
+  for (const file of ["lint.mk", PRE, CI, "scripts/lint/ruff.toml"]) {
     const source = existsSync(join(dir, file)) ? readFileSync(join(dir, file), "utf8") : "";
     plant(dir, { [file]: source + "# edit\n" });
     git(dir, "add", file);

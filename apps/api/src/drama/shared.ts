@@ -19,11 +19,16 @@ export interface Operation {
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
-export const isId = (value: unknown): value is string => typeof value === "string" && UUID.test(value);
+export const isId = (value: unknown): value is string =>
+  typeof value === "string" && UUID.test(value);
 
+const isSession = (value: unknown): value is Session =>
+  typeof value === "object" && value !== null && "sessionId" in value;
 /** The caller's live session, or null. */
-export const sessionOf = (res: Response): Session | null =>
-  (res.locals.session as Session | undefined) ?? null;
+export function sessionOf(res: Response): Session | null {
+  const held: unknown = res.locals.session;
+  return isSession(held) ? held : null;
+}
 
 /** The caller's live session, or null after the refusal has been sent. */
 export function signedIn(res: Response): Session | null {
@@ -49,6 +54,8 @@ const REFUSED: Record<string, ErrorCode> = {
   TS010: "RATE_LIMITED",
 };
 export function refusal(error: unknown): ErrorCode | undefined {
-  const code = (error as { code?: unknown } | null)?.code;
-  return typeof code === "string" && Object.hasOwn(REFUSED, code) ? REFUSED[code] : undefined;
+  if (typeof error !== "object" || error === null || !("code" in error)) return undefined;
+  return typeof error.code === "string" && Object.hasOwn(REFUSED, error.code)
+    ? REFUSED[error.code]
+    : undefined;
 }
