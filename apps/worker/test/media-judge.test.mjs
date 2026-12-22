@@ -1,9 +1,9 @@
-// VD-221: one frame a second plus every cut goes to the judge. Doubt, silence, a crash or a missing model is never a pass.
+// VD-221: two pictures a second, every cut and the last picture go to the judge. Doubt, silence, a crash or a missing model is never a pass.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { sampleFrames } from "../dist/src/media/frames.js";
 import { inspect } from "../dist/src/media/inspect.js";
-import { judgeFrames, verdictOf } from "../dist/src/media/judge.js";
+import { judging, verdictOf } from "../dist/src/media/judge.js";
 import { onnxJudge } from "../dist/src/media/onnx.js";
 import { clip, ffmpeg, save, scratch } from "../dist/test/media/files.js";
 import { TINY, TINY_SHA } from "../dist/test/media/tiny-model.js";
@@ -38,60 +38,90 @@ test("VD-221 the rule: 0.9 once or 0.7 twice in a row blocks, 0.2 goes to a pers
   for (const [want, list] of cases) assert.equal(verdictOf(scored(list)), want, String(list));
 });
 
-/** Two seconds of one colour, a flash of a tenth of a second, then another colour. */
-const flash = async () => {
-  const file = at("flash.mp4");
+/** All pictures the judge is shown, as copies. @param {string} file */
+async function shown(file) {
+  /** @type {Uint8Array[]} */
+  const pictures = [];
+  const see = (/** @type {Uint8Array} */ rgb) => {
+    pictures.push(Uint8Array.from(rgb));
+    return Promise.resolve();
+  };
+  const taken = await sampleFrames(file, await inspect(file, dir), { dir, see });
+  return { ...taken, pictures };
+}
+const BLACK = "-f lavfi -i color=black:size=360x640:rate=30";
+const PATCH = "color=magenta:size=60x60:rate=30";
+/** @param {Uint8Array} rgb */
+const magenta = (rgb) => {
+  for (let i = 0; i < rgb.length; i += 3) {
+    const [red = 0, green = 0, blue = 0] = rgb.subarray(i, i + 3);
+    if (Math.min(red, blue) > 150 && green < 90) return true;
+  }
+  return false;
+};
+
+test("VD-221 two pictures a second, every scene change and the last picture of all", async () => {
   const part = (/** @type {string} */ color, /** @type {number} */ d) =>
     `-f lavfi -i color=${color}:size=360x640:rate=30:duration=${d}`;
-  await ffmpeg(
-    `${part("gray", 2.4)} ${part("white", 0.1)} ${part("gray", 1.5)} -filter_complex concat=n=3 -c:v libx264 -preset ultrafast ${file}`,
+  const parts = `${part("gray", 2.2)} ${part("white", 0.1)} ${part("gray", 1.3)} ${part("magenta", 0.1)}`;
+  await ffmpeg(`${parts} -filter_complex concat=n=4 -c:v libx264 -preset ultrafast ${at("f.mp4")}`);
+  const { times, pictures, complete } = await shown(at("f.mp4"));
+  assert.ok(complete);
+  assert.deepEqual(times.slice(0, 5), [0, 500, 1000, 1500, 2000]);
+  assert.ok(
+    times.every((ms, i) => i === 0 || ms - Number(times[i - 1]) <= 501),
+    String(times),
   );
-  return file;
-};
-/** @param {string} file */
-const sample = async (file) => sampleFrames(file, await inspect(file, dir), { dir });
-
-test("VD-221 one frame a second plus scene changes: a flash of a tenth of a second is seen", async () => {
-  const frames = await sample(await flash());
-  const times = frames.times.map((ms) => Math.round(ms / 100) / 10);
-  for (const second of [0, 1, 2])
-    assert.ok(times.includes(second), `${second} s in ${String(times)}`);
-  assert.ok(times.includes(2.4), `the flash at 2.4 s in ${String(times)}`);
-  const seen = await frames.pixels(times.indexOf(2.4));
-  assert.equal(seen.length, 384 * 384 * 3);
-  assert.ok(Number(seen[0]) > 240, "it is the white one");
+  const flash = times.findIndex((ms) => ms >= 2200);
+  assert.ok(Number(times[flash]) < 2300 && Number(pictures[flash]?.[0]) > 240, "the flash");
+  assert.ok(magenta(pictures.at(-1) ?? new Uint8Array()), "the last tenth of a second");
+  assert.ok(Number(times.at(-1)) <= 3700);
 });
 
+test("VD-221 the whole upright picture is judged: a patch in any corner, for half a second at any time", async () => {
+  const places = [0, 150, 300].flatMap((x) => [0, 290, 580].map((y) => [x, y]));
+  for (const [i, [x, y]] of places.entries()) {
+    const from = 0.13 + i * 0.27;
+    const over = `[0][1]overlay=${String(x)}:${String(y)}:enable='between(t,${from},${from + 0.5})'`;
+    const how = `-t 4 -c:v libx264 -preset ultrafast ${at("p.mp4")}`;
+    await ffmpeg(`${BLACK} -f lavfi -i ${PATCH} -filter_complex ${over} ${how}`);
+    const { pictures } = await shown(at("p.mp4"));
+    assert.ok(pictures.some(magenta), `patch at ${String(x)},${String(y)} from ${from} s`);
+  }
+});
+
+/** The verdict on pictures shown one by one. @param {import("../dist/src/media/judge.js").Judge} judge */
+async function verdict(judge, { pictures = 2, complete = true, ms = 5000 } = {}) {
+  const bench = judging(judge, ms);
+  for (let i = 0; i < pictures; i++) await bench.see(new Uint8Array(3));
+  return bench.verdict({ times: Array.from({ length: pictures }, (_, i) => i * 500), complete });
+}
 test("VD-221 every way a judge can fail holds the file", async () => {
-  const frames = await sample(await clip(at("plain.mp4"), { picture: "smptebars" }));
-  assert.deepEqual(frames.times, [0, 1000]);
   /** @type {PromiseWithResolvers<number>} */
   const never = Promise.withResolvers();
-  const ask = async (/** @type {import("../dist/src/media/judge.js").Judge} */ judge, ms = 5000) =>
-    (await judgeFrames(judge, frames, ms)).verdict;
-  assert.equal(await ask(scripted([0.01])), "pass");
-  assert.equal(await ask(scripted([0.5, 0])), "review");
-  assert.equal(await ask(scripted([0.95])), "block");
-  assert.equal(await ask(scripted([0.01, new Error("crash")])), "review");
-  assert.equal(await ask(scripted([0.95, new Error("crash")])), "block");
-  assert.equal(await ask(scripted([Number.NaN])), "review");
-  assert.equal(await ask({ name: "hung", score: () => never.promise }, 200), "review");
-  assert.equal(
-    (await judgeFrames(scripted([0]), { ...frames, times: [] }, 5000)).verdict,
-    "review",
-  );
-  const { worst, frames: kept } = await judgeFrames(scripted([0.1, 0.6]), frames, 5000);
-  assert.deepEqual([worst, kept[0]?.score], [0.6, 0.6]);
+  const ask = async (/** @type {(number | Error)[]} */ ...answers) =>
+    (await verdict(scripted(answers))).verdict;
+  assert.equal(await ask(0.01), "pass");
+  assert.equal(await ask(0.5, 0), "review");
+  assert.equal(await ask(0.95), "block");
+  assert.equal(await ask(0.01, new Error("crash")), "review");
+  assert.equal(await ask(0.95, new Error("crash")), "block");
+  for (const nonsense of [Number.NaN, -1, 2]) assert.equal(await ask(nonsense), "review");
+  const hung = await verdict({ name: "hung", score: () => never.promise }, { ms: 100 });
+  assert.deepEqual([hung.verdict, hung.away], ["review", true]);
+  assert.equal((await verdict(scripted([0]), { pictures: 0 })).verdict, "review");
+  assert.equal((await verdict(scripted([0]), { complete: false })).verdict, "review");
+  const { worst, frames, marked, away } = await verdict(scripted([0.1, 0.6]));
+  assert.deepEqual([worst, frames[0], marked, away], [0.6, { ms: 500, score: 0.6 }, [500], false]);
 });
 
-test("VD-221 a strobe with more cuts than anyone judges goes to a person", async () => {
+test("VD-221 a strobe with more cuts than anyone judges is not complete", async () => {
   const file = await clip(at("strobe.mp4"), {
     picture: "nullsrc",
     out: "-vf geq=lum='255*mod(N,2)':cb=128:cr=128 -c:v libx264 -preset ultrafast -c:a aac",
   });
-  const frames = await sample(file);
-  assert.equal(frames.complete, false);
-  assert.equal((await judgeFrames(scripted([0]), frames, 5000)).verdict, "review");
+  const { complete, times } = await shown(file);
+  assert.deepEqual([complete, times.length], [false, 18]);
 });
 
 test("VD-221 the model adapter: planes, scale, output order, and the exact file or nothing", async () => {

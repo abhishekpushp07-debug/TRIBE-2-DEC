@@ -97,3 +97,18 @@ test("VD-209 a playlist cannot read a file of ours or call out", async () => {
   assert.equal(calls, 0);
   server.close();
 });
+
+test("VD-209 the tool is not the worker: another user, no way to more rights, no network", async () => {
+  if (process.getuid?.() !== 0) return; // only root can hand the tool to another user
+  const seen = await run("-f data -i /proc/self/status -map 0 -c copy -f data pipe:1".split(" "));
+  assert.match(seen.stdout, /^Uid:\s+65534\s+65534\s+65534/m);
+  assert.match(seen.stdout, /^CapEff:\s+0+$/m);
+  assert.match(seen.stdout, /^NoNewPrivs:\s+1$/m);
+  const net = await run("-f data -i /proc/self/net/dev -map 0 -c copy -f data pipe:1".split(" "));
+  assert.deepEqual(
+    net.stdout.match(/^\s*\w+(?=:)/gm)?.map((name) => name.trim()),
+    ["lo"],
+  );
+  await run([...ENDLESS, "-frames:v", "1", "-y", "/etc/planted.png"]);
+  assert.equal(existsSync("/etc/planted.png"), false);
+});

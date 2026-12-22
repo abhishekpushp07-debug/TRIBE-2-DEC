@@ -33,7 +33,7 @@ export interface Video extends Shape {
 const LIMITS: Limits = { cpuS: 120, wallS: 180, memoryMb: 1024, fileMb: 1 };
 const VIDEO = /^(h264|hevc|vp8|vp9|av1|mpeg4|prores)$/u;
 const AUDIO = /^(aac|mp3|opus|vorbis|ac3|eac3|flac|alac|pcm_[sf](16|24|32)[lb]e)$/u;
-const MAX_SECONDS = 600.5; // ten minutes, and the last picture of a rounded export
+const MAX_SECONDS = 1800.5; // half an hour, and the last picture of a rounded export
 const MAX_EDGE = 4096;
 const SLACK = 1.02; // 9:16 and 3:4 as encoders round them
 
@@ -126,7 +126,7 @@ interface Timing {
 }
 /** Reads the times of the pictures themselves: a header can promise a length the file does not hold. */
 async function timing(file: string, dir: string, [demuxer, stream]: [string, number]) {
-  const picked = ["-select_streams", String(stream), "-read_intervals", "%+660"];
+  const picked = ["-select_streams", String(stream), "-read_intervals", "%+1860"];
   const shape = ["-show_entries", "packet=pts_time,duration_time", "-of", "csv=p=0"];
   const text = await ask(file, dir, ["-f", demuxer, ...picked, ...shape]);
   let [pictures, from, to] = [0, Infinity, -Infinity];
@@ -162,8 +162,9 @@ function colours(facts: Facts, width: number): Pick<Video, "transfer" | "matrix"
 /** The picture and the first sound this pipeline can read. */
 function pick(all: Facts[]): { picture: Facts; sound: Facts | undefined } {
   const of = (type: string) => all.filter((s) => s.get("codec_type") === type);
-  const picture = of("video").find((s) => s.get("disposition.attached_pic") !== "1");
+  const [picture, hidden] = of("video").filter((s) => s.get("disposition.attached_pic") !== "1");
   if (!picture) throw new Refused("NOT_VIDEO");
+  if (hidden) throw new Refused("TWO_VIDEOS"); // nobody would see or judge the second one
   const sound = of("audio").find((s) => AUDIO.test(s.get("codec_name") ?? ""));
   const unread = !sound && of("audio").length > 0;
   if (unread || !VIDEO.test(picture.get("codec_name") ?? "")) throw new Refused("CODEC");

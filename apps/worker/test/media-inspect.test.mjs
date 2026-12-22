@@ -91,7 +91,7 @@ const GOOD = [
     () =>
       clip(at("g20.mp4"), {
         rate: "1",
-        seconds: 600,
+        seconds: 1800,
         picture: "color",
         sound: null,
       }),
@@ -136,7 +136,7 @@ const BAD = [
   ["TOO_SHORT", () => clip(at("b15.mp4"), { seconds: 0.5 })],
   [
     "TOO_LONG",
-    () => clip(at("b16.mp4"), { rate: "1", seconds: 640, picture: "color", sound: null }),
+    () => clip(at("b16.mp4"), { rate: "1", seconds: 1802, picture: "color", sound: null }),
   ],
   [
     "TOO_LARGE",
@@ -147,6 +147,7 @@ const BAD = [
   ["DAMAGED", async () => made("b20.mp4", (await readFile(late)).subarray(0, 50_000))],
   ["DAMAGED", async () => made("b21.mp4", (await readFile(good)).subarray(0, 50_000))],
   ["DAMAGED", slow],
+  ["TWO_VIDEOS", () => copy("b23.mp4", good, `-i IN -i ${good} -map 0 -map 1:v -c copy`)],
 ];
 
 test("VD-208 twenty good files: shape after rotation, frame rate to deliver, sound or silent", async () => {
@@ -154,7 +155,7 @@ test("VD-208 twenty good files: shape after rotation, frame rate to deliver, sou
   await answers(GOOD);
 });
 
-test("VD-208 twenty-two bad files: each gets the one right reason", async () => {
-  assert.equal(BAD.length, 22);
+test("VD-208 twenty-three bad files: each gets the one right reason", async () => {
+  assert.equal(BAD.length, 23);
   await answers(BAD);
 });

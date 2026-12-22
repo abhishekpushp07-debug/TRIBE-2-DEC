@@ -1,8 +1,8 @@
 // VD-210. One ffmpeg run decodes the master once and writes the asked qualities. The pipeline runs it twice: 360 first, so
 // that the creator can look at the episode early, then the others. All runs share one grid of key frames.
-import { mkdir, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { caged, source, words } from "./cage.ts";
+import { caged, source, toolFolder, words } from "./cage.ts";
 import { Refused, type Video } from "./inspect.ts";
 import { FIRST, fit, GROUP, output, type Rung } from "./ladder.ts";
 import { look, steady } from "./look.ts";
@@ -69,7 +69,7 @@ async function written(dir: string, rungs: Rung[], seconds: number): Promise<Ren
 export async function convert(file: string, video: Video, recipe: Recipe): Promise<Rendition[]> {
   const { dir, rungs, tag, signal, onProgress } = recipe;
   const { seconds } = video;
-  await Promise.all(rungs.map(({ w }) => mkdir(join(dir, String(w)))));
+  await Promise.all(rungs.map(({ w }) => toolFolder(join(dir, String(w)))));
   const label = tag === null ? [] : ["-metadata", `comment=${tag}`];
   await caged({
     tool: "ffmpeg",

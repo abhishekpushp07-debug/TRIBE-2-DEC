@@ -47,6 +47,10 @@ create table app.media_jobs (
   id          uuid primary key default uuidv7(),
   asset_id    uuid not null references app.media_assets (id) on delete cascade,
   generation  integer not null,
+  kind        text not null check (kind ~ '^[a-z][a-z_]{1,19}$'),          -- what to do: the file's own kind; later sound tracks and caption drafts
+  line        text not null generated always as (case kind when 'cover' then 'quick' else 'long' end) stored,  -- a cover takes a second, an episode minutes
+  owner_id    uuid not null references app.accounts (id),                  -- creators take turns
+  place       integer not null default 0,                                  -- the episode's number: the free ones go first
   state       text not null default 'queued' check (state in ('queued', 'leased', 'done', 'dead')),
   step        text not null default 'waiting' check (step in ('waiting', 'download', 'inspect', 'judge', 'convert', 'pack', 'verify', 'finished')),
   percent     integer not null default 0 check (percent between 0 and 100),
@@ -54,13 +58,23 @@ create table app.media_jobs (
   run_after   timestamptz not null default now(),
   leased_by   text,
   lease_until timestamptz,
+  claimed_at  timestamptz,
   last_error  text,
   created_at  timestamptz not null default now(),
-  unique (asset_id, generation),
+  unique (asset_id, generation, kind),
   check ((state = 'leased') = (leased_by is not null and lease_until is not null))
 );
-create index media_jobs_queued_idx on app.media_jobs (run_after, id) where state = 'queued';
+create index media_jobs_queued_idx on app.media_jobs (line, owner_id, place, id) where state = 'queued';
+create index media_jobs_turn_idx on app.media_jobs (owner_id, claimed_at);
 create index media_jobs_leased_idx on app.media_jobs (lease_until, id) where state = 'leased';
+
+create function app.place_job() returns trigger language plpgsql set search_path = '' as $$
+begin
+  select coalesce(new.kind, m.kind), m.owner_id, coalesce(e.number, 0) into new.kind, new.owner_id, new.place
+    from app.media_assets m left join app.episodes e on e.id = m.episode_id where m.id = new.asset_id;
+  return new;
+end $$;
+create trigger place_job before insert on app.media_jobs for each row execute function app.place_job();
 
 -- Every verdict on one exact file, by the machine or a person. Append-only; the newest one by a person wins.
 create table app.safety_verdicts (

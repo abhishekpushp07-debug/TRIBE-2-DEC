@@ -1,6 +1,9 @@
 // VD-209. ffmpeg and ffprobe open files from strangers, so they run with an empty environment, no protocol but local files,
 // a fixed reader for the container found in the first bytes, and hard limits on time, processor, memory and file size.
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn, spawnSync, type ChildProcess } from "node:child_process";
+import { chownSync } from "node:fs";
+import { mkdir } from "node:fs/promises";
+import type { Readable } from "node:stream";
 
 export interface Limits {
   cpuS: number;
@@ -17,6 +20,8 @@ export interface Call {
   signal?: AbortSignal | undefined;
   /** Sees the output while the tool runs, for progress. */
   onOutput?: ((text: string) => void) | undefined;
+  /** Takes the raw output as it comes; the tool waits meanwhile. */
+  read?: ((bytes: Readable) => Promise<void>) | undefined;
 }
 /** exit: the tool gave up on the file. limit: it ran past its cage. stopped: the job was taken away. */
 export class ToolFailed extends Error {
@@ -50,7 +55,29 @@ export const source = (demuxer: string, file: string): string[] => [
   file,
 ];
 
+/** A worker that runs as root hands every tool to the user nobody, without rights and, where the machine allows it, without
+ * any network. That user can write in the job's folder and in the machine's public ones (/tmp), nowhere else. */
+const NOBODY = 65534;
+const root = process.getuid?.() === 0;
+const offline = root && spawnSync("unshare", ["--net", "true"]).status === 0;
+const DROP = `--reuid=${NOBODY} --regid=${NOBODY} --clear-groups`;
+const wrap: string[] = [
+  ...(offline ? ["unshare", "--net"] : []),
+  ...words(`setpriv ${root ? `${DROP} ` : ""}--no-new-privs`),
+  "prlimit",
+];
+
+/** Lets the tool write into a folder of ours. */
+function lend(dir: string): void {
+  if (root) chownSync(dir, NOBODY, NOBODY);
+}
+export async function toolFolder(dir: string): Promise<void> {
+  await mkdir(dir);
+  lend(dir);
+}
+
 function start({ tool, args, dir, limits }: Call): ChildProcess {
+  lend(dir);
   const cage = [
     `--cpu=${limits.cpuS}`,
     `--as=${limits.memoryMb * MB}`,
@@ -58,7 +85,8 @@ function start({ tool, args, dir, limits }: Call): ChildProcess {
     "--core=0",
     "--nofile=256",
   ];
-  return spawn("prlimit", [...cage, "nice", "-n", "10", tool, ...args], {
+  const [first = "", ...rest] = [...wrap, ...cage, "nice", "-n", "10", tool, ...args];
+  return spawn(first, rest, {
     cwd: dir,
     env: { PATH },
     stdio: ["ignore", "pipe", "pipe"],
@@ -75,47 +103,66 @@ function end(child: ChildProcess): void {
   }
 }
 
-/** Runs one tool to its end. Rejects with ToolFailed unless it exits with 0. */
-export function caged(call: Call): Promise<{ stdout: string; stderr: string }> {
-  return new Promise((resolve, reject) => {
-    if (call.signal?.aborted === true) {
-      reject(new ToolFailed("stopped", call.tool));
-      return;
-    }
-    const child = start(call);
-    let [stdout, stderr] = ["", ""];
-    let cause: ToolFailed | undefined;
-    const stop = (kind: "limit" | "stopped", detail: string) => {
-      cause ??= new ToolFailed(kind, detail);
-      end(child);
-    };
-    const wall = setTimeout(() => {
-      stop("limit", "wall clock");
-    }, call.limits.wallS * 1000);
-    const lost = () => {
-      stop("stopped", call.tool);
-    };
-    call.signal?.addEventListener("abort", lost, { once: true });
-    child.stdout?.setEncoding("utf8").on("data", (text: string) => {
-      call.onOutput?.(text);
-      stdout += text;
-      if (stdout.length > OUTPUT) stop("limit", "output");
-    });
-    child.stderr?.setEncoding("utf8").on("data", (text: string) => {
-      stderr = (stderr + text).slice(-8192);
-    });
-    child.on("error", reject);
-    child.on("close", (code, signal) => {
-      clearTimeout(wall);
-      call.signal?.removeEventListener("abort", lost);
-      if (code === 0) resolve({ stdout, stderr });
-      else reject(cause ?? ended(code, signal, stderr));
+/** Collects text output, or lets the caller take the raw bytes. Resolves with the text when all of it is there. */
+function collect(child: ChildProcess, { read, onOutput }: Call, tooMuch: () => void) {
+  if (!child.stdout) return Promise.resolve("");
+  if (read) return read(child.stdout).then(() => "");
+  const out = child.stdout.setEncoding("utf8");
+  let stdout = "";
+  out.on("data", (text: string) => {
+    onOutput?.(text);
+    stdout += text;
+    if (stdout.length > OUTPUT) tooMuch();
+  });
+  return new Promise<string>((resolve) => {
+    out.on("close", () => {
+      resolve(stdout);
     });
   });
 }
 
+/** Runs one tool to its end. Rejects with ToolFailed unless it exits with 0. */
+export async function caged(call: Call): Promise<{ stdout: string; stderr: string }> {
+  if (call.signal?.aborted === true) throw new ToolFailed("stopped", call.tool);
+  const child = start(call);
+  let stderr = "";
+  let cause: ToolFailed | undefined;
+  const stop = (kind: "limit" | "stopped", detail: string) => {
+    cause ??= new ToolFailed(kind, detail);
+    end(child);
+  };
+  const wall = setTimeout(() => {
+    stop("limit", "wall clock");
+  }, call.limits.wallS * 1000);
+  const lost = () => {
+    stop("stopped", call.tool);
+  };
+  call.signal?.addEventListener("abort", lost, { once: true });
+  child.stderr?.setEncoding("utf8").on("data", (text: string) => {
+    stderr = (stderr + text).slice(-8192);
+  });
+  const ended = new Promise<[number | null, string | null]>((resolve, reject) => {
+    child.on("error", reject);
+    child.on("close", (...how) => {
+      resolve(how);
+    });
+  });
+  try {
+    const output = collect(child, call, () => {
+      stop("limit", "output");
+    });
+    const [[code, signal], stdout] = await Promise.all([ended, output]);
+    if (code !== 0) throw cause ?? failure(code, signal, stderr);
+    return { stdout, stderr };
+  } finally {
+    clearTimeout(wall);
+    call.signal?.removeEventListener("abort", lost);
+    end(child);
+  }
+}
+
 // A signal nobody here sent is one of the limits: SIGXCPU, SIGXFSZ, or SIGKILL after more processor time.
-const ended = (code: number | null, signal: string | null, stderr: string) =>
+const failure = (code: number | null, signal: string | null, stderr: string) =>
   signal === null
     ? new ToolFailed("exit", `${code ?? ""} ${stderr.slice(-300)}`)
     : new ToolFailed("limit", signal);

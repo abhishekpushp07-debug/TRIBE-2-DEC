@@ -8,43 +8,60 @@ export type Step = "download" | "inspect" | "judge" | "convert" | "pack" | "veri
 export interface Asset {
   id: string;
   drama_id: string;
+  episode_id: string | null;
   kind: "episode" | "trailer" | "cover";
   bytes: number;
   checksums: string[];
   object_key: string;
+  /** What the drama says about itself; a mark inside the file can still set it. */
+  ai_made: boolean | null;
 }
 export interface Job {
   id: string;
   attempt: number;
   generation: number;
+  /** The package an earlier attempt began and never finished. */
+  stray: string | null;
   asset: Asset;
 }
-type Held = Omit<Job, "asset"> & { asset_id: string };
+type Held = Omit<Job, "asset"> & { asset_id: string; kind: string };
+/** Two lines in one table: covers take a second, videos take minutes. */
+export type Line = "quick" | "long";
 
 const LEASE = "interval '60 seconds'";
 const ATTEMPTS = 3;
 const MINE = `j.id = $1 and j.attempt = $2 and j.leased_by = $3 and j.state = 'leased' and j.lease_until > now()
-  and exists (select from app.media_assets m where m.id = j.asset_id and m.generation = j.generation)`;
-// Two statements, waiting files first: one OR over both states could use neither index.
-const NEXT = [
-  "state = 'queued' and run_after <= now() order by run_after, id",
-  "state = 'leased' and lease_until < now() order by lease_until, id",
-];
+  and exists (select from app.media_assets m where m.id = j.asset_id and m.generation = j.generation and m.state = 'processing')`;
+// Creators take turns: the one who waited longest for a turn goes next, with the lowest episode number first. The first
+// part steps from creator to creator in the index; `materialized` keeps the order, so that one row is locked, not one each.
+const WAITING = `with recursive who as (
+    (select owner_id from app.media_jobs where state = 'queued' and line = $2 order by owner_id limit 1)
+    union all
+    select (select n.owner_id from app.media_jobs n where n.state = 'queued' and n.line = $2 and n.owner_id > who.owner_id
+      order by n.owner_id limit 1) from who where who.owner_id is not null),
+  turn as materialized (
+    select owner_id from who where owner_id is not null
+    order by (select max(claimed_at) from app.media_jobs s where s.owner_id = who.owner_id) nulls first, owner_id)
+  select j.id from turn cross join lateral (
+    select id from app.media_jobs q where q.state = 'queued' and q.line = $2 and q.owner_id = turn.owner_id and q.run_after <= now()
+    order by q.place, q.id limit 1 for update skip locked) j limit 1`;
+const EXPIRED = `select id from app.media_jobs where state = 'leased' and lease_until < now() and line = $2
+  order by lease_until, id limit 1 for update skip locked`;
 
 async function first<T extends QueryResultRow>(c: PoolClient, sql: string, args: unknown[]) {
   const { rows } = await c.query<T>(sql, args);
   return rows[0];
 }
 
-async function take(c: PoolClient, me: string): Promise<Held | undefined> {
-  for (const next of NEXT) {
+/** Waiting files first; a file whose worker died comes after them. */
+async function take(c: PoolClient, me: string, line: Line): Promise<Held | undefined> {
+  for (const next of [WAITING, EXPIRED]) {
     const held = await first<Held>(
       c,
-      `update app.media_jobs set state = 'leased', leased_by = $1, lease_until = now() + ${LEASE},
-         attempt = attempt + 1, step = 'download', percent = 0
-       where id = (select id from app.media_jobs where ${next} limit 1 for update skip locked)
-       returning id, asset_id, generation, attempt`,
-      [me],
+      `update app.media_jobs set state = 'leased', leased_by = $1, lease_until = now() + ${LEASE}, claimed_at = clock_timestamp(),
+         attempt = attempt + 1, step = 'download', preview = false
+       where id = (${next}) returning id, asset_id, kind, generation, attempt, package as stray`,
+      [me, line],
     );
     if (held) return held;
   }
@@ -57,15 +74,31 @@ const end = (c: PoolClient, id: string, state: "done" | "dead") =>
        percent = case $2 when 'done' then 100 else percent end, leased_by = null, lease_until = null where id = $1`,
     [id, state],
   );
-const close = (c: PoolClient, held: Omit<Held, "id" | "attempt">, [state, reason]: string[]) =>
+const close = (
+  c: PoolClient,
+  held: Pick<Held, "asset_id" | "generation">,
+  [state, reason]: string[],
+) =>
   c.query(
-    `update app.media_assets set state = $3, reason = $4, updated_at = now() where id = $1 and generation = $2`,
+    `update app.media_assets set state = $3, reason = $4, updated_at = now()
+     where id = $1 and generation = $2 and state = 'processing'`,
     [held.asset_id, held.generation, state, reason],
   );
-async function bury(c: PoolClient, held: Omit<Held, "attempt">): Promise<void> {
+/** Ends a job without a result. Its file fails with it, unless the owner took it back meanwhile. */
+async function bury(c: PoolClient, held: Pick<Held, "id" | "asset_id" | "generation">) {
   await end(c, held.id, "dead");
   await close(c, held, ["failed", "CONVERSION_FAILED"]);
 }
+/** Moves the file along with its job. Nothing comes back when the owner took it back or the job is of another kind. */
+const open = (c: PoolClient, held: Held) =>
+  first<Asset>(
+    c,
+    `update app.media_assets m set state = 'processing', reason = null, updated_at = now() from app.dramas d
+     where m.id = $1 and m.generation = $2 and m.kind = $3 and m.state in ('queued', 'processing') and d.id = m.drama_id
+     returning m.id, m.drama_id, m.episode_id, m.kind, m.bytes::float8 as bytes, m.checksums, m.object_key, d.ai_made`,
+    [held.asset_id, held.generation, held.kind],
+  );
+const KINDS = /^(episode|trailer|cover)$/u;
 
 export class Jobs {
   private readonly tx: Tx;
@@ -75,22 +108,18 @@ export class Jobs {
     this.me = me;
   }
 
-  /** The next file to work on, or null. A file that already took three workers down is closed here. */
-  claim(): Promise<Job | null> {
+  /** The next file of one line, or null. A file that already took three workers down is closed here. */
+  claim(line: Line): Promise<Job | null> {
     return this.tx(async (c) => {
-      const held = await take(c, this.me);
+      const held = await take(c, this.me, line);
       if (!held) return null;
-      const asset =
-        held.attempt > ATTEMPTS
-          ? undefined
-          : await first<Asset>(
-              c,
-              `update app.media_assets set state = 'processing', reason = null, updated_at = now()
-               where id = $1 and generation = $2 and state in ('queued', 'processing')
-               returning id, drama_id, kind, bytes::float8 as bytes, checksums, object_key`,
-              [held.asset_id, held.generation],
-            );
-      if (asset) return { ...held, asset };
+      if (!KINDS.test(held.kind))
+        await c.query("update app.media_jobs set last_error = $2 where id = $1", [
+          held.id,
+          `no handler for ${held.kind}`,
+        ]);
+      const asset = await open(c, held);
+      if (asset && held.attempt <= ATTEMPTS) return { ...held, asset };
       await bury(c, held);
       return null;
     });
@@ -100,7 +129,7 @@ export class Jobs {
   beat(job: Job, step: Step, percent: number): Promise<boolean> {
     return this.tx(async (c) => {
       const kept = await c.query(
-        `update app.media_jobs j set lease_until = now() + ${LEASE}, step = $4, percent = $5 where ${MINE}`,
+        `update app.media_jobs j set lease_until = now() + ${LEASE}, step = $4, percent = greatest(percent, $5) where ${MINE}`,
         [job.id, job.attempt, this.me, step, percent],
       );
       return kept.rowCount === 1;
@@ -108,7 +137,7 @@ export class Jobs {
   }
 
   /** Runs `write` in the transaction that proves this attempt still owns the job. False: nothing was written. */
-  private hold(job: Job, write: (c: PoolClient) => Promise<unknown>): Promise<boolean> {
+  hold(job: Job, write: (c: PoolClient) => Promise<unknown>): Promise<boolean> {
     return this.tx(async (c) => {
       const sql = `select 1 from app.media_jobs j where ${MINE} for update`;
       if (!(await first(c, sql, [job.id, job.attempt, this.me]))) return false;
@@ -143,13 +172,13 @@ export class Jobs {
     });
   }
 
-  /** A shutdown is not the file's fault: the attempt is given back. Only after all work on it has stopped. */
-  release(job: Job): Promise<boolean> {
+  /** A shutdown or a full disk is not the file's fault: the attempt is given back. Only after all work on it has stopped. */
+  release(job: Job, waitS = 0): Promise<boolean> {
     return this.hold(job, (c) =>
       c.query(
         `update app.media_jobs set state = 'queued', leased_by = null, lease_until = null, attempt = attempt - 1,
-           run_after = now() where id = $1`,
-        [job.id],
+           run_after = now() + make_interval(secs => $2) where id = $1`,
+        [job.id, waitS],
       ),
     );
   }
@@ -162,7 +191,7 @@ export interface Lease {
   stop(): void;
 }
 
-/** Writes news once a second at most, and renews the lease every 15 s without any. */
+/** Writes news once a second at most, and renews the lease every 5 s without any: a file taken back frees its worker within 10 s. */
 export function keepLease(jobs: Pick<Jobs, "beat">, job: Job): Lease {
   const lost = new AbortController();
   let now: [Step, number] = ["download", 0];
@@ -171,7 +200,7 @@ export function keepLease(jobs: Pick<Jobs, "beat">, job: Job): Lease {
   let busy = false;
   async function turn(): Promise<void> {
     quiet++;
-    if (busy || (now === written && quiet < 15)) return;
+    if (busy || (now === written && quiet < 5)) return;
     busy = true;
     written = now;
     quiet = 0;

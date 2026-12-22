@@ -1,5 +1,5 @@
 // VD-221, D-240. The nudity check behind one small interface. Whatever goes wrong here ends as "a person looks at it".
-import type { Frames } from "./frames.ts";
+import type { Taken } from "./frames.ts";
 
 export interface Judge {
   /** Model and version, stored with every verdict. */
@@ -16,6 +16,10 @@ export interface Verdict {
   worst: number;
   /** The worst pictures first, for the person who decides. */
   frames: Scored[];
+  /** Milliseconds of every picture that is not clean. */
+  marked: number[];
+  /** The judge did not answer for every picture. */
+  away: boolean;
 }
 export const POLICY = "2026-12-22"; // the thresholds below; change both together
 export const CLEAN = 0.2;
@@ -39,28 +43,37 @@ function inTime<T>(answer: Promise<T>, ms: number): Promise<T> {
   });
 }
 
-/** Scores the frames in order into `scored`, which keeps what was seen when the judge fails half way. */
-async function scoreAll(judge: Judge, frames: Frames, scored: Scored[]): Promise<void> {
-  for (const [i, ms] of frames.times.entries()) {
-    const score = await judge.score(await frames.pixels(i));
-    if (!(score >= 0 && score <= 1)) throw new Error("not a score");
-    scored.push({ ms, score });
-  }
+export interface Bench {
+  see: (rgb: Uint8Array) => Promise<void>;
+  verdict: (taken: Taken) => Verdict;
 }
-
-export async function judgeFrames(judge: Judge, frames: Frames, ms: number): Promise<Verdict> {
-  const scored: Scored[] = [];
-  let whole = frames.complete;
-  try {
-    await inTime(scoreAll(judge, frames, scored), ms);
-  } catch {
-    whole = false; // a crash, a time-out or no model: what is unseen is in doubt
-  }
-  const verdict = verdictOf(scored);
-  const worst = scored.toSorted((a, b) => b.score - a.score).slice(0, 10);
+/** Scores pictures one by one as they come out of the video, and never throws: whatever goes wrong leaves a doubt. */
+export function judging(judge: Judge, ms = 30_000): Bench {
+  const scores: number[] = [];
+  let away = false;
   return {
-    verdict: verdict === "pass" && !whole ? "review" : verdict,
-    worst: worst[0]?.score ?? 0,
-    frames: worst,
+    see: async (rgb: Uint8Array): Promise<void> => {
+      if (away) return;
+      try {
+        const score = await inTime(judge.score(rgb), ms);
+        if (!(score >= 0 && score <= 1)) throw new Error("not a score");
+        scores.push(score);
+      } catch {
+        away = true; // a crash, a time-out or no model: everything after it is unseen
+      }
+    },
+    verdict: ({ times, complete }: Taken): Verdict => {
+      const scored = scores.map((score, i) => ({ ms: times[i] ?? 0, score }));
+      const answer = verdictOf(scored);
+      const frames = scored.toSorted((a, b) => b.score - a.score).slice(0, 10);
+      const whole = complete && !away && scores.length === times.length;
+      return {
+        verdict: answer === "pass" && !whole ? "review" : answer,
+        worst: frames[0]?.score ?? 0,
+        frames,
+        marked: scored.filter(({ score }) => score >= CLEAN).map(({ ms: at }) => at),
+        away,
+      };
+    },
   };
 }

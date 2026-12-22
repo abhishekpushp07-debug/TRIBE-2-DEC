@@ -14,7 +14,7 @@ before(() => {
   );
 });
 const IPTC = "http://cv.iptc.org/newscodes/digitalsourcetype/";
-const NONE = { c2pa: false, sources: [], ai: false };
+const NONE = { c2pa: false, sources: [], ai: "none" };
 
 /** @param {string} type @param {Buffer} body */
 const box = (type, body) => {
@@ -54,7 +54,7 @@ test("content credentials and IPTC marks are found in video and pictures", async
   assert.deepEqual(await read("made.mp4", made), {
     c2pa: true,
     sources: ["trainedAlgorithmicMedia"],
-    ai: true,
+    ai: "yes",
   });
   const camera = Buffer.concat([
     mp4,
@@ -63,7 +63,7 @@ test("content credentials and IPTC marks are found in video and pictures", async
   assert.deepEqual(await read("camera.mp4", camera), {
     c2pa: true,
     sources: ["digitalCapture"],
-    ai: false,
+    ai: "none",
   });
   const xmp = Buffer.from(
     `http://ns.adobe.com/xap/1.0/\0<x Iptc4xmpExt:DigitalSourceType="${IPTC}compositeWithTrainedAlgorithmicMedia"/>`,
@@ -74,7 +74,7 @@ test("content credentials and IPTC marks are found in video and pictures", async
   assert.deepEqual(await read("mixed.jpg", mixed), {
     c2pa: false,
     sources: ["compositeWithTrainedAlgorithmicMedia"],
-    ai: true,
+    ai: "yes",
   });
 });
 
@@ -91,9 +91,23 @@ test("a box that claims to be endless or empty ends the search", async () => {
     Buffer.from("moov"),
     Buffer.alloc(8, 255),
   ]);
-  assert.deepEqual(await read("lying.mp4", lying), NONE);
+  assert.deepEqual(await read("lying.mp4", lying), { ...NONE, ai: "unknown" });
   assert.deepEqual(
     await read("tiny.mp4", Buffer.concat([box("ftyp", Buffer.from("isom")), Buffer.alloc(8)])),
     NONE,
   );
+});
+
+test("VD-208 a mark that is cut, huge or forged is unknown, never clean, and is read in no time", async () => {
+  const mp4 = await readFile(await clip(join(dir, "c.mp4"), { sound: null }));
+  const mark = box("uuid", Buffer.concat([C2PA, credentials("trainedAlgorithmicMedia")]));
+  const broken = {
+    "cut.mp4": Buffer.concat([mp4, mark.subarray(0, 40)]),
+    "forged.mp4": Buffer.concat([mp4, box("uuid", Buffer.concat([C2PA, Buffer.alloc(900, 7)]))]),
+    "huge.mp4": Buffer.concat([mp4, box("uuid", Buffer.concat([C2PA, Buffer.alloc(40 << 20)]))]),
+  };
+  const started = performance.now();
+  for (const [name, bytes] of Object.entries(broken))
+    assert.equal((await read(name, bytes)).ai, "unknown", name);
+  assert.ok(performance.now() - started < 2000);
 });
