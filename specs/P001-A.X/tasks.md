@@ -20,4 +20,4 @@ X8 is the follow-up from the fold. The original X1–X7 document scope stands.
 - [x] T012 [head-band] Implement read-only comparison in `plan/tools/builders-plan.py`, record `scripts/test/builders/test-names.json` and `evidence/P001-A.X/plan-check.log`.
 - [x] T013 [head-band] Pin X9 in `scripts/test/builders/plan.test.mjs` and save `evidence/P001-A.X/P001-A.X.plan.r2.log` and `evidence/P001-A.X/P001-A.X.plan.r2.json`.
 - [x] T014 [head-band] Update `plan/tools/builders-plan.py`, `scripts/test/builders/test-names.json` and `evidence/P001-A.X/plan-summary.log`.
-- [ ] T015 [head-band] Regenerate `plan/05-builders-all.csv`, `plan/05-builders-all.md` and `plan/05-builders-all.xlsx` with matching ID and status evidence in `evidence/P001-A.X/plan-refresh.log`.
+- [x] T015 [head-band] Regenerate `plan/05-builders-all.csv`, `plan/05-builders-all.md` and `plan/05-builders-all.xlsx` with matching ID and status evidence in `evidence/P001-A.X/plan-refresh.log`.
