@@ -1282,15 +1282,16 @@ class Api(private val calls: Calls) {
         json(PublicCountsAnswerForm),
     )
 
-    /** My saved dramas in my order */
+    /** My saved dramas in my own order, by when they were added or by when they were last watched; new: an episode came out since the drama was last opened */
     suspend fun myList(
         after: String? = null,
+        sort: String? = null,
     ): Answer<MyListAnswer> = calls.ask(
         Ask(
             "GET",
             "/api/v1/me/list",
             Signed.ALWAYS,
-            query = listOf("after" to after),
+            query = listOf("after" to after, "sort" to sort),
         ),
         json(MyListAnswerForm),
     )
@@ -1307,6 +1308,41 @@ class Api(private val calls: Calls) {
             body = PlaceInMyListBodyForm.write(body),
         ),
         json(PutMarkAnswerForm),
+    )
+
+    /** A saved drama was opened: its New mark goes on every phone */
+    suspend fun openedFromMyList(
+        id: String,
+    ): Answer<PutMarkAnswer> = calls.ask(
+        Ask(
+            "PUT",
+            "/api/v1/me/list/${part(id)}/opened",
+            Signed.ALWAYS,
+        ),
+        json(PutMarkAnswerForm),
+    )
+
+    /** Take out every finished drama, or every one that went away; undo is how many come back */
+    suspend fun clearMyList(
+        body: ClearMyListBody,
+    ): Answer<ClearMyListAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/me/list/clear",
+            Signed.ALWAYS,
+            body = ClearMyListBodyForm.write(body),
+        ),
+        json(ClearMyListAnswerForm),
+    )
+
+    /** Bring back what the last clearing took out, to its old places; for 30 seconds */
+    suspend fun undoMyList(): Answer<UndoMyListAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/me/list/undo",
+            Signed.ALWAYS,
+        ),
+        json(UndoMyListAnswerForm),
     )
 
     /** My playlists, newest first */
@@ -1345,49 +1381,64 @@ class Api(private val calls: Calls) {
         json(PutMarkAnswerForm),
     )
 
-    /** The dramas in my playlist */
+    /** My playlist: its words, how much is in it, and its items page by page */
     suspend fun playlistItems(
         id: String,
         after: String? = null,
-    ): Answer<MyListAnswer> = calls.ask(
+    ): Answer<PlaylistItemsAnswer> = calls.ask(
         Ask(
             "GET",
             "/api/v1/me/playlists/${part(id)}/items",
             Signed.ALWAYS,
             query = listOf("after" to after),
         ),
-        json(MyListAnswerForm),
+        json(PlaylistItemsAnswerForm),
     )
 
-    /** Add a drama at the end, or place it */
-    suspend fun putPlaylistItem(
+    /** Add a drama, or one episode, at the end */
+    suspend fun addPlaylistItem(
         id: String,
-        drama: String,
-        body: PutPlaylistItemBody,
-    ): Answer<PutMarkAnswer> = calls.ask(
+        item: String,
+    ): Answer<AddPlaylistItemAnswer> = calls.ask(
         Ask(
             "PUT",
-            "/api/v1/me/playlists/${part(id)}/items/${part(drama)}",
+            "/api/v1/me/playlists/${part(id)}/items/${part(item)}",
             Signed.ALWAYS,
-            body = PutPlaylistItemBodyForm.write(body),
         ),
-        json(PutMarkAnswerForm),
+        json(AddPlaylistItemAnswerForm),
     )
 
-    /** Take a drama out of my playlist */
+    /** Take a drama or an episode out of my playlist */
     suspend fun removePlaylistItem(
         id: String,
-        drama: String,
-    ): Answer<PutMarkAnswer> = calls.ask(
+        item: String,
+    ): Answer<AddPlaylistItemAnswer> = calls.ask(
         Ask(
             "DELETE",
-            "/api/v1/me/playlists/${part(id)}/items/${part(drama)}",
+            "/api/v1/me/playlists/${part(id)}/items/${part(item)}",
             Signed.ALWAYS,
         ),
-        json(PutMarkAnswerForm),
+        json(AddPlaylistItemAnswerForm),
     )
 
-    /** A public or unlisted playlist by its code */
+    /** Move an item behind another one, or on top with null */
+    suspend fun placePlaylistItem(
+        id: String,
+        item: String,
+        ifMatch: String,
+        body: PlaceInMyListBody,
+    ): Answer<AddPlaylistItemAnswer> = calls.ask(
+        Ask(
+            "PUT",
+            "/api/v1/me/playlists/${part(id)}/items/${part(item)}/place",
+            Signed.ALWAYS,
+            headers = listOf("If-Match" to ifMatch),
+            body = PlaceInMyListBodyForm.write(body),
+        ),
+        json(AddPlaylistItemAnswerForm),
+    )
+
+    /** A public or unlisted playlist by its code; what is away is counted, not shown */
     suspend fun publicPlaylist(
         code: String,
         after: String? = null,
