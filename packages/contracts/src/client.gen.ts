@@ -1823,6 +1823,57 @@ export interface DeclareDramaRightsBody {
 }
 export type DeclareDramaRightsBodyPicture = "own" | "licensed" | "unsure";
 export type DeclareDramaRightsBodyMusic = "own" | "licensed" | "library" | "none" | "unsure";
+export interface GetSellPlanAnswer {
+  versions: GetSellPlanVersion[];
+  blocks: GetSellPlanBlock[];
+  lowest_from_episode: number;
+  sales_open: boolean;
+}
+export interface GetSellPlanVersion {
+  version: number;
+  state: GetSellPlanVersionState;
+  from_episode: number;
+  block_size: number | null;
+  price_rupees: number;
+  currency: string;
+  access_days: number | null;
+  created_at: string;
+}
+export type GetSellPlanVersionState = "planned" | "on" | "off" | (string & {});
+export interface GetSellPlanBlock {
+  from: number;
+  to: number;
+  episodes: number;
+}
+export interface ChangeSellPlanBodyPlanned {
+  state: "planned";
+  from_episode: number;
+  block_size: number | null;
+  price_rupees: number;
+  access_days: number | null;
+}
+export interface ChangeSellPlanBodyOn {
+  state: "on";
+}
+export interface ChangeSellPlanBodyOff {
+  state: "off";
+}
+export type ChangeSellPlanBody = ChangeSellPlanBodyPlanned | ChangeSellPlanBodyOn | ChangeSellPlanBodyOff;
+export interface PlaceOrderAnswer {
+  id: string;
+  price_rupees: number;
+  currency: string;
+  access_days: number | null;
+}
+export interface TakePaymentEventBody {
+  merchant: string;
+  eventId: string;
+  kind: string;
+  ref: string;
+}
+export interface TakePaymentEventAnswer {
+  result: string;
+}
 export type SignInAnswer = SignUpAnswer;
 export type CreateDraftProbeAnswer = ListDraftProbesItem;
 export type GetDraftProbeAnswer = ListDraftProbesItem;
@@ -2046,6 +2097,10 @@ export type CounterClaimBodyContact = FileClaimBodyClaimant;
 export type CounterClaimAnswer = KeepDeviceAnswer;
 export type DeclareDramaRightsBodyStory = DeclareDramaRightsBodyPicture;
 export type DeclareDramaRightsAnswer = GetDramaRightsAnswer;
+export type ChangeSellPlanAnswer = GetSellPlanAnswer;
+export type ChangeSellPlanVersion = GetSellPlanVersion;
+export type ChangeSellPlanVersionState = GetSellPlanVersionState;
+export type ChangeSellPlanBlock = GetSellPlanBlock;
 
 export function createClient(base: string, options: Options = {}) {
   const client = clientOf(base, options);
@@ -2623,5 +2678,17 @@ export function createClient(base: string, options: Options = {}) {
     /** Whose picture, story and music it is; a release waits until all three are answered */
     declareDramaRights: (input: { id: string; body: DeclareDramaRightsBody }, init?: Init) =>
       call<GetDramaRightsAnswer>(client, { method: "PUT", path: `/api/v1/dramas/${part(input.id)}/rights`, session: true, body: input.body }, init),
+    /** The sell plan of an own drama: its versions, newest first, up to now or to a past moment */
+    getSellPlan: (input: { id: string; at?: string }, init?: Init) =>
+      call<GetSellPlanAnswer>(client, { method: "GET", path: `/api/v1/dramas/${part(input.id)}/plan`, session: true, query: { "at": input.at } }, init),
+    /** Save the terms, or switch the saved plan on or off; every change is a new version */
+    changeSellPlan: (input: { id: string; ifMatch: string; body: ChangeSellPlanBody }, init?: Init) =>
+      call<GetSellPlanAnswer>(client, { method: "PATCH", path: `/api/v1/dramas/${part(input.id)}/plan`, session: true, headers: { "If-Match": input.ifMatch }, body: input.body }, init),
+    /** Order a drama whose creator switched its plan on. No money moves: a stand-in takes it, and only on a test machine */
+    placeOrder: (input: { id: string; retryKey: string }, init?: Init) =>
+      call<PlaceOrderAnswer>(client, { method: "POST", path: `/api/v1/dramas/${part(input.id)}/order`, session: true, headers: { "Idempotency-Key": input.retryKey } }, init),
+    /** One signed message of the payment supplier. Without a supplier there is no such address */
+    takePaymentEvent: (input: { paySignature: string; body: TakePaymentEventBody }, init?: Init) =>
+      call<TakePaymentEventAnswer>(client, { method: "POST", path: `/api/v1/payments/events`, session: false, headers: { "X-Pay-Signature": input.paySignature }, body: input.body }, init),
   };
 }

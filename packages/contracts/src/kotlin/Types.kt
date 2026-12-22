@@ -7333,6 +7333,240 @@ enum class DeclareDramaRightsBodyMusic(override val text: String) : Word {
 
 internal object DeclareDramaRightsBodyMusicForm : Form<DeclareDramaRightsBodyMusic> by WordForm(DeclareDramaRightsBodyMusic.entries)
 
+data class GetSellPlanAnswer(
+    val versions: List<GetSellPlanVersion>,
+    val blocks: List<GetSellPlanBlock>,
+    val lowestFromEpisode: Long,
+    val salesOpen: Boolean,
+)
+
+internal object GetSellPlanAnswerForm : Form<GetSellPlanAnswer> {
+    override fun read(json: Json): GetSellPlanAnswer {
+        val from = json.fields()
+        return GetSellPlanAnswer(
+            versions = from.must("versions", ListForm(GetSellPlanVersionForm)),
+            blocks = from.must("blocks", ListForm(GetSellPlanBlockForm)),
+            lowestFromEpisode = from.must("lowest_from_episode", WholeForm),
+            salesOpen = from.must("sales_open", FlagForm),
+        )
+    }
+
+    override fun write(value: GetSellPlanAnswer): Json = fieldsOf(
+        "versions" to ListForm(GetSellPlanVersionForm).write(value.versions),
+        "blocks" to ListForm(GetSellPlanBlockForm).write(value.blocks),
+        "lowest_from_episode" to WholeForm.write(value.lowestFromEpisode),
+        "sales_open" to FlagForm.write(value.salesOpen),
+    )
+}
+
+data class GetSellPlanVersion(
+    val version: Long,
+    val state: GetSellPlanVersionState,
+    val fromEpisode: Long,
+    val blockSize: Long?,
+    val priceRupees: Long,
+    val currency: String,
+    val accessDays: Long?,
+    val createdAt: Moment,
+)
+
+internal object GetSellPlanVersionForm : Form<GetSellPlanVersion> {
+    override fun read(json: Json): GetSellPlanVersion {
+        val from = json.fields()
+        return GetSellPlanVersion(
+            version = from.must("version", WholeForm),
+            state = from.must("state", GetSellPlanVersionStateForm),
+            fromEpisode = from.must("from_episode", WholeForm),
+            blockSize = from.must("block_size", MaybeForm(WholeForm)),
+            priceRupees = from.must("price_rupees", WholeForm),
+            currency = from.must("currency", TextForm),
+            accessDays = from.must("access_days", MaybeForm(WholeForm)),
+            createdAt = from.must("created_at", MomentForm),
+        )
+    }
+
+    override fun write(value: GetSellPlanVersion): Json = fieldsOf(
+        "version" to WholeForm.write(value.version),
+        "state" to GetSellPlanVersionStateForm.write(value.state),
+        "from_episode" to WholeForm.write(value.fromEpisode),
+        "block_size" to MaybeForm(WholeForm).write(value.blockSize),
+        "price_rupees" to WholeForm.write(value.priceRupees),
+        "currency" to TextForm.write(value.currency),
+        "access_days" to MaybeForm(WholeForm).write(value.accessDays),
+        "created_at" to MomentForm.write(value.createdAt),
+    )
+}
+
+enum class GetSellPlanVersionState(override val text: String) : Word {
+    PLANNED("planned"),
+    ON("on"),
+    OFF("off"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object GetSellPlanVersionStateForm : Form<GetSellPlanVersionState> by WordForm(GetSellPlanVersionState.entries, GetSellPlanVersionState.UNKNOWN)
+
+data class GetSellPlanBlock(
+    val from: Long,
+    val to: Long,
+    val episodes: Long,
+)
+
+internal object GetSellPlanBlockForm : Form<GetSellPlanBlock> {
+    override fun read(json: Json): GetSellPlanBlock {
+        val from = json.fields()
+        return GetSellPlanBlock(
+            from = from.must("from", WholeForm),
+            to = from.must("to", WholeForm),
+            episodes = from.must("episodes", WholeForm),
+        )
+    }
+
+    override fun write(value: GetSellPlanBlock): Json = fieldsOf(
+        "from" to WholeForm.write(value.from),
+        "to" to WholeForm.write(value.to),
+        "episodes" to WholeForm.write(value.episodes),
+    )
+}
+
+sealed interface ChangeSellPlanBody
+
+data class ChangeSellPlanBodyPlanned(
+    val fromEpisode: Long,
+    val blockSize: Long?,
+    val priceRupees: Long,
+    val accessDays: Long?,
+) : ChangeSellPlanBody
+
+internal object ChangeSellPlanBodyPlannedForm : Form<ChangeSellPlanBodyPlanned> {
+    override fun read(json: Json): ChangeSellPlanBodyPlanned {
+        val from = json.fields()
+        return ChangeSellPlanBodyPlanned(
+            fromEpisode = from.must("from_episode", WholeForm),
+            blockSize = from.must("block_size", MaybeForm(WholeForm)),
+            priceRupees = from.must("price_rupees", WholeForm),
+            accessDays = from.must("access_days", MaybeForm(WholeForm)),
+        )
+    }
+
+    override fun write(value: ChangeSellPlanBodyPlanned): Json = fieldsOf(
+        "state" to Json.Text("planned"),
+        "from_episode" to WholeForm.write(value.fromEpisode),
+        "block_size" to MaybeForm(WholeForm).write(value.blockSize),
+        "price_rupees" to WholeForm.write(value.priceRupees),
+        "access_days" to MaybeForm(WholeForm).write(value.accessDays),
+    )
+}
+
+data object ChangeSellPlanBodyOn : ChangeSellPlanBody
+
+internal object ChangeSellPlanBodyOnForm : Form<ChangeSellPlanBodyOn> {
+    override fun read(json: Json): ChangeSellPlanBodyOn = ChangeSellPlanBodyOn
+
+    override fun write(value: ChangeSellPlanBodyOn): Json = fieldsOf(
+        "state" to Json.Text("on"),
+    )
+}
+
+data object ChangeSellPlanBodyOff : ChangeSellPlanBody
+
+internal object ChangeSellPlanBodyOffForm : Form<ChangeSellPlanBodyOff> {
+    override fun read(json: Json): ChangeSellPlanBodyOff = ChangeSellPlanBodyOff
+
+    override fun write(value: ChangeSellPlanBodyOff): Json = fieldsOf(
+        "state" to Json.Text("off"),
+    )
+}
+
+internal object ChangeSellPlanBodyForm : Form<ChangeSellPlanBody> {
+    override fun read(json: Json): ChangeSellPlanBody {
+        val from = json.fields()
+        return when (from.may("state", TextForm)) {
+            "planned" -> ChangeSellPlanBodyPlannedForm.read(json)
+            "on" -> ChangeSellPlanBodyOnForm.read(json)
+            "off" -> ChangeSellPlanBodyOffForm.read(json)
+            else -> throw Unreadable("no option of the list")
+        }
+    }
+
+    override fun write(value: ChangeSellPlanBody): Json = when (value) {
+        is ChangeSellPlanBodyPlanned -> ChangeSellPlanBodyPlannedForm.write(value)
+        is ChangeSellPlanBodyOn -> ChangeSellPlanBodyOnForm.write(value)
+        is ChangeSellPlanBodyOff -> ChangeSellPlanBodyOffForm.write(value)
+    }
+}
+
+data class PlaceOrderAnswer(
+    val id: String,
+    val priceRupees: Long,
+    val currency: String,
+    val accessDays: Long?,
+)
+
+internal object PlaceOrderAnswerForm : Form<PlaceOrderAnswer> {
+    override fun read(json: Json): PlaceOrderAnswer {
+        val from = json.fields()
+        return PlaceOrderAnswer(
+            id = from.must("id", TextForm),
+            priceRupees = from.must("price_rupees", WholeForm),
+            currency = from.must("currency", TextForm),
+            accessDays = from.must("access_days", MaybeForm(WholeForm)),
+        )
+    }
+
+    override fun write(value: PlaceOrderAnswer): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "price_rupees" to WholeForm.write(value.priceRupees),
+        "currency" to TextForm.write(value.currency),
+        "access_days" to MaybeForm(WholeForm).write(value.accessDays),
+    )
+}
+
+data class TakePaymentEventBody(
+    val merchant: String,
+    val eventId: String,
+    val kind: String,
+    val ref: String,
+)
+
+internal object TakePaymentEventBodyForm : Form<TakePaymentEventBody> {
+    override fun read(json: Json): TakePaymentEventBody {
+        val from = json.fields()
+        return TakePaymentEventBody(
+            merchant = from.must("merchant", TextForm),
+            eventId = from.must("eventId", TextForm),
+            kind = from.must("kind", TextForm),
+            ref = from.must("ref", TextForm),
+        )
+    }
+
+    override fun write(value: TakePaymentEventBody): Json = fieldsOf(
+        "merchant" to TextForm.write(value.merchant),
+        "eventId" to TextForm.write(value.eventId),
+        "kind" to TextForm.write(value.kind),
+        "ref" to TextForm.write(value.ref),
+    )
+}
+
+data class TakePaymentEventAnswer(
+    val result: String,
+)
+
+internal object TakePaymentEventAnswerForm : Form<TakePaymentEventAnswer> {
+    override fun read(json: Json): TakePaymentEventAnswer {
+        val from = json.fields()
+        return TakePaymentEventAnswer(
+            result = from.must("result", TextForm),
+        )
+    }
+
+    override fun write(value: TakePaymentEventAnswer): Json = fieldsOf(
+        "result" to TextForm.write(value.result),
+    )
+}
+
 typealias SignInAnswer = SignUpAnswer
 typealias CreateDraftProbeAnswer = ListDraftProbesItem
 typealias GetDraftProbeAnswer = ListDraftProbesItem
@@ -7556,3 +7790,7 @@ typealias CounterClaimBodyContact = FileClaimBodyClaimant
 typealias CounterClaimAnswer = KeepDeviceAnswer
 typealias DeclareDramaRightsBodyStory = DeclareDramaRightsBodyPicture
 typealias DeclareDramaRightsAnswer = GetDramaRightsAnswer
+typealias ChangeSellPlanAnswer = GetSellPlanAnswer
+typealias ChangeSellPlanVersion = GetSellPlanVersion
+typealias ChangeSellPlanVersionState = GetSellPlanVersionState
+typealias ChangeSellPlanBlock = GetSellPlanBlock

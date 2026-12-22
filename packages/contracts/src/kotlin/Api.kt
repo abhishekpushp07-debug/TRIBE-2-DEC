@@ -2479,4 +2479,63 @@ class Api(private val calls: Calls) {
         ),
         json(GetDramaRightsAnswerForm),
     )
+
+    /** The sell plan of an own drama: its versions, newest first, up to now or to a past moment */
+    suspend fun getSellPlan(
+        id: String,
+        at: Moment? = null,
+    ): Answer<GetSellPlanAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/dramas/${part(id)}/plan",
+            Signed.ALWAYS,
+            query = listOf("at" to at?.text),
+        ),
+        json(GetSellPlanAnswerForm),
+    )
+
+    /** Save the terms, or switch the saved plan on or off; every change is a new version */
+    suspend fun changeSellPlan(
+        id: String,
+        ifMatch: String,
+        body: ChangeSellPlanBody,
+    ): Answer<GetSellPlanAnswer> = calls.ask(
+        Ask(
+            "PATCH",
+            "/api/v1/dramas/${part(id)}/plan",
+            Signed.ALWAYS,
+            headers = listOf("If-Match" to ifMatch),
+            body = ChangeSellPlanBodyForm.write(body),
+        ),
+        json(GetSellPlanAnswerForm),
+    )
+
+    /** Order a drama whose creator switched its plan on. No money moves: a stand-in takes it, and only on a test machine */
+    suspend fun placeOrder(
+        id: String,
+        retryKey: RetryKey,
+    ): Answer<PlaceOrderAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/dramas/${part(id)}/order",
+            Signed.ALWAYS,
+            headers = listOf("Idempotency-Key" to retryKey.text),
+        ),
+        json(PlaceOrderAnswerForm),
+    )
+
+    /** One signed message of the payment supplier. Without a supplier there is no such address */
+    suspend fun takePaymentEvent(
+        paySignature: String,
+        body: TakePaymentEventBody,
+    ): Answer<TakePaymentEventAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/payments/events",
+            Signed.NEVER,
+            headers = listOf("X-Pay-Signature" to paySignature),
+            body = TakePaymentEventBodyForm.write(body),
+        ),
+        json(TakePaymentEventAnswerForm),
+    )
 }
