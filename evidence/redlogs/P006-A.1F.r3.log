@@ -1,0 +1,77 @@
+✖ P006 Settings language mode follows device changes and keeps the shortcut (37.757371ms)
+✖ P006 Settings uses the visible translation for the shortcut and names every choice (1.15034ms)
+✖ P006 Settings exposes a single selected option and exits without changing Home (7.193809ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 260.722015
+
+✖ failing tests:
+
+test at apps/android/test/shell.test.mjs:288:1
+✖ P006 Settings language mode follows device changes and keeps the shortcut (37.757371ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(activity.includes("Home(state, offline, choice.supportedLanguage()) { next ->"))
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/shell.test.mjs:289:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at run (node:internal/test_runner/harness:398:12)
+      at test (node:internal/test_runner/harness:407:12)
+      at file://<repo>/apps/android/test/shell.test.mjs:288:1 {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/android/test/shell.test.mjs:297:1
+✖ P006 Settings uses the visible translation for the shortcut and names every choice (1.15034ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(home.includes("val shortcut = stringResource(R.string.language_target)"))
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/shell.test.mjs:298:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/android/test/shell.test.mjs:311:1
+✖ P006 Settings exposes a single selected option and exits without changing Home (7.193809ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(home.includes("BackHandler(settings) { settings = false }"))
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/shell.test.mjs:312:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

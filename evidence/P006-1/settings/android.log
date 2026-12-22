@@ -1,0 +1,50 @@
+$ node scripts/suite.mjs --dir .lint/settings-only --list apps/android/test/known-red.json --no-build
+✔ P006 Settings language mode follows device changes and keeps the shortcut (2.921411ms)
+✔ P006 Settings uses the visible translation for the shortcut and names every choice (0.416245ms)
+✔ P006 Settings exposes a single selected option and exits without changing Home (1.132946ms)
+✔ P006 local launcher allows no backup, cleartext or external link (2.642785ms)
+✔ P006 every Home state and action has English and Hindi copy (1.47386ms)
+✔ P006 the dark launch window matches the static sky (22.677204ms)
+✔ P006 state kit covers all five states and keeps data on Ready only (0.455339ms)
+✔ P006 both text colours meet 4.5 to 1 over the brightest glass fill (0.958638ms)
+✔ P006 Home action contrast survives stars and the retry panel (0.659654ms)
+✔ P006 private landing IDs expose no URL, action or personal data (14.745864ms)
+✔ P006 launcher uses an adaptive orbit on the same dark background (3.304292ms)
+✔ P006 phone data uses AndroidKeyStore and app-private atomic storage (7.522178ms)
+✔ P006 first launch initializes the device off the UI thread and allows retry (0.594842ms)
+✔ P006 large type can extend the panel past a short viewport (0.507156ms)
+✔ P006 an obsolete language preference cannot crash Home (0.246655ms)
+✔ P006 offline status follows Home visibility and changes without polling (2.816562ms)
+✔ P006 bounded phone reads include the post-write verification (0.189177ms)
+✔ P006 unavailable optional settings cannot prevent a local Home (0.118534ms)
+✔ P006 problem responses yield local copy only in both languages (0.182284ms)
+✔ P006 problem mapping accepts no server copy and stores no raw problem fields (0.318982ms)
+✔ P006 the language action wraps before it can squeeze the brand (0.301409ms)
+✔ P006 a touch target has one spoken label and keeps its click action (0.133652ms)
+✔ P006 no app data domain is eligible for backup or device transfer (26.913682ms)
+✔ P006 both languages install together and switching uses a nonblocking edit (3.043521ms)
+✔ P006 the adaptive launcher reuses the orbit for themed icons (0.914585ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 222.020185
+{"suite_ok":true,"tests":25,"pass":25,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}
+
+$ ./gradlew --offline --console=plain --max-workers=2 :app:assembleDebug :app:lintDebug
+> Task :app:assembleDebug
+> Task :app:lintDebug
+BUILD SUCCESSFUL in 1m 48s
+No issues found.
+
+Android Home debug build
+Signed with the same local debug certificate as the previous Home APK.
+package: name='dev.tribe.local' versionCode='1' versionName='0.1.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='dev.tribe.local.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+launchable-activity: name='dev.tribe.app.MainActivity'  label='' icon=''
+c65665bff27b296b8ede124a0be209a3a3f5b5ff398a629a079ed5e7a17b326d  apps/android/app/build/outputs/apk/debug/app-debug.apk
+9951144 apps/android/app/build/outputs/apk/debug/app-debug.apk

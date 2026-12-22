@@ -26,6 +26,11 @@
   "P006 each tap supersedes both deferred and in-flight navigation before validation",
   "P006 notification routing requires a delivery session and an eligibility check"
  ],
+ "apps/android/test/settings.test.mjs": [
+  "P006 Settings exposes a single selected option and exits without changing Home",
+  "P006 Settings language mode follows device changes and keeps the shortcut",
+  "P006 Settings uses the visible translation for the shortcut and names every choice"
+ ],
  "apps/android/test/shell.test.mjs": [
   "P006 Home action contrast survives stars and the retry panel",
   "P006 a touch target has one spoken label and keeps its click action",

@@ -211,3 +211,13 @@ map's insertion order. Move only a still-pending attempted revision to
 the back of the same account's queue. No extra copy, timer, disk write
 or change to D-187. Check the reconnect and draft JVM cases, the new
 turn cases and the bound acknowledgement receipt. P012 owns sending.
+
+## 1F · Language settings (L2, $9.50 cap)
+
+P006 requires a public Settings view before sign-in. Keep it inside
+the scrollable Home and reuse the glass panel and actions. Persist
+only the optional language preference. A null suggestion follows
+Android. A separate in-memory empty value marks an explicit reset
+while a previous read is in flight. Use local English and Hindi
+resources, existing Android libraries and the offline native host.
+No provider, account, activity or extra Android permission.

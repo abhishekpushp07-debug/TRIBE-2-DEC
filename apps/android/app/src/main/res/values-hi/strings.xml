@@ -18,4 +18,9 @@
     <string name="problem_size">आकार बहुत बड़ा है। इसे भेज नहीं सकते।</string>
     <string name="problem_generic">कुछ गड़बड़ हुई। बाद में फिर कोशिश करें।</string>
     <string name="problem_network">अपना कनेक्शन जाँचें और फिर कोशिश करें।</string>
+    <string name="settings">सेटिंग्स</string>
+    <string name="back">वापस</string>
+    <string name="language">भाषा</string>
+    <string name="phone_language">फ़ोन की भाषा</string>
+    <string name="language_target">en</string>
 </resources>

@@ -263,3 +263,23 @@ This ordering is in memory. No background scheduling or transfer is added.
 - UploadTurnTest.authorizationTimeoutAndTransportFailureKeepTheirPlaceInRotation
 - UploadTurnTest.busyAndOfflineChecksLeaveTheQueueAlone
 - UploadTurnTest.lateFailureNeverRestoresAnEditedOrSignedOutDraft
+
+## 1F · Return to the phone language
+
+R40 (REQ-1513, JRN-1502). From Home, open Settings and choose English,
+Hindi or the phone language. The selected option describes the saved
+mode, even if the phone and a manual choice use the same language.
+Choosing phone language clears the stored override. An old preference
+cannot replace this choice while a read is finishing, when preferences
+are unavailable, or on activity recreation. Keep the one-tap switch.
+Its target must match the actual label, including on multilingual phones.
+
+R41 (REQ-1514). Settings shares the dark Home layout. Expose a named
+pane, a heading and a group of three radio options. Give each option
+at least 48 dp of touch height and show selection without relying on
+color. Back leaves the current language unchanged. Selecting a mode
+returns to Home. The controls scroll at large text sizes.
+
+- P006 Settings language mode follows device changes and keeps the shortcut
+- P006 Settings uses the visible translation for the shortcut and names every choice
+- P006 Settings exposes a single selected option and exits without changing Home

@@ -82,9 +82,9 @@ class MainActivity : ComponentActivity() {
         }
         val config = localized.resources.configuration
         CompositionLocalProvider(LocalContext provides localized, LocalConfiguration provides config) {
-            Home(state, offline) {
-                val next = if (config.locales[0].language == "hi") "en" else "hi"
-                choice = next
+            Home(state, offline, choice.supportedLanguage()) { next ->
+                // null clears the preference. An empty choice also wins over a late read.
+                choice = next.orEmpty()
                 displayOption { settings?.edit { putString("language", next) } }
             }
         }

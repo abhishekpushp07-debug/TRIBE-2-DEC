@@ -5,8 +5,9 @@
   "--test",
   "--test-reporter=spec",
   "--test-name-pattern",
-  "obsolete language preference",
-  "apps/android/test/shell.test.mjs"
+  "obsolete language preference|^P006 Settings|every Home state and action",
+  "apps/android/test/shell.test.mjs",
+  "apps/android/test/settings.test.mjs"
  ],
  "timeout_s": 12,
  "defects": [
@@ -30,6 +31,83 @@
    "find": "var attempt by remember",
    "replace": "var attempt by rememberSaveable",
    "covers": "R31. Only the selected language is saved by the activity."
+  },
+  {
+   "id": "overwrite-reset",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt",
+   "find": "choice = next.orEmpty()",
+   "replace": "choice = next",
+   "covers": "R40. The reset wins over a late preference read."
+  },
+  {
+   "id": "persist-stale",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt",
+   "find": "putString(\"language\", next)",
+   "replace": "putString(\"language\", next ?: \"en\")",
+   "covers": "R40. Phone language clears the override."
+  },
+  {
+   "id": "fixed-shortcut",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt",
+   "find": "choose(shortcut)",
+   "replace": "choose(\"hi\")",
+   "covers": "R40. Keep both language directions active."
+  },
+  {
+   "id": "wrong-hindi-target",
+   "file": "apps/android/app/src/main/res/values-hi/strings.xml",
+   "find": "name=\"language_target\">en",
+   "replace": "name=\"language_target\">hi",
+   "covers": "R40. Hindi Home offers English."
+  },
+  {
+   "id": "wrong-default-target",
+   "file": "apps/android/app/src/main/res/values/strings.xml",
+   "find": "name=\"language_target\">hi",
+   "replace": "name=\"language_target\">en",
+   "covers": "R40. English Home offers Hindi."
+  },
+  {
+   "id": "fake-device",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/LanguageSettings.kt",
+   "find": "Option(R.string.phone_language, null)",
+   "replace": "Option(R.string.phone_language, \"hi\")",
+   "covers": "R40. Phone language is independent of both manual choices."
+  },
+  {
+   "id": "reversed-selection",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/LanguageSettings.kt",
+   "find": "val selected = language == tag",
+   "replace": "val selected = language != tag",
+   "covers": "R41. Show exactly the selected mode."
+  },
+  {
+   "id": "no-choice",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/LanguageSettings.kt",
+   "find": "choose(tag)",
+   "replace": "choose(language)",
+   "covers": "R41. Selecting a mode updates the choice."
+  },
+  {
+   "id": "no-back",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt",
+   "find": "BackHandler(settings) { settings = false }",
+   "replace": "BackHandler(settings) { settings = true }",
+   "covers": "R41. Back closes the pane without selecting a mode."
+  },
+  {
+   "id": "smaller-radio",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/LanguageSettings.kt",
+   "find": "heightIn(min = 48.dp)",
+   "replace": "heightIn(min = 40.dp)",
+   "covers": "R41. Each radio option needs 48 dp."
+  },
+  {
+   "id": "no-group",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/LanguageSettings.kt",
+   "find": "Modifier.selectableGroup()",
+   "replace": "Modifier",
+   "covers": "R41. Present options as a single group."
   }
  ]
 }

@@ -1,5 +1,6 @@
 package dev.tribe.app.shell
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,6 +25,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,7 +48,14 @@ import androidx.compose.ui.unit.sp
 import dev.tribe.app.R
 
 @Composable
-internal fun Home(state: ScreenState<String>, offline: Boolean, changeLanguage: () -> Unit) {
+internal fun Home(
+    state: ScreenState<String>,
+    offline: Boolean,
+    language: String?,
+    choose: (String?) -> Unit,
+) {
+    var settings by rememberSaveable { mutableStateOf(false) }
+    BackHandler(settings) { settings = false }
     BoxWithConstraints(
         Modifier.fillMaxSize().nightSky().windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
@@ -67,10 +79,19 @@ internal fun Home(state: ScreenState<String>, offline: Boolean, changeLanguage: 
                     modifier = Modifier.padding(end = 12.dp),
                     style = TextStyle(color = Galaxy.Star, fontSize = 26.sp, lineHeight = 39.sp, fontWeight = FontWeight.Bold),
                 )
+                if (!settings) {
+                    val shortcut = stringResource(R.string.language_target)
+                    Box(Modifier.padding(end = 8.dp)) {
+                        Action(
+                            label = stringResource(R.string.other_language),
+                            description = stringResource(R.string.change_language),
+                            onClick = { choose(shortcut) },
+                        )
+                    }
+                }
                 Action(
-                    label = stringResource(R.string.other_language),
-                    description = stringResource(R.string.change_language),
-                    onClick = changeLanguage,
+                    label = stringResource(if (settings) R.string.back else R.string.settings),
+                    onClick = { settings = !settings },
                 )
             }
             if (offline) {
@@ -83,14 +104,23 @@ internal fun Home(state: ScreenState<String>, offline: Boolean, changeLanguage: 
                 )
             }
             Spacer(Modifier.weight(1f))
-            Box(Modifier.padding(vertical = 32.dp)) { HomePanel(state) }
+            Box(Modifier.padding(vertical = 32.dp)) {
+                Panel {
+                    if (settings) {
+                        LanguageSettings(language) { next ->
+                            settings = false
+                            choose(next)
+                        }
+                    } else HomePanel(state)
+                }
+            }
             Spacer(Modifier.weight(1f))
         }
     }
 }
 
 @Composable
-private fun HomePanel(state: ScreenState<String>) {
+private fun Panel(content: @Composable () -> Unit) {
     val shape = RoundedCornerShape(24.dp)
     Column(
         modifier = Modifier
@@ -103,24 +133,28 @@ private fun HomePanel(state: ScreenState<String>) {
             .semantics { liveRegion = LiveRegionMode.Polite },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        when (state) {
-            ScreenState.Loading -> Title(stringResource(R.string.loading))
-            ScreenState.Empty -> {
-                Orbit()
-                Title(stringResource(R.string.empty))
-                Detail(stringResource(R.string.empty_detail))
-            }
-            is ScreenState.Ready -> {
-                Title(stringResource(R.string.ready))
-                Detail(state.data)
-            }
-            is ScreenState.Failed -> {
-                Title(stringResource(state.text))
-                state.retry?.let { Action(stringResource(R.string.retry), onClick = it) }
-            }
-            ScreenState.AccessChanged -> Title(stringResource(R.string.access_changed))
+        content = { content() },
+    )
+}
+
+@Composable
+private fun HomePanel(state: ScreenState<String>) {
+    when (state) {
+        ScreenState.Loading -> Title(stringResource(R.string.loading))
+        ScreenState.Empty -> {
+            Orbit()
+            Title(stringResource(R.string.empty))
+            Detail(stringResource(R.string.empty_detail))
         }
+        is ScreenState.Ready -> {
+            Title(stringResource(R.string.ready))
+            Detail(state.data)
+        }
+        is ScreenState.Failed -> {
+            Title(stringResource(state.text))
+            state.retry?.let { Action(stringResource(R.string.retry), onClick = it) }
+        }
+        ScreenState.AccessChanged -> Title(stringResource(R.string.access_changed))
     }
 }
 

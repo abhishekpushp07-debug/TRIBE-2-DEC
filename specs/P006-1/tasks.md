@@ -82,3 +82,7 @@
 - [x] T080 [head] Pin R39 in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/UploadTurnTest.kt`. Record `evidence/redlogs/P006-A.1P.r5.log` and `evidence/redlogs/P006-A.1P.r5.json`. Check the replacement in `evidence/redlogs/P006-A.1P.r6.log` and `evidence/redlogs/P006-A.1P.r6.json`.
 - [x] T081 [head] Schedule independent retries in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftUploads.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftStore.kt`.
 - [x] T082 [head] Extend `specs/P006-1/defects/ack.json` and refresh `evidence/P006-A.1P.mut-ack/` and `evidence/P006-1/ack/`.
+- [x] T083 [head] Specify R40 and R41 in `apps/android/test/shell.test.mjs` and `apps/android/test/settings.test.mjs`. Update `apps/android/test/test-names.json`, `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
+- [x] T084 [head-band] Connect the language picker in `apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt`, `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt`, `apps/android/app/src/main/kotlin/dev/tribe/app/shell/LanguageSettings.kt`, `apps/android/app/src/main/res/values/strings.xml` and `apps/android/app/src/main/res/values-hi/strings.xml`.
+- [x] T085 [overview] Refresh `specs/P006-1/defects/restore.json`, `evidence/P006-A.1F.mut-restore/` and `evidence/P006-A.1G.mut-actions/`. Keep scoped results in `evidence/P006-1/settings/`.
+- [ ] T086 [overview] Record the local example in `PREVIEW.md` and `reports/P006-1.md`. Keep the language captures in `evidence/P006-1/settings/`.

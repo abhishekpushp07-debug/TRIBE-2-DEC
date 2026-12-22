@@ -19,4 +19,11 @@
     <string name="problem_size">This is too large to send.</string>
     <string name="problem_generic">Something went wrong. Try again later.</string>
     <string name="problem_network">Check your connection and try again.</string>
+    <string name="settings">Settings</string>
+    <string name="back">Back</string>
+    <string name="language">Language</string>
+    <string name="phone_language">Phone language</string>
+    <string name="language_target">hi</string>
+    <string name="language_en" translatable="false">English</string>
+    <string name="language_hi" translatable="false">हिन्दी</string>
 </resources>
