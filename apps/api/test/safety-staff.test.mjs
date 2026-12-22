@@ -170,17 +170,25 @@ const bodies = {
   undoHides: { caseIds: [id] },
   decideAppeal: { outcome: "upheld" },
   enterOrder: { kind: "drama", id, receivedAt: "2026-12-22T10:00:00Z" },
+  addPaper: { sha256: "0".repeat(64), bytes: 1, type: "application/pdf" },
   labelDrama: { ai: true, reason: "own_look" },
   publishRules: { scope: "community", en: "x", hi: "x" },
-  rateDrama: { rating: "UA16", descriptors: [] },
+  rateDrama: { rating: "UA16", descriptors: ["violence"] },
+  saveDuty: { month: "2099-01", days: [] },
   setLegalHold: { kind: "drama", id, reason: "test", reviewOn: "2099-01-01" },
   inviteStaff: { accountId: id, name: "some.name" },
   askStaffRole: { accountId: id, role: "reviewer", days: 1 },
   takeOutWord: { text: "naam", reason: "misleads" },
 };
 
+/** @param {(typeof OPERATIONS)[number]} o */
+function routeOf({ method, path, operationId }) {
+  const query = operationId === "listDuty" ? "?month=2099-01" : "";
+  return `${method.toUpperCase()} ${path.replace("/api/v1", "").replaceAll(/\{\w+\}/g, id)}${query}`;
+}
+
 test("every staff route has its line in the table of roles, and each role gets what the line says", async () => {
-  const routes = OPERATIONS.filter((o) => o.path.startsWith("/api/v1/staff/"));
+  const routes = OPERATIONS.filter(({ path }) => path.startsWith("/api/v1/staff/"));
   const ids = routes
     .map((o) => o.operationId)
     .filter((id) => id !== "staffLogin" && id !== "staffLogout");
@@ -197,7 +205,7 @@ test("every staff route has its line in the table of roles, and each role gets w
   await db.admin("update app.staff_roles set ended_at = now() where account_id = $1", [ended.id]);
   for (const o of routes.filter((r) => r.operationId in MAY)) {
     const line = Object.entries(MAY).find(([id]) => id === o.operationId)?.[1];
-    const route = `${o.method.toUpperCase()} ${o.path.replace("/api/v1", "").replaceAll(/\{\w+\}/g, id)}`;
+    const route = routeOf(o);
     const body = o.method === "post" ? (bodies[o.operationId] ?? {}) : null;
     for (const [role, who] of Object.entries(everyone)) {
       const r = await call(route, body, who);

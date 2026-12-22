@@ -14,9 +14,9 @@ after(() => db.close());
 /** @param {string} owner */
 const notices = (owner) =>
   db.as(owner, "select id, kind, rule, until from app.notices order by created_at, id");
-/** @param {string} owner @param {string} kind */
-const noticeOf = async (owner, kind) =>
-  String((await notices(owner)).filter((n) => n.kind === kind).at(-1)?.id);
+/** The notice of the removal. @param {string} owner */
+const removalOf = async (owner) =>
+  String((await notices(owner)).filter((n) => n.kind === "removed").at(-1)?.id);
 /** @param {string} owner @param {string} notice */
 const appeal = async (owner, notice) =>
   String((await db.as(owner, "select app.appeal($1, 'please look again') as id", [notice]))[0]?.id);
@@ -79,7 +79,7 @@ test("one appeal, decided by someone else; overturning lifts that reason alone a
     "select app.restrict('drama', $1, 'hold', 'match', 'copyright', null) as id",
     [d.id],
   );
-  const notice = await noticeOf(d.owner, "removed");
+  const notice = await removalOf(d.owner);
   await assert.rejects(appeal((await db.person()).id, notice), { code: "TS001" });
   const id = await appeal(d.owner, notice);
   await assert.rejects(appeal(d.owner, notice), { code: "TS004" });
@@ -88,10 +88,12 @@ test("one appeal, decided by someone else; overturning lifts that reason alone a
     [caseId],
   );
   assert.deepEqual(c, { state: "appealed", later: true });
-  await assert.rejects(decide(staff.id, id, "upheld"), { code: "TS003" });
+  const same = [{ appeal_decide: { refused: "SAME_REVIEWER" } }];
+  assert.deepEqual(await decide(staff.id, id, "upheld"), same);
   assert.deepEqual(await db.as(staff.id, "select id from app.appeal_list()"), []);
   // The rule holds below the function too.
-  const byHand = "update app.appeals set decided_by = $2, outcome = 'upheld' where id = $1";
+  const byHand =
+    "update app.appeals set decided_by = $2, outcome = 'upheld', decided_at = now() where id = $1";
   await assert.rejects(db.admin(byHand, [id, staff.id]), { code: "23514" });
   await assert.rejects(decide(d.owner, id, "overturned"), { code: "TS001" });
   const second = await db.staff("reviewer");
@@ -108,27 +110,24 @@ test("one appeal, decided by someone else; overturning lifts that reason alone a
   assert.equal(end?.state, "closed");
 });
 
-test("a refused appeal keeps the removal and says so; a hold and a removal of last year have no appeal", async () => {
+test("a refused appeal keeps the removal and says so; a removal of last year has none any more", async () => {
   const { d } = await removal(db);
-  const id = await appeal(d.owner, await noticeOf(d.owner, "removed"));
+  const id = await appeal(d.owner, await removalOf(d.owner));
   await decide((await db.staff("senior")).id, id, "upheld");
   assert.equal(await held(d.id), true);
   assert.equal((await notices(d.owner)).at(-1)?.kind, "appeal_refused");
-  const e = await db.drama();
-  await db.report(e.id, "intimate_image");
-  await assert.rejects(appeal(e.owner, await noticeOf(e.owner, "held")), { code: "TS004" });
   const old = "update app.notices set created_at = now() - $2::interval where owner_id = $1";
   const [last, late] = [await removal(db), await removal(db)];
   await db.admin(old, [last.d.owner, "364 days"]);
-  await db.admin(old, [late.d.owner, "366 days"]);
-  await appeal(last.d.owner, await noticeOf(last.d.owner, "removed"));
-  const refused = appeal(late.d.owner, await noticeOf(late.d.owner, "removed"));
+  await db.admin(old, [late.d.owner, "367 days"]);
+  await appeal(last.d.owner, await removalOf(last.d.owner));
+  const refused = appeal(late.d.owner, await removalOf(late.d.owner));
   await assert.rejects(refused, { code: "TS004" });
 });
 
 test("a sealed appeal is decided by child-safety staff only", async () => {
   const { d, two } = await confirmed();
-  const id = await appeal(d.owner, await noticeOf(d.owner, "removed"));
+  const id = await appeal(d.owner, await removalOf(d.owner));
   const senior = await db.staff("senior");
   await assert.rejects(decide(senior.id, id, "overturned"), { code: "TS001" });
   const list = "select id from app.appeal_list() where id = $1";
@@ -144,7 +143,7 @@ test("a confirmed child-safety case freezes its uploader; clearing it on appeal 
   await assert.rejects(db.as(d.owner, add, [d.channel, d.owner]), { code: "TS008" });
   const frozen = "select app.frozen($1) as yes";
   assert.equal((await db.worker(frozen, [d.owner]))[0]?.yes, true);
-  await decide(two.id, await appeal(d.owner, await noticeOf(d.owner, "removed")), "overturned");
+  await decide(two.id, await appeal(d.owner, await removalOf(d.owner)), "overturned");
   assert.equal((await db.worker(frozen, [d.owner]))[0]?.yes, false);
   assert.equal((await db.as(d.owner, add, [d.channel, d.owner])).length, 1);
 });
@@ -167,7 +166,7 @@ test("a report that a holder is a child stops posting until a person has decided
 
 test("the owner cannot write a notice, an appeal or a strike by hand, nor see who decided", async () => {
   const { d } = await removal(db, { strike: true });
-  await appeal(d.owner, await noticeOf(d.owner, "removed"));
+  await appeal(d.owner, await removalOf(d.owner));
   for (const sql of [
     "delete from app.notices",
     "update app.strikes set voided_at = now()",

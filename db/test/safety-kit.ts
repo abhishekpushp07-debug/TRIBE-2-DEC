@@ -177,6 +177,8 @@ export interface Sender {
   key?: string | undefined;
   /** The viewer ticket of a phone nobody signed in on. */
   ticket?: string | undefined;
+  /** Where the call comes from, for an API that trusts one proxy. */
+  address?: string | undefined;
 }
 export type Call = (route: string, body?: object | null, sender?: Sender) => Promise<Answer>;
 function headersOf(method: string, sender: Sender): Record<string, string> {
@@ -184,6 +186,7 @@ function headersOf(method: string, sender: Sender): Record<string, string> {
   if (sender.token !== undefined) headers.authorization = `Bearer ${sender.token}`;
   if (method !== "GET") headers["idempotency-key"] = sender.key ?? randomUUID();
   if (sender.ticket !== undefined) headers["x-viewer-ticket"] = sender.ticket;
+  if (sender.address !== undefined) headers["x-forwarded-for"] = sender.address;
   return headers;
 }
 /** Calls one API: `route` is "GET /me/reports" under /api/v1. A write carries a new Idempotency-Key unless one is given. */
@@ -247,9 +250,9 @@ export async function removal(
   return { d, staff, caseId: String(c.id) };
 }
 
-/** A drama whose creator has a session. */
-export async function owned(db: Lab): Promise<{ d: Drama; owner: Person }> {
-  const [d, owner] = [await db.drama(), await db.person()];
+/** A drama whose creator has a session; the first `released` episodes are out. */
+export async function owned(db: Lab, released = 6): Promise<{ d: Drama; owner: Person }> {
+  const [d, owner] = [await db.drama(released), await db.person()];
   await db.admin("update app.channels set owner_id = $2 where id = $1", [d.channel, owner.id]);
   for (const table of ["dramas", "drama_rights", "episodes", "media_assets"]) {
     const column = table === "dramas" ? "id" : "drama_id";
@@ -257,6 +260,14 @@ export async function owned(db: Lab): Promise<{ d: Drama; owner: Person }> {
     await db.admin(sql, [d.id, owner.id]);
   }
   return { d, owner };
+}
+
+/** Gives a channel its public address, so that its pages answer. */
+export async function named(db: Lab, d: Drama): Promise<string> {
+  const handle = `h${d.channel.replaceAll("-", "").slice(-14)}`;
+  const sql = "insert into app.handles (handle, channel_id) values ($1, $2)";
+  await db.admin(sql, [handle, d.channel]);
+  return handle;
 }
 
 /** Runs one operator command of the built worker; returns what it printed. */

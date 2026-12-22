@@ -1,0 +1,16 @@
+id,file,test,open
+VD-215.07,apps/android/app/src/test/kotlin/dev/tribe/app/studio/CutTest.kt,"VD-215-07 the phone cuts the 27 examples and the nearer ones as the worker does, pixel for pixel",
+VD-215.07,packages/policy/test/cut.test.mjs,"VD-215.07 nine points of a very wide, a very narrow and a tiny picture: 27 cuts as large as can be, all inside",
+VD-215.07,packages/policy/test/cut.test.mjs,"VD-821.09 a nearer cut is smaller by its zoom, stays inside and keeps its point in the middle where it can",
+VD-215.07,,,build: the stored cover is cut at the chosen place
+VD-603.07,apps/android/app/src/test/kotlin/dev/tribe/app/studio/EpisodeListTest.kt,"VD-603-07 the count is spoken once for each change, in Hindi and in English",
+VD-603.07,apps/android/app/src/test/kotlin/dev/tribe/app/studio/EpisodeListTest.kt,"VD-603-07 at 200 percent on 360 dp every row shows its tick, its number and its title, and nothing is cut",
+VD-603.07,,,web: the list of episodes on the pages of the studio
+VD-821.05,apps/android/app/src/test/kotlin/dev/tribe/app/studio/BulkPickTest.kt,"VD-821-05 sixty files with two doubles and one without a number - 57 placed in order, 3 marked with their reason",
+VD-821.05,apps/android/app/src/test/kotlin/dev/tribe/app/studio/BulkPickTest.kt,"VD-821-05 picked at once, settled on the page and sent with one yes - rating and rights are asked once",
+VD-821.05,apps/android/app/src/test/kotlin/dev/tribe/app/studio/BulkPickTest.kt,"VD-821-05 an answer that got lost makes no second draft, and what was saved is not asked again",
+VD-821.05,apps/android/app/src/test/kotlin/dev/tribe/app/studio/FileNamesTest.kt,"VD-821-05 numbers are read from the names that people give, in English, in Hindi and with Hindi digits",
+VD-821.05,,,a real phone: the page is open within 3 s of the pick
+VD-821.06,apps/android/app/src/test/kotlin/dev/tribe/app/studio/EpisodeListTest.kt,"VD-821-06 a hundred chosen over five pages outlive a turn and a kill, and one save changes all hundred",
+VD-821.06,apps/android/app/src/test/kotlin/dev/tribe/app/studio/EpisodeListTest.kt,"VD-821-06 of 250 chosen the hundred that fails is named, the others are saved, and the same wish keeps its keys",
+VD-821.06,,,a real phone with 3 GB: under 1% late frames in 60 s of scrolling

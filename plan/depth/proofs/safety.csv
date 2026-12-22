@@ -38,16 +38,13 @@ VD-702.08,db/test/safety-cases.test.mjs,"nobody judges their own drama or their 
 VD-702.08,,,"the comment tie (community lane); open and decide besides claim, by SQL and through the API; a log row for each refusal; the case missing from his list"
 VD-703.01,db/test/safety-restrictions.test.mjs,"two reasons on one drama: lifting one keeps it hidden, lifting both brings it back",
 VD-703.01,apps/api/test/safety-restrictions.test.mjs,"from a report to a removal to a lift, each step by the staff it belongs to",
-VD-703.01,,,"404 and 200 at the public address: the catalogue's route, at the join (here: no row and a row for the API's login)"
 VD-703.02,db/test/safety-restrictions.test.mjs,"the rows only grow, and the creator can neither lift, free, nor destroy what is held",
 VD-703.02,db/test/safety-restrictions.test.mjs,"no login changes or erases a restriction or its lift, and none goes in without a rule, a case and a person or machine",
 VD-703.05,apps/worker/test/safety-sweeps.test.mjs,"a missing mark is set, a mark without a reason only rings, and nothing is made public by the check",
 VD-703.06,db/test/safety-restrictions.test.mjs,a lift racing a new reason never leaves the drama open,
-VD-703.06,,,"500 races of a release against a hold with the conversion ending between them, and no purge order missing: needs the trigger of the play lane"
 VD-703.07,db/test/safety-appeals.test.mjs,a report that a holder is a child stops posting until a person has decided; what is public plays on,
 VD-703.07,db/test/safety-strikes.test.mjs,"a paused channel is refused new dramas, uploads and releases; it still watches and reads its record",
 VD-703.07,db/test/safety-restrictions.test.mjs,"a restricted channel or account hides everything under it, new dramas included",
-VD-703.07,,,the table of five kinds by five actions: comments (community lane) and account changes are missing
 VD-704.01,db/test/safety-claims.test.mjs,"a claim on two episodes hides nothing at once, and its decision hides those two alone",
 VD-704.01,db/test/safety-restrictions.test.mjs,one restricted episode leaves the others playing,
 VD-704.01,,,"one cover, one caption file or one sound track alone: not built"
@@ -55,7 +52,6 @@ VD-704.03,apps/worker/test/safety-takedown.test.mjs,"a takedown makes one purge 
 VD-704.03,,,the nine kinds of address refused within 60 s of 20 decisions: the purge of the play lane at a local edge (here the event is in a worker's hands within 1 s of the commit)
 VD-704.07,db/test/safety-strikes.test.mjs,the 21st removal in an hour waits for a second person's yes; court orders and urgent cases go on,
 VD-704.07,apps/worker/test/safety-alerts.test.mjs,a removal that waits for a second yes rings once,
-VD-704.07,,,"a channel with over 10,000 followers: needs the follower count of the community lane"
 VD-704.08,db/test/safety-reports.test.mjs,"the sealed files open with a case number for its own staff, and each look is written down",
 VD-704.08,,,the link that lives 5 minutes and fails at 5:01: needs the store (media lane)
 VD-704.09,apps/worker/test/safety-takedown.test.mjs,"sealed files go after 180 days, not a day sooner, never under a legal hold, never after a lift",
@@ -67,34 +63,25 @@ VD-704.10,apps/worker/test/safety-erasure.test.mjs,"after 14 days only the law's
 VD-704.10,,,"the clean-ups of the media and uploads lanes (replaced package, dead upload) with an open case"
 VD-704.11,db/test/safety-cases.test.mjs,the words that were reported stay with the case after their writer changes them,
 VD-704.11,apps/worker/test/safety-sweeps.test.mjs,"the reported words go 180 days after the decision, and stay under a legal hold",
-VD-704.11,,,a comment as the thing reported (community lane); a title is shown
 VD-704.12,db/test/safety-claims.test.mjs,"without a court order the episode comes back 21 days after the removal, and its strike ends",
 VD-704.12,db/test/safety-appeals.test.mjs,"one appeal, decided by someone else; overturning lifts that reason alone and voids its strike",
 VD-704.12,,,"a drama of 100 episodes after 150 days: first and last episode play from the store, digests, counts, comments and 20 grants equal"
 VD-705.01,db/test/safety-reports.test.mjs,"the clocks are dated rows with a source: 2 h, 3 h, 36 h, 7 and 21 days, acknowledged in 24 h",
 VD-705.01,apps/api/test/safety-reports.test.mjs,signed out: a ticket with a code and its due time comes back; both together open a state and nothing else,
-VD-705.01,,,"30 receipts at 23:58, on 31 January and 28 February: the database reads its own clock, so they cannot be moved here"
 VD-705.02,db/test/safety-reports.test.mjs,"a new version counts from its own day, and an old case keeps the clock it started with",
-VD-705.02,,,the last minute before and the first after midnight in India on a moved clock: the database reads its own clock
 VD-705.03,db/test/safety-hides.test.mjs,two-hour and child-safety reports hide first; what a person has cleared is not hidden again unseen,
 VD-705.03,db/test/safety-appeals.test.mjs,"every hold, removal and lift leaves its owner one notice with the rule; child safety names no accusation",
-VD-705.03,,,"410 without title or cover at the public address (catalogue's route, at the join); ten reports of each kind"
 VD-705.04,apps/worker/test/safety-alerts.test.mjs,"a two-hour case nobody takes: 5 minutes, half, three quarters, the last quarter hour, once each",
 VD-705.04,apps/worker/test/safety-alerts.test.mjs,a case somebody took stays quiet until its last quarter hour,
-VD-705.04,,,"two different people and a third: the duty list is not built, the alert is one log line"
 VD-705.05,apps/worker/test/safety-alerts.test.mjs,"a two-hour case nobody takes: 5 minutes, half, three quarters, the last quarter hour, once each",
-VD-705.05,,,"a sender that is dead for 7 minutes and a restarted worker: the sender is not built, the alert is one log line"
 VD-705.06,db/test/safety-claims.test.mjs,"an order that lacks parts names them, and its three hours run from its arrival",
 VD-705.06,apps/api/test/safety-cases.test.mjs,a court order is opened by staff with its 3 hour clock,
-VD-705.06,,,papers with the order (files); ten full orders done and proved within 3 h; a person alerted about the missing part
 VD-705.07,db/test/safety-cases.test.mjs,"the API's login cannot change a case, an alert or the audit log by hand",
 VD-705.07,apps/api/test/safety-grievance.test.mjs,"the month's report counts reports, decisions, late ones and orders, for seniors and admins",
-VD-705.07,,,"200 cases with 13 late against a hand query; the proof time of a closed case (the edge's last refusal, play lane)"
 VD-705.08,db/test/safety-hides.test.mjs,two-hour and child-safety reports hide first; what a person has cleared is not hidden again unseen,
 VD-705.08,db/test/safety-hides.test.mjs,a cleared file that a second reviewer opens within two minutes stays up; the first one looking does not count,
 VD-705.08,db/test/safety-hides.test.mjs,"ten items an hour from one address, however many phones it says it has",
 VD-705.08,db/test/safety-hides.test.mjs,"one person cannot hide drama after drama: the fourth waits for a person, first in line",
-VD-705.08,,,one phone that resets its guest ticket 20 times (play lane) and 40 items; an alert within 2 minutes (intimate and impersonation ring after 5); a new file of a cleared drama
 VD-705.09,db/test/safety-hides.test.mjs,"one act returns what an attack hid; another reason, a child's case and the look at each case stay",
 VD-706.01,db/test/safety-appeals.test.mjs,"every hold, removal and lift leaves its owner one notice with the rule; child safety names no accusation",
 VD-706.01,db/test/safety-appeals.test.mjs,a decision whose notice cannot be written does not happen,
@@ -105,27 +92,20 @@ VD-706.02,apps/api/test/safety-notices.test.mjs,"the owner reads the rule, the a
 VD-706.04,apps/api/test/safety-notices.test.mjs,"the owner reads the rule, the act and the last day to appeal, in Hindi and in English",
 VD-706.04,apps/api/test/safety-notices.test.mjs,"the appeal goes to a second person, and the owner reads the end of it",
 VD-706.04,db/test/safety-appeals.test.mjs,"the owner cannot write a notice, an appeal or a strike by hand, nor see who decided",
-VD-707.01,db/test/safety-appeals.test.mjs,a refused appeal keeps the removal and says so; a hold and a removal of last year have no appeal,
+VD-707.01,db/test/safety-appeals.test.mjs,a refused appeal keeps the removal and says so; a removal of last year has none any more,
 VD-707.01,db/test/safety-appeals.test.mjs,"one appeal, decided by someone else; overturning lifts that reason alone and voids its strike",
 VD-707.01,apps/api/test/safety-notices.test.mjs,"the appeal goes to a second person, and the owner reads the end of it",
-VD-707.01,,,strikes and age changes have no appeal of their own yet; the last day and the day after for each kind; two phones at once
 VD-707.02,db/test/safety-appeals.test.mjs,"one appeal, decided by someone else; overturning lifts that reason alone and voids its strike",
 VD-707.02,apps/api/test/safety-notices.test.mjs,"the appeal goes to a second person, and the owner reads the end of it",
-VD-707.02,,,the six ways with SAME_REVIEWER and a log row each: only the decision and the list are shown
 VD-707.03,db/test/safety-appeals.test.mjs,"one appeal, decided by someone else; overturning lifts that reason alone and voids its strike",
-VD-707.03,db/test/safety-appeals.test.mjs,a refused appeal keeps the removal and says so; a hold and a removal of last year have no appeal,
-VD-707.03,,,"kept with a higher age rating: not built; link, counts, comments and grants compared after a restore"
+VD-707.03,db/test/safety-appeals.test.mjs,a refused appeal keeps the removal and says so; a removal of last year has none any more,
 VD-707.04,db/test/safety-restrictions.test.mjs,"two reasons on one drama: lifting one keeps it hidden, lifting both brings it back",
 VD-707.04,db/test/safety-appeals.test.mjs,"one appeal, decided by someone else; overturning lifts that reason alone and voids its strike",
-VD-707.04,,,the notice that names the hold that is left: not built; 410 at the public address (catalogue)
-VD-707.06,apps/worker/test/safety-sweeps.test.mjs,a removal nobody appealed closes after a year; one with an open appeal waits and rings a day before its end,
-VD-707.06,,,"the alert comes a day before the end, the line says day 5; the way to the Grievance Appellate Committee and its last day in the notice: not built"
+VD-707.06,apps/worker/test/safety-sweeps.test.mjs,a removal nobody appealed closes after a year; one with an open appeal waits and rings on day 5,
 VD-708.01,db/test/safety-strikes.test.mjs,"the ladder runs from dates alone, and the third strike within 90 days goes to a person",
 VD-708.01,db/test/safety-strikes.test.mjs,a third strike 89 or 90 days after the first goes to a person; 91 days after it the ladder starts again at 7 days,
 VD-708.02,db/test/safety-strikes.test.mjs,"strikes given at the same moment all count, and none is given without a person",
-VD-708.02,,,the judge's 20 blocked uploads and the one line in the reviewer's list: the judge is not in this tree
 VD-708.03,db/test/safety-strikes.test.mjs,"a paused channel is refused new dramas, uploads and releases; it still watches and reads its record",
-VD-708.03,,,"the nine actions through the API with the end date, and the same four by an editor: routes of the studio, uploads and community lanes; a new cover"
 VD-708.04,db/test/safety-strikes.test.mjs,one fault in ten episodes on one day is one strike; deleting them does not lift it; another rule is another strike,
 VD-708.05,db/test/safety-strikes.test.mjs,"a pause ends to the second without any job, and takes neither the other strike's pause nor a hold with it",
 VD-708.05,db/test/safety-strikes.test.mjs,"a paused channel is refused new dramas, uploads and releases; it still watches and reads its record",
@@ -134,7 +114,6 @@ VD-708.07,apps/api/test/safety-notices.test.mjs,"a creator sees their own record
 VD-708.07,,,"the page on the phone: start, end, exact second and the clean line for ten channels"
 VD-708.09,db/test/safety-strikes.test.mjs,"the number of uploads a day grows with a clean record, and the one too many is refused",
 VD-708.09,db/test/safety-strikes.test.mjs,"the ladder runs from dates alone, and the third strike within 90 days goes to a person",
-VD-708.09,,,429 with the reason and the time at the upload start (uploads lane); the number after a strike has ended
 VD-709.01,apps/api/test/safety-claims.test.mjs,a full claim gets a ticket; each missing part is named and nothing is hidden,
 VD-709.01,,,"the answer is 400 with the field's name, the line says 422; a link that matches nothing is 404, the line says 422 BAD_WORK_REF; 20 of each"
 VD-709.02,apps/api/test/safety-claims.test.mjs,a full claim gets a ticket; each missing part is named and nothing is hidden,

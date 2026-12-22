@@ -1,0 +1,18 @@
+id,file,test,open
+VD-703.01,apps/api/test/holds-public.test.mjs,"copyright and rating holds on one episode: lift one, still away; lift both, public again; the same row twice is 409 with one lift time",
+VD-703.03,apps/worker/test/holds-doors.test.mjs,"the creator tries the same file by 5 doors: each stays private with the reason of the first hold, no new case, and the old case shows the tries",
+VD-703.03,apps/worker/test/holds-doors.test.mjs,"the rights to a work bind the account that has none: a stranger's own copy goes through the usual line",
+VD-703.03,apps/worker/test/holds-doors.test.mjs,"a hold that comes while the same file is converted elsewhere: nothing goes live, the package is left to the sweep, and a file of a case about a child names no accusation",
+VD-703.03,db/test/holds-twins.test.mjs,"the same file lies in two other places when it is held: both are held within the next round, one of them a draft, and a person's word on one stays",
+VD-703.03,apps/api/test/holds-history.test.mjs,"each try to bring a held file in again stands on the case of the first hold, for whoever may read it",
+VD-703.03,,,"the 2 tries of an editor: needs the studio's roles (VD-623); a second account's try is shown"
+VD-703.04,apps/api/test/holds-history.test.mjs,"6 holds on 3 episodes, 4 lifted: order, persons and reasons equal the rows, under 500 ms among 10,000, and the look is logged",
+VD-703.04,apps/api/test/holds-history.test.mjs,"the page of holds is for staff, and a case about a child names itself to its own staff only",
+VD-703.06,apps/worker/test/holds-race.test.mjs,"500 races of a release against a hold with a conversion ending between them: 0 public, 0 orders missing, nobody loses a turn",
+VD-703.07,apps/api/test/holds-acts.test.mjs,"play, upload, release, comments or account changes: each restriction stops the action it names and no other",
+VD-703.07,apps/api/test/holds-acts.test.mjs,"a frozen account can neither release nor delete, and its public dramas still play",
+VD-703.07,apps/api/test/holds-acts.test.mjs,"the creator reads which act stopped and by which rule, in both languages",
+VD-704.07,db/test/holds-second.test.mjs,"a channel with more than 10,000 followers waits for a second senior; urgent cases hide at once",
+VD-704.07,db/test/holds-second.test.mjs,one channel with 21 dramas waits as the 21st drama of an hour does,
+VD-704.11,apps/api/test/holds-comment.test.mjs,"a reported comment that its writer deletes: public answers hold none of it, the case shows it, day 181 erases it",
+VD-704.11,apps/api/test/holds-comment.test.mjs,"a comment that staff removed is gone for everybody, and neither its writer nor the creator brings it back",

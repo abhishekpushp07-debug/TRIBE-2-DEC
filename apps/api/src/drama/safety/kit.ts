@@ -4,7 +4,7 @@ import { ERROR_CODES, type ErrorCode } from "@tribe/policy";
 import { type Result, validate } from "@tribe/validators";
 import { idempotencyHeader, isIdempotencyKey } from "../../inputs/api";
 import { sendProblem } from "../../problem";
-import { type Operation, isId, refusal } from "../shared";
+import { type Operation, isId, extraIn, refusal } from "../shared";
 
 type Schema = Record<string, unknown>;
 export const text: Schema = { type: "string" };
@@ -104,7 +104,7 @@ export async function answering(res: Response, work: () => Promise<void>): Promi
   } catch (error) {
     const code = refusal(error);
     if (code === undefined) throw error;
-    sendProblem(res, code);
+    sendProblem(res, code, extraIn(error));
   }
 }
 

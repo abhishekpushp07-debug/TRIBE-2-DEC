@@ -13,7 +13,7 @@ after(() => db.close());
 /** One round, `days` from now; returns its log lines. @param {number} days */
 const round = (days) => shift(db, days).round();
 
-test("a removal nobody appealed closes after a year; one with an open appeal waits and rings a day before its end", async () => {
+test("a removal nobody appealed closes after a year; one with an open appeal waits and rings on day 5", async () => {
   const [plain, appealed] = [await removal(db), await removal(db)];
   const [n] = await db.as(appealed.d.owner, "select id from app.notices");
   await db.as(appealed.d.owner, "select app.appeal($1, 'please')", [n?.id]);
@@ -24,12 +24,12 @@ test("a removal nobody appealed closes after a year; one with an open appeal wai
       (await db.admin(sql, [appealed.caseId]))[0]?.state,
     ];
   };
-  await round(5);
-  const rings = "select kind from app.case_alerts where case_id = $1";
-  assert.deepEqual(await db.admin(rings, [appealed.caseId]), []);
-  await round(364);
+  const rings = async (/** @type {number} */ days) =>
+    (await round(days)).filter((l) => l.includes('"appeal_due"') && l.includes(appealed.caseId));
+  assert.equal((await rings(4.9)).length, 0);
+  assert.equal((await rings(5)).length, 1);
+  assert.equal((await rings(364)).length, 0, "once");
   assert.deepEqual(await states(), ["decided", "appealed"]);
-  assert.deepEqual(await db.admin(rings, [appealed.caseId]), [{ kind: "appeal" }]);
   await round(367);
   assert.deepEqual(await states(), ["closed", "appealed"]);
 });

@@ -4,8 +4,9 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 const EDGE = 64;
-/** One small grey picture a second. The media worker writes them with this filter, as raw bytes, into PRINT_FILE. */
-export const PRINT_FILTER = `fps=1,scale=${EDGE}:${EDGE}:flags=area,format=gray`;
+/** One small grey picture, and one a second. The media worker writes them with these filters, as raw bytes, into PRINT_FILE. */
+export const SMALL = `scale=${EDGE}:${EDGE}:flags=area,format=gray`;
+export const PRINT_FILTER = `fps=1,${SMALL}`;
 export const PRINT_FILE = "print.gray";
 /** The whole picture, seven eighths and three quarters of it. */
 export const WINDOWS = [64, 56, 48] as const;

@@ -74,6 +74,7 @@ Each is needed only when its phase starts; a sheet with exact steps and prices w
 - **Why owner-only:** legal text binds you (CLAUDE.md section 8).
 - **What the build can do:** prepare clearly marked drafts from the books for your lawyer to review.
 - **Sign-in (D-196):** needed before anyone other than you signs in (a live preview shared with others, or the launch): the privacy notice on the first sign-in screen, and consent (your lawyer chooses the legal basis: consent, s.6, or a legitimate use, s.7(a)); sign-in records kept 1 year from each event, and at least 180 days after an account is closed; automatic deletion of real data starts only when you approve it (CLAUDE.md:388); a Grievance Officer (a named person who answers complaints, whose name and contact are published); the SMS supplier's data-processing contract (it keeps the logs 1 year, then deletes them); the account-deletion web page Play asks for (built in P080 on the static site, D-189; you publish it); and a CERT-In Point of Contact (CERT-In is the government's cyber-security team; a break-in must be reported to it within 6 hours of noticing it). The full list and two questions for your lawyer: `docs/design/sign-in.md` section 16.
+- **Clocks, notices and the steps of an order (VD-705.11):** needed before the first report from the public. One command prints them all with a number: `node scripts/drama/legal-print.ts`. An Indian lawyer reads that print, signs it and dates it. You keep the paper; we only need its number and the day, for `docs/approvals/legal-print.json`. When any word changes later, the command says `Signed: no`, and the new print has to be read again.
 - **If no answer:** no public release.
 
 ## OA-07 · Sign-in: mobile number and PIN (answered)
@@ -123,3 +124,16 @@ Each is needed only when its phase starts; a sheet with exact steps and prices w
 - **Cost:** the SIM's plan only.
 - **If no answer:** the app cannot pass Play review. Nothing else waits.
 - **Hinglish mein:** Google ke reviewers ke paas Indian SIM nahi hota, isliye unke liye ek alag login chahiye. OA-09 ke baad, ek alag Indian SIM se Tribe mein sign up karein aur PIN banayein. Ek fixed 6 digit ka review code chunein (123456 jaisa aasaan nahi). Number aur code DigitalOcean mein secret ki tarah paste karein. Play Console mein number, code aur PIN bharein. Yeh code sirf us number par chalega, aur PIN phir bhi lagega.
+
+## OA-11 · Two reviewers, and a third for leave days (VD-707.09)
+- **Why:** when we remove something, a second person decides about the appeal, never the one who decided first. The app enforces this, so with only one reviewer an appeal could never be decided. The law gives us 7 days (India IT Rules), and some reports must be decided within 2 to 36 hours, also at night.
+- **Needed by:** the first day on which people outside your own circle can upload or comment.
+- **Steps:**
+  1. Choose two adults who read Hindi and English well, and a third one for leave days. Decide who can be woken at night; it may be one of the three.
+  2. Each of them signs up in Tribe on their own phone, as any member does.
+  3. You and the second admin give each of them the role "reviewer" in the staff pages: one of you asks for the role, the other one confirms it. A role ends after 90 days and is then given again.
+  4. Before each month starts, save its duty list in the staff pages: two different reviewers and one person for the night for every day. A month with a short day is refused, and the day is named.
+- **Security:** never send the names, numbers or passwords of these people in the chat or put them in the repository.
+- **Cost:** what you agree with them; the app needs no paid service for this.
+- **If no answer:** the code and its tests go on with test people. The app does not open to strangers before these people exist.
+- **Hinglish mein:** Appeal ka faisla hamesha koi doosra insaan karta hai, isliye kam se kam do reviewer chahiye, aur chhutti ke dinon ke liye teesra. Teeno Hindi aur English padh sakein. Woh apne phone se Tribe mein sign up karein, phir aap aur doosra admin unhe "reviewer" ka role dein. Har mahine ki duty list pehle se save karein: har din do alag reviewer aur raat ke liye ek insaan. Naam, number ya password chat mein kabhi na bhejein.

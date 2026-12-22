@@ -1,20 +1,16 @@
-// What staff enter or put right without removing anything (VD-705, VD-713, VD-716): an order, the AI label, the age rating.
+// What staff enter or put right without removing anything (VD-705, VD-713, VD-716): an order (./orders), the AI label and the
+// age rating.
 import { Controller, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { LabelInput, OrderInput, RatingInput } from "@tribe/validators";
-import type { Operation } from "../shared";
-import { bodyOf, idAndBody, obj, operation, text, yes } from "./kit";
+import { LabelInput, RatingInput } from "@tribe/validators";
+import type { Controllers, Operation } from "../shared";
+import { idAndBody, obj, operation, yes } from "./kit";
+import { orderOperations } from "./order-papers";
+import { OrdersController } from "./orders";
 import { asStaff, oneRow, seenAt } from "./staff";
 
 @Controller("api/v1/staff")
 export class CorrectionsController {
-  @Post("orders") async order(@Req() req: Request, @Res() res: Response): Promise<void> {
-    const input = bodyOf(OrderInput, req, res);
-    if (input === null) return;
-    const sql = `select case_id as "caseId", missing from app.order_enter($1)`;
-    await asStaff(res, "enterOrder", oneRow(sql, [input]));
-  }
-
   @Post("dramas/:id/label") async label(@Req() req: Request, @Res() res: Response): Promise<void> {
     const given = idAndBody(LabelInput, req, res);
     if (given === null) return;
@@ -34,16 +30,9 @@ export class CorrectionsController {
 }
 
 const DONE = obj({ done: yes });
+export const CORRECTIONS: Controllers = [CorrectionsController, OrdersController];
 export const correctionOperations: readonly Operation[] = [
-  operation({
-    route: "post /api/v1/staff/orders",
-    id: "enterOrder",
-    summary: "Staff: an order of a court or officer; 3 hours from its arrival, missing parts named",
-    input: OrderInput,
-    status: 201,
-    output: obj({ caseId: text, missing: { type: "array", items: text } }),
-    refuses: ["VALIDATION_FAILED", "FORBIDDEN", "NOT_FOUND"],
-  }),
+  ...orderOperations,
   operation({
     route: "post /api/v1/staff/dramas/{id}/label",
     id: "labelDrama",

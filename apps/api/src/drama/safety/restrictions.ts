@@ -1,4 +1,4 @@
-// What staff do to a restriction by hand (VD-703, VD-704): lift one, look at the sealed files, keep something for a court.
+// What staff do to a restriction by hand (VD-703, VD-704): read them all, lift one, look at the sealed files, keep something for a court.
 import { Controller, Delete, Get, Param, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { LegalHoldInput, LiftInput, UndoHidesInput } from "@tribe/validators";
@@ -8,6 +8,7 @@ import { allRows, asStaff, oneRow } from "./staff";
 
 const FILES = `select id, kind, episode_id as "episodeId", state, sha256, object_key as "objectKey", package
   from app.case_files($1)`;
+const HISTORY = "select * from app.hold_history($1, $2)";
 
 @Controller("api/v1/staff")
 export class RestrictionsController {
@@ -16,6 +17,14 @@ export class RestrictionsController {
     @Res() res: Response,
   ): Promise<void> {
     if (idParam(id, res)) await asStaff(res, "listCaseFiles", allRows(FILES, [id]));
+  }
+
+  @Get("holds/:kind/:id") async history(
+    @Param("kind") kind: string,
+    @Param("id") id: string,
+    @Res() res: Response,
+  ): Promise<void> {
+    if (idParam(id, res)) await asStaff(res, "readHolds", allRows(HISTORY, [kind, id]));
   }
 
   @Post("restrictions/:id/lift") async lift(
@@ -65,7 +74,31 @@ const FILE = obj({
   objectKey: text,
   package: maybe,
 });
+const HOLD = obj({
+  id: text,
+  kind: text,
+  targetId: text,
+  episode: { type: ["integer", "null"] },
+  effect: text,
+  source: text,
+  rule: text,
+  parts: { type: ["array", "null"], items: text },
+  caseId: maybe,
+  sealed: yes,
+  by: maybe,
+  at: text,
+  liftedAt: maybe,
+  liftedBy: maybe,
+  why: maybe,
+});
 export const restrictionOperations: readonly Operation[] = [
+  operation({
+    route: "get /api/v1/staff/holds/{kind}/{id}",
+    id: "readHolds",
+    summary: "Staff: every hold on a thing, under it and over it, oldest first; the look is logged",
+    output: listOf(HOLD),
+    refuses: ["FORBIDDEN", "NOT_FOUND"],
+  }),
   operation({
     route: "get /api/v1/staff/cases/{id}/files",
     id: "listCaseFiles",

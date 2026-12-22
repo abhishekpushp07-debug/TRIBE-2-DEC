@@ -139,6 +139,7 @@ export async function ownEpisodes(
   const found = await c.query<Episode>(
     `select e.id, e.number, e.season, e.title, e.synopsis, e.rating, e.descriptors, e.state, e.held, video.ready as video_ready,
        case when e.state <> 'scheduled' then null
+         when exists (select from app.strikes s where s.account_id = d.owner_id and s.voided_at is null and s.paused_until > e.release_at) then 'CHANNEL_PAUSED'
          when e.release_at < now() - interval '10 minutes' then 'RELEASE_MISSED'
          when not video.ready then 'VIDEO_NOT_READY'
          when app.episode_held(e) is not null then 'RELEASE_HELD'

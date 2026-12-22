@@ -25,8 +25,8 @@ const RULES = {
 };
 /** Every text ends with one of these: what the creator can do now, or that nothing is to be done. */
 const STEP = {
-  en: /(appeal here before \d{1,2} [A-Z][a-z]+ \d{4}\. Another person decides within 7 days|We tell you here how it ends|Please read our rules[a-z ]*|You do not have to do anything|You can choose a higher rating, not a lower one|You can still watch)\.$/u,
-  hi: /(\d{1,2} \p{L}\p{M}*[\p{L}\p{M}]* \d{4} से पहले यहीं अपील करें। 7 दिनों में कोई दूसरा व्यक्ति फ़ैसला करेगा|नतीजा आपको यहीं बताया जाएगा|हमारे नियम पढ़ें|आपको कुछ नहीं करना है|इससे नीची नहीं|आप देख सकते हैं)।$/u,
+  en: /(appeal here until \d{1,2} [A-Z][a-z]+ \d{4}\. Another person decides within 7 days|We tell you here how it ends|Please read our rules[a-z ]*|You do not have to do anything|You can choose a higher rating, not a lower one|You can still watch)\.$/u,
+  hi: /(\d{1,2} \p{L}\p{M}*[\p{L}\p{M}]* \d{4} तक यहीं अपील करें। 7 दिनों में कोई दूसरा व्यक्ति फ़ैसला करेगा|नतीजा आपको यहीं बताया जाएगा|हमारे नियम पढ़ें|आपको कुछ नहीं करना है|इससे नीची नहीं|आप देख सकते हैं)।$/u,
 };
 
 /** One text of a notice, whole and without a gap. @param {{ title: string, body: string }} said @param {RegExp} step @param {(string | undefined)[]} parts */
@@ -67,6 +67,6 @@ test("the last day of an appeal stands in the text of a removal, by the calendar
     await people.judged(String(d.episodes[0]), "hate", { decision: "remove" })
   )();
   const [n] = await noticesOf(world, owner, "removed");
-  assert.match(JSON.stringify(n?.en), /appeal here before 4 March 2028/);
-  assert.match(JSON.stringify(n?.hi), /4 मार्च 2028 से पहले यहीं अपील करें/);
+  assert.match(JSON.stringify(n?.en), /appeal here until 5 March 2028/);
+  assert.match(JSON.stringify(n?.hi), /5 मार्च 2028 तक यहीं अपील करें/);
 });

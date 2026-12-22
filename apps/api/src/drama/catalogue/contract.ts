@@ -29,7 +29,7 @@ const channels = [
     body: ChannelInput,
     status: "201",
     ok: Channel,
-    refuses: ["CHANNEL_EXISTS", "HANDLE_TAKEN", "TEXT_REFUSED"],
+    refuses: ["CHANNEL_EXISTS", "CHANNEL_ENDED", "HANDLE_TAKEN", "TEXT_REFUSED"],
   }),
   operation("patch", "/api/v1/me/channel", {
     id: "editChannel",
@@ -78,7 +78,7 @@ const dramas = [
     body: DramaInput,
     status: "201",
     ok: Drama,
-    refuses: ["CHANNEL_REQUIRED", "CHANNEL_SUSPENDED"],
+    refuses: ["CHANNEL_REQUIRED", "CHANNEL_SUSPENDED", "CHANNEL_PAUSED"],
   }),
   operation("get", "/api/v1/me/dramas", {
     id: "listMyDramas",
@@ -115,14 +115,14 @@ const dramas = [
     id: "releaseDrama",
     summary: "Release a drama now",
     ok: Drama,
-    refuses: [...MOVES, "DETAILS_MISSING", "FREE_EPISODES_FIRST", "RELEASE_HELD"],
+    refuses: [...MOVES, "CHANNEL_PAUSED", "DETAILS_MISSING", "FREE_EPISODES_FIRST", "RELEASE_HELD"],
   }),
   operation("post", `${ONE}/schedule`, {
     id: "scheduleDrama",
     summary: "Release a drama at a time, or take the plan back with null",
     body: DramaSchedule,
     ok: Drama,
-    refuses: [...MOVES, "DETAILS_MISSING", "FREE_EPISODES_FIRST"],
+    refuses: [...MOVES, "CHANNEL_PAUSED", "DETAILS_MISSING", "FREE_EPISODES_FIRST"],
   }),
   operation("post", `${ONE}/hide`, {
     id: "hideDrama",
@@ -134,7 +134,7 @@ const dramas = [
     id: "showDrama",
     summary: "Show a hidden drama again",
     ok: Drama,
-    refuses: [...MOVES, "DETAILS_MISSING", "FREE_EPISODES_FIRST", "RELEASE_HELD"],
+    refuses: [...MOVES, "CHANNEL_PAUSED", "DETAILS_MISSING", "FREE_EPISODES_FIRST", "RELEASE_HELD"],
   }),
 ];
 

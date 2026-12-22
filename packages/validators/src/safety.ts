@@ -1,5 +1,6 @@
 // Drama safety inputs (plan 07, phase 7). Strict: an unknown member, an attachment for one, is a validation failure.
 import { z } from "zod";
+import { DESCRIPTORS } from "./drama";
 
 const id = z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
 // PostgreSQL text cannot contain NUL. Unicode mode treats a valid surrogate pair as a single scalar.
@@ -36,12 +37,31 @@ export const TicketInput = z.strictObject({
 
 const version = z.int().min(1);
 export const CaseClaimInput = z.strictObject({ version });
-export const CaseDecideInput = z.strictObject({
-  version,
-  decision: z.enum(["no_breach", "remove", "label_ai", "answered"]),
-  strike: z.boolean().default(false),
-  place,
-});
+const inPackage = z.string().regex(/^(captions|sound)\/[A-Za-z0-9_-][A-Za-z0-9_./-]{0,80}$/);
+/** What a removal takes when not the thing itself: one picture, files of the episode's package, acts of its owner, or their whole channel. */
+const only = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("channel") }),
+  z.strictObject({ kind: z.literal("cover") }),
+  z.strictObject({ kind: z.literal("trailer") }),
+  z.strictObject({ kind: z.literal("files"), paths: z.array(inPackage).min(1).max(8) }),
+  z.strictObject({
+    kind: z.literal("acts"),
+    acts: z
+      .array(z.enum(["upload", "release", "comment", "change"]))
+      .min(1)
+      .max(4),
+  }),
+]);
+export const CaseDecideInput = z
+  .strictObject({
+    version,
+    decision: z.enum(["no_breach", "remove", "label_ai", "answered"]),
+    strike: z.boolean().default(false),
+    only: only.optional(),
+    place,
+  })
+  .refine((d) => d.only === undefined || d.decision === "remove", { path: ["only"] });
+export type CaseDecideInput = z.infer<typeof CaseDecideInput>;
 export const CaseOutsideInput = z.strictObject({
   version,
   state: z.enum(["to_file", "filed", "not_needed"]),
@@ -82,7 +102,30 @@ export const StaffRoleInput = z.strictObject({
 
 /** Without a line it is about everything in the notice that is still open to an appeal. */
 export const AppealInput = z.strictObject({ text: words(1000).min(3), line: id.optional() });
-export const AppealDecideInput = z.strictObject({ outcome: z.enum(["upheld", "overturned"]) });
+const reasons = z.array(z.enum(DESCRIPTORS)).max(DESCRIPTORS.length);
+/** rated: what was hidden comes back under a higher age rating, which names its reasons. */
+export const AppealDecideInput = z.discriminatedUnion("outcome", [
+  z.strictObject({ outcome: z.literal("upheld") }),
+  z.strictObject({ outcome: z.literal("overturned") }),
+  z.strictObject({
+    outcome: z.literal("rated"),
+    rating: z.enum(["UA7", "UA13", "UA16"]),
+    descriptors: reasons.min(1),
+  }),
+]);
+const dutyDay = z.strictObject({
+  day: z.iso.date(),
+  reviewers: z.array(id).max(2),
+  night: id.nullable(),
+});
+/** Who may do it, and that no day is short, is checked against the roles, so the answer can name the day. */
+export const DutyInput = z.strictObject({
+  month: z.string().regex(/^20\d\d-(0[1-9]|1[0-2])$/),
+  days: z
+    .array(dutyDay)
+    .max(31)
+    .refine((all) => new Set(all.map((d) => d.day)).size === all.length),
+});
 
 // Rights
 const person = z.strictObject({ name: line, address: line, email: z.email().max(200) });
@@ -121,11 +164,9 @@ export const LabelInput = z.strictObject({
   reason: z.enum(["file_mark", "viewer_report", "own_look", "wrong_label"]),
   place,
 });
-export const RatingInput = z.strictObject({
-  rating: z.enum(["U", "UA7", "UA13", "UA16"]),
-  descriptors: z.array(z.enum(["violence", "language", "fear", "substance", "themes"])).max(5),
-  place,
-});
+export const RatingInput = z
+  .strictObject({ rating: z.enum(["U", "UA7", "UA13", "UA16"]), descriptors: reasons, place })
+  .refine((r) => r.rating === "U" || r.descriptors.length > 0, { path: ["descriptors"] });
 export const OrderInput = z.strictObject({
   kind: z.enum(["drama", "episode", "channel", "account"]),
   id,
@@ -135,6 +176,16 @@ export const OrderInput = z.strictObject({
   law: line.optional(),
   links: words(2000).min(3).optional(),
 });
+/** One paper of an order, before and after it was sent to the store. */
+export const PaperInput = z.strictObject({
+  sha256: z.string().regex(/^[0-9a-f]{64}$/),
+  bytes: z
+    .int()
+    .min(1)
+    .max(20 * 1024 ** 2),
+  type: z.enum(["application/pdf", "image/jpeg", "image/png"]),
+});
+export type PaperInput = z.infer<typeof PaperInput>;
 
 // Rules and consents
 const scope = z.enum(["community", "creator", "privacy"]);

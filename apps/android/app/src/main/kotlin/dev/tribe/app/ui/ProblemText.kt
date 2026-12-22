@@ -40,6 +40,7 @@ internal fun ProblemCode.text(): Int = when (this) {
     ProblemCode.PRECONDITION_REQUIRED -> R.string.problem_precondition_required
     ProblemCode.REVISION_CHANGED -> R.string.problem_revision_changed
     ProblemCode.CHANNEL_EXISTS -> R.string.problem_channel_exists
+    ProblemCode.CHANNEL_ENDED -> R.string.problem_channel_ended
     ProblemCode.CHANNEL_REQUIRED -> R.string.problem_channel_required
     ProblemCode.HANDLE_TAKEN -> R.string.problem_handle_taken
     ProblemCode.DETAILS_MISSING -> R.string.problem_details_missing
@@ -60,6 +61,7 @@ internal fun ProblemCode.text(): Int = when (this) {
     ProblemCode.RULES_NOT_ACCEPTED -> R.string.problem_rules_not_accepted
     ProblemCode.REQUEST_OPEN -> R.string.problem_request_open
     ProblemCode.CHANNEL_PAUSED -> R.string.problem_channel_paused
+    ProblemCode.SAME_REVIEWER -> R.string.problem_same_reviewer
     ProblemCode.UPLOAD_LIMIT -> R.string.problem_upload_limit
     ProblemCode.UPLOAD_INCOMPLETE -> R.string.problem_upload_incomplete
     ProblemCode.UPLOAD_CLOSED -> R.string.problem_upload_closed

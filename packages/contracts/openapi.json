@@ -2026,7 +2026,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or CHANNEL_EXISTS or HANDLE_TAKEN or TEXT_REFUSED",
+            "description": "IDEMPOTENCY_CONFLICT or CHANNEL_EXISTS or CHANNEL_ENDED or HANDLE_TAKEN or TEXT_REFUSED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2710,7 +2710,7 @@
             }
           },
           "403": {
-            "description": "CHANNEL_SUSPENDED",
+            "description": "CHANNEL_SUSPENDED or CHANNEL_PAUSED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4132,7 +4132,7 @@
             }
           },
           "403": {
-            "description": "REMOVED_BY_PLATFORM or CHANNEL_SUSPENDED",
+            "description": "REMOVED_BY_PLATFORM or CHANNEL_SUSPENDED or CHANNEL_PAUSED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4466,7 +4466,7 @@
             }
           },
           "403": {
-            "description": "REMOVED_BY_PLATFORM or CHANNEL_SUSPENDED",
+            "description": "REMOVED_BY_PLATFORM or CHANNEL_SUSPENDED or CHANNEL_PAUSED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5078,7 +5078,7 @@
             }
           },
           "403": {
-            "description": "REMOVED_BY_PLATFORM or CHANNEL_SUSPENDED",
+            "description": "REMOVED_BY_PLATFORM or CHANNEL_SUSPENDED or CHANNEL_PAUSED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5362,10 +5362,11 @@
                               "null"
                             ],
                             "enum": [
+                              "CHANNEL_PAUSED",
                               "VIDEO_NOT_READY",
-                              "RELEASE_HELD",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
+                              "RELEASE_HELD",
                               null
                             ],
                             "description": "What keeps a scheduled episode from going out"
@@ -5631,10 +5632,11 @@
                               "null"
                             ],
                             "enum": [
+                              "CHANNEL_PAUSED",
                               "VIDEO_NOT_READY",
-                              "RELEASE_HELD",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
+                              "RELEASE_HELD",
                               null
                             ],
                             "description": "What keeps a scheduled episode from going out"
@@ -5935,10 +5937,11 @@
                               "null"
                             ],
                             "enum": [
+                              "CHANNEL_PAUSED",
                               "VIDEO_NOT_READY",
-                              "RELEASE_HELD",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
+                              "RELEASE_HELD",
                               null
                             ],
                             "description": "What keeps a scheduled episode from going out"
@@ -6220,10 +6223,11 @@
                               "null"
                             ],
                             "enum": [
+                              "CHANNEL_PAUSED",
                               "VIDEO_NOT_READY",
-                              "RELEASE_HELD",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
+                              "RELEASE_HELD",
                               null
                             ],
                             "description": "What keeps a scheduled episode from going out"
@@ -6539,10 +6543,11 @@
                         "null"
                       ],
                       "enum": [
+                        "CHANNEL_PAUSED",
                         "VIDEO_NOT_READY",
-                        "RELEASE_HELD",
                         "FREE_EPISODES_FIRST",
                         "RELEASE_MISSED",
+                        "RELEASE_HELD",
                         null
                       ],
                       "description": "What keeps a scheduled episode from going out"
@@ -6841,10 +6846,11 @@
                               "null"
                             ],
                             "enum": [
+                              "CHANNEL_PAUSED",
                               "VIDEO_NOT_READY",
-                              "RELEASE_HELD",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
+                              "RELEASE_HELD",
                               null
                             ],
                             "description": "What keeps a scheduled episode from going out"
@@ -6933,7 +6939,7 @@
             }
           },
           "403": {
-            "description": "REMOVED_BY_PLATFORM or CHANNEL_SUSPENDED",
+            "description": "REMOVED_BY_PLATFORM or CHANNEL_SUSPENDED or CHANNEL_PAUSED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -7139,10 +7145,11 @@
                               "null"
                             ],
                             "enum": [
+                              "CHANNEL_PAUSED",
                               "VIDEO_NOT_READY",
-                              "RELEASE_HELD",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
+                              "RELEASE_HELD",
                               null
                             ],
                             "description": "What keeps a scheduled episode from going out"
@@ -7231,7 +7238,7 @@
             }
           },
           "403": {
-            "description": "REMOVED_BY_PLATFORM or CHANNEL_SUSPENDED",
+            "description": "REMOVED_BY_PLATFORM or CHANNEL_SUSPENDED or CHANNEL_PAUSED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -7424,10 +7431,11 @@
                               "null"
                             ],
                             "enum": [
+                              "CHANNEL_PAUSED",
                               "VIDEO_NOT_READY",
-                              "RELEASE_HELD",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
+                              "RELEASE_HELD",
                               null
                             ],
                             "description": "What keeps a scheduled episode from going out"
@@ -7709,10 +7717,11 @@
                               "null"
                             ],
                             "enum": [
+                              "CHANNEL_PAUSED",
                               "VIDEO_NOT_READY",
-                              "RELEASE_HELD",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
+                              "RELEASE_HELD",
                               null
                             ],
                             "description": "What keeps a scheduled episode from going out"
@@ -7801,7 +7810,7 @@
             }
           },
           "403": {
-            "description": "REMOVED_BY_PLATFORM or CHANNEL_SUSPENDED",
+            "description": "REMOVED_BY_PLATFORM or CHANNEL_SUSPENDED or CHANNEL_PAUSED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -9376,7 +9385,7 @@
             }
           },
           "403": {
-            "description": "REMOVED_BY_PLATFORM, or CHANNEL_PAUSED with until",
+            "description": "REMOVED_BY_PLATFORM, or CHANNEL_PAUSED with until, null when no day is known",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -9416,7 +9425,7 @@
             }
           },
           "429": {
-            "description": "UPLOAD_LIMIT with unfinished_max, or with day_max and again_at; or RATE_LIMITED",
+            "description": "UPLOAD_LIMIT with unfinished_max, or with day_max, again_at and standing (new, clean, strike or after_strike); or RATE_LIMITED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -25531,7 +25540,8 @@
                   "required": [
                     "state",
                     "result",
-                    "dueAt"
+                    "dueAt",
+                    "secondLook"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -25558,6 +25568,19 @@
                     },
                     "dueAt": {
                       "type": "string"
+                    },
+                    "secondLook": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "possible",
+                        "open",
+                        "upheld",
+                        "overturned",
+                        null
+                      ]
                     }
                   }
                 }
@@ -25576,6 +25599,255 @@
           },
           "404": {
             "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/reports/second-look": {
+      "post": {
+        "operationId": "askSecondLook",
+        "summary": "One more look by another person at a report that was turned down, with its ticket",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "receipt": {
+                    "type": "string",
+                    "maxLength": 20
+                  },
+                  "code": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": [
+                  "receipt",
+                  "code"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "state",
+                    "result",
+                    "dueAt",
+                    "secondLook"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "received",
+                        "in_review",
+                        "decided"
+                      ]
+                    },
+                    "result": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "kept",
+                        "removed",
+                        "labelled",
+                        "answered",
+                        null
+                      ]
+                    },
+                    "dueAt": {
+                      "type": "string"
+                    },
+                    "secondLook": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "possible",
+                        "open",
+                        "upheld",
+                        "overturned",
+                        null
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "MOVE_REFUSED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/reports/{receipt}/second-look": {
+      "post": {
+        "operationId": "askMySecondLook",
+        "summary": "The same for the caller's own report",
+        "parameters": [
+          {
+            "name": "receipt",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "state",
+                    "result",
+                    "dueAt",
+                    "secondLook"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "received",
+                        "in_review",
+                        "decided"
+                      ]
+                    },
+                    "result": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "kept",
+                        "removed",
+                        "labelled",
+                        "answered",
+                        null
+                      ]
+                    },
+                    "dueAt": {
+                      "type": "string"
+                    },
+                    "secondLook": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "possible",
+                        "open",
+                        "upheld",
+                        "overturned",
+                        null
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "MOVE_REFUSED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -25629,6 +25901,7 @@
                           "state",
                           "result",
                           "dueAt",
+                          "secondLook",
                           "createdAt"
                         ],
                         "additionalProperties": false,
@@ -25662,6 +25935,19 @@
                           },
                           "dueAt": {
                             "type": "string"
+                          },
+                          "secondLook": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "possible",
+                              "open",
+                              "upheld",
+                              "overturned",
+                              null
+                            ]
                           },
                           "createdAt": {
                             "type": "string"
@@ -26190,6 +26476,100 @@
                     "default": false,
                     "type": "boolean"
                   },
+                  "only": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "channel"
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "cover"
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "trailer"
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "files"
+                          },
+                          "paths": {
+                            "minItems": 1,
+                            "maxItems": 8,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "pattern": "^(captions|sound)\\/[A-Za-z0-9_-][A-Za-z0-9_./-]{0,80}$"
+                            }
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "paths"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "acts"
+                          },
+                          "acts": {
+                            "minItems": 1,
+                            "maxItems": 4,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "upload",
+                                "release",
+                                "comment",
+                                "change"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "acts"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
                   "place": {
                     "type": "object",
                     "properties": {
@@ -26436,6 +26816,188 @@
           },
           "412": {
             "description": "REVISION_CHANGED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/holds/{kind}/{id}": {
+      "get": {
+        "operationId": "readHolds",
+        "summary": "Staff: every hold on a thing, under it and over it, oldest first; the look is logged",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "kind",
+                          "targetId",
+                          "episode",
+                          "effect",
+                          "source",
+                          "rule",
+                          "parts",
+                          "caseId",
+                          "sealed",
+                          "by",
+                          "at",
+                          "liftedAt",
+                          "liftedBy",
+                          "why"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "targetId": {
+                            "type": "string"
+                          },
+                          "episode": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "effect": {
+                            "type": "string"
+                          },
+                          "source": {
+                            "type": "string"
+                          },
+                          "rule": {
+                            "type": "string"
+                          },
+                          "parts": {
+                            "type": [
+                              "array",
+                              "null"
+                            ],
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "caseId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "sealed": {
+                            "type": "boolean"
+                          },
+                          "by": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "at": {
+                            "type": "string"
+                          },
+                          "liftedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "liftedBy": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "why": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -27871,7 +28433,7 @@
     "/api/v1/staff/appeals": {
       "get": {
         "operationId": "listAppeals",
-        "summary": "Staff: open appeals the caller may decide; the words are in the case",
+        "summary": "Staff: open appeals the caller may decide, what is due first; opening one is logged",
         "parameters": [],
         "security": [
           {
@@ -27896,20 +28458,28 @@
                         "type": "object",
                         "required": [
                           "id",
+                          "about",
                           "caseId",
                           "kind",
                           "targetId",
                           "category",
                           "createdAt",
-                          "dueAt"
+                          "dueAt",
+                          "takenUntil"
                         ],
                         "additionalProperties": false,
                         "properties": {
                           "id": {
                             "type": "string"
                           },
-                          "caseId": {
+                          "about": {
                             "type": "string"
+                          },
+                          "caseId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "kind": {
                             "type": "string"
@@ -27925,6 +28495,12 @@
                           },
                           "dueAt": {
                             "type": "string"
+                          },
+                          "takenUntil": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         }
                       }
@@ -27967,10 +28543,434 @@
         }
       }
     },
+    "/api/v1/staff/appeals/next": {
+      "post": {
+        "operationId": "takeNextAppeal",
+        "summary": "Staff: the next appeal, for the caller alone during 15 minutes; 404 when none is left",
+        "parameters": [],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "about",
+                    "caseId",
+                    "kind",
+                    "targetId",
+                    "category",
+                    "createdAt",
+                    "dueAt",
+                    "takenUntil",
+                    "text",
+                    "rating",
+                    "ratingBefore"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "about": {
+                      "type": "string"
+                    },
+                    "caseId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "targetId": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "dueAt": {
+                      "type": "string"
+                    },
+                    "takenUntil": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "text": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "rating": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "ratingBefore": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/appeals/{id}": {
+      "get": {
+        "operationId": "getAppeal",
+        "summary": "Staff: one appeal with its words; every reading is written down",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "about",
+                    "caseId",
+                    "kind",
+                    "targetId",
+                    "category",
+                    "createdAt",
+                    "dueAt",
+                    "takenUntil",
+                    "text",
+                    "rating",
+                    "ratingBefore"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "about": {
+                      "type": "string"
+                    },
+                    "caseId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "targetId": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "dueAt": {
+                      "type": "string"
+                    },
+                    "takenUntil": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "text": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "rating": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "ratingBefore": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or SAME_REVIEWER",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/appeals/{id}/take": {
+      "post": {
+        "operationId": "takeAppeal",
+        "summary": "Staff: take this appeal; nobody else can take or decide it for 15 minutes",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "about",
+                    "caseId",
+                    "kind",
+                    "targetId",
+                    "category",
+                    "createdAt",
+                    "dueAt",
+                    "takenUntil",
+                    "text",
+                    "rating",
+                    "ratingBefore"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "about": {
+                      "type": "string"
+                    },
+                    "caseId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "targetId": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "dueAt": {
+                      "type": "string"
+                    },
+                    "takenUntil": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "text": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "rating": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "ratingBefore": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or SAME_REVIEWER",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "MOVE_REFUSED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/staff/appeals/{id}/decide": {
       "post": {
         "operationId": "decideAppeal",
-        "summary": "Staff: keep the decision, or lift exactly that restriction and its strike",
+        "summary": "Staff: keep the decision, end exactly what it did, or bring hidden content back with a higher age rating; caseId is the new case of a report that was right",
         "parameters": [
           {
             "name": "id",
@@ -27991,20 +28991,74 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "outcome": {
-                    "type": "string",
-                    "enum": [
-                      "upheld",
-                      "overturned"
-                    ]
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "outcome": {
+                        "type": "string",
+                        "const": "upheld"
+                      }
+                    },
+                    "required": [
+                      "outcome"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "outcome": {
+                        "type": "string",
+                        "const": "overturned"
+                      }
+                    },
+                    "required": [
+                      "outcome"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "outcome": {
+                        "type": "string",
+                        "const": "rated"
+                      },
+                      "rating": {
+                        "type": "string",
+                        "enum": [
+                          "UA7",
+                          "UA13",
+                          "UA16"
+                        ]
+                      },
+                      "descriptors": {
+                        "minItems": 1,
+                        "maxItems": 7,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "violence",
+                            "nudity",
+                            "sex",
+                            "language",
+                            "horror",
+                            "substance",
+                            "themes"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "outcome",
+                      "rating",
+                      "descriptors"
+                    ],
+                    "additionalProperties": false
                   }
-                },
-                "required": [
-                  "outcome"
-                ],
-                "additionalProperties": false
+                ]
               }
             }
           }
@@ -28017,12 +29071,19 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "done"
+                    "outcome",
+                    "caseId"
                   ],
                   "additionalProperties": false,
                   "properties": {
-                    "done": {
-                      "type": "boolean"
+                    "outcome": {
+                      "type": "string"
+                    },
+                    "caseId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   }
                 }
@@ -28050,7 +29111,7 @@
             }
           },
           "403": {
-            "description": "FORBIDDEN",
+            "description": "FORBIDDEN or SAME_REVIEWER",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -28181,7 +29242,14 @@
                     "missing": {
                       "type": "array",
                       "items": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                          "number",
+                          "officer",
+                          "law",
+                          "links",
+                          "papers"
+                        ]
                       }
                     }
                   }
@@ -28231,6 +29299,190 @@
           },
           "429": {
             "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/orders/{id}/papers": {
+      "post": {
+        "operationId": "addPaper",
+        "summary": "Staff: a paper of the order: where to send it, or entered once the store has it",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "bytes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20971520
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "application/pdf",
+                      "image/jpeg",
+                      "image/png"
+                    ]
+                  }
+                },
+                "required": [
+                  "sha256",
+                  "bytes",
+                  "type"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "missing",
+                    "upload"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "missing": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "number",
+                          "officer",
+                          "law",
+                          "links",
+                          "papers"
+                        ]
+                      }
+                    },
+                    "upload": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "required": [
+                            "url",
+                            "headers"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "url": {
+                              "type": "string"
+                            },
+                            "headers": {
+                              "type": "object",
+                              "additionalProperties": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "MOVE_REFUSED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "STORE_UNAVAILABLE",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -28417,14 +29669,16 @@
                     ]
                   },
                   "descriptors": {
-                    "maxItems": 5,
+                    "maxItems": 7,
                     "type": "array",
                     "items": {
                       "type": "string",
                       "enum": [
                         "violence",
+                        "nudity",
+                        "sex",
                         "language",
-                        "fear",
+                        "horror",
                         "substance",
                         "themes"
                       ]
@@ -28975,6 +30229,233 @@
         }
       }
     },
+    "/api/v1/staff/duty": {
+      "get": {
+        "operationId": "listDuty",
+        "summary": "Staff: who is on duty on each day of a month (?month=2027-02)",
+        "parameters": [],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "day",
+                          "reviewers",
+                          "night"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "day": {
+                            "type": "string"
+                          },
+                          "reviewers": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "night": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "saveDuty",
+        "summary": "Admin: a whole month at once; a day without two different reviewers or a person for the night is named and nothing is saved",
+        "parameters": [],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "month": {
+                    "type": "string",
+                    "pattern": "^20\\d\\d-(0[1-9]|1[0-2])$"
+                  },
+                  "days": {
+                    "maxItems": 31,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "day": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        },
+                        "reviewers": {
+                          "maxItems": 2,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                          }
+                        },
+                        "night": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "day",
+                        "reviewers",
+                        "night"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "month",
+                  "days"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "days"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "days": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/notices": {
       "get": {
         "operationId": "listMyNotices",
@@ -29016,6 +30497,9 @@
                           "detail",
                           "createdAt",
                           "appealUntil",
+                          "left",
+                          "level",
+                          "link",
                           "count",
                           "en",
                           "hi"
@@ -29059,6 +30543,7 @@
                               "open",
                               "upheld",
                               "overturned",
+                              "rated",
                               null
                             ]
                           },
@@ -29087,6 +30572,24 @@
                             "type": "string"
                           },
                           "appealUntil": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "left": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "level": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "link": {
                             "type": [
                               "string",
                               "null"
@@ -29199,6 +30702,9 @@
                     "detail",
                     "createdAt",
                     "appealUntil",
+                    "left",
+                    "level",
+                    "link",
                     "count",
                     "en",
                     "hi",
@@ -29243,6 +30749,7 @@
                         "open",
                         "upheld",
                         "overturned",
+                        "rated",
                         null
                       ]
                     },
@@ -29271,6 +30778,24 @@
                       "type": "string"
                     },
                     "appealUntil": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "left": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "level": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "link": {
                       "type": [
                         "string",
                         "null"
@@ -29364,6 +30889,7 @@
                               "open",
                               "upheld",
                               "overturned",
+                              "rated",
                               null
                             ]
                           },

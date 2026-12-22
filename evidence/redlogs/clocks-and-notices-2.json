@@ -1,0 +1,21 @@
+{
+ "pocket": "clocks-and-notices-2",
+ "recorded_at": "2026-12-22T18:30:09.428Z",
+ "head": "9194099dcb6fa28872a73c3bfa565d2424ca3a4e",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? apps/api/test/safety-legal-print.test.mjs",
+  "?? scripts/drama/alert-lag.ts",
+  "?? scripts/drama/alert-worker.ts"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/safety-legal-print.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/safety/notice-parts.ts",
+   "at_base": null,
+   "at_record": "50a16aaf7b8accfb3505929d33ea990cf48cf936"
+  }
+ ],
+ "log": "clocks-and-notices-2.log"
+}

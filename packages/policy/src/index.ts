@@ -46,6 +46,7 @@ export const ERROR_CODES = {
   PRECONDITION_REQUIRED: { status: 428, title: "Send the If-Match header from your last read" },
   REVISION_CHANGED: { status: 412, title: "Someone changed this first; reload and try again" },
   CHANNEL_EXISTS: { status: 409, title: "This account already has a channel" },
+  CHANNEL_ENDED: { status: 409, title: "The channel of this phone number was ended" },
   CHANNEL_REQUIRED: { status: 409, title: "Make your channel first" },
   HANDLE_TAKEN: { status: 409, title: "This handle is taken" },
   DETAILS_MISSING: { status: 409, title: "Fill in the missing details first" },
@@ -69,6 +70,7 @@ export const ERROR_CODES = {
   RULES_NOT_ACCEPTED: { status: 409, title: "Accept the current rules first" },
   REQUEST_OPEN: { status: 409, title: "A request is already open" },
   CHANNEL_PAUSED: { status: 403, title: "Uploads and releases are paused for this channel" },
+  SAME_REVIEWER: { status: 403, title: "You had a part in this decision; another person looks at the appeal" },
   UPLOAD_LIMIT: { status: 429, title: "Too many uploads at once" },
   UPLOAD_INCOMPLETE: { status: 409, title: "Some parts of the file have not arrived" },
   UPLOAD_CLOSED: { status: 409, title: "This upload has ended; start again" },
@@ -108,4 +110,5 @@ export * from "./words/api";
 export * from "./words/check";
 export * from "./words/compare";
 export * from "./address";
+export * from "./cut";
 export * from "./studio";

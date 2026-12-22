@@ -6,7 +6,7 @@ import type { ErrorCode } from "@tribe/policy";
 import { type ActorContext, db, resolveContext, withActor } from "../../db";
 import { sendProblem } from "../../problem";
 import { tokenHash } from "../../session";
-import { refusal, sessionOf, signedIn } from "../shared";
+import { extraIn, refusal, sessionOf, signedIn } from "../shared";
 import { answering } from "./kit";
 
 export type Work = (c: PoolClient) => Promise<object | null>;
@@ -26,9 +26,16 @@ export const MAY = lines({
   decideCase: { roles: READERS },
   outsideCase: { roles: READERS },
   listCaseFiles: { roles: READERS },
+  readHolds: { roles: READERS },
   listAppeals: { roles: READERS },
+  getAppeal: { roles: READERS },
+  takeAppeal: { roles: READERS },
+  takeNextAppeal: { roles: READERS },
   decideAppeal: { roles: READERS },
+  listDuty: { roles: [...READERS, "admin"] },
+  saveDuty: { roles: ["admin"] },
   enterOrder: { roles: ["reviewer", "senior"], status: 201 },
+  addPaper: { roles: ["reviewer", "senior"] },
   labelDrama: { roles: ["reviewer", "senior"] },
   rateDrama: { roles: ["reviewer", "senior"] },
   takeOutWord: { roles: ["reviewer", "senior"], status: 201 },
@@ -52,8 +59,11 @@ export const MAY = lines({
 });
 export type Act = keyof typeof MAY;
 
+/** The first reviewer's try: the database has written it down and changed nothing. */
+const isPart = (out: object): boolean => "refused" in out && out.refused === "SAME_REVIEWER";
 function send(res: Response, out: object | null, status: number): void {
   if (out === null) sendProblem(res, "NOT_FOUND");
+  else if (isPart(out)) sendProblem(res, "SAME_REVIEWER");
   else res.status(status).json(out);
 }
 /** Runs `work` as the caller in one transaction and sends its value; null is NOT_FOUND. */
@@ -89,6 +99,16 @@ export const atDesk = <T>(desk: Desk, work: (c: PoolClient) => Promise<T>): Prom
     return await work(c);
   });
 
+async function hasRole(c: PoolClient, act: Act): Promise<boolean> {
+  const sql = "select app.has_role(variadic $1::text[]) as may";
+  const { rows } = await c.query<{ may: boolean }>(sql, [MAY[act].roles]);
+  return rows[0]?.may === true;
+}
+/** Whether the caller may do this, for work before the transaction of the act itself. Nothing is sent. */
+export async function may(res: Response, act: Act): Promise<boolean> {
+  const desk = await deskOf(res);
+  return desk !== null && (await atDesk(desk, (c) => hasRole(c, act)));
+}
 /** A refused try is written down after its own transaction was rolled back. */
 async function refuse(res: Response, desk: Desk, [act, code]: [Act, ErrorCode]): Promise<void> {
   const id = res.req.params.id;
@@ -108,18 +128,16 @@ export async function asStaff(res: Response, act: Act, work: Work): Promise<void
   }
   const line: Line = MAY[act];
   try {
-    const out = await atDesk(desk, async (c) => {
-      const sql = "select app.has_role(variadic $1::text[]) as may";
-      const { rows } = await c.query<{ may: boolean }>(sql, [line.roles]);
-      return rows[0]?.may === true ? { value: await work(c) } : null;
-    });
+    const out = await atDesk(desk, async (c) =>
+      (await hasRole(c, act)) ? { value: await work(c) } : null,
+    );
     if (out === null) await refuse(res, desk, [act, "FORBIDDEN"]);
     else send(res, out.value, line.status ?? 200);
   } catch (error) {
     const code = refusal(error);
     if (code === undefined) throw error;
     if (LOGGED.includes(code)) await refuse(res, desk, [act, code]);
-    else sendProblem(res, code);
+    else sendProblem(res, code, extraIn(error));
   }
 }
 

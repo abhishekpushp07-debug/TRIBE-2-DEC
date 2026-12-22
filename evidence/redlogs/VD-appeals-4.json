@@ -1,0 +1,24 @@
+{
+ "pocket": "VD-appeals-4",
+ "recorded_at": "2026-12-22T18:37:59.391Z",
+ "head": "9dfe2849c33667e87dab6efd5876ee9b01d284d1",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? apps/api/test/appeal-viewer.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/appeal-viewer.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/safety/notice-parts.ts",
+   "at_base": null,
+   "at_record": "50a16aaf7b8accfb3505929d33ea990cf48cf936"
+  },
+  {
+   "path": "apps/worker/src/safety/sealed.ts",
+   "at_base": null,
+   "at_record": "fc58dbbf7df1db05497e1433e73ffce4708fb58a"
+  }
+ ],
+ "log": "VD-appeals-4.log"
+}

@@ -34,7 +34,14 @@ const Episode = object({
   video_ready: bool,
   waiting: {
     type: ["string", "null"],
-    enum: ["VIDEO_NOT_READY", "RELEASE_HELD", "FREE_EPISODES_FIRST", "RELEASE_MISSED", null],
+    enum: [
+      "CHANNEL_PAUSED",
+      "VIDEO_NOT_READY",
+      "FREE_EPISODES_FIRST",
+      "RELEASE_MISSED",
+      "RELEASE_HELD",
+      null,
+    ],
     description: "What keeps a scheduled episode from going out",
   },
   release_at: orNull(time),
@@ -98,14 +105,14 @@ export const EPISODES = [
     summary: "Release a range now, all or none",
     body: EpisodeRange,
     ok: Episodes,
-    refuses: [...MOVES, "VIDEO_NOT_READY", "FREE_EPISODES_FIRST", "RELEASE_HELD"],
+    refuses: [...MOVES, "CHANNEL_PAUSED", "VIDEO_NOT_READY", "FREE_EPISODES_FIRST", "RELEASE_HELD"],
   }),
   operation("post", `${ALL}/schedule`, {
     id: "scheduleEpisodes",
     summary: "Release a range at a time, or take the plan back with null",
     body: EpisodeSchedule,
     ok: Episodes,
-    refuses: MOVES,
+    refuses: [...MOVES, "CHANNEL_PAUSED"],
   }),
   operation("post", `${ALL}/hide`, {
     id: "hideEpisodes",
@@ -119,6 +126,6 @@ export const EPISODES = [
     summary: "Show a hidden range again",
     body: EpisodeRange,
     ok: Episodes,
-    refuses: [...MOVES, "VIDEO_NOT_READY", "FREE_EPISODES_FIRST", "RELEASE_HELD"],
+    refuses: [...MOVES, "CHANNEL_PAUSED", "VIDEO_NOT_READY", "FREE_EPISODES_FIRST", "RELEASE_HELD"],
   }),
 ];

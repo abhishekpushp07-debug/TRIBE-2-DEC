@@ -1,14 +1,14 @@
 // What a creator reads (VD-706), in English and in Hindi: what happened and when, by which rule and where it was seen, and
 // last what they can do now.
-import { type About, type Both, both, dayOf, type Language, reason, thing } from "./notice-words";
+import { type About, type Both, both, COMMITTEE, type Language, ON, wordsOf } from "./notice-words";
 
 export interface Said {
   title: string;
   body: string;
 }
-interface Text {
+export interface Text {
   title: string;
-  /** {day} the day of the act, {it} the thing, {why} the rule and the place, {until} the end of a pause, {new} the new rating. */
+  /** Its words in braces are those of wordsOf. */
   act: string;
   /** The next step where no appeal is open. */
   next: string;
@@ -20,13 +20,17 @@ export type Kind =
   | "lifted"
   | "channel_ended"
   | "appeal_refused"
+  | "appeal_rated"
+  | "strike_lifted"
+  | "rating_lifted"
+  | "release_held"
   | "warning"
   | "strike"
   | "labelled"
   | "label_removed"
   | "rated"
   | "rules_reminder";
-const TEXTS: Record<Kind, Both<Text>> = {
+export const TEXTS: Record<Kind, Both<Text>> = {
   held: {
     en: {
       title: "Under review",
@@ -54,12 +58,12 @@ const TEXTS: Record<Kind, Both<Text>> = {
   frozen: {
     en: {
       title: "Your account is paused",
-      act: "On {day} we paused your account: you cannot upload, release or comment for now. Reason: {why}. You can still watch.",
+      act: "On {day} we paused your account: you cannot {acts} for now. Reason: {why}. You can still watch.",
       next: "We tell you here how it ends.",
     },
     hi: {
       title: "आपका खाता रुका हुआ है",
-      act: "{day} को हमने आपका खाता रोक दिया: अभी आप अपलोड, रिलीज़ या टिप्पणी नहीं कर सकते। कारण: {why}। आप देख सकते हैं।",
+      act: "{day} को हमने आपका खाता रोक दिया: अभी आप {acts} नहीं कर सकते। कारण: {why}। आप देख सकते हैं।",
       next: "नतीजा आपको यहीं बताया जाएगा।",
     },
   },
@@ -67,12 +71,12 @@ const TEXTS: Record<Kind, Both<Text>> = {
     en: {
       title: "Restriction lifted",
       act: "The restriction on {it} ended on {day}: {why}.",
-      next: "If nothing else stands against it, all is as it was before.",
+      next: "{left}",
     },
     hi: {
       title: "रोक हटी",
       act: "{it} पर लगी रोक {day} को हट गई: {why}।",
-      next: "अगर कोई और रोक नहीं है, तो सब पहले जैसा है।",
+      next: "{left}",
     },
   },
   channel_ended: {
@@ -91,12 +95,60 @@ const TEXTS: Record<Kind, Both<Text>> = {
     en: {
       title: "The decision stays",
       act: "On {day} a second person looked at {it} again. The decision stays. Reason: {why}.",
-      next: "Your appeal costs you nothing more.",
+      next: `Your appeal costs you nothing more. ${ON.en}`,
     },
     hi: {
       title: "फ़ैसला वही रहेगा",
       act: "{day} को किसी दूसरे व्यक्ति ने {it} को फिर से देखा। फ़ैसला वही रहेगा। कारण: {why}।",
-      next: "अपील करने से आपका और कोई नुक़सान नहीं होगा।",
+      next: `अपील करने से आपका और कोई नुक़सान नहीं होगा। ${ON.hi}`,
+    },
+  },
+  appeal_rated: {
+    en: {
+      title: "Back with a higher age rating",
+      act: "On {day} a second person looked at {it} again. This restriction has ended, and the age rating is now {new}. Reason: {why}. A strike for it is gone.",
+      next: `You cannot choose a lower rating. ${ON.en}`,
+    },
+    hi: {
+      title: "ऊँची आयु रेटिंग के साथ वापस",
+      act: "{day} को किसी दूसरे व्यक्ति ने {it} को फिर से देखा। यह रोक हट गई है, और आयु रेटिंग अब {new} है। कारण: {why}। इसकी स्ट्राइक भी हट गई है।",
+      next: `आप इससे नीची रेटिंग नहीं चुन सकते। ${ON.hi}`,
+    },
+  },
+  strike_lifted: {
+    en: {
+      title: "Your {level} is gone",
+      act: "On {day} a second person looked again and took the {level} back. It was given for this: {why}.",
+      next: "It no longer counts.",
+    },
+    hi: {
+      title: "{level} हट गई",
+      act: "{day} को किसी दूसरे व्यक्ति ने फिर से देखा और {level} वापस ले ली। वह इस वजह से मिली थी: {why}।",
+      next: "अब वह नहीं गिनी जाएगी।",
+    },
+  },
+  rating_lifted: {
+    en: {
+      title: "Our age rating is gone",
+      act: "On {day} a second person looked at {it} again and took our age rating back. It is {new} now.",
+      next: "You decide about it again.",
+    },
+    hi: {
+      title: "हमारी आयु रेटिंग हट गई",
+      act: "{day} को किसी दूसरे व्यक्ति ने {it} को फिर से देखा और हमारी आयु रेटिंग वापस ले ली। अब रेटिंग {new} है।",
+      next: "इसका फ़ैसला फिर से आपका है।",
+    },
+  },
+  release_held: {
+    en: {
+      title: "A release is on hold",
+      act: "What you planned for {it} does not go out while your channel is paused, until {until}.",
+      next: "Please pick a new time after that.",
+    },
+    hi: {
+      title: "रिलीज़ रुकी हुई है",
+      act: "जब तक आपका चैनल रुका है, यानी {until} तक, {it} की तय की हुई रिलीज़ नहीं होगी।",
+      next: "कृपया उसके बाद का नया समय चुनें।",
     },
   },
   warning: {
@@ -172,11 +224,11 @@ const TEXTS: Record<Kind, Both<Text>> = {
     },
   },
 };
-/** {last} the last day of an appeal is the day before this one. */
-const APPEAL = {
+/** {last} the last day of an appeal. */
+export const APPEAL = {
   possible: both(
-    "If you think this is wrong, appeal here before {last}. Another person decides within 7 days.",
-    "अगर आपको यह ग़लत लगता है तो {last} से पहले यहीं अपील करें। 7 दिनों में कोई दूसरा व्यक्ति फ़ैसला करेगा।",
+    "If you think this is wrong, appeal here until {last}. Another person decides within 7 days.",
+    "अगर आपको यह ग़लत लगता है तो {last} तक यहीं अपील करें। 7 दिनों में कोई दूसरा व्यक्ति फ़ैसला करेगा।",
   ),
   open: both(
     "Your appeal is open. Another person decides within 7 days.",
@@ -186,27 +238,18 @@ const APPEAL = {
 
 export interface Notice extends About {
   kind: Kind;
-  until: Date | null;
-  /** The new age rating. */
-  detail: string | null;
-  createdAt: Date;
-  appealUntil: Date | null;
-  appeal: "possible" | "open" | "upheld" | "overturned" | null;
+  appeal: "possible" | "open" | "upheld" | "overturned" | "rated" | null;
 }
 function said(n: Notice, language: Language): Said {
   const { title, act, next } = TEXTS[n.kind][language];
-  const day = (at: Date | null) => (at === null ? "" : dayOf(at, language));
-  const words: Record<string, string> = {
-    day: day(n.createdAt),
-    it: thing(n, language),
-    why: reason(n, language),
-    until: day(n.until),
-    new: n.detail ?? "",
-    last: day(n.appealUntil),
-  };
   const step = n.appeal === "possible" || n.appeal === "open" ? APPEAL[n.appeal][language] : next;
+  const words = wordsOf(n, language);
   // One pass: braces in a title stay what they are.
-  const body = `${act} ${step}`.replace(/\{(\w+)\}/gu, (_, name: string) => words[name] ?? "");
-  return { title, body };
+  const fill = (text: string): string =>
+    text.replace(/\{(\w+)\}/gu, (_, name: string) => words[name] ?? "");
+  return { title: fill(title), body: fill(`${act} ${step}`) };
 }
+/** The way on for whoever does not agree with the end of an appeal. */
+export const linkOf = ({ kind }: Notice): string | null =>
+  kind === "appeal_refused" || kind === "appeal_rated" ? COMMITTEE : null;
 export const inBoth = (n: Notice): Both<Said> => ({ en: said(n, "en"), hi: said(n, "hi") });
