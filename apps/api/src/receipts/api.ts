@@ -2,13 +2,14 @@ import type { Pool, PoolClient } from "pg";
 import { fingerprint } from "./fingerprint.ts";
 
 type Actor = Readonly<{ actorId: string; sessionEpoch: number }>;
+type AtEnd = (sql: string) => void;
 interface Session {
   readonly actor: Actor;
   readonly pool: Pool;
   readonly withActor: <R>(
     pool: Pool,
     actor: Actor,
-    fn: (c: PoolClient) => Promise<R>,
+    fn: (c: PoolClient, atEnd: AtEnd) => Promise<R>,
   ) => Promise<R>;
 }
 export interface Response<T> {
@@ -40,10 +41,6 @@ const claim = `insert into app.idempotency_keys(actor_id,operation,key,request_h
   select actor_id,$2,$3,$4,now()+interval '24 hours'
   from app.session_epochs where actor_id=$1 and epoch=$5
   on conflict (actor_id,operation,key) do nothing returning id`;
-const finish = `update app.idempotency_keys
-  set status='done',response_status=$2,response_ref=$3
-  where id=$1 and status='pending'
-  returning request_hash,status,response_status,response_ref`;
 const read = `select request_hash,status,response_status,response_ref from app.idempotency_keys
   where ${scope} and expires_at>now()`;
 const expired = `delete from app.idempotency_keys where ${scope} and expires_at<=now()`;
@@ -62,32 +59,39 @@ function reference(raw: unknown): Reference {
   throw new Error("Invalid receipt reference");
 }
 
+/**
+ * Sent with the commit: an id of the database, a number and a checked reference stand in it. When the effect has lost its own
+ * receipt this fails, because the words are no number, and nothing is kept.
+ */
+const finish = (id: string, status: number, ref: Reference) => `with done as (
+    update app.idempotency_keys set status='done',response_status=${status},response_ref='${JSON.stringify(ref)}'
+    where id='${id}' and status='pending' returning 1)
+  select case when count(*)=0 then ('lost receipt '||count(*))::integer end from done`;
+const isDone = (status: number) => status >= 200 && status <= 299;
+
 function refuse(status: number, code: string) {
   return { status, body: { code }, replayed: false };
 }
 
 async function present<T>(
   c: PoolClient,
-  result: Stored,
-  view: { action: Action<T>; replayed: boolean },
+  { status, response_status: outcome, response_ref: ref }: Stored,
+  { render }: Action<T>,
 ) {
-  const { action, replayed } = view;
-  if (result.status === "pending") return { status: 202, body: { pending: true }, replayed: false };
-  const status = result.response_status;
-  if (result.status !== "done" || status === null) throw new Error("Incomplete receipt");
-  if (status < 200 || status > 299) {
-    throw new Error("Invalid receipt outcome");
-  }
-  const body = await action.render(c, reference(result.response_ref));
-  return { status, body, replayed };
+  if (status === "pending") return { status: 202, body: { pending: true }, replayed: false };
+  if (status !== "done" || outcome === null) throw new Error("Incomplete receipt");
+  if (!isDone(outcome)) throw new Error("Invalid receipt outcome");
+  return { status: outcome, body: await render(c, reference(ref)), replayed: true };
 }
 
-async function complete<T>(c: PoolClient, id: string, action: Action<T>) {
+type Own = Readonly<{ id: string; atEnd: AtEnd }>;
+async function complete<T>(c: PoolClient, { id, atEnd }: Own, action: Action<T>) {
   const { status, ref } = await action.effect(c);
-  const outcome = await c.query<Stored>(finish, [id, status, JSON.stringify(ref)]);
-  const row = outcome.rows[0];
-  if (!row) throw new Error("Lost command receipt");
-  return present(c, row, { action, replayed: false });
+  if (!isDone(status)) throw new Error("Invalid receipt outcome");
+  const kept = reference(ref);
+  const body = await action.render(c, kept);
+  atEnd(finish(id, status, kept));
+  return { status, body, replayed: false };
 }
 
 async function missing(c: PoolClient, actor: Actor) {
@@ -111,7 +115,7 @@ export async function runLocal<T>(
     return refuse(400, "IDEMPOTENCY_KEY_INVALID");
   const digest = fingerprint(request.body === undefined ? {} : request.body);
   const values = [actor.actorId, operation, key];
-  return withActor(pool, actor, async (c) => {
+  return withActor(pool, actor, async (c, atEnd) => {
     const claimed = async () =>
       (await c.query<{ id: string }>(claim, [...values, digest, actor.sessionEpoch])).rows[0];
     // READ COMMITTED takes a fresh snapshot after waiting for a competing insert.
@@ -124,9 +128,9 @@ export async function runLocal<T>(
       own = await claimed();
       existing = own ? undefined : await stored();
     }
-    if (own) return complete(c, own.id, action);
+    if (own) return complete(c, { ...own, atEnd }, action);
     if (!existing) return missing(c, actor);
     if (existing.request_hash !== digest) return refuse(409, "IDEMPOTENCY_CONFLICT");
-    return present(c, existing, { action, replayed: true });
+    return present(c, existing, action);
   });
 }

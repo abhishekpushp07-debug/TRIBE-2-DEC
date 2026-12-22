@@ -44,14 +44,14 @@ const action = {
   },
 };
 
-test("a command with one write, one outbox row and one read takes seven round trips", async () => {
+test("a command with one write, one outbox row and one read takes six round trips", async () => {
   await pool.query("select 1");
   const earlier = sent.mock.callCount();
   const out = await runLocal(session(), { ...request(), body: {} }, action);
   assert.equal(out.status, 201);
   const trips = sent.mock.callCount() - earlier;
   console.log(JSON.stringify({ evidence: "round trips per command", trips }));
-  assert.equal(trips, 7);
+  assert.equal(trips, 6);
 });
 
 test("a command without a body runs, and replays the same as an empty one", async () => {

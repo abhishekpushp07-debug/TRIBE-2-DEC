@@ -1,2 +1,5 @@
 id,file,test,open
+VD-101.05,apps/api/test/drama-create-cost.test.mjs,VD-101.05 a drama is made in five round trips to the database,
+VD-101.05,apps/api/test/drama-create-cost.test.mjs,"VD-101.05 a creator without a channel is told so, and neither a receipt nor a drama is left",
+VD-101.05,apps/api/test/drama-create-cost.test.mjs,"VD-101.05 an empty body is a wrong request, whatever it calls itself",
 VD-401.04,benchmarks/drama/feed.csv,crowd on one page,

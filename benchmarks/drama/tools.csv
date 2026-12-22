@@ -1,6 +1,6 @@
 name,pocket,what,measured,limit,load,result
 a new clone,VD-101.02,"git clone, npm ci and npm run build without mobile/node_modules; both exit 0",12 s and 27 s,exit 0,13.5,ok
-create a drama,VD-101.05,"round trips of POST /api/v1/dramas in a trial join with the catalogue: begin with identity, claim, insert, finish, render, commit",6,5 or fewer,,over
+create a drama,VD-101.05,"round trips of POST /api/v1/dramas on the line to the database: begin with identity, claim, insert, render, and the end of the receipt with the commit",5,5 or fewer,,ok
 health on a held pool,VD-101.06,100 calls over 20 s while all ten connections are held; the slowest of each of three runs,16 to 18 ms,under 50 ms,15 to 17,ok
 health after a stop,VD-101.06,from the stop of the database to the first 503; two runs,7.9 and 8.5 s,3 checks of 3 s,17 to 26,ok
 refusals on a full pool,VD-101.07,50 callers at once while a pool of ten is held for 5 s; the slowest refusal of each of three runs,"1106, 1145 and 1171 ms",within 1200 ms,15 to 16,ok
