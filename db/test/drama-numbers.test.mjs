@@ -86,7 +86,7 @@ function differing(said) {
 
 const openapi = await readFile(join(import.meta.dirname, "../..", CONTRACT), "utf8");
 
-test("VD-102.02 the constants, the database and the contract say the same numbers", async () => {
+test("VD-102.02 the constants and the database say the same numbers", async () => {
   assert.deepEqual(DRAMA, {
     freeEpisodes: 5,
     maxEpisodes: 500,
@@ -94,16 +94,24 @@ test("VD-102.02 the constants, the database and the contract say the same number
     offlineDays: 7,
     widths: [270, 360, 540, 720, 1080],
   });
-  const [rules, told] = [await database(), contract(openapi)];
-  console.log(
-    JSON.stringify({ evidence: "places", database: rules.length, contract: told.length }),
-  );
+  const rules = await database();
+  console.log(JSON.stringify({ evidence: "places in the database", rules: rules.length }));
   assert.ok(rules.length >= 4, "two limits, the last number and the wall of the first five");
-  // The contract tells both numbers as soon as it has the address of the dramas; before that lane joins it has none.
-  const names = openapi.includes('"/api/v1/dramas"') ? ["freeEpisodes", "maxEpisodes"] : [];
-  assert.deepEqual([...new Set(told.map(({ name }) => name))].sort(), names);
-  assert.deepEqual(differing([...constants(DRAMA), ...rules, ...told]), []);
+  assert.deepEqual(differing([...constants(DRAMA), ...rules]), []);
 });
+
+// The contract has no number before the catalogue joins, and a test that finds none must not look like a proof. So this one is
+// there from the day the contract has the address of the dramas; until then VD-102.02 does not count.
+if (openapi.includes('"/api/v1/dramas"'))
+  test("VD-102.02 the contract tells both numbers, equal to the constants and the database", async () => {
+    const told = contract(openapi);
+    console.log(JSON.stringify({ evidence: "places in the contract", told: told.length }));
+    assert.deepEqual([...new Set(told.map(({ name }) => name))].sort(), [
+      "freeEpisodes",
+      "maxEpisodes",
+    ]);
+    assert.deepEqual(differing([...constants(DRAMA), ...(await database()), ...told]), []);
+  });
 
 test("VD-102.02 a four in one of them is named with its file", async () => {
   const rules = await database();
