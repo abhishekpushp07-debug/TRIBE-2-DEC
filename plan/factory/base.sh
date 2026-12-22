@@ -55,7 +55,7 @@ if [[ -e "$open" ]]; then
   cp "$client" mobile/src/api/client.gen.ts
   git add -- "${made[@]}"
   quiet python3 plan/tools/depth.py check
-  trailer=$(cat /tmp/tribe-seat-*/trailer.txt | head -2)
+  trailer=$(sed -n 1,2p /tmp/tribe-seat-*/trailer.txt)
   quiet git -c core.hooksPath=.githooks commit -m "Merge the factory's base" -m "$trailer"
 fi
 quiet bash scripts/secret-scan.sh
