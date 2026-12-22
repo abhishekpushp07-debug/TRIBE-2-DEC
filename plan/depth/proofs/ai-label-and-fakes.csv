@@ -1,0 +1,18 @@
+id,file,test,open
+VD-713.01,apps/api/test/ai-label.test.mjs,"VD-713.01 staff label five dramas that said no, always with a reason, and nobody else takes a label off",
+VD-713.01,,,"an editor who tries it through the API: the team roles of VD-623 (here a second account gets the right to write the row by a policy of the test, and the database refuses it)"
+VD-713.02,apps/worker/test/ai-files.test.mjs,"VD-713.02 twenty files marked by three AI makers are labelled, twenty by cameras and editors are not",
+VD-713.03,apps/api/test/ai-label.test.mjs,"VD-713.03 a label that a file asked for names its source, and nobody of the channel takes it off",
+VD-713.03,apps/api/test/ai-label.test.mjs,"VD-713.03 a won appeal takes the label off with one line in the log, and the same file does not bring it back",
+VD-713.03,apps/api/test/ai-label.test.mjs,"VD-713.03 a lost appeal leaves the label, a label by staff goes to another person, and staff can overrule a mark",
+VD-713.04,apps/worker/test/ai-files.test.mjs,VD-713.04 120 files found elsewhere lead back to their episode; a file without our tag says none,
+VD-713.05,db/test/ai-answers.test.mjs,"VD-713.05 card, page, episode list, search, share page and offline list say it of an AI drama, and the opposite of another",
+VD-713.05,packages/contracts/scripts/check.test.mjs,VD-713.05 an answer that shows a drama and leaves out whether AI made it fails the check,
+VD-713.08,apps/api/test/ai-label.test.mjs,"VD-713.08 a real person made by AI needs that person's yes before the release, and the reviewer reads the statement",
+VD-713.10,apps/worker/test/ai-files.test.mjs,"VD-713.10 five AI episodes in five qualities carry their own number in every start file, part 1 of 4",
+VD-713.10,apps/worker/test/ai-files.test.mjs,"VD-713.10 five AI episodes in five qualities carry their own number in every start file, part 2 of 4",
+VD-713.10,apps/worker/test/ai-files.test.mjs,"VD-713.10 five AI episodes in five qualities carry their own number in every start file, part 3 of 4",
+VD-713.10,apps/worker/test/ai-files.test.mjs,"VD-713.10 five AI episodes in five qualities carry their own number in every start file, part 4 of 4",
+VD-713.10,apps/worker/test/ai-files.test.mjs,VD-713.10 a drama without AI has no tag in any quality,
+VD-713.10,,,"a label on three live episodes: a new package with the tag within 30 minutes, running plays go on"
+VD-714.07,apps/api/test/false-report.test.mjs,"VD-714.07 a channel hidden by a false report is told, answers at once and comes back whole without a strike",

@@ -194,9 +194,7 @@ VD-712.02,apps/api/test/safety-claims.test.mjs,the creator declares the rights; 
 VD-712.02,,,400 where the line says 422; a viewer role (studio lane); the reviewer's link of 5 minutes with its log row (media lane)
 VD-713.01,db/test/safety-rights.test.mjs,the AI label goes on at any time and comes off after release by staff alone,
 VD-713.01,db/test/safety-rights.test.mjs,a report that content is AI ends with the label,
-VD-713.01,,,five dramas; 400 where the line says 422; an editor and a new file that try to take it off
 VD-713.08,db/test/safety-rights.test.mjs,"an episode goes out only when picture, story and music are answered; licensed needs its proof",
-VD-713.08,,,the statement shown to the reviewer of an impersonation report; the sentence of the refusal (studio lane)
 VD-715.01,db/test/safety-cases.test.mjs,"child safety: sealed from every other role, first in the list, and each view leaves an audit row",
 VD-715.01,db/test/safety-hides.test.mjs,two-hour and child-safety reports hide first; what a person has cleared is not hidden again unseen,
 VD-715.01,,,"ten among 1,000 cases; the refusal at the edge within 60 s; three taps (phone and web); a text without a link"

@@ -8,6 +8,8 @@ export interface Marks {
   sources: string[];
   /** unknown: there is a mark that cannot be read, so nobody may call the file clean. */
   ai: "yes" | "none" | "unknown";
+  /** The tool that the file names as its AI maker, if it names one. */
+  maker?: string;
 }
 
 const MOST = 16 * 1024 * 1024; // a picture is under 10 MiB; metadata of a video is far smaller
@@ -51,6 +53,38 @@ async function boxes(f: FileHandle, size: number): Promise<Text> {
   return found;
 }
 
+/** Where a maker leaves its name, the surest first: the tool of an action and the program that wrote the claim of content
+ * credentials (the text of CBOR that follows), then the words of an XMP packet. */
+const NAMES = [
+  /softwareAgent(?:[\u0080-\u00bf]+[^]{0,200}?dname)?/gu,
+  /claim_generator_info[\u0080-\u00bf]+[^]{0,200}?dname/gu,
+  /claim_generator(?!_info)/gu,
+  /AISystemUsed(?:="|>)([^"<]{1,200})/gu,
+  /photoshop:Credit(?:="|>)([^"<]{1,200})/gu,
+  /CreatorTool(?:="|>)([^"<]{1,200})/gu,
+];
+/** One or two bytes in front of a text say how long it is; a text over 255 bytes is no name. */
+function cborText(text: string, at: number): string {
+  const size = text.charCodeAt(at) - 0x60;
+  if (size >= 0 && size < 24) return text.slice(at + 1, at + 1 + size);
+  return size === 24 ? text.slice(at + 2, at + 2 + text.charCodeAt(at + 1)) : "";
+}
+/** The name nearest to the mark at `at`: an editor may have worked on the file before or after the AI tool. */
+function makerOf(text: string, at: number): Pick<Marks, "maker"> {
+  for (const place of NAMES) {
+    const all = [...text.matchAll(place)];
+    const [near] = all.sort((a, b) => Math.abs(a.index - at) - Math.abs(b.index - at));
+    if (!near) continue;
+    const raw = near[1] ?? cborText(text, near.index + near[0].length);
+    const name = Buffer.from(raw, "latin1")
+      .toString()
+      .replaceAll(/[^\p{L}\p{M}\p{N}._+&-]+/gu, " ");
+    const [maker = ""] = /^.{1,60}/u.exec(name.trim()) ?? [];
+    if (maker !== "") return { maker };
+  }
+  return {};
+}
+
 export async function readMarks(file: string): Promise<Marks> {
   const f = await open(file);
   try {
@@ -60,11 +94,13 @@ export async function readMarks(file: string): Promise<Marks> {
     const { text, cut } = mov
       ? await boxes(f, size)
       : { text: (await piece(f, 0, size)).toString("latin1"), cut: size > MOST };
-    const found = text.matchAll(/digitalsourcetype\/([a-z]{3,60})/giu);
-    const sources = [...new Set([...found].flatMap(([, name]) => name ?? []))].slice(0, 8);
-    const made = sources.some((name) => /trainedAlgorithmic|compositeSynthetic/iu.test(name));
+    const found = [...text.matchAll(/digitalsourcetype\/([a-z]{3,60})/giu)];
+    const sources = [...new Set(found.flatMap(([, name]) => name ?? []))].slice(0, 8);
+    const made = found.find(([, name = ""]) =>
+      /trainedAlgorithmic|compositeSynthetic/iu.test(name),
+    );
     const c2pa = /jumb[^]{4,64}c2pa/u.test(text) || text.includes(CREDENTIALS);
-    if (made) return { c2pa, sources, ai: "yes" };
+    if (made) return { c2pa, sources, ai: "yes", ...makerOf(text, made.index) };
     const unread = cut || (c2pa && sources.length === 0);
     return { c2pa, sources, ai: unread ? "unknown" : "none" };
   } finally {
