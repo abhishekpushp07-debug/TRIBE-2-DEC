@@ -48,6 +48,7 @@ class DoorTest {
         assertEquals("p/$DRAMA/package2/master.m3u8", open.path)
         assertEquals("https://edge.test/${open.path}?signed=yes", open.address.file("master.m3u8"))
         assertEquals(Instant.parse("2099-01-01T00:00:00Z"), open.address.until)
+        assertEquals("https://second.test/p/$DRAMA/package2/s0.m4s?signed=yes", open.address.spare?.file("s0.m4s"))
         assertEquals("आँगन की चाँदनी", found.item.face.title)
         assertEquals(12_000, found.placeMs)
     }

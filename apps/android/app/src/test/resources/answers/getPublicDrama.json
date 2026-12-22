@@ -33,13 +33,26 @@
         "base": "https://edge.test/c/018f0000-0000-7000-8000-00000000000d/cover1/",
         "file": "720.jpg",
         "query": "",
-        "expires_at": "2099-01-01T00:00:00.000Z"
+        "expires_at": "2099-01-01T00:00:00.000Z",
+        "spare": {
+          "base": "https://second.test/c/018f0000-0000-7000-8000-00000000000d/cover1/",
+          "query": ""
+        }
       }
     },
     "trailer": null,
     "share": "https://tribe.test/d/018f0000-0000-7000-8000-00000000000d",
     "total": 8,
     "released": 8,
+    "away": [],
+    "wall": {
+      "free": 5,
+      "of": 40,
+      "words": {
+        "en": "Episodes 1 to 5 are free.",
+        "hi": "पहले 5 एपिसोड मुफ़्त हैं।"
+      }
+    },
     "order": {
       "free": 5,
       "released": [[1, 8]],
@@ -61,7 +74,11 @@
           "base": "https://edge.test/p/018f0000-0000-7000-8000-00000000000d/package1/",
           "file": "master.m3u8",
           "query": "signed=yes",
-          "expires_at": "2099-01-01T00:00:00.000Z"
+          "expires_at": "2099-01-01T00:00:00.000Z",
+          "spare": {
+            "base": "https://second.test/p/018f0000-0000-7000-8000-00000000000d/package1/",
+            "query": "signed=yes"
+          }
         }
       },
       {
@@ -78,7 +95,11 @@
           "base": "https://edge.test/p/018f0000-0000-7000-8000-00000000000d/package2/",
           "file": "master.m3u8",
           "query": "signed=yes",
-          "expires_at": "2099-01-01T00:00:00.000Z"
+          "expires_at": "2099-01-01T00:00:00.000Z",
+          "spare": {
+            "base": "https://second.test/p/018f0000-0000-7000-8000-00000000000d/package2/",
+            "query": "signed=yes"
+          }
         }
       },
       {
@@ -95,7 +116,11 @@
           "base": "https://edge.test/p/018f0000-0000-7000-8000-00000000000d/package3/",
           "file": "master.m3u8",
           "query": "signed=yes",
-          "expires_at": "2099-01-01T00:00:00.000Z"
+          "expires_at": "2099-01-01T00:00:00.000Z",
+          "spare": {
+            "base": "https://second.test/p/018f0000-0000-7000-8000-00000000000d/package3/",
+            "query": "signed=yes"
+          }
         }
       },
       {
@@ -112,7 +137,11 @@
           "base": "https://edge.test/p/018f0000-0000-7000-8000-00000000000d/package4/",
           "file": "master.m3u8",
           "query": "signed=yes",
-          "expires_at": "2099-01-01T00:00:00.000Z"
+          "expires_at": "2099-01-01T00:00:00.000Z",
+          "spare": {
+            "base": "https://second.test/p/018f0000-0000-7000-8000-00000000000d/package4/",
+            "query": "signed=yes"
+          }
         }
       },
       {
@@ -129,7 +158,11 @@
           "base": "https://edge.test/p/018f0000-0000-7000-8000-00000000000d/package5/",
           "file": "master.m3u8",
           "query": "signed=yes",
-          "expires_at": "2099-01-01T00:00:00.000Z"
+          "expires_at": "2099-01-01T00:00:00.000Z",
+          "spare": {
+            "base": "https://second.test/p/018f0000-0000-7000-8000-00000000000d/package5/",
+            "query": "signed=yes"
+          }
         }
       },
       {
