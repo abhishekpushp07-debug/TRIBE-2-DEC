@@ -55,6 +55,10 @@
   "P006 PLAYER localizes the paused state, speed, timestamp and scrub label",
   "P006 PLAYER shows the paused full-width episode without sampling media"
  ],
+ "apps/android/test/quality.test.mjs": [
+  "P006 display hints are local, optional and do not start any watchers",
+  "P006 quality starts once per process without authorizing unmeasured effects"
+ ],
  "apps/android/test/scenes.test.mjs": [
   "P006 scene picker offers localized scene labels and a reachable close action",
   "P006 the demo routes to all five scenes and keeps feed state when returning"

@@ -1,0 +1,34 @@
+{
+ "pocket": "P006-A.2J.r1",
+ "recorded_at": "2026-12-22T00:31:06.243Z",
+ "head": "30185f7d551f6d3e0ace2014278ebf8c9ee41715",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M specs/P006-2/plan.md",
+  " M specs/P006-2/spec.md",
+  " M specs/P006-2/tasks.md",
+  "?? .venv-lint",
+  "?? apps/android/app/src/test/kotlin/dev/tribe/app/design/",
+  "?? apps/android/test/quality.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/android/test/quality.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/design/QualitySession.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/design/PhoneSignals.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/TribeApplication.kt",
+   "at_base": null,
+   "at_record": "67f3bf4fbd2042afc53328b4314fd42ee1d0dd43"
+  }
+ ],
+ "log": "P006-A.2J.r1.log"
+}

@@ -1,0 +1,62 @@
+Matched 36 source inputs to dd64cf1572e7d702f2346dd7de0ea4b5fb191862
+priceInk passed
+Android 37 · en_US · 320 × 640 dp · fontScale 2.0
+sp [14, 16, 28] · Android px [52.0, 56.0, 74.666664] · Compose px [52.0, 56.0, 74.666664]
+visible: Switch design, now Astra Tribe · 256.0×50.5 dp
+tap: Switch design, now Astra Tribe
+visible: Choose a screen · 296.0×49.0 dp
+layout flag: Choose a screen · leaf 416 x 66, layout 416 x 66, para 560.0×66.0, last right 415.48047, last bottom 66.0, width overflow true, height overflow false
+text: Choose a screen · 1 lines, end 15/15, no ellipsis
+tap: Choose a screen
+visible: Price preview · 296.0×57.0 dp
+text: Price preview · 1 lines, end 13/13, no ellipsis
+tap: Price preview
+visible: One-time ₹19 · 168.5×33.0 dp
+layout flag: One-time ₹19 · leaf 337 x 66, layout 337 x 66, para 504.0×66.0, last right 337.0, last bottom 66.0, width overflow true, height overflow false
+text: One-time ₹19 · 1 lines, end 12/12, no ellipsis
+glyphs: One-time ₹19 · full paragraph Ink(width=330, height=42, count=4731) · inside visible text Ink(width=330, height=42, count=4731)
+scroll: 0.0 → 120.0
+visible: Not now · 288.0×53.0 dp
+layout flag: Not now · leaf 210 x 66, layout 210 x 66, para 504.0×66.0, last right 357.0, last bottom 66.0, width overflow true, height overflow false
+text: Not now · 1 lines, end 7/7, no ellipsis
+glyphs: Not now · full paragraph Ink(width=204, height=41, count=3033) · inside visible text Ink(width=204, height=41, count=3033)
+Android 37 · hi_IN · 320 × 640 dp · fontScale 2.0
+sp [14, 16, 28] · Android px [52.0, 56.0, 74.666664] · Compose px [52.0, 56.0, 74.666664]
+visible: डिज़ाइन बदलें, अभी Astra Tribe · 225.5×54.5 dp
+tap: डिज़ाइन बदलें, अभी Astra Tribe
+visible: स्क्रीन चुनें · 296.0×53.5 dp
+layout flag: स्क्रीन चुनें · leaf 192 x 75, layout 192 x 75, para 560.0×75.0, last right 192.0, last bottom 75.0, width overflow true, height overflow false
+text: स्क्रीन चुनें · 1 lines, end 13/13, no ellipsis
+tap: स्क्रीन चुनें
+visible: कीमत का डेमो · 296.0×61.5 dp
+text: कीमत का डेमो · 1 lines, end 12/12, no ellipsis
+tap: कीमत का डेमो
+visible: एक बार ₹19 · 138.5×37.5 dp
+layout flag: एक बार ₹19 · leaf 277 x 75, layout 277 x 75, para 504.0×75.0, last right 277.0, last bottom 75.0, width overflow true, height overflow false
+text: एक बार ₹19 · 1 lines, end 10/10, no ellipsis
+glyphs: एक बार ₹19 · full paragraph Ink(width=273, height=51, count=4488) · inside visible text Ink(width=273, height=51, count=4488)
+scroll: 0.0 → 192.0
+visible: अभी नहीं · 288.0×57.5 dp
+layout flag: अभी नहीं · leaf 203 x 75, layout 203 x 75, para 504.0×75.0, last right 354.0, last bottom 75.0, width overflow true, height overflow false
+text: अभी नहीं · 1 lines, end 8/8, no ellipsis
+glyphs: अभी नहीं · full paragraph Ink(width=204, height=59, count=4016) · inside visible text Ink(width=202, height=59, count=4001)
+touch taps: 6
+Matched 36 source inputs to dd64cf1572e7d702f2346dd7de0ea4b5fb191862
+priceInk passed
+Android 37 · hi_IN · 320 × 640 dp · fontScale 2.0
+sp [14, 16, 28] · Android px [52.0, 56.0, 74.666664] · Compose px [52.0, 56.0, 74.666664]
+visible: डिज़ाइन बदलें, अभी Astra Tribe · 225.5×54.5 dp
+tap: डिज़ाइन बदलें, अभी Astra Tribe
+visible: स्क्रीन चुनें · 296.0×53.5 dp
+layout flag: स्क्रीन चुनें · leaf 192 x 75, layout 192 x 75, para 560.0×75.0, last right 192.0, last bottom 75.0, width overflow true, height overflow false
+text: स्क्रीन चुनें · 1 lines, end 13/13, no ellipsis
+tap: स्क्रीन चुनें
+visible: कीमत का डेमो · 296.0×61.5 dp
+text: कीमत का डेमो · 1 lines, end 12/12, no ellipsis
+tap: कीमत का डेमो
+scroll: 0.0 → 192.0
+visible: अभी नहीं · 288.0×57.5 dp
+layout flag: अभी नहीं · leaf 203 x 75, layout 203 x 75, para 504.0×75.0, last right 354.0, last bottom 75.0, width overflow true, height overflow false
+text: अभी नहीं · 1 lines, end 8/8, no ellipsis
+glyphs: अभी नहीं · full paragraph Ink(width=204, height=59, count=4016) · text bounds Ink(width=202, height=59, count=4001) · including 8 px side padding Ink(width=204, height=59, count=4016)
+touch taps: 3

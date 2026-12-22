@@ -181,3 +181,23 @@ keeps the chosen language and design. Dismiss a visible dialog or speed
 sheet before leaving a scene. Route Back to the previous scene without
 growing an unbounded history. Keep demo state in memory only. Preserve the
 initial class and the 48 dp minimum design target for every screen.
+
+## 2J · Device quality at startup
+
+R24. Initialize the process once. Use Android's low RAM classification, SDK
+and primary display refresh rate. Missing information, an unreadable display,
+low RAM, Android before 12 or a rate below the nominal 60 Hz class means
+Static. Android 12 can use Lite. Full with lens support requires Android 13.
+Use the nearest whole refresh rate to include 59.94 Hz panels. Treat
+nonfinite readings as missing. Do not store or report device identifiers.
+
+R25. Require explicit budget-phone 60 fps evidence for each enabled quality
+level (C-052). Full evidence alone cannot authorize Lite on a weaker phone.
+Without measurements use Static immediately, without querying Android
+services. Allow a one-way fallback for the session on a failed frame budget.
+A late failure for an old level leaves the current quality alone. Reduced
+motion or a hidden screen suspends live effects without an upgrade on return.
+
+R26. No new permission, listener, storage, dependency or network request.
+Do not activate live rendering before a phone result. The debug comparison
+stays static and release Home keeps its current appearance.

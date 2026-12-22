@@ -54,3 +54,14 @@ semantics and focusable controls. Reference one original static episode
 cover from both Player and Feed. Keep navigational state with the activity,
 pass actions into each scene and retain Feed state on the host. Test routes
 and fixture state locally. Use the same offline renderer for reference views.
+
+## 2J · Conservative startup policy
+
+This decision is independent of the 2F visual winner. Apply C-052 and D-193
+to the native API boundaries. Use the Android low-RAM signal instead of a
+model or price list. A nominal 60 Hz panel is necessary but cannot prove
+60 fps. Supply measurements independently for Full and Lite. Both remain
+unproven in this build. Only evaluate optional OS calls if a tier could
+actually run. Use the existing display exception boundary and immutable
+signal values. Check the policy on the JVM and verify its process owner.
+2H and 2I consume the effective level. 2Q supplies the device evidence.
