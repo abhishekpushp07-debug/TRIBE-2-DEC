@@ -36,3 +36,8 @@
 - [x] T034 [head] Record A.B sweep failures in `db/test/command-sweep.test.mjs`, `evidence/redlogs/P004-A.B.r2.json` and `evidence/redlogs/P004-A.B.r2.log`.
 - [x] T035 [head] Add `db/migrations/0015_expired_commands.sql` and `db/migrations/0015_expired_commands.down.sql`. Document the P002 call in `specs/P004/usage.md`.
 - [x] T036 [head] Bind `specs/P004/defects/sweep.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Save `evidence/P004.mut-sweep/mutations.json` and `evidence/P004/sweep.txt`.
+- [x] T037 [head] Record the policy failures in `db/test/receipt-policies.test.mjs`, `evidence/redlogs/P004-A.F.r1.json` and `evidence/redlogs/P004-A.F.r1.log`.
+- [x] T038 [head] Apply explicit checks in `db/migrations/0016_receipt_policies.sql` and `db/migrations/0016_receipt_policies.down.sql`. Limit independent fixture observers in `db/test/inbox-flow.test.mjs` and `db/test/india-time.test.mjs`.
+- [x] T039 [head] Register `specs/P004/defects/policies.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Save `evidence/P004/policies.txt` and `evidence/P004.mut-policies/mutations.json`.
+- [x] T040 [head] Refresh the bound observer proofs `evidence/P004.mut-projection/mutations.json` and `evidence/P004.mut-india/mutations.json`.
+- [x] T041 [head] Reproduce a permissive legacy policy in `evidence/redlogs/P004-A.F.r2.json` and `evidence/redlogs/P004-A.F.r2.log`. Keep the owner boundary restrictive.

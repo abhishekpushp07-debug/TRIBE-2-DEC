@@ -9,13 +9,15 @@ import { emptyDb, migrate } from "../testdb.mjs";
 
 const db = await emptyDb("projection");
 const owner = new pg.Client({ connectionString: db.urls.migrator });
+// The migration role cannot inspect supplier rows. Use the isolated fixture observer.
+const observer = new pg.Client({ connectionString: db.urls.provisioner });
 const pool = new pg.Pool({ connectionString: db.urls.app_user, max: 3 });
 const service = { pool, withoutActor };
 const key = randomBytes(32);
 
 before(async () => {
   migrate(db.name, ["up"]);
-  await owner.connect();
+  await Promise.all([owner.connect(), observer.connect()]);
   await owner.query(`create table app.targets(value int primary key);
  insert into app.targets values(1);
  create table app.local_effects(
@@ -24,7 +26,7 @@ before(async () => {
  grant insert on app.local_effects to app_user`);
 });
 after(async () => {
-  await Promise.allSettled([owner.end(), pool.end()]);
+  await Promise.allSettled([owner.end(), observer.end(), pool.end()]);
   await db.drop();
 });
 
@@ -57,7 +59,7 @@ function sample() {
     ]);
   }
   const receipts = () =>
-    owner.query(
+    observer.query(
       `select state,pending_since is not null as pending
  from app.provider_inbox where event_id=$1 order by state`,
       [event.eventId],

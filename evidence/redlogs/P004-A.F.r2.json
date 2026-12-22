@@ -1,0 +1,31 @@
+{
+ "pocket": "P004-A.F.r2",
+ "recorded_at": "2026-12-22T05:30:06.767Z",
+ "head": "b9b75642a096db0bf55164ad1ccff8f483d145f8",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M specs/P004/plan.md",
+  " M specs/P004/spec.md",
+  " M specs/P004/tasks.md",
+  "?? db/migrations/0016_receipt_policies.down.sql",
+  "?? db/migrations/0016_receipt_policies.sql",
+  "?? db/test/receipt-policies.test.mjs",
+  "?? evidence/redlogs/P004-A.F.r1.json",
+  "?? evidence/redlogs/P004-A.F.r1.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=^N a permissive legacy policy db/test/receipt-policies.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0016_receipt_policies.sql",
+   "at_base": null,
+   "at_record": "1e5335690a66b4e7e8fab7bf49d454db2880dbb4"
+  },
+  {
+   "path": "db/migrations/0016_receipt_policies.down.sql",
+   "at_base": null,
+   "at_record": "15ef031c45bdfb249804c7a8f60729f6fc1214ff"
+  }
+ ],
+ "log": "P004-A.F.r2.log"
+}

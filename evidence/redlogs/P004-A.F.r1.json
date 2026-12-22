@@ -1,0 +1,27 @@
+{
+ "pocket": "P004-A.F.r1",
+ "recorded_at": "2026-12-22T05:26:19.629Z",
+ "head": "b9b75642a096db0bf55164ad1ccff8f483d145f8",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M specs/P004/plan.md",
+  " M specs/P004/spec.md",
+  " M specs/P004/tasks.md",
+  "?? db/test/receipt-policies.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec db/test/receipt-policies.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0016_receipt_policies.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0016_receipt_policies.down.sql",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P004-A.F.r1.log"
+}

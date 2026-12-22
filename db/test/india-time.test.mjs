@@ -59,14 +59,14 @@ test("R only exact valid calendar minutes and instants are accepted", () => {
 test("Q event time is database time across two session zones", async (t) => {
   const db = await emptyDb("clock");
   const api = new pg.Client({ connectionString: db.urls.app_user });
-  const owner = new pg.Client({ connectionString: db.urls.migrator });
+  const observer = new pg.Client({ connectionString: db.urls.provisioner });
   t.after(async () => {
-    await Promise.allSettled([api.end(), owner.end()]);
+    await Promise.allSettled([api.end(), observer.end()]);
     await db.drop();
   });
   migrate(db.name, ["up"]);
-  await Promise.all([api.connect(), owner.connect()]);
-  await owner.query("set time zone 'Pacific/Auckland'");
+  await Promise.all([api.connect(), observer.connect()]);
+  await observer.query("set time zone 'Pacific/Auckland'");
   await api.query("begin");
   await api.query("set local time zone 'America/Los_Angeles'");
   const clock = await api.query("select transaction_timestamp()::text as start");
@@ -77,14 +77,14 @@ test("Q event time is database time across two session zones", async (t) => {
   /** @type {unknown} */
   const start = clock.rows[0];
   assert.ok(typeof start === "object" && start !== null && "start" in start);
-  const actual = await owner.query(
+  const actual = await observer.query(
     `select received_at=$1::timestamptz and pending_since=received_at as same,
  pg_typeof(received_at)::text as type from app.provider_inbox`,
     [start.start],
   );
   assert.deepEqual(actual.rows, [{ same: true, type: "timestamp with time zone" }]);
   const fixture = fromIST("2026-12-08 18:00");
-  const seeded = await owner.query(
+  const seeded = await observer.query(
     `update app.provider_inbox set received_at=$1,pending_since=$1
  returning received_at, to_char(received_at at time zone 'Asia/Kolkata','YYYY-MM-DD HH24:MI') as local`,
     [fixture],

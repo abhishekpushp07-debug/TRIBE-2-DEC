@@ -1,0 +1,105 @@
+✖ F the integrated inventory is clean and actor writes match reads (651.670637ms)
+✖ F fresh command policies require a current actor on each write (131.735444ms)
+✖ N the migrator cannot read or change supplier data outside API routines (419.682179ms)
+✖ N only intake, recovery and finish may use the corresponding event writes (379.379884ms)
+✖ N rollback restores the previous policies and pending work survives (338.96863ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2040.342481
+
+✖ failing tests:
+
+test at db/test/receipt-policies.test.mjs:52:1
+✖ F the integrated inventory is clean and actor writes match reads (651.670637ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'app.idempotency_keys: a write policy has no WITH CHECK',
+  +   'app.provider_inbox: policy event_writer is always true (it grants every row)'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/receipt-policies.test.mjs:55:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'app.idempotency_keys: a write policy has no WITH CHECK', 'app.provider_inbox: policy event_writer is always true (it grants every row)' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/receipt-policies.test.mjs:60:1
+✖ F fresh command policies require a current actor on each write (131.735444ms)
+  AssertionError [ERR_ASSERTION]: 0016_receipt_policies.sql
+      at apply (file://<repo>/db/test/receipt-policies.test.mjs:37:12)
+      at async TestContext.<anonymous> (file://<repo>/db/test/receipt-policies.test.mjs:65:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at db/test/receipt-policies.test.mjs:96:1
+✖ N the migrator cannot read or change supplier data outside API routines (419.682179ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/receipt-policies.test.mjs:100:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/receipt-policies.test.mjs:121:1
+✖ N only intake, recovery and finish may use the corresponding event writes (379.379884ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/db/test/receipt-policies.test.mjs:127:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { code: '42501' },
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at db/test/receipt-policies.test.mjs:136:1
+✖ N rollback restores the previous policies and pending work survives (338.96863ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at checkWrites (file://<repo>/db/test/receipt-policies.test.mjs:49:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/db/test/receipt-policies.test.mjs:138:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

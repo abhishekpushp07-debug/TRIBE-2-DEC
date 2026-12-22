@@ -1,0 +1,91 @@
+✔ N accepted applies once and review cannot change the first result (65.265485ms)
+✔ N failed projection leaves durable evidence and no partial changes (16.882573ms)
+✔ N no success on intake error or failed commit (16.610785ms)
+✔ N recovery holds its row until its projection commits (27.636037ms)
+Q-1304. 100 invalid signatures and 100 changed digests. Zero additional effects.
+✔ O no forged or mismatched event can reach local effects (487.162017ms)
+✔ N competing deliveries leave one effect and one review per digest (25.944295ms)
+✔ N a missing finish rolls back local changes before retry (16.199257ms)
+✔ R an Indian evening is stored at 12:30 UTC and displayed at 18:00 IST (2.632597ms)
+✔ R Indian midnight crosses year and leap-day boundaries (1.414327ms)
+✔ R only exact valid calendar minutes and instants are accepted (2.396211ms)
+✔ Q event time is database time across two session zones (849.638753ms)
+✔ F the integrated inventory is clean and actor writes match reads (937.158473ms)
+✔ F fresh command policies require a current actor on each write (214.832136ms)
+✔ N the migrator cannot read or change supplier data outside API routines (285.170384ms)
+✔ N only intake, recovery and finish may use the corresponding event writes (274.49806ms)
+✔ N rollback restores the previous policies and pending work survives (468.373526ms)
+✔ N a permissive legacy policy cannot restore direct owner access (99.485238ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2403.649867
+
+$ node scripts/mutate.mjs specs/P004/defects/projection.json
+{"planted":16,"caught":16,"survived":[],"list":"specs/P004/defects/projection.json","list_blob":"6e4759236d6e2be5c5cb256d46643588bcd07a4e","test":["bash","-ec","node_modules/.bin/tsc -b apps/api && node --test --test-reporter=spec db/test/inbox-flow.test.mjs"],"blobs":{"apps/api/tsconfig.json":"40e64e20e156981f9307365ee49185bb4e64a823","apps/api/src/db.ts":"ae4cf081cdc60d0e3072627438ad5c863934c9e4","apps/api/src/receipts/webhook.ts":"43eb22746f3bd54b0ec6406757994b215403f94a","db/test/inbox-flow.test.mjs":"f6cb6b78247b4ee9bb1621785ebe072a5cadcb8d","db/testdb.mjs":"45e131850910f6a556d9cd20437dcfb7320c2ed5","db/migrations/0014_provider_events.sql":"7842dd7359eedfe718438b811713a0845c668da4","apps/api/src/receipts/intake.ts":"d14b8f83afb5f5e4b8e5bb50486197b748b29101"}}
+
+$ node scripts/mutate.mjs specs/P004/defects/india.json
+{"planted":11,"caught":9,"survived":["db-time","pending-time"],"list":"specs/P004/defects/india.json","list_blob":"0ba3f7b4983b8d80d37a64ca987ae09a9e0d5c8d","test":["node","--test","--test-reporter=spec","db/test/india-time.test.mjs"],"blobs":{"db/test/india-time.test.mjs":"3d9c875be088a9cbc45efd7eeef210a1768446e9","db/testdb.mjs":"45e131850910f6a556d9cd20437dcfb7320c2ed5","packages/policy/src/presentation/package.json":"560c1953acec81fc6a8e9c09da6f76e199d71a35","packages/policy/src/presentation/india.ts":"221ff650b6fca5a16120d624761746bfa68ebc45","db/migrations/0014_provider_events.sql":"7842dd7359eedfe718438b811713a0845c668da4"}}
+
+The earlier isolated chain used a static 0014 copy. Repeat with 0014 linked to the tested migration.
+$ node scripts/mutate.mjs specs/P004/defects/india.json
+{"planted":11,"caught":11,"survived":[],"list":"specs/P004/defects/india.json","list_blob":"0ba3f7b4983b8d80d37a64ca987ae09a9e0d5c8d","test":["node","--test","--test-reporter=spec","db/test/india-time.test.mjs"],"blobs":{"db/test/india-time.test.mjs":"3d9c875be088a9cbc45efd7eeef210a1768446e9","db/testdb.mjs":"45e131850910f6a556d9cd20437dcfb7320c2ed5","packages/policy/src/presentation/package.json":"560c1953acec81fc6a8e9c09da6f76e199d71a35","packages/policy/src/presentation/india.ts":"221ff650b6fca5a16120d624761746bfa68ebc45","db/migrations/0014_provider_events.sql":"7842dd7359eedfe718438b811713a0845c668da4"}}
+
+$ node --test --test-reporter=spec db/test/receipt-policies.test.mjs
+✔ F the integrated inventory is clean and actor writes match reads (1211.559846ms)
+✔ F fresh command policies require a current actor on each write (249.431073ms)
+✔ N the migrator cannot read or change supplier data outside API routines (587.553889ms)
+✔ N only intake, recovery and finish may use the corresponding event writes (387.942003ms)
+✔ N rollback restores the previous policies and pending work survives (1435.836844ms)
+✔ N a permissive legacy policy cannot restore direct owner access (272.362512ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4380.422728
+
+$ node scripts/mutate.mjs specs/P004/defects/policies.json
+{"planted":18,"caught":18,"survived":[],"list":"specs/P004/defects/policies.json","list_blob":"7bda87fee070a20bd869b89c15044d4488570c0b","test":["node","--test","--test-reporter=spec","db/test/receipt-policies.test.mjs"],"blobs":{"db/test/receipt-policies.test.mjs":"9e17c7037cc5a38803a4148099e7dbe3c0bd343a","db/testdb.mjs":"45e131850910f6a556d9cd20437dcfb7320c2ed5","db/migrate.mjs":"83a45b8d9c3d63a859402e951a31c8a87fe72d1c","db/lint.mjs":"dad11bc455506ac8e284008bcedbe4f44e88d7a4","db/migrations/0011_command_keys.sql":"04fad1bc517240e15a77f601592492ba15637763","db/migrations/0014_provider_events.sql":"7842dd7359eedfe718438b811713a0845c668da4","db/migrations/0015_expired_commands.sql":"9aa862d801eb6c8111f205e638348f5a88d8a30f","db/migrations/0016_receipt_policies.sql":"c921f73dd7503decf48b617ca8e6844f074b1d8b","db/migrations/0016_receipt_policies.down.sql":"9010b6aa083c779b1f85b740b9a9cc928760abe2"}}
+
+Repeat with rollback isolated to the 0016 pair.
+$ node --test --test-reporter=spec db/test/receipt-policies.test.mjs
+✔ F the integrated inventory is clean and actor writes match reads (1031.154877ms)
+✔ F fresh command policies require a current actor on each write (235.521575ms)
+✔ N the migrator cannot read or change supplier data outside API routines (426.373155ms)
+✔ N only intake, recovery and finish may use the corresponding event writes (978.149025ms)
+✔ N rollback restores the previous policies and pending work survives (867.249451ms)
+✔ N a permissive legacy policy cannot restore direct owner access (365.650156ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4293.970508
+
+$ node scripts/mutate.mjs specs/P004/defects/policies.json
+{"planted":18,"caught":18,"survived":[],"list":"specs/P004/defects/policies.json","list_blob":"7bda87fee070a20bd869b89c15044d4488570c0b","test":["node","--test","--test-reporter=spec","db/test/receipt-policies.test.mjs"],"blobs":{"db/test/receipt-policies.test.mjs":"437084484d3e68e568526c978f81626f0d4808a8","db/testdb.mjs":"45e131850910f6a556d9cd20437dcfb7320c2ed5","db/migrate.mjs":"83a45b8d9c3d63a859402e951a31c8a87fe72d1c","db/lint.mjs":"dad11bc455506ac8e284008bcedbe4f44e88d7a4","db/migrations/0011_command_keys.sql":"04fad1bc517240e15a77f601592492ba15637763","db/migrations/0014_provider_events.sql":"7842dd7359eedfe718438b811713a0845c668da4","db/migrations/0015_expired_commands.sql":"9aa862d801eb6c8111f205e638348f5a88d8a30f","db/migrations/0016_receipt_policies.sql":"c921f73dd7503decf48b617ca8e6844f074b1d8b","db/migrations/0016_receipt_policies.down.sql":"9010b6aa083c779b1f85b740b9a9cc928760abe2"}}
+
+$ node --test --test-reporter=spec --test-name-pattern="^(C replay renders|D current account|B installed receipts)" db/test/command-retry.test.mjs db/test/command-sweep.test.mjs
+✔ C replay renders the same resource under current access (134.553846ms)
+✔ D current account and operation own the outcome (33.405992ms)
+✔ B installed receipts and grants survive sweep rollback and reapplication (1209.775649ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1471.759218
+
+$ node db/lint.mjs lock-order db/migrations/0016_receipt_policies.sql db/migrations/0016_receipt_policies.down.sql
+{"ok":true,"files":2,"problems":[]}

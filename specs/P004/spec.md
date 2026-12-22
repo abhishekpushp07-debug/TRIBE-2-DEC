@@ -125,6 +125,21 @@ a populated ledger and be testable without the old command engine.
   runtime roles and leave direct permissions untouched. Downgrade and
   reapply on a populated installation without disturbing data or grants.
 
+## A.F and A.N · Forced policy checks after 0015
+
+- R21. Every command write must pass the explicit actor and epoch
+  check, identical to read visibility. An absent, stale or different
+  actor cannot write. Preserve the restrictions on a fresh ledger and
+  untouched grants on an upgrade. Require a clean P003 policy inventory.
+- R22. A migration login has no direct access to event data. Allow
+  the API to record, deduplicate, review, claim and finish through
+  the three existing routines. A direct runtime or migrator statement
+  cannot gain that access by setting an operation marker. Never grant
+  deletion or let an insert impersonate a completed projection.
+- R23. Preserve forced row security and data in both directions.
+  Restore the exact 0015 policies and function settings on downgrade.
+  Accept repeated installation after rollback. Keep the sweep available.
+
 ## Tests
 
 In db/test/command-keys.test.mjs
@@ -214,3 +229,12 @@ In db/test/command-sweep.test.mjs
 - R20: B only the API can call the fixed sweep and direct access stays narrow
 - R20: B sweep requires forced security on both tables
 - R20: B installed receipts and grants survive sweep rollback and reapplication
+
+In db/test/receipt-policies.test.mjs
+
+- R21: F the integrated inventory is clean and actor writes match reads
+- R21: F fresh command policies require a current actor on each write
+- R22: N the migrator cannot read or change supplier data outside API routines
+- R22: N only intake, recovery and finish may use the corresponding event writes
+- R23: N rollback restores the previous policies and pending work survives
+- R22: N a permissive legacy policy cannot restore direct owner access

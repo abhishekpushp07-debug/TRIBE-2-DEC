@@ -138,4 +138,33 @@ The private 0015 chain used the existing expiry index with 500 expired
 and 9,500 live receipts. P003 lintDb reported the same two findings
 before and after reversing 0015. The command actor policy uses an
 implicit check and the earlier inbox writer policy is unrestricted.
-Keep both open for a separate correction. See evidence/P004/sweep.txt.
+Migration 0016 below corrects both. See evidence/P004/sweep.txt.
+
+### A.F and A.N · Explicit write policies
+
+The 0015 integration proof found two earlier policy findings. P003
+G, K and L, Guide V-29 and D-181 require checks on writes and no
+blanket owner access. Follow lean-context and D-234. Keep 0011 through
+0015 unchanged. Make the command predicate explicit on writes, including
+the separate permissive grant on a new ledger. Scope the inbox owner
+policy to API sessions inside the existing three definer routines.
+Neither a custom setting nor a caller argument establishes identity. Remove
+the blanket policy, refuse deletion and preserve historical duplicates.
+Test the new chain in private PostgreSQL 18. Use test-only observers
+for the projection and clock fixtures. Repeat only affected receipts.
+
+The migrator is trusted to own DDL and install the routines. Its own
+login must not expose supplier data. Require both the app_user login
+and the definer role. A direct API query still hits the restrictive
+0014 policy. A restrictive owner policy also survives a permissive
+historical rule. No custom setting participates in authorization.
+CREATE OR REPLACE keeps the recovery routine's owner and grants. Its
+returning clause checks that a trigger did not finish the projection
+during claim. The reverse migration restores the 0014 SQL claim.
+The private fixture provisioner observes the test data separately.
+
+The first India receipt used a frozen predecessor chain, so the two
+timestamp plants did not reach the database. Linking 0014 directly
+into its private chain caught both. Keep the original output and the
+corrected run in evidence/P004/policies.txt. The final policy receipt
+reverses only 0016, leaving future numbered migrations alone.
