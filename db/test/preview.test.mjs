@@ -175,7 +175,7 @@ test("Q preview runs quick work and video work on machines of their own", () => 
         secret("AUTH_PEPPER"),
         ...store,
         ...edge,
-        ...["EDGE_PURGE_TARGET", "EDGE_PURGE_KEY_ID"].map(open),
+        ...["EDGE_PURGE_TARGET", "EDGE_LIST_TARGET", "EDGE_PURGE_KEY_ID"].map(open),
         secret("EDGE_PURGE_SECRET"),
       ],
     },
