@@ -54,10 +54,12 @@ export const signer = (): Signer | null => edge.sign;
  */
 const folderKey = (drama: string): Buffer =>
   createHmac("sha256", edge.secret).update(`folders of ${drama}`).digest().subarray(0, 16);
-/** The folder of a locked episode for a shared card: one AES block over a random name, the same text from every process. */
+/** The folder of a locked episode for a shared card: one AES block over a random name, so the same text from every process. */
 export function sealFolder(drama: string, pack: string | null): string | null {
   if (!edge.sign || pack === null) return null;
-  const aes = createCipheriv("aes-128-ecb", folderKey(drama), null).setAutoPadding(false);
+  const aes = createCipheriv("aes-128-cbc", folderKey(drama), Buffer.alloc(16)).setAutoPadding(
+    false,
+  );
   return aes.update(pack, "hex", "base64url") + aes.final("base64url");
 }
 

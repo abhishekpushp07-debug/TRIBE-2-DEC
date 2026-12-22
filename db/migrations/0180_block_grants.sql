@@ -6,6 +6,11 @@ alter table app.grants
   add constraint grants_numbers_check
     check (numbers is null or (episode_id is not null and not isempty(numbers) and numbers <@ int4range(6, 501)));
 
+-- A person's own data file says which episodes a block holds.
+alter table app.data_map no force row level security;
+update app.data_map set takes = replace(takes, 'episode_id,', 'episode_id, lower(numbers) as from_number, upper(numbers) - 1 as to_number,') where relation = 'grants';
+alter table app.data_map force row level security;
+
 -- The access rule of 0021 with the numbers of blocks.
 create or replace function app.drama_access(p_drama uuid, p_episode uuid default null) returns table (episode_id uuid, number integer, access text)
 language sql stable set search_path = '' as $$

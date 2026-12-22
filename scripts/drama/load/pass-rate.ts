@@ -3,8 +3,9 @@
 // A million viewers ask for 2,000 passes a second and send 33,300 records, one a call: a phone reports every 30 seconds. The run
 // takes a twentieth of both through one process. The API must be built.
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
+import { loadavg } from "node:os";
 import { ticketDesk } from "../../../apps/api/dist/src/drama/watch/ticket.js";
-import { backends, open, print, processor, round, type Site } from "../load-site.ts";
+import { open, print, processor, round, type Site } from "../load-site.ts";
 import * as lab from "./pass-site.ts";
 
 /** The passes a second of the whole platform, and the part of a processor that a process may use in a busy hour. */
@@ -71,17 +72,14 @@ async function statements({ admin }: Site): Promise<{ all: number; passes: numbe
   await admin.query("select pg_stat_statements_reset()");
   return rows[0] ?? { all: 0, passes: 0, ms: 0 };
 }
-/** What this process and its database connections have used since, in processor seconds, and the passes given. */
-async function meter(site: Site, pid: number) {
-  const base = await backends(site.admin, "app_user");
-  const now = () => ({ api: processor([pid]), base: processor(base), passes: count.passes });
-  const [first, from] = [now(), performance.now()];
-  return () => {
-    const last = now();
-    const seconds = (performance.now() - from) / 1000;
-    const [api, database] = [last.api - first.api, last.base - first.base];
-    return { seconds, api, database, passes: last.passes - first.passes };
-  };
+/** What the API's process has used since, in processor seconds, and the passes given. */
+function meter(pid: number) {
+  const [used, given, from] = [processor([pid]), count.passes, performance.now()];
+  return () => ({
+    seconds: (performance.now() - from) / 1000,
+    api: processor([pid]) - used,
+    passes: count.passes - given,
+  });
 }
 interface Work {
   site: Site;
@@ -94,7 +92,7 @@ interface Work {
 async function alone({ site, pid, ask }: Work): Promise<void> {
   await Promise.all(Array.from({ length: 200 }, ask));
   await statements(site);
-  const used = await meter(site, pid);
+  const used = meter(pid);
   const end = performance.now() + 10_000;
   const phone = async () => {
     while (performance.now() < end) await ask();
@@ -116,12 +114,15 @@ async function beside({ site, pid, ask, tell }: Work, [seconds = 0, ...rates]: n
   const [passes = 0, records = 0] = rates;
   await Promise.all(Array.from({ length: lab.LINES }, tell));
   await statements(site);
-  const used = await meter(site, pid);
+  const used = meter(pid);
+  const loads: number[] = [];
+  const watch = setInterval(() => loads.push(loadavg()[0] ?? 0), 5_000);
   const at = (rate: number) => (i: number) => (i * 1000) / rate;
   const [waited, sent] = await Promise.all([
     lab.byClock(passes * seconds, at(passes), ask),
     lab.byClock(records * seconds, at(records), tell),
   ]);
+  clearInterval(watch);
   const [spent, said] = [used(), await statements(site)];
   print("VD-303.09 beside the record intake", {
     seconds: round(spent.seconds),
@@ -136,7 +137,8 @@ async function beside({ site, pid, ask, tell }: Work, [seconds = 0, ...rates]: n
     p99_ms: round(lab.share(waited, 0.99), 1),
     records_p95_ms: round(lab.share(sent, 0.95)),
     api_processor_percent: round((spent.api * 100) / spent.seconds),
-    database_processor_percent: round((spent.database * 100) / spent.seconds),
+    database_us_a_pass: round((said.ms * 1000) / said.passes),
+    load_in_the_run: round(loads.reduce((a, b) => a + b, 0) / loads.length, 1),
   });
 }
 async function run([seconds = 600, passes = 100, records = 1_665]: number[]): Promise<void> {

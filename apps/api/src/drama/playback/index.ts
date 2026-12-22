@@ -42,7 +42,7 @@ const PASSES = object({
   folder_key: {
     ...orNull(text),
     description:
-      "base64url; only when the pass is for the whole drama. A card's sealed is one AES-128 block (no padding) under it: its 32 hex digits and a slash are the episode's path",
+      "base64url; only when the pass is for the whole drama. A card's sealed is one block of AES-128-CBC under it (no padding, the IV all zero): its 32 hex digits and a slash are the episode's path",
   },
   renew_after: orNull(time),
   next: orNull(whole),

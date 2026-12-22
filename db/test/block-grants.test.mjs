@@ -1,7 +1,7 @@
 // VD-303.12: a grant for a block of episodes, in the database's own words: what it opens, who may write it, and what it can never be.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { asActor, asWorker, failure, newAccount, newDrama, rowOf } from "./drama-lab.ts";
+import { asActor, asWorker, failure, newAccount, newDrama, rowOf, rowsOf } from "./drama-lab.ts";
 
 const creator = await newAccount();
 /** @typedef {import("@tribe/fixtures").SeededAccount} Person */
@@ -43,6 +43,9 @@ test("VD-303.12 the one access rule: ten of ten in the block, none of the next, 
     [drama.id],
   );
   assert.deepEqual(await granted(last, drama), run(16, 25));
+  const { text } = await rowOf("select app.export_text('grants', $1) as text", [first.id]);
+  const [{ coalesce: file }] = await rowsOf(text);
+  assert.deepEqual([file[0].from_number, file[0].to_number], [6, 15], "in the person's data file");
   await asWorker(ADD, [first.id, drama.id, drama.episodes[19].id, null]);
   await asWorker("update app.grants set revoked_at = now() where id = $1", [bought]);
   assert.deepEqual(await granted(first, drama), [20], "all ten closed, the other grant stays");

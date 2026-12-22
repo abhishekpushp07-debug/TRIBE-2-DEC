@@ -22,4 +22,7 @@ language sql stable set search_path = '' as $$
   join app.episodes e on e.drama_id = d.id
   where d.id = p_drama and d.state = 'published' and not d.held and e.state = 'published' and not e.held and (p_episode is null or e.id = p_episode)
 $$;
+alter table app.data_map no force row level security;
+update app.data_map set takes = replace(takes, ' lower(numbers) as from_number, upper(numbers) - 1 as to_number,', '') where relation = 'grants';
+alter table app.data_map force row level security;
 alter table app.grants drop column numbers;

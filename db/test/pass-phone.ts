@@ -23,7 +23,7 @@ export const numbersOf = (answer: Json): number[] => [...places(answer).keys()];
 export function laid(answer: Json, card: Json): Place | null {
   const { folder_key: key } = answer;
   if (typeof key !== "string" || typeof card.sealed !== "string") return null;
-  const aes = createDecipheriv("aes-128-ecb", Buffer.from(key, "base64url"), null);
+  const aes = createDecipheriv("aes-128-cbc", Buffer.from(key, "base64url"), Buffer.alloc(16));
   aes.setAutoPadding(false);
   const folder = Buffer.concat([aes.update(card.sealed, "base64url"), aes.final()]);
   return { signed: answer.passes[0], path: `${folder.toString("hex")}/` };
