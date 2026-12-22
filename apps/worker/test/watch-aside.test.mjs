@@ -157,7 +157,8 @@ test("VD-502.05 a lost answer sent again on day 4, when its raw day is gone: the
   await makeDay(day);
   // Day 0: the record came and was counted, and the answer was lost on its way back.
   const mine = await event({ viewer, ago: 4 * DAY });
-  await rollAll(4 * 24 + 1);
+  await admin.query("update app.watch_rolls set done_to = now() - interval '97 hours'");
+  for (let i = 0; i < 8 * 4; i++) await rollOnce(); // two hours of that day for each shard
   const once = await numbers();
   assert.deepEqual([once, await aside()], [[[day, 1, 1, 5000]], []]);
   await admin.query("update app.watch_rolls set done_to = date_trunc('minute', now())");
