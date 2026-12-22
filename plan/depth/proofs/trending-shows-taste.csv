@@ -1,0 +1,22 @@
+id,file,test,open
+VD-403.09,apps/worker/test/feed-real.test.mjs,"VD-403.09 10,000 likes and 5,000 follows of people who never watched it move nothing; 100 from its viewers lift it",
+VD-403.10,apps/worker/test/feed-inputs.test.mjs,VD-403.10 viewers marked as bots leave every day still at hand: the next run equals one that never had them,"the built list compared, not the inputs of one drama"
+VD-404.01,db/test/feed-shows.test.mjs,VD-404.01 a visit of the home screen sends its 20 cards as one row inside a call it makes anyway,"the phone: a card counts after one second on the screen and its row goes out with the watch batch; needs the home and the swipe screen (P5b, P7c)"
+VD-404.01,db/test/feed-shows.test.mjs,VD-404.01 a row of 31 cards and a card without an id are dropped and counted; unknown dramas count for nobody,
+VD-404.02,db/test/feed-shows.test.mjs,"VD-404.02 one batch sent three times and five visits of one viewer are one show, and a day counted anew gives the same rows",
+VD-404.02,db/test/feed-shows.test.mjs,"VD-404.02 a guest who signs in stays one person: what he sends again, and what he sees as a member, is no second show",
+VD-404.07,apps/worker/test/feed-trial.test.mjs,"VD-404.07 fifty uploads of one file and twenty changed copies get no show, whoever posts them and whenever",the words on the creator page
+VD-404.09,db/test/feed-shows.test.mjs,"VD-404.09 10,000 opens and 10,000 made-up rows from one address move the trial by one",
+VD-404.09,db/test/feed-shows.test.mjs,"VD-404.09 a show counts only for a viewer the trial was for, and no address stands in a row",
+VD-405.01,db/test/feed-taste.test.mjs,"VD-405.01 5,000 watched episodes, 500 follows and 1,000 hides in one query; another account has none of them",
+VD-405.01,db/test/feed-taste.test.mjs,VD-405.01 the query and what it calls find every row by an index,
+VD-405.01,benchmarks/drama/feed.csv,taste of a viewer,
+VD-405.02,db/test/feed-mine.test.mjs,VD-405.02 finished: one act through its real route moves the order the expected way at the next refresh,
+VD-405.02,db/test/feed-mine.test.mjs,VD-405.02 follow: one act through its real route moves the order the expected way at the next refresh,
+VD-405.02,db/test/feed-mine.test.mjs,VD-405.02 like: one act through its real route moves the order the expected way at the next refresh,
+VD-405.02,db/test/feed-mine.test.mjs,VD-405.02 search: one act through its real route moves the order the expected way at the next refresh,
+VD-405.02,db/test/feed-mine.test.mjs,VD-405.02 hide: one act through its real route moves the order the expected way at the next refresh,
+VD-405.02,db/test/feed-mine.test.mjs,"VD-405.02 a like of an episode counts for its drama, and a word for a kind counts for that kind",
+VD-405.02,db/test/search-twin.test.mjs,"VD-405.02 a typed word names a genre or a language in every script and spelling, and a title names none",
+VD-405.07,db/test/feed-mine.test.mjs,"VD-405.07 the same viewer without a yes, with it and with it taken back: only the yes steers",
+VD-405.08,db/test/feed-mine.test.mjs,VD-405.08 history cleared on one phone stops steering the other; what plays during a pause changes nothing,

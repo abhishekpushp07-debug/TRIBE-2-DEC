@@ -1,0 +1,48 @@
+{
+ "pocket": "trending-shows-taste-4",
+ "recorded_at": "2026-12-22T18:13:24.957Z",
+ "head": "1e5aefb3f1093c482b06c6edcae30cf888132908",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/src/drama/watch/crowd.ts",
+  " M apps/api/src/drama/watch/intake.ts",
+  " M apps/api/src/drama/watch/parse.ts",
+  " M apps/api/src/drama/watch/ticket.ts",
+  " M apps/api/src/drama/watch/viewer.ts",
+  " M apps/worker/src/feed/build.ts",
+  " M apps/worker/src/feed/inputs.ts",
+  " M apps/worker/src/feed/sources.ts",
+  " M apps/worker/src/main.ts",
+  " M apps/worker/src/watch/rollup.ts",
+  " M apps/worker/test/feed-inputs.test.mjs",
+  " M apps/worker/test/feed-rank.test.mjs",
+  " M apps/worker/test/feed-trial.test.mjs",
+  " M db/lint.mjs",
+  " M db/test/feed-links.test.mjs",
+  " M db/test/feed-member.ts",
+  " M db/test/feed-rank-kit.ts",
+  " M db/test/feed-rank-scale.test.mjs",
+  " M db/test/feed-watch.ts",
+  "?? apps/worker/src/feed/loop.ts",
+  "?? apps/worker/src/feed/trial-plan.ts",
+  "?? apps/worker/src/feed/trial.ts",
+  "?? apps/worker/test/feed-real.test.mjs",
+  "?? db/migrations/0116_trials.down.sql",
+  "?? db/migrations/0116_trials.sql",
+  "?? db/test/feed-shows.test.mjs",
+  "?? evidence/redlogs/trending-shows-taste-1.log",
+  "?? evidence/redlogs/trending-shows-taste-2.log",
+  "?? evidence/redlogs/trending-shows-taste-3.json",
+  "?? evidence/redlogs/trending-shows-taste-3.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern VD-404.07 apps/worker/test/feed-trial.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/safety/print.ts",
+   "at_base": null,
+   "at_record": "461781eda1d099c8f0d992f7357fed5ed8041ded"
+  }
+ ],
+ "log": "trending-shows-taste-4.log"
+}

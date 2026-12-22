@@ -5,7 +5,7 @@ import { loadavg } from "node:os";
 import { after, test } from "node:test";
 import { Stage } from "./drama.ts";
 import { fillCatalogue } from "./feed-scale.ts";
-import { regulars, standIn, watch } from "./feed-watch.ts";
+import { watch } from "./feed-watch.ts";
 import { buildFeed } from "../../apps/worker/dist/src/feed/build.js";
 import { refreshInputs } from "../../apps/worker/dist/src/feed/inputs.js";
 
@@ -15,8 +15,6 @@ after(() => s.close());
 await fillCatalogue(s, DRAMAS);
 
 test("VD-420.07, VD-403.12 one drama in twenty was watched: only those are written, then only what is new", async (t) => {
-  await standIn(s);
-  await regulars(s, 5000);
   const active = (
     await s.seed("select id from app.dramas order by id limit $1", [DRAMAS / 20])
   ).map((row) => row.id);

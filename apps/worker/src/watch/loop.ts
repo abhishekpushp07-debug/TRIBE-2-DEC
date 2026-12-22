@@ -8,7 +8,7 @@ import { roll, rollLess } from "./rollup";
 import { asWorker } from "./tx";
 
 /** `step` says whether more is waiting; what it throws is logged under the name, and it runs again after `ms`. */
-type Every = (name: string, ms: number, step: () => Promise<boolean>) => void;
+export type Every = (name: string, ms: number, step: () => Promise<boolean>) => void;
 interface Late {
   behind: number;
   open: number;

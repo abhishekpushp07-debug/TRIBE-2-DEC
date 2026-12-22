@@ -83,6 +83,21 @@ export function printOf(pictures: Uint8Array): Print {
     }
   return print;
 }
+/** The bits of the odd sideways waves; the first wave is the last digit. */
+const ODD = BigInt(
+  `0b${WAVES.map(({ u }) => u % 2)
+    .toReversed()
+    .join("")}`,
+);
+/** `mirrored` from stored hashes alone: three or four bits a second off, because the strengths are gone. */
+export function mirror(hashes: Buffer): Buffer {
+  const turned = Buffer.from(hashes);
+  for (let at = 0; at < hashes.length; at += HASH) {
+    const one = hashes.readBigUInt64LE(at);
+    if (one !== 0n) turned.writeBigUInt64LE(one ^ ODD, at);
+  }
+  return turned;
+}
 /** The print of the video whose small pictures lie in this folder. */
 export const fingerprint = async (dir: string): Promise<Print> =>
   printOf(await readFile(join(dir, PRINT_FILE)));

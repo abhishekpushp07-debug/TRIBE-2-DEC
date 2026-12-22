@@ -95,24 +95,40 @@ insert into app.episode_days as d (day, episode_id, drama_id, starts, views, eng
     start_hist = app.add_counts(d.start_hist, excluded.start_hist)`;
 
 // Signals and cards shown: how often, and by how many people, for each drama. Those of its creator count nowhere, also when a guest
-// sent them who has signed in as the creator since.
+// sent them who has signed in as the creator since, and those of dramas that do not exist are only a number on the shard's row.
+// VD-404: the first card of a day that a viewer saw of a drama in its trial is one show of it, when he is one of those the trial was
+// ever for. Guests from one network are one person here, and so are a guest and the account he signed in to.
 const SIGNALS = `
-with raw as (
-    select day, v, d, kind, key, h from (
-      select (happened at time zone 'Asia/Kolkata')::date as day, viewer_id as v, drama_id as d, kind, '' as key, uuid_hash_extended(id, 0) as h from app.watch_signals where ${SPAN}
+with raw as materialized (
+    select day, v, d, kind, key, h, any_value(source) as source from (
+      select (happened at time zone 'Asia/Kolkata')::date as day, viewer_id as v, drama_id as d, kind, '' as key, uuid_hash_extended(id, 0) as h, null::uuid as source from app.watch_signals where ${SPAN}
       union all
-      select (happened at time zone 'Asia/Kolkata')::date, viewer_id, c.drama, 'shown', coalesce(c.cover::text, ''), uuid_hash_extended(id, 0)
+      select (happened at time zone 'Asia/Kolkata')::date, viewer_id, c.drama, 'shown', coalesce(c.cover::text, ''), uuid_hash_extended(id, 0), source
         from app.watch_cards, unnest(dramas, covers) as c (drama, cover) where ${SPAN}) x group by 1, 2, 3, 4, 5, 6),
+  strange as (
+    update app.watch_rolls set unknown = unknown + n from (select count(*) as n from raw r where not exists (select from app.dramas d where d.id = r.d)) x where shard = $1 and n > 0),
   fresh as (
     select r.*, s.seen is null as newly from raw r join app.dramas d on d.id = r.d and d.published_at is not null and d.owner_id <> r.v
         and not exists (select from app.watch_joins j where j.guest_id = r.v and j.account_id = d.owner_id)
       ${stateOf("r.day, r.v, r.d, r.kind, r.key")} where s.seen is null or (cardinality(s.seen) < 500 and r.h <> all (s.seen))),
-  per as materialized (select day, v, d, kind, key, newly, count(*)::integer as n, array_agg(h) as ids from fresh group by 1, 2, 3, 4, 5, 6),
+  per as materialized (
+    select day, v, d, kind, key, newly, count(*)::integer as n, array_agg(h) as ids, any_value(source) as source from fresh group by 1, 2, 3, 4, 5, 6),
   put as (
     insert into app.watch_viewers as s (day, viewer_id, subject_id, kind, key, n, seen) select day, v, d, kind, key, n, ids[1:500] from per
-    on conflict (day, viewer_id, subject_id, kind, key) do update set n = s.n + excluded.n, seen = (s.seen || excluded.seen)[1:500] returning 1)
+    on conflict (day, viewer_id, subject_id, kind, key) do update set n = s.n + excluded.n, seen = (s.seen || excluded.seen)[1:500] returning 1),
+  trial as (
+    insert into app.watch_viewers (day, viewer_id, subject_id, kind, n)
+      select distinct p.day, coalesce(p.source, p.v), p.d, 'trial', 1 from per p join app.trials t on t.drama_id = p.d
+      where p.kind = 'shown' and p.newly and app.trial_draw(p.v, p.d) < t.most
+        and not exists (select from app.watch_joins j join app.watch_viewers w on w.day = p.day and w.viewer_id = case p.v when j.guest_id then j.account_id else j.guest_id end
+          and w.subject_id = p.d and w.kind = 'shown' where j.guest_id = p.v or j.account_id = p.v)
+      order by 1, 2, 3
+    on conflict do nothing returning day, subject_id as d)
 insert into app.day_counts as c (day, drama_id, kind, key, n, viewers)
-  select day, d, kind, key, sum(n), count(*) filter (where newly) from per where (select count(*) from put) >= 0 group by 1, 2, 3, 4 order by 1, 2, 3, 4
+  select day, d, kind, key, sum(n), count(*) filter (where newly) from per where (select count(*) from put) >= 0 group by 1, 2, 3, 4
+  union all
+  select day, d, 'trial', '', count(*), count(*) from trial group by 1, 2
+  order by 1, 2, 3, 4
   on conflict (day, drama_id, kind, key) do update set n = c.n + excluded.n, viewers = c.viewers + excluded.viewers`;
 
 // The API's own statements end within 5 seconds, so 10 seconds after a minute nothing of that minute can still be on its way.

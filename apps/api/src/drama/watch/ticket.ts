@@ -35,6 +35,8 @@ export interface TicketDesk {
   /** Any small value under the same keys, for the phone to hand back unread. `kind` keeps one use apart from another. */
   seal: (kind: string, value: unknown) => string;
   unseal: (kind: string, text: unknown) => unknown;
+  /** A code that is always the same for a text and leads nobody back to it without the keys, in the shape of an id. */
+  code: (text: string) => string;
 }
 
 const VERSION = 1;
@@ -75,12 +77,15 @@ function pack(c: Claims, keyId: number): Buffer {
   b.writeUInt8(keyId, 24);
   return b;
 }
+/** The id that stands in 16 bytes from `start`. */
+function idAt(b: Buffer, start: number): string {
+  const id = b.toString("hex", start, start + 16);
+  return `${id.slice(0, 8)}-${id.slice(8, 12)}-${id.slice(12, 16)}-${id.slice(16, 20)}-${id.slice(20)}`;
+}
 function unpack(b: Buffer): Claims {
   const flags = b.readUInt8(1);
-  const id = b.toString("hex", 2, 18);
-  const viewer = `${id.slice(0, 8)}-${id.slice(8, 12)}-${id.slice(12, 16)}-${id.slice(16, 20)}-${id.slice(20)}`;
   return {
-    viewer,
+    viewer: idAt(b, 2),
     member: (flags & 1) !== 0,
     grown: (flags & 2) !== 0,
     beacons: b.readUInt16BE(22),
@@ -128,6 +133,7 @@ export function ticketDesk(setting: string): TicketDesk {
       return Buffer.concat([body, mac(first, body)]).toString("base64url");
     },
     ...sealer(keys, first),
+    code: (text) => idAt(mac(first, Buffer.from(`code.${text}`)), 0),
     read,
     live: (text) => until(text, 0),
     guest: (text) => {

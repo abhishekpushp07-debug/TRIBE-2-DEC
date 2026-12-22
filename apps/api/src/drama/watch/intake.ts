@@ -159,6 +159,7 @@ const CARDS: readonly Column<Cards>[] = [
   ["text", (c) => arrayOf(c.said.shown.map((card) => card.drama))],
   ["text", (c) => arrayOf(c.said.shown.map((card) => card.place))],
   ["text", (c) => arrayOf(c.said.shown.map((card) => card.cover))],
+  ["uuid", (c) => c.source],
 ];
 
 // The text of an array. The guards let through ids, whole numbers and words without quotes or backslashes, nothing else.

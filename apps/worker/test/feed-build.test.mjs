@@ -13,6 +13,7 @@ import {
   plant,
   times,
 } from "../../../db/test/feed-world.ts";
+import { runTrials } from "../dist/src/feed/trial.js";
 
 /** @type {Stage} */
 let s;
@@ -110,6 +111,8 @@ test("VD-401.02 only what a guest can start now is in a list", async () => {
   ];
   for (const [i, fault] of faults.entries()) await force(s, fault, [bad[i]]);
   await build(0);
+  await s.seed("update app.watch_rolls set done_to = now()");
+  await runTrials({ pool: s.worker, worker: "w-1" }, new Date());
   const made = await lists();
   const seen = new Set(made.flatMap((l) => l.dramas));
   assert.deepEqual(

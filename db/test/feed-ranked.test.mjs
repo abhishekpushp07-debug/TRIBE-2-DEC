@@ -2,11 +2,11 @@
 import assert from "node:assert/strict";
 import { hash } from "node:crypto";
 import { after, test } from "node:test";
-import { only } from "./drama.ts";
 import { FeedApp } from "./feed-app.ts";
 import { plant, times } from "./feed-world.ts";
 import { startApi } from "../../apps/api/dist/test/harness.js";
 import { buildFeed } from "../../apps/worker/dist/src/feed/build.js";
+import { runTrials } from "../../apps/worker/dist/src/feed/trial.js";
 
 const app = await FeedApp.open("feed_ranked", startApi, buildFeed);
 after(() => app.close());
@@ -20,6 +20,8 @@ test("VD-403, VD-404 trending and the pool are lists like any other", async () =
     times(130, (i) => ({ channel: app.channel(i), language: "ta", minutes: i })),
   );
   await app.build(0);
+  await app.s.seed("update app.watch_rolls set done_to = now()");
+  await runTrials({ pool: app.s.worker, worker: "w-1" }, new Date());
   const trending = await app.page("language=ta&list=trending");
   assert.deepEqual([trending.status, trending.body.total, trending.body.next], [200, 100, 2]);
   assert.equal((await app.page("language=ta&list=trending&genre=family")).body.total, 100);
@@ -66,8 +68,6 @@ test("VD-404.04 one page never shows one drama to all: each viewer takes the poo
   assert.ok(near >= 135 && Math.min(...counts) > 400);
   const viewer = "0b0f4a52-6a7e-4d0e-9d0a-5b8f2f0f3c11";
   const drama = pool[7] ?? "";
-  const told = only(
-    await app.s.seed("select app.trial_draw($1, $2)::float as n", [viewer, drama]),
-  ).n;
-  assert.equal(told, draw(viewer, drama), "the server knows the same order");
+  const told = await app.s.seed("select app.trial_draw($1, $2)::float as n", [viewer, drama]);
+  assert.deepEqual(told, [{ n: draw(viewer, drama) }], "the server knows the same order");
 });

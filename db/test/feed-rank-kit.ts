@@ -1,6 +1,7 @@
 // A catalogue whose watching a test plants, with the worker's ranking and builder beside it.
 import { type Row, Stage } from "./drama.ts";
-import { clearWatching, standIn } from "./feed-watch.ts";
+import { longer } from "./feed-member.ts";
+import { clearWatching } from "./feed-watch.ts";
 import { HOUR, channels, force, listsOf, plant, times } from "./feed-world.ts";
 
 type Job = (desk: { pool: Stage["worker"]; worker: string }, now: Date) => Promise<number>;
@@ -22,7 +23,6 @@ export class RankKit {
 
   static async open(tag: string, jobs: Jobs): Promise<RankKit> {
     const s = await Stage.open(tag);
-    await standIn(s);
     return new RankKit(s, jobs, await channels(s, 300));
   }
 
@@ -37,12 +37,14 @@ export class RankKit {
     return this.many[i % this.many.length] ?? "";
   }
 
-  /** Dramas released `age` days ago, the first the newest, each on another channel. */
-  dramas(count: number, age = 60): Promise<string[]> {
-    return plant(
+  /** Dramas of two episodes released `age` days ago, the first the newest, each on another channel. */
+  async dramas(count: number, age = 60): Promise<string[]> {
+    const made = await plant(
       this.s,
       times(count, (i) => ({ channel: this.channel(i), minutes: age * 1440 + i })),
     );
+    await longer(this.s, made, 2);
+    return made;
   }
 
   /** Counts the watching as the worker does so many days from now. */

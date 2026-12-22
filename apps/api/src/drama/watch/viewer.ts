@@ -1,5 +1,5 @@
 // VD-311 and VD-506: a ticket for whoever watches, and a guest's history joining the account at sign-in.
-import { randomUUID } from "node:crypto";
+import { randomUUIDv7 } from "node:crypto";
 import { Body, Controller, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { db, withActor } from "../../db";
@@ -69,7 +69,7 @@ async function claimsFor(desk: TicketDesk, req: Request, res: Response) {
   const { paused, joined } = who ? await standingOf(who) : { paused: false, joined: false };
   const known = joined ? null : who;
   const claims: Claims = {
-    viewer: known?.viewer ?? randomUUID(),
+    viewer: known?.viewer ?? randomUUIDv7(), // it tells how new a guest is (0116)
     member: sessionOf(res) !== undefined,
     grown: desk.read(text)?.grown === true, // the step belongs to the device, so any ticket of this phone carries it on
     beacons: known ? RECORDS_A_DAY : mint.records(req.ip ?? ""),

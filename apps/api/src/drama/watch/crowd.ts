@@ -6,7 +6,7 @@ import { Refusal } from "./answer";
 import { intake } from "./intake";
 import { Budget, now } from "./limit";
 import type { Call } from "./parse";
-import type { Claims } from "./ticket";
+import { type Claims, openDesk } from "./ticket";
 
 const DAY = 86_400;
 const A_MINUTE = 120;
@@ -61,6 +61,8 @@ export async function store(claims: Claims, call: Call, address: string): Promis
     const view = { viewer: b.viewer, episode: b.said.episode, ms: b.ms };
     b.counted = claims.member || crowd.counts(address, view);
   }
+  const source = claims.member ? null : openDesk().code(network(address));
+  for (const cards of call.cards) cards.source = source;
   try {
     await intake.add(call);
   } catch (error) {

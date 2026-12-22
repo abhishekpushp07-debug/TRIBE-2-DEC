@@ -1,4 +1,4 @@
-// VD-401, VD-403, VD-404, VD-423 (plan 07): where each list takes its dramas from, best first. Every one reads the view
+// VD-401, VD-403, VD-423 (plan 07): where each list takes its dramas from, best first. Every one reads the view
 // app.eligible_dramas, and every one but the UA16 list leaves UA16 out.
 import type { Candidate } from "./spread";
 
@@ -50,19 +50,3 @@ export const trending = (language: string, today: string): Source[] => [
   { sql: TRENDING, values: [language, today] },
   { sql: QUIET, values: [language, today] },
 ];
-
-/**
- * The trial pools of all languages in one read: dramas of the last four weeks with under 500 shows, five of a channel at a
- * time, the oldest first. A file that an earlier, released drama already used had its trial.
- */
-export const POOLS = `
-  select language, array_agg(id order by published_at, id) as dramas from (
-    select *, row_number() over (partition by language order by published_at, id) as place from (
-      select e.id, e.language, e.published_at, row_number() over (partition by e.channel_id order by e.published_at, e.id) as turn
-      from app.eligible_dramas e join app.media_assets m on m.id = e.media_id
-      left join app.rank_inputs r on r.drama_id = e.id
-      where e.rating <> 'UA16' and e.published_at > $1::timestamptz - interval '28 days' and coalesce(r.shows_28, 0) < 500
-        and not exists (select from app.media_assets o join app.dramas f on f.id = o.drama_id and f.published_at is not null
-          where o.sha256 = m.sha256 and o.kind = 'episode' and o.drama_id <> e.id and o.created_at < m.created_at)) t
-    where turn <= 5) p
-  where place <= $2 group by language`;

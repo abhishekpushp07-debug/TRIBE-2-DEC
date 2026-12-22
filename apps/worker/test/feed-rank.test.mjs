@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { after, beforeEach, test } from "node:test";
 import { RankKit } from "../../../db/test/feed-rank-kit.ts";
-import { mark, regulars, watch } from "../../../db/test/feed-watch.ts";
+import { mark, watch } from "../../../db/test/feed-watch.ts";
+import { longer } from "../../../db/test/feed-member.ts";
 import { plant, times } from "../../../db/test/feed-world.ts";
 import { buildFeed } from "../dist/src/feed/build.js";
 import { refreshInputs } from "../dist/src/feed/inputs.js";
@@ -17,7 +18,6 @@ async function history() {
 }
 /** 150 dramas on an ordinary day: the first has 170 viewers a day, each next one fewer; six in ten go on. */
 async function ordinary() {
-  await regulars(kit.s, 1000);
   const ids = await kit.dramas(150);
   await watch(
     kit.s,
@@ -66,11 +66,13 @@ test("VD-403.02, VD-403.04 neither a burst of opens nor bulk new phones reach th
       share: 10,
     })),
   );
-  await watch(kit.s, [
-    { drama: bought, first: 60_001, viewers: 5000, on: 5000, episodes: 5, share: 1000 },
-  ]);
+  await longer(kit.s, [bought], 5);
+  const bots = { first: 60_001, viewers: 5000, on: 5000, episodes: 5, share: 1000, fresh: true };
+  await watch(kit.s, [{ drama: bought, ...bots }]);
+  // One in ten of today's viewers of the hit has a phone that is new today.
   await kit.s.seed(
-    "update app.stand_days set viewer_id = md5('new' || viewer_id)::uuid where drama_id = $1 and day = (now() at time zone 'Asia/Kolkata')::date and hashtext(viewer_id::text) % 10 = 0",
+    `update app.watch_viewers set viewer_id = overlay((select uuidv7())::text placing right(viewer_id::text, 12) from 25)::uuid
+     where day = (now() at time zone 'Asia/Kolkata')::date and right(viewer_id::text, 1) = '5' and subject_id in (select id from app.episodes where drama_id = $1)`,
     [hit],
   );
   await kit.refresh();
@@ -83,7 +85,6 @@ test("VD-403.02, VD-403.04 neither a burst of opens nor bulk new phones reach th
 });
 
 test("VD-403.06 an old drama that holds people stands above a new one they leave", async () => {
-  await regulars(kit.s, 1000);
   const [old] = await kit.dramas(1, 60);
   const [young] = await kit.dramas(1, 1);
   await watch(
@@ -117,7 +118,6 @@ test("VD-403.07 what nobody watched for three days leaves trending, and the list
 });
 
 test("VD-403.08 with little watching the newest fill the gaps, and with none the list is the order of release", async () => {
-  await regulars(kit.s, 1000);
   const ids = await kit.dramas(40, 0);
   await kit.refresh();
   assert.deepEqual(await kit.order("trending"), ids);
@@ -136,7 +136,6 @@ test("VD-403.08 with little watching the newest fill the gaps, and with none the
 });
 
 test("VD-404.06 after their first shows the dramas that hold people stand above those that do not", async () => {
-  await regulars(kit.s, 1000);
   const ids = await kit.dramas(200, 2);
   await watch(
     kit.s,
@@ -155,7 +154,6 @@ test("VD-404.06 after their first shows the dramas that hold people stand above 
 });
 
 test("VD-420.02 dramas with equal numbers stand by their id, the same in every build", async () => {
-  await regulars(kit.s, 1000);
   const ids = await plant(
     kit.s,
     times(40, (i) => ({ channel: kit.channel(i), minutes: 1440 })),

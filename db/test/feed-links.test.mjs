@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { FeedApp } from "./feed-app.ts";
-import { clearWatching, regulars, standIn, watch } from "./feed-watch.ts";
+import { clearWatching, watch } from "./feed-watch.ts";
 import { plant, times } from "./feed-world.ts";
 import { startApi } from "../../apps/api/dist/test/harness.js";
 import { buildFeed } from "../../apps/worker/dist/src/feed/build.js";
@@ -10,7 +10,6 @@ import { refreshLinks } from "../../apps/worker/dist/src/feed/related.js";
 
 const app = await FeedApp.open("feed_links", startApi, buildFeed);
 after(() => app.close());
-await standIn(app.s);
 const ids = await plant(
   app.s,
   times(1000, (i) => ({
@@ -51,7 +50,6 @@ test("VD-410.05 a link needs 20 viewers, one viewer adds his last 50 dramas, and
 });
 
 test("VD-410.04 what its viewers really watched next is in the first ten far more often than by chance", async () => {
-  await regulars(app.s, 5000);
   const pairs = times(100, (i) => [ids[i * 4] ?? "", ids[((i * 7 + 101) % 200) * 4] ?? ""]);
   await watch(
     app.s,

@@ -87,7 +87,10 @@ interface Row<T> {
 /** `counted`: whether it may add to the public numbers. It moves the viewer's place in any case. */
 export type Beacon = Row<Said<typeof BEACON>> & { call: Setting; counted: boolean };
 export type Signal = Row<Said<typeof SIGNAL>>;
-export type Cards = Row<{ id: string; list: string; shown: Said<typeof SHOWN>[] }>;
+/** `source`: a code for the network of a guest, whose cards count once for it (crowd.ts); null for a member. */
+export type Cards = Row<{ id: string; list: string; shown: Said<typeof SHOWN>[] }> & {
+  source: string | null;
+};
 export interface Batch {
   beacons: Beacon[];
   signals: Signal[];
@@ -154,7 +157,7 @@ class Reader {
     const shown = row.said.shown.filter((card) => fits(card, SHOWN));
     this.count("shown", row.said.shown.length - shown.length);
     return shown.length > 0
-      ? [{ ...row, said: { id: row.said.id, list: row.said.list, shown } }]
+      ? [{ ...row, said: { id: row.said.id, list: row.said.list, shown }, source: null }]
       : [];
   }
 }

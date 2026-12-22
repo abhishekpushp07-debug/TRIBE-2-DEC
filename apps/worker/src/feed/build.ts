@@ -1,10 +1,10 @@
-// VD-401, VD-403, VD-404, VD-423 (plan 07): the shared lists of every language. The builder reads each source in its order and
+// VD-401, VD-403, VD-423 (plan 07): the shared lists of every language. The builder reads each source in its order and
 // stops when its lists are full, so its work follows the length of the lists and not the size of the catalogue. A list gets
 // a new version only when its order changed, at most once in 10 minutes. What was taken away in between is left out by the
 // read itself (feed.ts in the API), so a list never has to be hurried.
 import { GENRES, LANGUAGES } from "@tribe/validators";
 import type { PoolClient } from "pg";
-import { POOLS, type Row, type Source, complete, fresh, grown, scored, trending } from "./sources";
+import { type Row, type Source, complete, fresh, grown, scored, trending } from "./sources";
 import { PLACES, Spread } from "./spread";
 import { type Desk, inTurn, indiaDay } from "./tx";
 
@@ -58,11 +58,11 @@ const LIVE = `select l.language from unnest($1::text[]) l (language)
   where exists (select from app.dramas d where d.language = l.language and d.state = 'published' and not d.held)
     or exists (select from app.feed_lists f where f.language = l.language)`;
 
+const COUNTED = "select counted_to from app.rank_runs where job = 'inputs'";
 interface Moment {
   readonly now: Date;
-  readonly today: string;
-  /** The trial pool of each language. */
-  readonly pools: ReadonlyMap<string, readonly string[]>;
+  /** The day up to which the watching is counted: while the rollup stands still, trending does too (VD-403.11). */
+  readonly counted: string;
 }
 async function buildLanguage(client: PoolClient, language: string, at: Moment): Promise<number> {
   const filled = [
@@ -70,19 +70,17 @@ async function buildLanguage(client: PoolClient, language: string, at: Moment): 
     ...(await fill(client, grown(language), [list("ua16")])),
     ...(await fill(client, complete(language), [list("complete")])),
     ...(await fill(client, scored(language), lists("feed"))),
-    ...(await fill(client, trending(language, at.today), lists("trending", TRENDING))),
+    ...(await fill(client, trending(language, at.counted), lists("trending", TRENDING))),
   ].map(({ kind, genre, order }) => ({ kind, genre, dramas: order.ids() }));
-  const made = [...filled, { kind: "trial", genre: "", dramas: at.pools.get(language) ?? [] }];
-  const saved = await client.query(SAVE, [language, at.now, JSON.stringify(made)]);
+  const saved = await client.query(SAVE, [language, at.now, JSON.stringify(filled)]);
   return saved.rowCount ?? 0;
 }
 
 /** Builds every list in one transaction, so no reader ever sees half of a build. Answers how many versions it wrote. */
 export function buildFeed(desk: Desk, now: Date): Promise<number> {
   return inTurn(desk, "app.feed_lists", async (client) => {
-    const found = await client.query<{ language: string; dramas: string[] }>(POOLS, [now, PLACES]);
-    const pools = new Map(found.rows.map(({ language, dramas }) => [language, dramas]));
-    const at = { now, today: indiaDay(now), pools };
+    const runs = await client.query<{ counted_to: Date }>(COUNTED);
+    const at = { now, counted: indiaDay(runs.rows[0]?.counted_to ?? now) };
     const live = await client.query<{ language: string }>(LIVE, [LANGUAGES]);
     let written = 0;
     for (const { language } of live.rows) written += await buildLanguage(client, language, at);

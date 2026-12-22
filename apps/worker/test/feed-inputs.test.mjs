@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { after, beforeEach, test } from "node:test";
 import { RankKit } from "../../../db/test/feed-rank-kit.ts";
-import { mark, regulars, watch } from "../../../db/test/feed-watch.ts";
+import { mark, watch } from "../../../db/test/feed-watch.ts";
 import { buildFeed } from "../dist/src/feed/build.js";
 import { refreshInputs } from "../dist/src/feed/inputs.js";
 
@@ -17,14 +17,13 @@ const drama = (i) => ids[i] ?? "";
 beforeEach(async () => {
   await kit.clear();
   ids = await kit.dramas(20);
-  await regulars(kit.s, 20_000);
   await watch(kit.s, [{ drama: drama(0), viewers: 1000, on: 600 }]);
 });
 
 test("VD-403.03 10,000 full plays of one viewer weigh as much as one", async () => {
   await watch(kit.s, [{ drama: drama(1), viewers: 1, on: 1 }]);
   await watch(kit.s, [
-    { drama: drama(2), viewers: 1, on: 1, watched: 900_000_000, share: 1000 },
+    { drama: drama(2), viewers: 1, on: 1, watched: 90_000_000, share: 1000 },
     { drama: drama(3), viewers: 1, on: 1, share: 1000 },
   ]);
   await kit.refresh();
@@ -35,13 +34,14 @@ test("VD-403.03 10,000 full plays of one viewer weigh as much as one", async () 
   );
 });
 
-test("VD-403.04 viewers seen for the first time carry at most a fifth of the weight", async () => {
+test("VD-403.04 viewers whose id is new carry at most a fifth of the weight", async () => {
+  const bulk = { viewers: 5000, on: 5000, share: 1000, fresh: true };
   await watch(kit.s, [
     { drama: drama(1), viewers: 1000, on: 600 },
-    { drama: drama(1), first: 100_001, viewers: 5000, on: 5000, episodes: 20, share: 1000 },
+    { drama: drama(1), first: 100_001, ...bulk },
     { drama: drama(2), viewers: 900, on: 540 },
-    { drama: drama(2), first: 200_001, viewers: 100, on: 60 },
-    { drama: drama(3), first: 300_001, viewers: 5000, on: 5000 },
+    { drama: drama(2), first: 200_001, viewers: 100, on: 60, fresh: true },
+    { drama: drama(3), first: 300_001, ...bulk },
   ]);
   await kit.refresh();
   const [plain, pushed, real, bought] = [
@@ -83,15 +83,26 @@ test("VD-403.09, VD-420.06 likes, follows, hides and reports count only from tho
   assert.ok(Number(hidden?.score) < Number(before?.score), "5% of the viewers hid it");
 });
 
-test("VD-403.10 when viewers leave the records, the next run equals one that never had them", async () => {
-  await kit.refresh();
+test("VD-403.10 viewers marked as bots leave every day still at hand: the next run equals one that never had them", async () => {
+  const days = [-6, -5, -3, -1, 0];
+  const people = days.map((day) => ({ drama: drama(0), day, viewers: 1000, on: 600 }));
+  await watch(kit.s, people);
+  for (const day of days) await kit.refresh(day);
   const clean = await kit.inputs(drama(0));
-  await watch(kit.s, [{ drama: drama(0), first: 10_001, viewers: 2000, on: 2000 }]);
-  await kit.refresh();
-  assert.notDeepEqual(await kit.inputs(drama(0)), clean);
+  assert.equal(Number(clean?.viewers_7), 5000);
+  await kit.clear();
+  ids = await kit.dramas(20);
+  await watch(kit.s, [
+    ...people.map((crowd) => ({ ...crowd, drama: drama(0) })),
+    ...days.map((day) => ({ drama: drama(0), day, first: 10_001, viewers: 2000, on: 2000 })),
+  ]);
+  await mark(kit.s, drama(0), { kind: "like", first: 10_001, count: 2000 });
+  for (const day of days) await kit.refresh(day);
+  assert.equal(Number((await kit.inputs(drama(0)))?.viewers_7), 15_000);
   await kit.s.seed(
-    "delete from app.stand_days d using generate_series(10001, 12000) v where viewer_id = md5('v' || v)::uuid",
+    "insert into app.robots (viewer_id) select distinct viewer_id from app.watch_viewers where right(viewer_id::text, 12)::int > 10000",
   );
   await kit.refresh();
-  assert.deepEqual(await kit.inputs(drama(0)), clean);
+  assert.deepEqual({ ...(await kit.inputs(drama(0))), drama_id: "" }, { ...clean, drama_id: "" });
+  assert.equal(await kit.refresh(), 0);
 });

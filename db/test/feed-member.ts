@@ -209,12 +209,13 @@ async function resolve(s: Stage, { lists, places }: Own) {
   };
 }
 
-/** Gives each drama its episodes 2 to `count`, all out for as long as the drama is. */
+/** Gives each drama the episodes it lacks up to `count`, all out for as long as the drama is. */
 export const longer = (s: Stage, dramas: readonly string[], count: number): Promise<Row[]> =>
   force(
     s,
     `with new as (select uuidv7() as id, uuidv7() as video, d.id as drama, d.owner_id, d.published_at as at, number
-        from app.dramas d, generate_series(2, $2::int) number where d.id = any ($1)),
+        from app.dramas d, generate_series(2, $2::int) number where d.id = any ($1)
+          and not exists (select from app.episodes e where e.drama_id = d.id and e.number = number.number)),
       e as (insert into app.episodes (id, drama_id, owner_id, number, state, published_at, media_id)
         select id, drama, owner_id, number, 'published', at, video from new)
      insert into app.media_assets (id, owner_id, drama_id, episode_id, kind, bytes, checksums, object_key, state, sha256,
