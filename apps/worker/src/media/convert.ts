@@ -7,6 +7,7 @@ import { Refused } from "./jobs.ts";
 import type { Video } from "./inspect.ts";
 import { FIRST, fit, GROUP, output, type Rung } from "./ladder.ts";
 import { look, steady } from "./look.ts";
+import { notFull } from "./room.ts";
 
 export interface Segment {
   name: string;
@@ -62,12 +63,16 @@ export const lengthOf = (parts: readonly Segment[]): number => {
   return sum;
 };
 
-/** Reads back what was written. A header may promise what the decoder never delivers: such a file is damaged. */
+/** Reads back what was written. A header may promise what the decoder never delivers: such a file is damaged. Once 360 came
+ * out whole, a short result is no longer the fault of the file. */
 async function written(dir: string, rungs: Rung[], seconds: number): Promise<Rendition[]> {
   const parts = await Promise.all(
     rungs.map(({ w }) => segments(join(dir, String(w), "index.m3u8"))),
   );
-  if (parts.some((list) => lengthOf(list) < seconds * 0.97 - 0.5)) throw new Refused("DAMAGED");
+  if (parts.some((list) => lengthOf(list) < seconds * 0.97 - 0.5)) {
+    await notFull(dir);
+    throw hasSheets(rungs) ? new Refused("DAMAGED") : new Error("360 was whole, this run is short");
+  }
   return rungs.map((rung, i) => ({ ...rung, segments: parts[i] ?? [] }));
 }
 

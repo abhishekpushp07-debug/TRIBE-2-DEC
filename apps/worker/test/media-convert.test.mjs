@@ -119,3 +119,14 @@ test("VD-210 a bright HDR picture becomes an ordinary one of sane brightness", a
   const [level = 0] = await readFile(`${dir}/dot`);
   assert.ok(level > 40 && level < 220, `level ${level}`);
 });
+
+test("VD-210 a trimmed video is converted, not called damaged", async () => {
+  const { renditions } = await converted(`${root}/cut`, null, async (file) => {
+    const long = await clip(`${root}/long.mp4`, {
+      seconds: 8,
+      out: "-c:v libx264 -preset ultrafast -g 60 -c:a aac",
+    });
+    await ffmpeg(`-ss 1.5 -i ${long} -t 4 -c copy ${file}`);
+  });
+  assert.equal(renditions.length, 2);
+});

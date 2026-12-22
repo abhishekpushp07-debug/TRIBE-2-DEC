@@ -68,9 +68,10 @@ async function first<T extends QueryResultRow>(c: PoolClient, sql: string, args:
   return rows[0];
 }
 
-/** Waiting files first; a file whose worker died comes after them. */
+/** A file whose worker died goes first: behind a line that never runs empty it would wait for ever. The limit of attempts
+ * means that a file which kills its workers goes first three times at most. */
 async function take(c: PoolClient, me: string, line: Line): Promise<Held | undefined> {
-  for (const next of [WAITING, EXPIRED]) {
+  for (const next of [EXPIRED, WAITING]) {
     const held = await first<Held>(
       c,
       `update app.media_jobs set state = 'leased', leased_by = $1, lease_until = now() + ${LEASE}, claimed_at = clock_timestamp(),

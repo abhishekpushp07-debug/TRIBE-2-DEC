@@ -93,16 +93,25 @@ test("VD-206 eight workers empty a line of 5,000: each job once, claims stay che
   );
 });
 
-test("VD-206 waiting files go before expired leases", async () => {
-  await seed(admin);
-  await seed(admin);
+test("VD-206 a file whose worker died goes first, three times at most, however long the line is", async () => {
   const w = worker("w");
-  const first = await claimed(w);
+  await seed(admin);
+  const left = await claimed(w);
+  const others = [];
+  for (let attempt = 2; attempt <= 3; attempt++) {
+    await seed(admin);
+    await admin.query(
+      "update app.media_jobs set lease_until = now() - interval '1 s' where id = $1",
+      [left.id],
+    );
+    const again = await claimed(w);
+    assert.deepEqual([again.id, again.attempt], [left.id, attempt]);
+  }
   await admin.query(
     "update app.media_jobs set lease_until = now() - interval '1 s' where id = $1",
-    [first.id],
+    [left.id],
   );
-  const second = await claimed(w);
-  assert.notEqual(second.id, first.id);
-  assert.equal((await claimed(w)).id, first.id);
+  assert.equal(await w.claim("long"), null, "a fourth time it is closed instead");
+  for (let i = 0; i < 2; i++) others.push((await claimed(w)).id);
+  assert.equal(new Set([left.id, ...others]).size, 3, "and the line goes on");
 });

@@ -48,13 +48,14 @@ export async function sniff(file: string): Promise<string | null> {
 }
 
 type Facts = Map<string, string>;
-/** ffprobe on one file. A tool that gives up or runs away means a damaged file. */
+/** ffprobe on one file. Only a tool that gives up by itself tells of a damaged file; one that is killed or runs out of time
+ * says nothing about it, and the attempt is made again. */
 async function ask(file: string, dir: string, args: string[]): Promise<string> {
   try {
     const args2 = ["-v", "error", "-protocol_whitelist", "file", ...args, file];
     return (await caged({ tool: "ffprobe", args: args2, dir, limits: LIMITS })).stdout;
   } catch (error) {
-    if (error instanceof ToolFailed) throw new Refused("DAMAGED");
+    if (error instanceof ToolFailed && error.kind === "exit") throw new Refused("DAMAGED");
     throw error;
   }
 }
@@ -114,30 +115,35 @@ const clock = (text = ""): number => {
 };
 
 interface Timing {
+  /** All pictures in the file, as the header counts them. */
+  stored: number;
+  /** The pictures a player shows. Trimmed without encoding, a file keeps the ones since the last key frame and hides them. */
   pictures: number;
   seconds: number;
 }
 /** Reads the times of the pictures themselves: a header can promise a length the file does not hold. */
 async function timing(file: string, dir: string, [demuxer, stream]: [string, number]) {
   const picked = ["-select_streams", String(stream), "-read_intervals", "%+1860"];
-  const shape = ["-show_entries", "packet=pts_time,duration_time", "-of", "csv=p=0"];
+  const shape = ["-show_entries", "packet=pts_time,duration_time,flags", "-of", "csv=p=0"];
   const text = await ask(file, dir, ["-f", demuxer, ...picked, ...shape]);
-  let [pictures, from, to] = [0, Infinity, -Infinity];
-  for (const [, at, long] of text.matchAll(/^([\d.-]+),([\d.]*)/gmu)) {
+  let [stored, pictures, from, to] = [0, 0, Infinity, -Infinity];
+  for (const [, at, long, flags = ""] of text.matchAll(/^([\d.-]+),([\d.]*)[^,\n]*,(\w+)/gmu)) {
+    stored++;
+    if (flags.includes("D")) continue;
     pictures++;
     from = Math.min(from, Number(at));
     to = Math.max(to, Number(at) + Number(long));
   }
   if (pictures === 0) throw new Refused("DAMAGED");
-  return { pictures, seconds: to - from };
+  return { stored, pictures, seconds: to - from };
 }
 
-function lengthOf(facts: Facts, { pictures, seconds }: Timing): number {
+function lengthOf(facts: Facts, { stored, seconds }: Timing): number {
   if (seconds > MAX_SECONDS) throw new Refused("TOO_LONG");
   const exact = number(facts, "duration");
   const promised = Number.isNaN(exact) ? clock(facts.get("tags.DURATION")) : exact;
   const short = promised - seconds > Math.max(0.5, promised * 0.02);
-  if (short || pictures < number(facts, "nb_frames") * 0.98 - 1) throw new Refused("DAMAGED");
+  if (short || stored < number(facts, "nb_frames") * 0.98 - 1) throw new Refused("DAMAGED");
   if (seconds < 0.99) throw new Refused("TOO_SHORT");
   return seconds;
 }

@@ -159,3 +159,20 @@ test("VD-208 twenty-three bad files: each gets the one right reason", async () =
   assert.equal(BAD.length, 23);
   await answers(BAD);
 });
+
+test("VD-208 a trimmed video is as long as a player shows it, and keeps its rate", async () => {
+  const long = await clip(at("long.mp4"), { seconds: 20, out: `${FAST} -g 60 -c:a aac` });
+  const cuts = [
+    [1.5, 4],
+    [0.4, 4],
+    [1.9, 15],
+  ];
+  const { inspect } = await import("../dist/src/media/inspect.js");
+  for (const [cut = 0, keep = 0] of cuts) {
+    const file = at(`cut-${cut}.mp4`);
+    await ffmpeg(`-ss ${cut} -i ${long} -t ${keep} -c copy ${file}`);
+    const { seconds, fps } = await inspect(file, dir);
+    assert.ok(Math.abs(seconds - keep) < 0.15, `cut ${cut}, keep ${keep}: ${seconds} s`);
+    assert.equal(fps, 30);
+  }
+});

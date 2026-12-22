@@ -102,7 +102,7 @@ function wrapped(user: number): string[] {
   ];
 }
 
-async function start({ tool, args, dir, limits }: Call): Promise<ChildProcess> {
+function start({ tool, args, dir, limits }: Call, user: number): ChildProcess {
   const cage = [
     `--cpu=${limits.cpuS}`,
     `--as=${limits.memoryMb * MB}`,
@@ -111,7 +111,7 @@ async function start({ tool, args, dir, limits }: Call): Promise<ChildProcess> {
     "--nofile=256",
   ];
   const own = tool === "ffmpeg" ? FILTERS : [];
-  const wrap = wrapped(await userOf(dir));
+  const wrap = wrapped(user);
   const [first = "", ...rest] = [...wrap, ...cage, "nice", "-n", "10", tool, ...own, ...args];
   return spawn(first, rest, {
     cwd: dir,
@@ -161,9 +161,10 @@ async function onlyFiles(dir: string): Promise<void> {
 
 /** Runs one tool to its end. Rejects with ToolFailed unless it exits with 0. */
 export async function caged(call: Call): Promise<{ stdout: string; stderr: string }> {
+  const user = await userOf(call.dir);
   if (call.signal?.aborted === true) throw new ToolFailed("stopped", call.tool);
   try {
-    return await watched(await start(call), call);
+    return await watched(start(call, user), call);
   } finally {
     await onlyFiles(call.dir); // nothing the tool started is alive now, so nothing can come after this look
   }

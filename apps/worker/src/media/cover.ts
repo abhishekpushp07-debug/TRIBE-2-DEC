@@ -44,7 +44,7 @@ async function redraw(file: string, demuxer: string, { dir, signal }: Work): Pro
       signal,
     });
   } catch (error) {
-    if (error instanceof ToolFailed && error.kind !== "stopped") throw new Refused("DAMAGED");
+    if (error instanceof ToolFailed && error.kind === "exit") throw new Refused("DAMAGED");
     throw error;
   }
 }

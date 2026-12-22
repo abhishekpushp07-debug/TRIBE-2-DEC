@@ -35,6 +35,13 @@ async function stillNeeds(folder: string): Promise<number> {
   }
 }
 
+/** Under this a part of an episode may not fit any more. */
+const FULL = 64 * 1024 * 1024;
+/** Ends the attempt as a wait when a disk is full. ffmpeg does not always say so: it can leave its files short and end well. */
+export async function notFull(dir: string): Promise<void> {
+  if ((await diskOf(dir)).free < FULL) throw new NoRoom("the disk is full");
+}
+
 /** Promises `bytes` in all to one job folder. Its own promise is written first, so two at once can only both wait. */
 export async function reserve(dir: string, bytes: number, keep: Keep): Promise<void> {
   const root = dirname(dir);
