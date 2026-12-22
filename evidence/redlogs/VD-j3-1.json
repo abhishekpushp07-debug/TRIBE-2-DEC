@@ -1,0 +1,22 @@
+{
+ "pocket": "VD-j3-1",
+ "recorded_at": "2026-12-22T18:34:52.149Z",
+ "head": "eb936cc45f68050909c7aa4a232e044e24a979c3",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/drama-tries.test.mjs",
+  " M apps/worker/test/feed-recount.test.mjs",
+  " M plan/depth/proofs/play.csv",
+  "?? apps/worker/test/rollup-work.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/worker/test/rollup-work.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/watch/rollup.ts",
+   "at_base": null,
+   "at_record": "ddc2f487e2bfc2e3ca7d9c78790d0e1beb68898e"
+  }
+ ],
+ "log": "VD-j3-1.log"
+}
