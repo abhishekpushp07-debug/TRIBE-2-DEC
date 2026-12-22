@@ -32,7 +32,7 @@ VD-121.10,db/test/preview.test.mjs,"Q preview runs the same API twice, two machi
 VD-121.10,apps/api/test/sign-in-load.test.mjs,fifty sign-ins at once: the ones that cannot be checked in a second are told to come back,
 VD-121.10,,,"Page reads p95 within 10% beside 50 sign-ins: measured with the second service on machines of their own (ruling 56), on a calm day"
 VD-121.11,apps/api/test/sign-in-load.test.mjs,ten sign-ins a second beside page reads: 95 of 100 answer in under a second,
-VD-121.11,,,500 sign-ins a second with p95 under 1 s on the planned machines: the test runs 10 a second on one. Needs a load run on the planned machine type; scripts/drama/read-load.mjs of the line does not exist
+VD-121.11,,,"p95 under 1 s for 10 sign-ins a second, which is 1/50 of 500: the test asserts it only with a free processor (1.6 s seen at load 37 on 4 processors); machines and cost are printed. Needs one run on a calm machine. scripts/drama/read-load.mjs, named in the line, does not exist"
 VD-121.12,apps/api/test/identity.test.mjs,"none of the 3,000 most used PINs of the source is taken",
 VD-121.12,apps/api/test/identity.test.mjs,"the first PINs anybody tries, the own number and the own birth date are refused",
 VD-121.12,apps/api/test/sign-in.test.mjs,"a person joins with number, code, birth date and PIN, and a lost answer makes no second account",
@@ -76,7 +76,7 @@ VD-122.08,apps/api/test/help.test.mjs,"five cases: a receipt and a state each, t
 VD-122.08,apps/api/test/help.test.mjs,"asking for help again from the same phone shows where the case stands, also after the decision",
 VD-122.08,,,"Proof added to the case, and one open case for a number whatever phone asks (ruling 57): VD-702.01 builds both"
 VD-122.09,apps/worker/test/sms-many.test.mjs,"six thousand codes and fifty late ones, two workers, one killed in the middle: each good code is sent once, no late one",
-VD-122.09,,,"6,000 within 60 s: the test asserts it only with a free processor (63 s seen at load 37 on 4 processors). Needs one run on a calm machine"
+VD-122.09,,,"6,000 within 60 s: the test asserts it only with a free processor (63 s seen at load 37 and 79 s at load 35, on 4 processors). Needs one run on a calm machine"
 VD-122.10,apps/api/test/boot.test.mjs,a public listener needs the pepper and a real sender; no setting lets the test sender run there,
 VD-122.10,apps/api/test/boot.test.mjs,half of the review login stops the start,
 VD-122.10,apps/api/test/boot.test.mjs,a complete public setting starts,
@@ -107,6 +107,8 @@ VD-123.07,apps/api/test/sessions.test.mjs,two accounts on one phone: ending the 
 VD-123.07,db/test/accounts.test.mjs,G row security: an account sees only its own account and sessions; a forged epoch sees zero rows; recovery requests are for staff,
 VD-123.07,db/test/accounts.test.mjs,"E grants: app_user cannot read token or code hashes, cannot write accounts or sessions directly; auth_admin cannot log in",
 VD-123.07,db/test/sign-in.test.mjs,"the API role reads no number hash, PIN hash, code, binding or try, even with a forged account",
-VD-123.08,,,"5 million sessions, 1,000 ends and the database time of a check: needs a seeded run on a calm machine"
+VD-123.08,apps/api/test/many-sessions.test.mjs,"with many sessions stored an ended phone is refused everywhere within five seconds, a check costs under a millisecond, and no statement reads the table through",
+VD-123.08,benchmarks/drama/door.csv,indexes among 5 million,
+VD-123.08,,,"The two times of the line. Seen with 5,000,000 sessions at load 27: 1,000 of 1,000 refused within 3.9 s, 0.28 ms for a check (benchmarks/drama/door.csv). A time counts from a load under 4: needs the same command, in the head of the test, once on a calm machine"
 VD-123.09,apps/api/test/joining.test.mjs,"a login on a shared phone is over twelve hours after it began, however it is used",
 VD-123.09,,,Nothing left on the phone after one minute in the background: needs the Android app
