@@ -1,0 +1,24 @@
+{
+ "pocket": "VD-play-8",
+ "recorded_at": "2026-12-22T14:01:39.719Z",
+ "head": "7d2fd71e47f33851d7838bdbe956826df1a7b254",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/worker/test/drama-purge.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec --test-timeout=60000 apps/worker/test/drama-purge.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0024_edge_purge.sql",
+   "at_base": null,
+   "at_record": "81e99cc3965415ebf3dd49f4669e3888e92c9d78"
+  },
+  {
+   "path": "db/migrations/0024_edge_purge.down.sql",
+   "at_base": null,
+   "at_record": "c3769561b080eb6e01a60651a2a17088ddb4b727"
+  }
+ ],
+ "log": "VD-play-8.log"
+}

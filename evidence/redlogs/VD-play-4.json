@@ -1,0 +1,106 @@
+{
+ "pocket": "VD-play-4",
+ "recorded_at": "2026-12-22T12:43:29.179Z",
+ "head": "298e67068b1adda6c314ed58e642cf9dca335db0",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/drama-viewer.test.mjs",
+  "?? .venv-lint",
+  "?? apps/api/test/drama-beacons.test.mjs",
+  "?? apps/worker/test/drama-rollup.test.mjs",
+  "?? db/test/drama-watch.test.mjs",
+  "?? evidence/redlogs/VD-play-1.log",
+  "?? evidence/redlogs/VD-play-2.log",
+  "?? evidence/redlogs/VD-play-3.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-timeout=20000 db/test/drama-watch.test.mjs apps/worker/test/drama-rollup.test.mjs apps/api/test/drama-beacons.test.mjs apps/api/test/drama-viewer.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/watch/beacons.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/watch/parse.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/watch/intake.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/watch/history.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/watch/viewer.ts",
+   "at_base": null,
+   "at_record": "d682d40309d40ff2500f7fb11b1d3954319fb3d3"
+  },
+  {
+   "path": "apps/api/src/drama/watch/ticket.ts",
+   "at_base": null,
+   "at_record": "905a286ed079f79ac598ba98233ed5191fca1a6a"
+  },
+  {
+   "path": "apps/api/src/drama/watch/index.ts",
+   "at_base": null,
+   "at_record": "0f8bf26254f3f69ffebf514e53181dfb4cca4886"
+  },
+  {
+   "path": "db/migrations/0019_watch.sql",
+   "at_base": null,
+   "at_record": "d1cb443638de819a52d4d760f4341f54cc534273"
+  },
+  {
+   "path": "db/migrations/0019_watch.down.sql",
+   "at_base": null,
+   "at_record": "95fc00126085303dcd9745191c2eccd9f88a0380"
+  },
+  {
+   "path": "db/migrations/0025_watch_days.sql",
+   "at_base": null,
+   "at_record": "ec816a34f1404f2166ed24179f1eae12f8daf1c7"
+  },
+  {
+   "path": "db/migrations/0025_watch_days.down.sql",
+   "at_base": null,
+   "at_record": "b2a9c21679f5054d45a15b3919505cb2f44bf271"
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "f961085cc1bee75e1f51c748a10ffed6b8bc2d46"
+  },
+  {
+   "path": "apps/worker/src/main.ts",
+   "at_base": "62aa7f9f9b304337fd449ce118fd97a1bd257ef8",
+   "at_record": "d2ee802a2bbb0387c0d3a66020d73a281b227a0b"
+  },
+  {
+   "path": "apps/worker/src/watch/rollup.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/watch/days.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/watch/loop.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/contracts/src/client.gen.ts",
+   "at_base": "ed463273cfe462a60d03a4830c6fb09edfa361ec",
+   "at_record": "a297c7eed2c795dbc4b72d452266533836a6b65c"
+  }
+ ],
+ "log": "VD-play-4.log"
+}

@@ -47,6 +47,16 @@ export const REGISTRY = {
   STORE_BUCKET: { scope: "both", default: "" },
   STORE_KEY_ID: { scope: "both", default: "", secret: true },
   STORE_SECRET: { scope: "both", default: "", secret: true },
+  // VD-301 (plan 07): the video edge. An empty supplier switches playback off. The purge keys are the worker's only.
+  EDGE_SUPPLIER: { scope: "both", default: "" },                        // cloudfront or bunny
+  EDGE_BASE_URL: { scope: "both", default: "" },                        // https://<edge host>, no path
+  EDGE_KEY_ID: { scope: "api", default: "" },                           // CloudFront's public key id
+  EDGE_SIGNING_KEY: { scope: "api", default: "", secret: true },       // RSA 2048 PEM, or Bunny's token key
+  VIEWER_TICKET_KEYS: { scope: "api", default: "", secret: true },     // VD-311: "new" or "new,old", 32 characters or more each
+  EDGE_PURGE_TARGET: { scope: "worker", default: "" },                  // CloudFront's distribution id
+  EDGE_PURGE_KEY_ID: { scope: "worker", default: "" },                  // the AWS access key id
+  EDGE_PURGE_SECRET: { scope: "worker", default: "", secret: true },   // its secret, or Bunny's API key
+  EDGE_PURGE_URL: { scope: "worker", default: "" },                     // only to aim at a local double
   WORKER_ID: { scope: "worker", default: "" },
   WORKER_POLL_MS: { scope: "worker", default: "500" },
   WORKER_HEARTBEAT_MS: { scope: "worker", default: "5000" },

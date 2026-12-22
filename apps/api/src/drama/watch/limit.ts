@@ -1,0 +1,40 @@
+// Budgets kept in memory: how much one key (a viewer, an address) may do in one span of time.
+import { systemClock } from "@tribe/policy";
+
+/** Milliseconds, by the one clock of the service. */
+export const now = (): number => systemClock.now().getTime();
+
+export class Budget {
+  private readonly span: number;
+  private readonly most: number;
+  private window = 0;
+  private recent = new Map<string, number>();
+  private older = new Map<string, number>();
+
+  /** `span` in seconds. At most twice `most` keys are remembered; when it is full, the older half is forgotten. */
+  constructor(span: number, most: number) {
+    this.span = span;
+    this.most = most;
+  }
+
+  /** Books `n` for the key and answers 0, or books nothing and answers the seconds until the next window. */
+  take(key: string, n: number, limit: number): number {
+    const at = now() / 1000;
+    this.turn(Math.floor(at / this.span));
+    const used = (this.recent.get(key) ?? this.older.get(key) ?? 0) + n;
+    if (used > limit) return Math.max(1, Math.ceil((this.window + 1) * this.span - at));
+    this.recent.set(key, used);
+    return 0;
+  }
+
+  private turn(window: number): void {
+    if (window !== this.window) {
+      this.window = window;
+      this.recent = new Map();
+      this.older = new Map();
+    } else if (this.recent.size >= this.most) {
+      this.older = this.recent;
+      this.recent = new Map();
+    }
+  }
+}

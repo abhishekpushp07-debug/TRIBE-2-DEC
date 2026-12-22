@@ -1,0 +1,59 @@
+{
+ "pocket": "VD-play-5",
+ "recorded_at": "2026-12-22T12:47:35.851Z",
+ "head": "298e67068b1adda6c314ed58e642cf9dca335db0",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/drama-viewer.test.mjs",
+  " M db/lint.mjs",
+  " M db/migrations/0019_watch.down.sql",
+  " M db/migrations/0019_watch.sql",
+  " M db/migrations/0025_watch_days.down.sql",
+  " M db/migrations/0025_watch_days.sql",
+  "?? .venv-lint",
+  "?? apps/api/test/drama-beacons.test.mjs",
+  "?? apps/worker/test/drama-rollup.test.mjs",
+  "?? db/test/drama-watch.test.mjs",
+  "?? evidence/redlogs/VD-play-1.log",
+  "?? evidence/redlogs/VD-play-2.log",
+  "?? evidence/redlogs/VD-play-3.log",
+  "?? evidence/redlogs/VD-play-4.json",
+  "?? evidence/redlogs/VD-play-4.log",
+  "?? scripts/drama/watch-load.ts"
+ ],
+ "command": "node --test --test-reporter=spec --test-timeout=20000 apps/api/test/drama-beacons.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0024_edge_purge.sql",
+   "at_base": null,
+   "at_record": "677facef1342ede2b4dc6bb91351a13b27b4d588"
+  },
+  {
+   "path": "db/migrations/0024_edge_purge.down.sql",
+   "at_base": null,
+   "at_record": "a1c17953411445787f2bc1a860036f036dea3c41"
+  },
+  {
+   "path": "apps/api/src/drama/watch/gone.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/watch/beacons.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/watch/parse.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "56653b7336c9cb11223db6674702b1be288c5518"
+  }
+ ],
+ "log": "VD-play-5.log"
+}

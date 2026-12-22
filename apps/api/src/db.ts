@@ -7,6 +7,8 @@ import { Refused } from "./problem";
 export function openPool(url: string, ca: string, limits: PoolConfig = {}): Pool {
   const opened = new Pool({ ...limits, ...databaseOptions(url, ca, "app_user"), application_name: "tribe-api" });
   // An idle client whose server connection drops emits "error"; unhandled, that would crash the API.
+  // pg-pool takes its own listener off while a client is in use, so a connection lost in the middle of a statement needs one too.
+  opened.on("connect", (c) => c.on("error", () => undefined));
   opened.on("error", (e: Error & { code?: string }) => process.stdout.write(JSON.stringify({ t: systemClock.now().toISOString(), msg: "db_idle_error", code: e.code ?? "error" }) + "\n"));
   return opened;
 }

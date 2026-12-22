@@ -1,0 +1,88 @@
+{
+ "pocket": "VD-play-7",
+ "recorded_at": "2026-12-22T13:50:16.177Z",
+ "head": "82e261370003213ab850dba98cfa079156c1fe24",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/drama-history.test.mjs",
+  " M apps/api/test/drama-intake.test.mjs",
+  " M apps/api/test/drama-merge.test.mjs",
+  " M apps/api/test/drama-pass.test.mjs",
+  " M apps/api/test/drama-viewer.test.mjs",
+  " M apps/worker/test/drama-numbers.test.mjs",
+  " M apps/worker/test/drama-purge.test.mjs",
+  " M apps/worker/test/drama-rollup.test.mjs",
+  " M db/test/roll-lab.ts",
+  "?? apps/worker/test/drama-edge.test.mjs"
+ ],
+ "command": "node --test --test-concurrency=2 --test-reporter=spec --test-timeout=60000 apps/worker/test/drama-purge.test.mjs apps/worker/test/drama-numbers.test.mjs apps/worker/test/drama-rollup.test.mjs apps/api/test/drama-viewer.test.mjs apps/api/test/drama-merge.test.mjs apps/api/test/drama-intake.test.mjs apps/api/test/drama-history.test.mjs apps/api/test/drama-pass.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/watch/edge-purge.ts",
+   "at_base": null,
+   "at_record": "aaa3340702dee3d376e047b4e513d8a2dde7e22e"
+  },
+  {
+   "path": "apps/worker/src/watch/rollup.ts",
+   "at_base": null,
+   "at_record": "57071196ec062f1a86c5b303aac66156d0a901ca"
+  },
+  {
+   "path": "apps/api/src/drama/watch/viewer.ts",
+   "at_base": null,
+   "at_record": "d9bcd7d80c9d7c1ca3ea758894ce5ff2afe6dfe6"
+  },
+  {
+   "path": "apps/api/src/drama/watch/intake.ts",
+   "at_base": null,
+   "at_record": "8bdc4a8652d60ca72acef8d495869233449d2976"
+  },
+  {
+   "path": "apps/api/src/drama/watch/history.ts",
+   "at_base": null,
+   "at_record": "c41dbb869db6ab49d28852e4e4bdd4718e3b77ac"
+  },
+  {
+   "path": "apps/api/src/drama/watch/index.ts",
+   "at_base": null,
+   "at_record": "8abebfd932b835eb92f3648dcac4325f6cbd02cb"
+  },
+  {
+   "path": "apps/api/src/drama/playback/pass.ts",
+   "at_base": null,
+   "at_record": "863b82f4245c0fab59e30063c8c488e80414926f"
+  },
+  {
+   "path": "db/migrations/0024_edge_purge.sql",
+   "at_base": null,
+   "at_record": "8336c4f82b63c5519354526733c1075b4c1ba39c"
+  },
+  {
+   "path": "db/migrations/0024_edge_purge.down.sql",
+   "at_base": null,
+   "at_record": "393ea699eb39f4c38fd95e46d5753a1a8ba12275"
+  },
+  {
+   "path": "db/migrations/0025_watch_days.sql",
+   "at_base": null,
+   "at_record": "79f8a1fa1a9a5ffd96f7022783272d0d8c2920e7"
+  },
+  {
+   "path": "db/migrations/0025_watch_days.down.sql",
+   "at_base": null,
+   "at_record": "2dc930067ef4fffdfc8df1afce34f270b03da976"
+  },
+  {
+   "path": "packages/contracts/openapi.json",
+   "at_base": "8d57c6d18ba82f198f119d7c5e30b2b5c465a3ae",
+   "at_record": "ef134d540ec862581e3664fb7fdb393ef69af4d7"
+  },
+  {
+   "path": "packages/contracts/src/client.gen.ts",
+   "at_base": "ed463273cfe462a60d03a4830c6fb09edfa361ec",
+   "at_record": "e3017bf496cbc5a9c3ccde0c0e88182acd18a05f"
+  }
+ ],
+ "log": "VD-play-7.log"
+}

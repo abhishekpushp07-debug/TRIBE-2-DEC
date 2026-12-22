@@ -1,0 +1,78 @@
+{
+ "pocket": "VD-play-3",
+ "recorded_at": "2026-12-22T12:27:00.761Z",
+ "head": "e4cb64f15eaae37f8f2c866a97a42ff7a40743e4",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/drama-play.test.mjs",
+  " M apps/worker/test/drama-purge.test.mjs",
+  "?? .venv-lint",
+  "?? evidence/redlogs/VD-play-1.log",
+  "?? evidence/redlogs/VD-play-2.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-timeout=30000 apps/api/test/drama-play.test.mjs apps/worker/test/drama-purge.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/playback/edge.ts",
+   "at_base": null,
+   "at_record": "044f9919fa29d45a5c10d1612828559059eee831"
+  },
+  {
+   "path": "apps/api/src/drama/playback/play.ts",
+   "at_base": null,
+   "at_record": "dc3063c65e6cd371a4a94012bebbff68a4ca8a11"
+  },
+  {
+   "path": "apps/api/src/drama/playback/pass.ts",
+   "at_base": null,
+   "at_record": "12b532cddd63eedc46f7bbf80f4dec801fb968ff"
+  },
+  {
+   "path": "apps/api/src/drama/playback/index.ts",
+   "at_base": null,
+   "at_record": "5d3996f54738fb8b95d3b4a45458f2df7626484d"
+  },
+  {
+   "path": "apps/api/src/drama/watch/ticket.ts",
+   "at_base": null,
+   "at_record": "6c2e33aa4303f2b6a3e2ede2f9c26797234c1cf6"
+  },
+  {
+   "path": "apps/worker/src/watch/edge-purge.ts",
+   "at_base": null,
+   "at_record": "29637900df081c140b473f080e38ad5138595373"
+  },
+  {
+   "path": "apps/worker/src/watch/tx.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/drama/edge-double.ts",
+   "at_base": null,
+   "at_record": "981b709563d3a215b22b42ebf59bd23e9d1e8016"
+  },
+  {
+   "path": "db/migrations/0024_edge_purge.sql",
+   "at_base": null,
+   "at_record": "ec239d2c14f860bbe523d0618cde01777c9bea88"
+  },
+  {
+   "path": "db/migrations/0024_edge_purge.down.sql",
+   "at_base": null,
+   "at_record": "515eb0465ab0887423ec7f46882151c0c1fc0eb7"
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "145b49c08f67b5517a0bf8c39f2f805d62f60ea5"
+  },
+  {
+   "path": "packages/contracts/src/client.gen.ts",
+   "at_base": "ed463273cfe462a60d03a4830c6fb09edfa361ec",
+   "at_record": "7345cdad37ea88a2d0606238699df5ab48e9a7bb"
+  }
+ ],
+ "log": "VD-play-3.log"
+}

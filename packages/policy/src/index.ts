@@ -50,6 +50,7 @@ export const ERROR_CODES = {
   UPLOAD_TOO_LARGE: { status: 413, title: "This file is too large" },
   STORE_UNAVAILABLE: { status: 503, title: "Uploads are unavailable; try again shortly" },
   PLAYBACK_UNAVAILABLE: { status: 503, title: "Playback is unavailable; try again shortly" },
+  AGE_CHECK_REQUIRED: { status: 403, title: "Confirm your age first" },
   TICKET_INVALID: { status: 401, title: "Get a new viewer ticket" },
 } as const;
 export type ErrorCode = keyof typeof ERROR_CODES;

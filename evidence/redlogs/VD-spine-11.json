@@ -1,0 +1,19 @@
+{
+ "pocket": "VD-spine-11",
+ "recorded_at": "2026-12-22T15:22:09.592Z",
+ "head": "a0f246a42eee7ff2547f20c426f9980d7dd39e58",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/worker/test/outbox-load.test.mjs"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec --test-name-pattern=given up behind a lock apps/worker/test/outbox-load.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/outbox.ts",
+   "at_base": "14603a1db05f32cc55a5d1530f9cea4b82f595c9",
+   "at_record": "4b6d941fd1e45412e45cf88841b608bda4528834"
+  }
+ ],
+ "log": "VD-spine-11.log"
+}

@@ -1,3 +1,4 @@
+lock table app.outbox_events in access exclusive mode;
 create index outbox_events_state_idx on app.outbox_events (state);
 drop index app.outbox_events_retry_idx;
 drop index app.outbox_events_dead_idx;
