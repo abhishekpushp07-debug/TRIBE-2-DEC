@@ -59,7 +59,8 @@ create table app.media_jobs (
   unique (asset_id, generation),
   check ((state = 'leased') = (leased_by is not null and lease_until is not null))
 );
-create index media_jobs_claim_idx on app.media_jobs (run_after, id) where state in ('queued', 'leased');
+create index media_jobs_queued_idx on app.media_jobs (run_after, id) where state = 'queued';
+create index media_jobs_leased_idx on app.media_jobs (lease_until, id) where state = 'leased';
 
 -- Every verdict on one exact file, by the machine or a person. Append-only; the newest one by a person wins.
 create table app.safety_verdicts (
