@@ -29,6 +29,8 @@ interface Piece {
 }
 
 export const GRANT_SECONDS = 15 * 60;
+/** Below the SDK's own 50 sockets. */
+const CALLS_AT_ONCE = 40;
 const SUM = "x-amz-checksum-sha256";
 
 /** Carries only the supplier's error name: its message can hold a signed address. */
@@ -36,18 +38,6 @@ export class StoreUnavailable extends Error {
   override name = "StoreUnavailable";
 }
 const named = (error: unknown): string => (error instanceof Error ? error.name : "unknown");
-/** One supplier call, never inside a database transaction. `absent` names the errors that mean null. */
-async function call<T>(what: string, run: () => Promise<T>, absent: string[] = []) {
-  return outbound(what, async () => {
-    try {
-      return await run();
-    } catch (error) {
-      if (absent.includes(named(error))) return null;
-      throw new StoreUnavailable(`${what}: ${named(error)}`);
-    }
-  });
-}
-
 // The headers stay headers and are signed, so the address works for these exact bytes alone.
 const exactly = (headers: Grant["headers"]) => ({
   expiresIn: GRANT_SECONDS,
@@ -58,16 +48,39 @@ const exactly = (headers: Grant["headers"]) => ({
 export class Store {
   readonly #client: s3.S3Client;
   readonly #bucket: string;
+  readonly #waiting: (() => void)[] = [];
+  #busy = 0;
   constructor(client: s3.S3Client, bucket: string) {
     this.#client = client;
     this.#bucket = bucket;
+  }
+  /** One supplier call, never inside a database transaction. `absent` names the errors that mean null. */
+  async #call<T>(what: string, run: () => Promise<T>, absent: string[] = []): Promise<T | null> {
+    return outbound(what, async () => {
+      await this.#turn();
+      try {
+        return await run();
+      } catch (error) {
+        if (absent.includes(named(error))) return null;
+        throw new StoreUnavailable(`${what}: ${named(error)}`);
+      } finally {
+        const next = this.#waiting.shift();
+        if (next) next();
+        else this.#busy--;
+      }
+    });
+  }
+  // The SDK counts the wait for a free socket as connecting, so a call must not be made before one is free.
+  async #turn(): Promise<void> {
+    if (this.#busy < CALLS_AT_ONCE) this.#busy++;
+    else await new Promise<void>((go) => this.#waiting.push(go));
   }
   #at(key: string): { Bucket: string; Key: string } {
     return { Bucket: this.#bucket, Key: key };
   }
 
   async get(key: string, file: string): Promise<void> {
-    await call("store.get", async () => {
+    await this.#call("store.get", async () => {
       const { Body } = await this.#client.send(new s3.GetObjectCommand(this.#at(key)));
       if (!(Body instanceof Readable)) throw new Error("No body");
       await pipeline(Body, createWriteStream(file));
@@ -75,19 +88,19 @@ export class Store {
   }
   async put(key: string, file: string, type: string): Promise<void> {
     const { size } = await stat(file);
-    await call("store.put", () => {
+    await this.#call("store.put", () => {
       const body = { Body: createReadStream(file), ContentLength: size, ContentType: type };
       return this.#client.send(new s3.PutObjectCommand({ ...this.#at(key), ...body }));
     });
   }
   async head(key: string): Promise<Found | null> {
     const ask = new s3.HeadObjectCommand({ ...this.#at(key), ChecksumMode: "ENABLED" });
-    const found = await call("store.head", () => this.#client.send(ask), ["NotFound"]);
+    const found = await this.#call("store.head", () => this.#client.send(ask), ["NotFound"]);
     return found && { bytes: found.ContentLength ?? 0, checksum: found.ChecksumSHA256 };
   }
   async list(prefix: string): Promise<{ key: string; bytes: number }[]> {
     const found: { key: string; bytes: number }[] = [];
-    await call("store.list", async () => {
+    await this.#call("store.list", async () => {
       const ask = { Bucket: this.#bucket, Prefix: prefix };
       for await (const page of s3.paginateListObjectsV2({ client: this.#client }, ask)) {
         for (const { Key = "", Size = 0 } of page.Contents ?? []) {
@@ -105,14 +118,14 @@ export class Store {
   }
   async #delete(key: string): Promise<void> {
     const ask = new s3.DeleteObjectCommand(this.#at(key));
-    await call("store.delete", () => this.#client.send(ask));
+    await this.#call("store.delete", () => this.#client.send(ask));
   }
 
   /** Opens an upload in parts. The store keeps a SHA-256 of each part only when it is asked to here. */
   async open(key: string, type: string): Promise<string> {
     const how = { ContentType: type, ChecksumAlgorithm: "SHA256" } as const;
     const ask = new s3.CreateMultipartUploadCommand({ ...this.#at(key), ...how });
-    const reply = await call("store.open", () => this.#client.send(ask));
+    const reply = await this.#call("store.open", () => this.#client.send(ask));
     if (reply?.UploadId === undefined) throw new StoreUnavailable("store.open: no upload");
     return reply.UploadId;
   }
@@ -133,7 +146,7 @@ export class Store {
   }
   /** The parts that arrived, or null when the store no longer holds this upload open. */
   async parts(key: string, uploadId: string): Promise<Part[] | null> {
-    return call("store.parts", () => this.#parts(key, uploadId), ["NoSuchUpload"]);
+    return this.#call("store.parts", () => this.#parts(key, uploadId), ["NoSuchUpload"]);
   }
   async #parts(key: string, uploadId: string): Promise<Part[]> {
     const found: Part[] = [];
@@ -159,16 +172,16 @@ export class Store {
     }));
     const upload = { UploadId: uploadId, MultipartUpload: { Parts } };
     const ask = new s3.CompleteMultipartUploadCommand({ ...this.#at(key), ...upload });
-    await call("store.complete", () => this.#client.send(ask));
+    await this.#call("store.complete", () => this.#client.send(ask));
   }
   async abort(key: string, uploadId: string): Promise<void> {
     const ask = new s3.AbortMultipartUploadCommand({ ...this.#at(key), UploadId: uploadId });
-    await call("store.abort", () => this.#client.send(ask), ["NoSuchUpload"]);
+    await this.#call("store.abort", () => this.#client.send(ask), ["NoSuchUpload"]);
   }
   /** Removes all that one key ever started here, also an upload whose id was never written down. */
   async abandon(key: string): Promise<void> {
     const ask = new s3.ListMultipartUploadsCommand({ Bucket: this.#bucket, Prefix: key });
-    const open = await call("store.uploads", () => this.#client.send(ask));
+    const open = await this.#call("store.uploads", () => this.#client.send(ask));
     const ids = (open?.Uploads ?? []).filter((upload) => upload.Key === key);
     await Promise.all(ids.map(({ UploadId = "" }) => this.abort(key, UploadId)));
     await this.#delete(key);

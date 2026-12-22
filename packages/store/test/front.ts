@@ -86,3 +86,20 @@ export async function front(): Promise<Front> {
   };
   return { env, calls, lose, close };
 }
+
+/** Answers every call after a second that it holds nothing, and remembers how many it held at once. */
+export async function slowStore(): Promise<{ url: string; most: () => number; close: () => void }> {
+  let [busy, most] = [0, 0];
+  const server = createServer((_req, res) => {
+    most = Math.max(most, ++busy);
+    setTimeout(() => {
+      busy--;
+      res.writeHead(404).end();
+    }, 1000);
+  });
+  const close = () => {
+    server.closeAllConnections();
+    server.close();
+  };
+  return { url: await listen(server), most: () => most, close };
+}

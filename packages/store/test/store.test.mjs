@@ -5,7 +5,7 @@ import { existsSync } from "node:fs";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
 import { NetworkInTransaction, inScope } from "@tribe/policy";
-import { front } from "../dist/test/front.js";
+import { front, slowStore } from "../dist/test/front.js";
 
 const MIB = 1024 * 1024;
 /** @type {import("../dist/src/index.js").Store} */
@@ -141,6 +141,17 @@ test("VD-205 abandon removes every open upload and the object of one key, and ca
   await store.abandon(key);
   assert.deepEqual(await store.parts(key + "2", beside), []);
   await store.abandon(key + "2");
+});
+
+test("VD-201 two hundred calls at once on a slow store wait their turn and none of them fails", async () => {
+  const slow = await slowStore();
+  const far = api.openStore({ ...door.env, STORE_ENDPOINT: slow.url });
+  assert.ok(far);
+  const asked = Array.from({ length: 200 }, (_, i) => far.head(`p/drama/pack/${i}`));
+  const found = await Promise.allSettled(asked);
+  slow.close();
+  assert.equal(found.filter((f) => f.status === "rejected").length, 0);
+  assert.equal(slow.most(), 40, "never more than this at once");
 });
 
 test("VD-201 no store call starts inside a database transaction", async () => {
