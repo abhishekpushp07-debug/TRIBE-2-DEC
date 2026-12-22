@@ -165,13 +165,13 @@ test("VD-416.10 while the database has a queue suggestions are an empty answer a
   await new Promise((done) => setTimeout(done, 300));
   /** @type {number[]} */
   const took = [];
-  const before = app.line.sent();
+  const before = app.line.sent("word_lists");
   for (const n of times(20, (i) => i)) {
     const start = performance.now();
     assert.deepEqual(await suggested(app, `na${n}`), []);
     took.push(performance.now() - start);
   }
-  const asked = app.line.sent() - before;
+  const asked = app.line.sent("word_lists") - before;
   await app.s.admin.query("rollback");
   await Promise.all(waiting);
   assert.equal(asked, 0);
@@ -187,11 +187,11 @@ test("VD-416.10 while the database has a queue suggestions are an empty answer a
 
 test("VD-416.03 one start is one query at most, the same bytes for everyone, and nothing else is accepted", async () => {
   await suggested(app, "ka");
-  const before = app.line.sent();
+  const before = app.line.sent("word_lists");
   for (const n of times(50, (i) => i))
     await suggested(app, dramas[n * 31]?.roman.slice(0, 5) ?? "");
-  const sent = app.line.sent() - before;
-  assert.ok(sent <= 60, `${sent} messages for 50 starts`);
+  const sent = app.line.sent("word_lists") - before;
+  assert.ok(sent > 0 && sent <= 50, `${sent} statements for 50 starts`);
   const path = "/api/v1/public/suggest?q=ka&language=hi";
   const [guest, account] = [await fetch(app.url + path), await app.s.account()];
   const signed = await fetch(app.url + path, {

@@ -1,19 +1,9 @@
 // The contract of the pages everyone sees. No session, the same bytes for every caller, and one 404 for all that is not there.
+import { Card } from "../feed/contract";
 import { bool, int, list, object, operation, orNull, str, time } from "./operation";
 
 const Play = object({ base: str, file: str, query: str, expires_at: time });
 const Shown = object({ manifest: { type: "object" }, play: orNull(Play) });
-const DramaCard = object({
-  id: str,
-  title: str,
-  language: str,
-  genres: list(str),
-  rating: str,
-  ai_made: bool,
-  completed: bool,
-  published_at: time,
-  cover: orNull(Shown),
-});
 const ChannelPage = object({
   id: str,
   handle: {
@@ -23,7 +13,7 @@ const ChannelPage = object({
   name: str,
   bio: str,
   drama_count: int,
-  dramas: list(DramaCard),
+  dramas: list(Card),
   next: orNull(str),
 });
 const ChannelCard = object({ id: str, handle: str, name: str });
@@ -105,7 +95,8 @@ export const PUBLIC = [
   }),
   operation("get", "/api/v1/public/dramas/{id}/episodes", {
     id: "listPublicEpisodes",
-    summary: "The next 50 released episodes after a number",
+    summary:
+      "The released episodes after a number, up to the next multiple of 50: 300 gives the page of episode 312",
     after: { type: "integer", minimum: 0, maximum: 500 },
     ok: object(episodes),
     refuses: ["NOT_FOUND", "GONE"],
@@ -114,6 +105,14 @@ export const PUBLIC = [
     id: "openShareCode",
     summary: "What a share code leads to, with a preview",
     ok: SharePage,
+    refuses: ["NOT_FOUND", "GONE"],
+  }),
+  operation("get", "/api/v1/public/preview/{code}", {
+    id: "openSharePreview",
+    summary:
+      "The page behind a sent link: title, episode, text and pictures in its head for the readers of chat apps",
+    ok: { type: "string", format: "binary" }, // for a browser and its kind: a client of ours gets it as it is
+    media: "text/html",
     refuses: ["NOT_FOUND", "GONE"],
   }),
 ];

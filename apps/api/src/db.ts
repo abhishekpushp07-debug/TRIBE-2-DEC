@@ -74,8 +74,11 @@ const epochOk = (answers: unknown): boolean => (answers as { rows: { ok?: boolea
 /** A statement failed, the callback caught it and went on: nothing of its transaction can be kept. */
 const swallowed = (e: unknown): boolean => e instanceof DatabaseError && e.code === "25P02";
 
+/** Sends a statement with the commit, in its round trip. It is sent as it stands, so it holds only what the server made. */
+export type AtEnd = (sql: string) => void;
+
 /** SESSION_EXPIRED without a reason, so the app renews its token, when the epoch moved before or during the transaction. */
-async function run<T>(p: Pool, bind: ActorContext | null, fn: (c: PoolClient) => Promise<T>): Promise<T> {
+async function run<T>(p: Pool, bind: ActorContext | null, fn: (c: PoolClient, atEnd: AtEnd) => Promise<T>): Promise<T> {
   const c = await p.connect();
   let discard = false;
   try {
@@ -83,9 +86,10 @@ async function run<T>(p: Pool, bind: ActorContext | null, fn: (c: PoolClient) =>
     if (bind && !epochOk(bound)) throw new Refused("SESSION_EXPIRED");
     // After a caught statement error PostgreSQL answers COMMIT with a ROLLBACK tag; epoch_held fails there, and when the epoch moved.
     let committed = false;
+    const last = ["select app.epoch_held()", "commit"];
     const out = await inScope(async () => {
-      const value = await fn(c);
-      if (bind) await c.query("select app.epoch_held(); commit");
+      const value = await fn(c, (sql) => { last.unshift(sql); });
+      if (bind) await c.query(last.join("; "));
       committed = bind !== null || (await c.query("commit")).command === "COMMIT";
       return value;
     });
@@ -103,7 +107,7 @@ async function run<T>(p: Pool, bind: ActorContext | null, fn: (c: PoolClient) =>
   throw new TransactionRolledBack("transaction did not commit");
 }
 /** One transaction as `ctx`'s actor. Rows of other actors are invisible and unwritable (row security). */
-export function withActor<T>(p: Pool, ctx: ActorContext, fn: (c: PoolClient) => Promise<T>): Promise<T> {
+export function withActor<T>(p: Pool, ctx: ActorContext, fn: (c: PoolClient, atEnd: AtEnd) => Promise<T>): Promise<T> {
   if (typeof ctx !== "object" || ctx === null || !verified.has(ctx)) return Promise.reject(new ContextRefused("identity not from resolveContext"));
   return run(p, ctx, fn);
 }

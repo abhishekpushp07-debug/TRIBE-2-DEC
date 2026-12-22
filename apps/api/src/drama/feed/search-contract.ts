@@ -1,26 +1,17 @@
 // The contract of the search and of a drama's other names.
 import { NamesInput, SearchQuery } from "@tribe/validators";
-import { bool, int, list, object, operation, orNull, str, time } from "../catalogue/operation";
+import { int, list, object, operation, orNull, str } from "../catalogue/operation";
 import type { Operation } from "../shared";
+import { CARD } from "./contract";
 
 const NAME = { name: str, language: str };
-const Play = object({ base: str, file: str, query: str, expires_at: time });
-const Card = object({
-  id: str,
-  title: str,
+const Found = object({
+  ...CARD,
   title_other: {
     ...orNull(object(NAME)),
     description: "The title in a second language, or null",
   },
-  language: str,
-  genres: list(str),
-  rating: str,
-  episodes: { ...int, description: "How many episodes are out" },
-  length_ms: { ...int, description: "The length of all of them together" },
-  completed: bool,
-  cover: object({ manifest: { type: "object" }, play: orNull(Play) }),
-  channel: object({ id: str, handle: str, name: str }),
-  published_at: time,
+  length_ms: { ...int, description: "The length of all its episodes together" },
 });
 const SearchPage = object({
   q: { ...str, description: "The text as it was searched: small letters, single spaces, no signs" },
@@ -43,13 +34,13 @@ const SearchPage = object({
       followers: int,
       drama_count: int,
       dramas: {
-        ...list(Card),
+        ...list(Found),
         description: "The first dramas of its page, for a channel asked for by its name or handle",
       },
     }),
   ),
   dramas: {
-    ...list(Card),
+    ...list(Found),
     description: "Up to 20. Fewer when some were taken away meanwhile, so go on until next is null",
   },
   next: orNull(str),
@@ -62,7 +53,7 @@ const SearchPage = object({
           description: "The filter to take off, and how many dramas that shows, counted to 10,000",
         },
         instead: {
-          ...object({ language: str, genre: orNull(str), dramas: list(Card) }),
+          ...object({ language: str, genre: orNull(str), dramas: list(Found) }),
           description:
             "Up to 9 dramas to start now, of a genre or language the text names, or else in its script",
         },

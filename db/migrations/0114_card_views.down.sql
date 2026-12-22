@@ -1,0 +1,13 @@
+drop policy counts_public on app.target_counts;
+create policy counts_public on app.target_counts for select to app_user using (metric in ('likes', 'saves', 'follows', 'shares', 'comments'));
+drop trigger views_added on app.episode_days;
+drop trigger views_gone  on app.episode_days;
+drop trigger views_moved on app.episode_days;
+drop function app.count_views();
+drop function app.episodes_out(uuid);
+alter table app.count_deltas  no force row level security;
+alter table app.target_counts no force row level security;
+delete from app.count_deltas  where metric = 'views';
+delete from app.target_counts where metric = 'views';
+alter table app.count_deltas  force row level security;
+alter table app.target_counts force row level security;

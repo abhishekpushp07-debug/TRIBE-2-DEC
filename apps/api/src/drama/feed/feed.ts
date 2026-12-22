@@ -7,11 +7,13 @@ import { db } from "../../db";
 import { sendProblem } from "../../problem";
 import { Page, missing, publicJson } from "../edge";
 import { isId } from "../shared";
-import { type Card, WHOLE, cardsOf, named, shown } from "./cards";
+import { COMPLETE, type Card, cardsOf, inOrder, named, shown } from "./cards";
 
 const CARDS = 20;
 
 /**
+ * Every statement of a shared list has a name, so that each connection plans it once: that takes longer than reading a page.
+ *
  * $1 the list, $2 its language, $3 its genre or '', $4 the version the reader is in or null, $5 and $6 the first and last
  * place. A version that is gone is answered from the newest one, and a drama that no longer fits the list is left out. A UA16 drama's episode has no package here (ruling 3).
  */
@@ -19,10 +21,10 @@ export const PAGE = `
   with list as (
     select l.version, l.dramas from app.feed_lists l where l.kind = $1 and l.language = $2 and l.genre = $3
     order by l.version = $4 desc nulls last, l.version desc limit 1)
-  select list.version, cardinality(list.dramas) as total, ${cardsOf(
-    "unnest(list.dramas[$5:$6]) with ordinality as spot (id, place)",
-    `(e.rating = 'UA16') = ($1 = 'ua16') and e.language = $2 and ($3 = '' or $3 = any (e.genres)) and ($1 <> 'complete' or ${WHOLE})`,
-  )} as dramas
+  select list.version, cardinality(list.dramas) as total, ${cardsOf({
+    spots: inOrder("list.dramas[$5:$6]"),
+    where: `(d.rating = 'UA16') = ($1 = 'ua16') and d.language = $2 and ($3 = '' or $3 = any (d.genres)) and ($1 <> 'complete' or ${COMPLETE})`,
+  })} as dramas
   from list`;
 
 interface List {
@@ -42,7 +44,7 @@ const NONE: List = { version: 0, total: 0, dramas: [] };
 async function feedPage({ list, language, genre, version, page }: FeedQuery): Promise<Page> {
   const last = page * CARDS;
   const values = [list, language, genre ?? "", version ?? null, last - CARDS + 1, last];
-  const { rows } = await db().query<List>(PAGE, values);
+  const { rows } = await db().query<List>({ name: "feed_lists", text: PAGE, values });
   const found = rows[0] ?? NONE;
   const body = {
     version: found.version,
@@ -77,7 +79,7 @@ with me as (select id, channel_id, language, genres from app.dramas where id = $
   best as materialized (
     select r.id, row_number() over (order by r.rank, r.id) as place from (select * from ranked order by rank, id) r
     cross join lateral (select from app.eligible_dramas e where e.id = r.id and e.rating <> 'UA16' limit 1) e order by r.rank, r.id limit 20)
-select me.channel_id, me.language, ${cardsOf("best spot", "true")} as dramas from me`;
+select me.channel_id, me.language, ${cardsOf({ spots: "best spot" })} as dramas from me`;
 
 interface Beside {
   channel_id: string;
@@ -85,7 +87,7 @@ interface Beside {
   dramas: Card[];
 }
 async function relatedTo(id: string): Promise<Page | null> {
-  const { rows } = await db().query<Beside>(RELATED, [id]);
+  const { rows } = await db().query<Beside>({ name: "related_lists", text: RELATED, values: [id] });
   const [row] = rows;
   if (!row) return null;
   const about = [id, row.channel_id, ...named(row.dramas)];

@@ -5,9 +5,10 @@ import { after, test } from "node:test";
 import { caller, openApi } from "./drama-api.ts";
 import { times } from "./feed-world.ts";
 import { wire } from "./wire.ts";
-import { startApi } from "../../apps/api/dist/test/harness.js";
+import { calm, startApi } from "../../apps/api/dist/test/harness.js";
 
 const PAGE = "GET /api/v1/public/feed?language=hi";
+const LIMIT_S = 5; // of a machine that has nothing else to do
 const FRESH_S = 2; // a process asks again after at least this long
 /** @type {import("./wire.ts").Wire} */
 let line;
@@ -40,6 +41,7 @@ test("VD-401.04 10,000 readers of one page over two processes", async (t) => {
   t.diagnostic(
     `10,000 reads in ${took.toFixed(1)} s, ${reads} statements, load ${loadavg().join(" ")}`,
   );
+  if (calm(t)) assert.ok(took < LIMIT_S, `${took} s`);
   assert.deepEqual(failed, []);
   assert.ok(reads >= 1 && reads <= 2 * (Math.ceil(took / FRESH_S) + 1), `${reads} statements`);
 });

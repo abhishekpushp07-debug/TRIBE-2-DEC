@@ -13,3 +13,4 @@ personal orders,VD-405.06,"100,000 orders: at most 2 of 10 from one channel, 4 g
 cold home,,"100,000 dramas, one query",38.3 ms p95,none set,6,no limit
 cold related list,,"100,000 dramas, one query",15.0 ms p95,none set,6,no limit
 cold feed page,,"100,000 dramas, one query",10.3 ms p95,none set,6,no limit
+crowd on one page,VD-401.04,"10,000 reads of one page over two processes, 200 at a time; 2 statements, 0 errors",1.8 s,under 5 s,1.0,ok

@@ -1,0 +1,117 @@
+{
+ "pocket": "VD-cards-1",
+ "recorded_at": "2026-12-22T17:33:38.227Z",
+ "head": "f64f984c9524eff5c94a6b4ece9116433cd703a9",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "A  apps/api/test/drama-create-cost.test.mjs",
+  "A  db/test/card-lab.ts",
+  "A  db/test/card-play.test.mjs",
+  "A  db/test/card-views.test.mjs",
+  "A  db/test/card.test.mjs",
+  "A  db/test/feed-builder.mjs",
+  "M  db/test/feed-scale.test.mjs",
+  "M  db/test/feed-scale.ts",
+  "A  db/test/page-edge.ts"
+ ],
+ "command": "node --test --test-reporter=spec db/test/card.test.mjs db/test/card-views.test.mjs apps/api/test/drama-create-cost.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/receipts/api.ts",
+   "at_base": null,
+   "at_record": "5a66ea788288f2b0f4d48b78eee8a40e2cf32912"
+  },
+  {
+   "path": "apps/api/src/db.ts",
+   "at_base": "d810e6c5b524cab315d4fd8b285f926a9576a32f",
+   "at_record": "bf5ed3307017cc72c7b40d4dba4cf9caa1cac339"
+  },
+  {
+   "path": "apps/api/src/drama/feed/cards.ts",
+   "at_base": null,
+   "at_record": "8411d59bdc34a445f60f3d86b787ed38437c3f8f"
+  },
+  {
+   "path": "apps/api/src/drama/feed/feed.ts",
+   "at_base": null,
+   "at_record": "57dcc3d1e2b32346062c1202e4e3b8b5399c0f0e"
+  },
+  {
+   "path": "apps/api/src/drama/feed/home.ts",
+   "at_base": null,
+   "at_record": "c85df693a5c8cd312781f4a38ae494b7d9216ccb"
+  },
+  {
+   "path": "apps/api/src/drama/feed/shelves.ts",
+   "at_base": null,
+   "at_record": "3ed63ef13de3bf7d62a040eec9f49584eb7c4e75"
+  },
+  {
+   "path": "apps/api/src/drama/feed/continue.ts",
+   "at_base": null,
+   "at_record": "b39ee334642a052eae23a4066b7b44237e230842"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-list.ts",
+   "at_base": null,
+   "at_record": "6f5f3d949c0c19aae7e74ebbbdc52f3158e21242"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-sql.ts",
+   "at_base": null,
+   "at_record": "35c33d8192d53fba09a5680d35edccadbc7d8882"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-empty.ts",
+   "at_base": null,
+   "at_record": "86542b8f5a6af92cbacb5a5ea626248fdb329c56"
+  },
+  {
+   "path": "apps/api/src/drama/feed/contract.ts",
+   "at_base": null,
+   "at_record": "e9078fd0e578cdcaed6d841b3095778ae6b048f7"
+  },
+  {
+   "path": "apps/api/src/drama/feed/contract-own.ts",
+   "at_base": null,
+   "at_record": "6f4d14302a9647e26cf3555698f564427b26d215"
+  },
+  {
+   "path": "apps/api/src/drama/feed/contract-shelves.ts",
+   "at_base": null,
+   "at_record": "becb38fe78c17f2c550e5343947166181a10f8ee"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-contract.ts",
+   "at_base": null,
+   "at_record": "dcf961ceb7286d1c7b8ae7aec8449ad251fab6fb"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/pages.ts",
+   "at_base": null,
+   "at_record": "9bad2e2eec79d77d50bd3feebfbcc6863bd8027c"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/contract-public.ts",
+   "at_base": null,
+   "at_record": "36b127f44d687ffdeb7de0ea3a15366b8bee55f0"
+  },
+  {
+   "path": "apps/worker/src/social/counts.ts",
+   "at_base": null,
+   "at_record": "6e88987e2e8263ab6bc0a161b13af49cc00ed16b"
+  },
+  {
+   "path": "db/migrations/0114_card_views.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0114_card_views.down.sql",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "VD-cards-1.log"
+}

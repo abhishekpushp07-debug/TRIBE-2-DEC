@@ -1,13 +1,10 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { generateHealth, generateKeyValidator } from "../../../scripts/contracts/kotlin.ts";
-import { join } from "node:path";
-import { ROOT, currentDoc, genClient, stable } from "./lib.mjs";
+import { dirname, join } from "node:path";
+import { REPO, currentDoc, generated, stable } from "./lib.mjs";
 const doc = currentDoc();
-const kotlin = generateHealth(doc);
-const keys = generateKeyValidator(doc);
-await mkdir(join(ROOT, "src/kotlin"), { recursive: true });
-await writeFile(join(ROOT, "openapi.json"), stable(doc));
-await writeFile(join(ROOT, "src/client.gen.ts"), genClient(doc));
-await writeFile(join(ROOT, "src/kotlin/HealthClient.kt"), kotlin);
-await writeFile(join(ROOT, "src/kotlin/IdempotencyKey.kt"), keys);
-console.log(JSON.stringify({ generated: ["packages/contracts/openapi.json", "packages/contracts/src/client.gen.ts", "packages/contracts/src/kotlin/HealthClient.kt", "packages/contracts/src/kotlin/IdempotencyKey.kt"] }));
+const files = new Map([["packages/contracts/openapi.json", stable(doc)], ...generated(doc)]);
+for (const [path, text] of files) {
+  await mkdir(dirname(join(REPO, path)), { recursive: true });
+  await writeFile(join(REPO, path), text);
+}
+console.log(JSON.stringify({ generated: [...files.keys()] }));

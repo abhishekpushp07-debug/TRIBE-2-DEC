@@ -13,9 +13,9 @@ export interface Card {
   language: string;
   genres: string[];
   rating: string;
-  episodes: number;
+  released: number;
   length_ms: number;
-  completed: boolean;
+  mark: string;
   published_at: string;
   channel: { id: string; handle: string; name: string };
 }
@@ -97,7 +97,7 @@ export async function openSearch(tag: string): Promise<SearchApp> {
   let url = "";
   let logs: readonly string[] = [];
   const app = await openApi(tag, async (env) => {
-    const made = await wire(env.DATABASE_URL ?? "");
+    const made = await wire(env.DATABASE_URL ?? "", "drama-search");
     lines.push(made);
     const api = await startApi({ ...env, DATABASE_URL: made.url, TRUST_PROXY_HOPS: "1" });
     ({ url, logs } = api);

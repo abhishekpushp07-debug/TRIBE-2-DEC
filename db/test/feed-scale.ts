@@ -1,5 +1,7 @@
 // A large catalogue for the feed's measured tests: half of it Hindi, one to three genres, one drama in twenty UA16, ten dramas
 // to a channel, five episodes to a drama, spread over a year. The same rows for the same size.
+import { fork } from "node:child_process";
+import { once } from "node:events";
 import { loadavg } from "node:os";
 import type { Stage } from "./drama.ts";
 
@@ -38,6 +40,32 @@ export async function fillCatalogue(s: Stage, dramas: number): Promise<void> {
     "set session_replication_role = origin",
   ];
   for (const step of steps) await s.seed(step);
+}
+
+/** The worker's builder of the lists in a process of its own. `build` answers how many ms it took, some minutes from now. */
+export function startBuilder(url: string): {
+  build: (minute: number) => Promise<number>;
+  stop: () => void;
+} {
+  const env = { ...process.env, DATABASE_URL: url };
+  const child = fork(new URL("feed-builder.mjs", import.meta.url), { env });
+  const build = async (minute: number) => {
+    const done = once(child, "message");
+    child.send(minute);
+    const [took]: unknown[] = await done;
+    return Number(took);
+  };
+  return { build, stop: () => void child.kill() };
+}
+
+/** How often anybody read one of these tables from end to end. A connection tells it within ten seconds. */
+export async function wholeReads(s: Stage, tables: readonly string[]): Promise<number> {
+  await new Promise((done) => setTimeout(done, 11_000));
+  const [row] = await s.seed(
+    "select sum(seq_scan)::int as n from pg_stat_user_tables where schemaname = 'app' and relname = any ($1)",
+    [tables],
+  );
+  return row?.n ?? 0;
 }
 
 export interface Node {

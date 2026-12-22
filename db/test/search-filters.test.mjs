@@ -112,7 +112,7 @@ test("VD-417.03 a card shows how many episodes are out and how long they are tog
   const { dramas } = (await app.ask({ length: "medium", complete: "1" })).body;
   assert.equal(dramas.length, 20);
   for (const card of dramas)
-    assert.deepEqual([card.episodes, card.length_ms, card.completed], [1, 3_600_000, true]);
+    assert.deepEqual([card.released, card.length_ms, card.mark], [1, 3_600_000, "complete"]);
 });
 
 /** The filters to take off that show the most dramas, and how many. @param {Filters} filters */

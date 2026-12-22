@@ -5,7 +5,7 @@ import { type SearchQuery, filtersOf } from "@tribe/validators";
 import { Page } from "../edge";
 import { type Asked, asks, corrected, signOf } from "./search-ask";
 import { offer } from "./search-empty";
-import { type Card, SIZE, SIZES, cards, shown } from "./search-list";
+import { type Card, found, lengthOf, shown } from "./search-list";
 
 const CARDS = 20;
 const CHANNELS = 3;
@@ -13,16 +13,14 @@ const CHANNELS = 3;
 const OWN = 5;
 
 /** The part of a channel's page that stands under its card: the same dramas in the same order. */
-const OWN_DRAMAS = cards(
-  `(select o.* from app.eligible_dramas o where o.channel_id = own.id and ($4 or o.rating <> 'UA16')
-      order by o.published_at desc, o.id desc limit ${OWN}) e ${SIZE}`,
-  "row_number() over (order by e.published_at desc, e.id desc)",
-  SIZES,
+const OWN_DRAMAS = found(
+  `(select own_d.id, row_number() over (order by own_d.published_at desc, own_d.id desc) as place, ${lengthOf("own_d.id")}
+      from app.eligible_dramas own_d where own_d.channel_id = own.id and ($4 or own_d.rating <> 'UA16')
+      order by own_d.published_at desc, own_d.id desc limit ${OWN}) spot`,
 );
-const FOUND = cards(
-  `found f join app.eligible_dramas e on e.id = f.drama_id and f.place <= ${CARDS}`,
-  "f.place",
-  "f.step, f.said, f.episodes, f.length_ms",
+const FOUND = found(
+  `(select f.drama_id as id, f.place, f.length_ms, f.step, f.said from found f where f.place <= ${CARDS}) spot`,
+  ", spot.step, spot.said",
 );
 
 /**

@@ -3,8 +3,9 @@
 import { Controller, Delete, Get, Query, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { Refused, pathId, signed } from "../catalogue/reply";
-import { coverPlay, freePlay } from "../playback/play";
+import { freePlay } from "../playback/play";
 import { isId } from "../shared";
+import { type Card, cardsOf, shownGrown } from "./cards";
 import { asMember } from "./member";
 
 const PAGE = 20;
@@ -28,32 +29,26 @@ with mine as materialized (
       where e.drama_id = m.drama_id and e.number = m.number + m.finished::integer and e.state = 'published' and not e.held limit 1) n -- by its key
     where not exists (select from app.continue_removed r where r.account_id = $1 and r.drama_id = m.drama_id and r.seq >= m.seq)),
   page as (select * from cards where (at, drama_id) < ($2::bigint, $3::uuid) order by at desc, drama_id desc limit ${PAGE + 1})
-select p.at, json_build_object('id', d.id, 'title', d.title, 'language', d.language, 'rating', d.rating) as drama,
-  json_build_object('package', c.package, 'manifest', c.manifest) as cover,
+select p.at, ${cardsOf({ spots: "(select p.drama_id as id, 1 as place) spot" })} -> 0 as drama,
   json_build_object('id', p.id, 'number', p.number, 'position_ms', p.position_ms, 'duration_ms', v.duration_ms, 'poster', v.manifest ->> 'card',
     'of', greatest(p.number, coalesce(d.planned_episodes, (select count(*) from app.episodes e where e.drama_id = d.id and e.state = 'published' and not e.held)))) as episode,
   case when p.number <= d.free_episodes then 'free' else app.episode_access(p.id) end as access, v.package
 from page p join app.dramas d on d.id = p.drama_id
-left join app.media_assets c on c.id = d.cover_id and c.state = 'ready' left join app.media_assets v on v.id = p.media_id
+left join app.media_assets v on v.id = p.media_id
 order by p.at desc, p.drama_id desc`;
 
 interface Row {
   at: string;
-  drama: { id: string; rating: string };
-  cover: { package: string | null; manifest: unknown };
+  drama: Card;
   episode: object;
   access: "free" | "granted" | "locked";
   package: string | null;
 }
 /** Only a free episode has its address here; the pass for a granted one is asked for when it is played (VD-302). */
-function card({ at, drama, cover, episode, access, package: pack }: Row): object {
-  // Who has a place in a UA16 drama has done the age step, and nobody else reads this row: its picture shows.
-  const picture = cover.package === null ? null : coverPlay(drama.id, cover.package, null);
+function card({ at, drama, episode, access, package: pack }: Row): object {
   return {
-    drama: {
-      ...drama,
-      cover: { manifest: cover.manifest, play: picture },
-    },
+    // Who has a place in a UA16 drama has done the age step, and nobody else reads this row: its picture shows.
+    drama: shownGrown(drama),
     episode: {
       ...episode,
       locked: access === "locked",
@@ -84,7 +79,8 @@ export class ContinueController {
   async row(@Query("before") before: unknown, @Res() res: Response): Promise<void> {
     await signed(res, async (me) => {
       const values = [me.accountId, ...cursorOf(before)];
-      const { rows } = await asMember(me, (c) => c.query<Row>(ROW, values));
+      const ask = { name: "continue", text: ROW, values };
+      const { rows } = await asMember(me, (c) => c.query<Row>(ask));
       const page = rows.slice(0, PAGE);
       const last = rows.length > PAGE ? page.at(-1) : undefined;
       const next = last ? `${last.at}-${last.drama.id}` : null;

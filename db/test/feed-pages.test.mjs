@@ -5,7 +5,7 @@ import { only } from "./drama.ts";
 import { FeedApp } from "./feed-app.ts";
 import { force, plant, times } from "./feed-world.ts";
 import { startApi } from "../../apps/api/dist/test/harness.js";
-import { RULES, cacheControl } from "../../apps/api/dist/src/drama/edge.js";
+import { cacheControl } from "../../apps/api/dist/src/drama/edge.js";
 import { buildFeed } from "../../apps/worker/dist/src/feed/build.js";
 
 const app = await FeedApp.open("feed_pages", startApi, buildFeed);
@@ -47,7 +47,7 @@ test("VD-401.03 a card holds what a list shows, and nobody's account", async () 
   const card = only((await app.page("language=en&version=1&page=3")).body.dramas.slice(0, 1));
   assert.deepEqual(
     Object.keys(card).toSorted().join(" "),
-    "ai_made channel completed cover episode genres id language published_at rating title",
+    "ai_made captions channel cover descriptors episode free_episodes genres id language mark planned_episodes published_at rating released sounds title views",
   );
   assert.deepEqual([card.episode.number, card.episode.poster], [1, "card.jpg"]);
   const owner = only(
@@ -110,34 +110,6 @@ test("VD-401.07 a page of a version that is gone is answered from the newest one
   assert.deepEqual([status, body.version, body.total, body.dramas.length], [200, 2, 35, 15]);
 });
 
-test("VD-401.08 a held drama leaves every open version in seconds here, and within 60 everywhere", async (t) => {
-  const all = await plant(
-    app.s,
-    times(150, (i) => ({ channel: app.channel(i), language: "bn", minutes: 90 + i })),
-  );
-  for (const turn of [0, 1, 2]) {
-    await plant(app.s, [{ channel: app.channel(turn), language: "bn", minutes: turn }]);
-    await app.build(turn * 10);
-  }
-  const pages = [1, 2, 3].flatMap((version) =>
-    times(8, (i) => `language=bn&version=${version}&page=${i + 1}`),
-  );
-  const gone = new Set(all.filter((_, i) => i % 3 !== 0));
-  assert.equal(
-    (await Promise.all(pages.map((query) => app.ids(query)))).flat().filter((id) => gone.has(id))
-      .length,
-    300,
-  );
-  await app.s.asWorker("update app.dramas set held = true where id = any ($1)", [[...gone]]);
-  const { took, shown } = await app.untilGone(pages, gone);
-  assert.equal(shown.length, 150 + 1 + 2 + 3, "every other drama is still there");
-  const { phone, edge, refill } = RULES.feed;
-  t.diagnostic(
-    `100 held dramas gone from 3 versions in ${Math.round(took)} ms; an edge and a phone add at most ${phone + edge + refill} s`,
-  );
-  assert.ok(phone + edge + refill + 10 <= 60);
-});
-
 test("VD-401.10 a small language says how many it has and where it ends; one with none is an empty end", async () => {
   await plant(
     app.s,
@@ -154,37 +126,4 @@ test("VD-401.10 a small language says how many it has and where it ends; one wit
       [200, 0, null, []],
     );
   }
-});
-
-test("VD-401.11 an unknown word, language or genre is refused before the store and the database", async () => {
-  await app.page("language=te");
-  // The process reads the news of changed dramas every few seconds by itself; that is nobody's request.
-  const asked = () => app.line.sent("app.") - app.line.sent("outbox_events");
-  const before = asked();
-  const wrong = [
-    "",
-    "language=xx",
-    "language=HI",
-    "language=te&language=ta",
-    "language[a]=te",
-    "language=te&genre=love",
-    "language=te&genre=",
-    "language=te&list=all",
-    "language=te&list=fresh&genre=crime",
-    "language=te&version=0",
-    "language=te&version=1.5",
-    "language=te&version=01",
-    "language=te&version=9999999999",
-    "language=te&version=1&page=0",
-    "language=te&version=1&page=51",
-    "language=te&page=2",
-  ];
-  for (const query of wrong) assert.equal((await app.page(query)).status, 400, query);
-  for (let done = 0; done < 10_000; done += 250) {
-    const answers = await Promise.all(times(250, (i) => app.page(`language=te&x${done + i}=${i}`)));
-    assert.deepEqual(new Set(answers.map((a) => a.status)), new Set([400]));
-  }
-  assert.equal(asked(), before, "no statement at all");
-  const { body } = await app.page("language=te&utm=1");
-  assert.equal(body.code, "VALIDATION_FAILED");
 });

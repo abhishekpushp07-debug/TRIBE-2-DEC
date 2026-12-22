@@ -3,15 +3,15 @@ VD-401.01,apps/worker/test/feed-build.test.mjs,"VD-401.01 one row per language a
 VD-401.01,db/test/receipt-policies.test.mjs,F the integrated inventory is clean and actor writes match reads,
 VD-401.02,apps/worker/test/feed-build.test.mjs,VD-401.02 only what a guest can start now is in a list,
 VD-401.03,db/test/feed-pages.test.mjs,"VD-401.03 guest, member, stranger and an ended session get one answer, without a look at who asks",
-VD-401.04,db/test/feed-crowd.test.mjs,"VD-401.04 10,000 readers of one page over two processes","""in 5 s"" is printed and not asserted: 4.6 s at a load of 7, 7.9 s at 11, 15.0 s at 15, 26.9 s at 31; needs a calm machine"
+VD-401.04,db/test/feed-crowd.test.mjs,"VD-401.04 10,000 readers of one page over two processes",
 VD-401.05,db/test/feed-pages.test.mjs,"VD-401.05 25 pages stay in one version while 1,000 dramas come and 100 go",
 VD-401.06,apps/worker/test/feed-build.test.mjs,"VD-401.06 no change makes no version; changes make at most one in ten minutes, from one worker, all lists together",
 VD-401.07,db/test/feed-pages.test.mjs,VD-401.07 a page of a version that is gone is answered from the newest one,
 VD-401.07,apps/worker/test/feed-build.test.mjs,"VD-401.07 a replaced version lives two hours, at most 12 stand side by side, the newest stays for good",
-VD-401.08,db/test/feed-pages.test.mjs,"VD-401.08 a held drama leaves every open version in seconds here, and within 60 everywhere","the edge double: the test shows the origin and adds up the header times; and it reads 24 pages, the line says 25"
-VD-401.09,apps/worker/test/feed-build.test.mjs,"VD-401.09 the newest come first, one channel holds at most 2 of any 10 places, and nothing is lost","the line cannot be met: with 60 others there are 90 places, which hold at most 18 of the 30; shown with 120 others, so the number in the line has to change"
+VD-401.08,db/test/feed-edge.test.mjs,"VD-401.08 100 held dramas are out of 25 pages of three versions within 60 seconds at the edge, and in seconds here",
+VD-401.09,apps/worker/test/feed-build.test.mjs,"VD-401.09 the newest come first, one channel holds at most 2 of any 10 places, and nothing is lost",
 VD-401.10,db/test/feed-pages.test.mjs,VD-401.10 a small language says how many it has and where it ends; one with none is an empty end,filling up with marked Hindi cards is the phone's part
-VD-401.11,db/test/feed-pages.test.mjs,"VD-401.11 an unknown word, language or genre is refused before the store and the database","""snapshot cache size unchanged"": the size cannot be seen from outside the process; needs a test inside it"
+VD-401.11,apps/api/test/drama-wrong-words.test.mjs,"VD-401.11 an unknown word, language or genre is refused 10,000 times before the store and the database",
 VD-401.12,db/test/feed-scale.test.mjs,VD-401.12 every list is built without reading a table of episodes or files from end to end,"1,000,000 dramas and readers slowed by less than 10%: with 100,000 dramas 3.2 s and +23% beside a builder that never pauses; needs VD-425 on a calm machine"
 VD-403.01,apps/worker/test/feed-rank.test.mjs,"VD-403.01 a drama at three times its own day climbs 20 places or more, a steady one keeps its place",
 VD-403.02,apps/worker/test/feed-rank.test.mjs,"VD-403.02, VD-403.04 neither a burst of opens nor bulk new phones reach the top 50; a real hit keeps its place",

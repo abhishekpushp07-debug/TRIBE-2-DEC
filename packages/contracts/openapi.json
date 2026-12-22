@@ -6725,12 +6725,21 @@
                           "id",
                           "title",
                           "language",
+                          "captions",
+                          "sounds",
                           "genres",
                           "rating",
+                          "descriptors",
                           "ai_made",
-                          "completed",
+                          "mark",
+                          "released",
+                          "planned_episodes",
+                          "free_episodes",
                           "published_at",
-                          "cover"
+                          "views",
+                          "channel",
+                          "cover",
+                          "episode"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -6741,7 +6750,22 @@
                             "type": "string"
                           },
                           "language": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "What is spoken"
+                          },
+                          "captions": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The languages of the captions that are ready, in the first episode"
+                          },
+                          "sounds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Further languages it can be heard in"
                           },
                           "genres": {
                             "type": "array",
@@ -6752,15 +6776,64 @@
                           "rating": {
                             "type": "string"
                           },
+                          "descriptors": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The reasons for the rating"
+                          },
                           "ai_made": {
                             "type": "boolean"
                           },
-                          "completed": {
-                            "type": "boolean"
+                          "mark": {
+                            "enum": [
+                              "running",
+                              "complete"
+                            ],
+                            "description": "Complete: everything planned is out"
+                          },
+                          "released": {
+                            "type": "integer",
+                            "description": "How many episodes are out"
+                          },
+                          "planned_episodes": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "free_episodes": {
+                            "type": "integer",
+                            "description": "Episodes 1 to this number are free for everybody"
                           },
                           "published_at": {
                             "type": "string",
                             "format": "date-time"
+                          },
+                          "views": {
+                            "type": "integer",
+                            "description": "People who watched 3 seconds or more, once for each episode and day; never starts. At most a minute late"
+                          },
+                          "channel": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "handle",
+                              "name"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "handle": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            }
                           },
                           "cover": {
                             "type": [
@@ -6785,7 +6858,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -6801,10 +6875,114 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same files at a second supplier, or null"
                                   }
                                 }
                               }
                             }
+                          },
+                          "episode": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "required": [
+                              "id",
+                              "number",
+                              "duration_ms",
+                              "poster",
+                              "play"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "number": {
+                                "type": "integer"
+                              },
+                              "duration_ms": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "poster": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "play": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "base",
+                                  "file",
+                                  "query",
+                                  "expires_at",
+                                  "spare"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "base": {
+                                    "type": "string"
+                                  },
+                                  "file": {
+                                    "type": "string"
+                                  },
+                                  "query": {
+                                    "type": "string"
+                                  },
+                                  "expires_at": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same files at a second supplier, or null"
+                                  }
+                                }
+                              }
+                            },
+                            "description": "The first episode, which is always free. A UA16 drama names no address here"
                           }
                         }
                       }
@@ -7284,7 +7462,7 @@
     "/api/v1/public/dramas/{id}/episodes": {
       "get": {
         "operationId": "listPublicEpisodes",
-        "summary": "The next 50 released episodes after a number",
+        "summary": "The released episodes after a number, up to the next multiple of 50: 300 gives the page of episode 312",
         "parameters": [
           {
             "name": "id",
@@ -7307,7 +7485,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The next 50 released episodes after a number",
+            "description": "The released episodes after a number, up to the next multiple of 50: 300 gives the page of episode 312",
             "content": {
               "application/json": {
                 "schema": {
@@ -7645,6 +7823,75 @@
         }
       }
     },
+    "/api/v1/public/preview/{code}": {
+      "get": {
+        "operationId": "openSharePreview",
+        "summary": "The page behind a sent link: title, episode, text and pictures in its head for the readers of chat apps",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page behind a sent link: title, episode, text and pictures in its head for the readers of chat apps",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "GONE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/dramas/{id}/uploads": {
       "post": {
         "operationId": "startUpload",
@@ -7855,7 +8102,7 @@
             }
           },
           "403": {
-            "description": "REMOVED_BY_PLATFORM",
+            "description": "REMOVED_BY_PLATFORM, or CHANNEL_PAUSED with until",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -7895,7 +8142,7 @@
             }
           },
           "429": {
-            "description": "UPLOAD_LIMIT or RATE_LIMITED",
+            "description": "UPLOAD_LIMIT with unfinished_max, or with day_max and again_at; or RATE_LIMITED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -10242,11 +10489,18 @@
                           "id",
                           "title",
                           "language",
+                          "captions",
+                          "sounds",
                           "genres",
                           "rating",
+                          "descriptors",
                           "ai_made",
-                          "completed",
+                          "mark",
+                          "released",
+                          "planned_episodes",
+                          "free_episodes",
                           "published_at",
+                          "views",
                           "channel",
                           "cover",
                           "episode"
@@ -10260,7 +10514,22 @@
                             "type": "string"
                           },
                           "language": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "What is spoken"
+                          },
+                          "captions": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The languages of the captions that are ready, in the first episode"
+                          },
+                          "sounds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Further languages it can be heard in"
                           },
                           "genres": {
                             "type": "array",
@@ -10271,15 +10540,44 @@
                           "rating": {
                             "type": "string"
                           },
+                          "descriptors": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The reasons for the rating"
+                          },
                           "ai_made": {
                             "type": "boolean"
                           },
-                          "completed": {
-                            "type": "boolean"
+                          "mark": {
+                            "enum": [
+                              "running",
+                              "complete"
+                            ],
+                            "description": "Complete: everything planned is out"
+                          },
+                          "released": {
+                            "type": "integer",
+                            "description": "How many episodes are out"
+                          },
+                          "planned_episodes": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "free_episodes": {
+                            "type": "integer",
+                            "description": "Episodes 1 to this number are free for everybody"
                           },
                           "published_at": {
                             "type": "string",
                             "format": "date-time"
+                          },
+                          "views": {
+                            "type": "integer",
+                            "description": "People who watched 3 seconds or more, once for each episode and day; never starts. At most a minute late"
                           },
                           "channel": {
                             "type": "object",
@@ -10302,7 +10600,10 @@
                             }
                           },
                           "cover": {
-                            "type": "object",
+                            "type": [
+                              "object",
+                              "null"
+                            ],
                             "required": [
                               "manifest",
                               "play"
@@ -10321,7 +10622,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -10337,13 +10639,36 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same files at a second supplier, or null"
                                   }
                                 }
                               }
                             }
                           },
                           "episode": {
-                            "type": "object",
+                            "type": [
+                              "object",
+                              "null"
+                            ],
                             "required": [
                               "id",
                               "number",
@@ -10380,7 +10705,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -10396,6 +10722,26 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same files at a second supplier, or null"
                                   }
                                 }
                               }
@@ -10627,8 +10973,21 @@
                               "id",
                               "title",
                               "language",
+                              "captions",
+                              "sounds",
+                              "genres",
                               "rating",
-                              "cover"
+                              "descriptors",
+                              "ai_made",
+                              "mark",
+                              "released",
+                              "planned_episodes",
+                              "free_episodes",
+                              "published_at",
+                              "views",
+                              "channel",
+                              "cover",
+                              "episode"
                             ],
                             "additionalProperties": false,
                             "properties": {
@@ -10639,13 +10998,96 @@
                                 "type": "string"
                               },
                               "language": {
-                                "type": "string"
+                                "type": "string",
+                                "description": "What is spoken"
+                              },
+                              "captions": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                },
+                                "description": "The languages of the captions that are ready, in the first episode"
+                              },
+                              "sounds": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                },
+                                "description": "Further languages it can be heard in"
+                              },
+                              "genres": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
                               },
                               "rating": {
                                 "type": "string"
                               },
-                              "cover": {
+                              "descriptors": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                },
+                                "description": "The reasons for the rating"
+                              },
+                              "ai_made": {
+                                "type": "boolean"
+                              },
+                              "mark": {
+                                "enum": [
+                                  "running",
+                                  "complete"
+                                ],
+                                "description": "Complete: everything planned is out"
+                              },
+                              "released": {
+                                "type": "integer",
+                                "description": "How many episodes are out"
+                              },
+                              "planned_episodes": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "free_episodes": {
+                                "type": "integer",
+                                "description": "Episodes 1 to this number are free for everybody"
+                              },
+                              "published_at": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "views": {
+                                "type": "integer",
+                                "description": "People who watched 3 seconds or more, once for each episode and day; never starts. At most a minute late"
+                              },
+                              "channel": {
                                 "type": "object",
+                                "required": [
+                                  "id",
+                                  "handle",
+                                  "name"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "handle": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "cover": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
                                 "required": [
                                   "manifest",
                                   "play"
@@ -10653,10 +11095,7 @@
                                 "additionalProperties": false,
                                 "properties": {
                                   "manifest": {
-                                    "type": [
-                                      "object",
-                                      "null"
-                                    ]
+                                    "type": "object"
                                   },
                                   "play": {
                                     "type": [
@@ -10667,7 +11106,8 @@
                                       "base",
                                       "file",
                                       "query",
-                                      "expires_at"
+                                      "expires_at",
+                                      "spare"
                                     ],
                                     "additionalProperties": false,
                                     "properties": {
@@ -10683,12 +11123,117 @@
                                       "expires_at": {
                                         "type": "string",
                                         "format": "date-time"
+                                      },
+                                      "spare": {
+                                        "type": [
+                                          "object",
+                                          "null"
+                                        ],
+                                        "required": [
+                                          "base",
+                                          "query"
+                                        ],
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "base": {
+                                            "type": "string"
+                                          },
+                                          "query": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "description": "The same files at a second supplier, or null"
                                       }
                                     }
                                   }
                                 }
+                              },
+                              "episode": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "id",
+                                  "number",
+                                  "duration_ms",
+                                  "poster",
+                                  "play"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "number": {
+                                    "type": "integer"
+                                  },
+                                  "duration_ms": {
+                                    "type": [
+                                      "integer",
+                                      "null"
+                                    ]
+                                  },
+                                  "poster": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "play": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "file",
+                                      "query",
+                                      "expires_at",
+                                      "spare"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "file": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      },
+                                      "expires_at": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                      },
+                                      "spare": {
+                                        "type": [
+                                          "object",
+                                          "null"
+                                        ],
+                                        "required": [
+                                          "base",
+                                          "query"
+                                        ],
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "base": {
+                                            "type": "string"
+                                          },
+                                          "query": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "description": "The same files at a second supplier, or null"
+                                      }
+                                    }
+                                  }
+                                },
+                                "description": "The first episode, which is always free. A UA16 drama names no address here"
                               }
-                            }
+                            },
+                            "description": "The card of every list; here a UA16 drama has its picture"
                           },
                           "episode": {
                             "type": "object",
@@ -10737,7 +11282,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -10753,6 +11299,26 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same files at a second supplier, or null"
                                   }
                                 }
                               }
@@ -11825,11 +12391,18 @@
                                 "id",
                                 "title",
                                 "language",
+                                "captions",
+                                "sounds",
                                 "genres",
                                 "rating",
+                                "descriptors",
                                 "ai_made",
-                                "completed",
+                                "mark",
+                                "released",
+                                "planned_episodes",
+                                "free_episodes",
                                 "published_at",
+                                "views",
                                 "channel",
                                 "cover",
                                 "episode"
@@ -11843,7 +12416,22 @@
                                   "type": "string"
                                 },
                                 "language": {
-                                  "type": "string"
+                                  "type": "string",
+                                  "description": "What is spoken"
+                                },
+                                "captions": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "description": "The languages of the captions that are ready, in the first episode"
+                                },
+                                "sounds": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "description": "Further languages it can be heard in"
                                 },
                                 "genres": {
                                   "type": "array",
@@ -11854,15 +12442,44 @@
                                 "rating": {
                                   "type": "string"
                                 },
+                                "descriptors": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "description": "The reasons for the rating"
+                                },
                                 "ai_made": {
                                   "type": "boolean"
                                 },
-                                "completed": {
-                                  "type": "boolean"
+                                "mark": {
+                                  "enum": [
+                                    "running",
+                                    "complete"
+                                  ],
+                                  "description": "Complete: everything planned is out"
+                                },
+                                "released": {
+                                  "type": "integer",
+                                  "description": "How many episodes are out"
+                                },
+                                "planned_episodes": {
+                                  "type": [
+                                    "integer",
+                                    "null"
+                                  ]
+                                },
+                                "free_episodes": {
+                                  "type": "integer",
+                                  "description": "Episodes 1 to this number are free for everybody"
                                 },
                                 "published_at": {
                                   "type": "string",
                                   "format": "date-time"
+                                },
+                                "views": {
+                                  "type": "integer",
+                                  "description": "People who watched 3 seconds or more, once for each episode and day; never starts. At most a minute late"
                                 },
                                 "channel": {
                                   "type": "object",
@@ -11885,7 +12502,10 @@
                                   }
                                 },
                                 "cover": {
-                                  "type": "object",
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
                                   "required": [
                                     "manifest",
                                     "play"
@@ -11904,7 +12524,8 @@
                                         "base",
                                         "file",
                                         "query",
-                                        "expires_at"
+                                        "expires_at",
+                                        "spare"
                                       ],
                                       "additionalProperties": false,
                                       "properties": {
@@ -11920,13 +12541,36 @@
                                         "expires_at": {
                                           "type": "string",
                                           "format": "date-time"
+                                        },
+                                        "spare": {
+                                          "type": [
+                                            "object",
+                                            "null"
+                                          ],
+                                          "required": [
+                                            "base",
+                                            "query"
+                                          ],
+                                          "additionalProperties": false,
+                                          "properties": {
+                                            "base": {
+                                              "type": "string"
+                                            },
+                                            "query": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "description": "The same files at a second supplier, or null"
                                         }
                                       }
                                     }
                                   }
                                 },
                                 "episode": {
-                                  "type": "object",
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
                                   "required": [
                                     "id",
                                     "number",
@@ -11963,7 +12607,8 @@
                                         "base",
                                         "file",
                                         "query",
-                                        "expires_at"
+                                        "expires_at",
+                                        "spare"
                                       ],
                                       "additionalProperties": false,
                                       "properties": {
@@ -11979,6 +12624,26 @@
                                         "expires_at": {
                                           "type": "string",
                                           "format": "date-time"
+                                        },
+                                        "spare": {
+                                          "type": [
+                                            "object",
+                                            "null"
+                                          ],
+                                          "required": [
+                                            "base",
+                                            "query"
+                                          ],
+                                          "additionalProperties": false,
+                                          "properties": {
+                                            "base": {
+                                              "type": "string"
+                                            },
+                                            "query": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "description": "The same files at a second supplier, or null"
                                         }
                                       }
                                     }
@@ -12089,11 +12754,18 @@
                           "id",
                           "title",
                           "language",
+                          "captions",
+                          "sounds",
                           "genres",
                           "rating",
+                          "descriptors",
                           "ai_made",
-                          "completed",
+                          "mark",
+                          "released",
+                          "planned_episodes",
+                          "free_episodes",
                           "published_at",
+                          "views",
                           "channel",
                           "cover",
                           "episode"
@@ -12107,7 +12779,22 @@
                             "type": "string"
                           },
                           "language": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "What is spoken"
+                          },
+                          "captions": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The languages of the captions that are ready, in the first episode"
+                          },
+                          "sounds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Further languages it can be heard in"
                           },
                           "genres": {
                             "type": "array",
@@ -12118,15 +12805,44 @@
                           "rating": {
                             "type": "string"
                           },
+                          "descriptors": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The reasons for the rating"
+                          },
                           "ai_made": {
                             "type": "boolean"
                           },
-                          "completed": {
-                            "type": "boolean"
+                          "mark": {
+                            "enum": [
+                              "running",
+                              "complete"
+                            ],
+                            "description": "Complete: everything planned is out"
+                          },
+                          "released": {
+                            "type": "integer",
+                            "description": "How many episodes are out"
+                          },
+                          "planned_episodes": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "free_episodes": {
+                            "type": "integer",
+                            "description": "Episodes 1 to this number are free for everybody"
                           },
                           "published_at": {
                             "type": "string",
                             "format": "date-time"
+                          },
+                          "views": {
+                            "type": "integer",
+                            "description": "People who watched 3 seconds or more, once for each episode and day; never starts. At most a minute late"
                           },
                           "channel": {
                             "type": "object",
@@ -12149,7 +12865,10 @@
                             }
                           },
                           "cover": {
-                            "type": "object",
+                            "type": [
+                              "object",
+                              "null"
+                            ],
                             "required": [
                               "manifest",
                               "play"
@@ -12168,7 +12887,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -12184,13 +12904,36 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same files at a second supplier, or null"
                                   }
                                 }
                               }
                             }
                           },
                           "episode": {
-                            "type": "object",
+                            "type": [
+                              "object",
+                              "null"
+                            ],
                             "required": [
                               "id",
                               "number",
@@ -12227,7 +12970,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -12243,6 +12987,26 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same files at a second supplier, or null"
                                   }
                                 }
                               }
@@ -12856,16 +13620,24 @@
                               "required": [
                                 "id",
                                 "title",
-                                "title_other",
                                 "language",
+                                "captions",
+                                "sounds",
                                 "genres",
                                 "rating",
-                                "episodes",
-                                "length_ms",
-                                "completed",
-                                "cover",
+                                "descriptors",
+                                "ai_made",
+                                "mark",
+                                "released",
+                                "planned_episodes",
+                                "free_episodes",
+                                "published_at",
+                                "views",
                                 "channel",
-                                "published_at"
+                                "cover",
+                                "episode",
+                                "title_other",
+                                "length_ms"
                               ],
                               "additionalProperties": false,
                               "properties": {
@@ -12875,28 +13647,23 @@
                                 "title": {
                                   "type": "string"
                                 },
-                                "title_other": {
-                                  "type": [
-                                    "object",
-                                    "null"
-                                  ],
-                                  "required": [
-                                    "name",
-                                    "language"
-                                  ],
-                                  "additionalProperties": false,
-                                  "properties": {
-                                    "name": {
-                                      "type": "string"
-                                    },
-                                    "language": {
-                                      "type": "string"
-                                    }
-                                  },
-                                  "description": "The title in a second language, or null"
-                                },
                                 "language": {
-                                  "type": "string"
+                                  "type": "string",
+                                  "description": "What is spoken"
+                                },
+                                "captions": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "description": "The languages of the captions that are ready, in the first episode"
+                                },
+                                "sounds": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "description": "Further languages it can be heard in"
                                 },
                                 "genres": {
                                   "type": "array",
@@ -12907,57 +13674,44 @@
                                 "rating": {
                                   "type": "string"
                                 },
-                                "episodes": {
+                                "descriptors": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "description": "The reasons for the rating"
+                                },
+                                "ai_made": {
+                                  "type": "boolean"
+                                },
+                                "mark": {
+                                  "enum": [
+                                    "running",
+                                    "complete"
+                                  ],
+                                  "description": "Complete: everything planned is out"
+                                },
+                                "released": {
                                   "type": "integer",
                                   "description": "How many episodes are out"
                                 },
-                                "length_ms": {
+                                "planned_episodes": {
+                                  "type": [
+                                    "integer",
+                                    "null"
+                                  ]
+                                },
+                                "free_episodes": {
                                   "type": "integer",
-                                  "description": "The length of all of them together"
+                                  "description": "Episodes 1 to this number are free for everybody"
                                 },
-                                "completed": {
-                                  "type": "boolean"
+                                "published_at": {
+                                  "type": "string",
+                                  "format": "date-time"
                                 },
-                                "cover": {
-                                  "type": "object",
-                                  "required": [
-                                    "manifest",
-                                    "play"
-                                  ],
-                                  "additionalProperties": false,
-                                  "properties": {
-                                    "manifest": {
-                                      "type": "object"
-                                    },
-                                    "play": {
-                                      "type": [
-                                        "object",
-                                        "null"
-                                      ],
-                                      "required": [
-                                        "base",
-                                        "file",
-                                        "query",
-                                        "expires_at"
-                                      ],
-                                      "additionalProperties": false,
-                                      "properties": {
-                                        "base": {
-                                          "type": "string"
-                                        },
-                                        "file": {
-                                          "type": "string"
-                                        },
-                                        "query": {
-                                          "type": "string"
-                                        },
-                                        "expires_at": {
-                                          "type": "string",
-                                          "format": "date-time"
-                                        }
-                                      }
-                                    }
-                                  }
+                                "views": {
+                                  "type": "integer",
+                                  "description": "People who watched 3 seconds or more, once for each episode and day; never starts. At most a minute late"
                                 },
                                 "channel": {
                                   "type": "object",
@@ -12979,9 +13733,178 @@
                                     }
                                   }
                                 },
-                                "published_at": {
-                                  "type": "string",
-                                  "format": "date-time"
+                                "cover": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "required": [
+                                    "manifest",
+                                    "play"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "manifest": {
+                                      "type": "object"
+                                    },
+                                    "play": {
+                                      "type": [
+                                        "object",
+                                        "null"
+                                      ],
+                                      "required": [
+                                        "base",
+                                        "file",
+                                        "query",
+                                        "expires_at",
+                                        "spare"
+                                      ],
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "base": {
+                                          "type": "string"
+                                        },
+                                        "file": {
+                                          "type": "string"
+                                        },
+                                        "query": {
+                                          "type": "string"
+                                        },
+                                        "expires_at": {
+                                          "type": "string",
+                                          "format": "date-time"
+                                        },
+                                        "spare": {
+                                          "type": [
+                                            "object",
+                                            "null"
+                                          ],
+                                          "required": [
+                                            "base",
+                                            "query"
+                                          ],
+                                          "additionalProperties": false,
+                                          "properties": {
+                                            "base": {
+                                              "type": "string"
+                                            },
+                                            "query": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "description": "The same files at a second supplier, or null"
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "episode": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "required": [
+                                    "id",
+                                    "number",
+                                    "duration_ms",
+                                    "poster",
+                                    "play"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "number": {
+                                      "type": "integer"
+                                    },
+                                    "duration_ms": {
+                                      "type": [
+                                        "integer",
+                                        "null"
+                                      ]
+                                    },
+                                    "poster": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "play": {
+                                      "type": [
+                                        "object",
+                                        "null"
+                                      ],
+                                      "required": [
+                                        "base",
+                                        "file",
+                                        "query",
+                                        "expires_at",
+                                        "spare"
+                                      ],
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "base": {
+                                          "type": "string"
+                                        },
+                                        "file": {
+                                          "type": "string"
+                                        },
+                                        "query": {
+                                          "type": "string"
+                                        },
+                                        "expires_at": {
+                                          "type": "string",
+                                          "format": "date-time"
+                                        },
+                                        "spare": {
+                                          "type": [
+                                            "object",
+                                            "null"
+                                          ],
+                                          "required": [
+                                            "base",
+                                            "query"
+                                          ],
+                                          "additionalProperties": false,
+                                          "properties": {
+                                            "base": {
+                                              "type": "string"
+                                            },
+                                            "query": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "description": "The same files at a second supplier, or null"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "description": "The first episode, which is always free. A UA16 drama names no address here"
+                                },
+                                "title_other": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "required": [
+                                    "name",
+                                    "language"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "language": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "description": "The title in a second language, or null"
+                                },
+                                "length_ms": {
+                                  "type": "integer",
+                                  "description": "The length of all its episodes together"
                                 }
                               }
                             },
@@ -12997,16 +13920,24 @@
                         "required": [
                           "id",
                           "title",
-                          "title_other",
                           "language",
+                          "captions",
+                          "sounds",
                           "genres",
                           "rating",
-                          "episodes",
-                          "length_ms",
-                          "completed",
-                          "cover",
+                          "descriptors",
+                          "ai_made",
+                          "mark",
+                          "released",
+                          "planned_episodes",
+                          "free_episodes",
+                          "published_at",
+                          "views",
                           "channel",
-                          "published_at"
+                          "cover",
+                          "episode",
+                          "title_other",
+                          "length_ms"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -13016,28 +13947,23 @@
                           "title": {
                             "type": "string"
                           },
-                          "title_other": {
-                            "type": [
-                              "object",
-                              "null"
-                            ],
-                            "required": [
-                              "name",
-                              "language"
-                            ],
-                            "additionalProperties": false,
-                            "properties": {
-                              "name": {
-                                "type": "string"
-                              },
-                              "language": {
-                                "type": "string"
-                              }
-                            },
-                            "description": "The title in a second language, or null"
-                          },
                           "language": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "What is spoken"
+                          },
+                          "captions": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The languages of the captions that are ready, in the first episode"
+                          },
+                          "sounds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Further languages it can be heard in"
                           },
                           "genres": {
                             "type": "array",
@@ -13048,57 +13974,44 @@
                           "rating": {
                             "type": "string"
                           },
-                          "episodes": {
+                          "descriptors": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The reasons for the rating"
+                          },
+                          "ai_made": {
+                            "type": "boolean"
+                          },
+                          "mark": {
+                            "enum": [
+                              "running",
+                              "complete"
+                            ],
+                            "description": "Complete: everything planned is out"
+                          },
+                          "released": {
                             "type": "integer",
                             "description": "How many episodes are out"
                           },
-                          "length_ms": {
+                          "planned_episodes": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "free_episodes": {
                             "type": "integer",
-                            "description": "The length of all of them together"
+                            "description": "Episodes 1 to this number are free for everybody"
                           },
-                          "completed": {
-                            "type": "boolean"
+                          "published_at": {
+                            "type": "string",
+                            "format": "date-time"
                           },
-                          "cover": {
-                            "type": "object",
-                            "required": [
-                              "manifest",
-                              "play"
-                            ],
-                            "additionalProperties": false,
-                            "properties": {
-                              "manifest": {
-                                "type": "object"
-                              },
-                              "play": {
-                                "type": [
-                                  "object",
-                                  "null"
-                                ],
-                                "required": [
-                                  "base",
-                                  "file",
-                                  "query",
-                                  "expires_at"
-                                ],
-                                "additionalProperties": false,
-                                "properties": {
-                                  "base": {
-                                    "type": "string"
-                                  },
-                                  "file": {
-                                    "type": "string"
-                                  },
-                                  "query": {
-                                    "type": "string"
-                                  },
-                                  "expires_at": {
-                                    "type": "string",
-                                    "format": "date-time"
-                                  }
-                                }
-                              }
-                            }
+                          "views": {
+                            "type": "integer",
+                            "description": "People who watched 3 seconds or more, once for each episode and day; never starts. At most a minute late"
                           },
                           "channel": {
                             "type": "object",
@@ -13120,9 +14033,178 @@
                               }
                             }
                           },
-                          "published_at": {
-                            "type": "string",
-                            "format": "date-time"
+                          "cover": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "required": [
+                              "manifest",
+                              "play"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "manifest": {
+                                "type": "object"
+                              },
+                              "play": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "base",
+                                  "file",
+                                  "query",
+                                  "expires_at",
+                                  "spare"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "base": {
+                                    "type": "string"
+                                  },
+                                  "file": {
+                                    "type": "string"
+                                  },
+                                  "query": {
+                                    "type": "string"
+                                  },
+                                  "expires_at": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same files at a second supplier, or null"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "episode": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "required": [
+                              "id",
+                              "number",
+                              "duration_ms",
+                              "poster",
+                              "play"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "number": {
+                                "type": "integer"
+                              },
+                              "duration_ms": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "poster": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "play": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "base",
+                                  "file",
+                                  "query",
+                                  "expires_at",
+                                  "spare"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "base": {
+                                    "type": "string"
+                                  },
+                                  "file": {
+                                    "type": "string"
+                                  },
+                                  "query": {
+                                    "type": "string"
+                                  },
+                                  "expires_at": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same files at a second supplier, or null"
+                                  }
+                                }
+                              }
+                            },
+                            "description": "The first episode, which is always free. A UA16 drama names no address here"
+                          },
+                          "title_other": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "required": [
+                              "name",
+                              "language"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "language": {
+                                "type": "string"
+                              }
+                            },
+                            "description": "The title in a second language, or null"
+                          },
+                          "length_ms": {
+                            "type": "integer",
+                            "description": "The length of all its episodes together"
                           }
                         }
                       },
@@ -13198,16 +14280,24 @@
                                 "required": [
                                   "id",
                                   "title",
-                                  "title_other",
                                   "language",
+                                  "captions",
+                                  "sounds",
                                   "genres",
                                   "rating",
-                                  "episodes",
-                                  "length_ms",
-                                  "completed",
-                                  "cover",
+                                  "descriptors",
+                                  "ai_made",
+                                  "mark",
+                                  "released",
+                                  "planned_episodes",
+                                  "free_episodes",
+                                  "published_at",
+                                  "views",
                                   "channel",
-                                  "published_at"
+                                  "cover",
+                                  "episode",
+                                  "title_other",
+                                  "length_ms"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -13217,28 +14307,23 @@
                                   "title": {
                                     "type": "string"
                                   },
-                                  "title_other": {
-                                    "type": [
-                                      "object",
-                                      "null"
-                                    ],
-                                    "required": [
-                                      "name",
-                                      "language"
-                                    ],
-                                    "additionalProperties": false,
-                                    "properties": {
-                                      "name": {
-                                        "type": "string"
-                                      },
-                                      "language": {
-                                        "type": "string"
-                                      }
-                                    },
-                                    "description": "The title in a second language, or null"
-                                  },
                                   "language": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "description": "What is spoken"
+                                  },
+                                  "captions": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    },
+                                    "description": "The languages of the captions that are ready, in the first episode"
+                                  },
+                                  "sounds": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    },
+                                    "description": "Further languages it can be heard in"
                                   },
                                   "genres": {
                                     "type": "array",
@@ -13249,57 +14334,44 @@
                                   "rating": {
                                     "type": "string"
                                   },
-                                  "episodes": {
+                                  "descriptors": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    },
+                                    "description": "The reasons for the rating"
+                                  },
+                                  "ai_made": {
+                                    "type": "boolean"
+                                  },
+                                  "mark": {
+                                    "enum": [
+                                      "running",
+                                      "complete"
+                                    ],
+                                    "description": "Complete: everything planned is out"
+                                  },
+                                  "released": {
                                     "type": "integer",
                                     "description": "How many episodes are out"
                                   },
-                                  "length_ms": {
+                                  "planned_episodes": {
+                                    "type": [
+                                      "integer",
+                                      "null"
+                                    ]
+                                  },
+                                  "free_episodes": {
                                     "type": "integer",
-                                    "description": "The length of all of them together"
+                                    "description": "Episodes 1 to this number are free for everybody"
                                   },
-                                  "completed": {
-                                    "type": "boolean"
+                                  "published_at": {
+                                    "type": "string",
+                                    "format": "date-time"
                                   },
-                                  "cover": {
-                                    "type": "object",
-                                    "required": [
-                                      "manifest",
-                                      "play"
-                                    ],
-                                    "additionalProperties": false,
-                                    "properties": {
-                                      "manifest": {
-                                        "type": "object"
-                                      },
-                                      "play": {
-                                        "type": [
-                                          "object",
-                                          "null"
-                                        ],
-                                        "required": [
-                                          "base",
-                                          "file",
-                                          "query",
-                                          "expires_at"
-                                        ],
-                                        "additionalProperties": false,
-                                        "properties": {
-                                          "base": {
-                                            "type": "string"
-                                          },
-                                          "file": {
-                                            "type": "string"
-                                          },
-                                          "query": {
-                                            "type": "string"
-                                          },
-                                          "expires_at": {
-                                            "type": "string",
-                                            "format": "date-time"
-                                          }
-                                        }
-                                      }
-                                    }
+                                  "views": {
+                                    "type": "integer",
+                                    "description": "People who watched 3 seconds or more, once for each episode and day; never starts. At most a minute late"
                                   },
                                   "channel": {
                                     "type": "object",
@@ -13321,9 +14393,178 @@
                                       }
                                     }
                                   },
-                                  "published_at": {
-                                    "type": "string",
-                                    "format": "date-time"
+                                  "cover": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "manifest",
+                                      "play"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "manifest": {
+                                        "type": "object"
+                                      },
+                                      "play": {
+                                        "type": [
+                                          "object",
+                                          "null"
+                                        ],
+                                        "required": [
+                                          "base",
+                                          "file",
+                                          "query",
+                                          "expires_at",
+                                          "spare"
+                                        ],
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "base": {
+                                            "type": "string"
+                                          },
+                                          "file": {
+                                            "type": "string"
+                                          },
+                                          "query": {
+                                            "type": "string"
+                                          },
+                                          "expires_at": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                          },
+                                          "spare": {
+                                            "type": [
+                                              "object",
+                                              "null"
+                                            ],
+                                            "required": [
+                                              "base",
+                                              "query"
+                                            ],
+                                            "additionalProperties": false,
+                                            "properties": {
+                                              "base": {
+                                                "type": "string"
+                                              },
+                                              "query": {
+                                                "type": "string"
+                                              }
+                                            },
+                                            "description": "The same files at a second supplier, or null"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "episode": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "id",
+                                      "number",
+                                      "duration_ms",
+                                      "poster",
+                                      "play"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "number": {
+                                        "type": "integer"
+                                      },
+                                      "duration_ms": {
+                                        "type": [
+                                          "integer",
+                                          "null"
+                                        ]
+                                      },
+                                      "poster": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ]
+                                      },
+                                      "play": {
+                                        "type": [
+                                          "object",
+                                          "null"
+                                        ],
+                                        "required": [
+                                          "base",
+                                          "file",
+                                          "query",
+                                          "expires_at",
+                                          "spare"
+                                        ],
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "base": {
+                                            "type": "string"
+                                          },
+                                          "file": {
+                                            "type": "string"
+                                          },
+                                          "query": {
+                                            "type": "string"
+                                          },
+                                          "expires_at": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                          },
+                                          "spare": {
+                                            "type": [
+                                              "object",
+                                              "null"
+                                            ],
+                                            "required": [
+                                              "base",
+                                              "query"
+                                            ],
+                                            "additionalProperties": false,
+                                            "properties": {
+                                              "base": {
+                                                "type": "string"
+                                              },
+                                              "query": {
+                                                "type": "string"
+                                              }
+                                            },
+                                            "description": "The same files at a second supplier, or null"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "description": "The first episode, which is always free. A UA16 drama names no address here"
+                                  },
+                                  "title_other": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "name",
+                                      "language"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "language": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The title in a second language, or null"
+                                  },
+                                  "length_ms": {
+                                    "type": "integer",
+                                    "description": "The length of all its episodes together"
                                   }
                                 }
                               }

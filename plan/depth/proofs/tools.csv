@@ -5,7 +5,7 @@ VD-101.02,scripts/test/drama/build.test.mjs,"VD-101.02 npm run build leaves the 
 VD-101.03,db/test/testdb-lanes.test.mjs,"VD-101.03 one worktree has 0017 and one has 0020, both clone 20 times at once: 40 right clones, and a sweep in the first leaves the other's 20",
 VD-101.04,db/test/roles.test.mjs,"VD-101.04 two empty clusters, one per install: equal limits for three logins, and only the migrator makes a table",
 VD-101.04,db/test/roles.test.mjs,"B fresh cluster limits login, membership and DDL to each role",
-VD-101.05,benchmarks/drama/tools.csv,create a drama,"case: 6 round trips, the line allows 5; one less must come from apps/api/src/receipts/api.ts. test: after CHANNEL_REQUIRED 0 rows in receipts and dramas, and 400 for an empty body; both were seen by hand in the trial join and no kept test shows them"
+VD-101.05,benchmarks/drama/tools.csv,create a drama,
 VD-101.06,apps/api/test/pool-full.test.mjs,"VD-101.06 with all ten connections held for 20 seconds, health stays 200 in under 50 ms",
 VD-101.06,apps/api/test/database-away.test.mjs,"VD-101.06 a stopped database is told after three checks of three seconds, and taken back when it returns",
 VD-101.06,,VD-105 a stopped database still serves the pages it has served,
@@ -24,7 +24,7 @@ VD-102.04,scripts/test/drama/deps.test.mjs,"VD-102.04 redis, a video SDK, a seco
 VD-102.04,scripts/test/drama/deps.test.mjs,VD-102.04 every library of the tree is on the list,
 VD-102.04,scripts/test/drama/deps.test.mjs,"VD-102.04 the list is the libraries of the tree and media3, and no name waits on it for a use",
 VD-103.01,scripts/test/drama/hook-time.test.mjs,"VD-103.01 one changed catalogue file with its test passes the hook and the gate, and both times are printed",
-VD-103.01,benchmarks/drama/tools.csv,hook and gate for one file,"calm machine: hook under 6 s and gate under 54 s at load 4; run node scripts/test/drama/hook-time.test.mjs alone when the load is under 5 (at load 7: hook 4.6 to 6.2 s, gate 1.5 to 1.7 s)"
+VD-103.01,benchmarks/drama/tools.csv,hook and gate for one file,
 VD-103.02,scripts/test/drama/keys.test.mjs,"VD-103.02 a key that is staged in any folder stops the commit, also when the working copy is clean again",
 VD-103.03,scripts/test/drama/keys.test.mjs,"VD-103.03 a scan that read nothing says so with exit 2, and a full one says how many files it read",
 VD-103.04,scripts/test/drama/release.test.mjs,"VD-103.04 a touched file of a named and of an unnamed list: the check exits 0 and prints both, a release exits 1 for the named one only",
