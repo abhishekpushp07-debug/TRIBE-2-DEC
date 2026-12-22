@@ -85,7 +85,7 @@ async function take(c: PoolClient, me: string, line: Line): Promise<Held | undef
 
 const end = (c: PoolClient, id: string, state: "done" | "dead") =>
   c.query(
-    `update app.media_jobs set state = $2, step = case $2 when 'done' then 'finished' else step end,
+    `update app.media_jobs set state = $2, preview = false, step = case $2 when 'done' then 'finished' else step end,
        percent = case $2 when 'done' then 100 else percent end, leased_by = null, lease_until = null where id = $1`,
     [id, state],
   );

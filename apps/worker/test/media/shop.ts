@@ -23,6 +23,7 @@ export interface Row {
   notes: string[];
   stray: string | null;
   job: string;
+  preview: string;
 }
 /** What db/testdb.mjs offers. */
 export interface Databases {
@@ -50,7 +51,7 @@ export interface Bench {
 }
 
 const ROW = `select m.state, m.reason, m.package, m.sha256, m.digest, m.manifest, m.files, m.notes,
-    j.package as stray, j.state as job
+    j.package as stray, j.state as job, j.preview::text as preview
   from app.media_assets m join app.media_jobs j on j.asset_id = m.id and j.generation = m.generation where m.id = $1`;
 
 export async function openShop(tag: string, dbs: Databases): Promise<Bench> {

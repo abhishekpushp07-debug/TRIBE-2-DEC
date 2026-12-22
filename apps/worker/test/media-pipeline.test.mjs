@@ -119,6 +119,7 @@ test("VD-221 refused by the judge: nothing is converted further, nothing is live
   const { state, reason, package: id, stray } = await row(s);
   assert.deepEqual([state, reason, id], ["review", "SAFETY_BLOCKED", null]);
   assert.ok(!(await stored(`p/${s.drama}/${String(stray)}`)).some((key) => key.includes("/270/")));
+  assert.equal((await row(s)).preview, "false", "an ended job offers no early look");
   assert.equal(await live(admin, s), false);
   const away = await put(film);
   assert.equal(await next("long", { judge: standIn(() => Number.NaN) }), "review");
