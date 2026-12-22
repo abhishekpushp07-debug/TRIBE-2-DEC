@@ -168,6 +168,7 @@ specs/P003/defects/row-guard.json
 specs/P003/defects/commit.json
 specs/P003/defects/context.json
 specs/P003/defects/rehearsal.json
+specs/P004/defects/keys.json
 
 # Crucial evidence: red logs, mutation runs and test records
 evidence/redlogs/P001-A.GP.r*
@@ -200,6 +201,9 @@ evidence/redlogs/P001-A.LINT.*
 evidence/redlogs/P003-A.*
 evidence/P003.mut-*/
 evidence/P003/
+evidence/redlogs/P004-A.*
+evidence/P004.mut-*/
+evidence/P004/
 
 # App code and its tests
 apps/api/

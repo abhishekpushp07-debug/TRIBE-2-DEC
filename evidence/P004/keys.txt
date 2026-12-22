@@ -1,0 +1,54 @@
+$ node --test --test-reporter=spec db/test/command-keys.test.mjs
+✔ B fresh key storage enforces scope and permits independent accounts and operations (500.89075ms)
+▶ B invalid key fields and unverified outcomes cannot open a receipt
+  ✔ invalid field 0 (18.336565ms)
+  ✔ invalid field 1 (17.286435ms)
+  ✔ invalid field 2 (5.951035ms)
+  ✔ invalid field 3 (12.057472ms)
+  ✔ invalid field 4 (6.86579ms)
+✔ B invalid key fields and unverified outcomes cannot open a receipt (356.401488ms)
+▶ F current actor and epoch are mandatory despite broad historical grants
+  ✔ unverified identity 0 (10.153221ms)
+  ✔ unverified identity 1 (7.2478ms)
+  ✔ unverified identity 2 (3.425551ms)
+  ✔ unverified identity 3 (3.284816ms)
+  ✔ unverified identity 4 (2.713057ms)
+  ✔ unverified identity 5 (4.497643ms)
+✔ F current actor and epoch are mandatory despite broad historical grants (240.861118ms)
+✔ B only a pending key can be completed and only expired keys removed (209.887169ms)
+✔ B rollback refuses populated fresh storage and removes an empty installation (243.930565ms)
+✔ B an upgrade and its reversal retain the same populated relation (313.675607ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2278.195397
+PostgreSQL 18.7. 0001 through 0010 then 0011. Two separate accounts kept their own result for the same key.
+Upgrade, down and reapply preserved both receipt IDs, hashes, outcomes and timestamps.
+$ node scripts/mutate.mjs specs/P004/defects/keys.json
+no-install: caught
+scope: caught
+expired-index: caught
+empty-op: caught
+empty-key: caught
+bad-digest: caught
+short-digest: caught
+reject-valid: caught
+pending-result: caught
+row-security: caught
+weak-actor: caught
+stale: caught
+forged-actor: caught
+forged-start: caught
+rewrite-result: caught
+rewrite-body: caught
+extend: caught
+early-delete: caught
+retain-stale: caught
+lost-rows: caught
+keep-table: caught
+keep-policy: caught
+exit 0
