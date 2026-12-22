@@ -77,17 +77,24 @@ test("two works that add to the same lists, tables and generated files are joine
   assert.equal(spawnSync("python3", [MEET], { cwd: home, env }).status, 0, "nothing is left");
 });
 
-/** What the program says when two works write one file. @param {string} name @param {(string | Uint8Array)[]} works */
-function met(name, [one = "", two = ""]) {
+/** What the program says when two works write one file. @param {string} name @param {(string | Uint8Array)[]} works @param {string[]} words */
+function met(name, [one = "", two = ""], ...words) {
   git("switch", "-qC", "a", "ours");
   save({ [name]: one }, "a");
   git("switch", "-qC", "b", "ours");
   save({ [name]: two }, "b");
   spawnSync("git", ["merge", "-q", "a"], { cwd: home, env });
-  const said = spawnSync("python3", [MEET], { cwd: home, env, encoding: "utf8" });
+  const said = spawnSync("python3", [MEET, ...words], { cwd: home, env, encoding: "utf8" });
+  const kept = said.status === 0 ? now(name) : said.stdout;
   git("merge", "--abort");
-  return [said.status, said.stdout];
+  return [said.status, kept];
 }
+
+test("a tool of the factory stays as the base has it, whichever side the base is", () => {
+  const tool = "plan/factory/base.sh";
+  assert.deepEqual(met(tool, ["echo base\n", "echo machine\n"]), [0, "echo base\n"]);
+  assert.deepEqual(met(tool, ["echo machine\n", "echo base\n"], "base"), [0, "echo base\n"]);
+});
 
 test("one code with two different sentences is left to a head", () => {
   const works = ["First", "Second"].map((en) => JSON.stringify({ OLD: { en } }, null, 2) + "\n");

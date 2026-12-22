@@ -3,7 +3,9 @@
 meet.py     writes and stages: generated files (either side, the next step makes them anew), lists with one entry a line
             (both entries stay), tables (.csv, by whole rows), the sentences of the errors (by key), the checksum list
             (by component), the imports of code (by name), and what two works add at one place of a program's start file.
+            The factory's own tools stay as the base has them.
             Prints the files that a head must solve; exit 3 when there are any.
+meet.py base    the same, where a machine's branch is merged into the base and not the base into a branch
 """
 
 import json
@@ -24,6 +26,7 @@ LISTS = re.compile(
     r"|apps/api/src/drama/[^/]+/index\.ts)$"
 )
 STARTS = re.compile(r"^apps/(api/src/main|worker/src/(main|ops))\.ts$")
+TOOLS = re.compile(r"^plan/factory/[^/]+\.(sh|py|md|txt)$")
 HUNK = re.compile(
     r"^<{7} ours\n(.*?)^\|{7} base\n(.*?)^={7}\n(.*?)^>{7} theirs\n", re.DOTALL | re.MULTILINE
 )
@@ -169,10 +172,10 @@ def way(file: str) -> Callable[[Three], str] | None:
     return next((how for fits, how in ways if fits), None)
 
 
-def solve(file: str) -> bool:
-    """Join one file and stage it; False when a head is needed."""
-    if MADE.search(file):
-        kept = version(2, file)
+def solve(file: str, base: int) -> bool:
+    """Join one file and stage it; False when a head is needed. The base is side 2 or side 3."""
+    if MADE.search(file) or TOOLS.search(file):
+        kept = version(base if TOOLS.search(file) else 2, file)
         if kept is None:
             Path(file).unlink(missing_ok=True)
         else:
@@ -181,8 +184,8 @@ def solve(file: str) -> bool:
     how = way(file)
     if how is None:
         return False
-    base, ours, theirs = (version(side, file) for side in (1, 2, 3))
-    text = "" if ours is None or theirs is None else how((base or "{}", ours, theirs))
+    was, ours, theirs = (version(side, file) for side in (1, 2, 3))
+    text = "" if ours is None or theirs is None else how((was or "{}", ours, theirs))
     if not text:
         return False
     Path(file).write_text(text)
@@ -197,7 +200,8 @@ def main() -> int:
         text=True,
         check=True,
     ).stdout.splitlines()
-    left = [file for file in met if not solve(file)]
+    base = 2 if sys.argv[1:] == ["base"] else 3
+    left = [file for file in met if not solve(file, base)]
     print(*left, sep="\n" if left else "", end="\n" if left else "")
     return 3 if left else 0
 
