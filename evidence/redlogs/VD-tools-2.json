@@ -1,0 +1,45 @@
+{
+ "pocket": "VD-tools-2",
+ "recorded_at": "2026-12-22T15:24:45.459Z",
+ "head": "104442c24488979799a420ed4b738f8a2c317b81",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? db/test/drama-numbers.test.mjs",
+  "?? scripts/test/drama/"
+ ],
+ "command": "node --test --test-reporter=spec scripts/test/drama/deps.test.mjs scripts/test/drama/register.test.mjs scripts/test/drama/words.test.mjs db/test/drama-numbers.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/drama/register-check.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/drama/words-check.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/drama/deps-check.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/drama/deps-allowed.json",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/policy/src/drama.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/policy/src/index.ts",
+   "at_base": "3da08dae3dd28a54a26a77ed2d0c441cd9f92a75",
+   "at_record": "3576dbdba070eb1b11f47313877fe3e49c1ce9fc"
+  }
+ ],
+ "log": "VD-tools-2.log"
+}
