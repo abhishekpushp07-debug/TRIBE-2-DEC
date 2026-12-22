@@ -491,3 +491,22 @@ OpenAPI security inheritance only when the operation omits the field.
 Reject unresolved references at either level. Compare accepted variants
 with the existing HealthClient.kt and check the current contract for
 drift. No transport, server or Android change is required.
+
+### A.STORE · Public image publication
+
+Keep the processor in its own supplier module. Reuse the existing
+storage key generator and SHA-256 parser. A job comes from the
+authorized feature outbox. The claim compares actor, operation and
+original body while ignoring the new candidate on replay. Its owner
+must commit the proposed target and exclude concurrent dispatch.
+Keep the target private until the receipt is verified. Reserve release
+with the output digest and check current access again. Expose only
+that immutable derivative. A final conditional commit either attaches
+it to the same revision or leaves it for cleanup by publicCopyRemoval.
+Recovery checks status before sending anything again.
+
+This local boundary uses normalized supplier receipts. A real processor
+must calculate both digests, enforce write-once output, strip metadata
+and validate the re-encoded image. D-225 requires a measured hosting
+decision before adding a component. No dependency, worker or real
+supplier is introduced. P004 claims and asset transactions stay separate.

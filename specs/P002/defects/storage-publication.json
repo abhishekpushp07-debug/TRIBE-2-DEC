@@ -1,0 +1,285 @@
+{
+ "id": "P002-A.STORE.mut-storage-publication",
+ "test": [
+  "bash",
+  "-ec",
+  "node_modules/.bin/tsc -b apps/api && node --test --test-reporter=spec apps/api/test/storage-publication.test.mjs"
+ ],
+ "binds": [
+  "apps/api/test/storage-publication.test.mjs",
+  "apps/api/src/suppliers/storage.ts",
+  "apps/api/src/suppliers/parts.ts",
+  "apps/api/src/inputs/api.ts",
+  "apps/api/src/suppliers/package.json",
+  "apps/api/tsconfig.json"
+ ],
+ "timeout_s": 40,
+ "defects": [
+  {
+   "id": "same-store",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": " || publicBucket === privateBucket",
+   "replace": "",
+   "covers": "R87 separate buckets"
+  },
+  {
+   "id": "bad-public",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": "!validBucket(publicBucket) || ",
+   "replace": "",
+   "covers": "R87 valid public bucket"
+  },
+  {
+   "id": "bad-private",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": "!validBucket(privateBucket) || ",
+   "replace": "",
+   "covers": "R87 valid private bucket"
+  },
+  {
+   "id": "key-coercion",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": "typeof key === \"string\" && ",
+   "replace": "",
+   "covers": "R87 key has primitive type"
+  },
+  {
+   "id": "idempotent",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": " && isIdempotencyKey(operationKey)",
+   "replace": "",
+   "covers": "R87 operation key required"
+  },
+  {
+   "id": "private-job",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": "const publicJob = visibility === \"public\" && ",
+   "replace": "const publicJob = ",
+   "covers": "R87 accept only a public job"
+  },
+  {
+   "id": "revision",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": "Number.isSafeInteger(revision) && ",
+   "replace": "",
+   "covers": "R87 safe integer revision"
+  },
+  {
+   "id": "first-revision",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": "revision >= 1",
+   "replace": "revision >= 0",
+   "covers": "R87 positive revision"
+  },
+  {
+   "id": "original-digest",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": " && validDigest(checksum)",
+   "replace": "",
+   "covers": "R87 private checksum"
+  },
+  {
+   "id": "constant-target",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": "const target = newObjectKey();",
+   "replace": "const target = \"b\".repeat(32);",
+   "covers": "R87 new target per request"
+  },
+  {
+   "id": "expose-source",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": "key: record.target",
+   "replace": "key: record.key",
+   "covers": "R87 return the derivative"
+  },
+  {
+   "id": "pending-replay",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": "step !== \"dispatch\"",
+   "replace": "step === \"denied\"",
+   "covers": "R88 no dispatch on replay"
+  },
+  {
+   "id": "early-send",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": "if (!(await eligible(record, current))) return { kind: \"unavailable\" };",
+   "replace": "",
+   "covers": "R88 check before processor"
+  },
+  {
+   "id": "late-grant",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": " || !(await eligible(record, current))",
+   "replace": "",
+   "covers": "R88 recheck before granting access"
+  },
+  {
+   "id": "actor",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": " || !Object.is(live.authorized, true)",
+   "replace": "",
+   "covers": "R88 only an authorized actor"
+  },
+  {
+   "id": "current-visibility",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": "live.visibility === \"public\" && ",
+   "replace": "",
+   "covers": "R88 prohibit nonpublic images"
+  },
+  {
+   "id": "wrong-key",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": "a.key === b.key && ",
+   "replace": "",
+   "covers": "R88 exact source"
+  },
+  {
+   "id": "stale",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": "a.revision === b.revision && ",
+   "replace": "",
+   "covers": "R88 exact version"
+  },
+  {
+   "id": "input-digest",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": " && a.checksum === b.checksum",
+   "replace": "",
+   "covers": "R88 exact checksum"
+  },
+  {
+   "id": "prepare-failure",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": "if (reply.kind !== \"prepared\" || !checked(request, reply)) return;",
+   "replace": "if (reply.kind !== \"prepared\") return Object.freeze({ ...record, output: checksum }); if (!checked(request, reply)) return;",
+   "covers": "R89 require positive transformation receipt"
+  },
+  {
+   "id": "staged-acl",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": "reply.acl === \"private\" && ",
+   "replace": "",
+   "covers": "R89 derivative staged privately"
+  },
+  {
+   "id": "staged-key",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": " && reply.target === request.target",
+   "replace": "",
+   "covers": "R89 preserve the public target"
+  },
+  {
+   "id": "origin-store",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": " && reply.privateBucket === request.privateBucket",
+   "replace": "",
+   "covers": "R89 private bucket"
+  },
+  {
+   "id": "public-store",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": "reply.publicBucket === request.publicBucket && ",
+   "replace": "",
+   "covers": "R89 public bucket"
+  },
+  {
+   "id": "unverified-source",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": " || !sameImage(request, reply)",
+   "replace": "",
+   "covers": "R89 bind the source receipt"
+  },
+  {
+   "id": "exif",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": "Object.is(reply.stripped, true) &&",
+   "replace": "",
+   "covers": "R89 metadata stripped"
+  },
+  {
+   "id": "passthrough",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": "Object.is(reply.reencoded, true) &&",
+   "replace": "",
+   "covers": "R89 re-encode"
+  },
+  {
+   "id": "unchecked",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": "Object.is(reply.verified, true)",
+   "replace": "true",
+   "covers": "R89 verify format"
+  },
+  {
+   "id": "output-digest",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": "if (!validDigest(output)) return;",
+   "replace": "",
+   "covers": "R89 validate resulting digest"
+  },
+  {
+   "id": "uncommitted",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": "!reserved || ",
+   "replace": "",
+   "covers": "R89 reserve before exposure"
+  },
+  {
+   "id": "missing-ack",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": "if (reply.kind !== \"public\" || reply.acl !== \"public-read\") return false;",
+   "replace": "if (reply.kind !== \"public\") return true; if (reply.acl !== \"public-read\") return false;",
+   "covers": "R90 confirm public receipt"
+  },
+  {
+   "id": "wrong-acl",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": " || reply.acl !== \"public-read\"",
+   "replace": "",
+   "covers": "R90 confirm public-read"
+  },
+  {
+   "id": "wrong-store",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": "reply.bucket === bucket && ",
+   "replace": "",
+   "covers": "R90 exact destination bucket"
+  },
+  {
+   "id": "wrong-target",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": "reply.key === key && ",
+   "replace": "",
+   "covers": "R90 exact object"
+  },
+  {
+   "id": "wrong-content",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": " && reply.checksum === checksum",
+   "replace": "",
+   "covers": "R90 exact derivative checksum"
+  },
+  {
+   "id": "lost-attach",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": " || !Object.is(await attach(release), true)",
+   "replace": "",
+   "covers": "R90 attach before returning key"
+  },
+  {
+   "id": "release-failure",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": "if (!visible || ",
+   "replace": "if (",
+   "covers": "R90 no attach on lost receipt"
+  },
+  {
+   "id": "no-success",
+   "file": "apps/api/src/suppliers/publication.ts",
+   "find": "return { kind: \"published\", key: record.target };",
+   "replace": "return uncertain;",
+   "covers": "R90 confirmed publisher supplies new key"
+  }
+ ]
+}

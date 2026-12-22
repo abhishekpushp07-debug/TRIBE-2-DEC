@@ -90,6 +90,16 @@
   "P002-A.STORE missing part grants use the original key and exact byte counts",
   "P002-A.STORE single uploads refuse part coordinates"
  ],
+ "apps/api/test/storage-publication.test.mjs": [
+  "P002-A.STORE a failed reservation for exposure leaves the derivative private",
+  "P002-A.STORE a private or replaced revision cannot start or become public",
+  "P002-A.STORE a stale final commit withholds the public key",
+  "P002-A.STORE incomplete or misdirected transformation cannot advance",
+  "P002-A.STORE only one committed claim can start an image transformation",
+  "P002-A.STORE publication rejects invalid sources and shared buckets",
+  "P002-A.STORE publication reserves a fresh private derivative before exposure",
+  "P002-A.STORE uncertain public acknowledgement cannot release a link"
+ ],
  "apps/api/test/storage-put.test.mjs": [
   "P002-A.STORE single PUT binds private ACL, length and checksum to a fresh target",
   "P002-A.STORE single PUT refuses invalid lengths and digests before signing",

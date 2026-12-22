@@ -116,3 +116,6 @@
 - [x] T114 [head] Pin R86 in `packages/contracts/test/health-inputs.test.mjs` and update `packages/contracts/test/test-names.json`.
 - [x] T115 [head] Guard the public health request in `scripts/contracts/kotlin.ts`.
 - [x] T116 [head] Extend `specs/P002/defects/retry.json` and save `evidence/P002-A.I/` and `evidence/P002-A.I.mut-retry/`.
+- [x] T117 [head] Pin R87 to R90 in `apps/api/test/storage-publication.test.mjs` and `apps/api/test/test-names.json`. Record `evidence/redlogs/P002-A.STORE.r14.json` and `evidence/redlogs/P002-A.STORE.r14.log`.
+- [x] T118 [head] Implement the public image processor boundary in `apps/api/src/suppliers/publication.ts`.
+- [x] T119 [head] Register `specs/P002/defects/storage-publication.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Save `evidence/P002-A.STORE/` and `evidence/P002-A.STORE.mut-storage-publication/`.

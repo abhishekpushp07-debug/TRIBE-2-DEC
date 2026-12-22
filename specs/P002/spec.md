@@ -679,3 +679,37 @@ In apps/api/test/maintenance-entry.test.mjs
 - R86 — P002-A.I public GET accepts only empty or omitted parameter arrays
 - R86 — P002-A.I public GET rejects a request body on the path or operation
 - R86 — P002-A.I public GET rejects unresolved inputs but preserves annotations
+
+## A.STORE · Publish one public image revision (D-225, Rule 84)
+
+- R87. Accept only a server-selected public image with a canonical
+  private key, a SHA-256 digest, a positive safe revision and an
+  operation key. Require separate configured buckets. Reserve a fresh
+  opaque public key with the command before contacting a processor.
+  Never accept a target, permission, file name or bytes from the job.
+- R88. Only a committed first claim may start. A duplicate, rejected
+  or uncertain claim cannot dispatch. Check the current actor's public
+  permission against the exact source, digest and revision, including
+  at the transition to public access. A paid or members image never
+  qualifies. The source stays private.
+- R89. Have a server processor prepare a private, write-once object in
+  the destination bucket. Check the receipt against both objects,
+  the original digest and revision. Require metadata removal, format
+  re-encoding and verification plus a canonical output digest. Bind
+  that digest to the second committed step. No API image bytes.
+- R90. Only the exact staged object may gain public-read. Return the
+  new key only after the supplier confirms that object and its digest
+  and a final conditional commit succeeds. An uncertain result after
+  dispatch requires reconciliation. Do not expose raw replies or retry.
+  The claim owner retains the candidate for cleanup even on a lost reply.
+
+### Tests in apps/api/test/storage-publication.test.mjs
+
+- R87 — P002-A.STORE publication rejects invalid sources and shared buckets
+- R87 — P002-A.STORE publication reserves a fresh private derivative before exposure
+- R88 — P002-A.STORE only one committed claim can start an image transformation
+- R88 — P002-A.STORE a private or replaced revision cannot start or become public
+- R89 — P002-A.STORE incomplete or misdirected transformation cannot advance
+- R89 — P002-A.STORE a failed reservation for exposure leaves the derivative private
+- R90 — P002-A.STORE uncertain public acknowledgement cannot release a link
+- R90 — P002-A.STORE a stale final commit withholds the public key
