@@ -195,7 +195,8 @@ test("the creator answers a claim once, from their own notice; neither side read
   await claim([id]);
   await decide(id, "remove");
   const [notice] = await db.as(d.owner, "select id from app.notices where kind = 'removed'");
-  const counter = "select app.claim_counter($1, 'It is my own film', '\\x01') as id";
+  const counter =
+    "select app.claim_counter($1, 'It is my own film', '\\x01', '\\x02', 'R0000000000000M01') as id";
   await assert.rejects(db.as((await db.person()).id, counter, [notice?.id]), { code: "TS001" });
   await db.as(d.owner, counter, [notice?.id]);
   await assert.rejects(db.as(d.owner, counter, [notice?.id]), { code: "TS004" });

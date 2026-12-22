@@ -4,6 +4,7 @@ import { Pool } from "pg";
 import { loadConfig, systemClock } from "@tribe/policy";
 import { Outbox } from "./outbox";
 import { firstAdmins } from "./safety/first-admins";
+import { loadKnown } from "./safety/match";
 const cfg = loadConfig("worker");
 const [cmd, id] = process.argv.slice(2); const arg = (k: string) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
 const pool = new Pool({ connectionString: cfg.DATABASE_URL, application_name: "tribe-ops", max: 1 });
@@ -12,6 +13,7 @@ const ob = new Outbox(pool, systemClock, "ops-cli", {}, { leaseMs: 0, batch: 0, 
   if (cmd === "metrics") console.log(JSON.stringify(await ob.metrics()));
   else if (cmd === "replay" && id && arg("--by") && arg("--reason")) { const ok = await ob.replay(id, String(arg("--by")), String(arg("--reason"))); console.log(JSON.stringify({ replayed: ok })); process.exitCode = ok ? 0 : 1; }
   else if (cmd === "first-admins") console.log(JSON.stringify(await firstAdmins(pool, process.argv.slice(3))));
-  else { console.error("usage: ops.js metrics | replay <job id> --by <operator> --reason <why> | first-admins <account> <name> <account> <name>"); process.exitCode = 2; }
+  else if (cmd === "load-known" && id && arg("--file")) console.log(JSON.stringify({ loaded: await loadKnown(pool, id, String(arg("--file"))) }));
+  else { console.error("usage: ops.js metrics | replay <job id> --by <operator> --reason <why> | first-admins <account> <name> <account> <name> | load-known <list> --file <hashes, one a line>"); process.exitCode = 2; }
   await pool.end();
 })();

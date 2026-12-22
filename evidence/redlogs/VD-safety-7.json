@@ -1,0 +1,61 @@
+{
+ "pocket": "VD-safety-7",
+ "recorded_at": "2026-12-22T13:01:15.236Z",
+ "head": "fdeec91a86db09bd463f5a1ab2394507e1bc2b79",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? apps/worker/test/safety-matches.test.mjs",
+  "?? apps/worker/test/safety-prints.test.mjs",
+  "?? db/test/clips.ts"
+ ],
+ "command": "node --test --test-force-exit --test-timeout=60000 --test-reporter=spec apps/worker/test/safety-prints.test.mjs apps/worker/test/safety-matches.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/safety/print.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/safety/overlap.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/safety/match.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0037_rights.sql",
+   "at_base": null,
+   "at_record": "be2b1fec1d1914188455f5f5e379588db97cddd4"
+  },
+  {
+   "path": "db/migrations/0037_rights.down.sql",
+   "at_base": null,
+   "at_record": "b8cd0f7b21d1c1750ebcb3194ee81fce7f84143b"
+  },
+  {
+   "path": "db/migrations/0035_safety_cases.sql",
+   "at_base": null,
+   "at_record": "a228880d4eb3ba8669b75270994af9e4c4f6776c"
+  },
+  {
+   "path": "apps/worker/src/ops.ts",
+   "at_base": "addae6546bead94366a6aef3ca2ecaa8221fd7a0",
+   "at_record": "7de4a4a0dc8b47638ab202ab05d0eab1fd11c814"
+  },
+  {
+   "path": "apps/api/src/drama/safety/rights.ts",
+   "at_base": null,
+   "at_record": "108b6c353a78e383eaefd8ceb9f6f1768a9316be"
+  },
+  {
+   "path": "apps/api/src/drama/safety/cases.ts",
+   "at_base": null,
+   "at_record": "4bc89dec30c0048c982548b4c37b8a9712518579"
+  }
+ ],
+ "log": "VD-safety-7.log"
+}

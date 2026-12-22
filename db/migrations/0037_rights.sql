@@ -1,4 +1,5 @@
--- VD phase 7 · Safety, part 3: copyright claims and orders, the creator's declaration, the AI label and the rating.
+-- VD phase 7 · Safety, part 3: copyright claims and orders, the creator's declaration, the AI label,
+-- the rating, and the prints that know a copy again.
 create table app.claims (
   id             uuid primary key default uuidv7(),
   receipt        text not null unique check (receipt ~ '^R[0-9A-HJKMNP-TV-Z]{16}$'),
@@ -9,10 +10,12 @@ create table app.claims (
   claimant_key   bytea not null,                                           -- a keyed hash of the mail, to count rejected claims
   work           text not null check (char_length(work) between 1 and 1000),
   proof          text not null check (char_length(proof) between 3 and 2000),
+  answers        uuid references app.restrictions (id),                    -- a creator's answer to a match: proven, this hold falls
   hard           boolean not null default false,                           -- 3 rejected claims in 90 days: a senior looks first
   created_at     timestamptz not null default now(),
   unique nulls not distinct (reporter_id, submission_key)
 );
+create index claims_answers_idx on app.claims (answers);
 create index claims_claimant_idx on app.claims (claimant_key);
 -- One row per thing a claim names. Each has its own restriction, so two claims on one episode never lift each other.
 create table app.claim_targets (
@@ -78,6 +81,7 @@ begin
       restriction_id = app.restrict(t.target_kind, t.target_id, 'removal', 'claim', v.category, v.id) where id = t.id;
     else update app.claim_targets set state = 'rejected', ended_at = now() where id = t.id; end if;
   end loop;
+  if p_remove then perform app.lift(c.answers, 'OWNER_PROVEN') from app.claims c join app.claim_targets x on x.claim_id = c.id where x.case_id = v.id and c.answers is not null; end if;
   return v_any;
 end $$;
 -- Ends one removed target: its own restriction goes, and the strike of its case with it.
@@ -99,19 +103,26 @@ begin
   end loop;
   return v_any;
 end $$;
-create function app.claim_counter(p_notice uuid, p_words text, p_contact bytea) returns uuid language plpgsql security definer set search_path = '' as $$
-declare n app.notices; v_id uuid;
+-- The creator's one answer. To a claim: words the claimant reads. To a match: a claim of their own on the earlier copy, because
+-- the first upload is not always the owner's (VD-711). p_claimant is the same contact, sealed for that claim's receipt.
+create function app.claim_counter(p_notice uuid, p_words text, p_contact bytea, p_claimant bytea, p_receipt text) returns uuid language plpgsql security definer set search_path = '' as $$
+declare n app.notices; v_id uuid; m record;
 begin
   select * into n from app.notices where id = p_notice and owner_id = app.me();
   if n.id is null then raise exception 'no such notice' using errcode = 'TS001'; end if;
   update app.claim_targets set counter = p_contact, counter_words = p_words, countered_at = now()
     where restriction_id = n.restriction_id and state = 'removed' and countered_at is null returning id into v_id;
+  select e.id, e.title into m from app.print_matches x join app.fingerprints f on f.seq = x.other_id join app.media_assets a on a.id = f.media_id
+    join app.episodes e on e.id = a.episode_id where x.restriction_id = n.restriction_id and f.case_id is null
+      and not exists (select from app.claims c where c.answers = n.restriction_id) order by x.created_at limit 1;
+  if v_id is null and m.id is not null then
+    insert into app.claims (receipt, submission_key, body_hash, reporter_id, claimant, claimant_key, work, proof, answers)
+      values (p_receipt, n.id::text, repeat('0', 64), app.me(), p_claimant, convert_to(app.me()::text, 'UTF8'), 'My own upload', p_words, n.restriction_id) returning id into v_id;
+    insert into app.claim_targets (claim_id, target_kind, target_id, case_id) values (v_id, 'episode', m.id, app.join_case('episode', m.id, app.clock('copyright')));
+  end if;
   if v_id is null then raise exception 'nothing to answer' using errcode = 'TS004'; end if;
   return v_id;
 end $$;
-create function app.can_counter(p_restriction uuid) returns boolean language sql stable security definer set search_path = '' as $$
-  select exists (select from app.claim_targets t join app.restrictions r on r.id = t.restriction_id
-    where r.id = p_restriction and r.owner_id = app.me() and t.state = 'removed' and t.countered_at is null) $$;
 -- The worker, once a minute: what was removed 21 days ago comes back, each target once, whichever worker takes it.
 create function app.return_claims(p_now timestamptz) returns integer language plpgsql security definer set search_path = '' as $$
 declare t app.claim_targets; v_n integer := 0;
@@ -219,25 +230,162 @@ begin
   return true;
 end $$;
 
+-- Picture prints (VD-710, VD-711). No account, title or number: a print whose case removed the video stays when the file and
+-- its owner are gone, and keeps the video out.
+create table app.fingerprints (
+  seq        bigint generated always as identity primary key,              -- of two equal ones the lower number came first
+  media_id   uuid unique,
+  sha256     text not null check (sha256 ~ '^[0-9a-f]{64}$'),
+  seconds    integer not null check (seconds >= 0),
+  hashes     bytea not null,                                               -- three windows of eight bytes a second
+  sound      bytea,                                                        -- the place of a sound print, not used yet
+  case_id    uuid references app.cases (id),                               -- set: this video is removed and may not return
+  reason     text,
+  created_at timestamptz not null default now(),
+  check ((case_id is null) = (reason is null)),
+  check (media_id is not null or case_id is not null)
+);
+create index fingerprints_sha_idx on app.fingerprints (sha256);
+create index fingerprints_case_idx on app.fingerprints (case_id);
+create table app.print_bands (
+  band     integer not null,
+  print_id bigint not null references app.fingerprints (seq) on delete cascade,
+  primary key (band, print_id)
+);
+create index print_bands_print_idx on app.print_bands (print_id);
+create table app.print_matches (
+  media_id       uuid not null,
+  other_id       bigint not null references app.fingerprints (seq) on delete cascade,
+  owner_id       uuid not null references app.accounts (id),
+  at_second      integer not null,
+  other_second   integer not null,
+  seconds        integer not null,
+  change         text not null check (change in ('same', 'mirrored', 'speed')),
+  blocked        boolean not null,
+  restriction_id uuid not null references app.restrictions (id),
+  created_at     timestamptz not null default now(),
+  primary key (media_id, other_id)
+);
+create index print_matches_other_idx on app.print_matches (other_id);
+create index print_matches_owner_idx on app.print_matches (owner_id, created_at);
+create index print_matches_restriction_idx on app.print_matches (restriction_id);
+
+create function app.save_print(p_media uuid, p_sha text, p_seconds integer, p_hashes bytea, p_bands integer[]) returns bigint
+language plpgsql security definer set search_path = '' as $$
+declare v_id bigint;
+begin
+  perform pg_advisory_xact_lock(hashtextextended('app.fingerprints', 0));  -- one at a time: the later of two copies sees the first
+  insert into app.fingerprints (media_id, sha256, seconds, hashes) values (p_media, p_sha, p_seconds, p_hashes) on conflict (media_id) do nothing returning seq into v_id;
+  insert into app.print_bands (band, print_id) select b, v_id from unnest(p_bands) b where v_id is not null on conflict do nothing;
+  return v_id;
+end $$;
+-- Worth a closer look: earlier uploads of other accounts that are not held as copies themselves, and every removed video, except
+-- for the owner whose claim removed it.
+create function app.print_candidates(p_media uuid, p_bands integer[]) returns table (seq bigint, hashes bytea, exact boolean)
+language sql stable security definer set search_path = '' as $$
+  with me as (select f.seq, f.sha256, m.owner_id from app.fingerprints f join app.media_assets m on m.id = f.media_id where f.media_id = p_media),
+    near as materialized (select b.print_id, count(*) as n from app.print_bands b where b.band = any (p_bands) group by b.print_id having count(*) >= 3)
+  select f.seq, f.hashes, f.sha256 = me.sha256 from me cross join app.fingerprints f left join near on near.print_id = f.seq left join app.media_assets m on m.id = f.media_id
+    where f.seq <> me.seq and (f.sha256 = me.sha256 or f.seq in (select near.print_id from near)) and case when f.case_id is null then f.seq < me.seq and m.owner_id <> me.owner_id and not exists (select from app.print_matches x
+        where x.media_id = f.media_id and not exists (select from app.restriction_lifts l where l.restriction_id = x.restriction_id))
+      else not exists (select from app.claim_targets t join app.claims c on c.id = t.claim_id where t.case_id = f.case_id and t.state = 'removed' and c.reporter_id = me.owner_id) end
+    order by (f.sha256 = me.sha256) desc, near.n desc nulls last limit 40 $$;
+-- p_match: at, otherAt, seconds, change. The episode waits for a person; three blocked files in seven days stop the account.
+create function app.hold_match(p_media uuid, p_other bigint, p_match jsonb) returns uuid language plpgsql security definer set search_path = '' as $$
+declare f app.fingerprints; m app.media_assets; v_id uuid;
+begin
+  select x.restriction_id into v_id from app.print_matches x where x.media_id = p_media and x.other_id = p_other;
+  if v_id is not null then return v_id; end if;
+  select * into f from app.fingerprints x where x.seq = p_other;
+  select * into m from app.media_assets x where x.id = p_media;
+  v_id := app.restrict(case when m.episode_id is null then 'drama' else 'episode' end, coalesce(m.episode_id, m.drama_id), 'hold', 'match', coalesce(f.reason, 'copyright'), null);
+  insert into app.print_matches (media_id, other_id, owner_id, at_second, other_second, seconds, change, blocked, restriction_id)
+    values (p_media, p_other, m.owner_id, (p_match ->> 'at')::integer, (p_match ->> 'otherAt')::integer, (p_match ->> 'seconds')::integer, p_match ->> 'change', f.case_id is not null, v_id);
+  if 3 <= (select count(distinct x.media_id) from app.print_matches x where x.owner_id = m.owner_id and x.blocked and x.created_at > now() - interval '7 days')
+    and not app.frozen(m.owner_id) then perform app.restrict('account', m.owner_id, 'freeze', 'match', 'copyright', null); end if;
+  return v_id;
+end $$;
+-- A removal keeps the video out from then on; when the last removal of that case falls, the block falls with it.
+create function app.block_prints() returns trigger language plpgsql security definer set search_path = '' as $$
+declare v_case uuid;
+begin
+  if tg_table_name = 'restrictions' then
+    update app.fingerprints f set case_id = new.case_id, reason = new.rule from app.media_assets m where m.id = f.media_id and f.case_id is null
+      and new.target_id = case new.target_kind when 'episode' then m.episode_id when 'drama' then m.drama_id end;
+    return null;
+  end if;
+  select r.case_id into v_case from app.restrictions r where r.id = new.restriction_id and r.effect = 'removal';
+  if not exists (select from app.restrictions r where r.case_id = v_case and r.effect = 'removal' and not exists (select from app.restriction_lifts l where l.restriction_id = r.id)) then
+    delete from app.fingerprints f where f.case_id = v_case and f.media_id is null;
+    update app.fingerprints f set case_id = null, reason = null where f.case_id = v_case;
+  end if;
+  return null;
+end $$;
+create trigger block_prints after insert on app.restrictions for each row when (new.effect = 'removal' and new.case_id is not null) execute function app.block_prints();
+create trigger block_prints after insert on app.restriction_lifts for each row execute function app.block_prints();
+create function app.forget_print() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  delete from app.fingerprints f where f.media_id = old.id and f.case_id is null;
+  update app.fingerprints f set media_id = null where f.media_id = old.id;
+  return null;
+end $$;
+create trigger forget_print after delete on app.media_assets for each row execute function app.forget_print();
+
+create function app.can_counter(p_restriction uuid) returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select from app.claim_targets t join app.restrictions r on r.id = t.restriction_id
+    where r.id = p_restriction and r.owner_id = app.me() and t.state = 'removed' and t.countered_at is null)
+  or exists (select from app.print_matches x join app.restrictions r on r.id = x.restriction_id join app.fingerprints f on f.seq = x.other_id
+    where r.id = p_restriction and r.owner_id = app.me() and f.case_id is null and not exists (select from app.claims c where c.answers = r.id)) $$;
+
+-- Files a hotline or an authority has listed (VD-715.07). A list is taken whole or not at all.
+create table app.known_files (list text not null check (list ~ '^[a-z0-9-]{1,40}$'), sha256 text not null check (sha256 ~ '^[0-9a-f]{64}$'), primary key (sha256, list));
+create function app.load_known(p_list text, p_lines text[]) returns integer language plpgsql security definer set search_path = '' as $$
+declare v_n integer;
+begin
+  if cardinality(p_lines) = 0 or exists (select from unnest(p_lines) x where x is null or x !~ '^[0-9a-f]{64}$') then
+    raise exception 'the list is damaged' using errcode = '22023'; end if;
+  delete from app.known_files where list = p_list;
+  insert into app.known_files (list, sha256) select distinct p_list, x from unnest(p_lines) x;
+  get diagnostics v_n = row_count;
+  return v_n;
+end $$;
+create function app.check_known(p_media uuid, p_sha text) returns boolean language plpgsql security definer set search_path = '' as $$
+declare m app.media_assets; v_hold uuid;
+begin
+  if not exists (select from app.known_files k where k.sha256 = p_sha) then return false; end if;
+  select * into m from app.media_assets x where x.id = p_media;
+  v_hold := app.restrict(case when m.episode_id is null then 'drama' else 'episode' end, coalesce(m.episode_id, m.drama_id), 'hold', 'match', 'child_safety', null);
+  if not app.frozen(m.owner_id) then
+    perform app.restrict('account', m.owner_id, 'freeze', 'match', 'child_safety', (select r.case_id from app.restrictions r where r.id = v_hold)); end if;
+  return true;
+end $$;
+
 alter table app.claims        enable row level security; alter table app.claims        force row level security;
 alter table app.claim_targets enable row level security; alter table app.claim_targets force row level security;
 alter table app.legal_orders  enable row level security; alter table app.legal_orders  force row level security;
 alter table app.drama_rights  enable row level security; alter table app.drama_rights  force row level security;
+alter table app.fingerprints  enable row level security; alter table app.fingerprints  force row level security;
+alter table app.print_bands   enable row level security; alter table app.print_bands   force row level security;
+alter table app.print_matches enable row level security; alter table app.print_matches force row level security;
+alter table app.known_files   enable row level security; alter table app.known_files   force row level security;
 create policy rights_owner on app.drama_rights for all to app_user using (owner_id = (select app.me()))
   with check (owner_id = (select app.me()) and exists (select from app.dramas d where d.id = drama_id and d.owner_id = (select app.me())));
 do $$ declare t text; f text; begin
-  foreach t in array array['claims', 'claim_targets', 'legal_orders', 'drama_rights'] loop
+  foreach t in array array['claims', 'claim_targets', 'legal_orders', 'drama_rights', 'fingerprints', 'print_bands', 'print_matches', 'known_files'] loop
     execute format('create policy %I on app.%I for all to owner_migrator using ((select app.by_program())) with check ((select app.by_program()))', t || '_program', t);
     execute format('create policy %I on app.%I for select to app_worker using ((select app.worker_id()) is not null)', t || '_worker', t);
     execute format('grant select on app.%I to app_worker', t);
   end loop;
-  foreach f in array array['app.file_claim(jsonb, bytea, bytea, jsonb)', 'app.claim_state(text)', 'app.claim_withdraw(text)', 'app.claim_counter(uuid, text, bytea)', 'app.can_counter(uuid)',
+  foreach f in array array['app.file_claim(jsonb, bytea, bytea, jsonb)', 'app.claim_state(text)', 'app.claim_withdraw(text)', 'app.claim_counter(uuid, text, bytea, bytea, text)', 'app.can_counter(uuid)',
       'app.order_enter(jsonb)', 'app.staff_label(uuid, boolean, text)', 'app.staff_rate(uuid, text, text[])'] loop
     execute format('revoke all on function %s from public', f);
     execute format('grant execute on function %s to app_user', f);
   end loop;
 end $$;
 revoke all on function app.settle_claims(app.cases, boolean), app.end_claim(app.claim_targets, text, text), app.return_claims(timestamptz), app.guard_rights(), app.guard_label() from public;
-grant execute on function app.return_claims(timestamptz) to app_worker;
+revoke all on function app.save_print(uuid, text, integer, bytea, integer[]), app.print_candidates(uuid, integer[]), app.hold_match(uuid, bigint, jsonb),
+  app.block_prints(), app.forget_print(), app.load_known(text, text[]), app.check_known(uuid, text) from public;
+grant execute on function app.return_claims(timestamptz), app.save_print(uuid, text, integer, bytea, integer[]), app.print_candidates(uuid, integer[]),
+  app.hold_match(uuid, bigint, jsonb), app.load_known(text, text[]), app.check_known(uuid, text) to app_worker;
 grant select, insert (drama_id, owner_id, picture, story, music, proof, real_person, person_consent),
   update (picture, story, music, proof, real_person, person_consent, declared_at) on app.drama_rights to app_user;

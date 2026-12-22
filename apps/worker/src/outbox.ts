@@ -25,14 +25,11 @@ export class Outbox {
   /** A worker transaction: worker id (and job kind) bound transaction-locally, remote calls refused inside. */
   async tx<T>(kind: string | null, fn: (c: PoolClient) => Promise<T>): Promise<T> {
     const c = await this.pool.connect(); let discard = false;
-    // The pool listens to idle clients only. Without this, a connection that drops in use ends the whole worker.
-    const dropped = (): void => { discard = true; };
-    c.on("error", dropped);
     try {
       await c.query("begin");
       await c.query("select set_config('try.worker_id', $1, true), set_config('try.job_kind', $2, true)", [this.workerId, kind ?? ""]);
       return await inScope(async () => { const r = await fn(c); await c.query("commit"); return r; });
-    } catch (e) { await c.query("rollback").catch(() => { discard = true; }); throw e; } finally { c.off("error", dropped); c.release(discard); }
+    } catch (e) { await c.query("rollback").catch(() => { discard = true; }); throw e; } finally { c.release(discard); }
   }
 
   /** `beforeCommit` lets the concurrency harness hold the claim transaction open at a barrier (tests only). */

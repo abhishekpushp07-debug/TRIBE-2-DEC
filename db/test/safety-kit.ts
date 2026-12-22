@@ -1,6 +1,8 @@
 // Seeds and logins shared by the safety lane's tests. Seeds go in as the cluster's administrator; every checked statement
 // runs as the API's or the worker's own login, bound exactly as the programs bind it.
+import { execFile } from "node:child_process";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { promisify } from "node:util";
 import pg from "pg";
 import { adminClient, cloneDb, ensureTemplate } from "../testdb.mjs";
 
@@ -245,4 +247,11 @@ export async function owned(db: Lab): Promise<{ d: Drama; owner: Person }> {
     await db.admin(sql, [d.id, owner.id]);
   }
   return { d, owner };
+}
+
+/** Runs one operator command of the built worker; returns what it printed. */
+export async function ops(db: Lab, ...args: string[]): Promise<string> {
+  const env = { ...process.env, DATABASE_URL: db.urls.app_worker };
+  const command = ["apps/worker/dist/src/ops.js", ...args];
+  return (await promisify(execFile)(process.execPath, command, { env })).stdout.trim();
 }

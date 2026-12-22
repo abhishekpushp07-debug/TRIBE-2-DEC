@@ -6,6 +6,7 @@ import { sendProblem } from "../../problem";
 import { canSeal, seal } from "./contact";
 import { idAndBody, idParam } from "./kit";
 import { asMember, oneRow } from "./staff";
+import { newReceipt } from "./ticket";
 
 const COLUMNS = `picture, story, music, proof, real_person as "realPerson", person_consent as "personConsent", declared_at as "declaredAt"`;
 const READ = `select ${COLUMNS} from app.drama_rights where drama_id = $1`;
@@ -45,7 +46,9 @@ export class RightsController {
       sendProblem(res, "INTAKE_UNAVAILABLE");
       return;
     }
-    const args = [given.id, given.input.text, seal(JSON.stringify(given.input.contact), given.id)];
-    await asMember(res, oneRow("select app.claim_counter($1, $2, $3) as id", args), 201);
+    const [contact, receipt] = [JSON.stringify(given.input.contact), newReceipt()];
+    const boxes = [seal(contact, given.id), seal(contact, receipt)];
+    const sql = "select app.claim_counter($1, $2, $3, $4, $5) as id";
+    await asMember(res, oneRow(sql, [given.id, given.input.text, ...boxes, receipt]), 201);
   }
 }

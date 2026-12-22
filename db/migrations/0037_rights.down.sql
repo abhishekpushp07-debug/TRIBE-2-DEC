@@ -1,8 +1,13 @@
+drop trigger block_prints on app.restrictions;
+drop trigger block_prints on app.restriction_lifts;
+drop trigger forget_print on app.media_assets;
+drop function app.check_known(uuid, text), app.load_known(text, text[]), app.forget_print(), app.block_prints(), app.hold_match(uuid, bigint, jsonb);
+drop function app.print_candidates(uuid, integer[]), app.save_print(uuid, text, integer, bytea, integer[]);
 drop trigger guard_label on app.dramas;
 drop trigger guard_rights on app.dramas;
 drop trigger guard_rights on app.episodes;
 drop function app.staff_rate(uuid, text, text[]), app.staff_label(uuid, boolean, text), app.guard_label(), app.guard_rights(), app.order_enter(jsonb), app.return_claims(timestamptz);
-drop function app.can_counter(uuid), app.claim_counter(uuid, text, bytea), app.claim_withdraw(text), app.end_claim(app.claim_targets, text, text), app.settle_claims(app.cases, boolean), app.claim_state(text);
+drop function app.can_counter(uuid), app.claim_counter(uuid, text, bytea, bytea, text), app.claim_withdraw(text), app.end_claim(app.claim_targets, text, text), app.settle_claims(app.cases, boolean), app.claim_state(text);
 drop function app.file_claim(jsonb, bytea, bytea, jsonb);
 alter table app.dramas drop column ai_locked, drop column rating_floor;
-drop table app.drama_rights, app.legal_orders, app.claim_targets, app.claims;
+drop table app.known_files, app.print_matches, app.print_bands, app.fingerprints, app.drama_rights, app.legal_orders, app.claim_targets, app.claims;

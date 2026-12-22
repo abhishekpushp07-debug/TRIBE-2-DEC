@@ -52,8 +52,12 @@ const REQUIRED = Object.freeze([
   "app.claim_targets",
   "app.claims",
   "app.drama_rights",
+  "app.fingerprints",
+  "app.known_files",
   "app.legal_holds",
   "app.legal_orders",
+  "app.print_bands",
+  "app.print_matches",
   "app.restriction_lifts",
   "app.restrictions",
 ]);

@@ -553,6 +553,9 @@ begin
       'claims', coalesce((select jsonb_agg(jsonb_build_object('receipt', x.receipt, 'work', x.work, 'proof', x.proof, 'claimant', encode(x.claimant, 'base64'),
       'state', t.state, 'counter', t.counter_words, 'hard', x.hard, 'createdAt', x.created_at) order by x.created_at)
       from app.claim_targets t join app.claims x on x.id = t.claim_id where t.case_id = c.id), '[]'),     -- 0037
+      'matches', coalesce((select jsonb_agg(jsonb_build_object('media', x.media_id, 'other', f.media_id, 'at', x.at_second, 'otherAt', x.other_second,
+      'seconds', x.seconds, 'change', x.change, 'blocked', x.blocked)) from app.print_matches x join app.restrictions r on r.id = x.restriction_id
+      join app.fingerprints f on f.seq = x.other_id where r.case_id = c.id), '[]'),
       'order', (select to_jsonb(o) - 'entered_by' from app.legal_orders o where o.case_id = c.id)) into v
     from app.cases c where c.id = p_case and case when c.sealed then app.has_role('child_safety') else app.has_role('reviewer', 'senior') end;
   if v is null then raise exception 'no such case' using errcode = 'TS001'; end if;
