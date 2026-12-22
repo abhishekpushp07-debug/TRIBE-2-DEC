@@ -45,8 +45,13 @@ export async function clearOrphans(
   const old = seen.filter(
     ({ key, at }) => OURS.test(key) && now.getTime() - at.getTime() > TWO_DAYS,
   );
-  const found = await unknownOf(pool, [...new Set(old.map(({ key }) => key))]);
-  if (found.length > Math.max(FEW, seen.length / 20)) return { found: found.length, removed: 0 };
+  const keys = [...new Set(old.map(({ key }) => key))];
+  const found = await unknownOf(pool, keys);
+  // Not one known file among the old ones: this is another database, or a login that cannot see the rows.
+  const blind = found.length === keys.length;
+  if (blind || found.length > Math.max(FEW, seen.length / 20)) {
+    return { found: found.length, removed: 0 };
+  }
   await Promise.all(found.map((key) => store.abandon(key)));
   return { found: found.length, removed: found.length };
 }

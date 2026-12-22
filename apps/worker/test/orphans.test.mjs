@@ -83,6 +83,23 @@ test("VD-205 a run that would delete more than 5 percent and more than 25 files 
   assert.ok(lost.every((key) => left.has(key)));
 });
 
+test("VD-205 a run that knows none of the old files deletes none: it is looking at the wrong rows", async (t) => {
+  const other = await front();
+  const blind = new pg.Pool({ connectionString: d.urls.app_user, max: 1 });
+  t.after(async () => {
+    other.close();
+    await blind.end();
+  });
+  const far = openStore(other.env);
+  assert.ok(far);
+  const keys = Array.from({ length: 4 }, () => `m/${drama}/${crypto.randomUUID()}`);
+  await Promise.all(keys.map((key) => far.put(key, folder + "/file", "video/mp4")));
+  await known(keys);
+  assert.deepEqual(await clearOrphans(blind, far, later()), { found: 4, removed: 0 });
+  assert.equal((await far.list("m/")).length, 4);
+  assert.deepEqual(await clearOrphans(pool, far, later()), { found: 0, removed: 0 });
+});
+
 test("VD-205 names of another form are never touched", async () => {
   await store.put("m/by-hand/film", folder + "/file", "video/mp4");
   await clearOrphans(pool, store, later());
