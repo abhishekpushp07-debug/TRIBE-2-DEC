@@ -4,7 +4,8 @@ import { stat } from "node:fs/promises";
 import { join } from "node:path";
 import { caged, source, ToolFailed, words } from "./cage.ts";
 import { EDGE, showPictures } from "./frames.ts";
-import { Refused, sniff, streams } from "./inspect.ts";
+import { Refused } from "./jobs.ts";
+import { sniff, streams } from "./inspect.ts";
 import { jpeg, PICTURE } from "./jpeg.ts";
 import { judging, type Judge, type Verdict } from "./judge.ts";
 

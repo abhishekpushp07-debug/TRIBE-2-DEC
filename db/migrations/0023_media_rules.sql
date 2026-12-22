@@ -47,6 +47,8 @@ create trigger guard_ready before update of state, sha256 on app.media_assets fo
 
 -- Every file of the finished package with its bytes and SHA-256: {"360/000.m4s": [bytes, "sha256"]}. Never public.
 alter table app.media_assets add column files jsonb;
+-- What the creator should know although the file goes on, such as TOO_QUIET.
+alter table app.media_assets add column notes text[] not null default '{}';
 
 -- The package an attempt is writing. Cleared when the asset takes it over; what stays on an ended job is a stray for the sweep.
 -- preview: its 360 quality is already there, for its creator alone, as 360/index.m3u8 in that package.

@@ -7,4 +7,4 @@ drop function app.guard_files(), app.guard_cover(), app.judge_media(uuid, text, 
 drop trigger keep_ai_label on app.dramas;
 drop trigger mark_ai on app.media_assets;
 drop function app.keep_ai_label(), app.mark_ai();
-alter table app.media_assets drop column ai_marks, drop column files;
+alter table app.media_assets drop column ai_marks, drop column files, drop column notes;

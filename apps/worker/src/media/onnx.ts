@@ -9,6 +9,8 @@ import type { Judge } from "./judge.ts";
 
 const MODEL = "8bf63da70c5df74b7074c9112e446107c3a282f86efdc75778c4adff30bd0681";
 const PLANE = EDGE * EDGE;
+/** One black picture: a worker that starts shows it to the judge to learn whether the judge is there. */
+export const BLANK = new Uint8Array(3 * PLANE);
 
 async function open(path: string, sha256: string): Promise<InferenceSession> {
   if (path === "") throw new Error("no judge model is configured");

@@ -7,13 +7,17 @@ import { loadConfig, systemClock } from "@tribe/policy";
 import { type Handler, type Job, Outbox } from "./outbox";
 import { a02Handlers } from "./a02";
 const cfg = loadConfig("worker");
+const MEDIA = cfg.WORKER_ROLE === "media";
+const wrong = !MEDIA && cfg.WORKER_ROLE !== "quick" ? "WORKER_ROLE" : MEDIA && !cfg.MEDIA_STORE_DIR ? "MEDIA_STORE_DIR" : null;
+if (wrong) { console.error(JSON.stringify({ msg: "config_invalid", key: wrong })); process.exit(78); }
 const clock = systemClock;
 const me = cfg.WORKER_ID || `${hostname()}-${process.pid}`;
+const workerId = me.toLowerCase().replace(/[^a-z0-9._-]/g, "-").slice(0, 80);
 const pool = new Pool({ connectionString: cfg.DATABASE_URL, application_name: "tribe-worker", max: 3 });
 // An idle client whose server connection drops emits "error"; unhandled, that would crash the worker.
 pool.on("error", (e: Error & { code?: string }) => log("db_idle_error", { code: e.code ?? "error" }));
 const log = (msg: string, f: Record<string, unknown> = {}) => process.stdout.write(JSON.stringify({ t: clock.now().toISOString(), msg, worker: me, ...f }) + "\n");
-let stopping = false;
+let stopping = false; const stop = new AbortController();
 let current: { id: number; done: Promise<void>; abort: AbortController } | null = null;
 
 const HANDLERS: Record<string, (payload: Record<string, unknown>, signal: AbortSignal) => Promise<void>> = {
@@ -23,6 +27,7 @@ async function beat(state: "running" | "draining" | "stopped") {
   await pool.query("insert into platform.worker_heartbeats(worker_id, seen_at, state) values ($1, $3, $2) on conflict (worker_id) do update set seen_at=$3, state=excluded.state", [me, state, clock.now()]);
 }
 async function claim(): Promise<number | null> {
+  if (MEDIA) return null; // VD-207: the two roles never take each other's work
   const r = await pool.query(
     `update platform.jobs set state='leased', leased_by=$1, lease_until=$3::timestamptz + make_interval(secs => $2), attempts=attempts+1
       where id = (select id from platform.jobs where (state='queued' and run_after <= $3) or (state='leased' and lease_until < $3)
@@ -71,9 +76,13 @@ async function outboxLoop() {
     const path = ["./testing", "probe-handlers"].join("/");
     Object.assign(handlers, (await import(path)).probeHandlers(cfg.PROBE_PROVIDER_URL));
   }
-  outbox = new Outbox(pool, clock, me.toLowerCase().replace(/[^a-z0-9._-]/g, "-").slice(0, 80), handlers, { leaseMs: Number(cfg.OUTBOX_LEASE_MS), batch: Number(cfg.OUTBOX_BATCH),
+  outbox = new Outbox(pool, clock, workerId, handlers, { leaseMs: Number(cfg.OUTBOX_LEASE_MS), batch: Number(cfg.OUTBOX_BATCH),
     maxAttempts: Number(cfg.OUTBOX_MAX_ATTEMPTS), backoffMs: Number(cfg.OUTBOX_BACKOFF_MS), crashAfterRemote: cfg.WORKER_CRASH_AFTER_REMOTE === "1",
     remoteTimeoutMs: Number(cfg.OUTBOX_REMOTE_TIMEOUT_MS) });
+  if (MEDIA) {
+    const { mediaLoops } = await import("./media/role.js"); const box = outbox;
+    return mediaLoops({ tx: (work) => box.tx(null, work), me: workerId, log, settings: cfg }, stop.signal);
+  }
   while (!stopping) {
     pendingBatch = await outbox.claim().catch((e) => { log("outbox_claim_error", { code: (e as { code?: string }).code ?? "error" }); return []; });
     if (!pendingBatch.length) { await new Promise((r) => setTimeout(r, Number(cfg.OUTBOX_POLL_MS))); continue; }
@@ -83,7 +92,7 @@ async function outboxLoop() {
 }
 const outboxDone = outboxLoop().catch((e) => { log("fatal", { error: e instanceof Error ? e.message : "error" }); process.exit(1); });
 async function shutdown() {
-  if (stopping) return; stopping = true; log("draining", { job: current?.id ?? null });
+  if (stopping) return; stopping = true; stop.abort(); log("draining", { job: current?.id ?? null });
   if (current) {
     const t = setTimeout(() => current?.abort.abort(), Number(cfg.WORKER_GRACE_MS));
     await current.done; clearTimeout(t);

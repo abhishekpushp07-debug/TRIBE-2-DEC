@@ -30,13 +30,23 @@ const TYPES: Record<string, string> = {
 };
 const AT_ONCE = 8;
 
-/** Runs `work` over a list, a few at a time. */
+/** Runs `work` over a list, a few at a time. After a failure nothing new begins, and it is passed on only when all that
+ * had begun has ended: an upload that lands after its package was removed would stay for ever. */
 export async function each<T>(list: readonly T[], work: (item: T) => Promise<void>): Promise<void> {
   const rest = list.values();
+  const failures: Error[] = [];
   const hand = async () => {
-    for (const item of rest) await work(item);
+    for (const item of rest) {
+      if (failures.length > 0) return;
+      try {
+        await work(item);
+      } catch (error) {
+        failures.push(error instanceof Error ? error : new Error("unknown failure"));
+      }
+    }
   };
   await Promise.all(Array.from({ length: AT_ONCE }, hand));
+  if (failures[0]) throw failures[0];
 }
 
 async function weigh(path: string): Promise<[number, string]> {
@@ -80,7 +90,10 @@ async function differences({ store, folder, dir }: Place, files: Files): Promise
     if ((await weigh(copy))[1] !== sha) wrong.push(`${name} changed`);
     await rm(copy);
   });
-  return [...wrong, ...[...found.keys()].map((key) => `${key} does not belong`)];
+  return [
+    ...wrong,
+    ...[...found.keys()].map((key) => `${key.slice(folder.length)} does not belong`),
+  ];
 }
 
 export async function confirm(place: Place, files: Files): Promise<void> {

@@ -3,7 +3,8 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { caged, source, toolFolder, words } from "./cage.ts";
-import { Refused, type Video } from "./inspect.ts";
+import { Refused } from "./jobs.ts";
+import type { Video } from "./inspect.ts";
 import { FIRST, fit, GROUP, output, type Rung } from "./ladder.ts";
 import { look, steady } from "./look.ts";
 

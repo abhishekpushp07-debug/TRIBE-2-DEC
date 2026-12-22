@@ -1,15 +1,8 @@
 // VD-208. What is this file? Either the facts every later step uses, or the one reason it cannot become an episode.
 import { open } from "node:fs/promises";
 import { caged, ToolFailed, type Limits } from "./cage.ts";
+import { Refused } from "./jobs.ts";
 
-/** The file cannot be used, whatever we try. The creator sees the reason. */
-export class Refused extends Error {
-  readonly reason: string;
-  constructor(reason: string) {
-    super(reason);
-    this.reason = reason;
-  }
-}
 export interface Shape {
   demuxer: string;
   /** As a viewer sees it: after rotation and with square pixels. */

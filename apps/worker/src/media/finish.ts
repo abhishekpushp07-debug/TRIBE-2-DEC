@@ -39,7 +39,8 @@ export interface Package {
   manifest: Manifest;
 }
 
-const named = ({ w, segments }: Rendition): string[] =>
+/** The files of one quality. */
+export const named = ({ w, segments }: Rendition): string[] =>
   ["index.m3u8", "init.mp4", ...segments.map(({ name }) => name)].map((name) => `${w}/${name}`);
 
 async function measured(

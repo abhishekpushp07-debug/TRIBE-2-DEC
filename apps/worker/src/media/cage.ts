@@ -56,14 +56,14 @@ export const source = (demuxer: string, file: string): string[] => [
 ];
 
 /** A worker that runs as root hands every tool to the user nobody, without rights and, where the machine allows it, without
- * any network. That user can write in the job's folder and in the machine's public ones (/tmp), nowhere else. */
+ * any network. Every tool dies with its worker, also with one that is killed. That user can write in the job's folder and in the machine's public ones (/tmp), nowhere else. */
 const NOBODY = 65534;
 const root = process.getuid?.() === 0;
 const offline = root && spawnSync("unshare", ["--net", "true"]).status === 0;
 const DROP = `--reuid=${NOBODY} --regid=${NOBODY} --clear-groups`;
 const wrap: string[] = [
   ...(offline ? ["unshare", "--net"] : []),
-  ...words(`setpriv ${root ? `${DROP} ` : ""}--no-new-privs`),
+  ...words(`setpriv ${root ? `${DROP} ` : ""}--no-new-privs --pdeathsig KILL`),
   "prlimit",
 ];
 

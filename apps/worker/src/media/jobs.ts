@@ -2,6 +2,21 @@
 // the worker, a live lease and the file's generation, so a late result changes nothing. The database's clock decides.
 import type { PoolClient, QueryResultRow } from "pg";
 
+// Three ways an attempt ends early on purpose. Anything else that is thrown is our own fault and is tried again.
+
+/** The file cannot be used, whatever we try. The creator sees the reason. */
+export class Refused extends Error {
+  readonly reason: string;
+  constructor(reason: string) {
+    super(reason);
+    this.reason = reason;
+  }
+}
+/** The job belongs to someone else now, or its owner took the file back. */
+export class Lost extends Error {}
+/** The disk is promised to other files. The job waits in the line and loses nothing. */
+export class NoRoom extends Error {}
+
 /** One worker transaction (Outbox.tx): the worker id is bound and remote calls are refused inside. */
 export type Tx = <T>(work: (c: PoolClient) => Promise<T>) => Promise<T>;
 export type Step = "download" | "inspect" | "judge" | "convert" | "pack" | "verify";
@@ -187,8 +202,8 @@ export class Jobs {
 export interface Lease {
   /** Aborts when the job is lost. */
   signal: AbortSignal;
-  report(step: Step, percent: number): void;
-  stop(): void;
+  report: (step: Step, percent: number) => void;
+  stop: () => void;
 }
 
 /** Writes news once a second at most, and renews the lease every 5 s without any: a file taken back frees its worker within 10 s. */
