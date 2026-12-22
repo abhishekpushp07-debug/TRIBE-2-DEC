@@ -290,3 +290,18 @@ with a comma for duplicates). Keep HTTP parsing in the transport. Project
 the fixed integer from the 503 schema without adding a timer or HTTP
 dependency. Compile the generated Kotlin and exercise the decoder on
 synthetic responses and a single loopback reply from the built API.
+
+### A.STORE · Opaque targets, private reads and origin load
+
+D-225 assigns the private read lifetime to this pocket. Use two minutes
+to allow an image request and retry. A new copy always gets a fresh random
+key. Use one counter per private bucket on the sole D-190 API instance.
+Expire whole millisecond slots lazily and keep counts only. Test a
+second boundary, 399 and 400, a long pause, signer failure, and mixed
+concurrent completions. Use the existing Clock port and a paid-provider
+test signer. The provider owns signing and object transfer.
+
+The input comes from a server-side access decision on a ready private
+object. No HTTP handler, client-supplied path or credential is introduced.
+A real signer, alert delivery, private upload and checksum handling, the
+public processing job and purge still require separate work before use.

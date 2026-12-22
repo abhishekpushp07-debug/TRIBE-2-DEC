@@ -1,0 +1,106 @@
+{
+ "id": "P002-A.STORE.mut-storage",
+ "test": [
+  "bash",
+  "-c",
+  "node_modules/.bin/tsc -b apps/api && node --test --test-reporter=spec apps/api/test/storage.test.mjs"
+ ],
+ "binds": [
+  "apps/api/test/storage.test.mjs",
+  "apps/api/src/suppliers/package.json"
+ ],
+ "timeout_s": 40,
+ "defects": [
+  {
+   "id": "short-key",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "randomBytes(16)",
+   "replace": "randomBytes(15)",
+   "covers": "R54 128 bit opaque keys"
+  },
+  {
+   "id": "length",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "{32}$",
+   "replace": "{31,32}$",
+   "covers": "R54 no short references reach the signer"
+  },
+  {
+   "id": "lifetime",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "expiresIn: 120",
+   "replace": "expiresIn: 121",
+   "covers": "R54 private read lifetime"
+  },
+  {
+   "id": "cdn",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": ".blr1.digitaloceanspaces.com/",
+   "replace": ".blr1.cdn.digitaloceanspaces.com/",
+   "covers": "R54 only the private bucket origin"
+  },
+  {
+   "id": "wrong-path",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "url.startsWith(prefix)",
+   "replace": "url.startsWith(origin)",
+   "covers": "R54 require the exact key"
+  },
+  {
+   "id": "no-query",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "url.length > prefix.length",
+   "replace": "url.length >= prefix.length",
+   "covers": "R54 a query is required"
+  },
+  {
+   "id": "fragment",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": " || url.includes(\"#\")",
+   "replace": "",
+   "covers": "R54 reject fragments"
+  },
+  {
+   "id": "late",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "PRIVATE_LIMIT = 400",
+   "replace": "PRIVATE_LIMIT = 401",
+   "covers": "R55 warn on the 400th mint"
+  },
+  {
+   "id": "early",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "PRIVATE_LIMIT = 400",
+   "replace": "PRIVATE_LIMIT = 399",
+   "covers": "R55 no warning below 400"
+  },
+  {
+   "id": "slot-boundary",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "if (at > now - SECOND)",
+   "replace": "if (at >= now - SECOND)",
+   "covers": "R55 drop the slot exactly one second ago"
+  },
+  {
+   "id": "alert-flood",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "nextAlert = now + SECOND;",
+   "replace": "nextAlert = now;",
+   "covers": "R55 coalesce repeated alerts"
+  },
+  {
+   "id": "count-failures",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "    } catch {\n      return { kind: \"unavailable\" };",
+   "replace": "    } catch {\n      minted();\n      return { kind: \"unavailable\" };",
+   "covers": "R55 failed private reads do not count"
+  },
+  {
+   "id": "missed-logs",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "missed += pending + 1;",
+   "replace": "missed += pending;",
+   "covers": "R55 retry logging after sink failure"
+  }
+ ]
+}

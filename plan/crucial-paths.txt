@@ -157,6 +157,7 @@ specs/P002/defects/entry.json
 specs/P002/defects/lifetimes.json
 specs/P002/defects/bodies.json
 specs/P002/defects/retry.json
+specs/P002/defects/storage.json
 
 # Crucial evidence: red logs, mutation runs and test records
 evidence/redlogs/P001-A.GP.r*
@@ -240,3 +241,6 @@ evidence/redlogs/P002-A.M.*
 evidence/P002-A.M/
 evidence/redlogs/P002-A.O.*
 evidence/P002-A.O/
+evidence/redlogs/P002-A.STORE.*
+evidence/P002-A.STORE/
+evidence/P002-A.STORE.mut-*/

@@ -326,3 +326,17 @@ field paths or change the handling of an explicit application refusal.
   errors do not claim a fixed delay. Never start a retry or alter the
   success path. Reject missing, optional or unsupported 503 header schemas
   at generation time. Keep generated values within positive Kotlin Int range.
+
+## A.STORE · First private read boundary (D-186, D-225)
+
+- R54. Give uploads and server-made public copies fresh, opaque 128-bit
+  object keys. A private read takes only an already authorized private
+  key. Request a 120-second GET from the designated private BLR1 bucket.
+  Return a usable URL only on its exact HTTPS origin for this key. Never
+  redirect a private read to a CDN. A malformed result is unavailable.
+  Signing errors cannot appear in the public outcome or alert.
+- R55. Count successful mints per private bucket on the API instance
+  over the preceding 1,000 ms. Include mints either side of a second
+  boundary. At 400, emit a high-rate alert with aggregate data only.
+  Coalesce repeats for one second during sustained traffic. An alert is
+  advisory and must not block a read. No timers or per-actor records.

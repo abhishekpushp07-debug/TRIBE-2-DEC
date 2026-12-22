@@ -66,3 +66,6 @@
 - [x] T064 [head] Pin R52 and R53 in `packages/contracts/test/retry.test.mjs`, `packages/contracts/test/HealthClientTest.kt`, `packages/contracts/test/kotlin.test.mjs` and `packages/contracts/test/test-names.json`.
 - [x] T065 [head] Project the required delay in `scripts/contracts/kotlin.ts` and regenerate `packages/contracts/src/kotlin/HealthClient.kt`.
 - [x] T066 [head] Register `specs/P002/defects/retry.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Record checks under `evidence/P002-A.I/`.
+- [x] T067 [head] Pin R54 and R55 in `apps/api/test/storage.test.mjs` and `apps/api/test/test-names.json`.
+- [x] T068 [head] Add `apps/api/src/suppliers/storage.ts` and the source module boundary in `apps/api/src/suppliers/package.json`.
+- [x] T069 [head] Record `specs/P002/defects/storage.json`, `evidence/P002-A.STORE/` and `evidence/P002-A.STORE.mut-storage/`. Register paths in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
