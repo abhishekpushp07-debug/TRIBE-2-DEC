@@ -962,11 +962,26 @@ export interface GetChoicesAnswer {
   languages: string[];
   genres: string[];
   chosen_at: string | null;
+  /** The language of the app, "en" or "hi"; null follows the phone */
+  screen: string | null;
+  screen_at: string | null;
 }
 export interface SetChoicesBody {
   languages: CreateDramaBodyLanguage[];
   genres: CreateDramaBodyGenre[];
   chosen_at: string;
+}
+export interface SetScreenLanguageBody {
+  language: SetScreenLanguageBodyLanguage | null;
+  chosen_at: string;
+}
+export type SetScreenLanguageBodyLanguage = "en" | "hi";
+export interface GetFollowingSeenAnswer {
+  new: number;
+  seen_at: string | null;
+}
+export interface SetFollowingSeenBody {
+  seen_at: string;
 }
 export interface GetHomeAnswer {
   shelves: GetHomeShelf[];
@@ -1834,11 +1849,10 @@ export interface SetConsentBody {
   purpose: SetConsentBodyPurpose;
   given: boolean;
   edition: number;
-  locale: SetConsentBodyLocale;
+  locale: SetScreenLanguageBodyLanguage;
   at: string;
 }
 export type SetConsentBodyPurpose = "messages" | "suggestions" | "research" | "offers";
-export type SetConsentBodyLocale = "en" | "hi";
 export interface GetDeletionAnswer {
   state: GetDeletionState;
   receipt: string | null;
@@ -2111,6 +2125,8 @@ export type DeleteChannelHideAnswer = ClearHidesAnswer;
 export type SetChoicesBodyLanguage = CreateDramaBodyLanguage;
 export type SetChoicesBodyGenre = CreateDramaBodyGenre;
 export type SetChoicesAnswer = GetChoicesAnswer;
+export type SetScreenLanguageAnswer = GetChoicesAnswer;
+export type SetFollowingSeenAnswer = GetFollowingSeenAnswer;
 export type GetHomeShelfTitle = GetPublicDramaAwayWords;
 export type GetHomeShelfDrama = GetFeedPageDrama;
 export type GetHomeShelfDramaChannel = GetPublicDramaChannel;
@@ -2239,6 +2255,7 @@ export type GetMyNoticeEn = ListMyNoticesItemEn;
 export type GetMyNoticeHi = ListMyNoticesItemEn;
 export type GetMyNoticeLineAppeal = ListMyNoticesItemAppeal;
 export type PublishRulesBodyScope = AcceptRulesBodyScope;
+export type SetConsentBodyLocale = SetScreenLanguageBodyLanguage;
 export type SetConsentAnswer = GetConsentsAnswer;
 export type DeleteAccountAnswer = GetDeletionAnswer;
 export type DeleteAccountState = GetDeletionState;
@@ -2476,6 +2493,15 @@ export function createClient(base: string, options: Options = {}) {
     /** Chosen languages and genres; the newest chosen_at stands, whichever phone sends it last */
     setChoices: (input: { body: SetChoicesBody }, init?: Init) =>
       call<GetChoicesAnswer>(client, { method: "PUT", path: `/api/v1/me/choices`, session: true, body: input.body }, init),
+    /** The language of the app, on every phone of the caller; the newest chosen_at stands */
+    setScreenLanguage: (input: { body: SetScreenLanguageBody }, init?: Init) =>
+      call<GetChoicesAnswer>(client, { method: "PUT", path: `/api/v1/me/choices/screen`, session: true, body: input.body }, init),
+    /** How many cards of the following feed came after the caller last saw it */
+    getFollowingSeen: (init?: Init) =>
+      call<GetFollowingSeenAnswer>(client, { method: "GET", path: `/api/v1/me/following/seen`, session: true }, init),
+    /** The following feed was seen up to this moment; an older one changes nothing */
+    setFollowingSeen: (input: { body: SetFollowingSeenBody }, init?: Init) =>
+      call<GetFollowingSeenAnswer>(client, { method: "PUT", path: `/api/v1/me/following/seen`, session: true, body: input.body }, init),
     /** Home of one language: its shelves in order with their first ten cards, and the chips with something behind them */
     getHome: (input: { language: string }, init?: Init) =>
       call<GetHomeAnswer>(client, { method: "GET", path: `/api/v1/public/home`, session: false, query: { "language": input.language } }, init),
