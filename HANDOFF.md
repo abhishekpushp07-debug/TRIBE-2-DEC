@@ -28,7 +28,7 @@
 - Progress: `python3 scripts/progress.py status`. Every 3 hours and at a pause: `update --now --blocked --next` and commit; the owner gets only D-232's format (pockets, work done, satisfaction out of 2,000, spend).
 - Books by page: `pdftotext -f N -l M <pdf> -`. Book index: `docs/books/CROSSWALK.md` (phases, features and units by page; D-192).
 
-## Local work after D-233 · 21 December 2026 UTC
+## Local work after D-233 · 22 December 2026 UTC
 
 Use the five lanes in `plan/queue.md`. The sections above are historical.
 The newer rulebook is GODS-PLAN.md v5. Read current branch tips and uncommitted
@@ -40,10 +40,10 @@ being changed. Do not repeat unchanged suites or start duplicate long runs.
 | Unit | Local work | Next |
 |---|---|---|
 | P001 | p001-platform covers cgroup v2. p001-lint-1b has local hook changes. | Finish the existing lint evidence. S4 under 5771328 checks revision selection and the archive. Verify real before and after runs, review and close. |
-| P002 | p002-health covers readiness, proxy and DB guards and offline preview. 76b00fb aligns six command inputs, the public schema and generated Kotlin. | Confirm D-184, contract integration and provider settings. No deployment. |
-| P003 | p003-pg18 verified a disposable restore. p003-epoch stages a reversible migration to a single session epoch. | Finish A.N and A.J defect evidence independently. Reconcile both branches before S1 review. |
-| P006-1 | p006-android at c30da38 adds a wrapping bilingual Home, local errors and explicit transfer exclusions. | Phone startup, TalkBack, actual key storage and the generated client remain open. |
-| P006-2 | p006-glass at 3e7d116 records the references, baseline source audit and ten directions. | Keep the comparison in debug sources. C-056 requires feed, player, class, club and paywall. No winner before scoring. |
+| P002 | p002-health covers readiness, proxy and DB guards and offline preview. 76b00fb aligns six command inputs and generated Kotlin. 9b9ce14 limits logs. f7abc05 rejects blank settings. c8840ae keeps late 503s out of the shutdown count. | Confirm D-184, contract integration and provider settings. No deployment. |
+| P003 | p003-pg18 at 3174628 verified a disposable restore and corrected index coverage. p003-epoch at 92976a8 adds a single account epoch. | All 6 A.N and 17 A.J defects were caught. Reconcile their specs and recheck the P002 migration runner before S1 review. |
+| P006-1 | p006-android at 69314cb has the wrapping bilingual Home, local errors, transfer exclusions and six captures. | Phone startup, TalkBack, actual key storage and the generated client remain open. |
+| P006-2 | p006-glass at dd64cf1 has all five local comparison screens. The touch trace covers both demo confirmation methods and the episode controls. | Check the capture report, enlarged type, hardware and scoring. No winner before phone evidence. |
 | P007 A02 | p007-a02 contains the first feature spec and the Node 24 generator in `scripts/unit-new.ts` (D-200). | Implement sign-in after P002 and P003 S1. Keep SMS off. |
 
 P006-1 uses one session owner across activities.
@@ -67,5 +67,14 @@ The R8 export is unsigned. The installable APK is a debug build. The reconnect
 guard in dcb7032 uses an injected sender. The Android client in P002 needs
 the approved transport and contract integration before a live request.
 The two historical P001 lint validations are distinct from the 1b receipt.
-Avoid starting duplicate runs. The A.N and A.J defect runs are queued in that order.
+The two interrupted lint runs have been split into 15 groups. Inspect
+the staged receipts and active jobs before resuming work. Avoid starting
+the old queues. Database defect evidence is in the two local branches.
+
+Use `./gradlew --offline -PtribeCompare=true :app:assembleDebug` in
+p006-glass for the separate offline comparison. Its app ID ends in
+`.compare`. Earlier Class Demo installations share that ID. The launcher
+opens a music lesson. Tap the design name to choose a screen, language
+or direction. The player shows a still frame and all actions are local.
+No sign-in, media call, money movement or access grant takes place.
 Keep current local evidence and queued work separate from accepted pockets.
