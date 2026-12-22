@@ -1,5 +1,6 @@
-// VD-221 and VD-215. One look at the whole episode and its seek preview: the judge scores every picture, and the best ones become the covers
-// we offer. Nothing is offered near a picture the judge doubted, and nothing at all when it did not see everything.
+// VD-221 and VD-215. One look at the whole episode and its seek preview: the judge scores every picture, and the best ones
+// become the covers we offer. Nothing is offered near a picture the judge doubted, and nothing at all when it did not see
+// everything.
 import { EDGE, sampleFrames } from "./frames.ts";
 import type { Video } from "./inspect.ts";
 import { judging, type Judge, type Verdict } from "./judge.ts";
