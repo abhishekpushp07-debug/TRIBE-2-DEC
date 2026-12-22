@@ -61,6 +61,8 @@ export const REGISTRY = {
   EDGE_PURGE_KEY_ID: { scope: "worker", default: "" },                  // the AWS access key id
   EDGE_PURGE_SECRET: { scope: "worker", default: "", secret: true },   // its secret, or Bunny's API key
   EDGE_PURGE_URL: { scope: "worker", default: "" },                     // only to aim at a local double
+  EDGE_LIST_TARGET: { scope: "worker", default: "" },                   // VD-304: the ARN of CloudFront's key value store with the block list
+  EDGE_LIST_URL: { scope: "worker", default: "" },                      // only to aim at a local double
   // Drama safety (plan 07, phase 7). Without a key a report that carries a contact is refused (503), never stored readable.
   SAFETY_KEY: { scope: "api", default: "", secret: true },              // 64 hex digits: contacts and claimants
   GRIEVANCE_NAME: { scope: "api", default: "" },                        // the officer the law asks for; empty until named

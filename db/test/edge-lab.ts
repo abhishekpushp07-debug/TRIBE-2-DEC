@@ -42,6 +42,8 @@ export async function edgeEnv(supplier: Supplier): Promise<EdgeEnv> {
     EDGE_PURGE_TARGET: "E2TESTZONE",
     EDGE_PURGE_KEY_ID: "purge-id-for-tests",
     EDGE_PURGE_SECRET: "purge-secret-for-tests",
+    EDGE_LIST_TARGET: "arn:aws:cloudfront::000000000000:key-value-store/test-list",
+    EDGE_LIST_URL: base,
   };
 }
 export async function openDouble(env: EdgeEnv, options?: Options): Promise<Edge> {

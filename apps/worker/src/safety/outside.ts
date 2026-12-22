@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { HeldList } from "../edge/list";
 import { LIST_SECONDS } from "../watch/edge-purge";
 import type { Outbox } from "./tx";
 
@@ -75,6 +76,8 @@ export async function replayOutside(outbox: Outbox, shelf: Shelf): Promise<Tally
       for (const { did } of rows) tally[did]++;
     }
   await takeUrgent(outbox, shelf);
+  // The copy cannot know what the supplier's block list holds today: every line goes there once more (VD-304.04).
+  await outbox.tx("safety.replay", (c) => c.query("delete from app.edge_held"));
   return tally;
 }
 
@@ -105,8 +108,8 @@ interface Block {
   by: string;
   why: string;
 }
-/** An emergency removal without a database: the edge refuses the thing as soon as it reads its list again. */
-export async function blockNow(shelf: Shelf, block: Block): Promise<void> {
+/** An emergency removal without a database: the edge refuses the thing as soon as it reads its list again. `held` is the supplier's own. */
+export async function blockNow(shelf: Shelf, block: Block, held?: HeldList | null): Promise<void> {
   const { kind, name, hours, by, why } = block;
   if (!(hours > 0 && hours <= 672)) throw new Error("between 1 and 672 hours");
   const until = Date.now() + hours * 3_600_000;
@@ -121,4 +124,5 @@ export async function blockNow(shelf: Shelf, block: Block): Promise<void> {
     LIST_SECONDS,
   );
   await shelf.putJson(BLOCKED, JSON.stringify(next), LIST_SECONDS);
+  while (held && !(await held.change("Puts", [`${kind}:${name}`])));
 }
