@@ -36,6 +36,8 @@
     <string name="problem_details_missing">कुछ जानकारी बाकी है। उसे भरें, फिर कोशिश करें।</string>
     <string name="problem_episode_number_taken">इस ड्रामा में इस नंबर का एपिसोड पहले से है। दूसरा नंबर चुनें।</string>
     <string name="problem_episode_number_frozen">रिलीज़ हो चुके एपिसोड का नंबर नहीं बदलता। किसी ड्राफ़्ट का नंबर बदलें।</string>
+    <string name="problem_episodes_full">एक ड्रामा में ज़्यादा से ज़्यादा 500 एपिसोड आते हैं। बाकी के लिए नया ड्रामा बनाएँ।</string>
+    <string name="problem_season_backwards">सीज़न पीछे नहीं जा सकता। इससे पहले वाले एपिसोड का सीज़न चुनें, या उसके बाद का।</string>
     <string name="problem_free_episodes_first">एपिसोड 1 से 5 पहले आते हैं। पहले उन्हें जोड़ें और रिलीज़ करें।</string>
     <string name="problem_video_not_ready">वीडियो अभी तैयार हो रहा है। तैयार होने तक रुकें, फिर कोशिश करें।</string>
     <string name="problem_move_refused">यह अभी नहीं हो सकता। इसकी स्थिति देखने के लिए इसे फिर से खोलें।</string>
