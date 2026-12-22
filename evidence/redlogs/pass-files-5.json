@@ -1,0 +1,53 @@
+{
+ "pocket": "pass-files-5",
+ "recorded_at": "2026-12-22T18:21:00.512Z",
+ "head": "7dd36ea4939b2ede54f97ea663ea5ed4b8bea10d",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "M  apps/worker/src/safety/outside.ts",
+  "M  apps/worker/src/watch/edge.ts",
+  "AM apps/worker/test/edge-cases.test.mjs",
+  "A  apps/worker/test/edge-publish.test.mjs",
+  "M  db/test/check-lab.ts",
+  "M  db/test/edge-lab.ts",
+  "AM db/test/publish-lab.ts",
+  "A  evidence/redlogs/pass-files-3.json",
+  "A  evidence/redlogs/pass-files-4.json",
+  "M  scripts/drama/edge-answer.ts",
+  "A  scripts/drama/edge-cases.ts",
+  "A  scripts/drama/edge-client.ts",
+  "M  scripts/drama/edge-double.ts",
+  "A  scripts/drama/edge-function-double.ts",
+  "A  scripts/drama/edge-publish.ts",
+  "M  scripts/drama/edge-rules.ts",
+  "A  scripts/drama/edge-signatures.ts",
+  "A  scripts/drama/load/edge-check.ts",
+  "M  scripts/drama/purge-double.ts",
+  "?? db/test/tool-lab.ts"
+ ],
+ "command": "node --test --test-reporter=spec apps/worker/test/edge-cases.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/drama/edge-ask.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/drama/edge-stage.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/drama/edge-cases.ts",
+   "at_base": null,
+   "at_record": "6d3671ca5d68515ad824c851ac75c50af5d2382b"
+  },
+  {
+   "path": "scripts/drama/edge-client.ts",
+   "at_base": null,
+   "at_record": "22fbdcb3d31d1d8902331f67d6bcecffe1e92ac1"
+  }
+ ],
+ "log": "pass-files-5.log"
+}

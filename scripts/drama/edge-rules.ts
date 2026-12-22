@@ -48,7 +48,7 @@ function wordsOf(text: string, between: string): Words {
   return Object.fromEntries(words);
 }
 /** A request as the function sees it: the path and the words byte for byte as they were sent. */
-export function askedOf(req: IncomingMessage): Asked {
+export function askedOf(req: Pick<IncomingMessage, "method" | "url" | "headers">): Asked {
   const [uri = "", ...rest] = (req.url ?? "/").split("?");
   return {
     method: req.method ?? "GET",

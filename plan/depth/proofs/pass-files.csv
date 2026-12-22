@@ -2,20 +2,25 @@ id,file,test,open
 VD-304.01,apps/worker/test/edge-check.test.mjs,"VD-304.01 without a valid pass no byte of a locked episode: eight kinds of file, cold and warm, 16 of 16 give 403 at both suppliers",
 VD-304.01,apps/worker/test/edge-check.test.mjs,"VD-304.01 no other way of asking opens it either: other drama, other episode, old key, changed address, part, head, cookie",
 VD-304.01,apps/worker/test/edge-check.test.mjs,"VD-304.01 a pass opens every kind of file of its drama, a part of it too, and what a phone has already costs no bytes",
-VD-304.02,apps/worker/test/edge-tricks.test.mjs,"VD-304.02 the check is one small file in the supplier's own language, and the double runs the very bytes that are sent",the file that the publishing command sends has the same SHA-256 (with VD-304.10)
+VD-304.02,apps/worker/test/edge-tricks.test.mjs,"VD-304.02 the check is one small file in the supplier's own language, and the double runs the very bytes that are sent",
+VD-304.02,apps/worker/test/edge-publish.test.mjs,"VD-304.10 VD-304.02 a rule that refuses all goes out, and one command brings the last good one back: plays work again within 5 minutes, both versions with who and why stand in the log",
 VD-304.03,apps/worker/test/edge-list.test.mjs,"VD-304.03 one line of each kind: the named drama, package, pass and free address are refused within 10 s at both suppliers, and the neighbours of each play on",
 VD-304.03,apps/worker/test/edge-list.test.mjs,"VD-304.03 an order by hand reaches the supplier's own list while our database is dead, and stays when the worker is back",
 VD-304.03,apps/worker/test/edge-list.test.mjs,"VD-304.03 every call to the supplier's list is signed the way it asks, and one with a wrong secret changes nothing",
 VD-304.03,apps/worker/test/edge-list.test.mjs,"VD-304.03 whatever happens to a call, the list ends as our table says: a lost answer, a second worker, a name that is gone",
 VD-304.03,apps/worker/test/edge-list-away.test.mjs,VD-304.03 VD-304.05 the worker as it is started keeps the supplier's own list and tells staff within 60 s when the edge cannot read it,
 VD-304.04,apps/worker/test/edge-list-size.test.mjs,"VD-304.04 20,000 lines a day for 30 days: the list stays under 4 MB, no line leaves it too early and none stays too long",
+VD-304.04,benchmarks/drama/edge.csv,the list of a whole month,
 VD-304.04,apps/worker/test/edge-list-size.test.mjs,"VD-304.04 when there are more lines than room, dramas, packages and free addresses go in and the passes that end first wait",
 VD-304.05,apps/worker/test/edge-list-away.test.mjs,"VD-304.05 the list is away for 5 minutes under 200 plays a second: no honest play refused, no bad signature accepted, 1 alert within 60 s",
 VD-304.05,apps/worker/test/edge-list-away.test.mjs,VD-304.03 VD-304.05 the worker as it is started keeps the supplier's own list and tells staff within 60 s when the edge cannot read it,
 VD-304.06,apps/worker/test/edge-tricks.test.mjs,"VD-304.06 trick paths open nothing: 500 with a valid pass and 500 without, at both suppliers, no store read, no fault",
 VD-304.07,apps/worker/test/edge-check.test.mjs,"VD-304.07 all viewers share one stored copy: 100 passes, 100 free addresses and 100 viewer values are 1 read and 299 hits",
 VD-304.08,apps/worker/test/edge-check.test.mjs,"VD-304.08 a file whose load began before the pass ended arrives whole, and the next one is refused",
-VD-304.09,,,being built
-VD-304.10,,,being built
-VD-304.11,,,the owner's CloudFront account
-VD-304.12,,,the owner's CloudFront and Bunny accounts
+VD-304.09,benchmarks/drama/edge.csv,our check on one core,
+VD-304.10,apps/worker/test/edge-publish.test.mjs,"VD-304.10 VD-304.02 a rule that refuses all goes out, and one command brings the last good one back: plays work again within 5 minutes, both versions with who and why stand in the log",
+VD-304.10,apps/worker/test/edge-publish.test.mjs,"VD-304.10 the last three versions stand ready, and a version that was taken back is never the good one",
+VD-304.10,apps/worker/test/edge-publish.test.mjs,"VD-304.10 nothing goes out unwritten, with a wrong login or over somebody else's change, and what lost its mark is taken back all the same",
+VD-304.11,apps/worker/test/edge-cases.test.mjs,"VD-304.11 a changed signature, a blocked pass and a blocked drama on a warm file: 403 for each with its time, and the pass beside them plays on, at both copies",the owner's CloudFront account (OA-11): the same command then asks the real edge
+VD-304.12,apps/worker/test/edge-cases.test.mjs,"VD-304.12 thirty written cases of how an edge answers: our copy answers each of them as written, at both suppliers",the owner's CloudFront and Bunny accounts (OA-11): the same command asks both; the old answer for 24 h with the API dead comes with the public half of the copy (VD-306)
+VD-304.12,apps/worker/test/edge-cases.test.mjs,"VD-304.12 the command names each case that an edge answers otherwise, and ends with an error",

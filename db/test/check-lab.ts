@@ -3,6 +3,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { connect } from "node:net";
 import type { Edge, Options } from "../../scripts/drama/edge-double.ts";
+export { targetOf } from "../../scripts/drama/edge-client.ts";
 import { built } from "./drama-lab.ts";
 import {
   type EdgeEnv,
@@ -52,12 +53,6 @@ export async function raw(base: string, target: string, told: Told = {}): Promis
   const head = all.subarray(0, end).toString("latin1");
   return { status: Number(head.split(" ")[1]), head, body: all.subarray(end + 4) };
 }
-/** Where a client goes for a file under an address of ours: the path and what stands behind the "?". */
-export function targetOf(signed: Signed, file: string): string {
-  const path = signed.base.slice(new URL(signed.base).origin.length);
-  return `${path}${file}${signed.query === "" ? "" : `?${signed.query}`}`;
-}
-
 export interface CheckSite {
   env: EdgeEnv;
   edge: Edge;

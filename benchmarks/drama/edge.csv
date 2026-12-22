@@ -1,0 +1,3 @@
+name,pocket,what,measured,limit,load,result
+our check on one core,VD-304.09,"the very bytes that go to the supplier, three runs of 60 s, 5,000 addresses, 140,000 lines on the block list beside it (scripts/drama/load/edge-check.ts)","114,218, 117,003 and 129,803 files a second; 7.7 to 8.7 us of processor each; 0 calls to the API or a database; full size: 167,000 a second x 8.74 us = 1.46 cores, spread over the edge",at the edge alone: 0 calls,2.5 to 3.5,ok
+the list of a whole month,VD-304.04,"600,000 lines in 30 days on a moved clock, the bytes as the supplier counts them (LIST_SCALE=1, edge-list-size.test.mjs)","3,067,120 bytes at most; 0 lines gone too early, 0 that stayed","under 4,000,000 bytes","a size, not a time",ok

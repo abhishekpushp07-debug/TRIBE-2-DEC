@@ -23,7 +23,7 @@ export type PurgeConfig = Pick<
 >;
 
 interface Call {
-  method: "GET" | "POST";
+  method: "GET" | "POST" | "PUT";
   url: string;
   type: string;
   body: string;

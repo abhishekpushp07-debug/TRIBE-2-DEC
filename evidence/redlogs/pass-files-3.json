@@ -1,0 +1,44 @@
+{
+ "pocket": "pass-files-3",
+ "recorded_at": "2026-12-22T18:08:39.279Z",
+ "head": "7dd36ea4939b2ede54f97ea663ea5ed4b8bea10d",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? apps/worker/test/edge-publish.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/worker/test/edge-publish.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/drama/edge-publish.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/drama/edge-function-double.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/drama/edge-double.ts",
+   "at_base": null,
+   "at_record": "9385bfd5ddf77999fd6609b1295b5b2685f6fa55"
+  },
+  {
+   "path": "scripts/drama/purge-double.ts",
+   "at_base": null,
+   "at_record": "0b2293bc507cab1aac6175883f2adf872ef88d4f"
+  },
+  {
+   "path": "apps/worker/src/watch/edge.ts",
+   "at_base": null,
+   "at_record": "8b0b3cce712a4adbc2b4bd81c4fb724b2e50189c"
+  },
+  {
+   "path": "apps/worker/src/safety/outside.ts",
+   "at_base": null,
+   "at_record": "4f60b2f6a2f2610a92e1868e8457ca7d33fd7f41"
+  }
+ ],
+ "log": "pass-files-3.log"
+}

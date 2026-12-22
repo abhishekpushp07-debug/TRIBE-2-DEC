@@ -2,14 +2,14 @@
 // document it, runs our own check (apps/edge/check.ts) as the supplier would, serves a folder, joins identical misses and
 // takes purges. A path stays as it was sent until the store is asked, and the store follows every dot in it.
 //   node scripts/drama/edge-double.ts <folder>     with the EDGE_* settings of the API and the worker in the environment
-import { createHmac, createPublicKey, type KeyObject, timingSafeEqual, verify } from "node:crypto";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { join, normalize } from "node:path";
-import type { Asked } from "../../apps/edge/check.ts";
 import { give, readOrNull } from "./edge-answer.ts";
+import { type FunctionDouble, functionDouble } from "./edge-function-double.ts";
 import { type HeldLines, listDouble } from "./edge-list-double.ts";
-import { askedOf, type BlockList, packed, running, sha256 } from "./edge-rules.ts";
-import { purged, purger, type Settings } from "./purge-double.ts";
+import { askedOf } from "./edge-rules.ts";
+import { checker, matches } from "./edge-signatures.ts";
+import { purger, type Settings } from "./purge-double.ts";
 
 interface Stats {
   hits: number;
@@ -35,85 +35,6 @@ export interface Options {
   /** Bytes a second to each phone; without it as fast as it goes. */
   speed?: number;
 }
-/** What a good signature opens: the path of the file, or null. */
-type Check = (asked: Asked, search: string) => string | null;
-
-const now = () => Date.now() / 1000;
-/** One value inside parsed JSON as text, "" when it is not there. */
-function textAt(value: unknown, ...path: (string | number)[]): string {
-  let at: unknown = value;
-  for (const key of path) at = typeof at === "object" && at !== null ? Reflect.get(at, key) : "";
-  return typeof at === "string" || typeof at === "number" ? String(at) : "";
-}
-const fromWeb = (text: string) =>
-  Buffer.from(text.replaceAll("-", "+").replaceAll("_", "=").replaceAll("~", "/"), "base64");
-const same = (a: string, b: string) =>
-  a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
-
-/** "*" is any text and "?" one character, each inside its own section (scheme, host, path, query). */
-function matches(pattern: string, value: string): boolean {
-  const glob = pattern
-    .replace(/[.+^${}()|[\]\\]/gu, "\\$&")
-    .replaceAll("*", ".*")
-    .replaceAll("?", ".");
-  return new RegExp(`^${glob}$`, "su").test(value);
-}
-const WORDS = ["Policy", "Signature", "Key-Pair-Id", "Hash-Algorithm"];
-/** CloudFront compares the address as it was sent, undecoded. The signature of a free address covers any query. */
-function covers(resource: string, address: string, search: string): boolean {
-  const [path = "", query = path.endsWith("*") ? "*" : ""] = resource.split("?");
-  const values = search.split("&").filter((value) => !WORDS.includes(value.split("=")[0] ?? ""));
-  return matches(path, address) && matches(query, values.join("&"));
-}
-/** The signed words stand in the address or, when one of them is missing there, in the cookies: so a thief may mix the two. */
-function cloudFront(base: string, keyId: string, key: KeyObject): Check {
-  return ({ uri, querystring, cookies }, search) => {
-    const here = WORDS.every((name) => querystring[name]);
-    const given = (name: string) =>
-      (here ? querystring[name] : cookies[`CloudFront-${name}`])?.value ?? "";
-    const policy = fromWeb(given("Policy"));
-    const ours = given("Key-Pair-Id") === keyId && given("Hash-Algorithm") === "SHA256";
-    if (!ours || !verify("sha256", policy, key, fromWeb(given("Signature")))) return null;
-    const said: unknown = JSON.parse(policy.toString("utf8"));
-    const one = (...path: string[]) => textAt(said, "Statement", 0, ...path);
-    const alive = now() < Number(one("Condition", "DateLessThan", "AWS:EpochTime"));
-    const single = textAt(said, "Statement", "length") === "1";
-    if (!single || !alive) return null;
-    return covers(one("Resource"), base + uri, search) ? uri : null;
-  };
-}
-/** /bcdn_token=HS256-<token>&token_path=<folder>&<more signed values>&expires=<second>/<path> */
-const SIGNED =
-  /^\/bcdn_token=HS256-(?<token>[\w-]+)&token_path=(?<scope>[^&/]+)(?<more>(?:&[\w-]+=[^&/]*)*)&expires=(?<expires>\d+)(?<path>\/.*)$/u;
-const decoded = (text: string) =>
-  text.replace(/(?:%[\da-f]{2})+/giu, (code) =>
-    Buffer.from(code.replaceAll("%", ""), "hex").toString(),
-  );
-function bunny(key: string): Check {
-  return ({ uri }, search) => {
-    const part = SIGNED.exec(uri)?.groups;
-    if (!part) return null;
-    const [allowed, more] = [decoded(textAt(part, "scope")), decoded(textAt(part, "more"))];
-    const [expires, path] = [textAt(part, "expires"), textAt(part, "path")];
-    const want = createHmac("sha256", key)
-      .update([allowed, expires, "token_path=", allowed, more].join(""))
-      .digest("base64url");
-    const good = same(textAt(part, "token"), want) && now() < Number(expires);
-    if (!good || search !== "") return null;
-    return path.startsWith(allowed) ? path : null;
-  };
-}
-
-function checker(env: Settings): Check {
-  const key = env.EDGE_SIGNING_KEY ?? "";
-  if (env.EDGE_SUPPLIER === "bunny") return bunny(key);
-  return cloudFront(
-    env.EDGE_BASE_URL ?? "",
-    env.EDGE_KEY_ID ?? "",
-    createPublicKey(key.replaceAll("\\n", "\n")),
-  );
-}
-
 interface Cache {
   load: (path: string) => Promise<Buffer | null>;
   forget: (folders: readonly string[]) => void;
@@ -140,6 +61,7 @@ function cacheOf(folder: string, stats: Stats): Cache {
   };
 }
 
+type Door = (req: IncomingMessage, res: ServerResponse) => Promise<unknown>;
 /** Listens at the base address; what comes back closes it, open connections included. */
 async function listen(server: Server, base: string): Promise<Edge["close"]> {
   const { hostname, port } = new URL(base);
@@ -155,26 +77,17 @@ async function listen(server: Server, base: string): Promise<Edge["close"]> {
   };
 }
 
-interface Gate extends Pick<Edge, "rules" | "log"> {
-  /** The path of the file once both checks have let the request by, or the answer that ends it. */
-  settle: (req: IncomingMessage) => Promise<string | number>;
-}
+/** The path of the file once both checks have let the request by, or the answer that ends it. */
+type Gate = (req: IncomingMessage) => Promise<string | number>;
 /** The two checks of one edge: the supplier's own, and ours. */
-async function gateOf(env: Settings, list: BlockList): Promise<Gate> {
+function gateOf(env: Settings, { ours }: FunctionDouble): Gate {
   const signed = checker(env);
-  const code = await packed();
-  const log: string[] = [];
-  const ours = running(code, list, (line) => log.push(line));
-  return {
-    settle: async (req) => {
-      const asked = askedOf(req);
-      // CloudFront asks no signature for the methods of a file; the second address is set up without one.
-      const open = asked.method === "OPTIONS" || asked.uri === "/edge/state";
-      const path = open ? asked.uri : signed(asked, (req.url ?? "").slice(asked.uri.length + 1));
-      return path === null ? 403 : ((await ours(asked)) ?? path);
-    },
-    rules: () => sha256(code),
-    log,
+  return async (req) => {
+    const asked = askedOf(req);
+    // CloudFront asks no signature for the methods of a file; the second address is set up without one.
+    const open = asked.method === "OPTIONS" || asked.uri === "/edge/state";
+    const path = open ? asked.uri : signed(asked, (req.url ?? "").slice(asked.uri.length + 1));
+    return path === null ? 403 : ((await ours(asked)) ?? path);
   };
 }
 
@@ -186,30 +99,27 @@ export async function startEdge(
 ): Promise<Edge> {
   const stats: Stats = { hits: 0, reads: 0, refused: 0, purges: 0 };
   const cache = cacheOf(folder, stats);
-  const { held, serve: change, unread, ...list } = listDouble(env, folder);
-  const { settle, ...gate } = await gateOf(env, list);
-  const base = env.EDGE_BASE_URL ?? "";
-
-  const { hold, take } = purger(cache.forget);
-
-  const purge = async (req: IncomingMessage, res: ServerResponse) => {
-    const asked = await purged(req, new URL(base + (req.url ?? "/")), env);
-    if (!asked) return res.writeHead(403).end();
-    stats.purges++;
-    const answer = take(asked);
-    return res.writeHead(answer === "" ? 400 : 201).end(answer);
-  };
-  const serve = async (req: IncomingMessage, res: ServerResponse) => {
-    if ((req.url ?? "").startsWith("/key-value-stores/")) return change(req, res);
-    if (req.method === "POST") return purge(req, res);
+  const lines = listDouble(env, folder);
+  const check = await functionDouble(env, lines);
+  const settle = gateOf(env, check);
+  const purge = purger(env, stats, cache.forget);
+  /** The supplier's API stands at the same address here. */
+  const doors: [path: string, door: Door][] = [
+    ["/key-value-stores/", lines.serve],
+    ["/2020-05-31/function/", check.serve],
+    ["/2020-05-31/distribution/", purge.serve],
+    ["/purge?", purge.serve],
+  ];
+  const serve: Door = async (req, res) => {
+    const api = doors.find(([path]) => req.url?.startsWith(path) === true)?.[1];
+    if (api) return api(req, res);
     const path = await settle(req);
     if (typeof path === "number") {
       if (path === 403) stats.refused++;
       return res.writeHead(path, { "cache-control": "no-store" }).end();
     }
     const bytes = await cache.load(path);
-    if (!bytes) return res.writeHead(404).end();
-    return give(req, res, { path, bytes, speed });
+    return bytes ? give(req, res, { path, bytes, speed }) : res.writeHead(404).end();
   };
   const server = createServer((req, res) => {
     serve(req, res).catch((error: unknown) => {
@@ -217,8 +127,10 @@ export async function startEdge(
       res.writeHead(500).end();
     });
   });
-  const close = await listen(server, base);
-  return { ...gate, url: base, stats, list: held, hold, unread, close };
+  const url = env.EDGE_BASE_URL ?? "";
+  const close = await listen(server, url);
+  const { held: list, unread } = lines;
+  return { url, stats, list, hold: purge.hold, unread, rules: check.rules, log: check.log, close };
 }
 
 if (import.meta.main) {

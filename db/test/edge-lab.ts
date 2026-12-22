@@ -44,6 +44,10 @@ export async function edgeEnv(supplier: Supplier): Promise<EdgeEnv> {
     EDGE_PURGE_SECRET: "purge-secret-for-tests",
     EDGE_LIST_TARGET: "arn:aws:cloudfront::000000000000:key-value-store/test-list",
     EDGE_LIST_URL: base,
+    EDGE_PUBLISH_URL: base,
+    EDGE_PUBLISH_TARGET: "test-check",
+    EDGE_PUBLISH_KEY_ID: "publish-id-for-tests",
+    EDGE_PUBLISH_SECRET: "publish-secret-for-tests",
   };
 }
 export async function openDouble(env: EdgeEnv, options?: Options): Promise<Edge> {
@@ -54,6 +58,7 @@ export async function openDouble(env: EdgeEnv, options?: Options): Promise<Edge>
 
 /** The package store as a folder. */
 export const store = {
+  get: (key: string, file: string): Promise<void> => cp(join(folder, key), file),
   list: async (prefix: string): Promise<{ key: string }[]> => {
     if (!existsSync(join(folder, prefix))) return [];
     const found = await readdir(join(folder, prefix), { recursive: true, withFileTypes: true });

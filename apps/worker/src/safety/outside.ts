@@ -29,7 +29,7 @@ async function withFile<T>(work: (file: string) => Promise<T>): Promise<T> {
     await rm(dir, { recursive: true, force: true });
   }
 }
-const read = (shelf: Shelf, key: string): Promise<string> =>
+export const read = (shelf: Shelf, key: string): Promise<string> =>
   withFile(async (file) => {
     await shelf.get(key, file);
     return readFile(file, "utf8");

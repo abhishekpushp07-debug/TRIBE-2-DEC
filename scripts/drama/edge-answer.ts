@@ -28,10 +28,10 @@ export async function readOrNull(path: string): Promise<Buffer | null> {
 
 const typeOf = (path: string) => TYPES[extname(path)] ?? "application/octet-stream";
 
-/** The bytes that "bytes=4-9" or "bytes=4-" names; the whole file when it says something else. */
+/** The bytes that "bytes=4-9", "bytes=4-" or "bytes=-4" names; the whole file when it says something else. */
 function partOf(range: string, size: number): [from: number, to: number] {
-  const [, first, last] = /^bytes=(\d+)-(\d*)$/u.exec(range) ?? [];
-  if (first === undefined) return [0, size];
+  const [, first = "", last = ""] = /^bytes=(\d*)-(\d*)$/u.exec(range) ?? [];
+  if (first === "") return [last === "" ? 0 : Math.max(0, size - Number(last)), size];
   return [Number(first), last === "" ? size : Math.min(size, Number(last) + 1)];
 }
 
