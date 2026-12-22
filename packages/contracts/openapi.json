@@ -8785,7 +8785,8 @@
                           "base",
                           "query",
                           "expires_at",
-                          "access_until"
+                          "access_until",
+                          "licence"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -8805,6 +8806,13 @@
                               "string",
                               "null"
                             ]
+                          },
+                          "licence": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "What to show the licence server of a package whose manifest has the member seal; it ends with the pass"
                           }
                         }
                       }
@@ -8993,7 +9001,8 @@
                           "base",
                           "query",
                           "expires_at",
-                          "access_until"
+                          "access_until",
+                          "licence"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -9013,6 +9022,13 @@
                               "string",
                               "null"
                             ]
+                          },
+                          "licence": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "What to show the licence server of a package whose manifest has the member seal; it ends with the pass"
                           }
                         }
                       }

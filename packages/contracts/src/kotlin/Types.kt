@@ -2051,6 +2051,8 @@ data class CreatePassPasse(
     val query: String,
     val expiresAt: Moment,
     val accessUntil: Moment?,
+    /** What to show the licence server of a package whose manifest has the member seal; it ends with the pass */
+    val licence: String?,
 )
 
 internal object CreatePassPasseForm : Form<CreatePassPasse> {
@@ -2061,6 +2063,7 @@ internal object CreatePassPasseForm : Form<CreatePassPasse> {
             query = from.must("query", TextForm),
             expiresAt = from.must("expires_at", MomentForm),
             accessUntil = from.must("access_until", MaybeForm(MomentForm)),
+            licence = from.must("licence", MaybeForm(TextForm)),
         )
     }
 
@@ -2069,6 +2072,7 @@ internal object CreatePassPasseForm : Form<CreatePassPasse> {
         "query" to TextForm.write(value.query),
         "expires_at" to MomentForm.write(value.expiresAt),
         "access_until" to MaybeForm(MomentForm).write(value.accessUntil),
+        "licence" to MaybeForm(TextForm).write(value.licence),
     )
 }
 

@@ -685,6 +685,8 @@ export interface CreatePassPasse {
   query: string;
   expires_at: string;
   access_until: string | null;
+  /** What to show the licence server of a package whose manifest has the member seal; it ends with the pass */
+  licence: string | null;
 }
 export interface CreatePassEpisode {
   id: string;
