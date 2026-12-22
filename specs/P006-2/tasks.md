@@ -93,7 +93,8 @@
 - [x] T091 [head-band] Add `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/UploadProgress.kt` and `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/UploadRing.kt` to `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/DesignGuide.kt` with `apps/android/app/src/debug/res/values/guide.xml` and `apps/android/app/src/debug/res/values-hi/guide.xml`.
 - [x] T092 [overview] Refresh `apps/android/test/test-names.json` and record the focused checks in `evidence/P006-2/upload.log`.
 - [x] T093 [overview] Record the host checks in `evidence/P006-2/upload-host.log`, `evidence/P006-2/upload-inputs.txt` and `evidence/P006-2/guide-upload/`. Document the example in `reports/P006-2.md` and `PREVIEW.md`.
-- [x] T094 [head] Pin R48 and R49 in `apps/android/test/lesson-toast.test.mjs` and refresh `apps/android/test/test-names.json`.
+- [x] T094a [head-band] Pin R48 and R49 in `apps/android/test/lesson-toast.test.mjs`.
+- [x] T094b [head] Refresh `apps/android/test/test-names.json` with them.
 - [x] T095 [head-band] Add the confirmation to `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClassScene.kt` with `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/GlassToast.kt` and `apps/android/app/src/debug/res/values/lesson.xml` and `apps/android/app/src/debug/res/values-hi/lesson.xml`.
 - [x] T096 [overview] Record the focused checks in `evidence/P006-2/lesson-toast.log` and `evidence/P006-2/lesson-toast-host.log`, input hashes in `evidence/P006-2/lesson-toast-inputs.txt` and captures in `evidence/P006-2/lesson-toast/`. Document the preview in `reports/P006-2.md` and `PREVIEW.md`.
 - [x] T097 [head-band] Check only lesson confirmation faults in `specs/P006-2/defects/lesson-toast.json` and `evidence/P006-A.2M.mut-toast/mutations.json`.
