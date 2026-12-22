@@ -4045,6 +4045,52 @@ enum class SetMySearchesBodyMonths(override val text: String) : Word {
 
 internal object SetMySearchesBodyMonthsForm : Form<SetMySearchesBodyMonths> by CountForm(SetMySearchesBodyMonths.entries)
 
+data class TakeOutWordBody(
+    val text: String,
+    val reason: TakeOutWordBodyReason,
+)
+
+internal object TakeOutWordBodyForm : Form<TakeOutWordBody> {
+    override fun read(json: Json): TakeOutWordBody {
+        val from = json.fields()
+        return TakeOutWordBody(
+            text = from.must("text", TextForm),
+            reason = from.must("reason", TakeOutWordBodyReasonForm),
+        )
+    }
+
+    override fun write(value: TakeOutWordBody): Json = fieldsOf(
+        "text" to TextForm.write(value.text),
+        "reason" to TakeOutWordBodyReasonForm.write(value.reason),
+    )
+}
+
+enum class TakeOutWordBodyReason(override val text: String) : Word {
+    PRIVATE_PERSON("private_person"),
+    HURTS("hurts"),
+    MISLEADS("misleads"),
+    COURT_ORDER("court_order"),
+}
+
+internal object TakeOutWordBodyReasonForm : Form<TakeOutWordBodyReason> by WordForm(TakeOutWordBodyReason.entries)
+
+data class TakeOutWordAnswer(
+    val id: String,
+)
+
+internal object TakeOutWordAnswerForm : Form<TakeOutWordAnswer> {
+    override fun read(json: Json): TakeOutWordAnswer {
+        val from = json.fields()
+        return TakeOutWordAnswer(
+            id = from.must("id", TextForm),
+        )
+    }
+
+    override fun write(value: TakeOutWordAnswer): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+    )
+}
+
 data class PutMarkBody(
     val alerts: PutMarkBodyAlerts? = null,
 )
@@ -5088,23 +5134,6 @@ internal object KeepDeviceBodyForm : Form<KeepDeviceBody> {
     override fun write(value: KeepDeviceBody): Json = fieldsOf(
         "token" to TextForm.write(value.token),
         "zone" to TextForm.write(value.zone),
-    )
-}
-
-data class KeepDeviceAnswer(
-    val id: String,
-)
-
-internal object KeepDeviceAnswerForm : Form<KeepDeviceAnswer> {
-    override fun read(json: Json): KeepDeviceAnswer {
-        val from = json.fields()
-        return KeepDeviceAnswer(
-            id = from.must("id", TextForm),
-        )
-    }
-
-    override fun write(value: KeepDeviceAnswer): Json = fieldsOf(
-        "id" to TextForm.write(value.id),
     )
 }
 
@@ -7516,6 +7545,7 @@ typealias OpenCommentsAnswer = OpenCommentsBody
 typealias ReplaceWordsBody = MyWordsAnswer
 typealias ReplaceWordsAnswer = MyWordsAnswer
 typealias SeenInboxAnswer = PutMarkAnswer
+typealias KeepDeviceAnswer = TakeOutWordAnswer
 typealias ForgetDeviceAnswer = PutMarkAnswer
 typealias MyPostsItemDrama = ChannelPostsItemDrama
 typealias SavePostAnswer = MyPostsItem
@@ -7527,13 +7557,13 @@ typealias TakePremiereBackAnswer = PutMarkAnswer
 typealias VoteAnswer = VoteBody
 typealias ListMyReportsItemState = GetReportStateState
 typealias ListMyReportsItemResult = GetReportStateResult
-typealias OpenCaseAnswer = KeepDeviceAnswer
+typealias OpenCaseAnswer = TakeOutWordAnswer
 typealias ClaimCaseAnswer = ClaimCaseBody
 typealias OutsideCaseAnswer = ClaimCaseBody
-typealias SetLegalHoldAnswer = KeepDeviceAnswer
+typealias SetLegalHoldAnswer = TakeOutWordAnswer
 typealias EndLegalHoldAnswer = EndSessionAnswer
 typealias StaffLogoutAnswer = EndSessionAnswer
-typealias AskStaffRoleAnswer = KeepDeviceAnswer
+typealias AskStaffRoleAnswer = TakeOutWordAnswer
 typealias GiveStaffRoleAnswer = EndStaffSessionsAnswer
 typealias EndStaffRoleAnswer = EndStaffSessionsAnswer
 typealias DecideAppealAnswer = EndStaffSessionsAnswer
@@ -7543,16 +7573,16 @@ typealias RateDramaBodyRating = CreateDramaBodyRating
 typealias RateDramaAnswer = EndStaffSessionsAnswer
 typealias ListMyNoticesItemHi = ListMyNoticesItemEn
 typealias AppealNoticeBody = EditCommentBody
-typealias AppealNoticeAnswer = KeepDeviceAnswer
+typealias AppealNoticeAnswer = TakeOutWordAnswer
 typealias PublishRulesBodyScope = AcceptRulesBodyScope
 typealias SetConsentAnswer = GetConsentsAnswer
 typealias DeleteAccountAnswer = GetDeletionAnswer
 typealias DeleteAccountState = GetDeletionState
-typealias AskExportAnswer = KeepDeviceAnswer
+typealias AskExportAnswer = TakeOutWordAnswer
 typealias FileClaimAnswer = FileReportAnswer
 typealias GetClaimStateBody = GetReportStateBody
 typealias WithdrawClaimBody = GetReportStateBody
 typealias CounterClaimBodyContact = FileClaimBodyClaimant
-typealias CounterClaimAnswer = KeepDeviceAnswer
+typealias CounterClaimAnswer = TakeOutWordAnswer
 typealias DeclareDramaRightsBodyStory = DeclareDramaRightsBodyPicture
 typealias DeclareDramaRightsAnswer = GetDramaRightsAnswer
