@@ -42,6 +42,8 @@ export interface Body {
   dramas: Body[];
   episodes: Body[];
   ranges: { from: number; to: number; access: string }[];
+  /** VD-223: words that wait for their check. */
+  held_texts: { field: string; reason: string; text: string }[];
 }
 export interface Answer {
   status: number;
@@ -103,7 +105,8 @@ export async function openApi(
   return { s, call: caller(api.url), close };
 }
 
-export const freshHandle = (): string => `c${randomUUID().replaceAll("-", "").slice(0, 16)}`;
+/** No run of ten digits: a handle with a phone number in it is refused (VD-223). */
+export const freshHandle = (): string => `c${randomUUID().slice(0, 18).replaceAll("-", "x")}`;
 
 /** An account with a channel. */
 export async function creator(

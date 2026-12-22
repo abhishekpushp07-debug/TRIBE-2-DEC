@@ -1,6 +1,9 @@
-// What a creator sees of the own dramas. Row security also shows everyone's released rows, so each query names the owner.
+// What a creator sees of the own dramas, and how a drama is written. Row security also shows everyone's released rows, so each
+// query names the owner.
 import type { PoolClient } from "pg";
+import type { DramaEdit, DramaInput } from "@tribe/validators";
 import { Refused } from "./reply";
+import { HELD_TEXTS, type HeldText, fit, passed } from "./texts";
 
 type Nullable<T> = T | null;
 export interface Drama {
@@ -26,6 +29,10 @@ export interface Drama {
   created_at: Date;
   updated_at: Date;
 }
+export interface OwnDrama extends Drama {
+  /** New words that nobody else reads before they have passed (VD-223). */
+  held_texts: HeldText[];
+}
 export interface Episode {
   id: string;
   number: number;
@@ -43,14 +50,15 @@ export interface Episode {
   release_at: Nullable<Date>;
   published_at: Nullable<Date>;
   revision: number;
+  held_texts: HeldText[];
 }
 
 const MEMBERS = `id, title, synopsis, language, genres, rating, descriptors, ai_made, free_episodes, completed,
   planned_episodes, listed, next_drama_id, state, held, release_at, published_at, revision, created_at, updated_at`;
-export const DRAMA = `select ${MEMBERS} from app.dramas where owner_id = (select app.me())`;
+export const DRAMA = `select ${MEMBERS}, ${HELD_TEXTS("dramas.id")} from app.dramas where owner_id = (select app.me())`;
 
-export async function ownDrama(c: PoolClient, id: string): Promise<Drama> {
-  const found = await c.query<Drama>(`${DRAMA} and id = $1`, [id]);
+export async function ownDrama(c: PoolClient, id: string): Promise<OwnDrama> {
+  const found = await c.query<OwnDrama>(`${DRAMA} and id = $1`, [id]);
   const drama = found.rows[0];
   if (!drama) throw new Refused("NOT_FOUND");
   return drama;
@@ -70,6 +78,45 @@ export async function openDrama(c: PoolClient, id: string): Promise<Drama> {
   return drama;
 }
 
+/** The drama, locked, in the revision the caller last read. */
+export async function current(c: PoolClient, id: string, revision: number): Promise<Drama> {
+  const drama = await openDrama(c, id);
+  if (drama.revision !== revision) throw new Refused("REVISION_CHANGED");
+  return drama;
+}
+
+export async function add(c: PoolClient, owner: string, body: DramaInput): Promise<string> {
+  const made = await c.query<{ id: string }>(
+    `insert into app.dramas (channel_id, owner_id, title, language, synopsis, genres, rating, descriptors, ai_made, free_episodes)
+     select id, owner_id, $2, $3, $4, $5, $6, $7, $8, $9 from app.channels where owner_id = $1 returning id`,
+    [
+      owner,
+      body.title,
+      body.language,
+      body.synopsis ?? "",
+      body.genres ?? [],
+      body.rating,
+      body.descriptors ?? [],
+      body.ai_made,
+      body.free_episodes ?? 5,
+    ],
+  );
+  const [row] = made.rows;
+  if (!row) throw new Refused("CHANNEL_REQUIRED");
+  await passed(c, { kind: "drama", id: row.id, language: body.language }, body);
+  return row.id;
+}
+
+/** A member the caller left out stays as it is; null clears one that may be empty. */
+export async function change(c: PoolClient, drama: Drama, body: DramaEdit): Promise<void> {
+  const members =
+    "title, language, synopsis, genres, rating, descriptors, ai_made, free_episodes, completed, planned_episodes, listed, next_drama_id";
+  await c.query(
+    `update app.dramas d set (${members}) = (select ${members} from jsonb_populate_record(d, $2::jsonb)) where id = $1`,
+    [drama.id, JSON.stringify(await fit(c, drama, body))],
+  );
+}
+
 /** The slots numbered `from` to `to`, whatever their state. */
 export async function ownEpisodes(
   c: PoolClient,
@@ -81,8 +128,9 @@ export async function ownEpisodes(
        case when e.state <> 'scheduled' then null
          when e.release_at < now() - interval '10 minutes' then 'RELEASE_MISSED'
          when not video.ready then 'VIDEO_NOT_READY'
+         when app.episode_held(e) is not null then 'RELEASE_HELD'
          when e.number > 5 and first.missing <> '{}' then 'FREE_EPISODES_FIRST' end as waiting,
-       e.release_at, e.published_at, e.revision
+       e.release_at, e.published_at, e.revision, ${HELD_TEXTS("e.id")}
      from app.dramas d
      cross join lateral (select app.five_missing(d.id) as missing) first
      join app.episodes e on e.drama_id = d.id

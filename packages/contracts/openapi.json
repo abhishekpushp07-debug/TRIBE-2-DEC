@@ -1697,7 +1697,8 @@
                     "bio",
                     "state",
                     "revision",
-                    "created_at"
+                    "created_at",
+                    "held_texts"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -1727,6 +1728,44 @@
                     "created_at": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "held_texts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "field",
+                          "reason",
+                          "text"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "enum": [
+                              "title",
+                              "synopsis",
+                              "name",
+                              "bio"
+                            ]
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "WORD",
+                              "LINK",
+                              "NUMBER",
+                              "UPI",
+                              "LANGUAGE",
+                              "PERSON"
+                            ],
+                            "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -1842,7 +1881,8 @@
                     "bio",
                     "state",
                     "revision",
-                    "created_at"
+                    "created_at",
+                    "held_texts"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -1872,6 +1912,44 @@
                     "created_at": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "held_texts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "field",
+                          "reason",
+                          "text"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "enum": [
+                              "title",
+                              "synopsis",
+                              "name",
+                              "bio"
+                            ]
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "WORD",
+                              "LINK",
+                              "NUMBER",
+                              "UPI",
+                              "LANGUAGE",
+                              "PERSON"
+                            ],
+                            "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -1899,7 +1977,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or CHANNEL_EXISTS or HANDLE_TAKEN",
+            "description": "IDEMPOTENCY_CONFLICT or CHANNEL_EXISTS or HANDLE_TAKEN or TEXT_REFUSED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1990,7 +2068,8 @@
                     "bio",
                     "state",
                     "revision",
-                    "created_at"
+                    "created_at",
+                    "held_texts"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -2020,6 +2099,44 @@
                     "created_at": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "held_texts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "field",
+                          "reason",
+                          "text"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "enum": [
+                              "title",
+                              "synopsis",
+                              "name",
+                              "bio"
+                            ]
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "WORD",
+                              "LINK",
+                              "NUMBER",
+                              "UPI",
+                              "LANGUAGE",
+                              "PERSON"
+                            ],
+                            "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -2067,7 +2184,7 @@
             }
           },
           "409": {
-            "description": "HANDLE_TAKEN or MOVE_REFUSED",
+            "description": "HANDLE_TAKEN or TEXT_REFUSED or MOVE_REFUSED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2270,7 +2387,8 @@
                     "published_at",
                     "revision",
                     "created_at",
-                    "updated_at"
+                    "updated_at",
+                    "held_texts"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -2369,6 +2487,44 @@
                     "updated_at": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "held_texts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "field",
+                          "reason",
+                          "text"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "enum": [
+                              "title",
+                              "synopsis",
+                              "name",
+                              "bio"
+                            ]
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "WORD",
+                              "LINK",
+                              "NUMBER",
+                              "UPI",
+                              "LANGUAGE",
+                              "PERSON"
+                            ],
+                            "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -2494,7 +2650,8 @@
                           "published_at",
                           "revision",
                           "created_at",
-                          "updated_at"
+                          "updated_at",
+                          "held_texts"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -2593,6 +2750,44 @@
                           "updated_at": {
                             "type": "string",
                             "format": "date-time"
+                          },
+                          "held_texts": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "field",
+                                "reason",
+                                "text"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "field": {
+                                  "type": "string",
+                                  "enum": [
+                                    "title",
+                                    "synopsis",
+                                    "name",
+                                    "bio"
+                                  ]
+                                },
+                                "reason": {
+                                  "type": "string",
+                                  "enum": [
+                                    "WORD",
+                                    "LINK",
+                                    "NUMBER",
+                                    "UPI",
+                                    "LANGUAGE",
+                                    "PERSON"
+                                  ],
+                                  "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                                },
+                                "text": {
+                                  "type": "string"
+                                }
+                              }
+                            }
                           }
                         }
                       }
@@ -2697,7 +2892,8 @@
                     "published_at",
                     "revision",
                     "created_at",
-                    "updated_at"
+                    "updated_at",
+                    "held_texts"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -2796,6 +2992,44 @@
                     "updated_at": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "held_texts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "field",
+                          "reason",
+                          "text"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "enum": [
+                              "title",
+                              "synopsis",
+                              "name",
+                              "bio"
+                            ]
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "WORD",
+                              "LINK",
+                              "NUMBER",
+                              "UPI",
+                              "LANGUAGE",
+                              "PERSON"
+                            ],
+                            "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -3025,7 +3259,8 @@
                     "published_at",
                     "revision",
                     "created_at",
-                    "updated_at"
+                    "updated_at",
+                    "held_texts"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -3124,6 +3359,44 @@
                     "updated_at": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "held_texts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "field",
+                          "reason",
+                          "text"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "enum": [
+                              "title",
+                              "synopsis",
+                              "name",
+                              "bio"
+                            ]
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "WORD",
+                              "LINK",
+                              "NUMBER",
+                              "UPI",
+                              "LANGUAGE",
+                              "PERSON"
+                            ],
+                            "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -3171,7 +3444,7 @@
             }
           },
           "409": {
-            "description": "MOVE_REFUSED or DETAILS_MISSING or EPISODES_STAY_FREE",
+            "description": "MOVE_REFUSED or DETAILS_MISSING or EPISODES_STAY_FREE or RELEASE_HELD",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3408,7 +3681,8 @@
                     "published_at",
                     "revision",
                     "created_at",
-                    "updated_at"
+                    "updated_at",
+                    "held_texts"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -3507,6 +3781,44 @@
                     "updated_at": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "held_texts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "field",
+                          "reason",
+                          "text"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "enum": [
+                              "title",
+                              "synopsis",
+                              "name",
+                              "bio"
+                            ]
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "WORD",
+                              "LINK",
+                              "NUMBER",
+                              "UPI",
+                              "LANGUAGE",
+                              "PERSON"
+                            ],
+                            "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -3554,7 +3866,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING or FREE_EPISODES_FIRST",
+            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING or FREE_EPISODES_FIRST or RELEASE_HELD",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3671,7 +3983,8 @@
                     "published_at",
                     "revision",
                     "created_at",
-                    "updated_at"
+                    "updated_at",
+                    "held_texts"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -3770,6 +4083,44 @@
                     "updated_at": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "held_texts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "field",
+                          "reason",
+                          "text"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "enum": [
+                              "title",
+                              "synopsis",
+                              "name",
+                              "bio"
+                            ]
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "WORD",
+                              "LINK",
+                              "NUMBER",
+                              "UPI",
+                              "LANGUAGE",
+                              "PERSON"
+                            ],
+                            "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -3906,7 +4257,8 @@
                     "published_at",
                     "revision",
                     "created_at",
-                    "updated_at"
+                    "updated_at",
+                    "held_texts"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -4005,6 +4357,44 @@
                     "updated_at": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "held_texts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "field",
+                          "reason",
+                          "text"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "enum": [
+                              "title",
+                              "synopsis",
+                              "name",
+                              "bio"
+                            ]
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "WORD",
+                              "LINK",
+                              "NUMBER",
+                              "UPI",
+                              "LANGUAGE",
+                              "PERSON"
+                            ],
+                            "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -4141,7 +4531,8 @@
                     "published_at",
                     "revision",
                     "created_at",
-                    "updated_at"
+                    "updated_at",
+                    "held_texts"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -4240,6 +4631,44 @@
                     "updated_at": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "held_texts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "field",
+                          "reason",
+                          "text"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "enum": [
+                              "title",
+                              "synopsis",
+                              "name",
+                              "bio"
+                            ]
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "WORD",
+                              "LINK",
+                              "NUMBER",
+                              "UPI",
+                              "LANGUAGE",
+                              "PERSON"
+                            ],
+                            "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -4287,7 +4716,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING or FREE_EPISODES_FIRST",
+            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING or FREE_EPISODES_FIRST or RELEASE_HELD",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4475,7 +4904,8 @@
                           "waiting",
                           "release_at",
                           "published_at",
-                          "revision"
+                          "revision",
+                          "held_texts"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -4530,6 +4960,7 @@
                             ],
                             "enum": [
                               "VIDEO_NOT_READY",
+                              "RELEASE_HELD",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
                               null
@@ -4552,6 +4983,44 @@
                           },
                           "revision": {
                             "type": "integer"
+                          },
+                          "held_texts": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "field",
+                                "reason",
+                                "text"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "field": {
+                                  "type": "string",
+                                  "enum": [
+                                    "title",
+                                    "synopsis",
+                                    "name",
+                                    "bio"
+                                  ]
+                                },
+                                "reason": {
+                                  "type": "string",
+                                  "enum": [
+                                    "WORD",
+                                    "LINK",
+                                    "NUMBER",
+                                    "UPI",
+                                    "LANGUAGE",
+                                    "PERSON"
+                                  ],
+                                  "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                                },
+                                "text": {
+                                  "type": "string"
+                                }
+                              }
+                            }
                           }
                         }
                       }
@@ -4704,7 +5173,8 @@
                           "waiting",
                           "release_at",
                           "published_at",
-                          "revision"
+                          "revision",
+                          "held_texts"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -4759,6 +5229,7 @@
                             ],
                             "enum": [
                               "VIDEO_NOT_READY",
+                              "RELEASE_HELD",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
                               null
@@ -4781,6 +5252,44 @@
                           },
                           "revision": {
                             "type": "integer"
+                          },
+                          "held_texts": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "field",
+                                "reason",
+                                "text"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "field": {
+                                  "type": "string",
+                                  "enum": [
+                                    "title",
+                                    "synopsis",
+                                    "name",
+                                    "bio"
+                                  ]
+                                },
+                                "reason": {
+                                  "type": "string",
+                                  "enum": [
+                                    "WORD",
+                                    "LINK",
+                                    "NUMBER",
+                                    "UPI",
+                                    "LANGUAGE",
+                                    "PERSON"
+                                  ],
+                                  "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                                },
+                                "text": {
+                                  "type": "string"
+                                }
+                              }
+                            }
                           }
                         }
                       }
@@ -4968,7 +5477,8 @@
                           "waiting",
                           "release_at",
                           "published_at",
-                          "revision"
+                          "revision",
+                          "held_texts"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -5023,6 +5533,7 @@
                             ],
                             "enum": [
                               "VIDEO_NOT_READY",
+                              "RELEASE_HELD",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
                               null
@@ -5045,6 +5556,44 @@
                           },
                           "revision": {
                             "type": "integer"
+                          },
+                          "held_texts": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "field",
+                                "reason",
+                                "text"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "field": {
+                                  "type": "string",
+                                  "enum": [
+                                    "title",
+                                    "synopsis",
+                                    "name",
+                                    "bio"
+                                  ]
+                                },
+                                "reason": {
+                                  "type": "string",
+                                  "enum": [
+                                    "WORD",
+                                    "LINK",
+                                    "NUMBER",
+                                    "UPI",
+                                    "LANGUAGE",
+                                    "PERSON"
+                                  ],
+                                  "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                                },
+                                "text": {
+                                  "type": "string"
+                                }
+                              }
+                            }
                           }
                         }
                       }
@@ -5213,7 +5762,8 @@
                           "waiting",
                           "release_at",
                           "published_at",
-                          "revision"
+                          "revision",
+                          "held_texts"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -5268,6 +5818,7 @@
                             ],
                             "enum": [
                               "VIDEO_NOT_READY",
+                              "RELEASE_HELD",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
                               null
@@ -5290,6 +5841,44 @@
                           },
                           "revision": {
                             "type": "integer"
+                          },
+                          "held_texts": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "field",
+                                "reason",
+                                "text"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "field": {
+                                  "type": "string",
+                                  "enum": [
+                                    "title",
+                                    "synopsis",
+                                    "name",
+                                    "bio"
+                                  ]
+                                },
+                                "reason": {
+                                  "type": "string",
+                                  "enum": [
+                                    "WORD",
+                                    "LINK",
+                                    "NUMBER",
+                                    "UPI",
+                                    "LANGUAGE",
+                                    "PERSON"
+                                  ],
+                                  "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                                },
+                                "text": {
+                                  "type": "string"
+                                }
+                              }
+                            }
                           }
                         }
                       }
@@ -5492,7 +6081,8 @@
                     "waiting",
                     "release_at",
                     "published_at",
-                    "revision"
+                    "revision",
+                    "held_texts"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -5547,6 +6137,7 @@
                       ],
                       "enum": [
                         "VIDEO_NOT_READY",
+                        "RELEASE_HELD",
                         "FREE_EPISODES_FIRST",
                         "RELEASE_MISSED",
                         null
@@ -5569,6 +6160,44 @@
                     },
                     "revision": {
                       "type": "integer"
+                    },
+                    "held_texts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "field",
+                          "reason",
+                          "text"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "enum": [
+                              "title",
+                              "synopsis",
+                              "name",
+                              "bio"
+                            ]
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "WORD",
+                              "LINK",
+                              "NUMBER",
+                              "UPI",
+                              "LANGUAGE",
+                              "PERSON"
+                            ],
+                            "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -5754,7 +6383,8 @@
                           "waiting",
                           "release_at",
                           "published_at",
-                          "revision"
+                          "revision",
+                          "held_texts"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -5809,6 +6439,7 @@
                             ],
                             "enum": [
                               "VIDEO_NOT_READY",
+                              "RELEASE_HELD",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
                               null
@@ -5831,6 +6462,44 @@
                           },
                           "revision": {
                             "type": "integer"
+                          },
+                          "held_texts": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "field",
+                                "reason",
+                                "text"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "field": {
+                                  "type": "string",
+                                  "enum": [
+                                    "title",
+                                    "synopsis",
+                                    "name",
+                                    "bio"
+                                  ]
+                                },
+                                "reason": {
+                                  "type": "string",
+                                  "enum": [
+                                    "WORD",
+                                    "LINK",
+                                    "NUMBER",
+                                    "UPI",
+                                    "LANGUAGE",
+                                    "PERSON"
+                                  ],
+                                  "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                                },
+                                "text": {
+                                  "type": "string"
+                                }
+                              }
+                            }
                           }
                         }
                       }
@@ -5881,7 +6550,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or VIDEO_NOT_READY or FREE_EPISODES_FIRST",
+            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or VIDEO_NOT_READY or FREE_EPISODES_FIRST or RELEASE_HELD",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6012,7 +6681,8 @@
                           "waiting",
                           "release_at",
                           "published_at",
-                          "revision"
+                          "revision",
+                          "held_texts"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -6067,6 +6737,7 @@
                             ],
                             "enum": [
                               "VIDEO_NOT_READY",
+                              "RELEASE_HELD",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
                               null
@@ -6089,6 +6760,44 @@
                           },
                           "revision": {
                             "type": "integer"
+                          },
+                          "held_texts": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "field",
+                                "reason",
+                                "text"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "field": {
+                                  "type": "string",
+                                  "enum": [
+                                    "title",
+                                    "synopsis",
+                                    "name",
+                                    "bio"
+                                  ]
+                                },
+                                "reason": {
+                                  "type": "string",
+                                  "enum": [
+                                    "WORD",
+                                    "LINK",
+                                    "NUMBER",
+                                    "UPI",
+                                    "LANGUAGE",
+                                    "PERSON"
+                                  ],
+                                  "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                                },
+                                "text": {
+                                  "type": "string"
+                                }
+                              }
+                            }
                           }
                         }
                       }
@@ -6257,7 +6966,8 @@
                           "waiting",
                           "release_at",
                           "published_at",
-                          "revision"
+                          "revision",
+                          "held_texts"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -6312,6 +7022,7 @@
                             ],
                             "enum": [
                               "VIDEO_NOT_READY",
+                              "RELEASE_HELD",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
                               null
@@ -6334,6 +7045,44 @@
                           },
                           "revision": {
                             "type": "integer"
+                          },
+                          "held_texts": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "field",
+                                "reason",
+                                "text"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "field": {
+                                  "type": "string",
+                                  "enum": [
+                                    "title",
+                                    "synopsis",
+                                    "name",
+                                    "bio"
+                                  ]
+                                },
+                                "reason": {
+                                  "type": "string",
+                                  "enum": [
+                                    "WORD",
+                                    "LINK",
+                                    "NUMBER",
+                                    "UPI",
+                                    "LANGUAGE",
+                                    "PERSON"
+                                  ],
+                                  "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                                },
+                                "text": {
+                                  "type": "string"
+                                }
+                              }
+                            }
                           }
                         }
                       }
@@ -6502,7 +7251,8 @@
                           "waiting",
                           "release_at",
                           "published_at",
-                          "revision"
+                          "revision",
+                          "held_texts"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -6557,6 +7307,7 @@
                             ],
                             "enum": [
                               "VIDEO_NOT_READY",
+                              "RELEASE_HELD",
                               "FREE_EPISODES_FIRST",
                               "RELEASE_MISSED",
                               null
@@ -6579,6 +7330,44 @@
                           },
                           "revision": {
                             "type": "integer"
+                          },
+                          "held_texts": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "field",
+                                "reason",
+                                "text"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "field": {
+                                  "type": "string",
+                                  "enum": [
+                                    "title",
+                                    "synopsis",
+                                    "name",
+                                    "bio"
+                                  ]
+                                },
+                                "reason": {
+                                  "type": "string",
+                                  "enum": [
+                                    "WORD",
+                                    "LINK",
+                                    "NUMBER",
+                                    "UPI",
+                                    "LANGUAGE",
+                                    "PERSON"
+                                  ],
+                                  "description": "LANGUAGE: a person reads it; PERSON: a person refused it"
+                                },
+                                "text": {
+                                  "type": "string"
+                                }
+                              }
+                            }
                           }
                         }
                       }
@@ -6629,7 +7418,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or VIDEO_NOT_READY or FREE_EPISODES_FIRST",
+            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or VIDEO_NOT_READY or FREE_EPISODES_FIRST or RELEASE_HELD",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -7855,7 +8644,7 @@
             }
           },
           "403": {
-            "description": "REMOVED_BY_PLATFORM",
+            "description": "REMOVED_BY_PLATFORM, or CHANNEL_PAUSED with until",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -7895,7 +8684,7 @@
             }
           },
           "429": {
-            "description": "UPLOAD_LIMIT or RATE_LIMITED",
+            "description": "UPLOAD_LIMIT with unfinished_max, or with day_max and again_at; or RATE_LIMITED",
             "content": {
               "application/problem+json": {
                 "schema": {

@@ -186,14 +186,14 @@ test("no edge: the pass says so and free plays are empty; a bad setting stops th
     ["EDGE_SIGNING_KEY", secret],
     ["EDGE_SIGNING_KEY", ec],
     ["EDGE_KEY_ID", ""],
-    ["EDGE_BASE_URL", "http://edge.example"],
-    ["EDGE_SUPPLIER", "other"],
+    ["EDGE_BASE_URL", "http://plain.edge.example"],
+    ["EDGE_SUPPLIER", "nobody-we-know"],
   ];
   for (const [key, value] of wrong) {
     const api = await boot({ ...good, [key]: value });
     assert.equal(await api.exited, 1, key);
     const out = api.logs.join("\n");
     assert.match(out, new RegExp(`Invalid ${key}`, "u"));
-    assert.ok(!out.includes(secret));
+    for (const line of value.split("\n").filter(Boolean)) assert.ok(!out.includes(line), key);
   }
 });

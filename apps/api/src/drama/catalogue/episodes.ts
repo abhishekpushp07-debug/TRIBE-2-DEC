@@ -6,6 +6,7 @@ import { EpisodeEdit, EpisodesInput, EpisodesOrder, EpisodesRename } from "@trib
 import { db, withActor } from "../../db";
 import { Refused, expected, input, pathId, perform, signed } from "./reply";
 import { type Episode, openDrama, ownDrama, ownEpisodes } from "./rows";
+import { check, passed } from "./texts";
 
 const LAST = 500; // the highest number a slot can have (0017)
 
@@ -20,19 +21,37 @@ async function add(c: PoolClient, id: string, slots: EpisodesInput["episodes"]):
   const free = Array.from({ length: LAST }, (_, i) => i + 1).filter((n) => !used.has(n));
   const numbers = slots.map((slot) => slot.number ?? free.shift());
   if (numbers.includes(undefined)) throw new Refused("MOVE_REFUSED");
-  await c.query(
+  const made = await c.query<{ id: string; text: string }>(
     `insert into app.episodes (drama_id, owner_id, number, season, title)
-     select $1, (select app.me()), slot.* from unnest($2::int[], $3::int[], $4::text[]) slot`,
+     select $1, (select app.me()), slot.* from unnest($2::int[], $3::int[], $4::text[]) slot returning id, title as text`,
     [id, numbers, slots.map((slot) => slot.season ?? 1), slots.map((slot) => slot.title ?? "")],
+  );
+  const titles = made.rows.filter(({ text }) => text !== "");
+  await check(
+    c,
+    drama.language,
+    titles.map((title) => ({ ...title, kind: "episode", field: "title" })),
   );
 }
 
 async function rename(c: PoolClient, id: string, slots: EpisodesRename["episodes"]): Promise<void> {
-  await openDrama(c, id);
+  const { language } = await openDrama(c, id);
+  const texts = slots.flatMap(({ id: slot, title: text }) =>
+    text === undefined ? [] : [{ kind: "episode" as const, id: slot, field: "title", text }],
+  );
+  const held = await check(c, language, texts);
+  // An episode that is out keeps its title until the new one has passed (VD-223).
   const changed = await c.query(
-    `update app.episodes e set title = coalesce(slot.title, e.title), season = coalesce(slot.season, e.season)
+    `update app.episodes e set title = case when e.state = 'published' and e.id = any($5) then e.title else coalesce(slot.title, e.title) end,
+       season = coalesce(slot.season, e.season)
      from unnest($2::uuid[], $3::text[], $4::int[]) slot (id, title, season) where e.id = slot.id and e.drama_id = $1`,
-    [id, slots.map((s) => s.id), slots.map((s) => s.title), slots.map((s) => s.season)],
+    [
+      id,
+      slots.map((s) => s.id),
+      slots.map((s) => s.title),
+      slots.map((s) => s.season),
+      held.map((text) => text.id),
+    ],
   );
   if (changed.rowCount !== slots.length) throw new Refused("NOT_FOUND");
 }
@@ -67,21 +86,22 @@ async function change(
   [drama, id]: readonly [string, string],
   { body, revision }: Edit,
 ): Promise<Episode | undefined> {
-  await openDrama(c, drama);
+  const { language } = await openDrama(c, drama);
+  const found = await c.query<{ state: string; revision: number }>(
+    "select state, revision from app.episodes where drama_id = $1 and id = $2 for no key update",
+    [drama, id],
+  );
+  const [slot] = found.rows;
+  if (!slot) throw new Refused("NOT_FOUND");
+  if (slot.revision !== revision) throw new Refused("REVISION_CHANGED");
+  const kept = await passed(c, { kind: "episode", id, language }, body);
   const members = "title, synopsis, season, number, rating, descriptors";
   const changed = await c.query<{ number: number }>(
-    `update app.episodes e set (${members}) = (select ${members} from jsonb_populate_record(e, $4::jsonb))
-     where drama_id = $1 and id = $2 and revision = $3 returning number`,
-    [drama, id, revision, JSON.stringify(body)],
+    `update app.episodes e set (${members}) = (select ${members} from jsonb_populate_record(e, $2::jsonb)) where id = $1 returning number`,
+    [id, JSON.stringify(slot.state === "published" ? kept : body)],
   );
-  const [slot] = changed.rows;
-  if (slot)
-    return (await ownEpisodes(c, drama, { from: slot.number, to: slot.number })).episodes[0];
-  const found = await c.query("select from app.episodes where drama_id = $1 and id = $2", [
-    drama,
-    id,
-  ]);
-  throw new Refused(found.rowCount === 1 ? "REVISION_CHANGED" : "NOT_FOUND");
+  const number = changed.rows[0]?.number ?? 0;
+  return (await ownEpisodes(c, drama, { from: number, to: number })).episodes[0];
 }
 
 @Controller("api/v1/dramas/:id/episodes")
