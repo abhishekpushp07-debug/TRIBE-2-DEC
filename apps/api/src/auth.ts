@@ -58,7 +58,7 @@ async function rightPin<T>(res: Response, pin: string, count: () => Promise<Try 
   if (!done) later(res, "RATE_LIMITED", 1);
   else if (!done.t) sendProblem(res, missing);
   else {
-    if (done.t.alarm) log("address_alarm", { wrongPins: 300 });
+    if (done.t.alarm) log("address_alarm", { correlationId: res.locals.correlationId, wrongPins: 300 });
     if (!done.t.pin_hash) later(res, "PIN_LOCKED", done.t.wait_s);
     else if (!done.value) sendProblem(res, "PIN_WRONG", { triesLeft: done.t.tries_left });
   }
@@ -86,7 +86,7 @@ export class AuthController {
     const id = randomUUID(), code = review ? cfg.REVIEW_CODE : newCode(), { key, hashes, sealed } = keys.number(phone);
     const r = await one("select * from app.code_start($1,$2,$3,$4,$5,$6,$7,$8,$9)",
       [id, key, hashes, sealed, deviceHash(device), keys.codeHash(id, code), purpose, review ? null : keys.message(phone, code), limit]);
-    if (r.day_left === 0) log("sms_day_stop", { limit });  // the last code of the day: said once, by the process that sent it
+    if (r.day_left === 0) log("sms_day_stop", { correlationId: res.locals.correlationId, limit });  // the last code of the day: said once, by the process that sent it
     if (!r.challenge_id) return later(res, "RATE_LIMITED", r.limited_s ?? 3600);
     if (review) log("review_sign_in", { correlationId: res.locals.correlationId });
     res.status(202).json({ challengeId: r.challenge_id, resendAfterS: r.resend_after_s });

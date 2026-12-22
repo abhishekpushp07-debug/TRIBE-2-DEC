@@ -117,8 +117,8 @@ test("P002-A.J startup failures only report the known configuration classificati
 test("P002-A.J each current account event propagates the response ID", async () => {
   const file = new URL("../src/auth.ts", import.meta.url);
   const text = await readFile(file, "utf8");
-  const events = text.match(/log\("(?:auth_refused|signed_in)", \{[^}]+\}/gu) ?? [];
-  assert.equal(events.length, 3);
+  const events = text.match(/log\("\w+", \{[^}]+\}/gu) ?? [];
+  assert.equal(events.length, 5);
   for (const event of events) assert.match(event, /correlationId: res\.locals\.correlationId/u);
   const main = await readFile(new URL("../src/main.ts", import.meta.url), "utf8");
   assert.match(main, /bootFailure\(e\)/u);
