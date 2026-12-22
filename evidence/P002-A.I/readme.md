@@ -26,11 +26,35 @@ using the compiler distribution follow.
 The fixture output and digest of the tested client are in jvm.log. No
 emulator, provider credentials or real network were used.
 
+## Required 503 interval
+
+Both generator tests failed first in evidence/redlogs/P002-A.I.r2.log.
+Run the two files below after regenerating and checking the contract.
+
+    node --test --test-reporter=spec packages/contracts/test/kotlin.test.mjs packages/contracts/test/retry.test.mjs
+    node scripts/mutate.mjs specs/P002/defects/retry.json
+
+All seven cases passed with zero drift in retry.log. The first mutation
+run caught five of six defects. A value of 0.5 also failed the lower bound,
+so a missing integer check survived. Adding 1.5 caught it. The final run
+caught all six in evidence/P002-A.I.mut-retry/mutations.json.
+
+The compiler and JVM above checked synthetic replies and one real 503
+from a local instance of the built API. Its database address pointed at
+an unavailable loopback port. Node fetched /api/health, checked the problem
+code, correlation header and five-second delay, then passed the HTTP status,
+media type, Retry-After and parsed problem fields (type, title, status, code,
+correlationId) as eight arguments to HealthClientTestKt. The JVM decoded
+the problem and delay. The result and client digest are in retry.log.
+
 ## Handoff
 
 P006-A.1O can include packages/contracts/src/kotlin as a source directory in
 the app module. HealthClient accepts a suspend GET function taking a relative
 path. Supply HTTP status, media type and the parsed JSON object in HealthResponse.
+Pass the raw Retry-After in retryAfter, using null for an absent value and
+a comma between duplicates. The client rejects a 503 without the required
+delay. It exposes retryAfterSeconds on a valid 503 and schedules no retries.
 The JSON parser must preserve boolean and integer types. A transport exception
 propagates so cancellation and connectivity remain distinct from an invalid
 HTTP response. The real OkHttp transport, emulator check and later endpoints

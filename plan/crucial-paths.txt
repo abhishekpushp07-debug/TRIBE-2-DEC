@@ -156,6 +156,7 @@ specs/P002/defects/preview.json
 specs/P002/defects/entry.json
 specs/P002/defects/lifetimes.json
 specs/P002/defects/bodies.json
+specs/P002/defects/retry.json
 
 # Crucial evidence: red logs, mutation runs and test records
 evidence/redlogs/P001-A.GP.r*
@@ -222,6 +223,7 @@ docs/evidence/
 scripts/contracts/kotlin.ts
 evidence/redlogs/P002-A.I.*
 evidence/P002-A.I/
+evidence/P002-A.I.mut-*/
 evidence/redlogs/P002-A.F.*
 evidence/P002-A.F/
 evidence/P002-A.F.mut-*/

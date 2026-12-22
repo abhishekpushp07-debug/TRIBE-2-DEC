@@ -1,0 +1,20 @@
+✔ P002-A.I the committed Kotlin client is reproducible and public only (1332.577934ms)
+✔ P002-A.I edited and missing Kotlin files are named in the drift report (1515.999817ms)
+✔ P002-A.H a missing or edited Kotlin key validator fails the contract check (1392.382114ms)
+✔ P002-A.I generated response cases follow the contract and reject unsupported input (94.446288ms)
+✔ P002-A.F changed response metadata fails even if client output has not changed (799.478669ms)
+✔ P002-A.I 503 retry seconds follow the required integer in the contract (18.312656ms)
+✔ P002-A.I reject unsupported or optional retry headers before emitting Kotlin (16.92049ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5408.791763
+{"suite_ok":true,"tests":7,"pass":7,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}
+[]
+API 503 decoded with the required five-second delay
+Readiness and problem responses passed
+bb1dcc059a5cddd75d9ac99c998a935e5a5931d795b10914574722b5b859d5cc  packages/contracts/src/kotlin/HealthClient.kt

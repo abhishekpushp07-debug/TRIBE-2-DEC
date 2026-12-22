@@ -315,3 +315,14 @@ field paths or change the handling of an explicit application refusal.
 - R51. When grants vary by origin, append Origin to Vary for all outcomes.
   Keep existing values and no-store. Preserve the positive preflight
   contract and existing server-to-server and native clients.
+
+## A.I · Readiness retry interval
+
+- R52. A 503 problem requires the delay declared by the readiness contract.
+  Accept one unsigned decimal delay in seconds with optional surrounding
+  HTTP spaces or tabs. Leading zeroes preserve its integer value. Missing,
+  combined, signed, non-decimal or mismatched delays are invalid.
+- R53. Return the checked seconds on a valid 503 problem. Other declared
+  errors do not claim a fixed delay. Never start a retry or alter the
+  success path. Reject missing, optional or unsupported 503 header schemas
+  at generation time. Keep generated values within positive Kotlin Int range.

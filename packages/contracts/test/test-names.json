@@ -21,5 +21,9 @@
   "P002-A.F a changed controller root, handler path or verb fails contract check",
   "P002-A.F the public readiness response documents the two proven facts and retry interval",
   "P002-A.F weakening either readiness property prevents Kotlin generation"
+ ],
+ "packages/contracts/test/retry.test.mjs": [
+  "P002-A.I 503 retry seconds follow the required integer in the contract",
+  "P002-A.I reject unsupported or optional retry headers before emitting Kotlin"
  ]
 }

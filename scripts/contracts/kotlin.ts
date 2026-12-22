@@ -69,7 +69,10 @@ function problem(components: Json | undefined): { members: string; arguments: st
     equal(properties[key], { type: number ? "integer" : "string" });
     const type = number ? "Int" : "String";
     members.push(`        val ${key}: ${type},`);
-    values.push(`            fields["${key}"] as? ${type} ?: return HealthResult.Invalid,`);
+    const value = number
+      ? "response.status"
+      : `fields["${key}"] as? String ?: return HealthResult.Invalid`;
+    values.push(`            ${value},`);
   }
   return { members: members.join("\n"), arguments: values.join("\n") };
 }
@@ -86,6 +89,23 @@ function errorCases(responses: JsonObject): string {
   return codes.join(", ");
 }
 
+function retryDelay(response: Json | undefined): string {
+  const headers = record(record(response).headers);
+  const seconds = record(record(headers["Retry-After"]).schema).const;
+  if (typeof seconds !== "number" || !Number.isInteger(seconds)) unsupported();
+  if (seconds < 1 || seconds > 2_147_483_647) unsupported();
+  equal(headers, {
+    "Retry-After": { required: true, schema: { type: "integer", const: seconds } },
+  });
+  return `        var retryAfterSeconds: Int? = null
+        if (response.status == 503) {
+            if (response.retryAfter?.trim(' ', '\\t')?.trimStart('0') != "${seconds}") {
+                return HealthResult.Invalid
+            }
+            retryAfterSeconds = ${seconds}
+        }`;
+}
+
 function types(members: string): string {
   return `// Generated from openapi.json by npm run contract:gen.
 package dev.tribe.contracts
@@ -94,6 +114,7 @@ class HealthResponse(
     val status: Int,
     val mediaType: String,
     val fields: Map<String, *>,
+    val retryAfter: String? = null,
 )
 
 sealed interface HealthResult {
@@ -101,6 +122,7 @@ sealed interface HealthResult {
     object Invalid : HealthResult
     class Problem(
 ${members}
+        val retryAfterSeconds: Int? = null,
     ) : HealthResult
 }
 `;
@@ -117,7 +139,6 @@ export function generateHealth(document: unknown): string {
   equal(operation.parameters ?? [], []);
   equal(operation.requestBody, undefined);
   const responses = record(operation.responses);
-  const ready = readiness(responses["200"]);
   const error = problem(doc.components);
   return `${types(error.members)}
 class HealthClient(private val get: suspend (path: String) -> HealthResponse) {
@@ -127,7 +148,7 @@ class HealthClient(private val get: suspend (path: String) -> HealthResponse) {
         val fields = response.fields
         return when (response.status) {
             200 -> if (media == "${successMedia}" && fields.size == 2 &&
-                ${ready}
+                ${readiness(responses["200"])}
             ) HealthResult.Ready else HealthResult.Invalid
             ${errorCases(responses)} -> if (media == "${problemMedia}") {
                 problem(response)
@@ -138,9 +159,11 @@ class HealthClient(private val get: suspend (path: String) -> HealthResponse) {
 
     private fun problem(response: HealthResponse): HealthResult {
         val fields = response.fields
-        if (fields["status"] != response.status) return HealthResult.Invalid
+        if ((fields["status"] as? Int) != response.status) return HealthResult.Invalid
+${retryDelay(responses["503"])}
         return HealthResult.Problem(
 ${error.arguments}
+            retryAfterSeconds,
         )
     }
 }

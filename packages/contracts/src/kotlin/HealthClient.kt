@@ -5,6 +5,7 @@ class HealthResponse(
     val status: Int,
     val mediaType: String,
     val fields: Map<String, *>,
+    val retryAfter: String? = null,
 )
 
 sealed interface HealthResult {
@@ -16,6 +17,7 @@ sealed interface HealthResult {
         val status: Int,
         val code: String,
         val correlationId: String,
+        val retryAfterSeconds: Int? = null,
     ) : HealthResult
 }
 
@@ -37,13 +39,21 @@ class HealthClient(private val get: suspend (path: String) -> HealthResponse) {
 
     private fun problem(response: HealthResponse): HealthResult {
         val fields = response.fields
-        if (fields["status"] != response.status) return HealthResult.Invalid
+        if ((fields["status"] as? Int) != response.status) return HealthResult.Invalid
+        var retryAfterSeconds: Int? = null
+        if (response.status == 503) {
+            if (response.retryAfter?.trim(' ', '\t')?.trimStart('0') != "5") {
+                return HealthResult.Invalid
+            }
+            retryAfterSeconds = 5
+        }
         return HealthResult.Problem(
             fields["type"] as? String ?: return HealthResult.Invalid,
             fields["title"] as? String ?: return HealthResult.Invalid,
-            fields["status"] as? Int ?: return HealthResult.Invalid,
+            response.status,
             fields["code"] as? String ?: return HealthResult.Invalid,
             fields["correlationId"] as? String ?: return HealthResult.Invalid,
+            retryAfterSeconds,
         )
     }
 }

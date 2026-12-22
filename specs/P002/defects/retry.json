@@ -1,0 +1,59 @@
+{
+ "id": "P002-A.I.mut-retry",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "packages/contracts/test/retry.test.mjs"
+ ],
+ "binds": [
+  "packages/contracts/test/retry.test.mjs",
+  "packages/contracts/test/HealthClientTest.kt",
+  "packages/contracts/src/kotlin/HealthClient.kt"
+ ],
+ "timeout_s": 25,
+ "defects": [
+  {
+   "id": "accept-optional",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "    \"Retry-After\": { required: true, schema: { type: \"integer\", const: seconds } },",
+   "replace": "    \"Retry-After\": { required: record(headers[\"Retry-After\"]).required, schema: { type: \"integer\", const: seconds } },",
+   "covers": "R53 require a mandatory delay header"
+  },
+  {
+   "id": "zero-delay",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "seconds < 1 || seconds >",
+   "replace": "seconds < 0 || seconds >",
+   "covers": "R53 reject zero seconds"
+  },
+  {
+   "id": "fraction",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "!Number.isInteger(seconds)",
+   "replace": "!Number.isFinite(seconds)",
+   "covers": "R53 reject a non-integer delay"
+  },
+  {
+   "id": "oversized",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "seconds > 2_147_483_647",
+   "replace": "seconds > 2_147_483_648",
+   "covers": "R53 keep the delay within Kotlin Int"
+  },
+  {
+   "id": "fixed-output",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "retryAfterSeconds = ${seconds}",
+   "replace": "retryAfterSeconds = 5",
+   "covers": "R53 expose the contract value"
+  },
+  {
+   "id": "fixed-input",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "!= \"${seconds}\"",
+   "replace": "!= \"5\"",
+   "covers": "R52 check the declared delay"
+  }
+ ]
+}

@@ -85,8 +85,8 @@ test("P002-A.I generated response cases follow the contract and reject unsupport
 test("P002-A.F changed response metadata fails even if client output has not changed", async (t) => {
   const dir = await copyContract(t);
   const raw = await readFile(join(root, "openapi.json"), "utf8");
-  const edited = raw.replace('"const": 5', '"const": 6');
-  assert.notEqual(raw, edited, "Expected a constant retry interval");
+  const edited = raw.replace("Readiness after a PostgreSQL round-trip", "Readiness check");
+  assert.notEqual(raw, edited, "Expected the readiness summary");
   await writeFile(join(dir, "openapi.json"), edited);
   await assert.rejects(check(dir), {
     code: 1,

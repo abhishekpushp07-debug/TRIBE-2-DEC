@@ -282,3 +282,11 @@ only do a set lookup. Use the compiled middleware, a loopback Express
 listener, an existing Vary header and synthetic settings. Check the
 ordinary and preflight response headers separately. No cookies, database,
 third-party site or provider are needed. Do not change session handling.
+
+### A.I · Readiness retry interval
+
+The transport supplies the raw Retry-After value (null if absent, joined
+with a comma for duplicates). Keep HTTP parsing in the transport. Project
+the fixed integer from the 503 schema without adding a timer or HTTP
+dependency. Compile the generated Kotlin and exercise the decoder on
+synthetic responses and a single loopback reply from the built API.

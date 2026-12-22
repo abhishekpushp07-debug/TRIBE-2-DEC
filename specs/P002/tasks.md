@@ -63,3 +63,6 @@
 - [x] T061 [head] Extend `specs/P002/defects/bodies.json`, refresh the receipts bound to the edited tests and record `evidence/P002-A.H/`.
 - [x] T062 [head] Pin R50 and R51 in `apps/api/test/origins.test.mjs` and `apps/api/test/test-names.json`.
 - [x] T063 [head] Limit grants in `apps/api/src/http.ts` and check `specs/P002/defects/entry.json` with evidence in `evidence/P002-A.O/`.
+- [x] T064 [head] Pin R52 and R53 in `packages/contracts/test/retry.test.mjs`, `packages/contracts/test/HealthClientTest.kt`, `packages/contracts/test/kotlin.test.mjs` and `packages/contracts/test/test-names.json`.
+- [x] T065 [head] Project the required delay in `scripts/contracts/kotlin.ts` and regenerate `packages/contracts/src/kotlin/HealthClient.kt`.
+- [x] T066 [head] Register `specs/P002/defects/retry.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Record checks under `evidence/P002-A.I/`.
