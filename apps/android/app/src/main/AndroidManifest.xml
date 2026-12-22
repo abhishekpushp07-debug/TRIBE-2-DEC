@@ -14,7 +14,12 @@
         android:supportsRtl="true"
         android:theme="@style/Tribe"
         android:usesCleartextTraffic="false">
-        <activity android:name=".MainActivity" android:exported="true">
+        <!-- Turning, folding, a new size of the letters or another language never makes a second activity. -->
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="mcc|mnc|locale|layoutDirection|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|density|fontScale|uiMode|colorMode|fontWeightAdjustment|grammaticalGender"
+            android:exported="true"
+            android:launchMode="singleTask">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
