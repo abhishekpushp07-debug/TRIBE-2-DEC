@@ -4,12 +4,12 @@
 - The owner's order of 22 December: the vertical drama app comes first (D-236). `plan/07-drama-first.md` is the design, `plan/08-depth-plan.md` the plan (2,525 pockets, 180 parameters, mark 90), `plan/depth/pockets.csv` the ledger, `plan/depth/rulings.md` the binding decisions (D-243). `python3 plan/tools/depth.py score` says where we are; `unit VD-112` prints a builder's sheet. Everything else waits.
 - Rules that never bend: the first five episodes of every drama are free (D-237); a million viewers play from the edge (D-238); nothing is public before the check on that exact file (D-240); $17,000 is the hard limit and ordinary work stops at $15,300 (D-230); the date is 4 January 2027.
 - ChatGPT's 11 branches are reviewed and joined (D-242). Migrations 0008 to 0016 come from them, 0017 to 0019 are the drama catalogue, media and watch tables.
-- **Not on `tribe` yet:** the joined base (`drama-p1`) and the lanes. Six files of the base changed without a red log first (`apps/api/src/drama/{feed,safety,social,studio}/index.ts`, `apps/api/src/drama/playback/play.ts`, `packages/policy/src/index.ts`), so the gate is red there and nothing of it is pushed. The way out is the owner's decision.
+- **On `tribe`:** the joined base. Six of its files had changed without a red log first; the owner left the decision to the head, and D-245 lets exactly those versions through the gate. The lanes (door, catalogue, uploads, media, play, social, safety, spine, feed, search) join one by one after review, fix round and closure check.
 - The drama code lives in `apps/api/src/drama/` (one folder per lane), `apps/worker/src/media/` and `apps/worker/src/watch/`.
 
 ## The next step
-1. Phases 1, 2, 3 and 5 are built in parallel lanes: catalogue, uploads, media, play, door (front door and sign-in), gate. Each lane gets one review, one fix round and one closure check, then joins `tribe`.
-2. Then phases 4, 6 and 7 (feed and search, studio, safety), then 8 (Android), then 9 (load proof and launch).
+1. Phases 1 to 5 and 7 are built in parallel lanes. Each lane gets one review, one fix round and one closure check, then joins `tribe`.
+2. Then phase 6 (Studio and numbers), then 8 (Android), then 9 (load proof and launch).
 3. A pocket is done when its proof runs in the suite or its number is in the ledger with the commit.
 
 ## Owner actions waiting

@@ -1532,3 +1532,11 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Choice:** `make lint` checks `apps/` and `packages/` with that one option off and everything else with it on. The five `no-unsafe-*` rules are off in the test files of `apps/`, `db/` and `packages/` only; every other rule holds there, and all of them hold in product code. Build before lint, because the packages are read from `dist`.
 - **Reason:** a wrong field in a test fails the test; a cast on every row would say nothing more.
 - **Undo:** a fault in a test that one of the five rules would have shown.
+
+## D-245 · Six files of the joined base pass the gate once, each as one exact version (owner, 22 Dec; beside D-145 and D-242)
+- **Status:** decided, 2026-12-22. The owner was asked whether these six files may get a written one-time exception so that the base can go to `tribe` when every other check is green, and gave the decision to the head.
+- **Evidence:** `apps/api/src/drama/{feed,safety,social,studio}/index.ts` (four empty lane folders), `apps/api/src/drama/playback/play.ts` and `packages/policy/src/index.ts` changed before a red log existed. No log was made afterwards: a red run staged by putting files back proves nothing.
+- **Choice:** `gate.config.json` names the six under `no_red_log`, each with its blob and this decision. The gate lets exactly that version through, lists it in its answer under `no_red_log`, and takes it as the file's base: the next change needs a red log like any other. A name without a blob or a decision fails the gate, and a test holds the list to these six.
+- **Reason:** finished work must not go to waste (D-242), and work that lies only on one machine can be lost.
+- **Evidence of the gate's own change:** `evidence/VD-gate-6/` (5 of 5 new tests red before it). It lies outside the ledger because its record also names `gate.config.json`, which is not a production file and had changed before.
+- **Undo:** remove the entry once the file has its first red log. A seventh name needs a decision of its own.

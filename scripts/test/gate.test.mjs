@@ -34,7 +34,7 @@ const failing = (d, name, body) => { writeFileSync(join(d, "test", name), `impor
 // The gate's exit code and its JSON line.
 function gate(d, env = {}, ...args) {
   const r = spawnSync(process.execPath, [join(S, "gate.mjs"), "check", ...args], { cwd: d, encoding: "utf8", env: { ...process.env, GATE_ROOT: d, ...env } }); assert.ok(r.stdout, r.stderr); const out = JSON.parse(r.stdout);
-  assert.deepEqual(Object.keys(out), ["gate_ok", "phase", "red_logs", "production_files_changed", "problems", "stale_evidence"]);
+  assert.deepEqual(Object.keys(out), ["gate_ok", "phase", "red_logs", "production_files_changed", "problems", "no_red_log", "stale_evidence"]);
   return { status: r.status, ...out };
 }
 
@@ -359,6 +359,42 @@ test("gate: production files without a red log are named in sorted order", () =>
   const r = gate(d);
   assert.equal(r.status, 1);
   assert.deepEqual(r.problems.map((p) => p.split(":")[0]), ["src/a.ts", "src/z.ts"]);
+});
+
+// D-245: gate.config.json may let a file through without a red log, as one exact blob; that blob then stands for its base.
+const once = (d, g, list) => { const f = join(d, "gate.config.json"), c = JSON.parse(readFileSync(f, "utf8")); writeFileSync(f, JSON.stringify({ ...c, no_red_log: list ?? [{ path: "src/new.ts", blob: g("hash-object", "src/new.ts").trim(), decision: "D-1" }] })); };
+const redNew = (d, pocket) => assert.equal(run(d, "redlog.mjs", ["record", pocket, "--covers", "src/new.ts", "--", "bash", "-c", failing(d, "a.test.mjs", 'test("t", () => assert.equal(1, 2));')]).status, 0);
+test("gate: a file let through once passes as that one version only, and is listed", () => {
+  const { d, g } = repo(); put(d, "src/new.ts", "export const b = 2;\n"); once(d, g);
+  const r = gate(d);
+  assert.deepEqual([r.status, r.problems, r.no_red_log], [0, [], ["src/new.ts"]]);
+  put(d, "src/new.ts", "export const b = 3;\n");
+  const later = gate(d);
+  assert.deepEqual([later.status, later.no_red_log], [1, []]); assert.match(later.problems.join(), /^src\/new\.ts: production file changed since .* with no red log$/);
+  put(d, "src/new.ts", "export const b = 2;\n"); chmodSync(join(d, "src/new.ts"), 0o755);
+  assert.equal(gate(d).status, 1, "the same bytes with another mode are another version");
+});
+test("gate: a file let through once is changed test-first from then on", () => {
+  const { d, g } = repo(); put(d, "src/new.ts", "export const b = 2;\n"); once(d, g);
+  redNew(d, "PX-B"); put(d, "src/new.ts", "export const b = 3;\n");
+  const r = gate(d); assert.deepEqual([r.status, r.problems, r.no_red_log], [0, [], []]);
+});
+test("gate: a file let through once and changed before its red log is still named", () => {
+  const { d, g } = repo(); put(d, "src/new.ts", "export const b = 2;\n"); once(d, g);
+  put(d, "src/new.ts", "export const b = 3;\n"); redNew(d, "PX-B");
+  const r = gate(d); assert.equal(r.status, 1); assert.match(r.problems.join(), /^src\/new\.ts: changed before its red log/);
+});
+test("gate: letting a file through needs its path, its blob and a decision", () => {
+  const { d, g } = repo(); put(d, "src/new.ts", "export const b = 2;\n"); const blob = g("hash-object", "src/new.ts").trim();
+  for (const e of [{ path: "src/new.ts", blob }, { path: "src/new.ts", decision: "D-1" }, { path: "src/new.ts", blob: "", decision: "D-1" }, { path: "src/", blob, decision: "D-1" }, { blob, decision: "D-1" }, null]) {
+    once(d, g, [e]); const r = gate(d);
+    assert.equal(r.status, 1, JSON.stringify(e)); assert.deepEqual(r.no_red_log, []); assert.match(r.problems.join("\n"), /src\/new\.ts: production file changed/, JSON.stringify(e));
+  }
+});
+test("gate: gate.config.json lets exactly the six files of D-245 through", () => {
+  const list = JSON.parse(readFileSync(join(S, "..", "gate.config.json"), "utf8")).no_red_log;
+  assert.deepEqual(list?.map((e) => e.path), [...["feed", "playback/play", "safety", "social", "studio"].map((n) => `apps/api/src/drama/${n.includes("/") ? n : `${n}/index`}.ts`), "packages/policy/src/index.ts"]);
+  for (const e of list) assert.equal(e.decision, "D-245");
 });
 
 test("gate: a file without a blobs list is not mutation evidence", () => {
