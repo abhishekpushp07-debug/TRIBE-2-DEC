@@ -1,6 +1,5 @@
 id,file,test,open
 VD-424.05,apps/worker/test/safety-outside.test.mjs,"with the database dead one command still blocks a drama at the edge, and the database learns of it later",
-VD-424.05,,,"20 takedowns with the ranker dead and 20 with the database dead, 0 cards or plays after 60 s at the edge double: play and feed lanes"
 VD-701.01,apps/api/test/safety-reports.test.mjs,"a drama, an episode, a channel, an account and the service can be reported, and what was removed still can",
 VD-701.01,apps/api/test/safety-reports.test.mjs,signed in: the report belongs to the account; a second account and an ended session never see it,
 VD-701.01,apps/api/test/safety-reports.test.mjs,"wrong input is refused by name, a file is refused, and a draft looks like nothing",
