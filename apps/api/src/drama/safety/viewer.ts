@@ -4,10 +4,12 @@ import type { PoolClient } from "pg";
 import { systemClock } from "@tribe/policy";
 import { db, withActor, withoutActor } from "../../db";
 import { senderOf } from "../../session";
+import { ticketText, tickets } from "../watch/ticket";
 import { addressKey } from "./contact";
 
-/** The guest behind a viewer ticket. The play lane's ticket check takes this place at the merge; until then none is known. */
-export const guestOf = (_req: Request): string | null => null;
+/** The guest behind the phone's viewer ticket, or null. */
+export const guestOf = (req: Request): string | null =>
+  tickets()?.guest(ticketText(req))?.viewer ?? null;
 
 export interface Caller {
   viewer: string | undefined;

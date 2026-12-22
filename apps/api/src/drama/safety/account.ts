@@ -1,10 +1,11 @@
-// Leaving (VD-719) and one's own data (VD-720). The door's PIN stands in front of POST deletion at the merge.
+// Leaving (VD-719) and one's own data (VD-720). The door does not yet ask for the PIN before POST deletion.
 import { Controller, Get, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { DeletionInput } from "@tribe/validators";
-import type { Operation } from "../shared";
+import { refuseAfterReset } from "../../session";
+import { type Operation, strict } from "../shared";
 import { bodyOf, listOf, obj, operation, text, whole, yes } from "./kit";
-import { allRows, asMember, oneRow } from "./staff";
+import { type Work, allRows, asMember, oneRow } from "./staff";
 import { newReceipt } from "./ticket";
 
 const LEAVING = `select s.* from jsonb_to_record(app.deletion_state()) as s
@@ -20,8 +21,13 @@ export class AccountController {
   }
 
   @Post("deletion") async leave(@Req() req: Request, @Res() res: Response): Promise<void> {
-    if (bodyOf(DeletionInput, req, res) === null) return;
-    await asMember(res, oneRow(ASK, [newReceipt()]), 201);
+    if (bodyOf(DeletionInput, req, res) === null || (await strict(res)) === null) return;
+    const ask = oneRow(ASK, [newReceipt()]);
+    const work: Work = async (c) => {
+      await refuseAfterReset(c); // whoever holds the SIM can set a new PIN
+      return await ask(c);
+    };
+    await asMember(res, work, 201);
   }
 
   @Post("deletion/undo") async stay(@Res() res: Response): Promise<void> {
@@ -77,7 +83,7 @@ export const accountOperations: readonly Operation[] = [
     input: DeletionInput,
     status: 201,
     output: STATE,
-    refuses: ["VALIDATION_FAILED", "MOVE_REFUSED", "REQUEST_OPEN"],
+    refuses: ["VALIDATION_FAILED", "MOVE_REFUSED", "REQUEST_OPEN", "HELD_AFTER_RESET"],
   }),
   operation({
     route: "post /api/v1/me/deletion/undo",
