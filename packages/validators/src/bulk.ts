@@ -1,6 +1,7 @@
 // VD-602, VD-603 (plan 08): what the Studio sends for a set of files, for a hundred episodes or for fifty dramas at once.
 import { z } from "zod";
 import { DramaEdit, EpisodeEdit } from "./drama";
+import { RightsInput } from "./safety";
 
 const BATCH = 100;
 const { number, title, season, synopsis, language } = EpisodeEdit.shape;
@@ -35,6 +36,37 @@ export const EpisodesSave = z.strictObject({
 });
 export type EpisodesSave = z.infer<typeof EpisodesSave>;
 
+const { shape } = DramaEdit;
+const genres = shape.genres.unwrap().min(1);
+const about = z.object({
+  language: shape.language.unwrap(),
+  rating: shape.rating.unwrap(),
+  descriptors: shape.descriptors.unwrap(),
+}).shape;
+/** A rating above U names its reasons. */
+const reasoned = ({
+  rating = "U",
+  descriptors = [],
+}: {
+  rating?: string | undefined;
+  descriptors?: string[] | undefined;
+}) => rating === "U" || descriptors.length > 0;
+const reasons = { path: ["descriptors"] };
+const differs = z
+  .strictObject({ id, ...z.object(about).partial().shape })
+  .refine(reasoned, reasons);
+/** What is said once for a set of episodes, and apart for those that differ. Genre, AI and rights are the drama's. */
+export const SetForm = z
+  .strictObject({
+    ...about,
+    genres,
+    ai_made: z.boolean(),
+    rights: RightsInput,
+    episodes: z.array(differs).min(1).max(BATCH).refine(apart),
+  })
+  .refine(reasoned, reasons);
+export type SetForm = z.infer<typeof SetForm>;
+
 const ids = z
   .array(id)
   .min(2)
@@ -43,7 +75,7 @@ const ids = z
 /** One thing for every ticked drama. None of them can be the next of them all. */
 export const DramasSave = z
   .discriminatedUnion("set", [
-    z.strictObject({ ids, set: z.literal("genres"), to: DramaEdit.shape.genres.unwrap().min(1) }),
+    z.strictObject({ ids, set: z.literal("genres"), to: genres }),
     z.strictObject({ ids, set: z.literal("comments"), to: z.enum(["open", "closed"]) }),
     z.strictObject({ ids, set: z.literal("next_drama_id"), to: id.nullable() }),
     z.strictObject({ ids, set: z.literal("state"), to: z.literal("hidden") }),

@@ -1,8 +1,8 @@
 // The contract of the Studio's bulk commands: a set of files, a hundred episodes, fifty dramas, and the way back.
-import { DramasSave, EpisodeSetInput, EpisodesSave } from "@tribe/validators";
+import { DramasSave, EpisodeSetInput, EpisodesSave, SetForm } from "@tribe/validators";
 import { Drama } from "../catalogue/contract";
 import { Episode } from "../catalogue/contract-episodes";
-import { int, list, object, operation, orNull, str, time } from "../catalogue/operation";
+import { bool, int, list, object, operation, orNull, str, time } from "../catalogue/operation";
 
 const Undo = {
   ...object({ id: str, until: time }),
@@ -12,6 +12,17 @@ const Undo = {
 const Stayed = {
   ...object({ id: str, title: str }),
   properties: { id: str, title: str, number: { ...int, description: "Of an episode" } },
+};
+const Form = {
+  ...object({
+    language: str,
+    genres: list(str),
+    rating: str,
+    descriptors: list(str),
+    ai_made: bool,
+    rights: object({ picture: str, story: str, music: str, realPerson: bool, personConsent: bool }),
+  }),
+  type: ["object", "null"],
 };
 const EDITS = ["NOT_FOUND", "FORBIDDEN", "REMOVED_BY_PLATFORM", "CHANNEL_SUSPENDED"] as const;
 
@@ -26,6 +37,20 @@ export const BULK = [
       episodes: list(Episode),
     }),
     refuses: [...EDITS, "SET_QUESTIONS", "MOVE_REFUSED"],
+  }),
+  operation("post", "/api/v1/dramas/{id}/set/form", {
+    id: "saveSetForm",
+    summary:
+      "Say language, genre, rating, AI and rights once for up to 100 episodes, apart for some",
+    body: SetForm,
+    ok: object({ drama: Drama, episodes: list(Episode) }),
+    refuses: [...EDITS, "DECLARATION_FINAL"],
+  }),
+  operation("get", "/api/v1/me/studio/form", {
+    id: "getLastSetForm",
+    summary:
+      "The last form the caller saved for a set, without its licence, to begin the next with",
+    ok: object({ form: Form }),
   }),
   operation("post", "/api/v1/dramas/{id}/episodes/save", {
     id: "saveEpisodes",

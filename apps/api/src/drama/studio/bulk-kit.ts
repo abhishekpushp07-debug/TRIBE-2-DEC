@@ -76,13 +76,17 @@ export interface Before {
   readonly dramas: readonly string[];
   readonly rows: readonly { id: string; number?: number; title: string; revision: number }[];
 }
-/** Keeps how things were before this edit; what the edit before it kept is gone. */
-export async function remember(c: PoolClient, kind: Kind, before: Before): Promise<{ id: string }> {
+/** Keeps how things were before this edit, or the last form; what was kept of its kind before is gone. */
+export async function remember(
+  c: PoolClient,
+  kind: Kind | "form",
+  what: object,
+): Promise<{ id: string }> {
   const kept = await c.query<{ id: string }>(
     `insert into app.studio_memory (account_id, kind, body) values ((select app.me()), $1, $2)
      on conflict (account_id, kind) do update set (id, body, stayed, at) = (excluded.id, excluded.body, null, excluded.at)
      returning id`,
-    [kind, JSON.stringify(before)],
+    [kind, JSON.stringify(what)],
   );
   const [row] = kept.rows;
   if (!row) throw new Error("nothing was kept");

@@ -53,6 +53,7 @@ export interface Body {
   returned: number;
   changed: { id: string; number: Nullable<number>; title: string }[];
   form: Nullable<object>;
+  drama: Body;
 }
 export interface Answer {
   status: number;

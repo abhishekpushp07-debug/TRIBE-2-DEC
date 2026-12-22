@@ -10,7 +10,8 @@ import { newReceipt } from "./ticket";
 
 const COLUMNS = `picture, story, music, proof, real_person as "realPerson", person_consent as "personConsent", declared_at as "declaredAt"`;
 const READ = `select ${COLUMNS} from app.drama_rights where drama_id = $1`;
-const WRITE = `insert into app.drama_rights as r (drama_id, owner_id, picture, story, music, proof, real_person, person_consent)
+/** $2 to $7: picture, story, music, the licence or null, a real person made by AI, and that person's consent. */
+export const WRITE = `insert into app.drama_rights as r (drama_id, owner_id, picture, story, music, proof, real_person, person_consent)
     select d.id, d.owner_id, $2, $3, $4, $5, $6, $7 from app.dramas d where d.id = $1 and d.owner_id = app.me()
   on conflict (drama_id) do update set picture = excluded.picture, story = excluded.story, music = excluded.music, proof = excluded.proof,
     real_person = excluded.real_person, person_consent = excluded.person_consent, declared_at = now()
