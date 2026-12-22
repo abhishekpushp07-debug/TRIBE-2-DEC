@@ -99,3 +99,10 @@ the existing Timeline with a private PlayerState. Reuse the localized
 player title and elapsed time. A fixed Back action keeps the page usable
 at large font scales. Refresh the four design picker images and capture
 the guide on both sizes and languages. Leave the screen picker alone.
+
+## 2X · Design decisions
+
+Use the P006 guide, Galaxy Glass sections 2A and 8 to 12, D-193 and D-218.
+Apply C-018 and C-052 to C-054 where the references differ. Check the
+compact reference against the implemented examples and verify its local
+links. Keep device budgets separate from observations on the host.

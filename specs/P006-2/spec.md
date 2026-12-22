@@ -242,3 +242,10 @@ Scrubbing changes only the guide sample. Reopening starts with the same
 13 seconds as the player demo. Keep the return action above the scrolling
 content. Localize all copy in English and Hindi. No network, disk or
 session state. No release entry.
+
+## 2X · Rules for later screens
+
+R32. Give later feature teams a single short reference for placing glass,
+choosing accents, motion and fallback budgets, accessibility and checks
+that block a design. Record what is still provisional. Link the rules to
+the original guidance and to offline examples with different surfaces.

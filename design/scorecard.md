@@ -1,5 +1,7 @@
 # Galaxy Glass · What to carry forward
 
+[Rules for new Android screens](galaxy-glass.md)
+
 **Astra Tribe leads the static comparison.** Its blue glow frames the
 cover without crossing the membership price or the player controls. The
 episode fits beside the heart on one line in both scripts at 320 dp.
