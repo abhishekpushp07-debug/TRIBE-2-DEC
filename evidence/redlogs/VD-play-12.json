@@ -1,0 +1,60 @@
+{
+ "pocket": "VD-play-12",
+ "recorded_at": "2026-12-22T16:11:24.571Z",
+ "head": "63ca9a2f7ca66faa1ebc5e710ee29ccd34e1b475",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/drama-away.test.mjs",
+  " M apps/api/test/drama-back.test.mjs",
+  " M apps/api/test/drama-intake.test.mjs",
+  " M apps/api/test/drama-viewer.test.mjs",
+  " M db/test/play-lab.ts",
+  "?? apps/api/test/drama-flood.test.mjs",
+  "?? apps/api/test/drama-lost.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec --test-concurrency=2 apps/api/test/drama-viewer.test.mjs apps/api/test/drama-away.test.mjs apps/api/test/drama-flood.test.mjs apps/api/test/drama-lost.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/watch/gone.ts",
+   "at_base": null,
+   "at_record": "7d78efefbb4e6a03859923ab893ef25608b31d1e"
+  },
+  {
+   "path": "apps/api/src/drama/watch/answer.ts",
+   "at_base": null,
+   "at_record": "bfd499b718ff7b08831282a356038b83bd90fb37"
+  },
+  {
+   "path": "apps/api/src/drama/watch/ticket.ts",
+   "at_base": null,
+   "at_record": "22087ef4014c3bf1f42d464c9936b8cb7cbd8a8a"
+  },
+  {
+   "path": "apps/api/src/drama/watch/limit.ts",
+   "at_base": null,
+   "at_record": "a59dc770daa9f397250c0b160779da0b2bc200bc"
+  },
+  {
+   "path": "apps/api/src/drama/watch/beacons.ts",
+   "at_base": null,
+   "at_record": "a78dca8417890d2a6134b7166e809fb07a656e15"
+  },
+  {
+   "path": "apps/api/src/drama/watch/intake.ts",
+   "at_base": null,
+   "at_record": "724f8b32c529b75d55ceb99b76be9dddedb062b2"
+  },
+  {
+   "path": "apps/api/src/drama/watch/viewer.ts",
+   "at_base": null,
+   "at_record": "ba7848993d641aa73dad9167f6e336bdd6b65136"
+  },
+  {
+   "path": "apps/api/src/filter.ts",
+   "at_base": "5d1643339c72a03d18794be7e46f2897ec746c53",
+   "at_record": "1ea538145e0beabec63bdfd3821b9914b13ec1ce"
+  }
+ ],
+ "log": "VD-play-12.log"
+}

@@ -27,6 +27,13 @@ export class Budget {
     return 0;
   }
 
+  /** Takes back what was booked at this time (ms) for work that was not done, while the same window runs. */
+  giveBack(key: string, n: number, at: number): void {
+    if (Math.floor(at / 1000 / this.span) !== this.window) return;
+    const used = this.recent.get(key) ?? this.older.get(key) ?? 0;
+    this.recent.set(key, Math.max(0, used - n));
+  }
+
   private turn(window: number): void {
     if (window !== this.window) {
       this.window = window;

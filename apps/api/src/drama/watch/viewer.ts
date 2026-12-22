@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { Body, Controller, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { db, withActor } from "../../db";
+import { network } from "../../http";
 import { answer, Refusal } from "./answer";
 import { Budget, now } from "./limit";
 import {
@@ -28,10 +29,9 @@ const FEW = 500;
  */
 export class Mint {
   private readonly budget = new Budget(3_600, 100_000);
-  /** The records a new guest may send in a day. An IPv6 line owns a whole /64, so that is one address here. */
+  /** The records a new guest may send in a day. */
   records(address: string): number {
-    const line = address.includes(".") ? address : address.split(":").slice(0, 4).join(":");
-    return this.budget.take(line, 1, 3_000) === 0 ? RECORDS_A_DAY : FEW;
+    return this.budget.take(network(address), 1, 3_000) === 0 ? RECORDS_A_DAY : FEW;
   }
 }
 const mint = new Mint();

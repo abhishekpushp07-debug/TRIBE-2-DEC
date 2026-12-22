@@ -1,6 +1,6 @@
 // VD-311 and VD-119: who gets which viewer ticket, what it says, and the age step of a device.
 import assert from "node:assert/strict";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { test } from "node:test";
 import { ticketDesk } from "../dist/src/drama/watch/ticket.js";
 import { api, member, creator, post, ticketFor, open } from "../../../db/test/viewer-lab.ts";
@@ -78,6 +78,18 @@ test("an ended session gets no ticket, a changed ticket is nobody, and both keys
   );
 });
 
+test("two keys whose names begin with the same byte: the old tickets hold during the change", () => {
+  const first = (/** @type {string} */ key) => createHash("sha256").update(key).digest()[0];
+  let twin = "";
+  for (let i = 0; twin === "" || first(twin) !== first(KEY); i++) twin = `${NEXT}${i}`;
+  const [old, both] = [ticketDesk(KEY), ticketDesk(`${twin},${KEY}`)];
+  const expires = Math.floor(Date.now() / 1000) + 60;
+  const claims = { viewer: uuid(), member: false, grown: false, beacons: 1, expires };
+  assert.deepEqual(both.live(old.make(claims)), claims);
+  assert.deepEqual(both.live(ticketDesk(twin).make(claims)), claims);
+  assert.equal(both.live(ticketDesk(NEXT).make(claims)), null);
+});
+
 test("an old guest ticket opens nothing but still brings the guest back for 90 days", () => {
   const desk = ticketDesk(KEY);
   const viewer = uuid();
@@ -123,6 +135,10 @@ test("one person cannot use up an address for everybody behind it: after 3,000 n
   for (let i = 0; i < 3000; i++) assert.equal(mint.records("one address"), 8000);
   assert.equal(mint.records("one address"), 500, "four hours of watching a day");
   assert.equal(mint.records("another"), 8000);
+  // A home or a phone owns a whole /64, however its address is written.
+  for (let i = 0; i < 3000; i++) mint.records(`2001:db8::${i.toString(16)}`);
+  assert.equal(mint.records("2001:0db8:0:0:5::9"), 500);
+  assert.equal(mint.records("2001:db8:0:1::9"), 8000);
   assert.equal(open((await ticketFor()).ticket).beacons, 8000);
 });
 
@@ -174,13 +190,16 @@ test("UA16 for a member: the step holds across a sign-in, a grant does not skip 
   assert.equal((await opened({ who: creator })).length, 7);
 });
 
-test("UA16: a guest can be cut off too", async () => {
+test("UA16: a guest who was cut off keeps the five free episodes and gets nothing else", async () => {
   const { ticket } = await grown();
   await admin.query(
     "insert into app.pass_blocks (viewer_id, case_ref, reason) values ($1, 'CASE-3', 'SHARED_PASS')",
     [open(ticket).viewer],
   );
-  assert.deepEqual(await refusal(await post(ADULT, { ticket })), [403, "FORBIDDEN"]);
+  assert.deepEqual(await opened({ ticket }), [1, 2, 3, 4, 5]);
+  const locked = await newDrama(creator.id, { released: 6 });
+  const other = `/api/v1/dramas/${String(locked.id)}/pass`;
+  assert.deepEqual(await refusal(await post(other, { ticket })), [403, "FORBIDDEN"]);
 });
 
 test("without keys there are no tickets; a short key stops the boot by name; no ticket reaches the log", async () => {

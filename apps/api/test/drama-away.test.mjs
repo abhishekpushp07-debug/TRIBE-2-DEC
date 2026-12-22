@@ -15,6 +15,8 @@ import {
   number,
   code,
   PLAY,
+  signed,
+  tokenEnv,
 } from "../../../db/test/play-lab.ts";
 import { get } from "../../../db/test/edge-lab.ts";
 import { openLine } from "../../../db/test/cut-lab.ts";
@@ -34,8 +36,9 @@ import {
 
 // An API that has given two passes and then lost its database.
 const line = await openLine(links.app_user);
-const away = await boot({ ...sites.cloudfront.env, DATABASE_URL: line.url });
+const away = await boot({ ...sites.cloudfront.env, ...tokenEnv, DATABASE_URL: line.url });
 const { who, body } = await granted({ api: away }, dramaA.id);
+const phone = await signed(who);
 const single = await newAccount();
 await grant(single, dramaA.id, dramaA.episodes[6].id, new Date(Date.now() + 60_000));
 const short = await read(await pass(away, dramaA.id, single));
@@ -46,19 +49,28 @@ const renew = (text, drama = String(dramaA.id)) =>
 
 test("database away: no pass is given from nothing, and the refusal is quick and says when to come back", async () => {
   const guest = await read(await ask(sites.cloudfront.api, "POST /api/v1/viewer/ticket"));
-  const from = performance.now();
-  const refused = await ask(away, `POST /api/v1/dramas/${String(dramaA.id)}/pass`, {
-    ticket: guest.ticket,
-  });
-  const took = Math.round(performance.now() - from);
-  assert.deepEqual([refused.status, await code(refused)], [503, "PLAYBACK_UNAVAILABLE"]);
-  assert.ok(Number(refused.headers.get("retry-after")) > 0);
-  assert.ok(took < 5000, `${took} ms`);
-  assert.ok(
-    (await pass(away, dramaA.id, who)).status >= 500,
-    "with a session the lookup in front of this route fails first",
-  );
-  console.log(JSON.stringify({ evidence: "VD-303.07", refused_ms: took }));
+  const guestCall = () =>
+    ask(away, `POST /api/v1/dramas/${String(dramaA.id)}/pass`, { ticket: guest.ticket });
+  /** @type {[string, string, () => Promise<Response>][]} */
+  const callers = [
+    ["a guest", "PLAYBACK_UNAVAILABLE", guestCall],
+    ["a holder", "DB_UNAVAILABLE", () => pass(away, dramaA.id, who)],
+    ["a holder with a signed token", "PLAYBACK_UNAVAILABLE", () => pass(away, dramaA.id, phone)],
+  ];
+  /** @type {number[]} */
+  const took = [];
+  for (let i = 0; i < 500; i++) {
+    const [name, want, call] = callers[i % 3] ?? callers[0];
+    const from = performance.now();
+    const refused = await call();
+    took.push(Math.round(performance.now() - from));
+    const said = await read(refused);
+    assert.deepEqual([refused.status, said.code, said.passes], [503, want, undefined], name);
+    assert.ok(Number(refused.headers.get("retry-after")) > 0, name);
+  }
+  const [p95 = 0, worst = 0] = [475, 499].map((at) => took.toSorted((a, b) => a - b)[at]);
+  console.log(JSON.stringify({ evidence: "VD-303.07", calls: took.length, p95, worst }));
+  assert.ok(p95 < 200, `95 of 100 calls within ${p95} ms`);
 });
 
 test("database away: a running pass renews from its own signature, with its number and the end of its grant", async () => {
@@ -82,7 +94,9 @@ test("database away: a running pass renews from its own signature, with its numb
 test("database away: a changed, borrowed or ended renewal opens nothing", async () => {
   const { ticketDesk } = await built("apps/api/dist/src/drama/watch/ticket.js");
   const text = String(body.renew);
-  for (const bad of [`${text}A`, `A${text.slice(1)}`, null])
+  // The proof of a sealed text is 23 characters long; as many of two bytes each are no proof and no fault of the server.
+  const head = text.slice(0, text.indexOf("."));
+  for (const bad of [`${text}A`, `A${text.slice(1)}`, `${head}.${"é".repeat(23)}`, null])
     assert.equal((await renew(bad)).status, 401);
   assert.equal((await renew(text, String(dramaB.id))).status, 401);
   const past = Math.floor(Date.now() / 1000) - 1;

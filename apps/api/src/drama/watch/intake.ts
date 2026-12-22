@@ -176,14 +176,14 @@ const ALL = `${ALONE}, ${callOf("signals", SIGNALS, BEACONS.length + 1)}, ${call
 async function store({ beacons, signals, cards }: Batch): Promise<void> {
   const values = BEACONS.map((column) => textOf(beacons, column));
   if (signals.length + cards.length === 0) {
-    await db().query({ name: "watch-beacons", text: ALONE, values });
+    await db().query(ALONE, values);
     return;
   }
   values.push(
     ...SIGNALS.map((column) => textOf(signals, column)),
     ...CARDS.map((column) => textOf(cards, column)),
   );
-  await db().query({ name: "watch-all", text: ALL, values });
+  await db().query(ALL, values);
 }
 
 export const intake = new Intake(store);
