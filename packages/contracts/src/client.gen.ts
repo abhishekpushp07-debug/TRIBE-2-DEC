@@ -2,7 +2,6 @@
 
 export type Problem = { type: string; title: string; status: number; code: string; correlationId: string; issues?: { path: string; code: string }[] };
 export type GetHealthOk = { ok: boolean; db: boolean };
-export type GetOpenApiOk = Record<string, unknown>;
 export type StartAuthOk = { transactionId: string; authorizeUrl: string; state: string; expiresAt: string };
 export type AuthCallbackOk = { sessionToken: string; accountId: string; generation: number; created: boolean; expiresAt: string; separateFromExisting: boolean };
 export type RevokeSessionsOk = { revoked: number; generation: number };
@@ -20,11 +19,10 @@ async function call<T>(base: string, method: string, path: string, init?: Reques
   const body = await r.json();
   return r.ok ? { ok: true, status: r.status, data: body as T } : { ok: false, status: r.status, problem: body as Problem };
 }
-export const OPERATION_IDS = ["getHealth","getOpenApi","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe"] as const;
+export const OPERATION_IDS = ["getHealth","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe"] as const;
 export function createClient(base: string) {
   return {
   getHealth: (init?: RequestInit) => call<GetHealthOk>(base, "GET", "/api/health", init),
-  getOpenApi: (init?: RequestInit) => call<GetOpenApiOk>(base, "GET", "/api/openapi.json", init),
   startAuth: (init?: RequestInit) => call<StartAuthOk>(base, "POST", "/api/v1/auth/start", init),
   authCallback: (init?: RequestInit) => call<AuthCallbackOk>(base, "POST", "/api/v1/auth/callback", init),
   revokeSessions: (init?: RequestInit) => call<RevokeSessionsOk>(base, "POST", "/api/v1/me/sessions/revoke", init),

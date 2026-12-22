@@ -37,3 +37,5 @@
 - [x] T035 [head] Align media types in `apps/api/src/http.ts` and record scoped results in `evidence/P002-A.O/`.
 - [x] T036 [head] Pin failure and recovery in `scripts/test/p002-recovery.test.mjs` and `scripts/test/test-names.json`.
 - [x] T037 [head-band] Implement the isolated rehearsal in `scripts/p002/recovery.ts` and `scripts/p002/cluster.ts`. Record the local run under `evidence/P002-A.S/`.
+- [x] T038 [head] Pin R38 and move the two related request fixtures to the existing test probe in `apps/api/test/api.test.ts`.
+- [x] T039 [head] Remove the runtime handler in `apps/api/src/app.module.ts` and `apps/api/src/openapi.ts`. Regenerate `packages/contracts/openapi.json`, `packages/contracts/src/client.gen.ts` and `mobile/src/api/client.gen.ts`. Record the check in `evidence/P002-A.F/`.

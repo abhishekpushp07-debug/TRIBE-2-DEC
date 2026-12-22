@@ -228,3 +228,10 @@ field paths or change the handling of an explicit application refusal.
   app_user and loopback only. Ignore ambient database settings. Restore on
   probe failure and close the API and temporary cluster on exit. Only emit
   the result, the statuses and timings. No shim or worker.
+
+## A.F · Static contract only (D-184)
+
+- R38. Do not serve GET /api/openapi.json. Return the ordinary 404 problem.
+  No operation advertises that route in the committed contract or generated
+  clients. Keep all other operations and unique IDs in exact agreement with
+  the served route list. Keep the generated mobile copy identical until S4.

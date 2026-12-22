@@ -1,6 +1,8 @@
 // P002 E–O (REQ-1102..1118): black-box tests against the real built API process.
 import { test, after, before } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { rootCertificates } from "node:tls";
 import { db, closeDb } from "../src/db";
 import { PLANTED, plantedValues } from "@tribe/fixtures";
@@ -39,18 +41,22 @@ test("E health: 503 DB_UNAVAILABLE when PostgreSQL is unreachable", async () => 
   isProblem(r, await body(r), 503, "DB_UNAVAILABLE");
 });
 
-test("F openapi: 3.1, one operation per endpoint and method, equal to the routes the server really serves", async () => {
+test("F openapi: the committed document matches the served routes and has no runtime endpoint", async () => {
   const a = await api();
   const r = await fetch(`${a.url}/api/openapi.json`);
-  assert.equal(r.status, 200);
-  const doc = await body(r);
+  isProblem(r, await body(r), 404, "NOT_FOUND");
+  const contract = join(__dirname, "../../../../packages/contracts/openapi.json");
+  const doc = JSON.parse(readFileSync(contract, "utf8")) as {
+    openapi: string;
+    paths: Record<string, Record<string, { operationId: string }>>;
+  };
   assert.match(doc.openapi, /^3\.1\./);
   const ops: string[] = [];
-  for (const [p, item] of Object.entries(doc.paths as Record<string, Record<string, { operationId: string }>>))
+  for (const [p, item] of Object.entries(doc.paths))
     for (const m of Object.keys(item)) ops.push(`${m.toUpperCase()} ${p}`);
-  assert.ok(ops.includes("GET /api/health") && ops.includes("GET /api/openapi.json"));
+  assert.ok(ops.includes("GET /api/health") && !ops.includes("GET /api/openapi.json"));
   assert.equal(new Set(ops).size, ops.length);
-  const ids = ops.length; assert.equal(new Set(Object.values(doc.paths as Record<string, Record<string, { operationId: string }>>).flatMap((i) => Object.values(i).map((o) => o.operationId))).size, ids);
+  const ids = ops.length; assert.equal(new Set(Object.values(doc.paths).flatMap((i) => Object.values(i).map((o) => o.operationId))).size, ids);
   const served = await body(await fetch(`${a.url}/api/_probe/routes`));
   assert.deepEqual([...ops].map((o) => o.replace(/\{(\w+)\}/g, ":$1")).sort(), [...(served.routes as string[])].filter((x) => !x.includes("/_probe/")).sort());
 });
@@ -85,13 +91,13 @@ test("O body limits: over 64 KB is a 413 problem; broken JSON is a 400 problem",
 test("N rate limit: the 11th request in a minute from one IP (health is exempt) is a 429 problem with Retry-After; keys stay bounded", async () => {
   const a = await api({ RATE_LIMIT_IP_PER_MIN: "10", RATE_LIMIT_MAX_KEYS: "500" });
   const codes: number[] = [];
-  for (let i = 0; i < 11; i++) codes.push((await fetch(`${a.url}/api/openapi.json`, { headers: { "x-forwarded-for": "203.0.113.7" } })).status);
+  for (let i = 0; i < 11; i++) codes.push((await fetch(`${a.url}/api/_probe/stats`, { headers: { "x-forwarded-for": "203.0.113.7" } })).status);
   assert.deepEqual(codes.slice(0, 10), Array(10).fill(200));
-  const r = await fetch(`${a.url}/api/openapi.json`, { headers: { "x-forwarded-for": "203.0.113.7" } });
+  const r = await fetch(`${a.url}/api/_probe/stats`, { headers: { "x-forwarded-for": "203.0.113.7" } });
   isProblem(r, await body(r), 429, "RATE_LIMITED");
   assert.ok(Number(r.headers.get("retry-after")) >= 1);
-  assert.equal((await fetch(`${a.url}/api/openapi.json`, { headers: { "x-forwarded-for": "203.0.113.8" } })).status, 200, "another IP is not limited");
-  for (let i = 0; i < 3000; i++) await fetch(`${a.url}/api/openapi.json`, { headers: { "x-forwarded-for": `198.51.${i >> 8}.${i & 255}` } });
+  assert.equal((await fetch(`${a.url}/api/_probe/stats`, { headers: { "x-forwarded-for": "203.0.113.8" } })).status, 200, "another IP is not limited");
+  for (let i = 0; i < 3000; i++) await fetch(`${a.url}/api/_probe/stats`, { headers: { "x-forwarded-for": `198.51.${i >> 8}.${i & 255}` } });
   const st = await body(await fetch(`${a.url}/api/_probe/stats`, { headers: { "x-forwarded-for": "192.0.2.1" } }));
   assert.ok(st.rate_keys <= 500, `rate keys bounded (${st.rate_keys})`);
 });
@@ -210,7 +216,7 @@ test("Q ingress limits requests by the trusted boundary at zero, one and two hop
     const actual: number[] = [];
     for (const chain of ["1, 2, 3", "4, 2, 3", "4, 5, 3", "4, 2, 6"]) {
       const forwarded = chain.split(", ").map((n) => `192.0.2.${n}`).join(", ");
-      const r = await fetch(`${a.url}/api/openapi.json`, { headers: { "x-forwarded-for": forwarded } });
+      const r = await fetch(`${a.url}/api/_probe/stats`, { headers: { "x-forwarded-for": forwarded } });
       actual.push(r.status);
       await r.body?.cancel();
     }

@@ -154,3 +154,12 @@ PGBIN. Stop only this cluster via pg_ctl between requests. Bound waits and
 fail on an incorrect response instead of retrying past it. The offline
 suite exercises the cycle with fixture replies. Run the real command
 separately so the ordinary test suite never starts or stops a database.
+
+### A.F · Static contract only
+
+Remove the schema controller from the API module and keep buildOpenApi
+for the generator. Compare the committed file directly with the route
+list from the existing test-only probe. The two rate and ingress cases
+that used the retired endpoint will use the existing stats probe. Keep
+legacy preview scripts on their original host and the two generated client
+copies byte-identical. No provider or production route replaces the probe.

@@ -1,0 +1,42 @@
+{
+ "pocket": "P002-A.F.r2",
+ "recorded_at": "2026-12-22T01:00:43.992Z",
+ "head": "c24e81b9e58b0f4608881abfa0c1891a24ff54cc",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/api.test.ts",
+  " M specs/P002/plan.md",
+  " M specs/P002/spec.md",
+  " M specs/P002/tasks.md"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=^F openapi apps/api/dist/test/api.test.js",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/app.module.ts",
+   "at_base": "4c0c46d4e79bef1532647924b17c34d4a3209e70",
+   "at_record": "4c0c46d4e79bef1532647924b17c34d4a3209e70"
+  },
+  {
+   "path": "apps/api/src/openapi.ts",
+   "at_base": "6df894c500d63367505efb2db07d54863397e95a",
+   "at_record": "1f15681d447de8478849d297c2a7db06c72d9901"
+  },
+  {
+   "path": "packages/contracts/openapi.json",
+   "at_base": "8d57c6d18ba82f198f119d7c5e30b2b5c465a3ae",
+   "at_record": "e1971c5f1c5b8a670469d1036eec9af268acca80"
+  },
+  {
+   "path": "packages/contracts/src/client.gen.ts",
+   "at_base": "ed463273cfe462a60d03a4830c6fb09edfa361ec",
+   "at_record": "ed463273cfe462a60d03a4830c6fb09edfa361ec"
+  },
+  {
+   "path": "mobile/src/api/client.gen.ts",
+   "at_base": "ed463273cfe462a60d03a4830c6fb09edfa361ec",
+   "at_record": "ed463273cfe462a60d03a4830c6fb09edfa361ec"
+  }
+ ],
+ "log": "P002-A.F.r2.log"
+}

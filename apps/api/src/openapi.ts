@@ -1,6 +1,5 @@
 // The contract (P002 F, I): one operation per endpoint and method. packages/contracts generates the typed client from
 // this document, and `contract check` compares the two.
-import { Controller, Get } from "@nestjs/common";
 import { idempotencyHeader as idem } from "./inputs/api";
 const ready = { type: "boolean", const: true };
 const retry = { required: true, schema: { type: "integer", const: 5 } };
@@ -11,8 +10,6 @@ export const OPERATIONS = [
     responses: { "200": { description: "Up", content: { "application/json": { schema: { type: "object", required: ["ok", "db"], additionalProperties: false, properties: { ok: ready, db: ready } } } } },
       "503": { ...problemResponse("DB_UNAVAILABLE or SHUTTING_DOWN"), headers: { "Retry-After": retry } },
       "429": problemResponse("RATE_LIMITED") } },
-  { method: "get", path: "/api/openapi.json", operationId: "getOpenApi", summary: "This OpenAPI 3.1 document",
-    responses: { "200": { description: "The contract", content: { "application/json": { schema: { type: "object" } } } }, "429": problemResponse("RATE_LIMITED") } },
   ...authOperations(),
 ] as const;
 function authOperations() {
@@ -66,5 +63,3 @@ export function buildOpenApi(): Record<string, unknown> {
         issues: { type: "array", items: { type: "object", required: ["path", "code"], properties: { path: { type: "string" }, code: { type: "string" } } } } } } } },
   };
 }
-@Controller("api")
-export class OpenApiController { @Get("openapi.json") get(): Record<string, unknown> { return buildOpenApi(); } }

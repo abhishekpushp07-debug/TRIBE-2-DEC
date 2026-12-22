@@ -1,0 +1,30 @@
+✖ F openapi: the committed document matches the served routes and has no runtime endpoint (747.791302ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1372.606819
+
+✖ failing tests:
+
+test at apps/api/dist/test/api.test.js:81:22
+✖ F openapi: the committed document matches the served routes and has no runtime endpoint (747.791302ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 404
+  
+      at isProblem (<repo>/apps/api/dist/test/api.test.js:60:22)
+      at TestContext.<anonymous> (<repo>/apps/api/dist/test/api.test.js:84:5)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 404,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

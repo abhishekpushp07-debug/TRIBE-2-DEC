@@ -1,0 +1,22 @@
+✔ F openapi: the committed document matches the served routes and has no runtime endpoint (826.997189ms)
+✔ N rate limit: the 11th request in a minute from one IP (health is exempt) is a 429 problem with Retry-After; keys stay bounded (4078.554843ms)
+✔ Q ingress limits requests by the trusted boundary at zero, one and two hops (4354.647361ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12255.738063
+✔ E/G/O the app passes: every screen has all five states' words in en and hi, controls are labelled 48dp Buttons, the API goes through the typed client (526.11982ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 646.229329
+{"generated":["packages/contracts/openapi.json","packages/contracts/src/client.gen.ts","packages/contracts/src/kotlin/HealthClient.kt","packages/contracts/src/kotlin/IdempotencyKey.kt"]}
+[]
