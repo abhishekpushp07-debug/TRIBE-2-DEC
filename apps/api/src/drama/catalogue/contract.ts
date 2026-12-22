@@ -152,4 +152,19 @@ const dramas = [
   }),
 ];
 
-export const OPERATIONS: readonly Operation[] = [...channels, ...dramas, ...EPISODES];
+const access = operation("get", `${ONE}/access`, {
+  id: "getDramaAccess",
+  summary: "What the caller may play of a released drama, in ranges of episode numbers",
+  ok: object({
+    ranges: list(
+      object({
+        from: int,
+        to: int,
+        access: { type: "string", enum: ["free", "granted", "locked"] },
+      }),
+    ),
+  }),
+  refuses: ["NOT_FOUND"],
+});
+
+export const OPERATIONS: readonly Operation[] = [...channels, ...dramas, access, ...EPISODES];

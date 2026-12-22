@@ -74,3 +74,24 @@ alter table app.episodes drop constraint episodes_drama_id_fkey,
   add constraint episodes_drama_id_fkey foreign key (drama_id) references app.dramas (id) on delete cascade;
 alter table app.media_assets drop constraint media_assets_drama_id_fkey,
   add constraint media_assets_drama_id_fkey foreign key (drama_id) references app.dramas (id) on delete cascade;
+
+-- The access rule of 0017, asked once for a whole drama: 500 episodes cost one look at the grants, not 500. One rule, two
+-- forms: episode_access is the same answer for one episode. No row: the caller may not know the episode exists.
+create function app.drama_access(p_drama uuid, p_episode uuid default null) returns table (episode_id uuid, number integer, access text)
+language sql stable set search_path = '' as $$
+  select e.id, e.number, case
+    when e.number <= d.free_episodes then 'free'
+    when d.owner_id = (select app.me()) or mine.whole or e.id = any (mine.episodes) then 'granted'
+    else 'locked' end
+  from app.dramas d
+  cross join lateral (select coalesce(bool_or(g.episode_id is null), false) as whole, coalesce(array_agg(g.episode_id), '{}') as episodes
+    from app.grants g where g.account_id = (select app.me()) and g.drama_id = d.id
+      and g.revoked_at is null and (g.valid_until is null or g.valid_until > now())) mine
+  join app.episodes e on e.drama_id = d.id
+  where d.id = p_drama and d.state = 'published' and not d.held and e.state = 'published' and not e.held and (p_episode is null or e.id = p_episode)
+$$;
+create or replace function app.episode_access(p_episode uuid) returns text language sql stable set search_path = '' as $$
+  select a.access from app.drama_access((select e.drama_id from app.episodes e where e.id = p_episode), p_episode) a
+$$;
+revoke all on function app.drama_access(uuid, uuid) from public;
+grant execute on function app.drama_access(uuid, uuid) to app_user;

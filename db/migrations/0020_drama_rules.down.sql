@@ -1,3 +1,14 @@
+create or replace function app.episode_access(p_episode uuid) returns text language sql stable set search_path = '' as $$
+  select case
+    when e.number <= d.free_episodes then 'free'
+    when e.owner_id = (select app.me()) then 'granted'
+    when exists (select from app.grants g where g.account_id = (select app.me()) and g.drama_id = d.id
+      and (g.episode_id is null or g.episode_id = e.id) and g.revoked_at is null and (g.valid_until is null or g.valid_until > now())) then 'granted'
+    else 'locked' end
+  from app.episodes e join app.dramas d on d.id = e.drama_id
+  where e.id = p_episode and e.state = 'published' and not e.held and d.state = 'published' and not d.held
+$$;
+drop function app.drama_access(uuid, uuid);
 alter table app.media_assets drop constraint media_assets_drama_id_fkey,
   add constraint media_assets_drama_id_fkey foreign key (drama_id) references app.dramas (id);
 alter table app.episodes drop constraint episodes_drama_id_fkey,
