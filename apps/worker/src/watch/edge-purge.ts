@@ -17,7 +17,7 @@ interface Handler {
   remote?: (job: Job, signal?: AbortSignal) => Promise<unknown>;
   apply: (c: PoolClient, job: Job) => Promise<void>;
 }
-/** The store of finished packages. A key is "p/<drama>/<package>/<file>". */
+/** The store of finished packages. A key is "p/<drama>/<package>/<file>", and that of a cover "c/<drama>/<package>/<file>". */
 type PackageStore = Pick<Store, "copy" | "putJson" | "remove"> & {
   list: (prefix: string) => Promise<{ key: string }[]>;
 };
@@ -54,6 +54,16 @@ async function move(store: PackageStore, old: string, to: string | null): Promis
     await each(files, ({ key }) => store.copy(key, target + key.slice(old.length)));
   }
   await store.remove(old);
+}
+
+/** Moves one name of a drama: its package, and its picture when it is a cover. Which are covers is asked once for all. */
+async function moverOf(store: PackageStore, drama: string) {
+  const covers = await store.list(`c/${drama}/`);
+  return async ([name, to]: [string, string | null]): Promise<void> => {
+    const cover = `c/${drama}/${name}/`;
+    if (covers.some(({ key }) => key.startsWith(cover))) await move(store, cover, to);
+    await move(store, `p/${drama}/${name}/`, to);
+  };
 }
 
 const AGAIN = ":again";
@@ -110,9 +120,15 @@ export async function writeBlocks(
   }
 }
 
-/** One episode and the videos it had last week are a few folders. More are the whole drama, and its new ones are in no cache yet. */
-const foldersOf = (drama: string, moves: [string, string | null][]): string[] =>
-  moves.length > FOLDERS_AT_ONCE ? [drama] : moves.map(([name]) => `${drama}${name}/`);
+/**
+ * One episode and the videos it had last week are a few folders. More are the whole drama, and its new ones are in no cache yet:
+ * one purge for all of it. The covers are named every time: whether one of them is a cover is known only until its files have moved.
+ */
+const foldersOf = (drama: string, moves: [string, string | null][]): string[] => {
+  const few = moves.length > FOLDERS_AT_ONCE ? [] : moves.map(([name]) => `${name}/`);
+  const folders = few.length > 0 ? few : [""];
+  return ["c", "p"].flatMap((root) => folders.map((folder) => `${root}/${drama}/${folder}`));
+};
 
 export function edgeHandlers({ purge, store, pool }: Edge): Record<string, Handler> {
   const ready = (): PackageStore => {
@@ -125,13 +141,14 @@ export function edgeHandlers({ purge, store, pool }: Edge): Record<string, Handl
   /** The order counts: refused at the edge, closed in the store, then out of the cache. */
   const takeDown = async (job: Job, signal?: AbortSignal): Promise<boolean> => {
     const moves = movesOf(job);
-    const drama = `p/${job.subject_id ?? ""}/`;
+    const drama = job.subject_id ?? "";
     await block(signal);
     const from = moves.map(([name]) => name);
     await waitTurn(pool, job, from);
-    const work = async ([name, to]: [string, string | null]) => {
+    const mover = await moverOf(ready(), drama);
+    const work = async (one: [string, string | null]) => {
       signal?.throwIfAborted();
-      await move(ready(), `${drama}${name}/`, to);
+      await mover(one);
     };
     await each(moves, work, FOLDERS_AT_ONCE);
     return purge ? purge(foldersOf(drama, moves), job.op_key, signal) : true;

@@ -41,6 +41,7 @@ const REFUSED: Record<string, ErrorCode> = {
   TR007: "EPISODES_STAY_FREE",
   TR008: "GONE",
   TR106: "SEASON_BACKWARDS", // 0106
+  TR162: "RELEASE_HELD",
   // Safety (0035 to 0039)
   TS001: "NOT_FOUND",
   TS002: "REVISION_CHANGED",

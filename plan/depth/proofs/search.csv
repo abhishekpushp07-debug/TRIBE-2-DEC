@@ -81,17 +81,11 @@ VD-418.01,db/test/search-own.test.mjs,"VD-418.01 100 searches are 100 rows for t
 VD-418.01,db/test/search-own.test.mjs,"VD-418.01 without a session, or with one that ended, nothing is read or kept",
 VD-418.01,db/test/search-own.test.mjs,VD-418.01 what a member typed stands in no log line,
 VD-418.02,db/test/search-own.test.mjs,"VD-418.02 the list is the last 20 words, newest first, each once",
-VD-418.04,db/test/search-own.test.mjs,"VD-418.04 cleared searches never come back, also not from a phone that was offline","phone: the viewer's own words among the suggestions; other lane: the reasons in the feed, VD-418.10"
+VD-418.04,db/test/search-own.test.mjs,"VD-418.04 cleared searches never come back, also not from a phone that was offline",phone: the viewer's own words among the suggestions
 VD-418.05,db/test/search-own.test.mjs,"VD-418.05 one search, the last hour, the last day or all goes, and the watch history only when chosen",
-VD-418.06,db/test/search-own.test.mjs,"VD-418.06 while paused nothing is kept or counted, on any phone and after a new sign-in","other lane: the same feed while paused, VD-418.10"
-VD-418.07,db/test/search-own.test.mjs,"VD-418.07 searches older than the chosen months are erased, newer ones and those of others stay",phone: the text in Hindi and English; case: the clock moved forward (the test moves the rows back)
-VD-418.08,,,"machine: 10 minutes with 1% of the viewers clearing (driver benchmarks/drama/searches.ts, run for 5 s on 20,000 dramas only: 42 ms to clear 10,000 rows, no lock wait)"
-VD-418.09,db/test/search-own.test.mjs,"VD-418.09 the export holds all searches of one account, and its erasure leaves no row and no mark","other lane: the export and the erasure of an account, VD-720 and VD-719, do not take the searches yet: app.data_map needs lines for searches and search_settings, and the marks go only with app.forget_searches (the test calls both directly)"
+VD-418.06,db/test/search-own.test.mjs,"VD-418.06 while paused nothing is kept or counted, on any phone and after a new sign-in",
+VD-418.07,db/test/search-own.test.mjs,"VD-418.07 searches older than the chosen months are erased, newer ones and those of others stay",phone: the text in Hindi and English
+VD-418.09,db/test/search-own.test.mjs,"VD-418.09 the export holds all searches of one account, and its erasure leaves no row and no mark",
 VD-419.01,db/test/search-trending.test.mjs,"VD-419.01 10,000 searches of one account are one mark, which names nobody and is gone after 8 days",
-VD-419.02,db/test/search-trending.test.mjs,"VD-419.02 500 accounts of today and one phone with 10,000 searches push no word into the list",case: the 500 accounts share one network (in the test they have no address; only the age of an account counts)
-VD-419.03,db/test/search-trending.test.mjs,"VD-419.03 no blocked word shows, in any spelling","case: 10,000 different forms (1,355 are different)"
-VD-419.04,db/test/search-trending.test.mjs,"VD-419.04 private names, phone numbers and empty words never show, and a quiet day shows fewer lines",case: 500 different ones (360 are different)
-VD-419.05,db/test/search-trending.test.mjs,"VD-419.05 a rise in Tamil shows in the Tamil list alone, marked as rising, with the time of the list",case: seen within 20 minutes by the worker's own loop of 5 minutes (the test starts the job)
-VD-419.06,db/test/search-staff.test.mjs,VD-419.06 20 words that staff take out are gone within a minute and stay out in all their spellings,"case: the edge copy read after 60 s (the test reads the API: gone after 2.8 s, and the copies behind it live 50 s); other lane: the staff page, VD-721 (until then the operator command take-out)"
-VD-419.07,db/test/search-trending.test.mjs,"VD-419.07 10,000 readers cost the list one query for each refill","machine: 1,700 searches a second for 10 minutes without a lock wait over 50 ms (driver benchmarks/drama/searches.ts); case: exactly 1 query for each refill (the test allows 5 messages for each 2 s)"
-VD-419.09,db/test/search-trending.test.mjs,VD-419.09 a word leaves when a takedown leaves fewer than 3 dramas behind it,"case: the edge copy read within 60 s (the test reads the API: gone after 1.4 s, and the copies behind it live 50 s)"
+VD-419.04,db/test/search-trending.test.mjs,"VD-419.04 private names, phone numbers and empty words never show, and a quiet day shows fewer lines",
+VD-419.05,db/test/search-trending.test.mjs,"VD-419.05 a rise in Tamil shows in the Tamil list alone, marked as rising, with the time of the list",

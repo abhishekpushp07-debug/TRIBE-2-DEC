@@ -9,7 +9,7 @@ import { caged, source, toolFolder, words } from "./cage.ts";
 import { FIRST } from "./ladder.ts";
 import { each, type Files } from "./pack.ts";
 import { folderOf, type Task, type Told } from "./task.ts";
-import { view } from "./view.ts";
+import { view, type View } from "./view.ts";
 
 const SAME = 0.5;
 const LIVE = `select m.id, m.package, m.files from app.episodes e join app.media_assets m on m.id = e.media_id
@@ -55,16 +55,16 @@ interface Look {
   sha256: string;
   onProgress: (share: number) => void;
 }
-/** Every machine's word about this file, stored; what counts for it now, and where the covers we offer stand. */
+/** Every machine's word about this file, stored; what counts for it now, where the covers we offer stand and what the creator is told. */
 export async function looked(
   task: Task,
   master: Parameters<typeof view>[1],
   { sha256, onProgress }: Look,
-): Promise<{ counts: string; posters: number[] }> {
+): Promise<Omit<View, "verdict"> & { counts: string }> {
   const { dir, signal, shop } = task;
-  const { verdict, posters } = await view(shop.judge, master, { dir, signal, onProgress });
+  const { verdict, ...seen } = await view(shop.judge, master, { dir, signal, onProgress });
   const counts = await task.judged(sha256, verdict);
   const other = counts === "block" ? null : await anotherFilm(task);
   if (other) await task.judged(sha256, other, "film");
-  return { counts, posters };
+  return { ...seen, counts };
 }

@@ -144,9 +144,14 @@ export class Task {
   }
 }
 
+/** The first other episode of the drama that shows the very same file: a warning, no fault (VD-208.14). */
+const TWIN = `select array_agg('SAME_FILE ' || t.number) from (
+    select e.number from app.media_assets o join app.episodes e on e.id = o.episode_id
+    where o.drama_id = m.drama_id and o.sha256 = m.sha256 and o.episode_id <> m.episode_id and e.state <> 'removed'
+      and o.state not in ('expired', 'failed', 'rejected') order by e.number limit 1) t`;
 const take = (c: PoolClient, id: string, r: Result & { package: string }) =>
   c.query(
-    `update app.media_assets set package = $2, digest = $3, manifest = $4, files = $5, duration_ms = $6, width = $7,
-       height = $8, notes = $9 where id = $1`,
+    `update app.media_assets m set package = $2, digest = $3, manifest = $4, files = $5, duration_ms = $6, width = $7,
+       height = $8, notes = $9 || coalesce((${TWIN}), '{}') where id = $1`,
     [id, r.package, r.digest, r.manifest, r.files, r.durationMs, r.width, r.height, r.notes],
   );

@@ -39,6 +39,7 @@ const Upload = obj(
     type: str,
     state: str,
     reason: str,
+    notes: list(str),
     bytes: int,
     part_bytes: int,
     parts_total: int,
@@ -46,7 +47,7 @@ const Upload = obj(
     job: obj({ step: str, percent: int }),
     expires_at: str,
   },
-  ["episode_id", "reason", "present", "job"],
+  ["episode_id", "reason", "notes", "present", "job"],
 );
 const Part = obj({
   number: int,

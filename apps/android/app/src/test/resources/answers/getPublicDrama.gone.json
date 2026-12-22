@@ -1,0 +1,16 @@
+{
+  "method": "GET",
+  "path": "/api/v1/public/dramas/{id}",
+  "status": 410,
+  "headers": {
+    "date": "Tue, 22 Dec 2026 12:00:00 GMT"
+  },
+  "body": {
+    "type": "about:blank",
+    "title": "Gone",
+    "status": 410,
+    "code": "GONE",
+    "correlationId": "018f0000-0000-7000-8000-0000000000aa",
+    "reason": "rules"
+  }
+}
