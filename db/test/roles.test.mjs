@@ -1,76 +1,20 @@
 // P003-A.B. Each cluster has a private Unix socket. No project database or password file.
 import assert from "node:assert/strict";
-import { execFile } from "node:child_process";
-import { appendFile, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
-import { promisify } from "node:util";
 import pg from "pg";
+import { bootstrapped, empty } from "./clusters.ts";
 
-const run = promisify(execFile);
-// PostgreSQL refuses to run as root, so root starts the private server as the postgres user.
-const root = process.getuid?.() === 0;
-/** @param {string} tool @param {string[]} args */
-const server = (tool, args) =>
-  root
-    ? run("runuser", ["-u", "postgres", "--", join(bin, tool), ...args])
-    : run(join(bin, tool), args);
-const bin = process.env.PGBIN ?? "/usr/lib/postgresql/18/bin";
 const db = join(import.meta.dirname, "..");
 const denied = { code: "42501" };
 const reserved = ["app_guest", "app_staff", "auth_admin", "epoch_admin"];
 const logins = ["app_user", "app_worker", "owner_migrator"];
 const expected = [...logins, ...reserved].sort();
 
-/** @param {string} home */
-async function startPrivateServer(home) {
-  if (root) await run("chown", ["postgres:", home]);
-  await server("initdb", [
-    "-D",
-    home,
-    "-U",
-    "postgres",
-    "--locale=C",
-    "-E",
-    "UTF8",
-    "--auth-local=trust",
-    "--auth-host=reject",
-    "--no-sync",
-  ]);
-  await appendFile(
-    join(home, "postgresql.conf"),
-    "\nlisten_addresses = ''\nunix_socket_directories = '.'\nport = 5432\n",
-  );
-  await server("pg_ctl", ["-D", home, "-l", join(home, "startup.log"), "-w", "start"]);
-}
-
 /** @param {import("node:test").TestContext} t */
 async function cluster(t) {
-  const home = await mkdtemp(join(tmpdir(), "roles-"));
-  /** @type {Set<pg.Client>} */
-  const clients = new Set();
-  let started = false;
-  t.after(async () => {
-    await Promise.all(Array.from(clients, (c) => c.end()));
-    if (started) await server("pg_ctl", ["-D", home, "-w", "stop", "-m", "fast"]);
-    await rm(home, { recursive: true, force: true });
-  });
-  await startPrivateServer(home);
-  started = true;
-  /** @param {string} user */
-  async function connect(user) {
-    const c = new pg.Client({
-      host: home,
-      port: 5432,
-      database: "postgres",
-      user,
-      ssl: false,
-    });
-    await c.connect();
-    clients.add(c);
-    return c;
-  }
+  const connect = await empty(t);
   const admin = await connect("postgres");
   const entries = await readdir(db);
   const install = entries.includes("provision")
@@ -169,6 +113,38 @@ test("B a managed database and a local one give every login the same time limits
     ).sort(),
   );
   assert.equal(managed.rowCount, 5);
+});
+
+const limits = `select name, setting from pg_settings where name in
+  ('statement_timeout', 'idle_in_transaction_session_timeout', 'lock_timeout') order by name`;
+
+/** What a login may wait for, and what the server says when it makes a table. @param {pg.Client} c */
+async function standing(c) {
+  const waits = (await c.query(limits)).rows;
+  const made = await c.query("create table public.mine (entry int)").then(
+    () => "made",
+    (/** @type {unknown} */ e) => (e instanceof pg.DatabaseError ? e.code : String(e)),
+  );
+  return { waits, made };
+}
+
+test("VD-101.04 two empty clusters, one per install: equal limits for three logins, and only the migrator makes a table", async (t) => {
+  const local = await bootstrapped(t);
+  const { admin, connect, install } = await cluster(t);
+  await admin.query(install);
+  await admin.query("alter database postgres owner to owner_migrator");
+  const seen = [];
+  for (const user of logins) {
+    const managed = await standing(await connect(user));
+    assert.deepEqual(await standing(await local.connect(user)), managed, user);
+    seen.push([user, managed.made, ...managed.waits.map(({ setting }) => setting)]);
+  }
+  console.log(JSON.stringify({ evidence: "login, own table, idle, lock, statement (ms)", seen }));
+  assert.deepEqual(seen, [
+    ["app_user", "42501", "10000", "0", "900"],
+    ["app_worker", "42501", "30000", "0", "30000"],
+    ["owner_migrator", "made", "0", "5000", "0"],
+  ]);
 });
 
 test("B a reserved name collision rolls back the entire installation", async (t) => {

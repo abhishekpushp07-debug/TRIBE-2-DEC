@@ -56,8 +56,9 @@ test("VD-103 npm test is make test, it runs every folder of tests, and no node -
   const scripts = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).scripts, all = Object.values(scripts).join("\n");
   assert.equal(scripts.test, "make -s test");
   for (const l of LAYERS) assert.ok(scripts[`test:${l}`], `test:${l}`);
-  for (const p of ["apps/api/test/*.test.mjs", "apps/worker/test/*.test.mjs", "packages/*/test/*.test.mjs", "scripts/test/builders/*.test.mjs", "db/test/*.test.mjs"])
-    assert.ok(all.includes(` ${p}`), `no layer runs ${p}`);
+  // VD-103.05: scripts/test/drama/folders.test.mjs plants a red test in a new folder and compares these with every file of the tree.
+  for (const p of ["apps/api/{dist/test,test}/**/*.test.{js,mjs}", "apps/worker/{dist/test,test}/**/*.test.{js,mjs}", "packages/*/{scripts,test}/**/*.test.mjs", "scripts/test/{builders,drama}/**/*.test.mjs", "db/test/**/*.test.mjs"])
+    assert.ok(all.includes(` '${p}'`), `no layer runs ${p}`);
   const runs = `${all}\n${mk}\n${readFileSync(join(root, "scripts/suite.mjs"), "utf8")}`.match(/(node|"--test",).*--test\b.*/g) ?? [];
   assert.ok(runs.length >= 4);
   for (const l of runs) for (const c of l.split("&&")) if (/--test(\s|")/.test(c)) assert.match(c, /--test-timeout=\d+/);

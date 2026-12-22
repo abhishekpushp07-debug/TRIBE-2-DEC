@@ -1,0 +1,53 @@
+{
+  "npm": {
+    "@aws-sdk/client-s3": "base",
+    "@aws-sdk/s3-request-presigner": "base",
+    "@eslint/js": "base",
+    "@nestjs/common": "base",
+    "@nestjs/core": "base",
+    "@nestjs/platform-express": "base",
+    "@types/express": "base",
+    "@types/node": "base",
+    "@types/pg": "base",
+    "eslint": "base",
+    "eslint-plugin-import-x": "base",
+    "eslint-plugin-sonarjs": "base",
+    "eslint-plugin-unicorn": "base",
+    "globals": "base",
+    "jscpd": "base",
+    "pg": "base",
+    "playwright": "base",
+    "prettier": "base",
+    "reflect-metadata": "base",
+    "rxjs": "base",
+    "typescript": "base",
+    "typescript-eslint": "base",
+    "yaml": "base",
+    "zod": "base"
+  },
+  "android": {
+    "androidx.activity:activity-compose": "base",
+    "androidx.baselineprofile": "base",
+    "androidx.benchmark:benchmark-macro-junit4": "base",
+    "androidx.compose.foundation:foundation": "base",
+    "androidx.compose.runtime:runtime": "base",
+    "androidx.compose.ui:ui": "base",
+    "androidx.compose:compose-bom": "base",
+    "androidx.concurrent:concurrent-futures": "base",
+    "androidx.lifecycle:lifecycle-runtime-compose": "base",
+    "androidx.media3:*": "named by VD-102.04 itself; D-162 read version 1.11.1; its size in the app is not measured yet (VD-804)",
+    "androidx.profileinstaller:profileinstaller": "base",
+    "androidx.savedstate:savedstate": "base",
+    "androidx.test.ext:junit": "base",
+    "androidx.test.uiautomator:uiautomator": "base",
+    "com.android.application": "base",
+    "com.android.test": "base",
+    "junit:junit": "base",
+    "org.jetbrains.kotlin.plugin.compose": "base",
+    "org.jetbrains.kotlin:kotlin-gradle-plugin": "base",
+    "org.jetbrains.kotlinx:kotlinx-coroutines-core": "base"
+  },
+  "engines": {
+    "PG": "base"
+  }
+}

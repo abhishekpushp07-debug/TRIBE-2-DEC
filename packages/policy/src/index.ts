@@ -56,6 +56,7 @@ export type ErrorCode = keyof typeof ERROR_CODES;
 export const problemType = (code: ErrorCode) => `https://tribe.invalid/problems/${code.toLowerCase().replace(/_/g, "-")}`;
 export * from "./config";
 export * from "./clock";
+export * from "./drama";
 export * from "./limiter";
 export * from "./guard";
 export * from "./seal/api";

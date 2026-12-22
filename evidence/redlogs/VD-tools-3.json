@@ -1,0 +1,19 @@
+{
+ "pocket": "VD-tools-3",
+ "recorded_at": "2026-12-22T15:30:06.670Z",
+ "head": "47f524b6415006037330b7cb3bfeb29155ca0879",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? scripts/test/drama/keys.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec scripts/test/drama/keys.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/secret-scan.sh",
+   "at_base": "70139c96080e4cb5b6fc60dfa9e09cc61250b88f",
+   "at_record": "d31b6352e828eaa42eaa154adcce8e4d057acbff"
+  }
+ ],
+ "log": "VD-tools-3.log"
+}
