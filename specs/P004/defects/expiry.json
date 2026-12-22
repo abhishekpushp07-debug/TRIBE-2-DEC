@@ -1,0 +1,122 @@
+{
+ "id": "P004.mut-expiry",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "db/test/command-expiry.test.mjs"
+ ],
+ "binds": [
+  "db/test/command-expiry.test.mjs",
+  "db/testdb.mjs",
+  "db/migrations/0011_command_keys.sql"
+ ],
+ "timeout_s": 45,
+ "defects": [
+  {
+   "id": "row-security",
+   "file": "db/migrations/0013_command_expiry.sql",
+   "find": "and relrowsecurity and",
+   "replace": "and",
+   "covers": "R10 refuse disabled row security"
+  },
+  {
+   "id": "force-security",
+   "file": "db/migrations/0013_command_expiry.sql",
+   "find": "and relforcerowsecurity",
+   "replace": "",
+   "covers": "R10 refuse owner exemption"
+  },
+  {
+   "id": "wrong-role",
+   "file": "db/migrations/0013_command_expiry.sql",
+   "find": " and roles = '{app_user}'::name[]",
+   "replace": "",
+   "covers": "R10 require restrictions for the application"
+  },
+  {
+   "id": "permissive",
+   "file": "db/migrations/0013_command_expiry.sql",
+   "find": "permissive = 'RESTRICTIVE'",
+   "replace": "true",
+   "covers": "R10 accept only restrictive guards"
+  },
+  {
+   "id": "scope",
+   "file": "db/migrations/0013_command_expiry.sql",
+   "find": " and cmd = 'ALL'",
+   "replace": "",
+   "covers": "R10 actor guard must include deletion"
+  },
+  {
+   "id": "empty-guard",
+   "file": "db/migrations/0013_command_expiry.sql",
+   "find": "and qual <> 'true'",
+   "replace": "",
+   "covers": "R10 refuse a vacuous guard"
+  },
+  {
+   "id": "one-guard",
+   "file": "db/migrations/0013_command_expiry.sql",
+   "find": "2 <>",
+   "replace": "1 >",
+   "covers": "R10 require both guard policies"
+  },
+  {
+   "id": "marker-collision",
+   "file": "db/migrations/0013_command_expiry.sql",
+   "find": "and polname = 'command_expiry_grant'",
+   "replace": "and false",
+   "covers": "R10 never assume ownership of an existing policy"
+  },
+  {
+   "id": "no-grant",
+   "file": "db/migrations/0013_command_expiry.sql",
+   "find": "grant delete on app.idempotency_keys to app_user;",
+   "replace": "null;",
+   "covers": "R10 allow expiry after an upgrade"
+  },
+  {
+   "id": "extra-grants",
+   "file": "db/migrations/0013_command_expiry.sql",
+   "find": "grant delete on app.idempotency_keys to app_user;",
+   "replace": "grant delete, truncate on app.idempotency_keys to app_user;",
+   "covers": "R10 do not grant unscoped removal"
+  },
+  {
+   "id": "never-expire",
+   "file": "db/migrations/0013_command_expiry.sql",
+   "find": "using (expires_at <= statement_timestamp())",
+   "replace": "using (false)",
+   "covers": "R10 enable deletion even without a historical permissive policy"
+  },
+  {
+   "id": "duplicate-grant",
+   "file": "db/migrations/0013_command_expiry.sql",
+   "find": "if not has_table_privilege",
+   "replace": "if true or not has_table_privilege",
+   "covers": "R10 preserve earlier grants through rollback"
+  },
+  {
+   "id": "leave-delete",
+   "file": "db/migrations/0013_command_expiry.down.sql",
+   "find": "revoke delete on app.idempotency_keys from app_user;",
+   "replace": "null;",
+   "covers": "R10 remove only the added privilege"
+  },
+  {
+   "id": "remove-all",
+   "file": "db/migrations/0013_command_expiry.down.sql",
+   "find": "revoke delete on app.idempotency_keys from app_user;",
+   "replace": "revoke all on app.idempotency_keys from app_user;",
+   "covers": "R10 retain unrelated privileges"
+  },
+  {
+   "id": "leave-marker",
+   "file": "db/migrations/0013_command_expiry.down.sql",
+   "find": "drop policy command_expiry_grant on app.idempotency_keys;",
+   "replace": "null;",
+   "covers": "R10 support a new upgrade after reversal"
+  }
+ ]
+}

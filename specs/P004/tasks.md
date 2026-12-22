@@ -7,3 +7,15 @@
 - [x] T005 [head] Challenge unsafe results in `db/test/command-references.test.mjs`, `evidence/redlogs/P004-A.G.r1.json` and `evidence/redlogs/P004-A.G.r1.log`.
 - [x] T006 [head] Restrict new results in `db/migrations/0012_command_references.sql` and `db/migrations/0012_command_references.down.sql`. Save `evidence/P004/references.txt`.
 - [x] T007 [head] Register `specs/P004/defects/references.json` and `evidence/P004.mut-references/mutations.json` with the crucial paths.
+- [x] T008 [head] Bind `apps/api/src/receipts/fingerprint.ts` with `apps/api/src/receipts/package.json`, `db/test/fingerprint.test.mjs`, `evidence/redlogs/P004-A.D.r1.json` and `evidence/redlogs/P004-A.D.r1.log`.
+- [x] T009 [head] Add `specs/P004/defects/fingerprint.json`, `evidence/P004.mut-fingerprint/mutations.json` and `evidence/P004/fingerprint.txt`.
+- [x] T010 [head] Record first failures in `db/test/command-retry.test.mjs`, `evidence/redlogs/P004-A.C.r1.json` and `evidence/redlogs/P004-A.C.r1.log`.
+- [x] T011 [head] Build `apps/api/src/receipts/api.ts` and verify overlapping writes in `evidence/P004/retry.txt`.
+- [x] T012 [head] Register `specs/P004/defects/retry.json`, `evidence/P004.mut-retry/mutations.json` and the crucial paths.
+- [x] T013 [head] Record proxy rejection in `evidence/redlogs/P004-A.D.r2.json` and `evidence/redlogs/P004-A.D.r2.log`. Build the new source through `apps/api/tsconfig.json`.
+- [x] T014 [head] Reproduce the upgrade grant gap in `db/test/command-expiry.test.mjs`, `evidence/redlogs/P004-A.C.r2.json` and `evidence/redlogs/P004-A.C.r2.log`.
+- [x] T015 [head] Add `db/migrations/0013_command_expiry.sql` and `db/migrations/0013_command_expiry.down.sql`. Bind `specs/P004/defects/expiry.json`, `evidence/P004.mut-expiry/mutations.json` and `evidence/P004/expiry.txt`.
+- [x] T016 [head] Match P002 R24 and R46 after reproducing the drift in `evidence/redlogs/P004-A.C.r3.json` and `evidence/redlogs/P004-A.C.r3.log`.
+- [x] T017 [head] Refresh `evidence/P003.mut-context/mutations.json` and `evidence/P003.mut-commit/mutations.json` because both bind the API compiler configuration.
+- [x] T018 [head] Record the two local Q-1301 measurements for A.C and A.E in `evidence/P004/overlap.txt`. Supplier delivery remains open.
+- [x] T019 [head] Prove the source directory needs local module mode in `evidence/redlogs/P004-A.D.r3.json` and `evidence/redlogs/P004-A.D.r3.log`. Mark the local package private.

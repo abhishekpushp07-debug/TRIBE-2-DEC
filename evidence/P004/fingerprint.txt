@@ -1,0 +1,16 @@
+$ node --test --test-reporter=spec db/test/fingerprint.test.mjs
+✔ D canonical JSON sorts nested keys and preserves array order (2.583011ms)
+✔ D non-JSON values and executable properties cannot become accepted input (1.236968ms)
+✔ D repeated references work but cycles and nesting beyond 64 fail (0.836995ms)
+✔ D proxies are rejected before any trap runs (0.307088ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 172.699185
+
+$ node scripts/mutate.mjs specs/P004/defects/fingerprint.json
+{"planted":15,"caught":15,"survived":[]}

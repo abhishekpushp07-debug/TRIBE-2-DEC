@@ -1,0 +1,47 @@
+✖ D proxies are rejected before any trap runs (9.327802ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 274.403908
+
+✖ failing tests:
+
+test at db/test/fingerprint.test.mjs:62:1
+✖ D proxies are rejected before any trap runs (9.327802ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   message: 'Proxy trap executed',
+  +   name: 'AssertionError'
+  -   message: 'Expected a JSON body with at most 64 nested containers',
+  -   name: 'TypeError'
+    }
+  
+      at reject (file://<repo>/db/test/fingerprint.test.mjs:8:10)
+      at TestContext.<anonymous> (file://<repo>/db/test/fingerprint.test.mjs:70:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: AssertionError [ERR_ASSERTION]: Proxy trap executed
+        at Object.trap (file://<repo>/db/test/fingerprint.test.mjs:63:29)
+        at Reflect.ownKeys (<anonymous>)
+        at encode (file://<repo>/apps/api/src/receipts/fingerprint.ts:26:25)
+        at fingerprint (file://<repo>/apps/api/src/receipts/fingerprint.ts:46:25)
+        at assert.throws.name (file://<repo>/db/test/fingerprint.test.mjs:8:23)
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at reject (file://<repo>/db/test/fingerprint.test.mjs:8:10)
+        at TestContext.<anonymous> (file://<repo>/db/test/fingerprint.test.mjs:70:3)
+        at Test.runInAsyncScope (node:async_hooks:227:14),
+    expected: { name: 'TypeError', message: 'Expected a JSON body with at most 64 nested containers' },
+    operator: 'throws',
+    diff: 'simple'
+  }

@@ -1,0 +1,28 @@
+{
+ "pocket": "P004-A.C.r1",
+ "recorded_at": "2026-12-22T04:44:29.421Z",
+ "head": "0d7365d4e0be2b86848843c6bd2c89866366a1c9",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M specs/P004/plan.md",
+  " M specs/P004/spec.md",
+  " M specs/P004/tasks.md",
+  "?? apps/api/src/receipts/",
+  "?? db/test/command-retry.test.mjs",
+  "?? db/test/fingerprint.test.mjs",
+  "?? evidence/P004.mut-fingerprint/",
+  "?? evidence/redlogs/P004-A.D.r1.json",
+  "?? evidence/redlogs/P004-A.D.r1.log",
+  "?? specs/P004/defects/fingerprint.json"
+ ],
+ "command": "node --test --test-reporter=spec db/test/command-retry.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/receipts/api.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P004-A.C.r1.log"
+}

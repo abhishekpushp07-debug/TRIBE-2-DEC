@@ -1,0 +1,117 @@
+{
+ "id": "P004.mut-fingerprint",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "db/test/fingerprint.test.mjs"
+ ],
+ "timeout_s": 10,
+ "defects": [
+  {
+   "id": "wrong-format",
+   "file": "apps/api/src/receipts/fingerprint.ts",
+   "find": "encode(body, 0), \"hex\"",
+   "replace": "encode(body, 0), \"base64\"",
+   "covers": "R6. Store the SHA-256 digest in lowercase hexadecimal."
+  },
+  {
+   "id": "insertion-order",
+   "file": "apps/api/src/receipts/fingerprint.ts",
+   "find": "names.sort().map",
+   "replace": "names.map",
+   "covers": "R6. Equivalent objects can arrive with different nested key orders."
+  },
+  {
+   "id": "numeric-sort",
+   "file": "apps/api/src/receipts/fingerprint.ts",
+   "find": "names.sort().map",
+   "replace": "names.sort((a, b) => Number(a) - Number(b)).map",
+   "covers": "R6. Sort integer-like keys as text."
+  },
+  {
+   "id": "sort-arrays",
+   "file": "apps/api/src/receipts/fingerprint.ts",
+   "find": "items.join(\",\")",
+   "replace": "items.sort().join(\",\")",
+   "covers": "R6. A reordered array is a different accepted command."
+  },
+  {
+   "id": "unquoted-key",
+   "file": "apps/api/src/receipts/fingerprint.ts",
+   "find": "JSON.stringify(key) + \":\"",
+   "replace": "key + \":\"",
+   "covers": "R6. Escape keys as JSON strings."
+  },
+  {
+   "id": "nonfinite",
+   "file": "apps/api/src/receipts/fingerprint.ts",
+   "find": " && Number.isFinite(value)",
+   "replace": " && true",
+   "covers": "R6. Do not turn infinity or NaN into null."
+  },
+  {
+   "id": "implicit-null",
+   "file": "apps/api/src/receipts/fingerprint.ts",
+   "find": "  return invalid();\n}\n\n// Read",
+   "replace": "  return \"null\";\n}\n\n// Read",
+   "covers": "R6. Refuse absent values and executable members."
+  },
+  {
+   "id": "getter",
+   "file": "apps/api/src/receipts/fingerprint.ts",
+   "find": "if (field?.enumerable !== true || !Object.hasOwn(field, \"value\")) return invalid();",
+   "replace": "if (field?.enumerable !== true) return invalid();\n  if (!Object.hasOwn(field, \"value\")) Reflect.get(container, name);",
+   "covers": "R6. Read data properties without invoking code."
+  },
+  {
+   "id": "ignore-array-properties",
+   "file": "apps/api/src/receipts/fingerprint.ts",
+   "find": "if (count !== value.length + 1)",
+   "replace": "if (count < value.length + 1)",
+   "covers": "R6. Array members cannot hide named fields."
+  },
+  {
+   "id": "allow-maps",
+   "file": "apps/api/src/receipts/fingerprint.ts",
+   "find": "prototype !== Object.prototype && prototype !== null",
+   "replace": "prototype !== Map.prototype && prototype !== Object.prototype && prototype !== null",
+   "covers": "R6. Reject containers with unsupported prototypes."
+  },
+  {
+   "id": "drop-symbols",
+   "file": "apps/api/src/receipts/fingerprint.ts",
+   "find": "if (names.length !== count)",
+   "replace": "if (names.length > count)",
+   "covers": "R6. Symbols cannot disappear from an accepted record."
+  },
+  {
+   "id": "depth-too-low",
+   "file": "apps/api/src/receipts/fingerprint.ts",
+   "find": "depth >= 64",
+   "replace": "depth >= 63",
+   "covers": "R6. Allow exactly 64 containers."
+  },
+  {
+   "id": "depth-too-high",
+   "file": "apps/api/src/receipts/fingerprint.ts",
+   "find": "depth >= 64",
+   "replace": "depth > 64",
+   "covers": "R6. Stop before the 65th container."
+  },
+  {
+   "id": "reflect-proxy",
+   "file": "apps/api/src/receipts/fingerprint.ts",
+   "find": "types.isProxy(value)",
+   "replace": "Reflect.ownKeys(value).length === -1",
+   "covers": "R6. Reject proxies before any reflection trap can run."
+  },
+  {
+   "id": "outer-proxy-only",
+   "file": "apps/api/src/receipts/fingerprint.ts",
+   "find": "types.isProxy(value)",
+   "replace": "(depth === 0 && types.isProxy(value))",
+   "covers": "R6. Reject proxies nested in arrays and records."
+  }
+ ]
+}

@@ -1,0 +1,76 @@
+✖ C replay renders the same resource under current access (51.932283ms)
+✔ C failed render and lost finalization leave no effect or key (31.25066ms)
+✖ D conflicting requests and invalid keys cannot run the effect (8.505496ms)
+✔ D current account and operation own the outcome (29.561949ms)
+✔ D pending waits and expired keys can be reused immediately (18.109044ms)
+{
+  leader: '792',
+  follower: '793',
+  abort: false,
+  blocked: true,
+  replayed: true
+}
+✔ E overlapping requests commit one effect and replay it (26.897524ms)
+{
+  leader: '795',
+  follower: '796',
+  abort: true,
+  blocked: true,
+  replayed: false
+}
+✔ E a waiting request executes after the leader rolls back (15.08081ms)
+✔ C old noncanonical references are never passed to a renderer (13.596765ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 6
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 813.213404
+
+✖ failing tests:
+
+test at db/test/command-retry.test.mjs:71:1
+✖ C replay renders the same resource under current access (51.932283ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/command-retry.test.mjs:84:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/command-retry.test.mjs:120:1
+✖ D conflicting requests and invalid keys cannot run the effect (8.505496ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted rejection.
+  Actual message: "new row for relation "idempotency_keys" violates check constraint "idempotency_keys_key_check""
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/db/test/command-retry.test.mjs:126:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: error: new row for relation "idempotency_keys" violates check constraint "idempotency_keys_key_check"
+        at /workspace/TRIBE-2-DEC/node_modules/pg/lib/client.js:694:17
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at async <repo>/apps/api/dist/src/receipts/api.js:69:26
+        at async <repo>/apps/api/dist/src/db.js:81:27
+        at async inScope (/workspace/TRIBE-2-DEC/packages/policy/dist/guard.js:22:16)
+        at async run (<repo>/apps/api/dist/src/db.js:80:21)
+        at async waitForActual (node:assert:646:5)
+        at async strict.doesNotReject (node:assert:789:33)
+        at async TestContext.<anonymous> (file://<repo>/db/test/command-retry.test.mjs:126:5)
+        at async Test.run (node:internal/test_runner/test:1409:7),
+    expected: undefined,
+    operator: 'doesNotReject',
+    diff: 'simple'
+  }

@@ -26,3 +26,47 @@ an empty acknowledgement for a command without a resource and a single
 opaque UUID where the adapter will rebuild the view after authorization.
 A test fixture deliberately has no other constraint on JSON. This proves
 that the guard works on its own. Retain old receipts for reconciliation.
+
+A.C, A.D and A.E have L1 caps of $32, $24 and $38. Use P003 withActor
+for transaction ownership and application roles. The feature supplies its
+validated body, operation and local effect. Render
+under the caller's current access even on a retry. No route or production
+supplier is connected in this slice. Do not call this adapter for sign-in
+or revoke. Database time determines expiry. Use PostgreSQL uniqueness and
+a subsequent statement snapshot after a waiting insert. Use a third
+connection to observe the actual blocking pair before releasing the winner.
+
+Use transaction time for the entire validity comparison and both ends
+of a new key's lifetime. A missing row after a conflict is retryable
+when the session is still current. Never repeat the effect internally.
+The caller supplies P003 withActor, its authenticated context and pool.
+P002 R24 permits 8 to 128 ASCII letters, digits, underscores or hyphens.
+P002 R46 fixes the database lifetime at 24 hours. Ignore route tuning.
+Unify the two key validators when reconciling the P002 branch.
+Use relative TypeScript imports in the new ESM source directory and
+rewrite their extensions when compiling the API's CommonJS output.
+
+The first combined run hit PostgreSQL 42501 on DELETE. Add 0013 for
+the real historical grant gap. Preserve a pre-existing DELETE grant on
+rollback. The grant guard checks structure and targets. The numbered
+migration ledger still owns the exact policy bodies. Direct manual
+policy edits remain out of scope.
+
+### Q-1301, local effects only
+
+Run the two count queries for 500 fresh trials each. Each test checks
+one write, even after retry. Each concurrent trial also requires a lock
+wait and different transaction IDs. Use the same compiled API, private
+PostgreSQL 18 test environment and migration chain as T011. Register
+only the two relevant cases repeatedly, leaving their bodies unchanged.
+
+```bash
+set -eo pipefail
+cd db/test
+sed -e 's/after, before, test }/after, before, test as trial }/' \
+    -e '/^const db =/i function test(name,fn){if (/^(C replay |E overlapping )/.test(name)) for(let i=1;i<=500;i++) trial(name+" "+i,fn)}' \
+    command-retry.test.mjs | node --input-type=module --test-reporter=spec
+```
+
+Results are in evidence/P004/overlap.txt. The separate supplier
+double-delivery measurement waits for its D-181 implementation.

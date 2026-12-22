@@ -170,6 +170,9 @@ specs/P003/defects/context.json
 specs/P003/defects/rehearsal.json
 specs/P004/defects/keys.json
 specs/P004/defects/references.json
+specs/P004/defects/expiry.json
+specs/P004/defects/fingerprint.json
+specs/P004/defects/retry.json
 
 # Crucial evidence: red logs, mutation runs and test records
 evidence/redlogs/P001-A.GP.r*
