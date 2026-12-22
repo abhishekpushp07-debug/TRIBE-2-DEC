@@ -1,5 +1,5 @@
 // P001-A.LINT 1a (D-200; spec R1, R2): ESLint for own TS and JS, passed by path (-c). Inline config is off; an agreed
-// exception is a files block here naming its D-NNN, with its register line. lint.mk gives the generated project.
+// exception is a files block in plugin.ts naming its D-NNN, with its register line. lint.mk gives the generated project.
 import { existsSync, readdirSync } from "node:fs";
 import js from "@eslint/js";
 import tseslint from "typescript-eslint";
@@ -7,7 +7,7 @@ import sonarjs from "eslint-plugin-sonarjs";
 import unicorn from "eslint-plugin-unicorn";
 import importX, { createNodeResolver } from "eslint-plugin-import-x";
 import globals from "globals";
-import { local } from "./plugin.ts";
+import { local, EXCEPTIONS } from "./plugin.ts";
 
 const ROOT = new URL("../..", import.meta.url).pathname;
 const PLANTED = "scripts/test/lint/planted";
@@ -264,8 +264,5 @@ export default [
       "local/no-jsdoc-cast": "error",
     },
   },
-  {
-    files: ["scripts/lint/eslint.config.mjs", "scripts/lint/agent-format.ts"],
-    rules: { "import-x/no-default-export": "off" },
-  },
+  ...EXCEPTIONS,
 ];

@@ -22,10 +22,12 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 export const isId = (value: unknown): value is string =>
   typeof value === "string" && UUID.test(value);
 
+const isSession = (value: unknown): value is Session =>
+  typeof value === "object" && value !== null && "sessionId" in value;
 /** The caller's live session, or null after the refusal has been sent. */
 export function signedIn(res: Response): Session | null {
-  const session = res.locals.session as Session | undefined;
-  if (session) return session;
+  const held: unknown = res.locals.session;
+  if (isSession(held)) return held;
   sendProblem(res, res.locals.sessionRefused === true ? "SESSION_EXPIRED" : "NOT_AUTHENTICATED");
   return null;
 }
@@ -41,6 +43,8 @@ const REFUSED: Record<string, ErrorCode> = {
   TR007: "EPISODES_STAY_FREE",
 };
 export function refusal(error: unknown): ErrorCode | undefined {
-  const code = (error as { code?: unknown } | null)?.code;
-  return typeof code === "string" && Object.hasOwn(REFUSED, code) ? REFUSED[code] : undefined;
+  if (typeof error !== "object" || error === null || !("code" in error)) return undefined;
+  return typeof error.code === "string" && Object.hasOwn(REFUSED, error.code)
+    ? REFUSED[error.code]
+    : undefined;
 }

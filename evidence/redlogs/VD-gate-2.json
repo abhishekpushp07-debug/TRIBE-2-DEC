@@ -1,0 +1,25 @@
+{
+ "pocket": "VD-gate-2",
+ "recorded_at": "2026-12-22T11:45:55.684Z",
+ "head": "3ded69ed1798cf2c5262e29e6f9b365feddf4fcf",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/gate.test.mjs",
+  "?? scripts/test/secret-scan.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=secret-scan|planted key scripts/test/secret-scan.test.mjs scripts/test/gate.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/secret-scan.sh",
+   "at_base": "70139c96080e4cb5b6fc60dfa9e09cc61250b88f",
+   "at_record": "81dd7fddc58910bdeb86af463db68e72da0221d4"
+  },
+  {
+   "path": "scripts/gate.mjs",
+   "at_base": "51ea6bdd8b174f2ef61eff5e86501eebbce2565d",
+   "at_record": "2b36a33d3a2cb7c015cfc47241b41aa4bb367e48"
+  }
+ ],
+ "log": "VD-gate-2.log"
+}

@@ -6,7 +6,7 @@ The detail is in `docs/CLAUDE-DETAIL.md`; packs quote it by section number.
 ## What Tribe is
 
 Tribe is a platform where Indian students and young creators earn from what they make.
-Since 22 Dec 2026 the vertical drama app is built first (D-236): `plan/07-drama-first.md`. The first five episodes of every
+Since 22 Dec 2026 the vertical drama app is built first (D-236): `plan/07-drama-first.md` (design), `plan/08-depth-plan.md` (2,525 pockets, D-243). The first five episodes of every
 drama are free, always (D-237). Classes, live rooms and fan clubs follow later on the same engine.
 Two lines never move: no adult or explicit content, and no paid private chat or direct messages. The pilot is 18+ only.
 
