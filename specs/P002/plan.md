@@ -483,3 +483,11 @@ provider binding owns conversion to its API format. Accept only its
 normalized receipts. Do not infer absence from an arbitrary HTTP error.
 Use a local supplier fixture. No external call, CDN configuration or
 permanent deletion is part of this check.
+
+### A.I · Public GET inputs
+
+Check the direct Path Item and its GET before emitting Kotlin. Apply
+OpenAPI security inheritance only when the operation omits the field.
+Reject unresolved references at either level. Compare accepted variants
+with the existing HealthClient.kt and check the current contract for
+drift. No transport, server or Android change is required.

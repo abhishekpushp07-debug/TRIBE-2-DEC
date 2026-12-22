@@ -1,0 +1,108 @@
+✖ P002-A.I public GET checks inherited security and its empty override (10.647517ms)
+✖ P002-A.I public GET refuses ambiguous operation security (0.952898ms)
+✖ P002-A.I public GET accepts only empty or omitted parameter arrays (0.717293ms)
+✖ P002-A.I public GET rejects a request body on the path or operation (0.756908ms)
+✖ P002-A.I public GET rejects unresolved inputs but preserves annotations (0.89022ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 279.429541
+
+✖ failing tests:
+
+test at packages/contracts/test/health-inputs.test.mjs:34:1
+✖ P002-A.I public GET checks inherited security and its empty override (10.647517ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at refused (file://<repo>/packages/contracts/test/health-inputs.test.mjs:29:10)
+      at TestContext.<anonymous> (file://<repo>/packages/contracts/test/health-inputs.test.mjs:39:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { message: 'Unsupported getHealth contract. Review the public GET and response schemas.' },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at packages/contracts/test/health-inputs.test.mjs:44:1
+✖ P002-A.I public GET refuses ambiguous operation security (0.952898ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at refused (file://<repo>/packages/contracts/test/health-inputs.test.mjs:29:10)
+      at TestContext.<anonymous> (file://<repo>/packages/contracts/test/health-inputs.test.mjs:47:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { message: 'Unsupported getHealth contract. Review the public GET and response schemas.' },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at packages/contracts/test/health-inputs.test.mjs:51:1
+✖ P002-A.I public GET accepts only empty or omitted parameter arrays (0.717293ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at refused (file://<repo>/packages/contracts/test/health-inputs.test.mjs:29:10)
+      at TestContext.<anonymous> (file://<repo>/packages/contracts/test/health-inputs.test.mjs:61:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { message: 'Unsupported getHealth contract. Review the public GET and response schemas.' },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at packages/contracts/test/health-inputs.test.mjs:66:1
+✖ P002-A.I public GET rejects a request body on the path or operation (0.756908ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at refused (file://<repo>/packages/contracts/test/health-inputs.test.mjs:29:10)
+      at TestContext.<anonymous> (file://<repo>/packages/contracts/test/health-inputs.test.mjs:73:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { message: 'Unsupported getHealth contract. Review the public GET and response schemas.' },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at packages/contracts/test/health-inputs.test.mjs:77:1
+✖ P002-A.I public GET rejects unresolved inputs but preserves annotations (0.89022ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at refused (file://<repo>/packages/contracts/test/health-inputs.test.mjs:29:10)
+      at TestContext.<anonymous> (file://<repo>/packages/contracts/test/health-inputs.test.mjs:83:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { message: 'Unsupported getHealth contract. Review the public GET and response schemas.' },
+    operator: 'throws',
+    diff: 'simple'
+  }

@@ -660,3 +660,22 @@ In apps/api/test/maintenance-entry.test.mjs
 - R84 — P002-A.STORE uncertain origin or stage commit cannot purge
 - R84 — P002-A.STORE confirmed absence advances before purge and a retry skips deletion
 - R85 — P002-A.STORE an unconfirmed purge stays distinct from origin failure
+
+## A.I · Public GET request inputs (D-184, R16 to R18)
+
+- R86. The Kotlin transport takes a path alone. The health GET may
+  inherit absent or empty security. An explicit empty operation array
+  can clear a document requirement. Refuse null or malformed security
+  arrays and any effective security requirement. Allow only omitted or
+  empty parameter arrays on the path and GET. Neither may declare a
+  request body or hide inputs in a reference. Security belongs at the
+  document or operation level. Keep public annotations and unchanged
+  generated Kotlin.
+
+### Tests in packages/contracts/test/health-inputs.test.mjs
+
+- R86 — P002-A.I public GET checks inherited security and its empty override
+- R86 — P002-A.I public GET refuses ambiguous operation security
+- R86 — P002-A.I public GET accepts only empty or omitted parameter arrays
+- R86 — P002-A.I public GET rejects a request body on the path or operation
+- R86 — P002-A.I public GET rejects unresolved inputs but preserves annotations

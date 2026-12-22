@@ -141,16 +141,31 @@ ${members}
 `;
 }
 
+function emptyOrAbsent(value: Json | undefined): void {
+  if (value !== undefined) equal(value, []);
+}
+
+// The generated transport sends only the path. References can hide additional inputs.
+function publicGet(doc: JsonObject): JsonObject {
+  const path = record(record(doc.paths)[route]);
+  const operation = record(path.get);
+  equal(path.$ref, undefined);
+  equal(operation.$ref, undefined);
+  equal(path.requestBody, undefined);
+  equal(operation.requestBody, undefined);
+  emptyOrAbsent(path.parameters);
+  emptyOrAbsent(operation.parameters);
+  equal(path.security, undefined);
+  if (doc.security !== undefined && !Array.isArray(doc.security)) unsupported();
+  emptyOrAbsent(operation.security === undefined ? doc.security : operation.security);
+  return operation;
+}
+
 export function generateHealth(document: unknown): string {
   if (!isJson(document)) unsupported();
   const doc = record(document);
-  const path = record(record(doc.paths)[route]);
-  const operation = record(path.get);
+  const operation = publicGet(doc);
   if (operation.operationId !== "getHealth") unsupported();
-  equal(operation.security ?? doc.security ?? [], []);
-  equal(path.parameters ?? [], []);
-  equal(operation.parameters ?? [], []);
-  equal(operation.requestBody, undefined);
   const responses = record(operation.responses);
   const error = problem(doc.components);
   return `${types(error.members)}

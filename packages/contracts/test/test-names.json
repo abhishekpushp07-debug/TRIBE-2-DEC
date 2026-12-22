@@ -5,6 +5,13 @@
   "P002-A.F an obsolete callback request fails drift even with unchanged clients",
   "P002-A.H recovery notes preserve all storable Unicode at the 500 point boundary"
  ],
+ "packages/contracts/test/health-inputs.test.mjs": [
+  "P002-A.I public GET accepts only empty or omitted parameter arrays",
+  "P002-A.I public GET checks inherited security and its empty override",
+  "P002-A.I public GET refuses ambiguous operation security",
+  "P002-A.I public GET rejects a request body on the path or operation",
+  "P002-A.I public GET rejects unresolved inputs but preserves annotations"
+ ],
  "packages/contracts/test/keys.test.mjs": [
   "P002-A.H all six command inputs publish the API header rule",
   "P002-A.H the API validates original values without coercion or trimming",

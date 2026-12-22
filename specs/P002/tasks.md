@@ -113,3 +113,6 @@
 - [x] T111 [head] Pin R82 to R85 in `apps/api/test/storage-removal.test.mjs` and `apps/api/test/test-names.json`. Record `evidence/redlogs/P002-A.STORE.r13.json` and `evidence/redlogs/P002-A.STORE.r13.log`.
 - [x] T112 [head] Export the public retirement operation in `apps/api/src/suppliers/storage.ts` and bind both steps in `apps/api/src/suppliers/removal.ts`.
 - [x] T113 [head] Register `specs/P002/defects/storage-removal.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Rebind `specs/P002/defects/storage.json`, `specs/P002/defects/storage-access.json`, `specs/P002/defects/storage-delivery.json` and `specs/P002/defects/storage-start.json`. Store `evidence/P002-A.STORE/`, `evidence/P002-A.STORE.mut-storage-removal/`, `evidence/P002-A.STORE.mut-storage/`, `evidence/P002-A.STORE.mut-storage-access/`, `evidence/P002-A.STORE.mut-storage-delivery/` and `evidence/P002-A.STORE.mut-storage-start/`.
+- [x] T114 [head] Pin R86 in `packages/contracts/test/health-inputs.test.mjs` and update `packages/contracts/test/test-names.json`.
+- [x] T115 [head] Guard the public health request in `scripts/contracts/kotlin.ts`.
+- [x] T116 [head] Extend `specs/P002/defects/retry.json` and save `evidence/P002-A.I/` and `evidence/P002-A.I.mut-retry/`.

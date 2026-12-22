@@ -83,3 +83,27 @@ optional headers threw ordinary errors. The pass case now explicitly
 asserts successful generation as well as equal output. The [final
 run](../P002-A.I.mut-retry/mutations.json) caught all 14 defects.
 No API process, network, database or mobile device was needed.
+
+## R86 · Public GET request inputs
+
+The [initial run](../redlogs/P002-A.I.r4.log) reproduced five cases
+where unsupported request changes went unnoticed. A document security
+requirement now carries through unless an explicit empty operation
+array clears it. Null cannot stand in for an omitted field. Path and
+operation parameters must be absent or empty. A request body or an
+unresolved reference at either level prevents generation.
+
+The [focused log](inputs.log) records five request and five response
+checks followed by the empty drift report. Both commands exited zero.
+
+    node --test --test-reporter=spec packages/contracts/test/{health-inputs,retry}.test.mjs
+    npm run -s contract:check
+    git diff --exit-code HEAD -- packages/contracts/openapi.json packages/contracts/src
+    node scripts/mutate.mjs specs/P002/defects/retry.json
+
+Accepted inputs produced the committed HealthClient.kt byte for byte.
+There was no change to the generated files or the Android transport.
+The [bound run](../P002-A.I.mut-retry/mutations.json) caught all 29
+defects, including 15 request variants. This checks the readiness
+projection only. It does not resolve references or validate unrelated
+OpenAPI operations.

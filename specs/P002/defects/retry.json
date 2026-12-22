@@ -4,12 +4,15 @@
   "node",
   "--test",
   "--test-reporter=spec",
-  "packages/contracts/test/retry.test.mjs"
+  "packages/contracts/test/retry.test.mjs",
+  "packages/contracts/test/health-inputs.test.mjs"
  ],
  "binds": [
   "packages/contracts/test/retry.test.mjs",
   "packages/contracts/test/HealthClientTest.kt",
-  "packages/contracts/src/kotlin/HealthClient.kt"
+  "packages/contracts/src/kotlin/HealthClient.kt",
+  "packages/contracts/test/health-inputs.test.mjs",
+  "packages/contracts/openapi.json"
  ],
  "timeout_s": 25,
  "defects": [
@@ -110,6 +113,111 @@
    "find": "if (header.required !== undefined) equal(header.required, false);",
    "replace": "equal(header.required, undefined);",
    "covers": "R65 permit an explicit false"
+  },
+  {
+   "id": "request-path-ref",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "  equal(path.$ref, undefined);",
+   "replace": "",
+   "covers": "R86 refuse unresolved path references"
+  },
+  {
+   "id": "request-get-ref",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "  equal(operation.$ref, undefined);",
+   "replace": "",
+   "covers": "R86 refuse unresolved operation references"
+  },
+  {
+   "id": "request-path-body",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "  equal(path.requestBody, undefined);",
+   "replace": "",
+   "covers": "R86 refuse a misplaced path body"
+  },
+  {
+   "id": "request-get-body",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "  equal(operation.requestBody, undefined);",
+   "replace": "",
+   "covers": "R86 refuse a GET body"
+  },
+  {
+   "id": "request-path-inputs",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "  emptyOrAbsent(path.parameters);",
+   "replace": "",
+   "covers": "R86 check inherited path parameters"
+  },
+  {
+   "id": "request-get-inputs",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "  emptyOrAbsent(operation.parameters);",
+   "replace": "",
+   "covers": "R86 check local operation parameters"
+  },
+  {
+   "id": "request-path-security",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "  equal(path.security, undefined);",
+   "replace": "",
+   "covers": "R86 reject a misplaced path security requirement"
+  },
+  {
+   "id": "request-root-security",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "  if (doc.security !== undefined && !Array.isArray(doc.security)) unsupported();",
+   "replace": "",
+   "covers": "R86 reject null document security even with an override"
+  },
+  {
+   "id": "request-inherit-security",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "operation.security === undefined ? doc.security : operation.security",
+   "replace": "operation.security",
+   "covers": "R86 inherit an omitted security requirement"
+  },
+  {
+   "id": "request-clear-security",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "operation.security === undefined ? doc.security : operation.security",
+   "replace": "doc.security ?? operation.security",
+   "covers": "R86 let an empty operation array clear inherited security"
+  },
+  {
+   "id": "request-null-security",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "operation.security === undefined ? doc.security : operation.security",
+   "replace": "operation.security ?? doc.security",
+   "covers": "R86 never inherit security on explicit null"
+  },
+  {
+   "id": "request-null-input",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "if (value !== undefined) equal(value, []);",
+   "replace": "if (value != null) equal(value, []);",
+   "covers": "R86 distinguish null from absence"
+  },
+  {
+   "id": "request-absent-input",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "if (value !== undefined) equal(value, []);",
+   "replace": "equal(value, []);",
+   "covers": "R86 allow omitted inputs"
+  },
+  {
+   "id": "request-empty-input",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "  emptyOrAbsent(path.parameters);",
+   "replace": "  equal(path.parameters, undefined);",
+   "covers": "R86 allow explicit empty parameters"
+  },
+  {
+   "id": "request-annotations",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "  equal(operation.$ref, undefined);",
+   "replace": "  equal(operation.$ref, undefined);\n  equal(operation.tags, undefined);",
+   "covers": "R86 preserve operation annotations"
   }
  ]
 }

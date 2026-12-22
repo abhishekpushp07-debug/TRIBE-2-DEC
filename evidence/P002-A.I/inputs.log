@@ -1,0 +1,19 @@
+✔ P002-A.I public GET checks inherited security and its empty override (7.077067ms)
+✔ P002-A.I public GET refuses ambiguous operation security (0.827681ms)
+✔ P002-A.I public GET accepts only empty or omitted parameter arrays (2.732473ms)
+✔ P002-A.I public GET rejects a request body on the path or operation (0.627603ms)
+✔ P002-A.I public GET rejects unresolved inputs but preserves annotations (0.786022ms)
+✔ P002-A.I 503 retry seconds follow the required integer in the contract (9.481431ms)
+✔ P002-A.I reject unsupported or optional retry headers before emitting Kotlin (42.376469ms)
+✔ P002-A.I refuse an unrepresented header requirement on success or error (7.151537ms)
+✔ P002-A.I refuse an ambiguous response header before Kotlin generation (2.820259ms)
+✔ P002-A.I optional response metadata preserves the generated public operation (1.753738ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 376.569433
+[]
