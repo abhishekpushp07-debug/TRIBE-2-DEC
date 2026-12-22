@@ -87,3 +87,4 @@
 - [x] T085 [overview] Record the scope of A.A and map completed local storage checks in `specs/P002/spec.md` and `specs/P002/plan.md`.
 - [x] T086 [head] Resolve C-063 in `plan/conflicts.md` and amend D-179 in `plan/02-decision-register.md`.
 - [x] T087 [overview] Regenerate `plan/decisions-index.md` and compare the entries with the register.
+- [x] T088 [head-band] Map REQ-1101 to the current layout in `specs/P002/layout-adr.md` with owning decisions and evidence. Check the linked files and P006 module paths.

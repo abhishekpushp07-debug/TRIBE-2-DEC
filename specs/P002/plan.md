@@ -372,3 +372,10 @@ One complete listing feeds the same signing session as R60 and R61.
 The API compiles to CommonJS. Use the explicit TypeScript extension for
 the new source import and have the pinned compiler rewrite it to .js
 for both normal and preview builds. Previous imports remain unchanged.
+
+## A.B · Workspace layout
+
+L3, plan 04, cap $10. Record D-180, D-183, D-184 and D-229 in
+[the layout ADR](layout-adr.md). Distinguish current development
+dependencies from deployable components. Check the preview template,
+local evidence paths and the Android modules on their owning branch.
