@@ -23,4 +23,5 @@
 - [x] T021 [head-band] Specify membership and the navigation contract in `apps/android/test/club.test.mjs` and `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/ClubState.test.kt`.
 - [x] T022 [head-band] Implement the local tier with `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClubState.kt`, `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClubScene.kt` and `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClubCover.kt`.
 - [x] T023 [head-band] Connect `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/CompareActivity.kt` to `apps/android/app/src/debug/res/values/club.xml` and `apps/android/app/src/debug/res/values-hi/club.xml`.
-- [ ] T024 [overview] Record build and interaction scope in `evidence/P006-2/club.log` and image checks in `reports/P006-2.md`. Update `PREVIEW.md`.
+- [x] T024 [overview] Record build and interaction scope in `evidence/P006-2/club.log` and image checks in `reports/P006-2.md`. Update `PREVIEW.md`.
+- [x] T025 [overview] Add `apps/android/app/src/test/screenshots/club/`, refresh `apps/android/app/src/test/screenshots/picker/`, and capture `apps/android/app/src/test/screenshots/club-picker/`. Keep the measured heights and dialog checks in `evidence/P006-2/club-captures.log`.
