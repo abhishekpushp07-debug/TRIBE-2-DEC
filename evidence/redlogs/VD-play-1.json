@@ -1,0 +1,106 @@
+{
+ "pocket": "VD-play-1",
+ "recorded_at": "2026-12-22T11:53:04.504Z",
+ "head": "d12868f0d0dda9d842918e1a848cae1e2f77fd20",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? .venv-lint",
+  "?? apps/api/test/drama-play.test.mjs",
+  "?? apps/worker/test/drama-purge.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/drama-play.test.mjs apps/worker/test/drama-purge.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/playback/edge.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/playback/play.ts",
+   "at_base": null,
+   "at_record": "b7a96562860bdddb9d551145bd6dbc7c02c8482f"
+  },
+  {
+   "path": "apps/api/src/drama/playback/pass.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/playback/index.ts",
+   "at_base": null,
+   "at_record": "1c14f0720cade13fbe0a5c1ccf14657c7310dee4"
+  },
+  {
+   "path": "apps/api/src/main.ts",
+   "at_base": "0b2ccde0fc23b855c3c49089c5851acac80932b4",
+   "at_record": "3be9887ae4465f86300b32f50073c7e6f7be8a50"
+  },
+  {
+   "path": "apps/api/src/log.ts",
+   "at_base": "4877a7e09f0547b1561141318f90748c98d62f7d",
+   "at_record": "34c0a422c67d6a72078e3ed6c2cad87922203d2a"
+  },
+  {
+   "path": "packages/policy/src/config.ts",
+   "at_base": "0431ed6caf1747a4095914d07bf58c839c610dc9",
+   "at_record": "fdb127b621395bf09ca55cd0d3b41fae104404a3"
+  },
+  {
+   "path": "packages/fixtures/src/drama.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/fixtures/src/index.ts",
+   "at_base": "fdf824fd867ca18f3b666f761b08b0d7bacb96e6",
+   "at_record": "fdf824fd867ca18f3b666f761b08b0d7bacb96e6"
+  },
+  {
+   "path": "scripts/drama/edge-double.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0024_edge_purge.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0024_edge_purge.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "1b7b3a1daa74fb0bafac7cc96ffea32f00e04741"
+  },
+  {
+   "path": "apps/worker/src/main.ts",
+   "at_base": "62aa7f9f9b304337fd449ce118fd97a1bd257ef8",
+   "at_record": "b4465d3b57459c3b35932529a678fdcb56aa0cff"
+  },
+  {
+   "path": "apps/worker/src/outbox.ts",
+   "at_base": "14603a1db05f32cc55a5d1530f9cea4b82f595c9",
+   "at_record": "2bf3feec81d29a467720659f00ec3da8700839f5"
+  },
+  {
+   "path": "apps/worker/src/watch/edge.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/watch/edge-purge.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/contracts/src/client.gen.ts",
+   "at_base": "ed463273cfe462a60d03a4830c6fb09edfa361ec",
+   "at_record": "3e4a18895e40a825465e893ca564a4ccaea168ab"
+  }
+ ],
+ "log": "VD-play-1.log"
+}

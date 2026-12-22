@@ -41,7 +41,15 @@ export function log(msg: string, fields: Record<string, unknown> = {}): void {
   );
 }
 
-const BOOT_ERRORS = ["Invalid DATABASE_URL", "Invalid TRUST_PROXY_HOPS", "Invalid CA_CERT"];
+const BOOT_ERRORS = [
+  "Invalid DATABASE_URL",
+  "Invalid TRUST_PROXY_HOPS",
+  "Invalid CA_CERT",
+  "Invalid EDGE_SUPPLIER",
+  "Invalid EDGE_BASE_URL",
+  "Invalid EDGE_KEY_ID",
+  "Invalid EDGE_SIGNING_KEY",
+];
 export function bootFailure(error: unknown): void {
   const reason =
     error instanceof Error ? BOOT_ERRORS.find((message) => message === error.message) : undefined;

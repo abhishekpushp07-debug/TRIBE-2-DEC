@@ -24,6 +24,15 @@ export const REGISTRY = {
   ISSUER_PUBLIC_URL: { scope: "api", default: "" },                     // what the browser opens
   ISSUER_ID: { scope: "api", default: "" },                             // the expected `iss`
   ISSUER_SIGNING_SECRET: { scope: "api", default: "", secret: true },  // HS256 key shared with the issuer double only
+  // VD-301 (plan 07): the video edge. An empty supplier switches playback off. The purge keys are the worker's only.
+  EDGE_SUPPLIER: { scope: "both", default: "" },                        // cloudfront or bunny
+  EDGE_BASE_URL: { scope: "both", default: "" },                        // https://<edge host>, no path
+  EDGE_KEY_ID: { scope: "api", default: "" },                           // CloudFront's public key id
+  EDGE_SIGNING_KEY: { scope: "api", default: "", secret: true },       // RSA 2048 PEM, or Bunny's token key
+  EDGE_PURGE_TARGET: { scope: "worker", default: "" },                  // CloudFront's distribution id
+  EDGE_PURGE_KEY_ID: { scope: "worker", default: "" },                  // the AWS access key id
+  EDGE_PURGE_SECRET: { scope: "worker", default: "", secret: true },   // its secret, or Bunny's API key
+  EDGE_PURGE_URL: { scope: "worker", default: "" },                     // only to aim at a local double
   WORKER_ID: { scope: "worker", default: "" },
   WORKER_POLL_MS: { scope: "worker", default: "500" },
   WORKER_HEARTBEAT_MS: { scope: "worker", default: "5000" },

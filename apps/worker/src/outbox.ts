@@ -14,7 +14,10 @@ export type Handler = {
   remote?: (job: Job, signal?: AbortSignal) => Promise<unknown>;
   /** In a transaction: write the local effect (unique by op key) and anything it implies. */
   apply: (c: PoolClient, job: Job, remote: unknown) => Promise<void>;
+  /** VD-307: never `dead`: a takedown is tried again, at most a minute and a half apart, until it is done. */
+  persistent?: boolean;
 };
+const PERSISTENT_DELAY_MS = 60_000;
 export type OutboxOptions = { leaseMs: number; batch: number; maxAttempts: number; backoffMs: number; crashAfterRemote?: boolean; random?: () => number;
   /** P005 E: a remote call (or reconcile) that has not answered after this long fails the attempt, so a hung provider costs one backoff, not a lease. */
   remoteTimeoutMs?: number };
@@ -73,8 +76,10 @@ export class Outbox {
   }
   /** Exponential backoff with jitter (0.5×–1.5×); after maxAttempts the job is `dead` with its reason. */
   async fail(job: Job, reason: string): Promise<"retry" | "dead"> {
-    const dead = job.attempts >= this.o.maxAttempts;
-    const delay = Math.round(this.o.backoffMs * 2 ** (job.attempts - 1) * (0.5 + (this.o.random ?? Math.random)()));
+    const persistent = this.handlers[job.topic]?.persistent === true;
+    const dead = !persistent && job.attempts >= this.o.maxAttempts;
+    const step = this.o.backoffMs * 2 ** (job.attempts - 1);
+    const delay = Math.round((persistent ? Math.min(step, PERSISTENT_DELAY_MS) : step) * (0.5 + (this.o.random ?? Math.random)()));
     await this.tx(null, (c) => c.query(
       "update app.outbox_events set state = $3, run_after = $4, last_error = $5, leased_by = null, lease_until = null where id = $1 and leased_by = $2",
       [job.id, this.workerId, dead ? "dead" : "queued", new Date(this.clock.now().getTime() + (dead ? 0 : delay)), reason.slice(0, 500)]));
