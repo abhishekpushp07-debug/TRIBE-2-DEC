@@ -21,15 +21,29 @@ interface File {
   reports: { receipt: string; contact: string | null }[];
   claims: { receipt: string; claimant: string }[];
 }
-const open = (box: string, receipt: string): string => unseal(Buffer.from(box, "base64"), receipt);
+/** What stands beside a claim: its sender's record, and the creator's answer, sealed for the notice it was given to. */
+interface Beside {
+  receipt: string;
+  answer: string | null;
+  notice: string | null;
+}
+const open = (box: string, row: string): string => unseal(Buffer.from(box, "base64"), row);
+function besideOf(receipt: string, all: Beside[]): object {
+  const { answer = null, notice = null, ...record } = all.find((x) => x.receipt === receipt) ?? {};
+  return { ...record, answer: answer === null || notice === null ? null : open(answer, notice) };
+}
 /** The sealed names and addresses, opened for the one who may read this case. */
-const readable = (file: File): File => ({
+const readable = (file: File, beside: Beside[]): File => ({
   ...file,
   reports: file.reports.map((r) => ({
     ...r,
     contact: r.contact === null ? null : open(r.contact, r.receipt),
   })),
-  claims: file.claims.map((c) => ({ ...c, claimant: open(c.claimant, c.receipt) })),
+  claims: file.claims.map((c) => ({
+    ...c,
+    ...besideOf(c.receipt, beside),
+    claimant: open(c.claimant, c.receipt),
+  })),
 });
 
 const DECIDE = `select abs(v) as version, v < 0 as waits from app.case_decide($1, $2, $3, $4) v`;
@@ -52,7 +66,8 @@ export class CasesController {
     await asStaff(res, "getCase", async (c) => {
       const sql = "select app.case_file($1) as file";
       const { rows } = await c.query<{ file: File }>(sql, [id]);
-      return rows[0] ? readable(rows[0].file) : null;
+      const beside = await c.query<Beside>("select * from app.case_claims($1)", [id]);
+      return rows[0] ? readable(rows[0].file, beside.rows) : null;
     });
   }
 

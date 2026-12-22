@@ -46,9 +46,10 @@ export class RightsController {
       sendProblem(res, "INTAKE_UNAVAILABLE");
       return;
     }
-    const [contact, receipt] = [JSON.stringify(given.input.contact), newReceipt()];
-    const boxes = [seal(contact, given.id), seal(contact, receipt)];
+    const { text, contact, proof, signature } = given.input;
+    const [box, receipt] = [JSON.stringify({ ...contact, proof, signature }), newReceipt()];
+    const boxes = [seal(box, given.id), seal(box, receipt)];
     const sql = "select app.claim_counter($1, $2, $3, $4, $5) as id";
-    await asMember(res, oneRow(sql, [given.id, given.input.text, ...boxes, receipt]), 201);
+    await asMember(res, oneRow(sql, [given.id, text, ...boxes, receipt]), 201);
   }
 }

@@ -23,10 +23,14 @@ function holds({ receipt, code }: { receipt: string; code: string }): boolean {
   return right.includes(true) && code.length === 10;
 }
 /** The statement's one row for whoever holds the ticket, else null after the refusal has been sent. */
-export async function forHolder(req: Request, res: Response, sql: string): Promise<object | null> {
+export async function forHolder<T extends object>(
+  req: Request,
+  res: Response,
+  sql: string,
+): Promise<T | null> {
   const input = bodyOf(TicketInput, req, res);
   if (input === null) return null;
-  const rows = holds(input) ? (await db().query<object>(sql, [input.receipt])).rows : [];
+  const rows = holds(input) ? (await db().query<T>(sql, [input.receipt])).rows : [];
   const out = rows[0] ?? null;
   if (out === null) sendProblem(res, "NOT_FOUND");
   return out;

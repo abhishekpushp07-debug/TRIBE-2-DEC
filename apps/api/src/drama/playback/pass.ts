@@ -59,6 +59,12 @@ function openOf(rows: readonly Row[]): Open[] {
   return open;
 }
 
+// Nothing is open: is it away, the drama or what the caller holds of it? Then he reads why, in the word of the public pages, and
+// keeps his grant (VD-709.14).
+const AWAY = `select x.reason from app.departures x where x.id = $1 or (x.drama_id = $1 and exists (select from app.grants g
+    where g.drama_id = $1 and g.account_id = (select app.me()) and coalesce(g.episode_id, x.id) = x.id and g.revoked_at is null and (g.valid_until is null or g.valid_until > now())))
+  order by x.id <> $1 limit 1`;
+
 interface Ask {
   drama: string;
   number: string;
@@ -70,7 +76,12 @@ async function read(who: Caller, { drama, number, life }: Ask): Promise<Row[]> {
   const values = [drama, who.grown, number, who.session?.sessionId ?? null, longest];
   return asViewer(who, async (c) => {
     await c.query(LOCK, [who.viewer]);
-    return (await c.query<Row>(ACCESS, values)).rows;
+    const { rows } = await c.query<Row>(ACCESS, values);
+    if ((rows[0]?.refusal ?? null) === null && !rows.some(isOpen)) {
+      const [away] = (await c.query<{ reason: string }>(AWAY, [drama])).rows;
+      if (away) throw new Refusal("GONE", 0, away);
+    }
+    return rows;
   });
 }
 const startOf = (value: unknown) =>

@@ -2,35 +2,18 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
+import { answerBody, claimBody } from "../../../db/test/claims-kit.ts";
 import { served } from "../../../db/test/safety-api.ts";
 import { owned, rowsOf } from "../../../db/test/safety-kit.ts";
 
 const { db, api, call, close } = await served("claimsapi");
 after(close);
-const CLAIMANT = {
-  name: "Marker Person",
-  address: "Marker Street 7",
-  email: "marker@example.invalid",
-};
-/** @param {string[]} ids @param {object} [more] */
-const body = (ids, more = {}) => ({
-  kind: "episode",
-  ids,
-  work: "My film of 2024",
-  proof: "https://example.invalid/film",
-  claimant: CLAIMANT,
-  goodFaith: true,
-  accurate: true,
-  signature: "Marker Person",
-  ...more,
-});
-
 const creator = () => owned(db);
 
 test("a full claim gets a ticket; each missing part is named and nothing is hidden", async () => {
   const { d } = await creator();
   const id = String(d.episodes[0]);
-  const good = await call("POST /public/claims", body([id]));
+  const good = await call("POST /public/claims", claimBody([id]));
   assert.equal(good.status, 201);
   for (const [part, value] of Object.entries({
     work: "",
@@ -40,16 +23,16 @@ test("a full claim gets a ticket; each missing part is named and nothing is hidd
     signature: "",
     ids: [],
   })) {
-    const r = await call("POST /public/claims", body([id], { [part]: value }));
+    const r = await call("POST /public/claims", claimBody([id], { [part]: value }));
     assert.equal(r.status, 400);
     assert.match(JSON.stringify(r.body.issues), new RegExp(part));
   }
-  assert.equal((await call("POST /public/claims", body([randomUUID()]))).status, 404);
+  assert.equal((await call("POST /public/claims", claimBody([randomUUID()]))).status, 404);
   const seen = await db.as(null, "select id from app.episodes where drama_id = $1", [d.id]);
   assert.equal(seen.length, 6, "a claim hides nothing by itself");
   const key = randomUUID();
   const twice = await Promise.all(
-    [1, 2, 3].map(() => call("POST /public/claims", body([id]), { key })),
+    [1, 2, 3].map(() => call("POST /public/claims", claimBody([id]), { key })),
   );
   assert.equal(new Set(twice.map((r) => r.body.receipt)).size, 1);
   const [row] = await db.admin("select encode(claimant, 'escape') as raw from app.claims limit 1");
@@ -59,7 +42,7 @@ test("a full claim gets a ticket; each missing part is named and nothing is hidd
 test("from the claim to the creator's answer: each side reads the case, never the other's contact", async () => {
   const { d, owner } = await creator();
   const id = String(d.episodes[0]);
-  const ticket = (await call("POST /public/claims", body([id]))).body;
+  const ticket = (await call("POST /public/claims", claimBody([id]))).body;
   const proof = { receipt: ticket.receipt, code: ticket.code };
   const [c] = await db.admin("select id from app.cases where target_id = $1", [id]);
   const staff = await db.staff("reviewer");
@@ -74,11 +57,7 @@ test("from the claim to the creator's answer: each side reads the case, never th
   const [notice] = rowsOf((await call("GET /me/notices", null, owner)).body.items);
   assert.doesNotMatch(JSON.stringify(notice), /Marker|marker@/);
   const counter = `POST /me/notices/${String(notice?.id)}/counter`;
-  const answer = {
-    text: "It is my own work",
-    accurate: true,
-    contact: { name: "Other Person", address: "Other Street", email: "other@example.invalid" },
-  };
+  const answer = answerBody();
   assert.equal((await call(counter, answer)).status, 401);
   assert.equal((await call(counter, answer, await db.person())).status, 404);
   assert.equal((await call(counter, { ...answer, accurate: false }, owner)).status, 400);

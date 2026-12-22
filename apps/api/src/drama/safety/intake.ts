@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import type { Request, Response } from "express";
 import type { ClaimInput, ReportInput } from "@tribe/validators";
 import { sendProblem } from "../../problem";
-import { canSeal, marks, seal } from "./contact";
+import { canSeal, marks, reachedAt, seal } from "./contact";
 import { noteRefusal, stillRefused } from "./refusals";
 import { codeOf, newReceipt } from "./ticket";
 import { callerOf } from "./viewer";
@@ -81,11 +81,13 @@ export async function fileReport(req: Request, res: Response, input: ReportInput
 export async function fileClaim(req: Request, res: Response, input: ClaimInput): Promise<void> {
   if (!sealable(res)) return;
   const { claimant, signature, kind, ids, work, proof } = input;
-  const [mark] = marks("claimant", claimant.email.toLowerCase());
+  const phone = await reachedAt(input.reach);
+  const [mark, ...older] = marks("claimant", claimant.email.toLowerCase());
+  const known = { reached: phone !== undefined, marks: older.map((m) => m.toString("hex")) };
   await file(req, res, {
     sql: "select * from app.file_claim($1, $2, $3, $4)",
     input,
-    row: { kind, ids, work, proof },
-    sealed: (receipt) => [seal(JSON.stringify({ ...claimant, signature }), receipt), mark],
+    row: { kind, ids, work, proof, ...known },
+    sealed: (receipt) => [seal(JSON.stringify({ ...claimant, phone, signature }), receipt), mark],
   });
 }
