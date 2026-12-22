@@ -8,7 +8,7 @@ import { folderStore, type Store } from "../../src/media/store.ts";
 import { asWorker, doors, one, seed, type Kind, type Seeded } from "./kit.ts";
 import { scratch, standIn } from "./judged.ts";
 
-export { clip, ffmpeg, run, standIn } from "./judged.ts";
+export { clip, ffmpeg, run, save, standIn } from "./judged.ts";
 export { asWorker, one, seed } from "./kit.ts";
 
 type Shop = Parameters<typeof attempt>[0];
@@ -85,7 +85,7 @@ export async function openShop(tag: string, dbs: Databases): Promise<Bench> {
       return s;
     },
     next: async (line = "long", over = {}, stop = new AbortController().signal) => {
-      const job = await jobs.claim(line);
+      const job = await (over.jobs ?? jobs).claim(line);
       if (!job) throw new Error("nothing waits");
       return attempt({ ...shop, ...over }, job, stop);
     },

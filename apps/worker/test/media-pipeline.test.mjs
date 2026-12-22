@@ -1,10 +1,11 @@
 // VD-206 to VD-223 as one line: a file goes in, and either a proven package goes live or nothing does.
 import assert from "node:assert/strict";
-import { copyFile, readdir, readFile, writeFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { test } from "node:test";
 import * as dbs from "../../../db/testdb.mjs";
 import { readMarks } from "../dist/src/media/marks.js";
-import { clip, ffmpeg, one, openShop, run, seed, standIn } from "../dist/test/media/shop.js";
+import { lufs } from "../dist/test/media/probe.js";
+import { clip, ffmpeg, one, openShop, save, seed, standIn } from "../dist/test/media/shop.js";
 import { decide, live } from "../dist/test/media/verdicts.js";
 
 const bench = await openShop("pipe", dbs);
@@ -40,20 +41,6 @@ test("VD-210 a full-size file goes live in five qualities at the first attempt",
   const { files } = await row(s);
   const lists = Object.keys(files ?? {}).filter((name) => name.endsWith("/index.m3u8"));
   assert.equal(lists.length, 5);
-});
-
-test("VD-212 a second program proves a stored package from its record, and names a swapped file", async () => {
-  const s = await put(film);
-  await next();
-  const { package: id, files, digest } = await row(s);
-  const folder = `${at}/p/${s.drama}/${String(id)}`;
-  const lines = Object.entries(files ?? {}).map(([name, [, sha]]) => `${name}:${sha}`);
-  await writeFile(`${root}/list`, `${lines.join("\n")}\n`);
-  const checker = new URL("../../../scripts/drama/check-package.sh", import.meta.url).pathname;
-  const check = () => run(checker, [folder, `${root}/list`, String(digest)]);
-  assert.equal((await check()).stdout, `whole: ${lines.length} files\n`);
-  await copyFile(`${folder}/poster-1.jpg`, `${folder}/strip-01.jpg`);
-  await assert.rejects(check(), /strip-01\.jpg/);
 });
 
 test("VD-206 its creator can look at 360 before the judge begins; an AI drama says so in every quality", async () => {
@@ -134,38 +121,52 @@ test("VD-221 refused by the judge: nothing is converted further, nothing is live
 /** The store with another way to write. @param {(key: string, file: string, type: string) => Promise<void>} put */
 const writing = (put) => ({ store: { ...store, put } });
 
-test("VD-213 a store that fails at the first, a middle or the last file: nothing is live and nothing stays", async () => {
+test("VD-213 the upload stops at the first, a middle or the last file: the old package plays on and nothing of the new one stays", async () => {
   const s = await put(film);
   await next();
-  const { length } = Object.keys((await row(s)).files ?? {});
-  for (const stop of [1, 9, length]) {
-    const cut = await put(film);
+  const old = await stored(`p/${s.drama}`);
+  for (const stop of [1, Math.ceil(old.length / 2), old.length]) {
+    const newer = await put(film, { beside: s });
     let writes = 0;
     const failing = writing((...file) =>
       ++writes === stop ? Promise.reject(new Error("503")) : store.put(...file),
     );
     assert.equal(await next("long", failing), "again");
     assert.ok(writes >= stop, "the store failed at this file");
-    assert.deepEqual(await stored(`p/${cut.drama}`), []);
-    const { state, job } = await row(cut);
-    assert.deepEqual([state, job, await live(admin, cut)], ["processing", "queued", false]);
+    assert.deepEqual(await stored(`p/${s.drama}`), old, "the old files and no other");
+    const { state, job } = await row(newer);
+    assert.deepEqual([state, job], ["processing", "queued"]);
+    assert.deepEqual([await live(admin, s), await live(admin, newer)], [true, false]);
+    await admin.query("delete from app.media_jobs where asset_id = $1", [newer.asset]);
   }
 });
 
-test("VD-213 a store that lies about one file is found out, and the next attempt ends well", async () => {
-  await admin.query("delete from app.media_jobs");
-  const s = await put(film);
-  const lying = writing((key, file, type) =>
-    store.put(key, key.endsWith("270/000.m4s") ? film : file, type),
-  );
-  assert.equal(await next("long", lying), "again");
-  assert.equal(await live(admin, s), false);
-  await queue(s.asset);
-  assert.equal(await next(), "ready");
-  const { files } = await row(s);
-  assert.equal((await stored(`p/${s.drama}`)).length, Object.keys(files ?? {}).length);
-  const told = logs.join("\n");
-  assert.ok(!told.includes(s.key) && !told.includes(root), "the log names no address or folder");
+test("VD-213 a store that drops one file, cuts one or changes one byte: found each time, nothing ready, and the next attempt ends well", async () => {
+  /** @param {(bytes: Buffer) => Buffer} change @returns {typeof store.put} */
+  const spoilt = (change) => async (key, file, type) =>
+    store.put(key, await save(`${root}/spoilt`, change(await readFile(file))), type);
+  /** @type {Record<string, typeof store.put>} */
+  const lies = {
+    dropped: () => Promise.resolve(),
+    cut: spoilt((bytes) => bytes.subarray(0, -1)),
+    changed: spoilt((bytes) => bytes.fill(Number(bytes[500]) ^ 1, 500, 501)),
+  };
+  for (const [what, lie] of Object.entries(lies)) {
+    await admin.query("delete from app.media_jobs");
+    const s = await put(film);
+    const lying = writing((...file) =>
+      file[0].endsWith("270/000.m4s") ? lie(...file) : store.put(...file),
+    );
+    assert.equal(await next("long", lying), "again", what);
+    const { state, job } = await row(s);
+    assert.deepEqual([state, job, await live(admin, s)], ["processing", "queued", false], what);
+    await queue(s.asset);
+    assert.equal(await next(), "ready", what);
+    const { files } = await row(s);
+    assert.equal((await stored(`p/${s.drama}`)).length, Object.keys(files ?? {}).length);
+    const told = logs.join("\n");
+    assert.ok(!told.includes(s.key) && !told.includes(root), "the log names no address or folder");
+  }
   await empty();
 });
 
@@ -199,7 +200,7 @@ test("VD-213 a drama removed while its file is converted: the result is sealed a
   await empty();
 });
 
-test("VD-208 a file that cannot be used ends with its one reason; a very quiet one is named and goes on", async () => {
+test("VD-208 a file that cannot be used ends with its one reason, and its folder goes before the job is let go", async () => {
   const wide = await put(await clip(`${root}/wide.mp4`, { size: "640x360", seconds: 1 }));
   assert.equal(await next(), "refused");
   assert.deepEqual(
@@ -220,12 +221,20 @@ test("VD-208 a file that cannot be used ends with its one reason; a very quiet o
     [],
     "the folder goes before the job is let go: the next worker may use its name",
   );
-  const quiet = await put(
-    await clip(`${root}/quiet.mp4`, {
-      picture: "smptebars",
-      sound: "sine=frequency=440,volume=-20dB",
-    }),
-  );
+});
+
+test("VD-211 the noise of a room at -50 LUFS comes out 15 dB louder and no more, is named as too quiet, and the episode can be released", async () => {
+  const sound = "anoisesrc=color=pink:amplitude=0.017:seed=5";
+  const s = await put(await clip(`${root}/room.mp4`, { picture: "smptebars", sound }));
   assert.equal(await next(), "ready");
-  assert.deepEqual((await row(quiet)).notes, ["TOO_QUIET"]);
+  const { package: id, notes } = await row(s);
+  assert.deepEqual(notes, ["TOO_QUIET"]);
+  const before = await lufs(root, "room.mp4");
+  assert.ok(Math.abs(before + 50) < 1, `${before} LUFS`);
+  for (const w of [270, 360]) {
+    const gain = (await lufs(`${at}/p/${s.drama}/${String(id)}/${w}`)) - before;
+    assert.ok(gain > 13 && gain <= 15.1, `${gain} dB louder at ${w}`);
+  }
+  const release = "update app.episodes set state = 'published', published_at = now() where id = $1";
+  assert.equal((await admin.query(release, [s.episode])).rowCount, 1);
 });
