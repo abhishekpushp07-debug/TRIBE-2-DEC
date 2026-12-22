@@ -3,31 +3,31 @@
 import { randomBytes } from "node:crypto";
 import { Body, Controller, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import type { ErrorCode } from "@tribe/policy";
 import { isId } from "../shared";
 import { answer, Refusal } from "../watch/answer";
 import { asViewer, caller, type Caller, tickets } from "../watch/ticket";
+import { readGrants } from "./grants";
 import { FINISH, HARD, isRunning, makePasses, type Open, renewPasses, signer } from "./play";
 
 const LIFE = 75 * 60;
 const DOWNLOAD = 7 * 86_400;
 
+type ErrorCode = Refusal["code"];
 /** `closed` is the refusal when no episode is open. */
 type Row = { refusal: ErrorCode | null; closed: ErrorCode } & (
   Open | { id: null; whole: number | null }
 );
-// Row security shows the drama to everyone while it is public and to its owner always; that of a stopped channel plays for its
-// owner alone, a held or removed one for nobody. The owner and an endless grant are open until Infinity. A UA16 drama has no
+// Row security shows the drama to everyone while it is public and to its owner always; a held or removed one plays for nobody, and
+// what lies in a stopped channel is held (0036). The owner and an endless grant are open until Infinity. A UA16 drama has no
 // public address, so its free episodes come from here too, for guests as well, once the device has done the age step ($2). A cut
 // closes what the grant opened, never a free episode. Only a pass that opens a locked episode is noted: a line may name it.
 const ACCESS = `
   with cut as (select exists (select from app.pass_blocks where viewer_id in ((select app.me()), (select app.viewer_id())) and (drama_id is null or drama_id = $1) and until > now()) as yes),
     g as (select episode_id, coalesce(valid_until, 'infinity') as until from app.grants
-      where drama_id = $1 and account_id = (select app.me()) and revoked_at is null and (valid_until is null or valid_until > now()) and not (select yes from cut)),
+      where drama_id = $1 and account_id = (select app.me()) and revoked_at is null and valid_from <= now() and (valid_until is null or valid_until > now()) and not (select yes from cut)),
     d as (select *, case when mine and not (select yes from cut) then 'infinity' else (select max(until) from g where episode_id is null) end as whole
       from (select id, free_episodes, coalesce(rating = 'UA16', false) as grown_only, coalesce(owner_id = (select app.me()), false) as mine from app.dramas
-        where id = $1 and not held and state <> 'removed'
-          and (owner_id = (select app.me()) or exists (select from app.channels c where c.id = channel_id and c.state = 'active'))) x),
+        where id = $1 and not held and state <> 'removed') x),
     answer as (select case when $4::uuid is not null and not exists (select from app.sessions where id = $4 and revoked_at is null) then 'SESSION_EXPIRED'
       when d.grown_only and not d.mine and not $2 then 'AGE_CHECK_REQUIRED'
       when d.grown_only then null
@@ -68,10 +68,12 @@ async function read(who: Caller, { drama, number, life }: Ask): Promise<Row[]> {
   if (!isId(drama)) return [];
   const longest = Math.max(life, HARD); // how far a renewal can reach
   const values = [drama, who.grown, number, who.session?.sessionId ?? null, longest];
-  return asViewer(who, async (c) => {
-    await c.query(LOCK, [who.viewer]);
-    return (await c.query<Row>(ACCESS, values)).rows;
-  });
+  return readGrants(() =>
+    asViewer(who, async (c) => {
+      await c.query(LOCK, [who.viewer]);
+      return (await c.query<Row>(ACCESS, values)).rows;
+    }),
+  );
 }
 const startOf = (value: unknown) =>
   typeof value === "string" && /^\d{1,3}$/u.test(value) ? Number(value) : 0;

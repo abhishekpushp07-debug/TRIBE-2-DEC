@@ -139,21 +139,20 @@ VD-116.02,db/test/drama-limits.test.mjs,"VD-116.02 with ten free, episode 6 stil
 VD-116.03,apps/api/test/drama-moves.test.mjs,VD-116 episode 6 waits for the first five; a whole range goes out in one call,"case: 1 to 8 with 7 not ready is named and changes nothing; then 1,000 reads in which nobody sees 6 before 5"
 VD-116.03,apps/api/test/drama-moves.test.mjs,"VD-115 a range moves whole or not at all, and the answer names what stopped it",
 VD-116.04,,,build: release times are not compared with the numbers
-VD-117.01,apps/api/test/drama-access.test.mjs,"free, owner, promo, expired, revoked and another account each get the right word","case: 6 kinds by 4 accounts by 3 dramas, 72 answers by API and by SQL (shown: 6 kinds on 1 drama)"
+VD-117.01,apps/api/test/drama-access.test.mjs,"free, owner, promo, expired, revoked and another account each get the right word",
 VD-117.01,db/test/drama-free.test.mjs,"one access answer: free for guests, locked, then granted, then locked again when revoked or expired",
-VD-117.02,db/test/drama-grants.test.mjs,VD-117.02 a grant opens and closes at its exact time on the database's clock,"case: 1 ms before S, 1 ms before E and E itself (shown: an hour before S, at S, 1 ms after E); a phone clock that is a day off"
-VD-117.03,apps/api/test/drama-access.test.mjs,"no session and an ended one are refused, and no account can write a grant","case: update and delete of a grant as the API login, 0 of 100 grants for a second account, no route with the id of another account"
-VD-117.04,db/test/drama-grants.test.mjs,VD-117.04 three sources taken back in all six orders: each leaves the others whole,"case: one of the three is a grant for a single episode (shown: three for the whole drama, 18 of 18)"
-VD-117.05,db/test/drama-grants.test.mjs,VD-117.05 every move adds a dated line with who and why; no line can change,case: 100 grants with 300 moves (shown: 20 grants with 80 lines)
-VD-117.06,db/test/drama-grants.test.mjs,"VD-117.06 messages twice, late or in the wrong order end in one right state, each written once","case: 1,000 messages (shown: 750)"
-VD-117.07,apps/api/test/drama-access.test.mjs,"a grant for one episode opens that one, and a drama may give more than five","case: 9 to 13 released after the grant: 5 of 5 for the drama's holder, 0 of 5 for the episode's, no new row, and the order of drafts changes neither"
-VD-117.13,db/test/drama-grants.test.mjs,"VD-117.13 a closed account leaves its grants and their lines, without the person","other lane: 20 accounts closed through the account's own route, the person told before (sign-in); shown: 1 account deleted in the database"
-VD-117.14,,,"build: no job takes back the grants of a removed drama; machine: 10,000 of them beside full watch intake"
+VD-117.02,db/test/drama-grants.test.mjs,VD-117.02 a grant opens and closes at its exact time on the database's clock,
+VD-117.03,apps/api/test/drama-access.test.mjs,"no session and an ended one are refused, and no account can write a grant",
+VD-117.04,db/test/drama-grants.test.mjs,VD-117.04 three sources taken back in all six orders: each leaves the others whole,
+VD-117.05,db/test/drama-grants.test.mjs,VD-117.05 every move adds a dated line with who and why; no line can change,
+VD-117.06,db/test/drama-grants.test.mjs,"VD-117.06 messages twice, late or in the wrong order end in one right state, each written once",
+VD-117.07,apps/api/test/drama-access.test.mjs,"a grant for one episode opens that one, and a drama may give more than five",
+VD-117.13,db/test/drama-grants.test.mjs,"VD-117.13 a closed account leaves its grants and their lines, without the person",
 VD-118.01,apps/api/test/drama-scale.test.mjs,no public page reads a table from end to end,"machine: SCALE_DRAMAS=100000 was never run (shown: 1,000 dramas), and p95 instead of the median"
 VD-118.01,apps/api/test/drama-scale.test.mjs,"a drama of 100 episodes, measured",
 VD-118.01,apps/api/test/drama-page.test.mjs,"VD-118 a cold page of 100 episodes over HTTP, measured",
-VD-118.02,apps/api/test/drama-page.test.mjs,"VD-118 the page holds the allowed members only, and a locked card no address of any kind","case: 100 pages, and a planted leak that the scan finds (shown: 1 page)"
-VD-118.03,apps/api/test/drama-away.test.mjs,VD-118.03 a UA16 drama plays nothing here and asks for the age step; UA13 does not,other lane: the five play fields of a UA13 drama hold an address only with freePlay of the play lane; until then they are null before the raise too
+VD-118.02,apps/api/test/drama-page.test.mjs,"VD-118 the page holds the allowed members only, and a locked card no address of any kind",
+VD-118.03,apps/api/test/drama-away.test.mjs,VD-118.03 a UA16 drama plays nothing here and asks for the age step; UA13 does not,
 VD-118.05,,,"build: there is no mark, only completed and planned_episodes, and a plan below what is released is accepted"
 VD-118.06,,,"build: a creator may set completed whatever is out, and it does not fall back"
 VD-118.07,,,build: no drama is put on pause and nobody is told before

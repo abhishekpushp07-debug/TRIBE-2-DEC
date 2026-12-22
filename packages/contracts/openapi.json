@@ -7855,7 +7855,7 @@
             }
           },
           "403": {
-            "description": "REMOVED_BY_PLATFORM",
+            "description": "REMOVED_BY_PLATFORM, or CHANNEL_PAUSED with until",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -7895,7 +7895,7 @@
             }
           },
           "429": {
-            "description": "UPLOAD_LIMIT or RATE_LIMITED",
+            "description": "UPLOAD_LIMIT with unfinished_max, or with day_max and again_at; or RATE_LIMITED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -23529,6 +23529,214 @@
         }
       }
     },
+    "/api/v1/staff/cases/{id}/access": {
+      "get": {
+        "operationId": "getCaseAccess",
+        "summary": "Staff: what the person behind a case was given, watched and lost; every opening is written down",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "since",
+                    "status",
+                    "grants"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "since": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "grants": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "dramaId",
+                          "title",
+                          "episode",
+                          "source",
+                          "state",
+                          "from",
+                          "until",
+                          "takenBackAt",
+                          "lines",
+                          "watched"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "dramaId": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "episode": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "description": "Null: the whole drama"
+                          },
+                          "source": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "open",
+                              "later",
+                              "ended",
+                              "taken_back"
+                            ]
+                          },
+                          "from": {
+                            "type": "string"
+                          },
+                          "until": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "takenBackAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "lines": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "at",
+                                "move",
+                                "until",
+                                "why"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "at": {
+                                  "type": "string"
+                                },
+                                "move": {
+                                  "type": "string"
+                                },
+                                "until": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "why": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              }
+                            }
+                          },
+                          "watched": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "number",
+                                "finished",
+                                "at"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "number": {
+                                  "type": "integer"
+                                },
+                                "finished": {
+                                  "type": "boolean"
+                                },
+                                "at": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/notices": {
       "get": {
         "operationId": "listMyNotices",
@@ -24472,7 +24680,8 @@
                     "dramas",
                     "planned",
                     "uploads",
-                    "holders"
+                    "holders",
+                    "accessRecords"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -24520,6 +24729,10 @@
                     },
                     "holders": {
                       "type": "integer"
+                    },
+                    "accessRecords": {
+                      "type": "integer",
+                      "description": "Numbered records of access that stay by law, without the person"
                     }
                   }
                 }
@@ -24593,7 +24806,8 @@
                     "dramas",
                     "planned",
                     "uploads",
-                    "holders"
+                    "holders",
+                    "accessRecords"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -24641,6 +24855,10 @@
                     },
                     "holders": {
                       "type": "integer"
+                    },
+                    "accessRecords": {
+                      "type": "integer",
+                      "description": "Numbered records of access that stay by law, without the person"
                     }
                   }
                 }

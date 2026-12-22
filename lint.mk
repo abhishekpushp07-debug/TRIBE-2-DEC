@@ -135,14 +135,25 @@ override TS_CHECK = { printf '{"extends":"../$(L)/tsconfig.json","compilerOption
 override OWN_CJS := $(filter $(CJS),$(OWN_TS_JS))
 override OWN_ESM := $(filter-out $(CJS),$(OWN_TS_JS))
 
+# One argument of a program ends at 128 KiB, and a recipe is one argument of bash: the lists of a large tree do not fit into
+# it. So make writes each list to a file, and the recipe reads it into an array of the same name.
+override LIST_own = $(OWN)
+override LIST_ts = $(OWN_TS_JS)
+override LIST_esm = $(OWN_ESM)
+override LIST_cjs = $(OWN_CJS)
+override LIST_py = $(OWN_PY)
+override LIST_sh = $(OWN_SH)
+override LIST_staged = $(STAGED)
+override READ_LISTS = $(shell mkdir -p .lint)$(foreach l,$(1),$(file >.lint/$(l).txt,$(LIST_$(l)))read -r -a $(l) <.lint/$(l).txt;)
+
 # VD-103: the staged own TS and JS files. ESLint reads the working copy, so a file staged in part is refused.
 override STAGED := $(filter $(OWN_TS_JS),$(shell git diff --cached --name-only --no-renames --diff-filter=ACMT))
 .PHONY: lint-staged
 lint-staged:
-	@if [[ -n "$(strip $(STAGED))" ]]; then rc=0; \
-	  for f in $$(git diff --name-only -- $(STAGED)); do rc=1; \
+	@$(call READ_LISTS,staged) if (( $${#staged[@]} )); then rc=0; \
+	  for f in $$(git diff --name-only -- "$${staged[@]}"); do rc=1; \
 	    echo "$$f: the staged version differs from the working copy. Fix: stage the rest of it, or stash it."; done; \
-	  $(call TS_PROJECT,$(STAGED),staged.json); $(call TS_LINT,$(STAGED),staged.json); exit $$rc; fi
+	  $(call TS_PROJECT,"$${staged[@]}",staged.json); $(call TS_LINT,"$${staged[@]}",staged.json); exit $$rc; fi
 
 .PHONY: lint-policy
 lint-policy:
@@ -152,7 +163,7 @@ lint-policy:
 
 .PHONY: lint lint-tools
 lint: lint-policy
-	@mkdir -p .lint; rc=0; \
+	@$(call READ_LISTS,own ts esm cjs py sh) rc=0; \
 	git rev-parse --verify --quiet "$(BASE)^{commit}" >/dev/null || { rc=1; echo "BASE ($(BASE)) is no commit git" \
 	  "can resolve (D-200 choice 8). Fix: make lint BASE=<commit>, or fetch tribe so git merge-base HEAD tribe works."; }; \
 	for f in $(NEW_JS); do rc=1; echo "$$f: new own JavaScript (D-200 choice 6). Fix: write it as .ts," \
@@ -165,23 +176,23 @@ lint: lint-policy
 	  "(D-200 choice 6), so tsc reads each .ts below it as CommonJS (TS1287). Fix: set \"type\": \"module\" in it."; }; done; \
 	for f in $$(git ls-files '*eslint-suppressions.json'); do rc=1; echo "$$f: ESLint bulk suppressions are" \
 	  "not read (choice 7). Fix: delete it; a file failing at the base has a skip.txt line instead."; done; \
-	bash $(L)/budget.sh $(OWN) || rc=1; \
-	if [[ -n "$(strip $(OWN_TS_JS))" ]]; then \
-	  $(call TS_PROJECT,$(OWN_TS_JS),tsconfig.json); \
-	  $(if $(OWN_ESM),$(call TS_CHECK,$(OWN_ESM),.lint/esm.json,true),true); \
-	  $(if $(OWN_CJS),$(call TS_CHECK,$(OWN_CJS),.lint/cjs.json,false),true); \
-	  $(call TS_LINT,$(OWN_TS_JS),tsconfig.json); \
+	bash $(L)/budget.sh "$${own[@]}" || rc=1; \
+	if (( $${#ts[@]} )); then \
+	  $(call TS_PROJECT,"$${ts[@]}",tsconfig.json); \
+	  if (( $${#esm[@]} )); then $(call TS_CHECK,"$${esm[@]}",.lint/esm.json,true); fi; \
+	  if (( $${#cjs[@]} )); then $(call TS_CHECK,"$${cjs[@]}",.lint/cjs.json,false); fi; \
+	  $(call TS_LINT,"$${ts[@]}",tsconfig.json); \
 	fi; \
-	if [[ -n "$(strip $(OWN_PY))" ]]; then \
-	  $(VENV)/ruff check --no-cache --ignore-noqa --config $(L)/ruff.toml --output-format concise $(OWN_PY) || rc=1; \
-	  $(VENV)/ruff format --no-cache --config $(L)/ruff.toml --check $(OWN_PY) || rc=1; \
-	  $(VENV)/mypy --config-file $(L)/mypy.ini $(OWN_PY) || rc=1; \
+	if (( $${#py[@]} )); then \
+	  $(VENV)/ruff check --no-cache --ignore-noqa --config $(L)/ruff.toml --output-format concise "$${py[@]}" || rc=1; \
+	  $(VENV)/ruff format --no-cache --config $(L)/ruff.toml --check "$${py[@]}" || rc=1; \
+	  $(VENV)/mypy --config-file $(L)/mypy.ini "$${py[@]}" || rc=1; \
 	fi; \
-	if [[ -n "$(strip $(OWN_SH))" ]]; then \
-	  $(VENV)/shellcheck --rcfile $(L)/shellcheckrc -f gcc $(OWN_SH) || rc=1; \
-	  $(VENV)/shfmt -d -i 2 $(OWN_SH) || rc=1; \
+	if (( $${#sh[@]} )); then \
+	  $(VENV)/shellcheck --rcfile $(L)/shellcheckrc -f gcc "$${sh[@]}" || rc=1; \
+	  $(VENV)/shfmt -d -i 2 "$${sh[@]}" || rc=1; \
 	fi; \
-	$(BIN)/jscpd -c $(L)/jscpd.json $(OWN_TS_JS) $(OWN_PY) $(OWN_SH) || rc=1; \
+	$(BIN)/jscpd -c $(L)/jscpd.json "$${ts[@]}" "$${py[@]}" "$${sh[@]}" || rc=1; \
 	exit $$rc
 
 # VD-103: a linked folder belongs to another checkout, so it is never deleted or installed into. No git config is written.
