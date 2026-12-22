@@ -67,7 +67,8 @@ export async function openShop(tag: string, dbs: Databases): Promise<Bench> {
   const logs: string[] = [];
   const jobs = new Jobs(asWorker(pool, "shop"), "shop");
   const log: Shop["log"] = (msg, facts) => logs.push(JSON.stringify({ msg, ...facts }));
-  const shop: Shop = { jobs, store, judge: standIn(), root: work, log, keepFree: 0.01 };
+  const ages = { name: "stand-in", young: () => Promise.resolve(false) }; // everybody is grown up
+  const shop: Shop = { jobs, store, judge: standIn(), ages, root: work, log, keepFree: 0.01 };
   return {
     root,
     admin,

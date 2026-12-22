@@ -25,7 +25,9 @@ after(async () => {
   for (const close of closers) await close();
 });
 
-const { name, drop } = await cloneDb("drama");
+/** The database, for a kit that works beside this one. */
+export const clone = await cloneDb("drama");
+const { name, drop } = clone;
 atEnd(drop);
 export const links = { app_user: urls(name).app_user, app_worker: urls(name).app_worker };
 const pool = (connectionString: string, max: number) => {

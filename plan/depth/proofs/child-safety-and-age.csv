@@ -1,0 +1,43 @@
+id,file,test,open
+VD-715.01,apps/api/test/child-first.test.mjs,"ten reports about a child among 1,000 other cases stand in places 1 to 10, one of them a text without a link",
+VD-715.01,apps/worker/test/child-edge.test.mjs,"a hundred reports about children in twenty seconds, signed out: a hundred receipts, a hundred rows, each target refused within 60 s of its own report",
+VD-715.01,,,"three taps, signed out: the report screens do not exist yet on the phone (seat P5a) and on the web (seat M28b)"
+VD-715.02,apps/api/test/child-sealed.test.mjs,"four roles, staff without one and an ended role try to list and open it, by page and by SQL: one gets it, each try is a row",
+VD-715.03,apps/api/test/child-sealed.test.mjs,"a marker in the report, the title, the synopsis and an episode's name is in no log, event, alert, search or data file at the end of the case",
+VD-715.03,apps/api/test/child-sealed.test.mjs,"an upload takes no file name, so none can be kept",
+VD-715.04,apps/worker/test/child-lane.test.mjs,"twenty mixes of a minor and something sexual in words and pictures: all in the lane before the file can be ready",
+VD-715.04,apps/worker/test/child-lane.test.mjs,"four episodes with both marks: in the lane, none of them passed by the machine",
+VD-715.04,apps/worker/test/child-lane.test.mjs,"three comments, a changed comment and a post about a child: held, in the lane, and back only when a person clears them",
+VD-715.04,apps/worker/test/child-lane.test.mjs,"a title that becomes a child's after its file was doubted, and one that is written in dots: both in the lane",
+VD-715.04,apps/worker/test/child-lane.test.mjs,"one mark alone never lands there: a family drama passes, plain nudity goes its own way, no face is looked at in a clean picture",
+VD-715.04,,,"words painted on a cover: whoever reads them (VD-221.19 seat M12c, VD-223.08 seat M11b) hands them to the marks of apps/worker/src/safety/lane.ts"
+VD-715.05,apps/api/test/child-frozen.test.mjs,"the five acts are refused, the other uploads wait for a person, and all of it is back when a second person clears him",
+VD-715.05,apps/api/test/child-frozen.test.mjs,"a deletion he asked for before the decision waits as long as the case stands: no file, no word of it goes",
+VD-715.05,apps/api/test/child-frozen.test.mjs,"two confirmed cases: clearing one frees nothing; nobody outside the lane lifts any part of it",
+VD-715.06,apps/worker/test/child-alert.test.mjs,"a report at 03:00 rings before 03:02, again at 03:12 and at 03:22, and never after it is taken; the line names no detail",
+VD-715.08,apps/api/test/child-filing.test.mjs,"a case that is closed without a filing stands in the list of what is owed, late after 24 hours, until a person writes the number",
+VD-715.08,apps/api/test/child-filing.test.mjs,a case that a person clears still asks for the word that no report is needed,
+VD-715.08,apps/api/test/child-filing.test.mjs,only the child safety role sees the list and the sheet; each reading is a row,
+VD-715.08,apps/api/test/child-filing.test.mjs,"the sheet has a line for every field of the forms: a value of ours, or whose it is to fill in",
+VD-715.08,apps/api/test/child-filing.test.mjs,"the worker names a late filing once a day, by the id of its case alone",
+VD-715.08,apps/api/test/child-frozen.test.mjs,"the sheet for the authorities names the number of the account, and only the lane reads it",
+VD-715.08,,,"the owner's accounts and one test report for each route (OA-11); the fields of the Indian portal, which opens only after a login, checked against the sheet"
+VD-715.09,apps/worker/test/child-edge.test.mjs,"a hundred reports about children in twenty seconds, signed out: a hundred receipts, a hundred rows, each target refused within 60 s of its own report",
+VD-715.09,,,"the same under full load: the load run of VD-903 calls storm() of scripts/drama/child-reports.ts while its viewers watch"
+VD-715.10,apps/worker/test/child-lane.test.mjs,"the age model is away, hangs or answers nonsense: every marked file goes to the lane, a clean one still passes",
+VD-715.10,,,"a free age model and 300 licensed faces: until then every marked file goes to the lane"
+VD-716.01,apps/api/test/age-declared.test.mjs,"twenty planted birth dates, three of them refused: none is in the database, its backup, a log or an event; the data file says over 18 and when",
+VD-716.02,apps/api/test/age-underage.test.mjs,"ten accounts that somebody takes for a child: none posts or uploads until a person decides, all watch on, what is public stays",
+VD-716.02,apps/api/test/age-underage.test.mjs,five are cleared: everything is back at once and the public page is the same to the byte,
+VD-716.02,apps/api/test/age-underage.test.mjs,"five are confirmed: signed out and hidden at once, nothing they send stops it, gone on day 30, and the case with its proof stays",
+VD-716.02,apps/api/test/age-underage.test.mjs,"a won appeal takes the leaving back, and a request of the holder's own stays his",
+VD-716.02,apps/api/test/age-underage.test.mjs,"no page, notice, answer or data file of the holder names who reported, or that somebody did",
+VD-716.04,apps/api/test/age-ways.test.mjs,"eleven ways round the step on three UA16 dramas: no byte of playlist, segment, strip or captions in 33 runs; with the yes all 33 play",
+VD-716.05,apps/api/test/age-ways.test.mjs,whoever holds a grant needs the yes on that phone too; taking back the grant or the yes each stops episodes 6 to 10 alone,
+VD-716.08,apps/worker/test/age-edge.test.mjs,"twenty people call a rating too low: one case; raised to UA16, a hundred phones without the yes start nothing new within 60 s, one with the yes plays on, and the creator is told",
+VD-716.08,,,one appeal against the raised rating: VD-707.01 (seat M19c)
+VD-716.09,apps/worker/test/age-edge.test.mjs,"a drama that belongs above UA16 has no rating to choose: removed, it is gone from its page, files, share link, list and search within 60 s, and the notice names the rule",
+VD-716.09,apps/worker/test/age-edge.test.mjs,"a rating that is missing or A, forced by hand: no play for a guest, a member or a holder of a grant, one alert, and the drama waits for a person",
+VD-716.09,,,"the ninth kind of address, the cover under c/: a takedown does not move that folder (VD-307.04, seat M16a)"
+VD-716.11,apps/api/test/age-ways.test.mjs,"a thousand tries without the step, five kinds of caller at once: not one address",
+VD-716.11,,,0 queries for each play needs the age pass of VD-302.09 (seat M13c); the run with 20 percent UA16 plays needs VD-903

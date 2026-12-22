@@ -48,11 +48,13 @@ export const signer = (): Signer | null => edge.sign;
 
 /**
  * The shared answer for a free episode: the same text for everyone and from every process within one window of 24 hours, valid
- * for 48 to 72 hours, so a page that is a day old at the edge and a day old on the phone still plays. Null: no edge, or a UA16 drama, whose address is only given by the pass route after the age step.
+ * for 48 to 72 hours, so a page that is a day old at the edge and a day old on the phone still plays. Null: no edge, or a UA16
+ * drama, whose address is only given by the pass route after the age step. A rating that is none of ours, or none at all, never plays.
  */
+const OPEN: readonly (string | null)[] = ["U", "UA7", "UA13"];
 const freeUntil = (): number => (Math.floor(nowSecond() / WINDOW) + 3) * WINDOW;
 export function freePlay(drama: string, pack: string, rating: string | null): Play | null {
-  if (!edge.free || rating === "UA16") return null;
+  if (!edge.free || !OPEN.includes(rating)) return null;
   const until = freeUntil();
   const signed = edge.free(`p/${drama}/${pack}/`, until);
   return { ...signed, file: PLAYLIST, expires_at: iso(until), spare: null };

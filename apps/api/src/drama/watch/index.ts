@@ -143,7 +143,7 @@ export const OPERATIONS: readonly Operation[] = [
     path: "/api/v1/viewer/ticket",
     operationId: "createViewerTicket",
     summary:
-      "A ticket for whoever watches: the account, the guest of the old ticket, or a new guest",
+      "A ticket for whoever watches: the account, the guest of the old ticket, or a new guest. age_confirmed false takes a yes back",
     security: [{ session: [] }, {}],
     parameters: [ticketHeader],
     requestBody: { required: false, content: { "application/json": { schema: AGE } } },

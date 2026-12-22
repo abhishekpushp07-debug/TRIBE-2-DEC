@@ -199,22 +199,15 @@ VD-713.08,db/test/safety-rights.test.mjs,"an episode goes out only when picture,
 VD-713.08,,,the statement shown to the reviewer of an impersonation report; the sentence of the refusal (studio lane)
 VD-715.01,db/test/safety-cases.test.mjs,"child safety: sealed from every other role, first in the list, and each view leaves an audit row",
 VD-715.01,db/test/safety-hides.test.mjs,two-hour and child-safety reports hide first; what a person has cleared is not hidden again unseen,
-VD-715.01,,,"ten among 1,000 cases; the refusal at the edge within 60 s; three taps (phone and web); a text without a link"
 VD-715.02,db/test/safety-cases.test.mjs,"child safety: sealed from every other role, first in the list, and each view leaves an audit row",
 VD-715.02,apps/api/test/safety-staff.test.mjs,"every staff route has its line in the table of roles, and each role gets what the line says",
-VD-715.02,,,a log row for each refused try by page and by SQL; the ordinary list's count
 VD-715.05,db/test/safety-appeals.test.mjs,a confirmed child-safety case freezes its uploader; clearing it on appeal frees them,
-VD-715.05,,,"the five acts one by one (comment, name and sign-up with the number: other lanes); the files after his deletion request"
 VD-715.06,apps/worker/test/safety-alerts.test.mjs,child safety rings within 2 minutes and every 10 minutes until somebody takes it,
-VD-715.06,,,"the person on duty: the duty list and the sender are not built, the alert is one log line"
 VD-715.07,apps/worker/test/safety-matches.test.mjs,a known abuse file is sealed and its account frozen; a damaged list is refused whole,
 VD-715.07,,,the call before the conversion: the media lane has to call known()
 VD-715.08,db/test/safety-cases.test.mjs,"a case that turns into child safety leaves its ordinary reviewer, and closing it never files the outside report",
-VD-715.08,,,listed as overdue after 24 h; the sheet with every field of the portal; the owner's sign-up and one test report per route
 VD-716.02,db/test/safety-appeals.test.mjs,a report that a holder is a child stops posting until a person has decided; what is public plays on,
-VD-716.02,,,confirmed: closed by the deletion path with sealed proof; ten reports
 VD-716.08,db/test/safety-rights.test.mjs,a rating raised by staff cannot be lowered by the creator,
-VD-716.08,,,one appeal against the rating: not built; 20 reports as one case; the players (play lane)
 VD-717.01,db/test/safety-rules.test.mjs,"a published text never changes, its digest equals its bytes, and only an admin publishes",
 VD-717.01,apps/api/test/safety-rules.test.mjs,anybody reads the current rules in both languages; an acceptance names edition and digest,
 VD-717.02,db/test/safety-rules.test.mjs,"one acceptance per edition, the first time kept, and never for an edition that is not the current one",

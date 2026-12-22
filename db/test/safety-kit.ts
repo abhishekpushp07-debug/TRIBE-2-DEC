@@ -128,10 +128,11 @@ function pool(connectionString: string, max: number): pg.Pool {
   return p;
 }
 
-/** A fresh database of its own. Call `close` in an after hook. */
-export async function lab(tag: string): Promise<Lab> {
+type Clone = Awaited<ReturnType<typeof cloneDb>>;
+/** A fresh database of its own, or one that another kit made and drops. Call `close` in an after hook. */
+export async function lab(tag: string, given?: Clone): Promise<Lab> {
   await ensureTemplate();
-  const db = await cloneDb(tag);
+  const db = given ?? (await cloneDb(tag));
   const { app_user, app_worker, migrator } = db.urls;
   const root = await adminClient(db.name);
   const [api, work] = [pool(app_user, 5), pool(app_worker, 3)];
@@ -159,7 +160,7 @@ export async function lab(tag: string): Promise<Lab> {
     drama: (released = 6, episodes = 6) => drama(admin, released, episodes),
     close: async () => {
       await Promise.all([api.end(), work.end(), root.end()]);
-      await db.drop();
+      if (!given) await db.drop();
     },
   };
 }
@@ -244,9 +245,9 @@ export async function removal(
   return { d, staff, caseId: String(c.id) };
 }
 
-/** A drama whose creator has a session. */
-export async function owned(db: Lab): Promise<{ d: Drama; owner: Person }> {
-  const [d, owner] = [await db.drama(), await db.person()];
+/** A drama whose creator has a session: a new person, or one who signed up. */
+export async function owned(db: Lab, person?: Person): Promise<{ d: Drama; owner: Person }> {
+  const [d, owner] = [await db.drama(), person ?? (await db.person())];
   await db.admin("update app.channels set owner_id = $2 where id = $1", [d.channel, owner.id]);
   for (const table of ["dramas", "drama_rights", "episodes", "media_assets"]) {
     const column = table === "dramas" ? "id" : "drama_id";

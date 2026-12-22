@@ -31,7 +31,7 @@ export function verdictOf(frames: readonly Scored[]): Verdict["verdict"] {
 }
 
 /** Rejects when the time is up, even if the judge never answers. */
-function inTime<T>(answer: Promise<T>, ms: number): Promise<T> {
+export function inTime<T>(answer: Promise<T>, ms: number): Promise<T> {
   let timer: NodeJS.Timeout | undefined;
   const late = new Promise<never>((_, reject) => {
     timer = setTimeout(() => {

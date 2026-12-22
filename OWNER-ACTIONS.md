@@ -123,3 +123,16 @@ Each is needed only when its phase starts; a sheet with exact steps and prices w
 - **Cost:** the SIM's plan only.
 - **If no answer:** the app cannot pass Play review. Nothing else waits.
 - **Hinglish mein:** Google ke reviewers ke paas Indian SIM nahi hota, isliye unke liye ek alag login chahiye. OA-09 ke baad, ek alag Indian SIM se Tribe mein sign up karein aur PIN banayein. Ek fixed 6 digit ka review code chunein (123456 jaisa aasaan nahi). Number aur code DigitalOcean mein secret ki tarah paste karein. Play Console mein number, code aur PIN bharein. Yeh code sirf us number par chalega, aur PIN phir bhi lagega.
+
+## OA-11 · Reports about children: an account with both authorities (before anyone outside the team can upload)
+- **Why:** when a person of the child safety team confirms such a case, it is reported to the Indian cybercrime portal and to NCMEC in the USA. Tribe fills in a sheet with every field and keeps the number of the report, but only a person with an account there can send it (VD-715.08, check 126.7).
+- **Needed by:** the first upload by anyone outside the team.
+- **Steps:**
+  1. Open an account at cybercrime.gov.in. The portal did not answer our machine on 22 Dec 2026, so our list of its fields is not checked: go through the form for a case about a child, send nothing, and tell the session every field it asks for.
+  2. Ask NCMEC for access as an online platform. Its documentation says that the credentials come from NCMEC and that there is a test environment of its own (report.cybertip.org/ispws/documentation, read 22 Dec 2026).
+  3. Make one test report on each route: in NCMEC's test environment, and at the Indian portal in the way its helpdesk names. Give the session both numbers and the dates.
+  4. Name two people for the child safety role and one contact for the public child safety page.
+- **Never:** use a real picture of a child for a test, and never send one by mail or chat, not even to the session.
+- **Cost:** none that we know of.
+- **If no answer:** the pilot stays inside the team. Everything else goes on.
+- **Hinglish mein:** Bachchon se judi report asli authority tak sirf aapke account se ja sakti hai. cybercrime.gov.in par account kholein aur form ke saare fields session ko batayein (kuch bhejein nahi). NCMEC se platform wala access maangein. Dono jagah ek-ek test report karein aur number session ko dein. Test ke liye kabhi bhi kisi bachche ki asli photo use na karein.

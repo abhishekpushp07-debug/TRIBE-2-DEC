@@ -1,12 +1,21 @@
 // The safety lane's part of the worker (VD phase 7): a short round every ten seconds, the rest once a minute.
 import type { Clock } from "@tribe/policy";
 import type { Outbox } from "./tx";
-import { alertCases, countReports, keepLog, linkLog } from "./alerts";
+import { alertCases, countReports, keepLog, lateFilings, linkLog } from "./alerts";
 import { eraseAccounts } from "./erasure";
 import { makeExports } from "./export";
 import { type Shelf, outsideRound } from "./outside-round";
 import { type Remove, eraseSealed } from "./sealed";
-import { checkHolds, closeOld, hideUnseen, remindRules, returnClaims, tidy } from "./sweeps";
+import {
+  checkHolds,
+  closeOld,
+  hideUnseen,
+  holdUnrated,
+  lookAtWords,
+  remindRules,
+  returnClaims,
+  tidy,
+} from "./sweeps";
 
 export { eraseSealed } from "./sealed";
 export type Log = (msg: string, fields: Record<string, unknown>) => void;
@@ -27,9 +36,12 @@ export async function safetyRound(
   { log, remove, shelf, size = "hour" }: Tools,
 ): Promise<void> {
   await hideUnseen(outbox, clock);
+  await lookAtWords(outbox);
   await outsideRound(outbox, { log, shelf });
   if (size === "short") return;
   await alertCases(outbox, clock, log);
+  await lateFilings(outbox, clock, log);
+  await holdUnrated(outbox, log);
   await countReports(outbox);
   await linkLog(outbox);
   await returnClaims(outbox, clock);

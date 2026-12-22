@@ -30,6 +30,14 @@ export async function alertCases(outbox: Outbox, clock: Clock, log: Log): Promis
   });
   for (const a of alerts) log("case_alert", { case: a.case_id, kind: a.kind, rank: a.rank });
 }
+/** VD-715.08: a report to the authorities that is owed for more than a day is named once a day. */
+export async function lateFilings(outbox: Outbox, clock: Clock, log: Log): Promise<void> {
+  const late = await outbox.tx("safety.filings", async (c) => {
+    const sql = "select app.filings_late($1) as id";
+    return (await c.query<{ id: string }>(sql, [clock.now()])).rows;
+  });
+  for (const { id } of late) log("filing_late", { case: id });
+}
 export async function countReports(outbox: Outbox): Promise<void> {
   await outbox.tx("safety.count", (c) => c.query(COUNT));
 }

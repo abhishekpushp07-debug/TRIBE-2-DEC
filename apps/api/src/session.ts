@@ -83,10 +83,12 @@ export async function strict(res: Response): Promise<Session | null> {
 const HOLD_MS = 86_400_000;
 /**
  * Ruling 21: whoever holds the SIM can set a new PIN, so for 24 hours after it the account keeps its number, its seller details
- * and its life. Call it first in the effect of such a command, on the caller's own transaction.
+ * and its life. An account that a confirmed child safety case freezes keeps them as proof (VD-715.05). Call it first in the effect
+ * of such a command, on the caller's own transaction.
  */
 export async function refuseAfterReset(c: PoolClient): Promise<void> {
-  const at = (await c.query("select pin_reset_at from app.accounts where id = (select app.me())")).rows[0]?.pin_reset_at as Date | null | undefined;
-  const opens = at ? at.getTime() + HOLD_MS : 0;
+  const own = (await c.query("select pin_reset_at, app.proof_kept(id) as kept from app.accounts where id = (select app.me())")).rows[0] as { pin_reset_at: Date | null; kept: boolean } | undefined;
+  if (own?.kept) throw new Refused("MOVE_REFUSED");
+  const opens = own?.pin_reset_at ? own.pin_reset_at.getTime() + HOLD_MS : 0;
   if (opens > systemClock.now().getTime()) throw new Refused("HELD_AFTER_RESET", { opensAt: new Date(opens).toISOString() });
 }

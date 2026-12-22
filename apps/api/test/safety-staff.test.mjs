@@ -185,7 +185,7 @@ const bodies = {
   openCase: { kind: "drama", id, category: "court_order" },
   claimCase: { version: 1 },
   decideCase: { version: 1, decision: "no_breach" },
-  outsideCase: { version: 1, state: "filed" },
+  outsideCase: { version: 1, state: "filed", route: "ncmec", number: "TEST-0001" },
   liftRestriction: { why: "TEST" },
   undoHides: { caseIds: [id] },
   decideAppeal: { outcome: "upheld" },

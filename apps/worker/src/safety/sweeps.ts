@@ -1,5 +1,6 @@
 // Rounds that keep the safety tables true (VD-703, VD-704, VD-707).
 import type { Clock } from "@tribe/policy";
+import { readWords } from "./lane";
 import type { Outbox } from "./tx";
 import type { Log } from ".";
 
@@ -35,6 +36,21 @@ export const returnClaims = (outbox: Outbox, clock: Clock): Promise<void> =>
 /** A child-safety report on a file a person had cleared: nobody else looked within two minutes, so it is hidden. */
 export const hideUnseen = (outbox: Outbox, clock: Clock): Promise<void> =>
   drain(outbox, clock, "hide_unseen");
+const CHANGED = `delete from app.word_looks where drama_id in (select drama_id from app.word_looks limit 200)
+  returning drama_id as id`;
+/** VD-715.04: the titles and texts that changed since the last round. */
+export async function lookAtWords(outbox: Outbox): Promise<void> {
+  await outbox.tx("safety.words", async (c) => {
+    for (const { id } of (await c.query<{ id: string }>(CHANGED)).rows) await readWords(c, id);
+  });
+}
+/** VD-716.09: a public drama without one of the four ratings is held; each is named once. */
+export async function holdUnrated(outbox: Outbox, log: Log): Promise<void> {
+  const { rows } = await outbox.tx("safety.unrated", (c) =>
+    c.query<{ drama: string }>("select app.hold_unrated() as drama"),
+  );
+  for (const { drama } of rows) log("drama_unrated", { drama });
+}
 /** The law wants every user reminded of the rules at least every three months. */
 export async function remindRules(outbox: Outbox, clock: Clock): Promise<void> {
   await outbox.tx("safety.remind", (c) => c.query("select app.remind_rules($1)", [clock.now()]));

@@ -36,9 +36,11 @@ export class Mint {
 }
 const mint = new Mint();
 
-function ageStep(body: unknown): boolean | null {
-  if (typeof body !== "object" || body === null || !("age_confirmed" in body)) return false;
-  return typeof body.age_confirmed === "boolean" ? body.age_confirmed : null;
+/** The yes, or no for a yes that is taken back. Without a word the phone keeps what its ticket says. */
+function ageStep(body: unknown): boolean | undefined {
+  if (typeof body !== "object" || body === null || !("age_confirmed" in body)) return undefined;
+  if (typeof body.age_confirmed !== "boolean") throw new Refusal("VALIDATION_FAILED");
+  return body.age_confirmed;
 }
 interface Standing {
   paused: boolean;
@@ -86,9 +88,8 @@ export class ViewerController {
     return answer(res, async () => {
       const desk = openDesk();
       const step = ageStep(body);
-      if (step === null) throw new Refusal("VALIDATION_FAILED");
       const { claims, paused } = await claimsFor(desk, req, res);
-      if (step) claims.grown = true;
+      if (step !== undefined) claims.grown = step;
       return {
         ticket: desk.make(claims),
         kind: claims.member ? "member" : "guest",

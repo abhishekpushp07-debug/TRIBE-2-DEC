@@ -27,7 +27,7 @@ const doors = (id, drama) => [
   [`GET /staff/cases/${id}`, null],
   [`POST /staff/cases/${id}/claim`, { version: 1 }],
   [`POST /staff/cases/${id}/decide`, { version: 1, decision: "no_breach" }],
-  [`POST /staff/cases/${id}/outside`, { version: 1, state: "filed" }],
+  [`POST /staff/cases/${id}/outside`, { version: 1, state: "not_needed" }],
   ["POST /staff/cases", { kind: "drama", id: drama, category: "court_order" }],
 ];
 

@@ -1,7 +1,7 @@
 // What every kind of media job shares: the master, the verdict, the package it writes, and the one transaction at its end.
-import { randomBytes } from "node:crypto";
 import type { PoolClient } from "pg";
 import { download, type Master } from "./download.ts";
+import { Watch } from "./faces.ts";
 import { Lost, type Asset, type Job, type Lease } from "./jobs.ts";
 import { POLICY, type Verdict } from "./judge.ts";
 import { readMarks } from "./marks.ts";
@@ -26,14 +26,14 @@ export const folderOf = (asset: Pick<Asset, "kind" | "drama_id">, id: string): s
 export class Task {
   /** open: files may lie in the store that nobody points at. closing: the database may already point at them. */
   state: "empty" | "open" | "closing" = "empty";
-  readonly shop: Shop;
+  readonly shop: Shop & { judge: Watch };
   readonly job: Job;
   readonly dir: string;
   readonly signal: AbortSignal;
   readonly report: Lease["report"];
   #package = "";
   constructor(shop: Shop, job: Job, run: Pick<Task, "dir" | "signal" | "report">) {
-    this.shop = shop;
+    this.shop = { ...shop, judge: new Watch(shop.judge, shop.ages) };
     this.job = job;
     this.dir = run.dir;
     this.signal = run.signal;
@@ -52,13 +52,14 @@ export class Task {
     const master = await download(this.shop.store, asset, this);
     this.report("inspect", 10);
     const marks = await readMarks(master.file);
-    await this.#write((c) =>
-      c.query("update app.media_assets set sha256 = $2, ai_marks = $3 where id = $1", [
+    await this.#write(async (c) => {
+      await c.query("update app.media_assets set sha256 = $2, ai_marks = $3 where id = $1", [
         asset.id,
         master.sha256,
         marks,
-      ]),
-    );
+      ]);
+      await this.shop.judge.read(c, asset);
+    });
     return { ...master, ai: marks.ai === "yes" || asset.ai_made === true };
   }
 
@@ -67,7 +68,7 @@ export class Task {
     const { store } = this.shop;
     const { id, asset, stray } = this.job;
     if (stray !== null) await store.remove(folderOf(asset, stray));
-    this.#package = randomBytes(16).toString("hex");
+    this.#package = crypto.randomUUID().replaceAll("-", "");
     await this.#write((c) =>
       c.query("update app.media_jobs set package = $2 where id = $1", [id, this.#package]),
     );
@@ -96,6 +97,7 @@ export class Task {
       const sql = "select app.judge_media($1, $2, $3) as counts";
       const { rows } = await c.query<{ counts: string }>(sql, [this.job.asset.id, sha256, told]);
       counts = rows[0]?.counts ?? "";
+      await this.shop.judge.close(c, this.job.asset, verdict.worst);
     });
     return counts;
   }

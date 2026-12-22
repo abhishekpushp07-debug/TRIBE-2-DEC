@@ -1,0 +1,227 @@
+{
+ "pocket": "child-safety-and-age-1",
+ "recorded_at": "2026-12-22T17:34:28.064Z",
+ "head": "e7455390b5e8eb44b7c9fe31a4b10cc1545a85fa",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/drama-lab.ts",
+  " M db/test/safety-kit.ts",
+  "?? apps/api/test/child-filing.test.mjs",
+  "?? apps/api/test/child-first.test.mjs",
+  "?? apps/api/test/child-frozen.test.mjs",
+  "?? apps/api/test/child-sealed.test.mjs",
+  "?? apps/worker/test/child-alert.test.mjs",
+  "?? apps/worker/test/child-lane.test.mjs",
+  "?? db/test/child-kit.ts"
+ ],
+ "command": "node --test --test-concurrency=2 --test-reporter=spec apps/api/test/child-sealed.test.mjs apps/api/test/child-filing.test.mjs apps/api/test/child-frozen.test.mjs apps/worker/test/child-lane.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0220_child_safety.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0220_child_safety.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0221_age.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0221_age.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "895fa209d4b3ee81a5dfb9931b328175ecf03d63"
+  },
+  {
+   "path": "apps/api/src/drama/safety/cases.ts",
+   "at_base": null,
+   "at_record": "8b8cd3a3346de18a50caab5fbe58b856811e8a4a"
+  },
+  {
+   "path": "apps/api/src/drama/safety/filings.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/safety/sheet.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/safety/desk.ts",
+   "at_base": null,
+   "at_record": "1805c70403c1954397781895a5cd7b201b79b7e0"
+  },
+  {
+   "path": "apps/api/src/drama/safety/staff.ts",
+   "at_base": null,
+   "at_record": "1e1a1a614d555fb7d23056eabd5967585c7da5d3"
+  },
+  {
+   "path": "apps/api/src/drama/safety/kit.ts",
+   "at_base": null,
+   "at_record": "6125d5d38170b2b0c5af2b2cdb61fca50dfb81e1"
+  },
+  {
+   "path": "apps/api/src/drama/safety/notices.ts",
+   "at_base": null,
+   "at_record": "5dd761965d7e3f67c6942b2a4105feb51d78aa74"
+  },
+  {
+   "path": "apps/api/src/drama/safety/account.ts",
+   "at_base": null,
+   "at_record": "4de1de2028f9c00dbfaa92f9d7a0cd8faf9e93e7"
+  },
+  {
+   "path": "apps/api/src/drama/safety/index.ts",
+   "at_base": null,
+   "at_record": "810e2d3861962cc6145590782eb5a42ee22b4a09"
+  },
+  {
+   "path": "apps/api/src/session.ts",
+   "at_base": "73b45f2854505f16a1f8b7eb67ea2bcb937d5ddf",
+   "at_record": "5c8450ad3ea59eb5dd6f965b1777e9990e4b53d9"
+  },
+  {
+   "path": "apps/api/src/auth.ts",
+   "at_base": "d0ac82c837018052ce9d6a39ff012fcf8d755bc3",
+   "at_record": "f999811b2fceea100254734883b86b4fc025fe96"
+  },
+  {
+   "path": "apps/api/src/openapi.ts",
+   "at_base": "6df894c500d63367505efb2db07d54863397e95a",
+   "at_record": "4bc5c090112e4dd5ddac1f1445db9cfb565dff0b"
+  },
+  {
+   "path": "apps/api/src/drama/playback/play.ts",
+   "at_base": null,
+   "at_record": "b953b1fdf44806d83b92b98d143fb978f3dec3aa"
+  },
+  {
+   "path": "apps/api/src/drama/playback/pass.ts",
+   "at_base": null,
+   "at_record": "5426bb33fcbc8de73eb46eb4ed3480c9bf0aead6"
+  },
+  {
+   "path": "apps/api/src/drama/playback/next.ts",
+   "at_base": null,
+   "at_record": "1ed8090ad4d27f780744a4751f1e44a1a4d9fc18"
+  },
+  {
+   "path": "apps/api/src/drama/watch/viewer.ts",
+   "at_base": null,
+   "at_record": "ea479ef2b17fee46538527e87152c0967189b031"
+  },
+  {
+   "path": "apps/worker/src/safety/index.ts",
+   "at_base": null,
+   "at_record": "d1830ebf56226de9dc31f493ecb4738fb8bc0b06"
+  },
+  {
+   "path": "apps/worker/src/safety/alerts.ts",
+   "at_base": null,
+   "at_record": "768ccc4bce3d3621a7182c9329b66df292ec777f"
+  },
+  {
+   "path": "apps/worker/src/safety/lane.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/safety/filings.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/safety/unrated.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/media/judge.ts",
+   "at_base": null,
+   "at_record": "e7058b9f218a8fd00cdd5f93609e807248334a2e"
+  },
+  {
+   "path": "apps/worker/src/media/task.ts",
+   "at_base": null,
+   "at_record": "d10c97b70672dd955d9d97721bd6f77d6ed2f2f6"
+  },
+  {
+   "path": "apps/worker/src/media/shop.ts",
+   "at_base": null,
+   "at_record": "62d935893c48b818eec6819182d922e80ca01ec5"
+  },
+  {
+   "path": "apps/worker/src/media/role.ts",
+   "at_base": null,
+   "at_record": "83f49710c5398bd0e950b6af5a31187e0029db1b"
+  },
+  {
+   "path": "apps/worker/src/media/faces.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/media/age.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/media/onnx.ts",
+   "at_base": null,
+   "at_record": "b778d290025301108724a8a5b363e2f5652a8a09"
+  },
+  {
+   "path": "apps/worker/src/ops.ts",
+   "at_base": "addae6546bead94366a6aef3ca2ecaa8221fd7a0",
+   "at_record": "c9027c940aba8e661e965937ea563130b098c591"
+  },
+  {
+   "path": "packages/validators/src/safety.ts",
+   "at_base": null,
+   "at_record": "a6438b90bb01ee1a888748bcaf725ce6a1e4359d"
+  },
+  {
+   "path": "packages/policy/src/index.ts",
+   "at_base": "3da08dae3dd28a54a26a77ed2d0c441cd9f92a75",
+   "at_record": "7a79742519b5d36b0ab179c70423bf02916884a4"
+  },
+  {
+   "path": "packages/policy/src/config.ts",
+   "at_base": "0431ed6caf1747a4095914d07bf58c839c610dc9",
+   "at_record": "22aef9a8918e678d1c540594790c3feb8540abbe"
+  },
+  {
+   "path": "scripts/drama/child-reports.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/drama/age-tries.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/drama/fetch-age-model.sh",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/drama/age-trial.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "child-safety-and-age-1.log"
+}

@@ -38,10 +38,16 @@ export const CaseDecideInput = z.strictObject({
   decision: z.enum(["no_breach", "remove", "label_ai", "answered"]),
   strike: z.boolean().default(false),
 });
-export const CaseOutsideInput = z.strictObject({
-  version,
-  state: z.enum(["to_file", "filed", "not_needed"]),
-});
+/** "filed" needs the authority and the number it gave; nothing else has one. */
+export const CaseOutsideInput = z.discriminatedUnion("state", [
+  z.strictObject({ version, state: z.enum(["to_file", "not_needed"]) }),
+  z.strictObject({
+    version,
+    state: z.literal("filed"),
+    route: z.enum(["cybercrime", "ncmec"]),
+    number: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9/-]{3,39}$/),
+  }),
+]);
 export const CaseOpenInput = z.strictObject({
   kind: z.enum(["drama", "episode", "channel", "comment", "account"]),
   id,

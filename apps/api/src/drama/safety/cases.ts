@@ -51,8 +51,8 @@ export class CasesController {
     if (!idParam(id, res)) return;
     await asStaff(res, "getCase", async (c) => {
       const sql = "select app.case_file($1) as file";
-      const { rows } = await c.query<{ file: File }>(sql, [id]);
-      return rows[0] ? readable(rows[0].file) : null;
+      const { rows } = await c.query<{ file: File | null }>(sql, [id]);
+      return rows[0]?.file ? readable(rows[0].file) : null; // null: refused, and written down there
     });
   }
 
@@ -79,12 +79,10 @@ export class CasesController {
     const given = idAndBody(CaseOutsideInput, req, res);
     if (given === null) return;
     const { id, input } = given;
-    const args = [id, input.version, input.state];
-    await asStaff(
-      res,
-      "outsideCase",
-      oneRow("select app.case_outside($1, $2, $3) as version", args),
-    );
+    const { version, state } = input;
+    const told = input.state === "filed" ? [input.route, input.number] : [null, null];
+    const sql = "select app.case_outside($1, $2, $3, $4, $5) as version";
+    await asStaff(res, "outsideCase", oneRow(sql, [id, version, state, ...told]));
   }
 }
 
@@ -107,7 +105,11 @@ const CARD = obj({
 const VERSION = obj({ version: whole });
 /** waits: a second senior has to say yes. */
 const DECIDED = obj({ version: whole, waits: yes });
-const step = (name: string, summary: string, input: typeof CaseClaimInput): Operation =>
+const step = (
+  name: string,
+  summary: string,
+  input: typeof CaseClaimInput | typeof CaseOutsideInput,
+): Operation =>
   operation({
     route: `post /api/v1/staff/cases/{id}/${name}`,
     id: `${name}Case`,

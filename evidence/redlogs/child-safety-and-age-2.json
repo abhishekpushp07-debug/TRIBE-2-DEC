@@ -1,0 +1,85 @@
+{
+ "pocket": "child-safety-and-age-2",
+ "recorded_at": "2026-12-22T18:00:05.679Z",
+ "head": "e7455390b5e8eb44b7c9fe31a4b10cc1545a85fa",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "M  apps/api/src/drama/safety/cases.ts",
+  "M  apps/api/src/drama/safety/desk.ts",
+  "A  apps/api/src/drama/safety/filings.ts",
+  "M  apps/api/src/drama/safety/notices.ts",
+  "A  apps/api/src/drama/safety/sheet.ts",
+  "M  apps/api/src/drama/safety/staff.ts",
+  "M  apps/api/src/openapi.ts",
+  "M  apps/api/src/session.ts",
+  "A  apps/api/test/child-filing.test.mjs",
+  "A  apps/api/test/child-first.test.mjs",
+  "A  apps/api/test/child-frozen.test.mjs",
+  "A  apps/api/test/child-sealed.test.mjs",
+  "M  apps/api/test/safety-cases.test.mjs",
+  "M  apps/api/test/safety-staff.test.mjs",
+  "A  apps/worker/src/media/faces.ts",
+  "M  apps/worker/src/media/judge.ts",
+  "M  apps/worker/src/media/shop.ts",
+  "M  apps/worker/src/media/task.ts",
+  "M  apps/worker/src/safety/alerts.ts",
+  "M  apps/worker/src/safety/index.ts",
+  "A  apps/worker/src/safety/lane.ts",
+  "A  apps/worker/test/child-alert.test.mjs",
+  "A  apps/worker/test/child-edge.test.mjs",
+  "A  apps/worker/test/child-lane.test.mjs",
+  "M  apps/worker/test/media/shop.ts",
+  "M  db/lint.mjs",
+  "A  db/migrations/0220_child_safety.down.sql",
+  "A  db/migrations/0220_child_safety.sql",
+  "A  db/migrations/0221_age.down.sql",
+  "A  db/migrations/0221_age.sql",
+  "AM db/test/child-kit.ts",
+  "M  db/test/drama-lab.ts",
+  "M  db/test/safety-cases.test.mjs",
+  "M  db/test/safety-kit.ts",
+  "A  evidence/redlogs/child-safety-and-age-1.json",
+  "M  packages/validators/src/safety.ts",
+  "A  scripts/drama/child-reports.ts",
+  "?? apps/api/test/age-declared.test.mjs",
+  "?? apps/api/test/age-underage.test.mjs",
+  "?? apps/api/test/age-ways.test.mjs",
+  "?? apps/worker/test/age-edge.test.mjs",
+  "?? evidence/redlogs/child-safety-and-age-1.log"
+ ],
+ "command": "node --test --test-concurrency=2 --test-reporter=spec apps/api/test/age-ways.test.mjs apps/worker/test/age-edge.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/playback/play.ts",
+   "at_base": null,
+   "at_record": "b953b1fdf44806d83b92b98d143fb978f3dec3aa"
+  },
+  {
+   "path": "apps/api/src/drama/playback/pass.ts",
+   "at_base": null,
+   "at_record": "5426bb33fcbc8de73eb46eb4ed3480c9bf0aead6"
+  },
+  {
+   "path": "apps/api/src/drama/playback/next.ts",
+   "at_base": null,
+   "at_record": "1ed8090ad4d27f780744a4751f1e44a1a4d9fc18"
+  },
+  {
+   "path": "apps/api/src/drama/watch/viewer.ts",
+   "at_base": null,
+   "at_record": "ea479ef2b17fee46538527e87152c0967189b031"
+  },
+  {
+   "path": "apps/api/src/drama/watch/index.ts",
+   "at_base": null,
+   "at_record": "1d74b7558e47c51f9fd62e76c3a3fc3080596ac4"
+  },
+  {
+   "path": "apps/worker/src/safety/sweeps.ts",
+   "at_base": null,
+   "at_record": "c601d1520c60128d28b931c0451cbaf2b91bf9fa"
+  }
+ ],
+ "log": "child-safety-and-age-2.log"
+}

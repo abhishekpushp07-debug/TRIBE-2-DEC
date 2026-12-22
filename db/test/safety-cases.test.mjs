@@ -105,7 +105,9 @@ test("child safety: sealed from every other role, first in the list, and each vi
   const c = await db.report(d.id, "child_safety", { text: "marker-child-text" });
   for (const p of others) {
     assert.equal((await db.as(p.id, "select id from app.cases where id = $1", [c.id])).length, 0);
-    await assert.rejects(db.as(p.id, "select app.case_file($1)", [c.id]), { code: "TS001" });
+    assert.deepEqual(await db.as(p.id, "select app.case_file($1) as file", [c.id]), [
+      { file: null },
+    ]);
     await assert.rejects(db.as(p.id, CLAIM, [c.id, 1]), { code: "TS001" });
   }
   const list = await db.as(
@@ -133,21 +135,20 @@ test("a case that turns into child safety leaves its ordinary reviewer, and clos
   const [d, a, k] = [await db.drama(), await db.staff("reviewer"), await db.staff("child_safety")];
   const c = await db.report(d.id, "violence");
   await db.as(a.id, CLAIM, [c.id, 1]);
-  const now = await db.report(d.id, "child_safety");
-  assert.deepEqual(
-    [now.id, now.owner_id, now.sealed, now.outside],
-    [c.id, null, true, "to_assess"],
-  );
-  await assert.rejects(db.as(a.id, DECIDE, [c.id, now.version, "no_breach"]), { code: "TS001" });
-  const [r] = await db.as(k.id, CLAIM, [c.id, now.version]);
-  const [f] = await db.as(k.id, "select app.case_outside($1, $2, 'to_file') as version", [
-    c.id,
-    r?.version,
+  const { id, owner_id, sealed, outside, version } = await db.report(d.id, "child_safety");
+  assert.deepEqual([id, owner_id, sealed, outside], [c.id, null, true, "to_assess"]);
+  await assert.rejects(db.as(a.id, DECIDE, [c.id, version, "no_breach"]), { code: "TS001" });
+  await db.as(k.id, CLAIM, [c.id, version]);
+  await db.as(k.id, "select app.case_outside($1, $2, 'to_file')", [c.id, Number(version) + 1]);
+  await db.as(k.id, DECIDE, [c.id, Number(version) + 2, "no_breach"]);
+  const [state, last] = ["select state, outside, outside_at from app.cases where id = $1", [c.id]];
+  assert.deepEqual(await db.admin(state, last), [
+    { state: "closed", outside: "to_file", outside_at: null },
   ]);
-  await db.as(k.id, DECIDE, [c.id, f?.version, "no_breach"]);
-  const done = await caseNow(c.id);
-  assert.deepEqual([done?.state, done?.outside, done?.outside_at], ["closed", "to_file", null]);
-  await db.as(k.id, "select app.case_outside($1, $2, 'filed')", [c.id, done?.version]);
+  const filed = "select app.case_outside($1, $2, 'filed', 'cybercrime', $3)";
+  const now = Number(version) + 3;
+  await assert.rejects(db.as(k.id, filed, [c.id, now, null]), { code: "TS004" });
+  await db.as(k.id, filed, [c.id, now, "TEST-0001"]);
   assert.equal((await caseNow(c.id))?.outside_by, k.id);
 });
 
