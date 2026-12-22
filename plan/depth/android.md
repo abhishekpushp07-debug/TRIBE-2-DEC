@@ -32,8 +32,11 @@ K = `apps/android/app/src/main/kotlin/dev/tribe/app`. Media3 names, and rules ma
 The seams, written in lane 1 so that lanes can work side by side:
 
     class Address(base, query, until: Instant, spare: Address?)
-    class PlayItem(drama, episode, number, path, open: Open)      // path: the playlist at the edge, the same under every supplier
-    sealed Open      { Yes(address), Locked, AgeStep, Gone(reason) }
+    class PlayItem(drama, episode, number, open: Open)
+    sealed Open      { Yes(path, address), Checking, Locked(reason), PinLock, AgeStep, NotYet(at), NeedsContact, Gone(reason) }
+                     // path: the playlist at the edge, the same under every supplier
+                     // Locked: never bought, ended, taken back, other account, signed out, held (VD-809.14)
+    fun interface Again { suspend fun ask(item: PlayItem): Open }  // one fresh question to the page or the pass, given to PlayerOwner
     sealed PlayEvent { Tapped, FirstFrame, Moving(ms), Waiting, Paused, Sought, Ended, Left, Failed(cause) }
     sealed Fault     { Offline, WifiLogin, Slow, Busy(seconds), Refused(code, field), Gone(reason), Unreadable }
 
@@ -62,25 +65,27 @@ State holders are plain classes with one `StateFlow`. A page has five states: lo
 
 ## 5. Net
 - **The client is generated** (VD-124) into `packages/contracts/src/kotlin` and compiled as a source folder. It repeats calls itself and ends each one in `Value`, `Problem` or `NoNetwork`. It leaves open what the app fills in: `Transport` (our `Http`), `Session` (our login; ten calls with an old token cause one renewal) and the pause (`delay`). One function turns `Problem` and `NoNetwork` into a `Fault`. Unknown fields are skipped, an unknown word is `UNKNOWN`, an unreadable answer is a problem, never a crash.
-- **`Http`** uses `android.net.http.HttpEngine` where the phone has it (Android 14; 12 and 13 with system extension 7): HTTP/2 and HTTP/3 for no extra bytes, and its `openConnection` returns a `URLConnection`, so one code path serves it and the older `HttpURLConnection`. Video uses the same two through `HttpEngineDataSource` and `DefaultHttpDataSource`. VD-803.02 measures them against OkHttp; a library enters only when its first segment is 10% faster, and then one file changes.
-- **Waiting.** The app adds no repeats of its own to the client's 1, 2 and 4 s. A page waits 10 s in all, repeats included, then offers the retry. No network at all is said at once, because the client's repeats alone last 7 s.
-- **`Pages`** keeps each public answer as a file (address, ETag, life, server time), 20 MB, oldest out first. The same generated call runs over two transports: `Stored` reads the file, `Fresh` asks with `If-None-Match` and turns a 304 into the stored body. Within its life 0 requests. Refreshes are spread and stop in the background.
+- **`Http`** starts on every phone with `HttpURLConnection`, video with `DefaultHttpDataSource`. `android.net.http.HttpEngine` (Android 14; 12 and 13 with system extension 7: HTTP/2 and HTTP/3 for no extra bytes, the same `URLConnection` in the hand) stays behind a switch until VD-803.02 has measured it on a phone. `Http` keeps a deadline of its own for each call and then calls `disconnect()`: the system's time limits do not cover the wait for the head of an answer (read).
+- **Waiting.** A page waits 10 s in all, repeats included, then offers the retry. No network at all is said at once, because the client's repeats alone last 7 s. The client repeats a GET by itself, but a POST without a retry key goes once; the five that do no harm when sent twice (make a pass, renew a pass, renew the session, the viewer's ticket, join the guest's history) `net` marks as safe to repeat: three more tries.
+- **Busy.** An answer with `Retry-After` is never waited for inside a call. It comes back at once as `Busy(seconds)`, the page shows its busy line with the copy it has, and the same holder asks again after those seconds plus a random part of 15 s; wishes and records wait the same way. So no second gets more than a tenth of the phones (VD-803.06).
+- **`Pages`** keeps each public answer as a file (address, ETag, life, server time), 20 MB, oldest out first. Private answers (home copy, inbox, lists) lie in a folder of the viewer and go with the viewer's database. The same generated call runs over two transports: `Stored` reads the file, `Fresh` asks with `If-None-Match` and turns a 304 into the stored body. Within its life 0 requests. Refreshes are spread and stop in the background.
 - **Clock.** Server time (`Date` and `Age` headers, the ticket's `now`) against `elapsedRealtime`. Lives and countdowns never use the phone's clock.
 - **`Pictures`** is about 120 lines, no library: the stored width (270, 360, 720, 1080) that is enlarged at most 1.2 times, decoded to the drawn size, an eighth of the heap in memory, the file in the shared store.
-- **Switches and caps** are one edge file with a number. The answer to a watch record should carry that number, so a phone that plays reads the file only when it changed; without play it looks when a page opens and the last look is over a minute old.
+- **Switches and caps** are one edge file with a number; it also names the dramas stopped in the last hour. The answer to a watch record carries that number, so a phone that plays reads the file only when it changed. A playing phone that has heard no number for 45 s reads the file itself, with a random part: switches are needed most when our API does not answer. Without play it looks when a page opens and the last look is over a minute old. `net` builds the small writer too (table, staff command, worker).
 
 ## 6. Session store
 - `noBackupFilesDir/phone`, AES-GCM, key in the Android key store (the code exists). Version 2 holds the device secret, account id, 180 day session, numbers bound to this phone, shared-phone mark and the wrapped key of the downloads.
 - A lost key or a damaged file makes a fresh record: signed out, downloads say "Download again", free play untouched. No page waits for this file.
 - Sign-in checks first and clears the other account only after the yes. A refused renewal signs out and leaves the running free episode alone.
 - Every call, pass and answer carries the session it started with (`SessionWork`); a late one is dropped.
-- Signing out deletes the viewer's database, locked downloads, locked video in the play store and the pass. Unsent records stay with that viewer's own ticket until sent, 7 days at most.
+- Signing out deletes the viewer's database, the viewer's folder of `Pages`, locked downloads and the pass, and clears the shared `Pages`, `Pictures` and the play store, because their addresses hold drama ids (VD-813.07); only a free episode that is running stays. Unsent records stay, sealed with the key store's key, with that viewer's own ticket until sent, 7 days at most.
+- A sign-out without a network keeps the sealed session for one purpose: renew the ticket, send the records, end the session at the server. After that, or after 7 days, it goes. Nobody can open anything with it meanwhile.
 - "Shared phone" is a tick at sign-in: one minute in the background ends the session. Everybody else stays signed in.
 
 ## 7. The player
 **One door.** `PlayerOwner` lives in the process. Free, pass, age step, PIN lock and gone are checked there, so feed, link, alert, next, small window and cast meet the same rule.
 
-**Two players.** `live` and `ready` are two ExoPlayers on one playback thread (`setPlaybackLooper`), with one bandwidth meter and one cache; each has its own `Loads` that knows its role. Android sees one: a `ForwardingSimpleBasePlayer` whose inner player is exchanged at a swipe (`setPlayer`), so there is one media card and headphone keys work.
+**Two players.** `live` and `ready` are two ExoPlayers, each on its own playback thread (on a shared one the decoder of `ready` would open on the thread that hands out the frames of `live`, read), with one bandwidth meter and one cache; each has its own `Loads` that knows its role. Android sees one: a `ForwardingSimpleBasePlayer` whose inner player is exchanged at a swipe (`setPlayer`), so there is one media card and headphone keys work.
 - `live` is made when the first page has been drawn, `ready` after the first episode shows its first frame.
 - A phone with one video decoder or little memory keeps both, but its `ready` opens no decoder before the swipe: the bytes wait in memory and the decoder changes hands. Leaving the surface away is not enough, because the renderer then decodes on a placeholder (read); two overrides, `shouldUsePlaceholderSurface` and `shouldUseDetachedSurface`, switch that off, and a player without a decoder still counts as ready (read).
 - When Android asks for memory, `ready` and the pictures go first; the running episode is not touched.
@@ -98,7 +103,12 @@ State holders are plain classes with one `StateFlow`. A page has five states: lo
 
 **Buffer.** `Loads` extends `DefaultLoadControl`, whose own limits (50 s, 125 MB) are too much for a 2 GB phone: start at 0.5 s, after a stall 1.5 s; `live` up to 10 s and from the tenth watched second 30 s, 24 MB; `ready` 5 s, 6 MB.
 
-**Errors.** Each file is tried 4 times (0.5, 1, 2 s and a random part). A refusal, a cut, a wrong file, or 3 s without a useful byte moves the phone to the address in `spare` for 10 minutes plus a random part of 5. A failing decoder: same second, one size smaller; the third time one plain reason.
+**Errors.** Each file is tried 4 times (0.5, 1, 2 s and a random part), always within the buffer.
+- *Broken or slow supplier.* A refusal, a cut, a wrong file, or a playlist, header or segment that runs 3 s and at its present speed would come later than the buffer allows, is tried once at `spare`, for this file only. If the spare delivers, the first address counts as bad for 10 minutes plus a random part of 5. If the spare is no faster it is the line: stay, one size down.
+- *Ended address.* If the spare refuses too, or `until` has passed, `Again` asks once for a fresh address, at a random moment while the buffer lasts; no error card before that answer. After an emergency key change the refreshes spread over up to 5 minutes, because the old signature is good for ten.
+- *Decoder.* Same second, one size smaller; the third time one plain reason.
+
+**A slot for the sheets.** The page reads four values that an open sheet may set: its height (the video keeps its shape above it), player hidden from the screen reader, hold the next episode, latest second allowed. Their defaults change nothing. The page itself is the only one that acts on them.
 
 **Seek.** A drag moves only the preview strip; one seek on release, the frame within 0.5 s; after a far seek the first segment is small.
 
@@ -121,6 +131,8 @@ First size: the last known speed of this kind of network (kept 7 days), else 360
 
 ## 9. Watch records
 - The meter turns `PlayEvent`s into one open row in the viewer's database, written every 2 s (this is also the place), closed at pause, exit, end and about every 30 s with a random spread. The id is made on the phone.
+- `at` and `sent` are server time, counted with `elapsedRealtime` and the number of the boot, never the phone's clock: the server corrects a row by their difference.
+- When a waiting row is later than the end of the ticket, the ticket is renewed first. The answer counts the rows it dropped: `reasons.ticket` above 0 means these rows are not kept, so they stay on the phone and go out with a fresh ticket.
 - A row is deleted only after the server's yes. Groups of 20, one call at a time, 0 to 30 s after the network returns, `Retry-After` obeyed; 5,000 rows and 7 days at most. A refused row never blocks the others.
 - Rows belong to the viewer who watched and go out with his ticket. An episode that was only loaded ahead makes no row. The try number is made at the tap, before any call.
 - `stop` in the answer ends a removed episode within 60 s. Crash notes travel in the same call.
@@ -162,13 +174,16 @@ Stable keys and content types; covers decoded off the main thread to the drawn s
 - The ground (VD-801 and the seams) is laid first, by one builder. It writes every destination with an empty page and gives each seam a thin body that works, so that all others can build and test at the same time. Then each seat of
   `plan/factory/units.csv` fills its own folder.
 - Words live in one file for each folder (`res/values/<folder>.xml` and `values-hi`), names start with the folder.
+- Four things that everybody adds to are kept as one file in each folder too, written empty by the ground and already named in the one place that collects them: the folder's tables, its screens with their states, its rows on the
+  settings page, its links. So nobody edits a shared list.
+- The viewer's database has no common version number: a small table `parts(folder, version)` holds one for each folder, and each folder brings its own list of steps. Steps are only added, never changed (VD-918.14).
 - Hot files (manifest and its written list, Gradle files, checksums, `Screen`, `Graph`, `Galaxy`): one line for one entry, nothing else changed around it, and the change is named in the report.
 - The seats `net`, `engine` and `ui` replace the thin bodies behind the seams and deliver early and often; the others take their newest state into their own branch before each new stage (their brief says from where).
 - Where a pocket names a server or web file, the phone seat builds the phone half. A small server part that is missing is built too when it is under an hour.
 - `needs` in the plan means built, not proved: a proof that waits for a phone stops nobody.
 
 ## 15. Decisions behind this design
-- HTTP client: the phone's own. HttpEngine on Android 14, and on 12 and 13 with system extension 7; HttpURLConnection below. OkHttp (D-180) only if VD-803.02 shows a first segment at least 10% faster.
+- HTTP client: the phone's own. HttpURLConnection everywhere at first, HttpEngine behind a switch until it is measured on a phone. OkHttp (D-180) only if VD-803.02 shows a first segment at least 10% faster.
 - Files the plan names in two folders: K/play holds rules without Compose, K/player the screens. Preload and Quality live in K/play, Records and Attempt in K/watch, one Gone card and Galaxy in K/ui, rows in K/home, the swipe feed in K/feed.
 - Media3 version: 1.11.2, not the 1.11.1 that VD-801.04 names. Its limit of 800 KB is read as player, HLS and surface; the session part is measured apart (842 KB with it, 743 KB without).
 - 'One player object' (VD-818.01) against 'two decoders' (VD-805.06): two ExoPlayers behind one owner and one player that Android sees.
@@ -183,7 +198,9 @@ Stable keys and content types; covers decoded off the main thread to the drawn s
 - Staying signed in: rulings 21, 23 and 24 win over docs/design/sign-in.md. 180 days by default; 'shared phone' is a tick.
 - Unsent watch records after sign-out: they stay with that viewer's own ticket for up to 7 days. An open upload is found again by asking the server.
 - Screen off: ceiling 270 with the decoder on a placeholder surface. Measure the battery in VD-818.12 first. Switching the picture track off would probably load 540, the first entry of the list; that is concluded, not tested.
-- Switches and caps: ask the play lane for one number in the answer to a watch record. VD-918.06 wants 60 s, and a poll every minute from a million phones would cost battery and requests.
+- Switches and caps: one number in the answer to a watch record; the file is read at the edge only when the number changed or none came for 45 s. VD-918.06 wants 60 s, and a poll every minute from a million phones would cost battery and requests.
+- An independent reader went through this design with the pockets on 22 December: twelve larger and six smaller remarks, all taken in above. What could not be shown without a phone stays open in section 12.
+- The last seat (`proof-on-phones`) runs alone, so its pockets may touch every folder (sign-out list VD-814.11, plain mode VD-918.16, start picture VD-824.04).
 - Generated client: its shape of 22 December, 16:30 (Transport, Session, Answer, repeats) fits as it is. ETag, clock and offline copies go into our Transport. One wish for lane clients: leave out one unreadable list item instead of refusing the whole list, as ListForm does today.
 - Glass demo: its good parts are lifted into K/ui, then the demo is deleted by the seat `ui`. The rule of five strings per screen is replaced by the table of screens and their states.
 - The 105 old Node tests: those that pin source text are replaced by behaviour tests in the same commit, test-names.json goes, the rest runs in make verify-android.

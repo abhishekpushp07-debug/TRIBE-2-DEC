@@ -14,7 +14,6 @@ import javax.crypto.SecretKey
 /** One writer per app process. Invoke on an IO dispatcher, never during composition. */
 internal object PhoneStore {
     private const val PROVIDER = "AndroidKeyStore"
-    private const val DRAFT_ALIAS = "tribe.drafts.v1"
     private const val ALIAS = "tribe.phone.v1"
 
     @Synchronized
@@ -34,24 +33,13 @@ internal object PhoneStore {
         return next
     }
 
-    fun draftFiles(context: Context) = DraftFiles(
-        File(context.noBackupFilesDir, "drafts"),
-        forgetKey = { KeyStore.getInstance(PROVIDER).apply { load(null) }.deleteEntry(DRAFT_ALIAS) },
-    ) { create -> key(create, DRAFT_ALIAS) }
-
-    fun queryFiles(context: Context): QueryFiles {
-        val directory = context.cacheDir
-        return QueryFiles(directory) { key(create = true, alias = "tribe.queries.v1") }
-    }
-
-    @Synchronized
-    private fun key(create: Boolean, alias: String = ALIAS): SecretKey {
+    private fun key(create: Boolean): SecretKey {
         val store = KeyStore.getInstance(PROVIDER).apply { load(null) }
-        val existing = store.getKey(alias, null)
+        val existing = store.getKey(ALIAS, null)
         if (existing is SecretKey) return existing
         check(create && existing == null)
         val purposes = KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
-        val spec = KeyGenParameterSpec.Builder(alias, purposes)
+        val spec = KeyGenParameterSpec.Builder(ALIAS, purposes)
             .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
             .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
             .setKeySize(256)

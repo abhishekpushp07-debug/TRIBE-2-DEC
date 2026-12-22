@@ -261,7 +261,10 @@ test("a shared free address that was taken off does not come back with a number 
       }),
     );
   assert.deepEqual(await status(""), [200, 200]);
-  await admin.query("update app.dramas set rating = 'UA16' where id = $1", [x.id]);
+  await admin.query(
+    "update app.dramas set rating = 'UA16', descriptors = '{violence}' where id = $1",
+    [x.id],
+  );
   await heard();
   assert.deepEqual(await status(""), [403, 403]);
   assert.deepEqual(await status("v=0123456789abcdef"), [403, 403]);
