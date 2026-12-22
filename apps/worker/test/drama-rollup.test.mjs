@@ -142,7 +142,10 @@ test("resends, unknown and unreleased episodes and the creator's own plays add n
   const draft = await newDrama(creator.id, { released: 6, drafts: 1 });
   await event({ episode: draft.episodes[6].id });
   const never = await newDrama(creator.id, { released: 6, state: "draft" });
+  // No statement takes the date back (0020), so this drama gets none by passing the triggers.
+  await admin.query("set session_replication_role = replica");
   await admin.query("update app.dramas set published_at = null where id = $1", [never.id]);
+  await admin.query("set session_replication_role = origin");
   await event({ episode: never.episodes[0].id });
   await rollAll();
   await oneDay([1, 1, 5000]);

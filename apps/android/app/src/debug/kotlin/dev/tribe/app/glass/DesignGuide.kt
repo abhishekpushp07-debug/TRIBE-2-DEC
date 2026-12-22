@@ -46,7 +46,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import dev.tribe.app.R
-import dev.tribe.app.shell.ScreenState
 
 @Composable
 internal fun DesignGuide(direction: Direction, back: () -> Unit) {

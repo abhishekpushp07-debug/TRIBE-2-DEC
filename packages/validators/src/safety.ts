@@ -10,6 +10,9 @@ const words = (max: number) =>
     .max(max)
     .regex(/^[^\0\p{Cs}]*$/u);
 const line = words(200).min(3);
+const second = z.int().min(0).max(36_000);
+/** Where staff saw it: the creator's notice names the episode and the second. */
+const place = z.strictObject({ episode: id, second: second.optional() }).optional();
 
 /** The category is checked against the dated clocks table, so a new one needs no release. */
 export const ReportInput = z
@@ -19,7 +22,7 @@ export const ReportInput = z
     category: z.string().regex(/^[a-z][a-z_]{2,29}$/),
     text: words(1000).default(""),
     part: z.enum(["video", "sound", "caption", "cover", "text"]).optional(),
-    second: z.int().min(0).max(36_000).optional(),
+    second: second.optional(),
     contact: line.optional(),
   })
   .refine((r) => (r.kind === "service" ? r.text !== "" : r.id !== undefined), {
@@ -37,6 +40,7 @@ export const CaseDecideInput = z.strictObject({
   version,
   decision: z.enum(["no_breach", "remove", "label_ai", "answered"]),
   strike: z.boolean().default(false),
+  place,
 });
 export const CaseOutsideInput = z.strictObject({
   version,
@@ -76,7 +80,8 @@ export const StaffRoleInput = z.strictObject({
   days: z.int().min(1).max(90),
 });
 
-export const AppealInput = z.strictObject({ text: words(1000).min(3) });
+/** Without a line it is about everything in the notice that is still open to an appeal. */
+export const AppealInput = z.strictObject({ text: words(1000).min(3), line: id.optional() });
 export const AppealDecideInput = z.strictObject({ outcome: z.enum(["upheld", "overturned"]) });
 
 // Rights
@@ -114,10 +119,12 @@ export const RightsInput = z
 export const LabelInput = z.strictObject({
   ai: z.boolean(),
   reason: z.enum(["file_mark", "viewer_report", "own_look", "wrong_label"]),
+  place,
 });
 export const RatingInput = z.strictObject({
   rating: z.enum(["U", "UA7", "UA13", "UA16"]),
   descriptors: z.array(z.enum(["violence", "language", "fear", "substance", "themes"])).max(5),
+  place,
 });
 export const OrderInput = z.strictObject({
   kind: z.enum(["drama", "episode", "channel", "account"]),

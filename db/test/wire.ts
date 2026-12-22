@@ -10,7 +10,8 @@ export interface Wire {
   readonly close: () => void;
 }
 
-export async function wire(url: string, word: string): Promise<Wire> {
+/** `word`: what a statement must name to be counted; without one every message counts, and a new connection sends a few. */
+export async function wire(url: string, word = ""): Promise<Wire> {
   const real = new URL(url);
   const [port, host] = [Number(real.port), real.hostname];
   const open = new Set<Socket>();
