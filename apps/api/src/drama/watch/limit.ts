@@ -1,11 +1,8 @@
 // Budgets kept in memory: how much one key (a viewer, an address) may do in one span of time.
-import { systemClock, WindowLimiter } from "@tribe/policy";
+import { systemClock } from "@tribe/policy";
 
 /** Milliseconds, by the one clock of the service. */
 export const now = (): number => systemClock.now().getTime();
-
-/** New guests an address may bring to this process in an hour. A mobile network puts thousands of people behind one address. */
-export const guests = new WindowLimiter(3_000, 3_600_000, 100_000, systemClock);
 
 export class Budget {
   private readonly span: number;

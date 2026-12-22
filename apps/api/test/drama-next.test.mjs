@@ -5,15 +5,30 @@ import { test } from "node:test";
 import { creator, viewer, dramaA, sites, granted } from "../../../db/test/play-lab.ts";
 import { openLine } from "../../../db/test/cut-lab.ts";
 import { get } from "../../../db/test/edge-lab.ts";
-import { admin, ask, boot, links, newDrama, read } from "../../../db/test/drama-lab.ts";
-import { fiftyAtOnce, upTo } from "../../../db/test/ticket-lab.ts";
+import {
+  admin,
+  ask,
+  boot,
+  inLines,
+  links,
+  newDrama,
+  read,
+  wait,
+} from "../../../db/test/drama-lab.ts";
 
 const { api, env } = sites.cloudfront;
 /** @type {(drama: string, after?: unknown, more?: any) => Promise<Response>} */
 const next = (drama, after = 0, { at = api, ...more } = {}) =>
   ask(at, `GET /api/v1/public/dramas/${drama}/next?after=${String(after)}`, more);
 
-test("VD-312.01 the next five after episode 3 of 40: addresses on 4 and 5 only, and nothing of the locked ones but their card", async () => {
+/** @type {(drama: string, after?: unknown) => Promise<number[]>} */
+const numbers = async (drama, after = 0) => {
+  const r = await next(drama, after);
+  assert.equal(r.status, 200, await r.clone().text());
+  return (await read(r)).episodes.map((/** @type {any} */ e) => e.number);
+};
+
+test("the next five after episode 3 of 40: addresses on 4 and 5 only, and nothing of the locked ones but their card", async () => {
   const forty = await newDrama(creator.id, { released: 40 });
   const r = await next(forty.id, 3);
   assert.equal(r.status, 200);
@@ -38,6 +53,43 @@ test("VD-312.01 the next five after episode 3 of 40: addresses on 4 and 5 only, 
   assert.equal(episodes[2].poster, null);
   for (const e of forty.episodes.slice(5)) assert.ok(!text.includes(e.package), String(e.number));
   assert.ok(!text.includes(creator.id), "no owner");
+});
+
+test("the next card is right at every edge of a drama", async () => {
+  const drama = await newDrama(creator.id, { released: 14, drafts: 2 });
+  /** @type {(n: number, change: string) => Promise<unknown>} */
+  const set = (n, change) =>
+    admin.query(`update app.episodes set ${change} where drama_id = $1 and number = $2`, [
+      drama.id,
+      n,
+    ]);
+  await set(5, "season = 2");
+  await set(7, "held = true");
+  await set(9, "state = 'removed'");
+  await set(11, "state = 'hidden'");
+  await set(15, "state = 'scheduled', release_at = now() + interval '1 hour'");
+  /** @type {[string, number, number | undefined][]} */
+  const cases = [
+    ["middle", 2, 3],
+    ["last of a season", 4, 5],
+    ["held", 6, 8],
+    ["removed", 8, 10],
+    ["hidden", 10, 12],
+    ["locked", 12, 13],
+    ["scheduled, and last of the drama", 14, undefined],
+  ];
+  for (const [name, after, want] of cases)
+    assert.equal((await numbers(drama.id, after))[0], want, name);
+  assert.deepEqual(await numbers(drama.id, 5), [6, 8, 10, 12, 13]);
+  await set(15, "state = 'published', published_at = now()");
+  await admin.query("update app.dramas set completed = true where id = $1", [drama.id]);
+  const end = async () => read(await next(drama.id, 15));
+  const added = Date.now(); // while 14 was playing; the process keeps what it read for up to 5 s
+  while ((await numbers(drama.id, 14))[0] !== 15 || (await end()).completed !== true) {
+    assert.ok(Date.now() - added < 10_000);
+    await wait(100);
+  }
+  assert.deepEqual(await end(), { episodes: [], completed: true, age_step: false });
 });
 
 test("the same bytes for a guest, a holder and the owner, from every process, and 304 for who has them", async () => {
@@ -102,13 +154,14 @@ test("VD-312.07 1,000 random numbers on a drama of 40: at most 41 copies at the 
   assert.equal(first.episodes[0].number, 1);
   const end = (await answer(40)).text;
   assert.deepEqual(JSON.parse(end), { episodes: [], completed: false, age_step: false });
-  await fiftyAtOnce(upTo(500), async () => {
-    const after = randomInt(60);
+  const random = (/** @type {number} */ from, /** @type {number} */ to) =>
+    Array.from({ length: 500 }, () => randomInt(from, to));
+  await inLines(random(0, 60), async (after) => {
     const { status, text } = await answer(after);
     assert.deepEqual([status, text === end], [200, after >= 40], `after ${after}`);
   });
   await line.cut();
-  await fiftyAtOnce([41, 9999, ...upTo(500).map(() => randomInt(41, 10_000))], async (after) => {
+  await inLines([41, 9999, ...random(41, 10_000)], async (after) => {
     assert.deepEqual(await answer(after), { status: 200, text: end }, `after ${after}`);
   });
   assert.ok(edge.size <= 41, `${edge.size} copies`);

@@ -116,7 +116,7 @@ test("the ticket's answer says whether history is paused, and the ticket holds n
     who: member,
     headers: { "cloudfront-viewer-country": "IN", "cloudfront-viewer-country-region": "MH" },
   });
-  assert.equal(paused.paused, true);
+  assert.deepEqual([paused.paused, open(paused.ticket).paused], [true, true]);
   assert.deepEqual(Object.keys(open(paused.ticket)).sort(), [
     "beacons",
     "expires",

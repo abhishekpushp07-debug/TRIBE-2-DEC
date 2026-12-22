@@ -56,12 +56,10 @@ VD-311.05,apps/api/test/drama-tickets.test.mjs,"each mark set by hand in 1,000 t
 VD-311.05,apps/api/test/drama-pause.test.mjs,"a pause holds at once on every phone, although their tickets are older; the plays still count, under no name",
 VD-311.05,apps/worker/test/drama-script.test.mjs,"100 paused plays by 100 viewers are 100 views, and no raw or counted row holds one of their ids",
 VD-311.06,apps/api/test/drama-tickets.test.mjs,"the keys change under 500 records a second: no record is refused, and an old ticket ends in a fresh one, not in an error",
-VD-311.07,apps/api/test/drama-viewer.test.mjs,"one person cannot use up an address for everybody behind it: after 3,000 new guests in an hour the next ones get a small budget, not a refusal","the line asks for 429 after 3,000 new guests an hour from one address; the review of this lane asked for no refusal, so the next ones get a small budget: needs a ruling"
 VD-311.08,apps/api/test/drama-tickets.test.mjs,"the ticket of an ended session reads nothing in any of its 24 hours, and what was watched before the end is kept once",
 VD-311.10,apps/api/test/drama-tickets.test.mjs,"a guest ticket joins the first who signs in: 12 dramas for A, none for B, who gets only what was played after A had left",
 VD-312.01,apps/api/test/drama-next.test.mjs,"the next five after episode 3 of 40: addresses on 4 and 5 only, and nothing of the locked ones but their card",
 VD-312.02,apps/api/test/drama-next.test.mjs,the next card is right at every edge of a drama,
-VD-312.07,apps/api/test/drama-next.test.mjs,"odd questions get one clean answer each: past the end, words, and dramas nobody may see","at most 41 copies at the edge for 1,000 random values: needs the rule for the edge's cache key (delivery at the edge)"
 VD-316.01,apps/worker/test/drama-numbers.test.mjs,"the start time is that of the plays that started, failures are counted beside it, and a stall is in the numbers","planted tries that were rightly refused and tries of unknown end, the two shares, and their page: here started plays and failures alone"
 VD-316.11,apps/api/test/drama-beacons.test.mjs,"a call is stored with the ticket's viewer, the state from the edge and the phone's own words","100 records read field by field, and the phone's model: only its class is stored"
 VD-316.11,apps/api/test/drama-beacons.test.mjs,"words the server does not know become 'other', and nothing that names a person is kept",

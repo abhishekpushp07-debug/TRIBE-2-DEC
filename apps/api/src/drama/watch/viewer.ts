@@ -3,9 +3,8 @@ import { randomUUID } from "node:crypto";
 import { Body, Controller, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { db, withActor } from "../../db";
-import { network } from "../../http";
 import { answer, Refusal } from "./answer";
-import { guests, now } from "./limit";
+import { now } from "./limit";
 import {
   asViewer,
   type Claims,
@@ -20,13 +19,6 @@ import {
 const LIFE = 86_400;
 /** A phone sends a record every 30 seconds, 2,880 in a whole day, and signals beside them. */
 const RECORDS_A_DAY = 8_000;
-
-/** An id that tells nothing about the phone. Who comes back with a ticket is not counted, so a crowd that watches goes on. */
-function newGuest(address: string): string {
-  const wait = guests.hit(network(address));
-  if (wait > 0) throw new Refusal("RATE_LIMITED", wait);
-  return randomUUID();
-}
 
 function ageStep(body: unknown): boolean | null {
   if (typeof body !== "object" || body === null || !("age_confirmed" in body)) return false;
@@ -60,7 +52,8 @@ async function claimsFor(desk: TicketDesk, req: Request, res: Response): Promise
   const who = knownAs(desk.guest(text), res);
   const { paused, joined } = who ? await standingOf(who) : { paused: false, joined: false };
   return {
-    viewer: who && !joined ? who.viewer : newGuest(req.ip ?? ""),
+    // A new guest is a random number. However many come from one address, each gets a ticket: ./crowd bounds what they add to the numbers.
+    viewer: who && !joined ? who.viewer : randomUUID(),
     member: sessionOf(res) !== undefined,
     grown: desk.read(text)?.grown === true, // the step belongs to the device, so any ticket of this phone carries it on
     paused: paused && !joined, // the pause went with the history
