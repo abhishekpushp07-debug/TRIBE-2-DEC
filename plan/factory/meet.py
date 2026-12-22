@@ -8,7 +8,6 @@ meet.py     writes and stages: generated files (either side, the next step makes
 
 import json
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -24,7 +23,6 @@ LISTS = re.compile(
     r"^(db/lint\.mjs|packages/(policy|validators)/src/index\.ts|\.do/app\.yaml"
     r"|apps/api/src/drama/[^/]+/index\.ts)$"
 )
-GIT = shutil.which("git") or "/usr/bin/git"
 STARTS = re.compile(r"^apps/(api/src/main|worker/src/(main|ops))\.ts$")
 HUNK = re.compile(
     r"^<{7} ours\n(.*?)^\|{7} base\n(.*?)^={7}\n(.*?)^>{7} theirs\n", re.DOTALL | re.MULTILINE
@@ -35,10 +33,24 @@ COMPONENT = re.compile(r"      (<component [^>]+>).*?</component>\n", re.DOTALL)
 Three = tuple[str, str, str]
 
 
-def git(*args: str) -> tuple[int, str]:
-    """Run git and give its exit code and output."""
-    done = subprocess.run([GIT, *args], capture_output=True, text=True, check=False)  # noqa: S603
-    return done.returncode, done.stdout
+def version(side: int, file: str) -> str | None:
+    """Read a text that meets: 1 as it was, 2 ours, 3 theirs; None where that side has none."""
+    done = subprocess.run(
+        ["/usr/bin/git", "cat-file", "--batch"],
+        input=f":{side}:{file}\n".encode(),
+        capture_output=True,
+        check=True,
+    )
+    head, _, text = done.stdout.partition(b"\n")
+    return None if head.endswith(b" missing") else text[:-1].decode()
+
+
+def stage(file: str) -> bool:
+    """Tell git that a file is solved, or that it is gone."""
+    done = subprocess.run(
+        ["/usr/bin/git", "add", "--pathspec-from-file=-"], input=file, text=True, check=False
+    )
+    return done.returncode == 0
 
 
 def both(was: list[str], ours: list[str], theirs: list[str]) -> list[str]:
@@ -53,19 +65,33 @@ def rows(three: Three) -> str:
     return "\n".join(both(base, ours, theirs)) + "\n"
 
 
-def merged(three: Three, *how: str) -> str:
-    """Let git join three texts."""
+def merged(three: Three, *, union: bool) -> str:
+    """Let git join three texts; where they meet both sides stay, or the place is marked."""
     with tempfile.TemporaryDirectory() as folder:
-        files = [Path(folder) / name for name in ("base", "ours", "theirs")]
-        for file, text in zip(files, three, strict=True):
-            file.write_text(text)
-        base, ours, theirs = map(str, files)
-        return git("merge-file", "-p", *how, ours, base, theirs)[1]
+        for name, text in zip(("base", "ours", "theirs"), three, strict=True):
+            (Path(folder) / name).write_text(text)
+        if union:
+            done = subprocess.run(
+                ["/usr/bin/git", "merge-file", "-p", "--union", "ours", "base", "theirs"],
+                cwd=folder,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        else:
+            done = subprocess.run(
+                ["/usr/bin/git", "merge-file", "-p", "--diff3", "ours", "base", "theirs"],
+                cwd=folder,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        return done.stdout
 
 
 def lines(three: Three) -> str:
     """Keep the lines of both sides where they meet."""
-    return merged(three, "--union")
+    return merged(three, union=True)
 
 
 def names(text: str) -> dict[str, list[str]]:
@@ -93,7 +119,7 @@ def imports(three: Three) -> str:
 
 def code(three: Three, *, start: bool = False) -> str:
     """Join code where only imports meet, or in a start file where both sides only add lines."""
-    text = merged(three, "--diff3", "-L", "ours", "-L", "base", "-L", "theirs")
+    text = merged(three, union=False)
     left = False
 
     def join(hunk: re.Match[str]) -> str:
@@ -146,23 +172,31 @@ def way(file: str) -> Callable[[Three], str] | None:
 def solve(file: str) -> bool:
     """Join one file and stage it; False when a head is needed."""
     if MADE.search(file):
-        if git("checkout", "-q", "--ours", "--", file)[0]:
-            return git("rm", "-q", "-f", "--", file)[0] == 0
-        return git("add", "--", file)[0] == 0
-    (_, base), (ours_code, ours), (theirs_code, theirs) = (
-        git("show", f":{side}:{file}") for side in (1, 2, 3)
-    )
+        kept = version(2, file)
+        if kept is None:
+            Path(file).unlink(missing_ok=True)
+        else:
+            Path(file).write_text(kept)
+        return stage(file)
     how = way(file)
-    text = "" if how is None or ours_code or theirs_code else how((base or "{}", ours, theirs))
+    if how is None:
+        return False
+    base, ours, theirs = (version(side, file) for side in (1, 2, 3))
+    text = "" if ours is None or theirs is None else how((base or "{}", ours, theirs))
     if not text:
         return False
     Path(file).write_text(text)
-    return git("add", "--", file)[0] == 0
+    return stage(file)
 
 
 def main() -> int:
     """Go through the files that meet."""
-    met = git("diff", "--name-only", "--diff-filter=U")[1].splitlines()
+    met = subprocess.run(
+        ["/usr/bin/git", "diff", "--name-only", "--diff-filter=U"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.splitlines()
     left = [file for file in met if not solve(file)]
     print(*left, sep="\n" if left else "", end="\n" if left else "")
     return 3 if left else 0

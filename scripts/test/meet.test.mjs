@@ -17,7 +17,7 @@ for (const [key, value] of Object.entries(WHO))
   for (const role of ["AUTHOR", "COMMITTER"]) env[`GIT_${role}_${key}`] = value;
 /** @param {string[]} args */
 const git = (...args) => execFileSync("git", args, { cwd: home, env, encoding: "utf8" });
-/** @param {Record<string, string>} files @param {string} title */
+/** @param {Record<string, string | Uint8Array>} files @param {string} title */
 function save(files, title) {
   for (const [name, text] of Object.entries(files)) {
     mkdirSync(dirname(join(home, name)), { recursive: true });
@@ -77,14 +77,26 @@ test("two works that add to the same lists, tables and generated files are joine
   assert.equal(spawnSync("python3", [MEET], { cwd: home, env }).status, 0, "nothing is left");
 });
 
-test("one code with two different sentences is left to a head", () => {
-  git("switch", "-qc", "a");
-  save({ [WORDS]: JSON.stringify({ OLD: { en: "First" } }, null, 2) + "\n" }, "a");
-  git("switch", "-qC", "b", "a~1");
-  save({ [WORDS]: JSON.stringify({ OLD: { en: "Second" } }, null, 2) + "\n" }, "b");
+/** What the program says when two works write one file. @param {string} name @param {(string | Uint8Array)[]} works */
+function met(name, [one = "", two = ""]) {
+  git("switch", "-qC", "a", "ours");
+  save({ [name]: one }, "a");
+  git("switch", "-qC", "b", "ours");
+  save({ [name]: two }, "b");
   spawnSync("git", ["merge", "-q", "a"], { cwd: home, env });
   const said = spawnSync("python3", [MEET], { cwd: home, env, encoding: "utf8" });
-  assert.deepEqual([said.status, said.stdout], [3, `${WORDS}\n`]);
+  git("merge", "--abort");
+  return [said.status, said.stdout];
+}
+
+test("one code with two different sentences is left to a head", () => {
+  const works = ["First", "Second"].map((en) => JSON.stringify({ OLD: { en } }, null, 2) + "\n");
+  assert.deepEqual(met(WORDS, works), [3, `${WORDS}\n`]);
+});
+
+test("a picture that two works change is named for a head", () => {
+  const shot = "apps/android/shot.png";
+  assert.deepEqual(met(shot, [Buffer.of(0x89, 0, 1), Buffer.of(0x89, 0, 2)]), [3, `${shot}\n`]);
 });
 
 test("imports are joined by name, a start file keeps what both add, and a changed line is left to a head", () => {
@@ -92,7 +104,6 @@ test("imports are joined by name, a start file keeps what both add, and a change
   /** @param {string} imports @param {string} calls */
   const code = (imports, calls) => `${imports}\nconst a = 1;\n${calls}const b = 2;\n`;
   const USED = 'import { a, gone } from "./a";';
-  git("merge", "--abort");
   git("switch", "-qC", "base3", "a~1");
   save({ [START]: code(USED, ""), "src/x.ts": code(USED, ""), "src/y.ts": "let y = 1;\n" }, "0");
   git("switch", "-qC", "one");
