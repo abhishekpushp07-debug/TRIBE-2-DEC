@@ -1,0 +1,37 @@
+P006-A.1J and A.1N · Public summary freshness · R53 and R54
+The original four deadline failures and permissive whitespace case are in the r3 and r4 red logs.
+JDK 21 · Kotlin 2.5.0 · Android SDK 37.2 · strict offline dependency verification
+$ ./gradlew --offline --dependency-verification strict --console plain --max-workers=2 :app:testDebugUnitTest --tests '*QueryAgeTest' --tests '*QueryCacheTest' :app:assembleDebug :app:lintDebug
+BUILD SUCCESSFUL in 12s
+52 actionable tasks: 12 executed, 40 up-to-date
+
+QueryAgeTest · 12 passed
+PASS expiryWhileOpeningTheKeyDropsTheFile
+PASS expiryWhileReturningToTheCallerDropsTheResult
+PASS malformedWhitespaceCannotAuthorizeStorage
+PASS upstreamAndRequestAgeBothCount
+PASS exhaustedRequestEvictsWithoutSuppressingLiveContent
+PASS ageCannotOverridePrivacyOrAnAccountChange
+PASS anUnrepresentableDeadlineLeavesNoRecord
+PASS lastFreshMillisecondIsUsable
+PASS requestTimeConsumesTheLifetime
+PASS invalidAgeOrPolicyClearsThePreviousFile
+PASS newRequestWithDenialSuppressesSuspendedSummary
+PASS aReversedClockCannotRefreshTheRecord
+
+QueryCacheTest · 9 passed
+PASS pausedReadCannotCrossSwitchAndLatestTapWinsDuringClear
+PASS failedCleanupDisablesDiskButOtherSlotsStillClearAndLiveResponsesRender
+PASS publicProjectionReloadsButPrivateViewNeverEntersTheFile
+PASS unreadableAndForeignRecordsAreMisses
+PASS twoHundredSeededSwitchTimingsRejectEveryLateResponse
+PASS pausedWriteCannotRepopulateTheNewSession
+PASS noStorePrivateSharedAndAccessChangesEvictAnySavedSummary
+PASS logoutEvictsEveryLandingAndOldCallbacksCannotRender
+PASS accessChangeWinsOverOlderDataAndConsumesItsTicket
+
+node scripts/mutate.mjs specs/P006-1/defects/query-age.json
+18 caught, zero survivors. See evidence/P006-A.1J.mut-age/mutations.json.
+zipalign and apksigner verified. Same local debug certificate. No Internet permission.
+9951144 bytes
+10588d68732faa5cec4a7ec87483a83bbbc1b7b9a00bc00bab98a51f6d2060ba  apps/android/app/build/outputs/apk/debug/app-debug.apk

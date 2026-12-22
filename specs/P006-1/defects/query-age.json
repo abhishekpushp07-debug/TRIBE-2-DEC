@@ -53,6 +53,90 @@
    "find": "readable() && nowMillis() < entry.expires",
    "replace": "readable()",
    "covers": "R38. Expiry during dispatcher transfer must suppress delivery."
+  },
+  {
+   "id": "age-at-publish",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryCache.kt",
+   "find": "deadline(ticket.started, cacheControl, ages)",
+   "replace": "deadline(nowMillis(), cacheControl, ages)",
+   "covers": "R53 include the in-flight delay"
+  },
+  {
+   "id": "store-at-boundary",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryCache.kt",
+   "find": "ticket.started until expires",
+   "replace": "ticket.started..expires",
+   "covers": "R53 no file at the deadline"
+  },
+  {
+   "id": "accept-backwards",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryCache.kt",
+   "find": "ticket.started until expires",
+   "replace": "0L until expires",
+   "covers": "R53 reject backwards time"
+  },
+  {
+   "id": "wrap-deadline",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryCache.kt",
+   "find": "if (start !in 0L..(Long.MAX_VALUE - remaining)) return null",
+   "replace": "if (start !in 0L..(Long.MAX_VALUE - remaining)) return Long.MAX_VALUE",
+   "covers": "R53 refuse overflow instead of extending the available lifetime"
+  },
+  {
+   "id": "omit-upstream",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryCache.kt",
+   "find": "(seconds - age) * 1000L",
+   "replace": "seconds * 1000L",
+   "covers": "R54 subtract upstream age before persistence"
+  },
+  {
+   "id": "ignore-zero",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryCache.kt",
+   "find": "age >= seconds",
+   "replace": "age == 0 || age >= seconds",
+   "covers": "R54 zero is fresh"
+  },
+  {
+   "id": "duplicate-age",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryCache.kt",
+   "find": "ages.singleOrNull()",
+   "replace": "ages.firstOrNull()",
+   "covers": "R54 duplicate ages are ambiguous"
+  },
+  {
+   "id": "non-decimal",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryCache.kt",
+   "find": "if (raw.any { it !in '0'..'9' }) return null",
+   "replace": "if (raw.isBlank()) return null",
+   "covers": "R54 refuse signs and non-ASCII digits"
+  },
+  {
+   "id": "overflow-age",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryCache.kt",
+   "find": "raw.toIntOrNull() ?: return null",
+   "replace": "raw.toIntOrNull() ?: 0",
+   "covers": "R54 invalid and overflowing Age are ineligible"
+  },
+  {
+   "id": "fold-control",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryCache.kt",
+   "find": "policy?.trim(' ', '\\t')",
+   "replace": "policy?.trim()",
+   "covers": "R54 only horizontal HTTP padding is valid"
+  },
+  {
+   "id": "unicode-policy",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryCache.kt",
+   "find": "if (directive.any { it.code > 127 }) return null",
+   "replace": "if (directive.isEmpty()) return null",
+   "covers": "R54 reject alternative spellings outside ASCII"
+  },
+  {
+   "id": "keep-stale",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryCache.kt",
+   "find": "storage.remove(landing)",
+   "replace": "Unit",
+   "covers": "R54 bad metadata evicts the earlier record"
   }
  ]
 }

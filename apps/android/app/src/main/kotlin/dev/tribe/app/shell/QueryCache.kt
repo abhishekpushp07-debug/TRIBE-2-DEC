@@ -15,7 +15,7 @@ internal class QueryCache(
     private val nowMillis: () -> Long,
     private val current: () -> SessionRoutes.Session?,
 ) {
-    class Ticket(val session: SessionRoutes.Session, val landing: Landing) {
+    class Ticket(val session: SessionRoutes.Session, val landing: Landing, val started: Long) {
         internal var claimed = false
     }
 
@@ -25,7 +25,7 @@ internal class QueryCache(
 
     fun begin(tag: SessionRoutes.Session, landing: Landing): Ticket? {
         if (tag !== current()) return null
-        return Ticket(tag, landing).also { pending[landing] = it }
+        return Ticket(tag, landing, nowMillis()).also { pending[landing] = it }
     }
 
     private fun latest(ticket: Ticket) =
@@ -45,6 +45,7 @@ internal class QueryCache(
         state: ScreenState<T>,
         publicSummary: String? = null,
         cacheControl: String? = null,
+        ages: List<String> = emptyList(),
         render: (ScreenState<T>) -> Unit,
     ): Boolean {
         if (ticket.claimed || !latest(ticket)) return false
@@ -52,14 +53,13 @@ internal class QueryCache(
         val tag = ticket.session
         val landing = ticket.landing
         if (tag.personal) {
-            val seconds = lifetime.matchEntire(cacheControl.orEmpty().trim())?.groupValues?.get(1)?.toLong()
+            val expires = deadline(ticket.started, cacheControl, ages)
             val text = publicSummary?.takeIf { it.length in 1..2048 && state is ScreenState.Ready }
-            val received = nowMillis()
             access(landing, { latest(ticket) }) { storage ->
-                if (text == null || seconds == null) {
+                if (text == null || expires == null || nowMillis() !in ticket.started until expires) {
                     storage.remove(landing)
                 } else {
-                    storage.save(tag, landing, text, received + seconds * 1000L)
+                    storage.save(tag, landing, text, expires)
                 }
             }
         }
@@ -92,6 +92,20 @@ internal class QueryCache(
         }
 
     private companion object {
-        val lifetime = Regex("""public\s*,\s*max-age=([1-9][0-9]{0,4})""", RegexOption.IGNORE_CASE)
+        val lifetime = Regex("""public[ \t]*,[ \t]*max-age=([1-9][0-9]{0,4})""", RegexOption.IGNORE_CASE)
+
+        // Reserve the whole request delay. The HTTP caller must pass every Age field.
+        fun deadline(start: Long, policy: String?, ages: List<String>): Long? {
+            val directive = policy?.trim(' ', '\t') ?: return null
+            if (directive.any { it.code > 127 }) return null
+            val seconds = lifetime.matchEntire(directive)?.groupValues?.get(1)?.toInt() ?: return null
+            val raw = if (ages.isEmpty()) "0" else ages.singleOrNull()?.trim(' ', '\t') ?: return null
+            if (raw.any { it !in '0'..'9' }) return null
+            val age = raw.toIntOrNull() ?: return null
+            if (age >= seconds) return null
+            val remaining = (seconds - age) * 1000L
+            if (start !in 0L..(Long.MAX_VALUE - remaining)) return null
+            return start + remaining
+        }
     }
 }

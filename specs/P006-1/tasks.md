@@ -109,3 +109,7 @@
 - [x] T107 [head-band] Reject an unfinished fraction before skipping extensions in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/HealthBody.kt`.
 - [x] T108 [head] Pin R52 in `apps/android/test/health-body.test.mjs` and `apps/android/test/test-names.json`. Record `evidence/redlogs/P006-A.1O.r4.json` and `evidence/redlogs/P006-A.1O.r4.log`.
 - [x] T109 [head-band] Validate ASCII escapes in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/HealthBody.kt`. Keep the integration cases in `apps/android/test/HealthBodyCases.kt`.
+- [x] T110 [head] Pin the request deadline in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/QueryAgeTest.kt` and record `evidence/redlogs/P006-A.1J.r3.json` and `evidence/redlogs/P006-A.1J.r3.log`.
+- [x] T111 [head] Pass upstream ages in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryCache.kt`. Extend `apps/android/app/src/test/kotlin/dev/tribe/app/shell/QueryAgeTest.kt` with R54.
+- [x] T112 [head] Update `specs/P006-1/defects/query-age.json` and store `evidence/P006-1/queries/` and `evidence/P006-A.1J.mut-age/`.
+- [x] T113 [head] Record `evidence/redlogs/P006-A.1J.r4.json` and `evidence/redlogs/P006-A.1J.r4.log` for ambiguous policy spelling in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/QueryAgeTest.kt`.

@@ -390,3 +390,28 @@ full-width letter in a field name. Keep valid escaped names and literal
 backslashes working. Verify with the generated client in the host.
 
 - P006 health bodies reject nonstandard digits in Unicode escapes
+
+## 1J and 1N · Freshness during a request
+
+R53 (R7–R9, R38). Measure the public summary lifetime from the
+request ticket's monotonic start. Discard a summary if the response
+has spent its full lifetime in flight, even on the first write.
+Evict a prior file on that landing. Preserve a fresh live response
+for the current caller. Reject a backwards clock or a deadline that
+cannot be represented. The last fresh millisecond remains usable.
+
+R54. Deduct the upstream Age in seconds. No header means zero. A
+present value must be a single ASCII decimal integer with only outer
+space or horizontal tab padding. Refuse an invalid, duplicated,
+overflowing or exhausted age. A malformed freshness policy cannot
+permit persistence. Only explicit public Ready projections remain
+eligible. Changing the account invalidates the request as before.
+
+- QueryAgeTest.requestTimeConsumesTheLifetime
+- QueryAgeTest.exhaustedRequestEvictsWithoutSuppressingLiveContent
+- QueryAgeTest.aReversedClockCannotRefreshTheRecord
+- QueryAgeTest.anUnrepresentableDeadlineLeavesNoRecord
+- QueryAgeTest.upstreamAndRequestAgeBothCount
+- QueryAgeTest.invalidAgeOrPolicyClearsThePreviousFile
+- QueryAgeTest.ageCannotOverridePrivacyOrAnAccountChange
+- QueryAgeTest.malformedWhitespaceCannotAuthorizeStorage

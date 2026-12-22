@@ -280,3 +280,15 @@ The generated GET still owns response validation. Exercise this body
 reader against the exact generated Kotlin on an isolated Android host.
 Verify readiness, the two declared problems, and the local message
 mapping. Keep the real Android connection and CI emulator in T038.
+
+## 1J and 1N · Remaining public lifetime
+
+Use elapsedRealtime at begin. A public, cacheable answer has at most
+max-age less the supplied Age remaining at that instant. Include the
+request delay conservatively. Check this deadline inside serialized
+disk access, without moving network work into that section. Keep
+R38 at disk and on return. The transport supplies all Age values in
+order. Repeated or combined values must not be mistaken for absence.
+This projection rule does not implement a general HTTP cache. There
+is no date-based heuristic and no change to live no-store responses.
+Use the existing local query fixtures and an injected monotonic clock.
