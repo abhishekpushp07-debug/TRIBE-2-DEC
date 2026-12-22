@@ -9,7 +9,7 @@ import { type Work, allRows, asMember, oneRow } from "./staff";
 import { newReceipt } from "./ticket";
 
 const LEAVING = `select s.* from jsonb_to_record(app.deletion_state()) as s
-  (state text, receipt text, "askedAt" timestamptz, "eraseAt" timestamptz, "dueAt" timestamptz, dramas int, planned int, uploads int, holders int)`;
+  (state text, receipt text, "askedAt" timestamptz, "eraseAt" timestamptz, "dueAt" timestamptz, dramas int, planned int, uploads int, holders int, "accessRecords" int)`;
 const ASK = LEAVING.replace("app.deletion_state()", "app.delete_account($1)");
 const MINE = `select id, state, asked_at as "askedAt", ends_at as "endsAt", bytes, 5 - downloads as "downloadsLeft"
   from app.exports where account_id = app.me() order by asked_at desc limit 20`;
@@ -58,6 +58,10 @@ const STATE = obj({
   planned: whole,
   uploads: whole,
   holders: whole,
+  accessRecords: {
+    ...whole,
+    description: "Numbered records of access that stay by law, without the person",
+  },
 });
 const FILE = obj({
   id: text,
