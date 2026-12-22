@@ -18551,7 +18551,9 @@
                               "strike",
                               "decision",
                               "held",
-                              "failed"
+                              "failed",
+                              "premiere",
+                              "sign_in"
                             ]
                           },
                           "comment_id": {
@@ -18942,6 +18944,302 @@
           },
           "4XX": {
             "description": "VALIDATION_FAILED or PUSH_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/alert-settings": {
+      "get": {
+        "operationId": "myAlertSettings",
+        "summary": "When my phones may ring and about what; safety says why its notices have no switch",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "hours",
+                    "quiet_from",
+                    "quiet_until",
+                    "digest_time",
+                    "episodes",
+                    "premieres",
+                    "replies",
+                    "mentions",
+                    "hearts",
+                    "safety"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "hours": {
+                      "type": "string",
+                      "enum": [
+                        "quiet",
+                        "always",
+                        "digest"
+                      ]
+                    },
+                    "quiet_from": {
+                      "type": "string",
+                      "description": "HH:MM on the phone's own clock"
+                    },
+                    "quiet_until": {
+                      "type": "string",
+                      "description": "HH:MM on the phone's own clock"
+                    },
+                    "digest_time": {
+                      "type": "string",
+                      "description": "HH:MM on the phone's own clock"
+                    },
+                    "episodes": {
+                      "type": "boolean"
+                    },
+                    "premieres": {
+                      "type": "boolean"
+                    },
+                    "replies": {
+                      "type": "boolean"
+                    },
+                    "mentions": {
+                      "type": "boolean"
+                    },
+                    "hearts": {
+                      "type": "boolean"
+                    },
+                    "safety": {
+                      "type": "object",
+                      "required": [
+                        "on",
+                        "why"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "on": {
+                          "type": "boolean"
+                        },
+                        "why": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "setAlertSettings",
+        "summary": "Change some of my alert settings, for all my phones from the next message on",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "hours": {
+                    "type": "string",
+                    "enum": [
+                      "quiet",
+                      "always",
+                      "digest"
+                    ]
+                  },
+                  "quiet_from": {
+                    "type": "string",
+                    "description": "HH:MM on the phone's own clock"
+                  },
+                  "quiet_until": {
+                    "type": "string",
+                    "description": "HH:MM on the phone's own clock"
+                  },
+                  "digest_time": {
+                    "type": "string",
+                    "description": "HH:MM on the phone's own clock"
+                  },
+                  "episodes": {
+                    "type": "boolean"
+                  },
+                  "premieres": {
+                    "type": "boolean"
+                  },
+                  "replies": {
+                    "type": "boolean"
+                  },
+                  "mentions": {
+                    "type": "boolean"
+                  },
+                  "hearts": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "hours",
+                    "quiet_from",
+                    "quiet_until",
+                    "digest_time",
+                    "episodes",
+                    "premieres",
+                    "replies",
+                    "mentions",
+                    "hearts",
+                    "safety"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "hours": {
+                      "type": "string",
+                      "enum": [
+                        "quiet",
+                        "always",
+                        "digest"
+                      ]
+                    },
+                    "quiet_from": {
+                      "type": "string",
+                      "description": "HH:MM on the phone's own clock"
+                    },
+                    "quiet_until": {
+                      "type": "string",
+                      "description": "HH:MM on the phone's own clock"
+                    },
+                    "digest_time": {
+                      "type": "string",
+                      "description": "HH:MM on the phone's own clock"
+                    },
+                    "episodes": {
+                      "type": "boolean"
+                    },
+                    "premieres": {
+                      "type": "boolean"
+                    },
+                    "replies": {
+                      "type": "boolean"
+                    },
+                    "mentions": {
+                      "type": "boolean"
+                    },
+                    "hearts": {
+                      "type": "boolean"
+                    },
+                    "safety": {
+                      "type": "object",
+                      "required": [
+                        "on",
+                        "why"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "on": {
+                          "type": "boolean"
+                        },
+                        "why": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "VALIDATION_FAILED",
             "content": {
               "application/problem+json": {
                 "schema": {

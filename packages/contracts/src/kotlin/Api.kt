@@ -1705,6 +1705,29 @@ class Api(private val calls: Calls) {
         json(KeepDeviceAnswerForm),
     )
 
+    /** When my phones may ring and about what; safety says why its notices have no switch */
+    suspend fun myAlertSettings(): Answer<MyAlertSettingsAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/alert-settings",
+            Signed.ALWAYS,
+        ),
+        json(MyAlertSettingsAnswerForm),
+    )
+
+    /** Change some of my alert settings, for all my phones from the next message on */
+    suspend fun setAlertSettings(
+        body: SetAlertSettingsBody,
+    ): Answer<MyAlertSettingsAnswer> = calls.ask(
+        Ask(
+            "PATCH",
+            "/api/v1/me/alert-settings",
+            Signed.ALWAYS,
+            body = SetAlertSettingsBodyForm.write(body),
+        ),
+        json(MyAlertSettingsAnswerForm),
+    )
+
     /** No more pushes to this phone */
     suspend fun forgetDevice(
         id: String,

@@ -1331,7 +1331,7 @@ export interface MyInboxItem {
   created_at: string;
   by: string | null;
 }
-export type MyInboxItemKind = "reply" | "mention" | "heart" | "strike" | "decision" | "held" | "failed" | (string & {});
+export type MyInboxItemKind = "reply" | "mention" | "heart" | "strike" | "decision" | "held" | "failed" | "premiere" | "sign_in" | (string & {});
 export interface MyAlertsAnswer {
   items: MyAlertsItem[];
   posts: MyAlertsPost[];
@@ -1364,6 +1364,41 @@ export interface KeepDeviceBody {
 export interface KeepDeviceAnswer {
   id: string;
 }
+export interface MyAlertSettingsAnswer {
+  hours: MyAlertSettingsHours;
+  /** HH:MM on the phone's own clock */
+  quiet_from: string;
+  /** HH:MM on the phone's own clock */
+  quiet_until: string;
+  /** HH:MM on the phone's own clock */
+  digest_time: string;
+  episodes: boolean;
+  premieres: boolean;
+  replies: boolean;
+  mentions: boolean;
+  hearts: boolean;
+  safety: MyAlertSettingsSafety;
+}
+export type MyAlertSettingsHours = "quiet" | "always" | "digest" | (string & {});
+export interface MyAlertSettingsSafety {
+  on: boolean;
+  why: string;
+}
+export interface SetAlertSettingsBody {
+  hours?: SetAlertSettingsBodyHours;
+  /** HH:MM on the phone's own clock */
+  quiet_from?: string;
+  /** HH:MM on the phone's own clock */
+  quiet_until?: string;
+  /** HH:MM on the phone's own clock */
+  digest_time?: string;
+  episodes?: boolean;
+  premieres?: boolean;
+  replies?: boolean;
+  mentions?: boolean;
+  hearts?: boolean;
+}
+export type SetAlertSettingsBodyHours = "quiet" | "always" | "digest";
 export interface ShareBody {
   target: string;
   link: string;
@@ -2069,6 +2104,9 @@ export type OpenCommentsAnswer = OpenCommentsBody;
 export type ReplaceWordsBody = MyWordsAnswer;
 export type ReplaceWordsAnswer = MyWordsAnswer;
 export type SeenInboxAnswer = PutMarkAnswer;
+export type SetAlertSettingsAnswer = MyAlertSettingsAnswer;
+export type SetAlertSettingsHours = MyAlertSettingsHours;
+export type SetAlertSettingsSafety = MyAlertSettingsSafety;
 export type ForgetDeviceAnswer = PutMarkAnswer;
 export type FollowedPostsItemDrama = ChannelPostsItemDrama;
 export type FollowedPostsItemPicture = ChannelPostsItemPicture;
@@ -2504,6 +2542,12 @@ export function createClient(base: string, options: Options = {}) {
     /** This phone's push address and time zone, for the session that is signed in on it */
     keepDevice: (input: { body: KeepDeviceBody }, init?: Init) =>
       call<KeepDeviceAnswer>(client, { method: "PUT", path: `/api/v1/me/devices`, session: true, body: input.body }, init),
+    /** When my phones may ring and about what; safety says why its notices have no switch */
+    myAlertSettings: (init?: Init) =>
+      call<MyAlertSettingsAnswer>(client, { method: "GET", path: `/api/v1/me/alert-settings`, session: true }, init),
+    /** Change some of my alert settings, for all my phones from the next message on */
+    setAlertSettings: (input: { body: SetAlertSettingsBody }, init?: Init) =>
+      call<MyAlertSettingsAnswer>(client, { method: "PATCH", path: `/api/v1/me/alert-settings`, session: true, body: input.body }, init),
     /** No more pushes to this phone */
     forgetDevice: (input: { id: string }, init?: Init) =>
       call<PutMarkAnswer>(client, { method: "DELETE", path: `/api/v1/me/devices/${part(input.id)}`, session: true }, init),
