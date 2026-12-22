@@ -1,0 +1,116 @@
+// The honest rates of the watch batch and of the rollup, each measured alone, with the machine's load beside it.
+//   node scripts/drama/watch-load.ts db <seconds> <connections> <rows a batch>   app.beacons() without the API
+//   node scripts/drama/watch-load.ts roll <rows> <workers>                        one minute of raw rows
+// The worker must be built. It works in a database of its own and drops it. 1 in 10 viewers has history paused.
+import { randomInt } from "node:crypto";
+import pg from "pg";
+import { roll as step } from "../../apps/worker/dist/src/watch/rollup.js";
+import { backends, ids, open, print, processor, round, type Site } from "./load-site.ts";
+
+const array = (values: readonly (string | number)[]) => `{${values.join(",")}}`;
+
+const rawBytes = async (admin: pg.Client): Promise<number> => {
+  const { rows } = await admin.query<{ bytes: number }>(
+    "select sum(pg_table_size(inhrelid))::float8 / nullif((select count(*) from app.watch_events), 0) as bytes from pg_inherits where inhparent = 'app.watch_events'::regclass",
+  );
+  return round(rows[0]?.bytes ?? 0);
+};
+
+const TYPES =
+  "uuid,uuid,uuid,bigint,bigint,integer,integer,integer,integer,integer,integer,smallint,smallint,text,text,text,text,text,text,text,text,text";
+const SEND = `select app.beacons(${TYPES.split(",")
+  .map((type, i) => `$${i + 1}::${type}[]`)
+  .join(", ")})`;
+/** The 22 columns of a batch as the API writes them: every field filled, the rare ones as often as in life. */
+function batch(site: Site, n: number): string[] {
+  const now = Date.now();
+  const each = (value: () => string | number) => array(Array.from({ length: n }, value));
+  const sometimes = (part: number, value: string | number) => () =>
+    Math.random() < part ? value : "NULL";
+  const same = ["feed", "share", "playing"].map((v) => each(() => v));
+  const call = ["UP", "1.4.0", "4g", "mid", "cloudfront"].map((v) => each(() => v));
+  const [real, none] = [each(() => 30_000), each(() => 0)];
+  const ago = () => now - randomInt(60_000);
+  const [play, place] = [() => randomInt(2 ** 47), () => randomInt(90_000)];
+  const who = [each(site.viewer), each(site.episode), array(ids(n)), each(ago), each(play)];
+  const times = [real, real, none, each(place), each(sometimes(0.3, 400)), none];
+  const share = each(sometimes(0.05, "Ab3dEf7h"));
+  return [...who, ...times, each(() => 540), each(sometimes(0.5, 1)), ...same, share, ...call];
+}
+
+async function database([seconds = 10, connections = 2, size = 1000]: number[]): Promise<void> {
+  const site = await open();
+  const pool = new pg.Pool({ connectionString: site.links.app_user, max: connections });
+  const batches = Array.from({ length: 40 }, () => batch(site, size));
+  await Promise.all(Array.from({ length: connections }, () => pool.query("select pg_sleep(0.2)")));
+  const pids = await backends(site.admin, "app_user");
+  const before = processor(pids);
+  const from = performance.now();
+  const done = { rows: 0 };
+  const one = async () => {
+    while (performance.now() < from + seconds * 1000) {
+      const values = [...(batches[randomInt(batches.length)] ?? [])];
+      values[2] = array(ids(size));
+      await pool.query({ name: "beacons", text: SEND, values });
+      done.rows += size;
+    }
+  };
+  await Promise.all(Array.from({ length: connections }, one));
+  const took = (performance.now() - from) / 1000;
+  print("VD-501.15 database alone", {
+    connections,
+    rows_a_batch: size,
+    rows_per_second: round(done.rows / took),
+    processor_us_per_row: round(((processor(pids) - before) * 1e6) / done.rows, 1),
+    bytes_per_raw_row: await rawBytes(site.admin),
+  });
+  await pool.end();
+  await site.close();
+}
+
+/** One minute of a busy evening: every viewer two records of the same play, 30 seconds each. */
+const MINUTE = `
+insert into app.watch_events (day, happened, at, id, viewer_id, episode_id, play, watched_ms, played_ms, from_ms, to_ms, start_ms, stall_ms, quality, source, first, outcome, share, cover, region)
+  select (at at time zone 'Asia/Kolkata')::date, at, at, gen_random_uuid(), viewer, episode, play, 30000, 30000, 0, (1 + half) * 30000, case half when 0 then 400 end, 0,
+    540, 'feed', 'share', 'playing', case when play % 20 = 0 then 'Ab3dEf7h' end, 1, (array['UP', 'MH', 'BR', 'RJ'])[1 + play % 4]
+  from (select n as play, gen_random_uuid() as viewer, $2::uuid[] as list from generate_series(1, $1::int / 2) n) v,
+    lateral (select list[1 + play % cardinality(list)] as episode) e, generate_series(0, 1) as half,
+    lateral (select date_trunc('minute', now()) - interval '3 minutes' + half * interval '30 seconds' + random() * interval '29 seconds' as at) t`;
+async function roll([rows = 400_000, workers = 1]: number[]): Promise<void> {
+  const site = await open();
+  await site.admin.query(MINUTE, [rows, Array.from({ length: 2000 }, site.episode)]);
+  await site.admin.query("analyze app.watch_events");
+  await site.admin.query(
+    "update app.watch_rolls set done_to = date_trunc('minute', now()) - interval '3 minutes'",
+  );
+  const pool = new pg.Pool({ connectionString: site.links.app_worker, max: workers });
+  await Promise.all(Array.from({ length: workers }, () => pool.query("select pg_sleep(0.2)")));
+  const pids = await backends(site.admin, "app_worker");
+  const before = processor(pids);
+  const from = performance.now();
+  const work = async (id: string) => {
+    let more = true;
+    while (more) more = await step(pool, id);
+  };
+  await Promise.all(Array.from({ length: workers }, (_, i) => work(`w-${i}`)));
+  const took = (performance.now() - from) / 1000;
+  const counted = await site.admin.query<{ starts: number }>(
+    "select sum(starts)::int as starts from app.episode_days",
+  );
+  print("VD-502 rollup", {
+    rows,
+    workers,
+    seconds: round(took, 1),
+    rows_per_second: round(rows / took),
+    processor_us_per_row: round(((processor(pids) - before) * 1e6) / rows, 1),
+    starts_counted: counted.rows[0]?.starts ?? 0,
+  });
+  await pool.end();
+  await site.close();
+}
+
+const [mode = "", ...values] = process.argv.slice(2);
+const modes: Record<string, (values: number[]) => Promise<void>> = { db: database, roll };
+const run = modes[mode];
+if (!run) throw new Error("say db or roll");
+await run(values.map(Number));
