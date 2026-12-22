@@ -1,0 +1,25 @@
+id,file,test,open
+VD-220.01,apps/api/test/replace.test.mjs,"VD-220.01 after twenty new videos every public answer and every count is what it was, but for address, length and pictures",
+VD-220.02,apps/worker/test/replace-live.test.mjs,"VD-220.02 ten new files that fail change nothing for viewers, and ten good ones take the place, while a hundred clients play without a stop",
+VD-220.03,apps/worker/test/replace-rules.test.mjs,VD-220.03 a file sent after the episode was scheduled does not go out on the pass of the first one,
+VD-220.03,apps/api/test/replace-creator.test.mjs,"VD-220.03 a video that waits goes out when its creator says yes, and one that is not ready cannot",
+VD-220.04,apps/worker/test/replace-edge.test.mjs,"VD-220.04 of 200 plays over the moment of a switch none stops and none mixes two files, and new ones get the new file within 60 s",
+VD-220.04,apps/worker/test/replace-rules.test.mjs,"VD-220.04 the switch itself moves no file, blocks no address and tells no running play to stop",
+VD-220.04,apps/api/test/drama-edge.test.mjs,VD-104.05 without a purge no answer is older than 60 s from the change to the phone,
+VD-220.05,apps/api/test/replace-creator.test.mjs,VD-220.05 one tap brings the old video back: live for viewers within 60 s at day 1 and at day 6,
+VD-220.05,apps/api/test/replace-creator.test.mjs,VD-220.05 at day 8 the button is gone and the API says 410,
+VD-220.06,apps/worker/test/replace-cases.test.mjs,VD-220.06 a video that was taken down after another took its place is never brought back by its creator,
+VD-220.06,apps/worker/test/replace-cases.test.mjs,"VD-220.06 what staff cleared, or an appeal gave back, may come back; what the judge blocked later may not",
+VD-220.07,apps/worker/test/replace-cases.test.mjs,"VD-220.07 a hide or a removal by staff that races a switch wins 200 times of 200, and the new package is not served",
+VD-220.07,apps/worker/test/replace-edge.test.mjs,"VD-220.07 an episode that is hidden after a new video is refused at both addresses, and no other one leaves the cache",
+VD-220.07,apps/worker/test/replace-rules.test.mjs,"VD-220.07 the end of a conversion waits for a hide that has begun, and holds nothing that the hide needs",
+VD-220.08,apps/worker/test/replace-film.test.mjs,VD-220.08 the same cut in new colours goes live by itself; another film in its place is held with both side by side,the page where a reviewer sees both films at the same second: VD-224.03 and VD-711.08 (the verdict names the file it would replace and both can be played)
+VD-220.08,apps/worker/test/replace-film.test.mjs,VD-220.08 before the first release an episode may become any film,
+VD-220.08,apps/api/test/replace-creator.test.mjs,"VD-220.08 a released episode gets three new videos a day, each with its reason; the fourth is refused",
+VD-220.09,apps/worker/test/replace-film.test.mjs,VD-220.09 the seek strip and the start pictures are made again from the new file,"the marks of captions (VD-217.11), dubs and the own cover"
+VD-220.11,apps/worker/test/replace-edge.test.mjs,VD-220.11 after seven days an old package leaves store and edge; one that a legal hold needs lies sealed at an address nobody knows,
+VD-220.11,apps/worker/test/replace-edge.test.mjs,"VD-220.11 when the hold ends, the sealed copy goes too",
+VD-220.12,apps/api/test/replace-creator.test.mjs,"VD-220.12 each replacement has its date, person and reason in English and Hindi",replacements by two people and the subtitle role's 403: the roles of VD-623.02; the page of the web Studio: VD-601
+VD-220.12,apps/api/test/replace-creator.test.mjs,VD-220.12 viewers see the note of the creator and nothing else of a change,
+VD-220.12,apps/api/test/replace-creator.test.mjs,"VD-220.12 a stranger is told 404, someone signed out 401, for the list and for the tap",
+VD-220.13,apps/worker/test/replace-rules.test.mjs,"VD-220.13 two new files for one episode end in one live file, the one sent last, whatever order they finish in",

@@ -30,14 +30,14 @@ const creator = async (drama, sql, args) =>
     args,
   );
 
-/** Files A and B are sent for one episode; B, the later one, ends first in every other run, else both end at once.
+/** Files A and B are sent for one episode; B, the later one, ends first in the first hundred runs, then both end at once.
  * @param {number} run @param {{ id: string, drama: string }} episode */
 async function twoFiles(run, { id, drama }) {
   const [a, b] = [await sent(rowsOf, id), await sent(rowsOf, id)];
   const folders = { a: `p/${drama}/${a.package}/`, b: `p/${drama}/${b.package}/` };
   for (const folder of Object.values(folders)) await store.putJson(`${folder}master.m3u8`, "");
   const inTurn = async () => [await settle(b), await settle(a)];
-  const [last, first] = await (run % 2 === 0 ? inTurn() : Promise.all([settle(b), settle(a)]));
+  const [last, first] = await (run < 100 ? inTurn() : Promise.all([settle(b), settle(a)]));
   assert.equal(last, "ready");
   assert.equal(await live(id), b.id, `run ${run}: the one sent last is live`);
   // A was live for a moment before B ended: it has its seven days like every other.
@@ -49,14 +49,14 @@ async function twoFiles(run, { id, drama }) {
 test("VD-220.13 two new files for one episode end in one live file, the one sent last, whatever order they finish in", async () => {
   /** @type {{ id: string, drama: string }[]} */
   const episodes = [];
-  while (episodes.length < 100) {
+  while (episodes.length < 140) {
     const d = await seed({ released: 20 });
     episodes.push(...d.episodes.map((/** @type {any} */ e) => ({ id: e.id, drama: d.id })));
   }
   const runs = [];
   for (const [i, episode] of episodes.entries()) runs.push(await twoFiles(i, episode));
   const gone = runs.flatMap((run) => run.gone);
-  assert.ok(gone.length >= 50, `A finished later in ${gone.length} runs`);
+  assert.ok(gone.length >= 100, `A finished later in ${gone.length} runs`);
   const waiting =
     "select from app.outbox_events where topic = 'edge.purge' and state <> 'done' and op_key not like '%:again'";
   const stop = engine(edgeHandlers({ purge: null, store, pool: worker }));
