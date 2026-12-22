@@ -23,6 +23,8 @@ export interface Upload {
   /** An upload whose time is over reads as expired, also before the sweep has seen it. */
   state: string;
   reason: string | null;
+  /** What the inspection noted: a code and its numbers, such as SOUND_ENDS 45.2. */
+  notes: string[];
   type: UploadFile["type"];
   bytes: number;
   /** One place for each part; null until its address is asked for. */
@@ -46,7 +48,7 @@ const OPEN = "state = 'uploading' and expires_at > now()";
 
 async function find(c: PoolClient, which: string, id: string): Promise<Upload[]> {
   const { rows } = await c.query<Upload>(
-    `select m.id, m.drama_id, m.episode_id, m.kind, m.reason, m.content_type as type, m.bytes::float8 as bytes,
+    `select m.id, m.drama_id, m.episode_id, m.kind, m.reason, m.notes, m.content_type as type, m.bytes::float8 as bytes,
        case when m.state = 'uploading' and m.expires_at <= now() then 'expired' else m.state end as state,
        m.checksums, m.object_key, m.upload_id, m.expires_at, j.step, j.percent,
        extract(epoch from now() - m.joining_at)::float8 as joining_for
