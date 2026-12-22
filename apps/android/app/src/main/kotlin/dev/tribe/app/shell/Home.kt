@@ -153,8 +153,9 @@ private fun Action(label: String, description: String = label, onClick: () -> Un
         modifier = Modifier
             .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
             .clip(CircleShape)
+            .background(Galaxy.Deep)
             .background(Galaxy.Glass)
-            .border(1.dp, Galaxy.Rim, CircleShape)
+            .border(1.dp, Galaxy.Cloud, CircleShape)
             .clickable(role = Role.Button, onClick = onClick)
             .clearAndSetSemantics { contentDescription = description }
             .padding(horizontal = 18.dp, vertical = 8.dp),

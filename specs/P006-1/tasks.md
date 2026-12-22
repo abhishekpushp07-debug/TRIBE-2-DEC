@@ -50,3 +50,7 @@
 - [x] T048 [head] Check the line height of all Home text styles in `apps/android/test/shell.test.mjs`.
 - [x] T049 [head-band] Set accessible line heights in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt`.
 - [x] T050 [overview] Record the initial 1X English and Hindi Home goldens in `apps/android/app/src/test/screenshots/home/`, `reports/P006-1.md`, `evidence/P006-1/header/home.log` and `PREVIEW.md`. Retain T006 and the additional screen states for device work.
+- [x] T051 [head] Pin the action fill and contrast against the sky and panel in `apps/android/test/shell.test.mjs`.
+- [x] T052 [head-band] Strengthen only the two Home actions in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt`.
+- [x] T053 [overview] Refresh `apps/android/test/test-names.json` and record the modeled contrast in `evidence/P006-1/header/actions.log`.
+- [x] T054 [overview] Reproduce outline and backing regressions from `specs/P006-1/defects/actions.json` and save the receipt in `evidence/P006-A.1G.mut-actions/`.

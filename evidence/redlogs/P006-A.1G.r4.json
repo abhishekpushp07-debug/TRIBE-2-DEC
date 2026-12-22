@@ -1,0 +1,22 @@
+{
+ "pocket": "P006-A.1G.r4",
+ "recorded_at": "2026-12-22T01:08:01.655Z",
+ "head": "69314cbfd413ef95df87f844b989e00b4068f975",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/android/test/shell.test.mjs",
+  " M specs/P006-1/plan.md",
+  " M specs/P006-1/spec.md",
+  " M specs/P006-1/tasks.md"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern Home action contrast apps/android/test/shell.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt",
+   "at_base": null,
+   "at_record": "3723e2aef705e327c6ba8b798fd4ce79a83e8caa"
+  }
+ ],
+ "log": "P006-A.1G.r4.log"
+}

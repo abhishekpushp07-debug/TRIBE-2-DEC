@@ -16,8 +16,16 @@ const home = await read("kotlin/dev/tribe/app/shell/Home.kt");
 
 const activity = await read("kotlin/dev/tribe/app/MainActivity.kt");
 
-test("P006 local launcher allows no backup, cleartext or external link", async () => {
-  const manifest = await read("AndroidManifest.xml");
+const manifest = await read("AndroidManifest.xml");
+const en = await read("res/values/strings.xml");
+const hi = await read("res/values-hi/strings.xml");
+const kit = await read("kotlin/dev/tribe/app/shell/ScreenState.kt");
+const action = home.slice(home.indexOf("private fun Action("));
+const icon = await read("res/mipmap-anydpi/ic_launcher.xml");
+const store = await read("kotlin/dev/tribe/app/shell/PhoneStore.kt");
+const network = await read("kotlin/dev/tribe/app/shell/NetworkStatus.kt");
+
+test("P006 local launcher allows no backup, cleartext or external link", () => {
   assert.match(manifest, /android:allowBackup="false"/u);
   assert.match(manifest, /android:usesCleartextTraffic="false"/u);
   assert.match(manifest, /android:name="\.MainActivity"/u);
@@ -28,9 +36,7 @@ test("P006 local launcher allows no backup, cleartext or external link", async (
   ]);
 });
 
-test("P006 every Home state and action has English and Hindi copy", async () => {
-  const en = await read("res/values/strings.xml");
-  const hi = await read("res/values-hi/strings.xml");
+test("P006 every Home state and action has English and Hindi copy", () => {
   const keys = "loading empty ready failed access_changed retry change_language offline";
   for (const key of keys.split(" ")) {
     const pattern = new RegExp('<string name="' + key + '">([^<]+)</string>', "u");
@@ -50,8 +56,7 @@ test("P006 the dark launch window matches the static sky", async () => {
   assert.match(home, /verticalScroll\(/u);
 });
 
-test("P006 state kit covers all five states and keeps data on Ready only", async () => {
-  const kit = await read("kotlin/dev/tribe/app/shell/ScreenState.kt");
+test("P006 state kit covers all five states and keeps data on Ready only", () => {
   for (const tag of ["Loading", "Empty", "AccessChanged"]) {
     assert.ok(kit.includes("data object " + tag + " : ScreenState<Nothing>"), tag);
   }
@@ -67,28 +72,49 @@ test("P006 state kit covers all five states and keeps data on Ready only", async
   }
 });
 
-test("P006 both text colours meet 4.5 to 1 over the brightest glass fill", async () => {
-  const palette = await read("kotlin/dev/tribe/app/shell/Galaxy.kt");
-  /** @param {string} key */
-  function rgb(key) {
-    const match = new RegExp("val " + key + " = Color\\(0xFF([A-F0-9]{6})\\)", "u").exec(palette);
-    assert.ok(match?.[1] !== undefined, key);
-    const hex = match[1];
-    return [0, 2, 4].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255);
-  }
-  /** @param {number[]} channels */
-  function luminance(channels) {
-    const [r = NaN, g = NaN, b = NaN] = channels.map((c) =>
-      c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4,
-    );
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  }
-  const tint = rgb("Cloud");
-  const opacity = Number(/const val GlassAlpha = ([\d.]+)f/u.exec(palette)?.[1]);
+const palette = await read("kotlin/dev/tribe/app/shell/Galaxy.kt");
+/** @param {string} key */
+function rgb(key) {
+  const match = new RegExp("val " + key + " = Color\\(0xFF([A-F0-9]{6})\\)", "u").exec(palette);
+  const hex = match?.[1];
+  assert.ok(hex !== undefined, key);
+  return [0, 2, 4].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255);
+}
+/** @param {number[]} channels */
+function luminance(channels) {
+  const [r = NaN, g = NaN, b = NaN] = channels.map((c) =>
+    c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4,
+  );
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** @param {number[]} base @param {number} alpha */
+function tint(base, alpha, cloud = rgb("Cloud")) {
+  return base.map((c, i) => c * (1 - alpha) + (cloud[i] ?? NaN) * alpha);
+}
+
+const opacity = Number(/const val GlassAlpha = ([\d.]+)f/u.exec(palette)?.[1]);
+
+test("P006 both text colours meet 4.5 to 1 over the brightest glass fill", () => {
   assert.ok(opacity >= 0.08 && opacity <= 0.14);
-  const glass = rgb("Nebula").map((c, i) => c * (1 - opacity) + (tint[i] ?? NaN) * opacity);
+  const glass = tint(rgb("Nebula"), opacity);
   for (const ink of ["Star", "Muted"]) {
     assert.ok((luminance(rgb(ink)) + 0.05) / (luminance(glass) + 0.05) >= 4.5, ink);
+  }
+});
+
+test("P006 Home action contrast survives stars and the retry panel", () => {
+  assert.match(action, /\.background\(Galaxy\.Deep\)\s*\.background\(Galaxy\.Glass\)/u);
+  assert.ok(action.includes(".border(1.dp, Galaxy.Cloud, CircleShape)"));
+  assert.ok(action.includes("color = Galaxy.Star"));
+  const starAlpha = Number(/point, alpha = ([\d.]+)f/u.exec(palette)?.[1]);
+  const sky = tint(rgb("Nebula"), starAlpha);
+  const fill = tint(rgb("Deep"), opacity);
+  assert.ok(home.includes(".background(Galaxy.Deep.copy(alpha = 0.85f), shape)"));
+  const panel = tint(tint(sky, 0.85, rgb("Deep")), opacity);
+  assert.ok((luminance(rgb("Star")) + 0.05) / (luminance(fill) + 0.05) >= 4.5);
+  for (const surface of [fill, sky, panel]) {
+    assert.ok((luminance(rgb("Cloud")) + 0.05) / (luminance(surface) + 0.05) >= 3);
   }
 });
 
@@ -99,9 +125,7 @@ test("P006 private landing IDs expose no URL, action or personal data", async ()
 });
 
 test("P006 launcher uses an adaptive orbit on the same dark background", async () => {
-  const manifest = await read("AndroidManifest.xml");
   assert.match(manifest, /android:icon="@mipmap\/ic_launcher"/u);
-  const icon = await read("res/mipmap-anydpi/ic_launcher.xml");
   assert.match(icon, /<adaptive-icon/u);
   assert.match(icon, /@drawable\/orbit/u);
   assert.match(icon, /@color\/space/u);
@@ -111,7 +135,6 @@ test("P006 launcher uses an adaptive orbit on the same dark background", async (
 });
 
 test("P006 phone data uses AndroidKeyStore and app-private atomic storage", async () => {
-  const store = await read("kotlin/dev/tribe/app/shell/PhoneStore.kt");
   assert.match(store, /"AndroidKeyStore"/u);
   assert.match(store, /KeyProperties\.BLOCK_MODE_GCM/u);
   assert.match(store, /context\.noBackupFilesDir/u);
@@ -145,8 +168,7 @@ test("P006 an obsolete language preference cannot crash Home", () => {
   assert.match(activity, /settings\.all\["language"\] as\? String/u);
 });
 
-test("P006 offline status follows Home visibility and changes without polling", async () => {
-  const network = await read("kotlin/dev/tribe/app/shell/NetworkStatus.kt");
+test("P006 offline status follows Home visibility and changes without polling", () => {
   assert.match(activity, /collectAsStateWithLifecycle/u);
   assert.match(home, /if \(offline\)/u);
   assert.match(home, /stringResource\(R\.string\.offline\)/u);
@@ -156,21 +178,19 @@ test("P006 offline status follows Home visibility and changes without polling", 
   assert.doesNotMatch(network, /Thread\.sleep|delay\(/u);
 });
 
-test("P006 bounded phone reads include the post-write verification", async () => {
-  const phone = await read("kotlin/dev/tribe/app/shell/PhoneStore.kt");
-  assert.doesNotMatch(phone, /file\.readFully\(/u);
-  assert.match(phone, /file\.openRead\(\)\.use\(PhoneRecord::readBounded\)/u);
-  assert.match(phone, /read\(file\)\.contentEquals\(encrypted\)/u);
+test("P006 bounded phone reads include the post-write verification", () => {
+  assert.doesNotMatch(store, /file\.readFully\(/u);
+  assert.match(store, /file\.openRead\(\)\.use\(PhoneRecord::readBounded\)/u);
+  assert.match(store, /read\(file\)\.contentEquals\(encrypted\)/u);
 });
 
-test("P006 unavailable optional settings cannot prevent a local Home", async () => {
-  const network = await read("kotlin/dev/tribe/app/shell/NetworkStatus.kt");
+test("P006 unavailable optional settings cannot prevent a local Home", () => {
   assert.match(activity, /displayOption \{ getPreferences\(MODE_PRIVATE\) \}/u);
   assert.match(activity, /displayOption \{ settings\?\.edit \{/u);
   assert.match(network, /displayOption \{ service\.unregisterNetworkCallback/u);
 });
 
-test("P006 problem responses yield local copy only in both languages", async () => {
+test("P006 problem responses yield local copy only in both languages", () => {
   /** @type {[string, string, string][]} */
   const copy = [
     [
@@ -191,8 +211,6 @@ test("P006 problem responses yield local copy only in both languages", async () 
     ["generic", "Something went wrong. Try again later.", "कुछ गड़बड़ हुई। बाद में फिर कोशिश करें।"],
     ["network", "Check your connection and try again.", "अपना कनेक्शन जाँचें और फिर कोशिश करें।"],
   ];
-  const en = await read("res/values/strings.xml");
-  const hi = await read("res/values-hi/strings.xml");
   for (const [key, english, hindi] of copy) {
     const start = '<string name="problem_' + key + '">';
     assert.ok(en.includes(start + english + "</string>"), english);
@@ -200,8 +218,7 @@ test("P006 problem responses yield local copy only in both languages", async () 
   }
 });
 
-test("P006 problem mapping accepts no server copy and stores no raw problem fields", async () => {
-  const kit = await read("kotlin/dev/tribe/app/shell/ScreenState.kt");
+test("P006 problem mapping accepts no server copy and stores no raw problem fields", () => {
   assert.ok(kit.includes("fun problem(status: Int, code: String): Failed"));
   const fields = kit.split("class Failed private constructor(")[1]?.split(") : ScreenState")[0];
   assert.deepEqual(fields?.match(/val \w+/gu), ["val text", "val retry"]);
@@ -221,7 +238,6 @@ test("P006 the language action wraps before it can squeeze the brand", () => {
 });
 
 test("P006 a touch target has one spoken label and keeps its click action", () => {
-  const action = home.slice(home.indexOf("private fun Action("));
   assert.ok(action.includes("sizeIn(minWidth = 48.dp, minHeight = 48.dp)"));
   const click = action.indexOf(".clickable(role = Role.Button, onClick = onClick)");
   const spoken = action.indexOf(".clearAndSetSemantics { contentDescription = description }");
@@ -229,7 +245,6 @@ test("P006 a touch target has one spoken label and keeps its click action", () =
 });
 
 test("P006 no app data domain is eligible for backup or device transfer", async () => {
-  const manifest = await read("AndroidManifest.xml");
   assert.ok(manifest.includes('android:fullBackupContent="false"'));
   assert.ok(manifest.includes('android:dataExtractionRules="@xml/data_extraction_rules"'));
   assert.doesNotMatch(manifest, /android:backupAgent/u);
@@ -257,8 +272,7 @@ test("P006 both languages install together and switching uses a nonblocking edit
   assert.ok(activity.includes('displayOption { settings?.edit { putString("language", next) } }'));
 });
 
-test("P006 the adaptive launcher reuses the orbit for themed icons", async () => {
-  const icon = await read("res/mipmap-anydpi/ic_launcher.xml");
+test("P006 the adaptive launcher reuses the orbit for themed icons", () => {
   assert.ok(icon.includes('<background android:drawable="@color/space" />'));
   for (const layer of ["foreground", "monochrome"]) {
     assert.ok(icon.includes("<" + layer + ' android:drawable="@drawable/orbit" />'), layer);

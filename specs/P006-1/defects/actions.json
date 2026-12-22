@@ -1,0 +1,35 @@
+{
+ "id": "P006-A.1G.mut-actions",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "--test-name-pattern",
+  "Home action contrast",
+  "apps/android/test/shell.test.mjs"
+ ],
+ "timeout_s": 12,
+ "defects": [
+  {
+   "id": "exposed-label",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt",
+   "find": ".background(Galaxy.Deep)",
+   "replace": "",
+   "covers": "R30. No star should bleed through the label."
+  },
+  {
+   "id": "decorative-rim",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt",
+   "find": "Galaxy.Cloud, CircleShape",
+   "replace": "Galaxy.Rim, CircleShape",
+   "covers": "R30. The decorative rim must not be used for a control."
+  },
+  {
+   "id": "bright-star",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Galaxy.kt",
+   "find": "point, alpha = 0.45f",
+   "replace": "point, alpha = 0.72f",
+   "covers": "R30. The worst individual star still needs a visible outline."
+  }
+ ]
+}

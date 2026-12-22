@@ -172,3 +172,11 @@ Retain the dark background and foreground on other launchers.
 R29. Every Home label uses at least 1.5 times the font size for line
 height, including the offline message and multi-line headings. Keep
 font scaling enabled and preserve the approved type sizes in both scripts.
+
+## 1G · Home action visibility
+
+R30. The language and retry buttons must stay distinct against the sky
+and the Home panel. Give their labels a stable backing with contrast
+at least 4.5:1. Keep the outline at least 3:1 against both the fill and
+adjacent surfaces, including a star over the brightest part of the sky.
+Keep the existing shape, touch target and spoken label.

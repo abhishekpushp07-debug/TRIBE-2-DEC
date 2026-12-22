@@ -20,6 +20,7 @@
   "P006 notification routing requires a delivery session and an eligibility check"
  ],
  "apps/android/test/shell.test.mjs": [
+  "P006 Home action contrast survives stars and the retry panel",
   "P006 a touch target has one spoken label and keeps its click action",
   "P006 an obsolete language preference cannot crash Home",
   "P006 both languages install together and switching uses a nonblocking edit",

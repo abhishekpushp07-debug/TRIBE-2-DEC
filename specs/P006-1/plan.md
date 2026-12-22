@@ -144,3 +144,10 @@ manifest, app lint and local bundle. Leave Play distribution out of scope.
 Follow Galaxy Glass section 8 for Hindi ascenders and vowel marks. Use
 the same line heights for both languages. Recheck 200% type on the
 device under T006, especially a long Hindi failure title when offline.
+
+## Home action visibility
+
+Use the existing deep color under the button glass to isolate the label
+from the stars. Separate the action outline from the decorative glass
+rim. Model the Native Home layers in the existing contrast check using
+the palette, the star opacity and the bright end of the gradient.
