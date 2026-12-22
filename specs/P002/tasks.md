@@ -81,3 +81,6 @@
 - [x] T079 [head] Reproduce the missing response validation in `apps/api/test/storage.test.mjs` and `apps/api/test/test-names.json`.
 - [x] T080 [head] Check the GET response and consolidate grant parsing in `apps/api/src/suppliers/storage.ts`.
 - [x] T081 [head] Update `specs/P002/defects/storage.json` and `evidence/P002-A.STORE.mut-storage/`. Record GET validation under `evidence/P002-A.STORE/`.
+- [x] T082 [head] Reproduce the missing paged resume in `apps/api/test/storage-pages.test.mjs` and `apps/api/test/test-names.json`.
+- [x] T083 [head] Collect normalized pages in `apps/api/src/suppliers/parts.ts`. Rewrite source extensions with `apps/api/tsconfig.json`. Use the authorized snapshot in `apps/api/src/suppliers/storage.ts`.
+- [x] T084 [head] Update `specs/P002/defects/storage.json` and `evidence/P002-A.STORE.mut-storage/`. Save the paged resume results in `evidence/P002-A.STORE/`.

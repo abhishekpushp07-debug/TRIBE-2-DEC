@@ -2,6 +2,16 @@
 import { randomBytes } from "node:crypto";
 import { systemClock, type Clock } from "@tribe/policy";
 
+import {
+  MULTIPART,
+  readInventory,
+  resumeUpload,
+  type Listing,
+  type Page,
+  type ResumeResult,
+} from "./parts.ts";
+export { resumeUpload } from "./parts.ts";
+
 export function newObjectKey(): string {
   return randomBytes(16).toString("hex");
 }
@@ -112,7 +122,6 @@ type UploadResult =
 
 const READ_SECONDS = 120;
 const PUT_SECONDS = 300;
-const MULTIPART = 5 * 1024 * 1024;
 const PART_SIGNED = "content-length;host;x-amz-checksum-sha256";
 const SIGNED = "content-length;host;x-amz-acl;x-amz-checksum-sha256";
 
@@ -179,49 +188,19 @@ export function privateUploads(bucket: string, signPut: PrivatePut) {
   };
 }
 
-const MAX_PARTS = 10_000;
-const MAX_BYTES = 5_000_000_000_000;
-
-interface Listing {
-  truncated?: boolean;
-  parts: readonly { number: number; bytes: number }[];
-}
-
-type ResumeResult =
-  | { kind: "invalid" }
-  | { kind: "unavailable" }
-  | { kind: "parts"; partBytes: number; lastBytes: number; totalParts: number; missing: number[] };
-
-/** Use the authorized upload's size and the provider's full listing for that upload. */
-export function resumeUpload(bytes: number, listing: Listing): ResumeResult {
-  const whole = Number.isSafeInteger(bytes) && bytes >= MULTIPART && bytes <= MAX_BYTES;
-  if (!whole) return { kind: "invalid" };
-  const partBytes = Math.max(MULTIPART, Math.ceil(bytes / MAX_PARTS));
-  const totalParts = Math.ceil(bytes / partBytes);
-  if (listing.truncated !== false || listing.parts.length > totalParts) {
-    return { kind: "unavailable" };
-  }
-  const lastBytes = bytes - partBytes * (totalParts - 1);
-  const missing = new Set(Array.from({ length: totalParts }, (_, index) => index + 1));
-  const valid = listing.parts.every((part) => {
-    const expected = part.number === totalParts ? lastBytes : partBytes;
-    // Only an in-range, whole part number can be removed, and only once.
-    return part.bytes === expected && missing.delete(part.number);
-  });
-  if (!valid) return { kind: "unavailable" };
-  return { kind: "parts", partBytes, lastBytes, totalParts, missing: [...missing] };
-}
-
-interface ActiveUpload {
+interface Upload {
   key: string;
   uploadId: string;
   bytes: number;
-  listing: Listing;
 }
 
-interface PartRequest extends Coordinates {
+interface Target extends Omit<Upload, "bytes"> {
   bucket: string;
-  key: string;
+}
+type List = (request: Target & { after: number }) => Promise<Target & Page>;
+type Sign = (request: PartRequest) => Promise<string>;
+
+interface PartRequest extends Coordinates, Target {
   expiresIn: number;
   headers: PartHeaders;
 }
@@ -232,23 +211,49 @@ type PartResult =
   | { kind: "private-part"; url: string; headers: PartHeaders };
 
 type PartSession =
-  | { kind: "parts"; grant: (partNumber: number, checksum: string) => Promise<PartResult> }
+  | {
+      kind: "parts";
+      missing: number[];
+      grant: (partNumber: number, checksum: string) => Promise<PartResult>;
+    }
   | { kind: "invalid" }
   | { kind: "unavailable" };
 
-/** One reconciliation for this authorized upload. Re-open after refreshing ListParts. */
+function invalidUpload({ key, uploadId }: Upload) {
+  return !OBJECT_KEY.test(key) || !uploadId.trim() || /\p{Cc}/u.test(uploadId);
+}
+
 export function privateParts(
   bucket: string,
-  upload: ActiveUpload,
-  sign: (request: PartRequest) => Promise<string>,
+  upload: Upload & { listing: Listing },
+  sign: Sign,
 ): PartSession {
-  const origin = privateOrigin(bucket);
+  if (invalidUpload(upload)) return { kind: "invalid" };
   const { key, uploadId, bytes, listing } = upload;
-  if (!OBJECT_KEY.test(key) || !uploadId.trim() || /\p{Cc}/u.test(uploadId)) {
-    return { kind: "invalid" };
-  }
-  const plan = resumeUpload(bytes, listing);
+  return session({ bucket, key, uploadId }, resumeUpload(bytes, listing), sign);
+}
+
+/** Re-open after a break using only the authorized server record. */
+export async function loadPrivateParts(
+  bucket: string,
+  upload: Upload,
+  { list, sign }: { list: List; sign: Sign },
+): Promise<PartSession> {
+  privateOrigin(bucket);
+  if (invalidUpload(upload)) return { kind: "invalid" };
+  const { key, uploadId, bytes } = upload;
+  const target = { bucket, key, uploadId };
+  const plan = await readInventory(bytes, async (after) => {
+    const page = await list({ ...target, after });
+    if (page.bucket !== bucket || page.key !== key || page.uploadId !== uploadId) return;
+    return page;
+  });
+  return session(target, plan, sign);
+}
+
+function session({ bucket, key, uploadId }: Target, plan: ResumeResult, sign: Sign): PartSession {
   if (plan.kind !== "parts") return plan;
+  const origin = privateOrigin(bucket);
   const { totalParts, lastBytes, partBytes } = plan;
   const gaps = new Set(plan.missing);
   async function grant(partNumber: number, checksum: string): Promise<PartResult> {
@@ -267,5 +272,5 @@ export function privateParts(
     if (!exactGrant(url, origin + key, part)) return { kind: "unavailable" };
     return { kind: "private-part", url, headers };
   }
-  return { kind: "parts", grant };
+  return { kind: "parts", missing: plan.missing, grant };
 }

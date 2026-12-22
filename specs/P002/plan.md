@@ -347,3 +347,17 @@ file checks the original path and the operation fields once. Check the
 issued lifetime as well as the requested lifetime. Only a host-bound GET
 can be opened without additional headers by the image loader. Apply the
 same duplicate-field rule across the three grant types.
+
+### A.STORE · Bounded pagination
+
+Keep the supplier operations and identity checks in the storage file.
+Move the existing pure byte plan into a private helper beside it and reuse its
+size bounds while collecting the normalized inventory. It contains no
+supplier API or bucket settings. Validate each page before continuing.
+The marker is the last part number received. It can advance at most
+10,000 times. Consume each number and length before awaiting another page.
+One complete listing feeds the same signing session as R60 and R61.
+
+The API compiles to CommonJS. Use the explicit TypeScript extension for
+the new source import and have the pinned compiler rewrite it to .js
+for both normal and preview builds. Previous imports remain unchanged.

@@ -388,3 +388,15 @@ field paths or change the handling of an explicit application refusal.
   field in the provider's URL. Reject multipart coordinates on reads.
   Keep ordinary SDK query fields intact and return the original URL.
   Failed validation must not count toward the rate alert.
+
+## A.STORE · Read every page before resuming (D-225, P001-A.N R3)
+
+- R63. Starting at marker zero, read the ordered pages for exactly one
+  authorized bucket, key and upload ID. Snapshot the record before I/O.
+  A partial page must advance to its final part number. Require an
+  explicit final page. No page can contain more parts than remain.
+- R64. Expose missing part numbers and the corresponding grant operation
+  only after successful reconciliation. Stop on a wrong identity,
+  invalid length, duplicate, out-of-order number, broken marker or lost
+  page. Return a neutral failure without provider data. Reject a bad
+  upload record before I/O. Never sign during the listing itself.

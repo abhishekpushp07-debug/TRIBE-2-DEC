@@ -1,4 +1,5 @@
 { "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "rootDir": ".", "outDir": "dist", "experimentalDecorators": true, "emitDecoratorMetadata": true },
+  "compilerOptions": { "rootDir": ".", "outDir": "dist", "experimentalDecorators": true, "emitDecoratorMetadata": true,
+    "rewriteRelativeImportExtensions": true },
   "include": ["src", "test"],
   "references": [{ "path": "../../packages/validators" }, { "path": "../../packages/policy" }, { "path": "../../packages/fixtures" }] }

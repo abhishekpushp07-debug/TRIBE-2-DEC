@@ -38,6 +38,12 @@
   "P002-A.G public catalogue response for NOT_FOUND",
   "P002-A.G public catalogue response for VALIDATION_FAILED"
  ],
+ "apps/api/test/storage-pages.test.mjs": [
+  "P002-A.STORE paged resume bounds work before the first and last read",
+  "P002-A.STORE paged resume discards partial work on a bad second page",
+  "P002-A.STORE paged resume rejects broken and mixed responses immediately",
+  "P002-A.STORE paged resume snapshots identity and grants only gaps"
+ ],
  "apps/api/test/storage-parts.test.mjs": [
   "P002-A.STORE missing part grants never sign present, invalid or unlisted requests",
   "P002-A.STORE missing part grants require exactly the signed multipart operation",
