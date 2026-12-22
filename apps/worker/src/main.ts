@@ -19,6 +19,7 @@ import { startSocial } from "./social/loop";
 import { clearOrphans } from "./media/orphans";
 import { startSafety } from "./safety";
 import { smsSender } from "./sms/api";
+import { openList } from "./edge/list";
 import { openPurge } from "./watch/edge";
 import { edgeHandlers } from "./watch/edge-purge";
 import { watchLoops } from "./watch/loop";
@@ -127,7 +128,7 @@ async function outboxLoop() {
     Object.assign(handlers, (await import(path)).probeHandlers(cfg.PROBE_PROVIDER_URL));
   }
   Object.assign(handlers, a02Handlers(smsSender(cfg.SMS_PROVIDER), cfg.AUTH_PEPPER), dramaHandlers);  // P007, VD-122, VD-104
-  const store = openStore(cfg), edge = { purge: openPurge(cfg), store, pool: urgentPool };
+  const store = openStore(cfg), edge = { purge: openPurge(cfg), list: openList(cfg), store, pool: urgentPool };
   Object.assign(handlers, edgeHandlers(edge));  // VD-307
   const outbox = engine(pool, only((topic) => !URGENT.includes(topic))), urgent = engine(urgentPool, only((topic) => URGENT.includes(topic)));
   every("sweep", 10_000, async () => { const n = await outbox.sweep(SWEEP); if (n === SWEEP) await pause(100); return n === SWEEP; });  // small batches with a breath between

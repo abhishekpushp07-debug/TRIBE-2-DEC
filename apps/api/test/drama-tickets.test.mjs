@@ -17,6 +17,7 @@ import {
 import { creator, merge, open, row, rows, ticketFor } from "../../../db/test/viewer-lab.ts";
 import {
   asActor,
+  ask,
   boot,
   built,
   DAY,
@@ -40,6 +41,7 @@ const claims = () => ({
   viewer: uuid(),
   member: false,
   grown: false,
+  paused: false,
   beacons: 8000,
   expires: seconds() + 3600,
 });
@@ -53,6 +55,12 @@ const nowhere = new URL(links.app_user);
 nowhere.port = "1";
 /** A process that finds no database: whatever it answers, it answers from memory. */
 const alone = await boot({ DATABASE_URL: nowhere.href });
+
+const doors = {
+  records: (/** @type {string} */ text) => send(text, [beacon()], { at: alone }),
+  history: (/** @type {string} */ text) =>
+    ask(alone, "GET /api/v1/viewer/history", { ticket: text }),
+};
 
 test("10,000 broken tickets of six kinds get one answer, without a database and without a word in the log", async () => {
   const foreign = ticketDesk(NEXT);
@@ -71,7 +79,8 @@ test("10,000 broken tickets of six kinds get one answer, without a database and 
   await inLines(
     count(10_000),
     async (i) => {
-      const r = await send((kinds[i % 6] ?? kinds[3])(i), [beacon()], { at: alone });
+      const door = i % 4 < 2 ? doors.records : doors.history; // every kind meets both
+      const r = await door((kinds[i % 6] ?? kinds[3])(i));
       seen.add([r.status, (await r.text()).replace(/[0-9a-f-]{36}/gu, "")].join(" "));
     },
     40,
@@ -107,7 +116,7 @@ test("the 429 of a flood comes before the database: a process without one gives 
 
 test("each mark set by hand in 1,000 tickets: none is taken", async () => {
   const desk = ticketDesk(KEY);
-  for (const mark of ["member", "grown"])
+  for (const mark of ["member", "grown", "paused"])
     for (let i = 0; i < 1000; i++) {
       const mine = claims();
       const [plain, marked] = [mine, { ...mine, [mark]: true }].map((c) =>

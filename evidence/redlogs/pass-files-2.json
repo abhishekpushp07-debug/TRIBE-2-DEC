@@ -1,0 +1,77 @@
+{
+ "pocket": "pass-files-2",
+ "recorded_at": "2026-12-22T17:47:59.231Z",
+ "head": "6e684faae071a6d0a6de0b3aff8b6de02b277436",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? apps/worker/test/edge-list-away.test.mjs",
+  "?? apps/worker/test/edge-list-size.test.mjs",
+  "?? apps/worker/test/edge-list.test.mjs",
+  "?? db/test/list-lab.ts"
+ ],
+ "command": "node --test --test-reporter=spec apps/worker/test/edge-list.test.mjs apps/worker/test/edge-list-size.test.mjs apps/worker/test/edge-list-away.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/edge/list.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/edge/lines.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/edge/sign.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/drama/edge-list-double.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0182_edge_list.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0182_edge_list.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/watch/edge-purge.ts",
+   "at_base": null,
+   "at_record": "ccfff7a9579f8e0ebd4d7fb62acb9f8fe310c4c2"
+  },
+  {
+   "path": "apps/worker/src/watch/loop.ts",
+   "at_base": null,
+   "at_record": "e2dd8816912e796f857b961ae03e1375130eb095"
+  },
+  {
+   "path": "apps/worker/src/safety/outside.ts",
+   "at_base": null,
+   "at_record": "df7b9f8710159581decb72f38d3019b75b96d12c"
+  },
+  {
+   "path": "apps/worker/src/main.ts",
+   "at_base": "62aa7f9f9b304337fd449ce118fd97a1bd257ef8",
+   "at_record": "563feb8b6faf42ca748c421965f324587120ea1d"
+  },
+  {
+   "path": "packages/policy/src/config.ts",
+   "at_base": "0431ed6caf1747a4095914d07bf58c839c610dc9",
+   "at_record": "22aef9a8918e678d1c540594790c3feb8540abbe"
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "895fa209d4b3ee81a5dfb9931b328175ecf03d63"
+  }
+ ],
+ "log": "pass-files-2.log"
+}

@@ -45,7 +45,7 @@ const passCalls = (send: lab.Send, all: readonly Holder[]) => async () => {
 /** One call of a random phone with the one record of its last half minute. */
 function recordCalls(send: lab.Send, site: Site, key: string): () => Promise<void> {
   const desk = ticketDesk(key);
-  const about = { member: false, grown: false, beacons: 8000 };
+  const about = { member: false, grown: false, paused: false, beacons: 8000 };
   const call = { app: "1.4.0", net: "4g", phone: "mid", supplier: "cloudfront" };
   const said = { watched: 30_000, played: 30_000, from: 0, start: 400, stall: 0, quality: 540 };
   const kind = { cover: 1, source: "feed", first: "share", outcome: "playing" };

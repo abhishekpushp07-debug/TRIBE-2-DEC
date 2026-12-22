@@ -16,6 +16,7 @@ const REQUIRED = Object.freeze([
   "app.comments", "app.consents", "app.continue_removed", "app.count_deltas", "app.count_passes", "app.data_map",
   "app.day_counts", "app.deletions", "app.departures", "app.devices", "app.draft_probes", "app.drama_rights", "app.dramas",
   "app.edge_blocks", "app.episode_days", "app.episodes", "app.episodes_gone", "app.erase_tasks", "app.exports",
+  "app.edge_held",
   "app.feed_lists", "app.fingerprints", "app.grant_events", "app.grants", "app.handles", "app.hides",
   "app.idempotency_keys", "app.inbox", "app.inbox_seen", "app.kept_comments", "app.key_steps", "app.key_words",
   "app.known_files", "app.legal_holds", "app.legal_orders", "app.log_links", "app.marks", "app.media_assets",

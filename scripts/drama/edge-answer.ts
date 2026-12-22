@@ -1,6 +1,7 @@
 // How the edge double hands a file out: whole, in part, the head alone, or only that the phone has it already; at the speed of a
 // line when one is given. The rights are settled before: nothing here looks at them again.
 import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { extname } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -13,6 +14,17 @@ const TYPES: Record<string, string> = {
   ".vtt": "text/vtt",
 };
 const PIECES_A_SECOND = 10;
+const NONE = ["ENOENT", "ENOTDIR", "EISDIR"];
+/** Null when there is no such file; any other failure is a fault of the double. */
+export async function readOrNull(path: string): Promise<Buffer | null> {
+  try {
+    return await readFile(path);
+  } catch (error) {
+    const code = error instanceof Error && "code" in error ? error.code : "";
+    if (NONE.includes(String(code))) return null;
+    throw error;
+  }
+}
 
 const typeOf = (path: string) => TYPES[extname(path)] ?? "application/octet-stream";
 

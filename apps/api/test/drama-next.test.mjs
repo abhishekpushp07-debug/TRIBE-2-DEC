@@ -1,14 +1,26 @@
 // VD-312 and VD-302: the next five cards after an episode, the same bytes for everyone.
 import assert from "node:assert/strict";
+import { randomInt } from "node:crypto";
 import { test } from "node:test";
 import { creator, viewer, dramaA, sites, granted } from "../../../db/test/play-lab.ts";
+import { openLine } from "../../../db/test/cut-lab.ts";
 import { get } from "../../../db/test/edge-lab.ts";
-import { admin, ask, boot, newDrama, read, refusal } from "../../../db/test/drama-lab.ts";
+import {
+  admin,
+  ask,
+  boot,
+  inLines,
+  links,
+  newDrama,
+  read,
+  wait,
+} from "../../../db/test/drama-lab.ts";
 
 const { api, env } = sites.cloudfront;
 /** @type {(drama: string, after?: unknown, more?: any) => Promise<Response>} */
 const next = (drama, after = 0, { at = api, ...more } = {}) =>
   ask(at, `GET /api/v1/public/dramas/${drama}/next?after=${String(after)}`, more);
+
 /** @type {(drama: string, after?: unknown) => Promise<number[]>} */
 const numbers = async (drama, after = 0) => {
   const r = await next(drama, after);
@@ -34,8 +46,10 @@ test("the next five after episode 3 of 40: addresses on 4 and 5 only, and nothin
       [8, false, false],
     ],
   );
-  const locked = ["duration_ms", "free", "id", "number", "poster", "sealed", "season", "title"];
-  assert.deepEqual(Object.keys(episodes[2]).sort(), locked);
+  assert.equal(
+    Object.keys(episodes[2]).sort().join(" "),
+    "captions duration_ms free id number poster sealed season sizes sound title",
+  );
   assert.equal(episodes[2].poster, null);
   for (const e of forty.episodes.slice(5)) assert.ok(!text.includes(e.package), String(e.number));
   assert.ok(!text.includes(creator.id), "no owner");
@@ -68,13 +82,14 @@ test("the next card is right at every edge of a drama", async () => {
     assert.equal((await numbers(drama.id, after))[0], want, name);
   assert.deepEqual(await numbers(drama.id, 5), [6, 8, 10, 12, 13]);
   await set(15, "state = 'published', published_at = now()");
-  assert.deepEqual(await numbers(drama.id, 14), [15], "added while 14 was playing");
   await admin.query("update app.dramas set completed = true where id = $1", [drama.id]);
-  assert.deepEqual(await read(await next(drama.id, 15)), {
-    episodes: [],
-    completed: true,
-    age_step: false,
-  });
+  const end = async () => read(await next(drama.id, 15));
+  const added = Date.now(); // while 14 was playing; the process keeps what it read for up to 5 s
+  while ((await numbers(drama.id, 14))[0] !== 15 || (await end()).completed !== true) {
+    assert.ok(Date.now() - added < 10_000);
+    await wait(100);
+  }
+  assert.deepEqual(await end(), { episodes: [], completed: true, age_step: false });
 });
 
 test("the same bytes for a guest, a holder and the owner, from every process, and 304 for who has them", async () => {
@@ -122,30 +137,60 @@ test("a UA16 drama gives no address and no package before the age step", async (
   for (const e of grown.episodes) assert.ok(!text.includes(e.package));
 });
 
-test("odd questions get one clean answer each: past the end, words, and dramas nobody may see", async () => {
-  const ends = [8, 77, 500, 501, 9999].map((after) => next(dramaA.id, after));
-  const bytes = await Promise.all((await Promise.all(ends)).map((r) => r.text()));
-  assert.equal(new Set(bytes).size, 1, "every number past the end is one answer");
-  assert.deepEqual(JSON.parse(String(bytes[0])).episodes, []);
-  for (const after of ["abc", "-1", "1.5", "03", "10000", "", "1&after=2"])
-    assert.deepEqual(
-      await refusal(await next(dramaA.id, after)),
-      [400, "VALIDATION_FAILED"],
-      after,
-    );
-  const hidden = await newDrama(creator.id, { released: 6, state: "hidden" });
-  const held = await newDrama(creator.id, { released: 6 });
-  await admin.query("update app.dramas set held = true where id = $1", [held.id]);
-  const gone = ["x", "00000000-0000-4000-8000-000000000000", hidden.id, held.id];
-  const answers = await Promise.all(gone.map((id) => next(id, 0, { who: creator })));
-  assert.deepEqual(
-    answers.map((r) => r.status),
-    [404, 404, 404, 404],
-    "not even for the owner",
-  );
-  assert.equal(new Set(await Promise.all(answers.map((r) => r.text()))).size, 1);
+test("VD-312.07 1,000 random numbers on a drama of 40: at most 41 copies at the edge, one end for all behind the last, without a look at the database; letters are refused", async () => {
+  const forty = await newDrama(creator.id, { released: 40 });
+  const line = await openLine(links.app_user);
+  const own = await boot({ ...env, DATABASE_URL: line.url, RATE_LIMIT_IP_PER_MIN: "1000000" });
+  /** What an edge keeps: the address of every answer that lets it. */
+  const edge = new Set();
+  const answer = async (/** @type {unknown} */ after) => {
+    const r = await next(forty.id, after, { at: own });
+    const rule = String(r.headers.get("cache-control"));
+    if (/s-maxage=[1-9]/u.test(rule)) edge.add(after);
+    else assert.match(rule, /no-store/u);
+    return { status: r.status, text: await r.text() };
+  };
+  const first = JSON.parse((await answer(0)).text);
+  assert.equal(first.episodes[0].number, 1);
+  const end = (await answer(40)).text;
+  assert.deepEqual(JSON.parse(end), { episodes: [], completed: false, age_step: false });
+  const random = (/** @type {number} */ from, /** @type {number} */ to) =>
+    Array.from({ length: 500 }, () => randomInt(from, to));
+  await inLines(random(0, 60), async (after) => {
+    const { status, text } = await answer(after);
+    assert.deepEqual([status, text === end], [200, after >= 40], `after ${after}`);
+  });
+  await line.cut();
+  await inLines([41, 9999, ...random(41, 10_000)], async (after) => {
+    assert.deepEqual(await answer(after), { status: 200, text: end }, `after ${after}`);
+  });
+  assert.ok(edge.size <= 41, `${edge.size} copies`);
+  for (const after of ["abc", "-1", "1.5", "03", "10000", "", "1&after=2"]) {
+    const { status, text } = await answer(after);
+    assert.deepEqual([status, JSON.parse(text).code], [400, "VALIDATION_FAILED"], after);
+  }
+  assert.ok(edge.size <= 41, "no refusal is kept");
   const bare = await ask(api, `GET /api/v1/public/dramas/${String(dramaA.id)}/next`, {
     who: viewer,
   });
   assert.equal((await read(bare)).episodes[0].number, 1, "without a number it starts at the first");
+});
+
+test("a drama nobody may see has no next card: unknown and never public are one answer, one that left says why", async () => {
+  const hidden = await newDrama(creator.id, { released: 6, state: "hidden" });
+  const unknown = ["x", "00000000-0000-4000-8000-000000000000", hidden.id];
+  const answers = await Promise.all(unknown.map((id) => next(id, 0, { who: creator })));
+  assert.deepEqual(
+    answers.map((r) => r.status),
+    [404, 404, 404],
+    "not even for the owner",
+  );
+  assert.equal(new Set(await Promise.all(answers.map((r) => r.text()))).size, 1);
+  const held = await newDrama(creator.id, { released: 6 });
+  await admin.query("update app.dramas set held = true where id = $1", [held.id]);
+  for (const after of [0, 77]) {
+    const r = await next(held.id, after);
+    const { code, reason } = await read(r);
+    assert.deepEqual([r.status, code, reason], [410, "GONE", "unavailable"]);
+  }
 });

@@ -182,7 +182,7 @@ test("a flood from one guest stops too, counted by the phone's viewer ticket, an
   const phone = (member) => {
     const viewer = randomUUID();
     const expires = Math.floor(Date.now() / 1000) - 3600; // ran out an hour ago: a guest stays the same guest
-    const claims = { viewer, member, grown: false, beacons: 100, expires };
+    const claims = { viewer, member, grown: false, paused: false, beacons: 100, expires };
     return { viewer, ticket: ticketDesk(TICKETS).make(claims) };
   };
   const [guest, member] = [phone(false), phone(true)];

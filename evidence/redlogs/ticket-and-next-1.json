@@ -1,0 +1,99 @@
+{
+ "pocket": "ticket-and-next-1",
+ "recorded_at": "2026-12-22T17:31:02.635Z",
+ "head": "e7455390b5e8eb44b7c9fe31a4b10cc1545a85fa",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/drama-next.test.mjs",
+  " M apps/api/test/drama-viewer.test.mjs",
+  " M apps/api/test/safety-reports.test.mjs",
+  " M db/test/beacon-lab.ts",
+  "?? apps/api/test/next-moves.test.mjs",
+  "?? apps/api/test/ticket-ended.test.mjs",
+  "?? apps/api/test/ticket-guests.test.mjs",
+  "?? apps/api/test/ticket-keys.test.mjs",
+  "?? apps/api/test/ticket-refused.test.mjs",
+  "?? db/test/next-sizes.test.mjs",
+  "?? db/test/ticket-lab.ts"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/ticket-refused.test.mjs apps/api/test/ticket-guests.test.mjs apps/api/test/drama-viewer.test.mjs apps/api/test/drama-next.test.mjs db/test/next-sizes.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/watch/ticket.ts",
+   "at_base": null,
+   "at_record": "36729579937fb037a17e407d4af7b6774356d1d5"
+  },
+  {
+   "path": "apps/api/src/drama/watch/viewer.ts",
+   "at_base": null,
+   "at_record": "ea479ef2b17fee46538527e87152c0967189b031"
+  },
+  {
+   "path": "apps/api/src/drama/watch/limit.ts",
+   "at_base": null,
+   "at_record": "afe43b0930841a554bfb80c1ffe280b0af78c47b"
+  },
+  {
+   "path": "apps/api/src/drama/watch/history.ts",
+   "at_base": null,
+   "at_record": "d8585db6f4de77e8be990f95d387bfbe74610f0a"
+  },
+  {
+   "path": "apps/api/src/drama/watch/index.ts",
+   "at_base": null,
+   "at_record": "1d74b7558e47c51f9fd62e76c3a3fc3080596ac4"
+  },
+  {
+   "path": "apps/api/src/drama/playback/next.ts",
+   "at_base": null,
+   "at_record": "1ed8090ad4d27f780744a4751f1e44a1a4d9fc18"
+  },
+  {
+   "path": "apps/api/src/drama/playback/card.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/playback/shared-answer.ts",
+   "at_base": null,
+   "at_record": "0587cd8608bba00965f30465d9fde21ddbdaea7c"
+  },
+  {
+   "path": "apps/api/src/drama/playback/index.ts",
+   "at_base": null,
+   "at_record": "a8d7495f83b6b2e276be8ddbb66ddb0b470e4f4a"
+  },
+  {
+   "path": "apps/api/src/drama/playback/play.ts",
+   "at_base": null,
+   "at_record": "b953b1fdf44806d83b92b98d143fb978f3dec3aa"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/pages.ts",
+   "at_base": null,
+   "at_record": "9bad2e2eec79d77d50bd3feebfbcc6863bd8027c"
+  },
+  {
+   "path": "apps/api/src/drama/edge.ts",
+   "at_base": null,
+   "at_record": "378a8561fc63d243e77b15241f1b19848b415cf8"
+  },
+  {
+   "path": "packages/policy/src/config.ts",
+   "at_base": "0431ed6caf1747a4095914d07bf58c839c610dc9",
+   "at_record": "22aef9a8918e678d1c540594790c3feb8540abbe"
+  },
+  {
+   "path": "packages/fixtures/src/drama.ts",
+   "at_base": null,
+   "at_record": "b3141cdb64d722233f3a1bd58e0a2cc0b314ae4d"
+  },
+  {
+   "path": "scripts/drama/beacon-load.ts",
+   "at_base": null,
+   "at_record": "782f7136232e92aa8c779989916a7a46d458fa81"
+  }
+ ],
+ "log": "ticket-and-next-1.log"
+}

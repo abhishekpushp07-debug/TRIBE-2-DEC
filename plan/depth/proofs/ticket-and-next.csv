@@ -1,0 +1,10 @@
+id,file,test,open
+VD-311.01,benchmarks/drama/tickets.csv,ticket check,
+VD-311.05,apps/api/test/drama-viewer.test.mjs,"the ticket's answer says whether history is paused, and the ticket holds no place and no address",
+VD-311.07,apps/api/test/drama-crowd.test.mjs,"VD-311.07 5,000 new guests in an hour from one address: all get tickets and play, nobody is refused; 500 people with tickets there play and count as before",
+VD-311.07,apps/api/test/drama-crowd.test.mjs,"VD-311.07 past the day's limit of an address its phones are served as before and stay in the raw records; only the public numbers stop, and somebody is told before",
+VD-311.08,apps/api/test/drama-history.test.mjs,"VD-311.08 the signed token that a phone carries, with its ticket, opens no place and no history within 60 s of the sign-out",
+VD-312.04,apps/api/test/next-moves.test.mjs,"VD-312.04 7 is hidden and 9 released while phones play 5: the next read within 60 s shows 6, 8 and 9, and who taps the old card of 7 goes on to 8",
+VD-312.04,,,"The calm line on the screen and the move to 8 after a tap on the old card of 7: the player on the phone (VD-409.04, VD-409.06)"
+VD-312.06,db/test/next-sizes.test.mjs,"VD-312.06 the cards of 20 episodes name the length, the sizes with the megabytes a minute that are stored, and only the languages that are there",
+VD-312.07,apps/api/test/drama-next.test.mjs,"VD-312.07 1,000 random numbers on a drama of 40: at most 41 copies at the edge, one end for all behind the last, without a look at the database; letters are refused",

@@ -56,7 +56,8 @@ function calls(site: Site, key: string): (records: number) => Sent {
   });
   const call = { app: "1.4.0", net: "4g", phone: "mid", supplier: "cloudfront" };
   return (records) => {
-    const about = { viewer: site.viewer(), member: false, grown: false, beacons: 8000, expires };
+    const marks = { member: false, grown: false, paused: false };
+    const about = { viewer: site.viewer(), ...marks, beacons: 8000, expires };
     const beacons = Array.from({ length: records }, record);
     return {
       ticket: desk.make(about),

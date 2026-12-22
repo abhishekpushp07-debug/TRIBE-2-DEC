@@ -1,4 +1,4 @@
-// VD-501.08 and VD-507.08: how much one ticket may send, and how much the guests behind one address add to the public numbers in a
+// VD-311.07, VD-501.08 and VD-507.08: how much one ticket may send, and how much the guests behind one address add to the public numbers in a
 // day. Kept in memory, so for this process alone; a day here begins at midnight UTC.
 import { network } from "../../http";
 import { log } from "../../log";
@@ -18,6 +18,8 @@ const day = new Budget(DAY, 500_000);
  * episodes are an hour of watching for each of them; a hostel of 1,000 people stays far below. A script gets no further.
  */
 const VIEWS = 200_000;
+/** Somebody is told at this many, while every view still counts (ruling 73). */
+const SOON = 150_000;
 const INDIA_MS = 19_800_000;
 interface View {
   viewer: string;
@@ -31,14 +33,15 @@ export class Crowd {
   private readonly known = new Budget(DAY, 100_000);
   private readonly told = new Budget(DAY, 10_000);
 
-  /** Whether a record may count. Nobody is refused past the limit, and what is over it stays over it. */
+  /** Whether a record may count. Nobody is refused past the limit: the record is kept, and what is over it stays over it. */
   counts(address: string, { viewer, episode, ms }: View): boolean {
     const line = network(address);
     const date = Math.floor((ms + INDIA_MS) / (DAY * 1000));
     const view = [viewer.slice(-12), episode.slice(-12), date].join("");
-    if (this.known.take(view, 1, 1) > 0 || this.views.take(line, 1, VIEWS) === 0) return true;
+    if (this.known.take(view, 1, 1) > 0 || this.views.take(line, 1, SOON) === 0) return true;
+    if (this.told.take(line, 1, 1) === 0) log("watch_crowd", { views: SOON });
+    if (this.views.take(line, 1, VIEWS) === 0) return true;
     this.known.giveBack(view, 1, now());
-    if (this.told.take(line, 1, 1) === 0) log("watch_crowd", { views: VIEWS });
     return false;
   }
 }

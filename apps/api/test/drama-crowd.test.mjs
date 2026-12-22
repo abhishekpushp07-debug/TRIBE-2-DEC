@@ -1,13 +1,17 @@
-// VD-507.08 and what one address may add to the public numbers in a day: a real crowd never feels it, a script behind one address does.
+// VD-311.07, VD-507.08 and what one address may add to the public numbers in a day: a real crowd never feels it, a script behind one
+// address does.
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { beacon, ep, events, send, state, ticket } from "../../../db/test/beacon-lab.ts";
-import { countNow } from "../../../db/test/roll-lab.ts";
+import { edgeEnv, get, openDouble, putFiles } from "../../../db/test/edge-lab.ts";
+import { countNow, days, now } from "../../../db/test/roll-lab.ts";
 import {
+  ask,
   boot,
   built,
+  inLines,
   newAccount,
   read,
   rowOf,
@@ -25,36 +29,36 @@ test("5,000 phones behind one address, 40 episodes each: every record counts, th
   const crowd = new Crowd();
   /** @type {string[][]} */
   const [people = [], episodes = []] = [uuids(5000), uuids(40)];
-  const now = Date.now();
+  const at = Date.now();
   const views = people.flatMap((viewer) => episodes.map((episode) => ({ viewer, episode })));
   let counted = 0;
   for (const view of views)
-    for (const ms of [now - 60_000, now - 30_000, now])
+    for (const ms of [at - 60_000, at - 30_000, at])
       counted += Number(crowd.counts("203.0.113.7", { ...view, ms }));
   assert.equal(counted, 5000 * 40 * 3);
   const [late, first] = [uuid(), people[0]];
   const [episode] = episodes;
-  const ask = (/** @type {string} */ address, /** @type {object} */ view) =>
-    crowd.counts(address, { episode, ms: now, ...view });
-  assert.equal(ask("203.0.113.7", { viewer: late }), false);
+  const counts = (/** @type {string} */ address, /** @type {object} */ view) =>
+    crowd.counts(address, { episode, ms: at, ...view });
+  assert.equal(counts("203.0.113.7", { viewer: late }), false);
   assert.equal(
-    ask("203.0.113.7", { viewer: late }),
+    counts("203.0.113.7", { viewer: late }),
     false,
     "and it stays so when it is sent again",
   );
   assert.equal(
-    ask("::ffff:203.0.113.7", { viewer: uuid() }),
+    counts("::ffff:203.0.113.7", { viewer: uuid() }),
     false,
     "the same address, written longer",
   );
-  assert.equal(ask("203.0.113.8", { viewer: late }), true);
+  assert.equal(counts("203.0.113.8", { viewer: late }), true);
   assert.equal(
-    ask("203.0.113.7", { viewer: people.at(-1) }),
+    counts("203.0.113.7", { viewer: people.at(-1) }),
     true,
     "a play that is counted goes on",
   );
   assert.equal(
-    ask("203.0.113.7", { viewer: first, ms: now - DAY }),
+    counts("203.0.113.7", { viewer: first, ms: at - DAY }),
     false,
     "each day is a view of its own",
   );
@@ -100,7 +104,34 @@ test("a real crowd: 5,000 phones behind one address watch one hit drama with pau
   assert.deepEqual(sums, { starts: stays.length, views, removed: 0 });
 });
 
-test("past the day's limit of an address its phones are served as before and keep their places; only the public numbers stop", async () => {
+test("VD-311.07 5,000 new guests in an hour from one address: all get tickets and play, nobody is refused; 500 people with tickets there play and count as before", async () => {
+  const env = await edgeEnv("bunny");
+  await openDouble(env);
+  await putFiles(now.drama);
+  const door = await boot(env);
+  const mint = async (more = {}) => {
+    const r = await ask(door, "POST /api/v1/viewer/ticket", more);
+    assert.equal(r.status, 200);
+    return String((await read(r)).ticket);
+  };
+  const page = `GET /api/v1/public/dramas/${String(now.drama.id)}/next`;
+  const play = async (/** @type {string} */ text) => {
+    const [first] = (await read(await ask(door, page))).episodes;
+    assert.equal((await get(first.play, first.play.file)).status, 200);
+    const told = await send(text, [beacon({ episode: first.id })], { at: door });
+    assert.deepEqual([told.status, (await read(told)).accepted], [200, 1]);
+  };
+  const known = await Promise.all(uuids(500).map(() => mint()));
+  await Promise.all([
+    inLines(uuids(5000), async () => play(await mint()), 40),
+    inLines(known, async (old) => play(await mint({ ticket: old })), 4),
+  ]);
+  await countNow();
+  const numbers = (await days()).map((/** @type {any} */ day) => [day.views, day.removed]);
+  assert.deepEqual(numbers, [[5500, 0]]);
+});
+
+test("VD-311.07 past the day's limit of an address its phones are served as before and stay in the raw records; only the public numbers stop, and somebody is told before", async () => {
   const fill = `import { existsSync } from "node:fs";
     import { createRequire } from "node:module";
     const use = createRequire(${JSON.stringify(pathToFileURL(CROWD).href)});
@@ -109,6 +140,12 @@ test("past the day's limit of an address its phones are served as before and kee
   const full = await boot({
     NODE_OPTIONS: `--import=data:text/javascript,${encodeURIComponent(fill)}`,
   });
+  const told = () => full.logs.filter((line) => line.includes("watch_crowd"));
+  assert.deepEqual(
+    told().map((line) => JSON.parse(line).views),
+    [150_000],
+    "said while every view still counts",
+  );
   /** @type {string[]} */
   const people = uuids(5);
   const say = (/** @type {string} */ v) => send(ticket(v), [beacon()], { at: full });
@@ -121,14 +158,16 @@ test("past the day's limit of an address its phones are served as before and kee
     const r = await say(v);
     assert.deepEqual([r.status, (await read(r)).accepted], [200, 1]);
   }
-  assert.deepEqual(await stored(), [1, 1, 1, 0, 0]);
   for (const v of people) assert.equal((await say(v)).status, 200);
-  assert.deepEqual(await stored(), [2, 2, 2, 0, 0], "a play that is counted goes on being counted");
+  assert.deepEqual(await stored(), [2, 2, 2, 2, 2]);
   for (const v of people) assert.equal((await state(v)).length, 1, "everybody keeps the place");
   const { id } = await newAccount();
   assert.equal((await send(ticket(id, { member: true }), [beacon()], { at: full })).status, 200);
-  assert.equal((await events(id)).length, 1, "a member counts: an account needs a phone number");
-  const told = full.logs.filter((line) => line.includes("watch_crowd"));
-  assert.equal(told.length, 1, "said once");
-  for (const name of ["127.0.0.1", ...people]) assert.ok(!told.join("").includes(name));
+  assert.equal((await events(id)).length, 1);
+  await countNow();
+  const numbers = (await days()).map((/** @type {any} */ day) => [day.starts, day.views]);
+  const [guests, member] = [3, 1]; // an account needs a phone number, so it always counts
+  assert.deepEqual(numbers, [[guests * 2 + member, guests + member]]);
+  assert.equal(told().length, 1, "said once");
+  for (const name of ["127.0.0.1", ...people]) assert.ok(!told().join("").includes(name));
 });

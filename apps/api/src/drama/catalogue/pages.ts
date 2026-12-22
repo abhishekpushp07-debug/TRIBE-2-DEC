@@ -33,7 +33,7 @@ export const AWAY_CODE = `select x.drama_id as about, x.reason
   from app.share_codes s join app.departures x on x.id in (s.drama_id, s.episode_id)
   where s.code = $1 order by x.id = s.drama_id desc limit 1`;
 /** Why something is not on show any more, or null for what never went out. */
-async function departed(statement: string, value: string): Promise<Nullable<Gone>> {
+export async function departed(statement: string, value: string): Promise<Nullable<Gone>> {
   const found = await db().query<{ about: string; reason: Reason }>(statement, [value]);
   const left = found.rows[0];
   return left ? new Gone(left.reason, [left.about]) : null;

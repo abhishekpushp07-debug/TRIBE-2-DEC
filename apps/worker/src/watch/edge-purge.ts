@@ -2,6 +2,8 @@
 // old folder goes, and the edge forgets it. Every step may run twice. The block list of viewers is written the same way.
 import type { Pool, PoolClient } from "pg";
 import { each, type Store } from "@tribe/store";
+import { sendLines } from "../edge/lines";
+import type { HeldList } from "../edge/list";
 import type { Purge } from "./edge";
 import { asWorker } from "./tx";
 
@@ -24,6 +26,8 @@ type PackageStore = Pick<Store, "copy" | "putJson" | "remove"> & {
 /** The supplier, the store and the connections of the takedowns. Without both of the first two nothing was ever public. */
 export interface Edge {
   purge: Purge | null;
+  /** The supplier's own block list (VD-304.03); a supplier without one reads the file in the store. */
+  list?: HeldList | null;
   store: PackageStore | null;
   pool: Pool;
 }
@@ -97,11 +101,7 @@ async function waitTurn(pool: Pool, job: Job, from: readonly string[]): Promise<
 }
 
 /** Two workers may write at once: whoever writes last looks again, so the file ends as the database says. */
-export async function writeBlocks(
-  store: PackageStore,
-  pool: Pool,
-  signal?: AbortSignal,
-): Promise<void> {
+async function writeBlocks(store: PackageStore, pool: Pool, signal?: AbortSignal): Promise<void> {
   let list = await blockList(pool);
   for (let last = ""; list !== last; list = await blockList(pool)) {
     signal?.throwIfAborted(); // a change that is missed here has an event of its own
@@ -110,23 +110,33 @@ export async function writeBlocks(
   }
 }
 
+/** Brings the edge's block list in line with our table, and answers how many lines had no room there. */
+export async function bringLines(
+  { purge, list, store, pool }: Edge,
+  signal?: AbortSignal,
+): Promise<number> {
+  if (list) return sendLines(pool, list, { signal });
+  if (!purge) return 0;
+  if (!store) throw new Error("no package store");
+  await writeBlocks(store, pool, signal);
+  return 0;
+}
+
 /** More than one folder is always the whole drama, and its new ones are in no cache yet: one purge for all of it. */
 const folderOf = (drama: string, [only, ...more]: [string, string | null][]) =>
   only && more.length === 0 ? `${drama}${only[0]}/` : drama;
 
-export function edgeHandlers({ purge, store, pool }: Edge): Record<string, Handler> {
+export function edgeHandlers(edge: Edge): Record<string, Handler> {
+  const { purge, store, pool } = edge;
   const ready = (): PackageStore => {
     if (!store) throw new Error("no package store");
     return store;
-  };
-  const block = async (signal?: AbortSignal) => {
-    if (purge) await writeBlocks(ready(), pool, signal);
   };
   /** The order counts: refused at the edge, closed in the store, then out of the cache. */
   const takeDown = async (job: Job, signal?: AbortSignal): Promise<boolean> => {
     const moves = movesOf(job);
     const drama = `p/${job.subject_id ?? ""}/`;
-    await block(signal);
+    await bringLines(edge, signal);
     const from = moves.map(([name]) => name);
     await waitTurn(pool, job, from);
     const work = async ([name, to]: [string, string | null]) => {
@@ -149,7 +159,7 @@ export function edgeHandlers({ purge, store, pool }: Edge): Record<string, Handl
     },
     "edge.block": {
       persistent: true,
-      remote: (_job, signal) => block(signal),
+      remote: (_job, signal) => bringLines(edge, signal),
       apply: () => Promise.resolve(),
     },
   };

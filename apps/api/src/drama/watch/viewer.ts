@@ -3,9 +3,8 @@ import { randomUUID } from "node:crypto";
 import { Body, Controller, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { db, withActor } from "../../db";
-import { network } from "../../http";
 import { answer, Refusal } from "./answer";
-import { Budget, now } from "./limit";
+import { now } from "./limit";
 import {
   asViewer,
   type Claims,
@@ -20,21 +19,6 @@ import {
 const LIFE = 86_400;
 /** A phone sends a record every 30 seconds, 2,880 in a whole day, and signals beside them. */
 const RECORDS_A_DAY = 8_000;
-/** Four hours of watching. */
-const FEW = 500;
-
-/**
- * New guests per address and hour. A mobile network puts thousands of people behind one address, so nobody is refused here:
- * after 3,000 the next new guests may say less in a day, until they renew.
- */
-export class Mint {
-  private readonly budget = new Budget(3_600, 100_000);
-  /** The records a new guest may send in a day. */
-  records(address: string): number {
-    return this.budget.take(network(address), 1, 3_000) === 0 ? RECORDS_A_DAY : FEW;
-  }
-}
-const mint = new Mint();
 
 function ageStep(body: unknown): boolean | null {
   if (typeof body !== "object" || body === null || !("age_confirmed" in body)) return false;
@@ -63,19 +47,19 @@ function knownAs(guest: Claims | null, res: Response): Parameters<typeof asViewe
   refuseEnded(res);
   return guest && { viewer: guest.viewer };
 }
-async function claimsFor(desk: TicketDesk, req: Request, res: Response) {
+async function claimsFor(desk: TicketDesk, req: Request, res: Response): Promise<Claims> {
   const text = ticketText(req);
   const who = knownAs(desk.guest(text), res);
   const { paused, joined } = who ? await standingOf(who) : { paused: false, joined: false };
-  const known = joined ? null : who;
-  const claims: Claims = {
-    viewer: known?.viewer ?? randomUUID(),
+  return {
+    // A new guest is a random number. However many come from one address, each gets a ticket: ./crowd bounds what they add to the numbers.
+    viewer: who && !joined ? who.viewer : randomUUID(),
     member: sessionOf(res) !== undefined,
     grown: desk.read(text)?.grown === true, // the step belongs to the device, so any ticket of this phone carries it on
-    beacons: known ? RECORDS_A_DAY : mint.records(req.ip ?? ""),
+    paused: paused && !joined, // the pause went with the history
+    beacons: RECORDS_A_DAY,
     expires: Math.floor(now() / 1000) + LIFE,
   };
-  return { claims, paused };
 }
 const iso = (second: number) => new Date(second * 1000).toISOString();
 
@@ -87,12 +71,12 @@ export class ViewerController {
       const desk = openDesk();
       const step = ageStep(body);
       if (step === null) throw new Refusal("VALIDATION_FAILED");
-      const { claims, paused } = await claimsFor(desk, req, res);
+      const claims = await claimsFor(desk, req, res);
       if (step) claims.grown = true;
       return {
         ticket: desk.make(claims),
         kind: claims.member ? "member" : "guest",
-        paused,
+        paused: claims.paused,
         age_confirmed: claims.grown,
         now: iso(claims.expires - LIFE), // for a phone that wants to know how wrong its clock is
         expires_at: iso(claims.expires),

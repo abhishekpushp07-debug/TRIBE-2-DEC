@@ -111,6 +111,7 @@ test("1,000 tries with free addresses on locked episodes, other dramas, folders 
         drama: String(forty.id),
         i,
       };
+      // Written so that they stay inside the folder the address is signed for: our own check refuses them (VD-304.06).
       const dots = ["..%2f", "%2e%2e%2f", "/%2e%2e/", "..%5c"][i % 4] ?? "";
       tries.push(i % 6 === 5 ? [aim.play, `${dots}${locked}/master.m3u8`] : leaves(aim));
     }
