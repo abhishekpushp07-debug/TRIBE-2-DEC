@@ -26,7 +26,7 @@ const REQUIRED = Object.freeze([
   "app.releases", "app.reports", "app.restriction_lifts", "app.restrictions", "app.rule_acceptances", "app.rule_editions",
   "app.safety_verdicts", "app.search_channels", "app.search_counts", "app.search_dramas", "app.search_marks",
   "app.search_names", "app.search_secret", "app.search_settings", "app.search_words", "app.searches",
-  "app.season_trailers", "app.session_epochs", "app.sessions", "app.share_codes", "app.share_sources", "app.shares",
+  "app.season_trailers", "app.sell_orders", "app.sell_plans", "app.session_epochs", "app.sessions", "app.share_codes", "app.share_sources", "app.shares",
   "app.sms_days", "app.staff_log", "app.staff_members", "app.staff_roles", "app.staff_sessions", "app.strike_cases",
   "app.strikes", "app.target_counts", "app.velocity_counts", "app.velocity_rules", "app.votes", "app.watch_cards",
   "app.watch_events", "app.watch_joins", "app.watch_rolls", "app.watch_salts", "app.watch_signals", "app.watch_spans",
@@ -46,6 +46,7 @@ const APPEND_ONLY = Object.freeze([
   "app.recovery_request_history",
   "app.restriction_lifts",
   "app.restrictions",
+  "app.sell_plans",
   "app.staff_log",
   "_spine_probe.events",
 ]);

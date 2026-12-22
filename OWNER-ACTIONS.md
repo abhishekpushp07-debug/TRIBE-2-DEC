@@ -16,6 +16,7 @@ Only the owner can do these (CLAUDE.md section 8). Each sheet says what, why, th
 | OA-08 | Hosting by ready-to-sign steps instead of the Deploy button (D-190; decided by D-198) | before the first deploy | decided 2026-12-09 without asking (D-198); the steps are written before the first deploy; not yet needed |
 | OA-09 | Real SMS for sign-in codes: register the business for SMS (DLT), open an SMS supplier account, paste two keys (D-196) | the first time the app's server goes online, even as a preview (from P007 on); at the latest before the launch gate P100-A.J | not yet needed |
 | OA-10 | Play review sign-in: a review number, its PIN and a fixed review code (D-196) | the first Play release that Google reviews (P100-A.L) | not yet needed |
+| OA-11 | Real sales: the five steps before money may move (VD-619.09) | before the first real sale; the test phase needs none of it | not yet needed |
 
 ---
 
@@ -123,3 +124,10 @@ Each is needed only when its phase starts; a sheet with exact steps and prices w
 - **Cost:** the SIM's plan only.
 - **If no answer:** the app cannot pass Play review. Nothing else waits.
 - **Hinglish mein:** Google ke reviewers ke paas Indian SIM nahi hota, isliye unke liye ek alag login chahiye. OA-09 ke baad, ek alag Indian SIM se Tribe mein sign up karein aur PIN banayein. Ek fixed 6 digit ka review code chunein (123456 jaisa aasaan nahi). Number aur code DigitalOcean mein secret ki tarah paste karein. Play Console mein number, code aur PIN bharein. Yeh code sirf us number par chalega, aur PIN phir bhi lagega.
+
+## OA-11 · Real sales: the five steps before money may move (before the first real sale)
+- **Why:** creators can plan a price today, codes open a drama, and a stand-in for payments runs on a developer's machine only. Real money needs things that only you can do: a payment account, the legal seller, tax advice, the price rules and one first payment of your own.
+- **Needed by:** the first real sale. The test phase does not need it: payments come later (D-236).
+- **Steps:** the list with who does what and when a step is done is `docs/ops/real-sales.md`. While one of its five steps is open, the server says "no sales" and refuses to start with a real payment supplier.
+- **If no answer:** nothing breaks. Everything stays free or opens by code.
+- **Hinglish mein:** Asli bikri se pehle paanch kaam sirf aap kar sakte ho: payment account, bechne wala kaun hoga, tax ki salah, daam ke niyam, aur pehla asli payment. Poori list `docs/ops/real-sales.md` mein hai. Tab tak koi paisa nahi chalta; drama free rehta hai ya code se khulta hai.

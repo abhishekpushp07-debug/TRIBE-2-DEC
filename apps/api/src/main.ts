@@ -10,6 +10,7 @@ import { accessKeys, EndedSessions } from "./access/api";
 import { AppModule } from "./app.module";
 import { closeDb, db, watchPool } from "./db";
 import { openPlay } from "./drama/playback/play";
+import { openPayments, payRecoveries } from "./drama/studio/pay";
 import { uploadSweep } from "./drama/uploads/sweep";
 import { openTickets } from "./drama/watch/ticket";
 import { ProblemFilter } from "./filter";
@@ -30,6 +31,7 @@ async function listen(root: Type, ingress: RequestHandler, limits: ReturnType<ty
   const trust = proxyTrust(cfg.TRUST_PROXY_HOPS, cfg.HOST);
   const sample = whole(cfg, "LOG_SAMPLE");
   signInSettings(cfg, isLoopback(cfg.HOST));
+  openPayments(cfg, isLoopback(cfg.HOST));
   openPlay(cfg);
   openTickets(cfg.VIEWER_TICKET_KEYS);
   const keys = accessKeys(cfg.ACCESS_TOKEN_KEYS, isLoopback(cfg.HOST));
@@ -50,7 +52,7 @@ async function listen(root: Type, ingress: RequestHandler, limits: ReturnType<ty
   await app.listen(Number(cfg.PORT), cfg.HOST);
   log("listening", { port: Number(cfg.PORT) });
   const store = openStore(cfg);
-  const recoveries = store ? [uploadSweep(pool, store)] : [];
+  const recoveries = [...(store ? [uploadSweep(pool, store)] : []), ...payRecoveries(pool)];
   const maintenance = root === AppModule
     ? startMaintenance(pool, { now: () => systemClock.now().getTime(), report: log, recoveries })
     : undefined;

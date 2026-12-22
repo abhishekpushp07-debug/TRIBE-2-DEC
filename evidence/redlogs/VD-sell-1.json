@@ -1,0 +1,235 @@
+{
+ "pocket": "VD-sell-1",
+ "recorded_at": "2026-12-22T17:31:49.194Z",
+ "head": "9e33fd727572e7e80491283767bf4a37b75eeb53",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? apps/api/test/studio-pay.test.mjs",
+  "?? apps/api/test/studio-plan.test.mjs",
+  "?? apps/api/test/studio-switch.test.mjs",
+  "?? db/test/page-edge.ts",
+  "?? db/test/pay-lab.ts",
+  "?? db/test/sell-lab.ts",
+  "?? db/test/sell-plans.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec db/test/sell-plans.test.mjs apps/api/test/studio-plan.test.mjs apps/api/test/studio-pay.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0262_sell_plans.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0262_sell_plans.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0263_access_codes.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0263_access_codes.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "895fa209d4b3ee81a5dfb9931b328175ecf03d63"
+  },
+  {
+   "path": "packages/policy/src/index.ts",
+   "at_base": "3da08dae3dd28a54a26a77ed2d0c441cd9f92a75",
+   "at_record": "7a79742519b5d36b0ab179c70423bf02916884a4"
+  },
+  {
+   "path": "packages/policy/src/config.ts",
+   "at_base": "0431ed6caf1747a4095914d07bf58c839c610dc9",
+   "at_record": "22aef9a8918e678d1c540594790c3feb8540abbe"
+  },
+  {
+   "path": "packages/policy/src/sales.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/policy/src/taken.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/validators/src/index.ts",
+   "at_base": "1b68f8e8e52a07521758ba48ff229aaba947d571",
+   "at_record": "3820f58b1f6128eb78b77ff568f31a36aaa8667f"
+  },
+  {
+   "path": "packages/validators/src/sell.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/index.ts",
+   "at_base": null,
+   "at_record": "927723bd18e5482be551aec5106d5287d208e5f2"
+  },
+  {
+   "path": "apps/api/src/drama/studio/rights.ts",
+   "at_base": null,
+   "at_record": "dfea28b4dd87d6a03c87d6375e468999c623c6ea"
+  },
+  {
+   "path": "apps/api/src/drama/studio/contract.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/contract-codes.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/plan.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/plan-rows.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/blocks.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/pay.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/order.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/codes.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/code-rows.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/code.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/enter.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/tries.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/kit.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/sql.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/reply.ts",
+   "at_base": null,
+   "at_record": "1321644c7ec5f8c33f1501bc2df692a04d5d0223"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/operation.ts",
+   "at_base": null,
+   "at_record": "d11170406ae7fece2594ff18d76f332ef9bd989c"
+  },
+  {
+   "path": "apps/api/src/drama/shared.ts",
+   "at_base": null,
+   "at_record": "18e6197bf4eb9594d57037aad3d7df85004f8b48"
+  },
+  {
+   "path": "apps/api/src/drama/playback/pass.ts",
+   "at_base": null,
+   "at_record": "a44afae8a68a64b6fa7cdd80b82324a6064281de"
+  },
+  {
+   "path": "apps/api/src/drama/playback/play.ts",
+   "at_base": null,
+   "at_record": "b953b1fdf44806d83b92b98d143fb978f3dec3aa"
+  },
+  {
+   "path": "apps/api/src/drama/playback/index.ts",
+   "at_base": null,
+   "at_record": "a8d7495f83b6b2e276be8ddbb66ddb0b470e4f4a"
+  },
+  {
+   "path": "apps/api/src/main.ts",
+   "at_base": "0b2ccde0fc23b855c3c49089c5851acac80932b4",
+   "at_record": "a3a3d6436e60e7d46e6ff8a968a99556541f0a09"
+  },
+  {
+   "path": "apps/worker/src/main.ts",
+   "at_base": "62aa7f9f9b304337fd449ce118fd97a1bd257ef8",
+   "at_record": "563feb8b6faf42ca748c421965f324587120ea1d"
+  },
+  {
+   "path": "apps/worker/src/studio/api.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/studio/cut.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/studio/codes.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/studio/ends.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/watch/edge-purge.ts",
+   "at_base": null,
+   "at_record": "ccfff7a9579f8e0ebd4d7fb62acb9f8fe310c4c2"
+  },
+  {
+   "path": "apps/worker/src/watch/api.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/drama/code-rush.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/drama/load-site.ts",
+   "at_base": null,
+   "at_record": "61aee29eef3b5ff90274789774581fc3e70c4f02"
+  }
+ ],
+ "log": "VD-sell-1.log"
+}

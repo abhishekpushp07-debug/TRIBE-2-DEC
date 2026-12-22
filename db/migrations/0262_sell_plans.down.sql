@@ -1,0 +1,11 @@
+alter table app.data_map no force row level security;
+delete from app.data_map where relation in ('sell_plans', 'sell_orders');
+alter table app.data_map force row level security;
+drop function app.apply_payment(text, text, text);
+drop function app.place_order(uuid);
+drop table app.sell_orders;
+drop trigger hold_wall on app.dramas;
+drop function app.hold_wall();
+drop table app.sell_plans;
+drop function app.save_plan();
+drop function app.may_drama(uuid, text);

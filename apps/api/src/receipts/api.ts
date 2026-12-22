@@ -1,6 +1,8 @@
 import type { Pool, PoolClient } from "pg";
 import { fingerprint } from "./fingerprint.ts";
 
+export { receive, recover } from "./intake.ts";
+
 type Actor = Readonly<{ actorId: string; sessionEpoch: number }>;
 interface Session {
   readonly actor: Actor;

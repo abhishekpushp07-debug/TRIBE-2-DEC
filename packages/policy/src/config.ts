@@ -64,6 +64,10 @@ export const REGISTRY = {
   GRIEVANCE_EMAIL: { scope: "api", default: "" },
   GRIEVANCE_PHONE: { scope: "api", default: "" },
   GRIEVANCE_ADDRESS: { scope: "api", default: "" },
+  // VD-619.08: "test" is a stand-in that moves no money and stops the start of a public listener. A real supplier waits for the last
+  // step of docs/ops/real-sales.md.
+  PAY_PROVIDER: { scope: "api", default: "" },
+  PAY_SECRET: { scope: "api", default: "", secret: true },              // signs the supplier's messages, 32 characters or more
   WORKER_ID: { scope: "worker", default: "" },
   WORKER_POLL_MS: { scope: "worker", default: "500" },
   WORKER_HEARTBEAT_MS: { scope: "worker", default: "5000" },

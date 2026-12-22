@@ -1,0 +1,46 @@
+{
+ "pocket": "VD-sell-2",
+ "recorded_at": "2026-12-22T17:43:55.639Z",
+ "head": "9e33fd727572e7e80491283767bf4a37b75eeb53",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "A  apps/api/src/drama/studio/blocks.ts",
+  "A  apps/api/src/drama/studio/contract.ts",
+  "MM apps/api/src/drama/studio/index.ts",
+  "A  apps/api/src/drama/studio/kit.ts",
+  "AM apps/api/src/drama/studio/pay.ts",
+  "AM apps/api/src/drama/studio/plan-rows.ts",
+  "A  apps/api/src/drama/studio/plan.ts",
+  "M  apps/api/src/main.ts",
+  "AM apps/api/test/studio-pay.test.mjs",
+  "AM apps/api/test/studio-plan.test.mjs",
+  "AM apps/api/test/studio-switch.test.mjs",
+  " M apps/api/test/webhook-scope.test.mjs",
+  "M  db/lint.mjs",
+  "A  db/migrations/0262_sell_plans.down.sql",
+  "A  db/migrations/0262_sell_plans.sql",
+  "A  db/test/page-edge.ts",
+  "A  db/test/pay-lab.ts",
+  "AM db/test/sell-lab.ts",
+  "AM db/test/sell-plans.test.mjs",
+  "A  docs/ops/real-sales.md",
+  "A  evidence/redlogs/VD-sell-1.json",
+  "M  packages/policy/src/config.ts",
+  "M  packages/policy/src/index.ts",
+  "A  packages/policy/src/sales.ts",
+  "M  packages/validators/src/index.ts",
+  "A  packages/validators/src/sell.ts",
+  "?? apps/api/src/drama/studio/order.ts",
+  "?? apps/api/test/studio-sales.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/webhook-scope.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/receipts/api.ts",
+   "at_base": null,
+   "at_record": "5a66ea788288f2b0f4d48b78eee8a40e2cf32912"
+  }
+ ],
+ "log": "VD-sell-2.log"
+}
