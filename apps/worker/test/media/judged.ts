@@ -4,7 +4,7 @@ import { view, type View } from "../../src/media/view.ts";
 import { converted, type Made } from "./converted.ts";
 import { ffmpeg } from "./files.ts";
 
-export { clip, ffmpeg, save, scratch } from "./files.ts";
+export { clip, ffmpeg, run, save, scratch } from "./files.ts";
 
 /** Marks pictures by what they show; by default everything is clean. */
 export const standIn = (score: (rgb: Uint8Array) => number = () => 0): Judge => ({

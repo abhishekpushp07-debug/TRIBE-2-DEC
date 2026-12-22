@@ -14,7 +14,7 @@ export async function scratch(tag: string): Promise<string> {
   return dir;
 }
 
-const run = promisify(execFile);
+export const run = promisify(execFile);
 /** ffmpeg as a test tool, outside the cage. */
 export async function ffmpeg(args: string): Promise<void> {
   await run("ffmpeg", ["-v", "error", "-y", ...args.split(" ")]);

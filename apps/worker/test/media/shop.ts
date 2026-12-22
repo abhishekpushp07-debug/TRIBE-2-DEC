@@ -3,15 +3,15 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import type { Client, Pool } from "pg";
 import { Jobs, type Line } from "../../src/media/jobs.ts";
-import { run } from "../../src/media/pipeline.ts";
+import { run as attempt } from "../../src/media/pipeline.ts";
 import { folderStore, type Store } from "../../src/media/store.ts";
 import { asWorker, doors, one, seed, type Kind, type Seeded } from "./kit.ts";
 import { scratch, standIn } from "./judged.ts";
 
-export { clip, ffmpeg, standIn } from "./judged.ts";
+export { clip, ffmpeg, run, standIn } from "./judged.ts";
 export { asWorker, one, seed } from "./kit.ts";
 
-type Shop = Parameters<typeof run>[0];
+type Shop = Parameters<typeof attempt>[0];
 export interface Row {
   state: string;
   reason: string | null;
@@ -86,7 +86,7 @@ export async function openShop(tag: string, dbs: Databases): Promise<Bench> {
     next: async (line = "long", over = {}) => {
       const job = await jobs.claim(line);
       if (!job) throw new Error("nothing waits");
-      return run({ ...shop, ...over }, job, new AbortController().signal);
+      return attempt({ ...shop, ...over }, job, new AbortController().signal);
     },
     row: (s) => one<Row>(admin, ROW, [s.asset]),
   };
