@@ -19,7 +19,8 @@ export interface Operation {
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
-export const isId = (value: unknown): value is string => typeof value === "string" && UUID.test(value);
+export const isId = (value: unknown): value is string =>
+  typeof value === "string" && UUID.test(value);
 
 /** The caller's live session, or null after the refusal has been sent. */
 export function signedIn(res: Response): Session | null {
@@ -29,12 +30,13 @@ export function signedIn(res: Response): Session | null {
   return null;
 }
 
-// The database's own refusals (0017, 0018), as answers.
+// The database's own refusals (0017, 0018, 0020), as answers.
 const REFUSED: Record<string, ErrorCode> = {
   TR001: "EPISODE_NUMBER_FROZEN",
   TR002: "REMOVED_BY_PLATFORM",
   TR003: "FREE_EPISODES_FIRST",
   TR004: "VIDEO_NOT_READY",
+  TR005: "MOVE_REFUSED",
 };
 export function refusal(error: unknown): ErrorCode | undefined {
   const code = (error as { code?: unknown } | null)?.code;

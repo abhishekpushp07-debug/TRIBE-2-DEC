@@ -7,11 +7,11 @@ import { before, test } from "node:test";
 import express from "express";
 
 const FILE = join(import.meta.dirname, "../dist/src/drama/edge.js");
-/** @type {typeof import("../src/drama/edge.ts")} */
+/** @type {typeof import("../dist/src/drama/edge.js")} */
 let edge;
 before(async () => {
   assert.equal(existsSync(FILE), true, "the public read pattern exists");
-  edge = await import(FILE);
+  edge = await import("../dist/src/drama/edge.js");
 });
 
 /**

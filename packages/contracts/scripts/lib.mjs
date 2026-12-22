@@ -8,6 +8,7 @@ export function currentDoc() { return require(join(ROOT, "..", "..", "apps", "ap
 const tsType = (s, refs) => {
   if (!s) return "unknown";
   if (s.$ref) return s.$ref.split("/").pop();
+  if (Array.isArray(s.type)) return s.type.map((type) => (type === "null" ? "null" : tsType({ ...s, type }, refs))).join(" | ");
   if (s.type === "boolean") return "boolean";
   if (s.type === "string") return "string";
   if (s.type === "integer" || s.type === "number") return "number";

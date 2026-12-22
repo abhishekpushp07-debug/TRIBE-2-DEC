@@ -12,6 +12,10 @@ export type EndSessionOk = { ended: boolean };
 export type ListDraftProbesOk = { items: { id: string; title: string; createdAt: string }[] };
 export type CreateDraftProbeOk = { id: string; title: string; createdAt: string };
 export type GetDraftProbeOk = { id: string; title: string; createdAt: string };
+export type GetMyChannelOk = { id: string; handle: string; name: string; bio: string; state: string; revision: number; created_at: string };
+export type CreateChannelOk = { id: string; handle: string; name: string; bio: string; state: string; revision: number; created_at: string };
+export type EditChannelOk = { id: string; handle: string; name: string; bio: string; state: string; revision: number; created_at: string };
+export type GetPublicChannelOk = { id: string; handle: string; name: string; bio: string; drama_count: number; dramas: { id: string; title: string; language: string; genres: string[]; rating: string; ai_made: boolean; completed: boolean; published_at: string; cover: { manifest: Record<string, unknown>; play: { base: string; file: string; query: string; expires_at: string } | null } | null }[]; next: string | null };
 
 export type Result<T> = { ok: true; status: number; data: T } | { ok: false; status: number; problem: Problem };
 async function call<T>(base: string, method: string, path: string, init?: RequestInit): Promise<Result<T>> {
@@ -19,7 +23,7 @@ async function call<T>(base: string, method: string, path: string, init?: Reques
   const body = await r.json();
   return r.ok ? { ok: true, status: r.status, data: body as T } : { ok: false, status: r.status, problem: body as Problem };
 }
-export const OPERATION_IDS = ["getHealth","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe"] as const;
+export const OPERATION_IDS = ["getHealth","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe","getMyChannel","createChannel","editChannel","getPublicChannel"] as const;
 export function createClient(base: string) {
   return {
   getHealth: (init?: RequestInit) => call<GetHealthOk>(base, "GET", "/api/health", init),
@@ -33,5 +37,9 @@ export function createClient(base: string) {
   listDraftProbes: (init?: RequestInit) => call<ListDraftProbesOk>(base, "GET", "/api/v1/me/draft-probes", init),
   createDraftProbe: (init?: RequestInit) => call<CreateDraftProbeOk>(base, "POST", "/api/v1/me/draft-probes", init),
   getDraftProbe: (path: { id: string }, init?: RequestInit) => call<GetDraftProbeOk>(base, "GET", "/api/v1/me/draft-probes/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  getMyChannel: (init?: RequestInit) => call<GetMyChannelOk>(base, "GET", "/api/v1/me/channel", init),
+  createChannel: (init?: RequestInit) => call<CreateChannelOk>(base, "POST", "/api/v1/me/channel", init),
+  editChannel: (init?: RequestInit) => call<EditChannelOk>(base, "PATCH", "/api/v1/me/channel", init),
+  getPublicChannel: (path: { handle: string }, init?: RequestInit) => call<GetPublicChannelOk>(base, "GET", "/api/v1/public/channels/{handle}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   };
 }

@@ -1,0 +1,70 @@
+-- VD-106, VD-107, VD-110, VD-115 · What the catalogue needs beyond 0017: reserved handles, suspension, one table of moves.
+
+-- Names that would pass for the platform, the state or a bank. The API answers "taken" and never says why.
+alter table app.handles add constraint handles_reserved check (
+  handle !~ '(^|_)(tribe|admin|administrator|official|support|moderator|staff)(_|$)'
+  and handle <> all (array['about', 'account', 'accounts', 'api', 'app', 'billing', 'channel', 'contact', 'copyright', 'drama', 'episode', 'explore',
+    'feed', 'grievance', 'help', 'home', 'legal', 'login', 'logout', 'news', 'null', 'password', 'payments', 'press', 'privacy', 'public', 'root',
+    'safety', 'search', 'security', 'settings', 'signin', 'signup', 'system', 'team', 'terms', 'undefined', 'www',
+    'aadhaar', 'cert_in', 'government', 'govt', 'hdfc', 'icici', 'incometax', 'npci', 'pmo', 'police', 'rbi', 'sbi', 'uidai', 'upi']));
+
+-- held is what the public sees. It has two causes that never lift each other: the platform's own hold (restricted) and a
+-- channel that is not active (suspended). Whoever writes held writes the platform's hold; only a channel writes suspended.
+alter table app.dramas
+  add column restricted boolean not null default false,
+  add column suspended  boolean not null default false,
+  add column release_at timestamptz;
+create function app.hold_drama() returns trigger language plpgsql set search_path = '' as $$
+begin
+  if new.suspended = old.suspended then new.restricted := new.held; end if;
+  new.held := new.restricted or new.suspended;
+  return new;
+end $$;
+create trigger hold_drama before update of held, suspended on app.dramas for each row execute function app.hold_drama();
+create function app.suspend_dramas() returns trigger language plpgsql set search_path = '' as $$
+begin
+  update app.dramas set suspended = new.state <> 'active' where channel_id = new.id and suspended = (new.state = 'active');
+  return null;
+end $$;
+create trigger suspend_dramas after update of state on app.channels for each row execute function app.suspend_dramas();
+
+-- A drama is scheduled as an episode is, and goes out only with every detail set. A rating above U names its reason.
+alter table app.dramas
+  drop constraint dramas_state_check,
+  add constraint dramas_state_check check (state in ('draft', 'scheduled', 'published', 'hidden', 'removed')),
+  add constraint dramas_schedule_check check (state <> 'scheduled' or release_at is not null),
+  drop constraint dramas_check,
+  add constraint dramas_release_check check (state <> 'published' or published_at is not null),
+  add constraint dramas_details_check check (state not in ('scheduled', 'published')
+    or (rating is not null and ai_made is not null and cardinality(genres) > 0 and (rating = 'U' or cardinality(descriptors) > 0)));
+create index dramas_release_idx on app.dramas (release_at) where state = 'scheduled';
+grant update (release_at) on app.dramas to app_user;
+
+-- The one table of moves, for dramas and episodes. Only the platform removes and restores; a removed row is closed to its owner.
+create function app.guard_move() returns trigger language plpgsql set search_path = '' as $$
+declare v_platform boolean := session_user <> 'app_user';
+begin
+  if old.state = 'removed' and not v_platform then
+    raise exception 'removed by the platform' using errcode = 'TR002';
+  end if;
+  if new.state <> old.state and (old.state, new.state) not in (('draft', 'scheduled'), ('draft', 'published'), ('scheduled', 'draft'),
+      ('scheduled', 'published'), ('published', 'hidden'), ('hidden', 'published')) and not (v_platform and 'removed' in (old.state, new.state)) then
+    raise exception 'this move is not allowed' using errcode = 'TR005';
+  end if;
+  -- The first release, set once and never cleared.
+  new.published_at := coalesce(old.published_at, new.published_at, case when new.state = 'published' then now() end);
+  return new;
+end $$;
+create trigger guard_move before update on app.dramas   for each row execute function app.guard_move();
+create trigger guard_move before update on app.episodes for each row execute function app.guard_move();
+
+-- If-Match compares revision, so every change an owner can see raises it, whoever makes it.
+create function app.raise_revision() returns trigger language plpgsql set search_path = '' as $$
+begin
+  new.revision := old.revision + 1;
+  new.updated_at := now();
+  return new;
+end $$;
+create trigger raise_revision before update of title, synopsis, language, genres, rating, descriptors, ai_made, free_episodes, completed, state, release_at
+  on app.dramas for each row execute function app.raise_revision();
+create trigger raise_revision before update of number, season, title, state, release_at on app.episodes for each row execute function app.raise_revision();
