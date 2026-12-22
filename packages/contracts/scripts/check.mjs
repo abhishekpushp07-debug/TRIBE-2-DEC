@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { generateHealth, generateKeyValidator } from "../../../scripts/contracts/kotlin.ts";
 import { join } from "node:path";
-import { ROOT, currentDoc, genClient, stable } from "./lib.mjs";
+import { ROOT, currentDoc, genClient, stable, unlabelled } from "./lib.mjs";
 const dir = process.env.CONTRACT_DIR ?? ROOT;
 const ops = (d) => Object.entries(d.paths ?? {}).flatMap(([p, i]) => Object.entries(i).map(([m, o]) => `${m.toUpperCase()} ${p} ${o.operationId}`));
 const code = currentDoc();
@@ -25,6 +25,7 @@ const committed = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : { 
 for (const o of ops(code)) if (!ops(committed).includes(o)) drift.push(`in code, not in openapi.json: ${o}`);
 for (const o of ops(committed)) if (!ops(code).includes(o)) drift.push(`in openapi.json, not in code: ${o}`);
 if (!drift.length && stable(committed) !== stable(code)) drift.push("openapi.json differs from the code's document (schemas or metadata); run npm run contract:gen");
+for (const at of unlabelled(committed)) drift.push(`shows a drama and does not say whether AI made it: ${at}`);
 const clientFile = join(dir, "src", "client.gen.ts");
 if (!existsSync(clientFile) || readFileSync(clientFile, "utf8") !== genClient(committed)) drift.push("client.gen.ts is not generated from openapi.json; run npm run contract:gen");
 async function checkKotlin(fileName, generate) {

@@ -36,6 +36,7 @@ const PASS_LIST = list(
   object({ base: text, query: text, expires_at: time, access_until: orNull(time) }),
 );
 const PASSES = object({
+  ai_made: flag,
   file: text,
   passes: PASS_LIST,
   episodes: list(object({ id: text, number: whole, pass: whole, path: text })),
@@ -128,7 +129,7 @@ export const OPERATIONS: readonly Operation[] = [
     responses: {
       "200": answer(
         "The cards. age_step: nothing here plays, ask for a pass after the age step",
-        object({ episodes: list(CARD), completed: flag, age_step: flag }),
+        object({ episodes: list(CARD), completed: flag, ai_made: flag, age_step: flag }),
       ),
       "400": problem("VALIDATION_FAILED"),
       "404": problem("NOT_FOUND"),

@@ -12,10 +12,13 @@ import { FINISH, HARD, isRunning, makePasses, type Open, renewPasses, signer } f
 const LIFE = 75 * 60;
 const DOWNLOAD = 7 * 86_400;
 
+interface Drama {
+  ai_made: boolean;
+}
 /** `closed` is the refusal when no episode is open. */
-type Row = { refusal: ErrorCode | null; closed: ErrorCode } & (
-  Open | { id: null; whole: number | null }
-);
+type Row = Drama & { refusal: ErrorCode | null; closed: ErrorCode } & (
+    Open | { id: null; whole: number | null }
+  );
 // Row security shows the drama to everyone while it is public and to its owner always; that of a stopped channel plays for its
 // owner alone, a held or removed one for nobody. The owner and an endless grant are open until Infinity. A UA16 drama has no
 // public address, so its free episodes come from here too, for guests as well, once the device has done the age step ($2). A cut
@@ -25,7 +28,7 @@ const ACCESS = `
     g as (select episode_id, coalesce(valid_until, 'infinity') as until from app.grants
       where drama_id = $1 and account_id = (select app.me()) and revoked_at is null and (valid_until is null or valid_until > now()) and not (select yes from cut)),
     d as (select *, case when mine and not (select yes from cut) then 'infinity' else (select max(until) from g where episode_id is null) end as whole
-      from (select id, free_episodes, coalesce(rating = 'UA16', false) as grown_only, coalesce(owner_id = (select app.me()), false) as mine from app.dramas
+      from (select id, free_episodes, coalesce(rating = 'UA16', false) as grown_only, coalesce(owner_id = (select app.me()), false) as mine, coalesce(ai_made, false) as ai_made from app.dramas
         where id = $1 and not held and state <> 'removed'
           and (owner_id = (select app.me()) or exists (select from app.channels c where c.id = channel_id and c.state = 'active'))) x),
     answer as (select case when $4::uuid is not null and not exists (select from app.sessions where id = $4 and revoked_at is null) then 'SESSION_EXPIRED'
@@ -34,14 +37,14 @@ const ACCESS = `
       when (select yes from cut) then 'FORBIDDEN'
       when (select app.me()) is null then 'NOT_AUTHENTICATED'
       when d.whole is null and not exists (select from g) then 'EPISODE_LOCKED' end as refusal,
-    d.whole, e.id, e.number, m.package, d.grown_only and e.number <= d.free_episodes as free, (select max(until) from g where g.episode_id = e.id) as one
+    d.whole, d.ai_made, e.id, e.number, m.package, d.grown_only and e.number <= d.free_episodes as free, (select max(until) from g where g.episode_id = e.id) as one
   from d left join (app.episodes e join app.media_assets m on m.id = e.media_id and m.state = 'ready')
     on e.drama_id = d.id and not e.held and e.state <> 'removed'),
     note as (insert into app.passes (day, number, viewer_id, drama_id, session_id, ends_at)
       select (ends at time zone 'Asia/Kolkata')::date, $3, coalesce((select app.me()), (select app.viewer_id())), $1, $4, ends
       from (select least(now() + make_interval(secs => $5), max(greatest(whole, one)) + interval '${FINISH} seconds') + interval '1 minute' as ends
         from answer where refusal is null having max(greatest(whole, one)) is not null) t)
-  select refusal, case when (select yes from cut) then 'FORBIDDEN' else 'EPISODE_LOCKED' end as closed, extract(epoch from whole)::float8 as whole, id, number, package,
+  select refusal, case when (select yes from cut) then 'FORBIDDEN' else 'EPISODE_LOCKED' end as closed, ai_made, extract(epoch from whole)::float8 as whole, id, number, package,
     extract(epoch from case when free then 'infinity' else one end)::float8 as single from answer order by number`;
 
 // A cut, a sign-out and a revoke take the same lock (0024) before they list the passes that are out: taken here in a statement of
@@ -50,13 +53,13 @@ const LOCK = "select pg_advisory_xact_lock_shared(24, app.pass_lock($1))";
 
 const isOpen = (r: Row): r is Extract<Row, Open> =>
   r.id !== null && (r.whole !== null || r.single !== null);
-function openOf(rows: readonly Row[]): Open[] {
+function openOf(rows: readonly Row[]): Drama & { open: Open[] } {
   const [first] = rows;
   if (!first) throw new Refusal("NOT_FOUND");
   if (first.refusal) throw new Refusal(first.refusal);
   const open = rows.filter(isOpen);
   if (open.length === 0) throw new Refusal(first.closed);
-  return open;
+  return { open, ai_made: first.ai_made };
 }
 
 interface Ask {
@@ -95,12 +98,12 @@ export class PassController {
         number: randomBytes(8).toString("hex"),
         life: download ? DOWNLOAD : LIFE,
       };
-      const open = openOf(await read(who, ask));
+      const { open, ai_made } = openOf(await read(who, ask));
       const finish = download ? 0 : FINISH;
       const made = makePasses(sign, open, { ...ask, finish, from: startOf(req.query.from) });
       // A download is not renewed on trust: the phone asks again when it is online.
       const renew = download ? null : (tickets()?.seal(SEAL, made.running) ?? null);
-      return { ...made.answer, renew };
+      return { ai_made, ...made.answer, renew };
     });
   }
 

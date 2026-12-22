@@ -47,6 +47,7 @@ const Card = object({
     title: str,
     language: str,
     rating: str,
+    ai_made: bool,
     cover: object({ manifest: orNull({ type: "object" }), play: orNull(Play) }),
   }),
   episode: object({

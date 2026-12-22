@@ -30,11 +30,12 @@ interface Card {
 interface Found {
   rating: string;
   completed: boolean;
+  ai_made: boolean;
   episodes: Card[];
 }
 /** Read without an account: row security shows only what a guest may see, and the conditions say it once more. */
 const NEXT = `
-  select d.rating, d.completed, (select coalesce(json_agg(card), '[]') from (
+  select d.rating, d.completed, d.ai_made, (select coalesce(json_agg(card), '[]') from (
       select e.id, e.number, e.season, e.title, m.duration_ms,
         case when e.number <= d.free_episodes then json_build_object('package', m.package, 'poster', m.manifest ->> 'card') end as inside
       from app.episodes e left join app.media_assets m on m.id = e.media_id and m.state = 'ready'
@@ -47,13 +48,13 @@ async function nextCards(drama: string, after: number): Promise<object | null> {
   const { rows } = await db().query<Found>(NEXT, [drama, after]);
   const [found] = rows;
   if (!found) return null;
-  const { rating, completed } = found;
+  const { rating, completed, ai_made } = found;
   const episodes = found.episodes.map(({ inside, ...card }) => {
     if (!inside) return { ...card, free: false, poster: null };
     const play = inside.package === null ? null : freePlay(drama, inside.package, rating);
     return { ...card, free: true, poster: inside.poster, play };
   });
-  return { episodes, completed, age_step: rating === "UA16" };
+  return { episodes, completed, ai_made, age_step: rating === "UA16" };
 }
 
 @Controller("api/v1/public/dramas")
