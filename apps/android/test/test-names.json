@@ -16,6 +16,9 @@
   "P006 CLUB state is reversible and confined to the composition",
   "P006 comparison opens the club, dismisses the menu first and goes back to class"
  ],
+ "apps/android/test/comparison-images.test.mjs": [
+  "P006 keeps 200 unique resting captures and eight separate menu cases"
+ ],
  "apps/android/test/comparison.test.mjs": [
   "P006 normal debug and release installs keep their own launcher",
   "P006 the local picker preserves the lesson and needs no stored identity"

@@ -27,7 +27,7 @@ Back se pichhli screen par laut sakte hain.
 Demo band karne par badlaav bhool jaata hai.
 Yeh local debug build hai. Koi public release upload nahi hua hai.
 
-[80 screenshots aur menu ki jaankari](reports/P006-2.md)
+[200 screenshots aur dono menu](reports/P006-2.md)
 
 ## Music lesson
 
@@ -59,14 +59,59 @@ Yeh local debug build hai. Koi public release upload nahi hua hai.
 | Sticker Galaxy | [देखें](apps/android/app/src/test/screenshots/club/sticker-hi-small.png) | [View](apps/android/app/src/test/screenshots/club/sticker-en-small.png) |
 | Velocity | [देखें](apps/android/app/src/test/screenshots/club/velocity-hi-small.png) | [View](apps/android/app/src/test/screenshots/club/velocity-en-small.png) |
 
-## Class ka menu
+## Feed
+
+| Design | हिन्दी | English |
+|---|---|---|
+| Astra Tribe | [देखें](apps/android/app/src/test/screenshots/feed/astra-hi-small.png) | [View](apps/android/app/src/test/screenshots/feed/astra-en-small.png) |
+| Tidal Nebula | [देखें](apps/android/app/src/test/screenshots/feed/tidal-hi-small.png) | [View](apps/android/app/src/test/screenshots/feed/tidal-en-small.png) |
+| Dune Aurora | [देखें](apps/android/app/src/test/screenshots/feed/dune-hi-small.png) | [View](apps/android/app/src/test/screenshots/feed/dune-en-small.png) |
+| Night Calm | [देखें](apps/android/app/src/test/screenshots/feed/night-hi-small.png) | [View](apps/android/app/src/test/screenshots/feed/night-en-small.png) |
+| Stage Light | [देखें](apps/android/app/src/test/screenshots/feed/stage-hi-small.png) | [View](apps/android/app/src/test/screenshots/feed/stage-en-small.png) |
+| Film Grain | [देखें](apps/android/app/src/test/screenshots/feed/film-hi-small.png) | [View](apps/android/app/src/test/screenshots/feed/film-en-small.png) |
+| Bloom | [देखें](apps/android/app/src/test/screenshots/feed/bloom-hi-small.png) | [View](apps/android/app/src/test/screenshots/feed/bloom-en-small.png) |
+| Warm Studio | [देखें](apps/android/app/src/test/screenshots/feed/warm-hi-small.png) | [View](apps/android/app/src/test/screenshots/feed/warm-en-small.png) |
+| Sticker Galaxy | [देखें](apps/android/app/src/test/screenshots/feed/sticker-hi-small.png) | [View](apps/android/app/src/test/screenshots/feed/sticker-en-small.png) |
+| Velocity | [देखें](apps/android/app/src/test/screenshots/feed/velocity-hi-small.png) | [View](apps/android/app/src/test/screenshots/feed/velocity-en-small.png) |
+
+## Episode player
+
+| Design | हिन्दी | English |
+|---|---|---|
+| Astra Tribe | [देखें](apps/android/app/src/test/screenshots/player/astra-hi-small.png) | [View](apps/android/app/src/test/screenshots/player/astra-en-small.png) |
+| Tidal Nebula | [देखें](apps/android/app/src/test/screenshots/player/tidal-hi-small.png) | [View](apps/android/app/src/test/screenshots/player/tidal-en-small.png) |
+| Dune Aurora | [देखें](apps/android/app/src/test/screenshots/player/dune-hi-small.png) | [View](apps/android/app/src/test/screenshots/player/dune-en-small.png) |
+| Night Calm | [देखें](apps/android/app/src/test/screenshots/player/night-hi-small.png) | [View](apps/android/app/src/test/screenshots/player/night-en-small.png) |
+| Stage Light | [देखें](apps/android/app/src/test/screenshots/player/stage-hi-small.png) | [View](apps/android/app/src/test/screenshots/player/stage-en-small.png) |
+| Film Grain | [देखें](apps/android/app/src/test/screenshots/player/film-hi-small.png) | [View](apps/android/app/src/test/screenshots/player/film-en-small.png) |
+| Bloom | [देखें](apps/android/app/src/test/screenshots/player/bloom-hi-small.png) | [View](apps/android/app/src/test/screenshots/player/bloom-en-small.png) |
+| Warm Studio | [देखें](apps/android/app/src/test/screenshots/player/warm-hi-small.png) | [View](apps/android/app/src/test/screenshots/player/warm-en-small.png) |
+| Sticker Galaxy | [देखें](apps/android/app/src/test/screenshots/player/sticker-hi-small.png) | [View](apps/android/app/src/test/screenshots/player/sticker-en-small.png) |
+| Velocity | [देखें](apps/android/app/src/test/screenshots/player/velocity-hi-small.png) | [View](apps/android/app/src/test/screenshots/player/velocity-en-small.png) |
+
+## Price preview
+
+| Design | हिन्दी | English |
+|---|---|---|
+| Astra Tribe | [देखें](apps/android/app/src/test/screenshots/paywall/astra-hi-small.png) | [View](apps/android/app/src/test/screenshots/paywall/astra-en-small.png) |
+| Tidal Nebula | [देखें](apps/android/app/src/test/screenshots/paywall/tidal-hi-small.png) | [View](apps/android/app/src/test/screenshots/paywall/tidal-en-small.png) |
+| Dune Aurora | [देखें](apps/android/app/src/test/screenshots/paywall/dune-hi-small.png) | [View](apps/android/app/src/test/screenshots/paywall/dune-en-small.png) |
+| Night Calm | [देखें](apps/android/app/src/test/screenshots/paywall/night-hi-small.png) | [View](apps/android/app/src/test/screenshots/paywall/night-en-small.png) |
+| Stage Light | [देखें](apps/android/app/src/test/screenshots/paywall/stage-hi-small.png) | [View](apps/android/app/src/test/screenshots/paywall/stage-en-small.png) |
+| Film Grain | [देखें](apps/android/app/src/test/screenshots/paywall/film-hi-small.png) | [View](apps/android/app/src/test/screenshots/paywall/film-en-small.png) |
+| Bloom | [देखें](apps/android/app/src/test/screenshots/paywall/bloom-hi-small.png) | [View](apps/android/app/src/test/screenshots/paywall/bloom-en-small.png) |
+| Warm Studio | [देखें](apps/android/app/src/test/screenshots/paywall/warm-hi-small.png) | [View](apps/android/app/src/test/screenshots/paywall/warm-en-small.png) |
+| Sticker Galaxy | [देखें](apps/android/app/src/test/screenshots/paywall/sticker-hi-small.png) | [View](apps/android/app/src/test/screenshots/paywall/sticker-en-small.png) |
+| Velocity | [देखें](apps/android/app/src/test/screenshots/paywall/velocity-hi-small.png) | [View](apps/android/app/src/test/screenshots/paywall/velocity-en-small.png) |
+
+## Design chunein
 
 | Size | हिन्दी | English |
 |---|---|---|
 | Small | [देखें](apps/android/app/src/test/screenshots/picker/picker-hi-small.png) | [View](apps/android/app/src/test/screenshots/picker/picker-en-small.png) |
 | Large | [देखें](apps/android/app/src/test/screenshots/picker/picker-hi-large.png) | [View](apps/android/app/src/test/screenshots/picker/picker-en-large.png) |
 
-## Club ka menu
+## Screen chunein
 
 | Size | हिन्दी | English |
 |---|---|---|

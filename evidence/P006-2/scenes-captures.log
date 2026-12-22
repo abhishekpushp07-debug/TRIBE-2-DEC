@@ -1,0 +1,163 @@
+Matched 36 source inputs to dd64cf1572e7d702f2346dd7de0ea4b5fb191862
+feed • 40 distinct PNGs, correct dimensions, RGB and CRCs
+paywall • 40 distinct PNGs, correct dimensions, RGB and CRCs
+player • 40 distinct PNGs, correct dimensions, RGB and CRCs
+design-menu • 4 distinct PNGs, correct dimensions, RGB and CRCs
+screen-menu • 4 distinct PNGs, correct dimensions, RGB and CRCs
+compact-ComparisonRender • 2 methods passed
+remaining-ComparisonRender • 4 methods passed
+128 file hashes and 128 distinct decoded images
+[design-menu]
+picker-en-large.png screen (824, 1830) dialog (824, 1296) top 267 rounded channels 1 largest delta 1 text region identical
+picker-en-small.png screen (640, 1280) dialog (640, 1280) top 0 rounded channels 1 largest delta 1 text region identical
+picker-hi-large.png screen (824, 1830) dialog (824, 1296) top 267 rounded channels 1 largest delta 1 text region identical
+picker-hi-small.png screen (640, 1280) dialog (640, 1280) top 0 rounded channels 1 largest delta 1 text region identical
+compactHindi design captured before screen list transition
+largeEnglish design captured before screen list transition
+compactEnglish design captured before screen list transition
+largeHindi design captured before screen list transition
+[screen-menu]
+picker-en-large.png screen (824, 1830) dialog (824, 720) top 555 rounded channels 0 largest delta 0 text region identical
+picker-en-small.png screen (640, 1280) dialog (640, 720) top 280 rounded channels 0 largest delta 0 text region identical
+picker-hi-large.png screen (824, 1830) dialog (824, 720) top 555 rounded channels 0 largest delta 0 text region identical
+picker-hi-small.png screen (640, 1280) dialog (640, 720) top 280 rounded channels 0 largest delta 0 text region identical
+compactHindi screen list passed with five actions and Club selected comparison-menus-ComparisonPickerRender.xml
+largeEnglish screen list passed with five actions and Club selected comparison-largeEnglish-result.xml
+compactEnglish screen list passed with five actions and Club selected comparison-compactEnglish-result.xml
+largeHindi screen list passed with five actions and Club selected comparison-largeHindi-result.xml
+[feed]
+file first_row last_row visible_height_px visible_height_dp
+astra-en-large.png 24 119 96 48.0
+astra-en-small.png 24 119 96 48.0
+astra-hi-large.png 24 119 96 48.0
+astra-hi-small.png 24 119 96 48.0
+bloom-en-large.png 24 119 96 48.0
+bloom-en-small.png 24 119 96 48.0
+bloom-hi-large.png 24 119 96 48.0
+bloom-hi-small.png 24 119 96 48.0
+dune-en-large.png 24 119 96 48.0
+dune-en-small.png 24 119 96 48.0
+dune-hi-large.png 24 119 96 48.0
+dune-hi-small.png 24 119 96 48.0
+film-en-large.png 24 119 96 48.0
+film-en-small.png 24 119 96 48.0
+film-hi-large.png 24 119 96 48.0
+film-hi-small.png 24 119 96 48.0
+night-en-large.png 24 119 96 48.0
+night-en-small.png 24 119 96 48.0
+night-hi-large.png 24 119 96 48.0
+night-hi-small.png 24 119 96 48.0
+stage-en-large.png 24 119 96 48.0
+stage-en-small.png 24 119 96 48.0
+stage-hi-large.png 24 119 96 48.0
+stage-hi-small.png 24 119 96 48.0
+sticker-en-large.png 24 119 96 48.0
+sticker-en-small.png 24 119 96 48.0
+sticker-hi-large.png 24 119 96 48.0
+sticker-hi-small.png 24 119 96 48.0
+tidal-en-large.png 24 119 96 48.0
+tidal-en-small.png 24 119 96 48.0
+tidal-hi-large.png 24 119 96 48.0
+tidal-hi-small.png 24 119 96 48.0
+velocity-en-large.png 24 119 96 48.0
+velocity-en-small.png 24 119 96 48.0
+velocity-hi-large.png 24 119 96 48.0
+velocity-hi-small.png 24 119 96 48.0
+warm-en-large.png 24 119 96 48.0
+warm-en-small.png 24 119 96 48.0
+warm-hi-large.png 24 119 96 48.0
+warm-hi-small.png 24 119 96 48.0
+[player]
+file first_row last_row visible_height_px visible_height_dp
+astra-en-large.png 24 119 96 48.0
+astra-en-small.png 24 119 96 48.0
+astra-hi-large.png 24 119 96 48.0
+astra-hi-small.png 24 119 96 48.0
+bloom-en-large.png 24 119 96 48.0
+bloom-en-small.png 24 119 96 48.0
+bloom-hi-large.png 24 119 96 48.0
+bloom-hi-small.png 24 119 96 48.0
+dune-en-large.png 24 119 96 48.0
+dune-en-small.png 24 119 96 48.0
+dune-hi-large.png 24 119 96 48.0
+dune-hi-small.png 24 119 96 48.0
+film-en-large.png 24 119 96 48.0
+film-en-small.png 24 119 96 48.0
+film-hi-large.png 24 119 96 48.0
+film-hi-small.png 24 119 96 48.0
+night-en-large.png 24 119 96 48.0
+night-en-small.png 24 119 96 48.0
+night-hi-large.png 24 119 96 48.0
+night-hi-small.png 24 119 96 48.0
+stage-en-large.png 24 119 96 48.0
+stage-en-small.png 24 119 96 48.0
+stage-hi-large.png 24 119 96 48.0
+stage-hi-small.png 24 119 96 48.0
+sticker-en-large.png 24 119 96 48.0
+sticker-en-small.png 24 119 96 48.0
+sticker-hi-large.png 24 119 96 48.0
+sticker-hi-small.png 24 119 96 48.0
+tidal-en-large.png 24 119 96 48.0
+tidal-en-small.png 24 119 96 48.0
+tidal-hi-large.png 24 119 96 48.0
+tidal-hi-small.png 24 119 96 48.0
+velocity-en-large.png 24 119 96 48.0
+velocity-en-small.png 24 119 96 48.0
+velocity-hi-large.png 24 119 96 48.0
+velocity-hi-small.png 24 119 96 48.0
+warm-en-large.png 24 119 96 48.0
+warm-en-small.png 24 119 96 48.0
+warm-hi-large.png 24 119 96 48.0
+warm-hi-small.png 24 119 96 48.0
+[paywall]
+file first_row last_row visible_height_px visible_height_dp
+astra-en-large.png 24 119 96 48.0
+astra-en-small.png 24 119 96 48.0
+astra-hi-large.png 24 119 96 48.0
+astra-hi-small.png 24 119 96 48.0
+bloom-en-large.png 24 119 96 48.0
+bloom-en-small.png 24 119 96 48.0
+bloom-hi-large.png 24 119 96 48.0
+bloom-hi-small.png 24 119 96 48.0
+dune-en-large.png 24 119 96 48.0
+dune-en-small.png 24 119 96 48.0
+dune-hi-large.png 24 119 96 48.0
+dune-hi-small.png 24 119 96 48.0
+film-en-large.png 24 119 96 48.0
+film-en-small.png 24 119 96 48.0
+film-hi-large.png 24 119 96 48.0
+film-hi-small.png 24 119 96 48.0
+night-en-large.png 24 119 96 48.0
+night-en-small.png 24 119 96 48.0
+night-hi-large.png 24 119 96 48.0
+night-hi-small.png 24 119 96 48.0
+stage-en-large.png 24 119 96 48.0
+stage-en-small.png 24 119 96 48.0
+stage-hi-large.png 24 119 96 48.0
+stage-hi-small.png 24 119 96 48.0
+sticker-en-large.png 24 119 96 48.0
+sticker-en-small.png 24 119 96 48.0
+sticker-hi-large.png 24 119 96 48.0
+sticker-hi-small.png 24 119 96 48.0
+tidal-en-large.png 24 119 96 48.0
+tidal-en-small.png 24 119 96 48.0
+tidal-hi-large.png 24 119 96 48.0
+tidal-hi-small.png 24 119 96 48.0
+velocity-en-large.png 24 119 96 48.0
+velocity-en-small.png 24 119 96 48.0
+velocity-hi-large.png 24 119 96 48.0
+velocity-hi-small.png 24 119 96 48.0
+warm-en-large.png 24 119 96 48.0
+warm-en-small.png 24 119 96 48.0
+warm-hi-large.png 24 119 96 48.0
+warm-hi-small.png 24 119 96 48.0
+✔ P006 keeps 200 unique resting captures and eight separate menu cases (989.197771ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1129.734535
+{"suite_ok":true,"tests":1,"pass":1,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}
