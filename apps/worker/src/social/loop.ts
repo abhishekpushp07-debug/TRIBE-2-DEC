@@ -40,10 +40,10 @@ export function startSocial(
   pushes?: Omit<Pushing, "work">,
 ): () => Promise<void> {
   const stopping = new AbortController();
-  const nightly = async () => {
+  const nightly = async (signal: AbortSignal) => {
     if (!(await recountDue(work))) return;
     report("counts_repaired", { wrong: await recount(work) });
-    report("social_swept", { rows: await sweepSocial(work) });
+    report("social_swept", { rows: await sweepSocial(work, signal) });
   };
   const jobs: Timed[] = [
     { ms: 3_000, run: () => foldCounts(work) },

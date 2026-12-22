@@ -163,7 +163,7 @@ alter table app.devices      enable row level security; alter table app.devices 
 alter table app.push_control enable row level security; alter table app.push_control force row level security;
 create policy inbox_own     on app.inbox      for select to app_user using (account_id = (select app.me()));
 create policy seen_own      on app.inbox_seen for all to app_user using (account_id = (select app.me())) with check (account_id = (select app.me()));
-create policy releases_read on app.releases   for select to app_user using (exists (select from app.episodes e where e.id = episode_id));
+create policy releases_read on app.releases   for select to app_user using ((select true from app.episodes e where e.id = episode_id) is true);  -- as comments_public
 create policy devices_read  on app.devices    for select to app_user using (account_id = (select app.me()));
 create policy devices_drop  on app.devices    for delete to app_user using (account_id = (select app.me()));
 -- What the triggers and keep_device do, for whichever login set them off.

@@ -213,7 +213,7 @@ alter table app.blocks        enable row level security; alter table app.blocks 
 alter table app.words         enable row level security; alter table app.words         force row level security;
 alter table app.kept_comments enable row level security; alter table app.kept_comments force row level security;
 create policy comments_public on app.comments for select to app_user
-  using (state in ('shown', 'deleted') and exists (select from app.episodes e where e.id = episode_id));
+  using (state in ('shown', 'deleted') and (select true from app.episodes e where e.id = episode_id) is true);  -- one lookup a row: "exists" may read every episode first
 create policy comments_own    on app.comments for select to app_user using (account_id = (select app.me())
   or (owner_id = (select app.me()) and reason is distinct from 'CHILD'));
 create policy comments_add    on app.comments for insert to app_user with check (account_id = (select app.me()));

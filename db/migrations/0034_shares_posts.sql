@@ -10,6 +10,7 @@ create table app.shares (
 create unique index shares_once_uidx on app.shares (viewer_id, target_id, day) where counted;
 create index shares_viewer_idx on app.shares (viewer_id, day) where viewer_id is not null;
 create index shares_target_idx on app.shares (target_id) where counted;
+create index shares_named_idx on app.shares (day) where viewer_id is not null;  -- the nightly forgetting
 -- One day's shares per network, so many fresh guests behind one address do not lift a count. Never logged, erased every night.
 create unlogged table app.share_sources (
   source    bytea not null,                                               -- a hash of the day and the network
@@ -211,7 +212,7 @@ create or replace function app.comment_place(p_episode uuid) returns table (acce
 revoke all on function app.premiere(uuid), app.comment_place(uuid) from public;
 grant execute on function app.premiere(uuid), app.comment_place(uuid) to app_user;
 alter policy comments_public on app.comments using (state in ('shown', 'deleted')
-  and (exists (select from app.episodes e where e.id = episode_id) or exists (select from app.premiere(episode_id))));
+  and ((select true from app.episodes e where e.id = episode_id) is true or exists (select from app.premiere(episode_id))));
 
 alter table app.premieres enable row level security; alter table app.premieres force row level security;
 create policy premieres_owner  on app.premieres for all to app_user using (owner_id = (select app.me())) with check (owner_id = (select app.me()));
