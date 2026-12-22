@@ -120,6 +120,19 @@ workers:
       - key: AUTH_PEPPER
         scope: RUN_TIME
         type: SECRET
+      # The same store as the API: once a day files that no row knows leave it. No values, no clean-up.
+      - key: STORE_ENDPOINT
+        scope: RUN_TIME
+      - key: STORE_REGION
+        scope: RUN_TIME
+      - key: STORE_BUCKET
+        scope: RUN_TIME
+      - key: STORE_KEY_ID
+        scope: RUN_TIME
+        type: SECRET
+      - key: STORE_SECRET
+        scope: RUN_TIME
+        type: SECRET
   - name: media-worker
     github:
       repo: abhishekpushp07-debug/TRIBE-2-DEC

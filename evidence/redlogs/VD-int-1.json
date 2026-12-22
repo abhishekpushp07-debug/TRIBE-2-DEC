@@ -1,0 +1,19 @@
+{
+ "pocket": "VD-int-1",
+ "recorded_at": "2026-12-22T14:54:56.976Z",
+ "head": "5bf50f255eb827b13121d077b8c3cabe27419656",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/worker/test/orphans.test.mjs"
+ ],
+ "command": "node --test --test-timeout=60000 --test-name-pattern=running worker apps/worker/test/orphans.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/main.ts",
+   "at_base": "62aa7f9f9b304337fd449ce118fd97a1bd257ef8",
+   "at_record": "29a786157dcd49c0a502c06f4997179fcf126406"
+  }
+ ],
+ "log": "VD-int-1.log"
+}

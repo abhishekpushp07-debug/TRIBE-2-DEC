@@ -5,8 +5,10 @@ import { hostname } from "node:os";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Pool } from "pg";
 import { isLoopback, loadConfig, systemClock } from "@tribe/policy";
+import { openStore } from "@tribe/store";
 import { type Handler, Outbox, codeOf } from "./outbox";
 import { a02Handlers } from "./a02";
+import { clearOrphans } from "./media/orphans";
 import { smsSender } from "./sms/api";
 const cfg = loadConfig("worker");
 const clock = systemClock;
@@ -85,6 +87,7 @@ async function loop() {
 }
 // ---- P004 outbox loop (runs beside the platform.jobs loop) ----
 const SWEEP = 50;  // rows of one deletion
+const DAY_MS = 86_400_000;
 async function outboxLoop() {
   const handlers: Record<string, Handler> = { ...a02Handlers(smsSender(cfg.SMS_PROVIDER), cfg.AUTH_PEPPER) };  // P007, VD-122
   if (process.env.OUTBOX_PROBE_HANDLERS === "1") {
@@ -95,6 +98,8 @@ async function outboxLoop() {
     maxAttempts: Number(cfg.OUTBOX_MAX_ATTEMPTS), backoffMs: Number(cfg.OUTBOX_BACKOFF_MS), crashAfterRemote: cfg.WORKER_CRASH_AFTER_REMOTE === "1",
     remoteTimeoutMs: Number(cfg.OUTBOX_REMOTE_TIMEOUT_MS) });
   every("sweep", 10_000, async () => { const n = await outbox.sweep(SWEEP); if (n === SWEEP) await pause(100); return n === SWEEP; });  // small batches with a breath between
+  const store = openStore(cfg);
+  if (store) every("orphans", DAY_MS, async () => { log("orphans", await clearOrphans(pool, store, clock.now())); return false; });  // removed 0 while found is not: a person must look
   await outbox.run(stop.signal, Number(cfg.OUTBOX_POLL_MS), log);
 }
 const outboxDone = outboxLoop().catch((e) => { log("fatal", { error: e instanceof Error ? e.message : "error" }); process.exit(1); });

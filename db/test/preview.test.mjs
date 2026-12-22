@@ -102,6 +102,10 @@ const plain = (/** @type {string} */ key, /** @type {string} */ value) => ({
 });
 // Boot refuses each placeholder, so a deploy without the measured hop count or a supplier never serves.
 const sms = plain("SMS_PROVIDER", "REPLACE_SMS_PROVIDER");
+const store = [
+  ...["STORE_ENDPOINT", "STORE_REGION", "STORE_BUCKET"].map((key) => ({ key, scope: "RUN_TIME" })),
+  ...["STORE_KEY_ID", "STORE_SECRET"].map(secret),
+];
 
 test("Q preview runs two API machines with separate readiness and liveness", () => {
   check("services", [
@@ -130,11 +134,7 @@ test("Q preview runs two API machines with separate readiness and liveness", () 
           "REVIEW_PHONE",
           "REVIEW_CODE",
         ].map(secret),
-        ...["STORE_ENDPOINT", "STORE_REGION", "STORE_BUCKET"].map((key) => ({
-          key,
-          scope: "RUN_TIME",
-        })),
-        ...["STORE_KEY_ID", "STORE_SECRET"].map(secret),
+        ...store,
       ],
     },
   ]);
@@ -153,7 +153,14 @@ test("Q preview runs quick work and video work on machines of their own", () => 
       ...worker,
       instance_size_slug: "apps-s-1vcpu-1gb",
       instance_count: 2,
-      envs: [plain("WORKER_ROLE", "quick"), ca, sms, secret("DATABASE_URL"), secret("AUTH_PEPPER")],
+      envs: [
+        plain("WORKER_ROLE", "quick"),
+        ca,
+        sms,
+        secret("DATABASE_URL"),
+        secret("AUTH_PEPPER"),
+        ...store,
+      ],
     },
     {
       name: "media-worker",
