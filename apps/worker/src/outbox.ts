@@ -168,10 +168,11 @@ export class Outbox {
         [new Date(this.clock.now().getTime() - KEEP_MS), n])).rowCount ?? 0;
     });
   }
-  /** The audited replay command: a dead job is queued again and the operator and reason are recorded. */
+  /** The audited replay command: a dead job is queued again and the operator and reason are recorded. It keeps one attempt, so the
+   *  next one asks the supplier first whether an earlier call went through. */
   replay(jobId: string, operator: string, reason: string): Promise<boolean> {
     return this.tx("ops.replay", async (c) => {
-      const r = await c.query("update app.outbox_events set state = 'queued', attempts = 0, run_after = $2, last_error = null where id = $1 and state = 'dead'", [jobId, this.clock.now()]);
+      const r = await c.query("update app.outbox_events set state = 'queued', attempts = 1, run_after = $2, last_error = null where id = $1 and state = 'dead'", [jobId, this.clock.now()]);
       if (r.rowCount !== 1) return false;
       await c.query("insert into app.audit_log (actor_kind, actor_ref, action, subject, detail) values ('operator', $1, 'outbox.replay', $2, $3)", [operator, jobId, JSON.stringify({ reason })]);
       return true;

@@ -123,3 +123,19 @@ test("an effect that did not happen is still skipped once its subject has closed
   assert.equal(await next.process(await taken(next)), "skipped_stale");
   assert.deepEqual([sent, recorded], [[], []]);
 });
+
+test("a dead job that a person replays asks the supplier first: its call is not made twice", async () => {
+  const { sent, recorded, state, consumer } = supplier();
+  state.broken = true;
+  await waiting("once:replay");
+  const by = engine("w-replay", consumer, { maxAttempts: 2 });
+  assert.equal(await by.process(await taken(by)), "retry");
+  await pause(20);
+  const last = await taken(by);
+  assert.equal(await by.process(last), "dead");
+  state.broken = false;
+  assert.equal(await by.replay(last.id, "ops:test", "the constraint is mended"), true);
+  await pause(20);
+  assert.equal(await by.process(await taken(by)), "done");
+  assert.deepEqual([sent, recorded], [["once:replay"], ["once:replay"]]);
+});
