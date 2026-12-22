@@ -42,10 +42,10 @@ being changed. Do not repeat unchanged suites or start duplicate long runs.
 | Unit | Local work | Next |
 |---|---|---|
 | P001 | p001-platform at c5c5c3d records the five Plan 05 checks. The existing X row points to f83a099. All 3,738 statuses match the ledger. A.PROG refuses a symlink at both report checks. S4 at 20edeab checks the seven build files. Lint at 57e6d35 caught 172 defects. | S4 T008 needs the integrated parent. Keep D-230's budget separate from Plan 05's historical rates. The legacy folders are intact. |
-| P002 | p002-health at 130fb4c rechecks permission for the verified completion manifest. Lost or mismatched confirmations require reconciliation. D-234 and D-235 are in the local register. | Supply durable claims, recovery, trusted SDK checksums and caller authorization. Initiation, processing and purge remain open. A.L must integrate the P004 storage work. |
+| P002 | p002-health at bf85f17d binds a proposed multipart upload to a server-generated key, exact size, digests, reservation and current access. A lost confirmation still requires reconciliation. D-234 and D-235 are in the local register. | Supply durable claims, recovery and live SDK integration. Never retry an uncertain start blindly. Processing and purge remain separate. A.L must integrate P004. |
 | P003 | p003-pg18 at c7899c7 rejects ambiguous migration arguments before database access. The session resolver reads only exact data fields. Local rehearsal and event counts work without a worker login. | Keep 0008 from p003-epoch at 92976a8 before 0009 and 0010. Use fresh roles only for new installs. Reconcile P002 db.ts and migrate.mjs and refresh their proofs. Keep the older API and worker command tests separate until D-234 replacement. |
-| P004 | p004-commands at 6baee81 starts from p003-pg18 at c7899c7. A.B through A.G add 0011 to 0013 and the authenticated local command adapter. PostgreSQL 18 observed real lock waits followed by both commit and rollback. | Supply the real session lookup and renderers. Reconcile P002 R24 and R46. Keep sign-in separate and finalize revoke before changing epoch. Then add expiry cleanup and audit. |
-| P006-1 | p006-android at 7612da0 reads language independently of Home startup and serializes edits off the main thread. Four Android host cases checked activity startup, preference files, immediate relaunch and failed reset. | Verify process death, startup timing, resizing, TalkBack, key storage and client integration on devices. P012 owns transfers. Keep android-copy and android-contrast when reconciling the Makefile. |
+| P004 | p004-commands at dcd7c079 starts from p003-pg18 at c7899c7. A.B through A.G add 0011 to 0013 and authenticated local commands. A.N and A.O add 0014 and verified supplier intake. A.Q, A.R and A.V establish database time, India display and the caller contract. | Read specs/P004/usage.md. Wire the real session lookup, audit, separate revoke ordering and expiry loop. Select trusted supplier adapters before raw JSON parsing. No live dispatch. Reconcile P002 R24 and R46. |
+| P006-1 | p006-android at d356c216 adds keyboard focus outlines and restores Settings focus on return. The host observed 40 focused controls and four touch events. See evidence/P006-1/keyboard. Language edits stay off the main thread. | Verify hardware keyboard, process death, startup, TalkBack, key storage and client integration on devices. Keep android-copy and android-contrast when reconciling the Makefile. P012 owns transfers. |
 | P006-2 | p006-glass at bfafb04 adds a bilingual upload example to the five Home states. The host verified 28 upload states, 48 Home observations and 18 mini player gestures. | Use design/galaxy-glass.md. Recheck width flags, focus, feedback, TalkBack and performance on physical devices before choosing a direction. |
 | P007 A02 | p007-a02 contains the first feature spec and the Node 24 generator in `scripts/unit-new.ts` (D-200). | Implement sign-in after P002 and P003 S1. Keep SMS off. |
 
@@ -74,6 +74,15 @@ enable LOGIN on the production worker. For production-only migration
 checks, leave MIGRATE_DIRS unset so that fixtures stay separate.
 The migration CLI refuses non-integer rollback counts, unknown options
 and extra arguments before opening the ledger.
+
+For supplier deliveries, preserve exact raw bytes. Reject unverified
+events before opening a database transaction. After migration 0014
+only pending_since marks a new event for recovery. Earlier accepted
+rows do not belong to this loop. The projection savepoint must follow
+the evidence write. A 200 confirms durable evidence only. Reconcile
+payments using authoritative records before any grant. Keep the live
+adapter and shared JSON route separate until integration. Clock storage
+uses PostgreSQL time. Display Indian minutes at the boundary only.
 
 The Settings host now exercises XML preferences. See evidence/P006-1/settings.
 The selected PNG prefix identifies the starting phone language. The local
