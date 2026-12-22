@@ -1823,6 +1823,81 @@ export interface DeclareDramaRightsBody {
 }
 export type DeclareDramaRightsBodyPicture = "own" | "licensed" | "unsure";
 export type DeclareDramaRightsBodyMusic = "own" | "licensed" | "library" | "none" | "unsure";
+export type CompareDramasFirst = "24h" | "7d" | "28d";
+export interface CompareDramasAnswer {
+  unit: CompareDramasUnit;
+  units: number;
+  counted_to: string;
+  items: CompareDramasItem[];
+  best: CompareDramasBest;
+}
+export type CompareDramasUnit = "hour" | "day" | (string & {});
+export interface CompareDramasItem {
+  id: string;
+  title: string;
+  /** The title of the drama */
+  drama: string;
+  /** The number of an episode */
+  number: number | null;
+  released_at: string | null;
+  /** false: it was not out for all of the period, so it is not finished yet */
+  complete: boolean;
+  views: number;
+  /** Milliseconds of the episodes that were shown */
+  watched_ms: number;
+  /** Plays to the end by plays begun; null without a play */
+  finish_share: number | null;
+  /** The share that went on to the next episode; null while it is not counted */
+  next_share: number | null;
+  /** A whole day in which it was open, and how many there were; null for hours */
+  average: CompareDramasItemAverage | null;
+  line: CompareDramasItemLine[];
+}
+export interface CompareDramasItemAverage {
+  units: number;
+  views: number;
+  watched_ms: number;
+}
+export interface CompareDramasItemLine {
+  /** The place in the period, from 1 */
+  at: number;
+  /** null: fewer than ten people in this hour */
+  views: number | null;
+  watched_ms: number | null;
+  /** It was hidden or held, so this is no fall */
+  closed: boolean;
+}
+export interface CompareDramasBest {
+  /** The id of the one with most, or null: one is not finished yet, or two are equal */
+  views: string | null;
+  /** The id of the one with most, or null: one is not finished yet, or two are equal */
+  watched_ms: string | null;
+  /** The id of the one with most, or null: one is not finished yet, or two are equal */
+  finish_share: string | null;
+  /** The id of the one with most, or null: one is not finished yet, or two are equal */
+  next_share: string | null;
+}
+export interface GetUsualAnswer {
+  counted_to: string;
+  episodes: GetUsualEpisode[];
+}
+export interface GetUsualEpisode {
+  id: string;
+  number: number;
+  title: string;
+  /** The hours since its release that are held side by side */
+  hours: number;
+  views: number;
+  usual: GetUsualEpisodeUsual | null;
+  mark: GetUsualEpisodeMark | null;
+  why: GetUsualEpisodeWhy | null;
+}
+export interface GetUsualEpisodeUsual {
+  from: number;
+  to: number;
+}
+export type GetUsualEpisodeMark = "better" | "usual" | "worse" | (string & {});
+export type GetUsualEpisodeWhy = "few_episodes" | "too_new" | "closed" | (string & {});
 export type SignInAnswer = SignUpAnswer;
 export type CreateDraftProbeAnswer = ListDraftProbesItem;
 export type GetDraftProbeAnswer = ListDraftProbesItem;
@@ -2623,5 +2698,11 @@ export function createClient(base: string, options: Options = {}) {
     /** Whose picture, story and music it is; a release waits until all three are answered */
     declareDramaRights: (input: { id: string; body: DeclareDramaRightsBody }, init?: Init) =>
       call<GetDramaRightsAnswer>(client, { method: "PUT", path: `/api/v1/dramas/${part(input.id)}/rights`, session: true, body: input.body }, init),
+    /** Two to five dramas or episodes of one channel over the same days, or each from its own release */
+    compareDramas: (input: { dramas?: string; episodes?: string; first?: CompareDramasFirst; from?: string; to?: string } = {}, init?: Init) =>
+      call<CompareDramasAnswer>(client, { method: "GET", path: `/api/v1/me/studio/compare`, session: true, query: { "dramas": input.dramas, "episodes": input.episodes, "first": input.first, "from": input.from, "to": input.to } }, init),
+    /** Each episode's views beside what is usual for its drama at the same age */
+    getUsual: (input: { id: string }, init?: Init) =>
+      call<GetUsualAnswer>(client, { method: "GET", path: `/api/v1/me/studio/dramas/${part(input.id)}/usual`, session: true }, init),
   };
 }

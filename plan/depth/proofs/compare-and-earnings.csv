@@ -1,0 +1,22 @@
+id,file,test,open
+VD-617.01,db/test/compare-days.test.mjs,"VD-617.01 five dramas on the same 14 days: views, watch time and share finished equal the count by hand","other seats: the walk to the next episode as fourth measure (VD-612.05); the cells beside the dramas' own pages (VD-610.08), until then they equal the count by hand"
+VD-617.01,db/test/compare-days.test.mjs,"VD-617.01 episodes of one drama, or of several, are compared by the same rule",
+VD-617.01,db/test/compare-days.test.mjs,"VD-617.01 one item, six, the same twice, both kinds, no kind and days that are no days: 400 with the field's name",
+VD-617.02,db/test/compare-days.test.mjs,VD-617.02 an own and a foreign id: the same 404 as for one that never was; signed out and an ended session: 401,"other seat: a member removed a minute ago gets 404 (VD-623.05); the right is asked in one function, so nothing here changes"
+VD-617.02,db/test/compare-days.test.mjs,VD-617.02 by plain SQL a stranger reads no number of the comparison either,
+VD-617.03,db/test/compare-since.test.mjs,"VD-617.03 two dramas released 60 days apart, one at 8 pm: every hour and day since the release equals the count by hand",
+VD-617.03,db/test/compare-since.test.mjs,VD-617.03 an episode counts from its own release and not from that of its drama,
+VD-617.03,db/test/compare-since.test.mjs,VD-617.03 the steps since the release add up to the day numbers of every page,
+VD-617.03,db/test/compare-since.test.mjs,"VD-617.03 the first 24 hours stay exact after every raw, minute and hour row is gone",
+VD-617.03,db/test/compare-since.test.mjs,"VD-617.03 an hour that fewer than ten people watched is left out, and the total does not give it away",
+VD-617.04,db/test/compare-usual.test.mjs,"VD-617.04 20 episodes with planted highs and lows: 20 right marks, each with its usual range",
+VD-617.04,db/test/compare-usual.test.mjs,VD-617.04 with 4 episodes no mark and a line that says why; with 5 there are marks,page: the line in words
+VD-617.04,db/test/compare-usual.test.mjs,"VD-617.04 an episode of five hours is measured against the first five hours of the others, never against their whole life",
+VD-617.04,db/test/compare-usual.test.mjs,"VD-617.04 one that was hidden is measured up to that moment, and one that is an hour old not yet",
+VD-617.04,db/test/compare-usual.test.mjs,VD-617.04 the marks are for those who may see the numbers,
+VD-617.05,db/test/compare-since.test.mjs,"VD-617.05 a 2-day-old drama beside one of 30 days over 7 days: marked, no winner, and its 2 days are shown",
+VD-617.07,db/test/compare-scale.test.mjs,"VD-617.07 5 dramas of 100 episodes over 90 days: 45,000 day rows by index, no raw record, and the sums of plain SQL",
+VD-617.07,db/test/compare-scale.test.mjs,VD-617.07 200 comparisons of that size one after the other: p95 under 800 ms on this machine alone,load driver: the same 200 beside the full load (VD-904)
+VD-617.08,db/test/compare-days.test.mjs,"VD-617.08 a drama hidden on days 4 and 5 of 7: both are closed, the average is that of 5 days, and the other is unchanged",page: the gap with a word
+VD-617.08,db/test/compare-days.test.mjs,"VD-617.08 a hold by the platform closes a drama and each of its episodes, and no other",
+VD-617.08,db/test/compare-days.test.mjs,VD-617.08 an episode and its drama away in the same 40 minutes were away for 40 minutes: no closed day,
