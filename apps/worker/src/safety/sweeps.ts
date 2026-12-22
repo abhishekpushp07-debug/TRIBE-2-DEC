@@ -35,3 +35,7 @@ export const returnClaims = (outbox: Outbox, clock: Clock): Promise<void> =>
 /** A child-safety report on a file a person had cleared: nobody else looked within two minutes, so it is hidden. */
 export const hideUnseen = (outbox: Outbox, clock: Clock): Promise<void> =>
   drain(outbox, clock, "hide_unseen");
+/** The law wants every user reminded of the rules at least every three months. */
+export async function remindRules(outbox: Outbox, clock: Clock): Promise<void> {
+  await outbox.tx("safety.remind", (c) => c.query("select app.remind_rules($1)", [clock.now()]));
+}

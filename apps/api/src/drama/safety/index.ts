@@ -2,21 +2,21 @@
 import type { Controllers, Operation } from "../shared";
 import { ClaimsController } from "./claims";
 import { DESK, deskOperations } from "./desk";
-import { NoticesController, noticeOperations } from "./notices";
+import { MINE, mineOperations } from "./mine";
 import { ReportsController, reportOperations } from "./reports";
 import { RightsController } from "./rights";
 import { rightsOperations } from "./rights-contract";
 
 export const CONTROLLERS: Controllers = [
   ...DESK,
+  ...MINE,
   ReportsController,
-  NoticesController,
   ClaimsController,
   RightsController,
 ];
 export const OPERATIONS: readonly Operation[] = [
   ...reportOperations,
   ...deskOperations,
-  ...noticeOperations,
+  ...mineOperations,
   ...rightsOperations,
 ];

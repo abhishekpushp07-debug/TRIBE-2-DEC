@@ -1,10 +1,8 @@
 // VD-703, VD-704, VD-707: the worker's rounds: held marks agree with their reasons, old cases close, old words go.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { TestClock } from "@tribe/policy";
 import { lab, removal } from "../../../db/test/safety-kit.ts";
-import { Outbox } from "../dist/src/outbox.js";
-import { safetyRound } from "../dist/src/safety/index.js";
+import { shift } from "../../../db/test/safety-worker.ts";
 
 /** @type {import("../../../db/test/safety-kit.ts").Lab} */
 let db;
@@ -13,16 +11,7 @@ before(async () => {
 });
 after(() => db.close());
 /** One round, `days` from now; returns its log lines. @param {number} days */
-async function round(days) {
-  const clock = new TestClock(new Date(Date.now() + days * 86_400_000));
-  const options = { leaseMs: 30_000, batch: 5, maxAttempts: 1, backoffMs: 1 };
-  /** @type {string[]} */
-  const lines = [];
-  /** @param {string} msg @param {object} fields */
-  const log = (msg, fields) => lines.push(JSON.stringify({ msg, ...fields }));
-  await safetyRound(new Outbox(db.workers, clock, "w-sweep", {}, options), clock, { log });
-  return lines;
-}
+const round = (days) => shift(db, days).round();
 
 test("a removal nobody appealed closes after a year; one with an open appeal waits and rings a day before its end", async () => {
   const [plain, appealed] = [await removal(db), await removal(db)];

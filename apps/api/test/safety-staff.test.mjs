@@ -167,6 +167,7 @@ const bodies = {
   decideAppeal: { outcome: "upheld" },
   enterOrder: { kind: "drama", id, receivedAt: "2026-12-22T10:00:00Z" },
   labelDrama: { ai: true, reason: "own_look" },
+  publishRules: { scope: "community", en: "x", hi: "x" },
   rateDrama: { rating: "UA16", descriptors: [] },
   setLegalHold: { kind: "drama", id, reason: "test", reviewOn: "2099-01-01" },
   inviteStaff: { accountId: id, name: "some.name" },

@@ -127,3 +127,24 @@ export const OrderInput = z.strictObject({
   law: line.optional(),
   links: words(2000).min(3).optional(),
 });
+
+// Rules and consents
+const scope = z.enum(["community", "creator", "privacy"]);
+const edition = z.int().min(1).max(100_000);
+export const AcceptInput = z.strictObject({
+  scope,
+  edition,
+  digest: z.string().regex(/^[0-9a-f]{64}$/),
+});
+export const PublishInput = z.strictObject({
+  scope,
+  en: words(100_000).min(1),
+  hi: words(100_000).min(1),
+});
+export const ConsentInput = z.strictObject({
+  purpose: z.enum(["messages", "suggestions", "research", "offers"]),
+  given: z.boolean(),
+  edition,
+  locale: z.enum(["en", "hi"]),
+  at: z.iso.datetime({ offset: true }),
+});

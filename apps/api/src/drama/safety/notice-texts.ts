@@ -42,7 +42,8 @@ export type Kind =
   | "strike"
   | "labelled"
   | "label_removed"
-  | "rated";
+  | "rated"
+  | "rules_reminder";
 /** {it} the thing, {rule} the rule, {day} the last day of a pause, {new} the new rating. */
 const TEXTS: Record<Kind, Both<Said>> = {
   held: {
@@ -147,6 +148,16 @@ const TEXTS: Record<Kind, Both<Said>> = {
     hi: {
       title: "नई आयु रेटिंग",
       body: "हमने {it} की आयु रेटिंग {new} कर दी है। आप इससे ऊँची रेटिंग चुन सकते हैं, इससे नीची नहीं।",
+    },
+  },
+  rules_reminder: {
+    en: {
+      title: "Our rules",
+      body: "Please read our community rules, our terms and our privacy notice again. If you break them, we may remove your content or end your account.",
+    },
+    hi: {
+      title: "हमारे नियम",
+      body: "कृपया हमारे समुदाय के नियम, शर्तें और निजता सूचना फिर से पढ़ें। इन्हें तोड़ने पर हम आपकी सामग्री हटा सकते हैं या खाता बंद कर सकते हैं।",
     },
   },
 };

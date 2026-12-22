@@ -2,23 +2,21 @@
 import assert from "node:assert/strict";
 import { writeFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
-import { systemClock } from "@tribe/policy";
 import { dice, folder } from "../../../db/test/clips.ts";
 import { lab, ops, removal } from "../../../db/test/safety-kit.ts";
-import { Outbox } from "../dist/src/outbox.js";
+import { shift } from "../../../db/test/safety-worker.ts";
 
 /** @type {import("../../../db/test/safety-kit.ts").Lab} */
 let db;
 /** @type {typeof import("../dist/src/safety/match.js")} */
 let matching;
-/** @type {Outbox} */
+/** @type {import("../dist/src/outbox.js").Outbox} */
 let outbox;
 before(async () => {
   db = await lab("matches");
   assert.equal(await db.has("app.print_matches"), true, "the matches table exists");
   matching = await import("../dist/src/safety/match.js");
-  const options = { leaseMs: 30_000, batch: 5, maxAttempts: 1, backoffMs: 1 };
-  outbox = new Outbox(db.workers, systemClock, "w-match", {}, options);
+  ({ outbox } = shift(db));
 });
 after(() => db.close());
 

@@ -1,0 +1,91 @@
+{
+ "pocket": "VD-safety-8",
+ "recorded_at": "2026-12-22T13:13:28.130Z",
+ "head": "92695ccc98861116ccd9e0a516a199c727ec1c5c",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? apps/api/test/safety-rules.test.mjs",
+  "?? apps/worker/test/safety-consent.test.mjs",
+  "?? db/test/safety-rules.test.mjs"
+ ],
+ "command": "node --test --test-force-exit --test-timeout=60000 --test-reporter=spec db/test/safety-rules.test.mjs apps/api/test/safety-rules.test.mjs apps/worker/test/safety-consent.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0038_rules.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0038_rules.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/safety/rules.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/safety/consents.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/safety/notices.ts",
+   "at_base": null,
+   "at_record": "07fe41fa3d04015d7fbb1203f4526952b0c533a0"
+  },
+  {
+   "path": "apps/api/src/drama/safety/notice-texts.ts",
+   "at_base": null,
+   "at_record": "8c77f9f987d3c27ea987a94afe32b64e49105331"
+  },
+  {
+   "path": "apps/api/src/drama/safety/staff.ts",
+   "at_base": null,
+   "at_record": "5c0e4ee17c21c48bf452e68d3cfedfe808122e91"
+  },
+  {
+   "path": "apps/api/src/drama/safety/index.ts",
+   "at_base": null,
+   "at_record": "7ca1ed5583e71be1a759e994b4a70b30976a49c4"
+  },
+  {
+   "path": "apps/api/src/drama/safety/desk.ts",
+   "at_base": null,
+   "at_record": "4f9e1ccd8351bbb404debe38b5098cd9f306bcf5"
+  },
+  {
+   "path": "apps/worker/src/safety/consent.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/safety/sweeps.ts",
+   "at_base": null,
+   "at_record": "2a94aa6b563c87701ac0c65c0bef61bb5fbc41f2"
+  },
+  {
+   "path": "apps/worker/src/safety/index.ts",
+   "at_base": null,
+   "at_record": "30c1db82ba9d24cc935782ef6a82f9479aedb44a"
+  },
+  {
+   "path": "apps/api/src/drama/shared.ts",
+   "at_base": null,
+   "at_record": "c4eee54fedacbbe4989a18551b3518da4354fd2a"
+  },
+  {
+   "path": "packages/policy/src/index.ts",
+   "at_base": "3da08dae3dd28a54a26a77ed2d0c441cd9f92a75",
+   "at_record": "26916f119504e92c7145d7747695a3a601bb0f19"
+  },
+  {
+   "path": "packages/validators/src/safety.ts",
+   "at_base": null,
+   "at_record": "f6df225921fd08b714c67f72ede82806efe61d28"
+  }
+ ],
+ "log": "VD-safety-8.log"
+}

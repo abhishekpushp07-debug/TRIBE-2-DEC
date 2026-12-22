@@ -49,10 +49,12 @@ const REFUSED: Record<string, ErrorCode> = {
   TS002: "REVISION_CHANGED",
   TS003: "FORBIDDEN",
   TS004: "MOVE_REFUSED",
+  TS006: "RULES_NOT_ACCEPTED",
   TS007: "DETAILS_MISSING",
   TS008: "CHANNEL_PAUSED",
   TS009: "UPLOAD_LIMIT",
   TS010: "RATE_LIMITED",
+  TS011: "VALIDATION_FAILED",
 };
 export function refusal(error: unknown): ErrorCode | undefined {
   if (typeof error !== "object" || error === null || !("code" in error)) return undefined;

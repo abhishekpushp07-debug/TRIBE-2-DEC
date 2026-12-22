@@ -15,7 +15,9 @@ const LIST = `select n.id, n.kind, n.rule, n.target_kind as "targetKind", n.targ
     app.can_counter(n.restriction_id) as "canCounter"
   from app.notices n left join app.appeals a on a.restriction_id = n.restriction_id
     left join app.restriction_lifts l on l.restriction_id = n.restriction_id
-  where n.owner_id = app.me() order by n.created_at desc, n.id desc limit 100`;
+  where n.owner_id = app.me()
+  union all select b.id, b.kind, 'rules', 'service', b.id, null, null, b.created_at, null, null, false from app.broadcasts b
+  order by "createdAt" desc, id desc limit 100`;
 const STANDING = `select l.per_day as "uploadsPerDay", l.paused_until as "pausedUntil", coalesce((select jsonb_agg(jsonb_build_object(
       'level', s.level, 'rule', s.rule, 'createdAt', s.created_at, 'endsAt', s.ends_at, 'pausedUntil', s.paused_until) order by s.created_at desc)
     from app.strikes s where s.account_id = app.me() and s.voided_at is null and s.ends_at > now()), '[]') as strikes
