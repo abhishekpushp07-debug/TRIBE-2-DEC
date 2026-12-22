@@ -31,7 +31,7 @@ export interface Lab {
   person: () => Promise<Person>;
   staff: (...roles: string[]) => Promise<Staff>;
   report: (id: string, category: string, told?: Told) => Promise<Row>;
-  drama: (released?: number) => Promise<Drama>;
+  drama: (released?: number, episodes?: number) => Promise<Drama>;
   close: () => Promise<void>;
 }
 
@@ -84,7 +84,7 @@ const FILES = `with m as (
       replace(e.id::text, '-', ''), repeat('b', 64), '{}' from app.episodes e where e.drama_id = $1 returning id, episode_id)
   update app.episodes e set media_id = m.id from m where m.episode_id = e.id`;
 /** A published drama with six episodes; the first `released` are out. */
-async function drama(admin: Sql, released: number): Promise<Drama> {
+async function drama(admin: Sql, released: number, count: number): Promise<Drama> {
   const owner = (await person(admin)).id;
   const made = await admin(
     "insert into app.channels (owner_id, name) values ($1, 'Test') returning id",
@@ -97,7 +97,7 @@ async function drama(admin: Sql, released: number): Promise<Drama> {
     [channel, owner],
   );
   const id = String(rows[0]?.id);
-  const episodes = (await admin(EPISODES, [id, owner, 6])).map((e) => String(e.id));
+  const episodes = (await admin(EPISODES, [id, owner, count])).map((e) => String(e.id));
   await admin(FILES, [id]);
   await admin(
     "insert into app.drama_rights (drama_id, owner_id, picture, story, music) values ($1, $2, 'own', 'own', 'none')",
@@ -123,14 +123,25 @@ function hiring(admin: Sql, desks: Map<string, string>): (roles: string[]) => Pr
   };
 }
 
+/** `end` answers before the server has closed each connection. Dropping the database then ends the last ones by force, and
+ * nobody waits for that message any more. An error of a query, or of a connection that is still in the pool, stays loud. */
+function pool(connectionString: string, max: number): pg.Pool {
+  const p = new pg.Pool({ connectionString, max });
+  p.on("connect", (c) =>
+    c.on("error", () => {
+      // the message nobody waits for
+    }),
+  );
+  return p;
+}
+
 /** A fresh database of its own. Call `close` in an after hook. */
 export async function lab(tag: string): Promise<Lab> {
   await ensureTemplate();
   const db = await cloneDb(tag);
   const { app_user, app_worker, migrator } = db.urls;
   const root = await adminClient(db.name);
-  const api = new pg.Pool({ connectionString: app_user, max: 5 });
-  const work = new pg.Pool({ connectionString: app_worker, max: 3 });
+  const [api, work] = [pool(app_user, 5), pool(app_worker, 3)];
   let before: Promise<unknown> = Promise.resolve(); // one connection: seeds asked for together run one after another
   const admin: Sql = (sql, args = []) => {
     const mine = before.then(async () => (await root.query<Row>(sql, args)).rows);
@@ -152,7 +163,7 @@ export async function lab(tag: string): Promise<Lab> {
       (await admin("select to_regclass($1) is not null as ok", [relation]))[0]?.ok === true,
     person: () => person(admin),
     staff: (...roles) => hire(roles),
-    drama: (released = 6) => drama(admin, released),
+    drama: (released = 6, episodes = 6) => drama(admin, released, episodes),
     close: async () => {
       await Promise.all([api.end(), work.end(), root.end()]);
       await db.drop();

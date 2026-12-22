@@ -133,114 +133,27 @@ test("the rows only grow, and the creator can neither lift, free, nor destroy wh
   assert.equal((await db.as(d.owner, drop, [slot])).length, 1);
 });
 
-/** The worker's round, some minutes on. @param {number} minutes */
-const unseen = (minutes) =>
-  db.worker("select app.hide_unseen($1)", [new Date(Date.now() + minutes * 60_000)]);
-
-test("two-hour and child-safety reports hide first; what a person has cleared is not hidden again unseen", async () => {
-  for (const category of ["intimate_image", "impersonation", "child_safety"]) {
-    const [d, staff] = [await db.drama(), await db.staff("reviewer", "child_safety")];
-    const c = await db.report(d.id, category);
-    assert.equal(await seen(d.id), false, category);
-    await db.report(d.id, category);
-    const rows = await db.admin("select 1 from app.restrictions where case_id = $1", [c.id]);
-    assert.equal(rows.length, 1);
-    await db.as(staff.id, "select app.case_claim($1, $2)", [c.id, c.version]);
-    await db.as(staff.id, "select app.case_decide($1, 2, 'no_breach', false)", [c.id]);
-    assert.equal(await seen(d.id), true, `${category} cleared`);
-    await db.report(d.id, category);
-    assert.equal(await seen(d.id), true, `${category} again`);
-    await unseen(3);
-    assert.equal(await seen(d.id), category !== "child_safety", `${category} after two minutes`);
-  }
-  const plain = await db.drama();
-  await db.report(plain.id, "violence");
-  assert.equal(await seen(plain.id), true);
-});
-
-test("a cleared file that a second reviewer opens within two minutes stays up; the first one looking does not count", async () => {
-  /** @param {boolean} second */
-  const cleared = async (second) => {
-    const [d, first] = [await db.drama(), await db.staff("child_safety")];
-    const c = await db.report(d.id, "child_safety");
-    await db.as(first.id, "select app.case_claim($1, $2)", [c.id, c.version]);
-    await db.as(first.id, "select app.case_decide($1, 2, 'no_breach', false)", [c.id]);
-    const again = await db.report(d.id, "child_safety");
-    const who = second ? await db.staff("child_safety") : first;
-    await unseen(1);
-    assert.equal(await seen(d.id), true, "inside the two minutes");
-    await db.as(who.id, "select app.case_claim($1, $2)", [again.id, again.version]);
-    await Promise.all([unseen(3), unseen(3)]);
-    return seen(d.id);
-  };
-  assert.deepEqual([await cleared(true), await cleared(false)], [true, false]);
-});
-
-test("ten items an hour from one address, however many phones it says it has", async () => {
-  const report = "select outcome from app.file_report($1, null, $2)";
-  let hidden = 0;
-  for (let i = 0; i < 12; i++) {
-    const d = await db.drama(1);
-    const row = {
-      receipt: `R${String(i).padStart(16, "9")}`,
-      key: `mob-key-${String(i).padStart(4, "0")}`,
-      hash: "b".repeat(64),
-      kind: "drama",
-      id: d.id,
-      category: "intimate_image",
-    };
-    const keys = { viewer: `guest-${String(i)}`, address: "one-address" };
-    const [r] = await db.as(null, report, [row, keys]);
-    assert.equal(r?.outcome, "filed");
-    hidden += (await seen(d.id)) ? 0 : 1;
-  }
-  assert.equal(hidden, 10);
-});
-
-test("one person cannot hide drama after drama: the fourth waits for a person, first in line", async () => {
-  const angry = await db.person();
-  const all = [];
-  for (let i = 0; i < 4; i++) {
-    const d = await db.drama();
-    await db.report(d.id, "intimate_image", { who: angry.id });
-    all.push(await seen(d.id));
-  }
-  assert.deepEqual(all, [false, false, false, true]);
-});
-
-test("one act returns what an attack hid; another reason, a child's case and the look at each case stay", async () => {
-  const senior = await db.staff("senior");
-  /** @type {string[]} */
-  const hidden = [];
-  /** @type {string[]} */
-  const stays = [];
-  /** @type {unknown[]} */
-  const cases = [];
-  for (let i = 0; i < 12; i++) {
-    const d = await db.drama();
-    const kind = i === 0 ? "child_safety" : "intimate_image";
-    const c = await db.report(d.id, kind, { who: (await db.person()).id });
-    if (i === 1) await restrict("drama", d.id);
-    (i < 2 ? stays : hidden).push(d.id);
-    cases.push(c.id);
-  }
-  const one = String(hidden[0]);
-  const undo = "select app.undo_hides($1) as n";
-  await assert.rejects(db.as((await db.staff("reviewer")).id, undo, [cases]), { code: "TS003" });
-  assert.deepEqual(await db.as(senior.id, undo, [cases]), [{ n: 11 }]);
-  assert.deepEqual(
-    await Promise.all(hidden.map(seen)),
-    hidden.map(() => true),
-  );
-  assert.deepEqual(await Promise.all(stays.map(seen)), [false, false]);
-  assert.deepEqual(await db.as(senior.id, undo, [cases]), [{ n: 0 }]);
-  const open = "select count(*)::int as n from app.cases where id = any ($1) and state = 'open'";
-  assert.deepEqual(await db.admin(open, [cases]), [{ n: 12 }], "a person still looks at each");
-  await db.report(one, "intimate_image", { who: (await db.person()).id });
-  assert.equal(await seen(one), true, "the same case hides it only once");
-  const told =
-    "select count(*)::int as n from app.notices n join app.dramas d on d.owner_id = n.owner_id where d.id = $1 and n.kind = 'lifted'";
-  assert.deepEqual(await db.admin(told, [hidden[1]]), [{ n: 1 }]);
+test("no login changes or erases a restriction or its lift, and none goes in without a rule, a case and a person or machine", async () => {
+  const [d, staff] = [await db.drama(), await db.staff("senior", "admin")];
+  await lift(await restrict("drama", d.id));
+  const logins = [
+    (/** @type {string} */ sql) => db.as(d.owner, sql),
+    (/** @type {string} */ sql) => db.as(staff.id, sql),
+    db.worker,
+  ];
+  for (const table of ["restrictions", "restriction_lifts"])
+    for (const sql of [
+      `update app.${table} set created_at = now()`,
+      `delete from app.${table}`,
+      `truncate app.${table} cascade`,
+    ])
+      for (const run of logins) await assert.rejects(run(sql), { code: "42501" }, sql);
+  const c = await db.report(d.id, "spam");
+  const bare =
+    "insert into app.restrictions (target_kind, target_id, effect, source, rule, case_id) values ('drama', $1, 'hold', $2, $3, $4)";
+  await assert.rejects(db.admin(bare, [d.id, "match", null, c.id]), { code: "23502" }, "no rule");
+  await assert.rejects(db.admin(bare, [d.id, "match", "spam", null]), { code: "23514" }, "no case");
+  await assert.rejects(db.admin(bare, [d.id, "staff", "spam", c.id]), { code: "23514" }, "nobody");
 });
 
 test("a removal replaces the first hold without a gap, and stays until its own lift", async () => {

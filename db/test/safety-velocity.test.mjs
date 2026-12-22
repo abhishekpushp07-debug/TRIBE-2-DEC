@@ -11,20 +11,24 @@ before(async () => {
 });
 after(() => db.close());
 
-/** How many of `n` tries go through, `at` a time. @param {string} action @param {(i: number) => object} keys @param {number} n */
+/** How many of `n` tries go through: the API's and the worker's login at once, fifty tries a statement. One counter lets one
+ * statement in at a time, so more than one from each login would only wait. @param {string} action @param {(i: number) => object} keys @param {number} n */
 async function allowed(action, keys, n) {
   const sql =
     "select count(*) filter (where app.velocity($1, k) = 0)::int as ok from unnest($2::jsonb[]) k";
   const all = Array.from({ length: n }, (_, i) => JSON.stringify(keys(i)));
-  const parts = Array.from({ length: Math.ceil(n / 50) }, (_, i) =>
-    all.slice(50 * i, 50 * (i + 1)),
-  );
-  const rows = await Promise.all(
-    parts.map((p, i) =>
-      i % 2 === 0 ? db.as(null, sql, [action, p]) : db.worker(sql, [action, p]),
-    ),
-  );
-  return rows.flat().reduce((sum, r) => sum + Number(r.ok), 0);
+  /** @param {(part: string[]) => Promise<import("./safety-kit.ts").Row[]>} ask @param {number} first */
+  const login = async (ask, first) => {
+    let ok = 0;
+    for (let at = first; at < n; at += 100)
+      ok += Number((await ask(all.slice(at, at + 50)))[0]?.ok);
+    return ok;
+  };
+  const both = await Promise.all([
+    login((part) => db.as(null, sql, [action, part]), 0),
+    login((part) => db.worker(sql, [action, part]), 50),
+  ]);
+  return both[0] + both[1];
 }
 const RULES =
   "select action, scope, min(most) as most from app.velocity_rules where action = any ($1) and scope in ('viewer', 'device') group by action, scope order by action";
@@ -56,6 +60,8 @@ test("five thousand people behind one address are not stopped, and a machine beh
     });
     assert.equal(await allowed(action, keys, 5000), 5000, action);
   }
+  const machine = () => ({ viewer: "machine", address: "one" });
+  assert.equal(await allowed("comment", machine, 600), 60, "a machine behind the same address");
   console.log("limit checks", {
     of: 15_000,
     ms: Math.round(performance.now() - from),

@@ -33,14 +33,27 @@ test("the clocks are dated rows with a source: 2 h, 3 h, 36 h, 7 and 21 days, ac
 });
 
 test("a new version counts from its own day, and an old case keeps the clock it started with", async () => {
+  const open = async () => (await db.report((await db.drama()).id, "copyright")).id;
+  const before = await open();
   await db.admin(
-    "insert into app.clocks (category, version, from_day, decide_in, rank, source) values ('spam', 2, current_date + 2, '1 day', 5, 'test')",
+    "insert into app.clocks (category, version, from_day, decide_in, rank, source) select category, 2, current_date + 2, '1 day', rank, 'test' from app.clocks where category = 'copyright'",
   );
-  assert.equal((await db.as(null, "select (app.clock('spam')).version as v"))[0]?.v, 1);
+  const between = await open();
   await db.admin(
-    "update app.clocks set from_day = current_date where category = 'spam' and version = 2",
+    "update app.clocks set from_day = current_date where category = 'copyright' and version = 2",
   );
-  assert.equal((await db.as(null, "select (app.clock('spam')).version as v"))[0]?.v, 2);
+  const rows = await db.admin(
+    "select clock_version as v, extract(epoch from due_at - opened_at)::int / 3600 as h from app.cases where id = any ($1) order by opened_at",
+    [[before, between, await open()]],
+  );
+  assert.deepEqual(rows, [
+    { v: 1, h: 36 },
+    { v: 1, h: 36 },
+    { v: 2, h: 24 },
+  ]);
+  const change = "update app.clocks set decide_in = '1 day'";
+  await assert.rejects(db.as(null, change), { code: "42501" });
+  await assert.rejects(db.worker(change), { code: "42501" });
 });
 
 test("one limit for all processes: 30 callers at once get exactly the allowed number", async () => {

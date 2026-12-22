@@ -1,6 +1,8 @@
 // VD-719: hidden at once, 14 days to undo, then table by table until only what the law keeps is left.
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
 import { after, before, test } from "node:test";
+import { promisify } from "node:util";
 import { lab, owned, signIn } from "./safety-kit.ts";
 
 /** @type {import("./safety-kit.ts").Lab} */
@@ -67,6 +69,9 @@ test("every table with a person in it stands in the list, and a new one without 
   assert.deepEqual(await db.admin("select * from app.data_gaps()"), [
     { relation: "new_thing", problem: "no line in app.data_map" },
   ]);
+  const name = new URL(db.urls.migrator).pathname.slice(1);
+  const lint = promisify(execFile)(process.execPath, ["db/lint.mjs", "db", name]);
+  await assert.rejects(lint, { code: 1, stdout: /app\.new_thing: no line in app\.data_map/ });
   await db.admin("drop table app.new_thing");
   await db.admin("alter table app.channels rename column bio to about");
   const broken = await db.admin("select relation from app.data_gaps()");

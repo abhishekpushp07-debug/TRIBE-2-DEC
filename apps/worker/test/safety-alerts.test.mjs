@@ -66,18 +66,21 @@ test("a case somebody took stays quiet until its last quarter hour", async () =>
 
 test("child safety rings within 2 minutes and every 10 minutes until somebody takes it", async () => {
   const [c, staff] = [
-    await db.report((await db.drama()).id, "child_safety"),
+    await db.report((await db.drama()).id, "child_safety", { text: "marker-9" }),
     await db.staff("child_safety"),
   ];
-  const { at } = watcher(c);
+  const { at, lines } = watcher(c);
   assert.deepEqual(await at(1.5), ["unowned"]);
   assert.deepEqual(await at(12), ["unowned", "unowned1"]);
   assert.deepEqual(await at(22), ["unowned", "unowned1", "unowned2"]);
   await db.as(staff.id, "select app.case_claim($1, $2)", [c.id, c.version]);
   assert.deepEqual(await at(40), ["unowned", "unowned1", "unowned2"]);
+  const mine = lines.filter((l) => l.includes(String(c.id)));
+  assert.equal(mine.length, 3);
+  assert.doesNotMatch(mine.join(), /child|marker/, "an alert names a case and no detail");
 });
 
-test("a case counts people, not reports: the worker counts, so a thousand reports never wait for one row", async () => {
+test("a case counts people, not reports, and the worker does the counting", async () => {
   const [d, a] = [await db.drama(), await db.person()];
   const c = await db.report(d.id, "spam", { who: a.id });
   await db.report(d.id, "spam", { who: a.id });

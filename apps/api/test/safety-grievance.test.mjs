@@ -38,6 +38,8 @@ test("the month's report counts reports, decisions, late ones and orders, for se
   await removal(db);
   const late = await removal(db);
   await db.admin("update app.cases set in_time = false where id = $1", [late.caseId]);
+  const order = { kind: "channel", id: late.d.channel, receivedAt: new Date() };
+  await db.as((await db.staff("senior")).id, "select * from app.order_enter($1)", [order]);
   const month = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Kolkata",
     year: "numeric",
@@ -49,9 +51,13 @@ test("the month's report counts reports, decisions, late ones and orders, for se
   const { status, body } = await call(path, null, await db.staff("senior"));
   assert.equal(status, 200);
   assert.equal(body.reports, 2);
+  assert.equal(body.orders, 1);
   assert.deepEqual(body.cases, [
+    { category: "court_order", opened: 1, decided: 0, removed: 0, labelled: 0, late: 0 },
     { category: "violence", opened: 2, decided: 2, removed: 2, labelled: 0, late: 1 },
   ]);
+  const same = await call(path, null, await db.staff("admin"));
+  assert.deepEqual([same.status, same.body], [200, body], "an admin reads the same");
   assert.match(JSON.stringify(body.late), new RegExp(late.caseId));
   assert.equal(
     (await call("GET /staff/monthly-report?month=x", null, await db.staff("senior"))).status,

@@ -45,6 +45,8 @@ test("a full claim gets a ticket; each missing part is named and nothing is hidd
     assert.match(JSON.stringify(r.body.issues), new RegExp(part));
   }
   assert.equal((await call("POST /public/claims", body([randomUUID()]))).status, 404);
+  const seen = await db.as(null, "select id from app.episodes where drama_id = $1", [d.id]);
+  assert.equal(seen.length, 6, "a claim hides nothing by itself");
   const key = randomUUID();
   const twice = await Promise.all(
     [1, 2, 3].map(() => call("POST /public/claims", body([id]), { key })),

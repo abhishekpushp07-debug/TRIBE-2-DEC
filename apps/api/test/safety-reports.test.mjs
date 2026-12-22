@@ -54,7 +54,7 @@ test("signed out: a ticket with a code and its due time comes back; both togethe
   assert.doesNotMatch(api.logs.join("\n"), new RegExp(String(r.body.code)));
 });
 
-test("all six kinds of target can be reported, and one that was removed still can", async () => {
+test("a drama, an episode, a channel, an account and the service can be reported, and what was removed still can", async () => {
   const d = await db.drama();
   await db.admin("update app.dramas set held = true where id = $1", [d.id]);
   const targets = [

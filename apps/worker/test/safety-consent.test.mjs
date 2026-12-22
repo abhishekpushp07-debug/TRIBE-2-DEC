@@ -23,7 +23,7 @@ test("a reminder of the rules every 85 days, one for all, whichever worker comes
   assert.deepEqual([await round(0), await round(84), await round(86)], [1, 1, 2]);
 });
 
-test("no row, a damaged row and a dead lookup are all a no; only a readable yes is a yes", async () => {
+test("no row and a dead lookup are both a no; only a yes is a yes", async () => {
   const { mayUse } = await import("../dist/src/safety/consent.js");
   const { outbox } = shift(db);
   const { id } = await db.person();

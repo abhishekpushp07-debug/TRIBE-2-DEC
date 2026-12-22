@@ -1,6 +1,6 @@
 // VD-721, VD-722: staff have a login of their own; a role needs two admins and ends; nobody touches their own.
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { after, test } from "node:test";
 import { served } from "../../../db/test/safety-api.ts";
 import { shown } from "../../../db/test/safety-kit.ts";
@@ -8,7 +8,7 @@ import { MAY } from "../dist/src/drama/safety/staff.js";
 import { codeAt } from "../dist/src/drama/safety/totp.js";
 import { OPERATIONS } from "../dist/src/drama/safety/index.js";
 
-const { db, api, call, close } = await served("staff");
+const { db, api, call, twin, close } = await served("staff");
 after(close);
 const PASSWORD = "correct horse battery";
 const now = () => Math.floor(Date.now() / 30_000);
@@ -47,13 +47,15 @@ test("name, password and a fresh code open one staff session, and a code works o
   const code = codeAt(secret, now());
   assert.equal((await login(name, PASSWORD, "000000")).status, 401);
   assert.equal((await login(name, "wrong password 1", code)).status, 401);
+  assert.equal((await call("POST /staff/login", { name, password: PASSWORD })).status, 400);
   const good = await login(name, PASSWORD, code);
   assert.equal(good.status, 200);
   assert.equal((await login(name, PASSWORD, code)).status, 401, "the same code again");
   const staff = { token: String(good.body.token) };
   // No role yet: the door is open, every page is closed. The app itself does not know the staff session.
   assert.equal((await call("GET /staff/cases", null, staff)).status, 403);
-  assert.equal((await call("GET /me/reports", null, staff)).status, 401);
+  for (const path of ["/me/reports", "/me/notices", "/me/standing", "/me/exports", "/me/deletion"])
+    assert.equal((await call(`GET ${path}`, null, staff)).status, 401, path);
   assert.equal((await call("GET /staff/cases", null, who)).status, 404);
   assert.equal((await call("POST /staff/logout", {}, staff)).status, 200);
   assert.equal((await call("GET /staff/cases", null, staff)).status, 401);
@@ -69,18 +71,27 @@ test("name, password and a fresh code open one staff session, and a code works o
   );
 });
 
-test("five wrong tries lock the name for 15 minutes, and the answer never says so", async () => {
-  const { name, secret } = await member();
+test("five wrong tries over two processes lock the name for 15 minutes, and the answer never says so", async () => {
+  const [{ name, secret }, other] = [await member(), await twin()];
+  const bad = { name, password: "wrong password 1", code: "123456" };
   const wrong = await Promise.all(
-    Array.from({ length: 5 }, () => login(name, "wrong password 1", "123456")),
+    Array.from({ length: 5 }, (_, i) =>
+      (i % 2 === 0 ? call : other.call)("POST /staff/login", bad),
+    ),
   );
+  const [until] = await db.admin(
+    "select extract(epoch from locked_until - now()) / 60 as minutes from app.staff_members where name = $1",
+    [name],
+  );
+  assert.ok(Number(until?.minutes) > 14 && Number(until?.minutes) <= 15);
   const unknown = await login("nobody.here", PASSWORD, "123456");
   const code = codeAt(secret, now());
   const locked = await login(name, PASSWORD, code);
   const bodies = [...wrong, unknown, locked].map(shown);
   assert.deepEqual([...new Set(bodies)].length, 1, bodies.join());
   assert.equal(locked.status, 401);
-  assert.equal(api.logs.filter((l) => l.includes("staff_locked")).length, 1);
+  const rings = [...api.logs, ...other.api.logs].filter((l) => l.includes("staff_locked"));
+  assert.equal(rings.length, 1);
   await db.admin("update app.staff_members set locked_until = now() where name = $1", [name]);
   assert.equal((await login(name, PASSWORD, code)).status, 200);
 });
@@ -142,10 +153,22 @@ test("a role that was given ends at one admin's word, and every step is in the l
 
 test("an admin ends every session of a member who lost the laptop", async () => {
   const [boss, lost] = [await db.staff("admin"), await db.staff("reviewer")];
+  const open = [lost.token, "b".repeat(43), "c".repeat(43)];
+  for (const token of open.slice(1))
+    await db.admin("insert into app.staff_sessions (account_id, token_hash) values ($1, $2)", [
+      lost.id,
+      createHash("sha256").update(token).digest(),
+    ]);
+  /** What each of the three laptops gets. */
+  const tries = async () => {
+    const all = open.map((token) => call("GET /staff/cases", null, { token }));
+    return (await Promise.all(all)).map((r) => r.status);
+  };
+  assert.deepEqual(await tries(), [200, 200, 200]);
   const end = `DELETE /staff/members/${lost.id}/sessions`;
   assert.equal((await call(end, null, lost)).status, 403);
   assert.equal((await call(end, null, boss)).status, 200);
-  assert.equal((await call("GET /staff/cases", null, lost)).status, 401);
+  assert.deepEqual(await tries(), [401, 401, 401]);
 });
 
 test("the first two admins come from one command that works once, and no route makes one", async () => {
@@ -188,19 +211,24 @@ test("every staff route has its line in the table of roles, and each role gets w
     child_safety: await db.staff("child_safety"),
     admin: await db.staff("admin"),
   };
+  const [ended, viewer] = [await db.staff("senior", "admin"), await db.person()];
+  await db.admin("update app.staff_roles set ended_at = now() where account_id = $1", [ended.id]);
   for (const o of routes.filter((r) => r.operationId in MAY)) {
     const line = Object.entries(MAY).find(([id]) => id === o.operationId)?.[1];
-    const path = o.path.replace("/api/v1", "").replaceAll(/\{\w+\}/g, id);
+    const route = `${o.method.toUpperCase()} ${o.path.replace("/api/v1", "").replaceAll(/\{\w+\}/g, id)}`;
+    const body = o.method === "post" ? (bodies[o.operationId] ?? {}) : null;
     for (const [role, who] of Object.entries(everyone)) {
-      const r = await call(
-        `${o.method.toUpperCase()} ${path}`,
-        o.method === "post" ? (bodies[o.operationId] ?? {}) : null,
-        who,
-      );
+      const r = await call(route, body, who);
       const open = line?.roles.some((x) => x === role) ?? false;
       // An open page may still find nothing or miss a field; a closed one always answers 403.
       assert.equal(r.status === 403, !open, `${o.operationId} as ${role}: ${String(r.status)}`);
     }
+    const others = [await call(route, body, ended), await call(route, body, viewer)];
+    assert.deepEqual(
+      others.map((r) => r.status),
+      [403, 404],
+      `${o.operationId} with an ended role and with none`,
+    );
   }
 });
 

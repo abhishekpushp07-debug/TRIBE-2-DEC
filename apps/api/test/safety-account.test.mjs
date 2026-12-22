@@ -111,6 +111,8 @@ test("a file ends after seven days, and at once when its owner leaves", async ()
     [await db.admin(files, [ids[0]]), await db.admin(files, [ids[1]])],
     [[{ gone: false }], [{ gone: true }]],
   );
+  assert.equal((await fetchFile(String(ids[1]), b)).status, 401);
   await shift(db, 7.1).round();
   assert.deepEqual(await db.admin(files, [ids[0]]), [{ gone: true }]);
+  assert.equal((await fetchFile(String(ids[0]), a)).status, 404, "on the eighth day");
 });

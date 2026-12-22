@@ -36,16 +36,25 @@ const accept = async (who, scope, edition) =>
 
 test("a published text never changes, its digest equals its bytes, and only an admin publishes", async () => {
   const n = await publish("privacy");
-  const [row] = await db.admin(
-    "select digest, encode(sha256(convert_to(body, 'UTF8')), 'hex') as own from app.rule_editions where scope = 'privacy' and edition = $1 and locale = 'en'",
-    [n],
+  await Promise.all([publish("community"), publish("creator")]);
+  const rows = await db.as(
+    null,
+    "select scope, locale, digest = encode(sha256(convert_to(body, 'UTF8')), 'hex') as own from unnest(array['community', 'creator', 'privacy']) s, app.rules_now(s) order by 1, 2",
   );
-  assert.equal(row?.digest, row?.own);
+  assert.deepEqual(
+    rows,
+    ["community", "creator", "privacy"].flatMap((scope) =>
+      ["en", "hi"].map((locale) => ({ scope, locale, own: true })),
+    ),
+  );
   for (const sql of [
     "update app.rule_editions set body = 'other'",
     "delete from app.rule_editions",
-  ])
+  ]) {
     await assert.rejects(db.admin(sql), { code: "TS004" });
+    await assert.rejects(db.as(admin, sql), { code: "42501" });
+    await assert.rejects(db.worker(sql), { code: "42501" });
+  }
   await assert.rejects(publish("privacy", (await db.staff("senior")).id), { code: "TS003" });
   await assert.rejects(publish("privacy", (await db.person()).id), { code: "TS003" });
   const both = await Promise.all([publish("privacy"), publish("privacy")]);
@@ -122,7 +131,14 @@ test("four choices of their own start at no and are kept as dated rows", async (
   await choose(id, ["messages", true]);
   await choose(id, ["research", false]);
   assert.deepEqual(await says(id), ["messages"]);
-  assert.equal((await db.as(id, "select edition, locale from app.consents")).length, 3);
+  for (let i = 0; i < 17; i++) await choose(id, ["suggestions", i % 2 === 0]);
+  assert.deepEqual(await says(id), ["messages", "suggestions"]);
+  const [now] = await db.as(null, "select edition from app.rules_now('privacy') limit 1");
+  assert.deepEqual(
+    await db.as(id, "select edition, locale from app.consents"),
+    Array.from({ length: 20 }, () => ({ edition: now?.edition, locale: "hi" })),
+    "twenty changes, twenty rows, each with the text it saw",
+  );
   assert.deepEqual(await db.as((await db.person()).id, "select id from app.consents"), []);
   for (const sql of ["update app.consents set given = true", "delete from app.consents"]) {
     await assert.rejects(db.as(id, sql), { code: "42501" });

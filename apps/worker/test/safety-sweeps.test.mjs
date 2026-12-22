@@ -56,20 +56,19 @@ test("the reported words go 180 days after the decision, and stay under a legal 
 });
 
 test("a missing mark is set, a mark without a reason only rings, and nothing is made public by the check", async () => {
-  const [missing, extra] = [await db.drama(), await db.drama()];
-  await db.worker("select app.restrict('drama', $1, 'hold', 'match', 'copyright', null)", [
-    missing.id,
-  ]);
-  await db.admin("update app.dramas set held = false where id = $1", [missing.id]);
-  await db.admin("update app.dramas set held = true where id = $1", [extra.id]);
+  const dramas = [];
+  for (let i = 0; i < 5; i++) dramas.push((await db.drama()).id);
+  const [missing, extra] = [dramas.slice(0, 3), dramas.slice(3)];
+  for (const id of missing)
+    await db.worker("select app.restrict('drama', $1, 'hold', 'match', 'copyright', null)", [id]);
+  await db.admin("update app.dramas set held = false where id = any ($1)", [missing]);
+  await db.admin("update app.dramas set held = true where id = any ($1)", [extra]);
   const lines = await round(0);
-  const rows = await db.admin("select held from app.dramas where id = any ($1)", [
-    [missing.id, extra.id],
-  ]);
-  assert.deepEqual(rows, [{ held: true }, { held: true }]);
+  const seen = await db.as(null, "select id from app.dramas where id = any ($1)", [dramas]);
+  assert.deepEqual(seen, [], "three hidden again, nothing made public");
   const rings = lines.filter((l) => l.includes("held_without_reason"));
-  assert.equal(rings.length, 1);
-  assert.match(String(rings[0]), new RegExp(extra.id));
+  assert.equal(rings.length, 2);
+  for (const id of extra) assert.equal(rings.filter((l) => l.includes(id)).length, 1);
 });
 
 test("claims whose 21 days are over are given back by the round, each once", async () => {

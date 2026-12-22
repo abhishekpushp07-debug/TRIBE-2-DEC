@@ -6,6 +6,8 @@ export interface Served {
   db: Lab;
   api: Api;
   call: Call;
+  /** One more process of the API on the same database. */
+  twin: () => Promise<{ api: Api; call: Call }>;
   close: () => Promise<void>;
 }
 export const TEST_KEY = `t1:${"11".repeat(32)}`; // used nowhere else
@@ -14,9 +16,15 @@ export async function served(tag: string, env: Record<string, string> = {}): Pro
   const db = await lab(tag);
   const base = { DATABASE_URL: db.urls.app_user, SAFETY_KEY: TEST_KEY, API_ENABLE_TEST_PROBE: "0" };
   const api = await startApi({ ...base, ...env });
+  const running = [api];
+  const twin = async (): Promise<{ api: Api; call: Call }> => {
+    const other = await startApi({ ...base, ...env });
+    running.push(other);
+    return { api: other, call: caller(other.url) };
+  };
   const close = async (): Promise<void> => {
-    await api.stop();
+    await Promise.all(running.map((a) => a.stop()));
     await db.close();
   };
-  return { db, api, call: caller(api.url), close };
+  return { db, api, call: caller(api.url), twin, close };
 }
