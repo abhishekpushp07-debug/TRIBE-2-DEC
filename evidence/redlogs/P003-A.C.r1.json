@@ -1,0 +1,22 @@
+{
+ "pocket": "P003-A.C.r1",
+ "recorded_at": "2026-12-22T04:22:56.935Z",
+ "head": "9809a2b2f4572f46ecc7e9d9f5b61f6e3b4fd3bf",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M specs/P003/plan.md",
+  " M specs/P003/spec.md",
+  " M specs/P003/tasks.md",
+  "?? db/test/migration-options.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec db/test/migration-options.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrate.mjs",
+   "at_base": "796de3d2b1f9614a231080761122fa162482571e",
+   "at_record": "796de3d2b1f9614a231080761122fa162482571e"
+  }
+ ],
+ "log": "P003-A.C.r1.log"
+}

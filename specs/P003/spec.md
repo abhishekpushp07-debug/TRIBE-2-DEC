@@ -351,3 +351,21 @@ In db/test/accounts.test.mjs
 - R32: F sign-in: one account per (issuer, subject) even under a race, one account.created; same email at another issuer is never merged
 - R32: F revoke: other devices lose access at once through the D-144 epoch; the calling device keeps its session; session.revoked is emitted
 - R32: G row security: an account sees only its own account, sessions and recovery requests; a forged epoch sees zero rows
+
+## A.C · Explicit migration commands (REQ-1202, REQ-1203, REQ-1205)
+
+- R33. Reject an unknown command or option, a repeated flag, surplus
+  arguments, or a count on a command other than down. Require any explicit
+  rollback count to be a positive safe base-ten integer in digits. Exit 2
+  with fixed usage guidance before inspecting migration files or opening a
+  database. Do not echo the caller's arguments.
+- R34. Keep the defaults of status and one rollback. Allow --with-test
+  once in any position. Leave the previous connection checks and numbered
+  migration history in place.
+
+In db/test/migration-options.test.mjs
+
+- R33: C migration command refuses unsupported operations and surplus inputs
+- R33: C migration rollback accepts no fractional or unbounded counts
+- R34: C migration command preserves valid commands and test flag positions
+- R34: C rejected rollback preserves the complete ledger and valid counts are exact

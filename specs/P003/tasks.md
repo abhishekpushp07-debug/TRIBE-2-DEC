@@ -56,3 +56,7 @@
 - [x] T054 [head] Record the login failures from the original cases in `evidence/redlogs/P003-A.D.r3.log` and `evidence/redlogs/P003-A.D.r3.json`.
 - [x] T055 [head] Scope role use in `db/rehearse.mjs`, `db/test/accounts.test.mjs` and `db/test/spine.test.mjs`. Save the fresh and historical checks in `evidence/P003/worker-role.txt`.
 - [x] T056 [head] Verify `specs/P003/defects/rehearsal.json` and refresh `evidence/P003.mut-rehearsal/mutations.json` and the four proofs for the role inventory tests.
+- [x] T057 [head] Specify R33 and R34 in `db/test/migration-options.test.mjs` with `evidence/redlogs/P003-A.C.r1.json` and `evidence/redlogs/P003-A.C.r1.log` and then `evidence/redlogs/P003-A.C.r2.log` and `evidence/redlogs/P003-A.C.r2.json`.
+- [x] T058 [head] Check the command before the connection in `db/migrate.mjs` and save `evidence/P003/migration-options.txt`.
+- [x] T059 [head] Register `specs/P003/defects/migration-options.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Record `evidence/P003.mut-migration-options/mutations.json` and refresh `evidence/P003.mut-history-helper/mutations.json`.
+- [x] T060 [head] Correct the newest migration expectation in `db/test/spine.test.mjs` and update the four bound receipts.

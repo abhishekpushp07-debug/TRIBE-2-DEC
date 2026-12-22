@@ -77,7 +77,9 @@ test("C runner: duplicate numbers, a migration older than one already applied, a
   assert.equal(run("migrate.mjs", ["up"], { DATABASE_URL: d.urls.migrator, MIGRATE_DIRS: `${join(p.dir, "m")}` }).status, 0);
   writeFileSync(join(p.dir, "m", "0000_late.sql"), "select 1;"); writeFileSync(join(p.dir, "m", "0000_late.down.sql"), "select 1;");
   const r2 = run("migrate.mjs", ["up"], { DATABASE_URL: d.urls.migrator, MIGRATE_DIRS: `${join(p.dir, "m")}` });
-  assert.equal(r2.status, 1); assert.match(r2.stderr, /0000_late.*older than the applied 000\d_/);
+  const newest = readdirSync(join(DB, "migrations")).filter((file) => file.endsWith(".down.sql")).sort().at(-1).slice(0, -9);
+  assert.equal(r2.status, 1);
+  assert.equal(r2.stderr, `migrate up refused: pending migration 0000_late is older than the applied ${newest}; renumber it after the newest\n`);
   rmSync(join(p.dir, "m", "0000_late.sql")); rmSync(join(p.dir, "m", "0000_late.down.sql")); for (const f of readdirSync(join(p.dir, "m")).filter((x) => !x.startsWith("0001_"))) rmSync(join(p.dir, "m", f));
   const r3 = run("migrate.mjs", ["status"], { DATABASE_URL: d.urls.migrator, MIGRATE_DIRS: `${join(p.dir, "m")}` });
   rmSync(p.dir, { recursive: true });

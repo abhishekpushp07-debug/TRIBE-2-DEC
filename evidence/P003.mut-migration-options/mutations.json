@@ -1,0 +1,1 @@
+{"planted":10,"caught":10,"survived":[],"list":"specs/P003/defects/migration-options.json","list_blob":"da73fadf2c44f5603a73baef44a482fc43bd7a0d","test":["node","--test","--test-reporter=spec","db/test/migration-options.test.mjs"],"blobs":{"db/test/migration-options.test.mjs":"ab8133cbe9f03daba5a4782b6352532e600dc88e","db/migrate.mjs":"83a45b8d9c3d63a859402e951a31c8a87fe72d1c"}}

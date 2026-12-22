@@ -201,3 +201,19 @@ Rehearse with 0008 from the epoch branch and the normal test chain.
 Keep the worker and the command probe untouched until D-181 and D-234
 retirement. The host supplies the administrator for its own local
 cluster only. No production role or grant changes.
+
+## A.C · Validate inputs before a migration connection
+
+The old numeric conversion accepted fractional counts, rounding up in
+the rollback loop. It also accepted Infinity as a request to undo every
+entry. Unknown long options were silently ignored. Use an isolated
+environment without DATABASE_URL to test command parsing. Then verify
+a valid single and multi-step rollback on a fresh, disposable ledger.
+Only the argument parser changes. Preserve P002's transport and role
+checks when integrating the two edits to the runner.
+
+The scoped runner cases found an old expectation for the latest name.
+The chain now includes 0010, outside the previous 0000 through 0009
+range. The runner correctly refused pending 0000_late. Match its entire
+error against the newest filename from the unmodified migration folder.
+Refresh the four receipts bound to the same spine test.
