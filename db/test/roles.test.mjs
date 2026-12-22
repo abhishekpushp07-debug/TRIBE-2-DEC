@@ -19,8 +19,8 @@ const server = (tool, args) =>
 const bin = process.env.PGBIN ?? "/usr/lib/postgresql/18/bin";
 const db = join(import.meta.dirname, "..");
 const denied = { code: "42501" };
-const reserved = ["app_guest", "app_staff", "app_worker", "auth_admin", "epoch_admin"];
-const logins = ["app_user", "owner_migrator"];
+const reserved = ["app_guest", "app_staff", "auth_admin", "epoch_admin"];
+const logins = ["app_user", "app_worker", "owner_migrator"];
 const expected = [...logins, ...reserved].sort();
 
 /** @param {string} home */
@@ -125,10 +125,29 @@ test("B fresh cluster limits login, membership and DDL to each role", async (t) 
   await assert.rejects(api.query("set role owner_migrator"), denied);
   await assert.rejects(api.query("set role auth_admin"), denied);
   await assert.rejects(api.query("set role epoch_admin"), denied);
+  const worker = await connect("app_worker");
+  await assert.rejects(worker.query("create table public.invalid (entry int)"), denied);
+  await assert.rejects(worker.query("set role app_user"), denied);
   assert.deepEqual(
     (await api.query("select tableowner from pg_tables where tablename='test_owner'")).rows,
     [{ tableowner: "owner_migrator" }],
   );
+});
+
+test("B a managed database and a local one give every login the same time limits", async (t) => {
+  const { admin, install } = await cluster(t);
+  await admin.query(install);
+  const managed = await admin.query(`select rolname || '.' || unnest(rolconfig) as rule
+    from pg_roles where rolconfig is not null and rolname <> 'postgres' order by 1`);
+  const local = await readFile(join(db, "../scripts/pg-bootstrap.sh"), "utf8");
+  const rules = local.matchAll(/alter role (?<rule>\w+ set \w+ = '\w+)'/gu);
+  assert.deepEqual(
+    managed.rows.map((/** @type {{ rule: string }} */ row) => row.rule),
+    Array.from(rules, ({ groups }) =>
+      groups?.rule?.replace(" set ", ".").replace(" = '", "="),
+    ).sort(),
+  );
+  assert.equal(managed.rowCount, 5);
 });
 
 test("B a reserved name collision rolls back the entire installation", async (t) => {

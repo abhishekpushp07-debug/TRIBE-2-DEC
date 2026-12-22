@@ -3,6 +3,15 @@
 begin;
 create role app_user login noinherit;
 create role owner_migrator login noinherit;
+-- D-242 amends D-235: the video worker logs in. It owns nothing, inherits nothing and holds only what migrations grant.
+create role app_worker login noinherit;
+
+-- The same limits as scripts/pg-bootstrap.sh; db/test/roles.test.mjs compares the two.
+alter role app_user set statement_timeout = '5s';
+alter role app_user set idle_in_transaction_session_timeout = '10s';
+alter role app_worker set statement_timeout = '30s';
+alter role app_worker set idle_in_transaction_session_timeout = '30s';
+alter role owner_migrator set lock_timeout = '5s';
 
 -- Only the migration job can assume ownership roles. The API gets no memberships.
 create role auth_admin nologin noinherit;
@@ -13,8 +22,7 @@ grant auth_admin to owner_migrator
 grant epoch_admin to owner_migrator
   with admin false, inherit false, set true;
 
--- Older numbered migrations name these grantees. No worker logs in on a new install.
-create role app_worker nologin noinherit;
+-- Older numbered migrations name these grantees.
 create role app_guest nologin noinherit;
 create role app_staff nologin noinherit;
 commit;
