@@ -1,0 +1,48 @@
+{
+ "id": "P003.mut-types",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "--test-name-pattern=^M lint: timestamp precision",
+  "db/test/spine.test.mjs"
+ ],
+ "timeout_s": 40,
+ "defects": [
+  {
+   "id": "precision-hides-local-time",
+   "file": "db/lint.mjs",
+   "find": "if (x.is_timestamp)",
+   "replace": "if (x.type.startsWith(\"timestamp without\"))",
+   "covers": "R9 Reject timestamp(3) even without an _at suffix"
+  },
+  {
+   "id": "reject-zoned-precision",
+   "file": "db/lint.mjs",
+   "find": "&& !x.is_timestamptz",
+   "replace": "&& x.type !== \"timestamp with time zone\"",
+   "covers": "R9 Accept an _at instant with explicit precision"
+  },
+  {
+   "id": "allow-date-suffix",
+   "file": "db/lint.mjs",
+   "find": "&& !x.is_timestamptz",
+   "replace": "&& x.is_timestamp",
+   "covers": "R9 Reject a date on an _at column"
+  },
+  {
+   "id": "discard-precision",
+   "file": "db/lint.mjs",
+   "find": "format_type(a.atttypid, a.atttypmod)",
+   "replace": "format_type(a.atttypid, null)",
+   "covers": "R9 Preserve precision in the full error"
+  },
+  {
+   "id": "reject-nonsuffix-instant",
+   "file": "db/lint.mjs",
+   "find": "if (x.is_timestamp)",
+   "replace": "if (x.is_timestamp || (x.is_timestamptz && !x.col.endsWith(\"_at\")))",
+   "covers": "R9 Accept an instant after fixing the plain column"
+  }
+ ]
+}

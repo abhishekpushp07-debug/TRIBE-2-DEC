@@ -142,6 +142,29 @@ test("L lint: a policy that is simply true for everyone is refused", async () =>
   await q(d.urls.migrator, "create table app.open_probe (id uuid primary key); alter table app.open_probe enable row level security; alter table app.open_probe force row level security; create policy wide on app.open_probe for all to app_user using (true) with check (true);");
   const r = lint(d); assert.equal(r.status, 1); assert.match(r.out, /app\.open_probe.*policy wide.*always true/);
 });
+test("M lint: timestamp precision preserves the time zone requirement", async () => {
+  const d = await clone("linttime");
+  await q(d.urls.migrator, `
+    create table app.schedule (observed timestamp(3), posted_at timestamptz(3), due_at date);
+    alter table app.schedule enable row level security;
+    alter table app.schedule force row level security;
+    create policy protected on app.schedule using (false) with check (false);
+  `);
+  const rejected = lint(d);
+  assert.deepEqual(JSON.parse(rejected.out).problems, [
+    "app.schedule.observed: times are timestamptz (is timestamp(3) without time zone)",
+    "app.schedule.due_at: *_at columns are timestamptz (is date)",
+  ]);
+  assert.equal(rejected.status, 1);
+  await q(d.urls.migrator, `
+    alter table app.schedule
+      alter column observed type timestamptz(0),
+      alter column due_at type timestamptz(6);
+  `);
+  const accepted = lint(d);
+  assert.deepEqual(JSON.parse(accepted.out).problems, []);
+  assert.equal(accepted.status, 0);
+});
 test("M lint: wrong types and names fail and are named", async () => {
   const d = await clone("lintm");
   await q(d.urls.migrator, `create table app."BadName" (id integer primary key, made_at timestamp, total_paise integer, state varchar(9)); alter table app."BadName" enable row level security; alter table app."BadName" force row level security; create policy p on app."BadName" using (false);`);

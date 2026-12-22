@@ -153,6 +153,7 @@ specs/P001-A.LINT/defects/
 specs/P003/defects/local.json
 specs/P003/defects/restore.json
 specs/P003/defects/indexes.json
+specs/P003/defects/types.json
 
 # Crucial evidence: red logs, mutation runs and test records
 evidence/redlogs/P001-A.GP.r*

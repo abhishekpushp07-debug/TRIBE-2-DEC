@@ -21,3 +21,11 @@ P001-A.R's managed-cluster recovery and the G22 drill stay separate.
 Read the key count from pg_index in db/lint.mjs before comparing the leading
 columns. Use a disposable PostgreSQL 18 clone with a two-column foreign key.
 Verify both the failure text and a passing replacement index. No migrations.
+
+## A.M · Timestamp precision (L1, $22 cap)
+
+Use PostgreSQL type identities to check the two timestamp rules in
+db/lint.mjs. Keep the formatted type for diagnostics. Use a single disposable
+clone for both sides. Check only naming and types plus the shared clean case.
+Refresh the index mutation receipt because it binds both edited files.
+No migration or grant change.

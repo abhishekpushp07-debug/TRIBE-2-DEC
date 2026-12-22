@@ -1,0 +1,13 @@
+$ node --test --test-reporter=spec --test-name-pattern='^(M lint:|L/M/N lint:)' db/test/spine.test.mjs
+✔ L/M/N lint: the clean chain passes and the inventory lists every protected relation as enabled and forced (482.202434ms)
+✔ M lint: timestamp precision preserves the time zone requirement (559.913864ms)
+✔ M lint: wrong types and names fail and are named (560.943107ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3099.991639
+exit 0

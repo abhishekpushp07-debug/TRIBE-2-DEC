@@ -1,0 +1,22 @@
+{
+ "pocket": "P003-A.M.r1",
+ "recorded_at": "2026-12-22T01:07:27.805Z",
+ "head": "317462805a5fb71abe8700853bad79d36ae2450b",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/spine.test.mjs",
+  " M specs/P003/plan.md",
+  " M specs/P003/spec.md",
+  " M specs/P003/tasks.md"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=^M lint: timestamp precision db/test/spine.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "cd367c26b9fbb97d502497815fff810dc3f64f26"
+  }
+ ],
+ "log": "P003-A.M.r1.log"
+}

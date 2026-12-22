@@ -57,6 +57,7 @@ export async function lintDb(url) {
     for (const x of names) if (!x.n.split(".").every((p) => SNAKE.test(p))) problems.push(`${x.k} ${x.n}: not snake_case`);
 
     const cols = (await c.query(`select n.nspname||'.'||c.relname rel, a.attname col, format_type(a.atttypid, a.atttypmod) type,
+        a.atttypid = 'timestamp'::regtype is_timestamp, a.atttypid = 'timestamptz'::regtype is_timestamptz,
         exists (select 1 from pg_constraint k where k.conrelid=c.oid and k.contype='c' and a.attnum = any(k.conkey)) has_check
       from pg_attribute a join pg_class c on c.oid=a.attrelid join pg_namespace n on n.oid=c.relnamespace
       where c.relkind in ('r','p') and a.attnum > 0 and not a.attisdropped and ${USER_SCHEMAS} order by 1, a.attnum`)).rows;
@@ -65,8 +66,8 @@ export async function lintDb(url) {
       const at = `${x.rel}.${x.col}`;
       if (!SNAKE.test(x.col)) problems.push(`column ${at}: not snake_case`);
       if (x.col === "id" && x.type !== "uuid" && !allow.has(`id-type ${at}`)) problems.push(`${at}: ids are uuid (is ${x.type})`);
-      if (x.type.startsWith("timestamp without")) problems.push(`${at}: times are timestamptz (is ${x.type})`);
-      else if (/_at$/.test(x.col) && x.type !== "timestamp with time zone") problems.push(`${at}: *_at columns are timestamptz (is ${x.type})`);
+      if (x.is_timestamp) problems.push(`${at}: times are timestamptz (is ${x.type})`);
+      else if (/_at$/.test(x.col) && !x.is_timestamptz) problems.push(`${at}: *_at columns are timestamptz (is ${x.type})`);
       if (/_paise$/.test(x.col)) {
         if (x.type !== "bigint") problems.push(`${at}: money is bigint paise (is ${x.type})`);
         if (tableCols.get(x.rel).get("currency") !== "text") problems.push(`${at}: a paise column needs a text currency column on ${x.rel}`);

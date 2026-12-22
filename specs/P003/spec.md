@@ -70,3 +70,17 @@ In db/test/spine.test.mjs
 - R8: N lint: a foreign key without an index fails and names the column
 - R8: N lint: a partial or invalid index does not count as covering a foreign key
 - R8: L/M/N lint: the clean chain passes and the inventory lists every protected relation as enabled and forced
+
+## A.M · Timestamp precision (REQ-1214)
+
+- R9. Reject a timestamp without a time zone even on a column whose name does
+  not end in _at. Accept timestamptz columns at every PostgreSQL precision,
+  including names ending in _at. A different type on an _at column still
+  fails. Name the relation, column and actual type, preserving precision in
+  the error. A corrected schema passes.
+
+In db/test/spine.test.mjs
+
+- R9: M lint: timestamp precision preserves the time zone requirement
+- R9: M lint: wrong types and names fail and are named
+- R9: L/M/N lint: the clean chain passes and the inventory lists every protected relation as enabled and forced

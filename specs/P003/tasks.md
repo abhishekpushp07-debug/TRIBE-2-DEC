@@ -11,3 +11,6 @@
 - [x] T009 [head] Record the composite index regression in `db/test/spine.test.mjs` and its failure in `evidence/redlogs/P003-A.N.r1.log`.
 - [x] T010 [head] Check search key count in `db/lint.mjs`. Verify the PostgreSQL lint cases in `evidence/P003/indexes.txt`.
 - [x] T011 [head] Exercise the A.N defect list in `specs/P003/defects/indexes.json` when a mutation slot is available.
+- [x] T012 [head] Record R9 in `db/test/spine.test.mjs` and `evidence/redlogs/P003-A.M.r1.log` with its `evidence/redlogs/P003-A.M.r1.json`.
+- [x] T013 [head] Check timestamp identity in `db/lint.mjs`. Save the scoped run in `evidence/P003/types.txt`.
+- [x] T014 [head] Add the A.M list to `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Exercise `specs/P003/defects/types.json` into `evidence/P003.mut-types/mutations.json` and refresh `evidence/P003.mut-indexes/mutations.json` from `specs/P003/defects/indexes.json`.
