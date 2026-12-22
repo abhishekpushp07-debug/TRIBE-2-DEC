@@ -86,6 +86,44 @@ test("a supplier that fails is tried again, and its error names nobody", async (
   assert.deepEqual(row, { last_error: "SMS_FAILED" });
 });
 
+/** What is left of a code that was given up: its payload, and what the audit says. @param {string} id */
+async function remains(id) {
+  const row = await read("select payload from app.outbox_events where subject_id = $1", id);
+  const audit = await read(
+    "select action, detail - 'op_key' as detail from app.audit_log where subject = $1::text",
+    id,
+  );
+  return { ...row, ...audit };
+}
+const failing = { send: () => Promise.reject(new Error("refused")) };
+for (const tries of [0, 1])
+  test(`a code that is skipped after ${String(tries)} tries leaves no number and no code, and an audit row`, async () => {
+    outbox();
+    const { id, device, code } = await ask();
+    if (tries > 0)
+      assert.equal(await run(outbox(failing, "sms-tried", { backoffMs: 1 }), id), "retry");
+    await user.query("select app.code_verify($1,$2,array[$3::bytea],'home')", [id, device, code]);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.equal(await run(outbox(), id), "skipped_stale");
+    assert.deepEqual(await remains(id), {
+      payload: {},
+      action: "code.dropped",
+      detail: { why: "skipped_stale", attempts: tries + 1 },
+    });
+    assert.equal(sent.length, 0);
+  });
+
+test("a code whose last try failed leaves no number and no code, and an audit row", async () => {
+  outbox();
+  const { id } = await ask();
+  assert.equal(await run(outbox(failing, "sms-dead", { maxAttempts: 1 }), id), "dead");
+  assert.deepEqual(await remains(id), {
+    payload: {},
+    action: "code.dropped",
+    detail: { why: "dead", attempts: 1 },
+  });
+});
+
 test("a worker that stops after the supplier took the code: the next one sends it again, under the same id", async () => {
   outbox();
   const { id } = await ask();

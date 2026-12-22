@@ -15,6 +15,9 @@ export type Handler = {
   remote?: (job: Job, signal?: AbortSignal) => Promise<unknown>;
   /** In a transaction: write the local effect (unique by op key) and anything it implies. */
   apply: (c: PoolClient, job: Job, remote: unknown) => Promise<void>;
+  /** In the transaction that ends the job without `apply`: clear what only `apply` would have cleared. With attempts > 1 the remote
+   *  call of an earlier try may have happened. */
+  dropped?: (c: PoolClient, job: Job, as: "skipped_stale" | "dead") => Promise<void>;
 };
 export type Log = (msg: string, fields?: Record<string, unknown>) => void;
 /** `batch`: how many jobs of ONE topic a worker has in hand at once. Keep it under the pool's size: a slow `apply` holds a connection. */
@@ -90,18 +93,25 @@ export class Outbox {
     if (result !== "done") log("outbox_job", { job: job.id, topic: job.topic, result });
   }
 
-  private finish(c: PoolClient, job: Job, state: "done" | "skipped_stale") {
-    return c.query("update app.outbox_events set state = $3, done_at = $4, leased_by = null, lease_until = null where id = $1 and leased_by = $2 and attempts = $5 and state = 'leased'", [job.id, this.workerId, state, this.clock.now(), job.attempts]);
+  /** False: the job is no longer this worker's, and nothing was written. */
+  private async finish(c: PoolClient, job: Job, state: "done" | "skipped_stale"): Promise<boolean> {
+    const r = await c.query("update app.outbox_events set state = $3, done_at = $4, leased_by = null, lease_until = null where id = $1 and leased_by = $2 and attempts = $5 and state = 'leased'", [job.id, this.workerId, state, this.clock.now(), job.attempts]);
+    return r.rowCount === 1;
   }
   async process(job: Job): Promise<"done" | "skipped_stale" | "retry" | "dead" | "lost"> {
     const h = this.handlers[job.topic];
     try {
       if (!h) throw new Error(`no handler for ${job.topic}`);
-      if (h.reread && !(await this.tx(job.topic, (c) => h.reread!(c, job)))) { await this.tx(job.topic, (c) => this.finish(c, job, "skipped_stale")); return "skipped_stale"; }
       let remote: unknown = null;
+      // An earlier try may have reached the supplier. An effect that happened is recorded, also when the subject has closed since.
+      if (h.remote && h.reconcile && job.attempts > 1) remote = await this.timed("reconcile", (sig) => h.reconcile!(job, sig));
+      const happened = remote !== null && remote !== undefined;
+      if (!happened && h.reread && !(await this.tx(job.topic, (c) => h.reread!(c, job)))) {
+        const mine = await this.tx(job.topic, async (c) => { const ok = await this.finish(c, job, "skipped_stale"); if (ok) await h.dropped?.(c, job, "skipped_stale"); return ok; });
+        return mine ? "skipped_stale" : "lost";
+      }
       if (h.remote) {
-        if (job.attempts > 1 && h.reconcile) remote = await this.timed("reconcile", (sig) => h.reconcile!(job, sig));
-        if (remote === null || remote === undefined) {
+        if (!happened) {
           // A worker that stood still past its lease no longer owns the job, and a call must not outlive the lease either: another
           // worker may be making the same one by then.
           const left = job.lease_until.getTime() - this.clock.now().getTime();
@@ -130,10 +140,14 @@ export class Outbox {
   async fail(job: Job, reason: string): Promise<"retry" | "dead" | "lost"> {
     const dead = job.attempts >= this.o.maxAttempts;
     const delay = Math.round(this.o.backoffMs * 2 ** (job.attempts - 1) * (0.5 + (this.o.random ?? Math.random)()));
-    const written = await this.tx(null, (c) => c.query(
-      "update app.outbox_events set state = $3, run_after = $4, last_error = $5, leased_by = null, lease_until = null where id = $1 and leased_by = $2 and attempts = $6",
-      [job.id, this.workerId, dead ? "dead" : "queued", new Date(this.clock.now().getTime() + (dead ? 0 : delay)), reason.slice(0, 500), job.attempts]));
-    if (written.rowCount !== 1) return "lost";
+    const written = await this.tx(job.topic, async (c) => {
+      const r = await c.query(
+        "update app.outbox_events set state = $3, run_after = $4, last_error = $5, leased_by = null, lease_until = null where id = $1 and leased_by = $2 and attempts = $6",
+        [job.id, this.workerId, dead ? "dead" : "queued", new Date(this.clock.now().getTime() + (dead ? 0 : delay)), reason.slice(0, 500), job.attempts]);
+      if (dead && r.rowCount === 1) await this.handlers[job.topic]?.dropped?.(c, job, "dead");
+      return r.rowCount === 1;
+    });
+    if (!written) return "lost";
     return dead ? "dead" : "retry";
   }
   /**

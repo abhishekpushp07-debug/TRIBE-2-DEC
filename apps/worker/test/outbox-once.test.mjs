@@ -74,3 +74,52 @@ test("a remote call ends with its lease, before another worker may take the job"
   assert.equal(given?.aborted, true);
   await db.sql("delete from app.outbox_events");
 });
+
+/** A supplier that knows what it did, in the hands of a worker that is killed right after the call. */
+function supplier() {
+  /** @type {string[]} */
+  const sent = [];
+  /** @type {string[]} */
+  const recorded = [];
+  const state = { open: true, broken: false };
+  /** @type {import("../dist/src/outbox.js").Handler} */
+  const consumer = {
+    reread: () => Promise.resolve(state.open),
+    reconcile: (job) => Promise.resolve(sent.includes(job.op_key) ? { known: true } : null),
+    remote: (job) => Promise.resolve(sent.push(job.op_key)),
+    apply: (_, job) => {
+      if (state.broken) return Promise.reject(new Error("a constraint"));
+      recorded.push(job.op_key);
+      return Promise.resolve();
+    },
+  };
+  return { sent, recorded, state, consumer };
+}
+/** What the others see of a worker that was killed: its lease ends. */
+const killed = () =>
+  db.sql(
+    "update app.outbox_events set lease_until = now() - interval '1 second' where state = 'leased'",
+  );
+
+test("an effect that happened is recorded although its subject has closed since", async () => {
+  const { sent, recorded, state, consumer } = supplier();
+  await waiting("once:closed");
+  const first = await taken(engine("w-first", consumer));
+  await consumer.remote?.(first);
+  await killed();
+  state.open = false;
+  const next = engine("w-next", consumer);
+  assert.equal(await next.process(await taken(next)), "done");
+  assert.deepEqual([sent, recorded], [["once:closed"], ["once:closed"]]);
+});
+
+test("an effect that did not happen is still skipped once its subject has closed", async () => {
+  const { sent, recorded, state, consumer } = supplier();
+  await waiting("once:never");
+  await taken(engine("w-first", consumer));
+  await killed();
+  state.open = false;
+  const next = engine("w-next", consumer);
+  assert.equal(await next.process(await taken(next)), "skipped_stale");
+  assert.deepEqual([sent, recorded], [[], []]);
+});

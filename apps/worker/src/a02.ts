@@ -5,10 +5,11 @@ import { unsealAny } from "@tribe/policy";
 import type { Handler, Job } from "./outbox";
 import type { Message, Sender } from "./sms/api";
 
-const audit = (action: string, subject: (j: Job) => string | null, why: string) => async (c: PoolClient, job: Job): Promise<void> => {
+const note = (action: string, subject: (j: Job) => string | null, detail: Record<string, unknown>) => async (c: PoolClient, job: Job): Promise<void> => {
   await c.query(`insert into app.audit_log (actor_kind, actor_ref, action, subject, detail) values ('worker', 'a02-consumer', $1, $2, $3)
-    on conflict (action, (detail ->> 'op_key')) where detail ? 'op_key' do nothing`, [action, subject(job), JSON.stringify({ op_key: job.op_key, why })]);
+    on conflict (action, (detail ->> 'op_key')) where detail ? 'op_key' do nothing`, [action, subject(job), JSON.stringify({ op_key: job.op_key, ...detail })]);
 };
+const audit = (action: string, subject: (j: Job) => string | null, why: string) => note(action, subject, { why });
 const exists = (sql: string, id: (j: Job) => string | null) => async (c: PoolClient, job: Job) => (await c.query(sql, [id(job)])).rowCount === 1;
 const ACTIVE = "select 1 from app.accounts where id = $1 and status = 'active'";
 
@@ -22,6 +23,11 @@ export function a02Handlers(sender: Sender, pepper: string): Record<string, Hand
       remote: (j) => send({ id: j.op_key, kind: "code", ...JSON.parse(unsealAny(pepper, "sms", String(j.payload.sealed))) as { to: string; code: string } }),
       apply: async (c, j) => {
         await audit("code.sent", (x) => x.subject_id, "SIGN_IN_CODE")(c, j);
+        await wipe(c, j);
+      },
+      // Skipped or given up, the number and the code still go. With more than one attempt the supplier may have sent it.
+      dropped: async (c, j, why) => {
+        await note("code.dropped", (x) => x.subject_id, { why, attempts: j.attempts })(c, j);
         await wipe(c, j);
       },
     },
