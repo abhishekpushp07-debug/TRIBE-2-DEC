@@ -161,3 +161,41 @@ test("a late failure of a job that was taken again, even by the same worker, cha
   assert.deepEqual(row, { state: "leased", attempts: 2, last_error: null });
   assert.equal(await engine.process(second), "done");
 });
+
+test("a claim that was given up behind a lock takes nothing: every purge starts when the lock goes, on its first try", async () => {
+  await db.sql("delete from app.outbox_events");
+  /** @type {number[]} */
+  const started = [];
+  const purge = {
+    ...done,
+    remote: () => Promise.resolve(started.push(performance.now())),
+  };
+  const engine = new Outbox(
+    db.pool,
+    clock,
+    "w-lock",
+    { "edge.purge": purge },
+    { ...OPTIONS, batch: 4 },
+  );
+  await db.sql("begin");
+  await db.sql("lock table app.outbox_events in share row exclusive mode");
+  await db.sql(
+    "insert into app.outbox_events (topic, op_key) select 'edge.purge', 'purge-lock:' || n from generate_series(1, 6) n",
+  );
+  const stop = new AbortController();
+  /** @type {string[]} */
+  const trouble = [];
+  const ended = engine.run(stop.signal, 100, (msg) => trouble.push(msg));
+  await pause(7000);
+  await db.sql("commit");
+  const free = performance.now();
+  await until(() => Promise.resolve(started.length >= 6), 10_000);
+  const waits = started.map((at) => Math.round(at - free));
+  stop.abort();
+  await ended;
+  assert.deepEqual(trouble, ["outbox_claim_error"], "one claim was given up");
+  assert.equal(waits.length, 6, `started after ${waits.join(", ")} ms`);
+  assert.ok(Math.max(...waits) < 1000, `started after ${waits.join(", ")} ms`);
+  const tries = await db.sql("select distinct attempts from app.outbox_events");
+  assert.deepEqual(tries, [{ attempts: 1 }]);
+});

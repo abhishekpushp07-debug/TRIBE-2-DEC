@@ -25,8 +25,8 @@ export type OutboxOptions = { leaseMs: number; batch: number; maxAttempts: numbe
   /** P005 E: a remote call (or reconcile) that has not answered after this long fails the attempt, so a hung provider costs one backoff, not a lease. */
   remoteTimeoutMs?: number };
 export const codeOf = (e: unknown): string => (e as { code?: string }).code ?? "error";
-/** A claim takes milliseconds. One that takes this long has lost its server: the next one gets another connection, and what the lost
- *  one may have taken comes back with its lease. */
+/** A claim takes milliseconds. One that takes this long has lost its server or waits for a lock: the next one gets another
+ *  connection, and the one given up rolls back when it is let through at last. */
 const CLAIM_MS = 5000;
 const ROLLBACK = { text: "rollback", query_timeout: 1000 };  // on a silent connection it would wait in line for good
 const KEEP_MS = 7 * 86_400_000;  // 0029 holds the same week: the database refuses an earlier deletion
@@ -48,7 +48,7 @@ export class Outbox {
   /**
    * Up to `n` due jobs of each of `topics`, each topic read in order on its own index. A topic without a consumer here is left
    * for a worker that has one (a new topic during a roll-out). What a dead worker held goes back to the queue first.
-   * `beforeCommit` lets the concurrency harness hold the claim transaction open at a barrier (tests only).
+   * What `beforeCommit` throws undoes the claim: `run` gives up a slow one with it, the tests hold two open at a barrier.
    */
   claim(n = this.o.batch, beforeCommit?: (rows: Job[]) => Promise<void>, topics = Object.keys(this.handlers)): Promise<Job[]> {
     const now = this.clock.now();
@@ -77,7 +77,7 @@ export class Outbox {
     while (!stop.aborted) {
       const open = [...inHand].filter(([, jobs]) => jobs.size < this.o.batch);
       const room = Math.min(...open.map(([, jobs]) => this.o.batch - jobs.size));  // one number for all keeps the claim's plan simple
-      const claimed = open.length ? await this.timed("claim", () => this.claim(room, undefined, open.map(([topic]) => topic)), CLAIM_MS).catch((e) => { log("outbox_claim_error", { code: codeOf(e) }); return []; }) : [];
+      const claimed = open.length ? await this.timed("claim", (sig) => this.claim(room, async () => sig.throwIfAborted(), open.map(([topic]) => topic)), CLAIM_MS).catch((e) => { log("outbox_claim_error", { code: codeOf(e) }); return []; }) : [];
       for (const job of claimed) {
         const jobs = inHand.get(job.topic)!;
         const work: Promise<void> = this.work(job, log).finally(() => jobs.delete(work));
