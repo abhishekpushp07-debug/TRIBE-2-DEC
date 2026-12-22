@@ -45,6 +45,8 @@ internal fun ProblemCode.text(): Int = when (this) {
     ProblemCode.DETAILS_MISSING -> R.string.problem_details_missing
     ProblemCode.EPISODE_NUMBER_TAKEN -> R.string.problem_episode_number_taken
     ProblemCode.EPISODE_NUMBER_FROZEN -> R.string.problem_episode_number_frozen
+    ProblemCode.EPISODES_FULL -> R.string.problem_episodes_full
+    ProblemCode.SEASON_BACKWARDS -> R.string.problem_season_backwards
     ProblemCode.FREE_EPISODES_FIRST -> R.string.problem_free_episodes_first
     ProblemCode.VIDEO_NOT_READY -> R.string.problem_video_not_ready
     ProblemCode.MOVE_REFUSED -> R.string.problem_move_refused

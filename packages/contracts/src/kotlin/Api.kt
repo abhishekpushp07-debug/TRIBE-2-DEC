@@ -424,7 +424,7 @@ class Api(private val calls: Calls) {
         json(ListEpisodesAnswerForm),
     )
 
-    /** Make 1 to 100 slots; one without a number gets the lowest free number */
+    /** Make 1 to 100 slots; one without a number gets the lowest free number, one without a season that of the slot before it */
     suspend fun addEpisodes(
         id: String,
         retryKey: RetryKey,
@@ -456,7 +456,7 @@ class Api(private val calls: Calls) {
         json(ListEpisodesAnswerForm),
     )
 
-    /** Give the named drafts, in this order, the numbers they hold between them */
+    /** Give the named drafts, in this order, the numbers they hold between them, each with its season */
     suspend fun orderEpisodes(
         id: String,
         retryKey: RetryKey,
@@ -2228,6 +2228,18 @@ class Api(private val calls: Calls) {
             Signed.ALWAYS,
         ),
         json(GetMonthlyReportAnswerForm),
+    )
+
+    /** Staff: what the person behind a case was given, watched and lost; every opening is written down */
+    suspend fun getCaseAccess(
+        id: String,
+    ): Answer<GetCaseAccessAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/staff/cases/${part(id)}/access",
+            Signed.ALWAYS,
+        ),
+        json(GetCaseAccessAnswerForm),
     )
 
     /** What was hidden, removed, lifted or counted against the caller, in Hindi and English */
