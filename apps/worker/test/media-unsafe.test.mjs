@@ -67,7 +67,7 @@ const dice = (seed) => () => {
 const COUNT = Number(process.env.FUZZ ?? 12);
 
 test(
-  `VD-209 ${COUNT} files bent at random: each ends ready, with one known reason, or before a person`,
+  "VD-209 files bent at random: each ends ready, with one known reason, or before a person",
   { timeout: 60_000 + COUNT * 5000 },
   async () => {
     const good = [

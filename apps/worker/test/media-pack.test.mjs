@@ -6,7 +6,7 @@ import * as pack from "../dist/src/media/pack.js";
 import { finish } from "../dist/src/media/finish.js";
 import { shows } from "../dist/src/media/same.js";
 import { folderStore } from "../dist/src/media/store.js";
-import { judged, save, scratch, threeScenes } from "../dist/test/media/judged.js";
+import { clip, converted, judged, save, scratch, threeScenes } from "../dist/test/media/judged.js";
 
 const root = await scratch("pack");
 /** @type {Awaited<ReturnType<typeof judged>>} */
@@ -110,10 +110,16 @@ test("VD-213 a store that loses, cuts or changes one file is found out", async (
 test("VD-221 a quality that shows anything but the judged pictures is refused", async () => {
   assert.equal(await shows(one), true);
   const part = `${one.dir}/540/001.m4s`;
-  const own = await readFile(part);
+  const [own, start] = [await readFile(part), await readFile(`${one.dir}/540/000.m4s`)];
   await copyFile(`${one.dir}/540/000.m4s`, part);
   assert.equal(await shows(one), false, "another scene in one segment of one quality");
   await writeFile(part, own);
+  const other = await converted(`${root}/other`, null, (file) =>
+    clip(file, { size: "540x960", seconds: 7, picture: "smptehdbars" }),
+  );
+  await copyFile(`${other.dir}/540/000.m4s`, `${one.dir}/540/000.m4s`);
+  assert.equal(await shows(one), false, "a segment of another episode with the same time");
+  await writeFile(`${one.dir}/540/000.m4s`, start);
   assert.equal(await shows(one), true);
 });
 

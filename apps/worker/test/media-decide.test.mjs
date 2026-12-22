@@ -113,6 +113,30 @@ test("VD-221 a live file found unsafe later is closed in the same moment; a pers
   assert.equal((await stand(admin, s)).state, "ready");
 });
 
+test("VD-224 the machine refuses, a person passes, the machine refuses again: still passed, three rows, none changed", async () => {
+  const s = await converted();
+  const refused = { verdict: "block", judge: "m", policy: "p", worst: 0.95, frames: [] };
+  const judge = () => work("select app.judge_media($1, $2, $3) as answer", [s.asset, SHA, refused]);
+  const record = () =>
+    rows(admin, "select * from app.safety_verdicts where asset_id = $1 order by created_at, id", [
+      s.asset,
+    ]);
+  assert.equal(await judge(), "block");
+  assert.equal(await settle(pool, s), "review");
+  assert.equal(await decide(pool, s, ["pass", await staff()]), "ready");
+  const two = await record();
+  assert.equal(await judge(), "pass", "the person's word still counts");
+  assert.equal((await stand(admin, s)).state, "ready");
+  const three = await record();
+  assert.deepEqual([two.length, three.length], [2, 3]);
+  assert.deepEqual(three.slice(0, 2), two);
+  await assert.rejects(
+    work("update app.safety_verdicts set verdict = 'pass' where asset_id = $1", [s.asset]),
+    /permission denied/,
+    "no code can change one",
+  );
+});
+
 test("VD-221 without a judge the file waits and says so", async () => {
   const s = await converted();
   await work("select app.judge_media($1, $2, $3) as answer", [

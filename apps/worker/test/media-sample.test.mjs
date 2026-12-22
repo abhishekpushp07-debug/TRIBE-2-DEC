@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { test } from "node:test";
 import { inspect } from "../dist/src/media/inspect.js";
-import { ffmpeg, scratch } from "../dist/test/media/files.js";
+import { ffmpeg, run, scratch } from "../dist/test/media/files.js";
 import { blocked, faint, leaves, moving, MOVES } from "../dist/test/media/leaves.js";
 import { sampleFrames } from "../dist/src/media/frames.js";
 
@@ -57,3 +57,58 @@ test("VD-221 a clean episode with a moving camera is seen whole and passes", asy
     }
   }
 });
+
+/** What a judged picture shows: a bright patch, a dark one, or the bright one mirrored to the other side. @param {Uint8Array} rgb */
+function patch(rgb) {
+  /** @param {number} x */
+  const dot = (x) => [0, 1, 2].map((c) => Number(rgb[(192 * 384 + x) * 3 + c]));
+  /** @param {number[]} colour */
+  const magenta = ([r = 0, g = 0, b = 0]) => r > 45 && b > 45 && g < Math.min(r, b) / 2;
+  const [left, right] = [dot(60), dot(324)];
+  if (magenta(right)) return "mirrored";
+  if (!magenta(left)) return "";
+  return Number(left[0]) > 130 ? "bright" : "dark";
+}
+test(
+  "VD-221 a patch for half a second at 200 random times, bright, dark, mirrored and in the last second: seen 200 of 200",
+  { timeout: 300_000 },
+  async () => {
+    const kinds = ["bright", "dark", "mirrored"];
+    const hidden = Array.from({ length: 200 }, (_, i) => {
+      const from = i === 199 ? 200 * 72 - 15 : i * 72 + 12 + Math.floor(Math.random() * 40);
+      return { from, kind: kinds[i % 3] ?? "", seen: false };
+    });
+    /** One box for up to forty of the places. @param {string} kind @param {number} half */
+    const box = (kind, half) => {
+      const own = hidden.filter((h) => h.kind === kind).slice(half * 40, half * 40 + 40);
+      const when = own.map(({ from }) => `between(n,${from},${from + 11})`).join("+");
+      const colour = kind === "dark" ? "0x500050" : "magenta";
+      return `drawbox=${kind === "mirrored" ? 240 : 0}:0:120:640:${colour}:fill:enable='${when}'`;
+    };
+    const boxes = kinds.flatMap((kind) => [box(kind, 0), box(kind, 1)]);
+    const film = `${root}/hidden.mp4`;
+    await run("ffmpeg", [
+      ...`-v error -y -f lavfi -i color=0x305030:size=360x640:rate=24 -t 600 -vf`.split(" "),
+      boxes.join(","),
+      ..."-c:v libx264 -preset ultrafast".split(" "),
+      film,
+    ]);
+    /** @type {string[]} */
+    const shown = [];
+    const see = (/** @type {Uint8Array} */ rgb) => Promise.resolve(void shown.push(patch(rgb)));
+    const video = await inspect(film, root);
+    const from = performance.now();
+    const { times, complete } = await sampleFrames(film, video, { dir: root, see });
+    const cost = (performance.now() - from) / 1000 / 10;
+    console.log(
+      `${times.length} pictures of ten minutes: ${cost.toFixed(1)} s for a minute of video`,
+    );
+    assert.ok(complete);
+    for (const [i, ms] of times.entries())
+      for (const h of hidden)
+        if (shown[i] === h.kind && ms * 24 >= h.from * 1000 - 24 && ms * 24 < (h.from + 12) * 1000)
+          h.seen = true;
+    const missed = hidden.filter((h) => !h.seen);
+    assert.deepEqual([hidden.length, missed], [200, []]);
+  },
+);

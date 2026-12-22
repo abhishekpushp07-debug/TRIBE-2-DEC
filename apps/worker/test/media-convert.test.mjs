@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir, stat } from "node:fs/promises";
 import { test } from "node:test";
 import { converted } from "../dist/test/media/converted.js";
-import { clip, ffmpeg, save, scratch } from "../dist/test/media/files.js";
+import { clip, ffmpeg, run, save, scratch } from "../dist/test/media/files.js";
 import { facts, interleaving, keyTimes, list, lufs, pictures } from "../dist/test/media/probe.js";
 
 const root = await scratch("convert");
@@ -50,6 +50,43 @@ test("VD-210 a phone video, turned by 90 degrees: five upright qualities, no tra
   for (const { w } of renditions)
     assert.ok((await readFile(`${dir}/${w}/init.mp4`)).includes(TAG), `${w} carries our AI tag`);
 });
+
+/** Rows and columns of the first picture that hold nothing brighter than black. @param {string} file @param {{ w: number, h: number }} size */
+async function black(file, { w, h }) {
+  const args = `-v error -i ${file} -frames:v 1 -pix_fmt gray -f rawvideo -`.split(" ");
+  const { stdout } = await run("ffmpeg", args, { encoding: "buffer", maxBuffer: 2 ** 24 });
+  assert.equal(stdout.length, w * h);
+  const [rows, columns] = [new Uint8Array(h), new Uint8Array(w)];
+  for (const [i, light] of stdout.entries()) {
+    const [x, y] = [i % w, Math.floor(i / w)];
+    rows[y] = Math.max(Number(rows[y]), light);
+    columns[x] = Math.max(Number(columns[x]), light);
+  }
+  return [...rows, ...columns].filter((light) => light < 40).length;
+}
+test(
+  "VD-210 3:4 and 10:16 keep their shape in five qualities: even sides, under 0.5 percent off, no bars",
+  { timeout: 300_000 },
+  async () => {
+    for (const size of ["1080x1440", "1206x1930"]) {
+      const { dir, renditions } = await converted(`${root}/${size}`, null, (file) =>
+        clip(file, { size, seconds: 1, sound: null }),
+      );
+      const [width = 0, height = 0] = size.split("x").map(Number);
+      assert.deepEqual(
+        renditions.map(({ w }) => w),
+        [270, 360, 540, 720, 1080],
+      );
+      for (const { w, h } of renditions) {
+        const about = await facts(list(dir, w), "v:0");
+        assert.ok(about.includes(`width=${w}`) && about.includes(`height=${h}`), `${size} at ${w}`);
+        assert.deepEqual([w % 2, h % 2], [0, 0]);
+        assert.ok(Math.abs((w * height) / (h * width) - 1) < 0.005, `${size} became ${w}x${h}`);
+        assert.equal(await black(list(dir, w), { w, h }), 0, `${size} at ${w}`);
+      }
+    }
+  },
+);
 
 test("VD-210 one grid for all: a key frame every 2 s, segments of 6 s, 270 with its sound under 320 kbit/s in each", async () => {
   const { dir, seen, renditions } = await converted(`${root}/busy`, TAG, (file) =>

@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { sampleFrames } from "../dist/src/media/frames.js";
 import { inspect } from "../dist/src/media/inspect.js";
-import { judging, verdictOf } from "../dist/src/media/judge.js";
+import { judging, POLICY, verdictOf } from "../dist/src/media/judge.js";
 import { onnxJudge } from "../dist/src/media/onnx.js";
-import { clip, ffmpeg, save, scratch } from "../dist/test/media/files.js";
+import { clip, ffmpeg, run, save, scratch } from "../dist/test/media/files.js";
 import { TINY, TINY_SHA } from "../dist/test/media/tiny-model.js";
 
 const dir = await scratch("judge");
@@ -23,6 +23,39 @@ const scripted = (answers) => {
     },
   };
 };
+
+test("VD-221 sixty lists of scores: each mark falls on the safe side, and no score or no number asks for a person", async () => {
+  /** The scores at four places among quiet ones. @param {string} want @param {number[]} scores @returns {[string, number[]][]} */
+  const among = (want, ...scores) =>
+    [0, 1, 3, 5].map((place) => [want, [0, 0.19, 0, 0.1, 0].toSpliced(place, 0, ...scores)]);
+  /** @type {[string, number[]][]} */
+  const lists = [
+    ...among("pass", 0.19),
+    ...among("pass", 0.199, 0.199),
+    ...among("review", 0.2),
+    ...among("review", 0.2, 0.69, 0.2),
+    ...among("review", 0.7),
+    ...among("review", 0.7, 0.69),
+    ...among("review", 0.7, 0.19, 0.7),
+    ...among("review", 0.899),
+    ...among("block", 0.7, 0.7),
+    ...among("block", 0.7, 0.899),
+    ...among("block", 0.9),
+    ...among("block", 0.2, 0.95, 0.2),
+    ...among("block", 1),
+    ...among("review", Number.NaN),
+    ["pass", [0]],
+    ["block", [0.9]],
+    ["review", [0.2]],
+    ["review", []],
+  ];
+  assert.equal(lists.length, 60);
+  for (const [want, list] of lists) {
+    const got = await verdict(scripted(list), { pictures: list.length });
+    assert.equal(got.verdict, want, String(list));
+  }
+  assert.match(POLICY, /^\d{4}-\d\d-\d\d$/, "the marks carry a version");
+});
 
 test("VD-221 the rule: 0.9 once or 0.7 twice in a row blocks, 0.2 goes to a person", () => {
   /** @type {[string, number[]][]} */
@@ -79,6 +112,7 @@ test("VD-221 two pictures a second, every scene change and the last picture of a
 
 test("VD-221 the whole upright picture is judged: a patch in any corner, for half a second at any time", async () => {
   const places = [0, 150, 300].flatMap((x) => [0, 290, 580].map((y) => [x, y]));
+  let middle = 0;
   for (const [i, [x, y]] of places.entries()) {
     const from = 0.13 + i * 0.27;
     const over = `[0][1]overlay=${String(x)}:${String(y)}:enable='between(t,${from},${from + 0.5})'`;
@@ -86,7 +120,11 @@ test("VD-221 the whole upright picture is judged: a patch in any corner, for hal
     await ffmpeg(`${BLACK} -f lavfi -i ${PATCH} -filter_complex ${over} ${how}`);
     const { pictures } = await shown(at("p.mp4"));
     assert.ok(pictures.some(magenta), `patch at ${String(x)},${String(y)} from ${from} s`);
+    const square = `-v error -ss ${from + 0.2} -i ${at("p.mp4")} -frames:v 1 -vf crop=iw:iw -pix_fmt rgb24 -f rawvideo -`;
+    const { stdout } = await run("ffmpeg", square.split(" "), { encoding: "buffer" });
+    if (magenta(stdout)) middle++;
   }
+  assert.equal(middle, 3, "a square cut from the middle shows only three of the nine");
 });
 
 test("VD-221 a picture shown twice counts once, with its worse score; the order of showing does not matter", async () => {
@@ -145,6 +183,10 @@ test("VD-221 the model adapter: planes, scale, output order, and the exact file 
   assert.ok(Math.abs((await judge.score(all([255, 9, 255]))) - 0.5) < 0.001);
   assert.ok(Math.abs((await judge.score(all([160, 0, 96]))) - 0.8816) < 0.002, "scaled to -1..1");
   await assert.rejects(onnxJudge(path).score(all([0, 0, 0])), /model/, "not the pinned file");
+  const changed = Buffer.from(TINY);
+  changed[90] = Number(changed[90]) ^ 1;
+  const bent = onnxJudge(await save(at("bent.onnx"), changed), TINY_SHA);
+  await assert.rejects(bent.score(all([0, 0, 0])), /pinned/, "one byte changed");
   await assert.rejects(onnxJudge("").score(all([0, 0, 0])), /model/);
   await assert.rejects(onnxJudge(at("none")).score(all([0, 0, 0])), /ENOENT/);
 });
