@@ -307,3 +307,23 @@ In db/test/context.test.mjs
 - R27: F resolving a session never invokes getters or proxy handlers
 - R27: F only plain records with two visible data fields are accepted
 - R27, R28: F session snapshots preserve valid values and reject reconstructed identities
+
+## A.U · Disposable database without a worker login (REQ-1220, D-181, D-235)
+
+- R29. Creating a test database must require no worker credential.
+  Keep the separate migration, API and local test administration
+  connections. Access to an unavailable worker connection must fail
+  explicitly before opening a client.
+- R30. A legacy worker can use its own configured PostgreSQL connection.
+  Reject a malformed value, a different login or a query parameter
+  overriding that role. An error must never include the connection
+  string. Preserve other connection options and the requested clone.
+
+In db/test/worker-url.test.mjs
+
+- R29: U a fresh test installation does not require a worker login
+- R30: U legacy worker tests require a dedicated connection without leaking its value
+- R30: U only the worker role can supply a legacy connection
+- R30: U refuse an unrelated URL protocol
+- R30: U legacy clones retain the worker role and connection options
+- R30: U connection options cannot select a second worker identity

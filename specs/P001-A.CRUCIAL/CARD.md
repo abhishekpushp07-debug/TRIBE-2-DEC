@@ -11,7 +11,7 @@
 - `scripts/gate.mjs` (R5): runs the check from the root and fails closed on a non-zero exit, a signal, a crash or a missing script. The check's warnings go under `crucial_warnings`.
 - `scripts/budget.py` (R7): `share` counts `[head]` and `[head-band]` as the head's pockets and skips `[overview]`. `target` stops on a line without exactly one tag.
 - `plan/crucial-paths.txt` (the list) and `plan/crucial-anchor.txt` (the pinned anchor, X1; X52 moved it to `9ce8179`, the branch's tip before the merge into tribe, past 30 problems from before the check reached tribe, and dropped both pins; P001-A.LINT T011 added its nine entries). `evidence/P001-A.CRUCIAL/list-derivation.txt` classes every tracked file. E's six entries (`specs/P001-A.E/plan.md`; `evidence/paused-2026-12-12/notes/E-proposals.md`, section 5) joined the list once tribe was merged in.
-- P003 adds the local PostgreSQL launcher, report, tests, seeded rehearsal checks, benchmark count tests, defects and evidence for A.D, A.S and A.U.
+- P003 adds the local PostgreSQL launcher, report, tests, seeded rehearsal checks, optional worker configuration, benchmark count tests, defects and evidence for A.D, A.S and A.U.
 - P003-A.B, A.E, A.F, A.G, A.H and A.V cover role provisioning, commit confirmation, exact session fields, account isolation, connection reuse and restore smoke checks.
 - P003-A.N, A.M, A.T, A.P, A.L and A.O add defect lists for composite indexes, timestamp precision, query plans, staged constraints, the policy inventory, append-only history and the 0009 history protection migration.
 **Tests:**

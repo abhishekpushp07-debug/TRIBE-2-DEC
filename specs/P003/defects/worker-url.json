@@ -1,0 +1,75 @@
+{
+ "id": "P003.mut-worker-url",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "db/test/worker-url.test.mjs"
+ ],
+ "timeout_s": 20,
+ "defects": [
+  {
+   "id": "eager",
+   "file": "db/testdb.mjs",
+   "find": "get app_worker() {",
+   "replace": "app_worker: withDb(e.PG_APP_WORKER_URL, db), get explicit() {",
+   "covers": "R29 no worker dependency"
+  },
+  {
+   "id": "missing",
+   "file": "db/testdb.mjs",
+   "find": "no worker login configured",
+   "replace": "missing",
+   "covers": "R29 explicit refusal when absent"
+  },
+  {
+   "id": "malformed",
+   "file": "db/testdb.mjs",
+   "find": "URL.canParse(value) ?",
+   "replace": "value ?",
+   "covers": "R30 do not echo a malformed input"
+  },
+  {
+   "id": "wrong-login",
+   "file": "db/testdb.mjs",
+   "find": "worker.username !== \"app_worker\"",
+   "replace": "false",
+   "covers": "R30 reject other logins"
+  },
+  {
+   "id": "override",
+   "file": "db/testdb.mjs",
+   "find": "worker.searchParams.has(\"user\")",
+   "replace": "false",
+   "covers": "R30 refuse a user override"
+  },
+  {
+   "id": "transport",
+   "file": "db/testdb.mjs",
+   "find": "![\"postgres:\", \"postgresql:\"].includes(worker.protocol)",
+   "replace": "false",
+   "covers": "R30 reject a non-PostgreSQL URL"
+  },
+  {
+   "id": "wrong-clone",
+   "file": "db/testdb.mjs",
+   "find": "worker.pathname = `/${db}`;",
+   "replace": "worker.pathname = \"/postgres\";",
+   "covers": "R30 target the requested clone"
+  },
+  {
+   "id": "lost-options",
+   "file": "db/testdb.mjs",
+   "find": "return worker.toString();",
+   "replace": "worker.search = ''; return worker.toString();",
+   "covers": "R30 preserve connection settings"
+  },
+  {
+   "id": "reject-worker",
+   "file": "db/testdb.mjs",
+   "find": "worker.username !== \"app_worker\"",
+   "replace": "worker.username === \"app_worker\"",
+   "covers": "R30 accept a configured worker"
+  }
+ ]
+}

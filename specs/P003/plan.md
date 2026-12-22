@@ -182,3 +182,12 @@ descriptors without accessing arbitrary properties. Check the small
 record before any connection is requested. Keep the existing caller
 contract and generic errors. Use the F tests and refresh the two proofs
 bound to the transaction adapter. No live account or lookup involved.
+
+## A.U · API-only role configuration
+
+Keep the public test helper compatible with seven old call sites. Resolve
+the worker connection on first use, using the same configuration snapshot
+as the other roles. Never use a fallback URL. Check inert connection
+values and run the API role on a clean local PostgreSQL 18 cluster where
+app_worker cannot log in. Retain the test provisioner only for test tools.
+An API-only production installation has no test provisioner (D-235).

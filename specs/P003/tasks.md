@@ -50,3 +50,6 @@
 - [x] T048 [head] Pin R27 and R28 in `db/test/context.test.mjs` and record `evidence/redlogs/P003-A.F.r1.json` and `evidence/redlogs/P003-A.F.r1.log`.
 - [x] T049 [head] Validate session data in `apps/api/src/db.ts` and save the focused run in `evidence/P003/context.txt`.
 - [x] T050 [head] Register `specs/P003/defects/context.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Record `evidence/P003.mut-context/mutations.json`, `evidence/P003.mut-commit/mutations.json` and `evidence/P003.mut-explain/mutations.json`.
+- [x] T051 [head] Pin R29 and R30 in `db/test/worker-url.test.mjs` with `evidence/redlogs/P003-A.U.r3.json` and `evidence/redlogs/P003-A.U.r3.log`.
+- [x] T052 [head] Isolate worker configuration in `db/testdb.mjs` and capture the results in `evidence/P003/worker-url.txt`.
+- [x] T053 [head] Add `specs/P003/defects/worker-url.json` to `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Save `evidence/P003.mut-worker-url/mutations.json` and refresh the five proofs bound to the helper.

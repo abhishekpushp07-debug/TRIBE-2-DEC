@@ -1,0 +1,106 @@
+✖ U a fresh test installation does not require a worker login (11.404471ms)
+✖ U legacy worker tests require a dedicated connection without leaking its value (5.848572ms)
+✖ U only the worker role can supply a legacy connection (4.876629ms)
+✔ U legacy clones retain the worker role and connection options (12.226712ms)
+✖ U refuse an unrelated URL protocol (2.920519ms)
+✖ U connection options cannot select a second worker identity (5.457214ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 1
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 222.739237
+
+✖ failing tests:
+
+test at db/test/worker-url.test.mjs:36:1
+✖ U a fresh test installation does not require a worker login (11.404471ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted exception.
+  Actual message: "Invalid URL"
+      at TestContext.<anonymous> (file://<repo>/db/test/worker-url.test.mjs:38:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: TypeError: Invalid URL
+        at new URL (node:internal/url:895:25)
+        at withDb (file://<repo>/db/testdb.mjs:29:41)
+        at urls (file://<repo>/db/testdb.mjs:33:106)
+        at file://<repo>/db/test/worker-url.test.mjs:38:29
+        at getActual (node:assert:611:5)
+        at strict.doesNotThrow (node:assert:779:32)
+        at TestContext.<anonymous> (file://<repo>/db/test/worker-url.test.mjs:38:10)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3),
+    expected: undefined,
+    operator: 'doesNotThrow',
+    diff: 'simple'
+  }
+
+test at db/test/worker-url.test.mjs:46:1
+✖ U legacy worker tests require a dedicated connection without leaking its value (5.848572ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted exception.
+  Actual message: "Invalid URL"
+      at TestContext.<anonymous> (file://<repo>/db/test/worker-url.test.mjs:48:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: TypeError: Invalid URL
+        at new URL (node:internal/url:895:25)
+        at withDb (file://<repo>/db/testdb.mjs:29:41)
+        at urls (file://<repo>/db/testdb.mjs:33:106)
+        at file://<repo>/db/test/worker-url.test.mjs:48:29
+        at getActual (node:assert:611:5)
+        at strict.doesNotThrow (node:assert:779:32)
+        at TestContext.<anonymous> (file://<repo>/db/test/worker-url.test.mjs:48:10)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
+    expected: undefined,
+    operator: 'doesNotThrow',
+    diff: 'simple'
+  }
+
+test at db/test/worker-url.test.mjs:53:1
+✖ U only the worker role can supply a legacy connection (4.876629ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file://<repo>/db/test/worker-url.test.mjs:55:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { message: 'testdb: invalid worker connection' },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at db/test/worker-url.test.mjs:66:1
+✖ U refuse an unrelated URL protocol (2.920519ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file://<repo>/db/test/worker-url.test.mjs:68:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { message: 'testdb: invalid worker connection' },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at db/test/worker-url.test.mjs:71:1
+✖ U connection options cannot select a second worker identity (5.457214ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file://<repo>/db/test/worker-url.test.mjs:73:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { message: 'testdb: invalid worker connection' },
+    operator: 'throws',
+    diff: 'simple'
+  }

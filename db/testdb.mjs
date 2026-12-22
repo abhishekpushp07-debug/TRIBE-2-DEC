@@ -30,7 +30,23 @@ const withDb = (url, db) => { const u = new URL(url ?? ""); u.pathname = `/${db}
 /** Connection strings for every role, pointed at database `db`. @param {string} db */
 export function urls(db) {
   const e = env();
-  return { migrator: withDb(e.PG_MIGRATOR_URL, db), app_user: withDb(e.PG_APP_USER_URL, db), app_worker: withDb(e.PG_APP_WORKER_URL, db), provisioner: withDb(e.PG_TEST_PROVISIONER_URL, db) };
+  return {
+    migrator: withDb(e.PG_MIGRATOR_URL, db),
+    app_user: withDb(e.PG_APP_USER_URL, db),
+    provisioner: withDb(e.PG_TEST_PROVISIONER_URL, db),
+    // D-181, D-235. Only legacy tests ask for this login. Never let pg pick defaults.
+    get app_worker() {
+      const value = e.PG_APP_WORKER_URL;
+      if (!value) throw new Error("testdb: no worker login configured");
+      const worker = URL.canParse(value) ? new URL(value) : null;
+      if (!worker || !["postgres:", "postgresql:"].includes(worker.protocol) ||
+          worker.username !== "app_worker" || worker.searchParams.has("user")) {
+        throw new Error("testdb: invalid worker connection");
+      }
+      worker.pathname = `/${db}`;
+      return worker.toString();
+    },
+  };
 }
 /** PG15: the public schema belongs to the database owner (the provisioner); the migrator keeps its ledger there. */
 /** @param {string} db */
