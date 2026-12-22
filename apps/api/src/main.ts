@@ -14,15 +14,19 @@ import { startMaintenance } from "./maintenance/loop";
 import { sessions } from "./session";
 
 const SHUTDOWN_GRACE_MS = 10_000;
+// Public answers are the same for everyone and kept at the edge, so they never look at identity (plan 07, VD-104).
+const PUBLIC = "/api/v1/public/";
 
 async function listen(root: Type, ingress: RequestHandler, limiter: RequestHandler): Promise<void> {
   const cfg = loadConfig("api");
   const trust = proxyTrust(cfg.TRUST_PROXY_HOPS);
   const pool = db(cfg.DATABASE_URL, cfg.CA_CERT);
+  const identify = sessions(() => db());
+  const identity: RequestHandler = (req, res, next) => (req.path.startsWith(PUBLIC) ? next() : identify(req, res, next));
   const app = await NestFactory.create<NestExpressApplication>(root, { bodyParser: false, logger: false });
   app.set("trust proxy", trust);
   app.disable("x-powered-by");
-  app.use(correlation, drain, ingress, headers(cfg), sessions(() => db()), limiter, body);  // the limiter keys on the resolved session (P007)
+  app.use(correlation, drain, ingress, headers(cfg), identity, limiter, body);  // the limiter keys on the resolved session (P007)
   app.useGlobalFilters(new ProblemFilter());
   await app.listen(Number(cfg.PORT), cfg.HOST);
   log("listening", { port: Number(cfg.PORT) });
