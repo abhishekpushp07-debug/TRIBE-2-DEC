@@ -69,11 +69,19 @@ test("VD-408.04 a held drama leaves the row and comes back at the same second", 
   assert.equal(before.length, 2);
   await app.s.seed("update app.dramas set held = true where id = $1", [drama(4)]);
   assert.deepEqual(await row(a), [[drama(5), 2, 33]]);
+  await app.s.seed(
+    "update app.watch_state set seen_at = seen_at - interval '1 day', seq = seq - 86400000 where viewer_id = $1",
+    [a.account.id],
+  ); // a day goes by
+  assert.deepEqual(await row(a), [[drama(5), 2, 33]]);
   await app.s.seed("update app.dramas set held = false where id = $1", [drama(4)]);
   assert.deepEqual(await row(a), before);
-  await force(app.s, "update app.dramas set state = 'removed' where id = $1", [drama(5)]);
-  assert.deepEqual(await row(a), [[drama(4), 2, 33]]);
-  await force(app.s, "update app.dramas set state = 'published' where id = $1", [drama(5)]);
+  for (const state of ["hidden", "removed"]) {
+    await force(app.s, "update app.dramas set state = $2 where id = $1", [drama(5), state]);
+    assert.deepEqual(await row(a), [[drama(4), 2, 33]], state);
+    await force(app.s, "update app.dramas set state = 'published' where id = $1", [drama(5)]);
+    assert.deepEqual(await row(a), before, `${state} and put back`);
+  }
 });
 
 test("VD-408.09 a removed card stays away on every phone until the drama is played again", async () => {

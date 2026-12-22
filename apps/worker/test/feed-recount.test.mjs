@@ -93,5 +93,6 @@ test("VD-403.03 10,000 full plays of one viewer on one day move a drama exactly 
     [[often, once]],
   );
   assert.equal(found[0]?.inputs.viewers_7, 1);
+  assert.ok(found[0].inputs.score > 0, "it has a score to move");
   assert.deepEqual(found[0].inputs, found[1]?.inputs);
 });

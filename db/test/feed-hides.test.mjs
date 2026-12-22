@@ -40,7 +40,9 @@ test("VD-407.01 a hide is one row however often it is sent, and taking it back t
 
 test("VD-407.01 what does not exist, is held, or is no known reason is refused", async () => {
   const a = await Member.join(app);
+  await app.s.seed("update app.dramas set held = true where id = $1", [drama(119)]);
   for (const path of [
+    `dramas/${drama(119)}`,
     `dramas/${NOBODY}`,
     `channels/${NOBODY}`,
     `dramas/${app.channel(0)}`,

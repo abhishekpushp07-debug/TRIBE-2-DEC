@@ -65,7 +65,7 @@ test("VD-411.01, VD-411.09 one read gives the shelves in order, ten cards each, 
   );
   assert.equal(new Set(answers.map(({ text }) => text)).size, 1);
   assert.equal(app.line.sent() - before, 1);
-  const size = answers[0]?.text.length ?? 0;
+  const size = Buffer.byteLength(answers[0]?.text ?? "");
   assert.ok(size > 0 && size < 60 * 1024, `${size} bytes`);
   const { shelves } = await home();
   assert.deepEqual(
@@ -104,16 +104,20 @@ test("VD-411.13 a drama that changes its genre leaves the old chip at once and c
 });
 
 test("VD-411.02, VD-423.01 a genre with nine playable dramas has no shelf and no chip; with ten it is back", async () => {
-  const horror = dramas.filter((_, i) => i % 14 === GENRES.indexOf("horror"));
-  await app.s.seed("update app.dramas set held = true where id = any ($1)", [horror.slice(9, 20)]);
+  const comedy = dramas.filter((_, i) => i % 14 === GENRES.indexOf("comedy"));
+  /** Whether it has a chip, and a shelf on home. */
+  const there = async () => {
+    const { chips, shelves } = await fresh();
+    return [chips.genres.includes("comedy"), shelves.some((shelf) => shelf.genre === "comedy")];
+  };
+  assert.deepEqual(await there(), [true, true], "it stood on home before");
+  await app.s.seed("update app.dramas set held = true where id = any ($1)", [comedy.slice(9, 20)]);
   await force(app.s, "update app.dramas set rating = 'UA16' where id = any ($1)", [
-    horror.slice(20),
+    comedy.slice(20),
   ]);
-  const less = await fresh();
-  assert.ok(!less.chips.genres.includes("horror"));
-  assert.ok(!less.shelves.some((shelf) => shelf.genre === "horror"));
-  await app.s.seed("update app.dramas set held = false where id = $1", [horror[9]]);
-  assert.ok((await fresh()).chips.genres.includes("horror"));
+  assert.deepEqual(await there(), [false, false]);
+  await app.s.seed("update app.dramas set held = false where id = $1", [comedy[9]]);
+  assert.deepEqual(await there(), [true, true]);
 });
 
 test("VD-411.10 the shelf of finished dramas holds only those whose every planned episode is out", async () => {
