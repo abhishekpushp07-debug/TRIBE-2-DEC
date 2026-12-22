@@ -4,6 +4,7 @@ VD-617.01,db/test/compare-days.test.mjs,"VD-617.01 episodes of one drama, or of 
 VD-617.01,db/test/compare-days.test.mjs,"VD-617.01 one item, six, the same twice, both kinds, no kind and days that are no days: 400 with the field's name",
 VD-617.02,db/test/compare-days.test.mjs,VD-617.02 an own and a foreign id: the same 404 as for one that never was; signed out and an ended session: 401,"other seat: a member removed a minute ago gets 404 (VD-623.05); the right is asked in one function, so nothing here changes"
 VD-617.02,db/test/compare-days.test.mjs,VD-617.02 by plain SQL a stranger reads no number of the comparison either,
+VD-617.02,db/test/earn-rights.test.mjs,VD-617.02 a viewer of the team compares; the subtitle role does not; a member removed a moment ago gets nothing,
 VD-617.03,db/test/compare-since.test.mjs,"VD-617.03 two dramas released 60 days apart, one at 8 pm: every hour and day since the release equals the count by hand",
 VD-617.03,db/test/compare-since.test.mjs,VD-617.03 an episode counts from its own release and not from that of its drama,
 VD-617.03,db/test/compare-since.test.mjs,VD-617.03 the steps since the release add up to the day numbers of every page,
@@ -20,3 +21,13 @@ VD-617.07,db/test/compare-scale.test.mjs,VD-617.07 200 comparisons of that size 
 VD-617.08,db/test/compare-days.test.mjs,"VD-617.08 a drama hidden on days 4 and 5 of 7: both are closed, the average is that of 5 days, and the other is unchanged",page: the gap with a word
 VD-617.08,db/test/compare-days.test.mjs,"VD-617.08 a hold by the platform closes a drama and each of its episodes, and no other",
 VD-617.08,db/test/compare-days.test.mjs,VD-617.08 an episode and its drama away in the same 40 minutes were away for 40 minutes: no closed day,
+VD-622.01,db/test/earn-preview.test.mjs,"VD-622.01 1,000 people who wanted the locked episodes, Rs 49 and 5 of 100: Rs 2,450 before fees and tax","other seats: the wished price out of the sell plan (VD-619.01), until then it is given in the question; each person once over all days (VD-612.06), until then the most of any one day"
+VD-622.01,db/test/earn-preview.test.mjs,VD-622.01 no plan yet and no price in the question: it asks for one and names no number,
+VD-622.03,db/test/earn-preview.test.mjs,"VD-622.03 ten sets of people, price and share equal the hand calculation to the rupee","page: the formula in one tap, the source of the share in words; other seat: that the plan stays as it was (VD-619.01)"
+VD-622.03,db/test/earn-preview.test.mjs,VD-622.03 a price or a share that cannot be is 400 with the field's name,
+VD-622.04,db/test/earn-preview.test.mjs,"VD-622.04 0, 20, 99 and 100 people: too early, too early, a range, a number; no answer holds a hidden single number",page: the words in both languages
+VD-622.05,db/test/earn-rights.test.mjs,"VD-622.05 every earnings call answers the owner alone: editor, viewer, subtitle role, stranger and a copied link are refused",other seats: the real table of roles (VD-623.01) in place of the planted one; the home without an earnings card (VD-601.06); the download (VD-618.05)
+VD-622.06,db/test/earn-preview.test.mjs,"VD-622.06 200 opens one after the other on this machine alone: p95 under 500 ms, from the day numbers and no raw record",load driver: the same 200 beside the full load (VD-904)
+VD-622.07,db/test/earn-sales.test.mjs,"VD-622.07 a made-up file of 1,000 lines with 50 refunds and 3 broken ones: every sum to the paisa, and the 3 lines named","page: the statement on it; other seat: the file's way through the stand-in supplier (VD-619.08), until then the test hands it over"
+VD-622.07,db/test/earn-sales.test.mjs,"VD-622.07 half a paisa, a negative amount, a missing column and an unknown kind are named and never counted",
+VD-622.08,db/test/earn-sales.test.mjs,"VD-622.08 nobody can buy yet: the page of sales says not open, holds no number and writes nothing",owner: one real month of sales against the supplier's own file (VD-619.09)
