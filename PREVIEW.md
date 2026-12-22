@@ -18,6 +18,14 @@ ka samay 13 second par lautega. Uske neeche **Screen states** ya
 **स्क्रीन की स्थितियाँ** mein **अगली स्थिति** dabayein. Loading, khaali
 Home, taiyaar content, access hatna aur error dekhein. Error par
 **फिर कोशिश करें** se content wapas aata hai. Yeh sample offline hai.
+
+Aur neeche **अपलोड का नमूना** mein 8 MB mein se 2 MB poore hain.
+**रोकें** aur phir **जारी रखें** se ginti wahin rahegi. **अगला भाग**
+dabane par 2 MB aur judenge. 100% par **फिर शुरू करें** se namoona
+wapas 25% par aayega. Koi file nahin bheji jaati.
+[रुका हुआ](evidence/P006-2/guide-upload/card-hi-100-paused.png) ·
+[पूरा हुआ](evidence/P006-2/guide-upload/card-hi-200-100.png)
+
 Wapas dabakar design menu kholein.
 
 - **Music lesson** mein Agla paath dabakar abhyaas karein. Paath poora karke

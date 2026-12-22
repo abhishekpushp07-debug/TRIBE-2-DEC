@@ -1,0 +1,62 @@
+P006-A.2M · Design guide upload preview
+Source fe564ff347c62370e3df213a6742f739964c3614 · 49 byte-matched Android inputs before and after
+Robolectric 4.18.1 · native graphics · Android API 37 · 320 × 640 dp · xhdpi · night
+CompareActivity · en-US, hi-IN · 100% and 200% font scales · offline simulation
+36 taps and 10 swipes. All targets measured at least 48 × 48 dp.
+The upload panel had one read-only progress range from 0 to 100. Its polite live region exposed the localized status, percentage and confirmed amount.
+All 20 card captures matched the displayed percentage at each marker position, including pause and completion.
+The guide header stayed visible. Back returned to the design picker each time.
+The host reported visual-overflow flags on 160 of 160 text layout reads. All lines fit the visible layout bounds within 1 px, reached their final character and used no ellipsis.
+UPLOAD en-100 open 25% | Uploading | 25% · 2 of 8 MB confirmed | Pause 68.5×48.0 dp, Next part 89.5×48.0 dp
+UPLOAD en-100 pause 25% | Paused | 25% · 2 of 8 MB confirmed | Resume 82.5×48.0 dp
+UPLOAD en-100 resume 25% | Uploading | 25% · 2 of 8 MB confirmed | Pause 68.5×48.0 dp, Next part 89.5×48.0 dp
+UPLOAD en-100 advance 50% | Uploading | 50% · 4 of 8 MB confirmed | Pause 68.5×48.0 dp, Next part 89.5×48.0 dp
+UPLOAD en-100 advance 75% | Uploading | 75% · 6 of 8 MB confirmed | Pause 68.5×48.0 dp, Next part 89.5×48.0 dp
+UPLOAD en-100 advance 100% | Complete | 100% · 8 of 8 MB confirmed | Start over 93.0×48.0 dp
+UPLOAD en-100 reset 25% | Uploading | 25% · 2 of 8 MB confirmed | Pause 68.5×48.0 dp, Next part 89.5×48.0 dp
+BACK en-100 picker
+UPLOAD hi-100 open 25% | अपलोड जारी है | 25% · 8 में से 2 एमबी की पुष्टि | रोकें 48.0×48.0 dp, अगला भाग 88.0×48.0 dp
+UPLOAD hi-100 pause 25% | रुका हुआ है | 25% · 8 में से 2 एमबी की पुष्टि | जारी रखें 74.0×48.0 dp
+UPLOAD hi-100 resume 25% | अपलोड जारी है | 25% · 8 में से 2 एमबी की पुष्टि | रोकें 48.0×48.0 dp, अगला भाग 88.0×48.0 dp
+UPLOAD hi-100 advance 50% | अपलोड जारी है | 50% · 8 में से 4 एमबी की पुष्टि | रोकें 48.0×48.0 dp, अगला भाग 88.0×48.0 dp
+UPLOAD hi-100 advance 75% | अपलोड जारी है | 75% · 8 में से 6 एमबी की पुष्टि | रोकें 48.0×48.0 dp, अगला भाग 88.0×48.0 dp
+UPLOAD hi-100 advance 100% | पूरा हुआ | 100% · 8 में से 8 एमबी की पुष्टि | फिर शुरू करें 97.0×48.0 dp
+UPLOAD hi-100 reset 25% | अपलोड जारी है | 25% · 8 में से 2 एमबी की पुष्टि | रोकें 48.0×48.0 dp, अगला भाग 88.0×48.0 dp
+BACK hi-100 picker
+UPLOAD en-200 open 25% | Uploading | 25% · 2 of 8 MB confirmed | Pause 101.5×48.0 dp, Next part 139.0×48.0 dp
+UPLOAD en-200 pause 25% | Paused | 25% · 2 of 8 MB confirmed | Resume 126.0×48.0 dp
+UPLOAD en-200 resume 25% | Uploading | 25% · 2 of 8 MB confirmed | Pause 101.5×48.0 dp, Next part 139.0×48.0 dp
+UPLOAD en-200 advance 50% | Uploading | 50% · 4 of 8 MB confirmed | Pause 101.5×48.0 dp, Next part 139.0×48.0 dp
+UPLOAD en-200 advance 75% | Uploading | 75% · 6 of 8 MB confirmed | Pause 101.5×48.0 dp, Next part 139.0×48.0 dp
+UPLOAD en-200 advance 100% | Complete | 100% · 8 of 8 MB confirmed | Start over 144.5×48.0 dp
+UPLOAD en-200 reset 25% | Uploading | 25% · 2 of 8 MB confirmed | Pause 101.5×48.0 dp, Next part 139.0×48.0 dp
+BACK en-200 picker
+UPLOAD hi-200 open 25% | अपलोड जारी है | 25% · 8 में से 2 एमबी की पुष्टि | रोकें 64.5×48.0 dp, अगला भाग 138.0×48.0 dp
+UPLOAD hi-200 pause 25% | रुका हुआ है | 25% · 8 में से 2 एमबी की पुष्टि | जारी रखें 113.0×48.0 dp
+UPLOAD hi-200 resume 25% | अपलोड जारी है | 25% · 8 में से 2 एमबी की पुष्टि | रोकें 64.5×48.0 dp, अगला भाग 138.0×48.0 dp
+UPLOAD hi-200 advance 50% | अपलोड जारी है | 50% · 8 में से 4 एमबी की पुष्टि | रोकें 64.5×48.0 dp, अगला भाग 138.0×48.0 dp
+UPLOAD hi-200 advance 75% | अपलोड जारी है | 75% · 8 में से 6 एमबी की पुष्टि | रोकें 64.5×48.0 dp, अगला भाग 138.0×48.0 dp
+UPLOAD hi-200 advance 100% | पूरा हुआ | 100% · 8 में से 8 एमबी की पुष्टि | फिर शुरू करें 152.5×48.0 dp
+UPLOAD hi-200 reset 25% | अपलोड जारी है | 25% · 8 में से 2 एमबी की पुष्टि | रोकें 64.5×48.0 dp, अगला भाग 138.0×48.0 dp
+BACK hi-200 picker
+PASS · RingTouch.uploadProgress · 28 upload observations, 20 card PNGs and 20 full-window PNGs
+en-100 25 · 5 completed dots, 14 unfilled dots, pointer at 236, 190 px
+en-100 paused · 5 completed dots, 14 unfilled dots, pointer at 236, 190 px
+en-100 50 · 10 completed dots, 9 unfilled dots, pointer at 140, 286 px
+en-100 75 · 15 completed dots, 4 unfilled dots, pointer at 44, 190 px
+en-100 100 · 19 completed dots, 0 unfilled dots, pointer at 140, 94 px
+hi-100 25 · 5 completed dots, 14 unfilled dots, pointer at 236, 195 px
+hi-100 paused · 5 completed dots, 14 unfilled dots, pointer at 236, 195 px
+hi-100 50 · 10 completed dots, 9 unfilled dots, pointer at 140, 291 px
+hi-100 75 · 15 completed dots, 4 unfilled dots, pointer at 44, 195 px
+hi-100 100 · 19 completed dots, 0 unfilled dots, pointer at 140, 99 px
+en-200 25 · 5 completed dots, 14 unfilled dots, pointer at 236, 218 px
+en-200 paused · 5 completed dots, 14 unfilled dots, pointer at 236, 218 px
+en-200 50 · 10 completed dots, 9 unfilled dots, pointer at 140, 314 px
+en-200 75 · 15 completed dots, 4 unfilled dots, pointer at 44, 218 px
+en-200 100 · 19 completed dots, 0 unfilled dots, pointer at 140, 122 px
+hi-200 25 · 5 completed dots, 14 unfilled dots, pointer at 236, 227 px
+hi-200 paused · 5 completed dots, 14 unfilled dots, pointer at 236, 227 px
+hi-200 50 · 10 completed dots, 9 unfilled dots, pointer at 140, 323 px
+hi-200 75 · 15 completed dots, 4 unfilled dots, pointer at 44, 227 px
+hi-200 100 · 19 completed dots, 0 unfilled dots, pointer at 140, 131 px

@@ -92,4 +92,4 @@
 - [x] T090 [head-band] Pin R46 and R47 in `apps/android/test/upload.test.mjs` and `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/UploadProgress.test.kt`.
 - [x] T091 [head-band] Add `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/UploadProgress.kt` and `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/UploadRing.kt` to `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/DesignGuide.kt` with `apps/android/app/src/debug/res/values/guide.xml` and `apps/android/app/src/debug/res/values-hi/guide.xml`.
 - [x] T092 [overview] Refresh `apps/android/test/test-names.json` and record the focused checks in `evidence/P006-2/upload.log`.
-- [ ] T093 [overview] Check upload controls and layout on the Android host and document the example in `reports/P006-2.md` and `PREVIEW.md`.
+- [x] T093 [overview] Record the host checks in `evidence/P006-2/upload-host.log`, `evidence/P006-2/upload-inputs.txt` and `evidence/P006-2/guide-upload/`. Document the example in `reports/P006-2.md` and `PREVIEW.md`.
