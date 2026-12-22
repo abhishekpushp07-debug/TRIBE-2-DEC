@@ -107,6 +107,7 @@ test("P006 Home action contrast survives stars and the retry panel", () => {
   assert.match(action, /\.background\(Galaxy\.Deep\)\s*\.background\(Galaxy\.Glass\)/u);
   assert.ok(action.includes(".border(1.dp, Galaxy.Cloud, CircleShape)"));
   assert.ok(action.includes("color = Galaxy.Star"));
+  assert.ok(action.includes("textAlign = TextAlign.Center"), "center each wrapped action line");
   const starAlpha = Number(/point, alpha = ([\d.]+)f/u.exec(palette)?.[1]);
   const sky = tint(rgb("Nebula"), starAlpha);
   const fill = tint(rgb("Deep"), opacity);

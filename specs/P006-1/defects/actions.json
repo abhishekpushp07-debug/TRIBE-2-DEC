@@ -30,6 +30,13 @@
    "find": "point, alpha = 0.45f",
    "replace": "point, alpha = 0.72f",
    "covers": "R30. The worst individual star still needs a visible outline."
+  },
+  {
+   "id": "wrapped-edge",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt",
+   "find": "fontWeight = FontWeight.Medium, textAlign = TextAlign.Center",
+   "replace": "fontWeight = FontWeight.Medium, textAlign = TextAlign.Start",
+   "covers": "R34. Every wrapped line must clear the curved edge."
   }
  ]
 }

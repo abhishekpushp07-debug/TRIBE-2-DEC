@@ -202,3 +202,10 @@ R33. Count missing state copy once per screen and missing Hindi once per
 translatable default string. Include other UI words such as Retry. Reject
 blank strings, malformed input and duplicate names. Report the resource
 and language without echoing display text. Keep the brand untranslated.
+
+## 1G · Wrapped actions
+
+R34. At 200% text scale in a narrow window, center each line of a
+wrapped action label inside its rounded outline. Keep the existing
+single-line controls and their full 48 dp minimum tap areas. Check
+Retry and language changes with English and Hindi at 240 and 280 dp.

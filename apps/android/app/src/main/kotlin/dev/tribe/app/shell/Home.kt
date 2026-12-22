@@ -163,7 +163,7 @@ private fun Action(label: String, description: String = label, onClick: () -> Un
     ) {
         BasicText(
             text = label,
-            style = TextStyle(color = Galaxy.Star, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium),
+            style = TextStyle(color = Galaxy.Star, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center),
         )
     }
 }
