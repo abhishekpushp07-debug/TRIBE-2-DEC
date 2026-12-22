@@ -1,4 +1,5 @@
--- VD phase 7 · Safety, part 5: leaving with 14 days to come back, and one's own data as a file.
+-- VD phase 7 · Safety, part 5: leaving with 14 days to come back, one's own data as a file, the list outside the database, and
+-- the monthly report.
 -- One line for every table that knows a person. Erasing and the data file both follow it, and the database lint names a table
 -- without a line. days: 0 with the account, 180 when the law's time is over, null never. sets: what the row is emptied to; null
 -- deletes it. mine: whose rows, with $1 for the account. takes: the columns of the data file.
@@ -242,30 +243,138 @@ end $$;
 create function app.export_end(p_now timestamptz) returns void language sql security definer set search_path = '' as $$
   update app.exports set state = 'gone', file = null where state = 'ready' and ends_at <= p_now $$;
 
+-- What must never come back although an old copy of the database does: every removal and freeze, its lift, every order, deletion
+-- and withdrawn consent. The worker carries the lines to the store within seconds; replay_line() tells a restored database.
+create table app.outside_lines (
+  id         uuid primary key default uuidv7(),
+  seq        bigint generated always as identity unique,
+  kind       text not null check (kind in ('removal', 'lift', 'order', 'deletion', 'consent', 'block')),
+  body       jsonb not null,
+  created_at timestamptz not null default now(),
+  sent_at    timestamptz
+);
+create index outside_lines_open_idx on app.outside_lines (seq) where sent_at is null;
+create function app.note_outside() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if tg_table_name = 'restriction_lifts' and not exists (select from app.restrictions r where r.id = (to_jsonb(new) ->> 'restriction_id')::uuid and r.effect in ('removal', 'freeze')) then return null; end if;
+  insert into app.outside_lines (kind, body) select tg_argv[0], case tg_argv[0]
+    when 'removal' then jsonb_build_object('id', j ->> 'id', 'kind', j ->> 'target_kind', 'target', j ->> 'target_id', 'effect', j ->> 'effect', 'rule', j ->> 'rule', 'at', j ->> 'created_at')
+    when 'lift' then jsonb_build_object('id', j ->> 'restriction_id')
+    when 'order' then (select jsonb_build_object('id', c.id, 'kind', c.target_kind, 'target', c.target_id, 'received', j ->> 'received_at', 'by', j ->> 'entered_by') from app.cases c where c.id = (j ->> 'case_id')::uuid)
+    when 'deletion' then jsonb_build_object('id', j ->> 'id', 'account', j ->> 'account_id', 'receipt', j ->> 'receipt', 'state', j ->> 'state', 'asked', j ->> 'asked_at', 'erase', j ->> 'erase_at', 'due', j ->> 'due_at')
+    else jsonb_build_object('id', j ->> 'id', 'account', j ->> 'account_id', 'purpose', j ->> 'purpose', 'edition', j ->> 'edition', 'locale', j ->> 'locale', 'said', j ->> 'said_at', 'at', j ->> 'created_at') end
+    from (select to_jsonb(new) as j) x;
+  return null;
+end $$;
+create trigger note_outside after insert on app.restrictions for each row
+  when (new.effect in ('removal', 'freeze') and current_setting('try.replay', true) is distinct from 'on') execute function app.note_outside('removal');
+create trigger note_outside after insert on app.restriction_lifts for each row
+  when (current_setting('try.replay', true) is distinct from 'on') execute function app.note_outside('lift');
+create trigger note_outside after insert on app.legal_orders for each row
+  when (current_setting('try.replay', true) is distinct from 'on') execute function app.note_outside('order');
+create trigger note_outside after insert or update of state on app.deletions for each row
+  when (current_setting('try.replay', true) is distinct from 'on') execute function app.note_outside('deletion');
+create trigger note_outside after insert on app.consents for each row
+  when (not new.given and current_setting('try.replay', true) is distinct from 'on') execute function app.note_outside('consent');
+create function app.outside_sent(p_ids uuid[]) returns void language sql security definer set search_path = '' as $$
+  update app.outside_lines set sent_at = now() where id = any (p_ids) $$;
+
+-- True once for each block made by hand while the database was away, so that lifting one later is not undone by the list.
+create function app.urgent_new(p_id uuid, p_body jsonb) returns boolean language sql security definer set search_path = '' as $$
+  with fresh as (insert into app.outside_lines (id, kind, body, sent_at) values (p_id, 'block', p_body, now()) on conflict (id) do nothing returning id) select exists (select from fresh) $$;
+
+create function app.replay_deletion(p jsonb) returns boolean language plpgsql set search_path = '' as $$
+declare v_account uuid := (p ->> 'account')::uuid; d app.deletions;
+begin
+  select * into d from app.deletions x where x.id = (p ->> 'id')::uuid;
+  if d.id is null and p ->> 'state' <> 'undone' then
+    insert into app.deletions (id, account_id, receipt, restriction_id, asked_at, erase_at, due_at) values ((p ->> 'id')::uuid, v_account, p ->> 'receipt',
+      app.restrict('account', v_account, 'hold', 'deletion', 'account_deleted', null), (p ->> 'asked')::timestamptz, (p ->> 'erase')::timestamptz, (p ->> 'due')::timestamptz);
+    update app.sessions set revoked_at = now() where account_id = v_account and revoked_at is null;
+    return true;
+  end if;
+  if d.state is distinct from 'waiting' or p ->> 'state' <> 'undone' then return false; end if;
+  update app.deletions set state = 'undone' where id = d.id;
+  return app.lift(d.restriction_id, 'UNDONE');
+end $$;
+-- applied, known (it is so already) or gone (the thing itself is newer than the restored copy). A person looks at each removal
+-- again: its case is opened anew.
+create function app.replay_line(p_kind text, p jsonb) returns text language plpgsql security definer set search_path = '' as $$
+declare v_id uuid := (p ->> 'id')::uuid; v_target uuid := (p ->> 'target')::uuid; v_done boolean := false;
+begin
+  perform set_config('try.replay', 'on', true);
+  if p_kind in ('removal', 'order') and app.owner_of(p ->> 'kind', v_target) is null
+    or p_kind in ('deletion', 'consent') and not exists (select from app.accounts a where a.id = (p ->> 'account')::uuid)
+    or p_kind = 'lift' and not exists (select from app.restrictions r where r.id = v_id) then return 'gone'; end if;
+  if p_kind = 'removal' then
+    if exists (select from app.restrictions r where r.id = v_id) then return 'known'; end if;
+    insert into app.restrictions (id, target_kind, target_id, owner_id, effect, source, rule, case_id, created_at) values (v_id, p ->> 'kind', v_target, app.owner_of(p ->> 'kind', v_target),
+      p ->> 'effect', 'restore', p ->> 'rule', app.join_case(p ->> 'kind', v_target, coalesce(app.clock(p ->> 'rule'), app.clock('other'))), (p ->> 'at')::timestamptz);
+    v_done := true;
+  elsif p_kind = 'lift' then v_done := app.lift(v_id, 'RESTORED');
+  elsif p_kind = 'deletion' then v_done := app.replay_deletion(p);
+  elsif p_kind = 'order' then
+    insert into app.legal_orders (case_id, received_at, entered_by) select app.join_case(p ->> 'kind', v_target, app.clock('court_order')), (p ->> 'received')::timestamptz, (p ->> 'by')::uuid
+      on conflict do nothing;
+    v_done := found;
+  elsif not exists (select from app.consents c where c.account_id = (p ->> 'account')::uuid and c.purpose = p ->> 'purpose' and c.created_at >= (p ->> 'at')::timestamptz) then
+    insert into app.consents (id, account_id, purpose, given, edition, locale, said_at, created_at) values (v_id, (p ->> 'account')::uuid, p ->> 'purpose', false,
+      (p ->> 'edition')::integer, p ->> 'locale', (p ->> 'said')::timestamptz, (p ->> 'at')::timestamptz);
+    v_done := true;
+  end if;
+  return case when v_done then 'applied' else 'known' end;
+end $$;
+
+-- Counts that no rule reads any more, and lines the store has had for a month.
+create function app.tidy_safety(p_now timestamptz) returns void language sql security definer set search_path = '' as $$
+  delete from app.velocity_counts where bucket < p_now - interval '3 days';
+  delete from app.outside_lines where sent_at < p_now - interval '30 days' $$;
+
+-- What the law asks to publish every month, by India's calendar.
+create function app.monthly_report(p_month date) returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare v_from timestamptz := p_month::timestamp at time zone 'Asia/Kolkata'; v_to timestamptz := (p_month + interval '1 month')::timestamp at time zone 'Asia/Kolkata';
+begin
+  if not app.has_role('senior', 'admin') then raise exception 'not allowed' using errcode = 'TS003'; end if;
+  return jsonb_build_object(
+    'month', to_char(p_month, 'YYYY-MM'),
+    'reports', (select count(*) from app.reports r where r.created_at >= v_from and r.created_at < v_to),
+    'cases', (select coalesce(jsonb_agg(to_jsonb(t) order by t.category), '[]') from (select c.category, count(*) as opened, count(c.decision) as decided, count(*) filter (where c.decision = 'remove') as removed,
+      count(*) filter (where c.decision = 'label_ai') as labelled, count(*) filter (where c.in_time = false or (c.decision is null and c.due_at < now())) as late
+      from app.cases c where c.opened_at >= v_from and c.opened_at < v_to group by c.category) t),
+    'orders', (select count(*) from app.legal_orders o where o.received_at >= v_from and o.received_at < v_to),
+    'foundByMachine', (select count(*) from app.restrictions r where r.source = 'match' and r.created_at >= v_from and r.created_at < v_to),
+    'appeals', (select count(*) from app.appeals a where a.created_at >= v_from and a.created_at < v_to),
+    'overturned', (select count(*) from app.appeals a where a.created_at >= v_from and a.created_at < v_to and a.outcome = 'overturned'),
+    'claims', (select count(*) from app.claims c where c.created_at >= v_from and c.created_at < v_to),
+    'returned', (select count(*) from app.claim_targets t where t.state = 'returned' and t.ended_at >= v_from and t.ended_at < v_to),
+    'late', (select coalesce(jsonb_agg(jsonb_build_object('id', c.id, 'category', c.category, 'dueAt', c.due_at, 'decidedAt', c.decided_at) order by c.due_at), '[]')
+      from app.cases c where not c.sealed and c.opened_at >= v_from and c.opened_at < v_to and (c.in_time = false or (c.decision is null and c.due_at < now()))));
+end $$;
+
 do $$ declare t text; f text; begin
   -- The functions above reach every table in the list; before this only its own lane's functions did. session_epochs stays out:
   -- app.me() is the one row a role may see there.
-  for t in select m.relation from app.data_map m where to_regclass('app.' || m.relation) is not null and m.relation <> 'session_epochs' union values ('data_map'), ('erase_tasks') loop
+  for t in select m.relation from app.data_map m where to_regclass('app.' || m.relation) is not null and m.relation <> 'session_epochs' union values ('data_map'), ('erase_tasks'), ('outside_lines') loop
     execute format('create policy %I on app.%I for all to owner_migrator using ((select app.by_program())) with check ((select app.by_program()))', t || '_erase', t);
   end loop;
-  foreach t in array array['data_map', 'deletions', 'erase_tasks', 'exports'] loop
+  foreach t in array array['data_map', 'deletions', 'erase_tasks', 'exports', 'outside_lines'] loop
     execute format('alter table app.%I enable row level security', t);
     execute format('alter table app.%I force row level security', t);
     execute format('create policy %I on app.%I for select to app_worker using ((select app.worker_id()) is not null)', t || '_worker', t);
   end loop;
-  grant select on app.data_map, app.deletions, app.erase_tasks to app_worker;
+  grant select on app.data_map, app.deletions, app.erase_tasks, app.outside_lines to app_worker;
   grant select (id, account_id, state, asked_at) on app.exports to app_worker;
-  foreach f in array array['app.deletion_state()', 'app.delete_account(text)', 'app.undo_deletion()', 'app.export_ask()', 'app.export_take(uuid)', 'app.leaving(uuid)'] loop
+  foreach f in array array['app.deletion_state()', 'app.delete_account(text)', 'app.undo_deletion()', 'app.export_ask()', 'app.export_take(uuid)', 'app.leaving(uuid)', 'app.monthly_report(date)'] loop
     execute format('revoke all on function %s from public', f);
     execute format('grant execute on function %s to app_user', f);
   end loop;
   foreach f in array array['app.erase_begin(timestamptz)', 'app.erase_open(timestamptz)', 'app.erase_run(uuid)', 'app.erase_finish(timestamptz)', 'app.export_rows(uuid, text)',
-      'app.export_save(uuid, bytea, timestamptz)', 'app.export_end(timestamptz)'] loop
+      'app.export_save(uuid, bytea, timestamptz)', 'app.export_end(timestamptz)', 'app.outside_sent(uuid[])', 'app.urgent_new(uuid, jsonb)', 'app.replay_line(text, jsonb)', 'app.tidy_safety(timestamptz)'] loop
     execute format('revoke all on function %s from public', f);
     execute format('grant execute on function %s to app_worker', f);
   end loop;
 end $$;
-revoke all on function app.erase_text(text, uuid), app.export_text(text, uuid), app.data_gaps() from public;
+revoke all on function app.erase_text(text, uuid), app.export_text(text, uuid), app.data_gaps(), app.note_outside(), app.replay_deletion(jsonb) from public;
 create policy session_epochs_leave on app.session_epochs for update to owner_migrator using (actor_id = (select app.actor_id())) with check (actor_id = (select app.actor_id()));
 -- The lint reads the list as the owner of the tables; it holds no person.
 create policy data_map_lint on app.data_map for select to owner_migrator using (current_user = 'owner_migrator');

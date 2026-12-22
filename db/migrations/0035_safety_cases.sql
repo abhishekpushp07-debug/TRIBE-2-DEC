@@ -288,7 +288,11 @@ insert into app.velocity_rules (action, scope, every, most) values
   ('hide_first', 'viewer', '1 day', 3), ('hide_first', 'address', '1 hour', 10),
   ('takedown', 'staff', '1 hour', 20),
   ('export', 'viewer', '1 day', 3), ('claim', 'viewer', '1 day', 20), ('claim', 'address', '1 day', 200),
-  ('report', 'viewer', '1 day', 20), ('report', 'address', '1 hour', 3000);
+  ('report', 'viewer', '1 day', 20), ('report', 'address', '1 hour', 3000),
+  -- For the other lanes' doors. Behind one address: ten thousand people in an hour, and still not a machine.
+  ('sign_up', 'device', '1 day', 3), ('sign_up', 'address', '1 hour', 10000), ('sign_in', 'device', '1 hour', 20), ('sign_in', 'address', '1 hour', 10000),
+  ('comment', 'viewer', '1 hour', 60), ('comment', 'address', '1 hour', 20000), ('like', 'viewer', '1 hour', 600), ('like', 'address', '1 hour', 100000),
+  ('follow', 'viewer', '1 hour', 200), ('follow', 'address', '1 hour', 50000);
 
 -- 0: go on, and it is counted. Above 0: seconds to wait, and nothing is counted. A scope without a key is not checked.
 create function app.velocity(p_action text, p_keys jsonb) returns integer language plpgsql security definer set search_path = '' as $$

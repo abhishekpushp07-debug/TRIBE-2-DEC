@@ -39,3 +39,6 @@ export const hideUnseen = (outbox: Outbox, clock: Clock): Promise<void> =>
 export async function remindRules(outbox: Outbox, clock: Clock): Promise<void> {
   await outbox.tx("safety.remind", (c) => c.query("select app.remind_rules($1)", [clock.now()]));
 }
+export async function tidy(outbox: Outbox, clock: Clock): Promise<void> {
+  await outbox.tx("safety.tidy", (c) => c.query("select app.tidy_safety($1)", [clock.now()]));
+}

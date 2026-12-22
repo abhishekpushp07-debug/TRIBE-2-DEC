@@ -4060,6 +4060,242 @@
         }
       }
     },
+    "/api/v1/public/grievance": {
+      "get": {
+        "operationId": "getGrievanceOfficer",
+        "summary": "The grievance officer, how to write, and how long an answer takes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "email",
+                    "phone",
+                    "address",
+                    "acknowledgeHours",
+                    "decideDays"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "phone": {
+                      "type": "string"
+                    },
+                    "address": {
+                      "type": "string"
+                    },
+                    "acknowledgeHours": {
+                      "type": "integer"
+                    },
+                    "decideDays": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "INTAKE_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/monthly-report": {
+      "get": {
+        "operationId": "getMonthlyReport",
+        "summary": "Staff: what came in and what was done in one month (?month=2026-12, else the present one), late cases named",
+        "parameters": [],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "month",
+                    "reports",
+                    "cases",
+                    "orders",
+                    "foundByMachine",
+                    "appeals",
+                    "overturned",
+                    "claims",
+                    "returned",
+                    "late"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "month": {
+                      "type": "string"
+                    },
+                    "reports": {
+                      "type": "integer"
+                    },
+                    "cases": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "category",
+                          "opened",
+                          "decided",
+                          "removed",
+                          "labelled",
+                          "late"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "category": {
+                            "type": "string"
+                          },
+                          "opened": {
+                            "type": "integer"
+                          },
+                          "decided": {
+                            "type": "integer"
+                          },
+                          "removed": {
+                            "type": "integer"
+                          },
+                          "labelled": {
+                            "type": "integer"
+                          },
+                          "late": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    },
+                    "orders": {
+                      "type": "integer"
+                    },
+                    "foundByMachine": {
+                      "type": "integer"
+                    },
+                    "appeals": {
+                      "type": "integer"
+                    },
+                    "overturned": {
+                      "type": "integer"
+                    },
+                    "claims": {
+                      "type": "integer"
+                    },
+                    "returned": {
+                      "type": "integer"
+                    },
+                    "late": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "category",
+                          "dueAt",
+                          "decidedAt"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "category": {
+                            "type": "string"
+                          },
+                          "dueAt": {
+                            "type": "string"
+                          },
+                          "decidedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/notices": {
       "get": {
         "operationId": "listMyNotices",

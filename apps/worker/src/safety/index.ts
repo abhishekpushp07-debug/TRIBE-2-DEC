@@ -4,10 +4,10 @@ import type { Outbox } from "../outbox";
 import { alertCases, countReports, keepLog } from "./alerts";
 import { eraseAccounts } from "./erasure";
 import { makeExports } from "./export";
+import { type Shelf, outsideRound } from "./outside-round";
 import { type Remove, eraseSealed } from "./sealed";
-import { checkHolds, closeOld, hideUnseen, remindRules, returnClaims } from "./sweeps";
+import { checkHolds, closeOld, hideUnseen, remindRules, returnClaims, tidy } from "./sweeps";
 
-export { mayUse } from "./consent";
 export { eraseSealed } from "./sealed";
 export type Log = (msg: string, fields: Record<string, unknown>) => void;
 
@@ -16,15 +16,18 @@ interface Tools {
   log: Log;
   /** Without a store nothing is erased: the rows wait for the day one is configured. */
   remove?: Remove;
+  /** The store for the list outside the database. Without it the lines wait. */
+  shelf?: Shelf;
   /** How much of it: the ten-second part, the minute's part, or also the rounds that read whole tables. */
   size?: Size;
 }
 export async function safetyRound(
   outbox: Outbox,
   clock: Clock,
-  { log, remove, size = "hour" }: Tools,
+  { log, remove, shelf, size = "hour" }: Tools,
 ): Promise<void> {
   await hideUnseen(outbox, clock);
+  await outsideRound(outbox, { log, shelf, size });
   if (size === "short") return;
   await alertCases(outbox, clock, log);
   await countReports(outbox);
@@ -32,6 +35,7 @@ export async function safetyRound(
   await makeExports(outbox, clock, log);
   if (size === "minute") return;
   await keepLog(outbox);
+  await tidy(outbox, clock);
   await checkHolds(outbox, log);
   await closeOld(outbox, clock);
   await remindRules(outbox, clock);

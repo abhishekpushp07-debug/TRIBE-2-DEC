@@ -8,7 +8,7 @@ create table app.restrictions (
   -- hold: hidden until a person has looked. removal: decided. freeze: an account that cannot post, upload or release; what is
   -- public already plays on.
   effect      text not null check (effect in ('hold', 'removal', 'freeze') and (effect <> 'freeze' or target_kind = 'account')),
-  source      text not null check (source in ('report', 'staff', 'match', 'claim', 'deletion')),
+  source      text not null check (source in ('report', 'staff', 'match', 'claim', 'deletion', 'restore')),
   rule        text not null check (rule ~ '^[a-z][a-z_]{2,29}$'),
   case_id     uuid references app.cases (id),
   by_id       uuid references app.accounts (id),                           -- the staff member; null: a machine or the owner's own request
