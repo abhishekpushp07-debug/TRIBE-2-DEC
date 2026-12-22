@@ -13,11 +13,11 @@ import {
   refuseEnded,
   sessionOf,
   type TicketDesk,
+  ticketEnd,
   tickets,
   ticketText,
 } from "./ticket";
 
-const LIFE = 86_400;
 /** A phone sends a record every 30 seconds, 2,880 in a whole day, and signals beside them. */
 const RECORDS_A_DAY = 8_000;
 /** Four hours of watching. */
@@ -73,7 +73,7 @@ async function claimsFor(desk: TicketDesk, req: Request, res: Response) {
     member: sessionOf(res) !== undefined,
     grown: desk.read(text)?.grown === true, // the step belongs to the device, so any ticket of this phone carries it on
     beacons: known ? RECORDS_A_DAY : mint.records(req.ip ?? ""),
-    expires: Math.floor(now() / 1000) + LIFE,
+    expires: ticketEnd(),
   };
   return { claims, paused };
 }
@@ -94,7 +94,7 @@ export class ViewerController {
         kind: claims.member ? "member" : "guest",
         paused,
         age_confirmed: claims.grown,
-        now: iso(claims.expires - LIFE), // for a phone that wants to know how wrong its clock is
+        now: iso(Math.floor(now() / 1000)), // for a phone that wants to know how wrong its clock is
         expires_at: iso(claims.expires),
       };
     });

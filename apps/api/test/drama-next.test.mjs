@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { creator, viewer, dramaA, sites, granted } from "../../../db/test/play-lab.ts";
 import { get } from "../../../db/test/edge-lab.ts";
-import { admin, ask, boot, newDrama, read, refusal } from "../../../db/test/drama-lab.ts";
+import { admin, ask, boot, newDrama, read, refusal, wait } from "../../../db/test/drama-lab.ts";
 
 const { api, env } = sites.cloudfront;
 /** @type {(drama: string, after?: unknown, more?: any) => Promise<Response>} */
@@ -68,6 +68,8 @@ test("the next card is right at every edge of a drama", async () => {
     assert.equal((await numbers(drama.id, after))[0], want, name);
   assert.deepEqual(await numbers(drama.id, 5), [6, 8, 10, 12, 13]);
   await set(15, "state = 'published', published_at = now()");
+  // A process holds an answer for up to five seconds after a change.
+  for (let i = 0; i < 60 && (await numbers(drama.id, 14)).length === 0; i += 1) await wait(100);
   assert.deepEqual(await numbers(drama.id, 14), [15], "added while 14 was playing");
   await admin.query("update app.dramas set completed = true where id = $1", [drama.id]);
   assert.deepEqual(await read(await next(drama.id, 15)), {
@@ -140,10 +142,12 @@ test("odd questions get one clean answer each: past the end, words, and dramas n
   const answers = await Promise.all(gone.map((id) => next(id, 0, { who: creator })));
   assert.deepEqual(
     answers.map((r) => r.status),
-    [404, 404, 404, 404],
-    "not even for the owner",
+    [404, 404, 404, 410],
+    "not even for the owner; what was public says why it is gone (rulings 20 and 43)",
   );
-  assert.equal(new Set(await Promise.all(answers.map((r) => r.text()))).size, 1);
+  const texts = await Promise.all(answers.map((r) => r.text()));
+  assert.equal(new Set(texts.slice(0, 3)).size, 1);
+  assert.equal(JSON.parse(String(texts[3])).reason, "unavailable");
   const bare = await ask(api, `GET /api/v1/public/dramas/${String(dramaA.id)}/next`, {
     who: viewer,
   });

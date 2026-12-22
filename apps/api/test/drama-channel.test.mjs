@@ -155,7 +155,10 @@ test("VD-108 the public page is the same bytes for guest and member and holds on
     "next",
   ]);
   assert.equal(guest.text.includes(account.id), false);
-  assert.match(guest.headers.get("cache-control") ?? "", /^public, max-age=10, s-maxage=30,/u);
+  assert.match(
+    guest.headers.get("cache-control") ?? "",
+    /^public, max-age=10, s-maxage=(?:1[1-9]|2\d|30),/u,
+  );
 });
 
 /** Released dramas put straight into the database. @param {string} channel @param {string} owner @param {number} count */

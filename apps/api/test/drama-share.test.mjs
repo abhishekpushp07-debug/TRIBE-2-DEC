@@ -36,7 +36,10 @@ test("the page carries a code for the drama and each episode; each leads to its 
   const sixth = page.episodes[5];
   const episode = await open(String(sixth?.share).toUpperCase());
   assert.deepEqual(episode.body.episode, { id: sixth?.id, number: 6, title: "", free: false });
-  assert.match(episode.headers.get("cache-control") ?? "", /^public, max-age=10, s-maxage=30,/u);
+  assert.match(
+    episode.headers.get("cache-control") ?? "",
+    /^public, max-age=10, s-maxage=(?:1[1-9]|2\d|30),/u,
+  );
 });
 
 test("VD-120.02 a code of what left the public says why; an unknown and a malformed code are one 404", async () => {

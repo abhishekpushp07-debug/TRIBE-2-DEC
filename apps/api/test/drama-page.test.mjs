@@ -64,7 +64,7 @@ test("VD-118 guest, owner and a stranger get the same bytes under the rule's hea
   const headers = answers.at(0)?.headers;
   assert.match(
     headers?.get("cache-control") ?? "",
-    /^public, max-age=10, s-maxage=30, stale-while-revalidate=10,/u,
+    /^public, max-age=10, s-maxage=(?:1[1-9]|2\d|30), stale-while-revalidate=10,/u,
   );
   assert.equal(headers?.get("x-correlation-id"), null);
   const again = await call(`GET ${PUBLIC}/${id}`, { ifNone: headers.get("etag") ?? "" });

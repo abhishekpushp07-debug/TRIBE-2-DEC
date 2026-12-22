@@ -5,7 +5,7 @@ import { only } from "./drama.ts";
 import { FeedApp } from "./feed-app.ts";
 import { force, plant, times } from "./feed-world.ts";
 import { startApi } from "../../apps/api/dist/test/harness.js";
-import { RULES, cacheControl } from "../../apps/api/dist/src/drama/edge.js";
+import { RULES } from "../../apps/api/dist/src/drama/edge.js";
 import { buildFeed } from "../../apps/worker/dist/src/feed/build.js";
 
 const app = await FeedApp.open("feed_pages", startApi, buildFeed);
@@ -31,11 +31,15 @@ test("VD-401.03 guest, member, stranger and an ended session get one answer, wit
     );
     for (const { status, headers, text } of answers) {
       assert.equal(status, 200);
-      tags.add([headers.get("etag"), headers.get("cache-control"), text].join(" "));
+      // How long the edge keeps it is drawn for each copy that the process makes (VD-310.01).
+      const control = String(headers.get("cache-control")).replace(/s-maxage=\d+/u, "s-maxage");
+      tags.add([headers.get("etag"), control, text].join(" "));
     }
   }
   assert.equal(tags.size, 1);
-  assert.ok([...tags].every((tag) => String(tag).includes(cacheControl("feed"))));
+  const { phone, refill } = RULES.feed;
+  const row = `public, max-age=${phone}, s-maxage, stale-while-revalidate=${refill},`;
+  assert.ok([...tags].every((tag) => String(tag).includes(row)));
   const spent = app.line.sent() - before;
   assert.ok(spent <= 10, `${spent} statements for 1,000 reads`);
   assert.equal(app.line.sent("session_actor"), lookups, "nobody looked who asks");
@@ -158,8 +162,9 @@ test("VD-401.10 a small language says how many it has and where it ends; one wit
 
 test("VD-401.11 an unknown word, language or genre is refused before the store and the database", async () => {
   await app.page("language=te");
-  // The process reads the news of changed dramas every few seconds by itself; that is nobody's request.
-  const asked = () => app.line.sent("app.") - app.line.sent("outbox_events");
+  // The process reads the news of changed dramas and of ended phones every few seconds by itself; that is nobody's request.
+  const own = () => app.line.sent("outbox_events") + app.line.sent("ended_sessions");
+  const asked = () => app.line.sent("app.") - own();
   const before = asked();
   const wrong = [
     "",

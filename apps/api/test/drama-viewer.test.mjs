@@ -28,7 +28,7 @@ test("a guest gets a new id, keeps it on renewal, and a member's ticket names th
   const again = await ticketFor({ ticket: a.ticket });
   assert.equal(open(again.ticket).viewer, open(a.ticket).viewer);
   const hours = (ms(a.expires_at) - ms(a.now)) / 3_600_000;
-  assert.equal(hours, 24);
+  assert.ok(hours > 18.99 && hours <= 24, `${hours} hours`); // drawn: VD-310.07
   const mine = await ticketFor({ who: member, ticket: a.ticket });
   assert.equal(mine.kind, "member");
   assert.equal(open(mine.ticket).viewer, member.id);

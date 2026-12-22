@@ -1,0 +1,13 @@
+id,file,test,open
+VD-309.02,apps/api/test/crowd-lives.test.mjs,"VD-309.02 release at 20:00:00: on every row an answer of 19:59:20 is over by then, and is never served late",
+VD-309.02,apps/api/test/crowd-lives.test.mjs,"VD-309.02 every row, a phone and the edge read ten times a second over a release: 0 answers cross its time",
+VD-309.02,db/test/crowd-early.test.mjs,"VD-309.02 the page of a drama, its episodes and its next cards all end at its next release",
+VD-309.09,db/test/crowd-early.test.mjs,"VD-309.09 1,000 early guesses at page, playlist and segment, then one good request: 50 of 50 work at once",
+VD-309.09,db/test/crowd-early.test.mjs,VD-309.09 near a release nobody can tell a drama that waits from a draft and from one that never was,
+VD-310.01,apps/api/test/crowd-lives.test.mjs,"VD-310.01 2,000 keys filled in one second: for ten minutes the busiest second of refills stays under twice the mean",
+VD-310.01,benchmarks/drama/crowd.csv,refills after a cold start,
+VD-310.02,apps/api/test/crowd-days.test.mjs,"VD-310.02 10,000 dramas over 48 hours: no minute changes more than twice the mean number of pages",
+VD-310.02,apps/api/test/crowd-days.test.mjs,VD-310.02 every process gives a drama the same window,
+VD-310.05,apps/api/test/crowd-lives.test.mjs,"VD-310.05 a million draws of the life of each row: none above its number, and more than a quarter between them",
+VD-310.07,apps/api/test/crowd-tickets.test.mjs,"VD-310.07 100,000 tickets of ten minutes end over more than four hours, under 1% of them in one minute",
+VD-310.07,apps/api/test/crowd-tickets.test.mjs,"VD-310.07 the tickets that the API gives are drawn so, and it says the time of the server",
