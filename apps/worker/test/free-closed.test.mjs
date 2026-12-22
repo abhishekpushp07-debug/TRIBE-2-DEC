@@ -128,8 +128,8 @@ test("VD-110.05 a UA16 episode goes out in a U drama: the free addresses leave i
   assert.equal((await page(api, `dramas/${drama.id}`)).age_step, false, "not out yet");
   await asWorker("update app.episodes set state = 'published' where id = $1", sixth);
   await refusedAfter(async () => (await playing(drama, before)).length === 0);
+  await refusedAfter(async () => (await page(api, `dramas/${drama.id}`)).age_step);
   const after = await page(api, `dramas/${drama.id}`);
-  assert.equal(after.age_step, true);
   assert.deepEqual(
     after.episodes.slice(0, 5).map((e) => e.play),
     [null, null, null, null, null],
