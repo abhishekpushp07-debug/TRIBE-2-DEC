@@ -26,7 +26,8 @@ test("VD-416.01 a new popular word is suggested at once, and a changed title wit
   assert.ok((await texts("purana")).includes(old));
   await jobs.news(3_700_000);
   await until(10_000, async () => (await texts("naya")).includes(fresh));
-  assert.deepEqual(await texts("purana"), []);
+  // The API keeps its own copy of an answer for up to 5 s, so the start asked above may still show the old title.
+  await until(10_000, async () => (await texts("purana")).length === 0);
 });
 
 /** Ten ways to type one word. @param {{ hindi: string, roman: string }} word */
