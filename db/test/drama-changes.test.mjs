@@ -95,7 +95,7 @@ test("VD-115.07 a range is one event; a private drama writes none; the channel h
     channel,
   ]);
   assert.equal(await events(channel), own + 2);
-  const line = `select payload->>'channel' as word, payload->>'kind' as code from app.outbox_events where subject_id = $1 limit 1`;
+  const line = `select payload->>'channel' as word, payload->>'kind' as code from app.outbox_events where topic = 'page.changed' and subject_id = $1 limit 1`;
   const { word, code } = only(await s.seed(line, [id]));
   assert.deepEqual([word, code], [channel, "drama"]);
 });

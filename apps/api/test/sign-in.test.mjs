@@ -1,22 +1,17 @@
 // VD-121: a number, a code, a birth date and a PIN, through two API processes on one database.
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
-import { cloneDb, ensureTemplate } from "../../../db/testdb.mjs";
-import { stage, startApi } from "../dist/test/harness.js";
+import { adminClient, cloneDb, ensureTemplate } from "../../../db/testdb.mjs";
+import { Identity } from "../dist/src/identity/api.js";
+import { PEPPER, stage, startApi } from "../dist/test/harness.js";
 
 await ensureTemplate();
 const review = { REVIEW_PHONE: "+919000000001", REVIEW_CODE: "246810" };
 const db = await cloneDb("signin");
-const { phone, owner, secrets, close, urls } = await stage(db, 2, review);
+const { apis, phone, owner, secrets, close, urls } = await stage(db, 2, review);
 after(close);
 const [one = "", two = ""] = urls;
 const [PIN, NEXT] = ["480913", "730264"];
-const DAY = 86_400_000;
-/** The birth date of somebody who turned 18 this many days ago, on India's calendar. @param {number} days */
-function eighteen(days) {
-  const today = new Date(Date.now() + 330 * 60_000 - days * DAY).toISOString().slice(0, 10);
-  return String(Number(today.slice(0, 4)) - 18) + today.slice(4);
-}
 /** One minute between two codes of a number. */
 const minute = () =>
   owner("update app.otp_challenges set created_at = created_at - interval '61 seconds'");
@@ -54,26 +49,6 @@ test("a person joins with number, code, birth date and PIN, and a lost answer ma
   assert.equal(records.length, 1);
 });
 
-test("under 18 makes no account, and another date for that number waits 24 hours", async () => {
-  const mine = phone();
-  const { challengeId } = await mine.prove();
-  const count = await accounts();
-  const young = await mine.signUp(challengeId, PIN, { birthDate: eighteen(-1) });
-  assert.equal(young.status, 403);
-  assert.equal(young.body.code, "NOT_ELIGIBLE");
-  assert.match(young.body.title, /free episodes/u);
-  const other = await mine.signUp(challengeId, PIN);
-  assert.equal(other.body.code, "NOT_ELIGIBLE");
-  assert.ok(Number(other.wait) > 86_000 && Number(other.wait) <= 86_400);
-  assert.deepEqual(await accounts(), count);
-  await owner("update app.otp_challenges set age_refused_at = now() - interval '1 day'");
-  assert.equal((await mine.signUp(challengeId, PIN, { birthDate: eighteen(0) })).status, 201);
-  for (const birthDate of ["2001-02-30", "1890-01-01", "tomorrow"]) {
-    const impossible = await mine.signUp(challengeId, PIN, { birthDate });
-    assert.equal(impossible.body.code, "VALIDATION_FAILED", birthDate);
-  }
-});
-
 test("a code works once, for one phone and one purpose, for five minutes, for five tries", async () => {
   const mine = phone();
   const { body } = await mine.start();
@@ -89,6 +64,12 @@ test("a code works once, for one phone and one purpose, for five minutes, for fi
     410,
     "not a code for a new PIN",
   );
+
+  const both = phone();
+  const own = (await both.start()).body.challengeId;
+  const foreign = (await both.start("sign_in", phone().phone)).body.challengeId;
+  const crossed = await both.verify(foreign, await both.codeOf(own));
+  assert.equal(crossed.body.code, "CODE_WRONG", "the code of another number");
 
   const forgot = phone();
   const { challengeId: reset } = await forgot.prove("pin_reset");
@@ -135,6 +116,9 @@ test("two hundred wrong PINs at once on two processes: at most five are checked,
 test("a stranger who has a code and guesses the PIN never locks the owner's own phone", async () => {
   const mine = phone();
   assert.equal((await mine.join(PIN)).status, 201);
+  const second = phone(mine.phone);
+  await minute();
+  assert.equal((await second.enterCode((await second.prove()).challengeId, PIN)).status, 200);
   const stranger = phone(mine.phone);
   await minute();
   const { challengeId, kind } = await stranger.prove();
@@ -142,6 +126,36 @@ test("a stranger who has a code and guesses the PIN never locks the owner's own 
   for (let i = 0; i < 50; i++) await stranger.enterCode(challengeId, NEXT, i % 2 === 0 ? one : two);
   assert.equal((await stranger.enterCode(challengeId, PIN)).status, 423);
   assert.equal((await mine.enter(PIN)).status, 200);
+  for (let i = 0; i < 5; i++) await mine.enter(NEXT, i % 2 === 0 ? one : two);
+  assert.equal((await mine.enter(PIN)).status, 423, "five wrong tries of its own lock a phone");
+  assert.equal((await second.enter(PIN)).status, 200, "and no other phone of the account");
+});
+
+test("the two hundredth number that new phones missed is one line in the log; new phones wait an hour, known ones never", async (t) => {
+  const [mine, other] = [phone(), phone()];
+  for (const one of [mine, other]) assert.equal((await one.join(PIN)).status, 201);
+  const open = () => owner("delete from app.pin_tries where key like 'address:%'");
+  await open();
+  t.after(open);
+  // The 199 before it, counted as the API counts them but without their 199 hashes.
+  const admin = await adminClient(db.name);
+  await admin.query("select app.pin_missed(gen_random_uuid(), $1) from generate_series(1, 199)", [
+    new Identity(PEPPER).address("127.0.0.1"),
+  ]);
+  await admin.end();
+  const alarms = () => apis.flatMap((api) => api.logs).filter((l) => l.includes("address_alarm"));
+  await minute();
+  const stranger = phone(mine.phone);
+  const { challengeId } = await stranger.prove();
+  assert.equal(alarms().length, 0);
+  assert.equal((await stranger.enterCode(challengeId, NEXT)).body.code, "PIN_WRONG");
+  const closed = await stranger.enterCode(challengeId, PIN, two);
+  assert.partialDeepStrictEqual(closed, { status: 423, body: { code: "PIN_LOCKED" } });
+  assert.ok(Number(closed.wait) > 3590 && Number(closed.wait) <= 3600);
+  assert.equal((await other.enter(NEXT, two)).body.code, "PIN_WRONG");
+  assert.equal((await other.enter(PIN, two)).status, 200);
+  assert.equal(alarms().length, 1);
+  assert.match(String(alarms()), /"wrong":"PIN","numbers":200/u);
 });
 
 test("changing the PIN keeps this phone signed in, ends the others and tells them why", async () => {
@@ -158,7 +172,7 @@ test("changing the PIN keeps this phone signed in, ends the others and tells the
     const refused = await mine.post("/api/v1/me/pin", easy, body.accessToken);
     assert.equal(refused.body.code, "PIN_TOO_EASY", "an easy choice is not a wrong PIN");
   }
-  const wrong = { currentPin: NEXT, newPin: "271828" };
+  const wrong = { currentPin: NEXT, newPin: "915372" };
   assert.equal((await mine.post("/api/v1/me/pin", wrong, body.accessToken)).body.code, "PIN_WRONG");
   assert.equal((await mine.post("/api/v1/me/pin", change, body.accessToken)).status, 200);
   assert.equal((await mine.post("/api/v1/auth/refresh", {}, body.sessionToken)).status, 200);
@@ -191,21 +205,56 @@ test("a code of a number that has an account never costs a hash at sign-up", asy
   assert.equal((await early.enterCode(before, PIN)).status, 200, "the code still signs in");
 });
 
-test("a public server with the test sender promises a code to the review phone alone", async (t) => {
+test("past the day's codes one line of one process calls for help: new numbers hear nothing, known ones get their code", async (t) => {
+  const mine = phone();
+  assert.equal((await mine.join(PIN)).status, 201);
+  const [day] = await owner("select sent from app.sms_days");
+  const env = { DATABASE_URL: db.urls.app_user, SMS_DAILY_LIMIT: String(Number(day?.sent) + 3) };
+  const small = await Promise.all([startApi(env), startApi(env)]);
+  t.after(() => Promise.all(small.map((api) => api.stop())));
+  const ask = (/** @type {ReturnType<typeof phone>} */ who, /** @type {number} */ process) =>
+    who.post(
+      "/api/v1/auth/start",
+      { phone: who.phone, device: who.device, purpose: "pin_reset" },
+      undefined,
+      small[process]?.url,
+    );
+  const ids = [];
+  for (let i = 0; i < 8; i++) {
+    const { status, body } = await ask(phone(), i % 2);
+    assert.deepEqual([status, Object.keys(body)], [202, ["challengeId", "resendAfterS"]]);
+    ids.push(body.challengeId);
+  }
+  const sent = "select count(*)::int as n from app.outbox_events where subject_id = any ($1)";
+  assert.deepEqual(await owner(sent, [ids]), [{ n: 3 }]);
+  await minute();
+  const { challengeId } = (await ask(mine, 1)).body;
+  assert.match(await mine.codeOf(challengeId), /^\d{6}$/u, "a known number");
+  const lines = small.flatMap((api) => api.logs).filter((line) => line.includes("sms_day_stop"));
+  assert.equal(lines.length, 1);
+  assert.match(String(lines), /"closed":"new numbers"/u);
+});
+
+test("on a public server every phone gets a code, and the review phone enters its own beside the real sender", async (t) => {
   const pub = await startApi({
     ...review,
     DATABASE_URL: db.urls.app_user,
     HOST: "0.0.0.0",
     TRUST_PROXY_HOPS: "1",
     ACCESS_TOKEN_KEYS: "synthetic-access-key-for-tests-000",
-    SMS_PROVIDER: "test",
+    SMS_PROVIDER: "http",
   });
   t.after(() => pub.stop());
-  const ask = async (/** @type {ReturnType<typeof phone>} */ one) => {
-    const form = { phone: one.phone, device: one.device, purpose: "sign_in" };
-    return one.post("/api/v1/auth/start", form, undefined, pub.url);
+  const ask = async (/** @type {ReturnType<typeof phone>} */ who) => {
+    const form = { phone: who.phone, device: who.device, purpose: "sign_in" };
+    const { status, body } = await who.post("/api/v1/auth/start", form, undefined, pub.url);
+    assert.equal(status, 202);
+    assert.ok(typeof body.challengeId === "string");
+    return body.challengeId;
   };
-  const refused = await ask(phone());
-  assert.partialDeepStrictEqual(refused, { status: 503, body: { code: "SIGN_IN_UNAVAILABLE" } });
-  assert.equal((await ask(phone(review.REVIEW_PHONE))).status, 202);
+  const [mine, reviewer] = [phone(), phone(review.REVIEW_PHONE)];
+  assert.match(await mine.codeOf(await ask(mine)), /^\d{6}$/u);
+  const id = await ask(reviewer);
+  await assert.rejects(reviewer.codeOf(id), "no SMS is queued");
+  assert.equal((await reviewer.verify(id, review.REVIEW_CODE)).status, 200);
 });

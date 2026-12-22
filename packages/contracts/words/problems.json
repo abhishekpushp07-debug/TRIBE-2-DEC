@@ -128,6 +128,10 @@
       "en": "You need a channel first. Make your channel, then come back.",
       "hi": "पहले आपका चैनल होना चाहिए। अपना चैनल बनाएँ, फिर वापस आएँ।"
     },
+    "CHANNEL_ENDED": {
+      "en": "The channel of this phone number was ended, so it opens no new one. You can still watch. If the number is new to you, write to our grievance officer.",
+      "hi": "इस फ़ोन नंबर का चैनल बंद कर दिया गया था, इसलिए इससे नया चैनल नहीं बनेगा। आप देख सकते हैं। अगर यह नंबर आपको हाल ही में मिला है, तो हमारे शिकायत अधिकारी को लिखें।"
+    },
     "HANDLE_TAKEN": {
       "en": "Someone already has this name. Choose another one.",
       "hi": "यह नाम किसी और के पास है। दूसरा नाम चुनें।"
@@ -159,6 +163,10 @@
     "VIDEO_NOT_READY": {
       "en": "The video is still being prepared. Wait until it is ready, then try again.",
       "hi": "वीडियो अभी तैयार हो रहा है। तैयार होने तक रुकें, फिर कोशिश करें।"
+    },
+    "RELEASE_HELD": {
+      "en": "A title, a text or the cover has not passed its check yet. Change what is marked, or wait for the answer.",
+      "hi": "कोई नाम, टेक्स्ट या कवर अभी जाँच में पास नहीं हुआ है। जिस पर निशान है उसे बदलें, या जवाब का इंतज़ार करें।"
     },
     "MOVE_REFUSED": {
       "en": "This can’t be done right now. Open it again to see where it stands.",

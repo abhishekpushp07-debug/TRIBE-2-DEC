@@ -22,3 +22,19 @@ VD-707.09,,,"owner: names two real reviewers and a third for leave days (OWNER-A
 VD-707.10,benchmarks/drama/appeals.csv,next appeal,
 VD-707.10,apps/api/test/appeal-reviewer.test.mjs,"reviewers who ask at the same moment get different appeals, each once, what is due first before the rest",
 VD-707.10,,,"machine: the same 2,000 while the load run of VD-903 goes on (driver scripts/drama/appeal-load.ts)"
+VD-707.11,apps/api/test/appeal-viewer.test.mjs,"comment, name and right taken away: three notices in two languages, one appeal each for another person, and a won one gives it back",
+VD-708.02,apps/api/test/strike-judge.test.mjs,"twenty blocked uploads of one channel: twenty held, no strike, one line in the reviewer's list",
+VD-708.02,apps/api/test/strike-judge.test.mjs,the tables refuse a strike and the end of a channel without a person,
+VD-708.02,apps/api/test/strike-judge.test.mjs,"what a person passed, and what the machine is not sure of, opens no case about a channel",
+VD-708.03,apps/api/test/strike-limits.test.mjs,"in the seven days of a strike the server refuses four acts with the end date, and five go on",
+VD-708.03,apps/api/test/strike-limits.test.mjs,"a stop without an end names none, and nobody is told the day of another one",
+VD-708.03,,,build: the same four by an editor of the channel: its roles (VD-623)
+VD-708.06,db/test/strike-release.test.mjs,a release planned for the evening of a strike is held; the creator reads it in the same minute and picks a time after the end,
+VD-708.06,db/test/strike-release.test.mjs,"a won appeal ends the pause, and what was planned after it goes out by itself again",
+VD-708.09,apps/api/test/strike-day.test.mjs,"a new channel, thirty clean days, a strike and a strike that has ended: four numbers from the one table",
+VD-708.10,apps/api/test/strike-number.test.mjs,the same number opens no new channel and reads its notice; free episodes play; a won appeal brings all of it back,
+VD-708.10,apps/api/test/strike-number.test.mjs,an account that was deleted leaves the number behind: a new one with it watches and opens no channel,
+VD-708.11,apps/api/test/strike-twins.test.mjs,"a hundred channels get a strike: their next upload is refused by both processes, the others go on",
+VD-708.11,,,machine: the same while the load run of VD-903 goes on
+VD-708.12,apps/api/test/strike-grave.test.mjs,"a channel of stolen dramas: one person is refused, two end it; one notice, one appeal, and a won one brings all back",
+VD-708.12,apps/api/test/strike-grave.test.mjs,"abuse of a child: two people of child safety end the channel, and nobody else sees or decides it",

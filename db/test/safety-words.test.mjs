@@ -11,10 +11,12 @@ before(async () => {
 });
 after(() => db.close());
 
-/** @param {[kind: string, id: string]} target @param {string} effect @param {string} rule */
+/** A machine holds and never ends a channel (VD-708.02), so a removal is one that a restored database repeats.
+ * @param {[kind: string, id: string]} target @param {string} effect @param {string} rule */
 async function restrict(target, effect, rule) {
-  const sql = "select app.restrict($1, $2, $3, 'match', $4, null) as id";
-  return String((await db.worker(sql, [...target, effect, rule]))[0]?.id);
+  const sql = "select app.restrict($1, $2, $3, $4, $5, null) as id";
+  const source = effect === "hold" ? "match" : "restore";
+  return String((await db.worker(sql, [...target, effect, source, rule]))[0]?.id);
 }
 /** @param {string} id */
 const lift = (id) => db.worker("select app.lift($1, 'TEST')", [id]);

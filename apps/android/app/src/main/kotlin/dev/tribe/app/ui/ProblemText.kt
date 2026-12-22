@@ -40,6 +40,7 @@ internal fun ProblemCode.text(): Int = when (this) {
     ProblemCode.PRECONDITION_REQUIRED -> R.string.problem_precondition_required
     ProblemCode.REVISION_CHANGED -> R.string.problem_revision_changed
     ProblemCode.CHANNEL_EXISTS -> R.string.problem_channel_exists
+    ProblemCode.CHANNEL_ENDED -> R.string.problem_channel_ended
     ProblemCode.CHANNEL_REQUIRED -> R.string.problem_channel_required
     ProblemCode.HANDLE_TAKEN -> R.string.problem_handle_taken
     ProblemCode.DETAILS_MISSING -> R.string.problem_details_missing
@@ -49,6 +50,7 @@ internal fun ProblemCode.text(): Int = when (this) {
     ProblemCode.SEASON_BACKWARDS -> R.string.problem_season_backwards
     ProblemCode.FREE_EPISODES_FIRST -> R.string.problem_free_episodes_first
     ProblemCode.VIDEO_NOT_READY -> R.string.problem_video_not_ready
+    ProblemCode.RELEASE_HELD -> R.string.problem_release_held
     ProblemCode.MOVE_REFUSED -> R.string.problem_move_refused
     ProblemCode.REMOVED_BY_PLATFORM -> R.string.problem_removed_by_platform
     ProblemCode.GONE -> R.string.problem_gone

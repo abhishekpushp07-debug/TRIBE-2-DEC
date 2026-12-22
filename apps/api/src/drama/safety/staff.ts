@@ -6,11 +6,11 @@ import type { ErrorCode } from "@tribe/policy";
 import { type ActorContext, db, resolveContext, withActor } from "../../db";
 import { sendProblem } from "../../problem";
 import { tokenHash } from "../../session";
-import { issueIn, refusal, sessionOf, signedIn } from "../shared";
+import { extraIn, refusal, sessionOf, signedIn } from "../shared";
 import { answering } from "./kit";
 
 export type Work = (c: PoolClient) => Promise<object | null>;
-type Role = "reviewer" | "senior" | "child_safety" | "admin";
+type Role = "reviewer" | "senior" | "child_safety" | "admin" | "editor";
 interface Line {
   roles: readonly Role[];
   status?: number;
@@ -38,6 +38,7 @@ export const MAY = lines({
   addPaper: { roles: ["reviewer", "senior"] },
   labelDrama: { roles: ["reviewer", "senior"] },
   rateDrama: { roles: ["reviewer", "senior"] },
+  takeOutWord: { roles: ["reviewer", "senior"], status: 201 },
   getMonthlyReport: { roles: ["senior", "admin"] },
   publishRules: { roles: ["admin"], status: 201 },
   liftRestriction: { roles: ["senior"] },
@@ -50,6 +51,8 @@ export const MAY = lines({
   askStaffRole: { roles: ["admin"], status: 201 },
   giveStaffRole: { roles: ["admin"] },
   endStaffRole: { roles: ["admin"] },
+  getPicks: { roles: ["editor"] },
+  setPicks: { roles: ["editor"] },
 });
 export type Act = keyof typeof MAY;
 
@@ -131,7 +134,7 @@ export async function asStaff(res: Response, act: Act, work: Work): Promise<void
     const code = refusal(error);
     if (code === undefined) throw error;
     if (LOGGED.includes(code)) await refuse(res, desk, [act, code]);
-    else sendProblem(res, code, issueIn(error));
+    else sendProblem(res, code, extraIn(error));
   }
 }
 

@@ -57,10 +57,15 @@ internal class PhoneSession(
     private var short: String? = null
 
     /** Reads the record once. Called after the first page is drawn, and before the first call that needs a token. */
-    suspend fun open(): Unit = one.withLock { read() }
+    suspend fun open() {
+        // While somebody goes away the lock is held, and his own things still have to be found.
+        if (shown.value == null) one.withLock { read() }
+    }
 
     /** After the server's yes and never before it. On a [shared] phone nothing outlives the process. */
     suspend fun signedIn(answer: SignUpAnswer, number: String?, shared: Boolean = false): Unit = one.withLock {
+        read()
+        if (login != null && login?.account != answer.accountId) doors.leave()
         doors.enter(answer.accountId, shared)
         val next = Login(answer.accountId, answer.sessionToken, number)
         vault.write(if (shared) null else next)

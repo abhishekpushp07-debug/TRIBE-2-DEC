@@ -1,5 +1,6 @@
 // The qualities of one video in the order they are made: 360 alone, then all others.
 import { convert, type Recipe, type Rendition } from "./convert.ts";
+import { toldOf } from "./heard.ts";
 import type { Video } from "./inspect.ts";
 import { FIRST, ladder } from "./ladder.ts";
 import { level } from "./loudness.ts";
@@ -23,7 +24,10 @@ export async function qualities(
   return {
     skipped,
     loudness: sound.loudness,
-    notes: sound.tooQuiet ? ["TOO_QUIET"] : [],
+    notes: [
+      ...(sound.tooQuiet && video.heard.ends !== 0 ? ["TOO_QUIET"] : []),
+      ...toldOf(video.heard),
+    ],
     make: (which, onProgress) =>
       convert(file, video, {
         ...work,

@@ -38,6 +38,7 @@ const Upload = obj(
     type: str,
     state: str,
     reason: str,
+    notes: list(str),
     bytes: int,
     part_bytes: int,
     parts_total: int,
@@ -45,7 +46,7 @@ const Upload = obj(
     job: obj({ step: str, percent: int }),
     expires_at: str,
   },
-  ["episode_id", "reason", "present", "job"],
+  ["episode_id", "reason", "notes", "present", "job"],
 );
 const Part = obj({
   number: int,
@@ -71,10 +72,11 @@ export const OPERATIONS: readonly Operation[] = [
       },
       ...problems({
         "400": "VALIDATION_FAILED or IDEMPOTENCY_KEY_REQUIRED",
-        "403": "REMOVED_BY_PLATFORM, or CHANNEL_PAUSED with until",
+        "403": "REMOVED_BY_PLATFORM, or CHANNEL_PAUSED with until, null when no day is known",
         "409": "IDEMPOTENCY_CONFLICT",
         "413": "UPLOAD_TOO_LARGE with max_bytes",
-        "429": "UPLOAD_LIMIT with unfinished_max, or with day_max and again_at; or RATE_LIMITED",
+        "429":
+          "UPLOAD_LIMIT with unfinished_max, or with day_max, again_at and standing (new, clean, strike or after_strike); or RATE_LIMITED",
         "503": "STORE_UNAVAILABLE",
       }),
     },

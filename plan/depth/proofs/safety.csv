@@ -105,9 +105,7 @@ VD-707.06,apps/worker/test/safety-sweeps.test.mjs,a removal nobody appealed clos
 VD-708.01,db/test/safety-strikes.test.mjs,"the ladder runs from dates alone, and the third strike within 90 days goes to a person",
 VD-708.01,db/test/safety-strikes.test.mjs,a third strike 89 or 90 days after the first goes to a person; 91 days after it the ladder starts again at 7 days,
 VD-708.02,db/test/safety-strikes.test.mjs,"strikes given at the same moment all count, and none is given without a person",
-VD-708.02,,,the judge's 20 blocked uploads and the one line in the reviewer's list: the judge is not in this tree
 VD-708.03,db/test/safety-strikes.test.mjs,"a paused channel is refused new dramas, uploads and releases; it still watches and reads its record",
-VD-708.03,,,"the nine actions through the API with the end date, and the same four by an editor: routes of the studio, uploads and community lanes; a new cover"
 VD-708.04,db/test/safety-strikes.test.mjs,one fault in ten episodes on one day is one strike; deleting them does not lift it; another rule is another strike,
 VD-708.05,db/test/safety-strikes.test.mjs,"a pause ends to the second without any job, and takes neither the other strike's pause nor a hold with it",
 VD-708.05,db/test/safety-strikes.test.mjs,"a paused channel is refused new dramas, uploads and releases; it still watches and reads its record",
@@ -116,7 +114,6 @@ VD-708.07,apps/api/test/safety-notices.test.mjs,"a creator sees their own record
 VD-708.07,,,"the page on the phone: start, end, exact second and the clean line for ten channels"
 VD-708.09,db/test/safety-strikes.test.mjs,"the number of uploads a day grows with a clean record, and the one too many is refused",
 VD-708.09,db/test/safety-strikes.test.mjs,"the ladder runs from dates alone, and the third strike within 90 days goes to a person",
-VD-708.09,,,429 with the reason and the time at the upload start (uploads lane); the number after a strike has ended
 VD-709.01,apps/api/test/safety-claims.test.mjs,a full claim gets a ticket; each missing part is named and nothing is hidden,
 VD-709.01,,,"the answer is 400 with the field's name, the line says 422; a link that matches nothing is 404, the line says 422 BAD_WORK_REF; 20 of each"
 VD-709.02,apps/api/test/safety-claims.test.mjs,a full claim gets a ticket; each missing part is named and nothing is hidden,

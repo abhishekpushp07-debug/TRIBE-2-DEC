@@ -5,6 +5,8 @@ export const PARTS: Readonly<Record<string, Both<(it: string) => string>>> = {
   trailer: { en: (it) => `the trailer of ${it}`, hi: (it) => `${it} के ट्रेलर` },
   captions: { en: (it) => `captions of ${it}`, hi: (it) => `${it} के कैप्शन` },
   sound: { en: (it) => `a sound track of ${it}`, hi: (it) => `${it} के साउंड ट्रैक` },
+  // The channel of somebody who shows nothing there is the name below their comments.
+  name: { en: () => "your public name", hi: () => "आपके सार्वजनिक नाम" },
 };
 export const ACTS: Readonly<Record<string, Both<string>>> = {
   upload: { en: "upload", hi: "अपलोड" },

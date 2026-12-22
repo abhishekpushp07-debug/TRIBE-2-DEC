@@ -2,7 +2,7 @@
 import type { PoolClient } from "pg";
 import type { ErrorCode } from "@tribe/policy";
 import { UPLOAD_PART_BYTES, type UploadFile, type UploadPart } from "@tribe/validators";
-import { refusal } from "../shared";
+import { extraIn, refusal } from "../shared";
 
 /** Ends a request with one catalogued problem and rolls back what it had begun. */
 export class Refusal extends Error {
@@ -19,7 +19,7 @@ export class Refusal extends Error {
 export function refusalIn(error: unknown): Refusal | undefined {
   if (error instanceof Refusal) return error;
   const code = refusal(error);
-  return code && new Refusal(code);
+  return code && new Refusal(code, extraIn(error));
 }
 
 export interface Upload {
@@ -30,6 +30,8 @@ export interface Upload {
   /** An upload whose time is over reads as expired, also before the sweep has seen it. */
   state: string;
   reason: string | null;
+  /** What the inspection noted: a code and its numbers, such as SOUND_ENDS 45.2. */
+  notes: string[];
   type: UploadFile["type"];
   bytes: number;
   /** One place for each part; null until its address is asked for. */
@@ -52,7 +54,7 @@ const OPEN = "state = 'uploading' and expires_at > now()";
 
 async function find(c: PoolClient, which: string, id: string): Promise<Upload[]> {
   const { rows } = await c.query<Upload>(
-    `select m.id, m.drama_id, m.episode_id, m.kind, m.reason, m.content_type as type, m.bytes::float8 as bytes,
+    `select m.id, m.drama_id, m.episode_id, m.kind, m.reason, m.notes, m.content_type as type, m.bytes::float8 as bytes,
        case when m.state = 'uploading' and m.expires_at <= now() then 'expired' else m.state end as state,
        m.checksums, m.object_key, m.upload_id, m.expires_at, j.step, j.percent,
        extract(epoch from now() - m.joining_at)::float8 as joining_for
@@ -92,9 +94,11 @@ async function lockChannel(c: PoolClient): Promise<void> {
 interface Quota {
   unfinished: number;
   today: number;
-  first: Date | null;
+  /** When the file is a day old that stands in the way of `more`; null: so many never fit. */
+  again_at: Date | null;
   per_day: number;
   paused_until: Date | null;
+  standing: string;
 }
 /**
  * Counted, never stored: a finished, cancelled or dead upload gives its place back by itself. How many a day somebody may
@@ -102,9 +106,11 @@ interface Quota {
  */
 async function checkQuota(c: PoolClient, more: number): Promise<void> {
   const { rows } = await c.query<Quota>(
-    `select (select count(*)::int from app.media_assets where ${OWN} and ${OPEN}) as unfinished, d.today, d.first, l.per_day, l.paused_until
-     from app.upload_limit() l, (select count(*)::int as today, min(created_at) as first from app.media_assets
+    `select (select count(*)::int from app.media_assets where ${OWN} and ${OPEN}) as unfinished,
+       coalesce(cardinality(d.times), 0) as today, d.times[cardinality(d.times) + $1 - l.per_day] + interval '1 day' as again_at, l.*
+     from app.upload_limit() l, (select array_agg(created_at order by created_at) as times from app.media_assets
        where ${OWN} and created_at > now() - interval '1 day') d`,
+    [more],
   );
   const [quota] = rows;
   if (!quota || quota.per_day === 0)
@@ -112,8 +118,8 @@ async function checkQuota(c: PoolClient, more: number): Promise<void> {
   if (quota.unfinished + more > UNFINISHED)
     throw new Refusal("UPLOAD_LIMIT", { unfinished_max: UNFINISHED });
   if (quota.today + more <= quota.per_day) return;
-  const again = quota.first && new Date(quota.first.getTime() + 86_400_000);
-  throw new Refusal("UPLOAD_LIMIT", { day_max: quota.per_day, again_at: again });
+  const { per_day: day_max, again_at, standing } = quota;
+  throw new Refusal("UPLOAD_LIMIT", { day_max, again_at, standing });
 }
 
 const partsOf = ({ kind, bytes }: UploadFile) =>

@@ -103,7 +103,10 @@ async function drama(admin: Sql, released: number, count: number): Promise<Drama
 }
 
 /** Makes staff: two admins of long ago gave the roles, and `desks` learns the open session. */
-function hiring(admin: Sql, desks: Map<string, string>): (roles: string[]) => Promise<Staff> {
+export function hiring(
+  admin: Sql,
+  desks: Map<string, string>,
+): (roles: string[]) => Promise<Staff> {
   let bosses: Promise<Person[]> | undefined;
   return async (roles) => {
     bosses ??= Promise.all([person(admin), person(admin)]);
@@ -262,10 +265,8 @@ export async function owned(db: Lab, released = 6): Promise<{ d: Drama; owner: P
 /** Gives a channel its public address, so that its pages answer. */
 export async function named(db: Lab, d: Drama): Promise<string> {
   const handle = `h${d.channel.replaceAll("-", "").slice(-14)}`;
-  await db.admin("insert into app.handles (handle, channel_id) values ($1, $2)", [
-    handle,
-    d.channel,
-  ]);
+  const sql = "insert into app.handles (handle, channel_id) values ($1, $2)";
+  await db.admin(sql, [handle, d.channel]);
   return handle;
 }
 

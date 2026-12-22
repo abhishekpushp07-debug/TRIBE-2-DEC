@@ -19,8 +19,8 @@ after(async () => {
   line.close();
 });
 
-/** @typedef {{ "Relation Name"?: string, "Actual Loops": number, "Actual Rows": number, Plans?: Node[] }} Node */
-/** Every read of one table in a plan. @param {Node} node @param {string} table @returns {Node[]} */
+/** @typedef {import("../dist/test/explain/api.js").Plan} Plan */
+/** Every read of one table in a plan. @param {Plan} node @param {string} table @returns {Plan[]} */
 const reads = (node, table) => [
   ...(node["Relation Name"] === table && node["Actual Loops"] > 0 ? [node] : []),
   ...(node.Plans ?? []).flatMap((one) => reads(one, table)),
