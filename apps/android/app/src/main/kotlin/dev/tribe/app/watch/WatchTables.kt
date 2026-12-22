@@ -10,4 +10,5 @@ internal val watchTables = Tables(
         "closed int not null)",
     "create table drafts (name text primary key, body text not null, version text, operation text, at int not null)",
     "create table settings (name text primary key, value text not null)",
+    "create table finished (drama text primary key)",
 )

@@ -1,0 +1,37 @@
+{
+ "pocket": "VD-what-follows-3",
+ "recorded_at": "2026-12-22T17:52:58.441Z",
+ "head": "59f4abb80c97dce0848c7ba60b2f4f41670bc147",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [],
+ "command": "node --test --test-reporter=spec apps/android/test/what-follows.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/play/RunningDrama.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/play/After.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/ui/DramaCards.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/player/EndWords.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/player/GoneLine.kt",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "VD-what-follows-3.log"
+}

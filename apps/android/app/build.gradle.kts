@@ -78,6 +78,7 @@ class RobolectricSdk(@get:Classpath val jars: FileCollection) : CommandLineArgum
 
 tasks.withType<Test>().configureEach {
     jvmArgumentProviders.add(RobolectricSdk(robolectricSdk))
+    inputs.file("../../../packages/policy/test/next.json") // read by NextEpisodeTest
     maxHeapSize = "1g"
     maxParallelForks = 1
 }

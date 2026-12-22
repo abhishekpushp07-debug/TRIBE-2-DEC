@@ -2,6 +2,7 @@ package dev.tribe.app
 
 import android.content.Context
 import android.os.SystemClock
+import android.view.accessibility.AccessibilityManager
 import androidx.media3.exoplayer.ExoPlayer
 import dev.tribe.app.net.Doors
 import dev.tribe.app.net.Http
@@ -16,9 +17,13 @@ import dev.tribe.app.net.ServerClock
 import dev.tribe.app.net.Vault
 import dev.tribe.app.net.Wishes
 import dev.tribe.app.net.networkState
+import dev.tribe.app.play.Autoplay
 import dev.tribe.app.play.Door
+import dev.tribe.app.play.OtherDramas
 import dev.tribe.app.play.PlayerOwner
+import dev.tribe.app.play.RunningDrama
 import dev.tribe.app.play.Sources
+import dev.tribe.app.play.WhatFollows
 import dev.tribe.app.play.makePlayer
 import dev.tribe.app.play.videoHttp
 import dev.tribe.app.shell.Language
@@ -67,11 +72,19 @@ internal class Graph(val app: Context, private val outside: Outside = Outside())
     val sessions: SessionRoutes by lazy { SessionRoutes(ViewerDrafts(viewers), nowMillis = outside.elapsed) }
     val player: PlayerOwner by lazy {
         val sources = Sources(videoHttp())
-        val door = Door(pages, viewers::now)
         PlayerOwner(sources, door, again = door, clock, scope) { outside.player(app, sources) }
             .also { Meter(it.events, viewers::now).start(scope) }
     }
 
+    val autoplay: Autoplay by lazy { Autoplay(viewers, InHand()) }
+    val others: OtherDramas by lazy { OtherDramas(pages, viewers) }
+
+    /** The player page asks for it, and from then on it goes on without a page. */
+    val follows: WhatFollows by lazy {
+        WhatFollows(player, autoplay, others) { RunningDrama(it, pages, door) }.also { it.start(scope) }
+    }
+
+    private val door by lazy { Door(pages, viewers::now) }
     private val shared by lazy { SavedPages { File(app.cacheDir, "pages") } }
 
     private suspend fun ownPages(): SavedPages {
@@ -82,6 +95,14 @@ internal class Graph(val app: Context, private val outside: Outside = Outside())
 
     @Volatile
     private var own: Pair<String, SavedPages>? = null
+
+    private inner class InHand : Autoplay.Phone {
+        override val network get() = this@Graph.network.value
+        override val reader
+            get() = app.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true
+
+        override fun elapsed() = outside.elapsed()
+    }
 
     /** What a change of person means for everybody who holds something of his. */
     private inner class Around : Doors {

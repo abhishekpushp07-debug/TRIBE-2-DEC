@@ -15,6 +15,12 @@ internal class WishRows(private val db: ViewerDb, private val now: () -> Long = 
         all("select wanted from wishes where kind = ? and target = ?", kind, target) { it.getInt(0) == 1 }.firstOrNull()
     }
 
+    /** Everything that this viewer said yes to by one of the [kinds]. */
+    fun wanted(vararg kinds: String): Flow<Set<String>> = db.watch(TABLE) {
+        all("select target from wishes where wanted = 1 and kind in (${kinds.joinToString { "?" }})", *kinds) { it.getString(0) }
+            .toSet()
+    }
+
     /** The oldest first. */
     suspend fun waiting(): List<WishRow> = db.read {
         all("select kind, target, wanted, at from wishes where sent = 0 order by at limit 200") {

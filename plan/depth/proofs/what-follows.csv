@@ -1,0 +1,8 @@
+id,file,test,open
+VD-312.03,apps/android/app/src/test/kotlin/dev/tribe/app/play/WhatFollowsTest.kt,fiveEpisodesGoOnFromTheDramaPageWithoutACallToTheApi,
+VD-312.03,apps/android/app/src/test/kotlin/dev/tribe/app/play/WhatFollowsTest.kt,elevenThousandEndsASecondAskTheApiNothingHereAHundredthOfThem,
+VD-409.02,packages/policy/test/next.test.mjs,"VD-409.02 one changed example is found here, as in the phone's test",
+VD-409.02,apps/android/app/src/test/kotlin/dev/tribe/app/play/NextEpisodeTest.kt,theThreeHundredSharedExamplesHoldOnThePhone,
+VD-409.02,apps/android/app/src/test/kotlin/dev/tribe/app/play/NextEpisodeTest.kt,oneChangedSharedExampleIsFoundOnThePhone,
+VD-409.06,apps/android/app/src/test/kotlin/dev/tribe/app/play/HoldsTest.kt,aHoldAndAReleaseReachTwoHundredPlayingPhonesWithinAMinute,
+VD-609.04,apps/android/app/src/test/kotlin/dev/tribe/app/play/OtherDramasTest.kt,aFinishedPickGivesItsPlaceToTheThirdDramaWithoutACallAtTheEnd,

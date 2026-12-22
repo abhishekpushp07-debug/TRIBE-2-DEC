@@ -63,7 +63,7 @@ VD-408.10,db/test/feed-continue.test.mjs,"VD-408.10 cleared history empties the 
 VD-408.13,db/test/feed-continue-model.test.mjs,VD-408.13 500 open dramas come in 25 pages without a gap or a repeat while he keeps watching,page time under 20 ms: not measured apart; needs a calm machine
 VD-408.14,db/test/feed-continue.test.mjs,VD-408.14 an episode only swiped past makes no card and moves none,"trailers, preloads, failed starts and an opened drama page: needs the records of the play lane"
 VD-409.01,packages/policy/test/next.test.mjs,"VD-409.01 1,000 random dramas with mixed states give what a plain walk gives",
-VD-409.02,packages/policy/test/next.test.mjs,VD-409.02 the 300 shared examples hold here; the phone's test reads the same file,"the Kotlin test on packages/policy/test/next.json, and one changed example that fails both (android lane)"
+VD-409.02,packages/policy/test/next.test.mjs,VD-409.02 the 300 shared examples hold here; the phone's test reads the same file,
 VD-409.03,db/test/feed-next.test.mjs,"VD-409.03 every released number is in the order, a held or draft one is only a gap, and the next date stands beside it",
 VD-409.05,db/test/feed-next.test.mjs,VD-409.05 the order of 500 episodes in 10 seasons with 20 gaps fits in 4 KB,
 VD-410.01,db/test/feed-related.test.mjs,"VD-410.01 twenty others for every drama: its language first, then its genres, never itself, no copies","10,000 dramas in 5 languages: the test reads 100 of 800 dramas in 4 languages"

@@ -30,6 +30,7 @@ const REQUIRED = Object.freeze([
   "app.sms_days", "app.staff_log", "app.staff_members", "app.staff_roles", "app.staff_sessions", "app.strike_cases",
   "app.strikes", "app.target_counts", "app.ticket_files", "app.ticket_lines", "app.tickets", "app.velocity_counts",
   "app.velocity_rules", "app.votes", "app.watch_aside", "app.watch_cards",
+  "app.strikes", "app.target_counts", "app.ticket_files", "app.ticket_lines", "app.tickets", "app.velocity_counts", "app.velocity_rules", "app.votes", "app.watch_aside", "app.watch_cards",
   "app.watch_events", "app.watch_joins", "app.watch_rolls", "app.watch_salts", "app.watch_signals", "app.watch_spans",
   "app.watch_state", "app.watch_viewers", "app.word_lists", "app.words", "app.words_out",
 ]);

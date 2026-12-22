@@ -1,0 +1,274 @@
+{
+ "pocket": "VD-what-follows-1",
+ "recorded_at": "2026-12-22T17:47:23.652Z",
+ "head": "e160f67da5c1f4feea8a8458d6ad3c2a9c2e2a40",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? apps/android/test/what-follows.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/android/test/what-follows.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/play/NextEpisode.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/play/WhatFollows.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/play/Idle.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/play/DramaItems.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/play/PlayItems.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/play/Removed.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/play/Preload.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/play/PlayerOwner.kt",
+   "at_base": null,
+   "at_record": "57be8cb3860f12a3a0d4726b1819fe2b4462901d"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/play/PlayState.kt",
+   "at_base": null,
+   "at_record": "24e3440054d7061a2535c45cd4fedcae11a440a7"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/play/Door.kt",
+   "at_base": null,
+   "at_record": "df3cabb93262a9c7319b9122fdcc051aa9dfe9a9"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/play/OtherDramas.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/watch/Finished.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/watch/WatchTables.kt",
+   "at_base": null,
+   "at_record": "f38a82048b51515ee777de21d2be7eb1602c912a"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/watch/WishRows.kt",
+   "at_base": null,
+   "at_record": "a5a0c82df80230e5082ef318a3aac5358ba3d9c7"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/watch/Viewers.kt",
+   "at_base": null,
+   "at_record": "2aa720158152d482b07a70a1893ab1a22fe5c023"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/watch/Places.kt",
+   "at_base": null,
+   "at_record": "51128f49e0c0d74d0a2d1269c7a85708e597cb1c"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/net/Wishes.kt",
+   "at_base": null,
+   "at_record": "099b4c32ee5c5a33f5359420639d0a80747c7883"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/ui/MoreDramas.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/ui/Cover.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/ui/Gone.kt",
+   "at_base": null,
+   "at_record": "3356af8b3eb87c82d93b55860dfb57783e93a295"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/player/VideoShape.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/player/EndPage.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/player/EndParts.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/player/NextCard.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/player/LockChoices.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/player/Wall.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/player/Turns.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/player/AfterEpisode.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/player/PlayerPage.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/player/PlayerScreen.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/player/PlayerSlots.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/player/Stage.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/player/Controls.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/player/Reach.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/player/NextUp.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/player/PlayerTables.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/drama/DramaScreen.kt",
+   "at_base": null,
+   "at_record": "9056e44556e9cf2eb932089e15429bc70a5ce72b"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/Graph.kt",
+   "at_base": null,
+   "at_record": "dc376dee1d7deb3b91c4ff017862a5d1e2549869"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt",
+   "at_base": null,
+   "at_record": "ea9f2b57f887d76109c494ca2d16781dd70e8930"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Folders.kt",
+   "at_base": null,
+   "at_record": "33f9808cccaa769887bd9b1dc9235d3a64719eef"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/PlayerParts.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/res/values/player_end.xml",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/res/values-hi/player_end.xml",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/res/values/player.xml",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/res/values-hi/player.xml",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/res/values/ui.xml",
+   "at_base": null,
+   "at_record": "6a00610234dcbf68990283d09fc3c49272808d97"
+  },
+  {
+   "path": "apps/android/app/src/main/res/values-hi/ui.xml",
+   "at_base": null,
+   "at_record": "990d77b108bfee7ea4a514d9cf10714afb02115e"
+  },
+  {
+   "path": "apps/android/app/src/main/AndroidManifest.xml",
+   "at_base": null,
+   "at_record": "7faed2dc588cfba24c427a12745e42009e6da82f"
+  },
+  {
+   "path": "packages/policy/src/next.ts",
+   "at_base": null,
+   "at_record": "0d377f6604528ceefb111a0bfc0152283ecffbd0"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/pages.ts",
+   "at_base": null,
+   "at_record": "9bad2e2eec79d77d50bd3feebfbcc6863bd8027c"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/contract-public.ts",
+   "at_base": null,
+   "at_record": "36b127f44d687ffdeb7de0ea3a15366b8bee55f0"
+  },
+  {
+   "path": "apps/api/src/drama/watch/gone.ts",
+   "at_base": null,
+   "at_record": "0c5d318290c1e84d285eb2bc96dd2b83bdb754f5"
+  }
+ ],
+ "log": "VD-what-follows-1.log"
+}

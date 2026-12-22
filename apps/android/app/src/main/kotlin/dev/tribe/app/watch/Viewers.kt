@@ -18,6 +18,7 @@ internal class Viewer(val name: String, val db: ViewerDb) {
     val wishes = WishRows(db)
     val drafts = Drafts(db)
     val settings = Settings(db)
+    val finished = Finished(db)
 }
 
 /**
