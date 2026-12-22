@@ -3,7 +3,7 @@
 import { awayOf } from "@tribe/validators";
 import { db } from "../../db";
 import { Gone, Page, type Reason } from "../edge";
-import { type Play, coverPlay, freePlay } from "../playback/play";
+import { type Pack, type Play, coverPlay, freePlay, packOf } from "../playback/play";
 import { type Counts, WALL, wall } from "../wall";
 
 const DRAMAS = 30;
@@ -23,8 +23,8 @@ interface Shown {
 const shown = (drama: string, cover: Nullable<File>, rating: Nullable<string>): Nullable<Shown> =>
   cover && { manifest: cover.manifest, play: coverPlay(drama, cover.package, rating) };
 /** Ruling 3: nothing of a UA16 drama plays from a shared answer. Its address comes with the pass, after the age step. */
-const playable = (rating: string, drama: string, files: Nullable<string>): Nullable<Play> =>
-  files === null ? null : freePlay(drama, files, rating);
+const playable = (rating: string, drama: string, pack: Nullable<Pack>): Nullable<Play> =>
+  pack && freePlay(drama, pack, rating);
 
 export const AWAY = "select x.drama_id as about, x.reason from app.departures x where x.id = $1";
 /** By any handle the channel ever had. */
@@ -116,12 +116,12 @@ interface EpisodeCard {
   /** Only for a free episode. The poster lies inside the package, which stays shut for a locked one. */
   synopsis: Nullable<string>;
   poster: Nullable<string>;
-  package: Nullable<string>;
+  pack: Nullable<Pack>;
 }
 /** The released episodes of drama d after number $2. */
 const episodeCards = (limit: number) => `(select coalesce(json_agg(card), '[]') from (
   select e.id, e.number, e.season, e.title, m.duration_ms, free, s.code as share,
-    case when free then e.synopsis end as synopsis, case when free then m.manifest ->> 'card' end as poster, case when free then m.package end as package
+    case when free then e.synopsis end as synopsis, case when free then m.manifest ->> 'card' end as poster, case when free then ${packOf("m")} end as pack
   from app.episodes e
   cross join lateral (select e.number <= d.free_episodes as free) wall
   left join app.media_assets m on m.id = e.media_id and m.state = 'ready'
@@ -141,8 +141,8 @@ function episodePage({ id, rating, episodes: found }: Cards): {
   next: Nullable<number>;
 } {
   const page = found.slice(0, CARDS);
-  const episodes = page.map(({ package: files, synopsis, ...card }) =>
-    card.free ? { ...card, synopsis, play: playable(rating, id, files) } : card,
+  const episodes = page.map(({ pack, synopsis, ...card }) =>
+    card.free ? { ...card, synopsis, play: playable(rating, id, pack) } : card,
   );
   return { episodes, next: found.length > CARDS ? (page.at(-1)?.number ?? null) : null };
 }
@@ -188,7 +188,7 @@ export async function dramaPage(id: string): Promise<Nullable<Page>> {
   if (!drama) return departed(AWAY, id);
   const { until, cover, trailer, runs: released, seasons, ...page } = drama;
   const order = { free: page.free_episodes, released, seasons, next_at: until };
-  const play = playable(page.rating, id, trailer?.package ?? null);
+  const play = playable(page.rating, id, trailer && { ...trailer, playlist: null });
   const files = {
     cover: shown(id, cover, null),
     trailer: trailer && { manifest: trailer.manifest, play },

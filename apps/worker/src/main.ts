@@ -17,6 +17,7 @@ import { refreshLinks } from "./feed/related";
 import { startSearch } from "./feed/search-loop";
 import { indiaDay } from "./feed/tx";
 import { startSocial } from "./social/loop";
+import { captionHandlers } from "./media/captions";
 import { clearOrphans } from "./media/orphans";
 import { startSafety } from "./safety";
 import { rereader } from "./safety/reread";
@@ -132,6 +133,7 @@ async function outboxLoop() {
   Object.assign(handlers, a02Handlers(sms, cfg.AUTH_PEPPER), dramaHandlers);  // P007, VD-122, VD-104
   const edge = { purge: openPurge(cfg), store, pool: urgentPool };
   Object.assign(handlers, edgeHandlers(edge));  // VD-307
+  Object.assign(handlers, captionHandlers(store, pool));  // VD-217
   if (store) Object.assign(handlers, goneHandlers(store));  // VD-109.05
   const outbox = engine(pool, only((topic) => !URGENT.includes(topic))), urgent = engine(urgentPool, only((topic) => URGENT.includes(topic)));
   every("sweep", 10_000, async () => { const n = await outbox.sweep(SWEEP); if (n === SWEEP) await pause(100); return n === SWEEP; });  // small batches with a breath between

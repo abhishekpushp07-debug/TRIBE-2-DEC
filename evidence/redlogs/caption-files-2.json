@@ -1,0 +1,35 @@
+{
+ "pocket": "caption-files-2",
+ "recorded_at": "2026-12-22T18:10:44.045Z",
+ "head": "0332660d1d1395f7cdb08e8d4a8b8b73330f494d",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M packages/contracts/test/fixture.ts",
+  "?? packages/contracts/test/file-body.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec packages/contracts/test/file-body.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/contracts/model.ts",
+   "at_base": null,
+   "at_record": "480c1e4369c8f28b10e20a4f2eb2feb6d84a49b9"
+  },
+  {
+   "path": "scripts/contracts/kotlin-api.ts",
+   "at_base": null,
+   "at_record": "0504f8cf5ba30196b74a7451476b653c51a5aa2e"
+  },
+  {
+   "path": "scripts/contracts/web-calls.ts",
+   "at_base": null,
+   "at_record": "bfe2813851a7db88fe9c2aab577c9421deffed4c"
+  },
+  {
+   "path": "packages/contracts/src/kotlin/Calls.kt",
+   "at_base": null,
+   "at_record": "9cade01ab81929630e73bdcb8bd7b908ab48aeae"
+  }
+ ],
+ "log": "caption-files-2.log"
+}

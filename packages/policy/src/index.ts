@@ -74,6 +74,9 @@ export const ERROR_CODES = {
   UPLOAD_CLOSED: { status: 409, title: "This upload has ended; start again" },
   UPLOAD_EXPIRED: { status: 410, title: "This upload waited too long; start again" },
   UPLOAD_TOO_LARGE: { status: 413, title: "This file is too large" },
+  CAPTIONS_BROKEN: { status: 400, title: "These captions cannot be read as they are" },
+  LANGUAGE_DOUBT: { status: 409, title: "These letters do not fit the chosen language" },
+  TRACK_EXISTS: { status: 409, title: "This language has captions already" },
   STORE_UNAVAILABLE: { status: 503, title: "Uploads are unavailable; try again shortly" },
   PLAYBACK_UNAVAILABLE: { status: 503, title: "Playback is unavailable; try again shortly" },
   PUSH_UNAVAILABLE: {

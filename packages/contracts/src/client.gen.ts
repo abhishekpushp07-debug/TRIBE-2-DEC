@@ -187,7 +187,7 @@ async function attempt({ client, ask, signal }: Call, token: string): Promise<Tr
   );
   const url = client.base + path + (asked.length === 0 ? "" : `?${asked.join("&")}`);
   const request: RequestInit = { method, headers: headersOf(ask, token), signal };
-  if (body !== undefined) request.body = JSON.stringify(body);
+  if (body !== undefined) request.body = body instanceof Blob ? body : JSON.stringify(body);
   try {
     return await readTry(await client.fetch(url, request), ask);
   } catch {
@@ -195,10 +195,14 @@ async function attempt({ client, ask, signal }: Call, token: string): Promise<Tr
   }
 }
 
+/** A file goes as its own bytes, whatever a page thinks its kind is. */
+const FILE = "application/octet-stream";
+
 function headersOf(ask: Ask, token: string): Headers {
   const headers = new Headers({ Accept: ask.read === "blob" ? "*/*" : "application/json" });
   if (token !== "") headers.set("Authorization", `Bearer ${token}`);
-  if (ask.body !== undefined) headers.set("Content-Type", "application/json");
+  if (ask.body !== undefined)
+    headers.set("Content-Type", ask.body instanceof Blob ? FILE : "application/json");
   for (const [name, value] of Object.entries(ask.headers))
     if (value !== undefined) headers.set(name, value);
   return headers;
@@ -706,6 +710,68 @@ export interface SignUploadPartsPart {
   url: string;
   headers: Record<string, string>;
 }
+export interface ListCaptionsAnswer {
+  tracks: ListCaptionsTrack[];
+}
+export interface ListCaptionsTrack {
+  episode_id: string;
+  number: number;
+  language: ListCaptionsTrackLanguage;
+  version: number;
+  /** unchecked: nobody else sees it before its words were read; held: something in held_lines stops it; waiting: nobody has signed the words of the language in held_lines yet, and then it goes out by itself */
+  state: ListCaptionsTrackState;
+  held_lines: number[];
+  /** The version that everybody sees */
+  live: number | null;
+}
+export type ListCaptionsTrackLanguage = "hi" | "en" | "bn" | "te" | "mr" | "ta" | "ur" | "gu" | "kn" | "or" | "ml" | "pa" | "as" | "bho" | (string & {});
+export type ListCaptionsTrackState = "unchecked" | "passed" | "held" | "waiting" | (string & {});
+export interface GetCaptionsAnswer {
+  language: ListCaptionsTrackLanguage;
+  version: number;
+  /** unchecked: nobody else sees it before its words were read; held: something in held_lines stops it; waiting: nobody has signed the words of the language in held_lines yet, and then it goes out by itself */
+  state: ListCaptionsTrackState;
+  held_lines: number[];
+  /** The version that everybody sees */
+  live: number | null;
+  lines: GetCaptionsLine[];
+  versions: GetCaptionsVersion[];
+}
+export interface GetCaptionsLine {
+  start_ms: number;
+  end_ms: number;
+  /** Rows of plain text; <b> and <i> with their ends are the only marks */
+  text: string;
+}
+export interface GetCaptionsVersion {
+  version: number;
+  state: GetCaptionsVersionState;
+  at: string;
+  /** Null: a machine */
+  by: string | null;
+}
+export type GetCaptionsVersionState = "unchecked" | "passed" | "held" | "waiting" | "removed" | (string & {});
+export type PutCaptionsSure = "1";
+export interface PutCaptionsAnswer {
+  language: ListCaptionsTrackLanguage;
+  version: number;
+  /** unchecked: nobody else sees it before its words were read; held: something in held_lines stops it; waiting: nobody has signed the words of the language in held_lines yet, and then it goes out by itself */
+  state: ListCaptionsTrackState;
+  held_lines: number[];
+}
+export interface MendCaptionsBodyLines {
+  lines: MendCaptionsBodyLinesLine[];
+}
+export interface MendCaptionsBodyVersion {
+  version: number;
+}
+export type MendCaptionsBody = MendCaptionsBodyLines | MendCaptionsBodyVersion;
+export interface MendCaptionsBodyLinesLine {
+  number: number;
+  text?: string;
+  start_ms?: number;
+  end_ms?: number;
+}
 export interface GetPlayerChoiceAnswer {
   autoplay: boolean;
   chosen_at: string | null;
@@ -714,7 +780,6 @@ export interface SetPlayerChoiceBody {
   autoplay: boolean;
   chosen_at: string;
 }
-export type CreatePassDownload = "1";
 export interface CreatePassAnswer {
   file: string;
   passes: CreatePassPasse[];
@@ -734,6 +799,7 @@ export interface CreatePassEpisode {
   number: number;
   pass: number;
   path: string;
+  file: string;
 }
 export interface RenewPassBody {
   renew: string;
@@ -2194,7 +2260,18 @@ export type CancelUploadJob = StartUploadUploadJob;
 export type FinishUploadAnswer = StartUploadUpload;
 export type FinishUploadKind = StartUploadUploadKind;
 export type FinishUploadJob = StartUploadUploadJob;
+export type GetCaptionsLanguage = ListCaptionsTrackLanguage;
+export type GetCaptionsState = ListCaptionsTrackState;
+export type PutCaptionsLanguage = ListCaptionsTrackLanguage;
+export type PutCaptionsState = ListCaptionsTrackState;
+export type MendCaptionsAnswer = PutCaptionsAnswer;
+export type MendCaptionsLanguage = ListCaptionsTrackLanguage;
+export type MendCaptionsState = ListCaptionsTrackState;
+export type RemoveCaptionsAnswer = PutCaptionsAnswer;
+export type RemoveCaptionsLanguage = ListCaptionsTrackLanguage;
+export type RemoveCaptionsState = ListCaptionsTrackState;
 export type SetPlayerChoiceAnswer = GetPlayerChoiceAnswer;
+export type CreatePassDownload = PutCaptionsSure;
 export type RenewPassPasse = CreatePassPasse;
 export type ListNextEpisodesEpisode = GetPublicDramaEpisode;
 export type ListNextEpisodesEpisodePlay = GetPublicChannelDramaCoverPlay;
@@ -2557,6 +2634,21 @@ export function createClient(base: string, options: Options = {}) {
     /** Join the parts and queue the video; safe to repeat */
     finishUpload: (input: { id: string }, init?: Init) =>
       call<StartUploadUpload>(client, { method: "POST", path: `/api/v1/uploads/${part(input.id)}/finish`, session: true }, init),
+    /** The caption tracks of my drama, by episode and language */
+    listCaptions: (input: { id: string }, init?: Init) =>
+      call<ListCaptionsAnswer>(client, { method: "GET", path: `/api/v1/dramas/${part(input.id)}/captions`, session: true }, init),
+    /** One track of mine: the lines of its newest version, or of ?version=, and its history */
+    getCaptions: (input: { id: string; episode: string; language: string; version?: number }, init?: Init) =>
+      call<GetCaptionsAnswer>(client, { method: "GET", path: `/api/v1/dramas/${part(input.id)}/episodes/${part(input.episode)}/captions/${part(input.language)}`, session: true, query: { "version": input.version } }, init),
+    /** A SubRip or WebVTT file in UTF-8 or UTF-16, up to 1 MB, as the captions of one language; If-Match replaces the version it names */
+    putCaptions: (input: { id: string; episode: string; language: string; ifMatch?: string; sure?: PutCaptionsSure; body: Blob }, init?: Init) =>
+      call<PutCaptionsAnswer>(client, { method: "PUT", path: `/api/v1/dramas/${part(input.id)}/episodes/${part(input.episode)}/captions/${part(input.language)}`, session: true, query: { "sure": input.sure }, headers: { "If-Match": input.ifMatch }, body: input.body }, init),
+    /** Change some lines of my track, or bring an older version back; both make a new version */
+    mendCaptions: (input: { id: string; episode: string; language: string; ifMatch: string; body: MendCaptionsBody }, init?: Init) =>
+      call<PutCaptionsAnswer>(client, { method: "PATCH", path: `/api/v1/dramas/${part(input.id)}/episodes/${part(input.episode)}/captions/${part(input.language)}`, session: true, headers: { "If-Match": input.ifMatch }, body: input.body }, init),
+    /** Take the captions of one language away */
+    removeCaptions: (input: { id: string; episode: string; language: string; ifMatch: string }, init?: Init) =>
+      call<PutCaptionsAnswer>(client, { method: "DELETE", path: `/api/v1/dramas/${part(input.id)}/episodes/${part(input.episode)}/captions/${part(input.language)}`, session: true, headers: { "If-Match": input.ifMatch } }, init),
     /** Whether the next episode starts by itself; chosen_at is null before the first tap */
     getPlayerChoice: (init?: Init) =>
       call<GetPlayerChoiceAnswer>(client, { method: "GET", path: `/api/v1/me/player`, session: true }, init),
@@ -2564,7 +2656,7 @@ export function createClient(base: string, options: Options = {}) {
     setPlayerChoice: (input: { body: SetPlayerChoiceBody }, init?: Init) =>
       call<GetPlayerChoiceAnswer>(client, { method: "PUT", path: `/api/v1/me/player`, session: true, body: input.body }, init),
     /** Signed addresses for the episodes the caller may play; ask again after renew_after */
-    createPass: (input: { viewerTicket?: string; id: string; download?: CreatePassDownload; from?: number }, init?: Init) =>
+    createPass: (input: { viewerTicket?: string; id: string; download?: PutCaptionsSure; from?: number }, init?: Init) =>
       call<CreatePassAnswer>(client, { method: "POST", path: `/api/v1/dramas/${part(input.id)}/pass`, session: true, query: { "download": input.download, "from": input.from }, headers: { "X-Viewer-Ticket": input.viewerTicket } }, init),
     /** While the database is away: the same passes again, from the renew text of the last answer */
     renewPass: (input: { id: string; body: RenewPassBody }, init?: Init) =>
