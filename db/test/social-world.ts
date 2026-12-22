@@ -28,6 +28,11 @@ export interface Drama {
   episodes: string[];
 }
 
+interface Logins {
+  app_user: string;
+  app_worker: string;
+}
+
 const isJson = (value: unknown): value is Json => value !== undefined;
 
 /** One value inside an answer, by its path. */
@@ -82,15 +87,17 @@ export class World {
   readonly #worker: pg.Pool;
   readonly #drop: () => Promise<void>;
   readonly #env: Record<string, string>;
+  /** The logins of the two programs, for a test that runs a part of them itself. */
+  readonly urls: Logins;
 
   private constructor(
     api: Api,
     admin: pg.Client,
-    rest: [pg.Pool, pg.Pool, () => Promise<void>, Record<string, string>],
+    rest: [pg.Pool, pg.Pool, () => Promise<void>, Record<string, string>, Logins],
   ) {
     this.api = api;
     this.admin = admin;
-    [this.#user, this.#worker, this.#drop, this.#env] = rest;
+    [this.#user, this.#worker, this.#drop, this.#env, this.urls] = rest;
   }
 
   /** Fails with an assertion while the step's migration is missing. */
@@ -110,6 +117,7 @@ export class World {
       worker,
       database.drop,
       settings,
+      database.urls,
     ]);
     if ((await world.count("select count(to_regclass($1)) n", [table])) === 1) return world;
     await world.close();

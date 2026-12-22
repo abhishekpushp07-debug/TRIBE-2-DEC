@@ -14,7 +14,7 @@ const line = words(200).min(3);
 /** The category is checked against the dated clocks table, so a new one needs no release. */
 export const ReportInput = z
   .strictObject({
-    kind: z.enum(["drama", "episode", "channel", "comment", "account", "service"]),
+    kind: z.enum(["drama", "episode", "channel", "comment", "post", "account", "service"]),
     id: id.optional(),
     category: z.string().regex(/^[a-z][a-z_]{2,29}$/),
     text: words(1000).default(""),
@@ -43,7 +43,7 @@ export const CaseOutsideInput = z.strictObject({
   state: z.enum(["to_file", "filed", "not_needed"]),
 });
 export const CaseOpenInput = z.strictObject({
-  kind: z.enum(["drama", "episode", "channel", "comment", "account"]),
+  kind: z.enum(["drama", "episode", "channel", "comment", "post", "account"]),
   id,
   category: z.string().regex(/^[a-z][a-z_]{2,29}$/),
 });

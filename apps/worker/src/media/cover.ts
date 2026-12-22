@@ -19,9 +19,13 @@ const WIDTHS = [
   { w: 1080, mostBytes: 120_000 },
 ];
 export const COVER = { w: 1080, h: 1920 };
+export interface Size {
+  w: number;
+  h: number;
+}
 const MIDDLE = "crop='min(iw,ih*9/16)':'min(ih,iw*16/9)'";
 
-interface Work {
+export interface Work {
   dir: string;
   signal?: AbortSignal | undefined;
 }
@@ -54,7 +58,7 @@ export async function checkCover(
   judge: Judge,
   file: string,
   { least, ...work }: Work & { least: number },
-): Promise<{ verdict: Verdict; size: typeof COVER }> {
+): Promise<{ verdict: Verdict; size: Size; upright: Size }> {
   const { dir, signal } = work;
   const demuxer = await sniff(file);
   if (demuxer?.endsWith("_pipe") !== true) throw new Refused("NOT_PICTURE");
@@ -62,7 +66,7 @@ export async function checkCover(
   const claimed = await sizeOf(file, dir, demuxer);
   if (Math.max(...claimed) > MOST_EDGE) throw new Refused("TOO_LARGE");
   await redraw(file, demuxer, work);
-  const [width] = await sizeOf(join(dir, "upright.png"), dir, "png_pipe");
+  const [width, height] = await sizeOf(join(dir, "upright.png"), dir, "png_pipe");
   if (width < least) throw new Refused("TOO_SMALL");
   const bench = judging(judge);
   const square = `scale=${EDGE}:${EDGE}:flags=bicubic,setsar=1`;
@@ -81,7 +85,8 @@ export async function checkCover(
     signal,
     read: (bytes) => showPictures(bytes, bench.see),
   });
-  return { verdict: bench.verdict({ times: [0, 0], complete: true }), size: COVER };
+  const verdict = bench.verdict({ times: [0, 0], complete: true });
+  return { verdict, size: COVER, upright: { w: width, h: height } };
 }
 
 /** The four pictures, from `upright.png`. */

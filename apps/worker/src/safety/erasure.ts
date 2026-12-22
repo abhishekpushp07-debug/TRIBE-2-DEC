@@ -3,7 +3,7 @@
 import type { Clock } from "@tribe/policy";
 import type { Outbox } from "./tx";
 import type { Log } from ".";
-import { type Remove, removeFiles, type Sealed } from "./sealed";
+import { type Remove, removeFiles, SEALED, type Sealed } from "./sealed";
 
 const BUDGET_MS = 20_000;
 
@@ -13,8 +13,8 @@ interface Task {
   account_id: string;
 }
 // A removed video stays sealed for its 180 days; eraseSealed() takes it then.
-const FILES = `select a.id, a.object_key, a.package, a.drama_id from app.media_assets a
-   where a.owner_id = $1 and a.state <> 'expired' and not exists (select from app.restrictions r where r.effect = 'removal' and r.target_id in (a.episode_id, a.drama_id)
+const FILES = `select ${SEALED} from app.media_assets a
+   where a.owner_id = $1 and a.state <> 'expired' and not exists (select from app.restrictions r where r.effect = 'removal' and r.target_id in (a.episode_id, a.drama_id, a.post_id)
      and not exists (select from app.restriction_lifts l where l.restriction_id = r.id)) order by a.id limit 100`;
 
 interface Tools {

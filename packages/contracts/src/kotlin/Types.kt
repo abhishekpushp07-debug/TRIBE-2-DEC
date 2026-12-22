@@ -1812,7 +1812,8 @@ internal object StartUploadAnswerForm : Form<StartUploadAnswer> {
 
 data class StartUploadUpload(
     val id: String,
-    val dramaId: String,
+    val dramaId: String? = null,
+    val postId: String? = null,
     val episodeId: String? = null,
     val kind: StartUploadUploadKind,
     val type: String,
@@ -1831,7 +1832,8 @@ internal object StartUploadUploadForm : Form<StartUploadUpload> {
         val from = json.fields()
         return StartUploadUpload(
             id = from.must("id", TextForm),
-            dramaId = from.must("drama_id", TextForm),
+            dramaId = from.may("drama_id", TextForm),
+            postId = from.may("post_id", TextForm),
             episodeId = from.may("episode_id", TextForm),
             kind = from.must("kind", StartUploadUploadKindForm),
             type = from.must("type", TextForm),
@@ -1848,7 +1850,8 @@ internal object StartUploadUploadForm : Form<StartUploadUpload> {
 
     override fun write(value: StartUploadUpload): Json = fieldsOf(
         "id" to TextForm.write(value.id),
-        "drama_id" to TextForm.write(value.dramaId),
+        "drama_id" to value.dramaId?.let { TextForm.write(it) },
+        "post_id" to value.postId?.let { TextForm.write(it) },
         "episode_id" to value.episodeId?.let { TextForm.write(it) },
         "kind" to StartUploadUploadKindForm.write(value.kind),
         "type" to TextForm.write(value.type),
@@ -5016,6 +5019,7 @@ internal object MyInboxItemKindForm : Form<MyInboxItemKind> by WordForm(MyInboxI
 
 data class MyAlertsAnswer(
     val items: List<MyAlertsItem>,
+    val posts: List<MyAlertsPost>,
 )
 
 internal object MyAlertsAnswerForm : Form<MyAlertsAnswer> {
@@ -5023,11 +5027,13 @@ internal object MyAlertsAnswerForm : Form<MyAlertsAnswer> {
         val from = json.fields()
         return MyAlertsAnswer(
             items = from.must("items", ListForm(MyAlertsItemForm)),
+            posts = from.must("posts", ListForm(MyAlertsPostForm)),
         )
     }
 
     override fun write(value: MyAlertsAnswer): Json = fieldsOf(
         "items" to ListForm(MyAlertsItemForm).write(value.items),
+        "posts" to ListForm(MyAlertsPostForm).write(value.posts),
     )
 }
 
@@ -5066,6 +5072,55 @@ internal object MyAlertsItemForm : Form<MyAlertsItem> {
         "count" to WholeForm.write(value.count),
         "released_at" to TextForm.write(value.releasedAt),
         "new" to FlagForm.write(value.new),
+    )
+}
+
+data class MyAlertsPost(
+    val id: String,
+    val channel: MyAlertsPostChannel,
+    val text: String,
+    val publishAt: String,
+    val new: Boolean,
+)
+
+internal object MyAlertsPostForm : Form<MyAlertsPost> {
+    override fun read(json: Json): MyAlertsPost {
+        val from = json.fields()
+        return MyAlertsPost(
+            id = from.must("id", TextForm),
+            channel = from.must("channel", MyAlertsPostChannelForm),
+            text = from.must("text", TextForm),
+            publishAt = from.must("publish_at", TextForm),
+            new = from.must("new", FlagForm),
+        )
+    }
+
+    override fun write(value: MyAlertsPost): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "channel" to MyAlertsPostChannelForm.write(value.channel),
+        "text" to TextForm.write(value.text),
+        "publish_at" to TextForm.write(value.publishAt),
+        "new" to FlagForm.write(value.new),
+    )
+}
+
+data class MyAlertsPostChannel(
+    val id: String,
+    val name: String,
+)
+
+internal object MyAlertsPostChannelForm : Form<MyAlertsPostChannel> {
+    override fun read(json: Json): MyAlertsPostChannel {
+        val from = json.fields()
+        return MyAlertsPostChannel(
+            id = from.must("id", TextForm),
+            name = from.must("name", TextForm),
+        )
+    }
+
+    override fun write(value: MyAlertsPostChannel): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "name" to TextForm.write(value.name),
     )
 }
 
@@ -5189,9 +5244,11 @@ data class ChannelPostsItem(
     val id: String,
     val text: String,
     val drama: ChannelPostsItemDrama?,
+    val pictures: List<ChannelPostsItemPicture>,
     val choices: List<String>?,
     val closesAt: String?,
     val votes: List<Long>?,
+    val percent: List<Long>?,
     val publishAt: String,
     val edited: Boolean,
 )
@@ -5203,9 +5260,11 @@ internal object ChannelPostsItemForm : Form<ChannelPostsItem> {
             id = from.must("id", TextForm),
             text = from.must("text", TextForm),
             drama = from.must("drama", MaybeForm(ChannelPostsItemDramaForm)),
+            pictures = from.must("pictures", ListForm(ChannelPostsItemPictureForm)),
             choices = from.must("choices", MaybeForm(ListForm(TextForm))),
             closesAt = from.must("closes_at", MaybeForm(TextForm)),
             votes = from.must("votes", MaybeForm(ListForm(WholeForm))),
+            percent = from.must("percent", MaybeForm(ListForm(WholeForm))),
             publishAt = from.must("publish_at", TextForm),
             edited = from.must("edited", FlagForm),
         )
@@ -5215,9 +5274,11 @@ internal object ChannelPostsItemForm : Form<ChannelPostsItem> {
         "id" to TextForm.write(value.id),
         "text" to TextForm.write(value.text),
         "drama" to MaybeForm(ChannelPostsItemDramaForm).write(value.drama),
+        "pictures" to ListForm(ChannelPostsItemPictureForm).write(value.pictures),
         "choices" to MaybeForm(ListForm(TextForm)).write(value.choices),
         "closes_at" to MaybeForm(TextForm).write(value.closesAt),
         "votes" to MaybeForm(ListForm(WholeForm)).write(value.votes),
+        "percent" to MaybeForm(ListForm(WholeForm)).write(value.percent),
         "publish_at" to TextForm.write(value.publishAt),
         "edited" to FlagForm.write(value.edited),
     )
@@ -5240,6 +5301,128 @@ internal object ChannelPostsItemDramaForm : Form<ChannelPostsItemDrama> {
     override fun write(value: ChannelPostsItemDrama): Json = fieldsOf(
         "id" to value.id?.let { TextForm.write(it) },
         "title" to value.title?.let { TextForm.write(it) },
+    )
+}
+
+data class ChannelPostsItemPicture(
+    val width: Long?,
+    val height: Long?,
+    val sizes: List<Long>?,
+    val play: ChannelPostsItemPicturePlay?,
+)
+
+internal object ChannelPostsItemPictureForm : Form<ChannelPostsItemPicture> {
+    override fun read(json: Json): ChannelPostsItemPicture {
+        val from = json.fields()
+        return ChannelPostsItemPicture(
+            width = from.must("width", MaybeForm(WholeForm)),
+            height = from.must("height", MaybeForm(WholeForm)),
+            sizes = from.must("sizes", MaybeForm(ListForm(WholeForm))),
+            play = from.must("play", MaybeForm(ChannelPostsItemPicturePlayForm)),
+        )
+    }
+
+    override fun write(value: ChannelPostsItemPicture): Json = fieldsOf(
+        "width" to MaybeForm(WholeForm).write(value.width),
+        "height" to MaybeForm(WholeForm).write(value.height),
+        "sizes" to MaybeForm(ListForm(WholeForm)).write(value.sizes),
+        "play" to MaybeForm(ChannelPostsItemPicturePlayForm).write(value.play),
+    )
+}
+
+data class ChannelPostsItemPicturePlay(
+    val base: String? = null,
+    val query: String? = null,
+    val file: String? = null,
+    val expiresAt: String? = null,
+)
+
+internal object ChannelPostsItemPicturePlayForm : Form<ChannelPostsItemPicturePlay> {
+    override fun read(json: Json): ChannelPostsItemPicturePlay {
+        val from = json.fields()
+        return ChannelPostsItemPicturePlay(
+            base = from.may("base", TextForm),
+            query = from.may("query", TextForm),
+            file = from.may("file", TextForm),
+            expiresAt = from.may("expires_at", TextForm),
+        )
+    }
+
+    override fun write(value: ChannelPostsItemPicturePlay): Json = fieldsOf(
+        "base" to value.base?.let { TextForm.write(it) },
+        "query" to value.query?.let { TextForm.write(it) },
+        "file" to value.file?.let { TextForm.write(it) },
+        "expires_at" to value.expiresAt?.let { TextForm.write(it) },
+    )
+}
+
+data class FollowedPostsAnswer(
+    val items: List<FollowedPostsItem>,
+    val next: String?,
+)
+
+internal object FollowedPostsAnswerForm : Form<FollowedPostsAnswer> {
+    override fun read(json: Json): FollowedPostsAnswer {
+        val from = json.fields()
+        return FollowedPostsAnswer(
+            items = from.must("items", ListForm(FollowedPostsItemForm)),
+            next = from.must("next", MaybeForm(TextForm)),
+        )
+    }
+
+    override fun write(value: FollowedPostsAnswer): Json = fieldsOf(
+        "items" to ListForm(FollowedPostsItemForm).write(value.items),
+        "next" to MaybeForm(TextForm).write(value.next),
+    )
+}
+
+data class FollowedPostsItem(
+    val id: String,
+    val text: String,
+    val drama: ChannelPostsItemDrama?,
+    val pictures: List<ChannelPostsItemPicture>,
+    val choices: List<String>?,
+    val closesAt: String?,
+    val votes: List<Long>?,
+    val percent: List<Long>?,
+    val publishAt: String,
+    val edited: Boolean,
+    val channel: MyAlertsPostChannel,
+    val new: Boolean,
+)
+
+internal object FollowedPostsItemForm : Form<FollowedPostsItem> {
+    override fun read(json: Json): FollowedPostsItem {
+        val from = json.fields()
+        return FollowedPostsItem(
+            id = from.must("id", TextForm),
+            text = from.must("text", TextForm),
+            drama = from.must("drama", MaybeForm(ChannelPostsItemDramaForm)),
+            pictures = from.must("pictures", ListForm(ChannelPostsItemPictureForm)),
+            choices = from.must("choices", MaybeForm(ListForm(TextForm))),
+            closesAt = from.must("closes_at", MaybeForm(TextForm)),
+            votes = from.must("votes", MaybeForm(ListForm(WholeForm))),
+            percent = from.must("percent", MaybeForm(ListForm(WholeForm))),
+            publishAt = from.must("publish_at", TextForm),
+            edited = from.must("edited", FlagForm),
+            channel = from.must("channel", MyAlertsPostChannelForm),
+            new = from.must("new", FlagForm),
+        )
+    }
+
+    override fun write(value: FollowedPostsItem): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "text" to TextForm.write(value.text),
+        "drama" to MaybeForm(ChannelPostsItemDramaForm).write(value.drama),
+        "pictures" to ListForm(ChannelPostsItemPictureForm).write(value.pictures),
+        "choices" to MaybeForm(ListForm(TextForm)).write(value.choices),
+        "closes_at" to MaybeForm(TextForm).write(value.closesAt),
+        "votes" to MaybeForm(ListForm(WholeForm)).write(value.votes),
+        "percent" to MaybeForm(ListForm(WholeForm)).write(value.percent),
+        "publish_at" to TextForm.write(value.publishAt),
+        "edited" to FlagForm.write(value.edited),
+        "channel" to MyAlertsPostChannelForm.write(value.channel),
+        "new" to FlagForm.write(value.new),
     )
 }
 
@@ -5267,9 +5450,11 @@ data class MyPostsItem(
     val id: String,
     val text: String,
     val drama: ChannelPostsItemDrama?,
+    val pictures: List<MyPostsItemPicture>,
     val choices: List<String>?,
     val closesAt: String?,
     val votes: List<Long>?,
+    val percent: List<Long>?,
     val publishAt: String,
     val edited: Boolean,
     val state: MyPostsItemState,
@@ -5283,9 +5468,11 @@ internal object MyPostsItemForm : Form<MyPostsItem> {
             id = from.must("id", TextForm),
             text = from.must("text", TextForm),
             drama = from.must("drama", MaybeForm(ChannelPostsItemDramaForm)),
+            pictures = from.must("pictures", ListForm(MyPostsItemPictureForm)),
             choices = from.must("choices", MaybeForm(ListForm(TextForm))),
             closesAt = from.must("closes_at", MaybeForm(TextForm)),
             votes = from.must("votes", MaybeForm(ListForm(WholeForm))),
+            percent = from.must("percent", MaybeForm(ListForm(WholeForm))),
             publishAt = from.must("publish_at", TextForm),
             edited = from.must("edited", FlagForm),
             state = from.must("state", MyPostsItemStateForm),
@@ -5297,13 +5484,50 @@ internal object MyPostsItemForm : Form<MyPostsItem> {
         "id" to TextForm.write(value.id),
         "text" to TextForm.write(value.text),
         "drama" to MaybeForm(ChannelPostsItemDramaForm).write(value.drama),
+        "pictures" to ListForm(MyPostsItemPictureForm).write(value.pictures),
         "choices" to MaybeForm(ListForm(TextForm)).write(value.choices),
         "closes_at" to MaybeForm(TextForm).write(value.closesAt),
         "votes" to MaybeForm(ListForm(WholeForm)).write(value.votes),
+        "percent" to MaybeForm(ListForm(WholeForm)).write(value.percent),
         "publish_at" to TextForm.write(value.publishAt),
         "edited" to FlagForm.write(value.edited),
         "state" to MyPostsItemStateForm.write(value.state),
         "reason" to MaybeForm(TextForm).write(value.reason),
+    )
+}
+
+data class MyPostsItemPicture(
+    val id: String,
+    val state: String,
+    val reason: String?,
+    val width: Long?,
+    val height: Long?,
+    val sizes: List<Long>?,
+    val play: ChannelPostsItemPicturePlay?,
+)
+
+internal object MyPostsItemPictureForm : Form<MyPostsItemPicture> {
+    override fun read(json: Json): MyPostsItemPicture {
+        val from = json.fields()
+        return MyPostsItemPicture(
+            id = from.must("id", TextForm),
+            state = from.must("state", TextForm),
+            reason = from.must("reason", MaybeForm(TextForm)),
+            width = from.must("width", MaybeForm(WholeForm)),
+            height = from.must("height", MaybeForm(WholeForm)),
+            sizes = from.must("sizes", MaybeForm(ListForm(WholeForm))),
+            play = from.must("play", MaybeForm(ChannelPostsItemPicturePlayForm)),
+        )
+    }
+
+    override fun write(value: MyPostsItemPicture): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "state" to TextForm.write(value.state),
+        "reason" to MaybeForm(TextForm).write(value.reason),
+        "width" to MaybeForm(WholeForm).write(value.width),
+        "height" to MaybeForm(WholeForm).write(value.height),
+        "sizes" to MaybeForm(ListForm(WholeForm)).write(value.sizes),
+        "play" to MaybeForm(ChannelPostsItemPicturePlayForm).write(value.play),
     )
 }
 
@@ -5321,6 +5545,7 @@ internal object MyPostsItemStateForm : Form<MyPostsItemState> by WordForm(MyPost
 data class SavePostBody(
     val text: String,
     val dramaId: String? = null,
+    val pictures: List<SavePostBodyPicture>? = null,
     val choices: List<String>? = null,
     val closesAt: String? = null,
     val publishAt: String? = null,
@@ -5332,6 +5557,7 @@ internal object SavePostBodyForm : Form<SavePostBody> {
         return SavePostBody(
             text = from.must("text", TextForm),
             dramaId = from.may("drama_id", TextForm),
+            pictures = from.may("pictures", ListForm(SavePostBodyPictureForm)),
             choices = from.may("choices", ListForm(TextForm)),
             closesAt = from.may("closes_at", TextForm),
             publishAt = from.may("publish_at", TextForm),
@@ -5341,9 +5567,33 @@ internal object SavePostBodyForm : Form<SavePostBody> {
     override fun write(value: SavePostBody): Json = fieldsOf(
         "text" to TextForm.write(value.text),
         "drama_id" to value.dramaId?.let { TextForm.write(it) },
+        "pictures" to value.pictures?.let { ListForm(SavePostBodyPictureForm).write(it) },
         "choices" to value.choices?.let { ListForm(TextForm).write(it) },
         "closes_at" to value.closesAt?.let { TextForm.write(it) },
         "publish_at" to value.publishAt?.let { TextForm.write(it) },
+    )
+}
+
+data class SavePostBodyPicture(
+    val id: String,
+    val type: String,
+    val bytes: Long,
+)
+
+internal object SavePostBodyPictureForm : Form<SavePostBodyPicture> {
+    override fun read(json: Json): SavePostBodyPicture {
+        val from = json.fields()
+        return SavePostBodyPicture(
+            id = from.must("id", TextForm),
+            type = from.must("type", TextForm),
+            bytes = from.must("bytes", WholeForm),
+        )
+    }
+
+    override fun write(value: SavePostBodyPicture): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "type" to TextForm.write(value.type),
+        "bytes" to WholeForm.write(value.bytes),
     )
 }
 
@@ -5408,6 +5658,7 @@ data class MyPollsItem(
     val id: String,
     val choice: Long?,
     val votes: List<Long>?,
+    val percent: List<Long>?,
 )
 
 internal object MyPollsItemForm : Form<MyPollsItem> {
@@ -5417,6 +5668,7 @@ internal object MyPollsItemForm : Form<MyPollsItem> {
             id = from.must("id", TextForm),
             choice = from.must("choice", MaybeForm(WholeForm)),
             votes = from.must("votes", MaybeForm(ListForm(WholeForm))),
+            percent = from.must("percent", MaybeForm(ListForm(WholeForm))),
         )
     }
 
@@ -5424,6 +5676,7 @@ internal object MyPollsItemForm : Form<MyPollsItem> {
         "id" to TextForm.write(value.id),
         "choice" to MaybeForm(WholeForm).write(value.choice),
         "votes" to MaybeForm(ListForm(WholeForm)).write(value.votes),
+        "percent" to MaybeForm(ListForm(WholeForm)).write(value.percent),
     )
 }
 
@@ -5486,6 +5739,7 @@ enum class FileReportBodyKind(override val text: String) : Word {
     EPISODE("episode"),
     CHANNEL("channel"),
     COMMENT("comment"),
+    POST("post"),
     ACCOUNT("account"),
     SERVICE("service"),
 }
@@ -5742,6 +5996,7 @@ enum class OpenCaseBodyKind(override val text: String) : Word {
     EPISODE("episode"),
     CHANNEL("channel"),
     COMMENT("comment"),
+    POST("post"),
     ACCOUNT("account"),
 }
 
@@ -7517,9 +7772,16 @@ typealias ReplaceWordsBody = MyWordsAnswer
 typealias ReplaceWordsAnswer = MyWordsAnswer
 typealias SeenInboxAnswer = PutMarkAnswer
 typealias ForgetDeviceAnswer = PutMarkAnswer
+typealias FollowedPostsItemDrama = ChannelPostsItemDrama
+typealias FollowedPostsItemPicture = ChannelPostsItemPicture
+typealias FollowedPostsItemPicturePlay = ChannelPostsItemPicturePlay
+typealias FollowedPostsItemChannel = MyAlertsPostChannel
 typealias MyPostsItemDrama = ChannelPostsItemDrama
+typealias MyPostsItemPicturePlay = ChannelPostsItemPicturePlay
 typealias SavePostAnswer = MyPostsItem
 typealias SavePostDrama = ChannelPostsItemDrama
+typealias SavePostPicture = MyPostsItemPicture
+typealias SavePostPicturePlay = ChannelPostsItemPicturePlay
 typealias SavePostState = MyPostsItemState
 typealias DeletePostAnswer = PutMarkAnswer
 typealias AnnouncePremiereAnswer = PutMarkAnswer

@@ -33,6 +33,7 @@ const Upload = obj(
   {
     id: str,
     drama_id: str,
+    post_id: str,
     episode_id: str,
     kind: { type: "string", enum: ["episode", "trailer", "cover"] },
     type: str,
@@ -45,7 +46,7 @@ const Upload = obj(
     job: obj({ step: str, percent: int }),
     expires_at: str,
   },
-  ["episode_id", "reason", "present", "job"],
+  ["drama_id", "post_id", "episode_id", "reason", "present", "job"],
 );
 const Part = obj({
   number: int,

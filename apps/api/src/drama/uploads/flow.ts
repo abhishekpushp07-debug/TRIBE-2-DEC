@@ -26,7 +26,8 @@ export function refusalOf(error: unknown): Refusal | undefined {
 /** What a creator sees of an upload. The store's key and ids stay here. */
 interface View {
   id: string;
-  drama_id: string;
+  drama_id?: string | undefined;
+  post_id?: string | undefined;
   episode_id?: string | undefined;
   kind: string;
   type: string;
@@ -62,10 +63,12 @@ function isWhole({ bytes, checksums }: Upload, found: s3.Found | null): boolean 
 }
 
 function view(upload: Upload, present?: number[]): View {
-  const { id, drama_id, episode_id, kind, type, state, reason, bytes, step, percent } = upload;
+  const { id, drama_id, post_id, episode_id, kind, type, state, reason, bytes, step, percent } =
+    upload;
   return {
     id,
-    drama_id,
+    drama_id: drama_id ?? undefined,
+    post_id: post_id ?? undefined,
     episode_id: episode_id ?? undefined,
     kind,
     type,

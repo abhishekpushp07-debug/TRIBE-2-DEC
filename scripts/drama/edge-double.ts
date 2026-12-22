@@ -209,15 +209,21 @@ export async function startEdge(env: Settings, folder: string): Promise<Edge> {
     const answer = take(asked);
     return res.writeHead(answer === "" ? 400 : 201).end(answer);
   };
+  /** The file an address may load. Pictures are open to everybody without a signature; the block list holds for them too. */
+  const allowed = async (url: URL): Promise<string | null> => {
+    const open = url.pathname.startsWith("/c/") && url.search === "";
+    const asked = open ? { path: url.pathname, number: null } : check(url);
+    if (!asked || !/^\/[cp]\//u.test(asked.path)) return null;
+    return (await blocked(asked)) ? null : asked.path;
+  };
   const serve = async (req: IncomingMessage, res: ServerResponse) => {
     const url = new URL(base + (req.url ?? "/"));
     if (req.method === "POST") return purge(req, url, res);
-    const signed = check(url);
-    if (signed?.path.startsWith("/p/") !== true || (await blocked(signed))) {
+    const path = await allowed(url);
+    if (path === null) {
       stats.refused++;
       return res.writeHead(403).end();
     }
-    const { path } = signed;
     const file = await cache.load(path);
     if (!file) return res.writeHead(404).end();
     const type = TYPES[extname(path)] ?? "application/octet-stream";

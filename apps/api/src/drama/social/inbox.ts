@@ -3,12 +3,11 @@
 import { Controller, Get, Put, Query, Res } from "@nestjs/common";
 import type { Response } from "express";
 import { db, withActor } from "../../db";
+import { LINES } from "./followed-posts";
 import { caller, cursor, paged, reply } from "./input";
-import { myItems } from "./mine";
+import { FRESH } from "./mine";
 
 const PAGE = 30;
-const SEEN = "(select seen_at from app.inbox_seen where account_id = $1)";
-const FRESH = (at: string) => `coalesce(${at} > ${SEEN}, true)`;
 const ENTRIES = `app.inbox i left join app.comments c on c.id = i.comment_id and c.state = 'shown'
     left join app.episodes e on e.id = i.episode_id
   where i.account_id = $1 and i.created_at > now() - interval '90 days' and (i.comment_id is null or c.id is not null)
@@ -62,7 +61,14 @@ export class InboxController {
   }
 
   @Get("alerts")
-  alerts(@Res() res: Response): Promise<void> {
-    return myItems(res, ALERTS);
+  async alerts(@Res() res: Response): Promise<void> {
+    const session = caller(res);
+    if (!session) return;
+    const body = await withActor(db(), session.ctx, async (c) => {
+      const releases = await c.query(ALERTS, [session.accountId]);
+      const posts = await c.query(LINES, [session.accountId]);
+      return { items: releases.rows, posts: posts.rows };
+    });
+    reply(res, body);
   }
 }

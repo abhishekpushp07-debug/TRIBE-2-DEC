@@ -1,0 +1,14 @@
+id,file,test,open
+VD-523.01,db/test/post-pictures.test.mjs,"ten pictures reach the channel page and Following within 60 s, in their order; the eleventh is refused","studio: its page for text, pictures, drama and poll; phone: the follower's screen (text, ten pictures, a drama and a poll are in both lists within the minute)"
+VD-523.01,db/test/post-lists.test.mjs,"Following holds the posts of every channel I follow, newest first and page by page; no plan, no block, no stranger",see the first row of this pocket
+VD-523.02,db/test/post-votes.test.mjs,"1,000 voters with 20 repeats at once and 300 changes: 1,000 rows and totals equal to the recount",
+VD-523.03,db/test/post-votes.test.mjs,no number reaches a guest or somebody who has not voted; the page is the same for all; totals with percent come after the vote or the close,
+VD-523.04,db/test/post-pictures.test.mjs,nothing of the camera or the place is left in any size that is out,"studio: the word Waiting (the answer to the creator says held, and for which picture and why)"
+VD-523.04,db/test/post-pictures.test.mjs,"an unsafe picture, a slur and a dead judge: a second account gets nothing, and the creator sees that it waits",see the first row of this pocket
+VD-523.04,db/test/post-pictures.test.mjs,"a picture belongs to one post of its creator, and a stranger reaches neither",see the first row of this pocket
+VD-523.05,db/test/post-lists.test.mjs,"50 planned posts are out at the edge within 30 s of their time, and 50 deleted ones gone within 60 s",
+VD-523.05,db/test/post-pictures.test.mjs,"a picture taken out, a hidden post and a deleted one leave the edge within 60 s",
+VD-523.09,db/test/post-safety.test.mjs,a post is reported signed out and signed in; one that nobody could see looks like one that never was,"phone: the three taps, signed out too (the door, the takedown and the reason are shown)"
+VD-523.09,db/test/post-safety.test.mjs,"what staff hide is gone from the page, Following and the edge within 60 s, its creator reads the rule, and a lift brings it back",see the first row of this pocket
+VD-523.09,db/test/post-safety.test.mjs,"a report of a child in danger hides a post before anybody has looked, and nobody else can hide one",see the first row of this pocket
+VD-523.10,db/test/post-lists.test.mjs,"1,000 followers with the bell on All find one line for a post, and 0 pushes go out","VD-623: an editor of the channel (its owner, a stranger, post 11, the line and 0 pushes are shown)"

@@ -19,9 +19,9 @@ export interface Result {
   notes: string[];
 }
 
-/** Episodes and trailers are sealed under p/. A cover that passed is public and has its own address under c/. */
-export const folderOf = (asset: Pick<Asset, "kind" | "drama_id">, id: string): string =>
-  `${asset.kind === "cover" ? "c" : "p"}/${asset.drama_id}/${id}/`;
+/** Episodes and trailers are sealed under p/. A picture that passed is public and has its own address under c/. */
+export const folderOf = (asset: Pick<Asset, "kind" | "home">, id: string): string =>
+  `${asset.kind === "cover" ? "c" : "p"}/${asset.home}/${id}/`;
 
 export class Task {
   /** open: files may lie in the store that nobody points at. closing: the database may already point at them. */

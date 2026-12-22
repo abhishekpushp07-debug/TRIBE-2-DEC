@@ -629,7 +629,8 @@ export interface StartUploadAnswer {
 }
 export interface StartUploadUpload {
   id: string;
-  drama_id: string;
+  drama_id?: string;
+  post_id?: string;
   episode_id?: string;
   kind: StartUploadUploadKind;
   type: string;
@@ -1333,6 +1334,7 @@ export interface MyInboxItem {
 export type MyInboxItemKind = "reply" | "mention" | "heart" | "strike" | "decision" | "held" | "failed" | (string & {});
 export interface MyAlertsAnswer {
   items: MyAlertsItem[];
+  posts: MyAlertsPost[];
 }
 export interface MyAlertsItem {
   drama_id: string;
@@ -1343,6 +1345,17 @@ export interface MyAlertsItem {
   count: number;
   released_at: string;
   new: boolean;
+}
+export interface MyAlertsPost {
+  id: string;
+  channel: MyAlertsPostChannel;
+  text: string;
+  publish_at: string;
+  new: boolean;
+}
+export interface MyAlertsPostChannel {
+  id: string;
+  name: string;
 }
 export interface KeepDeviceBody {
   token: string;
@@ -1370,15 +1383,47 @@ export interface ChannelPostsItem {
   id: string;
   text: string;
   drama: ChannelPostsItemDrama | null;
+  pictures: ChannelPostsItemPicture[];
   choices: string[] | null;
   closes_at: string | null;
   votes: number[] | null;
+  percent: number[] | null;
   publish_at: string;
   edited: boolean;
 }
 export interface ChannelPostsItemDrama {
   id?: string;
   title?: string;
+}
+export interface ChannelPostsItemPicture {
+  width: number | null;
+  height: number | null;
+  sizes: number[] | null;
+  play: ChannelPostsItemPicturePlay | null;
+}
+export interface ChannelPostsItemPicturePlay {
+  base?: string;
+  query?: string;
+  file?: string;
+  expires_at?: string;
+}
+export interface FollowedPostsAnswer {
+  items: FollowedPostsItem[];
+  next: string | null;
+}
+export interface FollowedPostsItem {
+  id: string;
+  text: string;
+  drama: ChannelPostsItemDrama | null;
+  pictures: ChannelPostsItemPicture[];
+  choices: string[] | null;
+  closes_at: string | null;
+  votes: number[] | null;
+  percent: number[] | null;
+  publish_at: string;
+  edited: boolean;
+  channel: MyAlertsPostChannel;
+  new: boolean;
 }
 export interface MyPostsAnswer {
   items: MyPostsItem[];
@@ -1388,21 +1433,38 @@ export interface MyPostsItem {
   id: string;
   text: string;
   drama: ChannelPostsItemDrama | null;
+  pictures: MyPostsItemPicture[];
   choices: string[] | null;
   closes_at: string | null;
   votes: number[] | null;
+  percent: number[] | null;
   publish_at: string;
   edited: boolean;
   state: MyPostsItemState;
   reason: string | null;
 }
+export interface MyPostsItemPicture {
+  id: string;
+  state: string;
+  reason: string | null;
+  width: number | null;
+  height: number | null;
+  sizes: number[] | null;
+  play: ChannelPostsItemPicturePlay | null;
+}
 export type MyPostsItemState = "shown" | "held" | "hidden" | (string & {});
 export interface SavePostBody {
   text: string;
   drama_id?: string;
+  pictures?: SavePostBodyPicture[];
   choices?: string[];
   closes_at?: string;
   publish_at?: string;
+}
+export interface SavePostBodyPicture {
+  id: string;
+  type: string;
+  bytes: number;
 }
 export interface PremiereAnswer {
   episode_id: string;
@@ -1421,6 +1483,7 @@ export interface MyPollsItem {
   id: string;
   choice: number | null;
   votes: number[] | null;
+  percent: number[] | null;
 }
 export interface VoteBody {
   choice: number;
@@ -1434,7 +1497,7 @@ export interface FileReportBody {
   second?: number;
   contact?: string;
 }
-export type FileReportBodyKind = "drama" | "episode" | "channel" | "comment" | "account" | "service";
+export type FileReportBodyKind = "drama" | "episode" | "channel" | "comment" | "post" | "account" | "service";
 export type FileReportBodyPart = "video" | "sound" | "caption" | "cover" | "text";
 export interface FileReportAnswer {
   receipt: string;
@@ -1486,7 +1549,7 @@ export interface OpenCaseBody {
   id: string;
   category: string;
 }
-export type OpenCaseBodyKind = "drama" | "episode" | "channel" | "comment" | "account";
+export type OpenCaseBodyKind = "drama" | "episode" | "channel" | "comment" | "post" | "account";
 export interface ClaimCaseBody {
   version: number;
 }
@@ -2007,9 +2070,16 @@ export type ReplaceWordsBody = MyWordsAnswer;
 export type ReplaceWordsAnswer = MyWordsAnswer;
 export type SeenInboxAnswer = PutMarkAnswer;
 export type ForgetDeviceAnswer = PutMarkAnswer;
+export type FollowedPostsItemDrama = ChannelPostsItemDrama;
+export type FollowedPostsItemPicture = ChannelPostsItemPicture;
+export type FollowedPostsItemPicturePlay = ChannelPostsItemPicturePlay;
+export type FollowedPostsItemChannel = MyAlertsPostChannel;
 export type MyPostsItemDrama = ChannelPostsItemDrama;
+export type MyPostsItemPicturePlay = ChannelPostsItemPicturePlay;
 export type SavePostAnswer = MyPostsItem;
 export type SavePostDrama = ChannelPostsItemDrama;
+export type SavePostPicture = MyPostsItemPicture;
+export type SavePostPicturePlay = ChannelPostsItemPicturePlay;
 export type SavePostState = MyPostsItemState;
 export type DeletePostAnswer = PutMarkAnswer;
 export type AnnouncePremiereAnswer = PutMarkAnswer;
@@ -2428,7 +2498,7 @@ export function createClient(base: string, options: Options = {}) {
     /** Everything up to now is read, entries and releases */
     seenInbox: (init?: Init) =>
       call<PutMarkAnswer>(client, { method: "PUT", path: `/api/v1/me/inbox/seen`, session: true }, init),
-    /** New episodes of what I follow in the last 30 days; what came out together is one line */
+    /** New episodes of what I follow in the last 30 days, what came out together as one line, and the posts of channels whose bell is on All */
     myAlerts: (init?: Init) =>
       call<MyAlertsAnswer>(client, { method: "GET", path: `/api/v1/me/alerts`, session: true }, init),
     /** This phone's push address and time zone, for the session that is signed in on it */
@@ -2446,10 +2516,13 @@ export function createClient(base: string, options: Options = {}) {
     /** A channel's posts, newest first; votes only once a poll has closed */
     channelPosts: (input: { id: string; after?: string }, init?: Init) =>
       call<ChannelPostsAnswer>(client, { method: "GET", path: `/api/v1/public/channels/${part(input.id)}/posts`, session: false, query: { "after": input.after } }, init),
-    /** My posts, planned and waiting ones too */
+    /** The posts of the channels I follow, newest first, of the last 30 days */
+    followedPosts: (input: { after?: string } = {}, init?: Init) =>
+      call<FollowedPostsAnswer>(client, { method: "GET", path: `/api/v1/me/following/posts`, session: true, query: { "after": input.after } }, init),
+    /** My posts, planned and waiting ones too, and what each picture waits for */
     myPosts: (input: { after?: string } = {}, init?: Init) =>
       call<MyPostsAnswer>(client, { method: "GET", path: `/api/v1/creator/posts`, session: true, query: { "after": input.after } }, init),
-    /** Write or change a post; a poll has 2 to 4 choices, fixed from the first vote on */
+    /** Write or change a post: up to 10 pictures, whose ids I make and whose bytes follow at /uploads/{id}; a poll has 2 to 4 choices, fixed from the first vote on */
     savePost: (input: { id: string; body: SavePostBody }, init?: Init) =>
       call<MyPostsItem>(client, { method: "PUT", path: `/api/v1/creator/posts/${part(input.id)}`, session: true, body: input.body }, init),
     /** Wipe my post */
@@ -2470,7 +2543,7 @@ export function createClient(base: string, options: Options = {}) {
     /** Vote, or change my vote until the poll closes */
     vote: (input: { id: string; body: VoteBody }, init?: Init) =>
       call<VoteBody>(client, { method: "PUT", path: `/api/v1/me/polls/${part(input.id)}`, session: true, body: input.body }, init),
-    /** Report a drama, episode, channel, comment, account or the service; signed in or not */
+    /** Report a drama, episode, channel, comment, post, account or the service; signed in or not */
     fileReport: (input: { retryKey: string; body: FileReportBody }, init?: Init) =>
       call<FileReportAnswer>(client, { method: "POST", path: `/api/v1/public/reports`, session: false, headers: { "Idempotency-Key": input.retryKey }, body: input.body }, init),
     /** The state of a report, for whoever holds its number and its code */

@@ -28,6 +28,7 @@ const THINGS: Readonly<Record<string, Both<string>>> = {
   episode: both("your episode", "आपका एपिसोड"),
   channel: both("your channel", "आपका चैनल"),
   comment: both("your comment", "आपकी टिप्पणी"),
+  post: both("your post", "आपकी पोस्ट"),
 };
 const ACCOUNT = both("your account", "आपका खाता");
 
