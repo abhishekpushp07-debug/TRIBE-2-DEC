@@ -108,4 +108,5 @@ export * from "./words/api";
 export * from "./words/check";
 export * from "./words/compare";
 export * from "./address";
+export * from "./cut";
 export * from "./studio";

@@ -165,6 +165,9 @@ internal sealed class Screen(word: String, vararg parts: String?) {
     /** All episodes of one drama. */
     data class StudioEpisodes(val drama: String) : Screen("myepisodes", drama)
 
+    /** Many videos at once for one drama. */
+    data class StudioAdd(val drama: String) : Screen("addmany", drama)
+
     /** When which episode comes out. */
     data class StudioPlan(val drama: String) : Screen("plan", drama)
 
@@ -264,6 +267,7 @@ private val READERS: Map<String, (Parts) -> Screen?> = mapOf(
     "mychannel" to { Screen.StudioChannel },
     "mydrama" to { it.first(Screen::StudioDrama) },
     "myepisodes" to { it.first(Screen::StudioEpisodes) },
+    "addmany" to { it.first(Screen::StudioAdd) },
     "plan" to { it.first(Screen::StudioPlan) },
     "cover" to { it.first(Screen::StudioCover) },
     "captions" to { it.first(Screen::StudioCaptions) },
