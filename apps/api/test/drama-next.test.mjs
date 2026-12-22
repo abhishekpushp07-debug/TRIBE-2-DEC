@@ -3,7 +3,18 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { creator, viewer, dramaA, sites, granted } from "../../../db/test/play-lab.ts";
 import { get } from "../../../db/test/edge-lab.ts";
-import { admin, ask, boot, newDrama, read, refusal } from "../../../db/test/drama-lab.ts";
+import {
+  admin,
+  ask,
+  atEnd,
+  boot,
+  links,
+  newDrama,
+  read,
+  refusal,
+  wait,
+} from "../../../db/test/drama-lab.ts";
+import { wire } from "../../../db/test/wire.ts";
 
 const { api, env } = sites.cloudfront;
 /** @type {(drama: string, after?: unknown, more?: any) => Promise<Response>} */
@@ -15,6 +26,15 @@ const numbers = async (drama, after = 0) => {
   assert.equal(r.status, 200, await r.clone().text());
   return (await read(r)).episodes.map((/** @type {any} */ e) => e.number);
 };
+
+/** Asks until it is so: a process may show what it read for 5 s more. @param {() => Promise<boolean>} so */
+async function soon(so) {
+  const from = performance.now();
+  while (!(await so())) {
+    assert.ok(performance.now() - from < 8000, "not within 8 s");
+    await wait(100);
+  }
+}
 
 test("the next five after episode 3 of 40: addresses on 4 and 5 only, and nothing of the locked ones but their card", async () => {
   const forty = await newDrama(creator.id, { released: 40 });
@@ -68,7 +88,7 @@ test("the next card is right at every edge of a drama", async () => {
     assert.equal((await numbers(drama.id, after))[0], want, name);
   assert.deepEqual(await numbers(drama.id, 5), [6, 8, 10, 12, 13]);
   await set(15, "state = 'published', published_at = now()");
-  assert.deepEqual(await numbers(drama.id, 14), [15], "added while 14 was playing");
+  await soon(async () => (await numbers(drama.id, 14))[0] === 15); // added while 14 was playing
   await admin.query("update app.dramas set completed = true where id = $1", [drama.id]);
   assert.deepEqual(await read(await next(drama.id, 15)), {
     episodes: [],
@@ -93,6 +113,23 @@ test("the same bytes for a guest, a holder and the owner, from every process, an
   for (const r of all) assert.equal(r.headers.get("x-correlation-id"), null);
   const have = await next(dramaA.id, 3, { headers: { "if-none-match": `W/${String(tags[0])}` } });
   assert.deepEqual([have.status, await have.text()], [304, ""]);
+});
+
+test("a hundred phones that ask for the same cards cost one read, and the cards of a hidden drama leave the process", async () => {
+  const drama = await newDrama(creator.id, { released: 6 });
+  const line = await wire(links.app_user, "as inside");
+  atEnd(() => {
+    line.close();
+    return Promise.resolve();
+  });
+  const own = await boot({ ...env, DATABASE_URL: line.url });
+  const crowd = await Promise.all(
+    Array.from({ length: 100 }, () => next(drama.id, 0, { at: own })),
+  );
+  assert.ok(crowd.every(({ status }) => status === 200));
+  assert.equal(line.sent(), 1, "reads for 100 phones");
+  await admin.query("update app.dramas set state = 'hidden' where id = $1", [drama.id]);
+  await soon(async () => (await next(drama.id, 0, { at: own })).status === 404);
 });
 
 test("a free episode of the answer plays at both suppliers with the API stopped, its locked neighbour does not", async () => {
