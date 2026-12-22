@@ -6,9 +6,11 @@ import { Pool } from "pg";
 import { loadConfig, systemClock } from "@tribe/policy";
 import { type Handler, type Job, Outbox } from "./outbox";
 import { a02Handlers } from "./a02";
+import { releaseDue } from "./release";
 const cfg = loadConfig("worker");
 const clock = systemClock;
 const me = cfg.WORKER_ID || `${hostname()}-${process.pid}`;
+const actor = me.toLowerCase().replace(/[^a-z0-9._-]/g, "-").slice(0, 80);  // the form app.worker_id() accepts
 const pool = new Pool({ connectionString: cfg.DATABASE_URL, application_name: "tribe-worker", max: 3 });
 // An idle client whose server connection drops emits "error"; unhandled, that would crash the worker.
 pool.on("error", (e: Error & { code?: string }) => log("db_idle_error", { code: e.code ?? "error" }));
@@ -71,7 +73,7 @@ async function outboxLoop() {
     const path = ["./testing", "probe-handlers"].join("/");
     Object.assign(handlers, (await import(path)).probeHandlers(cfg.PROBE_PROVIDER_URL));
   }
-  outbox = new Outbox(pool, clock, me.toLowerCase().replace(/[^a-z0-9._-]/g, "-").slice(0, 80), handlers, { leaseMs: Number(cfg.OUTBOX_LEASE_MS), batch: Number(cfg.OUTBOX_BATCH),
+  outbox = new Outbox(pool, clock, actor, handlers, { leaseMs: Number(cfg.OUTBOX_LEASE_MS), batch: Number(cfg.OUTBOX_BATCH),
     maxAttempts: Number(cfg.OUTBOX_MAX_ATTEMPTS), backoffMs: Number(cfg.OUTBOX_BACKOFF_MS), crashAfterRemote: cfg.WORKER_CRASH_AFTER_REMOTE === "1",
     remoteTimeoutMs: Number(cfg.OUTBOX_REMOTE_TIMEOUT_MS) });
   while (!stopping) {
@@ -82,13 +84,21 @@ async function outboxLoop() {
   }
 }
 const outboxDone = outboxLoop().catch((e) => { log("fatal", { error: e instanceof Error ? e.message : "error" }); process.exit(1); });
+// ---- VD-115: scheduled dramas and episodes ----
+async function releaseLoop() {
+  while (!stopping) {
+    const out = await releaseDue(pool, actor).catch((e) => { log("release_error", { code: (e as { code?: string }).code ?? "error" }); return 0; });
+    if (out) log("released", { rows: out }); else await new Promise((r) => setTimeout(r, Number(cfg.WORKER_POLL_MS)));
+  }
+}
+const releaseDone = releaseLoop();
 async function shutdown() {
   if (stopping) return; stopping = true; log("draining", { job: current?.id ?? null });
   if (current) {
     const t = setTimeout(() => current?.abort.abort(), Number(cfg.WORKER_GRACE_MS));
     await current.done; clearTimeout(t);
   }
-  await done; await outboxDone; await beat("stopped").catch(() => {}); await pool.end(); log("stopped"); process.exit(0);
+  await done; await outboxDone; await releaseDone; await beat("stopped").catch(() => {}); await pool.end(); log("stopped"); process.exit(0);
 }
 process.on("SIGTERM", () => void shutdown()); process.on("SIGINT", () => void shutdown());
 const done = loop().catch((e) => { log("fatal", { error: e instanceof Error ? e.message : "error" }); process.exit(1); });
