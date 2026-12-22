@@ -6,7 +6,7 @@ import { Jobs, type Line, type Tx } from "./jobs.ts";
 import { BLANK, onnxJudge } from "./onnx.ts";
 import { openings } from "./open.ts";
 import { run } from "./pipeline.ts";
-import { folderStore } from "./store.ts";
+export { folderStore } from "./store.ts";
 import { sweep } from "./sweep.ts";
 
 type Shop = Parameters<typeof run>[0];
@@ -14,8 +14,10 @@ interface Role {
   tx: Tx;
   me: string;
   log: Shop["log"];
+  /** The object store; for local work a folder in its place. */
+  store: Shop["store"];
   settings: Record<
-    "MEDIA_WORK_DIR" | "MEDIA_STORE_DIR" | "MEDIA_KEEP_FREE" | "MEDIA_UNCAGED" | "JUDGE_MODEL_PATH",
+    "MEDIA_WORK_DIR" | "MEDIA_KEEP_FREE" | "MEDIA_UNCAGED" | "JUDGE_MODEL_PATH",
     string
   >;
 }
@@ -57,14 +59,13 @@ async function closed(root: string, log: Shop["log"], allowed: boolean): Promise
 }
 
 export async function mediaLoops(
-  { tx, me, log, settings }: Role,
+  { tx, me, log, settings, store }: Role,
   stop: AbortSignal,
 ): Promise<void> {
   const root = settings.MEDIA_WORK_DIR;
   await mkdir(root, { recursive: true });
   await chmod(root, 0o711); // the tools run as another user and must reach their own folder
   await closed(root, log, settings.MEDIA_UNCAGED === "1");
-  const store = folderStore(settings.MEDIA_STORE_DIR);
   const judge = onnxJudge(settings.JUDGE_MODEL_PATH);
   const jobs = new Jobs(tx, me);
   const keepFree = Number(settings.MEDIA_KEEP_FREE) / 100;

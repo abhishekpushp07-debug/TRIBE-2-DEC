@@ -15,6 +15,8 @@ export interface Case {
   call: string;
   body?: Json;
   replies: Reply[];
+  /** The session needs the network for its first token, and there is none. */
+  noToken?: boolean;
   chance?: number;
 }
 export interface Sent {

@@ -2,6 +2,9 @@ package dev.tribe.app.shell
 
 import android.content.ComponentName
 import android.content.pm.ActivityInfo
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
@@ -16,6 +19,7 @@ import dev.tribe.app.Screen
 import dev.tribe.app.SheetPage
 import dev.tribe.app.Target
 import dev.tribe.app.kit.WholeApp
+import dev.tribe.app.player.SheetRoom
 import dev.tribe.app.ui.Text
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -64,6 +68,24 @@ class ShellTest {
         back(scenario)
         tab("Home").assertIsSelected()
         scenario.onActivity { assertFalse("now it is Android's turn", it.onBackPressedDispatcher.hasEnabledCallbacks()) }
+    }
+
+    @Test
+    fun aSheetCanHideThePlayerFromTheReaderAndTakeThatBackAgain() {
+        val scenario = app.start()
+        var typing by mutableStateOf(true)
+        app.server.answers("getPublicDrama")
+        tab("Home").assertIsSelected()
+        scenario.onActivity {
+            checkNotNull(it.shell).run {
+                play(Target("d1", 1))
+                show(SheetPage(R.string.settings_settings_title, { SheetRoom(hidesPlayer = typing) }) { Text("a text field") })
+            }
+        }
+        val below = compose.onNodeWithText("Episode 1", substring = true)
+        below.assertDoesNotExist()
+        compose.runOnIdle { typing = false }
+        below.assertExists()
     }
 
     @Test

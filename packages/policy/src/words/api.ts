@@ -68,8 +68,8 @@ const STRETCHED = /([eo])\1{2,}/gu;
 const short = (text: string) => text.replace(STRETCHED, "$1");
 /** One entry of a word list, or a word to look for, in normal form. */
 export const normal = (text: string): string => words(short(tidy(text)));
-/** The words of a text in normal form, one space around each: as written, with split words joined, and with stretches cut. */
-export function plain(text: string): string {
+/** A text as it was typed, tidied, and once more with the words in it joined that were set apart letter by letter. */
+export function typed(text: string): [string, string] {
   const clean = tidy(text).replace(
     /(?<=\p{L})[@$!](?=[\p{L}\p{N}])/gu,
     (sign) => BETWEEN_LETTERS[sign] ?? sign,
@@ -77,7 +77,11 @@ export function plain(text: string): string {
   const joined = clean
     .replace(/[^\p{L}\p{M}\p{N}\s]/gu, "")
     .replace(RUN, (run) => run.replace(/\s/gu, ""));
-  const readings = [clean, joined].flatMap((form) => [form, short(form)]);
+  return [clean, joined];
+}
+/** The words of a text in normal form, one space around each: as written, with split words joined, and with stretches cut. */
+export function plain(text: string): string {
+  const readings = typed(text).flatMap((form) => [form, short(form)]);
   return ` ${[...new Set(readings.map(words))].join(" ")} `;
 }
 
@@ -112,11 +116,12 @@ const NUMBER = new RegExp(
   "u",
 );
 
+/** The text in small Roman letters and digits where it only looks like something else. */
+export const legible = (text: string): string => alike(tidy(text)).replace(/\p{Nd}/gu, ascii);
+
 /** What a comment may never carry to others: an outside link or a phone number. */
 export function signOf(text: string): "LINK" | "NUMBER" | null {
-  const clean = alike(tidy(text))
-    .replace(/\p{Nd}/gu, ascii)
-    .replace(DOT, ".");
+  const clean = legible(text).replace(DOT, ".");
   if (LINK.test(clean)) return "LINK";
   return NUMBER.test(clean) ? "NUMBER" : null;
 }

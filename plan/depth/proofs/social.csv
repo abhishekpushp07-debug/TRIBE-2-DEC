@@ -42,10 +42,9 @@ VD-511.08,db/test/social-marks.test.mjs,"a creator learns how many follow, never
 VD-511.09,db/test/social-inbox.test.mjs,"episodes that come out while a drama is held are news once it is back, the others never again","ruling: what comes out during the hold is told once it ends, the line may mean 0 alerts for those days; test: 1,000 followers with the same bells after 3 days"
 VD-512.05,,,phone: 100 changes between two open phones and 200 opens on the 4G profile
 VD-512.11,db/test/social-lists.test.mjs,"my list: the newest save is on top, a move holds, and a stranger moves nothing","phone: a guest's list on the phone, adds made offline and the sign-in (that a second account reads and moves nothing is shown)"
-VD-512.13,db/test/mylist-gone.test.mjs,"VD-512.07 all that went away leaves in one call, and Undo brings it back to its places","phone: the button's words and the reader (POST me/list/clear with gone, and POST me/list/undo, are there)"
 VD-513.05,,,"phone and lane play: playing from any place, the lock and the skipping"
 VD-513.10,,,phone: Move up and Move down with the reader
-VD-514.01,db/test/social-comments.test.mjs,"a first comment asks for a public name once, and only a live channel may speak","lane catalogue (VD-106, VD-223.02): the name passes the word filter when it is picked; lane door: a search of every public answer for the number (the test's accounts have none)"
+VD-514.01,db/test/social-comments.test.mjs,"a first comment asks for a public name once, and only a live channel may speak","lane door: a search of every public answer for the number (the test's accounts have none)"
 VD-514.02,db/test/social-comments.test.mjs,"one page is the same bytes for everyone, at most 10 seconds old, and never holds an account id","build: a reply to a reply joins the thread (404 today); test: Hindi, English, emoji and 1,000 characters byte for byte, 1,001 refused"
 VD-514.03,db/test/social-filter.test.mjs,"held text shows only to its writer, unmarked, until the creator lets it through","ruling: the brief of this lane keeps a hold silent, the line wants the word Waiting; phone: 100 posts within 500 ms on the 4G profile"
 VD-514.04,db/test/social-comments.test.mjs,"a resend is one comment; only its writer edits it, for 15 minutes",test: the edit into a slur comes one minute after the post (it comes at once in the test); phone: the word Edited and the sentence
@@ -189,7 +188,7 @@ VD-521.04,,,build: the five switches and the line about safety notices
 VD-521.05,,,"phone: the button on the alert, also offline (the address that takes the choice is there)"
 VD-522.01,db/test/social-share.test.mjs,"a guest's share counts once, also when he signs in and shares again the same day","lane play: the guest's ticket on the share address (guests get 401 today); test: a guest's 5 shares, his next day and his sign-in over HTTP"
 VD-522.01,db/test/social-share.test.mjs,"one viewer, one target, one day is one share, and the next day is another",see the first row of this pocket
-VD-522.02,db/test/social-share.test.mjs,"a link leads to its drama and never says who shared it, and after two days we do not know either",phone and lane play: 3 watch records carry the link and the source share (that link and answers name nobody is shown)
+VD-522.02,db/test/social-share.test.mjs,"a link leads to its drama and never says who shared it, and after three days we do not know either",phone and lane play: 3 watch records carry the link and the source share (that link and answers name nobody is shown)
 VD-522.02,db/test/social-guards.test.mjs,"a link belongs to who sent it first, and another target under it is a conflict",see the first row of this pocket
 VD-522.02,db/test/social-scale.test.mjs,"a day with many sharers is forgotten in steps of at most 10,000 rows",see the first row of this pocket
 VD-522.03,,,phone: the share sheet in flight mode and the start at second 42
@@ -223,3 +222,4 @@ VD-524.10,,,"phone, lane media (cover, trailer) and lane play (people waiting)"
 VD-524.11,,,load: the 1:100 rush with 2 segments loaded early
 VD-524.12,,,"build: 30 lines a refresh and 30 s between them above 100,000 viewers; load: 5,000 lines in 10 s and the 1:100 crowd"
 VD-524.13,,,"build: Remind me; load: 1,000,000 wishes on the stand-in"
+VD-512.13,db/test/mylist-gone.test.mjs,"VD-512.07 all that went away leaves in one call, and Undo brings it back to its places","phone: the button's words and the reader (POST me/list/clear with gone, and POST me/list/undo, are there)"

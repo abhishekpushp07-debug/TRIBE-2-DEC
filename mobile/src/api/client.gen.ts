@@ -333,6 +333,8 @@ export interface ListSessionsAnswer {
 export interface ListSessionsItem {
   id: string;
   device: string | null;
+  appVersion: string | null;
+  place: string | null;
   shared: boolean;
   current: boolean;
   newer: boolean;
@@ -372,8 +374,17 @@ export interface GetMyChannelAnswer {
   state: GetMyChannelState;
   revision: number;
   created_at: string;
+  held_texts: GetMyChannelHeldText[];
 }
 export type GetMyChannelState = "active" | "suspended" | "closed" | (string & {});
+export interface GetMyChannelHeldText {
+  field: GetMyChannelHeldTextField;
+  /** LANGUAGE: a person reads it; PERSON: a person refused it */
+  reason: GetMyChannelHeldTextReason;
+  text: string;
+}
+export type GetMyChannelHeldTextField = "title" | "synopsis" | "name" | "bio" | (string & {});
+export type GetMyChannelHeldTextReason = "WORD" | "LINK" | "NUMBER" | "UPI" | "LANGUAGE" | "PERSON" | (string & {});
 export interface CreateChannelBody {
   handle: string;
   name: string;
@@ -424,6 +435,7 @@ export interface CreateDramaAnswer {
   revision: number;
   created_at: string;
   updated_at: string;
+  held_texts: GetMyChannelHeldText[];
 }
 export type CreateDramaState = "draft" | "scheduled" | "published" | "hidden" | "removed" | (string & {});
 export interface ListMyDramasAnswer {
@@ -479,8 +491,9 @@ export interface ListEpisodesEpisode {
   release_at: string | null;
   published_at: string | null;
   revision: number;
+  held_texts: GetMyChannelHeldText[];
 }
-export type ListEpisodesEpisodeWaiting = "VIDEO_NOT_READY" | "FREE_EPISODES_FIRST" | "RELEASE_MISSED" | (string & {});
+export type ListEpisodesEpisodeWaiting = "VIDEO_NOT_READY" | "RELEASE_HELD" | "FREE_EPISODES_FIRST" | "RELEASE_MISSED" | (string & {});
 export interface AddEpisodesBody {
   episodes: AddEpisodesBodyEpisode[];
 }
@@ -547,6 +560,12 @@ export interface GetPublicChannelDramaCoverPlay {
   file: string;
   query: string;
   expires_at: string;
+  /** The same package at a second supplier, for when base does not answer */
+  spare: GetPublicChannelDramaCoverPlaySpare | null;
+}
+export interface GetPublicChannelDramaCoverPlaySpare {
+  base: string;
+  query: string;
 }
 export interface GetPublicDramaAnswer {
   id: string;
@@ -658,6 +677,7 @@ export interface StartUploadUpload {
   type: string;
   state: string;
   reason?: string;
+  notes?: string[];
   bytes: number;
   part_bytes: number;
   parts_total: number;
@@ -722,32 +742,11 @@ export interface RenewPassAnswer {
   passes: CreatePassPasse[];
 }
 export interface ListNextEpisodesAnswer {
-  episodes: ListNextEpisodesEpisode[];
+  episodes: GetPublicDramaEpisode[];
   completed: boolean;
   age_step: boolean;
   /** Episodes 1 to "free" of "of" are free, the rest is locked; the same number twice: all are free. "words" is the sentence for it, to be shown as it is */
   wall: GetPublicDramaWall;
-}
-export interface ListNextEpisodesEpisode {
-  id: string;
-  number: number;
-  season: number;
-  title: string;
-  duration_ms: number | null;
-  free: boolean;
-  poster: string | null;
-  play?: ListNextEpisodesEpisodePlay | null;
-}
-export interface ListNextEpisodesEpisodePlay {
-  base: string;
-  file: string;
-  query: string;
-  expires_at: string;
-  spare: ListNextEpisodesEpisodePlaySpare | null;
-}
-export interface ListNextEpisodesEpisodePlaySpare {
-  base: string;
-  query: string;
 }
 export interface CreateViewerTicketBody {
   age_confirmed?: boolean;
@@ -1173,6 +1172,14 @@ export interface SetMySearchesBody {
   months?: SetMySearchesBodyMonths | null;
 }
 export type SetMySearchesBodyMonths = 3 | 18 | 36;
+export interface TakeOutWordBody {
+  text: string;
+  reason: TakeOutWordBodyReason;
+}
+export type TakeOutWordBodyReason = "private_person" | "hurts" | "misleads" | "court_order";
+export interface TakeOutWordAnswer {
+  id: string;
+}
 export interface PutMarkBody {
   alerts?: PutMarkBodyAlerts;
 }
@@ -1452,9 +1459,6 @@ export interface KeepDeviceBody {
   token: string;
   zone: string;
 }
-export interface KeepDeviceAnswer {
-  id: string;
-}
 export interface ShareBody {
   target: string;
   link: string;
@@ -1688,7 +1692,7 @@ export interface AskStaffRoleBody {
   role: AskStaffRoleBodyRole;
   days: number;
 }
-export type AskStaffRoleBodyRole = "reviewer" | "senior" | "child_safety" | "admin";
+export type AskStaffRoleBodyRole = "reviewer" | "senior" | "child_safety" | "admin" | "editor";
 export interface ListAppealsAnswer {
   items: ListAppealsItem[];
 }
@@ -2063,73 +2067,135 @@ export type CreateDraftProbeAnswer = ListDraftProbesItem;
 export type GetDraftProbeAnswer = ListDraftProbesItem;
 export type CreateChannelAnswer = GetMyChannelAnswer;
 export type CreateChannelState = GetMyChannelState;
+export type CreateChannelHeldText = GetMyChannelHeldText;
+export type CreateChannelHeldTextField = GetMyChannelHeldTextField;
+export type CreateChannelHeldTextReason = GetMyChannelHeldTextReason;
 export type EditChannelAnswer = GetMyChannelAnswer;
 export type EditChannelState = GetMyChannelState;
+export type EditChannelHeldText = GetMyChannelHeldText;
+export type EditChannelHeldTextField = GetMyChannelHeldTextField;
+export type EditChannelHeldTextReason = GetMyChannelHeldTextReason;
+export type CreateDramaHeldText = GetMyChannelHeldText;
+export type CreateDramaHeldTextField = GetMyChannelHeldTextField;
+export type CreateDramaHeldTextReason = GetMyChannelHeldTextReason;
 export type ListMyDramasDrama = CreateDramaAnswer;
 export type ListMyDramasDramaState = CreateDramaState;
+export type ListMyDramasDramaHeldText = GetMyChannelHeldText;
+export type ListMyDramasDramaHeldTextField = GetMyChannelHeldTextField;
+export type ListMyDramasDramaHeldTextReason = GetMyChannelHeldTextReason;
 export type GetDramaAnswer = CreateDramaAnswer;
 export type GetDramaState = CreateDramaState;
+export type GetDramaHeldText = GetMyChannelHeldText;
+export type GetDramaHeldTextField = GetMyChannelHeldTextField;
+export type GetDramaHeldTextReason = GetMyChannelHeldTextReason;
 export type EditDramaBodyLanguage = CreateDramaBodyLanguage;
 export type EditDramaBodyGenre = CreateDramaBodyGenre;
 export type EditDramaBodyRating = CreateDramaBodyRating;
 export type EditDramaBodyDescriptor = CreateDramaBodyDescriptor;
 export type EditDramaAnswer = CreateDramaAnswer;
 export type EditDramaState = CreateDramaState;
+export type EditDramaHeldText = GetMyChannelHeldText;
+export type EditDramaHeldTextField = GetMyChannelHeldTextField;
+export type EditDramaHeldTextReason = GetMyChannelHeldTextReason;
 export type ReleaseDramaAnswer = CreateDramaAnswer;
 export type ReleaseDramaState = CreateDramaState;
+export type ReleaseDramaHeldText = GetMyChannelHeldText;
+export type ReleaseDramaHeldTextField = GetMyChannelHeldTextField;
+export type ReleaseDramaHeldTextReason = GetMyChannelHeldTextReason;
 export type ScheduleDramaAnswer = CreateDramaAnswer;
 export type ScheduleDramaState = CreateDramaState;
+export type ScheduleDramaHeldText = GetMyChannelHeldText;
+export type ScheduleDramaHeldTextField = GetMyChannelHeldTextField;
+export type ScheduleDramaHeldTextReason = GetMyChannelHeldTextReason;
 export type HideDramaAnswer = CreateDramaAnswer;
 export type HideDramaState = CreateDramaState;
+export type HideDramaHeldText = GetMyChannelHeldText;
+export type HideDramaHeldTextField = GetMyChannelHeldTextField;
+export type HideDramaHeldTextReason = GetMyChannelHeldTextReason;
 export type ShowDramaAnswer = CreateDramaAnswer;
 export type ShowDramaState = CreateDramaState;
+export type ShowDramaHeldText = GetMyChannelHeldText;
+export type ShowDramaHeldTextField = GetMyChannelHeldTextField;
+export type ShowDramaHeldTextReason = GetMyChannelHeldTextReason;
 export type ListEpisodesEpisodeState = CreateDramaState;
+export type ListEpisodesEpisodeHeldText = GetMyChannelHeldText;
+export type ListEpisodesEpisodeHeldTextField = GetMyChannelHeldTextField;
+export type ListEpisodesEpisodeHeldTextReason = GetMyChannelHeldTextReason;
 export type AddEpisodesAnswer = ListEpisodesAnswer;
 export type AddEpisodesEpisode = ListEpisodesEpisode;
 export type AddEpisodesEpisodeState = CreateDramaState;
 export type AddEpisodesEpisodeWaiting = ListEpisodesEpisodeWaiting;
+export type AddEpisodesEpisodeHeldText = GetMyChannelHeldText;
+export type AddEpisodesEpisodeHeldTextField = GetMyChannelHeldTextField;
+export type AddEpisodesEpisodeHeldTextReason = GetMyChannelHeldTextReason;
 export type RenameEpisodesAnswer = ListEpisodesAnswer;
 export type RenameEpisodesEpisode = ListEpisodesEpisode;
 export type RenameEpisodesEpisodeState = CreateDramaState;
 export type RenameEpisodesEpisodeWaiting = ListEpisodesEpisodeWaiting;
+export type RenameEpisodesEpisodeHeldText = GetMyChannelHeldText;
+export type RenameEpisodesEpisodeHeldTextField = GetMyChannelHeldTextField;
+export type RenameEpisodesEpisodeHeldTextReason = GetMyChannelHeldTextReason;
 export type OrderEpisodesAnswer = ListEpisodesAnswer;
 export type OrderEpisodesEpisode = ListEpisodesEpisode;
 export type OrderEpisodesEpisodeState = CreateDramaState;
 export type OrderEpisodesEpisodeWaiting = ListEpisodesEpisodeWaiting;
+export type OrderEpisodesEpisodeHeldText = GetMyChannelHeldText;
+export type OrderEpisodesEpisodeHeldTextField = GetMyChannelHeldTextField;
+export type OrderEpisodesEpisodeHeldTextReason = GetMyChannelHeldTextReason;
 export type EditEpisodeBodyRating = CreateDramaBodyRating;
 export type EditEpisodeBodyDescriptor = CreateDramaBodyDescriptor;
 export type EditEpisodeAnswer = ListEpisodesEpisode;
 export type EditEpisodeState = CreateDramaState;
 export type EditEpisodeWaiting = ListEpisodesEpisodeWaiting;
+export type EditEpisodeHeldText = GetMyChannelHeldText;
+export type EditEpisodeHeldTextField = GetMyChannelHeldTextField;
+export type EditEpisodeHeldTextReason = GetMyChannelHeldTextReason;
 export type ReleaseEpisodesAnswer = ListEpisodesAnswer;
 export type ReleaseEpisodesEpisode = ListEpisodesEpisode;
 export type ReleaseEpisodesEpisodeState = CreateDramaState;
 export type ReleaseEpisodesEpisodeWaiting = ListEpisodesEpisodeWaiting;
+export type ReleaseEpisodesEpisodeHeldText = GetMyChannelHeldText;
+export type ReleaseEpisodesEpisodeHeldTextField = GetMyChannelHeldTextField;
+export type ReleaseEpisodesEpisodeHeldTextReason = GetMyChannelHeldTextReason;
 export type ScheduleEpisodesAnswer = ListEpisodesAnswer;
 export type ScheduleEpisodesEpisode = ListEpisodesEpisode;
 export type ScheduleEpisodesEpisodeState = CreateDramaState;
 export type ScheduleEpisodesEpisodeWaiting = ListEpisodesEpisodeWaiting;
+export type ScheduleEpisodesEpisodeHeldText = GetMyChannelHeldText;
+export type ScheduleEpisodesEpisodeHeldTextField = GetMyChannelHeldTextField;
+export type ScheduleEpisodesEpisodeHeldTextReason = GetMyChannelHeldTextReason;
 export type HideEpisodesBody = ReleaseEpisodesBody;
 export type HideEpisodesAnswer = ListEpisodesAnswer;
 export type HideEpisodesEpisode = ListEpisodesEpisode;
 export type HideEpisodesEpisodeState = CreateDramaState;
 export type HideEpisodesEpisodeWaiting = ListEpisodesEpisodeWaiting;
+export type HideEpisodesEpisodeHeldText = GetMyChannelHeldText;
+export type HideEpisodesEpisodeHeldTextField = GetMyChannelHeldTextField;
+export type HideEpisodesEpisodeHeldTextReason = GetMyChannelHeldTextReason;
 export type ShowEpisodesBody = ReleaseEpisodesBody;
 export type ShowEpisodesAnswer = ListEpisodesAnswer;
 export type ShowEpisodesEpisode = ListEpisodesEpisode;
 export type ShowEpisodesEpisodeState = CreateDramaState;
 export type ShowEpisodesEpisodeWaiting = ListEpisodesEpisodeWaiting;
+export type ShowEpisodesEpisodeHeldText = GetMyChannelHeldText;
+export type ShowEpisodesEpisodeHeldTextField = GetMyChannelHeldTextField;
+export type ShowEpisodesEpisodeHeldTextReason = GetMyChannelHeldTextReason;
 export type GetPublicDramaCover = GetPublicChannelDramaCover;
 export type GetPublicDramaCoverPlay = GetPublicChannelDramaCoverPlay;
+export type GetPublicDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type GetPublicDramaTrailer = GetPublicChannelDramaCover;
 export type GetPublicDramaTrailerPlay = GetPublicChannelDramaCoverPlay;
+export type GetPublicDramaTrailerPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type GetPublicDramaWallWords = GetPublicDramaAwayWords;
 export type GetPublicDramaEpisodePlay = GetPublicChannelDramaCoverPlay;
+export type GetPublicDramaEpisodePlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type ListPublicEpisodesEpisode = GetPublicDramaEpisode;
 export type ListPublicEpisodesEpisodePlay = GetPublicChannelDramaCoverPlay;
+export type ListPublicEpisodesEpisodePlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type OpenShareCodeChannel = GetPublicDramaChannel;
 export type OpenShareCodeCover = GetPublicChannelDramaCover;
 export type OpenShareCodeCoverPlay = GetPublicChannelDramaCoverPlay;
+export type OpenShareCodeCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type OpenShareCodeWall = GetPublicDramaWall;
 export type OpenShareCodeWallWords = GetPublicDramaAwayWords;
 export type GetUploadAnswer = StartUploadUpload;
@@ -2143,6 +2209,9 @@ export type FinishUploadKind = StartUploadUploadKind;
 export type FinishUploadJob = StartUploadUploadJob;
 export type SetPlayerChoiceAnswer = GetPlayerChoiceAnswer;
 export type RenewPassPasse = CreatePassPasse;
+export type ListNextEpisodesEpisode = GetPublicDramaEpisode;
+export type ListNextEpisodesEpisodePlay = GetPublicChannelDramaCoverPlay;
+export type ListNextEpisodesEpisodePlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type ListNextEpisodesWall = GetPublicDramaWall;
 export type ListNextEpisodesWallWords = GetPublicDramaAwayWords;
 export type SendWatchRecordsBodyBeaconFirst = SendWatchRecordsBodyBeaconSource;
@@ -2151,11 +2220,15 @@ export type GetFeedPageGenre = CreateDramaBodyGenre;
 export type GetFeedPageDramaChannel = GetPublicDramaChannel;
 export type GetFeedPageDramaCover = GetPublicChannelDramaCover;
 export type GetFeedPageDramaCoverPlay = GetPublicChannelDramaCoverPlay;
+export type GetFeedPageDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type GetFeedPageDramaEpisodePlay = GetPublicChannelDramaCoverPlay;
+export type GetFeedPageDramaEpisodePlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type GetFeedPageDramaWall = GetPublicDramaWall;
 export type GetFeedPageDramaWallWords = GetPublicDramaAwayWords;
 export type GetContinueItemDramaCoverPlay = GetPublicChannelDramaCoverPlay;
+export type GetContinueItemDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type GetContinueItemEpisodePlay = GetPublicChannelDramaCoverPlay;
+export type GetContinueItemEpisodePlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type PutDramaHideAnswer = ClearHidesAnswer;
 export type DeleteDramaHideAnswer = ClearHidesAnswer;
 export type PutChannelHideBody = PutDramaHideBody;
@@ -2170,16 +2243,20 @@ export type GetHomeShelfDrama = GetFeedPageDrama;
 export type GetHomeShelfDramaChannel = GetPublicDramaChannel;
 export type GetHomeShelfDramaCover = GetPublicChannelDramaCover;
 export type GetHomeShelfDramaCoverPlay = GetPublicChannelDramaCoverPlay;
+export type GetHomeShelfDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type GetHomeShelfDramaEpisode = GetFeedPageDramaEpisode;
 export type GetHomeShelfDramaEpisodePlay = GetPublicChannelDramaCoverPlay;
+export type GetHomeShelfDramaEpisodePlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type GetHomeShelfDramaWall = GetPublicDramaWall;
 export type GetHomeShelfDramaWallWords = GetPublicDramaAwayWords;
 export type GetRelatedDrama = GetFeedPageDrama;
 export type GetRelatedDramaChannel = GetPublicDramaChannel;
 export type GetRelatedDramaCover = GetPublicChannelDramaCover;
 export type GetRelatedDramaCoverPlay = GetPublicChannelDramaCoverPlay;
+export type GetRelatedDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type GetRelatedDramaEpisode = GetFeedPageDramaEpisode;
 export type GetRelatedDramaEpisodePlay = GetPublicChannelDramaCoverPlay;
+export type GetRelatedDramaEpisodePlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type GetRelatedDramaWall = GetPublicDramaWall;
 export type GetRelatedDramaWallWords = GetPublicDramaAwayWords;
 export type SetPicksBodyPick = GetPicksPick;
@@ -2191,6 +2268,7 @@ export type SearchDramasUa16 = SearchDramasComplete;
 export type SearchDramasExact = SearchDramasComplete;
 export type SearchDramasChannelDramaCover = GetPublicChannelDramaCover;
 export type SearchDramasChannelDramaCoverPlay = GetPublicChannelDramaCoverPlay;
+export type SearchDramasChannelDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type SearchDramasChannelDramaChannel = GetPublicDramaChannel;
 export type SearchDramasChannelDramaWall = GetPublicDramaWall;
 export type SearchDramasChannelDramaWallWords = GetPublicDramaAwayWords;
@@ -2198,6 +2276,7 @@ export type SearchDramasDrama = SearchDramasChannelDrama;
 export type SearchDramasDramaTitleOther = SearchDramasChannelDramaTitleOther;
 export type SearchDramasDramaCover = GetPublicChannelDramaCover;
 export type SearchDramasDramaCoverPlay = GetPublicChannelDramaCoverPlay;
+export type SearchDramasDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type SearchDramasDramaChannel = GetPublicDramaChannel;
 export type SearchDramasDramaWall = GetPublicDramaWall;
 export type SearchDramasDramaWallWords = GetPublicDramaAwayWords;
@@ -2205,6 +2284,7 @@ export type SearchDramasEmptyInsteadDrama = SearchDramasChannelDrama;
 export type SearchDramasEmptyInsteadDramaTitleOther = SearchDramasChannelDramaTitleOther;
 export type SearchDramasEmptyInsteadDramaCover = GetPublicChannelDramaCover;
 export type SearchDramasEmptyInsteadDramaCoverPlay = GetPublicChannelDramaCoverPlay;
+export type SearchDramasEmptyInsteadDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type SearchDramasEmptyInsteadDramaChannel = GetPublicDramaChannel;
 export type SearchDramasEmptyInsteadDramaWall = GetPublicDramaWall;
 export type SearchDramasEmptyInsteadDramaWallWords = GetPublicDramaAwayWords;
@@ -2216,6 +2296,7 @@ export type SuggestWordsLanguage = CreateDramaBodyLanguage;
 export type GetTrendingWordsLanguage = CreateDramaBodyLanguage;
 export type GetTrendingWordsWordCover = GetPublicChannelDramaCover;
 export type GetTrendingWordsWordCoverPlay = GetPublicChannelDramaCoverPlay;
+export type GetTrendingWordsWordCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type KeepMySearchesBodyLanguage = CreateDramaBodyLanguage;
 export type KeepMySearchesAnswer = GetMySearchesAnswer;
 export type KeepMySearchesSearche = GetMySearchesSearche;
@@ -2234,32 +2315,39 @@ export type UnlikeEpisodeAnswer = PutMarkAnswer;
 export type MyListItemEpisode = OpenShareCodeEpisode;
 export type MyListItemCover = GetPublicChannelDramaCover;
 export type MyListItemCoverPlay = GetPublicChannelDramaCoverPlay;
+export type MyListItemCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type PlaceInMyListAnswer = PutMarkAnswer;
 export type OpenedFromMyListAnswer = PutMarkAnswer;
 export type MyPlaylistsItemCover = GetPublicChannelDramaCover;
 export type MyPlaylistsItemCoverPlay = GetPublicChannelDramaCoverPlay;
+export type MyPlaylistsItemCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type SavePlaylistVisibility = MyPlaylistsItemVisibility;
 export type RemovePlaylistAnswer = PutMarkAnswer;
 export type PlaylistItemsVisibility = MyPlaylistsItemVisibility;
 export type PlaylistItemsCover = GetPublicChannelDramaCover;
 export type PlaylistItemsCoverPlay = GetPublicChannelDramaCoverPlay;
+export type PlaylistItemsCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type PlaylistItemsItemEpisode = OpenShareCodeEpisode;
 export type PlaylistItemsItemGone = MyListItemGone;
 export type PlaylistItemsItemCover = GetPublicChannelDramaCover;
 export type PlaylistItemsItemCoverPlay = GetPublicChannelDramaCoverPlay;
+export type PlaylistItemsItemCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type RemovePlaylistItemAnswer = AddPlaylistItemAnswer;
 export type PlacePlaylistItemBody = PlaceInMyListBody;
 export type PlacePlaylistItemAnswer = AddPlaylistItemAnswer;
 export type PublicPlaylistBy = GetPublicDramaChannel;
 export type PublicPlaylistCover = GetPublicChannelDramaCover;
 export type PublicPlaylistCoverPlay = GetPublicChannelDramaCoverPlay;
+export type PublicPlaylistCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type PublicPlaylistItem = PlaylistItemsItem;
 export type PublicPlaylistItemEpisode = OpenShareCodeEpisode;
 export type PublicPlaylistItemGone = MyListItemGone;
 export type PublicPlaylistItemCover = GetPublicChannelDramaCover;
 export type PublicPlaylistItemCoverPlay = GetPublicChannelDramaCoverPlay;
+export type PublicPlaylistItemCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type ChannelPlaylistsItemCover = GetPublicChannelDramaCover;
 export type ChannelPlaylistsItemCoverPlay = GetPublicChannelDramaCoverPlay;
+export type ChannelPlaylistsItemCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type OneCommentComment = EpisodeCommentsItem;
 export type OneCommentCommentBy = EpisodeCommentsItemBy;
 export type OneCommentReply = EpisodeCommentsItem;
@@ -2279,6 +2367,7 @@ export type OpenCommentsAnswer = OpenCommentsBody;
 export type ReplaceWordsBody = MyWordsAnswer;
 export type ReplaceWordsAnswer = MyWordsAnswer;
 export type SeenInboxAnswer = PutMarkAnswer;
+export type KeepDeviceAnswer = TakeOutWordAnswer;
 export type ForgetDeviceAnswer = PutMarkAnswer;
 export type MyPostsItemDrama = ChannelPostsItemDrama;
 export type SavePostAnswer = MyPostsItem;
@@ -2290,13 +2379,13 @@ export type TakePremiereBackAnswer = PutMarkAnswer;
 export type VoteAnswer = VoteBody;
 export type ListMyReportsItemState = GetReportStateState;
 export type ListMyReportsItemResult = GetReportStateResult;
-export type OpenCaseAnswer = KeepDeviceAnswer;
+export type OpenCaseAnswer = TakeOutWordAnswer;
 export type ClaimCaseAnswer = ClaimCaseBody;
 export type OutsideCaseAnswer = ClaimCaseBody;
-export type SetLegalHoldAnswer = KeepDeviceAnswer;
+export type SetLegalHoldAnswer = TakeOutWordAnswer;
 export type EndLegalHoldAnswer = EndSessionAnswer;
 export type StaffLogoutAnswer = EndSessionAnswer;
-export type AskStaffRoleAnswer = KeepDeviceAnswer;
+export type AskStaffRoleAnswer = TakeOutWordAnswer;
 export type GiveStaffRoleAnswer = EndStaffSessionsAnswer;
 export type EndStaffRoleAnswer = EndStaffSessionsAnswer;
 export type DecideAppealAnswer = EndStaffSessionsAnswer;
@@ -2315,12 +2404,12 @@ export type PublishRulesBodyScope = AcceptRulesBodyScope;
 export type SetConsentAnswer = GetConsentsAnswer;
 export type DeleteAccountAnswer = GetDeletionAnswer;
 export type DeleteAccountState = GetDeletionState;
-export type AskExportAnswer = KeepDeviceAnswer;
+export type AskExportAnswer = TakeOutWordAnswer;
 export type FileClaimAnswer = FileReportAnswer;
 export type GetClaimStateBody = GetReportStateBody;
 export type WithdrawClaimBody = GetReportStateBody;
 export type CounterClaimBodyContact = FileClaimBodyClaimant;
-export type CounterClaimAnswer = KeepDeviceAnswer;
+export type CounterClaimAnswer = TakeOutWordAnswer;
 export type DeclareDramaRightsBodyStory = DeclareDramaRightsBodyPicture;
 export type DeclareDramaRightsAnswer = GetDramaRightsAnswer;
 export type FindInStudioItemState = GetStudioHomeDramaState;
@@ -2341,17 +2430,17 @@ export function createClient(base: string, options: Options = {}) {
     verifyCode: (input: { body: VerifyCodeBody }, init?: Init) =>
       call<VerifyCodeAnswer>(client, { method: "POST", path: `/api/v1/auth/verify`, session: false, body: input.body }, init),
     /** Make the account after a verified code. The birth date is checked and not kept; under 18 waits 24 hours */
-    signUp: (input: { body: SignUpBody }, init?: Init) =>
-      call<SignUpAnswer>(client, { method: "POST", path: `/api/v1/auth/sign-up`, session: false, body: input.body }, init),
+    signUp: (input: { appVersion?: string; body: SignUpBody }, init?: Init) =>
+      call<SignUpAnswer>(client, { method: "POST", path: `/api/v1/auth/sign-up`, session: false, headers: { "X-App-Version": input.appVersion }, body: input.body }, init),
     /** Enter the PIN on a phone that is bound to the number, or right after its code */
-    signIn: (input: { body: SignInBody }, init?: Init) =>
-      call<SignUpAnswer>(client, { method: "POST", path: `/api/v1/auth/sign-in`, session: false, body: input.body }, init),
+    signIn: (input: { appVersion?: string; body: SignInBody }, init?: Init) =>
+      call<SignUpAnswer>(client, { method: "POST", path: `/api/v1/auth/sign-in`, session: false, headers: { "X-App-Version": input.appVersion }, body: input.body }, init),
     /** A new PIN after a code for pin_reset, on any phone. Every session ends; sign in with the same challenge and the new PIN */
     resetPin: (input: { body: ResetPinBody }, init?: Init) =>
       call<undefined>(client, { method: "POST", path: `/api/v1/auth/pin-reset`, session: false, body: input.body, read: "nothing" }, init),
     /** A new ten-minute access token. The bearer is the session token from sign-in, never an access token */
-    refreshAccess: (init?: Init) =>
-      call<RefreshAccessAnswer>(client, { method: "POST", path: `/api/v1/auth/refresh`, session: true }, init),
+    refreshAccess: (input: { appVersion?: string } = {}, init?: Init) =>
+      call<RefreshAccessAnswer>(client, { method: "POST", path: `/api/v1/auth/refresh`, session: true, headers: { "X-App-Version": input.appVersion } }, init),
     /** Sign out every other device of the caller */
     revokeSessions: (input: { retryKey: string }, init?: Init) =>
       call<RevokeSessionsAnswer>(client, { method: "POST", path: `/api/v1/me/sessions/revoke`, session: true, headers: { "Idempotency-Key": input.retryKey } }, init),
@@ -2595,6 +2684,9 @@ export function createClient(base: string, options: Options = {}) {
     /** Pauses my search history, or erases searches older than 3, 18 or 36 months */
     setMySearches: (input: { body: SetMySearchesBody }, init?: Init) =>
       call<GetMySearchesAnswer>(client, { method: "PUT", path: `/api/v1/me/searches/settings`, session: true, body: input.body }, init),
+    /** Reviewers and seniors: a word leaves suggestions and trending words in every spelling */
+    takeOutWord: (input: { body: TakeOutWordBody }, init?: Init) =>
+      call<TakeOutWordAnswer>(client, { method: "POST", path: `/api/v1/staff/words-out`, session: true, body: input.body }, init),
     /** Set like, save or follow on a drama; a follow may carry the bell */
     putMark: (input: { id: string; mark: string; body: PutMarkBody }, init?: Init) =>
       call<PutMarkAnswer>(client, { method: "PUT", path: `/api/v1/me/dramas/${part(input.id)}/${part(input.mark)}`, session: true, body: input.body }, init),
@@ -2732,7 +2824,7 @@ export function createClient(base: string, options: Options = {}) {
       call<MyAlertsAnswer>(client, { method: "GET", path: `/api/v1/me/alerts`, session: true }, init),
     /** This phone's push address and time zone, for the session that is signed in on it */
     keepDevice: (input: { body: KeepDeviceBody }, init?: Init) =>
-      call<KeepDeviceAnswer>(client, { method: "PUT", path: `/api/v1/me/devices`, session: true, body: input.body }, init),
+      call<TakeOutWordAnswer>(client, { method: "PUT", path: `/api/v1/me/devices`, session: true, body: input.body }, init),
     /** No more pushes to this phone */
     forgetDevice: (input: { id: string }, init?: Init) =>
       call<PutMarkAnswer>(client, { method: "DELETE", path: `/api/v1/me/devices/${part(input.id)}`, session: true }, init),
@@ -2783,7 +2875,7 @@ export function createClient(base: string, options: Options = {}) {
       call<ListCasesAnswer>(client, { method: "GET", path: `/api/v1/staff/cases`, session: true }, init),
     /** Staff: open a case without a report, for a court order */
     openCase: (input: { body: OpenCaseBody }, init?: Init) =>
-      call<KeepDeviceAnswer>(client, { method: "POST", path: `/api/v1/staff/cases`, session: true, body: input.body }, init),
+      call<TakeOutWordAnswer>(client, { method: "POST", path: `/api/v1/staff/cases`, session: true, body: input.body }, init),
     /** Staff: one case with its reports; every reading is written down */
     getCase: (input: { id: string }, init?: Init) =>
       call<Record<string, unknown>>(client, { method: "GET", path: `/api/v1/staff/cases/${part(input.id)}`, session: true }, init),
@@ -2807,7 +2899,7 @@ export function createClient(base: string, options: Options = {}) {
       call<UndoHidesAnswer>(client, { method: "POST", path: `/api/v1/staff/hides/undo`, session: true, body: input.body }, init),
     /** Admins: keep something beyond 180 days, with a review date */
     setLegalHold: (input: { body: SetLegalHoldBody }, init?: Init) =>
-      call<KeepDeviceAnswer>(client, { method: "POST", path: `/api/v1/staff/legal-holds`, session: true, body: input.body }, init),
+      call<TakeOutWordAnswer>(client, { method: "POST", path: `/api/v1/staff/legal-holds`, session: true, body: input.body }, init),
     /** Admins: end a legal hold */
     endLegalHold: (input: { id: string }, init?: Init) =>
       call<EndSessionAnswer>(client, { method: "DELETE", path: `/api/v1/staff/legal-holds/${part(input.id)}`, session: true }, init),
@@ -2831,7 +2923,7 @@ export function createClient(base: string, options: Options = {}) {
       call<ListStaffRolesAnswer>(client, { method: "GET", path: `/api/v1/staff/roles`, session: true }, init),
     /** Admins: ask for a role of 90 days at most for somebody else */
     askStaffRole: (input: { body: AskStaffRoleBody }, init?: Init) =>
-      call<KeepDeviceAnswer>(client, { method: "POST", path: `/api/v1/staff/roles`, session: true, body: input.body }, init),
+      call<TakeOutWordAnswer>(client, { method: "POST", path: `/api/v1/staff/roles`, session: true, body: input.body }, init),
     /** Admins: a second admin gives the role that another one asked for */
     giveStaffRole: (input: { id: string }, init?: Init) =>
       call<EndStaffSessionsAnswer>(client, { method: "POST", path: `/api/v1/staff/roles/${part(input.id)}/approve`, session: true }, init),
@@ -2906,7 +2998,7 @@ export function createClient(base: string, options: Options = {}) {
       call<ListExportsAnswer>(client, { method: "GET", path: `/api/v1/me/exports`, session: true }, init),
     /** Ask for one zip with everything we keep about the caller; one request at a time */
     askExport: (init?: Init) =>
-      call<KeepDeviceAnswer>(client, { method: "POST", path: `/api/v1/me/exports`, session: true }, init),
+      call<TakeOutWordAnswer>(client, { method: "POST", path: `/api/v1/me/exports`, session: true }, init),
     /** The zip itself, for its owner, 7 days and 5 times */
     getExportFile: (input: { id: string }, init?: Init) =>
       call<Blob>(client, { method: "GET", path: `/api/v1/me/exports/${part(input.id)}/file`, session: true, read: "blob" }, init),
@@ -2921,7 +3013,7 @@ export function createClient(base: string, options: Options = {}) {
       call<WithdrawClaimAnswer>(client, { method: "POST", path: `/api/v1/public/claims/withdraw`, session: false, body: input.body }, init),
     /** The creator's one answer to a claim; the claimant reads the words, not the contact */
     counterClaim: (input: { id: string; body: CounterClaimBody }, init?: Init) =>
-      call<KeepDeviceAnswer>(client, { method: "POST", path: `/api/v1/me/notices/${part(input.id)}/counter`, session: true, body: input.body }, init),
+      call<TakeOutWordAnswer>(client, { method: "POST", path: `/api/v1/me/notices/${part(input.id)}/counter`, session: true, body: input.body }, init),
     /** What the caller declared about their own drama */
     getDramaRights: (input: { id: string }, init?: Init) =>
       call<GetDramaRightsAnswer>(client, { method: "GET", path: `/api/v1/dramas/${part(input.id)}/rights`, session: true }, init),

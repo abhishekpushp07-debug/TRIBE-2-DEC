@@ -63,9 +63,7 @@ internal class Door(private val pages: Pages, private val viewer: suspend () -> 
     private suspend fun episode(drama: PublicDrama, target: Target): Found {
         val number = target.episode ?: next(drama)
         val item = drama.episodes.find { it.number == number } ?: return Found.No(Fault.Gone(GoneReason.UNAVAILABLE))
-        val shut = drama.ageStep && item.open is Open.Yes && viewer().settings.read(GROWN) == null
-        val allowed = if (shut) item.with(Open.AgeStep) else item
-        return Found.Episode(allowed, target.second?.times(1000L) ?: placeOf(item))
+        return Found.Episode(item, target.second?.times(1000L) ?: placeOf(item))
     }
 
     /** The episode on which this viewer stands, the one after it when he saw that to its end, else the first. */
@@ -74,32 +72,35 @@ internal class Door(private val pages: Pages, private val viewer: suspend () -> 
         val last = viewer().places.last(drama.id) ?: return numbers.minOrNull()
         return if (last.finished) numbers.filter { it > last.number }.minOrNull() ?: last.number else last.number
     }
-
-    companion object {
-        /** The name of the setting that the age step writes. */
-        const val GROWN = "grown"
-    }
 }
 
-private class PublicDrama(val id: String, val ageStep: Boolean, val episodes: List<PlayItem>)
+private class PublicDrama(val id: String, val episodes: List<PlayItem>)
 
 private fun drama(json: Json): PublicDrama {
     val from = json.fields()
     val id = from.must("id", TextForm)
     val title = from.must("title", TextForm)
-    val cover = (from["cover"] as? Json.Fields)?.values?.let { Picture(address(it.getValue("play").fields())) }
+    // Behind the age step nothing plays with this answer: a pass opens it.
+    val ageStep = from.must("age_step", FlagForm)
+    val cover = (from["cover"] as? Json.Fields)?.values?.let { it["play"] as? Json.Fields }
+        ?.let { Picture(address(it.values)) }
     val episodes = (from["episodes"] as? Json.Items)?.values.orEmpty().map { one ->
         val episode = one.fields()
         val play = (episode["play"] as? Json.Fields)?.values
+        val open = when {
+            play != null -> Open.Yes(path(play), address(play))
+            ageStep && episode.must("free", FlagForm) -> Open.AgeStep
+            else -> Open.Locked()
+        }
         PlayItem(
             drama = id,
             episode = episode.must("id", TextForm),
             number = episode.must("number", WholeForm).toInt(),
-            open = if (play == null) Open.Locked() else Open.Yes(path(play), address(play)),
+            open = open,
             face = Face(title, cover, episode.may("duration_ms", WholeForm)),
         )
     }
-    return PublicDrama(id, from.must("age_step", FlagForm), episodes)
+    return PublicDrama(id, episodes)
 }
 
 private fun address(play: Map<String, Json>): Address {

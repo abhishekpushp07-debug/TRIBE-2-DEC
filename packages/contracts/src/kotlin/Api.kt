@@ -52,11 +52,13 @@ class Api(private val calls: Calls) {
     /** Make the account after a verified code. The birth date is checked and not kept; under 18 waits 24 hours */
     suspend fun signUp(
         body: SignUpBody,
+        appVersion: String? = null,
     ): Answer<SignUpAnswer> = calls.ask(
         Ask(
             "POST",
             "/api/v1/auth/sign-up",
             Signed.NEVER,
+            headers = listOf("X-App-Version" to appVersion),
             body = SignUpBodyForm.write(body),
         ),
         json(SignUpAnswerForm),
@@ -65,11 +67,13 @@ class Api(private val calls: Calls) {
     /** Enter the PIN on a phone that is bound to the number, or right after its code */
     suspend fun signIn(
         body: SignInBody,
+        appVersion: String? = null,
     ): Answer<SignUpAnswer> = calls.ask(
         Ask(
             "POST",
             "/api/v1/auth/sign-in",
             Signed.NEVER,
+            headers = listOf("X-App-Version" to appVersion),
             body = SignInBodyForm.write(body),
         ),
         json(SignUpAnswerForm),
@@ -89,11 +93,14 @@ class Api(private val calls: Calls) {
     )
 
     /** A new ten-minute access token. The bearer is the session token from sign-in, never an access token */
-    suspend fun refreshAccess(): Answer<RefreshAccessAnswer> = calls.ask(
+    suspend fun refreshAccess(
+        appVersion: String? = null,
+    ): Answer<RefreshAccessAnswer> = calls.ask(
         Ask(
             "POST",
             "/api/v1/auth/refresh",
             Signed.ALWAYS,
+            headers = listOf("X-App-Version" to appVersion),
         ),
         json(RefreshAccessAnswerForm),
     )
@@ -1204,6 +1211,19 @@ class Api(private val calls: Calls) {
         json(GetMySearchesAnswerForm),
     )
 
+    /** Reviewers and seniors: a word leaves suggestions and trending words in every spelling */
+    suspend fun takeOutWord(
+        body: TakeOutWordBody,
+    ): Answer<TakeOutWordAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/staff/words-out",
+            Signed.ALWAYS,
+            body = TakeOutWordBodyForm.write(body),
+        ),
+        json(TakeOutWordAnswerForm),
+    )
+
     /** Set like, save or follow on a drama; a follow may carry the bell */
     suspend fun putMark(
         id: String,
@@ -1785,14 +1805,14 @@ class Api(private val calls: Calls) {
     /** This phone's push address and time zone, for the session that is signed in on it */
     suspend fun keepDevice(
         body: KeepDeviceBody,
-    ): Answer<KeepDeviceAnswer> = calls.ask(
+    ): Answer<TakeOutWordAnswer> = calls.ask(
         Ask(
             "PUT",
             "/api/v1/me/devices",
             Signed.ALWAYS,
             body = KeepDeviceBodyForm.write(body),
         ),
-        json(KeepDeviceAnswerForm),
+        json(TakeOutWordAnswerForm),
     )
 
     /** No more pushes to this phone */
@@ -1999,14 +2019,14 @@ class Api(private val calls: Calls) {
     /** Staff: open a case without a report, for a court order */
     suspend fun openCase(
         body: OpenCaseBody,
-    ): Answer<KeepDeviceAnswer> = calls.ask(
+    ): Answer<TakeOutWordAnswer> = calls.ask(
         Ask(
             "POST",
             "/api/v1/staff/cases",
             Signed.ALWAYS,
             body = OpenCaseBodyForm.write(body),
         ),
-        json(KeepDeviceAnswerForm),
+        json(TakeOutWordAnswerForm),
     )
 
     /** Staff: one case with its reports; every reading is written down */
@@ -2105,14 +2125,14 @@ class Api(private val calls: Calls) {
     /** Admins: keep something beyond 180 days, with a review date */
     suspend fun setLegalHold(
         body: SetLegalHoldBody,
-    ): Answer<KeepDeviceAnswer> = calls.ask(
+    ): Answer<TakeOutWordAnswer> = calls.ask(
         Ask(
             "POST",
             "/api/v1/staff/legal-holds",
             Signed.ALWAYS,
             body = SetLegalHoldBodyForm.write(body),
         ),
-        json(KeepDeviceAnswerForm),
+        json(TakeOutWordAnswerForm),
     )
 
     /** Admins: end a legal hold */
@@ -2201,14 +2221,14 @@ class Api(private val calls: Calls) {
     /** Admins: ask for a role of 90 days at most for somebody else */
     suspend fun askStaffRole(
         body: AskStaffRoleBody,
-    ): Answer<KeepDeviceAnswer> = calls.ask(
+    ): Answer<TakeOutWordAnswer> = calls.ask(
         Ask(
             "POST",
             "/api/v1/staff/roles",
             Signed.ALWAYS,
             body = AskStaffRoleBodyForm.write(body),
         ),
-        json(KeepDeviceAnswerForm),
+        json(TakeOutWordAnswerForm),
     )
 
     /** Admins: a second admin gives the role that another one asked for */
@@ -2491,13 +2511,13 @@ class Api(private val calls: Calls) {
     )
 
     /** Ask for one zip with everything we keep about the caller; one request at a time */
-    suspend fun askExport(): Answer<KeepDeviceAnswer> = calls.ask(
+    suspend fun askExport(): Answer<TakeOutWordAnswer> = calls.ask(
         Ask(
             "POST",
             "/api/v1/me/exports",
             Signed.ALWAYS,
         ),
-        json(KeepDeviceAnswerForm),
+        json(TakeOutWordAnswerForm),
     )
 
     /** The zip itself, for its owner, 7 days and 5 times */
@@ -2558,14 +2578,14 @@ class Api(private val calls: Calls) {
     suspend fun counterClaim(
         id: String,
         body: CounterClaimBody,
-    ): Answer<KeepDeviceAnswer> = calls.ask(
+    ): Answer<TakeOutWordAnswer> = calls.ask(
         Ask(
             "POST",
             "/api/v1/me/notices/${part(id)}/counter",
             Signed.ALWAYS,
             body = CounterClaimBodyForm.write(body),
         ),
-        json(KeepDeviceAnswerForm),
+        json(TakeOutWordAnswerForm),
     )
 
     /** What the caller declared about their own drama */

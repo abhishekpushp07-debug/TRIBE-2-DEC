@@ -15,7 +15,7 @@ const print = (value: object) => {
   console.log(JSON.stringify(value));
 };
 const pool = new pg.Pool({ connectionString: urls(database).app_worker, max: 2 });
-const line = await wire(urls(database).app_user);
+const line = await wire(urls(database).app_user, "");
 const limits = { RATE_LIMIT_IP_PER_MIN: "10000000", TRUST_PROXY_HOPS: "1" };
 const api = await startApi({ DATABASE_URL: line.url, ...limits });
 const admin = await adminClient(database);
