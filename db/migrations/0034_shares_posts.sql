@@ -81,7 +81,8 @@ create table app.votes (
   target_id  uuid not null,
   account_id uuid not null references app.accounts (id) on delete cascade,
   choice     smallint not null check (choice between 1 and 4),
-  metric     text generated always as ('vote_' || choice) stored,
+  counted    boolean not null default true,                               -- false for someone the poll's creator blocked; he is not told
+  metric     text generated always as (case when counted then 'vote_' || choice else 'vote_unseen' end) stored,
   primary key (target_id, account_id)
 );
 create index votes_account_idx on app.votes (account_id);
@@ -129,6 +130,7 @@ begin
   if not found then raise exception 'no such poll' using errcode = '42501'; end if;
   if v_post.closes_at <= now() then raise exception 'the poll has ended' using errcode = 'TR031'; end if;
   if new.choice > cardinality(v_post.choices) then raise exception 'no such choice' using errcode = '22023'; end if;
+  new.counted := not app.blocked_by(v_post.owner_id, new.account_id);
   return new;
 end $$;
 create trigger vote_write before insert or update on app.votes for each row execute function app.vote_write();
