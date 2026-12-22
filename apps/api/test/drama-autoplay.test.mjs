@@ -9,7 +9,7 @@ const { s, call, close } = await openApi("autoplay", startApi);
 after(close);
 const ROUTE = "/api/v1/me/player";
 const at = (/** @type {number} */ minutes) => new Date(Date.now() + minutes * 60_000).toISOString();
-/** One phone of the account with this name. @param {string} name */
+/** One phone of the account with this name. @param {import("node:crypto").UUID} name */
 async function phone(name) {
   const { token, accountId: id } = await member(s.api, name);
   const as = { id, token };

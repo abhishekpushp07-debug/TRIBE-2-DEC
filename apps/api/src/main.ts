@@ -19,7 +19,7 @@ import { accountLimit, addressLimit, body, correlation, drain, headers, isPublic
 import { sessionCheck, signInSettings } from "./identity/api";
 import { bootFailure, log } from "./log";
 import { startMaintenance } from "./maintenance/loop";
-import { openIdentity, sessions } from "./session";
+import { creatorsAreLive, openIdentity, sessions } from "./session";
 
 // The host gives 30 seconds between SIGTERM and SIGKILL (.do/app.yaml).
 const SHUTDOWN_GRACE_MS = 20_000;
@@ -48,7 +48,7 @@ async function listen(root: Type, ingress: RequestHandler, limits: ReturnType<ty
   app.set("trust proxy", trust);
   app.disable("x-powered-by");
   // The address limit stands before identity, because an opaque bearer costs a database lookup.
-  app.use(correlation(sample, limits.lines), drain, ingress, headers(cfg), addressLimit(limits), identity, accountLimit(limits), body);
+  app.use(correlation(sample, limits.lines), drain, ingress, headers(cfg), addressLimit(limits), identity, accountLimit(limits), creatorsAreLive, body);
   app.useGlobalFilters(new ProblemFilter());
   await app.listen(Number(cfg.PORT), cfg.HOST);
   log("listening", { port: Number(cfg.PORT) });

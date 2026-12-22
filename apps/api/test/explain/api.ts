@@ -4,11 +4,15 @@ interface Target {
   role: string;
   db: string;
 }
-interface Plan {
+/** One step of a plan and the steps below it. */
+export interface Plan {
+  "Parent Relationship"?: string;
+  "Relation Name"?: string;
+  "Actual Loops": number;
   "Actual Rows": number;
   "Shared Hit Blocks": number;
   "Shared Read Blocks": number;
-  Plans?: { "Parent Relationship": string; "Actual Loops": number }[];
+  Plans?: Plan[];
 }
 interface Explanation {
   Plan: Plan;
