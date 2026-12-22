@@ -1,0 +1,274 @@
+{
+  "codes": {
+    "NOT_FOUND": {
+      "en": "We can’t find this. Go back and choose something else.",
+      "hi": "यह नहीं मिला। वापस जाकर कुछ और चुनें।"
+    },
+    "VALIDATION_FAILED": {
+      "en": "Something here isn’t right. Check what you entered, then try again.",
+      "hi": "कुछ जानकारी सही नहीं है। भरी हुई जानकारी जाँचें, फिर कोशिश करें।"
+    },
+    "BODY_TOO_LARGE": {
+      "en": "This is too large to send. Make it shorter, then try again.",
+      "hi": "यह भेजने के लिए बहुत बड़ा है। इसे छोटा करें, फिर कोशिश करें।"
+    },
+    "RATE_LIMITED": {
+      "en": "Too many tries. Wait a little, then try again.",
+      "hi": "बहुत ज़्यादा कोशिशें हुईं। थोड़ा रुकें, फिर कोशिश करें।"
+    },
+    "DB_UNAVAILABLE": {
+      "en": "Tribe isn’t working right now. Try again in a minute.",
+      "hi": "ट्राइब अभी काम नहीं कर रहा। एक मिनट बाद फिर कोशिश करें।"
+    },
+    "SHUTTING_DOWN": {
+      "en": "Tribe is starting again. Try again in a few seconds.",
+      "hi": "ट्राइब दोबारा शुरू हो रहा है। कुछ सेकंड बाद फिर कोशिश करें।"
+    },
+    "BAD_JSON": {
+      "en": "This couldn’t be sent. Update the app, then try again.",
+      "hi": "यह भेजा नहीं जा सका। ऐप अपडेट करें, फिर कोशिश करें।"
+    },
+    "UNSUPPORTED_MEDIA_TYPE": {
+      "en": "This version of the app can’t send this. Update the app, then try again.",
+      "hi": "ऐप का यह वर्ज़न इसे नहीं भेज सकता। ऐप अपडेट करें, फिर कोशिश करें।"
+    },
+    "IDEMPOTENCY_KEY_REQUIRED": {
+      "en": "This wasn’t saved. Update the app, then try again.",
+      "hi": "यह सेव नहीं हुआ। ऐप अपडेट करें, फिर कोशिश करें।"
+    },
+    "IDEMPOTENCY_CONFLICT": {
+      "en": "This was already sent with other details. Go back, check it and send it again.",
+      "hi": "यह पहले अलग जानकारी के साथ भेजा जा चुका है। वापस जाकर जाँचें और फिर से भेजें।"
+    },
+    "SIGNATURE_INVALID": {
+      "en": "We couldn’t confirm where this came from. Try again later.",
+      "hi": "यह कहाँ से आया, हम पक्का नहीं कर सके। बाद में फिर कोशिश करें।"
+    },
+    "INTAKE_UNAVAILABLE": {
+      "en": "This didn’t reach us. Try again in a minute.",
+      "hi": "यह हम तक नहीं पहुँचा। एक मिनट बाद फिर कोशिश करें।"
+    },
+    "NOT_AUTHENTICATED": {
+      "en": "You aren’t signed in. Sign in, then try again.",
+      "hi": "आप साइन इन नहीं हैं। साइन इन करें, फिर कोशिश करें।"
+    },
+    "FORBIDDEN": {
+      "en": "Your account can’t do this. Go back, or sign in with another account.",
+      "hi": "आपका अकाउंट यह नहीं कर सकता। वापस जाएँ या दूसरे अकाउंट से साइन इन करें।"
+    },
+    "CORS_REFUSED": {
+      "en": "This page can’t be used here. Open Tribe from its own address.",
+      "hi": "यह पेज यहाँ नहीं चल सकता। ट्राइब को उसके अपने पते से खोलें।"
+    },
+    "INTERNAL": {
+      "en": "Something broke on our side. Try again in a minute.",
+      "hi": "हमारी तरफ़ कुछ गड़बड़ हुई। एक मिनट बाद फिर कोशिश करें।"
+    },
+    "SIGN_IN_UNAVAILABLE": {
+      "en": "Sign-in isn’t working right now. Try again in a few minutes.",
+      "hi": "साइन इन अभी काम नहीं कर रहा। कुछ मिनट बाद फिर कोशिश करें।"
+    },
+    "CODE_WRONG": {
+      "en": "This code isn’t right. Check the newest message and enter the code again.",
+      "hi": "यह कोड सही नहीं है। सबसे नया मैसेज देखें और कोड फिर से डालें।"
+    },
+    "CODE_EXPIRED": {
+      "en": "This took too long. Ask for a new code.",
+      "hi": "इसमें बहुत देर हो गई। नया कोड मँगाएँ।"
+    },
+    "CODE_NEEDED": {
+      "en": "We have to check this number. Enter the code that we send to it.",
+      "hi": "हमें यह नंबर जाँचना है। इस पर भेजा गया कोड डालें।"
+    },
+    "PIN_WRONG": {
+      "en": "This PIN isn’t right. Try again, or make a new PIN.",
+      "hi": "यह पिन सही नहीं है। फिर कोशिश करें या नया पिन बनाएँ।"
+    },
+    "PIN_LOCKED": {
+      "en": "The PIN was wrong too many times. Wait a while, or make a new PIN.",
+      "hi": "कई बार गलत पिन डाला गया। थोड़ी देर रुकें या नया पिन बनाएँ।"
+    },
+    "HELD_AFTER_RESET": {
+      "en": "Your PIN is new, so this stays closed for 24 hours. Try again tomorrow.",
+      "hi": "आपका पिन नया है, इसलिए यह 24 घंटे बंद रहेगा। कल फिर कोशिश करें।"
+    },
+    "PROOF_NEEDED": {
+      "en": "Nobody used this number here for a long time. Ask us for help to open the account.",
+      "hi": "यह नंबर यहाँ लंबे समय से इस्तेमाल नहीं हुआ। अकाउंट खोलने के लिए हमसे मदद माँगें।"
+    },
+    "PIN_TOO_EASY": {
+      "en": "This PIN is easy to guess. Choose another one.",
+      "hi": "इस पिन का अंदाज़ा लगाना आसान है। कोई दूसरा पिन चुनें।"
+    },
+    "ACCOUNT_EXISTS": {
+      "en": "This number already has an account. Sign in with its PIN.",
+      "hi": "इस नंबर का अकाउंट पहले से है। उसके पिन से साइन इन करें।"
+    },
+    "NOT_ELIGIBLE": {
+      "en": "Accounts are for people aged 18 or older. Watch the free episodes without one.",
+      "hi": "अकाउंट 18 साल या उससे बड़े लोगों के लिए है। मुफ़्त एपिसोड बिना अकाउंट के देखें।"
+    },
+    "SESSION_EXPIRED": {
+      "en": "You were signed out. Sign in again.",
+      "hi": "आप साइन आउट हो गए हैं। फिर से साइन इन करें।"
+    },
+    "PRECONDITION_REQUIRED": {
+      "en": "This wasn’t saved. Open it again, then save your change.",
+      "hi": "यह सेव नहीं हुआ। इसे फिर से खोलें और अपना बदलाव सेव करें।"
+    },
+    "REVISION_CHANGED": {
+      "en": "Someone changed this before you. Open it again, then save your change.",
+      "hi": "आपसे पहले किसी ने इसे बदल दिया। इसे फिर से खोलें और अपना बदलाव सेव करें।"
+    },
+    "CHANNEL_EXISTS": {
+      "en": "You already have a channel. Open it to add a drama.",
+      "hi": "आपका चैनल पहले से है। ड्रामा जोड़ने के लिए उसे खोलें।"
+    },
+    "CHANNEL_REQUIRED": {
+      "en": "You need a channel first. Make your channel, then come back.",
+      "hi": "पहले आपका चैनल होना चाहिए। अपना चैनल बनाएँ, फिर वापस आएँ।"
+    },
+    "HANDLE_TAKEN": {
+      "en": "Someone already has this name. Choose another one.",
+      "hi": "यह नाम किसी और के पास है। दूसरा नाम चुनें।"
+    },
+    "DETAILS_MISSING": {
+      "en": "Some details are missing. Fill them in, then try again.",
+      "hi": "कुछ जानकारी बाकी है। उसे भरें, फिर कोशिश करें।"
+    },
+    "AI_MARK_FOUND": {
+      "en": "The file itself says that AI made it, so the label stays. If this is wrong, appeal in your notices.",
+      "hi": "फ़ाइल में ही लिखा है कि इसे AI ने बनाया है, इसलिए लेबल रहेगा। यह गलत हो तो सूचनाओं में जाकर अपील करें।"
+    },
+    "PERSON_CONSENT_MISSING": {
+      "en": "This shows a real person made by AI. Say that this person has agreed, then release it.",
+      "hi": "इसमें AI से बनाया गया एक असली इंसान है। बताएँ कि उसने हाँ कहा है, फिर रिलीज़ करें।"
+    },
+    "EPISODE_NUMBER_TAKEN": {
+      "en": "This drama already has an episode with that number. Choose another number.",
+      "hi": "इस ड्रामा में इस नंबर का एपिसोड पहले से है। दूसरा नंबर चुनें।"
+    },
+    "EPISODE_NUMBER_FROZEN": {
+      "en": "A released episode keeps its number. Change the number of a draft instead.",
+      "hi": "रिलीज़ हो चुके एपिसोड का नंबर नहीं बदलता। किसी ड्राफ़्ट का नंबर बदलें।"
+    },
+    "FREE_EPISODES_FIRST": {
+      "en": "Episodes 1 to 5 come first. Add and release those before this one.",
+      "hi": "एपिसोड 1 से 5 पहले आते हैं। पहले उन्हें जोड़ें और रिलीज़ करें।"
+    },
+    "VIDEO_NOT_READY": {
+      "en": "The video is still being prepared. Wait until it is ready, then try again.",
+      "hi": "वीडियो अभी तैयार हो रहा है। तैयार होने तक रुकें, फिर कोशिश करें।"
+    },
+    "MOVE_REFUSED": {
+      "en": "This can’t be done right now. Open it again to see where it stands.",
+      "hi": "यह अभी नहीं हो सकता। इसकी स्थिति देखने के लिए इसे फिर से खोलें।"
+    },
+    "REMOVED_BY_PLATFORM": {
+      "en": "Tribe removed this. Open your alerts to see why and what you can do.",
+      "hi": "ट्राइब ने इसे हटाया है। वजह और अगला कदम जानने के लिए अपने अलर्ट देखें।"
+    },
+    "GONE": {
+      "en": "This is no longer here. Go back and choose something else.",
+      "hi": "यह अब यहाँ नहीं है। वापस जाकर कुछ और चुनें।"
+    },
+    "CHANNEL_SUSPENDED": {
+      "en": "This channel is stopped and can’t change anything. Open your alerts to see why.",
+      "hi": "यह चैनल रोक दिया गया है और कुछ बदल नहीं सकता। वजह जानने के लिए अपने अलर्ट देखें।"
+    },
+    "CHANNEL_PAUSED": {
+      "en": "This channel is paused. Open your alerts to see until when.",
+      "hi": "यह चैनल अभी रुका हुआ है। कब तक रुका है, यह अपने अलर्ट में देखें।"
+    },
+    "DECLARATION_FINAL": {
+      "en": "After release this can’t be taken back. Write to us if it is wrong.",
+      "hi": "रिलीज़ के बाद इसे वापस नहीं लिया जा सकता। यह गलत हो तो हमें लिखें।"
+    },
+    "EPISODES_STAY_FREE": {
+      "en": "An episode that was free once stays free. Choose a later episode.",
+      "hi": "जो एपिसोड एक बार मुफ़्त था, वह मुफ़्त ही रहेगा। बाद का कोई एपिसोड चुनें।"
+    },
+    "EPISODE_LOCKED": {
+      "en": "This episode is locked. Watch episodes 1 to 5 for free.",
+      "hi": "यह एपिसोड लॉक है। एपिसोड 1 से 5 मुफ़्त देखें।"
+    },
+    "AGE_CHECK_REQUIRED": {
+      "en": "This drama is not for every age. Confirm your age to watch it.",
+      "hi": "यह ड्रामा हर उम्र के लिए नहीं है। देखने के लिए अपनी उम्र की पुष्टि करें।"
+    },
+    "UPLOAD_LIMIT": {
+      "en": "Too many uploads are running. Wait until one is done, then add more.",
+      "hi": "बहुत सारे अपलोड चल रहे हैं। एक पूरा होने तक रुकें, फिर और जोड़ें।"
+    },
+    "UPLOAD_INCOMPLETE": {
+      "en": "A part of the file hasn’t arrived. Keep the app open and continue the upload.",
+      "hi": "फ़ाइल का कुछ हिस्सा अभी नहीं पहुँचा। ऐप खुला रखें और अपलोड जारी रखें।"
+    },
+    "UPLOAD_CLOSED": {
+      "en": "This upload has ended. Choose the file again to start a new one.",
+      "hi": "यह अपलोड बंद हो चुका है। नया अपलोड शुरू करने के लिए फ़ाइल फिर से चुनें।"
+    },
+    "UPLOAD_EXPIRED": {
+      "en": "This upload waited too long. Choose the file again to start a new one.",
+      "hi": "यह अपलोड बहुत देर तक रुका रहा। नया अपलोड शुरू करने के लिए फ़ाइल फिर से चुनें।"
+    },
+    "UPLOAD_TOO_LARGE": {
+      "en": "This file is too large. Choose a smaller one.",
+      "hi": "यह फ़ाइल बहुत बड़ी है। छोटी फ़ाइल चुनें।"
+    },
+    "STORE_UNAVAILABLE": {
+      "en": "Uploads aren’t working right now. Keep your file and try again in a few minutes.",
+      "hi": "अपलोड अभी काम नहीं कर रहा। अपनी फ़ाइल रखें और कुछ मिनट बाद फिर कोशिश करें।"
+    },
+    "PLAYBACK_UNAVAILABLE": {
+      "en": "Videos aren’t playing right now. Try again in a minute.",
+      "hi": "वीडियो अभी नहीं चल रहे। एक मिनट बाद फिर कोशिश करें।"
+    },
+    "TICKET_INVALID": {
+      "en": "This video has to start afresh. Open the drama again.",
+      "hi": "वीडियो नए सिरे से शुरू करना होगा। ड्रामा फिर से खोलें।"
+    },
+    "PUSH_UNAVAILABLE": {
+      "en": "Phone alerts aren’t working right now. Open your alerts list in the app.",
+      "hi": "फ़ोन पर अलर्ट अभी नहीं आ रहे। ऐप में अपनी अलर्ट सूची खोलें।"
+    },
+    "NAME_NEEDED": {
+      "en": "You need a public name first. Choose one, then try again.",
+      "hi": "पहले आपका एक नाम होना चाहिए जो सबको दिखे। नाम चुनें, फिर कोशिश करें।"
+    },
+    "TEXT_REFUSED": {
+      "en": "Some of these words can’t be used here. Write it in other words.",
+      "hi": "इनमें से कुछ शब्द यहाँ नहीं लिखे जा सकते। इसे दूसरे शब्दों में लिखें।"
+    },
+    "LIST_LIMIT": {
+      "en": "This list is full. Remove something from it, then try again.",
+      "hi": "यह सूची भर गई है। इसमें से कुछ हटाएँ, फिर कोशिश करें।"
+    },
+    "RULES_NOT_ACCEPTED": {
+      "en": "The rules are new. Read and accept them, then try again.",
+      "hi": "नियम नए हैं। उन्हें पढ़ें और स्वीकार करें, फिर कोशिश करें।"
+    },
+    "REQUEST_OPEN": {
+      "en": "You asked for this already. Our answer comes in your alerts, so please wait for it.",
+      "hi": "आप यह पहले ही माँग चुके हैं। हमारा जवाब आपके अलर्ट में आएगा, तब तक रुकें।"
+    }
+  },
+  "gone": {
+    "creator": {
+      "en": "The creator took this drama back. Go back and choose another one.",
+      "hi": "क्रिएटर ने यह ड्रामा वापस ले लिया है। पीछे जाकर कोई और ड्रामा चुनें।"
+    },
+    "rules": {
+      "en": "This drama broke our rules. Go back and choose another one.",
+      "hi": "यह ड्रामा हमारे नियमों के ख़िलाफ़ था। पीछे जाकर कोई और ड्रामा चुनें।"
+    },
+    "legal": {
+      "en": "This drama was removed for a legal reason. Go back and choose another one.",
+      "hi": "यह ड्रामा कानूनी कारण से हटाया गया है। पीछे जाकर कोई और ड्रामा चुनें।"
+    },
+    "unavailable": {
+      "en": "This drama isn’t available right now. Go back and choose another one.",
+      "hi": "यह ड्रामा अभी उपलब्ध नहीं है। पीछे जाकर कोई और ड्रामा चुनें।"
+    }
+  }
+}
