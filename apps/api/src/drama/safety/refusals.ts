@@ -30,11 +30,11 @@ export class Refusals {
 }
 
 const last = new Refusals();
-/** The same phone or person: its address and what it signs in with. Read before anything is looked up. */
-const whoOf = (req: Request): string =>
-  createHash("sha256")
-    .update(JSON.stringify([req.ip, req.headers.authorization]))
-    .digest("base64url");
+/** The same phone or person: its address, and what it signs in or is a guest with. Read before anything is looked up. */
+function whoOf({ ip, headers }: Request): string {
+  const parts = [ip, headers.authorization, headers["x-viewer-ticket"]];
+  return createHash("sha256").update(JSON.stringify(parts)).digest("base64url");
+}
 /** Seconds the sender still has to wait; 0: go on. */
 export const stillRefused = (req: Request): number =>
   last.wait(whoOf(req), systemClock.now().getTime());
