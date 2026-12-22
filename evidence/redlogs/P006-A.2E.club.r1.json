@@ -1,0 +1,49 @@
+{
+ "pocket": "P006-A.2E.club.r1",
+ "recorded_at": "2026-12-22T00:09:20.919Z",
+ "head": "be149d7e46088ac570508100166a9e1687a63809",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M specs/P006-2/plan.md",
+  " M specs/P006-2/spec.md",
+  " M specs/P006-2/tasks.md",
+  "?? .venv-lint",
+  "?? apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/ClubState.test.kt",
+  "?? apps/android/test/club.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/android/test/club.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClubScene.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClubState.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClubCover.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/CompareActivity.kt",
+   "at_base": null,
+   "at_record": "b513d6fb567bb1227fe7840e5ebe8c56ab77a6eb"
+  },
+  {
+   "path": "apps/android/app/src/debug/res/values/club.xml",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/debug/res/values-hi/club.xml",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P006-A.2E.club.r1.log"
+}

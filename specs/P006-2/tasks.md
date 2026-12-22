@@ -20,3 +20,7 @@
 - [x] T018 [head-band] Add the local picker in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/CompareActivity.kt` and `apps/android/app/src/debug/res/values/compare.xml` and `apps/android/app/src/debug/res/values-hi/compare.xml`.
 - [x] T019 [overview] Record package isolation and instructions in `evidence/P006-2/comparison.log` and `PREVIEW.md`.
 - [x] T020 [overview] Record the design dialog at both sizes in `apps/android/app/src/test/screenshots/picker/`, `evidence/P006-2/picker-captures.log`, `reports/P006-2.md` and `PREVIEW.md`.
+- [x] T021 [head-band] Specify membership and the navigation contract in `apps/android/test/club.test.mjs` and `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/ClubState.test.kt`.
+- [x] T022 [head-band] Implement the local tier with `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClubState.kt`, `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClubScene.kt` and `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClubCover.kt`.
+- [x] T023 [head-band] Connect `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/CompareActivity.kt` to `apps/android/app/src/debug/res/values/club.xml` and `apps/android/app/src/debug/res/values-hi/club.xml`.
+- [ ] T024 [overview] Record build and interaction scope in `evidence/P006-2/club.log` and image checks in `reports/P006-2.md`. Update `PREVIEW.md`.

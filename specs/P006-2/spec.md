@@ -136,3 +136,22 @@ R16. Open the design selector to see all ten names. Let the owner switch
 between English and Hindi. A selection preserves the current exercise
 and closes the dialog. The system back action dismisses the dialog before
 leaving the activity. All choices have a minimum 48 dp target.
+
+## 2E · CLUB
+
+R17. The debug club shows a creator tier with two planets on the cover,
+a solid price strip for ₹99 per month and a prominent no-charge message.
+A local Join moves to Joining, then Joined. A second tap must not start
+a second operation. The owner can leave the fixture and join again. No
+action touches a real billing account, entitlement, provider or network.
+
+R18. The menu links the music lesson and club. It uses the selected language
+and remembers the chosen direction on either screen. Changing language or
+direction preserves the current join state. Leaving the club resets that
+state. Back from the club returns to the lesson. Dismiss a visible picker
+first. All visible labels and spoken controls use localized resources.
+
+R19. The club supports the ten cached skies, normal and enlarged text,
+at least 48 dp touch targets, static cover art and a vertically scrollable
+layout. Capture both locales at 320 × 640 and 412 × 915 dp. Treat the
+dialog as a separate capture. Real phone interaction checks remain open.

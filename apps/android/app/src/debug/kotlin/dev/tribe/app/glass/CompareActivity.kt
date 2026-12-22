@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
@@ -64,6 +65,8 @@ internal fun Comparison() {
     }
     var direction by remember { mutableStateOf(Direction.ASTRA) }
     var showing by remember { mutableStateOf(false) }
+    var club by remember { mutableStateOf(false) }
+    BackHandler(enabled = club && !showing) { club = false }
     val localized = remember(context, system, language) {
         val config = Configuration(system)
         config.setLocale(Locale.forLanguageTag(language))
@@ -73,10 +76,16 @@ internal fun Comparison() {
         LocalContext provides localized,
         LocalConfiguration provides localized.resources.configuration,
     ) {
-        ClassScene(direction) { showing = true }
+        if (club) {
+            ClubScene(direction) { showing = true }
+        } else {
+            ClassScene(direction) { showing = true }
+        }
         if (showing) {
             DesignPicker(
                 selected = direction,
+                club = club,
+                switchScene = { club = !club },
                 select = { direction = it },
                 toggle = { language = if (language == "hi") "en" else "hi" },
                 dismiss = { showing = false },
@@ -88,6 +97,8 @@ internal fun Comparison() {
 @Composable
 internal fun DesignPicker(
     selected: Direction,
+    club: Boolean,
+    switchScene: () -> Unit,
     select: (Direction) -> Unit,
     toggle: () -> Unit,
     dismiss: () -> Unit,
@@ -105,6 +116,10 @@ internal fun DesignPicker(
                 Modifier.semantics { heading() },
                 style = Glass.Body.copy(fontWeight = FontWeight.SemiBold),
             )
+            MenuButton(stringResource(if (club) R.string.club_lesson else R.string.club_open), selected) {
+                switchScene()
+                dismiss()
+            }
             MenuButton(stringResource(R.string.comparison_locale), selected) {
                 toggle()
                 dismiss()

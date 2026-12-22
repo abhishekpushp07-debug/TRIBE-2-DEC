@@ -35,3 +35,13 @@ The debug-only manifest replaces the launcher for that invocation. Inspect
 the packaged manifests of both builds and verify the APK signatures.
 Use only in-memory state and debug resources. This APK exercises CLASS
 only. Leave the normal public launcher separate and publish neither APK.
+
+## Club comparison
+
+Keep demo membership in the club composition. Advance from joining to
+joined with a single cancellable local delay. Reject completion in any
+other state. Do not model an actual purchase or generate fake accounts.
+The solid price surface includes the no-charge label. Draw the orbit and
+two planets once per size or direction. Switch scenes through the debug
+picker. Keep platform back handling in the activity. Keep the original
+language, theme, app IDs and release manifest.

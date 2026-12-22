@@ -11,6 +11,11 @@
   "P006 binds one session owner to the app across activity recreation",
   "P006 query records use evictable app storage and their own Keystore alias"
  ],
+ "apps/android/test/club.test.mjs": [
+  "P006 CLUB keeps the sample price on a solid surface in both locales",
+  "P006 CLUB state is reversible and confined to the composition",
+  "P006 comparison opens the club, dismisses the menu first and goes back to class"
+ ],
  "apps/android/test/comparison.test.mjs": [
   "P006 normal debug and release installs keep their own launcher",
   "P006 the local picker preserves the lesson and needs no stored identity"
