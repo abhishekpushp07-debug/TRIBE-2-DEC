@@ -21,8 +21,9 @@ services:
       deploy_on_push: false
     environment_slug: node-js
     # Two, so that one can be replaced or fail. The smallest size that may run more than one, 12 dollars a month each.
-    # A PIN check costs about 31 ms of processor time (sign-in-load.test.mjs, on a busy machine), so one processor kept at 70%
-    # does some 22 sign-ins a second: 500 a second need 23 of these, 276 dollars a month. Raise the count before such an evening.
+    # A PIN check cost 29 to 37 ms of processor time in our runs, none of them on this machine type (sign-in-load.test.mjs prints
+    # it). One processor kept at 70% then does 19 to 24 sign-ins a second, and 500 a second need 21 to 27 of these, 252 to 324
+    # dollars a month. Raise the count before such an evening.
     instance_count: 2
     instance_size_slug: apps-s-1vcpu-1gb
     build_command: npm run build:preview --workspace @tribe/api
