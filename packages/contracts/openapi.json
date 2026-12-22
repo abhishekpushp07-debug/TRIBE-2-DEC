@@ -2259,6 +2259,7 @@
                     "rating",
                     "descriptors",
                     "ai_made",
+                    "ai_locked",
                     "free_episodes",
                     "completed",
                     "planned_episodes",
@@ -2309,6 +2310,10 @@
                         "boolean",
                         "null"
                       ]
+                    },
+                    "ai_locked": {
+                      "type": "boolean",
+                      "description": "True: the AI label is on and its creator cannot take it off"
                     },
                     "free_episodes": {
                       "type": "integer"
@@ -2483,6 +2488,7 @@
                           "rating",
                           "descriptors",
                           "ai_made",
+                          "ai_locked",
                           "free_episodes",
                           "completed",
                           "planned_episodes",
@@ -2533,6 +2539,10 @@
                               "boolean",
                               "null"
                             ]
+                          },
+                          "ai_locked": {
+                            "type": "boolean",
+                            "description": "True: the AI label is on and its creator cannot take it off"
                           },
                           "free_episodes": {
                             "type": "integer"
@@ -2686,6 +2696,7 @@
                     "rating",
                     "descriptors",
                     "ai_made",
+                    "ai_locked",
                     "free_episodes",
                     "completed",
                     "planned_episodes",
@@ -2736,6 +2747,10 @@
                         "boolean",
                         "null"
                       ]
+                    },
+                    "ai_locked": {
+                      "type": "boolean",
+                      "description": "True: the AI label is on and its creator cannot take it off"
                     },
                     "free_episodes": {
                       "type": "integer"
@@ -3014,6 +3029,7 @@
                     "rating",
                     "descriptors",
                     "ai_made",
+                    "ai_locked",
                     "free_episodes",
                     "completed",
                     "planned_episodes",
@@ -3064,6 +3080,10 @@
                         "boolean",
                         "null"
                       ]
+                    },
+                    "ai_locked": {
+                      "type": "boolean",
+                      "description": "True: the AI label is on and its creator cannot take it off"
                     },
                     "free_episodes": {
                       "type": "integer"
@@ -3171,7 +3191,7 @@
             }
           },
           "409": {
-            "description": "MOVE_REFUSED or DETAILS_MISSING or EPISODES_STAY_FREE",
+            "description": "MOVE_REFUSED or DETAILS_MISSING or AI_MARK_FOUND or EPISODES_STAY_FREE",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3397,6 +3417,7 @@
                     "rating",
                     "descriptors",
                     "ai_made",
+                    "ai_locked",
                     "free_episodes",
                     "completed",
                     "planned_episodes",
@@ -3447,6 +3468,10 @@
                         "boolean",
                         "null"
                       ]
+                    },
+                    "ai_locked": {
+                      "type": "boolean",
+                      "description": "True: the AI label is on and its creator cannot take it off"
                     },
                     "free_episodes": {
                       "type": "integer"
@@ -3554,7 +3579,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING or FREE_EPISODES_FIRST",
+            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING or PERSON_CONSENT_MISSING or FREE_EPISODES_FIRST",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3660,6 +3685,7 @@
                     "rating",
                     "descriptors",
                     "ai_made",
+                    "ai_locked",
                     "free_episodes",
                     "completed",
                     "planned_episodes",
@@ -3710,6 +3736,10 @@
                         "boolean",
                         "null"
                       ]
+                    },
+                    "ai_locked": {
+                      "type": "boolean",
+                      "description": "True: the AI label is on and its creator cannot take it off"
                     },
                     "free_episodes": {
                       "type": "integer"
@@ -3817,7 +3847,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING or FREE_EPISODES_FIRST",
+            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING or PERSON_CONSENT_MISSING or FREE_EPISODES_FIRST",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3895,6 +3925,7 @@
                     "rating",
                     "descriptors",
                     "ai_made",
+                    "ai_locked",
                     "free_episodes",
                     "completed",
                     "planned_episodes",
@@ -3945,6 +3976,10 @@
                         "boolean",
                         "null"
                       ]
+                    },
+                    "ai_locked": {
+                      "type": "boolean",
+                      "description": "True: the AI label is on and its creator cannot take it off"
                     },
                     "free_episodes": {
                       "type": "integer"
@@ -4130,6 +4165,7 @@
                     "rating",
                     "descriptors",
                     "ai_made",
+                    "ai_locked",
                     "free_episodes",
                     "completed",
                     "planned_episodes",
@@ -4180,6 +4216,10 @@
                         "boolean",
                         "null"
                       ]
+                    },
+                    "ai_locked": {
+                      "type": "boolean",
+                      "description": "True: the AI label is on and its creator cannot take it off"
                     },
                     "free_episodes": {
                       "type": "integer"
@@ -4287,7 +4327,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING or FREE_EPISODES_FIRST",
+            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING or PERSON_CONSENT_MISSING or FREE_EPISODES_FIRST",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5881,7 +5921,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or VIDEO_NOT_READY or FREE_EPISODES_FIRST",
+            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING or PERSON_CONSENT_MISSING or VIDEO_NOT_READY or FREE_EPISODES_FIRST",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6139,7 +6179,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED",
+            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING or PERSON_CONSENT_MISSING",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6629,7 +6669,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or VIDEO_NOT_READY or FREE_EPISODES_FIRST",
+            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING or PERSON_CONSENT_MISSING or VIDEO_NOT_READY or FREE_EPISODES_FIRST",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -7313,11 +7353,15 @@
                 "schema": {
                   "type": "object",
                   "required": [
+                    "ai_made",
                     "episodes",
                     "next"
                   ],
                   "additionalProperties": false,
                   "properties": {
+                    "ai_made": {
+                      "type": "boolean"
+                    },
                     "episodes": {
                       "type": "array",
                       "items": {
@@ -7494,6 +7538,7 @@
                   "required": [
                     "drama_id",
                     "title",
+                    "ai_made",
                     "channel",
                     "cover",
                     "episode"
@@ -7505,6 +7550,9 @@
                     },
                     "title": {
                       "type": "string"
+                    },
+                    "ai_made": {
+                      "type": "boolean"
                     },
                     "channel": {
                       "type": "object",
@@ -8650,6 +8698,7 @@
                 "schema": {
                   "type": "object",
                   "required": [
+                    "ai_made",
                     "file",
                     "passes",
                     "episodes",
@@ -8659,6 +8708,9 @@
                   ],
                   "additionalProperties": false,
                   "properties": {
+                    "ai_made": {
+                      "type": "boolean"
+                    },
                     "file": {
                       "type": "string"
                     },
@@ -8948,6 +9000,7 @@
                   "required": [
                     "episodes",
                     "completed",
+                    "ai_made",
                     "age_step"
                   ],
                   "additionalProperties": false,
@@ -9047,6 +9100,9 @@
                       }
                     },
                     "completed": {
+                      "type": "boolean"
+                    },
+                    "ai_made": {
                       "type": "boolean"
                     },
                     "age_step": {
@@ -10628,6 +10684,7 @@
                               "title",
                               "language",
                               "rating",
+                              "ai_made",
                               "cover"
                             ],
                             "additionalProperties": false,
@@ -10643,6 +10700,9 @@
                               },
                               "rating": {
                                 "type": "string"
+                              },
+                              "ai_made": {
+                                "type": "boolean"
                               },
                               "cover": {
                                 "type": "object",
@@ -12860,6 +12920,7 @@
                                 "language",
                                 "genres",
                                 "rating",
+                                "ai_made",
                                 "episodes",
                                 "length_ms",
                                 "completed",
@@ -12906,6 +12967,9 @@
                                 },
                                 "rating": {
                                   "type": "string"
+                                },
+                                "ai_made": {
+                                  "type": "boolean"
                                 },
                                 "episodes": {
                                   "type": "integer",
@@ -13001,6 +13065,7 @@
                           "language",
                           "genres",
                           "rating",
+                          "ai_made",
                           "episodes",
                           "length_ms",
                           "completed",
@@ -13047,6 +13112,9 @@
                           },
                           "rating": {
                             "type": "string"
+                          },
+                          "ai_made": {
+                            "type": "boolean"
                           },
                           "episodes": {
                             "type": "integer",
@@ -13202,6 +13270,7 @@
                                   "language",
                                   "genres",
                                   "rating",
+                                  "ai_made",
                                   "episodes",
                                   "length_ms",
                                   "completed",
@@ -13248,6 +13317,9 @@
                                   },
                                   "rating": {
                                     "type": "string"
+                                  },
+                                  "ai_made": {
+                                    "type": "boolean"
                                   },
                                   "episodes": {
                                     "type": "integer",
@@ -15437,6 +15509,7 @@
                           "gone",
                           "title",
                           "language",
+                          "ai_made",
                           "completed",
                           "channel_id",
                           "channel"
@@ -15468,6 +15541,12 @@
                           "language": {
                             "type": [
                               "string",
+                              "null"
+                            ]
+                          },
+                          "ai_made": {
+                            "type": [
+                              "boolean",
                               "null"
                             ]
                           },
@@ -15973,6 +16052,7 @@
                           "gone",
                           "title",
                           "language",
+                          "ai_made",
                           "completed",
                           "channel_id",
                           "channel"
@@ -16004,6 +16084,12 @@
                           "language": {
                             "type": [
                               "string",
+                              "null"
+                            ]
+                          },
+                          "ai_made": {
+                            "type": [
+                              "boolean",
                               "null"
                             ]
                           },
@@ -16314,6 +16400,7 @@
                           "gone",
                           "title",
                           "language",
+                          "ai_made",
                           "completed",
                           "channel_id",
                           "channel"
@@ -16345,6 +16432,12 @@
                           "language": {
                             "type": [
                               "string",
+                              "null"
+                            ]
+                          },
+                          "ai_made": {
+                            "type": [
+                              "boolean",
                               "null"
                             ]
                           },
@@ -20760,7 +20853,7 @@
     "/api/v1/staff/cases/{id}": {
       "get": {
         "operationId": "getCase",
-        "summary": "Staff: one case with its reports; every reading is written down",
+        "summary": "Staff: one case with its reports and what the creator stated about a real person; every reading is written down",
         "parameters": [
           {
             "name": "id",
@@ -22768,7 +22861,7 @@
     "/api/v1/staff/appeals/{id}/decide": {
       "post": {
         "operationId": "decideAppeal",
-        "summary": "Staff: keep the decision, or lift exactly that restriction and its strike",
+        "summary": "Staff: keep the decision, or take back that removal with its strike, or that AI label",
         "parameters": [
           {
             "name": "id",
@@ -23563,6 +23656,7 @@
                           "targetId",
                           "until",
                           "detail",
+                          "maker",
                           "createdAt",
                           "appealUntil",
                           "appeal",
@@ -23597,7 +23691,15 @@
                             "type": [
                               "string",
                               "null"
-                            ]
+                            ],
+                            "description": "The new rating, or file: the AI label comes from the file itself"
+                          },
+                          "maker": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "The AI tool that the file names"
                           },
                           "createdAt": {
                             "type": "string"
@@ -23619,7 +23721,8 @@
                               "upheld",
                               "overturned",
                               null
-                            ]
+                            ],
+                            "description": "For something held until a person has looked: the owner's answer to that person"
                           },
                           "canCounter": {
                             "type": "boolean"
@@ -23690,7 +23793,7 @@
     "/api/v1/me/notices/{id}/appeal": {
       "post": {
         "operationId": "appealNotice",
-        "summary": "One appeal against a removal, within a year; another person decides",
+        "summary": "One appeal against a removal or an AI label, within a year; another person decides. For a hold: one answer to its case",
         "parameters": [
           {
             "name": "id",
@@ -25668,7 +25771,7 @@
       },
       "put": {
         "operationId": "declareDramaRights",
-        "summary": "Whose picture, story and music it is; a release waits until all three are answered",
+        "summary": "Whose picture, story and music it is, and whether a real person made by AI has agreed; a release waits for these answers",
         "parameters": [
           {
             "name": "id",

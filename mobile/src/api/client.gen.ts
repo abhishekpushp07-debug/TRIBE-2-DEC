@@ -407,6 +407,8 @@ export interface CreateDramaAnswer {
   rating: string | null;
   descriptors: string[];
   ai_made: boolean | null;
+  /** True: the AI label is on and its creator cannot take it off */
+  ai_locked: boolean;
   free_episodes: number;
   completed: boolean;
   planned_episodes: number | null;
@@ -597,12 +599,14 @@ export interface GetPublicDramaEpisode {
   play?: GetPublicChannelDramaCoverPlay | null;
 }
 export interface ListPublicEpisodesAnswer {
+  ai_made: boolean;
   episodes: GetPublicDramaEpisode[];
   next: number | null;
 }
 export interface OpenShareCodeAnswer {
   drama_id: string;
   title: string;
+  ai_made: boolean;
   channel: GetPublicDramaChannel;
   cover: GetPublicChannelDramaCover | null;
   episode: OpenShareCodeEpisode | null;
@@ -665,6 +669,7 @@ export interface SignUploadPartsPart {
 }
 export type CreatePassDownload = "1";
 export interface CreatePassAnswer {
+  ai_made: boolean;
   file: string;
   passes: CreatePassPasse[];
   episodes: CreatePassEpisode[];
@@ -693,6 +698,7 @@ export interface RenewPassAnswer {
 export interface ListNextEpisodesAnswer {
   episodes: ListNextEpisodesEpisode[];
   completed: boolean;
+  ai_made: boolean;
   age_step: boolean;
 }
 export interface ListNextEpisodesEpisode {
@@ -892,6 +898,7 @@ export interface GetContinueItemDrama {
   title: string;
   language: string;
   rating: string;
+  ai_made: boolean;
   cover: GetContinueItemDramaCover;
 }
 export interface GetContinueItemDramaCover {
@@ -1024,6 +1031,7 @@ export interface SearchDramasChannelDrama {
   language: string;
   genres: string[];
   rating: string;
+  ai_made: boolean;
   /** How many episodes are out */
   episodes: number;
   /** The length of all of them together */
@@ -1177,6 +1185,7 @@ export interface MyListItem {
   gone: MyListItemGone | null;
   title: string | null;
   language: string | null;
+  ai_made: boolean | null;
   completed: boolean | null;
   channel_id: string | null;
   channel: string | null;
@@ -1663,9 +1672,13 @@ export interface ListMyNoticesItem {
   targetKind: string;
   targetId: string;
   until: string | null;
+  /** The new rating, or file: the AI label comes from the file itself */
   detail: string | null;
+  /** The AI tool that the file names */
+  maker: string | null;
   createdAt: string;
   appealUntil: string | null;
+  /** For something held until a person has looked: the owner's answer to that person */
   appeal: ListMyNoticesItemAppeal | null;
   canCounter: boolean;
   en: ListMyNoticesItemEn;
@@ -2485,7 +2498,7 @@ export function createClient(base: string, options: Options = {}) {
     /** Staff: open a case without a report, for a court order */
     openCase: (input: { body: OpenCaseBody }, init?: Init) =>
       call<KeepDeviceAnswer>(client, { method: "POST", path: `/api/v1/staff/cases`, session: true, body: input.body }, init),
-    /** Staff: one case with its reports; every reading is written down */
+    /** Staff: one case with its reports and what the creator stated about a real person; every reading is written down */
     getCase: (input: { id: string }, init?: Init) =>
       call<Record<string, unknown>>(client, { method: "GET", path: `/api/v1/staff/cases/${part(input.id)}`, session: true }, init),
     /** Staff: take the case; the version stops a second reviewer */
@@ -2542,7 +2555,7 @@ export function createClient(base: string, options: Options = {}) {
     /** Staff: open appeals the caller may decide; the words are in the case */
     listAppeals: (init?: Init) =>
       call<ListAppealsAnswer>(client, { method: "GET", path: `/api/v1/staff/appeals`, session: true }, init),
-    /** Staff: keep the decision, or lift exactly that restriction and its strike */
+    /** Staff: keep the decision, or take back that removal with its strike, or that AI label */
     decideAppeal: (input: { id: string; body: DecideAppealBody }, init?: Init) =>
       call<EndStaffSessionsAnswer>(client, { method: "POST", path: `/api/v1/staff/appeals/${part(input.id)}/decide`, session: true, body: input.body }, init),
     /** Staff: an order of a court or officer; 3 hours from its arrival, missing parts named */
@@ -2563,7 +2576,7 @@ export function createClient(base: string, options: Options = {}) {
     /** What was hidden, removed, lifted or counted against the caller, in Hindi and English */
     listMyNotices: (init?: Init) =>
       call<ListMyNoticesAnswer>(client, { method: "GET", path: `/api/v1/me/notices`, session: true }, init),
-    /** One appeal against a removal, within a year; another person decides */
+    /** One appeal against a removal or an AI label, within a year; another person decides. For a hold: one answer to its case */
     appealNotice: (input: { id: string; body: EditCommentBody }, init?: Init) =>
       call<KeepDeviceAnswer>(client, { method: "POST", path: `/api/v1/me/notices/${part(input.id)}/appeal`, session: true, body: input.body }, init),
     /** The caller's strikes that still count, a pause, and how many uploads a day are open */
@@ -2620,7 +2633,7 @@ export function createClient(base: string, options: Options = {}) {
     /** What the caller declared about their own drama */
     getDramaRights: (input: { id: string }, init?: Init) =>
       call<GetDramaRightsAnswer>(client, { method: "GET", path: `/api/v1/dramas/${part(input.id)}/rights`, session: true }, init),
-    /** Whose picture, story and music it is; a release waits until all three are answered */
+    /** Whose picture, story and music it is, and whether a real person made by AI has agreed; a release waits for these answers */
     declareDramaRights: (input: { id: string; body: DeclareDramaRightsBody }, init?: Init) =>
       call<GetDramaRightsAnswer>(client, { method: "PUT", path: `/api/v1/dramas/${part(input.id)}/rights`, session: true, body: input.body }, init),
   };

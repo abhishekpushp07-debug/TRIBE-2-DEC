@@ -850,6 +850,8 @@ data class CreateDramaAnswer(
     val rating: String?,
     val descriptors: List<String>,
     val aiMade: Boolean?,
+    /** True: the AI label is on and its creator cannot take it off */
+    val aiLocked: Boolean,
     val freeEpisodes: Long,
     val completed: Boolean,
     val plannedEpisodes: Long?,
@@ -877,6 +879,7 @@ internal object CreateDramaAnswerForm : Form<CreateDramaAnswer> {
             rating = from.must("rating", MaybeForm(TextForm)),
             descriptors = from.must("descriptors", ListForm(TextForm)),
             aiMade = from.must("ai_made", MaybeForm(FlagForm)),
+            aiLocked = from.must("ai_locked", FlagForm),
             freeEpisodes = from.must("free_episodes", WholeForm),
             completed = from.must("completed", FlagForm),
             plannedEpisodes = from.must("planned_episodes", MaybeForm(WholeForm)),
@@ -901,6 +904,7 @@ internal object CreateDramaAnswerForm : Form<CreateDramaAnswer> {
         "rating" to MaybeForm(TextForm).write(value.rating),
         "descriptors" to ListForm(TextForm).write(value.descriptors),
         "ai_made" to MaybeForm(FlagForm).write(value.aiMade),
+        "ai_locked" to FlagForm.write(value.aiLocked),
         "free_episodes" to WholeForm.write(value.freeEpisodes),
         "completed" to FlagForm.write(value.completed),
         "planned_episodes" to MaybeForm(WholeForm).write(value.plannedEpisodes),
@@ -1654,6 +1658,7 @@ internal object GetPublicDramaEpisodeForm : Form<GetPublicDramaEpisode> {
 }
 
 data class ListPublicEpisodesAnswer(
+    val aiMade: Boolean,
     val episodes: List<GetPublicDramaEpisode>,
     val next: Long?,
 )
@@ -1662,12 +1667,14 @@ internal object ListPublicEpisodesAnswerForm : Form<ListPublicEpisodesAnswer> {
     override fun read(json: Json): ListPublicEpisodesAnswer {
         val from = json.fields()
         return ListPublicEpisodesAnswer(
+            aiMade = from.must("ai_made", FlagForm),
             episodes = from.must("episodes", ListForm(GetPublicDramaEpisodeForm)),
             next = from.must("next", MaybeForm(WholeForm)),
         )
     }
 
     override fun write(value: ListPublicEpisodesAnswer): Json = fieldsOf(
+        "ai_made" to FlagForm.write(value.aiMade),
         "episodes" to ListForm(GetPublicDramaEpisodeForm).write(value.episodes),
         "next" to MaybeForm(WholeForm).write(value.next),
     )
@@ -1676,6 +1683,7 @@ internal object ListPublicEpisodesAnswerForm : Form<ListPublicEpisodesAnswer> {
 data class OpenShareCodeAnswer(
     val dramaId: String,
     val title: String,
+    val aiMade: Boolean,
     val channel: GetPublicDramaChannel,
     val cover: GetPublicChannelDramaCover?,
     val episode: OpenShareCodeEpisode?,
@@ -1687,6 +1695,7 @@ internal object OpenShareCodeAnswerForm : Form<OpenShareCodeAnswer> {
         return OpenShareCodeAnswer(
             dramaId = from.must("drama_id", TextForm),
             title = from.must("title", TextForm),
+            aiMade = from.must("ai_made", FlagForm),
             channel = from.must("channel", GetPublicDramaChannelForm),
             cover = from.must("cover", MaybeForm(GetPublicChannelDramaCoverForm)),
             episode = from.must("episode", MaybeForm(OpenShareCodeEpisodeForm)),
@@ -1696,6 +1705,7 @@ internal object OpenShareCodeAnswerForm : Form<OpenShareCodeAnswer> {
     override fun write(value: OpenShareCodeAnswer): Json = fieldsOf(
         "drama_id" to TextForm.write(value.dramaId),
         "title" to TextForm.write(value.title),
+        "ai_made" to FlagForm.write(value.aiMade),
         "channel" to GetPublicDramaChannelForm.write(value.channel),
         "cover" to MaybeForm(GetPublicChannelDramaCoverForm).write(value.cover),
         "episode" to MaybeForm(OpenShareCodeEpisodeForm).write(value.episode),
@@ -1985,6 +1995,7 @@ enum class CreatePassDownload(override val text: String) : Word {
 internal object CreatePassDownloadForm : Form<CreatePassDownload> by WordForm(CreatePassDownload.entries)
 
 data class CreatePassAnswer(
+    val aiMade: Boolean,
     val file: String,
     val passes: List<CreatePassPasse>,
     val episodes: List<CreatePassEpisode>,
@@ -1997,6 +2008,7 @@ internal object CreatePassAnswerForm : Form<CreatePassAnswer> {
     override fun read(json: Json): CreatePassAnswer {
         val from = json.fields()
         return CreatePassAnswer(
+            aiMade = from.must("ai_made", FlagForm),
             file = from.must("file", TextForm),
             passes = from.must("passes", ListForm(CreatePassPasseForm)),
             episodes = from.must("episodes", ListForm(CreatePassEpisodeForm)),
@@ -2007,6 +2019,7 @@ internal object CreatePassAnswerForm : Form<CreatePassAnswer> {
     }
 
     override fun write(value: CreatePassAnswer): Json = fieldsOf(
+        "ai_made" to FlagForm.write(value.aiMade),
         "file" to TextForm.write(value.file),
         "passes" to ListForm(CreatePassPasseForm).write(value.passes),
         "episodes" to ListForm(CreatePassEpisodeForm).write(value.episodes),
@@ -2107,6 +2120,7 @@ internal object RenewPassAnswerForm : Form<RenewPassAnswer> {
 data class ListNextEpisodesAnswer(
     val episodes: List<ListNextEpisodesEpisode>,
     val completed: Boolean,
+    val aiMade: Boolean,
     val ageStep: Boolean,
 )
 
@@ -2116,6 +2130,7 @@ internal object ListNextEpisodesAnswerForm : Form<ListNextEpisodesAnswer> {
         return ListNextEpisodesAnswer(
             episodes = from.must("episodes", ListForm(ListNextEpisodesEpisodeForm)),
             completed = from.must("completed", FlagForm),
+            aiMade = from.must("ai_made", FlagForm),
             ageStep = from.must("age_step", FlagForm),
         )
     }
@@ -2123,6 +2138,7 @@ internal object ListNextEpisodesAnswerForm : Form<ListNextEpisodesAnswer> {
     override fun write(value: ListNextEpisodesAnswer): Json = fieldsOf(
         "episodes" to ListForm(ListNextEpisodesEpisodeForm).write(value.episodes),
         "completed" to FlagForm.write(value.completed),
+        "ai_made" to FlagForm.write(value.aiMade),
         "age_step" to FlagForm.write(value.ageStep),
     )
 }
@@ -2963,6 +2979,7 @@ data class GetContinueItemDrama(
     val title: String,
     val language: String,
     val rating: String,
+    val aiMade: Boolean,
     val cover: GetContinueItemDramaCover,
 )
 
@@ -2974,6 +2991,7 @@ internal object GetContinueItemDramaForm : Form<GetContinueItemDrama> {
             title = from.must("title", TextForm),
             language = from.must("language", TextForm),
             rating = from.must("rating", TextForm),
+            aiMade = from.must("ai_made", FlagForm),
             cover = from.must("cover", GetContinueItemDramaCoverForm),
         )
     }
@@ -2983,6 +3001,7 @@ internal object GetContinueItemDramaForm : Form<GetContinueItemDrama> {
         "title" to TextForm.write(value.title),
         "language" to TextForm.write(value.language),
         "rating" to TextForm.write(value.rating),
+        "ai_made" to FlagForm.write(value.aiMade),
         "cover" to GetContinueItemDramaCoverForm.write(value.cover),
     )
 }
@@ -3566,6 +3585,7 @@ data class SearchDramasChannelDrama(
     val language: String,
     val genres: List<String>,
     val rating: String,
+    val aiMade: Boolean,
     /** How many episodes are out */
     val episodes: Long,
     /** The length of all of them together */
@@ -3586,6 +3606,7 @@ internal object SearchDramasChannelDramaForm : Form<SearchDramasChannelDrama> {
             language = from.must("language", TextForm),
             genres = from.must("genres", ListForm(TextForm)),
             rating = from.must("rating", TextForm),
+            aiMade = from.must("ai_made", FlagForm),
             episodes = from.must("episodes", WholeForm),
             lengthMs = from.must("length_ms", WholeForm),
             completed = from.must("completed", FlagForm),
@@ -3602,6 +3623,7 @@ internal object SearchDramasChannelDramaForm : Form<SearchDramasChannelDrama> {
         "language" to TextForm.write(value.language),
         "genres" to ListForm(TextForm).write(value.genres),
         "rating" to TextForm.write(value.rating),
+        "ai_made" to FlagForm.write(value.aiMade),
         "episodes" to WholeForm.write(value.episodes),
         "length_ms" to WholeForm.write(value.lengthMs),
         "completed" to FlagForm.write(value.completed),
@@ -4270,6 +4292,7 @@ data class MyListItem(
     val gone: MyListItemGone?,
     val title: String?,
     val language: String?,
+    val aiMade: Boolean?,
     val completed: Boolean?,
     val channelId: String?,
     val channel: String?,
@@ -4283,6 +4306,7 @@ internal object MyListItemForm : Form<MyListItem> {
             gone = from.must("gone", MaybeForm(MyListItemGoneForm)),
             title = from.must("title", MaybeForm(TextForm)),
             language = from.must("language", MaybeForm(TextForm)),
+            aiMade = from.must("ai_made", MaybeForm(FlagForm)),
             completed = from.must("completed", MaybeForm(FlagForm)),
             channelId = from.must("channel_id", MaybeForm(TextForm)),
             channel = from.must("channel", MaybeForm(TextForm)),
@@ -4294,6 +4318,7 @@ internal object MyListItemForm : Form<MyListItem> {
         "gone" to MaybeForm(MyListItemGoneForm).write(value.gone),
         "title" to MaybeForm(TextForm).write(value.title),
         "language" to MaybeForm(TextForm).write(value.language),
+        "ai_made" to MaybeForm(FlagForm).write(value.aiMade),
         "completed" to MaybeForm(FlagForm).write(value.completed),
         "channel_id" to MaybeForm(TextForm).write(value.channelId),
         "channel" to MaybeForm(TextForm).write(value.channel),
@@ -6573,9 +6598,13 @@ data class ListMyNoticesItem(
     val targetKind: String,
     val targetId: String,
     val until: String?,
+    /** The new rating, or file: the AI label comes from the file itself */
     val detail: String?,
+    /** The AI tool that the file names */
+    val maker: String?,
     val createdAt: String,
     val appealUntil: String?,
+    /** For something held until a person has looked: the owner's answer to that person */
     val appeal: ListMyNoticesItemAppeal?,
     val canCounter: Boolean,
     val en: ListMyNoticesItemEn,
@@ -6593,6 +6622,7 @@ internal object ListMyNoticesItemForm : Form<ListMyNoticesItem> {
             targetId = from.must("targetId", TextForm),
             until = from.must("until", MaybeForm(TextForm)),
             detail = from.must("detail", MaybeForm(TextForm)),
+            maker = from.must("maker", MaybeForm(TextForm)),
             createdAt = from.must("createdAt", TextForm),
             appealUntil = from.must("appealUntil", MaybeForm(TextForm)),
             appeal = from.must("appeal", MaybeForm(ListMyNoticesItemAppealForm)),
@@ -6610,6 +6640,7 @@ internal object ListMyNoticesItemForm : Form<ListMyNoticesItem> {
         "targetId" to TextForm.write(value.targetId),
         "until" to MaybeForm(TextForm).write(value.until),
         "detail" to MaybeForm(TextForm).write(value.detail),
+        "maker" to MaybeForm(TextForm).write(value.maker),
         "createdAt" to TextForm.write(value.createdAt),
         "appealUntil" to MaybeForm(TextForm).write(value.appealUntil),
         "appeal" to MaybeForm(ListMyNoticesItemAppealForm).write(value.appeal),

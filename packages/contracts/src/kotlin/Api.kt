@@ -1919,7 +1919,7 @@ class Api(private val calls: Calls) {
         json(KeepDeviceAnswerForm),
     )
 
-    /** Staff: one case with its reports; every reading is written down */
+    /** Staff: one case with its reports and what the creator stated about a real person; every reading is written down */
     suspend fun getCase(
         id: String,
     ): Answer<Json.Fields> = calls.ask(
@@ -2155,7 +2155,7 @@ class Api(private val calls: Calls) {
         json(ListAppealsAnswerForm),
     )
 
-    /** Staff: keep the decision, or lift exactly that restriction and its strike */
+    /** Staff: keep the decision, or take back that removal with its strike, or that AI label */
     suspend fun decideAppeal(
         id: String,
         body: DecideAppealBody,
@@ -2240,7 +2240,7 @@ class Api(private val calls: Calls) {
         json(ListMyNoticesAnswerForm),
     )
 
-    /** One appeal against a removal, within a year; another person decides */
+    /** One appeal against a removal or an AI label, within a year; another person decides. For a hold: one answer to its case */
     suspend fun appealNotice(
         id: String,
         body: EditCommentBody,
@@ -2466,7 +2466,7 @@ class Api(private val calls: Calls) {
         json(GetDramaRightsAnswerForm),
     )
 
-    /** Whose picture, story and music it is; a release waits until all three are answered */
+    /** Whose picture, story and music it is, and whether a real person made by AI has agreed; a release waits for these answers */
     suspend fun declareDramaRights(
         id: String,
         body: DeclareDramaRightsBody,
