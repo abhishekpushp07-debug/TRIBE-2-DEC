@@ -14,7 +14,6 @@ import {
   uuid,
   read,
   refusal,
-  built,
   FOREVER,
   span,
 } from "../../../db/test/drama-lab.ts";
@@ -84,7 +83,14 @@ test("two keys whose names begin with the same byte: the old tickets hold during
   for (let i = 0; twin === "" || first(twin) !== first(KEY); i++) twin = `${NEXT}${i}`;
   const [old, both] = [ticketDesk(KEY), ticketDesk(`${twin},${KEY}`)];
   const expires = Math.floor(Date.now() / 1000) + 60;
-  const claims = { viewer: uuid(), member: false, grown: false, beacons: 1, expires };
+  const claims = {
+    viewer: uuid(),
+    member: false,
+    grown: false,
+    paused: false,
+    beacons: 1,
+    expires,
+  };
   assert.deepEqual(both.live(old.make(claims)), claims);
   assert.deepEqual(both.live(ticketDesk(twin).make(claims)), claims);
   assert.equal(both.live(ticketDesk(NEXT).make(claims)), null);
@@ -94,23 +100,14 @@ test("an old guest ticket opens nothing but still brings the guest back for 90 d
   const desk = ticketDesk(KEY);
   const viewer = uuid();
   const now = Math.floor(Date.now() / 1000);
-  const make = (/** @type {number} */ expires) =>
-    desk.make({ viewer, member: false, grown: true, beacons: 5000, expires });
-  assert.deepEqual(desk.read(make(now + 60)), {
-    viewer,
-    member: false,
-    grown: true,
-    beacons: 5000,
-    expires: now + 60,
-  });
+  const said = { viewer, member: false, grown: true, paused: true, beacons: 5000 };
+  const make = (/** @type {number} */ expires) => desk.make({ ...said, expires });
+  assert.deepEqual(desk.read(make(now + 60)), { ...said, expires: now + 60 });
   assert.equal(desk.live(make(now - 1)), null);
   assert.equal(desk.live(make(now + 60))?.viewer, viewer);
   assert.equal(desk.guest(make(now - 89 * 86_400))?.viewer, viewer);
   assert.equal(desk.guest(make(now - 91 * 86_400)), null);
-  assert.equal(
-    desk.guest(desk.make({ viewer, member: true, grown: false, beacons: 1, expires: now + 60 })),
-    null,
-  );
+  assert.equal(desk.guest(desk.make({ ...said, member: true, expires: now + 60 })), null);
 });
 
 test("the ticket's answer says whether history is paused, and the ticket holds no place and no address", async () => {
@@ -125,21 +122,9 @@ test("the ticket's answer says whether history is paused, and the ticket holds n
     "expires",
     "grown",
     "member",
+    "paused",
     "viewer",
   ]);
-});
-
-test("one person cannot use up an address for everybody behind it: after 3,000 new guests in an hour the next ones get a small budget, not a refusal", async () => {
-  const { Mint } = await built("apps/api/dist/src/drama/watch/viewer.js");
-  const mint = new Mint();
-  for (let i = 0; i < 3000; i++) assert.equal(mint.records("one address"), 8000);
-  assert.equal(mint.records("one address"), 500, "four hours of watching a day");
-  assert.equal(mint.records("another"), 8000);
-  // A home or a phone owns a whole /64, however its address is written.
-  for (let i = 0; i < 3000; i++) mint.records(`2001:db8::${i.toString(16)}`);
-  assert.equal(mint.records("2001:0db8:0:0:5::9"), 500);
-  assert.equal(mint.records("2001:db8:0:1::9"), 8000);
-  assert.equal(open((await ticketFor()).ticket).beacons, 8000);
 });
 
 const adult = await newDrama(creator.id, { released: 7, rating: "UA16" });

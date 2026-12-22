@@ -20,6 +20,8 @@ export interface Claims {
   member: boolean;
   /** The age step was done on this device. */
   grown: boolean;
+  /** The history was paused when the ticket was made. What decides for a record is the span of its own time (0019). */
+  paused: boolean;
   /** How many records a day this viewer may send. */
   beacons: number;
   /** Unix second. */
@@ -68,7 +70,7 @@ function sameText(a: string, b: string): boolean {
 function pack(c: Claims, keyId: number): Buffer {
   const b = Buffer.alloc(BODY);
   b.writeUInt8(VERSION, 0);
-  b.writeUInt8(Number(c.member) | (Number(c.grown) << 1), 1);
+  b.writeUInt8(Number(c.member) | (Number(c.grown) << 1) | (Number(c.paused) << 2), 1);
   b.write(c.viewer.replaceAll("-", ""), 2, "hex");
   b.writeUInt32BE(c.expires, 18);
   b.writeUInt16BE(c.beacons, 22);
@@ -83,6 +85,7 @@ function unpack(b: Buffer): Claims {
     viewer,
     member: (flags & 1) !== 0,
     grown: (flags & 2) !== 0,
+    paused: (flags & 4) !== 0,
     beacons: b.readUInt16BE(22),
     expires: b.readUInt32BE(18),
   };
@@ -147,7 +150,8 @@ export function openDesk(): TicketDesk {
   if (!state.desk) throw new Refusal("PLAYBACK_UNAVAILABLE", 30);
   return state.desk;
 }
-export const ticketText = (req: Request): string => String(req.headers["x-viewer-ticket"] ?? "");
+const HEADER = "x-viewer-ticket";
+export const ticketText = (req: Request): string => String(req.headers[HEADER] ?? "");
 
 /** A phone that was away sends its records with the ticket it had; they count when they are from before that ticket's end. */
 const LATE = 8 * 86_400;
@@ -181,19 +185,20 @@ export function refuseEnded(res: Response): void {
   throw new Refused("SESSION_EXPIRED", { reason });
 }
 
-function guestOf(res: Response, text: string): Caller {
-  refuseEnded(res);
-  const claims = state.desk?.live(text) ?? null;
-  if (!claims && text !== "") throw new Refusal("TICKET_INVALID");
-  if (claims?.member !== false) throw new Refusal("NOT_AUTHENTICATED");
+/** Every ticket that opens nothing gets the one answer TICKET_INVALID, an empty one too; NOT_AUTHENTICATED is for who has none. */
+function guestOf(req: Request, claims: Claims | null): Caller {
+  if (req.headers[HEADER] === undefined) throw new Refusal("NOT_AUTHENTICATED");
+  if (!claims) throw new Refusal("TICKET_INVALID");
+  if (claims.member) throw new Refusal("NOT_AUTHENTICATED");
   return { viewer: claims.viewer, grown: claims.grown };
 }
 /** Who is watching: the live session's account, else the guest of a live ticket. */
 export function caller(req: Request, res: Response): Caller {
-  const text = ticketText(req);
+  const claims = state.desk?.live(ticketText(req)) ?? null;
   const session = sessionOf(res);
-  if (!session) return guestOf(res, text);
-  return { viewer: session.accountId, session, grown: state.desk?.live(text)?.grown === true };
+  if (session) return { viewer: session.accountId, session, grown: claims?.grown === true };
+  refuseEnded(res);
+  return guestOf(req, claims);
 }
 
 /** One transaction as this viewer: row security shows the viewer's own rows, and the account's when there is a session. */

@@ -28,6 +28,7 @@ export const ticket = (viewer = uuid(), more: object = {}): string =>
     viewer,
     member: false,
     grown: false,
+    paused: false,
     beacons: 8000,
     expires: seconds() + 3600,
     ...more,
