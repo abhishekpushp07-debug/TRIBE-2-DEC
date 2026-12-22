@@ -27,4 +27,4 @@
 **Cost:** see `plan/cost-ledger.csv`, unit W0-tools.
 - P006-1 registers session and screen state, encrypted phone, query and draft storage, notification routing, tests and evidence.
 - P006-1 lists account cancellation, identity checks and sign-out evidence.
-- P006-1 covers the network-state-only permission, startup bounds, reconnect handling and failure message checks.
+- P006-1 covers the network-state-only permission, startup bounds, reconnect handling and failure message checks. P006-2 registers the Android contrast checker, its JVM cases and evidence.

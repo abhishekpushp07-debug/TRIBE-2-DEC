@@ -237,3 +237,11 @@ evidence/redlogs/P006-A.1P.*
 apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftUploads.kt
 evidence/redlogs/P006-A.1R.*
 evidence/redlogs/P006-A.1O.*
+
+# P006-2 Android contrast enforcement (kind 11)
+apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Contrast.kt
+apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Contrast.test.kt
+evidence/redlogs/P006-A.2P.*
+evidence/P006-2/contrast.log
+specs/P006-2/defects/contrast.json
+evidence/P006-A.2P.mut-contrast/

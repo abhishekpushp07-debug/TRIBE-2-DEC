@@ -311,3 +311,24 @@ including the option for switching back. Preserve the current scene,
 design, progress and Android system language.
 
 - P006 comparison dialogs inherit the language selected in the app
+
+## 2P · Contrast on static glass
+
+R39. Check all ten directions from their actual Kotlin colours. Bound
+each sky by opaque black and white. Composite the dark scrim before
+adding the card tint. Check labels, body, display and actions on the
+surfaces that carry them, including the active picker row and dark text
+on a bright button. Body text needs 4.5 to 1. Large titles and meaningful
+control outlines need 3 to 1. Keep the existing stricter title check on
+the bright card. A failure names the direction, role, surface and limit.
+
+R40. Count foreground opacity when checking a pair. Reverse the light and
+dark roles without changing the result for opaque colours. Distinguish
+a large title from a regular label at the same contrast. A faded caption
+and an unreadable Club label must fail the check.
+
+- R39 — ContrastTest.glassRolesAcrossAllDirections
+- R40 — DirectionTest.fadingInkCanFailEvenWhenTheSolidInkPasses
+- R40 — DirectionTest.darkInkOnWhiteIsAsLegibleAsWhiteOnBlack
+- R40 — ContrastTest.largeTitleAndBodyHaveDifferentFloors
+- R40 — ContrastTest.reportsTheFailingClubLabel

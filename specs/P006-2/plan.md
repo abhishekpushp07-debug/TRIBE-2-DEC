@@ -144,3 +144,16 @@ reads LocalResources. Provide the chosen resources explicitly so a new
 dialog window does not derive them from the launch context. Keep the
 in-memory locale confined to the comparison. Check both toggle directions
 separately from captures that already start in the desired locale.
+
+### 2P · Android contrast check
+
+Use the debug JVM source set. Read Glass and Direction directly with
+Compose colour operations. Keep roles for the scrim, the layer of tint
+over it, the solid sheet, its tinted selection and the bright action.
+Bound each composite conservatively at 8-bit sRGB precision. Test the
+old validator with faded and reversed ink before sharing its replacement
+with DirectionTest. Exercise the new check through testDebugUnitTest and
+inspect the Android check dependency graph. This is a crucial verification
+tool (kind 11). Root make verify wiring belongs with the rebuild of the
+shared verification recipe, which has its own P001-A.B mutation list.
+No layout, palette or shipping code changes.

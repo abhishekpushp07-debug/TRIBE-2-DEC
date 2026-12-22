@@ -2,7 +2,7 @@ package dev.tribe.app.glass
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.luminance
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -12,10 +12,10 @@ class DirectionTest {
         val brightestScrim = Glass.Scrim.compositeOver(Color.White)
         for (direction in Direction.entries) {
             val panel = direction.fill.compositeOver(brightestScrim)
-            checkInk(direction.display.color, panel, direction.label)
-            checkInk(Glass.Body.color, panel, direction.label)
-            checkInk(Glass.Label.color, panel, direction.label)
-            checkInk(direction.action, Glass.Deep, direction.label)
+            checkInk(direction.display.color, panel, "${direction.label} Display on bright card")
+            checkInk(Glass.Body.color, panel, "${direction.label} Body on bright card")
+            checkInk(Glass.Label.color, panel, "${direction.label} Label on bright card")
+            checkInk(direction.action, Glass.Deep, "${direction.label} action on sheet")
         }
     }
 
@@ -33,10 +33,8 @@ class DirectionTest {
         val scrim = Glass.Scrim.compositeOver(Color.White)
         for (direction in Direction.entries) {
             val panel = direction.fill.compositeOver(scrim)
-            for (mark in listOf(Glass.Muted, direction.action)) {
-                val contrast = (mark.luminance() + 0.05f) / (panel.luminance() + 0.05f)
-                assertTrue("${direction.label} lesson mark $contrast", contrast >= 3f)
-            }
+            checkInk(Glass.Muted, panel, "${direction.label} pending lesson outline on card", 3f)
+            checkInk(direction.action, panel, "${direction.label} completed lesson on card", 3f)
         }
     }
 
@@ -44,15 +42,21 @@ class DirectionTest {
     fun screenOutlineContrastsWithRowAndSheet() {
         for (direction in Direction.entries) {
             val row = direction.fill.compositeOver(Glass.Deep)
-            for (surface in listOf(row, Glass.Deep)) {
-                val contrast = (direction.action.luminance() + 0.05f) / (surface.luminance() + 0.05f)
-                assertTrue("${direction.label} screen outline $contrast", contrast >= 3f)
-            }
+            checkInk(direction.action, row, "${direction.label} selection outline on picker row", 3f)
+            checkInk(direction.action, Glass.Deep, "${direction.label} selection outline on sheet", 3f)
         }
     }
 
-    private fun checkInk(light: Color, dark: Color, label: String) {
-        val ratio = (light.luminance() + 0.05f) / (dark.luminance() + 0.05f)
-        assertTrue("$label contrast is $ratio", ratio >= 4.5f)
+    @Test
+    fun fadingInkCanFailEvenWhenTheSolidInkPasses() {
+        checkInk(Color.White, Color.Black, "solid label")
+        assertThrows(AssertionError::class.java) {
+            checkInk(Color.White.copy(alpha = 0.20f), Color.Black, "faded label")
+        }
+    }
+
+    @Test
+    fun darkInkOnWhiteIsAsLegibleAsWhiteOnBlack() {
+        checkInk(Color.Black, Color.White, "dark label on white")
     }
 }

@@ -1,0 +1,25 @@
+{
+ "pocket": "P006-A.2P.r1",
+ "recorded_at": "2026-12-22T02:51:29.301Z",
+ "head": "92dbd1b0bbae3d437c9d958ee0f502803f86dfc2",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Direction.test.kt",
+  " M plan/crucial-paths.txt",
+  " M specs/P001-A.CRUCIAL/CARD.md",
+  " M specs/P006-2/plan.md",
+  " M specs/P006-2/spec.md",
+  " M specs/P006-2/tasks.md",
+  "?? .venv-lint"
+ ],
+ "command": "bash -c cd apps/android || exit 2\n./gradlew --offline --console=plain --max-workers=2 :app:testDebugUnitTest --tests dev.tribe.app.glass.DirectionTest.fadingInkCanFailEvenWhenTheSolidInkPasses --tests dev.tribe.app.glass.DirectionTest.darkInkOnWhiteIsAsLegibleAsWhiteOnBlack && exit 0\nsed -n \"s/.*failure message=\\\"java.lang.\\(AssertionError:[^\\\"]*\\)\\\".*/\\1/p\" app/build/test-results/testDebugUnitTest/TEST-dev.tribe.app.glass.DirectionTest.xml\nexit 1",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Contrast.kt",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P006-A.2P.r1.log"
+}

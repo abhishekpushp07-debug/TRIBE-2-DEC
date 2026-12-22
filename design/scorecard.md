@@ -82,3 +82,24 @@ implementation with the same release build without it. The design layer
 has a 350 KB budget. A debug APK with ten directions cannot establish that
 cost. Repeat the visual review on phones. Keep Static until each enabled
 quality level has a measured 60 fps result.
+
+## Run the Android contrast check
+
+From `apps/android`, use the app's debug JVM task with the SDK and
+verified dependencies installed.
+
+```sh
+./gradlew --offline :app:testDebugUnitTest --tests dev.tribe.app.glass.ContrastTest --tests dev.tribe.app.glass.DirectionTest
+```
+
+The [Android checks](../evidence/P006-2/contrast.log) use Compose colours
+from the current build. They cover dark and bright scrims and cards,
+the tinted guide and selected row, the solid sheet, primary button,
+lesson marks and selection outline. They include the Club label, the
+limiting pair in the table. The table remains the original four-pair
+estimate. The test also uses the alpha values stored by Compose.
+
+A failure gives the direction, role, surface, observed ratio and floor.
+The tests run through the Android check task. Root verification wiring
+is pending. New material or foreground roles need a matching pair before
+use. This check covers static comparison tokens, not screen pixels.
