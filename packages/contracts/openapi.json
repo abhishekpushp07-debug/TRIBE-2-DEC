@@ -2502,6 +2502,7 @@
                     "ai_made",
                     "free_episodes",
                     "completed",
+                    "mark",
                     "planned_episodes",
                     "listed",
                     "next_drama_id",
@@ -2556,7 +2557,38 @@
                       "type": "integer"
                     },
                     "completed": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "The creator's word; the mark says whether it holds"
+                    },
+                    "mark": {
+                      "type": "object",
+                      "required": [
+                        "word",
+                        "released",
+                        "planned"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "word": {
+                          "type": "string",
+                          "enum": [
+                            "soon",
+                            "running",
+                            "paused",
+                            "complete"
+                          ]
+                        },
+                        "released": {
+                          "type": "integer"
+                        },
+                        "planned": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        }
+                      },
+                      "description": "The one mark of a drama, the same everywhere: 24 of 40 are out; planned is null when its creator did not say"
                     },
                     "planned_episodes": {
                       "type": [
@@ -2765,6 +2797,7 @@
                           "ai_made",
                           "free_episodes",
                           "completed",
+                          "mark",
                           "planned_episodes",
                           "listed",
                           "next_drama_id",
@@ -2819,7 +2852,38 @@
                             "type": "integer"
                           },
                           "completed": {
-                            "type": "boolean"
+                            "type": "boolean",
+                            "description": "The creator's word; the mark says whether it holds"
+                          },
+                          "mark": {
+                            "type": "object",
+                            "required": [
+                              "word",
+                              "released",
+                              "planned"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "word": {
+                                "type": "string",
+                                "enum": [
+                                  "soon",
+                                  "running",
+                                  "paused",
+                                  "complete"
+                                ]
+                              },
+                              "released": {
+                                "type": "integer"
+                              },
+                              "planned": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "description": "The one mark of a drama, the same everywhere: 24 of 40 are out; planned is null when its creator did not say"
                           },
                           "planned_episodes": {
                             "type": [
@@ -3007,6 +3071,7 @@
                     "ai_made",
                     "free_episodes",
                     "completed",
+                    "mark",
                     "planned_episodes",
                     "listed",
                     "next_drama_id",
@@ -3061,7 +3126,38 @@
                       "type": "integer"
                     },
                     "completed": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "The creator's word; the mark says whether it holds"
+                    },
+                    "mark": {
+                      "type": "object",
+                      "required": [
+                        "word",
+                        "released",
+                        "planned"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "word": {
+                          "type": "string",
+                          "enum": [
+                            "soon",
+                            "running",
+                            "paused",
+                            "complete"
+                          ]
+                        },
+                        "released": {
+                          "type": "integer"
+                        },
+                        "planned": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        }
+                      },
+                      "description": "The one mark of a drama, the same everywhere: 24 of 40 are out; planned is null when its creator did not say"
                     },
                     "planned_episodes": {
                       "type": [
@@ -3374,6 +3470,7 @@
                     "ai_made",
                     "free_episodes",
                     "completed",
+                    "mark",
                     "planned_episodes",
                     "listed",
                     "next_drama_id",
@@ -3428,7 +3525,38 @@
                       "type": "integer"
                     },
                     "completed": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "The creator's word; the mark says whether it holds"
+                    },
+                    "mark": {
+                      "type": "object",
+                      "required": [
+                        "word",
+                        "released",
+                        "planned"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "word": {
+                          "type": "string",
+                          "enum": [
+                            "soon",
+                            "running",
+                            "paused",
+                            "complete"
+                          ]
+                        },
+                        "released": {
+                          "type": "integer"
+                        },
+                        "planned": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        }
+                      },
+                      "description": "The one mark of a drama, the same everywhere: 24 of 40 are out; planned is null when its creator did not say"
                     },
                     "planned_episodes": {
                       "type": [
@@ -3796,6 +3924,7 @@
                     "ai_made",
                     "free_episodes",
                     "completed",
+                    "mark",
                     "planned_episodes",
                     "listed",
                     "next_drama_id",
@@ -3850,7 +3979,38 @@
                       "type": "integer"
                     },
                     "completed": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "The creator's word; the mark says whether it holds"
+                    },
+                    "mark": {
+                      "type": "object",
+                      "required": [
+                        "word",
+                        "released",
+                        "planned"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "word": {
+                          "type": "string",
+                          "enum": [
+                            "soon",
+                            "running",
+                            "paused",
+                            "complete"
+                          ]
+                        },
+                        "released": {
+                          "type": "integer"
+                        },
+                        "planned": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        }
+                      },
+                      "description": "The one mark of a drama, the same everywhere: 24 of 40 are out; planned is null when its creator did not say"
                     },
                     "planned_episodes": {
                       "type": [
@@ -4098,6 +4258,7 @@
                     "ai_made",
                     "free_episodes",
                     "completed",
+                    "mark",
                     "planned_episodes",
                     "listed",
                     "next_drama_id",
@@ -4152,7 +4313,38 @@
                       "type": "integer"
                     },
                     "completed": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "The creator's word; the mark says whether it holds"
+                    },
+                    "mark": {
+                      "type": "object",
+                      "required": [
+                        "word",
+                        "released",
+                        "planned"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "word": {
+                          "type": "string",
+                          "enum": [
+                            "soon",
+                            "running",
+                            "paused",
+                            "complete"
+                          ]
+                        },
+                        "released": {
+                          "type": "integer"
+                        },
+                        "planned": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        }
+                      },
+                      "description": "The one mark of a drama, the same everywhere: 24 of 40 are out; planned is null when its creator did not say"
                     },
                     "planned_episodes": {
                       "type": [
@@ -4372,6 +4564,7 @@
                     "ai_made",
                     "free_episodes",
                     "completed",
+                    "mark",
                     "planned_episodes",
                     "listed",
                     "next_drama_id",
@@ -4426,7 +4619,38 @@
                       "type": "integer"
                     },
                     "completed": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "The creator's word; the mark says whether it holds"
+                    },
+                    "mark": {
+                      "type": "object",
+                      "required": [
+                        "word",
+                        "released",
+                        "planned"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "word": {
+                          "type": "string",
+                          "enum": [
+                            "soon",
+                            "running",
+                            "paused",
+                            "complete"
+                          ]
+                        },
+                        "released": {
+                          "type": "integer"
+                        },
+                        "planned": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        }
+                      },
+                      "description": "The one mark of a drama, the same everywhere: 24 of 40 are out; planned is null when its creator did not say"
                     },
                     "planned_episodes": {
                       "type": [
@@ -4646,6 +4870,7 @@
                     "ai_made",
                     "free_episodes",
                     "completed",
+                    "mark",
                     "planned_episodes",
                     "listed",
                     "next_drama_id",
@@ -4700,7 +4925,38 @@
                       "type": "integer"
                     },
                     "completed": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "The creator's word; the mark says whether it holds"
+                    },
+                    "mark": {
+                      "type": "object",
+                      "required": [
+                        "word",
+                        "released",
+                        "planned"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "word": {
+                          "type": "string",
+                          "enum": [
+                            "soon",
+                            "running",
+                            "paused",
+                            "complete"
+                          ]
+                        },
+                        "released": {
+                          "type": "integer"
+                        },
+                        "planned": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        }
+                      },
+                      "description": "The one mark of a drama, the same everywhere: 24 of 40 are out; planned is null when its creator did not say"
                     },
                     "planned_episodes": {
                       "type": [
@@ -7663,6 +7919,7 @@
                           "rating",
                           "ai_made",
                           "completed",
+                          "mark",
                           "published_at",
                           "cover"
                         ],
@@ -7691,6 +7948,36 @@
                           },
                           "completed": {
                             "type": "boolean"
+                          },
+                          "mark": {
+                            "type": "object",
+                            "required": [
+                              "word",
+                              "released",
+                              "planned"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "word": {
+                                "type": "string",
+                                "enum": [
+                                  "soon",
+                                  "running",
+                                  "paused",
+                                  "complete"
+                                ]
+                              },
+                              "released": {
+                                "type": "integer"
+                              },
+                              "planned": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "description": "The one mark of a drama, the same everywhere: 24 of 40 are out; planned is null when its creator did not say"
                           },
                           "published_at": {
                             "type": "string",
@@ -7860,6 +8147,7 @@
                     "ai_made",
                     "free_episodes",
                     "completed",
+                    "mark",
                     "planned_episodes",
                     "age_step",
                     "next_drama_id",
@@ -7913,6 +8201,36 @@
                     },
                     "completed": {
                       "type": "boolean"
+                    },
+                    "mark": {
+                      "type": "object",
+                      "required": [
+                        "word",
+                        "released",
+                        "planned"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "word": {
+                          "type": "string",
+                          "enum": [
+                            "soon",
+                            "running",
+                            "paused",
+                            "complete"
+                          ]
+                        },
+                        "released": {
+                          "type": "integer"
+                        },
+                        "planned": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        }
+                      },
+                      "description": "The one mark of a drama, the same everywhere: 24 of 40 are out; planned is null when its creator did not say"
                     },
                     "planned_episodes": {
                       "type": [
@@ -8602,6 +8920,7 @@
                   "required": [
                     "drama_id",
                     "title",
+                    "mark",
                     "channel",
                     "cover",
                     "episode",
@@ -8614,6 +8933,36 @@
                     },
                     "title": {
                       "type": "string"
+                    },
+                    "mark": {
+                      "type": "object",
+                      "required": [
+                        "word",
+                        "released",
+                        "planned"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "word": {
+                          "type": "string",
+                          "enum": [
+                            "soon",
+                            "running",
+                            "paused",
+                            "complete"
+                          ]
+                        },
+                        "released": {
+                          "type": "integer"
+                        },
+                        "planned": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        }
+                      },
+                      "description": "The one mark of a drama, the same everywhere: 24 of 40 are out; planned is null when its creator did not say"
                     },
                     "channel": {
                       "type": "object",
@@ -11669,6 +12018,7 @@
                           "rating",
                           "ai_made",
                           "completed",
+                          "mark",
                           "published_at",
                           "channel",
                           "cover",
@@ -11700,6 +12050,36 @@
                           },
                           "completed": {
                             "type": "boolean"
+                          },
+                          "mark": {
+                            "type": "object",
+                            "required": [
+                              "word",
+                              "released",
+                              "planned"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "word": {
+                                "type": "string",
+                                "enum": [
+                                  "soon",
+                                  "running",
+                                  "paused",
+                                  "complete"
+                                ]
+                              },
+                              "released": {
+                                "type": "integer"
+                              },
+                              "planned": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "description": "The one mark of a drama, the same everywhere: 24 of 40 are out; planned is null when its creator did not say"
                           },
                           "published_at": {
                             "type": "string",
@@ -13371,6 +13751,7 @@
                                 "rating",
                                 "ai_made",
                                 "completed",
+                                "mark",
                                 "published_at",
                                 "channel",
                                 "cover",
@@ -13402,6 +13783,36 @@
                                 },
                                 "completed": {
                                   "type": "boolean"
+                                },
+                                "mark": {
+                                  "type": "object",
+                                  "required": [
+                                    "word",
+                                    "released",
+                                    "planned"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "word": {
+                                      "type": "string",
+                                      "enum": [
+                                        "soon",
+                                        "running",
+                                        "paused",
+                                        "complete"
+                                      ]
+                                    },
+                                    "released": {
+                                      "type": "integer"
+                                    },
+                                    "planned": {
+                                      "type": [
+                                        "integer",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "description": "The one mark of a drama, the same everywhere: 24 of 40 are out; planned is null when its creator did not say"
                                 },
                                 "published_at": {
                                   "type": "string",
@@ -13712,6 +14123,7 @@
                           "rating",
                           "ai_made",
                           "completed",
+                          "mark",
                           "published_at",
                           "channel",
                           "cover",
@@ -13743,6 +14155,36 @@
                           },
                           "completed": {
                             "type": "boolean"
+                          },
+                          "mark": {
+                            "type": "object",
+                            "required": [
+                              "word",
+                              "released",
+                              "planned"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "word": {
+                                "type": "string",
+                                "enum": [
+                                  "soon",
+                                  "running",
+                                  "paused",
+                                  "complete"
+                                ]
+                              },
+                              "released": {
+                                "type": "integer"
+                              },
+                              "planned": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "description": "The one mark of a drama, the same everywhere: 24 of 40 are out; planned is null when its creator did not say"
                           },
                           "published_at": {
                             "type": "string",
@@ -14559,6 +15001,7 @@
                                 "episodes",
                                 "length_ms",
                                 "completed",
+                                "mark",
                                 "cover",
                                 "channel",
                                 "published_at",
@@ -14614,6 +15057,36 @@
                                 },
                                 "completed": {
                                   "type": "boolean"
+                                },
+                                "mark": {
+                                  "type": "object",
+                                  "required": [
+                                    "word",
+                                    "released",
+                                    "planned"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "word": {
+                                      "type": "string",
+                                      "enum": [
+                                        "soon",
+                                        "running",
+                                        "paused",
+                                        "complete"
+                                      ]
+                                    },
+                                    "released": {
+                                      "type": "integer"
+                                    },
+                                    "planned": {
+                                      "type": [
+                                        "integer",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "description": "The one mark of a drama, the same everywhere: 24 of 40 are out; planned is null when its creator did not say"
                                 },
                                 "cover": {
                                   "type": "object",
@@ -14756,6 +15229,7 @@
                           "episodes",
                           "length_ms",
                           "completed",
+                          "mark",
                           "cover",
                           "channel",
                           "published_at",
@@ -14811,6 +15285,36 @@
                           },
                           "completed": {
                             "type": "boolean"
+                          },
+                          "mark": {
+                            "type": "object",
+                            "required": [
+                              "word",
+                              "released",
+                              "planned"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "word": {
+                                "type": "string",
+                                "enum": [
+                                  "soon",
+                                  "running",
+                                  "paused",
+                                  "complete"
+                                ]
+                              },
+                              "released": {
+                                "type": "integer"
+                              },
+                              "planned": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "description": "The one mark of a drama, the same everywhere: 24 of 40 are out; planned is null when its creator did not say"
                           },
                           "cover": {
                             "type": "object",
@@ -15013,6 +15517,7 @@
                                   "episodes",
                                   "length_ms",
                                   "completed",
+                                  "mark",
                                   "cover",
                                   "channel",
                                   "published_at",
@@ -15068,6 +15573,36 @@
                                   },
                                   "completed": {
                                     "type": "boolean"
+                                  },
+                                  "mark": {
+                                    "type": "object",
+                                    "required": [
+                                      "word",
+                                      "released",
+                                      "planned"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "word": {
+                                        "type": "string",
+                                        "enum": [
+                                          "soon",
+                                          "running",
+                                          "paused",
+                                          "complete"
+                                        ]
+                                      },
+                                      "released": {
+                                        "type": "integer"
+                                      },
+                                      "planned": {
+                                        "type": [
+                                          "integer",
+                                          "null"
+                                        ]
+                                      }
+                                    },
+                                    "description": "The one mark of a drama, the same everywhere: 24 of 40 are out; planned is null when its creator did not say"
                                   },
                                   "cover": {
                                     "type": "object",
@@ -21559,7 +22094,8 @@
                               "strike",
                               "decision",
                               "held",
-                              "failed"
+                              "failed",
+                              "quiet"
                             ]
                           },
                           "comment_id": {

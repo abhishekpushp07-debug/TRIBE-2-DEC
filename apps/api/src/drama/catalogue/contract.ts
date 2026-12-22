@@ -2,7 +2,7 @@
 import { ChannelEdit, ChannelInput, DramaEdit, DramaInput, DramaSchedule } from "@tribe/validators";
 import type { Operation } from "../shared";
 import { EPISODES, HeldTexts } from "./contract-episodes";
-import { PUBLIC } from "./contract-public";
+import { Mark, PUBLIC } from "./contract-public";
 import { bool, int, list, object, operation, orNull, str, time } from "./operation";
 
 const Channel = object({
@@ -55,7 +55,8 @@ const Drama = object({
   descriptors: list(str),
   ai_made: orNull(bool),
   free_episodes: int,
-  completed: bool,
+  completed: { type: "boolean", description: "The creator's word; the mark says whether it holds" },
+  mark: Mark,
   planned_episodes: orNull(int),
   listed: { type: "boolean", description: "False: no public list names it, its link works" },
   next_drama_id: orNull(str),

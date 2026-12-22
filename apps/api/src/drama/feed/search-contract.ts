@@ -1,6 +1,6 @@
 // The contract of the search and of a drama's other names.
 import { NamesInput, SearchQuery } from "@tribe/validators";
-import { Play } from "../catalogue/contract-public";
+import { Mark, Play } from "../catalogue/contract-public";
 import { bool, int, list, object, operation, orNull, str, time } from "../catalogue/operation";
 import type { Operation } from "../shared";
 import { WallMember } from "../wall";
@@ -19,6 +19,7 @@ const Card = object({
   episodes: { ...int, description: "How many episodes are out" },
   length_ms: { ...int, description: "The length of all of them together" },
   completed: bool,
+  mark: Mark,
   cover: object({ manifest: { type: "object" }, play: orNull(Play) }),
   channel: object({ id: str, handle: str, name: str }),
   published_at: time,
