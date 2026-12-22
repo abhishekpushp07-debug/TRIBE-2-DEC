@@ -1,10 +1,10 @@
 id,file,test,open
-VD-319.02,apps/api/test/drama-places.test.mjs,"A and B play, C reads 409 with the number 2 and both names and gets no pass; the free episodes play on all three",
-VD-319.02,apps/api/test/drama-places.test.mjs,"two calls at the same moment for the last place: one wins, twenty times; of ten phones at once two win",
-VD-319.02,apps/api/test/drama-places.test.mjs,"the free episodes of a UA16 drama play on the third phone too, and its answer names the two phones",
-VD-319.03,apps/api/test/drama-places.test.mjs,"C taps play here instead of A: C plays within 2 s, A is refused at both edges within 60 s and reads why, B sees nothing",
+VD-319.02,apps/api/test/phone-places.test.mjs,"A and B play, C reads 409 with the number 2 and both names and gets no pass; the free episodes play on all three",
+VD-319.02,apps/api/test/phone-places.test.mjs,"two calls at the same moment for the last place: one wins, twenty times; of ten phones at once two win",
+VD-319.02,apps/api/test/phone-places.test.mjs,"the free episodes of a UA16 drama play on the third phone too, and its answer names the two phones",
+VD-319.03,apps/api/test/phone-places.test.mjs,"C taps play here instead of A: C plays within 2 s, A is refused at both edges within 60 s and reads why, B sees nothing",
 VD-319.03,,,"the card on a phone: the player shows PHONE_LIMIT with its two names and a tap that asks again with instead (P7a)"
-VD-319.04,apps/api/test/drama-places.test.mjs,"the app on A is killed at second 30: at 2 minutes C gets a pass, a paused phone keeps its place 10 minutes, one that left gives it at once",
-VD-319.04,apps/api/test/drama-places.test.mjs,"200 accounts with three phones that play, pause, leave and die at random: two minutes after the last sign no account is locked out",
-VD-319.04,apps/api/test/drama-places.test.mjs,"a phone that was silent keeps its place as long as nobody took it, and a phone that was signed out holds none",
+VD-319.04,apps/api/test/phone-places.test.mjs,"the app on A is killed at second 30: at 2 minutes C gets a pass, a paused phone keeps its place 10 minutes, one that left gives it at once",
+VD-319.04,apps/api/test/phone-places.test.mjs,"200 accounts with three phones that play, pause, leave and die at random: two minutes after the last sign no account is locked out",
+VD-319.04,apps/api/test/phone-places.test.mjs,"a phone that was silent keeps its place as long as nobody took it, and a phone that was signed out holds none",
 VD-319.04,,,"the phone hands place back with every watch record while a locked episode is open: playing, paused or left (P4b, P7a)"

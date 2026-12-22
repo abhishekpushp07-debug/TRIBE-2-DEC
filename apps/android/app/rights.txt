@@ -1,0 +1,12 @@
+# Every right the release app asks Android for, one line each, compared with the finished file by `make verify-android`.
+# A new line stands here in the same commit as the feature that needs it, with its reason above it.
+
+# Pages, pictures and video.
+android.permission.INTERNET
+# The line "you are offline", and mobile data against Wi-Fi.
+android.permission.ACCESS_NETWORK_STATE
+# Sound goes on with the screen off or in the small window.
+android.permission.FOREGROUND_SERVICE
+android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK
+# The app's own private right of androidx.core: other apps cannot send to receivers made at run time.
+dev.tribe.local.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
