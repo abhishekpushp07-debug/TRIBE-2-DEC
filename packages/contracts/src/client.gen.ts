@@ -1139,6 +1139,8 @@ export interface SearchDramasAnswer {
   /** Up to 20. Fewer when some were taken away meanwhile, so go on until next is null */
   dramas: SearchDramasChannelDrama[];
   next: string | null;
+  /** A UA16 drama has the text as its whole name. The app says so without its name and opens the age step with this id; after it, ua16=1 finds the drama */
+  age_step: string | null;
   /** Only when nothing was found */
   empty: SearchDramasEmpty | null;
 }
@@ -1152,6 +1154,8 @@ export interface SearchDramasChannel {
   id: string;
   handle: string;
   name: string;
+  /** The text is its name or handle */
+  whole: boolean;
   followers: number;
   drama_count: number;
   /** The first dramas of its page, for a channel asked for by its name or handle */
@@ -1162,6 +1166,8 @@ export interface SearchDramasChannelDrama {
   title: string;
   /** The title in a second language, or null */
   title_other: SearchDramasChannelDramaTitleOther | null;
+  /** The typed words in title and in title_other, always whole words, as places in UTF-16 units; whole: the text is the drama's whole name. Null in a list that is not made of the text */
+  typed: SearchDramasChannelDramaTyped | null;
   language: string;
   genres: string[];
   rating: string;
@@ -1181,6 +1187,15 @@ export interface SearchDramasChannelDrama {
 export interface SearchDramasChannelDramaTitleOther {
   name: string;
   language: string;
+}
+export interface SearchDramasChannelDramaTyped {
+  whole: boolean;
+  title: SearchDramasChannelDramaTypedTitle[];
+  other: SearchDramasChannelDramaTypedTitle[];
+}
+export interface SearchDramasChannelDramaTypedTitle {
+  from: number;
+  to: number;
 }
 export interface SearchDramasEmpty {
   /** A title within two letters: did you mean */
@@ -1492,6 +1507,7 @@ export interface MyBlocksAnswer {
 export interface MyBlocksItem {
   id: string;
   name: string | null;
+  channel: string | null;
   created_at: string;
 }
 export interface WaitingCommentsAnswer {
@@ -2280,13 +2296,9 @@ export interface GetUsualEpisode {
   /** The hours since its release that are held side by side */
   hours: number;
   views: number;
-  usual: GetUsualEpisodeUsual | null;
+  usual: SearchDramasChannelDramaTypedTitle | null;
   mark: GetUsualEpisodeMark | null;
   why: GetUsualEpisodeWhy | null;
-}
-export interface GetUsualEpisodeUsual {
-  from: number;
-  to: number;
 }
 export type GetUsualEpisodeMark = "better" | "usual" | "worse" | (string & {});
 export type GetUsualEpisodeWhy = "few_episodes" | "too_new" | "closed" | (string & {});
@@ -2296,11 +2308,11 @@ export interface GetEarningsPreviewAnswer {
   state: GetEarningsPreviewState;
   counted_to: string;
   /** Under 100 people a band, and their exact count nowhere */
-  people: GetUsualEpisodeUsual;
+  people: SearchDramasChannelDramaTypedTitle;
   price: GetEarningsPreviewPrice | null;
   share: GetEarningsPreviewShare;
   /** Whole rupees, never rounded up */
-  before_fees_and_tax: GetUsualEpisodeUsual | null;
+  before_fees_and_tax: SearchDramasChannelDramaTypedTitle | null;
 }
 export type GetEarningsPreviewLabel = "preview_not_money_owed" | (string & {});
 export type GetEarningsPreviewState = "too_early" | "price_missing" | "range" | "number" | (string & {});
@@ -2584,6 +2596,7 @@ export type SearchDramasLanguage = CreateDramaBodyLanguage;
 export type SearchDramasGenre = CreateDramaBodyGenre;
 export type SearchDramasUa16 = SearchDramasComplete;
 export type SearchDramasExact = SearchDramasComplete;
+export type SearchDramasChannelDramaTypedOther = SearchDramasChannelDramaTypedTitle;
 export type SearchDramasChannelDramaMark = CreateDramaMark;
 export type SearchDramasChannelDramaMarkWord = CreateDramaMarkWord;
 export type SearchDramasChannelDramaCover = GetPublicChannelDramaCover;
@@ -2594,6 +2607,9 @@ export type SearchDramasChannelDramaWall = GetPublicDramaWall;
 export type SearchDramasChannelDramaWallWords = GetPublicDramaAwayWords;
 export type SearchDramasDrama = SearchDramasChannelDrama;
 export type SearchDramasDramaTitleOther = SearchDramasChannelDramaTitleOther;
+export type SearchDramasDramaTyped = SearchDramasChannelDramaTyped;
+export type SearchDramasDramaTypedTitle = SearchDramasChannelDramaTypedTitle;
+export type SearchDramasDramaTypedOther = SearchDramasChannelDramaTypedTitle;
 export type SearchDramasDramaMark = CreateDramaMark;
 export type SearchDramasDramaMarkWord = CreateDramaMarkWord;
 export type SearchDramasDramaCover = GetPublicChannelDramaCover;
@@ -2604,6 +2620,9 @@ export type SearchDramasDramaWall = GetPublicDramaWall;
 export type SearchDramasDramaWallWords = GetPublicDramaAwayWords;
 export type SearchDramasEmptyInsteadDrama = SearchDramasChannelDrama;
 export type SearchDramasEmptyInsteadDramaTitleOther = SearchDramasChannelDramaTitleOther;
+export type SearchDramasEmptyInsteadDramaTyped = SearchDramasChannelDramaTyped;
+export type SearchDramasEmptyInsteadDramaTypedTitle = SearchDramasChannelDramaTypedTitle;
+export type SearchDramasEmptyInsteadDramaTypedOther = SearchDramasChannelDramaTypedTitle;
 export type SearchDramasEmptyInsteadDramaMark = CreateDramaMark;
 export type SearchDramasEmptyInsteadDramaMarkWord = CreateDramaMarkWord;
 export type SearchDramasEmptyInsteadDramaCover = GetPublicChannelDramaCover;
@@ -2738,8 +2757,9 @@ export type CounterClaimAnswer = TakeOutWordAnswer;
 export type DeclareDramaRightsBodyStory = DeclareDramaRightsBodyPicture;
 export type DeclareDramaRightsAnswer = GetDramaRightsAnswer;
 export type FindInStudioItemState = GetStudioHomeDramaState;
-export type GetEarningsPreviewPeople = GetUsualEpisodeUsual;
-export type GetEarningsPreviewBeforeFeesAndTax = GetUsualEpisodeUsual;
+export type GetUsualEpisodeUsual = SearchDramasChannelDramaTypedTitle;
+export type GetEarningsPreviewPeople = SearchDramasChannelDramaTypedTitle;
+export type GetEarningsPreviewBeforeFeesAndTax = SearchDramasChannelDramaTypedTitle;
 export type GetSalesStatementRefunds = GetSalesStatementSales;
 
 export function createClient(base: string, options: Options = {}) {
