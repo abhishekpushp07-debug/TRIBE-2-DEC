@@ -38,25 +38,13 @@ async function add(c: PoolClient, owner: string, body: DramaInput): Promise<stri
   return row.id;
 }
 
-/** A member the caller left out stays as it is. */
+/** A member the caller left out stays as it is; null clears one that may be empty. */
 async function change(c: PoolClient, id: string, body: DramaEdit): Promise<void> {
+  const members =
+    "title, language, synopsis, genres, rating, descriptors, ai_made, free_episodes, completed, planned_episodes, listed, next_drama_id";
   await c.query(
-    `update app.dramas set title = coalesce($2, title), language = coalesce($3, language), synopsis = coalesce($4, synopsis),
-       genres = coalesce($5, genres), rating = coalesce($6, rating), descriptors = coalesce($7, descriptors),
-       ai_made = coalesce($8, ai_made), free_episodes = coalesce($9, free_episodes), completed = coalesce($10, completed)
-     where id = $1`,
-    [
-      id,
-      body.title,
-      body.language,
-      body.synopsis,
-      body.genres,
-      body.rating,
-      body.descriptors,
-      body.ai_made,
-      body.free_episodes,
-      body.completed,
-    ],
+    `update app.dramas d set (${members}) = (select ${members} from jsonb_populate_record(d, $2::jsonb)) where id = $1`,
+    [id, JSON.stringify(body)],
   );
 }
 

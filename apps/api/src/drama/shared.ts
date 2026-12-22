@@ -37,6 +37,8 @@ const REFUSED: Record<string, ErrorCode> = {
   TR003: "FREE_EPISODES_FIRST",
   TR004: "VIDEO_NOT_READY",
   TR005: "MOVE_REFUSED",
+  TR006: "DECLARATION_FINAL",
+  TR007: "EPISODES_STAY_FREE",
 };
 export function refusal(error: unknown): ErrorCode | undefined {
   const code = (error as { code?: unknown } | null)?.code;

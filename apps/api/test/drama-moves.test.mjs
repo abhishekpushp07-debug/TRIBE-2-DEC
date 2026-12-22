@@ -163,4 +163,9 @@ test("VD-115 a scheduled episode shows its owner what it waits for", async () =>
     list.map((e) => e.waiting),
     [null, null, null, null, null, "FREE_EPISODES_FIRST"],
   );
+  const late =
+    "update app.episodes set release_at = now() - interval '11 minutes' where drama_id = $1";
+  await s.seed(late, [id]);
+  const missed = (await call(`GET ${base}/episodes`, { as })).body.episodes;
+  assert.deepEqual(new Set(missed.map((e) => e.waiting)), new Set(["RELEASE_MISSED"]));
 });

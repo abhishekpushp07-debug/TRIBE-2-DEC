@@ -25,7 +25,11 @@ const CONSTRAINTS: Readonly<Record<string, ErrorCode | undefined>> = {
   channels_owner_id_key: "CHANNEL_EXISTS",
   handles_pkey: "HANDLE_TAKEN",
   handles_reserved: "HANDLE_TAKEN",
+  handles_look_excl: "HANDLE_TAKEN",
   dramas_details_check: "DETAILS_MISSING",
+  dramas_next_drama_id_fkey: "NOT_FOUND",
+  dramas_next_check: "NOT_FOUND",
+  episodes_reasons_check: "DETAILS_MISSING",
   episodes_drama_id_number_key: "EPISODE_NUMBER_TAKEN",
   grants_drama_id_fkey: "MOVE_REFUSED", // someone holds access to it
 };
@@ -34,9 +38,17 @@ const ROW_SECURITY = "42501"; // the owner's own row, so the channel is suspende
 function refusedBy(error: unknown): Refused | undefined {
   if (error instanceof Refused) return error;
   if (!(error instanceof DatabaseError)) return undefined;
-  const reason = refusal(error) ?? CONSTRAINTS[error.constraint ?? ""];
+  const rule = refusal(error);
+  if (rule) return new Refused(rule, issueIn(error));
+  const reason = CONSTRAINTS[error.constraint ?? ""];
   if (reason) return new Refused(reason);
-  return error.code === ROW_SECURITY ? new Refused("REMOVED_BY_PLATFORM") : undefined;
+  return error.code === ROW_SECURITY ? new Refused("CHANNEL_SUSPENDED") : undefined;
+}
+/** The detail of a rule of 0020 is the issue itself, as JSON. */
+function issueIn({ detail }: DatabaseError): ConstructorParameters<typeof Refused>[1] {
+  if (detail === undefined) return {};
+  const issue: unknown = JSON.parse(detail);
+  return { issues: [issue] };
 }
 
 /** Runs one signed-in request; every refusal in it becomes its problem answer. */

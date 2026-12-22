@@ -80,6 +80,18 @@ function check(slots: readonly Slot[], move: Move): void {
   throw new Refused("VIDEO_NOT_READY", { issues });
 }
 
+/** Episode 6 and later wait for the first five; those that neither went out nor go now are named. */
+async function firstFive(c: PoolClient, { id, from, to }: Range & { id: string }): Promise<void> {
+  const missing = await c.query<{ n: number }>(
+    `select n from generate_series(1, 5) n where not exists (select from app.episodes e where e.drama_id = $1
+       and e.number = n and (e.published_at is not null or n between $2 and $3)) order by n`,
+    [id, from, to],
+  );
+  if (missing.rows.length === 0) return;
+  const issues = missing.rows.map(({ n }) => ({ path: `episodes.${n}`, code: "not_released" }));
+  throw new Refused("FREE_EPISODES_FIRST", { issues });
+}
+
 /** The whole range or none of it. The first five go before the rest, which wait for them (TR003). */
 async function moveEpisodes(
   c: PoolClient,
@@ -94,6 +106,7 @@ async function moveEpisodes(
     [id, from, to],
   );
   check(slots.rows, move);
+  if (move.to === "published" && to > 5) await firstFive(c, { id, from, to });
   const change = `update app.episodes set state = $4, release_at = $5 where drama_id = $1 and number between $2 and $3`;
   await c.query(change, [id, from, Math.min(to, 5), move.to, move.at]);
   await c.query(change, [id, Math.max(from, 6), to, move.to, move.at]);

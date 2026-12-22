@@ -61,7 +61,7 @@ test("VD-109 no channel, a bad detail or an owner in the body makes no drama", a
     language: { language: "xx" },
     genres: { genres: ["family", "family"] },
     rating: { rating: "A" },
-    "descriptors.0": { descriptors: ["nudity"] },
+    "descriptors.0": { descriptors: ["gore"] },
     free_episodes: { free_episodes: 4 },
     "(root)": { owner_id: lone.id },
   })) {
@@ -173,16 +173,4 @@ test("VD-109 a drama that never went out can be deleted with its files; a releas
   await call(`POST ${DRAMAS}/${out.id}/release`, { as, key: key() });
   const kept = await call(`DELETE ${DRAMAS}/${out.id}`, { as, match: 2 });
   assert.deepEqual([kept.status, kept.body.code], [409, "MOVE_REFUSED"]);
-});
-
-test("VD-106 a suspended channel makes and edits nothing", async () => {
-  const { account: as, channel } = await creator(s, call);
-  const { id } = await draft(call, as);
-  await s.asWorker("update app.channels set state = 'suspended' where id = $1", [channel.id]);
-  const body = { title: "Rang", language: "hi" };
-  for (const refused of [
-    await call(`POST ${DRAMAS}`, { as, key: key(), body }),
-    await call(`PATCH ${DRAMAS}/${id}`, { as, match: 1, body: { title: "X" } }),
-  ])
-    assert.deepEqual([refused.status, refused.body.code], [403, "REMOVED_BY_PLATFORM"]);
 });

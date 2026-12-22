@@ -115,3 +115,13 @@ export function only<T>(rows: readonly T[]): T {
   if (row === undefined || rest.length > 0) throw new Error(`expected 1 row, got ${rows.length}`);
   return row;
 }
+
+/** How many rows a statement changed, or the SQLSTATE that refused it. */
+export async function outcome(change: Promise<Row[]>): Promise<number | string> {
+  try {
+    return (await change).length;
+  } catch (error) {
+    if (error instanceof pg.DatabaseError) return error.code ?? "";
+    throw error;
+  }
+}

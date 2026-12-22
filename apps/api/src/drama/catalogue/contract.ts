@@ -35,7 +35,7 @@ const channels = [
     summary: "Change the name, the text or the handle; an old handle keeps pointing here",
     body: ChannelEdit,
     ok: Channel,
-    refuses: ["NOT_FOUND", "HANDLE_TAKEN", "MOVE_REFUSED"],
+    refuses: ["NOT_FOUND", "HANDLE_TAKEN", "MOVE_REFUSED", "CHANNEL_SUSPENDED"],
   }),
 ];
 
@@ -50,6 +50,9 @@ const Drama = object({
   ai_made: orNull(bool),
   free_episodes: int,
   completed: bool,
+  planned_episodes: orNull(int),
+  listed: { type: "boolean", description: "False: no public list names it, its link works" },
+  next_drama_id: orNull(str),
   state: { type: "string", enum: ["draft", "scheduled", "published", "hidden", "removed"] },
   held: bool,
   release_at: orNull(time),
@@ -59,7 +62,7 @@ const Drama = object({
   updated_at: time,
 });
 const ONE = "/api/v1/dramas/{id}";
-const MOVES = ["NOT_FOUND", "MOVE_REFUSED", "REMOVED_BY_PLATFORM"] as const;
+const MOVES = ["NOT_FOUND", "MOVE_REFUSED", "REMOVED_BY_PLATFORM", "CHANNEL_SUSPENDED"] as const;
 const dramas = [
   operation("post", "/api/v1/dramas", {
     id: "createDrama",
@@ -67,7 +70,7 @@ const dramas = [
     body: DramaInput,
     status: "201",
     ok: Drama,
-    refuses: ["CHANNEL_REQUIRED", "REMOVED_BY_PLATFORM"],
+    refuses: ["CHANNEL_REQUIRED", "CHANNEL_SUSPENDED"],
   }),
   operation("get", "/api/v1/me/dramas", {
     id: "listMyDramas",
@@ -86,7 +89,7 @@ const dramas = [
     summary: "Change the details named in the body",
     body: DramaEdit,
     ok: Drama,
-    refuses: ["NOT_FOUND", "DETAILS_MISSING", "REMOVED_BY_PLATFORM"],
+    refuses: [...MOVES, "DETAILS_MISSING", "DECLARATION_FINAL", "EPISODES_STAY_FREE"],
   }),
   operation("delete", ONE, {
     id: "deleteDrama",

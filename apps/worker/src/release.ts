@@ -1,18 +1,21 @@
 // VD-115 (plan 07): what a creator scheduled goes out at its time, lowest number first. An episode whose video is not
 // ready, or whose drama still lacks one of the first five, stays scheduled; its owner's list says why (rows.ts in the API).
+// A drama its creator is changing at this moment is left for the next round, so neither ever waits for the other.
 import type { Pool } from "pg";
 
+/** Up to 10 minutes late still goes out by itself; what is later waits for its creator, who sees RELEASE_MISSED. */
+const DUE = "between now() - interval '10 minutes' and now()";
 const DRAMAS = `update app.dramas set state = 'published' where id in (
-  select id from app.dramas where state = 'scheduled' and release_at <= now()
+  select id from app.dramas where state = 'scheduled' and release_at ${DUE}
   order by release_at limit 100 for update skip locked)`;
 // The two conditions are those of the triggers guard_media and guard_episode, so one row can never stop the batch.
 const EPISODES = `update app.episodes set state = 'published' where id in (
   select e.id from app.episodes e join app.dramas d on d.id = e.drama_id
-  where e.state = 'scheduled' and e.release_at <= now()
+  where e.state = 'scheduled' and e.release_at ${DUE}
     and exists (select from app.media_assets m where m.id = e.media_id and m.state = 'ready')
-    and (e.number <= d.free_episodes or 5 <= (select count(*) from app.episodes f
+    and (e.number <= 5 or 5 <= (select count(*) from app.episodes f
       where f.drama_id = e.drama_id and f.number <= 5 and f.published_at is not null))
-  order by e.release_at, e.drama_id, e.number limit 100 for update of e skip locked)`;
+  order by e.release_at, e.drama_id, e.number limit 100 for no key update of d, e skip locked)`;
 
 /** One batch, safe beside other workers. Answers how many went out; more may be due until it answers 0. */
 export async function releaseDue(pool: Pool, worker: string): Promise<number> {

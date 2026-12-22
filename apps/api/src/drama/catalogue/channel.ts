@@ -83,7 +83,8 @@ export class ChannelController {
       const { handle, name, bio } = input(ChannelEdit, req);
       const revision = expected(req);
       const channel = await withActor(db(), me.ctx, async (c) => {
-        const { id } = await owned(c);
+        const { id, state } = await owned(c);
+        if (state !== "active") throw new Refused("CHANNEL_SUSPENDED");
         const changed = await c.query(
           `update app.channels set name = coalesce($3, name), bio = coalesce($4, bio), revision = revision + 1
            where id = $1 and revision = $2`,

@@ -31,7 +31,8 @@ async function fill() {
   for (const sql of [
     `insert into app.accounts (issuer, subject) select 'https://issuer.test', 's' || c from ${channels}`,
     `insert into app.channels (owner_id, name) select id, 'C' from app.accounts`,
-    `insert into app.handles (handle, channel_id) select 'chan' || row_number() over (order by id), id from app.channels`,
+    `insert into app.handles (handle, channel_id) select 'c' || regexp_replace(translate((row_number() over (order by id))::text,
+       '0123456789', 'abcdefghij'), '(.)', '\\1x', 'g'), id from app.channels -- no two look the same`,
     `insert into app.dramas (channel_id, owner_id, title, language, genres, rating, ai_made, state, published_at)
      select id, owner_id, 'D', 'hi', '{family}', 'U', false, 'published', now() - n * interval '1 hour'
      from app.channels, generate_series(1, 10) n`,
@@ -78,7 +79,7 @@ test("no public page reads a table from end to end", async (t) => {
   for (const [name, sql, values] of /** @type {const} */ ([
     ["drama", pages.DRAMA, [id, 0]],
     ["episodes", pages.EPISODES, [id, 20]],
-    ["channel", pages.CHANNEL, ["chan7", null, null]],
+    ["channel", pages.CHANNEL, ["chx", null, null]],
     ["share", pages.SHARE, [code]],
   ])) {
     await explain(sql, [...values]);

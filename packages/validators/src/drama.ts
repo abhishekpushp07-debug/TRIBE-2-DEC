@@ -36,7 +36,7 @@ export const GENRES =
   "romance family revenge thriller crime mystery comedy horror fantasy action youth history devotional social".split(
     " ",
   );
-export const DESCRIPTORS = ["violence", "language", "fear", "substance", "themes"];
+export const DESCRIPTORS = "violence nudity sex language horror substance themes".split(" ");
 export const RATINGS = ["U", "UA7", "UA13", "UA16"];
 
 const distinct = (values: readonly string[]) => new Set(values).size === values.length;
@@ -56,19 +56,35 @@ export const DramaInput = z.strictObject({
   language,
   ...z.object(details).partial().shape,
 });
+const count = z.int().min(1).max(500);
 export const DramaEdit = z
-  .strictObject({ ...drama, completed: z.boolean() })
+  .strictObject({
+    ...drama,
+    completed: z.boolean(),
+    planned_episodes: count.nullable(),
+    listed: z.boolean(),
+    next_drama_id: z.uuid().nullable(),
+  })
   .partial()
   .refine(some);
 export type DramaInput = z.infer<typeof DramaInput>;
 export type DramaEdit = z.infer<typeof DramaEdit>;
 
 const BATCH = 100;
-const number = z.int().min(1).max(500);
 const label = { title: text(120), season: z.int().min(1).max(50) };
-const slot = z.strictObject({ ...label, number }).partial();
+const slot = z.strictObject({ ...label, number: count }).partial();
 export const EpisodesInput = z.strictObject({ episodes: z.array(slot).min(1).max(BATCH) });
-export const EpisodeEdit = slot.refine(some);
+/** A rating of null is the drama's own. */
+export const EpisodeEdit = z
+  .strictObject({
+    ...label,
+    number: count,
+    synopsis: text(1000),
+    rating: drama.rating.nullable(),
+    descriptors: drama.descriptors,
+  })
+  .partial()
+  .refine(some);
 const renamed = z.strictObject({ id: z.uuid(), ...z.object(label).partial().shape });
 export const EpisodesRename = z.strictObject({ episodes: z.array(renamed).min(1).max(BATCH) });
 /** Draft episodes in their new order; they share out the numbers they hold now. */
@@ -79,7 +95,7 @@ export type EpisodesInput = z.infer<typeof EpisodesInput>;
 export type EpisodeEdit = z.infer<typeof EpisodeEdit>;
 export type EpisodesRename = z.infer<typeof EpisodesRename>;
 
-const ends = { from: number, to: number.optional() };
+const ends = { from: count, to: count.optional() };
 const forward = ({ from, to = from }: { from: number; to?: number | undefined }) => to >= from;
 /** Null takes the plan back. */
 const release_at = z.iso.datetime({ offset: true }).nullable();

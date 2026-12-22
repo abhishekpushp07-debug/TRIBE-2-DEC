@@ -23,6 +23,8 @@ const file = (column: "cover_id" | "trailer_id") =>
   `(select json_build_object('package', m.package, 'manifest', m.manifest)
      from app.media_assets m where m.id = d.${column} and m.state = 'ready')`;
 const VISIBLE = "d.state = 'published' and not d.held";
+/** A list never names a drama its creator took off the lists; the link to it works. */
+const LISTED = `${VISIBLE} and d.listed`;
 const CHANNEL_CARD = "json_build_object('id', c.id, 'handle', h.handle, 'name', c.name)";
 const CHANNEL_OF_D = `join app.channels c on c.id = d.channel_id and c.state = 'active'
   join app.handles h on h.channel_id = c.id and h.current`;
@@ -50,12 +52,12 @@ interface ChannelPage {
 /** $1 is any handle the channel ever had; $2 and $3 are the last drama of the page before. */
 export const CHANNEL = `
   select c.id, now.handle, c.name, c.bio,
-    (select count(*)::int from app.dramas d where d.channel_id = c.id and ${VISIBLE}) as drama_count,
+    (select count(*)::int from app.dramas d where d.channel_id = c.id and ${LISTED}) as drama_count,
     (select coalesce(json_agg(card), '[]') from (
       select d.id, d.title, d.language, d.genres, d.rating, d.ai_made, d.completed, d.published_at,
         (extract(epoch from d.published_at) * 1000000)::bigint || '.' || d.id as cursor, ${file("cover_id")} as cover
       from app.dramas d
-      where d.channel_id = c.id and ${VISIBLE}
+      where d.channel_id = c.id and ${LISTED}
         and ($2::bigint is null or (d.published_at, d.id) < (timestamptz 'epoch' + $2::bigint * interval '1 microsecond', $3::uuid))
       order by d.published_at desc, d.id desc limit ${DRAMAS + 1}) card) as dramas
   from app.handles h

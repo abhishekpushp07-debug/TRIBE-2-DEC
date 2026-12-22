@@ -15,6 +15,14 @@ export interface Body {
   state: string;
   revision: number;
   number: number;
+  planned_episodes: Nullable<number>;
+  listed: boolean;
+  next_drama_id: Nullable<string>;
+  synopsis: string;
+  rating: Nullable<string>;
+  descriptors: string[];
+  free_episodes: number;
+  drama_count: number;
   waiting: Nullable<string>;
   share: string;
   free: boolean;

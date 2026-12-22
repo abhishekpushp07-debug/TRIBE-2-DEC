@@ -14,12 +14,15 @@ const Episode = object({
   number: int,
   season: int,
   title: str,
+  synopsis: str,
+  rating: { ...orNull(str), description: "Null: the drama's own" },
+  descriptors: list(str),
   state: { type: "string", enum: ["draft", "scheduled", "published", "hidden", "removed"] },
   held: bool,
   video_ready: bool,
   waiting: {
     type: ["string", "null"],
-    enum: ["VIDEO_NOT_READY", "FREE_EPISODES_FIRST", null],
+    enum: ["VIDEO_NOT_READY", "FREE_EPISODES_FIRST", "RELEASE_MISSED", null],
     description: "What keeps a scheduled episode from going out",
   },
   release_at: orNull(time),
@@ -28,7 +31,7 @@ const Episode = object({
 });
 const Episodes = object({ episodes: list(Episode) });
 const ALL = "/api/v1/dramas/{id}/episodes";
-const EDITS = ["NOT_FOUND", "REMOVED_BY_PLATFORM"] as const;
+const EDITS = ["NOT_FOUND", "REMOVED_BY_PLATFORM", "CHANNEL_SUSPENDED"] as const;
 const MOVES = [...EDITS, "MOVE_REFUSED"] as const;
 
 export const EPISODES = [
@@ -65,7 +68,13 @@ export const EPISODES = [
     summary: "Change one slot; a released episode keeps its number",
     body: EpisodeEdit,
     ok: Episode,
-    refuses: [...EDITS, "EPISODE_NUMBER_TAKEN", "EPISODE_NUMBER_FROZEN"],
+    refuses: [
+      ...EDITS,
+      "EPISODE_NUMBER_TAKEN",
+      "EPISODE_NUMBER_FROZEN",
+      "DETAILS_MISSING",
+      "DECLARATION_FINAL",
+    ],
   }),
   operation("post", `${ALL}/release`, {
     id: "releaseEpisodes",
