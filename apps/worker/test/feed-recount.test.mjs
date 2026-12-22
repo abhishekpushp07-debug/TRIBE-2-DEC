@@ -17,14 +17,19 @@ const dramas = await plant(
 const refresh = () => refreshInputs({ pool: s.worker, worker: "w-1" }, new Date());
 
 /** @typedef {{ day: number, viewer: string, drama: string, watched: number }} Watch */
-/** The records arrived five minutes ago, whatever day they were watched on, and the rollup counts them. @param {readonly Watch[]} rows */
+/**
+ * The records arrived five minutes ago, whatever day they were watched on, and the rollup counts them. Sixty after each other are of
+ * one hour, from 8 to 19 o'clock, so that nobody watches for more than the sixty minutes that count of an hour.
+ * @param {readonly Watch[]} rows
+ */
 async function add(rows) {
   await s.seed(
     `insert into app.watch_events (day, happened, at, id, viewer_id, episode_id, play, watched_ms, played_ms, from_ms, to_ms, stall_ms, source, outcome)
-     select (came at time zone 'Asia/Kolkata')::date, ((now() at time zone 'Asia/Kolkata')::date - x.day + time '12:00') at time zone 'Asia/Kolkata', came,
-       gen_random_uuid(), x.viewer, e.id, row_number() over (), x.watched, x.watched, 0, x.watched, 0, 'feed', 'left'
-     from json_to_recordset($1) as x(day int, viewer uuid, drama uuid, watched int) join app.episodes e on e.drama_id = x.drama and e.number = 1,
-       lateral (select now() - interval '5 minutes' as came) arrival`,
+     select (came at time zone 'Asia/Kolkata')::date, (today - x.day + time '08:00' + interval '1 hour' * (x.n / 60 % 12)) at time zone 'Asia/Kolkata', came,
+       gen_random_uuid(), x.viewer, e.id, x.n, x.watched, x.watched, 0, x.watched, 0, 'feed', 'left'
+     from rows from (json_to_recordset($1) as (day int, viewer uuid, drama uuid, watched int)) with ordinality as x(day, viewer, drama, watched, n)
+       join app.episodes e on e.drama_id = x.drama and e.number = 1,
+       lateral (select now() - interval '5 minutes' as came, (now() at time zone 'Asia/Kolkata')::date as today) arrival`,
     [JSON.stringify(rows)],
   );
   await s.seed("update app.watch_rolls set done_to = now() - interval '10 minutes'");
@@ -92,9 +97,9 @@ test("VD-403.03 10,000 full plays of one viewer on one day move a drama exactly 
     s,
     times(2, (i) => ({ channel: many[i] ?? "" })),
   );
-  const play = { day: 0, viewer: viewers[1] ?? "", watched: 90_000 };
-  await add(times(10_000, () => ({ ...play, drama: often })));
-  await add([{ ...play, drama: once }]);
+  const [fan = "", other = ""] = viewers.slice(1); // of the first one's hour nothing is left for a second drama
+  await add(times(10_000, () => ({ day: 0, viewer: fan, drama: often, watched: 90_000 })));
+  await add([{ day: 0, viewer: other, drama: once, watched: 90_000 }]);
   assert.equal(await refresh(), 2);
   const found = await s.seed(
     "select to_jsonb(r) - 'drama_id' as inputs from app.rank_inputs r where drama_id = any ($1)",
