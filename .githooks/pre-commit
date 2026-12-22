@@ -1,2 +1,9 @@
-#!/bin/sh
-exec make -s lint
+#!/usr/bin/env bash
+# VD-103 (D-239): the staged secret scan, then ESLint and prettier on the staged TypeScript and
+# JavaScript files. plan/builder-checklist.md says how one worktree uses it with no config written.
+set -euo pipefail
+bash scripts/secret-scan.sh --staged >/dev/null || {
+  echo "pre-commit: a staged file above holds a secret, or the scan did not finish." >&2
+  exit 1
+}
+exec make -s -f lint.mk lint-staged
