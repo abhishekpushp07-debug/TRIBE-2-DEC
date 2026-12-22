@@ -1,19 +1,28 @@
 // VD-303, VD-305, VD-321: one signed pass per drama for whoever may play its locked episodes. The access check and the note of
 // the pass's number are one statement; the pass itself is never stored. Without a grant the last pass ends within 90 minutes.
-import { randomBytes } from "node:crypto";
 import { Body, Controller, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import type { ErrorCode } from "@tribe/policy";
 import { isId } from "../shared";
 import { answer, Refusal } from "../watch/answer";
 import { asViewer, caller, type Caller, tickets } from "../watch/ticket";
-import { FINISH, HARD, isRunning, makePasses, type Open, renewPasses, signer } from "./play";
+import { type Phone, PlacesTaken, takePlace } from "./places";
+import {
+  FINISH,
+  HARD,
+  isRunning,
+  makePasses,
+  type Open,
+  passNumber,
+  renewPasses,
+  signer,
+} from "./play";
 
 const LIFE = 75 * 60;
 const DOWNLOAD = 7 * 86_400;
 
-/** `closed` is the refusal when no episode is open. */
-type Row = { refusal: ErrorCode | null; closed: ErrorCode } & (
+/** `closed` is the refusal when no episode is open; `noted` the number of a pass that opens a locked one. */
+type Row = { refusal: ErrorCode | null; closed: ErrorCode; noted: string | null } & (
   Open | { id: null; whole: number | null }
 );
 // Row security shows the drama to everyone while it is public and to its owner always; that of a stopped channel plays for its
@@ -40,13 +49,14 @@ const ACCESS = `
     note as (insert into app.passes (day, number, viewer_id, drama_id, session_id, ends_at)
       select (ends at time zone 'Asia/Kolkata')::date, $3, coalesce((select app.me()), (select app.viewer_id())), $1, $4, ends
       from (select least(now() + make_interval(secs => $5), max(greatest(whole, one)) + interval '${FINISH} seconds') + interval '1 minute' as ends
-        from answer where refusal is null having max(greatest(whole, one)) is not null) t)
-  select refusal, case when (select yes from cut) then 'FORBIDDEN' else 'EPISODE_LOCKED' end as closed, extract(epoch from whole)::float8 as whole, id, number, package,
+        from answer where refusal is null having max(greatest(whole, one)) is not null) t returning true)
+  select refusal, case when exists (select from note) then $3 end as noted,
+    case when (select yes from cut) then 'FORBIDDEN' else 'EPISODE_LOCKED' end as closed, extract(epoch from whole)::float8 as whole, id, number, package,
     extract(epoch from case when free then 'infinity' else one end)::float8 as single from answer order by number`;
 
 // A cut, a sign-out and a revoke take the same lock (0024) before they list the passes that are out: taken here in a statement of
-// its own, the check below sees them, or they see the pass.
-const LOCK = "select pg_advisory_xact_lock_shared(24, app.pass_lock($1))";
+// its own, the check below sees them, or they see the pass. Taken alone, because two phones may ask for the last place at once.
+const LOCK = "select pg_advisory_xact_lock(24, app.pass_lock($1))";
 
 const isOpen = (r: Row): r is Extract<Row, Open> =>
   r.id !== null && (r.whole !== null || r.single !== null);
@@ -63,15 +73,51 @@ interface Ask {
   drama: string;
   number: string;
   life: number;
+  /** The phone whose place this one takes over. */
+  instead: string | null;
 }
-async function read(who: Caller, { drama, number, life }: Ask): Promise<Row[]> {
-  if (!isId(drama)) return [];
+interface Found {
+  rows: Row[];
+  /** The place this phone has now, for a pass that plays a locked episode. A download needs none. */
+  place: string | null;
+}
+async function read(who: Caller, { drama, number, life, instead }: Ask): Promise<Found> {
+  if (!isId(drama)) return { rows: [], place: null };
   const longest = Math.max(life, HARD); // how far a renewal can reach
-  const values = [drama, who.grown, number, who.session?.sessionId ?? null, longest];
+  const session = who.session?.sessionId ?? null;
   return asViewer(who, async (c) => {
     await c.query(LOCK, [who.viewer]);
-    return (await c.query<Row>(ACCESS, values)).rows;
+    const values = [drama, who.grown, number, session, longest];
+    const { rows } = await c.query<Row>(ACCESS, values);
+    const plays = life === LIFE && typeof rows[0]?.noted === "string";
+    if (session === null || !plays) return { rows, place: null };
+    await takePlace(c, session, instead);
+    return { rows, place: session };
   });
+}
+/** What this call opens. `phones` hold both places of the account, so that this one plays the free episodes alone. */
+interface Opened {
+  open: Open[];
+  place: string | null;
+  phones: readonly Phone[];
+}
+async function openTo(who: Caller, ask: Ask): Promise<Opened> {
+  try {
+    const { rows, place } = await read(who, ask);
+    return { open: openOf(rows), place, phones: [] };
+  } catch (error) {
+    if (!(error instanceof PlacesTaken)) throw error;
+    // The free episodes of a UA16 drama need no place: the third phone gets them as a guest does.
+    const { rows } = await read({ viewer: who.viewer, grown: who.grown }, ask);
+    const open = rows.filter(isOpen);
+    if (open.length === 0 || rows[0]?.refusal !== null) throw error;
+    return { open, place: null, phones: error.phones };
+  }
+}
+function phoneIn(value: unknown): string | null {
+  if (value === undefined) return null;
+  if (!isId(value)) throw new Refusal("VALIDATION_FAILED");
+  return value;
 }
 const startOf = (value: unknown) =>
   typeof value === "string" && /^\d{1,3}$/u.test(value) ? Number(value) : 0;
@@ -92,15 +138,16 @@ export class PassController {
       const download = req.query.download === "1";
       const ask: Ask = {
         drama: String(req.params.id),
-        number: randomBytes(8).toString("hex"),
+        number: passNumber(),
         life: download ? DOWNLOAD : LIFE,
+        instead: phoneIn(req.query.instead),
       };
-      const open = openOf(await read(who, ask));
+      const { open, ...more } = await openTo(who, ask);
       const finish = download ? 0 : FINISH;
       const made = makePasses(sign, open, { ...ask, finish, from: startOf(req.query.from) });
       // A download is not renewed on trust: the phone asks again when it is online.
       const renew = download ? null : (tickets()?.seal(SEAL, made.running) ?? null);
-      return { ...made.answer, renew };
+      return { ...made.answer, renew, ...more };
     });
   }
 

@@ -15,13 +15,15 @@ async function take(req: Request, body: unknown) {
   const accepted = call.beacons.length + call.signals.length + call.cards.length;
   if (accepted === 0 && claims.expires <= now() / 1000) throw new Refusal("TICKET_INVALID");
   book(claims, call);
-  if (accepted > 0) await store(claims, call, req.ip ?? "");
+  const heard = accepted > 0 || call.place !== null;
+  const place = heard ? await store(claims, call, req.ip ?? "") : null;
   return {
     accepted,
     late: call.late,
     dropped: call.dropped,
     reasons: Object.fromEntries(call.reasons),
     stop: await gone.among(call.beacons.map((b) => b.said.episode)),
+    ...(place && { place }),
   };
 }
 

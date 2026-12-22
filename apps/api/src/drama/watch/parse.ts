@@ -12,6 +12,7 @@ import {
   type Said,
   upTo,
 } from "./check";
+import { isSign, type Sign } from "../playback/places";
 import type { Claims } from "./ticket";
 
 const DAY = 86_400_000;
@@ -99,6 +100,8 @@ export interface Call extends Batch {
   dropped: number;
   late: number;
   reasons: Map<string, number>;
+  /** What the phone does with its place among the two of its account. */
+  place: Sign | null;
 }
 export interface From {
   claims: Claims;
@@ -124,6 +127,7 @@ class Reader {
       dropped: 0,
       late: 0,
       reasons: new Map(),
+      place: null,
     };
   }
 
@@ -184,5 +188,7 @@ export function parseCall(body: unknown, from: From): Call | null {
   });
   call.signals = (body.signals ?? []).flatMap((item) => reader.read(item, SIGNAL) ?? []);
   if (body.cards !== undefined) call.cards = reader.cards(body.cards);
+  if (isSign(body.place)) call.place = body.place;
+  else reader.count("place", body.place === undefined ? 0 : 1);
   return call.sent > 0 ? call : null;
 }

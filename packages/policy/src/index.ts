@@ -53,6 +53,7 @@ export const ERROR_CODES = {
   DECLARATION_FINAL: { status: 403, title: "After release this cannot be taken back" },
   EPISODES_STAY_FREE: { status: 409, title: "An episode that was free once stays free" },
   EPISODE_LOCKED: { status: 403, title: "This episode is locked" },
+  PHONE_LIMIT: { status: 409, title: "This account is playing on as many phones as it may" },
   RULES_NOT_ACCEPTED: { status: 409, title: "Accept the current rules first" },
   REQUEST_OPEN: { status: 409, title: "A request is already open" },
   CHANNEL_PAUSED: { status: 403, title: "Uploads and releases are paused for this channel" },

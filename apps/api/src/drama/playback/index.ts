@@ -35,6 +35,20 @@ export const orNull = ({ type, ...more }: Schema): Schema => ({ ...more, type: [
 const PASS_LIST = list(
   object({ base: text, query: text, expires_at: time, access_until: orNull(time) }),
 );
+const PHONES = list(object({ id: text, name: orNull(text) }));
+/** What a phone says of its place with its watch records, and what it hears. */
+export const SIGN = {
+  type: "object",
+  required: ["phone", "state"],
+  properties: { phone: text, state: { type: "string", enum: ["playing", "paused", "left"] } },
+  description:
+    "While a locked episode is open: the place of the last pass, and what the phone does",
+};
+export const HELD = {
+  type: "string",
+  enum: ["kept", "lost"],
+  description: "lost: another phone plays in its place; ask for a pass again to read which",
+};
 const PASSES = object({
   file: text,
   passes: PASS_LIST,
@@ -42,6 +56,14 @@ const PASSES = object({
   renew_after: orNull(time),
   next: orNull(whole),
   renew: orNull(text),
+  place: {
+    ...orNull(text),
+    description: "Send it back with every watch record while a locked episode is open",
+  },
+  phones: {
+    ...PHONES,
+    description: "Not empty: these phones play already, so only the free episodes are here",
+  },
 });
 const PLAY = object({
   base: text,
@@ -79,14 +101,23 @@ export const OPERATIONS: readonly Operation[] = [
       { name: "id", in: "path", required: true, schema: text },
       { name: "download", in: "query", required: false, schema: { type: "string", enum: ["1"] } },
       { name: "from", in: "query", required: false, schema: whole },
+      {
+        name: "instead",
+        in: "query",
+        required: false,
+        schema: text,
+        description: "Play here instead: the id of the phone that stops, as a 409 named it",
+      },
     ],
     responses: {
       "200": answer("The passes", PASSES),
+      "400": problem("VALIDATION_FAILED"),
       "401": problem("NOT_AUTHENTICATED, SESSION_EXPIRED or TICKET_INVALID"),
       "403": problem(
         "EPISODE_LOCKED, AGE_CHECK_REQUIRED, or FORBIDDEN for a viewer who was cut off",
       ),
       "404": problem("NOT_FOUND"),
+      "409": problem("PHONE_LIMIT, with limit and phones: the id and the name of each that plays"),
       "429": problem("RATE_LIMITED"),
       "503": problem("PLAYBACK_UNAVAILABLE"),
     },

@@ -2,6 +2,7 @@
 // day. Kept in memory, so for this process alone; a day here begins at midnight UTC.
 import { network } from "../../http";
 import { log } from "../../log";
+import { type Held, sayPlace } from "../playback/places";
 import { Refusal } from "./answer";
 import { intake } from "./intake";
 import { Budget, now } from "./limit";
@@ -53,16 +54,18 @@ export function book({ viewer, beacons }: Claims, call: Call): void {
 /**
  * Stores a call that is booked. The address is charged only here, so what a ticket may not send costs its neighbours nothing; an
  * account needed a phone number, so members always count. What the database did not take costs the phone nothing either: it keeps
- * those records and brings them again.
+ * those records and brings them again. The answer is what became of the phone's place, when it said something of it.
  */
-export async function store(claims: Claims, call: Call, address: string): Promise<void> {
+export async function store(claims: Claims, call: Call, address: string): Promise<Held | null> {
   const at = now();
   for (const b of call.beacons) {
     const view = { viewer: b.viewer, episode: b.said.episode, ms: b.ms };
     b.counted = claims.member || crowd.counts(address, view);
   }
+  const said = claims.member ? call.place : null;
   try {
-    await intake.add(call);
+    const [, held] = await Promise.all([intake.add(call), said && sayPlace(claims.viewer, said)]);
+    return held;
   } catch (error) {
     for (const budget of [minute, day]) budget.giveBack(claims.viewer, call.sent, at);
     throw error;

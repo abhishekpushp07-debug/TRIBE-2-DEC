@@ -2,10 +2,12 @@
 import {
   answer,
   flag,
+  HELD,
   list,
   object,
   orNull,
   problem,
+  SIGN,
   text,
   ticketHeader,
   time,
@@ -70,13 +72,8 @@ const BEACON = items(
     share: text,
   },
 );
-const SIGNAL = items(["id", "at", "kind", "drama"], {
-  id: text,
-  at: whole,
-  kind: KIND,
-  drama: text,
-  episode: text,
-});
+const MARK = { id: text, at: whole, kind: KIND, drama: text, episode: text };
+const SIGNAL = items(["id", "at", "kind", "drama"], MARK);
 const SHOWN = {
   type: "object",
   required: ["id", "at", "list", "shown"],
@@ -96,14 +93,16 @@ const RECORDS = body(["sent"], {
   beacons: BEACON,
   signals: SIGNAL,
   cards: SHOWN,
+  place: SIGN,
 });
-const STORED = object({
+const stored = {
   accepted: whole,
   late: whole,
   dropped: whole,
   reasons: { type: "object", additionalProperties: whole },
   stop: list(text),
-});
+};
+const STORED = { ...object({ ...stored, place: HELD }), required: Object.keys(stored) };
 const CARD = object({
   id: text,
   number: whole,
@@ -118,10 +117,7 @@ const CARD = object({
   at: time,
 });
 const PLACE = object({ id: text, number: whole, position_ms: whole, finished: flag });
-const WHO = {
-  security: [{ session: [] }, {}],
-  parameters: [ticketHeader],
-};
+const WHO = { security: [{ session: [] }, {}], parameters: [ticketHeader] };
 const NOBODY = {
   "401": problem("NOT_AUTHENTICATED, SESSION_EXPIRED or TICKET_INVALID"),
   "503": problem("PLAYBACK_UNAVAILABLE"),

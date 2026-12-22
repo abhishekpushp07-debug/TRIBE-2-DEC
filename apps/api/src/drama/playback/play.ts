@@ -1,6 +1,6 @@
 // What a phone needs to play one package. The edge checks `query` on every file under `base`, so the address of a locked
 // episode is only ever made after the access check (plan 07, VD-301 to VD-304).
-import { randomInt } from "node:crypto";
+import { randomBytes, randomInt } from "node:crypto";
 import { systemClock } from "@tribe/policy";
 import { type EdgeConfig, edgeOrigin, openEdge, type Signed, type Signer } from "./edge";
 
@@ -13,6 +13,8 @@ export interface Play extends Signed {
   spare: Signed | null;
 }
 
+/** Every pass has a number of its own inside its signed part, by which the edge can refuse it alone. */
+export const passNumber = (): string => randomBytes(8).toString("hex");
 const iso = (second: number) => new Date(second * 1000).toISOString();
 export const nowSecond = (): number => Math.floor(systemClock.now().getTime() / 1000);
 
