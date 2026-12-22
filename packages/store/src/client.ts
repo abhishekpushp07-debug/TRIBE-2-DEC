@@ -11,6 +11,25 @@ const CALLS_AT_ONCE = 40;
 /** With the wait before it, a call ends within 10 seconds. */
 export const CALL_MS = 4000;
 const WAIT_MS = 5500;
+const BULK_AT_ONCE = 8;
+/**
+ * Work over many files takes a few places and leaves the others free: all at once it would wait in its own line until the
+ * limit. After a failure nothing new begins, and the failure is passed on when all that had begun has ended.
+ */
+export async function each<T>(list: readonly T[], work: (item: T) => Promise<void>): Promise<void> {
+  const rest = list.values();
+  let going = true;
+  const hand = async () => {
+    try {
+      for (const item of rest) if (going) await work(item);
+    } finally {
+      going = false;
+    }
+  };
+  const hands = Array.from({ length: BULK_AT_ONCE }, hand);
+  await Promise.allSettled(hands);
+  await Promise.all(hands);
+}
 /** The limit of a call that sends a file: 500 kB a second is the slowest that still counts as moving. */
 export const sending = (bytes: number): { abortSignal: AbortSignal } => ({
   abortSignal: AbortSignal.timeout(CALL_MS + Math.ceil(bytes / 500)),
