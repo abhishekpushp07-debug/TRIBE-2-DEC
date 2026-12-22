@@ -1,1 +1,5 @@
-drop function app.viewer_merge(uuid);
+drop index app.watch_spans_until_idx, app.watch_joins_joined_idx;
+drop function app.watch_drop(text, date), app.watch_days(), app.viewer_merge(uuid), app.add_counts(integer[], integer[]), app.add_sources(jsonb, jsonb), app.start_hist(integer[]),
+  app.quantile_ms(integer[], double precision), app.still_there(integer[], integer[]);
+drop aggregate app.join_lists(bigint[]);
+drop table app.day_counts, app.watch_rolls;

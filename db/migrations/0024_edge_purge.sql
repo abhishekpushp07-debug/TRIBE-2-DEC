@@ -32,15 +32,28 @@ begin
   if v_moves is not null then perform app.edge_purge(p_drama, v_moves); end if;
 end $$;
 
+-- Episodes that left the public state a short while ago. A phone that still plays one learns it from the answer to its next watch
+-- record, also when the whole episode is already loaded (VD-704).
+create table app.episodes_gone (episode_id uuid primary key references app.episodes (id) on delete cascade, at timestamptz not null default now());
+create index episodes_gone_at_idx on app.episodes_gone (at);
+
 create function app.episode_left() returns trigger language plpgsql security definer set search_path = '' as $$
-begin perform app.reseal(old.drama_id, old.media_id); return null; end $$;
+begin
+  insert into app.episodes_gone values (old.id, now()) on conflict (episode_id) do update set at = excluded.at;
+  perform app.reseal(old.drama_id, old.media_id);
+  return null;
+end $$;
 create trigger episode_left after update of state, held, media_id on app.episodes for each row
   when (old.state = 'published' and not old.held and old.media_id is not null and (new.state <> 'published' or new.held or new.media_id is distinct from old.media_id))
   execute function app.episode_left();
 
 create function app.drama_left() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
-  if new.state <> 'published' or new.held then perform app.reseal(old.id, null); return null; end if;
+  if new.state <> 'published' or new.held then
+    insert into app.episodes_gone select id, now() from app.episodes where drama_id = old.id and state = 'published' on conflict (episode_id) do update set at = excluded.at;
+    perform app.reseal(old.id, null);
+    return null;
+  end if;
   if new.cover_id is distinct from old.cover_id and old.cover_id is not null then perform app.reseal(old.id, old.cover_id); end if;
   if new.trailer_id is distinct from old.trailer_id and old.trailer_id is not null then perform app.reseal(old.id, old.trailer_id); end if;
   return null;
@@ -124,6 +137,7 @@ end $$;
 create trigger session_passes_end after update of revoked_at on app.sessions for each row
   when (old.revoked_at is null and new.revoked_at is not null) execute function app.session_passes_end();
 
+alter table app.episodes_gone enable row level security; alter table app.episodes_gone force row level security;
 alter table app.edge_blocks enable row level security; alter table app.edge_blocks force row level security;
 alter table app.pass_blocks enable row level security; alter table app.pass_blocks force row level security;
 alter table app.passes      enable row level security; alter table app.passes      force row level security;
@@ -131,19 +145,23 @@ alter table app.passes_rest enable row level security; alter table app.passes_re
 create policy blocks_own    on app.pass_blocks for select to app_user using (viewer_id in ((select app.me()), (select app.viewer_id())));
 create policy blocks_worker on app.pass_blocks for all to app_worker using ((select app.worker_id()) is not null) with check ((select app.worker_id()) is not null);
 create policy lines_worker  on app.edge_blocks for all to app_worker using ((select app.worker_id()) is not null) with check ((select app.worker_id()) is not null);
+create policy gone_lately   on app.episodes_gone for select to app_user using (at > now() - interval '6 hours');
+create policy gone_worker   on app.episodes_gone for all to app_worker using ((select app.worker_id()) is not null) with check ((select app.worker_id()) is not null);
 create policy passes_own    on app.passes for insert to app_user with check (viewer_id in ((select app.me()), (select app.viewer_id())));
 create policy passes_worker on app.passes for select to app_worker using ((select app.worker_id()) is not null);
 create policy rest_worker   on app.passes_rest for select to app_worker using ((select app.worker_id()) is not null);
 create policy rest_move     on app.passes_rest for all to owner_migrator using (session_user = 'app_worker') with check (session_user = 'app_worker');
-grant select on app.pass_blocks to app_user;
+grant select on app.pass_blocks, app.episodes_gone to app_user;
 grant insert on app.passes to app_user;
 grant select, insert, update (until) on app.pass_blocks to app_worker;
 grant select, insert, update, delete on app.edge_blocks to app_worker;
 grant select on app.passes, app.passes_rest to app_worker;
+grant select, delete on app.episodes_gone to app_worker;
 
 -- The trigger functions run as the migrator, which row security also binds: these rows open only from inside a trigger.
 create policy media_reseal     on app.media_assets for all to owner_migrator using (pg_trigger_depth() > 0) with check (pg_trigger_depth() > 0);
 create policy episodes_trigger on app.episodes     for select to owner_migrator using (pg_trigger_depth() > 0);
+create policy gone_trigger     on app.episodes_gone for all to owner_migrator using (pg_trigger_depth() > 0) with check (pg_trigger_depth() > 0);
 create policy lines_trigger    on app.edge_blocks  for all to owner_migrator using (pg_trigger_depth() > 0) with check (pg_trigger_depth() > 0);
 create policy passes_trigger   on app.passes       for select to owner_migrator using (pg_trigger_depth() > 0);
 create policy blocks_trigger   on app.pass_blocks  for select to owner_migrator using (pg_trigger_depth() > 0);

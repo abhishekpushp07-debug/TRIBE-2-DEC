@@ -14,8 +14,10 @@ const REQUIRED = Object.freeze([
   "app.accounts", "app.audit_log", "app.auth_transactions", "app.draft_probes", "app.edge_blocks",
   "app.eligibility_verdicts", "app.idempotency_keys", "app.outbox_events", "app.provider_inbox",
   "app.recovery_request_history", "app.recovery_requests", "app.session_epochs", "app.sessions",
-  "app.channels", "app.dramas", "app.episode_days", "app.episodes", "app.grants", "app.handles", "app.media_assets",
-  "app.media_jobs", "app.pass_blocks", "app.passes", "app.safety_verdicts", "app.watch_events", "app.watch_settings", "app.watch_state",
+  "app.channels", "app.day_counts", "app.dramas", "app.episode_days", "app.episodes", "app.episodes_gone", "app.grants", "app.handles", "app.media_assets",
+  "app.media_jobs", "app.pass_blocks", "app.passes", "app.safety_verdicts", "app.watch_cards",
+  "app.watch_events", "app.watch_joins", "app.watch_rolls", "app.watch_salts", "app.watch_signals", "app.watch_spans", "app.watch_state",
+  "app.watch_viewers",
 ]);
 const FIXTURES = Object.freeze({
   "_spine_probe.accounts": "9001_spine_probe",
