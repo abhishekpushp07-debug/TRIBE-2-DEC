@@ -5,14 +5,15 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { Body, Controller, Get, Headers, Param, Post, Res } from "@nestjs/common";
 import type { Response } from "express";
 import type { PoolClient } from "pg";
-import { loadConfig, systemClock } from "@tribe/policy";
+import { isLoopback, loadConfig, systemClock } from "@tribe/policy";
 import { AuthCallbackInput, AuthStartInput, DraftProbeInput, RecoveryInput, validate } from "@tribe/validators";
+import { type Access, type Issued, accessKeys, issueAccess } from "./access/api";
 import { isIdempotencyKey } from "./inputs/api";
 import { answer, command } from "./commands";
 import { db, withActor } from "./db";
 import { log } from "./log";
 import { sendProblem } from "./problem";
-import { type Session, lookup, tokenHash } from "./session";
+import { lookup, signedIn, strict, tokenHash } from "./session";
 
 const cfg = loadConfig("api");
 const clock = systemClock;
@@ -26,6 +27,8 @@ const configured = () => Boolean(cfg.AUTH_SECRET && cfg.ISSUER_URL && cfg.ISSUER
 /** State, nonce and session tokens are derived, never stored: a retried request re-derives the same value (R3). */
 const derive = (kind: string, ...parts: string[]) => b64(createHmac("sha256", cfg.AUTH_SECRET).update(`${kind}:${parts.join(":")}`).digest());
 function clients(): Record<string, string[]> { try { return JSON.parse(cfg.AUTH_CLIENTS) as Record<string, string[]>; } catch { return {}; } }
+const access = (who: Access, sessionEnds: Date): Issued =>
+  issueAccess(accessKeys(cfg.ACCESS_TOKEN_KEYS, isLoopback(cfg.HOST)), who, { now: clock.now(), sessionEnds });
 const invalid = (res: Response, issues: { path: string; code: string }[]) => sendProblem(res, "VALIDATION_FAILED", { issues });
 
 async function issuer(path: string, init?: RequestInit): Promise<globalThis.Response | null> {
@@ -45,8 +48,9 @@ function verify(idToken: string, clientId: string, nonceHash: Buffer): Claims | 
     return c;
   } catch { return null; }
 }
-const sessionBody = (token: string, r: { account_id: string; generation: string | number; created: boolean; expires_at: Date }) =>
-  ({ sessionToken: token, accountId: r.account_id, generation: Number(r.generation), created: r.created, expiresAt: new Date(r.expires_at).toISOString() });
+const sessionBody = (token: string, r: { session_id: string; account_id: string; generation: string | number; created: boolean; shared: boolean; expires_at: Date }) =>
+  ({ sessionToken: token, accountId: r.account_id, generation: Number(r.generation), created: r.created, expiresAt: r.expires_at.toISOString(),
+    ...access({ accountId: r.account_id, sessionId: r.session_id, generation: Number(r.generation), shared: r.shared }, r.expires_at) });
 
 @Controller("api/v1/auth")
 export class AuthController {
@@ -72,9 +76,8 @@ export class AuthController {
     const token = tx.id ? derive("session", tx.id, key) : "";
     if (tx.outcome === "replay_same_key") {  // the first response was lost: return the same session, create nothing (R3)
       const s = await lookup(db(), token);
-      if (!s) return sendProblem(res, "STATE_CONSUMED");
-      const row = (await db().query("select expires_at from app.session_actor($1)", [tokenHash(token)])).rows[0];
-      return void res.status(200).json({ ...sessionBody(token, { account_id: s.accountId, generation: s.generation, created: false, expires_at: row.expires_at }), separateFromExisting: false });
+      if (!s?.endsAt) return sendProblem(res, "STATE_CONSUMED");
+      return void res.status(200).json({ ...sessionBody(token, { session_id: s.sessionId, account_id: s.accountId, generation: s.generation, created: false, shared: s.shared, expires_at: s.endsAt }), separateFromExisting: false });
     }
     if (tx.outcome !== "consumed") { log("auth_refused", { correlationId: res.locals.correlationId, reason: tx.outcome }); return sendProblem(res, "STATE_CONSUMED"); }
     if (b64(createHash("sha256").update(codeVerifier).digest()) !== tx.code_challenge) return sendProblem(res, "TOKEN_INVALID");
@@ -94,14 +97,17 @@ export class AuthController {
     log("signed_in", { correlationId: res.locals.correlationId, created: r.created, shared });
     // Only the call that created the account asks; it is a yes/no about the caller's own email (Product p060).
     const separate = r.created ? Boolean((await db().query("select app.email_seen_elsewhere($1) v", [r.account_id])).rows[0].v) : false;
-    res.status(200).json({ ...sessionBody(token, r), separateFromExisting: separate });
+    res.status(200).json({ ...sessionBody(token, { ...r, shared }), separateFromExisting: separate });
+  }
+
+  /** The bearer is the 30 day session itself. An access token has no `endsAt`, so it can never renew itself. */
+  @Post("refresh") refresh(@Res() res: Response): void {
+    const s = signedIn(res); if (!s) return;
+    if (!s.endsAt) return sendProblem(res, "NOT_AUTHENTICATED");
+    res.status(200).json(access(s, s.endsAt));
   }
 }
 
-function need(res: Response): Session | null {
-  const s = res.locals.session as Session | undefined; if (s) return s;
-  sendProblem(res, res.locals.sessionRefused ? "SESSION_EXPIRED" : "NOT_AUTHENTICATED"); return null;
-}
 /** The actor's own row under row security, or null. */
 async function recovery(c: PoolClient, id: string | undefined) {
   const r = (await c.query("select id, state, requested_at, expires_at from app.recovery_requests where id = $1", [id])).rows[0];
@@ -115,24 +121,25 @@ async function draft(c: PoolClient, id: string | undefined) {
 @Controller("api/v1")
 export class MeController {
   @Get("me") me(@Res() res: Response): void {
-    const s = need(res); if (s) res.status(200).json({ accountId: s.accountId, generation: s.generation, shared: s.shared });
+    const s = signedIn(res); if (s) res.status(200).json({ accountId: s.accountId, generation: s.generation, shared: s.shared });
   }
   @Post("me/sessions/revoke") async revoke(@Headers("idempotency-key") key: string | undefined, @Res() res: Response): Promise<void> {
-    const s = need(res); if (!s) return;
+    const s = await strict(res); if (!s?.endsAt) return;
     if (!isIdempotencyKey(key)) return sendProblem(res, "IDEMPOTENCY_KEY_REQUIRED");
     try {
       const r = await withActor(db(), s.ctx, async (c) => (await c.query("select revoked, generation from app.revoke_other_sessions($1)", [s.sessionId])).rows[0]);
-      res.status(200).json({ revoked: r.revoked, generation: Number(r.generation) });
+      const generation = Number(r.generation);  // the epoch moved, so the caller's old access token no longer opens its rows
+      res.status(200).json({ revoked: r.revoked, generation, ...access({ ...s, generation }, s.endsAt) });
     } catch (e) { if ((e as { code?: string }).code === "42501") return sendProblem(res, "SESSION_EXPIRED"); throw e; }
   }
   @Post("me/session/end") async end(@Headers("idempotency-key") key: string | undefined, @Res() res: Response): Promise<void> {
-    const s = need(res); if (!s) return;
+    const s = await strict(res); if (!s) return;
     if (!isIdempotencyKey(key)) return sendProblem(res, "IDEMPOTENCY_KEY_REQUIRED");
     await withActor(db(), s.ctx, (c) => c.query("select app.end_session($1)", [s.sessionId]));
     res.status(200).json({ ended: true });
   }
   @Post("recovery-requests") async openRecovery(@Headers("idempotency-key") key: string | undefined, @Body() b: unknown, @Res() res: Response): Promise<void> {
-    const s = need(res); if (!s) return;
+    const s = signedIn(res); if (!s) return;
     if (!isIdempotencyKey(key)) return sendProblem(res, "IDEMPOTENCY_KEY_REQUIRED");
     const v = validate(RecoveryInput, b); if (!v.ok) return invalid(res, v.issues);
     const out = await command(s.ctx, { operation: "recovery.open", key, body: v.value }, {
@@ -146,26 +153,26 @@ export class MeController {
     if (out) answer(res, out); else sendProblem(res, "REQUEST_OPEN");
   }
   @Get("recovery-requests/:id") async getRecovery(@Param("id") id: string, @Res() res: Response): Promise<void> {
-    const s = need(res); if (!s) return;
+    const s = signedIn(res); if (!s) return;
     if (!UUID.test(id)) return sendProblem(res, "NOT_FOUND");
     const r = await withActor(db(), s.ctx, (c) => recovery(c, id));
     if (!r) return sendProblem(res, "NOT_FOUND");
     res.status(200).json(r);
   }
   @Get("me/draft-probes") async drafts(@Res() res: Response): Promise<void> {
-    const s = need(res); if (!s) return;
+    const s = signedIn(res); if (!s) return;
     const rows = await withActor(db(), s.ctx, async (c) => (await c.query("select id, title, created_at from app.draft_probes order by created_at desc limit 50")).rows);
     res.status(200).json({ items: rows.map((r) => ({ id: r.id, title: r.title, createdAt: r.created_at.toISOString() })) });
   }
   @Get("me/draft-probes/:id") async draft(@Param("id") id: string, @Res() res: Response): Promise<void> {
-    const s = need(res); if (!s) return;
+    const s = signedIn(res); if (!s) return;
     if (!UUID.test(id)) return sendProblem(res, "NOT_FOUND");
     const r = await withActor(db(), s.ctx, (c) => draft(c, id));
     if (!r) return sendProblem(res, "NOT_FOUND");
     res.status(200).json(r);
   }
   @Post("me/draft-probes") async makeDraft(@Headers("idempotency-key") key: string | undefined, @Body() b: unknown, @Res() res: Response): Promise<void> {
-    const s = need(res); if (!s) return;
+    const s = signedIn(res); if (!s) return;
     if (!isIdempotencyKey(key)) return sendProblem(res, "IDEMPOTENCY_KEY_REQUIRED");
     const v = validate(DraftProbeInput, b); if (!v.ok) return invalid(res, v.issues);
     const out = await command(s.ctx, { operation: "draft_probe.create", key, body: v.value }, {

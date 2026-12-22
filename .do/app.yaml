@@ -37,8 +37,20 @@ services:
       - key: CA_CERT
         scope: RUN_TIME
         value: ${db.CA_CERT}
+      # Proxies between a viewer and the API. Measure it on the first deploy; the API refuses to start on this placeholder.
+      - key: TRUST_PROXY_HOPS
+        scope: RUN_TIME
+        value: REPLACE_PROXY_HOPS
+      # One fast good answer in 100 is logged; every error and slow request always is.
+      - key: LOG_SAMPLE
+        scope: RUN_TIME
+        value: "100"
       # Owner supplies app_user's private URL. The database binding is privileged.
       - key: DATABASE_URL
+        scope: RUN_TIME
+        type: SECRET
+      # Random text of 32 characters or more. "new,old" while a key is being replaced.
+      - key: ACCESS_TOKEN_KEYS
         scope: RUN_TIME
         type: SECRET
       - key: SMS_API_KEY

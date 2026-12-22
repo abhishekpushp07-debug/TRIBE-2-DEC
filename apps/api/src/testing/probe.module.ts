@@ -7,21 +7,17 @@ import { Body, Controller, Get, Headers, Module, Param, Post, Query, Req, Res } 
 import type { Request, Response } from "express";
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import type { PoolClient } from "pg";
-import { type ErrorCode, systemClock } from "@tribe/policy";
+import { type ErrorCode, loadConfig, systemClock } from "@tribe/policy";
 import { ContextRefused, db, resolveContext, withActor, withoutActor } from "../db";
 import { answer, command, enqueue } from "../commands";
 import { receive } from "../receipts/intake";
 import { verifyProbe } from "../../test/harness";
 import { ProbeInput, validate } from "@tribe/validators";
-import { rateLimit, requestLimits } from "../http";
+import { requestLimits } from "../http";
 import { log } from "../log";
 import { sendProblem } from "../problem";
-// Only the test executable reads fixture sizes and exposes its own statistics.
-const limits = requestLimits({
-  account: Number(process.env.RATE_LIMIT_PER_MIN || 300),
-  address: Number(process.env.RATE_LIMIT_IP_PER_MIN || 1200),
-  maxKeys: Number(process.env.RATE_LIMIT_MAX_KEYS || 10000),
-});
+// Only the test executable exposes its own statistics.
+let limits: ReturnType<typeof requestLimits>;
 @Controller("api/_probe")
 class ProbeController {
   constructor(private readonly host: HttpAdapterHost) {}
@@ -32,7 +28,7 @@ class ProbeController {
   }
   @Get("slow") async slow(@Query("ms") ms: string): Promise<{ ok: true }> { await new Promise((r) => setTimeout(r, Math.min(Number(ms) || 0, 5000))); return { ok: true }; }
   @Get("log") note(@Query("note") note: string): { ok: true } { log("probe_note", { note }); return { ok: true }; }
-  @Get("stats") stats(): { rate_keys: number } { return { rate_keys: limits.actor.size + limits.ip.size }; }
+  @Get("stats") stats(): { rate_keys: number } { return { rate_keys: limits.account.size + limits.address.size }; }
   @Get("routes") routes(): { routes: string[] } {
     const router = this.host.httpAdapter.getInstance().router as { stack: { route?: { path: string; methods: Record<string, boolean> } }[] };
     return { routes: router.stack.filter((l) => l.route).flatMap((l) => Object.keys(l.route!.methods).filter((m) => m !== "_all").map((m) => `${m.toUpperCase()} ${l.route!.path}`)) };
@@ -111,4 +107,4 @@ class CommandProbeController {
 @Module({ imports: [AppModule], controllers: [ProbeController, CommandProbeController] })
 export class ProbeModule {}
 
-if (require.main === module) start(ProbeModule, (_req, _res, next) => next(), rateLimit(limits));
+if (require.main === module) start(ProbeModule, (_req, _res, next) => next(), () => (limits = requestLimits(loadConfig("api"))));

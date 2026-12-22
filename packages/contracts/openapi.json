@@ -265,7 +265,9 @@
                     "generation",
                     "created",
                     "expiresAt",
-                    "separateFromExisting"
+                    "separateFromExisting",
+                    "accessToken",
+                    "accessExpiresAt"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -286,6 +288,12 @@
                     },
                     "separateFromExisting": {
                       "type": "boolean"
+                    },
+                    "accessToken": {
+                      "type": "string"
+                    },
+                    "accessExpiresAt": {
+                      "type": "string"
                     }
                   }
                 }
@@ -345,6 +353,62 @@
         }
       }
     },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "operationId": "refreshAccess",
+        "summary": "A new ten-minute access token. The bearer is the session token from sign-in, never an access token",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "accessToken",
+                    "accessExpiresAt"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "accessToken": {
+                      "type": "string"
+                    },
+                    "accessExpiresAt": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED or NOT_AUTHENTICATED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/sessions/revoke": {
       "post": {
         "operationId": "revokeSessions",
@@ -376,7 +440,9 @@
                   "type": "object",
                   "required": [
                     "revoked",
-                    "generation"
+                    "generation",
+                    "accessToken",
+                    "accessExpiresAt"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -385,6 +451,12 @@
                     },
                     "generation": {
                       "type": "integer"
+                    },
+                    "accessToken": {
+                      "type": "string"
+                    },
+                    "accessExpiresAt": {
+                      "type": "string"
                     }
                   }
                 }

@@ -3,7 +3,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { type Client, Pool } from "pg";
-import { SlidingLimiter, TestClock } from "@tribe/policy";
+import { TestClock, WindowLimiter } from "@tribe/policy";
 import { signProbe, startApi as api, type Api } from "./harness";
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const testdb = require("../../../../db/testdb.mjs");
@@ -104,21 +104,22 @@ test("D-144 log out everywhere: the old epoch is denied at once, another actor's
   assert.equal((await asWorker<{ n: string }>("select count(*) n from app.audit_log where action = 'session.logout_everywhere' and actor_ref = $1", [A]))[0]!.n, "1");
 });
 
-test("D-143 limiter: a boundary-straddling burst never puts more than the limit in any rolling 60 s window (Q-1305)", () => {
-  const clock = new TestClock("2026-12-08T00:00:00Z"); const lim = new SlidingLimiter(300, 60_000, 100, clock); const ok: number[] = [];
-  clock.advance(59_000); for (let i = 0; i < 400; i++) if (!lim.hit("a")) ok.push(clock.now().getTime());   // burst just before an edge
-  clock.advance(1_500); for (let i = 0; i < 400; i++) if (!lim.hit("a")) ok.push(clock.now().getTime());   // and just after it
-  for (let s = 0; s < 240; s++) { clock.advance(500); for (let i = 0; i < 5; i++) if (!lim.hit("a")) ok.push(clock.now().getTime()); }
+test("limiter: one counter per key, never more than the limit in its window and never twice as much in any 60 s (amends D-143)", () => {
+  const clock = new TestClock("2026-12-08T00:00:00Z"); const lim = new WindowLimiter(300, 60_000, 100, clock); const ok: number[] = [];
+  const burst = (n: number) => { for (let i = 0; i < n; i++) if (!lim.hit("a")) ok.push(clock.now().getTime()); };
+  burst(1); clock.advance(59_000); burst(400); assert.equal(ok.length, 300); assert.equal(lim.hit("a"), 1, "seconds until the window ends");
+  clock.advance(1_000); burst(400); assert.equal(ok.length, 600);
+  for (let s = 0; s < 240; s++) { clock.advance(500); burst(5); }
   let worst = 0; for (const t of ok) worst = Math.max(worst, ok.filter((x) => x > t - 60_000 && x <= t).length);
-  console.log(JSON.stringify({ evidence: "Q-1305", accepted: ok.length, max_in_any_rolling_60s: worst }));
-  assert.ok(worst <= 300, String(worst));
+  console.log(JSON.stringify({ evidence: "limiter", accepted: ok.length, max_in_any_rolling_60s: worst }));
+  assert.ok(worst < 600, String(worst));
 });
 
-test("W limiter: a request refused by one limit uses no slot of the other; health is not limited", () => {
-  const clock = new TestClock("2026-12-08T00:00:00Z"); const ip = new SlidingLimiter(12, 60_000, 10, clock), act = new SlidingLimiter(5, 60_000, 10, clock);
-  const send = (who: string) => { const w = ip.peek("ip") || act.peek(who); if (w) return false; ip.hit("ip"); act.hit(who); return true; };
-  const a = Array.from({ length: 10 }, () => send("A")).filter(Boolean).length, b = Array.from({ length: 10 }, () => send("B")).filter(Boolean).length;
-  assert.deepEqual([a, b], [5, 5]);
+test("limiter: the least recently used key leaves first, so memory is bounded and a busy key keeps its count", () => {
+  const clock = new TestClock("2026-12-08T00:00:00Z"); const lim = new WindowLimiter(1, 60_000, 3, clock);
+  assert.equal(lim.hit("busy"), 0);
+  for (let i = 0; i < 50; i++) { lim.hit(`other-${i}`); assert.ok(lim.hit("busy") > 0); }
+  assert.equal(lim.size, 3);
 });
 
 test("W webhook: a signed event with a bad id is 400 (not retryable); a repeated mismatch adds one review row only", async () => {

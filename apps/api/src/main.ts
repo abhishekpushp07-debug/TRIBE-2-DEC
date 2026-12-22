@@ -4,29 +4,33 @@ import type { RequestHandler } from "express";
 import type { Type } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import { loadConfig, proxyTrust, systemClock } from "@tribe/policy";
+import { isLoopback, loadConfig, proxyTrust, systemClock, whole } from "@tribe/policy";
+import { accessKeys } from "./access/api";
 import { AppModule } from "./app.module";
 import { closeDb, db } from "./db";
 import { ProblemFilter } from "./filter";
-import { body, correlation, drain, headers, rateLimit, refuseReservedIdentity, state } from "./http";
+import { watchDatabase } from "./health.controller";
+import { accountLimit, addressLimit, body, correlation, drain, headers, isPublic, refuseReservedIdentity, requestLimits, state } from "./http";
 import { bootFailure, log } from "./log";
 import { startMaintenance } from "./maintenance/loop";
 import { sessions } from "./session";
 
 const SHUTDOWN_GRACE_MS = 10_000;
-// Public answers are the same for everyone and kept at the edge, so they never look at identity (plan 07, VD-104).
-const PUBLIC = "/api/v1/public/";
+const cfg = loadConfig("api");
 
-async function listen(root: Type, ingress: RequestHandler, limiter: RequestHandler): Promise<void> {
-  const cfg = loadConfig("api");
-  const trust = proxyTrust(cfg.TRUST_PROXY_HOPS);
-  const pool = db(cfg.DATABASE_URL, cfg.CA_CERT);
-  const identify = sessions(() => db());
-  const identity: RequestHandler = (req, res, next) => (req.path.startsWith(PUBLIC) ? next() : identify(req, res, next));
+async function listen(root: Type, ingress: RequestHandler, limits: ReturnType<typeof requestLimits>): Promise<void> {
+  const trust = proxyTrust(cfg.TRUST_PROXY_HOPS, cfg.HOST);
+  const sample = whole(cfg, "LOG_SAMPLE");
+  const identify = sessions(() => db(), accessKeys(cfg.ACCESS_TOKEN_KEYS, isLoopback(cfg.HOST)));
+  const identity: RequestHandler = (req, res, next) => (isPublic(req) ? next() : identify(req, res, next));
+  const pool = db(cfg.DATABASE_URL, cfg.CA_CERT, { max: whole(cfg, "DB_POOL_MAX"), connectionTimeoutMillis: whole(cfg, "DB_CONNECT_TIMEOUT_MS"),
+    query_timeout: whole(cfg, "DB_QUERY_TIMEOUT_MS"), idleTimeoutMillis: whole(cfg, "DB_IDLE_TIMEOUT_MS") });
+  const stopWatching = await watchDatabase(cfg.DATABASE_URL, cfg.CA_CERT);
   const app = await NestFactory.create<NestExpressApplication>(root, { bodyParser: false, logger: false });
   app.set("trust proxy", trust);
   app.disable("x-powered-by");
-  app.use(correlation, drain, ingress, headers(cfg), identity, limiter, body);  // the limiter keys on the resolved session (P007)
+  // The address limit stands before identity, because an opaque bearer costs a database lookup.
+  app.use(correlation(sample), drain, ingress, headers(cfg), addressLimit(limits.address), identity, accountLimit(limits.account), body);
   app.useGlobalFilters(new ProblemFilter());
   await app.listen(Number(cfg.PORT), cfg.HOST);
   log("listening", { port: Number(cfg.PORT) });
@@ -41,13 +45,13 @@ async function listen(root: Type, ingress: RequestHandler, limiter: RequestHandl
     await new Promise((r) => setTimeout(r, 100));
     while ((state.inflight > 0 || maintenance?.busy) && systemClock.now().getTime() < until) await new Promise((r) => setTimeout(r, 50));
     await new Promise((r) => setTimeout(r, 300)); // late arrivals still get the 503 with Retry-After
-    await app.close(); await closeDb(); log("stopped", {}); process.exit(0);
+    await app.close(); await stopWatching(); await closeDb(); log("stopped", {}); process.exit(0);
   };
   process.on("SIGTERM", () => void stop()); process.on("SIGINT", () => void stop());
 }
 
-export function start(root: Type, ingress: RequestHandler, limiter: RequestHandler = rateLimit()): void {
-  void listen(root, ingress, limiter).catch((e) => { bootFailure(e); process.exit(1); });
+export function start(root: Type, ingress: RequestHandler, limits = () => requestLimits(cfg)): void {
+  void (async () => listen(root, ingress, limits()))().catch((e) => { bootFailure(e); process.exit(1); });
 }
 
 if (require.main === module) start(AppModule, refuseReservedIdentity);

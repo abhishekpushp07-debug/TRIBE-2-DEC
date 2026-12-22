@@ -1,16 +1,24 @@
 // Express-level guards that run before any route (P002 J, M, N, O): correlation id + request log, drain on shutdown,
-// security headers and CORS allowlist, per-IP and per-actor rate limit, and the 64 KB JSON body limit.
-import { createHash, randomUUID } from "node:crypto";
+// security headers and CORS allowlist, address and account limits, and the 64 KB JSON body limit.
+import { randomUUID } from "node:crypto";
 import type { NextFunction, Request, Response } from "express";
 import { json } from "express";
-import { SlidingLimiter, systemClock, type Config } from "@tribe/policy";
+import { systemClock, whole, WindowLimiter, type Config } from "@tribe/policy";
 import { log } from "./log";
 import { sendProblem } from "./problem";
+import { isOpaque, type Session } from "./session";
 type Mw = (req: Request, res: Response, next: NextFunction) => void;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const state = { draining: false, inflight: 0 };
 
-export const correlation: Mw = (req, res, next) => {
+// One line per request is about 2.5 TB a day at full load. Every error and every slow request is logged, and one in
+// `sample` of the rest. A refused flood (429) counts with the rest, or it would fill the log.
+const SLOW_MS = 1_000;
+let fast = 0;
+const worthALine = (status: number, ms: number, sample: number) =>
+  (status >= 400 && status !== 429) || ms > SLOW_MS || fast++ % sample === 0;
+
+export const correlation = (sample = 1): Mw => (req, res, next) => {
   const incoming = String(req.headers["x-correlation-id"] ?? "");
   const id = UUID.test(incoming) ? incoming.toLowerCase() : randomUUID();
   res.locals.correlationId = id; res.setHeader("x-correlation-id", id);
@@ -20,7 +28,8 @@ export const correlation: Mw = (req, res, next) => {
   if (admitted) state.inflight++;
   res.once("close", () => {
     if (admitted) state.inflight--;
-    log("request", { correlationId: id, method: req.method, route: req.route?.path ?? "[unmatched]", status: res.statusCode, ms: Number(process.hrtime.bigint() - t0) / 1e6 });
+    const ms = Number(process.hrtime.bigint() - t0) / 1e6;
+    if (worthALine(res.statusCode, ms, sample)) log("request", { correlationId: id, method: req.method, route: req.route?.path ?? "[unmatched]", status: res.statusCode, ms });
   });
   next();
 };
@@ -66,27 +75,42 @@ export function headers(cfg: Config): Mw {
     next();
   };
 }
-// D-143 (REQ-1320): exact sliding windows, 300/min per actor and a 1200/min ceiling per IP (P004).
-export function requestLimits({ account = 300, address = 1_200, maxKeys = 10_000, clock = systemClock } = {}) {
-  return {
-    actor: new SlidingLimiter(account, 60_000, maxKeys, clock),
-    ip: new SlidingLimiter(address, 60_000, maxKeys, clock),
-  };
+// Public answers are the same for everyone and kept at the edge, so they never look at identity (plan 07, VD-104).
+const PUBLIC = "/api/v1/public/";
+export const isPublic = (req: Request): boolean => req.path.startsWith(PUBLIC);
+// The routes where no account is known yet, or where one call opens a costly thing: sign-in, codes, recovery, upload start.
+const BY_ADDRESS = /^\/api\/v1\/(?:auth\/.+|recovery-requests\/?|dramas\/[^/]+\/uploads\/?)$/i;
+
+/** A home or a phone holds a whole /64 of IPv6 addresses, so those count as one. */
+export function network(ip: string): string {
+  const v4 = /^::ffff:([\d.]+)$/i.exec(ip)?.[1];
+  if (v4 || !ip.includes(":")) return v4 ?? ip;
+  const [head = "", tail] = ip.split("::");
+  const left = head.split(":").filter(Boolean), right = (tail ?? "").split(":").filter(Boolean);
+  const gap = Array<string>(Math.max(0, 8 - left.length - right.length)).fill("0");
+  return [...left, ...gap, ...right].slice(0, 4).map((part) => Number.parseInt(part, 16)).join(":");
 }
-export function rateLimit({ actor, ip } = requestLimits()): Mw {
-  return (req, res, next) => {
-    if (req.path === "/api/health") return next();  // Readiness checks do not consume a request budget.
-    // P007 (REQ-1620, V-33): the actor is the validated session's account, so every token of one account shares a budget.
-    const s = res.locals.session as { accountId: string } | undefined;
-    const who = s ? `account:${s.accountId}` : null;
-    const ik = `ip:${req.ip}`, ak = who ? `actor:${createHash("sha256").update(String(who)).digest("hex").slice(0, 32)}` : null;
-    // Check both first, then record both: a request refused by one limit uses no slot of the other.
-    const wait = ip.peek(ik) || (ak ? actor.peek(ak) : 0);
-    if (wait) return sendProblem(res, "RATE_LIMITED", {}, { "retry-after": String(wait) });
-    ip.hit(ik); if (ak) actor.hit(ak);
-    next();
-  };
+
+/** One budget per account and one per address, for this process. */
+export function requestLimits(cfg: Config, clock = systemClock) {
+  const perMinute = (limit: number) => new WindowLimiter(limit, 60_000, whole(cfg, "RATE_LIMIT_MAX_KEYS"), clock);
+  return { account: perMinute(whole(cfg, "RATE_LIMIT_PER_MIN")), address: perMinute(whole(cfg, "RATE_LIMIT_IP_PER_MIN")) };
 }
+const limited = (res: Response, next: NextFunction, wait: number): void =>
+  wait ? sendProblem(res, "RATE_LIMITED", {}, { "retry-after": String(wait) }) : next();
+/**
+ * Runs before identity. Many people share one mobile address, so an address is counted only on the routes above and for a
+ * bearer that costs a database lookup: a flood of random tokens ends here. Everything else is the edge's to stop.
+ */
+export const addressLimit = (limiter: WindowLimiter): Mw => (req, res, next) => {
+  const counted = !isPublic(req) && (BY_ADDRESS.test(req.path) || isOpaque(req));
+  limited(res, next, counted ? limiter.hit(network(req.ip ?? "")) : 0);
+};
+/** Runs after identity (V-33): every token of one account shares one budget, whatever address it comes from. */
+export const accountLimit = (limiter: WindowLimiter): Mw => (_req, res, next) => {
+  const session = res.locals.session as Session | undefined;
+  limited(res, next, session ? limiter.hit(session.accountId) : 0);
+};
 // One media list for both admission and parsing, including structured JSON (P002 O).
 const jsonTypes = ["application/json", "application/*+json"];
 const parser = json({

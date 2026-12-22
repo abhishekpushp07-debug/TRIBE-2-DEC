@@ -34,6 +34,7 @@ function authOperations() {
   const obj = (props: Record<string, unknown>, required = Object.keys(props)) => ({ type: "object", required, additionalProperties: false, properties: props });
   const str = { type: "string" };
   const session = [{ session: [] }];
+  const access = { accessToken: str, accessExpiresAt: str };
   const DRAFT = obj({ id: str, title: str, createdAt: str });
   const recovery = obj({ id: str, state: { type: "string", enum: ["open", "proof_needed", "approved", "rejected", "expired"] }, requestedAt: str, expiresAt: str });
   return [
@@ -43,10 +44,12 @@ function authOperations() {
         "400": problemResponse("CLIENT_NOT_REGISTERED or VALIDATION_FAILED"), "429": problemResponse("RATE_LIMITED"), "503": problemResponse("ISSUER_UNAVAILABLE") } },
     { method: "post", path: "/api/v1/auth/callback", operationId: "authCallback", summary: "Finish a sign-in attempt; creates the account once per (issuer, subject)", parameters: [idem],
       requestBody: request(AuthCallbackInput),
-      responses: { "200": { description: "A session", ...json(obj({ sessionToken: str, accountId: str, generation: { type: "integer" }, created: { type: "boolean" }, expiresAt: str, separateFromExisting: { type: "boolean" } })) },
+      responses: { "200": { description: "A session", ...json(obj({ sessionToken: str, accountId: str, generation: { type: "integer" }, created: { type: "boolean" }, expiresAt: str, separateFromExisting: { type: "boolean" }, ...access })) },
         "400": problemResponse("STATE_CONSUMED or VALIDATION_FAILED"), "401": problemResponse("TOKEN_INVALID"), "403": problemResponse("NOT_ELIGIBLE"), "429": problemResponse("RATE_LIMITED"), "503": problemResponse("ISSUER_UNAVAILABLE") } },
+    { method: "post", path: "/api/v1/auth/refresh", operationId: "refreshAccess", summary: "A new ten-minute access token. The bearer is the session token from sign-in, never an access token", security: session,
+      responses: { "200": { description: "An access token", ...json(obj(access)) }, "401": problemResponse("SESSION_EXPIRED or NOT_AUTHENTICATED"), "429": problemResponse("RATE_LIMITED") } },
     { method: "post", path: "/api/v1/me/sessions/revoke", operationId: "revokeSessions", summary: "Sign out every other device of the caller", parameters: [idem], security: session,
-      responses: { "200": { description: "Revoked", ...json(obj({ revoked: { type: "integer" }, generation: { type: "integer" } })) },
+      responses: { "200": { description: "Revoked", ...json(obj({ revoked: { type: "integer" }, generation: { type: "integer" }, ...access })) },
         "401": problemResponse("SESSION_EXPIRED"), "429": problemResponse("RATE_LIMITED") } },
     { method: "get", path: "/api/v1/me", operationId: "getMe", summary: "The signed-in account", security: session,
       responses: { "200": { description: "The account", ...json(obj({ accountId: str, generation: { type: "integer" }, shared: { type: "boolean" } })) },

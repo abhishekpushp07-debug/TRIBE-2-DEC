@@ -30,7 +30,7 @@ test("P002-A.J request logs only name registered routes and match response IDs",
         headers: { "x-correlation-id": input } };
       const res = Object.assign(new EventEmitter(), { locals: {}, statusCode: route ? 200 : 404,
         setHeader(key, value) { assert.equal(key, "x-correlation-id"); this.trace = value; } });
-      correlation(req, res, () => {
+      correlation()(req, res, () => {
         assert.equal(res.trace, res.locals.correlationId);
         if (route) assert.equal(res.trace, input.toLowerCase());
         else assert.match(res.trace, /^[a-f0-9-]{36}$/u);

@@ -3,8 +3,9 @@
 export type Problem = { type: string; title: string; status: number; code: string; correlationId: string; issues?: { path: string; code: string }[] };
 export type GetHealthOk = { ok: boolean; db: boolean };
 export type StartAuthOk = { transactionId: string; authorizeUrl: string; state: string; expiresAt: string };
-export type AuthCallbackOk = { sessionToken: string; accountId: string; generation: number; created: boolean; expiresAt: string; separateFromExisting: boolean };
-export type RevokeSessionsOk = { revoked: number; generation: number };
+export type AuthCallbackOk = { sessionToken: string; accountId: string; generation: number; created: boolean; expiresAt: string; separateFromExisting: boolean; accessToken: string; accessExpiresAt: string };
+export type RefreshAccessOk = { accessToken: string; accessExpiresAt: string };
+export type RevokeSessionsOk = { revoked: number; generation: number; accessToken: string; accessExpiresAt: string };
 export type GetMeOk = { accountId: string; generation: number; shared: boolean };
 export type OpenRecoveryRequestOk = { id: string; state: string; requestedAt: string; expiresAt: string };
 export type GetRecoveryRequestOk = { id: string; state: string; requestedAt: string; expiresAt: string };
@@ -19,12 +20,13 @@ async function call<T>(base: string, method: string, path: string, init?: Reques
   const body = await r.json();
   return r.ok ? { ok: true, status: r.status, data: body as T } : { ok: false, status: r.status, problem: body as Problem };
 }
-export const OPERATION_IDS = ["getHealth","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe"] as const;
+export const OPERATION_IDS = ["getHealth","startAuth","authCallback","refreshAccess","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe"] as const;
 export function createClient(base: string) {
   return {
   getHealth: (init?: RequestInit) => call<GetHealthOk>(base, "GET", "/api/health", init),
   startAuth: (init?: RequestInit) => call<StartAuthOk>(base, "POST", "/api/v1/auth/start", init),
   authCallback: (init?: RequestInit) => call<AuthCallbackOk>(base, "POST", "/api/v1/auth/callback", init),
+  refreshAccess: (init?: RequestInit) => call<RefreshAccessOk>(base, "POST", "/api/v1/auth/refresh", init),
   revokeSessions: (init?: RequestInit) => call<RevokeSessionsOk>(base, "POST", "/api/v1/me/sessions/revoke", init),
   getMe: (init?: RequestInit) => call<GetMeOk>(base, "GET", "/api/v1/me", init),
   openRecoveryRequest: (init?: RequestInit) => call<OpenRecoveryRequestOk>(base, "POST", "/api/v1/recovery-requests", init),

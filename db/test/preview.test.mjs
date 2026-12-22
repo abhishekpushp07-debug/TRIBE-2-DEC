@@ -94,7 +94,14 @@ test("Q preview preserves the API path and limits static output to the landing p
 });
 
 test("Q preview runs the production API with separate readiness and liveness", () => {
-  const secrets = ["DATABASE_URL", "SMS_API_KEY", "AUTH_PEPPER", "REVIEW_PHONE", "REVIEW_CODE"];
+  const secrets = [
+    "DATABASE_URL",
+    "ACCESS_TOKEN_KEYS",
+    "SMS_API_KEY",
+    "AUTH_PEPPER",
+    "REVIEW_PHONE",
+    "REVIEW_CODE",
+  ];
   check("services", [
     {
       name: "api",
@@ -107,6 +114,9 @@ test("Q preview runs the production API with separate readiness and liveness", (
       envs: [
         { key: "HOST", scope: "RUN_TIME", value: "0.0.0.0" },
         ca,
+        // Boot refuses the placeholder, so a deploy without the measured hop count never serves.
+        { key: "TRUST_PROXY_HOPS", scope: "RUN_TIME", value: "REPLACE_PROXY_HOPS" },
+        { key: "LOG_SAMPLE", scope: "RUN_TIME", value: "100" },
         ...secrets.map((key) => ({ key, scope: "RUN_TIME", type: "SECRET" })),
       ],
     },

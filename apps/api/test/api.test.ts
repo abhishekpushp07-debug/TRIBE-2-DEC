@@ -88,17 +88,18 @@ test("O body limits: over 64 KB is a 413 problem; broken JSON is a 400 problem",
   isProblem(j, await body(j), 400, "BAD_JSON");
 });
 
-test("N rate limit: the 11th request in a minute from one IP (health is exempt) is a 429 problem with Retry-After; keys stay bounded", async () => {
+test("N rate limit: the 11th sign-in call in a minute from one address is a 429 problem with Retry-After; keys stay bounded", async () => {
   const a = await api({ RATE_LIMIT_IP_PER_MIN: "10", RATE_LIMIT_MAX_KEYS: "500" });
+  const ask = (from: string) => fetch(`${a.url}/api/v1/auth/refresh`, { method: "POST", headers: { "x-forwarded-for": from } });
   const codes: number[] = [];
-  for (let i = 0; i < 11; i++) codes.push((await fetch(`${a.url}/api/_probe/stats`, { headers: { "x-forwarded-for": "203.0.113.7" } })).status);
-  assert.deepEqual(codes.slice(0, 10), Array(10).fill(200));
-  const r = await fetch(`${a.url}/api/_probe/stats`, { headers: { "x-forwarded-for": "203.0.113.7" } });
+  for (let i = 0; i < 10; i++) codes.push((await ask("203.0.113.7")).status);
+  assert.deepEqual(codes, Array(10).fill(401));
+  const r = await ask("203.0.113.7");
   isProblem(r, await body(r), 429, "RATE_LIMITED");
   assert.ok(Number(r.headers.get("retry-after")) >= 1);
-  assert.equal((await fetch(`${a.url}/api/_probe/stats`, { headers: { "x-forwarded-for": "203.0.113.8" } })).status, 200, "another IP is not limited");
-  for (let i = 0; i < 3000; i++) await fetch(`${a.url}/api/_probe/stats`, { headers: { "x-forwarded-for": `198.51.${i >> 8}.${i & 255}` } });
-  const st = await body(await fetch(`${a.url}/api/_probe/stats`, { headers: { "x-forwarded-for": "192.0.2.1" } }));
+  assert.equal((await ask("203.0.113.8")).status, 401, "another address is not limited");
+  for (let i = 0; i < 3000; i++) await ask(`198.51.${i >> 8}.${i & 255}`);
+  const st = await body(await fetch(`${a.url}/api/_probe/stats`));
   assert.ok(st.rate_keys <= 500, `rate keys bounded (${st.rate_keys})`);
 });
 
@@ -206,17 +207,17 @@ test("Q ingress keeps the test actor header available in probe mode", async () =
 
 test("Q ingress limits requests by the trusted boundary at zero, one and two hops", async () => {
   const expected = [
-    ["0", [200, 429, 429, 429]],
-    ["1", [200, 429, 429, 200]],
-    ["2", [200, 429, 200, 429]],
-    [undefined, [200, 429, 429, 200]],
+    ["0", [401, 429, 429, 429]],
+    ["1", [401, 429, 429, 401]],
+    ["2", [401, 429, 401, 429]],
+    [undefined, [401, 429, 429, 401]],
   ] as const;
   for (const [hops, statuses] of expected) {
     const a = await api({ TRUST_PROXY_HOPS: hops, RATE_LIMIT_IP_PER_MIN: "1" });
     const actual: number[] = [];
     for (const chain of ["1, 2, 3", "4, 2, 3", "4, 5, 3", "4, 2, 6"]) {
       const forwarded = chain.split(", ").map((n) => `192.0.2.${n}`).join(", ");
-      const r = await fetch(`${a.url}/api/_probe/stats`, { headers: { "x-forwarded-for": forwarded } });
+      const r = await fetch(`${a.url}/api/v1/auth/refresh`, { method: "POST", headers: { "x-forwarded-for": forwarded } });
       actual.push(r.status);
       await r.body?.cancel();
     }

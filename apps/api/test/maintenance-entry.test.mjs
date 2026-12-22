@@ -7,20 +7,18 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { MAIN, freePort } from "../dist/test/harness.js";
 
-// Preload only in the child. The real listener, health route and drain use one instrumented pool.
+// Preload only in the child. Cleanup runs on the shared pool; readiness has a pool of its own.
 function instrument() {
-  const swept = new WeakSet();
   mock.method(
     pg.Pool.prototype,
     "query",
     /** @this {pg.Pool} */ function (/** @type {string} */ sql) {
       if (sql === "select 1 as one") {
-        console.log(swept.has(this) ? "health_shared" : "health_other");
+        console.log(this.options.max === 1 ? "health_own" : "health_shared");
         return Promise.resolve({ rows: [{ one: 1 }] });
       }
       if (sql !== "select app.sweep_expired_commands() as removed")
         return Promise.reject(new Error("Unexpected query"));
-      swept.add(this);
       console.log("sweep_started");
       if (!process.argv.includes("--held")) return Promise.resolve({ rows: [{ removed: 0 }] });
       return new Promise((resolve) => {
@@ -93,28 +91,28 @@ function ordered(trace, markers) {
 
 if (process.execArgv.includes(import.meta.url)) instrument();
 else {
-  test("L public listen starts cleanup after readiness on the existing pool", async () => {
+  test("L public listen knows readiness first, then starts cleanup on the shared pool", async () => {
     const trace = await exercise(entry);
     ordered(trace, [
+      "health_own",
       '"msg":"listening"',
       "sweep_started",
-      "health_shared",
       '"msg":"draining"',
       "pool_closed",
       '"msg":"stopped"',
     ]);
     assert.equal(trace.filter((line) => line === "sweep_started").length, 1);
+    assert.equal(trace.includes("health_shared"), false);
   });
   test("L the separate fixture entry starts no maintenance", async () => {
     const trace = await exercise(fixture);
     assert.equal(trace.includes("sweep_started"), false);
-    ordered(trace, ['"msg":"listening"', "health_other", "pool_closed"]);
+    ordered(trace, ["health_own", '"msg":"listening"', "pool_closed"]);
   });
   test("L shutdown waits for its active batch then closes the shared pool", async () => {
     const trace = await exercise(entry, true);
     ordered(trace, [
       "sweep_started",
-      "health_shared",
       '"msg":"draining"',
       "batch_done",
       '"removed":500',
