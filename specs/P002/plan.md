@@ -145,3 +145,12 @@ only reads application/json. Share one list between Express media matching
 and the JSON reader. Keep the 64 KiB cap, verification callback and problem
 catalogue unchanged. Check the compiled middleware on a temporary loopback
 listener with a local JSON fixture. Stop the listener after the scoped run.
+
+## A.S · Database loss in one process
+
+Run the built API with probes off. Use initdb as the current unprivileged
+user in a fresh, private directory. Use the local PostgreSQL 18 tools from
+PGBIN. Stop only this cluster via pg_ctl between requests. Bound waits and
+fail on an incorrect response instead of retrying past it. The offline
+suite exercises the cycle with fixture replies. Run the real command
+separately so the ordinary test suite never starts or stops a database.

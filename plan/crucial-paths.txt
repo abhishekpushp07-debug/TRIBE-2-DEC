@@ -126,6 +126,7 @@ scripts/test/cost-report.test.mjs
 scripts/test/crucial.test.mjs
 scripts/test/p001-verify-steps.test.mjs
 scripts/test/p002-health.test.mjs
+scripts/test/p002-recovery.test.mjs
 scripts/test/p007-contract.test.mjs
 scripts/test/p007-issuer.test.mjs
 scripts/test/p001-android-sdk.test.mjs

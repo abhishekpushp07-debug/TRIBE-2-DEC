@@ -35,3 +35,5 @@
 - [x] T033 [head] Update `apps/api/src/http.ts` and save scoped results in `evidence/P002-A.M/`.
 - [x] T034 [head] Pin R34 and R35 in `apps/api/test/body.test.mjs` and `apps/api/test/test-names.json`.
 - [x] T035 [head] Align media types in `apps/api/src/http.ts` and record scoped results in `evidence/P002-A.O/`.
+- [x] T036 [head] Pin failure and recovery in `scripts/test/p002-recovery.test.mjs` and `scripts/test/test-names.json`.
+- [x] T037 [head-band] Implement the isolated rehearsal in `scripts/p002/recovery.ts` and `scripts/p002/cluster.ts`. Record the local run under `evidence/P002-A.S/`.

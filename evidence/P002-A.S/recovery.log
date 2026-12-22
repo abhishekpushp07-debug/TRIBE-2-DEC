@@ -1,0 +1,13 @@
+✔ P002-A.S each trial brackets a real health transition with two successful requests (166.885982ms)
+✔ P002-A.S an unrelated outage or stale success fails and always restores (19.205054ms)
+✔ P002-A.S refuses a broken baseline and a false recovery (2.656921ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 337.878068
+{"suite_ok":true,"tests":3,"pass":3,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}
+{"ok":true,"trials":[{"statuses":[200,503,200],"recoveryMs":152},{"statuses":[200,503,200],"recoveryMs":161},{"statuses":[200,503,200],"recoveryMs":282}]}

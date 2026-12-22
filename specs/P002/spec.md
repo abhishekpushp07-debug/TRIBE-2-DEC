@@ -217,3 +217,14 @@ field paths or change the handling of an explicit application refusal.
   Stop invalid JSON with BAD_JSON. Reject other nonempty media with
   UNSUPPORTED_MEDIA_TYPE. Keep the existing problem format and allow an
   empty request without a content type.
+
+## A.S · Recovery rehearsal
+
+- R36. Use one running API across three PostgreSQL loss and recovery cycles.
+  Each cycle must see a healthy 200, a database-specific 503 with a five
+  second retry and matching correlation ID, then a fresh healthy 200.
+  A dead API, a shutdown response or an unchanged success fails the trial.
+- R37. Use a new private PostgreSQL 18 cluster, a generated, unprivileged
+  app_user and loopback only. Ignore ambient database settings. Restore on
+  probe failure and close the API and temporary cluster on exit. Only emit
+  the result, the statuses and timings. No shim or worker.
