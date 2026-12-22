@@ -1,0 +1,83 @@
+// VD-407 (plan 07): "not interested". One statement per tap under the natural key: a repeat changes nothing, and a guest's
+// hides join his account by being sent again after sign-in.
+import { Controller, Delete, Get, Param, Put, Query, Req, Res } from "@nestjs/common";
+import { HideInput, validate } from "@tribe/validators";
+import type { Request, Response } from "express";
+import { Refused, pathId, signed } from "../catalogue/reply";
+import { isId } from "../shared";
+import { asMember } from "./member";
+
+const KINDS = {
+  dramas: { kind: "drama", seen: "app.dramas where id = $2 and state = 'published' and not held" },
+  channels: { kind: "channel", seen: "app.channels where id = $2 and state = 'active'" },
+} as const;
+function kindOf(word: string): (typeof KINDS)[keyof typeof KINDS] {
+  if (word === "dramas" || word === "channels") return KINDS[word];
+  throw new Refused("NOT_FOUND");
+}
+/** A reason that comes later is kept; a repeat without one takes none away. */
+const put = (seen: string) => `insert into app.hides as h (account_id, target_id, kind, reason)
+  select $1, id, $3, $4 from ${seen}
+  on conflict (account_id, target_id) do update set reason = coalesce(excluded.reason, h.reason)`;
+const TAKE_BACK = "delete from app.hides where account_id = $1 and target_id = $2 and kind = $3";
+const CLEAR = "delete from app.hides where account_id = $1";
+
+const PAGE = 100;
+/** What is not public any more has no name here. */
+const LIST = `select h.target_id as id, h.kind, coalesce(d.title, c.name) as name, h.reason, h.created_at as at
+  from app.hides h
+  left join app.dramas d on h.kind = 'drama' and d.id = h.target_id and d.state = 'published' and not d.held
+  left join app.channels c on h.kind = 'channel' and c.id = h.target_id and c.state = 'active'
+  where h.account_id = $1 and ($2::uuid is null or h.target_id > $2) order by h.target_id limit ${PAGE + 1}`;
+
+@Controller("api/v1/me/hides")
+export class HidesController {
+  @Get()
+  async list(@Query("after") after: unknown, @Res() res: Response): Promise<void> {
+    await signed(res, async (me) => {
+      if (after !== undefined && !isId(after)) throw new Refused("VALIDATION_FAILED");
+      const values = [me.accountId, after ?? null];
+      const { rows } = await asMember(me, (c) => c.query<{ id: string }>(LIST, values));
+      const items = rows.slice(0, PAGE);
+      res.status(200).json({ items, next: rows.length > PAGE ? items.at(-1)?.id : null });
+    });
+  }
+
+  @Put(":kind/:id")
+  async hide(
+    @Req() req: Request,
+    @Param("kind") word: string,
+    @Res() res: Response,
+  ): Promise<void> {
+    await signed(res, async (me) => {
+      const { kind, seen } = kindOf(word);
+      const said = validate(HideInput, req.body ?? {});
+      if (!said.ok) throw new Refused("VALIDATION_FAILED", { issues: said.issues });
+      const values = [me.accountId, pathId(req), kind, said.value.reason ?? null];
+      const { rowCount } = await asMember(me, (c) => c.query(put(seen), values));
+      if (rowCount === 0) throw new Refused("NOT_FOUND");
+      res.status(200).json({ hidden: true });
+    });
+  }
+
+  @Delete(":kind/:id")
+  async takeBack(
+    @Req() req: Request,
+    @Param("kind") word: string,
+    @Res() res: Response,
+  ): Promise<void> {
+    await signed(res, async (me) => {
+      const values = [me.accountId, pathId(req), kindOf(word).kind];
+      await asMember(me, (c) => c.query(TAKE_BACK, values));
+      res.status(200).json({ hidden: false });
+    });
+  }
+
+  @Delete()
+  async clear(@Res() res: Response): Promise<void> {
+    await signed(res, async (me) => {
+      await asMember(me, (c) => c.query(CLEAR, [me.accountId]));
+      res.status(200).json({ hidden: false });
+    });
+  }
+}

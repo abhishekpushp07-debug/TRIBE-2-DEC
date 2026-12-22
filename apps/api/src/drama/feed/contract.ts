@@ -3,7 +3,7 @@ import { FeedQuery } from "@tribe/validators";
 import { bool, int, list, object, operation, orNull, str, time } from "../catalogue/operation";
 import type { Operation } from "../shared";
 
-const Play = object({ base: str, file: str, query: str, expires_at: time });
+export const Play = object({ base: str, file: str, query: str, expires_at: time });
 const Card = object({
   id: str,
   title: str,

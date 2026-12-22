@@ -23,3 +23,4 @@ export * from "./latest";
 export * from "./auth";
 export * from "./drama";
 export * from "./feed";
+export * from "./feed-own";

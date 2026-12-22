@@ -39,6 +39,17 @@ export type GetPublicDramaOk = { id: string; title: string; synopsis: string; la
 export type ListPublicEpisodesOk = { episodes: { id: string; number: number; season: number; title: string; duration_ms: number | null; free: boolean; share: string | null; poster: string | null; play?: { base: string; file: string; query: string; expires_at: string } | null }[]; next: number | null };
 export type OpenShareCodeOk = { drama_id: string; title: string; channel: { id: string; handle: string; name: string }; cover: { manifest: Record<string, unknown>; play: { base: string; file: string; query: string; expires_at: string } | null } | null; episode: { id: string; number: number; title: string; free: boolean } | null };
 export type GetFeedPageOk = { version: number; total: number; next: number | null; trial: { places: number[]; of: number } | null; dramas: { id: string; title: string; language: string; genres: string[]; rating: string; ai_made: boolean; completed: boolean; published_at: string; channel: { id: string; handle: string; name: string }; cover: { manifest: Record<string, unknown>; play: { base: string; file: string; query: string; expires_at: string } | null }; episode: { id: string; number: number; duration_ms: number | null; poster: string | null; play: { base: string; file: string; query: string; expires_at: string } | null } }[] };
+export type GetMyFeedOk = { fallback: boolean; lists: { list: string; language: string; genre: string | null; version: number | null; because: string | null }[]; places: number[] };
+export type GetContinueOk = { items: { drama: { id: string; title: string; language: string; rating: string; cover: { manifest: Record<string, unknown> | null; play: { base: string; file: string; query: string; expires_at: string } | null } }; episode: { id: string; number: number; of: number; position_ms: number; duration_ms: number; poster: string | null; locked: boolean; play: { base: string; file: string; query: string; expires_at: string } | null }; at: string }[]; next: string | null };
+export type RemoveFromContinueOk = { removed: boolean };
+export type GetHidesOk = { items: { id: string; kind: string; name: string | null; reason: string | null; at: string }[]; next: string | null };
+export type ClearHidesOk = { hidden: boolean };
+export type PutDramaHideOk = { hidden: boolean };
+export type DeleteDramaHideOk = { hidden: boolean };
+export type PutChannelHideOk = { hidden: boolean };
+export type DeleteChannelHideOk = { hidden: boolean };
+export type GetChoicesOk = { languages: string[]; genres: string[]; chosen_at: string | null };
+export type SetChoicesOk = { languages: string[]; genres: string[]; chosen_at: string | null };
 
 export type Result<T> = { ok: true; status: number; data: T } | { ok: false; status: number; problem: Problem };
 async function call<T>(base: string, method: string, path: string, init?: RequestInit): Promise<Result<T>> {
@@ -46,7 +57,7 @@ async function call<T>(base: string, method: string, path: string, init?: Reques
   const body = await r.json();
   return r.ok ? { ok: true, status: r.status, data: body as T } : { ok: false, status: r.status, problem: body as Problem };
 }
-export const OPERATION_IDS = ["getHealth","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe","getMyChannel","createChannel","editChannel","createDrama","listMyDramas","getDrama","editDrama","deleteDrama","releaseDrama","scheduleDrama","hideDrama","showDrama","getDramaAccess","listEpisodes","addEpisodes","renameEpisodes","orderEpisodes","editEpisode","releaseEpisodes","scheduleEpisodes","hideEpisodes","showEpisodes","getPublicChannel","getPublicDrama","listPublicEpisodes","openShareCode","getFeedPage"] as const;
+export const OPERATION_IDS = ["getHealth","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe","getMyChannel","createChannel","editChannel","createDrama","listMyDramas","getDrama","editDrama","deleteDrama","releaseDrama","scheduleDrama","hideDrama","showDrama","getDramaAccess","listEpisodes","addEpisodes","renameEpisodes","orderEpisodes","editEpisode","releaseEpisodes","scheduleEpisodes","hideEpisodes","showEpisodes","getPublicChannel","getPublicDrama","listPublicEpisodes","openShareCode","getFeedPage","getMyFeed","getContinue","removeFromContinue","getHides","clearHides","putDramaHide","deleteDramaHide","putChannelHide","deleteChannelHide","getChoices","setChoices"] as const;
 export function createClient(base: string) {
   return {
   getHealth: (init?: RequestInit) => call<GetHealthOk>(base, "GET", "/api/health", init),
@@ -87,5 +98,16 @@ export function createClient(base: string) {
   listPublicEpisodes: (path: { id: string }, init?: RequestInit) => call<ListPublicEpisodesOk>(base, "GET", "/api/v1/public/dramas/{id}/episodes".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   openShareCode: (path: { code: string }, init?: RequestInit) => call<OpenShareCodeOk>(base, "GET", "/api/v1/public/s/{code}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   getFeedPage: (init?: RequestInit) => call<GetFeedPageOk>(base, "GET", "/api/v1/public/feed", init),
+  getMyFeed: (init?: RequestInit) => call<GetMyFeedOk>(base, "GET", "/api/v1/me/feed", init),
+  getContinue: (init?: RequestInit) => call<GetContinueOk>(base, "GET", "/api/v1/me/continue", init),
+  removeFromContinue: (path: { id: string }, init?: RequestInit) => call<RemoveFromContinueOk>(base, "DELETE", "/api/v1/me/continue/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  getHides: (init?: RequestInit) => call<GetHidesOk>(base, "GET", "/api/v1/me/hides", init),
+  clearHides: (init?: RequestInit) => call<ClearHidesOk>(base, "DELETE", "/api/v1/me/hides", init),
+  putDramaHide: (path: { id: string }, init?: RequestInit) => call<PutDramaHideOk>(base, "PUT", "/api/v1/me/hides/dramas/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  deleteDramaHide: (path: { id: string }, init?: RequestInit) => call<DeleteDramaHideOk>(base, "DELETE", "/api/v1/me/hides/dramas/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  putChannelHide: (path: { id: string }, init?: RequestInit) => call<PutChannelHideOk>(base, "PUT", "/api/v1/me/hides/channels/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  deleteChannelHide: (path: { id: string }, init?: RequestInit) => call<DeleteChannelHideOk>(base, "DELETE", "/api/v1/me/hides/channels/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  getChoices: (init?: RequestInit) => call<GetChoicesOk>(base, "GET", "/api/v1/me/choices", init),
+  setChoices: (init?: RequestInit) => call<SetChoicesOk>(base, "PUT", "/api/v1/me/choices", init),
   };
 }

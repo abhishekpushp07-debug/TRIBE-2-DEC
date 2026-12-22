@@ -19,8 +19,9 @@ export const RULES = {
   drama: { phone: 30, edge: 60, refill: 30, error: 3600 },
   episodes: { phone: 30, edge: 60, refill: 30, error: 3600 },
   share: { phone: 30, edge: 60, refill: 30, error: 3600 },
-  // The feed's own sum stays inside the minute of a takedown: phone, edge, refill and this process's copy (VD-401.08).
-  feed: { phone: 10, edge: 30, refill: 10, error: 3600 },
+  // The feed's own sum stays inside the minute of a takedown: phone, edge, refill and this process's copy (VD-401.08). With
+  // everything behind it away the edge serves the last good one for a day (VD-424.03).
+  feed: { phone: 10, edge: 30, refill: 10, error: 86_400 },
   missing: { phone: 5, edge: 10, refill: 5, error: 60 },
 } as const satisfies Record<string, Rule>;
 export type RuleName = keyof typeof RULES;
