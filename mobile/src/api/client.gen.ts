@@ -776,6 +776,7 @@ export interface SendWatchRecordsBody {
   beacons?: SendWatchRecordsBodyBeacon[];
   signals?: SendWatchRecordsBodySignal[];
   cards?: SendWatchRecordsBodyCards;
+  faults?: SendWatchRecordsBodyFault[];
 }
 export interface SendWatchRecordsBodyBeacon {
   id: string;
@@ -787,6 +788,8 @@ export interface SendWatchRecordsBodyBeacon {
   from: number;
   to: number;
   start?: number;
+  /** from the tap to the end of a play without a picture, in ms */
+  waited?: number;
   stall: number;
   quality?: number;
   cover?: number;
@@ -816,12 +819,24 @@ export interface SendWatchRecordsBodyCardsShown {
   place: number;
   cover?: number;
 }
+export interface SendWatchRecordsBodyFault {
+  id: string;
+  at: number;
+  /** the version that ran then */
+  app: string;
+  kind: SendWatchRecordsBodyFaultKind;
+  /** the error and the line of our own code, never a sentence */
+  place?: string;
+}
+export type SendWatchRecordsBodyFaultKind = "crash" | "hang" | "kill";
 export interface SendWatchRecordsAnswer {
   accepted: number;
   late: number;
   dropped: number;
   reasons: Record<string, number>;
   stop: string[];
+  /** seconds of play until the next record of it is wanted */
+  every: number;
 }
 export interface ListHistoryAnswer {
   items: ListHistoryItem[];
@@ -2547,7 +2562,7 @@ export function createClient(base: string, options: Options = {}) {
     /** Move the history of this phone's guest ticket to the signed-in account; may be repeated */
     mergeGuestHistory: (input: { viewerTicket: string }, init?: Init) =>
       call<MergeGuestHistoryAnswer>(client, { method: "POST", path: `/api/v1/viewer/merge`, session: true, headers: { "X-Viewer-Ticket": input.viewerTicket } }, init),
-    /** Up to 20 watch records, signals and the cards shown; 200 means stored. stop names episodes that were taken down */
+    /** Up to 20 watch records, signals, faults of the app and the cards shown; 200 means stored. stop names episodes that were taken down */
     sendWatchRecords: (input: { viewerTicket: string; body: SendWatchRecordsBody }, init?: Init) =>
       call<SendWatchRecordsAnswer>(client, { method: "POST", path: `/api/v1/viewer/beacons`, session: false, headers: { "X-Viewer-Ticket": input.viewerTicket }, body: input.body }, init),
     /** What the viewer watched, newest first */

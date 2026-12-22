@@ -9710,7 +9710,7 @@
     "/api/v1/viewer/beacons": {
       "post": {
         "operationId": "sendWatchRecords",
-        "summary": "Up to 20 watch records, signals and the cards shown; 200 means stored. stop names episodes that were taken down",
+        "summary": "Up to 20 watch records, signals, faults of the app and the cards shown; 200 means stored. stop names episodes that were taken down",
         "security": [],
         "parameters": [
           {
@@ -9792,6 +9792,10 @@
                         },
                         "start": {
                           "type": "integer"
+                        },
+                        "waited": {
+                          "type": "integer",
+                          "description": "from the tap to the end of a play without a picture, in ms"
                         },
                         "stall": {
                           "type": "integer"
@@ -9921,6 +9925,42 @@
                         }
                       }
                     }
+                  },
+                  "faults": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "at",
+                        "app",
+                        "kind"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "at": {
+                          "type": "integer"
+                        },
+                        "app": {
+                          "type": "string",
+                          "description": "the version that ran then"
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "crash",
+                            "hang",
+                            "kill"
+                          ]
+                        },
+                        "place": {
+                          "type": "string",
+                          "description": "the error and the line of our own code, never a sentence"
+                        }
+                      }
+                    }
                   }
                 }
               }
@@ -9939,7 +9979,8 @@
                     "late",
                     "dropped",
                     "reasons",
-                    "stop"
+                    "stop",
+                    "every"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -9963,6 +10004,10 @@
                       "items": {
                         "type": "string"
                       }
+                    },
+                    "every": {
+                      "type": "integer",
+                      "description": "seconds of play until the next record of it is wanted"
                     }
                   }
                 }

@@ -781,7 +781,7 @@ class Api(private val calls: Calls) {
         json(MergeGuestHistoryAnswerForm),
     )
 
-    /** Up to 20 watch records, signals and the cards shown; 200 means stored. stop names episodes that were taken down */
+    /** Up to 20 watch records, signals, faults of the app and the cards shown; 200 means stored. stop names episodes that were taken down */
     suspend fun sendWatchRecords(
         viewerTicket: String,
         body: SendWatchRecordsBody,

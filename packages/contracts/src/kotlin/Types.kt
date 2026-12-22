@@ -2467,6 +2467,7 @@ data class SendWatchRecordsBody(
     val beacons: List<SendWatchRecordsBodyBeacon>? = null,
     val signals: List<SendWatchRecordsBodySignal>? = null,
     val cards: SendWatchRecordsBodyCards? = null,
+    val faults: List<SendWatchRecordsBodyFault>? = null,
 ) {
     override fun toString(): String = "SendWatchRecordsBody"
 }
@@ -2483,6 +2484,7 @@ internal object SendWatchRecordsBodyForm : Form<SendWatchRecordsBody> {
             beacons = from.may("beacons", ListForm(SendWatchRecordsBodyBeaconForm)),
             signals = from.may("signals", ListForm(SendWatchRecordsBodySignalForm)),
             cards = from.may("cards", SendWatchRecordsBodyCardsForm),
+            faults = from.may("faults", ListForm(SendWatchRecordsBodyFaultForm)),
         )
     }
 
@@ -2495,6 +2497,7 @@ internal object SendWatchRecordsBodyForm : Form<SendWatchRecordsBody> {
         "beacons" to value.beacons?.let { ListForm(SendWatchRecordsBodyBeaconForm).write(it) },
         "signals" to value.signals?.let { ListForm(SendWatchRecordsBodySignalForm).write(it) },
         "cards" to value.cards?.let { SendWatchRecordsBodyCardsForm.write(it) },
+        "faults" to value.faults?.let { ListForm(SendWatchRecordsBodyFaultForm).write(it) },
     )
 }
 
@@ -2508,6 +2511,8 @@ data class SendWatchRecordsBodyBeacon(
     val from: Long,
     val to: Long,
     val start: Long? = null,
+    /** from the tap to the end of a play without a picture, in ms */
+    val waited: Long? = null,
     val stall: Long,
     val quality: Long? = null,
     val cover: Long? = null,
@@ -2530,6 +2535,7 @@ internal object SendWatchRecordsBodyBeaconForm : Form<SendWatchRecordsBodyBeacon
             from = from.must("from", WholeForm),
             to = from.must("to", WholeForm),
             start = from.may("start", WholeForm),
+            waited = from.may("waited", WholeForm),
             stall = from.must("stall", WholeForm),
             quality = from.may("quality", WholeForm),
             cover = from.may("cover", WholeForm),
@@ -2550,6 +2556,7 @@ internal object SendWatchRecordsBodyBeaconForm : Form<SendWatchRecordsBodyBeacon
         "from" to WholeForm.write(value.from),
         "to" to WholeForm.write(value.to),
         "start" to value.start?.let { WholeForm.write(it) },
+        "waited" to value.waited?.let { WholeForm.write(it) },
         "stall" to WholeForm.write(value.stall),
         "quality" to value.quality?.let { WholeForm.write(it) },
         "cover" to value.cover?.let { WholeForm.write(it) },
@@ -2672,12 +2679,53 @@ internal object SendWatchRecordsBodyCardsShownForm : Form<SendWatchRecordsBodyCa
     )
 }
 
+data class SendWatchRecordsBodyFault(
+    val id: String,
+    val at: Long,
+    /** the version that ran then */
+    val app: String,
+    val kind: SendWatchRecordsBodyFaultKind,
+    /** the error and the line of our own code, never a sentence */
+    val place: String? = null,
+)
+
+internal object SendWatchRecordsBodyFaultForm : Form<SendWatchRecordsBodyFault> {
+    override fun read(json: Json): SendWatchRecordsBodyFault {
+        val from = json.fields()
+        return SendWatchRecordsBodyFault(
+            id = from.must("id", TextForm),
+            at = from.must("at", WholeForm),
+            app = from.must("app", TextForm),
+            kind = from.must("kind", SendWatchRecordsBodyFaultKindForm),
+            place = from.may("place", TextForm),
+        )
+    }
+
+    override fun write(value: SendWatchRecordsBodyFault): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "at" to WholeForm.write(value.at),
+        "app" to TextForm.write(value.app),
+        "kind" to SendWatchRecordsBodyFaultKindForm.write(value.kind),
+        "place" to value.place?.let { TextForm.write(it) },
+    )
+}
+
+enum class SendWatchRecordsBodyFaultKind(override val text: String) : Word {
+    CRASH("crash"),
+    HANG("hang"),
+    KILL("kill"),
+}
+
+internal object SendWatchRecordsBodyFaultKindForm : Form<SendWatchRecordsBodyFaultKind> by WordForm(SendWatchRecordsBodyFaultKind.entries)
+
 data class SendWatchRecordsAnswer(
     val accepted: Long,
     val late: Long,
     val dropped: Long,
     val reasons: Map<String, Long>,
     val stop: List<String>,
+    /** seconds of play until the next record of it is wanted */
+    val every: Long,
 )
 
 internal object SendWatchRecordsAnswerForm : Form<SendWatchRecordsAnswer> {
@@ -2689,6 +2737,7 @@ internal object SendWatchRecordsAnswerForm : Form<SendWatchRecordsAnswer> {
             dropped = from.must("dropped", WholeForm),
             reasons = from.must("reasons", MapForm(WholeForm)),
             stop = from.must("stop", ListForm(TextForm)),
+            every = from.must("every", WholeForm),
         )
     }
 
@@ -2698,6 +2747,7 @@ internal object SendWatchRecordsAnswerForm : Form<SendWatchRecordsAnswer> {
         "dropped" to WholeForm.write(value.dropped),
         "reasons" to MapForm(WholeForm).write(value.reasons),
         "stop" to ListForm(TextForm).write(value.stop),
+        "every" to WholeForm.write(value.every),
     )
 }
 
