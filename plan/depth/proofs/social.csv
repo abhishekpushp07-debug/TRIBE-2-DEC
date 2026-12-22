@@ -113,7 +113,6 @@ VD-516.09,db/test/social-filter.test.mjs,"the text of a reported comment is kept
 VD-516.10,db/test/social-filter.test.mjs,"held text shows only to its writer, unmarked, until the creator lets it through","ruling: the brief of this lane keeps a hold silent, the line wants one sentence (that no answer names rule or word is shown); build: that sentence, once; phone: its words"
 VD-516.11,db/test/social-filter.test.mjs,a line that sexualises a child is hidden at once and never reaches the creator's list,
 VD-516.11,db/test/social-edits.test.mjs,a hidden comment edited into a line that sexualises a child is in no list and cannot be shown,
-VD-516.14,,,"build: the command that scores marked comments, with a set of 400; owner: two Indian readers mark 2,000"
 VD-517.01,db/test/social-tools.test.mjs,"only the creator hides, lets through and closes; anyone else gets the unknown-comment answer","build: one audit row for each action, the state Pause, and delete by the creator (hide, pin, heart, reply, block and closing are there)"
 VD-517.01,db/test/social-inbox.test.mjs,"a reply, a mention and a heart are one entry each, however often they are sent or edited",see the first row of this pocket
 VD-517.02,db/test/social-tools.test.mjs,"a block is silent: the blocked viewer watches, writes and sees his own words, nobody else does","test: episodes 1 to 5 and a granted one before and after the block (one free episode in the test, that words, mentions and votes stop is shown)"

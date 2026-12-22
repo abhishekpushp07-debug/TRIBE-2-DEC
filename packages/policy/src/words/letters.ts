@@ -51,9 +51,14 @@ const NUKTA = "़";
 const VIRAMA = "्";
 // Nasal signs, full vowels and consonants: before one of these a consonant carries its own "a".
 const FULL_LETTER = /^[\u0901-\u0939]/u;
-const STUTTER = /([\u0904-\u0939]\p{M}*)\1{2,}/gu;
+const STUTTER = /([\u0904-\u0939]\p{M}*)\1{2,}|(\p{M})\2+/gu;
+// Hindi does not speak every "a" it writes: "मटका" is matka, "लगभग" is lagbhag. Between two syllables it falls silent, and of
+// several in a row every other one, counted from the end.
+const SILENT =
+  /(?<=[\u0901-\u094c][क-ह])(?=(?:[क-ह]{2})*[क-ह][\u093e-\u094c\u0901-\u0914]|(?:[क-ह]{2})+(?:्|$))/gu;
 function roman(word: string): string {
-  const letters = Array.from(hindi(word).replace(STUTTER, "$1")).filter((sign) => sign !== NUKTA);
+  const plain = hindi(word).replaceAll(NUKTA, "").replace(STUTTER, "$1$2");
+  const letters = Array.from(plain.replace(SILENT, VIRAMA));
   return letters
     .map((letter, at) => {
       const consonant = CONSONANTS[letter];
@@ -78,5 +83,6 @@ export function fold(word: string): string {
     .replaceAll("w", "v")
     .replaceAll("z", "j")
     .replace(/(\D)\1+/gu, "$1")
+    .replace(/(?<=[^aeiou])v(?=[^aeiou])/gu, "u")
     .replace(/([bcdgjkst]h)\1+/gu, "$1");
 }

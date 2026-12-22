@@ -13,3 +13,5 @@ VD-516.11,db/test/comment-filter.test.mjs,twenty lines about a child open twenty
 VD-516.12,db/test/comment-words.test.mjs,"a word that staff add holds on both processes and shows again when it is taken out, with one log line each",
 VD-516.12,db/test/comment-words.test.mjs,"a phrase that is fine spares an ordinary comment, and nobody but staff reads or changes the list",
 VD-516.13,db/test/comment-copies.test.mjs,"while the filter is broken for a minute every comment waits, and none is lost","load: p99 at 500 comments a second with and without the filter, on a calm machine"
+VD-516.14,db/test/comment-score.test.mjs,one command scores 400 marked comments and tells both shares for each kind of writing,"owner: two Indian readers mark 2,000 real-style comments; the made-up 400 were at hand while the list was written, so their share says nothing about new ones"
+VD-516.14,db/test/comment-score.test.mjs,"a filter that misses too much, holds too much, or gets a sheet of another shape fails",see the first row of this pocket
