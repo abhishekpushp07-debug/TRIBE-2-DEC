@@ -1,0 +1,19 @@
+{
+ "pocket": "VD-tools-1",
+ "recorded_at": "2026-12-22T15:12:01.567Z",
+ "head": "dda3c9a92afbdc8e6d3228c6a80caccec92d4f51",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? db/test/testdb-lanes.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec db/test/testdb-lanes.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/testdb.mjs",
+   "at_base": "812f342b1eccf3b6263a1fe634e0dda4c8ef4ba2",
+   "at_record": "e70200f61a49378373067df628e122ec75d5e5a5"
+  }
+ ],
+ "log": "VD-tools-1.log"
+}

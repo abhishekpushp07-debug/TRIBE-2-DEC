@@ -2,7 +2,7 @@
 name: check
 on:
   push:
-    branches: [tribe]
+    branches: [tribe, "trial/**"] # a trial branch is where this check itself is tried
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,6 +28,7 @@ jobs:
               make lint BASE="$BEFORE"
               node scripts/gate.mjs check | cut -c1-3000
               bash scripts/secret-scan.sh --selftest
+              bash scripts/secret-scan.sh --history "$BEFORE"
               node scripts/summaries.mjs stale
               node scripts/summaries.mjs check
               python3 plan/tools/depth.py check
@@ -35,13 +36,13 @@ jobs:
               npm run -s test:api-unit
           - part: api
             needs_db: true
-            run: node --test --test-concurrency=1 --test-timeout=120000 apps/api/dist/test/*.test.js apps/api/test/*.test.mjs
+            run: npm run -s test:api
           - part: database
             needs_db: true
             run: |
               node db/rehearse.mjs
               node db/lint.mjs db
-              node --test --test-concurrency=1 --test-timeout=120000 db/test/*.test.mjs
+              npm run -s test:db
           - part: worker
             needs_db: true
             run: npm run -s test:worker
@@ -78,7 +79,8 @@ jobs:
       - name: Check
         shell: bash
         env:
-          BEFORE: ${{ github.event.before || github.sha }}
+          # What this push adds. A new branch, and a run by hand, count from the commit before tribe's last one.
+          BEFORE: ${{ !github.event.created && github.event.before || 'origin/tribe~1' }}
           SCRIPT: ${{ matrix.run }}
           AS_ROOT: ${{ matrix.needs_db }} # the database scripts and tests start psql as the postgres user, which only root may do
         run: |
