@@ -2277,8 +2277,53 @@ enum class CreateViewerTicketKind(override val text: String) : Word {
 
 internal object CreateViewerTicketKindForm : Form<CreateViewerTicketKind> by WordForm(CreateViewerTicketKind.entries, CreateViewerTicketKind.UNKNOWN)
 
+data class MergeGuestHistoryBody(
+    /** the phone's clock when it sends this call, in ms */
+    val sent: Long,
+    /** my list as this guest kept it, the top first; taken at the first join only. What is beyond 500 is saved one by one before */
+    val list: List<MergeGuestHistoryBodyList>,
+)
+
+internal object MergeGuestHistoryBodyForm : Form<MergeGuestHistoryBody> {
+    override fun read(json: Json): MergeGuestHistoryBody {
+        val from = json.fields()
+        return MergeGuestHistoryBody(
+            sent = from.must("sent", WholeForm),
+            list = from.must("list", ListForm(MergeGuestHistoryBodyListForm)),
+        )
+    }
+
+    override fun write(value: MergeGuestHistoryBody): Json = fieldsOf(
+        "sent" to WholeForm.write(value.sent),
+        "list" to ListForm(MergeGuestHistoryBodyListForm).write(value.list),
+    )
+}
+
+data class MergeGuestHistoryBodyList(
+    val drama: String,
+    val at: Long,
+)
+
+internal object MergeGuestHistoryBodyListForm : Form<MergeGuestHistoryBodyList> {
+    override fun read(json: Json): MergeGuestHistoryBodyList {
+        val from = json.fields()
+        return MergeGuestHistoryBodyList(
+            drama = from.must("drama", TextForm),
+            at = from.must("at", WholeForm),
+        )
+    }
+
+    override fun write(value: MergeGuestHistoryBodyList): Json = fieldsOf(
+        "drama" to TextForm.write(value.drama),
+        "at" to WholeForm.write(value.at),
+    )
+}
+
 data class MergeGuestHistoryAnswer(
+    /** places that this call moved */
     val moved: Long,
+    /** dramas of the list that are in the account's list now */
+    val listed: Long,
     val state: MergeGuestHistoryState,
 )
 
@@ -2287,12 +2332,14 @@ internal object MergeGuestHistoryAnswerForm : Form<MergeGuestHistoryAnswer> {
         val from = json.fields()
         return MergeGuestHistoryAnswer(
             moved = from.must("moved", WholeForm),
+            listed = from.must("listed", WholeForm),
             state = from.must("state", MergeGuestHistoryStateForm),
         )
     }
 
     override fun write(value: MergeGuestHistoryAnswer): Json = fieldsOf(
         "moved" to WholeForm.write(value.moved),
+        "listed" to WholeForm.write(value.listed),
         "state" to MergeGuestHistoryStateForm.write(value.state),
     )
 }
