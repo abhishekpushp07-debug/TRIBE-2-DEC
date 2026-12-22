@@ -5,6 +5,8 @@ import { systemClock } from "@tribe/policy";
 const EVERY_MS = 3_000;
 // A little longer than an access token lives.
 const KEEP_S = 660;
+// The promise of five seconds: a list older than this is somebody's business.
+const STALE_MS = 5_000;
 // Two reads overlap, for a session that was ended in a transaction still open at the first one.
 const OVERLAP_S = 10;
 
@@ -18,12 +20,16 @@ interface Database {
 
 export class EndedSessions {
   readonly #ended = new Map<string, { reason: string; until: number }>();
-  #readAt: number | undefined;
+  #readAt = 0;
+  #told = false;
   #timer: ReturnType<typeof setTimeout> | undefined;
   readonly #database: Database;
+  readonly #stale: () => void;
 
-  constructor(database: Database) {
+  /** `stale` is called once for every time the list could not be read for longer than it may be old. */
+  constructor(database: Database, stale: () => void) {
     this.#database = database;
+    this.#stale = stale;
   }
 
   /** Why this session was ended, or undefined for one that may go on. */
@@ -44,7 +50,7 @@ export class EndedSessions {
 
   /** While the database is away the list stays as it is, and the next read asks for the whole gap. */
   async #read(now: number): Promise<void> {
-    const since = this.#readAt === undefined ? KEEP_S : (now - this.#readAt) / 1000 + OVERLAP_S;
+    const since = (now - this.#readAt) / 1000 + OVERLAP_S;
     const [answer] = await Promise.allSettled([
       this.#database.query("select session_id, reason from app.ended_sessions($1)", [
         Math.min(KEEP_S, Math.ceil(since)),
@@ -52,10 +58,15 @@ export class EndedSessions {
     ]);
     if (answer.status === "fulfilled") {
       this.#readAt = now;
+      this.#told = false;
       for (const row of answer.value.rows) {
         const until = now + KEEP_S * 1000;
         this.#ended.set(row.session_id, { reason: row.reason ?? "ended", until });
       }
+    }
+    if (!this.#told && now - this.#readAt > STALE_MS) {
+      this.#told = true;
+      this.#stale();
     }
     for (const [id, one] of this.#ended) if (one.until <= now) this.#ended.delete(id);
   }

@@ -67,3 +67,36 @@ test("not me: the new phone is out and needs a code, the PIN is new, the other p
   assert.equal((await other.enter(PIN)).body.code, "PIN_WRONG");
   assert.equal((await other.enter(NEXT)).status, 200);
 });
+
+test("not me and ending a phone reach it, also when it signed in again after the list was read", async () => {
+  for (const how of ["not me", "end"]) {
+    const [mine, , thief] = await three();
+    assert.ok(mine && thief);
+    const [listed] = await newer(mine.sessionToken);
+    const again = (await thief.enter(PIN)).body.sessionToken;
+    const headers = { authorization: "Bearer " + mine.sessionToken };
+    const change = { currentPin: PIN, newPin: NEXT, endOnly: listed };
+    const { status } =
+      how === "end"
+        ? await fetch(url + "/api/v1/me/sessions/" + String(listed), { method: "DELETE", headers })
+        : await mine.post("/api/v1/me/pin", change, mine.sessionToken);
+    assert.equal(status, how === "end" ? 204 : 200);
+    const left = await mine.post("/api/v1/auth/refresh", {}, again);
+    assert.partialDeepStrictEqual(left, { status: 401, body: { reason: "ended" } }, how);
+  }
+});
+
+test("two phones that say not me about the same one both set their PIN", async () => {
+  const [mine, other] = await three();
+  assert.ok(mine && other);
+  const [endOnly] = await newer(other.sessionToken);
+  const say = (/** @type {string} */ currentPin, /** @type {string} */ newPin) => ({
+    currentPin,
+    newPin,
+    endOnly,
+  });
+  const first = await mine.post("/api/v1/me/pin", say(PIN, NEXT), mine.sessionToken);
+  const second = await other.post("/api/v1/me/pin", say(NEXT, "915372"), other.sessionToken);
+  assert.deepEqual([first.status, second.status], [200, 200]);
+  assert.equal((await mine.enter("915372")).status, 200);
+});

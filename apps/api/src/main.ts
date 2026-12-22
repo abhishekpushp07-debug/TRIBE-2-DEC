@@ -19,6 +19,7 @@ import { sessions } from "./session";
 // The host gives 30 seconds between SIGTERM and SIGKILL (.do/app.yaml).
 const SHUTDOWN_GRACE_MS = 20_000;
 const HOUR_MS = 3_600_000;
+const SWEEP_BATCH = 500;  // of app.sweep_sign_in: this many removed means there is more
 const cfg = loadConfig("api");
 
 async function listen(root: Type, ingress: RequestHandler, limits: ReturnType<typeof requestLimits>): Promise<void> {
@@ -27,7 +28,7 @@ async function listen(root: Type, ingress: RequestHandler, limits: ReturnType<ty
   signInSettings(cfg, isLoopback(cfg.HOST));
   const keys = accessKeys(cfg.ACCESS_TOKEN_KEYS, isLoopback(cfg.HOST));
   const own = watchPool(cfg.DATABASE_URL, cfg.CA_CERT);
-  const ended = new EndedSessions(own);
+  const ended = new EndedSessions(own, () => log("ended_list_stale", { overSeconds: 5 }));
   const identify = sessions(() => db(), keys, ended);
   const identity: RequestHandler = (req, res, next) => (isPublic(req) ? next() : identify(req, res, next));
   const pool = db(cfg.DATABASE_URL, cfg.CA_CERT, { max: whole(cfg, "DB_POOL_MAX"), connectionTimeoutMillis: whole(cfg, "DB_CONNECT_TIMEOUT_MS"),
@@ -38,15 +39,18 @@ async function listen(root: Type, ingress: RequestHandler, limits: ReturnType<ty
   app.set("trust proxy", trust);
   app.disable("x-powered-by");
   // The address limit stands before identity, because an opaque bearer costs a database lookup.
-  app.use(correlation(sample), drain, ingress, headers(cfg), addressLimit(limits), identity, accountLimit(limits.account), body);
+  app.use(correlation(sample), drain, ingress, headers(cfg), addressLimit(limits), identity, accountLimit(limits), body);
   app.useGlobalFilters(new ProblemFilter());
   await app.listen(Number(cfg.PORT), cfg.HOST);
   log("listening", { port: Number(cfg.PORT) });
   const maintenance = root === AppModule
     ? startMaintenance(pool, { now: () => systemClock.now().getTime(), report: log })
     : undefined;
-  const sweep = (): void => void pool.query("select app.sweep_sign_in()").catch(() => log("maintenance_failed", { task: "sign_in" }));
-  setInterval(sweep, HOUR_MS).unref();
+  const sweep = async (): Promise<void> => {
+    let removed = SWEEP_BATCH;
+    while (removed === SWEEP_BATCH && !state.draining) removed = (await pool.query("select app.sweep_sign_in() as removed")).rows[0].removed;
+  };
+  setInterval(() => void sweep().catch(() => log("maintenance_failed", { task: "sign_in" })), HOUR_MS).unref();
   const stop = async (): Promise<void> => {
     if (state.draining) return;
     maintenance?.stop();

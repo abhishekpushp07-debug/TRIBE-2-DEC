@@ -2,6 +2,7 @@ import { types } from "node:util";
 import { Pool, type PoolConfig } from "pg";
 import { systemClock } from "@tribe/policy";
 import { databaseOptions } from "./postgres/api";
+import { Refused } from "./problem";
 
 export function openPool(url: string, ca: string, limits: PoolConfig = {}): Pool {
   const opened = new Pool({ ...limits, ...databaseOptions(url, ca, "app_user"), application_name: "tribe-api" });
@@ -67,10 +68,12 @@ async function run<T>(p: Pool, bind: ActorContext | null, fn: (c: PoolClient) =>
   try {
     // Begin and identity travel together: one round trip. resolveContext allowed only a lowercase uuid and a whole number,
     // so the text is safe to write in place. Transaction-local (third argument true): the values vanish at COMMIT or
-    // ROLLBACK and never stay on the pooled connection.
-    await c.query(bind
-      ? `begin; select set_config('try.actor_id', '${bind.actorId}', true), set_config('try.session_epoch', '${bind.sessionEpoch}', true)`
+    // ROLLBACK and never stay on the pooled connection. The epoch is checked in the same round trip: under an older one row
+    // security hides everything, and an empty list would read as an answer. The refusal gives no reason, so the app renews.
+    const bound: unknown = await c.query(bind
+      ? `begin; select set_config('try.actor_id', '${bind.actorId}', true), set_config('try.session_epoch', '${bind.sessionEpoch}', true); select app.epoch_ok() as ok`
       : "begin");
+    if (bind && !(bound as { rows: { ok?: boolean }[] }[])[2]?.rows[0]?.ok) throw new Refused("SESSION_EXPIRED");
     // After a caught statement error PostgreSQL answers COMMIT with a ROLLBACK tag.
     let committed = false;
     const out = await inScope(async () => {

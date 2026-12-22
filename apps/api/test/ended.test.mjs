@@ -14,11 +14,12 @@ test("the list asks for ten minutes once, then for what is new, and keeps an ent
   const asked = [];
   let rows = [{ session_id: "one", reason: "ended" }];
   let up = true;
-  const ended = new EndedSessions({
-    query: (_sql, values) => {
-      asked.push(values[0]);
-      return up ? Promise.resolve({ rows }) : Promise.reject(new Error("synthetic"));
-    },
+  const query = (/** @type {string} */ _sql, /** @type {number[]} */ values) => {
+    asked.push(values[0]);
+    return up ? Promise.resolve({ rows }) : Promise.reject(new Error("synthetic"));
+  };
+  const ended = new EndedSessions({ query }, () => {
+    // An outage is said; the next test counts how often.
   });
   await ended.start();
   assert.equal(ended.reason("one"), "ended");
@@ -51,7 +52,9 @@ test("the list asks for ten minutes once, then for what is new, and keeps an ent
 
 test("ten thousand signed reads and ten thousand changed tokens ask the database nothing", () => {
   let queries = 0;
-  const nobody = new EndedSessions({ query: () => Promise.resolve({ rows: [] }) });
+  const nobody = new EndedSessions({ query: () => Promise.resolve({ rows: [] }) }, () =>
+    assert.fail("no outage"),
+  );
   const pool = () => {
     queries += 1;
     throw new Error("no database here");
@@ -75,4 +78,29 @@ test("ten thousand signed reads and ten thousand changed tokens ask the database
     Reflect.apply(identify, null, [{ headers: { authorization } }, { locals }, next]);
   }
   assert.deepEqual({ ...seen, queries }, { signed: 10_000, refused: 10_000, queries: 0 });
+});
+
+test("a list that cannot be read for more than five seconds is said once, and again for the next time", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: 0 });
+  let [up, told] = [true, 0];
+  const list = new EndedSessions(
+    { query: () => (up ? Promise.resolve({ rows: [] }) : Promise.reject(new Error("synthetic"))) },
+    () => {
+      told += 1;
+    },
+  );
+  const turn = async (/** @type {boolean} */ good) => {
+    up = good;
+    t.mock.timers.tick(3000);
+    await settle();
+    return told;
+  };
+  await list.start();
+  assert.equal(await turn(false), 0, "three seconds old");
+  assert.equal(await turn(false), 1, "six seconds old");
+  assert.equal(await turn(false), 1);
+  await turn(true);
+  await turn(false);
+  assert.equal(await turn(false), 2);
+  list.stop();
 });

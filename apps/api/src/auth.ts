@@ -8,7 +8,7 @@ import type { PoolClient } from "pg";
 import { type ErrorCode, isLoopback, loadConfig, systemClock, whole } from "@tribe/policy";
 import { DraftProbeInput, NumberChangeInput, PinChangeInput, PinResetInput, RecoveryInput, SignInInput, SignUpInput, StartInput, TERMS_VERSION, validate, VerifyInput } from "@tribe/validators";
 import { type Access, type Issued, accessKeys, issueAccess } from "./access/api";
-import { deviceHash, HashSlots, Identity, isAdult, newCode, pinRefusal } from "./identity/api";
+import { deviceHash, HashSlots, Identity, isAdult, newCode, pinRefusal, promisesCodes } from "./identity/api";
 import { isIdempotencyKey } from "./inputs/api";
 import { answer, command } from "./commands";
 import { db, withActor } from "./db";
@@ -46,23 +46,27 @@ const sessionBody = (token: string, r: Row, shared: boolean) =>
 
 const PIN_TRY = "select * from app.pin_try($1,$2,$3,$4,$5)";
 type Try = { pin_hash: string | null; phone_sealed: string; tries_left: number; wait_s: number; alarm: boolean | null };
+/** The value `next` made, the hash the PIN matched, and what to say when the account holds another hash by the time of the write. */
+type Right<T> = { value: T; compared: string; changed: () => void };
 /**
- * One counted try. After a right PIN `next` runs in the same hashing slot; its value comes back in a list, and undefined means
- * the refusal has been sent. No connection is held while a PIN is hashed.
+ * One counted try. After a right PIN `next` runs in the same hashing slot; undefined means the refusal has been sent. No
+ * connection is held while a PIN is hashed, so the write that follows names `compared` and the database looks again.
  */
-async function rightPin<T>(res: Response, pin: string, count: () => Promise<Try | undefined>, missing: ErrorCode, next: (t: Try, stored: string) => T | Promise<T>): Promise<[T] | undefined> {
+async function rightPin<T>(res: Response, pin: string, count: () => Promise<Try | undefined>, missing: ErrorCode, next: (t: Try, stored: string) => T | Promise<T>): Promise<Right<T> | undefined> {
+  const wrong = (t: Try): void => sendProblem(res, "PIN_WRONG", { triesLeft: t.tries_left });
   const done = await slots.run(async () => {
-    const t = await count(), right = t?.pin_hash ? await identity().pinMatches(pin, t.pin_hash) : false;
-    return { t, value: t?.pin_hash && right ? [await next(t, t.pin_hash)] as [T] : undefined };
+    const t = await count(), compared = t?.pin_hash;
+    const right = compared ? await identity().pinMatches(pin, compared) : false;
+    return { t, right: t && compared && right ? { value: await next(t, compared), compared, changed: () => wrong(t) } : undefined };
   });
   if (!done) later(res, "RATE_LIMITED", 1);
   else if (!done.t) sendProblem(res, missing);
   else {
-    if (done.t.alarm) log("address_alarm", { correlationId: res.locals.correlationId, wrongPins: 300 });
+    if (done.t.alarm) log("address_alarm", { correlationId: res.locals.correlationId, wrong: "PIN", perHour: 300 });
     if (!done.t.pin_hash) later(res, "PIN_LOCKED", done.t.wait_s);
-    else if (!done.value) sendProblem(res, "PIN_WRONG", { triesLeft: done.t.tries_left });
+    else if (!done.right) wrong(done.t);
   }
-  return done?.value;
+  return done?.right;
 }
 /** False after the refusal of an easy PIN is sent. */
 function goodPin(res: Response, pin: string, own: Parameters<typeof pinRefusal>[1]): boolean {
@@ -74,7 +78,7 @@ async function newPin(res: Response, pin: string): Promise<string | undefined> {
   const stored = await slots.run(() => identity().newPin(pin)); if (!stored) later(res, "RATE_LIMITED", 1);
   return stored;
 }
-type Proof = { purpose: string; state: string; phone_sealed: string; extra_proof: boolean } | undefined;
+type Proof = { purpose: string; state: string; phone_sealed: string; known: boolean; extra_proof: boolean } | undefined;
 const proofOf = (challenge: string, device: Buffer): Promise<Proof> => one("select * from app.code_proof($1,$2)", [challenge, device]);
 
 @Controller("api/v1")
@@ -83,17 +87,20 @@ export class AuthController {
   @Post("auth/start") async start(@Body() b: unknown, @Res() res: Response): Promise<void> {
     const { phone, device, purpose } = parsed(StartInput, b), keys = identity(), limit = whole(cfg, "SMS_DAILY_LIMIT");
     const review = phone === cfg.REVIEW_PHONE;  // the store reviewer's phone: a fixed code, no SMS
+    if (!review && !promisesCodes(cfg.SMS_PROVIDER, isLoopback(cfg.HOST))) return sendProblem(res, "SIGN_IN_UNAVAILABLE");
     const id = randomUUID(), code = review ? cfg.REVIEW_CODE : newCode(), { key, hashes, sealed } = keys.number(phone);
     const r = await one("select * from app.code_start($1,$2,$3,$4,$5,$6,$7,$8,$9)",
-      [id, key, hashes, sealed, deviceHash(device), keys.codeHash(id, code), purpose, review ? null : keys.message(phone, code), limit]);
-    if (r.day_left === 0) log("sms_day_stop", { correlationId: res.locals.correlationId, limit });  // the last code of the day: said once, by the process that sent it
-    if (!r.challenge_id) return later(res, "RATE_LIMITED", r.limited_s ?? 3600);
+      [id, key, hashes, sealed, deviceHash(device), keys.codeHashes(id, code)[0], purpose, review ? null : keys.message(phone, code), limit]);
+    // Said once a day for each stop, by the process that sent its last code. The person hears nothing of it: that would tell who has an account.
+    if (r.closed) log("sms_day_stop", { correlationId: res.locals.correlationId, closed: r.closed, limit });
+    if (!r.challenge_id) return later(res, "RATE_LIMITED", r.limited_s);
     if (review) log("review_sign_in", { correlationId: res.locals.correlationId });
     res.status(202).json({ challengeId: r.challenge_id, resendAfterS: r.resend_after_s });
   }
   @Post("auth/verify") async verify(@Body() b: unknown, @Res() res: Response): Promise<void> {
     const { challengeId, code, device } = parsed(VerifyInput, b);
-    const r = await one("select * from app.code_verify($1,$2,$3)", [challengeId, deviceHash(device), identity().codeHash(challengeId, code)]);
+    const r = await one("select * from app.code_verify($1,$2,$3,$4)", [challengeId, deviceHash(device), identity().codeHashes(challengeId, code), addressOf(res)]);
+    if (r.alarm) log("address_alarm", { correlationId: res.locals.correlationId, wrong: "code", perHour: 300 });
     if (r.outcome === "gone") return sendProblem(res, "CODE_EXPIRED");
     if (r.outcome === "wrong") return sendProblem(res, "CODE_WRONG", { triesLeft: r.tries_left });
     res.status(200).json({ kind: r.outcome });
@@ -103,7 +110,7 @@ export class AuthController {
     const { challengeId, pin, birthDate, shared = false, ...v } = parsed(SignUpInput, b), device = deviceHash(v.device);
     const p = await proofOf(challengeId, device);
     if (p?.purpose !== "sign_in") return sendProblem(res, "CODE_EXPIRED");
-    if (p.state === "used") return sendProblem(res, "ACCOUNT_EXISTS");
+    if (p.state === "used" || p.known) return sendProblem(res, "ACCOUNT_EXISTS");  // before a PIN is hashed for nothing
     const { wait } = await one("select app.age_wait($1,$2) as wait", [challengeId, isAdult(birthDate, systemClock.now())]);
     if (wait) return later(res, "NOT_ELIGIBLE", wait);
     if (!goodPin(res, pin, { phone: identity().phone(p.phone_sealed), birthDate })) return;
@@ -125,15 +132,20 @@ export class AuthController {
     });
     if (!right) return;
     const token = newToken(), shared = v.kind === "code" && v.shared === true;
-    const r = await one("select * from app.pin_passed($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)", [challenge, phones, device, address, tokenHash(token), shared, v.deviceName, ...right[0]]);
+    const r = await one("select * from app.pin_passed($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)",
+      [challenge, phones, device, address, right.compared, tokenHash(token), shared, v.deviceName, ...right.value]);
     if (!r) return sendProblem(res, missing);
+    if (!r.session_id) return right.changed();
     log("signed_in", { correlationId: res.locals.correlationId, created: false, shared });
     res.status(200).json(sessionBody(token, r, shared));
   }
   /** On any phone, after a code. No session comes back: the app signs in with the same challenge and the new PIN. */
   @Post("auth/pin-reset") async resetPin(@Body() b: unknown, @Res() res: Response): Promise<void> {
     const v = parsed(PinResetInput, b), device = deviceHash(v.device), p = await proofOf(v.challengeId, device);
-    if (p?.purpose === "after_reset") return void res.status(204).end();  // done before; this answer was lost
+    if (p?.purpose === "after_reset") {  // done before, and the answer was lost: a yes only for the PIN that is stored, and a counted try
+      const same = await rightPin(res, v.newPin, () => one(PIN_TRY, [v.challengeId, null, device, null, addressOf(res)]), "CODE_EXPIRED", () => true);
+      return void (same && res.status(204).end());
+    }
     if (p?.purpose !== "pin_reset") return sendProblem(res, "CODE_EXPIRED");
     if (p.extra_proof) return sendProblem(res, "PROOF_NEEDED");
     if (!goodPin(res, v.newPin, { phone: identity().phone(p.phone_sealed) })) return;
@@ -150,8 +162,8 @@ export class AuthController {
   /** Help with a lost number or PIN: nothing changes on any account, and the answer never says whether there is one. */
   @Post("recovery-requests") async openRecovery(@Body() b: unknown, @Res() res: Response): Promise<void> {
     const { phone, device, reason } = parsed(RecoveryInput, b), { key, hashes, sealed } = identity().number(phone);
-    const r = await one("select app.recovery_open($1,$2,$3,$4,$5) as id", [key, hashes, sealed, deviceHash(device), reason]);
-    res.status(202).json({ requestId: r.id, state: "proof_needed" });
+    const r = await one("select * from app.recovery_open($1,$2,$3,$4,$5)", [key, hashes, sealed, deviceHash(device), reason]);
+    res.status(202).json({ requestId: r.request_id, state: r.request_state });
   }
 }
 
@@ -174,8 +186,9 @@ export class MeController {
     if (!goodPin(res, wanted, { phone: identity().phone(own.phone_sealed) })) return;  // before the try, so an easy choice costs none
     const right = await rightPin(res, currentPin, () => mine(s, PIN_TRY, [null, null, null, s.sessionId, address]), "SESSION_EXPIRED", () => identity().newPin(wanted));
     if (!right) return;
-    const generation = Number((await mine(s, "select app.account_change($1,$2,$3,null,$4) as epoch", [s.sessionId, address, right[0], endOnly])).epoch);
-    if (!generation) return sendProblem(res, "SESSION_EXPIRED");
+    const { epoch } = await mine(s, "select app.account_change($1,$2,$3,$4,null,$5) as epoch", [s.sessionId, address, right.compared, right.value, endOnly]);
+    if (epoch === null) return sendProblem(res, "SESSION_EXPIRED");
+    const generation = Number(epoch); if (!generation) return right.changed();
     res.status(200).json({ generation, ...access({ ...s, generation }, s.endsAt) });
   }
   /** The PIN, and a code entered on the new number. The old number gets one message; every session goes on. */
@@ -183,9 +196,11 @@ export class MeController {
     const s = await strict(res); if (!s) return;
     const { currentPin, challengeId } = parsed(NumberChangeInput, b), address = addressOf(res);
     await withActor(db(), s.ctx, refuseAfterReset);
-    if (!(await rightPin(res, currentPin, () => mine(s, PIN_TRY, [null, null, null, s.sessionId, address]), "SESSION_EXPIRED", () => true))) return;
-    const { epoch } = await mine(s, "select app.account_change($1,$2,null,$3,null) as epoch", [s.sessionId, address, challengeId]);
-    if (epoch) res.status(204).end(); else sendProblem(res, "CODE_EXPIRED");
+    const right = await rightPin(res, currentPin, () => mine(s, PIN_TRY, [null, null, null, s.sessionId, address]), "SESSION_EXPIRED", () => true);
+    if (!right) return;
+    const { epoch } = await mine(s, "select app.account_change($1,$2,$3,null,$4,null) as epoch", [s.sessionId, address, right.compared, challengeId]);
+    if (epoch === null) return sendProblem(res, "CODE_EXPIRED");
+    if (Number(epoch)) res.status(204).end(); else right.changed();
   }
   @Get("me/sessions") async phones(@Res() res: Response): Promise<void> {
     const s = signedIn(res); if (!s) return;

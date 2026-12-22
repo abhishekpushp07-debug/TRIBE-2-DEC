@@ -6,7 +6,7 @@ import { PEPPER, stage, startApi } from "../dist/test/harness.js";
 
 await ensureTemplate();
 const db = await cloneDb("forgot");
-const { phone, owner, close } = await stage(db, 1);
+const { phone, owner, worker, close } = await stage(db, 1);
 after(close);
 const [PIN, NEXT] = ["480913", "730264"];
 /** @typedef {ReturnType<typeof phone>} Phone */
@@ -138,4 +138,65 @@ test("the secret behind every hash can be replaced without a sign-up or a sign-o
   assert.equal((await mine.enter(PIN, alone.url)).body.accountId, accountId);
   const kept = "select phone_key, pin_hash like '%keyid=2%' as pin from app.accounts where id = $1";
   assert.deepEqual(await owner(kept, [accountId]), [{ phone_key: 2, pin: true }]);
+});
+
+test("after a number change no code of the old number opens the account, asked or entered before it", async () => {
+  for (const entered of [true, false]) {
+    const mine = phone();
+    const { accessToken, sessionToken } = (await mine.join(PIN)).body;
+    await minute();
+    const finder = phone(mine.phone);
+    const { challengeId } = (await finder.start("pin_reset")).body;
+    const code = await finder.codeOf(challengeId);
+    if (entered) assert.equal((await finder.verify(challengeId, code)).status, 200);
+    const next = phone();
+    const proof = await mine.prove("new_number", next.phone);
+    const change = { currentPin: PIN, challengeId: proof.challengeId };
+    assert.equal((await mine.post("/api/v1/me/number", change, accessToken)).status, 204);
+    if (!entered) assert.equal((await finder.verify(challengeId, code)).body.code, "CODE_EXPIRED");
+    assert.equal((await finder.resetPin(challengeId, "915372")).body.code, "CODE_EXPIRED");
+    assert.equal((await finder.enterCode(challengeId, PIN)).body.code, "CODE_EXPIRED");
+    assert.equal((await mine.post("/api/v1/auth/refresh", {}, sessionToken)).status, 200);
+  }
+});
+
+test("a reset that is sent again says yes only for the PIN that is stored", async () => {
+  const mine = phone();
+  await mine.join(PIN);
+  await minute();
+  const { challengeId } = await mine.prove("pin_reset");
+  assert.equal((await mine.resetPin(challengeId, NEXT)).status, 204);
+  const other = await mine.resetPin(challengeId, "915372");
+  assert.partialDeepStrictEqual(other.body, { code: "PIN_WRONG", triesLeft: 4 });
+  assert.equal((await mine.resetPin(challengeId, NEXT)).status, 204, "the answer was lost");
+  assert.equal((await mine.enterCode(challengeId, NEXT)).status, 200);
+});
+
+test("asking for help again from the same phone shows where the case stands, also after the decision", async () => {
+  const mine = phone();
+  const form = { phone: mine.phone, device: mine.device, reason: "lost_number" };
+  const ask = async () => (await mine.post("/api/v1/recovery-requests", form)).body;
+  const opened = await ask();
+  assert.equal(opened.state, "proof_needed");
+  assert.deepEqual(await ask(), opened);
+  const c = await worker.connect();
+  await c.query("begin");
+  await c.query(
+    "select set_config('try.worker_id','test-staff',true), set_config('try.job_kind','recovery.decide',true)",
+  );
+  await c.query("select app.recovery_transition($1,'rejected','test-staff','NOT_PROVEN')", [
+    opened.requestId,
+  ]);
+  await c.query("commit");
+  c.release();
+  assert.deepEqual(await ask(), { ...opened, state: "rejected" });
+  const stranger = phone(mine.phone);
+  const theirs = { ...form, device: stranger.device };
+  const { body } = await stranger.post("/api/v1/recovery-requests", theirs);
+  assert.equal(body.state, "proof_needed", "a decision is told to the phone that asked");
+  assert.notEqual(body.requestId, opened.requestId);
+  await owner("update app.recovery_requests set expires_at = now() where id = $1", [
+    opened.requestId,
+  ]);
+  assert.notEqual((await ask()).requestId, opened.requestId, "after its days a new case can start");
 });

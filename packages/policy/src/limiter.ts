@@ -18,4 +18,9 @@ export class WindowLimiter {
     entry.used += 1;
     return 0;
   }
+  /** Takes one accepted hit back. */
+  giveBack(key: string): void {
+    const entry = this.keys.get(key);
+    if (entry && entry.used > 0) entry.used -= 1;
+  }
 }

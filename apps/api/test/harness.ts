@@ -2,7 +2,9 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { createHash, createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import { createServer } from "node:net";
+import { availableParallelism, loadavg } from "node:os";
 import { join } from "node:path";
+import type { TestContext } from "node:test";
 import { Pool } from "pg";
 import * as policy from "@tribe/policy";
 export const MAIN = join(__dirname, "..", "src", "main.js");
@@ -45,7 +47,7 @@ export async function member(user: Pool, name = randomUUID()): Promise<{ token: 
 /** Synthetic: signs nothing real. The API and the reader of the sealed SMS row share it. */
 export const PEPPER = "synthetic-pepper-for-tests-only-0000";
 /** Every field a sign-in answer can carry. A test reads the ones its own answer has. */
-type Said = Record<"code" | "title" | "reason" | "state" | "kind" | "opensAt" | "challengeId" | "accountId" | "sessionToken" | "accessToken", string> & { triesLeft: number; revoked: number;
+type Said = Record<"code" | "title" | "reason" | "state" | "kind" | "opensAt" | "challengeId" | "requestId" | "accountId" | "sessionToken" | "accessToken", string> & { triesLeft: number; revoked: number;
   items: { id: string; current: boolean; newer: boolean; lastSeenOn: string }[] };
 type Reply = { status: number; wait: string | null; text: string; body: Said };
 /** The answer without its correlation id, so two answers can be compared. */
@@ -60,13 +62,13 @@ export function handset(url: string, worker: Pool, phone = `+919${String(randomI
     readAnswer(await fetch(to + path, { method: "POST", body: JSON.stringify(body),
       headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) } }));
   const start = (purpose = "sign_in", to = phone) => post("/api/v1/auth/start", { phone: to, device, purpose });
-  const codeOf = async (challengeId: string): Promise<string> => {
+  const codeOf = async (challengeId: string, pepper = PEPPER): Promise<string> => {
     const c = await worker.connect();
     try {
       await c.query("begin"); await c.query("select set_config('try.worker_id','test-reader',true)");
       const row = (await c.query("select payload from app.outbox_events where topic = 'code.send' and subject_id = $1", [challengeId])).rows[0];
       await c.query("commit");
-      return JSON.parse(policy.unseal(PEPPER, "sms", row.payload.sealed)).code;
+      return JSON.parse(policy.unsealAny(pepper, "sms", row.payload.sealed)).code;
     } finally { c.release(); }
   };
   const verify = (challengeId: string, code: string) => post("/api/v1/auth/verify", { challengeId, code, device });
@@ -108,6 +110,12 @@ export async function stage(db: TestDb, count: number, env: Record<string, strin
 
 // TEST-DOUBLE(provider=payments-webhook, paid=yes): the provider is paid; its signature scheme is reproduced here.
 /** Test-double signer (P004 O): HMAC-SHA256 over `${t}.${raw}`; no real provider keys exist in this repo. */
+/** A time says something about this code only while the machine has a core to spare. When it has none, the report says that no time was checked. */
+export function calm(t: TestContext): boolean {
+  const load = loadavg()[0] ?? 0, cores = availableParallelism();
+  if (load >= cores) t.diagnostic(`times not checked: load ${load.toFixed(1)} on ${cores} cores`);
+  return load < cores;
+}
 export function signProbe(secret: string, t: number, raw: Buffer | string): string { return `t=${t},v1=${createHmac("sha256", secret).update(`${t}.`).update(raw).digest("hex")}`; }
 export function verifyProbe(secret: string, header: string | undefined, raw: Buffer | undefined, now: Date, toleranceS = 300): boolean {
   if (!secret || !header || !raw) return false;

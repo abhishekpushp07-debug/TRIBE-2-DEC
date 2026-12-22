@@ -41,6 +41,7 @@ test("a busy or starting database is a 503 with one to five seconds, never a 500
     new Error("timeout exceeded when trying to connect"),
     new Error("Query read timeout"),
     Object.assign(new Error("private detail"), { code: "57014" }),
+    Object.assign(new Error("private detail"), { code: "40P01" }),
     Object.assign(new Error("private detail"), { code: "ECONNREFUSED" }),
   ];
   for (const error of busy) {

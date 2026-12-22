@@ -105,9 +105,12 @@ export class Identity {
   phone(sealed: string): string {
     return unsealAny(this.#setting, "phone", sealed);
   }
-  /** Bound to its challenge, so one stored hash says nothing about another. */
-  codeHash(challenge: string, code: string): Buffer {
-    return mac(this.#today.code, `${challenge}:${code}`);
+  /**
+   * Bound to its challenge, so one stored hash says nothing about another. Today's is first and is stored; the others match a
+   * code that was asked for at a machine with another first secret.
+   */
+  codeHashes(challenge: string, code: string): Buffer[] {
+    return this.#all.map((keys) => mac(keys.code, `${challenge}:${code}`));
   }
   /** An address is only ever counted, so the database gets its keyed hash. */
   address(ip: string): string {
@@ -184,6 +187,9 @@ function reviewLogin({ REVIEW_PHONE, REVIEW_CODE }: Settings): boolean {
   if (!/^\d{6}$/u.test(REVIEW_CODE)) throw new Error("Invalid REVIEW_CODE");
   return true;
 }
+/** "test" sends nothing, so a public listener may promise nobody but the reviewer that a code is on its way. */
+export const promisesCodes = (provider: string, loopback: boolean): boolean =>
+  loopback || provider !== "test";
 /**
  * The sign-in settings, or a boot error that names the key. No supplier is chosen yet, so "test" is the only sender and it
  * sends nothing: a public listener may use it only for the store reviewer's phone, whose code is fixed.

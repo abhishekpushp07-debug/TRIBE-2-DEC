@@ -167,12 +167,28 @@ test("public and beacon paths have no address limit; sign-in paths keep one", as
   // One household has one /64 of IPv6 addresses, and a route also matches in capitals.
   const guarded = await Promise.all(
     Array.from({ length: LIMIT + 5 }, (_, i) =>
-      call(i % 2 === 0 ? "/api/v1/auth/refresh" : "/API/v1/Auth/refresh/", {
+      call(i % 2 === 0 ? "/api/v1/auth/start" : "/API/v1/Auth/start/", {
         method: "POST",
         from: `2001:db8:0:7::${i.toString(16)}`,
       }),
     ),
   );
   assert.equal(guarded.filter((r) => r.status === 429).length, 5);
-  assert.equal(guarded.filter((r) => r.status === 401).length, LIMIT);
+  assert.equal(guarded.filter((r) => r.status === 400).length, LIMIT);
+});
+
+test("junk at the sign-in doors and a crowd of refreshes do not use up each other's budget", async () => {
+  const from = "203.0.113.13";
+  const { token } = await member(user);
+  const many = (/** @type {() => ReturnType<typeof call>} */ one, length = LIMIT + 5) =>
+    Promise.all(Array.from({ length }, one));
+  const junk = await many(() => call("/api/v1/auth/start", { from, method: "POST" }));
+  assert.equal(junk.filter((r) => r.status === 429).length, 5);
+  const refresh = () => call("/api/v1/auth/refresh", { token, from, method: "POST" });
+  // More than the budget in all; it bounds only how many are looked up at one moment.
+  const renewed = [...(await many(refresh, 14)), ...(await many(refresh, 14))];
+  assert.deepEqual(new Set(renewed.map((r) => r.status)), new Set([200]));
+  const random = () => call("/api/v1/me", { token: randomBytes(32).toString("base64url"), from });
+  assert.equal((await many(random)).filter((r) => r.status === 401).length, LIMIT);
+  assert.equal((await refresh()).status, 429, "nobody is looked up before the count");
 });

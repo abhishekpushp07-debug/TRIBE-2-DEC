@@ -7,7 +7,9 @@ create role owner_migrator login noinherit;
 create role app_worker login noinherit;
 
 -- The same limits as scripts/pg-bootstrap.sh; db/test/roles.test.mjs compares the two.
-alter role app_user set statement_timeout = '5s';
+-- A little under the API's own limit for a query (DB_QUERY_TIMEOUT_MS): the server stops first, so a connection that a slow query
+-- holds goes back to its pool and is not opened a second time.
+alter role app_user set statement_timeout = '900ms';
 alter role app_user set idle_in_transaction_session_timeout = '10s';
 alter role app_worker set statement_timeout = '30s';
 alter role app_worker set idle_in_transaction_session_timeout = '30s';

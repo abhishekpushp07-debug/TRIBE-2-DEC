@@ -217,7 +217,7 @@
     "/api/v1/auth/verify": {
       "post": {
         "operationId": "verifyCode",
-        "summary": "Enter the code. It works once, on the phone that asked, for five minutes and five tries",
+        "summary": "Enter the code. It works once, on the phone that asked, for five minutes and five tries; a number has ten wrong ones a day",
         "requestBody": {
           "required": true,
           "content": {
@@ -1267,7 +1267,7 @@
     "/api/v1/recovery-requests": {
       "post": {
         "operationId": "openRecoveryRequest",
-        "summary": "Ask for help with a lost number or PIN. The same answer for every number; a repeat returns the open request",
+        "summary": "Ask for help with a lost number or PIN. The same answer for every number; asked again, the same phone hears where its request stands",
         "requestBody": {
           "required": true,
           "content": {
@@ -1321,7 +1321,11 @@
                     "state": {
                       "type": "string",
                       "enum": [
-                        "proof_needed"
+                        "open",
+                        "proof_needed",
+                        "approved",
+                        "rejected",
+                        "expired"
                       ]
                     }
                   }

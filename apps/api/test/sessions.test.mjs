@@ -13,6 +13,7 @@ const user = new pg.Pool({ connectionString: db.urls.app_user, max: 2 });
 const env = {
   DATABASE_URL: db.urls.app_user,
   ACCESS_TOKEN_KEYS: "synthetic-access-key-for-tests-000",
+  RATE_LIMIT_PER_MIN: "2000",
 };
 const [api, second, third] = await Promise.all([startApi(env), startApi(env), startApi(env)]);
 after(async () => {
@@ -123,7 +124,7 @@ test("another account's five phones and a thousand made-up ids: the same 404, an
   const theirs = [];
   for (let i = 0; i < 5; i++) theirs.push(await member(user, name));
   const { accessToken } = (await call("/api/v1/auth/refresh", mine.token, "POST")).body;
-  const ids = [...theirs.map((one) => one.sessionId), ...Array.from({ length: 200 }, randomUUID)];
+  const ids = [...theirs.map((one) => one.sessionId), ...Array.from({ length: 1000 }, randomUUID)];
   const answers = new Set();
   for (const id of ids) {
     const { status, body } = await call(LIST + "/" + id, accessToken, "DELETE");
@@ -133,4 +134,26 @@ test("another account's five phones and a thousand made-up ids: the same 404, an
   assert.match(String([...answers][0]), /"status":404/u);
   const left = (await call(LIST, theirs[0]?.token)).body.items;
   assert.equal(left.length, 5);
+});
+
+test("after ending all others the access token this phone still holds says renew, never an empty list", async () => {
+  const name = randomUUID();
+  const mine = await member(user, name);
+  await member(user, name);
+  const { accessToken } = (await call("/api/v1/auth/refresh", mine.token, "POST")).body;
+  const ended = await call(LIST + "/revoke", accessToken, "POST");
+  assert.partialDeepStrictEqual(ended, { status: 200, body: { revoked: 1 } });
+  /** @type {[string, string][]} */
+  const calls = [
+    [LIST, "GET"],
+    [LIST + "/revoke", "POST"],
+    [second.url + "/api/v1/me/draft-probes", "GET"],
+    [LIST + "/" + randomUUID(), "DELETE"],
+  ];
+  for (const [path, method] of calls) {
+    const { status, body } = await call(path, accessToken, method);
+    assert.deepEqual([status, body.code, body.reason], [401, "SESSION_EXPIRED", undefined], path);
+  }
+  assert.equal((await call("/api/v1/auth/refresh", mine.token, "POST")).status, 200);
+  assert.equal((await call(LIST, ended.body.accessToken)).body.items.length, 1);
 });

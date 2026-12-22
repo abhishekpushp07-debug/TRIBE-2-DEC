@@ -15,7 +15,7 @@ test("P002-A.N only a validated session receives an account budget", async (t) =
     next();
   });
   const limits = requestLimits(config({ RATE_LIMIT_PER_MIN: "1", RATE_LIMIT_IP_PER_MIN: "1" }));
-  app.use(addressLimit(limits), accountLimit(limits.account), (_req, res) => {
+  app.use(addressLimit(limits), accountLimit(limits), (_req, res) => {
     res.sendStatus(204);
   });
   const server = app.listen(0, "127.0.0.1");

@@ -2,11 +2,12 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { cloneDb, ensureTemplate } from "../../../db/testdb.mjs";
-import { stage } from "../dist/test/harness.js";
+import { stage, startApi } from "../dist/test/harness.js";
 
 await ensureTemplate();
 const review = { REVIEW_PHONE: "+919000000001", REVIEW_CODE: "246810" };
-const { phone, owner, secrets, close, urls } = await stage(await cloneDb("signin"), 2, review);
+const db = await cloneDb("signin");
+const { phone, owner, secrets, close, urls } = await stage(db, 2, review);
 after(close);
 const [one = "", two = ""] = urls;
 const [PIN, NEXT] = ["480913", "730264"];
@@ -172,4 +173,39 @@ test("the review phone enters its fixed code and no SMS is queued", async () => 
   await assert.rejects(mine.codeOf(challengeId));
   assert.deepEqual((await mine.verify(challengeId, review.REVIEW_CODE)).body, { kind: "new" });
   assert.ok(secrets.length > 0);
+});
+
+test("a code of a number that has an account never costs a hash at sign-up", async () => {
+  const mine = phone();
+  const early = phone(mine.phone);
+  const { challengeId: before } = await early.prove();
+  await minute();
+  assert.equal((await mine.join(PIN)).status, 201);
+  await minute();
+  const later = phone(mine.phone);
+  const { challengeId } = await later.prove();
+  // The rule for easy PINs stands before the hash, so its silence shows that the answer came first.
+  assert.equal((await later.signUp(challengeId, "111111")).body.code, "ACCOUNT_EXISTS");
+  assert.equal((await early.signUp(before, PIN)).body.code, "ACCOUNT_EXISTS");
+  assert.equal((await early.signUp(before, "111111")).body.code, "ACCOUNT_EXISTS");
+  assert.equal((await early.enterCode(before, PIN)).status, 200, "the code still signs in");
+});
+
+test("a public server with the test sender promises a code to the review phone alone", async (t) => {
+  const pub = await startApi({
+    ...review,
+    DATABASE_URL: db.urls.app_user,
+    HOST: "0.0.0.0",
+    TRUST_PROXY_HOPS: "1",
+    ACCESS_TOKEN_KEYS: "synthetic-access-key-for-tests-000",
+    SMS_PROVIDER: "test",
+  });
+  t.after(() => pub.stop());
+  const ask = async (/** @type {ReturnType<typeof phone>} */ one) => {
+    const form = { phone: one.phone, device: one.device, purpose: "sign_in" };
+    return one.post("/api/v1/auth/start", form, undefined, pub.url);
+  };
+  const refused = await ask(phone());
+  assert.partialDeepStrictEqual(refused, { status: 503, body: { code: "SIGN_IN_UNAVAILABLE" } });
+  assert.equal((await ask(phone(review.REVIEW_PHONE))).status, 202);
 });
