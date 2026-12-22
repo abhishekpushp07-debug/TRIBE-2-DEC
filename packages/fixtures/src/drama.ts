@@ -29,6 +29,11 @@ export async function seedAccount(api: Database): Promise<SeededAccount> {
   return { id: rows[0]?.account_id ?? "", token };
 }
 
+const episodeOf = (row: Record<string, string>): SeededEpisode => ({
+  id: row.id ?? "",
+  number: Number(row.number),
+  package: row.package ?? "",
+});
 /** `admin` passes row security (testdb's adminClient). Episodes 1 to `released` are out; `drafts` more have a file and wait. */
 export async function seedDrama(
   admin: Database,
@@ -44,7 +49,7 @@ export async function seedDrama(
     select id, $1, 'Test drama', 'hi', '{family}', $2, false, $3, now() from app.channels where owner_id = $1 returning id`,
     [owner, rating, state],
   );
-  const id = drama.rows[0]?.id ?? "";
+  const id = String(drama.rows[0]?.id);
   const { rows } = await admin.query(
     `with e as (insert into app.episodes (drama_id, owner_id, number, title) select $1, $2, n, 'Episode ' || n from generate_series(1, $3::int) n returning id, number),
       m as (insert into app.media_assets (owner_id, drama_id, episode_id, kind, bytes, checksums, object_key, state, sha256, package, digest, manifest, duration_ms)
@@ -56,20 +61,10 @@ export async function seedDrama(
     "update app.episodes e set media_id = m.id from app.media_assets m where m.episode_id = e.id and e.drama_id = $1",
     [id],
   );
-  await admin.query(
-    "update app.episodes set state = 'published', published_at = now() where drama_id = $1 and number <= least(5, $2::int)",
-    [id, released],
-  );
-  await admin.query(
-    "update app.episodes set state = 'published', published_at = now() where drama_id = $1 and number between 6 and $2::int",
-    [id, released],
-  );
-  return {
-    id,
-    episodes: rows.map((r) => ({
-      id: r.id ?? "",
-      number: Number(r.number),
-      package: r.package ?? "",
-    })),
-  };
+  // The free ones first: no later episode is released before them (0017).
+  const release =
+    "update app.episodes set state = 'published', published_at = now() where drama_id = $1 and number between $2::int and $3::int";
+  await admin.query(release, [id, 1, Math.min(5, released)]);
+  await admin.query(release, [id, 6, released]);
+  return { id, episodes: rows.map(episodeOf) };
 }

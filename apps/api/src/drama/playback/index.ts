@@ -1,8 +1,9 @@
 // Free and locked play addresses (VD-301 to VD-312).
 import type { Controllers, Operation } from "../shared";
+import { NextController } from "./next";
 import { PassController } from "./pass";
 
-export const CONTROLLERS: Controllers = [PassController];
+export const CONTROLLERS: Controllers = [PassController, NextController];
 
 type Schema = Record<string, unknown>;
 export const problem = (description: string): Schema => ({
@@ -42,6 +43,28 @@ const PASSES = object({
   next: orNull(whole),
   renew: orNull(text),
 });
+const PLAY = object({
+  base: text,
+  file: text,
+  query: text,
+  expires_at: time,
+  spare: orNull(object({ base: text, query: text })),
+});
+const card = {
+  id: text,
+  number: whole,
+  season: whole,
+  title: text,
+  duration_ms: orNull(whole),
+  free: flag,
+  poster: orNull(text),
+};
+const CARD = {
+  ...object({ ...card, play: orNull(PLAY) }),
+  required: Object.keys(card),
+  description:
+    "Only a free episode has the member play; null means ask for a pass after the age step",
+};
 const RENEW = { type: "object", required: ["renew"], properties: { renew: text } };
 
 export const OPERATIONS: readonly Operation[] = [
@@ -85,6 +108,32 @@ export const OPERATIONS: readonly Operation[] = [
       "401": problem("TICKET_INVALID"),
       "429": problem("RATE_LIMITED"),
       "503": problem("PLAYBACK_UNAVAILABLE"),
+    },
+  },
+  {
+    method: "get",
+    path: "/api/v1/public/dramas/{id}/next",
+    operationId: "listNextEpisodes",
+    summary: "The next five released episodes after a number; none when the drama is at its end",
+    security: [],
+    parameters: [
+      { name: "id", in: "path", required: true, schema: text },
+      {
+        name: "after",
+        in: "query",
+        required: false,
+        schema: { type: "integer", minimum: 0, maximum: 9999 },
+      },
+    ],
+    responses: {
+      "200": answer(
+        "The cards. age_step: nothing here plays, ask for a pass after the age step",
+        object({ episodes: list(CARD), completed: flag, age_step: flag }),
+      ),
+      "400": problem("VALIDATION_FAILED"),
+      "404": problem("NOT_FOUND"),
+      "429": problem("RATE_LIMITED"),
+      "503": problem("DB_UNAVAILABLE"),
     },
   },
 ];

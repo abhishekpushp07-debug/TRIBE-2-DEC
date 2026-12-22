@@ -10,7 +10,7 @@ import {
   verify,
 } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { extname, join, normalize } from "node:path";
 
 type Settings = Record<string, string | undefined>;
@@ -38,6 +38,21 @@ const TYPES: Record<string, string> = {
   ".vtt": "text/vtt",
 };
 const now = () => Date.now() / 1000;
+/** One value inside parsed JSON as text, "" when it is not there. */
+function textAt(value: unknown, ...path: (string | number)[]): string {
+  let at: unknown = value;
+  for (const key of path) at = typeof at === "object" && at !== null ? Reflect.get(at, key) : "";
+  return typeof at === "string" || typeof at === "number" ? String(at) : "";
+}
+/** Null when there is no such file; any other failure is a fault of the double. */
+async function readOrNull(path: string): Promise<Buffer | null> {
+  try {
+    return await readFile(path);
+  } catch (error) {
+    if (["ENOENT", "ENOTDIR", "EISDIR"].includes(textAt(error, "code"))) return null;
+    throw error;
+  }
+}
 const fromWeb = (text: string) =>
   Buffer.from(text.replaceAll("-", "+").replaceAll("_", "=").replaceAll("~", "/"), "base64");
 const same = (a: string, b: string) =>
@@ -53,43 +68,43 @@ function matches(pattern: string, value: string): boolean {
 }
 function covers(resource: string, base: string, url: URL): boolean {
   const [path = "", ...rest] = resource.split("?");
-  const query = rest.length > 0 ? rest.join("?") : path.endsWith("*") ? "*" : "";
+  const wild = path.endsWith("*") ? "*" : "";
+  const query = rest.length > 0 ? rest.join("?") : wild;
   const plain = [...url.searchParams].filter(
     ([k]) => !["Policy", "Signature", "Key-Pair-Id", "Hash-Algorithm"].includes(k),
   );
   const asked = plain.map(([k, v]) => `${k}=${v}`).join("&");
   return path.startsWith(`${base}/`) && matches(path, base + url.pathname) && matches(query, asked);
 }
-interface Statement {
-  Resource: string;
-  Condition: { DateLessThan: { "AWS:EpochTime": number } };
-}
 function cloudFront(base: string, keyId: string, key: KeyObject): Check {
   return (url) => {
     const q = url.searchParams;
-    const [policy, signature] = [fromWeb(q.get("Policy") ?? ""), fromWeb(q.get("Signature") ?? "")];
-    if (q.get("Key-Pair-Id") !== keyId || q.get("Hash-Algorithm") !== "SHA256") return null;
-    if (!verify("sha256", policy, key, signature)) return null;
-    const { Statement: list } = JSON.parse(policy.toString("utf8")) as { Statement: Statement[] };
-    const [one] = list;
-    if (list.length !== 1 || !one || now() >= one.Condition.DateLessThan["AWS:EpochTime"])
-      return null;
-    return covers(one.Resource, base, url) ? url.pathname : null;
+    const given = (name: string) => q.get(name) ?? "";
+    const policy = fromWeb(given("Policy"));
+    const ours = given("Key-Pair-Id") === keyId && given("Hash-Algorithm") === "SHA256";
+    if (!ours || !verify("sha256", policy, key, fromWeb(given("Signature")))) return null;
+    const said: unknown = JSON.parse(policy.toString("utf8"));
+    const one = (...path: string[]) => textAt(said, "Statement", 0, ...path);
+    const alive = now() < Number(one("Condition", "DateLessThan", "AWS:EpochTime"));
+    const single = textAt(said, "Statement", "length") === "1";
+    if (!single || !alive) return null;
+    return covers(one("Resource"), base, url) ? url.pathname : null;
   };
 }
+/** /bcdn_token=HS256-<token>&token_path=<folder>&<more signed values>&expires=<second>/<path> */
+const SIGNED =
+  /^\/bcdn_token=HS256-(?<token>[\w-]+)&token_path=(?<scope>[^&/]+)(?<more>(?:&[\w-]+=[^&/]*)*)&expires=(?<expires>\d+)(?<path>\/.*)$/u;
 function bunny(key: string): Check {
   return (url) => {
-    const m =
-      /^\/bcdn_token=HS256-([\w-]+)&token_path=([^&/]+)((?:&[\w-]+=[^&/]*)*)&expires=(\d+)(\/.*)$/u.exec(
-        url.pathname,
-      );
-    if (!m) return null;
-    const [, token = "", scope = "", more = "", expires = "", path = ""] = m;
-    const allowed = decodeURIComponent(scope);
+    const part = SIGNED.exec(url.pathname)?.groups;
+    if (!part) return null;
+    const [allowed, more] = [textAt(part, "scope"), textAt(part, "more")].map(decodeURIComponent);
+    const [expires, path] = [textAt(part, "expires"), textAt(part, "path")];
     const want = createHmac("sha256", key)
-      .update(`${allowed}${expires}token_path=${allowed}${decodeURIComponent(more)}`)
+      .update([allowed, expires, "token_path=", allowed, more].join(""))
       .digest("base64url");
-    return same(token, want) && now() < Number(expires) && path.startsWith(allowed) ? path : null;
+    const good = same(textAt(part, "token"), want) && now() < Number(expires);
+    return good && path.startsWith(String(allowed)) ? path : null;
   };
 }
 
@@ -135,75 +150,97 @@ function checker(env: Settings): Check {
  * passes have, so a line for a shared free address never touches a holder. The list is read again every few seconds.
  */
 function blocker(folder: string): (url: URL, path: string) => Promise<boolean> {
-  let list: Record<string, number> = {};
-  let read = 0;
+  let list: unknown = {};
+  let read = -Infinity;
   return async (url, path) => {
-    if (performance.now() - read > BLOCK_LIST_MS || read === 0) {
+    if (performance.now() - read > BLOCK_LIST_MS) {
       read = performance.now();
-      const text = await readFile(join(folder, BLOCK_LIST), "utf8").catch(() => "{}");
-      list = JSON.parse(text) as Record<string, number>;
+      list = JSON.parse(String((await readOrNull(join(folder, BLOCK_LIST))) ?? "{}"));
     }
     const [, , drama = "", pack = ""] = path.split("/");
     const number = /[?&]v=([0-9a-f]+)/u.exec(url.href)?.[1];
-    const names = [`drama:${drama}`, `package:${pack}`, number ? `pass:${number}` : `free:${pack}`];
-    return names.some((name) => (list[name] ?? 0) > now());
+    const own = number === undefined ? `free:${pack}` : `pass:${number}`;
+    return [`drama:${drama}`, `package:${pack}`, own].some(
+      (name) => Number(textAt(list, name)) > now(),
+    );
+  };
+}
+
+interface Cache {
+  load: (path: string) => Promise<Buffer | null>;
+  forget: (folders: readonly string[]) => void;
+}
+/** Identical misses share one read, as at a supplier with request collapsing. */
+function cacheOf(folder: string, stats: Stats): Cache {
+  const kept = new Map<string, Promise<Buffer | null>>();
+  return {
+    load: (path) => {
+      const known = kept.get(path);
+      if (known) {
+        stats.hits++;
+        return known;
+      }
+      stats.reads++;
+      const read = readOrNull(join(folder, normalize(path)));
+      kept.set(path, read);
+      void read.then((file) => file ?? kept.delete(path));
+      return read;
+    },
+    forget: (folders) => {
+      for (const path of kept.keys()) if (folders.some((f) => matches(f, path))) kept.delete(path);
+    },
+  };
+}
+
+/** Listens at the base address; what comes back closes it, open connections included. */
+async function listen(server: Server, base: string): Promise<Edge["close"]> {
+  const { hostname, port } = new URL(base);
+  await new Promise<void>((ok) => server.listen(Number(port), hostname, ok));
+  return () => {
+    const closed = new Promise<void>((ok) => {
+      server.close(() => {
+        ok();
+      });
+    });
+    server.closeAllConnections();
+    return closed;
   };
 }
 
 /** `env` is the same set of EDGE_* values the API and the worker get; the edge listens at EDGE_BASE_URL. */
 export async function startEdge(env: Settings, folder: string): Promise<Edge> {
   const stats: Stats = { hits: 0, reads: 0, refused: 0, purges: 0 };
-  const cache = new Map<string, Promise<Buffer | null>>();
+  const cache = cacheOf(folder, stats);
   const check = checker(env);
   const blocked = blocker(folder);
   const base = env.EDGE_BASE_URL ?? "";
 
-  const load = (path: string): Promise<Buffer | null> => {
-    const known = cache.get(path);
-    if (known) {
-      stats.hits++;
-      return known;
-    }
-    stats.reads++;
-    const read = readFile(join(folder, normalize(path))).catch(() => null);
-    cache.set(path, read);
-    void read.then((file) => file ?? cache.delete(path));
-    return read;
-  };
-  const purge = async (req: IncomingMessage, res: ServerResponse, url: URL) => {
+  const purge = async (req: IncomingMessage, url: URL): Promise<number> => {
     const folders = await purged(req, url, env);
-    if (!folders) return void res.writeHead(403).end();
+    if (!folders) return 403;
     stats.purges++;
-    for (const key of cache.keys()) if (folders.some((f) => matches(f, key))) cache.delete(key);
-    res.writeHead(201).end();
+    cache.forget(folders);
+    return 201;
   };
   const serve = async (req: IncomingMessage, res: ServerResponse) => {
     const url = new URL(base + (req.url ?? "/"));
-    if (req.method === "POST") return purge(req, res, url);
+    if (req.method === "POST") return res.writeHead(await purge(req, url)).end();
     const path = check(url);
-    if (path === null || !path.startsWith("/p/") || (await blocked(url, path))) {
+    if (path?.startsWith("/p/") !== true || (await blocked(url, path))) {
       stats.refused++;
-      return void res.writeHead(403).end();
+      return res.writeHead(403).end();
     }
-    const file = await load(path);
-    if (!file) return void res.writeHead(404).end();
-    res
-      .writeHead(200, { "content-type": TYPES[extname(path)] ?? "application/octet-stream" })
-      .end(file);
+    const file = await cache.load(path);
+    if (!file) return res.writeHead(404).end();
+    const type = TYPES[extname(path)] ?? "application/octet-stream";
+    return res.writeHead(200, { "content-type": type }).end(file);
   };
   const server = createServer((req, res) => {
-    serve(req, res).catch(() => res.writeHead(403).end());
-  });
-  const { hostname, port } = new URL(base);
-  await new Promise<void>((ok) => server.listen(Number(port), hostname, ok));
-  const close = () =>
-    new Promise<void>((ok) => {
-      server.close(() => {
-        ok();
-      });
-      server.closeAllConnections();
+    serve(req, res).catch((error: unknown) => {
+      res.writeHead(403).end(String(error)); // closed on a fault, never open
     });
-  return { url: base, stats, close };
+  });
+  return { url: base, stats, close: await listen(server, base) };
 }
 
 if (import.meta.main) {
