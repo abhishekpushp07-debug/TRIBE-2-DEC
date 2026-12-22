@@ -47,7 +47,8 @@ Velocity gives it even more clearance, but some trails meet the card edges.
 The waves in Tidal frame the record and planets well. They nearly disappear
 under the full-width player. Its lighter Hindi heading loses emphasis
 next to bold card titles. The unfilled lesson segments use the faint card rim
-in the first set. Give them a clearly outlined shape in all ten directions.
+in the first set. The [updated outlines](../evidence/P006-2/segment-captures.log)
+now distinguish pending lessons by shape in all ten directions.
 
 Dune and Bloom complement the sunset. Their strongest color falls behind
 the cards. Warm Studio keeps the stronger text hierarchy while its glow
