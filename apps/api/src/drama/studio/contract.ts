@@ -29,12 +29,14 @@ const Line = object({
   state: { type: "string", enum: ["live", "draft", "scheduled", "hidden", "held", "removed"] },
   reason: orNull(Reason),
 });
+/** Of one finished day in India. */
+const Card = object({ day: str, views: int, watch_ms: int, followers: int, unanswered: int });
 
 export const OPERATIONS: readonly Operation[] = [
   read("home", {
     id: "getStudioHome",
     summary:
       "Every drama of the channel with its state and the first open item its creator can mend",
-    ok: object({ channel: str, dramas: list(Line) }),
+    ok: object({ channel: str, card: Card, dramas: list(Line) }),
   }),
 ];

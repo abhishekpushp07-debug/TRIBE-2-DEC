@@ -2,6 +2,8 @@
 import { Controller, Get, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import type { PoolClient } from "pg";
+import { systemClock } from "@tribe/policy";
+import { lastFinishedDay } from "./card";
 import { studio } from "./door";
 import { HOME } from "./home-sql";
 import { type Shut, type Standing, reasonOf } from "./reasons";
@@ -14,12 +16,13 @@ interface Line extends Shut {
 }
 interface Home extends Standing {
   channel: string | null;
+  card: object;
   dramas: Line[];
 }
 
 /** One statement, however many dramas and episodes the channel has. */
 export async function readHome(c: PoolClient, channel: string | null): Promise<object | null> {
-  const { rows } = await c.query<Home>(HOME, [channel]);
+  const { rows } = await c.query<Home>(HOME, [channel, lastFinishedDay(systemClock.now())]);
   const [home] = rows;
   if (home?.channel == null) return null;
   const dramas = home.dramas.map((d) => ({
@@ -28,7 +31,7 @@ export async function readHome(c: PoolClient, channel: string | null): Promise<o
     state: d.stands,
     reason: d.stands === "live" ? null : reasonOf(d, home),
   }));
-  return { channel: home.channel, dramas };
+  return { channel: home.channel, card: home.card, dramas };
 }
 
 @Controller("api/v1/me/studio")

@@ -1,4 +1,5 @@
 // VD-601.01, .08: the Studio's home in one statement. Every table is read once for the whole channel, never once per drama.
+import { CARD } from "./card";
 
 /** $1: the channel, or null for the caller's own. Empty when the caller may not read there. */
 export const CHANNEL = `channel as materialized (
@@ -40,4 +41,5 @@ const LINES = `select coalesce(json_agg(json_build_object('id', d.id, 'title', d
 
 export const HOME = `with ${CHANNEL}, ${HOME_DRAMAS}
   select (select id from channel) as channel, 'creator' = any (app.rules_open()) as rules,
-    (select ceil(extract(epoch from l.paused_until - now()))::int from app.upload_limit() l) as paused, (${LINES}) as dramas`;
+    (select ceil(extract(epoch from l.paused_until - now()))::int from app.upload_limit() l) as paused,
+    (${CARD}) as card, (${LINES}) as dramas`;

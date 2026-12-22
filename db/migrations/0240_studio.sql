@@ -10,3 +10,14 @@ create function app.rights_given(p_drama uuid) returns boolean language sql stab
     and (r.person_consent or not r.real_person)) $$;
 revoke all on function app.rights_edition(), app.rights_given(uuid) from public;
 grant execute on function app.rights_edition(), app.rights_given(uuid) to app_user, app_worker;
+
+-- VD-601.06. How many people began to follow the channel or one of its dramas on a day in India: a number, never who. The marks
+-- themselves are closed to creators.
+create index marks_followed_idx on app.marks (target_id, created_at) where kind = 'follow';
+create function app.new_followers(p_channel uuid, p_day date) returns integer language sql stable security definer set search_path = '' as $$
+  select count(distinct m.account_id)::int from app.marks m
+  where m.kind = 'follow' and app.may_studio(p_channel, 'numbers')
+    and m.target_id in (select p_channel union all select d.id from app.dramas d where d.channel_id = p_channel)
+    and m.created_at >= p_day::timestamp at time zone 'Asia/Kolkata' and m.created_at < (p_day + 1)::timestamp at time zone 'Asia/Kolkata' $$;
+revoke all on function app.new_followers(uuid, date) from public;
+grant execute on function app.new_followers(uuid, date) to app_user;
