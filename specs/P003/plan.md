@@ -69,3 +69,15 @@ permissions without changing the caller's role. Only the two test clones
 receive temporary object grants. No role changes or edits to applied
 migrations. The C-063 replacement of the helper remains a separate migration
 to coordinate with the pending account epoch change.
+
+## A.D · Seeded data integrity (L1, $38 cap)
+
+Use the existing local client to read the three small seeded tables as
+ordered JSON in memory. Compare PostgreSQL's text representation so the
+client never rounds a timestamp or a bigint. Retain the actor-level checks
+and the schema diff. Emit only table names for this comparison. Exercise a
+temporary last test migration on disposable PostgreSQL 18 databases. No
+edits to the migration runner, real migration files, roles or shared data.
+For this run Node used the host checkout. A local relay forwarded the
+launcher's runuser arguments to the disposable PostgreSQL 18 container.
+The container ran its own pg_dump and psql on its local socket.

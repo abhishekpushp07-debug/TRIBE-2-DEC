@@ -150,3 +150,16 @@ In db/test/spine.test.mjs
 - R13: O history: later table and column grants fail until the helper revokes them
 - R13: O history: a PUBLIC grant counts for each application role
 - R13: O append-only: app_user cannot UPDATE or DELETE an append-only table, and the helper removes an earlier grant
+
+## A.D · Seeded data integrity (REQ-1204)
+
+- R14. An unchanged row count cannot prove intact data. Compare each seeded
+  account, note and job by its complete stored values across the newest
+  rollback and reapply. Table order and physical row order are irrelevant.
+  Keep the actor-level note counts. A difference must fail the rehearsal
+  and name the changed tables without printing row contents or identifiers.
+
+In db/test/rehearsal.test.mjs
+
+- R14: D seed data: an unchanged rollback preserves every seeded table
+- R14: D seed data: a rollback that alters values without changing counts fails

@@ -1,0 +1,54 @@
+{
+ "id": "P003.mut-rehearsal",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "db/test/rehearsal.test.mjs"
+ ],
+ "timeout_s": 65,
+ "defects": [
+  {
+   "id": "count-accounts",
+   "file": "db/rehearse.mjs",
+   "find": "jsonb_agg(a order by a.id)::text",
+   "replace": "count(*)::text",
+   "covers": "R14 catch same-count changes to accounts"
+  },
+  {
+   "id": "count-notes",
+   "file": "db/rehearse.mjs",
+   "find": "jsonb_agg(n order by n.id)::text",
+   "replace": "count(*)::text",
+   "covers": "R14 catch same-count changes to notes"
+  },
+  {
+   "id": "count-jobs",
+   "file": "db/rehearse.mjs",
+   "find": "jsonb_agg(j order by j.id)::text",
+   "replace": "count(*)::text",
+   "covers": "R14 catch same-count changes to jobs"
+  },
+  {
+   "id": "ignore-data-change",
+   "file": "db/rehearse.mjs",
+   "find": "changed.length === 0 && JSON.stringify(before)",
+   "replace": "JSON.stringify(before)",
+   "covers": "R14 reject a changed row even when counts and schema match"
+  },
+  {
+   "id": "reject-unchanged",
+   "file": "db/rehearse.mjs",
+   "find": "changed.length === 0 &&",
+   "replace": "changed.length > 0 &&",
+   "covers": "R14 accept a clean rollback"
+  },
+  {
+   "id": "print-row-values",
+   "file": "db/rehearse.mjs",
+   "find": "changed_seed_tables: changed,",
+   "replace": "changed_seed_tables: changed, fixture_rows: restored,",
+   "covers": "R14 keep row content out of the report"
+  }
+ ]
+}

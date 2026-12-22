@@ -1,0 +1,1 @@
+{"planted":6,"caught":6,"survived":[],"list":"specs/P003/defects/rehearsal.json","list_blob":"ef402e1cadc48c6e2ebe65d056901e774e8899f7","test":["node","--test","--test-reporter=spec","db/test/rehearsal.test.mjs"],"blobs":{"db/test/rehearsal.test.mjs":"fb123c79505189a4a9b9c0f4fc9ffbe790dfdea7","db/rehearse.mjs":"4dbe66ca7e11ad8805040a3ca74b7a73b063dd1a"}}
