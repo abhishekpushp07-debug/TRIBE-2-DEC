@@ -28701,6 +28701,418 @@
         }
       }
     },
+    "/api/v1/me/studio/dramas/{id}/walk": {
+      "get": {
+        "operationId": "getDramaWalk",
+        "summary": "How people walk from episode to episode, all or by the week they began, and what the wall does",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "week",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "The Monday of a week in India; without it all time"
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "How people walk from episode to episode, all or by the week they began, and what the wall does",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "as_of",
+                    "week",
+                    "weeks",
+                    "episodes",
+                    "loss",
+                    "walls"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "as_of": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "week": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date"
+                    },
+                    "weeks": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "date"
+                      }
+                    },
+                    "episodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "number",
+                          "people",
+                          "went_on",
+                          "few"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "number": {
+                            "type": "integer"
+                          },
+                          "people": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "description": "Each person once; null when they are fewer than ten"
+                          },
+                          "went_on": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "description": "Each person once; null when they are fewer than ten"
+                          },
+                          "few": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "went_on",
+                              "stayed",
+                              null
+                            ],
+                            "description": "The group of fewer than ten people for whom went_on is null"
+                          }
+                        }
+                      }
+                    },
+                    "loss": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "episode",
+                        "of_100"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "episode": {
+                          "type": "integer"
+                        },
+                        "of_100": {
+                          "type": "integer"
+                        }
+                      },
+                      "description": "The episode after which most stop, of those that a hundred people watched"
+                    },
+                    "walls": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "after",
+                          "since",
+                          "until",
+                          "finished",
+                          "saw",
+                          "tapped",
+                          "opened"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "after": {
+                            "type": "integer"
+                          },
+                          "since": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "until": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "finished": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "description": "Each person once; null when they are fewer than ten"
+                          },
+                          "saw": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "description": "Each person once; null when they are fewer than ten"
+                          },
+                          "tapped": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "description": "Each person once; null when they are fewer than ten"
+                          },
+                          "opened": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "description": "Each person once; null when they are fewer than ten"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/studio/dramas/{id}/interest": {
+      "get": {
+        "operationId": "getDramaInterest",
+        "summary": "Which locked episodes people tapped or asked for, day by day",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "7",
+                "28",
+                "90"
+              ]
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Which locked episodes people tapped or asked for, day by day",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "as_of",
+                    "days"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "as_of": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "days": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "day",
+                          "finished",
+                          "asked",
+                          "episodes"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "day": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "finished": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "description": "Each person once; null when they are fewer than ten"
+                          },
+                          "asked": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "description": "Each person once; null when they are fewer than ten"
+                          },
+                          "episodes": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "number",
+                                "people",
+                                "of_100"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "number": {
+                                  "type": "integer"
+                                },
+                                "people": {
+                                  "type": "integer"
+                                },
+                                "of_100": {
+                                  "type": [
+                                    "integer",
+                                    "null"
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/studio/compare": {
       "get": {
         "operationId": "compareDramas",

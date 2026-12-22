@@ -8337,6 +8337,220 @@ enum class FindInStudioItemKind(override val text: String) : Word {
 
 internal object FindInStudioItemKindForm : Form<FindInStudioItemKind> by WordForm(FindInStudioItemKind.entries, FindInStudioItemKind.UNKNOWN)
 
+data class GetDramaWalkAnswer(
+    val asOf: Moment,
+    val week: Day?,
+    val weeks: List<Day>,
+    val episodes: List<GetDramaWalkEpisode>,
+    /** The episode after which most stop, of those that a hundred people watched */
+    val loss: GetDramaWalkLoss?,
+    val walls: List<GetDramaWalkWall>,
+)
+
+internal object GetDramaWalkAnswerForm : Form<GetDramaWalkAnswer> {
+    override fun read(json: Json): GetDramaWalkAnswer {
+        val from = json.fields()
+        return GetDramaWalkAnswer(
+            asOf = from.must("as_of", MomentForm),
+            week = from.must("week", MaybeForm(DayForm)),
+            weeks = from.must("weeks", ListForm(DayForm)),
+            episodes = from.must("episodes", ListForm(GetDramaWalkEpisodeForm)),
+            loss = from.must("loss", MaybeForm(GetDramaWalkLossForm)),
+            walls = from.must("walls", ListForm(GetDramaWalkWallForm)),
+        )
+    }
+
+    override fun write(value: GetDramaWalkAnswer): Json = fieldsOf(
+        "as_of" to MomentForm.write(value.asOf),
+        "week" to MaybeForm(DayForm).write(value.week),
+        "weeks" to ListForm(DayForm).write(value.weeks),
+        "episodes" to ListForm(GetDramaWalkEpisodeForm).write(value.episodes),
+        "loss" to MaybeForm(GetDramaWalkLossForm).write(value.loss),
+        "walls" to ListForm(GetDramaWalkWallForm).write(value.walls),
+    )
+}
+
+data class GetDramaWalkEpisode(
+    val number: Long,
+    /** Each person once; null when they are fewer than ten */
+    val people: Long?,
+    /** Each person once; null when they are fewer than ten */
+    val wentOn: Long?,
+    /** The group of fewer than ten people for whom went_on is null */
+    val few: GetDramaWalkEpisodeFew?,
+) {
+    override fun toString(): String = "GetDramaWalkEpisode"
+}
+
+internal object GetDramaWalkEpisodeForm : Form<GetDramaWalkEpisode> {
+    override fun read(json: Json): GetDramaWalkEpisode {
+        val from = json.fields()
+        return GetDramaWalkEpisode(
+            number = from.must("number", WholeForm),
+            people = from.must("people", MaybeForm(WholeForm)),
+            wentOn = from.must("went_on", MaybeForm(WholeForm)),
+            few = from.must("few", MaybeForm(GetDramaWalkEpisodeFewForm)),
+        )
+    }
+
+    override fun write(value: GetDramaWalkEpisode): Json = fieldsOf(
+        "number" to WholeForm.write(value.number),
+        "people" to MaybeForm(WholeForm).write(value.people),
+        "went_on" to MaybeForm(WholeForm).write(value.wentOn),
+        "few" to MaybeForm(GetDramaWalkEpisodeFewForm).write(value.few),
+    )
+}
+
+enum class GetDramaWalkEpisodeFew(override val text: String) : Word {
+    WENT_ON("went_on"),
+    STAYED("stayed"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object GetDramaWalkEpisodeFewForm : Form<GetDramaWalkEpisodeFew> by WordForm(GetDramaWalkEpisodeFew.entries, GetDramaWalkEpisodeFew.UNKNOWN)
+
+data class GetDramaWalkLoss(
+    val episode: Long,
+    val of100: Long,
+)
+
+internal object GetDramaWalkLossForm : Form<GetDramaWalkLoss> {
+    override fun read(json: Json): GetDramaWalkLoss {
+        val from = json.fields()
+        return GetDramaWalkLoss(
+            episode = from.must("episode", WholeForm),
+            of100 = from.must("of_100", WholeForm),
+        )
+    }
+
+    override fun write(value: GetDramaWalkLoss): Json = fieldsOf(
+        "episode" to WholeForm.write(value.episode),
+        "of_100" to WholeForm.write(value.of100),
+    )
+}
+
+data class GetDramaWalkWall(
+    val after: Long,
+    val since: Moment,
+    val until: Moment?,
+    /** Each person once; null when they are fewer than ten */
+    val finished: Long?,
+    /** Each person once; null when they are fewer than ten */
+    val saw: Long?,
+    /** Each person once; null when they are fewer than ten */
+    val tapped: Long?,
+    /** Each person once; null when they are fewer than ten */
+    val opened: Long?,
+)
+
+internal object GetDramaWalkWallForm : Form<GetDramaWalkWall> {
+    override fun read(json: Json): GetDramaWalkWall {
+        val from = json.fields()
+        return GetDramaWalkWall(
+            after = from.must("after", WholeForm),
+            since = from.must("since", MomentForm),
+            until = from.must("until", MaybeForm(MomentForm)),
+            finished = from.must("finished", MaybeForm(WholeForm)),
+            saw = from.must("saw", MaybeForm(WholeForm)),
+            tapped = from.must("tapped", MaybeForm(WholeForm)),
+            opened = from.must("opened", MaybeForm(WholeForm)),
+        )
+    }
+
+    override fun write(value: GetDramaWalkWall): Json = fieldsOf(
+        "after" to WholeForm.write(value.after),
+        "since" to MomentForm.write(value.since),
+        "until" to MaybeForm(MomentForm).write(value.until),
+        "finished" to MaybeForm(WholeForm).write(value.finished),
+        "saw" to MaybeForm(WholeForm).write(value.saw),
+        "tapped" to MaybeForm(WholeForm).write(value.tapped),
+        "opened" to MaybeForm(WholeForm).write(value.opened),
+    )
+}
+
+enum class GetDramaInterestDays(override val text: String) : Word {
+    N7("7"),
+    N28("28"),
+    N90("90"),
+}
+
+internal object GetDramaInterestDaysForm : Form<GetDramaInterestDays> by WordForm(GetDramaInterestDays.entries)
+
+data class GetDramaInterestAnswer(
+    val asOf: Moment,
+    val days: List<GetDramaInterestDay>,
+)
+
+internal object GetDramaInterestAnswerForm : Form<GetDramaInterestAnswer> {
+    override fun read(json: Json): GetDramaInterestAnswer {
+        val from = json.fields()
+        return GetDramaInterestAnswer(
+            asOf = from.must("as_of", MomentForm),
+            days = from.must("days", ListForm(GetDramaInterestDayForm)),
+        )
+    }
+
+    override fun write(value: GetDramaInterestAnswer): Json = fieldsOf(
+        "as_of" to MomentForm.write(value.asOf),
+        "days" to ListForm(GetDramaInterestDayForm).write(value.days),
+    )
+}
+
+data class GetDramaInterestDay(
+    val day: Day,
+    /** Each person once; null when they are fewer than ten */
+    val finished: Long?,
+    /** Each person once; null when they are fewer than ten */
+    val asked: Long?,
+    val episodes: List<GetDramaInterestDayEpisode>,
+)
+
+internal object GetDramaInterestDayForm : Form<GetDramaInterestDay> {
+    override fun read(json: Json): GetDramaInterestDay {
+        val from = json.fields()
+        return GetDramaInterestDay(
+            day = from.must("day", DayForm),
+            finished = from.must("finished", MaybeForm(WholeForm)),
+            asked = from.must("asked", MaybeForm(WholeForm)),
+            episodes = from.must("episodes", ListForm(GetDramaInterestDayEpisodeForm)),
+        )
+    }
+
+    override fun write(value: GetDramaInterestDay): Json = fieldsOf(
+        "day" to DayForm.write(value.day),
+        "finished" to MaybeForm(WholeForm).write(value.finished),
+        "asked" to MaybeForm(WholeForm).write(value.asked),
+        "episodes" to ListForm(GetDramaInterestDayEpisodeForm).write(value.episodes),
+    )
+}
+
+data class GetDramaInterestDayEpisode(
+    val number: Long,
+    val people: Long,
+    val of100: Long?,
+) {
+    override fun toString(): String = "GetDramaInterestDayEpisode"
+}
+
+internal object GetDramaInterestDayEpisodeForm : Form<GetDramaInterestDayEpisode> {
+    override fun read(json: Json): GetDramaInterestDayEpisode {
+        val from = json.fields()
+        return GetDramaInterestDayEpisode(
+            number = from.must("number", WholeForm),
+            people = from.must("people", WholeForm),
+            of100 = from.must("of_100", MaybeForm(WholeForm)),
+        )
+    }
+
+    override fun write(value: GetDramaInterestDayEpisode): Json = fieldsOf(
+        "number" to WholeForm.write(value.number),
+        "people" to WholeForm.write(value.people),
+        "of_100" to MaybeForm(WholeForm).write(value.of100),
+    )
+}
+
 enum class CompareDramasFirst(override val text: String) : Word {
     N24H("24h"),
     N7D("7d"),

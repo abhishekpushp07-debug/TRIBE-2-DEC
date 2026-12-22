@@ -2059,6 +2059,60 @@ export interface FindInStudioItem {
   created_at: string;
 }
 export type FindInStudioItemKind = "drama" | "episode" | (string & {});
+export interface GetDramaWalkAnswer {
+  as_of: string;
+  week: string | null;
+  weeks: string[];
+  episodes: GetDramaWalkEpisode[];
+  /** The episode after which most stop, of those that a hundred people watched */
+  loss: GetDramaWalkLoss | null;
+  walls: GetDramaWalkWall[];
+}
+export interface GetDramaWalkEpisode {
+  number: number;
+  /** Each person once; null when they are fewer than ten */
+  people: number | null;
+  /** Each person once; null when they are fewer than ten */
+  went_on: number | null;
+  /** The group of fewer than ten people for whom went_on is null */
+  few: GetDramaWalkEpisodeFew | null;
+}
+export type GetDramaWalkEpisodeFew = "went_on" | "stayed" | (string & {});
+export interface GetDramaWalkLoss {
+  episode: number;
+  of_100: number;
+}
+export interface GetDramaWalkWall {
+  after: number;
+  since: string;
+  until: string | null;
+  /** Each person once; null when they are fewer than ten */
+  finished: number | null;
+  /** Each person once; null when they are fewer than ten */
+  saw: number | null;
+  /** Each person once; null when they are fewer than ten */
+  tapped: number | null;
+  /** Each person once; null when they are fewer than ten */
+  opened: number | null;
+}
+export type GetDramaInterestDays = "7" | "28" | "90";
+export interface GetDramaInterestAnswer {
+  as_of: string;
+  days: GetDramaInterestDay[];
+}
+export interface GetDramaInterestDay {
+  day: string;
+  /** Each person once; null when they are fewer than ten */
+  finished: number | null;
+  /** Each person once; null when they are fewer than ten */
+  asked: number | null;
+  episodes: GetDramaInterestDayEpisode[];
+}
+export interface GetDramaInterestDayEpisode {
+  number: number;
+  people: number;
+  of_100: number | null;
+}
 export type CompareDramasFirst = "24h" | "7d" | "28d";
 export interface CompareDramasAnswer {
   unit: CompareDramasUnit;
@@ -3076,6 +3130,12 @@ export function createClient(base: string, options: Options = {}) {
     /** The channel's dramas and episodes by title or number, 50 to a page */
     findInStudio: (input: { channel?: string; q?: string; state?: FindInStudioState; sort?: FindInStudioSort; after?: string } = {}, init?: Init) =>
       call<FindInStudioAnswer>(client, { method: "GET", path: `/api/v1/me/studio/find`, session: true, query: { "channel": input.channel, "q": input.q, "state": input.state, "sort": input.sort, "after": input.after } }, init),
+    /** How people walk from episode to episode, all or by the week they began, and what the wall does */
+    getDramaWalk: (input: { id: string; week?: string }, init?: Init) =>
+      call<GetDramaWalkAnswer>(client, { method: "GET", path: `/api/v1/me/studio/dramas/${part(input.id)}/walk`, session: true, query: { "week": input.week } }, init),
+    /** Which locked episodes people tapped or asked for, day by day */
+    getDramaInterest: (input: { id: string; days: GetDramaInterestDays }, init?: Init) =>
+      call<GetDramaInterestAnswer>(client, { method: "GET", path: `/api/v1/me/studio/dramas/${part(input.id)}/interest`, session: true, query: { "days": input.days } }, init),
     /** Two to five dramas or episodes of one channel over the same days, or each from its own release */
     compareDramas: (input: { dramas?: string; episodes?: string; first?: CompareDramasFirst; from?: string; to?: string } = {}, init?: Init) =>
       call<CompareDramasAnswer>(client, { method: "GET", path: `/api/v1/me/studio/compare`, session: true, query: { "dramas": input.dramas, "episodes": input.episodes, "first": input.first, "from": input.from, "to": input.to } }, init),

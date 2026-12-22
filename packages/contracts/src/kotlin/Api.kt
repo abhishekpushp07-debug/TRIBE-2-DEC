@@ -2658,6 +2658,34 @@ class Api(private val calls: Calls) {
         json(FindInStudioAnswerForm),
     )
 
+    /** How people walk from episode to episode, all or by the week they began, and what the wall does */
+    suspend fun getDramaWalk(
+        id: String,
+        week: Day? = null,
+    ): Answer<GetDramaWalkAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/studio/dramas/${part(id)}/walk",
+            Signed.ALWAYS,
+            query = listOf("week" to week?.text),
+        ),
+        json(GetDramaWalkAnswerForm),
+    )
+
+    /** Which locked episodes people tapped or asked for, day by day */
+    suspend fun getDramaInterest(
+        id: String,
+        days: GetDramaInterestDays,
+    ): Answer<GetDramaInterestAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/studio/dramas/${part(id)}/interest",
+            Signed.ALWAYS,
+            query = listOf("days" to days.text),
+        ),
+        json(GetDramaInterestAnswerForm),
+    )
+
     /** Two to five dramas or episodes of one channel over the same days, or each from its own release */
     suspend fun compareDramas(
         dramas: String? = null,
