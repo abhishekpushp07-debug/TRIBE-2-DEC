@@ -158,19 +158,25 @@ async function within<T>(ms: number, call: (signal: AbortSignal) => Promise<T>):
     clearTimeout(timer);
   }
 }
+/** A phone that was off for longer finds the news in its bell list and is not rung for it. */
+const NEWS_MS = 4 * 3_600_000;
 /** The messages of a page whose addresses this worker can open. A phone sealed with another key stays as it is, still owed:
  * another worker, or this one with the right setting, sends to it. */
 function opened(
   { keys, unread }: Pushing,
   phones: Phone[],
+  now: Date,
 ): { sent: Phone[]; messages: PushMessage[] } {
+  const until = new Date(now.getTime() + NEWS_MS).toISOString();
   const sent: Phone[] = [];
   const messages: PushMessage[] = [];
   for (const phone of phones) {
     const address = openAddress(keys, phone);
     if (address === null) continue;
     sent.push(phone);
-    messages.push({ device: phone.id, address, tag: phone.tag, data: phone.data });
+    const { id: device, tag } = phone;
+    const data = { ...phone.data, to: device, tag, until };
+    messages.push({ device, address, tag, urgent: true, data });
   }
   if (phones.length > sent.length) unread?.(phones.length - sent.length);
   if (phones.length > 0 && sent.length === 0) throw new Error("push: no key opens this page");
@@ -186,7 +192,7 @@ export async function pushPage(pushing: Pushing, now: Date): Promise<number | nu
     return taken;
   });
   if (typeof page !== "object" || page === null) return page;
-  const { sent, messages } = opened(pushing, page.phones);
+  const { sent, messages } = opened(pushing, page.phones, now);
   const call = () => within(limit_ms, (signal) => send(messages, signal));
   const { dead } = messages.length === 0 ? { dead: [] } : await outbound("push", call);
   await work(async (c) => {

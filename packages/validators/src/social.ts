@@ -22,9 +22,11 @@ const comment = line(1000);
 export const CommentInput = z.object({ id, text: comment, parent_id: id.optional() }).strict();
 export const CommentEdit = z.object({ text: comment }).strict();
 export const CommentsOpen = z.object({ open: z.boolean() }).strict();
-/** When the creator's list was read, as the list said it. */
+/** When a list was read, as the list said it. */
 const readAt = z.iso.datetime().optional();
 export const ReadAt = z.object({ read_at: readAt }).strict();
+/** The bell list narrowed to one kind of news. */
+export const InboxView = z.object({ view: z.enum(["replies", "channel"]).optional() }).strict();
 export const CommentsInput = z
   .object({ ids: z.array(id).min(1).max(50), show: z.boolean(), read_at: readAt })
   .strict();

@@ -9,7 +9,7 @@ export const ALERT_CONTROLLERS: Controllers = [InboxController, DevicesControlle
 const on = shape({ on: flag });
 const entry = shape({
   id: text,
-  kind: oneOf("reply", "mention", "heart", "strike", "decision", "held", "failed"),
+  kind: oneOf("reply", "mention", "heart", "strike", "decision", "live", "held", "failed"),
   comment_id: maybe("string"),
   parent_id: maybe("string"),
   episode_id: maybe("string"),
@@ -43,13 +43,15 @@ const line = shape({
 export const ALERT_OPERATIONS: readonly Operation[] = [
   signed("GET /api/v1/me/inbox", {
     id: "myInbox",
-    summary: "Replies, mentions, hearts and account notices, newest first, and how many are unread",
-    query: { after: "next of the last page" },
+    summary:
+      "Replies, mentions, hearts and notices about my channel, newest first, and how many are unread; a view holds its kinds alone and counts them alone",
+    query: { after: "next of the last page", view: "replies or channel" },
     ok: shape({ unread: whole, items: list(entry), next: maybe("string") }),
   }),
   signed("PUT /api/v1/me/inbox/seen", {
     id: "seenInbox",
-    summary: "Everything up to now is read, entries and releases",
+    summary: "Everything up to a moment is read, entries and releases; without one, up to now",
+    body: { type: "object", additionalProperties: false, properties: { read_at: text } },
     ok: on,
   }),
   signed("GET /api/v1/me/alerts", {

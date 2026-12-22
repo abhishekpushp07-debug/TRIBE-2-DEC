@@ -1,0 +1,26 @@
+id,file,test,open
+VD-518.06,db/test/social-bell.test.mjs,"VD-518.06 200 mentions are in the inbox within 30 s of being shown, each with its own place",phone: the tap opens the right episode with the comment in view
+VD-518.06,db/test/social-bell.test.mjs,"VD-518.06 a comment on page 40 is found by its own address, with its episode and its thread",
+VD-518.09,,,"phone: the folding, Today and Yesterday"
+VD-518.10,db/test/social-bell.test.mjs,VD-518.10 a second account and staff without a case read no entry of my inbox,phone: flight mode and the guest's invitation
+VD-518.15,db/test/social-bell.test.mjs,"VD-518.15 each view holds exactly its kinds, newest first, with its own unread number, and their sum is the bell's",phone: offline and spoken
+VD-519.12,db/test/social-bell.test.mjs,VD-519.12 40 releases over 35 days without one push: the list is the releases of the last 30 days,phone: the line that alerts are off and its button
+VD-520.09,,,phone: the one question after the first follow
+VD-520.11,,,phone: 150 taps in five states of the app
+VD-520.14,,,"build: the dry run with the double that prints the report, after the sender of 520.01; owner: the Firebase project and 10 phones of 4 makers"
+VD-520.16,db/test/social-address.test.mjs,VD-520.16 an alert for a new episode may wake the phone and is no news four hours after it was sent,"phone: a message that is hours late is not shown; phone and owner: phones at rest on 3 Android versions, then the owner's run"
+VD-521.05,,,"phone: the button on the alert, also offline"
+VD-816.01,,,"phone: the library, its share of the download and of the start time"
+VD-816.02,db/test/social-address.test.mjs,"VD-816.02 five changes, each sent twice: the server holds one address of the phone, the newest","phone: when it sends, and the network cut in the middle"
+VD-816.03,db/test/social-address.test.mjs,"VD-816.03 the same address in other hands is another phone to the server, and the message says for which it is",phone: the alert that is dropped
+VD-816.04,,,phone: the taps in 20 orders
+VD-816.05,,,phone: the alert that grows and the group
+VD-816.06,,,phone: the four kinds
+VD-816.07,,,phone: the way to the phone's settings
+VD-816.08,,,phone: the alert that goes away; server: who sends the word
+VD-816.09,,,"phone: the slow, broken or missing cover"
+VD-816.10,,,phone: the bell in three places
+VD-816.11,db/test/social-bell.test.mjs,"VD-816.11 read up to the tap: what came later stays new, and a late or repeated tap takes nothing back","phone: the recorded answer with 500 entries and 2 unknown kinds, and Mark all as read offline"
+VD-821.12,db/test/social-creator.test.mjs,"VD-821.12 30 events, ten that went live, ten held, ten failed: each is in the inbox within 60 s and once",build: a switch for each of the three kinds
+VD-821.12,db/test/social-creator.test.mjs,VD-821.12 20 alerts of followed dramas that day: the held one is still pushed; at 23:30 it is in the inbox only,
+VD-821.13,,,phone: the answer from the alert

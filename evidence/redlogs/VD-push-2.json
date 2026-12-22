@@ -1,0 +1,117 @@
+{
+ "pocket": "VD-push-2",
+ "recorded_at": "2026-12-22T17:58:46.434Z",
+ "head": "ee75fd7774772db450fb3aeda317385152f2d09e",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? apps/android/test/push.test.mjs",
+  "?? db/test/social-address.test.mjs",
+  "?? db/test/social-bell.test.mjs",
+  "?? evidence/redlogs/VD-push-1.json"
+ ],
+ "command": "node --test --test-reporter=spec db/test/social-bell.test.mjs db/test/social-address.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/social/inbox.ts",
+   "at_base": null,
+   "at_record": "8aa294d60dbda87522b71ffb0ab039d340951ad2"
+  },
+  {
+   "path": "apps/api/src/drama/social/alert-routes.ts",
+   "at_base": null,
+   "at_record": "dd2d589b3f7bdbc581796f3d18531489fdf744a0"
+  },
+  {
+   "path": "apps/api/src/drama/social/devices.ts",
+   "at_base": null,
+   "at_record": "bf29ac5689a2b344c2ea0b43de3a2563f2e93d75"
+  },
+  {
+   "path": "apps/api/src/drama/social/alert-kinds.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/social/views.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/social/push.ts",
+   "at_base": null,
+   "at_record": "47e19eadbd0516cf85aad00e470b3e12d480ecfd"
+  },
+  {
+   "path": "apps/worker/src/social/sender.ts",
+   "at_base": null,
+   "at_record": "39f6c050df30fa14d1dbc74c2a5b298c3df0e270"
+  },
+  {
+   "path": "apps/worker/src/social/notices.ts",
+   "at_base": null,
+   "at_record": "cd83182aa94ca7fa7053b5de4b5d78ac6fcc6cb4"
+  },
+  {
+   "path": "apps/worker/src/social/taken.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/social/loop.ts",
+   "at_base": null,
+   "at_record": "b2c3ddef11956437e324d5df89759d58dc4a41bb"
+  },
+  {
+   "path": "apps/worker/src/social/sweep.ts",
+   "at_base": null,
+   "at_record": "b0a09ab238ff23a51940d24e9375733a967b8c4c"
+  },
+  {
+   "path": "apps/worker/src/testing/push-sender.ts",
+   "at_base": null,
+   "at_record": "3b23e9cfff76d8999fa971f1d7f06830051ee95b"
+  },
+  {
+   "path": "packages/validators/src/social.ts",
+   "at_base": null,
+   "at_record": "520319cfb4b8c83114c2e0471b1c1e5aa694575c"
+  },
+  {
+   "path": "packages/validators/src/index.ts",
+   "at_base": "1b68f8e8e52a07521758ba48ff229aaba947d571",
+   "at_record": "3820f58b1f6128eb78b77ff568f31a36aaa8667f"
+  },
+  {
+   "path": "db/migrations/0324_alert_phones.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0324_alert_phones.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0325_alert_kinds.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0325_alert_kinds.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "895fa209d4b3ee81a5dfb9931b328175ecf03d63"
+  },
+  {
+   "path": "scripts/drama/push-report.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "VD-push-2.log"
+}

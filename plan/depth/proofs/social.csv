@@ -146,18 +146,16 @@ VD-518.04,db/test/social-inbox.test.mjs,"a held comment tells people only once i
 VD-518.05,db/test/social-inbox.test.mjs,"nothing comes from a blocked person, in either direction, and he sees no sign of it","test: another account cannot lift the block (0 entries, 0 pushes, no sign and the closed list are shown)"
 VD-518.05,db/test/social-push.test.mjs,"follow, bell, block, session and drama are read again just before the send",see the first row of this pocket
 VD-518.05,db/test/social-tools.test.mjs,"a block is silent: the blocked viewer watches, writes and sees his own words, nobody else does",see the first row of this pocket
-VD-518.06,db/test/social-inbox.test.mjs,"the bell opens the exact reply, also far down, and nothing that is not shown","test: 200 mentions timed from shown to inbox, and a reply far down the list; phone: the tap"
+VD-518.06,db/test/social-inbox.test.mjs,"the bell opens the exact reply, also far down, and nothing that is not shown",
 VD-518.07,,,"lane catalogue (VD-107): a renamed handle; lane safety (VD-719): a closed account; test: both, reached from an old comment"
 VD-518.08,db/test/social-inbox.test.mjs,"strikes and decisions arrive from the platform, the inbox is read once, and it is closed to others","build: the number counts new episodes too, which have no row, and single entries can be marked as read; test: 500 entries and 100 random actions on two clients"
-VD-518.09,,,"phone: the folding, Today and Yesterday"
-VD-518.10,db/test/social-inbox.test.mjs,"strikes and decisions arrive from the platform, the inbox is read once, and it is closed to others",phone: flight mode and the guest's invitation; lane safety (staff): 0 rows without a case (0 rows for a second account are shown)
+VD-518.10,db/test/social-inbox.test.mjs,"strikes and decisions arrive from the platform, the inbox is read once, and it is closed to others",
 VD-518.11,db/test/social-inbox.test.mjs,no more than five people hear of one comment,"load: 10 minutes of 100 mentions beside 500 comments a second; test: one comment with 50 handles (7 in the test, 23 over its edits)"
 VD-518.11,db/test/social-edits.test.mjs,"one comment tells five people, however often it is edited, and is edited at most twenty times",see the first row of this pocket
 VD-518.12,db/test/social-inbox.test.mjs,"a held comment tells people only once it is let through, and a removed one takes its entry away",phone: the words follow the app's language; test: a removed drama takes its lines along (a removed comment is shown)
 VD-518.12,db/test/social-comments.test.mjs,"one page is the same bytes for everyone, at most 10 seconds old, and never holds an account id",see the first row of this pocket
 VD-518.13,db/test/social-inbox.test.mjs,"nothing comes from a blocked person, in either direction, and he sees no sign of it","phone: it leaves the comments out (the list of their ids that the phone gets is shown); test: 30 comments, and 30 back after lifting"
 VD-518.14,,,"build: one line for each drama that grows, held ones apart, own team left out, at most 1 push a day; phone: the tap"
-VD-518.15,,,build: the two narrowed views with their own unread numbers; phone: offline and spoken
 VD-519.01,db/test/social-fanout.test.mjs,"any number of followers costs one row, and a page of them is read in order from the index","load: 1,000,000 follow rows on a calm machine (SOCIAL_FOLLOWERS sets it, 100,000 in the suite); test: 100 random inboxes within 10 s"
 VD-519.01,db/test/social-inbox.test.mjs,"a release is one row for all followers: told once, grouped, never twice, never while hidden",see the first row of this pocket
 VD-519.02,db/test/social-inbox.test.mjs,"a release is one row for all followers: told once, grouped, never twice, never while hidden","build: an episode the viewer already watched is no news, from the watch records; test: 1,000 random releases and 50 followers against a model"
@@ -174,7 +172,6 @@ VD-519.08,db/test/social-fanout.test.mjs,"the pace holds in every second, change
 VD-519.09,db/test/social-fanout.test.mjs,"the pace holds in every second, changes while it runs, and a small creator does not wait for a star","load: five dramas with 1,000,000 followers and one with 1,000 on a calm machine (12,000 beside 400 in the test)"
 VD-519.10,,,"load: 1,000,000 alerts and 5 percent back within 2 minutes on top of the viewer model"
 VD-519.11,,,"load: the fan-out during 33,300 watch records a second"
-VD-519.12,,,test: 40 releases over 35 days against the list; phone: the line that alerts are off and its button
 VD-519.13,,,build: Remind me on a coming episode and Tell me at the wall
 VD-519.14,,,"build: people who finished the last episode come first, and a pace up to 8,000 a second; load: 2,000,000 due alerts"
 VD-520.01,,,"build: a sender that speaks the Firebase protocol, and its local double; test: the same 12 cases on both senders, and nothing leaves without a key"
@@ -193,20 +190,15 @@ VD-520.06,db/test/social-renewed.test.mjs,a renewed address keeps the day's coun
 VD-520.07,db/test/social-workers.test.mjs,"what the supplier refused goes out later, also when two more releases come first","build: pushes past their useful time are counted, not only dropped; test: a 10 minute outage with 10,000 alerts"
 VD-520.07,db/test/social-renewed.test.mjs,"a supplier that never answers ends its page at the limit, and the page goes out later",see the first row of this pocket
 VD-520.08,db/test/social-push.test.mjs,"follow, bell, block, session and drama are read again just before the send","lane safety (VD-718): consent; test: what is changed back before the send is sent (follow, bell, block and drama are shown)"
-VD-520.09,,,phone: the one question after the first follow
 VD-520.10,,,phone: the words in the app's language and the neutral line on the lock screen; build: the cover in the message
-VD-520.11,,,phone: 150 taps in five states of the app
 VD-520.12,db/test/social-push.test.mjs,no push from 23:00 to 08:00 in the phone's own zone; the night's news comes after 08:00,"load: 1,000,000 waiting phones on the stand-in, and their opens at the API, on a calm machine (that the morning is spread to 08:30 is built)"
 VD-520.13,db/test/social-fanout.test.mjs,"a drama removed during the send, or all pushes stopped, ends it with the next page","lane safety (staff tools, VD-721): queue age, sends, refusals and today's count; build: a daily limit with one alert to staff; test: the inbox goes on while pushes are stopped (the stop switch is shown)"
-VD-520.14,,,"build: the dry run with the double that prints the report, after the sender of 520.01; owner: the Firebase project and 10 phones of 4 makers"
 VD-520.15,,,"build: the first two pushes go to the dramas he watches most, from the watch records, and one evening line names the others"
-VD-520.16,,,"phone and owner: phones at rest on 3 Android versions, then the owner's run; build: the urgent mark and an end time in the message"
 VD-521.01,db/test/social-push.test.mjs,"follow, bell, block, session and drama are read again just before the send","test: a choice made one second before the release, and a second phone that shows it within 10 s"
 VD-521.02,db/test/social-push.test.mjs,one push a day for a drama and three in all for a person,test: 6 releases on one day and 1 on the next with the bell on Chosen give 2 alerts; lane feed: 7 episodes in the Following tab
 VD-521.02,db/test/social-renewed.test.mjs,"when the day's first episode is taken back, the second one is told",see the first row of this pocket
 VD-521.03,db/test/social-inbox.test.mjs,"the bell: the choice for a drama beats the choice for its channel, in all nine mixes",
 VD-521.04,,,build: the five switches and the line about safety notices
-VD-521.05,,,"phone: the button on the alert, also offline (the address that takes the choice is there)"
 VD-522.01,db/test/social-share.test.mjs,"a guest's share counts once, also when he signs in and shares again the same day","lane play: the guest's ticket on the share address (guests get 401 today); test: a guest's 5 shares, his next day and his sign-in over HTTP"
 VD-522.01,db/test/social-share.test.mjs,"one viewer, one target, one day is one share, and the next day is another",see the first row of this pocket
 VD-522.02,db/test/social-share.test.mjs,"a link leads to its drama and never says who shared it, and after two days we do not know either",phone and lane play: 3 watch records carry the link and the source share (that link and answers name nobody is shown)

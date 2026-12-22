@@ -56,6 +56,12 @@ export function items(body: Json): Json[] {
   return list;
 }
 
+/** The key of the page after this one; empty on the last. */
+export function more(body: Json): string {
+  const next = at(body, "next");
+  return typeof next === "string" ? next : "";
+}
+
 async function inTransaction<T>(
   pool: pg.Pool,
   bind: [string, string[]] | null,

@@ -1,0 +1,289 @@
+{
+ "pocket": "VD-push-1",
+ "recorded_at": "2026-12-22T17:50:54.488Z",
+ "head": "d952363697d3f556848d506a576ce41f47012274",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? apps/android/test/push.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/android/test/push.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/Alert.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/AlertMessage.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/AlertKinds.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/AlertCard.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/AlertShade.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/AlertWords.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/AlertTags.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/AlertTap.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/AlertActions.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/AlertAsk.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/AlertQuestion.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/Alerts.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/PushReceiver.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/PushAddress.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/PushService.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/FirebasePush.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/PushSends.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/SendJob.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/PhoneAlerts.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/Bell.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/Bells.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/BellSheet.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/BellMark.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/AlertChoicesScreen.kt",
+   "at_base": null,
+   "at_record": "26139bca74b59d99144e386f5a8faaa49a35b893"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/AlertChoices.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/AlertReply.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/InboxScreen.kt",
+   "at_base": null,
+   "at_record": "619e88a5b260ec40105acbca803bffd15d6c5970"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/Inbox.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/InboxLines.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/InboxCopy.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/InboxRow.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/InboxFilter.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/InboxPage.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/PushLinks.kt",
+   "at_base": null,
+   "at_record": "aaf0ce4104a4ec766608db1ce76728003a3fc27c"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/PushSettings.kt",
+   "at_base": null,
+   "at_record": "dfbd65732aa8314014057f153902d47cd95f53ce"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/push/PushTables.kt",
+   "at_base": null,
+   "at_record": "2b966dbc784c74505e6b422e374bf5838e34f770"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/Graph.kt",
+   "at_base": null,
+   "at_record": "dc376dee1d7deb3b91c4ff017862a5d1e2549869"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt",
+   "at_base": null,
+   "at_record": "ea9f2b57f887d76109c494ca2d16781dd70e8930"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/TribeApplication.kt",
+   "at_base": null,
+   "at_record": "2730181254eb2fb1ff88a63dc235319731c3b91d"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/Screen.kt",
+   "at_base": null,
+   "at_record": "39045b79ba3627e1e4a021807717c716d69bb8d7"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/ScreenPage.kt",
+   "at_base": null,
+   "at_record": "7d8d7a2a63b05c5bdbe004b0da8111d0b8156e0e"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Language.kt",
+   "at_base": null,
+   "at_record": "7f8c52d25e3007202e34f217a807fbd2daed2a4f"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/comments/CommentsScreen.kt",
+   "at_base": null,
+   "at_record": "8ee5c6ccf01d7a3bd27f18f22e8553e282b3aeaa"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/net/Wishes.kt",
+   "at_base": null,
+   "at_record": "099b4c32ee5c5a33f5359420639d0a80747c7883"
+  },
+  {
+   "path": "apps/android/app/src/main/res/values/push.xml",
+   "at_base": null,
+   "at_record": "d68ead53e8584a1f51e73740a5bfa96e099e4d99"
+  },
+  {
+   "path": "apps/android/app/src/main/res/values-hi/push.xml",
+   "at_base": null,
+   "at_record": "5e94c10975cc19ae64141bc08456464a0c5e4d9c"
+  },
+  {
+   "path": "apps/android/app/src/main/res/drawable/push_alert.xml",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/AndroidManifest.xml",
+   "at_base": null,
+   "at_record": "7faed2dc588cfba24c427a12745e42009e6da82f"
+  },
+  {
+   "path": "apps/android/app/rights.txt",
+   "at_base": null,
+   "at_record": "1d132b8608c0c1cae6ed5905b734beca1aca4aa8"
+  },
+  {
+   "path": "apps/android/app/build.gradle.kts",
+   "at_base": null,
+   "at_record": "6b3b28fc81f1b92a81910f8babdb6d1f66581e1c"
+  },
+  {
+   "path": "apps/android/app/proguard-rules.pro",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/gradle/libs.versions.toml",
+   "at_base": null,
+   "at_record": "2b44be7a1cc3faf3e2c0b1eda41d0347dd0077fb"
+  },
+  {
+   "path": "apps/android/gradle/verification-metadata.xml",
+   "at_base": null,
+   "at_record": "f8c5b2c711cab5e9c53e760fda2dd1290f0af09a"
+  },
+  {
+   "path": "apps/android/settings.gradle.kts",
+   "at_base": null,
+   "at_record": "d1d45b58112d928cd7dd4b822baa80dfebc37f1a"
+  },
+  {
+   "path": "scripts/drama/deps-allowed.json",
+   "at_base": null,
+   "at_record": "7f48da384554c8df072f4ebddd8912f1a671d9b3"
+  }
+ ],
+ "log": "VD-push-1.log"
+}
