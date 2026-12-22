@@ -16,9 +16,10 @@ const running = new Set();
 after(() => {
   for (const child of running) child.kill("SIGKILL");
 });
-/** @param {string} id @param {Record<string, string>} env */
-function start(id, env) {
-  const child = spawn(process.execPath, [main], {
+/** @param {string} id @param {Record<string, string>} env @param {string[]} under what runs the worker */
+function start(id, env, ...under) {
+  const [tool, ...args] = [...under, process.execPath, main];
+  const child = spawn(tool, args, {
     env: {
       PATH: process.env.PATH,
       DATABASE_URL: url,
@@ -27,6 +28,7 @@ function start(id, env) {
       MEDIA_WORK_DIR: work,
       MEDIA_STORE_DIR: shelf,
       MEDIA_KEEP_FREE: "1",
+      MEDIA_UNCAGED: process.getuid?.() === 0 ? "" : "1",
       ...env,
     },
   });
@@ -52,7 +54,9 @@ async function until(check, what) {
   const { rows } = await admin.query("select state, step, attempt, last_error from app.media_jobs");
   assert.fail(`never: ${what}; the jobs: ${JSON.stringify(rows.slice(0, 3))}`);
 }
-const film = await clip(`${root}/film.mp4`, { seconds: 8, size: "720x1280" });
+const film = await clip(`${root}/film.mp4`, { seconds: 6, size: "540x960" });
+/** What a worker has said until now. @param {ReturnType<typeof start>} worker */
+const tellsOf = (worker) => Promise.resolve(worker.told.text);
 /** @param {string} job */
 const row = (job) =>
   one(admin, "select state, step, attempt, leased_by, package from app.media_jobs where id = $1", [
@@ -78,6 +82,21 @@ test("VD-207 an unknown role or no store stops the start and names the setting",
   assert.deepEqual([await odd.ended, await bare.ended], [78, 78]);
   assert.match(odd.told.text, /WORKER_ROLE/);
   assert.match(bare.told.text, /MEDIA_STORE_DIR/);
+});
+
+test("VD-209 a worker that cannot close the cage does not start, unless a setting for local work allows it", async () => {
+  // Root without the right to make namespaces, as in many containers: the tools would keep their network.
+  const under = ["setpriv", "--bounding-set=-sys_admin"];
+  const refused = start("open", { WORKER_ROLE: "media" }, ...under);
+  assert.equal(await refused.ended, 78);
+  assert.match(refused.told.text, /media_uncaged.*network/);
+  const local = start("local", { WORKER_ROLE: "media", MEDIA_UNCAGED: "1" }, ...under);
+  await until(
+    async () => (await tellsOf(local)).includes("media_uncaged"),
+    "it says so and goes on",
+  );
+  local.child.kill("SIGTERM");
+  assert.equal(await local.ended, 0);
 });
 
 test("VD-206 a worker told to stop gives its file back within 5 s, and it costs no attempt", async () => {

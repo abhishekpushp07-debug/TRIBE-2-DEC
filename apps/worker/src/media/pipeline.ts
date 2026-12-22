@@ -2,7 +2,7 @@
 // leaves a file live, a tool running or a folder behind.
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
-import { toolFolder } from "./cage.ts";
+import { jobFolder } from "./cage.ts";
 import { keepLease, Lost, NoRoom, Refused, type Job } from "./jobs.ts";
 import { makeCover } from "./picture.ts";
 import type { Shop } from "./shop.ts";
@@ -35,7 +35,7 @@ async function giveUp(task: Task, error: unknown, stop: AbortSignal): Promise<st
  * machine makes a folder of the same name. */
 async function inFolder(task: Task): Promise<string> {
   try {
-    await toolFolder(task.dir);
+    await jobFolder(task.dir);
     return await (task.job.asset.kind === "cover" ? makeCover : makeVideo)(task);
   } finally {
     await rm(task.dir, { recursive: true, force: true });

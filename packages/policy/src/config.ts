@@ -33,6 +33,7 @@ export const REGISTRY = {
   MEDIA_WORK_DIR: { scope: "worker", default: "/tmp/tribe-media" },     // job folders; the disk a conversion may fill
   MEDIA_KEEP_FREE: { scope: "worker", default: "10" },                  // percent of that disk that stays free; a job that needs it waits
   MEDIA_STORE_DIR: { scope: "worker", default: "" },                    // a folder in place of the object store, for local work and tests
+  MEDIA_UNCAGED: { scope: "worker", default: "" },                      // 1 only for local work: tools may share the worker's user and network
   JUDGE_MODEL_PATH: { scope: "worker", default: "" },                   // made by scripts/drama/fetch-judge-model.sh; without it every file waits for a person
 } as const satisfies Record<string, Key>;
 export type ConfigKey = keyof typeof REGISTRY;

@@ -4,17 +4,18 @@ import { chmod, mkdir } from "node:fs/promises";
 import { setTimeout as pause } from "node:timers/promises";
 import { Jobs, type Line, type Tx } from "./jobs.ts";
 import { BLANK, onnxJudge } from "./onnx.ts";
+import { openings } from "./open.ts";
 import { run } from "./pipeline.ts";
-import type { Shop } from "./shop.ts";
 import { folderStore } from "./store.ts";
 import { sweep } from "./sweep.ts";
 
+type Shop = Parameters<typeof run>[0];
 interface Role {
   tx: Tx;
   me: string;
   log: Shop["log"];
   settings: Record<
-    "MEDIA_WORK_DIR" | "MEDIA_STORE_DIR" | "MEDIA_KEEP_FREE" | "JUDGE_MODEL_PATH",
+    "MEDIA_WORK_DIR" | "MEDIA_STORE_DIR" | "MEDIA_KEEP_FREE" | "MEDIA_UNCAGED" | "JUDGE_MODEL_PATH",
     string
   >;
 }
@@ -47,6 +48,14 @@ async function loop(
   }
 }
 
+/** Ends the worker when a tool would run as the worker's own user or with a network, as bad settings do in main.ts. */
+async function closed(root: string, log: Shop["log"], allowed: boolean): Promise<void> {
+  const shared = await openings(root);
+  if (shared.length === 0) return;
+  log("media_uncaged", { shared, allowed });
+  if (!allowed) process.exit(78);
+}
+
 export async function mediaLoops(
   { tx, me, log, settings }: Role,
   stop: AbortSignal,
@@ -54,6 +63,7 @@ export async function mediaLoops(
   const root = settings.MEDIA_WORK_DIR;
   await mkdir(root, { recursive: true });
   await chmod(root, 0o711); // the tools run as another user and must reach their own folder
+  await closed(root, log, settings.MEDIA_UNCAGED === "1");
   const store = folderStore(settings.MEDIA_STORE_DIR);
   const judge = onnxJudge(settings.JUDGE_MODEL_PATH);
   const jobs = new Jobs(tx, me);
