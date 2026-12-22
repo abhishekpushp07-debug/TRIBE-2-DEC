@@ -71,6 +71,7 @@ export const ERROR_CODES = {
   LIST_LIMIT: { status: 409, title: "This list is full" },
   AGE_CHECK_REQUIRED: { status: 403, title: "Confirm your age first" },
   TICKET_INVALID: { status: 401, title: "Get a new viewer ticket" },
+  NOTICE_UNAVAILABLE: { status: 503, title: "Nothing was changed, because its notice could not be written; try again" },
 } as const;
 export type ErrorCode = keyof typeof ERROR_CODES;
 export const problemType = (code: ErrorCode) =>

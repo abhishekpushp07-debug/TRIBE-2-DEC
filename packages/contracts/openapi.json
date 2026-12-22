@@ -21432,6 +21432,24 @@
                   "strike": {
                     "default": false,
                     "type": "boolean"
+                  },
+                  "place": {
+                    "type": "object",
+                    "properties": {
+                      "episode": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "second": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 36000
+                      }
+                    },
+                    "required": [
+                      "episode"
+                    ],
+                    "additionalProperties": false
                   }
                 },
                 "required": [
@@ -23503,6 +23521,24 @@
                       "own_look",
                       "wrong_label"
                     ]
+                  },
+                  "place": {
+                    "type": "object",
+                    "properties": {
+                      "episode": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "second": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 36000
+                      }
+                    },
+                    "required": [
+                      "episode"
+                    ],
+                    "additionalProperties": false
                   }
                 },
                 "required": [
@@ -23635,6 +23671,24 @@
                         "themes"
                       ]
                     }
+                  },
+                  "place": {
+                    "type": "object",
+                    "properties": {
+                      "episode": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "second": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 36000
+                      }
+                    },
+                    "required": [
+                      "episode"
+                    ],
+                    "additionalProperties": false
                   }
                 },
                 "required": [
@@ -24191,16 +24245,20 @@
                         "type": "object",
                         "required": [
                           "id",
-                          "kind",
-                          "rule",
                           "targetKind",
                           "targetId",
+                          "drama",
+                          "episode",
+                          "second",
+                          "appeal",
+                          "canCounter",
+                          "kind",
+                          "rule",
                           "until",
                           "detail",
                           "createdAt",
                           "appealUntil",
-                          "appeal",
-                          "canCounter",
+                          "count",
                           "en",
                           "hi"
                         ],
@@ -24209,16 +24267,50 @@
                           "id": {
                             "type": "string"
                           },
-                          "kind": {
-                            "type": "string"
-                          },
-                          "rule": {
-                            "type": "string"
-                          },
                           "targetKind": {
                             "type": "string"
                           },
                           "targetId": {
+                            "type": "string"
+                          },
+                          "drama": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "episode": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "second": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "appeal": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "possible",
+                              "open",
+                              "upheld",
+                              "overturned",
+                              null
+                            ]
+                          },
+                          "canCounter": {
+                            "type": "boolean"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "rule": {
                             "type": "string"
                           },
                           "until": {
@@ -24242,21 +24334,8 @@
                               "null"
                             ]
                           },
-                          "appeal": {
-                            "type": [
-                              "string",
-                              "null"
-                            ],
-                            "enum": [
-                              "possible",
-                              "open",
-                              "upheld",
-                              "overturned",
-                              null
-                            ]
-                          },
-                          "canCounter": {
-                            "type": "boolean"
+                          "count": {
+                            "type": "integer"
                           },
                           "en": {
                             "type": "object",
@@ -24321,10 +24400,263 @@
         }
       }
     },
+    "/api/v1/me/notices/{id}": {
+      "get": {
+        "operationId": "getMyNotice",
+        "summary": "One notice with everything it is about; an inbox entry of kind strike or decision has its id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "targetKind",
+                    "targetId",
+                    "drama",
+                    "episode",
+                    "second",
+                    "appeal",
+                    "canCounter",
+                    "kind",
+                    "rule",
+                    "until",
+                    "detail",
+                    "createdAt",
+                    "appealUntil",
+                    "count",
+                    "en",
+                    "hi",
+                    "lines"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "targetKind": {
+                      "type": "string"
+                    },
+                    "targetId": {
+                      "type": "string"
+                    },
+                    "drama": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "episode": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "second": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "appeal": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "possible",
+                        "open",
+                        "upheld",
+                        "overturned",
+                        null
+                      ]
+                    },
+                    "canCounter": {
+                      "type": "boolean"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "rule": {
+                      "type": "string"
+                    },
+                    "until": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "detail": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "appealUntil": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "en": {
+                      "type": "object",
+                      "required": [
+                        "title",
+                        "body"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "title": {
+                          "type": "string"
+                        },
+                        "body": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "hi": {
+                      "type": "object",
+                      "required": [
+                        "title",
+                        "body"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "title": {
+                          "type": "string"
+                        },
+                        "body": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "lines": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "targetKind",
+                          "targetId",
+                          "drama",
+                          "episode",
+                          "second",
+                          "appeal",
+                          "canCounter"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "targetKind": {
+                            "type": "string"
+                          },
+                          "targetId": {
+                            "type": "string"
+                          },
+                          "drama": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "episode": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "second": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "appeal": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "possible",
+                              "open",
+                              "upheld",
+                              "overturned",
+                              null
+                            ]
+                          },
+                          "canCounter": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/notices/{id}/appeal": {
       "post": {
         "operationId": "appealNotice",
-        "summary": "One appeal against a removal, within a year; another person decides",
+        "summary": "One appeal against a decision, for one line of the notice or for all; another person decides",
         "parameters": [
           {
             "name": "id",
@@ -24352,6 +24684,10 @@
                     "minLength": 3,
                     "maxLength": 1000,
                     "pattern": "^[^\\0\\p{Cs}]*$"
+                  },
+                  "line": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
                   }
                 },
                 "required": [
@@ -24370,12 +24706,16 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "id"
+                    "id",
+                    "lines"
                   ],
                   "additionalProperties": false,
                   "properties": {
                     "id": {
                       "type": "string"
+                    },
+                    "lines": {
+                      "type": "integer"
                     }
                   }
                 }

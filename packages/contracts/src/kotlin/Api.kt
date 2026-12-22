@@ -2264,18 +2264,30 @@ class Api(private val calls: Calls) {
         json(ListMyNoticesAnswerForm),
     )
 
-    /** One appeal against a removal, within a year; another person decides */
+    /** One notice with everything it is about; an inbox entry of kind strike or decision has its id */
+    suspend fun getMyNotice(
+        id: String,
+    ): Answer<GetMyNoticeAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/notices/${part(id)}",
+            Signed.ALWAYS,
+        ),
+        json(GetMyNoticeAnswerForm),
+    )
+
+    /** One appeal against a decision, for one line of the notice or for all; another person decides */
     suspend fun appealNotice(
         id: String,
-        body: EditCommentBody,
-    ): Answer<KeepDeviceAnswer> = calls.ask(
+        body: AppealNoticeBody,
+    ): Answer<AppealNoticeAnswer> = calls.ask(
         Ask(
             "POST",
             "/api/v1/me/notices/${part(id)}/appeal",
             Signed.ALWAYS,
-            body = EditCommentBodyForm.write(body),
+            body = AppealNoticeBodyForm.write(body),
         ),
-        json(KeepDeviceAnswerForm),
+        json(AppealNoticeAnswerForm),
     )
 
     /** The caller's strikes that still count, a pause, and how many uploads a day are open */

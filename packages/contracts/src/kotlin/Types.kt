@@ -5865,6 +5865,7 @@ data class DecideCaseBody(
     val version: Long,
     val decision: DecideCaseBodyDecision,
     val strike: Boolean? = null,
+    val place: DecideCaseBodyPlace? = null,
 )
 
 internal object DecideCaseBodyForm : Form<DecideCaseBody> {
@@ -5874,6 +5875,7 @@ internal object DecideCaseBodyForm : Form<DecideCaseBody> {
             version = from.must("version", WholeForm),
             decision = from.must("decision", DecideCaseBodyDecisionForm),
             strike = from.may("strike", FlagForm),
+            place = from.may("place", DecideCaseBodyPlaceForm),
         )
     }
 
@@ -5881,6 +5883,7 @@ internal object DecideCaseBodyForm : Form<DecideCaseBody> {
         "version" to WholeForm.write(value.version),
         "decision" to DecideCaseBodyDecisionForm.write(value.decision),
         "strike" to value.strike?.let { FlagForm.write(it) },
+        "place" to value.place?.let { DecideCaseBodyPlaceForm.write(it) },
     )
 }
 
@@ -5892,6 +5895,26 @@ enum class DecideCaseBodyDecision(override val text: String) : Word {
 }
 
 internal object DecideCaseBodyDecisionForm : Form<DecideCaseBodyDecision> by WordForm(DecideCaseBodyDecision.entries)
+
+data class DecideCaseBodyPlace(
+    val episode: String,
+    val second: Long? = null,
+)
+
+internal object DecideCaseBodyPlaceForm : Form<DecideCaseBodyPlace> {
+    override fun read(json: Json): DecideCaseBodyPlace {
+        val from = json.fields()
+        return DecideCaseBodyPlace(
+            episode = from.must("episode", TextForm),
+            second = from.may("second", WholeForm),
+        )
+    }
+
+    override fun write(value: DecideCaseBodyPlace): Json = fieldsOf(
+        "episode" to TextForm.write(value.episode),
+        "second" to value.second?.let { WholeForm.write(it) },
+    )
+}
 
 data class DecideCaseAnswer(
     val version: Long,
@@ -6454,6 +6477,7 @@ internal object EnterOrderAnswerForm : Form<EnterOrderAnswer> {
 data class LabelDramaBody(
     val ai: Boolean,
     val reason: LabelDramaBodyReason,
+    val place: DecideCaseBodyPlace? = null,
 )
 
 internal object LabelDramaBodyForm : Form<LabelDramaBody> {
@@ -6462,12 +6486,14 @@ internal object LabelDramaBodyForm : Form<LabelDramaBody> {
         return LabelDramaBody(
             ai = from.must("ai", FlagForm),
             reason = from.must("reason", LabelDramaBodyReasonForm),
+            place = from.may("place", DecideCaseBodyPlaceForm),
         )
     }
 
     override fun write(value: LabelDramaBody): Json = fieldsOf(
         "ai" to FlagForm.write(value.ai),
         "reason" to LabelDramaBodyReasonForm.write(value.reason),
+        "place" to value.place?.let { DecideCaseBodyPlaceForm.write(it) },
     )
 }
 
@@ -6483,6 +6509,7 @@ internal object LabelDramaBodyReasonForm : Form<LabelDramaBodyReason> by WordFor
 data class RateDramaBody(
     val rating: CreateDramaBodyRating,
     val descriptors: List<RateDramaBodyDescriptor>,
+    val place: DecideCaseBodyPlace? = null,
 )
 
 internal object RateDramaBodyForm : Form<RateDramaBody> {
@@ -6491,12 +6518,14 @@ internal object RateDramaBodyForm : Form<RateDramaBody> {
         return RateDramaBody(
             rating = from.must("rating", CreateDramaBodyRatingForm),
             descriptors = from.must("descriptors", ListForm(RateDramaBodyDescriptorForm)),
+            place = from.may("place", DecideCaseBodyPlaceForm),
         )
     }
 
     override fun write(value: RateDramaBody): Json = fieldsOf(
         "rating" to CreateDramaBodyRatingForm.write(value.rating),
         "descriptors" to ListForm(RateDramaBodyDescriptorForm).write(value.descriptors),
+        "place" to value.place?.let { DecideCaseBodyPlaceForm.write(it) },
     )
 }
 
@@ -6799,16 +6828,20 @@ internal object ListMyNoticesAnswerForm : Form<ListMyNoticesAnswer> {
 
 data class ListMyNoticesItem(
     val id: String,
-    val kind: String,
-    val rule: String,
     val targetKind: String,
     val targetId: String,
+    val drama: String?,
+    val episode: Long?,
+    val second: Long?,
+    val appeal: ListMyNoticesItemAppeal?,
+    val canCounter: Boolean,
+    val kind: String,
+    val rule: String,
     val until: String?,
     val detail: String?,
     val createdAt: String,
     val appealUntil: String?,
-    val appeal: ListMyNoticesItemAppeal?,
-    val canCounter: Boolean,
+    val count: Long,
     val en: ListMyNoticesItemEn,
     val hi: ListMyNoticesItemEn,
 )
@@ -6818,16 +6851,20 @@ internal object ListMyNoticesItemForm : Form<ListMyNoticesItem> {
         val from = json.fields()
         return ListMyNoticesItem(
             id = from.must("id", TextForm),
-            kind = from.must("kind", TextForm),
-            rule = from.must("rule", TextForm),
             targetKind = from.must("targetKind", TextForm),
             targetId = from.must("targetId", TextForm),
+            drama = from.must("drama", MaybeForm(TextForm)),
+            episode = from.must("episode", MaybeForm(WholeForm)),
+            second = from.must("second", MaybeForm(WholeForm)),
+            appeal = from.must("appeal", MaybeForm(ListMyNoticesItemAppealForm)),
+            canCounter = from.must("canCounter", FlagForm),
+            kind = from.must("kind", TextForm),
+            rule = from.must("rule", TextForm),
             until = from.must("until", MaybeForm(TextForm)),
             detail = from.must("detail", MaybeForm(TextForm)),
             createdAt = from.must("createdAt", TextForm),
             appealUntil = from.must("appealUntil", MaybeForm(TextForm)),
-            appeal = from.must("appeal", MaybeForm(ListMyNoticesItemAppealForm)),
-            canCounter = from.must("canCounter", FlagForm),
+            count = from.must("count", WholeForm),
             en = from.must("en", ListMyNoticesItemEnForm),
             hi = from.must("hi", ListMyNoticesItemEnForm),
         )
@@ -6835,16 +6872,20 @@ internal object ListMyNoticesItemForm : Form<ListMyNoticesItem> {
 
     override fun write(value: ListMyNoticesItem): Json = fieldsOf(
         "id" to TextForm.write(value.id),
-        "kind" to TextForm.write(value.kind),
-        "rule" to TextForm.write(value.rule),
         "targetKind" to TextForm.write(value.targetKind),
         "targetId" to TextForm.write(value.targetId),
+        "drama" to MaybeForm(TextForm).write(value.drama),
+        "episode" to MaybeForm(WholeForm).write(value.episode),
+        "second" to MaybeForm(WholeForm).write(value.second),
+        "appeal" to MaybeForm(ListMyNoticesItemAppealForm).write(value.appeal),
+        "canCounter" to FlagForm.write(value.canCounter),
+        "kind" to TextForm.write(value.kind),
+        "rule" to TextForm.write(value.rule),
         "until" to MaybeForm(TextForm).write(value.until),
         "detail" to MaybeForm(TextForm).write(value.detail),
         "createdAt" to TextForm.write(value.createdAt),
         "appealUntil" to MaybeForm(TextForm).write(value.appealUntil),
-        "appeal" to MaybeForm(ListMyNoticesItemAppealForm).write(value.appeal),
-        "canCounter" to FlagForm.write(value.canCounter),
+        "count" to WholeForm.write(value.count),
         "en" to ListMyNoticesItemEnForm.write(value.en),
         "hi" to ListMyNoticesItemEnForm.write(value.hi),
     )
@@ -6879,6 +6920,152 @@ internal object ListMyNoticesItemEnForm : Form<ListMyNoticesItemEn> {
     override fun write(value: ListMyNoticesItemEn): Json = fieldsOf(
         "title" to TextForm.write(value.title),
         "body" to TextForm.write(value.body),
+    )
+}
+
+data class GetMyNoticeAnswer(
+    val id: String,
+    val targetKind: String,
+    val targetId: String,
+    val drama: String?,
+    val episode: Long?,
+    val second: Long?,
+    val appeal: ListMyNoticesItemAppeal?,
+    val canCounter: Boolean,
+    val kind: String,
+    val rule: String,
+    val until: String?,
+    val detail: String?,
+    val createdAt: String,
+    val appealUntil: String?,
+    val count: Long,
+    val en: ListMyNoticesItemEn,
+    val hi: ListMyNoticesItemEn,
+    val lines: List<GetMyNoticeLine>,
+)
+
+internal object GetMyNoticeAnswerForm : Form<GetMyNoticeAnswer> {
+    override fun read(json: Json): GetMyNoticeAnswer {
+        val from = json.fields()
+        return GetMyNoticeAnswer(
+            id = from.must("id", TextForm),
+            targetKind = from.must("targetKind", TextForm),
+            targetId = from.must("targetId", TextForm),
+            drama = from.must("drama", MaybeForm(TextForm)),
+            episode = from.must("episode", MaybeForm(WholeForm)),
+            second = from.must("second", MaybeForm(WholeForm)),
+            appeal = from.must("appeal", MaybeForm(ListMyNoticesItemAppealForm)),
+            canCounter = from.must("canCounter", FlagForm),
+            kind = from.must("kind", TextForm),
+            rule = from.must("rule", TextForm),
+            until = from.must("until", MaybeForm(TextForm)),
+            detail = from.must("detail", MaybeForm(TextForm)),
+            createdAt = from.must("createdAt", TextForm),
+            appealUntil = from.must("appealUntil", MaybeForm(TextForm)),
+            count = from.must("count", WholeForm),
+            en = from.must("en", ListMyNoticesItemEnForm),
+            hi = from.must("hi", ListMyNoticesItemEnForm),
+            lines = from.must("lines", ListForm(GetMyNoticeLineForm)),
+        )
+    }
+
+    override fun write(value: GetMyNoticeAnswer): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "targetKind" to TextForm.write(value.targetKind),
+        "targetId" to TextForm.write(value.targetId),
+        "drama" to MaybeForm(TextForm).write(value.drama),
+        "episode" to MaybeForm(WholeForm).write(value.episode),
+        "second" to MaybeForm(WholeForm).write(value.second),
+        "appeal" to MaybeForm(ListMyNoticesItemAppealForm).write(value.appeal),
+        "canCounter" to FlagForm.write(value.canCounter),
+        "kind" to TextForm.write(value.kind),
+        "rule" to TextForm.write(value.rule),
+        "until" to MaybeForm(TextForm).write(value.until),
+        "detail" to MaybeForm(TextForm).write(value.detail),
+        "createdAt" to TextForm.write(value.createdAt),
+        "appealUntil" to MaybeForm(TextForm).write(value.appealUntil),
+        "count" to WholeForm.write(value.count),
+        "en" to ListMyNoticesItemEnForm.write(value.en),
+        "hi" to ListMyNoticesItemEnForm.write(value.hi),
+        "lines" to ListForm(GetMyNoticeLineForm).write(value.lines),
+    )
+}
+
+data class GetMyNoticeLine(
+    val id: String,
+    val targetKind: String,
+    val targetId: String,
+    val drama: String?,
+    val episode: Long?,
+    val second: Long?,
+    val appeal: ListMyNoticesItemAppeal?,
+    val canCounter: Boolean,
+)
+
+internal object GetMyNoticeLineForm : Form<GetMyNoticeLine> {
+    override fun read(json: Json): GetMyNoticeLine {
+        val from = json.fields()
+        return GetMyNoticeLine(
+            id = from.must("id", TextForm),
+            targetKind = from.must("targetKind", TextForm),
+            targetId = from.must("targetId", TextForm),
+            drama = from.must("drama", MaybeForm(TextForm)),
+            episode = from.must("episode", MaybeForm(WholeForm)),
+            second = from.must("second", MaybeForm(WholeForm)),
+            appeal = from.must("appeal", MaybeForm(ListMyNoticesItemAppealForm)),
+            canCounter = from.must("canCounter", FlagForm),
+        )
+    }
+
+    override fun write(value: GetMyNoticeLine): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "targetKind" to TextForm.write(value.targetKind),
+        "targetId" to TextForm.write(value.targetId),
+        "drama" to MaybeForm(TextForm).write(value.drama),
+        "episode" to MaybeForm(WholeForm).write(value.episode),
+        "second" to MaybeForm(WholeForm).write(value.second),
+        "appeal" to MaybeForm(ListMyNoticesItemAppealForm).write(value.appeal),
+        "canCounter" to FlagForm.write(value.canCounter),
+    )
+}
+
+data class AppealNoticeBody(
+    val text: String,
+    val line: String? = null,
+)
+
+internal object AppealNoticeBodyForm : Form<AppealNoticeBody> {
+    override fun read(json: Json): AppealNoticeBody {
+        val from = json.fields()
+        return AppealNoticeBody(
+            text = from.must("text", TextForm),
+            line = from.may("line", TextForm),
+        )
+    }
+
+    override fun write(value: AppealNoticeBody): Json = fieldsOf(
+        "text" to TextForm.write(value.text),
+        "line" to value.line?.let { TextForm.write(it) },
+    )
+}
+
+data class AppealNoticeAnswer(
+    val id: String,
+    val lines: Long,
+)
+
+internal object AppealNoticeAnswerForm : Form<AppealNoticeAnswer> {
+    override fun read(json: Json): AppealNoticeAnswer {
+        val from = json.fields()
+        return AppealNoticeAnswer(
+            id = from.must("id", TextForm),
+            lines = from.must("lines", WholeForm),
+        )
+    }
+
+    override fun write(value: AppealNoticeAnswer): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "lines" to WholeForm.write(value.lines),
     )
 }
 
@@ -7791,12 +7978,16 @@ typealias GiveStaffRoleAnswer = EndStaffSessionsAnswer
 typealias EndStaffRoleAnswer = EndStaffSessionsAnswer
 typealias DecideAppealAnswer = EndStaffSessionsAnswer
 typealias EnterOrderBodyKind = SetLegalHoldBodyKind
+typealias LabelDramaBodyPlace = DecideCaseBodyPlace
 typealias LabelDramaAnswer = EndStaffSessionsAnswer
 typealias RateDramaBodyRating = CreateDramaBodyRating
+typealias RateDramaBodyPlace = DecideCaseBodyPlace
 typealias RateDramaAnswer = EndStaffSessionsAnswer
 typealias ListMyNoticesItemHi = ListMyNoticesItemEn
-typealias AppealNoticeBody = EditCommentBody
-typealias AppealNoticeAnswer = KeepDeviceAnswer
+typealias GetMyNoticeAppeal = ListMyNoticesItemAppeal
+typealias GetMyNoticeEn = ListMyNoticesItemEn
+typealias GetMyNoticeHi = ListMyNoticesItemEn
+typealias GetMyNoticeLineAppeal = ListMyNoticesItemAppeal
 typealias PublishRulesBodyScope = AcceptRulesBodyScope
 typealias SetConsentAnswer = GetConsentsAnswer
 typealias DeleteAccountAnswer = GetDeletionAnswer

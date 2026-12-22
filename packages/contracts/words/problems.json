@@ -228,6 +228,10 @@
       "en": "This video has to start afresh. Open the drama again.",
       "hi": "वीडियो नए सिरे से शुरू करना होगा। ड्रामा फिर से खोलें।"
     },
+    "NOTICE_UNAVAILABLE": {
+      "en": "This wasn’t saved. Try again in a minute.",
+      "hi": "यह सेव नहीं हुआ। एक मिनट बाद फिर कोशिश करें।"
+    },
     "PUSH_UNAVAILABLE": {
       "en": "Phone alerts aren’t working right now. Open your alerts list in the app.",
       "hi": "फ़ोन पर अलर्ट अभी नहीं आ रहे। ऐप में अपनी अलर्ट सूची खोलें।"

@@ -101,13 +101,10 @@ VD-706.01,db/test/safety-appeals.test.mjs,a decision whose notice cannot be writ
 VD-706.01,db/test/safety-rights.test.mjs,the AI label goes on at any time and comes off after release by staff alone,
 VD-706.01,db/test/safety-rights.test.mjs,a rating raised by staff cannot be lowered by the creator,
 VD-706.01,apps/api/test/safety-notices.test.mjs,"the owner reads the rule, the act and the last day to appeal, in Hindi and in English",
-VD-706.01,,,503 by name through the API when the notice cannot be written; all eight kinds with all four parts in one table
 VD-706.02,apps/api/test/safety-notices.test.mjs,"the owner reads the rule, the act and the last day to appeal, in Hindi and in English",
-VD-706.02,,,"the test reads a removal and a warning, not all kinds; the episode's number and the second are not in the texts yet"
 VD-706.04,apps/api/test/safety-notices.test.mjs,"the owner reads the rule, the act and the last day to appeal, in Hindi and in English",
 VD-706.04,apps/api/test/safety-notices.test.mjs,"the appeal goes to a second person, and the owner reads the end of it",
 VD-706.04,db/test/safety-appeals.test.mjs,"the owner cannot write a notice, an appeal or a strike by hand, nor see who decided",
-VD-706.04,,,an editor and a viewer role of the channel (studio lane); a notice of another person opened by its number
 VD-707.01,db/test/safety-appeals.test.mjs,a refused appeal keeps the removal and says so; a hold and a removal of last year have no appeal,
 VD-707.01,db/test/safety-appeals.test.mjs,"one appeal, decided by someone else; overturning lifts that reason alone and voids its strike",
 VD-707.01,apps/api/test/safety-notices.test.mjs,"the appeal goes to a second person, and the owner reads the end of it",
