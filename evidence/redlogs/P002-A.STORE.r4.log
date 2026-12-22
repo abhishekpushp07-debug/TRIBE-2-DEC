@@ -1,0 +1,109 @@
+✖ P002-A.STORE missing part grants use the original key and exact byte counts (3.40903ms)
+✖ P002-A.STORE missing part grants never sign present, invalid or unlisted requests (0.773228ms)
+✖ P002-A.STORE missing part grants require exactly the signed multipart operation (2.791095ms)
+✖ P002-A.STORE single uploads refuse part coordinates (3.402588ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 168.279818
+
+✖ failing tests:
+
+test at apps/api/test/storage-parts.test.mjs:35:1
+✖ P002-A.STORE missing part grants use the original key and exact byte counts (3.40903ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/storage-parts.test.mjs:36:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/storage-parts.test.mjs:64:1
+✖ P002-A.STORE missing part grants never sign present, invalid or unlisted requests (0.773228ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/storage-parts.test.mjs:65:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/storage-parts.test.mjs:90:1
+✖ P002-A.STORE missing part grants require exactly the signed multipart operation (2.791095ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/storage-parts.test.mjs:91:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/storage-parts.test.mjs:123:1
+✖ P002-A.STORE single uploads refuse part coordinates (3.402588ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   headers: {
+  +     'content-length': '1',
+  +     'x-amz-acl': 'private',
+  +     'x-amz-checksum-sha256': 'BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc='
+  +   },
+  +   key: '2969a1d91155739cf05f5d5754f6b233',
+  +   kind: 'private-upload',
+  +   url: '[offline fixture URL redacted]'
+  -   kind: 'unavailable'
+    }
+  
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/storage-parts.test.mjs:131:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'private-upload', key: '2969a1d91155739cf05f5d5754f6b233', url: '[offline fixture URL redacted]', headers: { 'content-length': '1', 'x-amz-acl': 'private', 'x-amz-checksum-sha256': 'BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=' } },
+    expected: { kind: 'unavailable' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

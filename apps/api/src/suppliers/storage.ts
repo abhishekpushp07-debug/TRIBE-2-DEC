@@ -70,6 +70,8 @@ function exactGrant(url: unknown, origin: string, key: string): url is string {
   return url.startsWith(prefix) && url.length > prefix.length && URL.parse(url)?.href === url;
 }
 
+const OBJECT_KEY = /^[a-f0-9]{32}$/u;
+
 function privateOrigin(bucket: string): string {
   if (!/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/u.test(bucket)) throw new Error("Invalid private bucket");
   return "https://" + bucket + ".blr1.digitaloceanspaces.com/";
@@ -80,7 +82,7 @@ export function privateReads(bucket: string, signGet: PrivateGet, monitoring: Mo
   const origin = privateOrigin(bucket);
   const minted = mintCounter(monitoring);
   return async (key: string): Promise<Result> => {
-    if (!/^[a-f0-9]{32}$/u.test(key)) return { kind: "unavailable" };
+    if (!OBJECT_KEY.test(key)) return { kind: "unavailable" };
     let url: string;
     try {
       url = await signGet({ bucket, key, expiresIn: 120 });
@@ -93,10 +95,16 @@ export function privateReads(bucket: string, signGet: PrivateGet, monitoring: Mo
   };
 }
 
-interface PutHeaders {
+interface PartHeaders {
   readonly "content-length": string;
-  readonly "x-amz-acl": "private";
   readonly "x-amz-checksum-sha256": string;
+}
+interface PutHeaders extends PartHeaders {
+  readonly "x-amz-acl": "private";
+}
+interface Coordinates {
+  uploadId: string;
+  partNumber: number;
 }
 type PrivatePut = (request: {
   bucket: string;
@@ -111,6 +119,7 @@ type UploadResult =
 
 const PUT_SECONDS = 300;
 const MULTIPART = 5 * 1024 * 1024;
+const PART_SIGNED = "content-length;host;x-amz-checksum-sha256";
 const SIGNED = "content-length;host;x-amz-acl;x-amz-checksum-sha256";
 
 function validDigest(value: string): boolean {
@@ -119,16 +128,22 @@ function validDigest(value: string): boolean {
   return bytes.length === 32 && bytes.toString("base64") === value;
 }
 
-// The signing client keeps both x-amz fields in headers. The store verifies them on PUT.
-function boundPut(url: string): boolean {
+// Require the exact operation as well as the header set chosen at signing.
+function boundPut(url: string, part?: Coordinates): boolean {
   const query = new URL(url).searchParams;
   const single = (name: string) => {
     const values = query.getAll(name);
     return values.length === 1 ? values[0] : undefined;
   };
+  const plain = !query.has("uploadId") && !query.has("partNumber");
+  const operation = part
+    ? single("uploadId") === part.uploadId && single("partNumber") === String(part.partNumber)
+    : plain;
+  if (!operation) return false;
+  const required = part ? PART_SIGNED : SIGNED;
   return (
     single("X-Amz-Expires") === String(PUT_SECONDS) &&
-    single("X-Amz-SignedHeaders") === SIGNED &&
+    single("X-Amz-SignedHeaders") === required &&
     Boolean(single("X-Amz-Signature"))
   );
 }
@@ -187,4 +202,62 @@ export function resumeUpload(bytes: number, listing: Listing): ResumeResult {
   });
   if (!valid) return { kind: "unavailable" };
   return { kind: "parts", partBytes, lastBytes, totalParts, missing: [...missing] };
+}
+
+interface ActiveUpload {
+  key: string;
+  uploadId: string;
+  bytes: number;
+  listing: Listing;
+}
+
+interface PartRequest extends Coordinates {
+  bucket: string;
+  key: string;
+  expiresIn: number;
+  headers: PartHeaders;
+}
+
+type PartResult =
+  | { kind: "invalid" }
+  | { kind: "unavailable" }
+  | { kind: "private-part"; url: string; headers: PartHeaders };
+
+type PartSession =
+  | { kind: "parts"; grant: (partNumber: number, checksum: string) => Promise<PartResult> }
+  | { kind: "invalid" }
+  | { kind: "unavailable" };
+
+/** One reconciliation for this authorized upload. Re-open after refreshing ListParts. */
+export function privateParts(
+  bucket: string,
+  upload: ActiveUpload,
+  sign: (request: PartRequest) => Promise<string>,
+): PartSession {
+  const origin = privateOrigin(bucket);
+  const { key, uploadId, bytes, listing } = upload;
+  if (!OBJECT_KEY.test(key) || !uploadId.trim() || /\p{Cc}/u.test(uploadId)) {
+    return { kind: "invalid" };
+  }
+  const plan = resumeUpload(bytes, listing);
+  if (plan.kind !== "parts") return plan;
+  const { totalParts, lastBytes, partBytes } = plan;
+  const gaps = new Set(plan.missing);
+  async function grant(partNumber: number, checksum: string): Promise<PartResult> {
+    if (!gaps.has(partNumber) || !validDigest(checksum)) return { kind: "invalid" };
+    const headers = Object.freeze({
+      "content-length": String(partNumber === totalParts ? lastBytes : partBytes),
+      "x-amz-checksum-sha256": checksum,
+    });
+    const part = { uploadId, partNumber };
+    let url: string;
+    try {
+      url = await sign({ bucket, key, ...part, headers, expiresIn: PUT_SECONDS });
+    } catch {
+      return { kind: "unavailable" };
+    }
+    if (!exactGrant(url, origin, key) || !boundPut(url, part)) return { kind: "unavailable" };
+    return { kind: "private-part", url, headers };
+  }
+  return { kind: "parts", grant };
 }

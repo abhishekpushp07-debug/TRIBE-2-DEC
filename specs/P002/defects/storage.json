@@ -3,13 +3,14 @@
  "test": [
   "bash",
   "-c",
-  "node_modules/.bin/tsc -b apps/api && node --test --test-reporter=spec apps/api/test/storage.test.mjs apps/api/test/storage-put.test.mjs apps/api/test/storage-resume.test.mjs"
+  "node_modules/.bin/tsc -b apps/api && node --test --test-reporter=spec apps/api/test/storage.test.mjs apps/api/test/storage-put.test.mjs apps/api/test/storage-resume.test.mjs apps/api/test/storage-parts.test.mjs"
  ],
  "binds": [
   "apps/api/test/storage.test.mjs",
   "apps/api/src/suppliers/package.json",
   "apps/api/test/storage-put.test.mjs",
-  "apps/api/test/storage-resume.test.mjs"
+  "apps/api/test/storage-resume.test.mjs",
+  "apps/api/test/storage-parts.test.mjs"
  ],
  "timeout_s": 40,
  "defects": [
@@ -149,7 +150,7 @@
   {
    "id": "put-unsigned",
    "file": "apps/api/src/suppliers/storage.ts",
-   "find": "single(\"X-Amz-SignedHeaders\") === SIGNED",
+   "find": "single(\"X-Amz-SignedHeaders\") === required",
    "replace": "true",
    "covers": "R57 require the exact signed headers"
   },
@@ -236,6 +237,62 @@
    "find": "missing: [...missing]",
    "replace": "missing: Array.from({ length: totalParts }, (_, i) => i + 1)",
    "covers": "R59 retain parts already present"
+  },
+  {
+   "id": "part-present",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "!gaps.has(partNumber) || !validDigest(checksum)",
+   "replace": "!validDigest(checksum)",
+   "covers": "R60 never grant a part that is present"
+  },
+  {
+   "id": "part-digest",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "!gaps.has(partNumber) || !validDigest(checksum)",
+   "replace": "!gaps.has(partNumber)",
+   "covers": "R60 require a canonical checksum"
+  },
+  {
+   "id": "part-key",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "!OBJECT_KEY.test(key) || !uploadId.trim()",
+   "replace": "!uploadId.trim()",
+   "covers": "R60 reject an invalid object before opening the session"
+  },
+  {
+   "id": "part-size",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "partNumber === totalParts ? lastBytes : partBytes",
+   "replace": "partBytes",
+   "covers": "R61 bind the final byte length"
+  },
+  {
+   "id": "part-upload",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "single(\"uploadId\") === part.uploadId",
+   "replace": "true",
+   "covers": "R61 require the original upload identifier"
+  },
+  {
+   "id": "part-number",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "single(\"partNumber\") === String(part.partNumber)",
+   "replace": "true",
+   "covers": "R61 require the requested part number"
+  },
+  {
+   "id": "part-url",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "!exactGrant(url, origin, key) || !boundPut(url, part)",
+   "replace": "!boundPut(url, part)",
+   "covers": "R61 lock target and origin on the signed part"
+  },
+  {
+   "id": "part-on-plain",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "!query.has(\"uploadId\") && !query.has(\"partNumber\")",
+   "replace": "true",
+   "covers": "R61 remove multipart coordinates from single uploads"
   }
  ]
 }

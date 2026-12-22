@@ -366,3 +366,17 @@ field paths or change the handling of an explicit application refusal.
   Never mutate a provider list or treat a partial list as complete.
   A complete list means no new transfers. Verification of content
   and the provider completion call remain separate.
+
+## A.STORE · Grants for missing parts (P001-A.N R3, D-225)
+
+- R60. Open a signing session from one authorized server record for a
+  private multipart upload. Bind the object key and upload ID once.
+  Accept only a complete provider listing for this record. Only a missing
+  part with a canonical SHA-256 checksum may reach the signer. A retry
+  can reuse the same part until the next reconciliation.
+- R61. Request a five-minute UploadPart with its exact size, checksum,
+  upload ID and one-based part number. Return only its private origin URL
+  and headers. Deny a different, duplicate or absent operation field,
+  unbound required headers, bad expiration or missing signature.
+  Single-file grants cannot carry multipart coordinates. The provider
+  sets private ACL at initiation. No part can override it.

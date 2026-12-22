@@ -75,3 +75,6 @@
 - [x] T073 [head] Pin R58 and R59 in `apps/api/test/storage-resume.test.mjs` and `apps/api/test/test-names.json`.
 - [x] T074 [head] Compute the bounded missing parts in `apps/api/src/suppliers/storage.ts`.
 - [x] T075 [head] Update `specs/P002/defects/storage.json` and `evidence/P002-A.STORE.mut-storage/`. Save focused results under `evidence/P002-A.STORE/`.
+- [x] T076 [head] Pin R60 and R61 in `apps/api/test/storage-parts.test.mjs` and `apps/api/test/test-names.json`.
+- [x] T077 [head] Bind multipart grants to the private upload snapshot in `apps/api/src/suppliers/storage.ts`.
+- [x] T078 [head] Update `specs/P002/defects/storage.json` and `evidence/P002-A.STORE.mut-storage/`. Record checks in `evidence/P002-A.STORE/`.

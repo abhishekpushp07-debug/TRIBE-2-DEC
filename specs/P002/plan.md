@@ -328,3 +328,14 @@ Read the total from the authorized upload record and the listing from
 the private origin for that object and upload ID. Do not accept a
 phone's claim of which parts exist. Check ETags and checksums later
 before completing an upload. See P001-A.N source lines 31, 33 and 105.
+
+### A.STORE · Issue grants after reconciliation
+
+Use the existing part plan once per loaded listing and snapshot the
+trusted key and upload ID. Index gaps for constant-time lookup when
+issuing several grants. Do not allocate all URLs. Accept only a number
+and digest from the phone. Derive the expected length on the server.
+The signed URL must use the grant's exact operation and contain one of
+each required query field. Compare the decoded upload ID once, preserving
+the original URL for transport. Keep ACL at initiation and SHA-256 on
+each part. See P001-A.N sources 31–33, 105, 131–136 and D-225.
