@@ -2,7 +2,16 @@
 // age step. The whole way: the call that changes it, the worker's job, and the edge with the pages and files it keeps.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ask, asWorker, read, refusal, rowsOf, wait, worker } from "../../../db/test/drama-lab.ts";
+import {
+  admin,
+  ask,
+  asWorker,
+  read,
+  refusal,
+  rowsOf,
+  wait,
+  worker,
+} from "../../../db/test/drama-lab.ts";
 import { get, store } from "../../../db/test/edge-lab.ts";
 import {
   FIVE,
@@ -104,6 +113,27 @@ test("VD-302.10 a rating raised to UA16 during 20 plays: within 60 s the page sh
   t.diagnostic(`page after ${Math.max(...pages)} s, address after ${Math.max(...addresses)} s`);
   const pass = await agePass(api);
   for (const { drama } of running) assert.deepEqual(await playedWith(pass, drama), FIVE);
+});
+
+test("VD-110.05 a UA16 episode goes out in a U drama: the free addresses leave its page, and those given out are refused within 60 s", async () => {
+  jobs();
+  const drama = await onShow({ released: 5, drafts: 1 });
+  const { episodes: before } = await page(api, `dramas/${drama.id}`);
+  assert.deepEqual(await playing(drama, before), FIVE);
+  const sixth = [drama.episodes[5]?.id];
+  await admin.query(
+    "update app.episodes set rating = 'UA16', descriptors = '{violence}' where id = $1",
+    sixth,
+  );
+  assert.equal((await page(api, `dramas/${drama.id}`)).age_step, false, "not out yet");
+  await asWorker("update app.episodes set state = 'published' where id = $1", sixth);
+  await refusedAfter(async () => (await playing(drama, before)).length === 0);
+  const after = await page(api, `dramas/${drama.id}`);
+  assert.equal(after.age_step, true);
+  assert.deepEqual(
+    after.episodes.slice(0, 5).map((e) => e.play),
+    [null, null, null, null, null],
+  );
 });
 
 const HOLD = "select app.restrict('episode', $1, 'hold', 'report', 'nudity', null) as id";

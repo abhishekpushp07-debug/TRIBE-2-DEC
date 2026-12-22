@@ -77,7 +77,7 @@ VD-110.02,db/test/drama-limits.test.mjs,"VD-110.02 the seven reasons, and no eig
 VD-110.02,apps/api/test/drama-create.test.mjs,"VD-109 no channel, a bad detail or an owner in the body makes no drama",
 VD-110.03,db/test/drama-limits.test.mjs,"VD-110.03 every mix of rating and reasons: no unrated, no A and no unexplained rating goes out",case: the 24 mixes over the API as well
 VD-110.04,db/test/drama-limits.test.mjs,VD-110.05 a higher episode lifts the drama's rating in the same moment it goes out,"case: 20 random orders by API and by SQL; plan line: after a release a rating only rises (VD-110.06), so it stays when the highest episode leaves"
-VD-110.05,db/test/drama-limits.test.mjs,VD-110.05 a higher episode lifts the drama's rating in the same moment it goes out,other lane: free addresses that are gone after the lift (they are null until freePlay of the play lane is joined)
+VD-110.05,db/test/drama-limits.test.mjs,VD-110.05 a higher episode lifts the drama's rating in the same moment it goes out,
 VD-110.05,db/test/drama-five.test.mjs,"VD-110.05 no drama is rated below an episode that is out in it, before its release too",
 VD-110.05,apps/api/test/drama-five.test.mjs,VD-110.05 a rating below an episode that is out is refused before the drama's release too,
 VD-110.05,apps/api/test/drama-limits.test.mjs,"VD-110.05 an episode has a text, a rating and its reasons",
@@ -157,7 +157,7 @@ VD-118.01,apps/api/test/drama-scale.test.mjs,no public page reads a table from e
 VD-118.01,apps/api/test/drama-scale.test.mjs,"a drama of 100 episodes, measured",
 VD-118.01,apps/api/test/drama-page.test.mjs,"VD-118 a cold page of 100 episodes over HTTP, measured",
 VD-118.02,apps/api/test/drama-page.test.mjs,"VD-118 the page holds the allowed members only, and a locked card no address of any kind","case: 100 pages, and a planted leak that the scan finds (shown: 1 page)"
-VD-118.03,apps/api/test/drama-away.test.mjs,VD-118.03 a UA16 drama plays nothing here and asks for the age step; UA13 does not,other lane: the five play fields of a UA13 drama hold an address only with freePlay of the play lane; until then they are null before the raise too
+VD-118.03,apps/api/test/drama-away.test.mjs,VD-118.03 a UA16 drama plays nothing here and asks for the age step; UA13 does not,
 VD-118.05,,,"build: there is no mark, only completed and planned_episodes, and a plan below what is released is accepted"
 VD-118.06,,,"build: a creator may set completed whatever is out, and it does not fall back"
 VD-118.07,,,build: no drama is put on pause and nobody is told before

@@ -210,19 +210,20 @@ test("VD-302.08 page, next cards, feed card and share answer of a UA16 drama: th
   }
 });
 
-test("VD-302.08 a U drama beside it: 5 addresses on the page and in the next cards, one on the feed card, and no age step", async () => {
-  const drama = await onShow({ released: 7 });
+test("VD-302.08 a U and a UA13 drama beside it: 5 addresses on the page and in the next cards, one on the feed card, and no age step", async () => {
+  const dramas = [await onShow({ released: 7 }), await onShow({ released: 7, rating: "UA13" })];
   await buildFeed({ pool: worker, worker: "w-1" }, new Date(Date.now() + HOUR));
-  for (const { api } of sites) {
-    const [open, next, feed, share] = await shared(api, drama, "fresh");
-    for (const path of [open, next]) {
-      const { age_step, episodes } = await page(api, String(path));
-      assert.deepEqual([age_step, await playing(drama, episodes.slice(0, 5))], [false, FIVE], path);
+  for (const { api } of sites)
+    for (const drama of dramas) {
+      const [open, next, feed, share] = await shared(api, drama, "fresh");
+      for (const path of [open, next]) {
+        const { age_step, episodes } = await page(api, String(path));
+        const played = await playing(drama, episodes.slice(0, 5));
+        assert.deepEqual([age_step, played], [false, FIVE], path);
+      }
+      const card = (await page(api, String(feed))).dramas.find(({ id }) => id === drama.id);
+      assert.equal(card?.age_step, false);
+      assert.equal(await plays(card.episode.play, drama.episodes[0]?.package), true);
+      assert.equal((await page(api, String(share))).age_step, false);
     }
-    const { dramas } = await page(api, String(feed));
-    const card = dramas.find(({ id }) => id === drama.id);
-    assert.equal(card?.age_step, false);
-    assert.equal(await plays(card.episode.play, drama.episodes[0]?.package), true);
-    assert.equal((await page(api, String(share))).age_step, false);
-  }
 });

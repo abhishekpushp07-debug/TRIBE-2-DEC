@@ -1,0 +1,22 @@
+id,file,test,open
+VD-110.05,apps/worker/test/free-closed.test.mjs,"VD-110.05 a UA16 episode goes out in a U drama: the free addresses leave its page, and those given out are refused within 60 s",
+VD-118.03,apps/api/test/free-play.test.mjs,"VD-302.08 a U and a UA13 drama beside it: 5 addresses on the page and in the next cards, one on the feed card, and no age step",
+VD-302.01,apps/api/test/free-away.test.mjs,VD-302.01 with the page open 500 plays of episodes 1 to 5 end with 0 calls at the API and 0 statements in the database,
+VD-302.02,apps/api/test/free-away.test.mjs,"VD-302.02 with the API, the worker and the database stopped 100 of 100 written journeys end with 0 error cards, 20 of them UA16",
+VD-302.03,apps/api/test/free-play.test.mjs,"VD-302.03 three API processes give one address for a free episode in 100 asks each, and their drama pages carry one ETag",
+VD-302.04,apps/api/test/free-play.test.mjs,VD-302.04 at 100 moments of a day a free address has 48 to 72 hours left,
+VD-302.04,apps/api/test/free-play.test.mjs,"VD-302.04 a page kept 1, 12, 23 or 25 hours plays 5 of 5, and one refresh is enough at 25 hours and after the end",
+VD-302.06,apps/api/test/free-play.test.mjs,"VD-302.06 1,000 tries with free addresses on episodes 6 to 40, other dramas, folders and changed paths: all 403, 0 bytes",
+VD-302.07,apps/worker/test/free-closed.test.mjs,VD-302.07 8 free set to 5 before 6 to 8 are out: their shared addresses give 403 within 60 s and a holder's pass plays them on; what is out stays free,
+VD-302.08,apps/api/test/free-play.test.mjs,"VD-302.08 page, next cards, feed card and share answer of a UA16 drama: the age step, no signature, no video package, the same for guest, holder and a phone after the step",
+VD-302.08,apps/api/test/free-play.test.mjs,"VD-302.08 a U and a UA13 drama beside it: 5 addresses on the page and in the next cards, one on the feed card, and no age step",
+VD-302.09,apps/api/test/free-age.test.mjs,"VD-302.09 one age step, then 5 episodes of 3 UA16 dramas from the edge: 1 API call in all",
+VD-302.09,apps/api/test/free-age.test.mjs,"VD-302.09 without an age pass, with a forged one and with an ended one the edge says 403",
+VD-302.09,apps/api/test/free-age.test.mjs,"VD-302.09 the API gives these pages to the edge alone, and gives no age pass while they share no key",
+VD-302.10,apps/worker/test/free-closed.test.mjs,"VD-302.10 a rating raised to UA16 during 20 plays: within 60 s the page shows the age step and the old address gives 403, 20 of 20; a phone after the step plays them",
+VD-302.11,apps/worker/test/free-closed.test.mjs,VD-302.11 each of the first five on hold in a drama of just five: the page names it and gives the other four,
+VD-302.11,apps/worker/test/free-closed.test.mjs,"VD-302.11 episode 3 of 40 on hold: addresses for 1, 2, 4 and 5, missing [3], 6 still locked; after the hold 5 addresses within 60 s",
+VD-302.15,,,"the crowd at 1:100 for 10 minutes on the edge double, with the arithmetic to full size: the script is being built"
+VD-302.16,,,owner step: the real edge and two phones on two networks in one city
+VD-302.17,apps/api/test/free-age.test.mjs,"VD-302.17 cloudfront: with age passes of 0, 12 and 23 hours 10 phones play 5 of 5 of 20 UA16 dramas for 60 minutes without API and database; a new phone and a blocked pass get 403",the phone: a new phone reads that the step must wait (the app has no age step yet)
+VD-302.17,apps/api/test/free-age.test.mjs,"VD-302.17 bunny: with age passes of 0, 12 and 23 hours 10 phones play 5 of 5 of 20 UA16 dramas for 60 minutes without API and database; a new phone and a blocked pass get 403",
