@@ -1,0 +1,62 @@
+{
+ "pocket": "VD-catalogue-2",
+ "recorded_at": "2026-12-22T11:52:00.991Z",
+ "head": "982ced1ffdae43841a034372dd231628cf548f5e",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? .venv-lint",
+  "?? apps/api/test/drama-channel.test.mjs",
+  "?? db/test/drama-rules.test.mjs",
+  "?? db/test/drama.ts"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/drama-channel.test.mjs db/test/drama-rules.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0020_drama_rules.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0020_drama_rules.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/validators/src/drama.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/validators/src/index.ts",
+   "at_base": "1b68f8e8e52a07521758ba48ff229aaba947d571",
+   "at_record": "1b68f8e8e52a07521758ba48ff229aaba947d571"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/channel.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/public.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/contract.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/reply.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/index.ts",
+   "at_base": null,
+   "at_record": "1031049a4786270f9dbfe364a1f17e6c49b70dac"
+  }
+ ],
+ "log": "VD-catalogue-2.log"
+}
