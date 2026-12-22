@@ -8,6 +8,7 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 import { deriveKey, pepperSecrets, seal, unsealAny } from "@tribe/policy";
+import { COMMON_PINS } from "./common-pins.ts";
 
 // Ruling 23, OWASP's Argon2id setting: 19 MiB and two passes. A process runs at most two at a time.
 const COST = { memory: 19_456, passes: 2, parallelism: 1, tagLength: 32 };
@@ -52,14 +53,15 @@ function birthForms(birthDate = ""): readonly string[] {
     year + day,
   ];
 }
-/** The PINs anybody tries first: one step repeated (111111, 123456), a block repeated (121212), pairs (112233), or own dates and numbers. */
+/** The PINs anybody tries first: own numbers and dates, the most used ones, one step repeated (222222, 890123), a block repeated (383838) and pairs (442299). */
 export function pinRefusal(
   pin: string,
   own: Own,
 ): "common" | "own_number" | "birth_date" | undefined {
   if (pin.includes(own.phone.slice(-4)) || own.phone.includes(pin)) return "own_number";
   if (birthForms(own.birthDate).includes(pin)) return "birth_date";
-  if (/^(?:(\d{1,3})\1+|(\d)\2(\d)\3(\d)\4)$/u.test(pin)) return "common";
+  if (COMMON_PINS.includes(pin) || /^(?:(\d{1,3})\1+|(\d)\2(\d)\3(\d)\4)$/u.test(pin))
+    return "common";
   const steps = Array.from(pin, (digit, i) => (10 + Number(digit) - Number(pin[i - 1])) % 10);
   return new Set(steps.slice(1)).size === 1 ? "common" : undefined;
 }
@@ -71,8 +73,11 @@ interface Keys {
   readonly code: Buffer;
   readonly pin: Buffer;
   readonly address: Buffer;
+  readonly session: Buffer;
 }
-const mac = (key: Buffer, text: string): Buffer => createHmac("sha256", key).update(text).digest();
+const mac = (key: Buffer, text: string | Buffer): Buffer =>
+  createHmac("sha256", key).update(text).digest();
+const OWN_BYTES = 20; // of the 32 in a long login; the other 12 say who made it
 
 /** Everything that needs AUTH_PEPPER. Today's secret makes; an older one still finds and opens what it made. */
 export class Identity {
@@ -90,6 +95,7 @@ export class Identity {
         code: of("code"),
         pin: of("pin"),
         address: of("address"),
+        session: of("session"),
       };
     });
     const [today] = this.#all;
@@ -111,6 +117,23 @@ export class Identity {
    */
   codeHashes(challenge: string, code: string): Buffer[] {
     return this.#all.map((keys) => mac(keys.code, `${challenge}:${code}`));
+  }
+  /** A phone's long login. */
+  newSession(): string {
+    const own = randomBytes(OWN_BYTES);
+    return Buffer.concat([own, mac(this.#today.session, own).subarray(OWN_BYTES)]).toString(
+      "base64url",
+    );
+  }
+  /** Did this server make it? A made-up one is refused without a question to the database. */
+  madeSession(token: string): boolean {
+    const bytes = Buffer.from(token, "base64url");
+    // Written another way the same bytes are another token: the database knows only one of them.
+    if (bytes.length !== 32 || bytes.toString("base64url") !== token) return false;
+    const [own, rest] = [bytes.subarray(0, OWN_BYTES), bytes.subarray(OWN_BYTES)];
+    return this.#all.some((keys) =>
+      timingSafeEqual(mac(keys.session, own).subarray(OWN_BYTES), rest),
+    );
   }
   /** An address is only ever counted, so the database gets its keyed hash. */
   address(ip: string): string {
@@ -184,23 +207,25 @@ interface Settings {
   REVIEW_PHONE: string;
   REVIEW_CODE: string;
 }
-/** Is there a store reviewer's login? Half of one is a boot error. */
-function reviewLogin({ REVIEW_PHONE, REVIEW_CODE }: Settings): boolean {
-  if (REVIEW_PHONE === "" && REVIEW_CODE === "") return false;
+/** The store reviewer's login is a number with a fixed code. Half of one is a boot error. */
+function checkReview({ REVIEW_PHONE, REVIEW_CODE }: Settings): void {
+  if (REVIEW_PHONE === "" && REVIEW_CODE === "") return;
   if (!PHONE.test(REVIEW_PHONE)) throw new Error("Invalid REVIEW_PHONE");
   if (!/^\d{6}$/u.test(REVIEW_CODE)) throw new Error("Invalid REVIEW_CODE");
-  return true;
 }
-/** "test" sends nothing, so a public listener may promise nobody but the reviewer that a code is on its way. */
-export const promisesCodes = (provider: string, loopback: boolean): boolean =>
-  loopback || provider !== "test";
 /**
- * The sign-in settings, or a boot error that names the key. No supplier is chosen yet, so "test" is the only sender and it
- * sends nothing: a public listener may use it only for the store reviewer's phone, whose code is fixed.
+ * The sign-in settings, or a boot error that names the key. "test" sends nothing, so a public listener never runs with it, and
+ * no setting makes an exception (ruling 60). The reviewer's login stands beside the real sender.
  */
 export function signInSettings(cfg: Settings, loopback: boolean): void {
   if (cfg.AUTH_PEPPER !== "" || !loopback) pepperSecrets(cfg.AUTH_PEPPER);
-  const senders = new Set(loopback ? ["", "test"] : []);
-  if (reviewLogin(cfg)) senders.add("test");
-  if (!senders.has(cfg.SMS_PROVIDER)) throw new Error("Invalid SMS_PROVIDER");
+  checkReview(cfg);
+  const senders = loopback ? ["", "test", "http"] : ["http"];
+  if (!senders.includes(cfg.SMS_PROVIDER)) throw new Error("Invalid SMS_PROVIDER");
+}
+/** Which long logins are looked up. A loopback listener takes any: only this machine reaches it, and tests write their own. */
+export function sessionCheck(cfg: Settings, loopback: boolean): (token: string) => boolean {
+  if (loopback) return () => true;
+  const keys = new Identity(cfg.AUTH_PEPPER);
+  return (token) => keys.madeSession(token);
 }

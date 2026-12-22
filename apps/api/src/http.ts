@@ -76,7 +76,7 @@ export function headers(cfg: Config): Mw {
     if (req.method === "OPTIONS" && req.headers["access-control-request-method"]) {
       if (!granted) return sendProblem(res, "CORS_REFUSED");
       res.setHeader("access-control-allow-methods", "GET,POST,PUT,PATCH,DELETE");
-      res.setHeader("access-control-allow-headers", "content-type,authorization,idempotency-key,if-match,x-correlation-id,x-viewer-ticket");
+      res.setHeader("access-control-allow-headers", "content-type,authorization,idempotency-key,if-match,x-app-version,x-correlation-id,x-viewer-ticket");
       res.setHeader("access-control-max-age", "600");
       return void res.status(204).end();
     }

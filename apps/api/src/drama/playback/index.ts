@@ -1,4 +1,5 @@
 // Free and locked play addresses (VD-301 to VD-312).
+import { EpisodeCard } from "../catalogue/contract-public";
 import type { Controllers, Operation } from "../shared";
 import { WallMember } from "../wall";
 import { PlayerChoiceController } from "./autoplay";
@@ -46,28 +47,6 @@ const PASSES = object({
   next: orNull(whole),
   renew: orNull(text),
 });
-const PLAY = object({
-  base: text,
-  file: text,
-  query: text,
-  expires_at: time,
-  spare: orNull(object({ base: text, query: text })),
-});
-const card = {
-  id: text,
-  number: whole,
-  season: whole,
-  title: text,
-  duration_ms: orNull(whole),
-  free: flag,
-  poster: orNull(text),
-};
-const CARD = {
-  ...object({ ...card, play: orNull(PLAY) }),
-  required: Object.keys(card),
-  description:
-    "Only a free episode has the member play; null means ask for a pass after the age step",
-};
 const RENEW = { type: "object", required: ["renew"], properties: { renew: text } };
 
 export const OPERATIONS: readonly Operation[] = [
@@ -132,10 +111,11 @@ export const OPERATIONS: readonly Operation[] = [
     responses: {
       "200": answer(
         "The cards. age_step: nothing here plays, ask for a pass after the age step",
-        object({ episodes: list(CARD), completed: flag, age_step: flag, wall: WallMember }),
+        object({ episodes: list(EpisodeCard), completed: flag, age_step: flag, wall: WallMember }),
       ),
       "400": problem("VALIDATION_FAILED"),
       "404": problem("NOT_FOUND"),
+      "410": problem("GONE, with its reason"),
       "429": problem("RATE_LIMITED"),
       "503": problem("DB_UNAVAILABLE"),
     },

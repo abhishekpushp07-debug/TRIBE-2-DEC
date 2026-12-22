@@ -1,0 +1,114 @@
+id,file,test,open
+VD-121.01,apps/api/test/joining.test.mjs,"ten people join: ten accounts, each with one join record",
+VD-121.01,apps/api/test/sign-in.test.mjs,"a person joins with number, code, birth date and PIN, and a lost answer makes no second account",
+VD-121.01,db/test/sign-in.test.mjs,two phones that join with one number together make one account,
+VD-121.02,apps/api/test/joining.test.mjs,"one number typed in four forms is one account, at the code and at the PIN",
+VD-121.02,apps/api/test/joining.test.mjs,"five digits, a landline and another country are refused by the name of the field, and no code is made",
+VD-121.02,packages/contracts/test/bodies.test.mjs,"VD-121.02 one number typed in any form is one number, and only Indian mobiles are taken",
+VD-121.03,apps/api/test/joining.test.mjs,"under 18 makes no account, and another date for that number waits 24 hours",
+VD-121.03,apps/api/test/identity.test.mjs,eighteen starts on the birthday at midnight in India,
+VD-121.03,,,"Guest play goes on after the refusal: needs the free play route of the playback lane, called without a login and with this number refused"
+VD-121.04,apps/api/test/sign-in.test.mjs,"two hundred wrong PINs at once on two processes: at most five are checked, then the number waits",
+VD-121.04,db/test/sign-in.test.mjs,"parallel wrong PINs: exactly five are compared, then the waits are 15, 30 and 60 minutes",
+VD-121.05,apps/api/test/sign-in.test.mjs,a stranger who has a code and guesses the PIN never locks the owner's own phone,
+VD-121.05,db/test/sign-in-address.test.mjs,a phone that is bound to its number stays free of strangers when it comes with a code,
+VD-121.06,db/test/sign-in.test.mjs,one device that tries many numbers stops at twenty wrong PINs an hour,
+VD-121.06,db/test/sign-in-address.test.mjs,a guesser on three hundred numbers is stopped at two hundred with one alarm; five thousand people at his address sign in,
+VD-121.06,db/test/sign-in-address.test.mjs,"a thousand new phones, one in four wrong at first, are a crowd: their address stays open",
+VD-121.06,db/test/sign-in-address.test.mjs,"a closed address opens after an hour, and what was missed before does not count again",
+VD-121.06,apps/api/test/sign-in.test.mjs,"the two hundredth number that new phones missed is one line in the log; new phones wait an hour, known ones never",
+VD-121.06,apps/api/test/identity.test.mjs,"five thousand people an hour behind one address, one in ten twice: one alarm, and nobody is refused",
+VD-121.07,apps/api/test/sign-in-privacy.test.mjs,"start, sign-in, new PIN and help answer 200 known and 200 unknown numbers alike",
+VD-121.07,,,p50 and p95 of known and unknown numbers within 10%: the test asserts it only with a free processor. Needs one run on a calm machine
+VD-121.08,apps/api/test/sign-in-privacy.test.mjs,"no number, PIN, code, device secret or token is in any table, event, log or refusal",
+VD-121.08,apps/worker/test/sms.test.mjs,a code is sent once; afterwards neither the queue nor the audit holds the number,
+VD-121.08,,,"'Hidden last 4' of the number: needs a ruling. The table holds a keyed hash and the whole number sealed, because the message to the old number, the PIN rule on 6 own digits and the help case need all of it"
+VD-121.09,apps/api/test/identity.test.mjs,"the stored PIN is Argon2id at 19 MiB and two passes, with the secret and a salt of its own",
+VD-121.09,apps/api/test/identity.test.mjs,a stored PIN opens only with its own PIN and the secret outside the database,
+VD-121.09,apps/api/test/identity.test.mjs,a PIN check costs at most an eighth of scrypt with N = 2^17,
+VD-121.10,apps/api/test/sign-in-hashes.test.mjs,"fifty sign-ins at once on one process: never more than two hashes at a time, and the rest come back in 1 to 5 seconds",
+VD-121.10,apps/api/test/identity.test.mjs,"two hashes run at once; the others wait up to a second, then nothing is done for them",
+VD-121.10,db/test/preview.test.mjs,"Q preview runs the same API twice, two machines for pages and two for PIN work, each with readiness and liveness",
+VD-121.10,apps/api/test/sign-in-load.test.mjs,fifty sign-ins at once: the ones that cannot be checked in a second are told to come back,
+VD-121.10,,,"Page reads p95 within 10% beside 50 sign-ins: measured with the second service on machines of their own (ruling 56), on a calm day"
+VD-121.11,apps/api/test/sign-in-load.test.mjs,ten sign-ins a second beside page reads: 95 of 100 answer in under a second,
+VD-121.11,,,"p95 under 1 s for 10 sign-ins a second, which is 1/50 of 500: the test asserts it only with a free processor (1.6 s seen at load 37 on 4 processors); machines and cost are printed. Needs one run on a calm machine. scripts/drama/read-load.mjs, named in the line, does not exist"
+VD-121.12,apps/api/test/identity.test.mjs,"none of the 3,000 most used PINs of the source is taken",
+VD-121.12,apps/api/test/identity.test.mjs,"the first PINs anybody tries, the own number and the own birth date are refused",
+VD-121.12,apps/api/test/sign-in.test.mjs,"a person joins with number, code, birth date and PIN, and a lost answer makes no second account",
+VD-121.13,apps/api/test/ended.test.mjs,ten thousand signed reads and ten thousand changed tokens ask the database nothing,
+VD-121.13,apps/api/test/false-tokens.test.mjs,"ten thousand random and changed tokens: each a 401, and none asks the session table",
+VD-121.13,apps/api/test/identity.test.mjs,"a long login shows who made it: a changed or foreign one is refused, also while the secret is replaced",
+VD-121.13,apps/api/test/rollout.test.mjs,rollout 1 of 3: the machines before and after it answer alike,
+VD-121.13,apps/api/test/rollout.test.mjs,rollout 2 of 3: the machines before and after it answer alike,
+VD-121.13,apps/api/test/rollout.test.mjs,rollout 3 of 3: the machines before and after it answer alike,
+VD-121.14,apps/api/test/joining.test.mjs,a login unused for 30 and for 179 days goes on for 180 more; after 181 days it is over,
+VD-121.14,db/test/sign-in.test.mjs,a session lives 180 days from its last use; the first use of a day moves its end,
+VD-121.14,,,The login after a restart and after an update of the app: needs the sign-in of the Android app and a phone
+VD-121.15,,,Free episodes while sign-in is down or the saved login is unreadable: needs the player and the sign-in of the Android app
+VD-121.16,,,Back at the same episode and second after sign-in: needs the sign-in screens and the player of the Android app
+VD-121.17,,,Joining under 45 s and signing in under 10 s in Hindi: needs the sign-in screens of the Android app and a mid-price phone
+VD-121.18,apps/api/test/old-sign-in.test.mjs,"every route of the old sign-in is a 404, signed in or not",
+VD-121.18,apps/api/test/old-sign-in.test.mjs,"no table, column, function or setting of it is left",
+VD-121.18,apps/api/test/old-sign-in.test.mjs,"its program is gone, and nothing that builds or lists the tests names it",
+VD-121.18,db/test/sign-in-rollback.test.mjs,"phone accounts roll back to the old shape with empty tables, and apply again",
+VD-122.01,apps/api/test/sign-in.test.mjs,"a code works once, for one phone and one purpose, for five minutes, for five tries",
+VD-122.01,db/test/sign-in.test.mjs,"parallel codes: exactly five wrong ones are counted, and the right one wins once",
+VD-122.01,db/test/sign-in.test.mjs,"two phones that send the right code together: the one that asked wins, once",
+VD-122.02,apps/api/test/forgot-pin.test.mjs,"forgot PIN: number, code and a new PIN on a phone the account never saw",
+VD-122.02,,,"10 timed runs in Hindi and in English, each under 60 s: needs the screens of the Android app"
+VD-122.03,db/test/sign-in-limits.test.mjs,"ten thousand asks in a hundred minutes: one code a minute and five a day for a number, ten a day for a phone",
+VD-122.03,db/test/sign-in-limits.test.mjs,past the day's codes a new number gets the same answer and no SMS; a known one still gets its code,
+VD-122.03,db/test/sign-in-limits.test.mjs,one phone that asks for sixty numbers at the same moment gets ten codes,
+VD-122.03,apps/api/test/sign-in.test.mjs,"past the day's codes one line of one process calls for help: new numbers hear nothing, known ones get their code",
+VD-122.04,apps/api/test/forgot-pin.test.mjs,"forgot PIN: number, code and a new PIN on a phone the account never saw",
+VD-122.04,apps/api/test/old-pin.test.mjs,a sign-in with the old PIN beside a reset or a change leaves nobody signed in,
+VD-122.05,apps/api/test/forgot-pin.test.mjs,for 24 hours after a forgotten PIN the number cannot change; then it can,
+VD-122.05,apps/api/test/uploads-start.test.mjs,VD-122.05 an upload also starts in the 24 hours after a forgotten PIN,
+VD-122.05,,,"Of the six acts the number change is held here; the account deletion is held in the safety lane (safety/account.ts). Deleting a drama or a team place, changing seller details and sending a data file have no route yet: each lane that builds one calls refuseAfterReset (apps/api/src/session.ts) first and tests its act at 23 h 59 min and at 24 h 1 min. Watching and commenting in those 24 hours: need their routes"
+VD-122.06,apps/api/test/forgot-pin.test.mjs,"a new number: one message to the old one, which opens nothing any more, and all data kept",
+VD-122.06,apps/api/test/forgot-pin.test.mjs,a new number that already has an account looks like a wrong code,
+VD-122.06,apps/api/test/forgot-pin.test.mjs,"after a number change no code of the old number opens the account, asked or entered before it",
+VD-122.06,apps/worker/test/sms.test.mjs,"the old number gets one notice that it was changed, with no code in it",
+VD-122.07,apps/api/test/forgot-pin.test.mjs,a number nobody used for 90 days opens nothing by its code alone,
+VD-122.07,,,A fresh account for the number's new owner after a person checked the proof: needs the staff side of the help cases (VD-702)
+VD-122.08,apps/api/test/help.test.mjs,"five cases: a receipt and a state each, the same for a number without an account, one open case per phone",
+VD-122.08,apps/api/test/help.test.mjs,"asking for help again from the same phone shows where the case stands, also after the decision",
+VD-122.08,,,"Proof added to the case, and one open case for a number whatever phone asks (ruling 57): VD-702.01 builds both"
+VD-122.09,apps/worker/test/sms-many.test.mjs,"six thousand codes and fifty late ones, two workers, one killed in the middle: each good code is sent once, no late one",
+VD-122.09,,,"6,000 within 60 s: 45 s at load 21, 63 s at load 37 and 79 s at load 35 on 4 processors (benchmarks/drama/door.csv); the test asserts it only with a free processor. A time counts from a load under 4: needs one run on a calm machine"
+VD-122.10,apps/api/test/boot.test.mjs,a public listener needs the pepper and a real sender; no setting lets the test sender run there,
+VD-122.10,apps/api/test/boot.test.mjs,half of the review login stops the start,
+VD-122.10,apps/api/test/boot.test.mjs,a complete public setting starts,
+VD-122.10,apps/worker/test/sms-suppliers.test.mjs,"a worker whose database is on another machine never runs the test sender, and names the setting that is wrong",
+VD-122.10,apps/api/test/sign-in.test.mjs,"on a public server every phone gets a code, and the review phone enters its own beside the real sender",
+VD-122.11,apps/worker/test/sms-many.test.mjs,"a first supplier that is dead: the second has twenty codes within ten seconds, each once",
+VD-122.11,apps/worker/test/sms-many.test.mjs,"a first supplier that is silent: the second has twenty codes within ten seconds, each once",
+VD-122.11,apps/worker/test/sms-suppliers.test.mjs,"a supplier that is down rests for a minute, one line says so, and then it is the first again",
+VD-122.11,apps/worker/test/sms-suppliers.test.mjs,"a supplier whose answer was lost says that it has the message, and the second sends nothing",
+VD-122.11,,,"200 real codes, 95 of 100 within 30 s on Jio, Airtel, Vi and BSNL: needs the owner (OA-09: DLT registration and two supplier accounts) and the form of request of the suppliers he picks"
+VD-123.01,apps/api/test/my-phones.test.mjs,"five devices of three kinds are the rows of the session table, this one marked, with no token, hash or address",
+VD-123.01,apps/api/test/my-phones.test.mjs,a new version and another state show after the next refresh; what is no version and no place is left out,
+VD-123.01,apps/api/test/sessions.test.mjs,"the list names each phone, marks this one and holds no token or hash",
+VD-123.01,,,Shown with a header that stands for the edge's. Still needed: the edge that is chosen names the caller's state or city and PLACE_HEADER is set on the sign-in service (until then the list has no place); the Android app and the web Studio send x-app-version
+VD-123.02,apps/api/test/sessions.test.mjs,"five phones: one is ended and four go on, then all others are and this one goes on; the same call says the same",
+VD-123.02,apps/api/test/sessions.test.mjs,"an ended phone is refused on its next call, and ending it again changes nothing",
+VD-123.02,apps/api/test/sessions.test.mjs,"ending all others keeps this phone, whatever the request says",
+VD-123.03,apps/api/test/sessions.test.mjs,"a phone that is ended is refused by every process within five seconds, with its access token too",
+VD-123.03,apps/api/test/door.test.mjs,"an ended phone: strict commands refuse at once, reads within five seconds",
+VD-123.03,apps/api/test/ended.test.mjs,"the list asks for ten minutes once, then for what is new, and keeps an entry as long as a token lives",
+VD-123.04,,,A locked play that stops at the edge within 60 s and gets no new pass: needs the pass route of the playback lane (VD-104.10) and an edge or its double
+VD-123.05,apps/api/test/not-me.test.mjs,"three sign-ins are three notices on two phones, and none on the new one",
+VD-123.05,apps/api/test/not-me.test.mjs,"not me: the new phone is out and needs a code, the PIN is new, the other phones stay",
+VD-123.05,,,The notice and its button on the other phones: need the Android app
+VD-123.06,,,"History, drafts and login leave the ended phone, which says why and plays on as a guest: needs the Android app"
+VD-123.07,apps/api/test/sessions.test.mjs,"another account's five phones and a thousand made-up ids: the same 404, and nothing ends",
+VD-123.07,apps/api/test/sessions.test.mjs,two accounts on one phone: ending the login of one leaves the other's rows alone,
+VD-123.07,db/test/accounts.test.mjs,G row security: an account sees only its own account and sessions; a forged epoch sees zero rows; recovery requests are for staff,
+VD-123.07,db/test/accounts.test.mjs,"E grants: app_user cannot read token or code hashes, cannot write accounts or sessions directly; auth_admin cannot log in",
+VD-123.07,db/test/sign-in.test.mjs,"the API role reads no number hash, PIN hash, code, binding or try, even with a forged account",
+VD-123.08,apps/api/test/many-sessions.test.mjs,"with many sessions stored an ended phone is refused everywhere within five seconds, a check costs under a millisecond, and no statement reads the table through",
+VD-123.08,benchmarks/drama/door.csv,indexes among 5 million,
+VD-123.08,,,"The two times of the line. Seen with 5,000,000 sessions at load 27: 1,000 of 1,000 refused within 3.9 s, 0.28 ms for a check (benchmarks/drama/door.csv). A time counts from a load under 4: needs the same command, in the head of the test, once on a calm machine"
+VD-123.09,apps/api/test/joining.test.mjs,"a login on a shared phone is over twelve hours after it began, however it is used",
+VD-123.09,,,Nothing left on the phone after one minute in the background: needs the Android app

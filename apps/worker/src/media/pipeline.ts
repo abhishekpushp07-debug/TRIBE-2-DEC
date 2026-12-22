@@ -24,7 +24,7 @@ async function giveUp(task: Task, error: unknown, stop: AbortSignal): Promise<st
     return "given back";
   }
   if (error instanceof Refused) {
-    await shop.jobs.refuse(job, error.reason);
+    await shop.jobs.refuse(job, error.reason, error.notes);
     return "refused";
   }
   if (noRoom(error)) {

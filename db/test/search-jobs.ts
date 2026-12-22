@@ -30,7 +30,7 @@ export class Jobs {
   turn = async (days: number): Promise<void> => {
     await (await lists()).turnMarks(this.desk, new Date(Date.now() + days * DAY));
   };
-  endSearches = async (): Promise<number> => (await own()).endSearches(this.desk);
+  endSearches = async (): Promise<number> => (await own()).endSearches(this.desk, new Date());
   async export(account: string): Promise<{ searches: readonly { word: string }[] }> {
     const { exportSearches } = await own();
     return this.inOne((client) => exportSearches(client, account));
@@ -39,10 +39,6 @@ export class Jobs {
     const { forgetSearches } = await own();
     await this.inOne((client) => forgetSearches(client, account));
   }
-  takeOut = async (text: string): Promise<void> => {
-    const { takeOut } = await staff();
-    await takeOut(this.desk, { text, by: "staff-7", reason: "a private person" });
-  };
   emptyWords = async (language: string): Promise<Word[]> =>
     (await staff()).emptyWords(this.desk, language);
   private async inOne<T>(run: (client: PoolClient) => Promise<T>): Promise<T> {

@@ -46,7 +46,7 @@ internal object NothingForm : Form<Unit> {
 }
 
 /** Gives the replies of one case in their order and keeps what was sent. */
-private class Script(private val replies: Iterator<Json>) : Transport, Session {
+private class Script(private val replies: Iterator<Json>, private val noToken: Boolean) : Transport, Session {
     val sent = mutableListOf<Json>()
     private var tokens = 1
 
@@ -70,7 +70,8 @@ private class Script(private val replies: Iterator<Json>) : Transport, Session {
         )
     }
 
-    override suspend fun token(): String = "token-$tokens"
+    override suspend fun token(): String =
+        if (noToken) throw IOException("no network to ask for the first token") else "token-$tokens"
 
     override suspend fun renew(old: String): String? = when (old) {
         "token-1" -> "token-${++tokens}"
@@ -80,7 +81,8 @@ private class Script(private val replies: Iterator<Json>) : Transport, Session {
 
 /** One case: the call, its body, the replies, and what chance gives. */
 private fun play(case: Map<String, Json>): Json {
-    val script = Script((case.getValue("replies") as Json.Items).values.iterator())
+    val replies = (case.getValue("replies") as Json.Items).values.iterator()
+    val script = Script(replies, noToken = case.may("noToken", FlagForm) == true)
     val waits = mutableListOf<Long>()
     val calls = Calls(script, script, { waits += it }, Waits { case.may("chance", NumberForm) ?: 0.0 })
     val call = EVERY.getValue(case.must("call", TextForm))
