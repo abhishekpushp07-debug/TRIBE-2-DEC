@@ -51,16 +51,21 @@ test("VD-201 only our own web origins may send parts, and a second set-up change
   assert.equal(await preflight(HOME, "PUT"), null, "an origin that was taken off is closed");
 });
 
-test("VD-201 the edge's key opens packages and never a master; a guest opens nothing", async () => {
+test("VD-201 the edge's key opens packages, covers and its block list, never a master; a guest opens nothing", async () => {
   await rules.setRules(door.env, wanted());
   const [ours, edge] = [openStore(door.env), openStore(door.edge)];
   assert.ok(ours && edge);
   const [master, segment] = ["m/drama/film", "p/drama/pack/1.m4s"];
+  const [open, shut] = [
+    [segment, "c/drama/pack/1.jpg", "edge/blocked.json"],
+    [master, "outside/1.jsonl", "edge/other.json"],
+  ];
   const file = folder + "/file";
   await writeFile(file, "x");
-  for (const key of [master, segment]) await ours.put(key, file, "video/mp4");
-  await edge.get(segment, folder + "/got");
-  await assert.rejects(edge.get(master, folder + "/got"), /AccessDenied/u);
+  for (const key of [...open, ...shut]) await ours.put(key, file, "video/mp4");
+  for (const key of open) await assert.doesNotReject(edge.get(key, folder + "/got"), key);
+  for (const key of shut)
+    await assert.rejects(edge.get(key, folder + "/got"), /AccessDenied/u, key);
   await assert.rejects(edge.list("p/drama/"), /AccessDenied/u);
   await assert.rejects(edge.put(segment, file, "video/mp4"), /AccessDenied/u);
   await assert.rejects(edge.remove("p/drama/pack/"), /AccessDenied/u);

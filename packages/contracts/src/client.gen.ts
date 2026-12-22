@@ -384,6 +384,10 @@ export interface EditChannelBody {
   name?: string;
   bio?: string;
 }
+export interface AskHandleAnswer {
+  answer: AskHandleAnswerValue;
+}
+export type AskHandleAnswerValue = "available" | "unavailable" | "invalid" | (string & {});
 export interface CreateDramaBody {
   title: string;
   language: CreateDramaBodyLanguage;
@@ -564,9 +568,13 @@ export interface GetPublicDramaAnswer {
   cover: GetPublicChannelDramaCover | null;
   trailer: GetPublicChannelDramaCover | null;
   share: string | null;
-  /** The highest episode number that went out */
+  /** The highest episode number that ever went out */
   total: number;
   released: number;
+  /** The numbers up to "total" whose episodes were out and are gone, with the words for each; a number that is neither here nor among the episodes never went out */
+  away: GetPublicDramaAway[];
+  /** Episodes 1 to "free" of "of" are free, the rest is locked; the same number twice: all are free. "words" is the sentence for it, to be shown as it is */
+  wall: GetPublicDramaWall;
   /** What comes next, without a call: "released" holds runs of numbers that are out, [from, to]; a number between two runs is away. "seasons" holds [season, its first number]. "next_at" is the time of the next release, if one is set. */
   order: GetPublicDramaOrder;
   episodes: GetPublicDramaEpisode[];
@@ -576,6 +584,19 @@ export interface GetPublicDramaChannel {
   id: string;
   handle: string;
   name: string;
+}
+export interface GetPublicDramaAway {
+  number: number;
+  words: GetPublicDramaAwayWords;
+}
+export interface GetPublicDramaAwayWords {
+  en: string;
+  hi: string;
+}
+export interface GetPublicDramaWall {
+  free: number;
+  of: number;
+  words: GetPublicDramaAwayWords;
 }
 export interface GetPublicDramaOrder {
   free: number;
@@ -606,6 +627,8 @@ export interface OpenShareCodeAnswer {
   channel: GetPublicDramaChannel;
   cover: GetPublicChannelDramaCover | null;
   episode: OpenShareCodeEpisode | null;
+  /** Episodes 1 to "free" of "of" are free, the rest is locked; the same number twice: all are free. "words" is the sentence for it, to be shown as it is */
+  wall: GetPublicDramaWall;
 }
 export interface OpenShareCodeEpisode {
   id: string;
@@ -663,6 +686,14 @@ export interface SignUploadPartsPart {
   url: string;
   headers: Record<string, string>;
 }
+export interface GetPlayerChoiceAnswer {
+  autoplay: boolean;
+  chosen_at: string | null;
+}
+export interface SetPlayerChoiceBody {
+  autoplay: boolean;
+  chosen_at: string;
+}
 export type CreatePassDownload = "1";
 export interface CreatePassAnswer {
   file: string;
@@ -694,6 +725,8 @@ export interface ListNextEpisodesAnswer {
   episodes: ListNextEpisodesEpisode[];
   completed: boolean;
   age_step: boolean;
+  /** Episodes 1 to "free" of "of" are free, the rest is locked; the same number twice: all are free. "words" is the sentence for it, to be shown as it is */
+  wall: GetPublicDramaWall;
 }
 export interface ListNextEpisodesEpisode {
   id: string;
@@ -856,6 +889,8 @@ export interface GetFeedPageDrama {
   cover: GetPublicChannelDramaCover;
   /** The first episode, which is always free. A UA16 drama names no address here */
   episode: GetFeedPageDramaEpisode;
+  /** Episodes 1 to "free" of "of" are free, the rest is locked; the same number twice: all are free. "words" is the sentence for it, to be shown as it is */
+  wall: GetPublicDramaWall;
 }
 export interface GetFeedPageDramaEpisode {
   id: string;
@@ -949,14 +984,10 @@ export interface GetHomeShelf {
   /** trending, fresh, picks, genre or complete; an app shows the title of a kind it does not know */
   kind: string;
   genre: string | null;
-  title: GetHomeShelfTitle;
+  title: GetPublicDramaAwayWords;
   /** The list behind the shelf: these cards first, then the list without them */
   more: GetHomeShelfMore | null;
   dramas: GetFeedPageDrama[];
-}
-export interface GetHomeShelfTitle {
-  en: string;
-  hi: string;
 }
 export interface GetHomeShelfMore {
   list: string;
@@ -1032,6 +1063,8 @@ export interface SearchDramasChannelDrama {
   cover: GetPublicChannelDramaCover;
   channel: GetPublicDramaChannel;
   published_at: string;
+  /** Episodes 1 to "free" of "of" are free, the rest is locked; the same number twice: all are free. "words" is the sentence for it, to be shown as it is */
+  wall: GetPublicDramaWall;
 }
 export interface SearchDramasChannelDramaTitleOther {
   name: string;
@@ -1572,8 +1605,13 @@ export interface DecideCaseBody {
   version: number;
   decision: DecideCaseBodyDecision;
   strike?: boolean;
+  place?: DecideCaseBodyPlace;
 }
 export type DecideCaseBodyDecision = "no_breach" | "remove" | "label_ai" | "answered";
+export interface DecideCaseBodyPlace {
+  episode: string;
+  second?: number;
+}
 export interface DecideCaseAnswer {
   version: number;
   waits: boolean;
@@ -1690,11 +1728,13 @@ export interface EnterOrderAnswer {
 export interface LabelDramaBody {
   ai: boolean;
   reason: LabelDramaBodyReason;
+  place?: DecideCaseBodyPlace;
 }
 export type LabelDramaBodyReason = "file_mark" | "viewer_report" | "own_look" | "wrong_label";
 export interface RateDramaBody {
   rating: CreateDramaBodyRating;
   descriptors: RateDramaBodyDescriptor[];
+  place?: DecideCaseBodyPlace;
 }
 export type RateDramaBodyDescriptor = "violence" | "language" | "fear" | "substance" | "themes";
 export interface GetGrievanceOfficerAnswer {
@@ -1731,21 +1771,56 @@ export interface GetMonthlyReportLate {
   dueAt: string;
   decidedAt: string | null;
 }
+export interface GetCaseAccessAnswer {
+  since: string;
+  status: string;
+  grants: GetCaseAccessGrant[];
+}
+export interface GetCaseAccessGrant {
+  id: string;
+  dramaId: string;
+  title: string;
+  /** Null: the whole drama */
+  episode: number | null;
+  source: string;
+  state: GetCaseAccessGrantState;
+  from: string;
+  until: string | null;
+  takenBackAt: string | null;
+  lines: GetCaseAccessGrantLine[];
+  watched: GetCaseAccessGrantWatched[];
+}
+export type GetCaseAccessGrantState = "open" | "later" | "ended" | "taken_back" | (string & {});
+export interface GetCaseAccessGrantLine {
+  at: string;
+  move: string;
+  until: string | null;
+  why: string | null;
+}
+export interface GetCaseAccessGrantWatched {
+  number: number;
+  finished: boolean;
+  at: string;
+}
 export interface ListMyNoticesAnswer {
   items: ListMyNoticesItem[];
 }
 export interface ListMyNoticesItem {
   id: string;
-  kind: string;
-  rule: string;
   targetKind: string;
   targetId: string;
+  drama: string | null;
+  episode: number | null;
+  second: number | null;
+  appeal: ListMyNoticesItemAppeal | null;
+  canCounter: boolean;
+  kind: string;
+  rule: string;
   until: string | null;
   detail: string | null;
   createdAt: string;
   appealUntil: string | null;
-  appeal: ListMyNoticesItemAppeal | null;
-  canCounter: boolean;
+  count: number;
   en: ListMyNoticesItemEn;
   hi: ListMyNoticesItemEn;
 }
@@ -1753,6 +1828,44 @@ export type ListMyNoticesItemAppeal = "possible" | "open" | "upheld" | "overturn
 export interface ListMyNoticesItemEn {
   title: string;
   body: string;
+}
+export interface GetMyNoticeAnswer {
+  id: string;
+  targetKind: string;
+  targetId: string;
+  drama: string | null;
+  episode: number | null;
+  second: number | null;
+  appeal: ListMyNoticesItemAppeal | null;
+  canCounter: boolean;
+  kind: string;
+  rule: string;
+  until: string | null;
+  detail: string | null;
+  createdAt: string;
+  appealUntil: string | null;
+  count: number;
+  en: ListMyNoticesItemEn;
+  hi: ListMyNoticesItemEn;
+  lines: GetMyNoticeLine[];
+}
+export interface GetMyNoticeLine {
+  id: string;
+  targetKind: string;
+  targetId: string;
+  drama: string | null;
+  episode: number | null;
+  second: number | null;
+  appeal: ListMyNoticesItemAppeal | null;
+  canCounter: boolean;
+}
+export interface AppealNoticeBody {
+  text: string;
+  line?: string;
+}
+export interface AppealNoticeAnswer {
+  id: string;
+  lines: number;
 }
 export interface GetMyStandingAnswer {
   uploadsPerDay: number;
@@ -1822,6 +1935,8 @@ export interface GetDeletionAnswer {
   planned: number;
   uploads: number;
   holders: number;
+  /** Numbered records of access that stay by law, without the person */
+  accessRecords: number;
 }
 export type GetDeletionState = "none" | "waiting" | "erasing" | "done" | (string & {});
 export interface DeleteAccountBody {
@@ -1901,6 +2016,55 @@ export interface DeclareDramaRightsBody {
 }
 export type DeclareDramaRightsBodyPicture = "own" | "licensed" | "unsure";
 export type DeclareDramaRightsBodyMusic = "own" | "licensed" | "library" | "none" | "unsure";
+export interface GetStudioHomeAnswer {
+  channel: string;
+  card: GetStudioHomeCard;
+  dramas: GetStudioHomeDrama[];
+}
+export interface GetStudioHomeCard {
+  day: string;
+  views: number;
+  watch_ms: number;
+  followers: number;
+  unanswered: number;
+}
+export interface GetStudioHomeDrama {
+  id: string;
+  title: string;
+  state: GetStudioHomeDramaState;
+  reason: GetStudioHomeDramaReason | null;
+}
+export type GetStudioHomeDramaState = "live" | "draft" | "scheduled" | "hidden" | "held" | "removed" | (string & {});
+export interface GetStudioHomeDramaReason {
+  code: GetStudioHomeDramaReasonCode;
+  /** Nothing to do for the creator: we or the clock end it */
+  wait: boolean;
+  field: string | null;
+  episode: number | null;
+  detail: string | null;
+  percent: number | null;
+  seconds_left: number | null;
+}
+export type GetStudioHomeDramaReasonCode = "VIDEO_FORMAT" | "VIDEO_SOUND" | "VIDEO_LENGTH" | "VIDEO_REFUSED" | "CONVERSION_FAILED" | "COVER_MISSING" | "TITLE_REFUSED" | "LANGUAGE_NOT_OPEN" | "GENRE_MISSING" | "RATING_MISSING" | "RATING_REASON_MISSING" | "AI_ANSWER_MISSING" | "RIGHTS_MISSING" | "UPLOAD_UNFINISHED" | "FREE_FIVE_MISSING" | "RULES_NOT_ACCEPTED" | "MISSED_TIME" | "NOT_RELEASED" | "HIDDEN" | "REMOVED" | "WAITING_FOR_CHECK" | "CONVERTING" | "HELD" | "PAUSED" | "SCHEDULED" | (string & {});
+export type FindInStudioState = "live" | "draft" | "scheduled" | "hidden" | "held" | "removed";
+export type FindInStudioSort = "newest" | "views" | "comments";
+export interface FindInStudioAnswer {
+  items: FindInStudioItem[];
+  next: string | null;
+}
+export interface FindInStudioItem {
+  kind: FindInStudioItemKind;
+  id: string;
+  drama_id: string;
+  number: number | null;
+  title: string;
+  drama: string;
+  state: GetStudioHomeDramaState;
+  views: number;
+  comments: number;
+  created_at: string;
+}
+export type FindInStudioItemKind = "drama" | "episode" | (string & {});
 export type SignInAnswer = SignUpAnswer;
 export type CreateDraftProbeAnswer = ListDraftProbesItem;
 export type GetDraftProbeAnswer = ListDraftProbesItem;
@@ -1966,12 +2130,15 @@ export type GetPublicDramaCover = GetPublicChannelDramaCover;
 export type GetPublicDramaCoverPlay = GetPublicChannelDramaCoverPlay;
 export type GetPublicDramaTrailer = GetPublicChannelDramaCover;
 export type GetPublicDramaTrailerPlay = GetPublicChannelDramaCoverPlay;
+export type GetPublicDramaWallWords = GetPublicDramaAwayWords;
 export type GetPublicDramaEpisodePlay = GetPublicChannelDramaCoverPlay;
 export type ListPublicEpisodesEpisode = GetPublicDramaEpisode;
 export type ListPublicEpisodesEpisodePlay = GetPublicChannelDramaCoverPlay;
 export type OpenShareCodeChannel = GetPublicDramaChannel;
 export type OpenShareCodeCover = GetPublicChannelDramaCover;
 export type OpenShareCodeCoverPlay = GetPublicChannelDramaCoverPlay;
+export type OpenShareCodeWall = GetPublicDramaWall;
+export type OpenShareCodeWallWords = GetPublicDramaAwayWords;
 export type GetUploadAnswer = StartUploadUpload;
 export type GetUploadKind = StartUploadUploadKind;
 export type GetUploadJob = StartUploadUploadJob;
@@ -1981,7 +2148,10 @@ export type CancelUploadJob = StartUploadUploadJob;
 export type FinishUploadAnswer = StartUploadUpload;
 export type FinishUploadKind = StartUploadUploadKind;
 export type FinishUploadJob = StartUploadUploadJob;
+export type SetPlayerChoiceAnswer = GetPlayerChoiceAnswer;
 export type RenewPassPasse = CreatePassPasse;
+export type ListNextEpisodesWall = GetPublicDramaWall;
+export type ListNextEpisodesWallWords = GetPublicDramaAwayWords;
 export type SendWatchRecordsBodyBeaconFirst = SendWatchRecordsBodyBeaconSource;
 export type GetFeedPageLanguage = CreateDramaBodyLanguage;
 export type GetFeedPageGenre = CreateDramaBodyGenre;
@@ -1989,6 +2159,8 @@ export type GetFeedPageDramaChannel = GetPublicDramaChannel;
 export type GetFeedPageDramaCover = GetPublicChannelDramaCover;
 export type GetFeedPageDramaCoverPlay = GetPublicChannelDramaCoverPlay;
 export type GetFeedPageDramaEpisodePlay = GetPublicChannelDramaCoverPlay;
+export type GetFeedPageDramaWall = GetPublicDramaWall;
+export type GetFeedPageDramaWallWords = GetPublicDramaAwayWords;
 export type GetContinueItemDramaCoverPlay = GetPublicChannelDramaCoverPlay;
 export type GetContinueItemEpisodePlay = GetPublicChannelDramaCoverPlay;
 export type PutDramaHideAnswer = ClearHidesAnswer;
@@ -2000,18 +2172,23 @@ export type DeleteChannelHideAnswer = ClearHidesAnswer;
 export type SetChoicesBodyLanguage = CreateDramaBodyLanguage;
 export type SetChoicesBodyGenre = CreateDramaBodyGenre;
 export type SetChoicesAnswer = GetChoicesAnswer;
+export type GetHomeShelfTitle = GetPublicDramaAwayWords;
 export type GetHomeShelfDrama = GetFeedPageDrama;
 export type GetHomeShelfDramaChannel = GetPublicDramaChannel;
 export type GetHomeShelfDramaCover = GetPublicChannelDramaCover;
 export type GetHomeShelfDramaCoverPlay = GetPublicChannelDramaCoverPlay;
 export type GetHomeShelfDramaEpisode = GetFeedPageDramaEpisode;
 export type GetHomeShelfDramaEpisodePlay = GetPublicChannelDramaCoverPlay;
+export type GetHomeShelfDramaWall = GetPublicDramaWall;
+export type GetHomeShelfDramaWallWords = GetPublicDramaAwayWords;
 export type GetRelatedDrama = GetFeedPageDrama;
 export type GetRelatedDramaChannel = GetPublicDramaChannel;
 export type GetRelatedDramaCover = GetPublicChannelDramaCover;
 export type GetRelatedDramaCoverPlay = GetPublicChannelDramaCoverPlay;
 export type GetRelatedDramaEpisode = GetFeedPageDramaEpisode;
 export type GetRelatedDramaEpisodePlay = GetPublicChannelDramaCoverPlay;
+export type GetRelatedDramaWall = GetPublicDramaWall;
+export type GetRelatedDramaWallWords = GetPublicDramaAwayWords;
 export type SetPicksBodyPick = GetPicksPick;
 export type SetPicksAnswer = GetPicksAnswer;
 export type SetPicksPick = GetPicksPick;
@@ -2022,16 +2199,22 @@ export type SearchDramasExact = SearchDramasComplete;
 export type SearchDramasChannelDramaCover = GetPublicChannelDramaCover;
 export type SearchDramasChannelDramaCoverPlay = GetPublicChannelDramaCoverPlay;
 export type SearchDramasChannelDramaChannel = GetPublicDramaChannel;
+export type SearchDramasChannelDramaWall = GetPublicDramaWall;
+export type SearchDramasChannelDramaWallWords = GetPublicDramaAwayWords;
 export type SearchDramasDrama = SearchDramasChannelDrama;
 export type SearchDramasDramaTitleOther = SearchDramasChannelDramaTitleOther;
 export type SearchDramasDramaCover = GetPublicChannelDramaCover;
 export type SearchDramasDramaCoverPlay = GetPublicChannelDramaCoverPlay;
 export type SearchDramasDramaChannel = GetPublicDramaChannel;
+export type SearchDramasDramaWall = GetPublicDramaWall;
+export type SearchDramasDramaWallWords = GetPublicDramaAwayWords;
 export type SearchDramasEmptyInsteadDrama = SearchDramasChannelDrama;
 export type SearchDramasEmptyInsteadDramaTitleOther = SearchDramasChannelDramaTitleOther;
 export type SearchDramasEmptyInsteadDramaCover = GetPublicChannelDramaCover;
 export type SearchDramasEmptyInsteadDramaCoverPlay = GetPublicChannelDramaCoverPlay;
 export type SearchDramasEmptyInsteadDramaChannel = GetPublicDramaChannel;
+export type SearchDramasEmptyInsteadDramaWall = GetPublicDramaWall;
+export type SearchDramasEmptyInsteadDramaWallWords = GetPublicDramaAwayWords;
 export type GetDramaNamesTitle = SearchDramasChannelDramaTitleOther;
 export type SetDramaNamesBodyTitleLanguage = CreateDramaBodyLanguage;
 export type SetDramaNamesAnswer = GetDramaNamesAnswer;
@@ -2129,12 +2312,16 @@ export type GiveStaffRoleAnswer = EndStaffSessionsAnswer;
 export type EndStaffRoleAnswer = EndStaffSessionsAnswer;
 export type DecideAppealAnswer = EndStaffSessionsAnswer;
 export type EnterOrderBodyKind = SetLegalHoldBodyKind;
+export type LabelDramaBodyPlace = DecideCaseBodyPlace;
 export type LabelDramaAnswer = EndStaffSessionsAnswer;
 export type RateDramaBodyRating = CreateDramaBodyRating;
+export type RateDramaBodyPlace = DecideCaseBodyPlace;
 export type RateDramaAnswer = EndStaffSessionsAnswer;
 export type ListMyNoticesItemHi = ListMyNoticesItemEn;
-export type AppealNoticeBody = EditCommentBody;
-export type AppealNoticeAnswer = KeepDeviceAnswer;
+export type GetMyNoticeAppeal = ListMyNoticesItemAppeal;
+export type GetMyNoticeEn = ListMyNoticesItemEn;
+export type GetMyNoticeHi = ListMyNoticesItemEn;
+export type GetMyNoticeLineAppeal = ListMyNoticesItemAppeal;
 export type PublishRulesBodyScope = AcceptRulesBodyScope;
 export type SetConsentAnswer = GetConsentsAnswer;
 export type DeleteAccountAnswer = GetDeletionAnswer;
@@ -2147,6 +2334,7 @@ export type CounterClaimBodyContact = FileClaimBodyClaimant;
 export type CounterClaimAnswer = KeepDeviceAnswer;
 export type DeclareDramaRightsBodyStory = DeclareDramaRightsBodyPicture;
 export type DeclareDramaRightsAnswer = GetDramaRightsAnswer;
+export type FindInStudioItemState = GetStudioHomeDramaState;
 
 export function createClient(base: string, options: Options = {}) {
   const client = clientOf(base, options);
@@ -2217,6 +2405,9 @@ export function createClient(base: string, options: Options = {}) {
     /** Change the name, the text or the handle; an old handle keeps pointing here */
     editChannel: (input: { ifMatch: string; body: EditChannelBody }, init?: Init) =>
       call<GetMyChannelAnswer>(client, { method: "PATCH", path: `/api/v1/me/channel`, session: true, headers: { "If-Match": input.ifMatch }, body: input.body }, init),
+    /** Whether the caller may have this handle, and never why not; 30 questions a minute */
+    askHandle: (input: { handle: string }, init?: Init) =>
+      call<AskHandleAnswer>(client, { method: "GET", path: `/api/v1/handles/${part(input.handle)}`, session: true }, init),
     /** Make a draft */
     createDrama: (input: { retryKey: string; body: CreateDramaBody }, init?: Init) =>
       call<CreateDramaAnswer>(client, { method: "POST", path: `/api/v1/dramas`, session: true, headers: { "Idempotency-Key": input.retryKey }, body: input.body }, init),
@@ -2226,7 +2417,7 @@ export function createClient(base: string, options: Options = {}) {
     /** One of the caller's dramas */
     getDrama: (input: { id: string }, init?: Init) =>
       call<CreateDramaAnswer>(client, { method: "GET", path: `/api/v1/dramas/${part(input.id)}`, session: true }, init),
-    /** Change the details named in the body */
+    /** Change the details named in the body; a 412 holds the newer drama as `current` */
     editDrama: (input: { id: string; ifMatch: string; body: EditDramaBody }, init?: Init) =>
       call<CreateDramaAnswer>(client, { method: "PATCH", path: `/api/v1/dramas/${part(input.id)}`, session: true, headers: { "If-Match": input.ifMatch }, body: input.body }, init),
     /** Delete a drama that never went out, with its slots and files */
@@ -2245,18 +2436,18 @@ export function createClient(base: string, options: Options = {}) {
     showDrama: (input: { id: string; retryKey: string }, init?: Init) =>
       call<CreateDramaAnswer>(client, { method: "POST", path: `/api/v1/dramas/${part(input.id)}/show`, session: true, headers: { "Idempotency-Key": input.retryKey } }, init),
     /** What the caller may play of a released drama, in ranges of episode numbers */
-    getDramaAccess: (input: { id: string }, init?: Init) =>
-      call<GetDramaAccessAnswer>(client, { method: "GET", path: `/api/v1/dramas/${part(input.id)}/access`, session: true }, init),
+    getDramaAccess: (input: { id: string; wait?: number }, init?: Init) =>
+      call<GetDramaAccessAnswer>(client, { method: "GET", path: `/api/v1/dramas/${part(input.id)}/access`, session: true, query: { "wait": input.wait } }, init),
     /** Every slot of one of the caller's dramas */
     listEpisodes: (input: { id: string }, init?: Init) =>
       call<ListEpisodesAnswer>(client, { method: "GET", path: `/api/v1/dramas/${part(input.id)}/episodes`, session: true }, init),
-    /** Make 1 to 100 slots; one without a number gets the lowest free number */
+    /** Make 1 to 100 slots; one without a number gets the lowest free number, one without a season that of the slot before it */
     addEpisodes: (input: { id: string; retryKey: string; body: AddEpisodesBody }, init?: Init) =>
       call<ListEpisodesAnswer>(client, { method: "POST", path: `/api/v1/dramas/${part(input.id)}/episodes`, session: true, headers: { "Idempotency-Key": input.retryKey }, body: input.body }, init),
     /** Change the title or season of 1 to 100 slots, all or none */
     renameEpisodes: (input: { id: string; retryKey: string; body: RenameEpisodesBody }, init?: Init) =>
       call<ListEpisodesAnswer>(client, { method: "POST", path: `/api/v1/dramas/${part(input.id)}/episodes/rename`, session: true, headers: { "Idempotency-Key": input.retryKey }, body: input.body }, init),
-    /** Give the named drafts, in this order, the numbers they hold between them */
+    /** Give the named drafts, in this order, the numbers they hold between them, each with its season */
     orderEpisodes: (input: { id: string; retryKey: string; body: OrderEpisodesBody }, init?: Init) =>
       call<ListEpisodesAnswer>(client, { method: "POST", path: `/api/v1/dramas/${part(input.id)}/episodes/order`, session: true, headers: { "Idempotency-Key": input.retryKey }, body: input.body }, init),
     /** Change one slot; a released episode keeps its number */
@@ -2301,6 +2492,12 @@ export function createClient(base: string, options: Options = {}) {
     /** Join the parts and queue the video; safe to repeat */
     finishUpload: (input: { id: string }, init?: Init) =>
       call<StartUploadUpload>(client, { method: "POST", path: `/api/v1/uploads/${part(input.id)}/finish`, session: true }, init),
+    /** Whether the next episode starts by itself; chosen_at is null before the first tap */
+    getPlayerChoice: (init?: Init) =>
+      call<GetPlayerChoiceAnswer>(client, { method: "GET", path: `/api/v1/me/player`, session: true }, init),
+    /** The caller's tap; the newest chosen_at stands, whichever phone sends it last */
+    setPlayerChoice: (input: { body: SetPlayerChoiceBody }, init?: Init) =>
+      call<GetPlayerChoiceAnswer>(client, { method: "PUT", path: `/api/v1/me/player`, session: true, body: input.body }, init),
     /** Signed addresses for the episodes the caller may play; ask again after renew_after */
     createPass: (input: { viewerTicket?: string; id: string; download?: CreatePassDownload; from?: number }, init?: Init) =>
       call<CreatePassAnswer>(client, { method: "POST", path: `/api/v1/dramas/${part(input.id)}/pass`, session: true, query: { "download": input.download, "from": input.from }, headers: { "X-Viewer-Ticket": input.viewerTicket } }, init),
@@ -2676,12 +2873,18 @@ export function createClient(base: string, options: Options = {}) {
     /** Staff: what came in and what was done in one month (?month=2026-12, else the present one), late cases named */
     getMonthlyReport: (init?: Init) =>
       call<GetMonthlyReportAnswer>(client, { method: "GET", path: `/api/v1/staff/monthly-report`, session: true }, init),
+    /** Staff: what the person behind a case was given, watched and lost; every opening is written down */
+    getCaseAccess: (input: { id: string }, init?: Init) =>
+      call<GetCaseAccessAnswer>(client, { method: "GET", path: `/api/v1/staff/cases/${part(input.id)}/access`, session: true }, init),
     /** What was hidden, removed, lifted or counted against the caller, in Hindi and English */
     listMyNotices: (init?: Init) =>
       call<ListMyNoticesAnswer>(client, { method: "GET", path: `/api/v1/me/notices`, session: true }, init),
-    /** One appeal against a removal, within a year; another person decides */
-    appealNotice: (input: { id: string; body: EditCommentBody }, init?: Init) =>
-      call<KeepDeviceAnswer>(client, { method: "POST", path: `/api/v1/me/notices/${part(input.id)}/appeal`, session: true, body: input.body }, init),
+    /** One notice with everything it is about; an inbox entry of kind strike or decision has its id */
+    getMyNotice: (input: { id: string }, init?: Init) =>
+      call<GetMyNoticeAnswer>(client, { method: "GET", path: `/api/v1/me/notices/${part(input.id)}`, session: true }, init),
+    /** One appeal against a decision, for one line of the notice or for all; another person decides */
+    appealNotice: (input: { id: string; body: AppealNoticeBody }, init?: Init) =>
+      call<AppealNoticeAnswer>(client, { method: "POST", path: `/api/v1/me/notices/${part(input.id)}/appeal`, session: true, body: input.body }, init),
     /** The caller's strikes that still count, a pause, and how many uploads a day are open */
     getMyStanding: (init?: Init) =>
       call<GetMyStandingAnswer>(client, { method: "GET", path: `/api/v1/me/standing`, session: true }, init),
@@ -2739,5 +2942,11 @@ export function createClient(base: string, options: Options = {}) {
     /** Whose picture, story and music it is; a release waits until all three are answered */
     declareDramaRights: (input: { id: string; body: DeclareDramaRightsBody }, init?: Init) =>
       call<GetDramaRightsAnswer>(client, { method: "PUT", path: `/api/v1/dramas/${part(input.id)}/rights`, session: true, body: input.body }, init),
+    /** Every drama of the channel with its state and the first open item its creator can mend */
+    getStudioHome: (input: { channel?: string } = {}, init?: Init) =>
+      call<GetStudioHomeAnswer>(client, { method: "GET", path: `/api/v1/me/studio/home`, session: true, query: { "channel": input.channel } }, init),
+    /** The channel's dramas and episodes by title or number, 50 to a page */
+    findInStudio: (input: { channel?: string; q?: string; state?: FindInStudioState; sort?: FindInStudioSort; after?: string } = {}, init?: Init) =>
+      call<FindInStudioAnswer>(client, { method: "GET", path: `/api/v1/me/studio/find`, session: true, query: { "channel": input.channel, "q": input.q, "state": input.state, "sort": input.sort, "after": input.after } }, init),
   };
 }

@@ -141,7 +141,7 @@ async function take(c: PoolClient, now: Date): Promise<Page | number | null> {
   return release ? { phones: await walk(c, release, { size, now }), settle: pushed } : null;
 }
 async function pushed(c: PoolClient, sent: Phone[]): Promise<void> {
-  const episodes = sent.map((phone) => phone.data.episode_id);
+  const episodes = sent.map(({ data }) => ("episode_id" in data ? data.episode_id : null));
   await c.query(SETTLE, [sent.map((phone) => phone.id), episodes]);
 }
 
