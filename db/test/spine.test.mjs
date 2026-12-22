@@ -300,8 +300,9 @@ test("P NOT VALID then VALIDATE: the constraint is added without checking old ro
 });
 
 test("S pg_stat_statements is on and the slow-query report prints the top statements", () => {
-  const out = execFileSync("bash", [join(DB, "..", "scripts", "slow-query-report.sh"), "5"], { encoding: "utf8" });
-  const r = JSON.parse(out);
+  // The first report puts its own statement in the window: the shared cluster's full table may have evicted all of tribe_dev's.
+  const report = () => execFileSync("bash", [join(DB, "..", "scripts", "slow-query-report.sh"), "5"], { encoding: "utf8" });
+  report(); const r = JSON.parse(report());
   assert.equal(r.extension, true); assert.ok(Array.isArray(r.slowest) && r.slowest.length > 0);
 });
 

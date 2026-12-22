@@ -224,7 +224,7 @@ One migration. Row security is on and forced for every table (CLAUDE.md:312-313)
 5. POST /v1/auth/pin-reset (public; needs a verified 'pin_reset' challenge from a phone that is still bound) {challengeId, device, newPin} → 204.
    - Errors: 410 CODE_EXPIRED; 400 PIN_TOO_EASY; 429 RATE_LIMITED.
 6. POST /v1/auth/sign-out (session) → 204.
-7. POST /v1/me/pin (session) {currentPin, newPin}, through runCommand with an Idempotency-Key (D-182) → 204.
+7. POST /v1/me/pin (session) {currentPin, newPin}, through `command` with an Idempotency-Key (D-182) → 204.
    - Errors: 401 PIN_WRONG {triesLeft}; 423 PIN_LOCKED; 400 PIN_TOO_EASY; 429 RATE_LIMITED.
 8. POST /v1/me/sessions/revoke (session) {pin}, with an Idempotency-Key → 204.
    - Errors: 401 PIN_WRONG {triesLeft}; 423 PIN_LOCKED; 401 SESSION_EXPIRED; 429 RATE_LIMITED.
