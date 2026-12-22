@@ -67,6 +67,7 @@ enum class StartSignInBodyPurpose(override val text: String) : Word {
     SIGN_IN("sign_in"),
     PIN_RESET("pin_reset"),
     NEW_NUMBER("new_number"),
+    CLAIM("claim"),
 }
 
 internal object StartSignInBodyPurposeForm : Form<StartSignInBodyPurpose> by WordForm(StartSignInBodyPurpose.entries)
@@ -6607,6 +6608,7 @@ data class ListMyNoticesItem(
     /** For something held until a person has looked: the owner's answer to that person */
     val appeal: ListMyNoticesItemAppeal?,
     val canCounter: Boolean,
+    val claim: ListMyNoticesItemClaim?,
     val en: ListMyNoticesItemEn,
     val hi: ListMyNoticesItemEn,
 )
@@ -6627,6 +6629,7 @@ internal object ListMyNoticesItemForm : Form<ListMyNoticesItem> {
             appealUntil = from.must("appealUntil", MaybeForm(TextForm)),
             appeal = from.must("appeal", MaybeForm(ListMyNoticesItemAppealForm)),
             canCounter = from.must("canCounter", FlagForm),
+            claim = from.must("claim", MaybeForm(ListMyNoticesItemClaimForm)),
             en = from.must("en", ListMyNoticesItemEnForm),
             hi = from.must("hi", ListMyNoticesItemEnForm),
         )
@@ -6645,6 +6648,7 @@ internal object ListMyNoticesItemForm : Form<ListMyNoticesItem> {
         "appealUntil" to MaybeForm(TextForm).write(value.appealUntil),
         "appeal" to MaybeForm(ListMyNoticesItemAppealForm).write(value.appeal),
         "canCounter" to FlagForm.write(value.canCounter),
+        "claim" to MaybeForm(ListMyNoticesItemClaimForm).write(value.claim),
         "en" to ListMyNoticesItemEnForm.write(value.en),
         "hi" to ListMyNoticesItemEnForm.write(value.hi),
     )
@@ -6661,6 +6665,37 @@ enum class ListMyNoticesItemAppeal(override val text: String) : Word {
 }
 
 internal object ListMyNoticesItemAppealForm : Form<ListMyNoticesItemAppeal> by WordForm(ListMyNoticesItemAppeal.entries, ListMyNoticesItemAppeal.UNKNOWN)
+
+data class ListMyNoticesItemClaim(
+    val number: String,
+    val episodes: List<Long>,
+    val dueAt: String?,
+    val returnAt: String?,
+    val courtAt: String?,
+) {
+    override fun toString(): String = "ListMyNoticesItemClaim"
+}
+
+internal object ListMyNoticesItemClaimForm : Form<ListMyNoticesItemClaim> {
+    override fun read(json: Json): ListMyNoticesItemClaim {
+        val from = json.fields()
+        return ListMyNoticesItemClaim(
+            number = from.must("number", TextForm),
+            episodes = from.must("episodes", ListForm(WholeForm)),
+            dueAt = from.must("dueAt", MaybeForm(TextForm)),
+            returnAt = from.must("returnAt", MaybeForm(TextForm)),
+            courtAt = from.must("courtAt", MaybeForm(TextForm)),
+        )
+    }
+
+    override fun write(value: ListMyNoticesItemClaim): Json = fieldsOf(
+        "number" to TextForm.write(value.number),
+        "episodes" to ListForm(WholeForm).write(value.episodes),
+        "dueAt" to MaybeForm(TextForm).write(value.dueAt),
+        "returnAt" to MaybeForm(TextForm).write(value.returnAt),
+        "courtAt" to MaybeForm(TextForm).write(value.courtAt),
+    )
+}
 
 data class ListMyNoticesItemEn(
     val title: String,
@@ -7106,6 +7141,7 @@ data class FileClaimBody(
     val proof: String,
     val claimant: FileClaimBodyClaimant,
     val signature: String,
+    val reach: FileClaimBodyReach? = null,
 )
 
 internal object FileClaimBodyForm : Form<FileClaimBody> {
@@ -7118,6 +7154,7 @@ internal object FileClaimBodyForm : Form<FileClaimBody> {
             proof = from.must("proof", TextForm),
             claimant = from.must("claimant", FileClaimBodyClaimantForm),
             signature = from.must("signature", TextForm),
+            reach = from.may("reach", FileClaimBodyReachForm),
         )
     }
 
@@ -7130,6 +7167,7 @@ internal object FileClaimBodyForm : Form<FileClaimBody> {
         "goodFaith" to Json.Flag(true),
         "accurate" to Json.Flag(true),
         "signature" to TextForm.write(value.signature),
+        "reach" to value.reach?.let { FileClaimBodyReachForm.write(it) },
     )
 }
 
@@ -7165,10 +7203,34 @@ internal object FileClaimBodyClaimantForm : Form<FileClaimBodyClaimant> {
     )
 }
 
+data class FileClaimBodyReach(
+    val challengeId: String,
+    val device: String,
+) {
+    override fun toString(): String = "FileClaimBodyReach"
+}
+
+internal object FileClaimBodyReachForm : Form<FileClaimBodyReach> {
+    override fun read(json: Json): FileClaimBodyReach {
+        val from = json.fields()
+        return FileClaimBodyReach(
+            challengeId = from.must("challengeId", TextForm),
+            device = from.must("device", TextForm),
+        )
+    }
+
+    override fun write(value: FileClaimBodyReach): Json = fieldsOf(
+        "challengeId" to TextForm.write(value.challengeId),
+        "device" to TextForm.write(value.device),
+    )
+}
+
 data class GetClaimStateAnswer(
     val work: String,
     val createdAt: String,
+    val reached: Boolean,
     val targets: List<GetClaimStateTarget>,
+    val notices: List<GetClaimStateNotice>,
 )
 
 internal object GetClaimStateAnswerForm : Form<GetClaimStateAnswer> {
@@ -7177,14 +7239,18 @@ internal object GetClaimStateAnswerForm : Form<GetClaimStateAnswer> {
         return GetClaimStateAnswer(
             work = from.must("work", TextForm),
             createdAt = from.must("createdAt", TextForm),
+            reached = from.must("reached", FlagForm),
             targets = from.must("targets", ListForm(GetClaimStateTargetForm)),
+            notices = from.must("notices", ListForm(GetClaimStateNoticeForm)),
         )
     }
 
     override fun write(value: GetClaimStateAnswer): Json = fieldsOf(
         "work" to TextForm.write(value.work),
         "createdAt" to TextForm.write(value.createdAt),
+        "reached" to FlagForm.write(value.reached),
         "targets" to ListForm(GetClaimStateTargetForm).write(value.targets),
+        "notices" to ListForm(GetClaimStateNoticeForm).write(value.notices),
     )
 }
 
@@ -7239,6 +7305,44 @@ enum class GetClaimStateTargetState(override val text: String) : Word {
 
 internal object GetClaimStateTargetStateForm : Form<GetClaimStateTargetState> by WordForm(GetClaimStateTargetState.entries, GetClaimStateTargetState.UNKNOWN)
 
+data class GetClaimStateNotice(
+    val id: String,
+    val kind: String,
+    val targetKind: String,
+    val targetId: String,
+    val createdAt: String,
+    val claim: ListMyNoticesItemClaim,
+    val en: ListMyNoticesItemEn,
+    val hi: ListMyNoticesItemEn,
+)
+
+internal object GetClaimStateNoticeForm : Form<GetClaimStateNotice> {
+    override fun read(json: Json): GetClaimStateNotice {
+        val from = json.fields()
+        return GetClaimStateNotice(
+            id = from.must("id", TextForm),
+            kind = from.must("kind", TextForm),
+            targetKind = from.must("targetKind", TextForm),
+            targetId = from.must("targetId", TextForm),
+            createdAt = from.must("createdAt", TextForm),
+            claim = from.must("claim", ListMyNoticesItemClaimForm),
+            en = from.must("en", ListMyNoticesItemEnForm),
+            hi = from.must("hi", ListMyNoticesItemEnForm),
+        )
+    }
+
+    override fun write(value: GetClaimStateNotice): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "kind" to TextForm.write(value.kind),
+        "targetKind" to TextForm.write(value.targetKind),
+        "targetId" to TextForm.write(value.targetId),
+        "createdAt" to TextForm.write(value.createdAt),
+        "claim" to ListMyNoticesItemClaimForm.write(value.claim),
+        "en" to ListMyNoticesItemEnForm.write(value.en),
+        "hi" to ListMyNoticesItemEnForm.write(value.hi),
+    )
+}
+
 data class WithdrawClaimAnswer(
     val withdrawn: Boolean,
 )
@@ -7258,7 +7362,9 @@ internal object WithdrawClaimAnswerForm : Form<WithdrawClaimAnswer> {
 
 data class CounterClaimBody(
     val text: String,
+    val proof: String? = null,
     val contact: FileClaimBodyClaimant,
+    val signature: String,
 ) {
     override fun toString(): String = "CounterClaimBody"
 }
@@ -7268,14 +7374,18 @@ internal object CounterClaimBodyForm : Form<CounterClaimBody> {
         val from = json.fields()
         return CounterClaimBody(
             text = from.must("text", TextForm),
+            proof = from.may("proof", TextForm),
             contact = from.must("contact", FileClaimBodyClaimantForm),
+            signature = from.must("signature", TextForm),
         )
     }
 
     override fun write(value: CounterClaimBody): Json = fieldsOf(
         "text" to TextForm.write(value.text),
+        "proof" to value.proof?.let { TextForm.write(it) },
         "accurate" to Json.Flag(true),
         "contact" to FileClaimBodyClaimantForm.write(value.contact),
+        "signature" to TextForm.write(value.signature),
     )
 }
 
@@ -7582,6 +7692,9 @@ typealias DeleteAccountState = GetDeletionState
 typealias AskExportAnswer = KeepDeviceAnswer
 typealias FileClaimAnswer = FileReportAnswer
 typealias GetClaimStateBody = GetReportStateBody
+typealias GetClaimStateNoticeClaim = ListMyNoticesItemClaim
+typealias GetClaimStateNoticeEn = ListMyNoticesItemEn
+typealias GetClaimStateNoticeHi = ListMyNoticesItemEn
 typealias WithdrawClaimBody = GetReportStateBody
 typealias CounterClaimBodyContact = FileClaimBodyClaimant
 typealias CounterClaimAnswer = KeepDeviceAnswer

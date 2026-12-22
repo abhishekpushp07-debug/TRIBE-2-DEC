@@ -21,17 +21,31 @@ interface File {
   reports: { receipt: string; contact: string | null }[];
   claims: { receipt: string; claimant: string }[];
 }
-const open = (box: string, receipt: string): string => unseal(Buffer.from(box, "base64"), receipt);
-/** Whom a report concerns and how to reach the sender, as intake.ts sealed it. */
+/** What stands beside a claim: its sender's record, and the creator's answer, sealed for the notice it was given to. */
+interface Beside {
+  receipt: string;
+  answer: string | null;
+  notice: string | null;
+}
+const open = (box: string, row: string): string => unseal(Buffer.from(box, "base64"), row);
+function besideOf(receipt: string, all: Beside[]): object {
+  const { answer = null, notice = null, ...record } = all.find((x) => x.receipt === receipt) ?? {};
+  return { ...record, answer: answer === null || notice === null ? null : open(answer, notice) };
+}
+/** Whom a report concerns and how to reach its sender, as intake.ts sealed it. */
 function personOf(box: string | null, receipt: string): object {
   const known: unknown = box === null ? null : JSON.parse(open(box, receipt));
   return { contact: null, about: null, ...(typeof known === "object" ? known : {}) };
 }
 /** The sealed names and addresses, opened for the one who may read this case. */
-const readable = (file: File): object => ({
+const readable = (file: File, beside: Beside[]): object => ({
   ...file,
   reports: file.reports.map((r) => ({ ...r, ...personOf(r.contact, r.receipt) })),
-  claims: file.claims.map((c) => ({ ...c, claimant: open(c.claimant, c.receipt) })),
+  claims: file.claims.map((c) => ({
+    ...c,
+    ...besideOf(c.receipt, beside),
+    claimant: open(c.claimant, c.receipt),
+  })),
 });
 
 const DECIDE = `select abs(v) as version, v < 0 as waits from app.case_decide($1, $2, $3, $4) v`;
@@ -54,8 +68,9 @@ export class CasesController {
     await asStaff(res, "getCase", async (c) => {
       const sql = "select app.case_file($1) as file, app.case_statement($1) as statement";
       const { rows } = await c.query<{ file: File; statement: object | null }>(sql, [id]);
+      const beside = await c.query<Beside>("select * from app.case_claims($1)", [id]);
       const [row] = rows;
-      return row ? { ...readable(row.file), statement: row.statement } : null;
+      return row ? { ...readable(row.file, beside.rows), statement: row.statement } : null;
     });
   }
 

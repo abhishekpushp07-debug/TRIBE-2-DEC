@@ -143,7 +143,8 @@
                     "enum": [
                       "sign_in",
                       "pin_reset",
-                      "new_number"
+                      "new_number",
+                      "claim"
                     ]
                   }
                 },
@@ -8819,6 +8820,16 @@
           },
           "404": {
             "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "GONE with its reason: the drama, or the episode the caller holds, is away",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -23661,6 +23672,7 @@
                           "appealUntil",
                           "appeal",
                           "canCounter",
+                          "claim",
                           "en",
                           "hi"
                         ],
@@ -23726,6 +23738,49 @@
                           },
                           "canCounter": {
                             "type": "boolean"
+                          },
+                          "claim": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "required": [
+                              "number",
+                              "episodes",
+                              "dueAt",
+                              "returnAt",
+                              "courtAt"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "number": {
+                                "type": "string"
+                              },
+                              "episodes": {
+                                "type": "array",
+                                "items": {
+                                  "type": "integer"
+                                }
+                              },
+                              "dueAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "returnAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "courtAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            }
                           },
                           "en": {
                             "type": "object",
@@ -25171,6 +25226,24 @@
                     "minLength": 3,
                     "maxLength": 200,
                     "pattern": "^[^\\0\\p{Cs}]*$"
+                  },
+                  "reach": {
+                    "type": "object",
+                    "properties": {
+                      "challengeId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "device": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{43}$"
+                      }
+                    },
+                    "required": [
+                      "challengeId",
+                      "device"
+                    ],
+                    "additionalProperties": false
                   }
                 },
                 "required": [
@@ -25275,7 +25348,7 @@
     "/api/v1/public/claims/state": {
       "post": {
         "operationId": "getClaimState",
-        "summary": "How far a claim is, for whoever holds its number and its code",
+        "summary": "How far a claim is and what its sender was told, for whoever holds its number and its code",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -25312,7 +25385,9 @@
                   "required": [
                     "work",
                     "createdAt",
-                    "targets"
+                    "reached",
+                    "targets",
+                    "notices"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -25321,6 +25396,9 @@
                     },
                     "createdAt": {
                       "type": "string"
+                    },
+                    "reached": {
+                      "type": "boolean"
                     },
                     "targets": {
                       "type": "array",
@@ -25377,6 +25455,112 @@
                               "string",
                               "null"
                             ]
+                          }
+                        }
+                      }
+                    },
+                    "notices": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "kind",
+                          "targetKind",
+                          "targetId",
+                          "createdAt",
+                          "claim",
+                          "en",
+                          "hi"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "targetKind": {
+                            "type": "string"
+                          },
+                          "targetId": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "claim": {
+                            "type": "object",
+                            "required": [
+                              "number",
+                              "episodes",
+                              "dueAt",
+                              "returnAt",
+                              "courtAt"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "number": {
+                                "type": "string"
+                              },
+                              "episodes": {
+                                "type": "array",
+                                "items": {
+                                  "type": "integer"
+                                }
+                              },
+                              "dueAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "returnAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "courtAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            }
+                          },
+                          "en": {
+                            "type": "object",
+                            "required": [
+                              "title",
+                              "body"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "title": {
+                                "type": "string"
+                              },
+                              "body": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "hi": {
+                            "type": "object",
+                            "required": [
+                              "title",
+                              "body"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "title": {
+                                "type": "string"
+                              },
+                              "body": {
+                                "type": "string"
+                              }
+                            }
                           }
                         }
                       }
@@ -25544,6 +25728,12 @@
                     "maxLength": 2000,
                     "pattern": "^[^\\0\\p{Cs}]*$"
                   },
+                  "proof": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 2000,
+                    "pattern": "^[^\\0\\p{Cs}]*$"
+                  },
                   "accurate": {
                     "type": "boolean",
                     "const": true
@@ -25576,12 +25766,19 @@
                       "email"
                     ],
                     "additionalProperties": false
+                  },
+                  "signature": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 200,
+                    "pattern": "^[^\\0\\p{Cs}]*$"
                   }
                 },
                 "required": [
                   "text",
                   "accurate",
-                  "contact"
+                  "contact",
+                  "signature"
                 ],
                 "additionalProperties": false
               }

@@ -16,7 +16,7 @@ VD-302.08,apps/api/test/drama-next.test.mjs,a UA16 drama gives no address and no
 VD-302.09,apps/api/test/drama-viewer.test.mjs,"UA16: one age step per device opens the free episodes for a guest, and only then",an age pass that the edge checks by itself: today the phone asks the API for the passes of each UA16 drama
 VD-302.10,apps/worker/test/drama-block.test.mjs,"a free episode that goes behind the lock, or a rating raised to UA16, ends the shared address while passes play on","20 plays, and the age step on the drama page (catalogue lane); the edge function that reads edge/blocked.json (VD-304.02): here the local double reads the list in its place"
 VD-303.01,apps/api/test/drama-play.test.mjs,"a pass opens every kind of file of its own drama and nothing of another, at both suppliers",
-VD-303.02,apps/api/test/drama-play.test.mjs,"who gets a pass: only a live session with a live grant, or the owner",a drama that was public and is gone answers 404 and the line asks for 410: needs the word for it that the catalogue lane uses (ruling 54)
+VD-303.02,apps/api/test/drama-play.test.mjs,"who gets a pass: only a live session with a live grant, or the owner",
 VD-303.03,apps/api/test/drama-grants.test.mjs,a grant for episodes 6 and 8 opens those two and does not grow when episode 9 is released,
 VD-303.04,,,"an episode released during play, opened with the pass in hand, and its card on the phone (Android lane)"
 VD-303.05,apps/api/test/drama-tries.test.mjs,"1,000 passes with their number changed, dropped or swapped: none opens anything",

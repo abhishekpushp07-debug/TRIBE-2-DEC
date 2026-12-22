@@ -3,18 +3,21 @@ import { Controller, Get, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { AppealInput } from "@tribe/validators";
 import type { Operation } from "../shared";
+import { type ClaimFacts, claimWords } from "./claim-texts";
 import { idAndBody, listOf, obj, operation, text, whole, yes } from "./kit";
 import { type Notice, inBoth } from "./notice-texts";
 import { asMember, oneRow } from "./staff";
 
-// appeal: how it stands, or "possible" as long as one can be sent.
+// appeal: how it stands, or "possible" as long as one can be sent. Anybody can claim, so claims never fill more than half the page.
 const LIST = `select n.id, n.kind, n.rule, n.target_kind as "targetKind", n.target_id as "targetId", n.until, n.detail, n.maker, n.created_at as "createdAt",
     case when n.kind in ('removed', 'channel_ended', 'labelled') then n.created_at + interval '365 days' end as "appealUntil",
     case when a.id is not null then coalesce(a.outcome, 'open') when app.may_appeal(n) then 'possible' end as appeal,
-    app.can_counter(n.restriction_id) as "canCounter"
-  from (select * from app.notices where owner_id = app.me() order by created_at desc, id desc limit 100) n
+    app.can_counter(n.restriction_id) as "canCounter", app.notice_claim(n.id) as claim
+  from (select * from app.notices where owner_id = app.me() and (kind <> 'claimed' or id in (select x.id from app.notices x
+      where x.owner_id = app.me() and x.kind = 'claimed' order by x.created_at desc, x.id desc limit 50))
+    order by created_at desc, id desc limit 100) n
     left join app.appeals a on a.restriction_id = n.restriction_id or (a.restriction_id is null and a.case_id = n.case_id)
-  union all select b.id, b.kind, 'rules', 'service', b.id, null, null, null, b.created_at, null, null, false from app.broadcasts b
+  union all select b.id, b.kind, 'rules', 'service', b.id, null, null, null, b.created_at, null, null, false, null from app.broadcasts b
   order by "createdAt" desc, id desc limit 100`;
 const STANDING = `select l.per_day as "uploadsPerDay", l.paused_until as "pausedUntil", coalesce((select jsonb_agg(jsonb_build_object(
       'level', s.level, 'rule', s.rule, 'createdAt', s.created_at, 'endsAt', s.ends_at, 'pausedUntil', s.paused_until) order by s.created_at desc)
@@ -25,8 +28,8 @@ const STANDING = `select l.per_day as "uploadsPerDay", l.paused_until as "paused
 export class NoticesController {
   @Get("notices") async list(@Res() res: Response): Promise<void> {
     await asMember(res, async (c) => {
-      const { rows } = await c.query<Notice>(LIST);
-      return { items: rows.map((n) => ({ ...n, ...inBoth(n) })) };
+      const { rows } = await c.query<Notice & { claim: ClaimFacts | null }>(LIST);
+      return { items: rows.map((n) => ({ ...n, ...(claimWords(n) ?? inBoth(n)) })) };
     });
   }
 
@@ -46,7 +49,15 @@ export class NoticesController {
 }
 
 const maybe = { type: ["string", "null"] };
-const SAID = obj({ title: text, body: text });
+export const SAID = obj({ title: text, body: text });
+/** Number, episodes and days of the claim a notice is about. */
+export const CLAIM = obj({
+  number: text,
+  episodes: { type: "array", items: whole },
+  dueAt: maybe,
+  returnAt: maybe,
+  courtAt: maybe,
+});
 const NOTICE = obj({
   id: text,
   kind: text,
@@ -67,6 +78,7 @@ const NOTICE = obj({
     description: "For something held until a person has looked: the owner's answer to that person",
   },
   canCounter: yes,
+  claim: { ...CLAIM, type: ["object", "null"] },
   en: SAID,
   hi: SAID,
 });

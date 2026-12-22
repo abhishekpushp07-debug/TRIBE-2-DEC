@@ -140,31 +140,20 @@ VD-708.09,db/test/safety-strikes.test.mjs,"the number of uploads a day grows wit
 VD-708.09,db/test/safety-strikes.test.mjs,"the ladder runs from dates alone, and the third strike within 90 days goes to a person",
 VD-708.09,,,429 with the reason and the time at the upload start (uploads lane); the number after a strike has ended
 VD-709.01,apps/api/test/safety-claims.test.mjs,a full claim gets a ticket; each missing part is named and nothing is hidden,
-VD-709.01,,,"the answer is 400 with the field's name, the line says 422; a link that matches nothing is 404, the line says 422 BAD_WORK_REF; 20 of each"
 VD-709.02,apps/api/test/safety-claims.test.mjs,a full claim gets a ticket; each missing part is named and nothing is hidden,
 VD-709.02,apps/api/test/safety-claims.test.mjs,"from the claim to the creator's answer: each side reads the case, never the other's contact",
 VD-709.02,db/test/safety-claims.test.mjs,"the creator answers a claim once, from their own notice; neither side reads the other's contact",
-VD-709.02,,,"ten claims searched on both sides, pushes included; the creator's contact in a dump of the table"
 VD-709.03,db/test/safety-claims.test.mjs,"a claim on two episodes hides nothing at once, and its decision hides those two alone",
-VD-709.03,,,the nine address kinds at the edge; a drama of 40 episodes
 VD-709.04,db/test/safety-claims.test.mjs,"a claim on two episodes hides nothing at once, and its decision hides those two alone",
-VD-709.04,,,"ten claims on a moved clock with alerts at 18 h and 27 h, and the proof time (play lane)"
 VD-709.06,db/test/safety-claims.test.mjs,"two claims on one episode stay apart: one taken back keeps it down, both bring it back",
-VD-709.06,,,a table of all moves of a claim; the creator's delete of a claimed episode
 VD-709.07,db/test/safety-claims.test.mjs,a claimed episode stays down when a new file arrives,
-VD-709.07,,,a claim that lands while the file still converts; the new file named in the case
 VD-709.08,db/test/safety-claims.test.mjs,after three rejected claims in 90 days a senior looks first,
-VD-709.08,,,the share of rejected claims on the staff page: not built; five claimants side by side
 VD-709.10,db/test/safety-claims.test.mjs,"the creator answers a claim once, from their own notice; neither side reads the other's contact",
 VD-709.10,apps/api/test/safety-claims.test.mjs,"from the claim to the creator's answer: each side reads the case, never the other's contact",
-VD-709.10,,,the claimant told within 5 minutes: mail is not built; proof files; a viewer role of the channel
 VD-709.12,db/test/safety-claims.test.mjs,"without a court order the episode comes back 21 days after the removal, and its strike ends",
 VD-709.12,apps/worker/test/safety-sweeps.test.mjs,"claims whose 21 days are over are given back by the round, each once",
-VD-709.12,,,watch count and grants compared before and after; day 21 in India time
 VD-709.13,db/test/safety-claims.test.mjs,a court order in time keeps the work down; one that comes late starts a case of its own,
-VD-709.13,,,an order on day 21 before the hour; the late one taking the work down again by its own clock; both sides told
 VD-709.17,db/test/safety-claims.test.mjs,"a claim on two episodes hides nothing at once, and its decision hides those two alone",
-VD-709.17,,,"the code that shows a claimant can be reached, and the creator told of the claim before the decision: not built"
 VD-710.01,apps/worker/test/safety-matches.test.mjs,"on day 181 the files go, and the block stays with nothing in it about a person",
 VD-710.02,apps/worker/test/safety-prints.test.mjs,ten kinds of changed copies are known again,
 VD-710.02,apps/worker/test/safety-matches.test.mjs,"a removed video stays out for everyone, also for its uploader, until the removal falls",

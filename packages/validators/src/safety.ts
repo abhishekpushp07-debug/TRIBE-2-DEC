@@ -93,12 +93,18 @@ export const ClaimInput = z.strictObject({
   goodFaith: stated,
   accurate: stated,
   signature: line,
+  /** A code that came back from this phone (auth/start with the purpose claim). */
+  reach: z
+    .strictObject({ challengeId: id, device: z.string().regex(/^[A-Za-z0-9_-]{43}$/) })
+    .optional(),
 });
 export type ClaimInput = z.infer<typeof ClaimInput>;
 export const CounterInput = z.strictObject({
   text: words(2000).min(3),
+  proof: words(2000).min(3).optional(),
   accurate: stated,
   contact: person,
+  signature: line,
 });
 export type CounterInput = z.infer<typeof CounterInput>;
 export const RightsInput = z

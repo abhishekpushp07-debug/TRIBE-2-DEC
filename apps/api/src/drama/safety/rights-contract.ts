@@ -2,6 +2,7 @@
 import { ClaimInput, CounterInput, RightsInput, TicketInput } from "@tribe/validators";
 import type { Operation } from "../shared";
 import { obj, operation, sending, text, yes } from "./kit";
+import { CLAIM, SAID } from "./notices";
 
 const maybe = { type: ["string", "null"] };
 const TARGET = obj({
@@ -13,6 +14,16 @@ const TARGET = obj({
   courtOrder: yes,
   counter: maybe,
   counteredAt: maybe,
+});
+const TOLD = obj({
+  id: text,
+  kind: text,
+  targetKind: text,
+  targetId: text,
+  createdAt: text,
+  claim: CLAIM,
+  en: SAID,
+  hi: SAID,
 });
 const RIGHTS = obj({
   picture: text,
@@ -33,9 +44,16 @@ export const rightsOperations: readonly Operation[] = [
   operation({
     route: "post /api/v1/public/claims/state",
     id: "getClaimState",
-    summary: "How far a claim is, for whoever holds its number and its code",
+    summary:
+      "How far a claim is and what its sender was told, for whoever holds its number and its code",
     input: TicketInput,
-    output: obj({ work: text, createdAt: text, targets: { type: "array", items: TARGET } }),
+    output: obj({
+      work: text,
+      createdAt: text,
+      reached: yes,
+      targets: { type: "array", items: TARGET },
+      notices: { type: "array", items: TOLD },
+    }),
     refuses: ["VALIDATION_FAILED", "NOT_FOUND"],
   }),
   operation({

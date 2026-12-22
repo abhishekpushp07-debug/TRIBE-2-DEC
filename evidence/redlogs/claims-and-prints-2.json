@@ -1,0 +1,42 @@
+{
+ "pocket": "claims-and-prints-2",
+ "recorded_at": "2026-12-22T17:35:24.535Z",
+ "head": "e7455390b5e8eb44b7c9fe31a4b10cc1545a85fa",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/safety-claims.test.mjs",
+  " M db/test/safety-api.ts",
+  " M db/test/safety-claims.test.mjs",
+  "?? apps/api/test/claims-file.test.mjs",
+  "?? apps/api/test/claims-grants.test.mjs",
+  "?? apps/api/test/claims-notices.test.mjs",
+  "?? db/migrations/0214_claim_sides.down.sql",
+  "?? db/migrations/0214_claim_sides.sql",
+  "?? db/test/claims-kit.ts",
+  "?? db/test/claims-moves.test.mjs",
+  "?? db/test/claims-orders.test.mjs",
+  "?? db/test/claims-sides.test.mjs",
+  "?? evidence/redlogs/claims-and-prints-1.json",
+  "?? evidence/redlogs/claims-and-prints-1.log"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/claims-grants.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/playback/index.ts",
+   "at_base": null,
+   "at_record": "a8d7495f83b6b2e276be8ddbb66ddb0b470e4f4a"
+  },
+  {
+   "path": "apps/worker/src/sms/index.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "895fa209d4b3ee81a5dfb9931b328175ecf03d63"
+  }
+ ],
+ "log": "claims-and-prints-2.log"
+}

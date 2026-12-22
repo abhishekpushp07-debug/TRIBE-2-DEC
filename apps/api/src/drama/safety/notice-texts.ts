@@ -1,10 +1,10 @@
 // What a creator reads (VD-706), in English and in Hindi: what happened, by which rule, and what can be done.
-interface Said {
+export interface Said {
   title: string;
   body: string;
 }
-type Both<T> = Record<"en" | "hi", T>;
-const both = (en: string, hi: string): Both<string> => ({ en, hi });
+export type Both<T> = Record<"en" | "hi", T>;
+export const both = (en: string, hi: string): Both<string> => ({ en, hi });
 
 const RULES: Readonly<Record<string, Both<string>>> = {
   nudity: both("nudity or sexual content", "नग्नता या यौन सामग्री"),
@@ -171,7 +171,7 @@ const TEXTS: Record<Kind | "marked", Both<Said>> = {
     },
   },
 };
-const LOCALE = { en: "en-IN", hi: "hi-IN" };
+export const LOCALE = { en: "en-IN", hi: "hi-IN" };
 
 export interface Notice {
   kind: Kind;
