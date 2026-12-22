@@ -6,9 +6,9 @@ VD-413.01,db/test/search-rows.test.mjs,"VD-413.01, VD-413.15 a suspended or clos
 VD-413.04,db/test/search-find.test.mjs,"VD-413.04 an exact title comes first, in Hindi or English, whatever the letter case and the signs","case: 1,000 titles among 1,000,000 dramas (the test asks 200 among 1,500). By hand on 1,000,000: 259 of 300 first, the other 41 ran into the API's limit of 1 s at a load of up to 21; needs a faster search"
 VD-413.07,,,"build: p95 under 50 ms is not met: 300 mixed searches on 1,000,000 dramas took 115 ms in the middle and 311 ms at p95, at a load of 5 to 21; needs a faster search, then 1,000 searches and the plan of the slowest one (driver benchmarks/drama/search.ts)"
 VD-413.10,db/test/search-channels.test.mjs,"VD-413.10 an exact handle puts its channel first, with or without the @ and in any letter case","case: 1,000 handles from 100,000 channels (the test asks 60 handles in 4 forms; by hand 300 of 300 were first among 100,000 channels)"
-VD-413.11,db/test/search-channels.test.mjs,"VD-413.11 channels of one name stand by how much they are watched, all of them on top","case: 200 names, 50 of them shared (the test has one name shared by 3 channels); phone: the followed one moves up and the shared answer stays the same"
-VD-413.14,db/test/search-channels.test.mjs,"VD-413.14 the dramas under a channel are the first of its page, and the channel tab holds no drama",case: 30 handles (the test has 1); phone: read out in Hindi and English
-VD-413.15,db/test/search-channels.test.mjs,"VD-413.15 a suspended or closed channel is never found, nor are its dramas, by guest, member or its own creator","phone: a viewer who blocked the channel; case: a fourth state (shown: active, suspended and closed, for guest, member and creator)"
+VD-413.11,db/test/search-channels.test.mjs,"VD-413.11 channels of one name stand by how much they are watched, all of them on top",
+VD-413.14,db/test/search-channels.test.mjs,"VD-413.14 the dramas under a channel are the first of its page, and the channel tab holds no drama",
+VD-413.15,db/test/search-channels.test.mjs,"VD-413.15 a suspended or closed channel is never found, nor are its dramas, by guest, member or its own creator",
 VD-413.15,db/test/search-rows.test.mjs,"VD-413.01, VD-413.15 a suspended or closed channel leaves with its dramas, and comes back whole",
 VD-413.19,,,"machine: 10 minutes at 2,550 calls a second on 1,000,000 dramas (driver benchmarks/drama/search-load.ts, run for 5 s on 20,000 dramas only); a single search is too slow for it today, see VD-413.07"
 VD-413.21,db/test/search-rows.test.mjs,"VD-414.08, VD-413.21 other names belong to the drama's owner, in fixed places, and a held one is not searched",
@@ -38,7 +38,7 @@ VD-415.03,db/test/search-near.test.mjs,VD-415.03 two slips in a title of 8 or mo
 VD-415.04,db/test/search-near.test.mjs,"VD-415.04 part of a word, two words joined and one word split find the title in the top 3",
 VD-415.05,db/test/search-near.test.mjs,"VD-415.05 an exact match stands above a near one in 200 pairs, and nonsense finds nothing","case: 500 pairs (the test has 200, and the 100 nonsense words)"
 VD-415.06,db/test/search-near.test.mjs,"VD-415.06 words under 4 letters, numbers and handles are never changed",
-VD-415.07,db/test/search-near.test.mjs,"VD-415.07 the corrected text is written as the typed one is, and exact=1 searches the typed words",phone: 30 changed words with the line read out and the tap that gives the typed word's own results (shown: the server's part for 2 searches)
+VD-415.07,db/test/search-near.test.mjs,"VD-415.07 the corrected text is written as the typed one is, and exact=1 searches the typed words",
 VD-415.08,,,"machine: 1,700 searches a second for 10 minutes on 1,000,000 dramas (driver benchmarks/drama/search-load.ts). By hand one at a time: 103 ms in the middle and 237 ms at p95 with one slip"
 VD-415.09,db/test/search-near.test.mjs,VD-415.09 a word that stands only in withdrawn dramas is neither offered nor named,
 VD-416.01,db/test/search-suggest.test.mjs,"VD-416.01 the list for each start is that of a simple model, per language, best watched first","case: the model compares titles only, not channels and words. To confirm: a title that begins with the text stands before one with a later word, whoever is watched more"
@@ -54,12 +54,12 @@ VD-417.01,db/test/search-filters.test.mjs,"VD-417.01 240 combinations of filters
 VD-417.02,db/test/search-keys.test.mjs,"VD-417.02 most watched counts who kept watching: 10,000 starts with 500 finishes stand below 1,000 with 500",
 VD-417.03,db/test/search-rows.test.mjs,"VD-417.03 the length is every released episode added up, in three steps",case: 100 dramas (the test has one at each of the four lengths)
 VD-417.03,db/test/search-filters.test.mjs,VD-417.03 a card shows how many episodes are out and how long they are together,
-VD-417.04,db/test/search-filters.test.mjs,VD-417.04 when filters leave nothing the answer names the one to take off and how many dramas that shows,phone: one tap takes the filter off and shows them
+VD-417.04,db/test/search-filters.test.mjs,VD-417.04 when filters leave nothing the answer names the one to take off and how many dramas that shows,
 VD-417.05,,,"build: under 50 ms each is not met: 182 pairs on 1,000,000 dramas took 87 ms in the middle and 129 ms at p95, at a load of 5 to 21; no test reads the plan"
 VD-417.08,,,"machine: 10 minutes with 30% of the searches filtered on 1,000,000 dramas (driver benchmarks/drama/search-load.ts). By hand one at a time with all filters: 97 ms in the middle and 228 ms at p95"
-VD-417.09,db/test/search-empty.test.mjs,"VD-417.09 every empty search offers playable dramas, and a search with a result offers none","phone: the right sentence, and the cases no network and our fault; case: 100 searches with filters that are too tight (the test has 1), and that the cards play"
+VD-417.09,db/test/search-empty.test.mjs,"VD-417.09 every empty search offers playable dramas, and a search with a result offers none",
 VD-417.10,db/test/search-empty.test.mjs,VD-417.10 a title within two letters is offered first when nothing is near enough to show,"case: 100 near misses (52 of the 100 typed ones gave an empty page, and all 52 were offered their title); phone: the tap that opens its results"
-VD-417.11,db/test/search-empty.test.mjs,"VD-417.11 the offered dramas follow a genre or language word in either script, and none is away or UA16","phone: a drama the viewer has finished or hidden is left out (shown: 57 searches, none away or UA16)"
+VD-417.11,db/test/search-empty.test.mjs,"VD-417.11 the offered dramas follow a genre or language word in either script, and none is away or UA16",
 VD-417.12,db/test/search-staff.test.mjs,"VD-417.12 staff see the words that found nothing this week, without a person in any row","other lane: the staff page, VD-721 (until then the operator command empty-words); case: the limit of 100 words for each language"
 VD-417.14,db/test/search-empty.test.mjs,"VD-417.14 one address is slowed after 60 searches without a result in a minute, and nobody else is","machine: 500 new nonsense words a second with p95 under 150 ms; case: 5,000 people on one address (the test has 500)"
 VD-418.01,db/test/search-own.test.mjs,"VD-418.01 100 searches are 100 rows for their member, and nobody else reads or writes one",phone: the network capture of a guest
