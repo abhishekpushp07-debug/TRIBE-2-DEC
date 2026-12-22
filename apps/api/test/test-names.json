@@ -38,6 +38,13 @@
   "P002-A.G public catalogue response for NOT_FOUND",
   "P002-A.G public catalogue response for VALIDATION_FAILED"
  ],
+ "apps/api/test/storage-finish.test.mjs": [
+  "P002-A.STORE completion permits a single full part",
+  "P002-A.STORE completion refuses incomplete server records before I/O",
+  "P002-A.STORE completion requires each checksum and opaque receipt",
+  "P002-A.STORE completion returns no manifest for a broken or incomplete listing",
+  "P002-A.STORE completion snapshots the upload and its expected checksums"
+ ],
  "apps/api/test/storage-pages.test.mjs": [
   "P002-A.STORE paged resume bounds work before the first and last read",
   "P002-A.STORE paged resume discards partial work on a bad second page",

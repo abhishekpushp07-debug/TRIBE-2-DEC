@@ -6,6 +6,12 @@ import {
   MULTIPART,
   readInventory,
   resumeUpload,
+  validDigest,
+  verifyParts,
+  type Failure,
+  type Manifest,
+  type Target,
+  type Upload,
   type Listing,
   type Page,
   type ResumeResult,
@@ -116,20 +122,12 @@ type PrivatePut = (request: {
   headers: PutHeaders;
 }) => Promise<string>;
 type UploadResult =
-  | { kind: "private-upload"; key: string; url: string; headers: PutHeaders }
-  | { kind: "invalid" }
-  | { kind: "unavailable" };
+  { kind: "private-upload"; key: string; url: string; headers: PutHeaders } | Failure;
 
 const READ_SECONDS = 120;
 const PUT_SECONDS = 300;
 const PART_SIGNED = "content-length;host;x-amz-checksum-sha256";
 const SIGNED = "content-length;host;x-amz-acl;x-amz-checksum-sha256";
-
-function validDigest(value: string): boolean {
-  if (typeof value !== "string" || value.length !== 44) return false;
-  const bytes = Buffer.from(value, "base64");
-  return bytes.length === 32 && bytes.toString("base64") === value;
-}
 
 type Operation = "get" | "put" | Coordinates;
 const rules = {
@@ -188,15 +186,6 @@ export function privateUploads(bucket: string, signPut: PrivatePut) {
   };
 }
 
-interface Upload {
-  key: string;
-  uploadId: string;
-  bytes: number;
-}
-
-interface Target extends Omit<Upload, "bytes"> {
-  bucket: string;
-}
 type List = (request: Target & { after: number }) => Promise<Target & Page>;
 type Sign = (request: PartRequest) => Promise<string>;
 
@@ -205,10 +194,7 @@ interface PartRequest extends Coordinates, Target {
   headers: PartHeaders;
 }
 
-type PartResult =
-  | { kind: "invalid" }
-  | { kind: "unavailable" }
-  | { kind: "private-part"; url: string; headers: PartHeaders };
+type PartResult = Failure | { kind: "private-part"; url: string; headers: PartHeaders };
 
 type PartSession =
   | {
@@ -216,10 +202,10 @@ type PartSession =
       missing: number[];
       grant: (partNumber: number, checksum: string) => Promise<PartResult>;
     }
-  | { kind: "invalid" }
-  | { kind: "unavailable" };
+  | Failure;
 
 function invalidUpload({ key, uploadId }: Upload) {
+  if (typeof key !== "string" || typeof uploadId !== "string") return true;
   return !OBJECT_KEY.test(key) || !uploadId.trim() || /\p{Cc}/u.test(uploadId);
 }
 
@@ -243,12 +229,30 @@ export async function loadPrivateParts(
   if (invalidUpload(upload)) return { kind: "invalid" };
   const { key, uploadId, bytes } = upload;
   const target = { bucket, key, uploadId };
-  const plan = await readInventory(bytes, async (after) => {
+  const plan = await readInventory(bytes, privatePages(target, list));
+  return session(target, plan, sign);
+}
+
+/** Internal input to completion after authorization. Never accept a client listing. */
+export async function preparePrivateCompletion(
+  bucket: string,
+  upload: Upload & { checksums: readonly string[] },
+  list: List,
+): Promise<Manifest> {
+  privateOrigin(bucket);
+  if (invalidUpload(upload)) return { kind: "invalid" };
+  const { key, uploadId } = upload;
+  const target = { bucket, key, uploadId };
+  return verifyParts(upload, target, privatePages(target, list));
+}
+
+function privatePages(target: Target, list: List) {
+  const { bucket, key, uploadId } = target;
+  return async (after: number) => {
     const page = await list({ ...target, after });
     if (page.bucket !== bucket || page.key !== key || page.uploadId !== uploadId) return;
     return page;
-  });
-  return session(target, plan, sign);
+  };
 }
 
 function session({ bucket, key, uploadId }: Target, plan: ResumeResult, sign: Sign): PartSession {

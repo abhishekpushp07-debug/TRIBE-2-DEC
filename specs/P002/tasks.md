@@ -91,3 +91,6 @@
 - [x] T089 [head] Pin R65 in `packages/contracts/test/retry.test.mjs` and update `packages/contracts/test/test-names.json`.
 - [x] T090 [head] Validate other readiness response headers in `scripts/contracts/kotlin.ts`.
 - [x] T091 [head] Extend `specs/P002/defects/retry.json`, refresh `evidence/P002-A.I.mut-retry/` and record the scoped check in `evidence/P002-A.I/`.
+- [x] T092 [head] Pin R66 and R67 in `apps/api/test/storage-finish.test.mjs` and register `apps/api/test/test-names.json`.
+- [x] T093 [head] Validate the manifest in `apps/api/src/suppliers/parts.ts` and bind its target in `apps/api/src/suppliers/storage.ts`.
+- [x] T094 [head] Extend `specs/P002/defects/storage.json` and record `evidence/P002-A.STORE/` and `evidence/P002-A.STORE.mut-storage/`.

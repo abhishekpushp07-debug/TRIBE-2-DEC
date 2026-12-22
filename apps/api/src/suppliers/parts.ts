@@ -6,6 +6,8 @@ const MAX_BYTES = 5_000_000_000_000;
 interface Part {
   number: number;
   bytes: number;
+  checksum?: string | undefined;
+  etag?: string | undefined;
 }
 
 export interface Listing {
@@ -17,9 +19,19 @@ export interface Page extends Listing {
   next?: number | undefined;
 }
 
+export interface Upload {
+  key: string;
+  uploadId: string;
+  bytes: number;
+}
+
+export interface Target extends Omit<Upload, "bytes"> {
+  bucket: string;
+}
+
+export type Failure = { kind: "invalid" } | { kind: "unavailable" };
 export type ResumeResult =
-  | { kind: "invalid" }
-  | { kind: "unavailable" }
+  | Failure
   | { kind: "parts"; partBytes: number; lastBytes: number; totalParts: number; missing: number[] };
 
 function begin(bytes: number) {
@@ -86,4 +98,48 @@ export async function readInventory(bytes: number, read: Read): Promise<ResumeRe
   const plan = begin(bytes);
   if (!plan) return { kind: "invalid" };
   return advance(plan, read, 0);
+}
+
+export function validDigest(value: string): boolean {
+  if (typeof value !== "string" || value.length !== 44) return false;
+  const bytes = Buffer.from(value, "base64");
+  return bytes.length === 32 && bytes.toString("base64") === value;
+}
+
+interface Receipt {
+  partNumber: number;
+  etag: string;
+}
+export type Manifest = Failure | (Target & { kind: "manifest"; parts: Receipt[] });
+
+function validTag(value: string | undefined): value is string {
+  return typeof value === "string" && value.trim().length > 0 && !/\p{Cc}/u.test(value);
+}
+
+function hasCount(checksums: readonly string[], count: number): boolean {
+  return Array.isArray(checksums) && checksums.length === count;
+}
+
+/** Check the supplier's verified digest independently of its opaque ETag. */
+export async function verifyParts(
+  upload: Upload & { checksums: readonly string[] },
+  target: Target,
+  read: Read,
+): Promise<Manifest> {
+  const plan = begin(upload.bytes);
+  if (!plan || !hasCount(upload.checksums, plan.totalParts)) {
+    return { kind: "invalid" };
+  }
+  const expected = [...upload.checksums];
+  if (!expected.every(validDigest)) return { kind: "invalid" };
+  const parts: Receipt[] = [];
+  const take = (part: Part) => {
+    const { number, checksum, etag } = part;
+    if (!validTag(etag) || checksum !== expected[number - 1] || !plan.take(part)) return false;
+    parts.push({ partNumber: number, etag });
+    return true;
+  };
+  const result = await advance({ ...plan, take }, read, 0);
+  if (result.kind !== "parts" || result.missing.length !== 0) return { kind: "unavailable" };
+  return { kind: "manifest", ...target, parts };
 }

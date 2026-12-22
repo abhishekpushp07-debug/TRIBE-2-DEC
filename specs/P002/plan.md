@@ -388,3 +388,14 @@ responses for header requirements the transport cannot carry. Apply the
 rule to additional declared error statuses as well. Change only projection
 validation and its contract cases. Confirm the generated client stays
 byte-identical. No network, database or mobile build is needed.
+
+### A.STORE · Completion input to the private SDK
+
+Use the R63 page reader and R58 size plan. Consume each part once and
+copy just the number and ETag into an ordered manifest for a later SDK
+call. Keep the checksum list on the server with the signed operation.
+An ETag is an opaque identifier. Never treat it as proof of content.
+Use a normalized verified checksum from the trusted supplier boundary.
+The offline check assumes that evidence is available. Refuse to proceed
+when it is absent. Provider verification, durable command ownership,
+rechecking access and idempotent completion remain separate.

@@ -466,3 +466,25 @@ field paths or change the handling of an explicit application refusal.
 - R65 — P002-A.I refuse an unrepresented header requirement on success or error
 - R65 — P002-A.I refuse an ambiguous response header before Kotlin generation
 - R65 — P002-A.I optional response metadata preserves the generated public operation
+
+## A.STORE · Server-side multipart completion plan (D-225, P001-A.N R3)
+
+- R66. Before completing a private upload, use the authorized key, upload
+  ID, total size and one stored canonical SHA-256 value per part. Validate
+  the record before I/O and capture its values before the first await.
+  Fetch fresh, ordered, complete pages for the exact upload. For each part,
+  verify the byte count and compare the normalized checksum with its own
+  expected value. Accept a nonblank, control-free opaque ETag. Preserve
+  quotes. Reject absent or inconsistent evidence without issuing a plan.
+- R67. Only after the final page and with zero gaps, return the exact
+  bucket, key, upload ID and ordered part numbers with ETags. The manifest
+  remains internal. No partial output, provider exception or checksum is
+  released. This operation never uploads, completes or publishes an asset.
+
+### Tests in apps/api/test/storage-finish.test.mjs
+
+- R66 — P002-A.STORE completion snapshots the upload and its expected checksums
+- R66 — P002-A.STORE completion refuses incomplete server records before I/O
+- R66 — P002-A.STORE completion requires each checksum and opaque receipt
+- R67 — P002-A.STORE completion returns no manifest for a broken or incomplete listing
+- R67 — P002-A.STORE completion permits a single full part
