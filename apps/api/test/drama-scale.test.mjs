@@ -1,5 +1,6 @@
 // VD-118 (plan 07): the plans of the public pages on a large catalogue. 1,000 dramas of 40 episodes by default, where
-// reading the two small tables whole is the right plan; SCALE_DRAMAS=100000 is the measured size, and there no table is.
+// reading the two small tables whole is the right plan. The plan line asks for SCALE_DRAMAS=100000, where no table may be
+// read whole; that size has not been run yet.
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { loadavg } from "node:os";
