@@ -1,6 +1,9 @@
 // VD-601.01, .08: the Studio's home in one statement. Every table is read once for the whole channel, never once per drama.
 import { CARD } from "./card";
 
+/** The state of a drama as its creator reads it. */
+export const STANDS = `case when d.state = 'removed' then 'removed' when d.held or c.stopped then 'held'
+      when d.state = 'published' then 'live' else d.state end as stands`;
 /** $1: the channel, or null for the caller's own. Empty when the caller may not read there. */
 export const CHANNEL = `channel as materialized (
     select c.id, c.owner_id, c.held or c.state <> 'active' as stopped from app.channels c
@@ -14,9 +17,9 @@ const FILE = `m.id, m.state, m.reason, m.generation, m.created_at,
 const SENT =
   "m.state not in ('ready', 'expired') and (m.state <> 'uploading' or m.expires_at > now())";
 const HOME_DRAMAS = `d as materialized (
-    select d.id, d.title, d.state, d.held or c.stopped as held, d.language, d.genres, d.rating, d.descriptors, d.ai_made, d.completed, d.cover_id, d.release_at
+    select d.id, d.title, ${STANDS}, d.state, d.held or c.stopped as held, d.language, d.genres, d.rating, d.descriptors, d.ai_made, d.completed, d.cover_id, d.release_at
     from channel c join app.dramas d on d.channel_id = c.id),
-  shut as materialized (select * from d where state <> 'published' or held),
+  shut as materialized (select * from d where stands <> 'live'),
   five as materialized (
     select e.id, e.drama_id, e.number, e.media_id from app.episodes e where e.owner_id = (select owner_id from channel) and e.number <= 5),
   wanted as (
@@ -34,8 +37,8 @@ const HOME_DRAMAS = `d as materialized (
         left join app.media_jobs j on j.asset_id = f.id and j.generation = f.generation
       where not exists (select from app.media_assets r where r.id = w.ready_id and r.state = 'ready')
       group by w.drama_id)`;
-const LINES = `select coalesce(json_agg(json_build_object('id', d.id, 'title', d.title, 'state', d.state, 'held', d.held,
-      'stands', case when s.id is null then 'live' when d.held and d.state <> 'removed' then 'held' else d.state end, 'language', s.language, 'genres', s.genres, 'rating', s.rating, 'descriptors', s.descriptors, 'ai_made', s.ai_made,
+const LINES = `select coalesce(json_agg(json_build_object('id', d.id, 'title', d.title, 'state', d.state, 'held', d.held, 'stands', d.stands,
+      'language', s.language, 'genres', s.genres, 'rating', s.rating, 'descriptors', s.descriptors, 'ai_made', s.ai_made,
       'rights', app.rights_given(s.id), 'files', coalesce(f.files, '[]'), 'seconds_left', ceil(extract(epoch from s.release_at - now()))) order by d.id desc), '[]')
     from d left join shut s on s.id = d.id left join files f on f.drama_id = d.id`;
 

@@ -129,7 +129,7 @@ test("nobody else opens a channel's home: no session, an ended one, a stranger; 
   const wrong = await call(`${HOME}?channel=mine`, { as: account });
   assert.deepEqual(
     [wrong.status, wrong.body.issues],
-    [400, [{ path: "channel", code: "invalid" }]],
+    [400, [{ path: "channel", code: "invalid_format" }]],
   );
   assert.equal((await call(HOME)).status, 401);
   await s.seed("update app.sessions set revoked_at = now() where account_id = $1", [account.id]);

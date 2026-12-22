@@ -2,7 +2,7 @@
 import { Controller, Get, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import type { PoolClient } from "pg";
-import { systemClock } from "@tribe/policy";
+import { StudioQuery } from "@tribe/validators";
 import { lastFinishedDay } from "./card";
 import { studio } from "./door";
 import { HOME } from "./home-sql";
@@ -21,8 +21,8 @@ interface Home extends Standing {
 }
 
 /** One statement, however many dramas and episodes the channel has. */
-export async function readHome(c: PoolClient, channel: string | null): Promise<object | null> {
-  const { rows } = await c.query<Home>(HOME, [channel, lastFinishedDay(systemClock.now())]);
+async function readHome(c: PoolClient, { channel }: StudioQuery): Promise<object | null> {
+  const { rows } = await c.query<Home>(HOME, [channel ?? null, lastFinishedDay()]);
   const [home] = rows;
   if (home?.channel == null) return null;
   const dramas = home.dramas.map((d) => ({
@@ -38,6 +38,6 @@ export async function readHome(c: PoolClient, channel: string | null): Promise<o
 export class StudioHomeController {
   @Get("home")
   home(@Req() req: Request, @Res() res: Response): Promise<void> {
-    return studio(req, res, readHome);
+    return studio(req, res, { query: StudioQuery, read: readHome });
   }
 }
