@@ -31,21 +31,29 @@ async function giveUp(task: Task, error: unknown, stop: AbortSignal): Promise<st
   return "again";
 }
 
+/** The folder is gone before the job is let go: a job given back keeps its attempt number, and the next worker on this
+ * machine makes a folder of the same name. */
+async function inFolder(task: Task): Promise<string> {
+  try {
+    await toolFolder(task.dir);
+    return await (task.job.asset.kind === "cover" ? makeCover : makeVideo)(task);
+  } finally {
+    await rm(task.dir, { recursive: true, force: true });
+  }
+}
+
 export async function run(shop: Shop, job: Job, stop: AbortSignal): Promise<string> {
   const lease = keepLease(shop.jobs, job);
   const signal = AbortSignal.any([lease.signal, stop]);
   const dir = join(shop.root, `${job.id}-${job.attempt}`);
   const task = new Task(shop, job, { dir, signal, report: lease.report });
-  const make = job.asset.kind === "cover" ? makeCover : makeVideo;
   let result: string;
   try {
-    await toolFolder(dir);
-    result = await make(task);
+    result = await inFolder(task);
   } catch (error) {
     result = await giveUp(task, error, stop);
   } finally {
     lease.stop();
-    await rm(dir, { recursive: true, force: true });
   }
   shop.log("media_job", { job: job.id, attempt: job.attempt, kind: job.asset.kind, result });
   return result;

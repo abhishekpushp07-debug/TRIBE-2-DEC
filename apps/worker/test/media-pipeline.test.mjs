@@ -205,6 +205,20 @@ test("VD-208 a file that cannot be used ends with its one reason; a very quiet o
     [(await row(wide)).state, (await row(wide)).reason],
     ["rejected", "NOT_VERTICAL"],
   );
+  /** @type {string[]} */
+  let left = ["not asked"];
+  const refuse = async (/** @type {Parameters<typeof shop.jobs.refuse>} */ ...how) => {
+    left = await readdir(shop.root);
+    return shop.jobs.refuse(...how);
+  };
+  await put(`${root}/wide.mp4`);
+  const watched = Object.assign(Object.create(shop.jobs), { refuse });
+  assert.equal(await next("long", { jobs: watched }), "refused");
+  assert.deepEqual(
+    left,
+    [],
+    "the folder goes before the job is let go: the next worker may use its name",
+  );
   const quiet = await put(
     await clip(`${root}/quiet.mp4`, {
       picture: "smptebars",
