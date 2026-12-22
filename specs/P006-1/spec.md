@@ -180,3 +180,12 @@ and the Home panel. Give their labels a stable backing with contrast
 at least 4.5:1. Keep the outline at least 3:1 against both the fill and
 adjacent surfaces, including a star over the brightest part of the sky.
 Keep the existing shape, touch target and spoken label.
+
+## 1F and 1R · Language during activity recreation
+
+R31. If saving a language change to preferences fails, retain the selected
+English or Hindi on the current Home and through ordinary Android activity
+state restoration. A late read of the old setting must not replace a tap or
+a restored choice. Continue to use the device locale absent a valid tag.
+Keep account, phone, retry and screen state out of the language record.
+A new task with no saved state still uses preferences or the device locale.

@@ -1,0 +1,35 @@
+{
+ "id": "P006-A.1F.mut-restore",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "--test-name-pattern",
+  "obsolete language preference",
+  "apps/android/test/shell.test.mjs"
+ ],
+ "timeout_s": 12,
+ "defects": [
+  {
+   "id": "drop-choice",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt",
+   "find": "var choice by rememberSaveable",
+   "replace": "var choice by remember",
+   "covers": "R31. A recreation must retain a choice after the preference edit failed."
+  },
+  {
+   "id": "replace-choice",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt",
+   "find": "if (choice == null) choice = saved",
+   "replace": "choice = saved",
+   "covers": "R31. An obsolete stored language must not replace a user choice."
+  },
+  {
+   "id": "retain-retry",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt",
+   "find": "var attempt by remember",
+   "replace": "var attempt by rememberSaveable",
+   "covers": "R31. Only the selected language is saved by the activity."
+  }
+ ]
+}

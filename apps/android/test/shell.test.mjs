@@ -164,6 +164,9 @@ test("P006 large type can extend the panel past a short viewport", () => {
 });
 
 test("P006 an obsolete language preference cannot crash Home", () => {
+  assert.ok(activity.includes("var choice by rememberSaveable { mutableStateOf<String?>(null) }"));
+  assert.equal(activity.match(/rememberSaveable\s*\{/gu)?.length, 1);
+  assert.ok(activity.includes("if (choice == null) choice = saved"));
   assert.doesNotMatch(activity, /settings\.getString\("language"/u);
   assert.match(activity, /settings\.all\["language"\] as\? String/u);
 });

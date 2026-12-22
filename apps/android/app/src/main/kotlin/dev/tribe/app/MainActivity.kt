@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -29,6 +30,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+private fun String?.supportedLanguage() = this?.takeIf { it == "hi" || it == "en" }
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,7 +45,7 @@ class MainActivity : ComponentActivity() {
         val network = remember { offlineStatus(applicationContext) }
         val offline by network.collectAsStateWithLifecycle(initialValue = false)
         val settings = remember { displayOption { getPreferences(MODE_PRIVATE) } }
-        var choice by remember { mutableStateOf<String?>(null) }
+        var choice by rememberSaveable { mutableStateOf<String?>(null) }
         var attempt by remember { mutableIntStateOf(0) }
         var state by remember { mutableStateOf<ScreenState<String>>(ScreenState.Loading) }
 
@@ -51,7 +54,7 @@ class MainActivity : ComponentActivity() {
             val saved = withContext(Dispatchers.IO) {
                 displayOption {
                     val language = if (settings == null) null else settings.all["language"] as? String
-                    language?.takeIf { it == "hi" || it == "en" }
+                    language.supportedLanguage()
                 }
             }
             if (choice == null) choice = saved
@@ -74,7 +77,7 @@ class MainActivity : ComponentActivity() {
         val system = LocalConfiguration.current
         val localized = remember(system, choice) {
             val config = Configuration(system)
-            choice?.let { config.setLocale(Locale.forLanguageTag(it)) }
+            choice.supportedLanguage()?.let { config.setLocale(Locale.forLanguageTag(it)) }
             createConfigurationContext(config)
         }
         val config = localized.resources.configuration

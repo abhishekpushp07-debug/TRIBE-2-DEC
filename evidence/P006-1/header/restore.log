@@ -1,0 +1,37 @@
+P006-A.1F • Language during activity recreation
+P006-1 app sources matched the native host source set.
+MainActivity.kt SHA-256 1247da04bec53af5b838914de6cb9fccfa31275cbe3cd103134423f6932de045
+Robolectric 4.18.1 • API 37 • English system locale • 320 × 640 dp xhdpi
+The host launched MainActivity, chose the language through its Compose
+button and forced the preference editor to throw. It kept the previous
+preference for every read. It saved Android activity state to a Bundle,
+marshalled and unmarshalled it with Parcel, destroyed the first activity,
+then passed the restored Bundle to a new activity. A third start with no
+Bundle checked that a failed preference write did not become permanent.
+The observed labels are the spoken action for switching back.
+Only the host overrides getPreferences. No new app dependencies.
+At a03da7e • two directions lost the selected language after recreation
+switchToHindi • java.lang.AssertionError: Expected 'अंग्रेज़ी में देखें' saw [Switch to Hindi, Try again]
+switchToEnglish • java.lang.AssertionError: Expected 'Switch to Hindi' saw [अंग्रेज़ी में देखें, फिर कोशिश करें]
+The first combined host run timed out before the second case changed
+language. The synchronized run found no initial preference read for that
+second case. Each final direction uses a new test process and waits for
+the actual read. No app change was made between those three runs.
+switchToEnglish • passed
+hi • failed preference write • visible 'Switch to Hindi'
+Parcel saved and restored • 1995 bytes
+hi • recreated from Parcel • stale settings ignored • visible 'Switch to Hindi'
+hi • fresh task uses unchanged preference • visible 'अंग्रेज़ी में देखें'
+switchToHindi • passed
+en • failed preference write • visible 'अंग्रेज़ी में देखें'
+Parcel saved and restored • 1995 bytes
+en • recreated from Parcel • stale settings ignored • visible 'अंग्रेज़ी में देखें'
+en • fresh task uses unchanged preference • visible 'Switch to Hindi'
+The sizes refer to whole host Bundles. The checks did not cover
+hardware rotation, TalkBack or process-death timing measurements.
+{"suite_ok":true,"tests":22,"pass":22,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}
+specs/P006-1/defects/restore.json • 3/3 defects caught
+specs/P006-1/defects/actions.json • 3/3 defects caught
+StartupTest.displayFailureFallsBackWhileCancellationPropagates • passed
+./gradlew --offline --console=plain --max-workers=2 :app:testDebugUnitTest --tests dev.tribe.app.shell.StartupTest.displayFailureFallsBackWhileCancellationPropagates :app:assembleDebug
+BUILD SUCCESSFUL in 16s

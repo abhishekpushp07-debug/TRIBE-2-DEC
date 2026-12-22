@@ -151,3 +151,11 @@ Use the existing deep color under the button glass to isolate the label
 from the stars. Separate the action outline from the decorative glass
 rim. Model the Native Home layers in the existing contrast check using
 the palette, the star opacity and the bright end of the gradient.
+
+## Language during activity recreation
+
+Let Compose save only the language tag for this activity. Validate the tag
+at the display boundary. Keep the existing guarded, asynchronous preference
+edit. Exercise both languages with a failing editor, a real Bundle and
+Parcel, then a fresh MainActivity and an obsolete stored language. Verify
+that a completely fresh launch reverts to the unchanged preference.

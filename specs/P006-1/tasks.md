@@ -54,3 +54,7 @@
 - [x] T052 [head-band] Strengthen only the two Home actions in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt`.
 - [x] T053 [overview] Refresh `apps/android/test/test-names.json` and record the modeled contrast in `evidence/P006-1/header/actions.log`.
 - [x] T054 [overview] Reproduce outline and backing regressions from `specs/P006-1/defects/actions.json` and save the receipt in `evidence/P006-A.1G.mut-actions/`.
+- [x] T055 [head] Pin the saveable language and the delayed preference guard in `apps/android/test/shell.test.mjs`.
+- [x] T056 [head-band] Preserve only the language tag through Home recreation in `apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt`.
+- [x] T057 [overview] Record the isolated Android lifecycle checks in `evidence/P006-1/header/restore.log` and refresh the affected receipt in `evidence/P006-A.1G.mut-actions/`.
+- [x] T058 [overview] Exercise the lost choice, stale overwrite and extra saved state cases in `specs/P006-1/defects/restore.json` and save `evidence/P006-A.1F.mut-restore/`.
