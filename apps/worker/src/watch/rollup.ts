@@ -105,7 +105,8 @@ insert into app.episode_days as d (day, episode_id, drama_id, starts, views, eng
     from (select day, e, drama_id, sum(starts) as starts, count(*) filter (where y0 < 3000 and y1 >= 3000) as views, count(*) filter (where y0 < goal and y1 >= goal) as engaged,
           sum(removed) as removed, sum(late) as late, sum(w1 - w0) as watched, sum(y1 - y0) as played, sum(f1 - f0) as finishes, sum(failures) as failures, sum(stall) as stall,
           app.still_there(array_agg(r0), array_agg(r1)) as curve from per group by day, e, drama_id) p
-      left join (select day, e, (select jsonb_object_agg(source, n) from (select source, count(*) as n from unnest(array_agg(o.source)) as source group by source) x) as sources,
+      -- Each row of o has its p, so a full join gives what a left one gives; but a left one may work o out again for every row of p.
+      full join (select day, e, (select jsonb_object_agg(source, n) from (select source, count(*) as n from unnest(array_agg(o.source)) as source group by source) x) as sources,
           app.start_hist(array_agg(bucket) filter (where bucket is not null)) as hist from opened o group by day, e) o using (day, e)
     where (select count(*) from put) >= 0
   order by 1, 2

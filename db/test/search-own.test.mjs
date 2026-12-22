@@ -97,40 +97,57 @@ test("VD-418.04 cleared searches never come back, also not from a phone that was
   assert.deepEqual(await again.words(), ["raaz", "chhota ghar"], "until it is typed again");
 });
 
+const ages = [60, 3000, 4000, 80_000, 90_000, 500_000];
+const WATCHED =
+  "select extract(epoch from now() - seen_at)::int as n from app.watch_state where viewer_id = $1";
+/** How long ago he watched what is left, as one of `ages`. @param {string} id */
+const watched = async (id) =>
+  (await app.s.seed(WATCHED, [id]))
+    .map((row) => ages.find((age) => Math.abs(age - row.n) < 30))
+    .toSorted();
+const CLEARED =
+  "select ((until_ms - from_ms) / 60000)::float as n from app.watch_spans where viewer_id = $1 and kind = 'clear'";
+/** The spans whose records app.beacons() refuses from now on. @param {string} id */
+const cleared = async (id) =>
+  (await app.s.seed(CLEARED, [id])).map(
+    ({ n }) =>
+      new Map([
+        [60, "hour"],
+        [1440, "day"],
+      ]).get(n) ?? "all",
+  );
+/** Six searches, and six episodes watched at the same times. */
+async function mixedHistory() {
+  const account = await member(app.s);
+  await app.s.seed(
+    `insert into app.watch_state (viewer_id, episode_id, position_ms, seq, seen_at) select $1, gen_random_uuid(), 1, extract(epoch from at) * 1000, at
+     from unnest($2::int[]) x, lateral (select now() - x * interval '1 second' as at) t`,
+    [account.id, ages],
+  );
+  const own = new Own(app, account);
+  await own.send(ages.map((ago) => ({ word: `w${ago}`, ago })));
+  return { id: account.id, own };
+}
 test("VD-418.05 one search, the last hour, the last day or all goes, and the watch history only when chosen", async () => {
-  const ages = [60, 3000, 4000, 80_000, 90_000, 500_000];
-  const watched = async (/** @type {string} */ id) =>
-    (
-      await app.s.seed(
-        "select extract(epoch from now() - seen_at)::int as n from app.watch_state where viewer_id = $1",
-        [id],
-      )
-    ).map((row) => ages.find((age) => Math.abs(age - row.n) < 30));
   for (const [what, left] of /** @type {const} */ ([
     [{ word: "w4000" }, [60, 3000, 80_000, 90_000, 500_000]],
     [{ range: "hour" }, [4000, 80_000, 90_000, 500_000]],
     [{ range: "day" }, [90_000, 500_000]],
     [{ range: "all" }, []],
   ])) {
-    const [a, b] = [await member(app.s), await member(app.s)];
-    for (const { id } of [a, b])
-      await app.s.seed(
-        "insert into app.watch_state (viewer_id, episode_id, position_ms, seq, seen_at) select $1, gen_random_uuid(), 1, 1, now() - x * interval '1 second' from unnest($2::int[]) x",
-        [id, ages],
-      );
-    const [own, bystander] = [new Own(app, a), new Own(app, b)];
-    for (const one of [own, bystander])
-      await one.send(ages.map((ago) => ({ word: `w${ago}`, ago })));
+    const [{ id, own }, bystander] = [await mixedHistory(), await mixedHistory()];
     await own.clear(what);
     assert.deepEqual(
       await own.words(),
       left.map((age) => `w${age}`),
     );
-    assert.deepEqual((await watched(a.id)).toSorted(), ages.toSorted(), "the watch history stays");
+    assert.deepEqual(await watched(id), ages.toSorted(), "the watch history stays");
     if ("word" in what) continue;
     await own.clear({ ...what, watched: true });
-    assert.deepEqual((await watched(a.id)).toSorted(), left.toSorted());
-    assert.deepEqual([(await bystander.words()).length, (await watched(b.id)).length], [6, 6]);
+    assert.deepEqual(await watched(id), left.toSorted());
+    assert.deepEqual(await cleared(id), [what.range], "a record that comes late stays out as well");
+    const others = [await bystander.own.words(), await watched(bystander.id)];
+    assert.deepEqual([others.map((one) => one.length), await cleared(bystander.id)], [[6, 6], []]);
   }
 });
 

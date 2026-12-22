@@ -478,7 +478,9 @@ internal object ListSessionsAnswerForm : Form<ListSessionsAnswer> {
 data class ListSessionsItem(
     val id: String,
     val device: String?,
+    /** What its app said in x-app-version when it last signed in or refreshed */
     val appVersion: String?,
+    /** Its state or city then, never an address */
     val place: String?,
     val shared: Boolean,
     val current: Boolean,

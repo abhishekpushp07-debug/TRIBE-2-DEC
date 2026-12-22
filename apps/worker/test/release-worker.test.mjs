@@ -38,7 +38,6 @@ async function comesOut(count) {
   return finished();
 }
 
-// Only while no outbox job is in hand: a drop during one still ends the process here; the outbox lane mends that.
 test("connections that drop while it looks for due releases do not end the worker", async (t) => {
   const { child, exited } = start({ WORKER_ID: "w-drops", WORKER_POLL_MS: "1" });
   t.after(() => child.kill());

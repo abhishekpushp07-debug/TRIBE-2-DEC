@@ -18,10 +18,19 @@ the strongest coding model at the highest effort for all code, and orchestration
 run the lint and every whole suite there. So two works meet early and small, and the one who knows the code solves it.
 Keep `bash plan/factory/watch.sh` running in the background of your checkout from step 3 to the end of your work, with the longest timeout the tool allows (two hours; when the time is over, start it again). Every four minutes it looks
 whether the newest base meets your branch in the same lines, and then brings the base in: it merges, solves what a program can, builds, commits and pushes. It ends only when it needs you:
-- exit 3: it names the files where two works meet. Solve them in your checkout by meaning so that both works stay whole (read the other side's commits, `git log -p FETCH_HEAD -- <file>`), run the tests that touch them (a seat's `env.sh` gives the
+- exit 3: it names the files where two works meet. Give them to a fresh agent (Agent tool, effort max), so that your own context stays small: it solves them in your checkout by meaning so that both works stay whole (read the other side's commits, `git log -p FETCH_HEAD -- <file>`), run the tests that touch them (a seat's `env.sh` gives the
   database), `git add` them, start `watch.sh` again: it finishes the merge.
 - exit 1: it says what is red. Mend it, `git add`, start it again.
 The tools in `plan/factory/` belong to the base: do not change them on your branch; a fault in one goes to the head of the factory in one line. The builders go on meanwhile.
+
+**Second pass.** The head of the factory asks for it when your first report is in: the machine is calm then, and the parts of the other machines are in the base.
+1. `bash plan/factory/base.sh`. Then `python3 plan/factory/units.py pockets <your seats and guests>` names what is still open, and `python3 plan/tools/depth.py unit <these ids>` says why.
+2. One fresh agent alone (effort max, in the worktree of your first seat) for every clause that only wants a calm machine: each measurement once, one after the other, the row with its load into the benchmark CSV, the claim closed or
+   the number named that misses its mark.
+3. Then closers side by side (effort max, one in each seat): one for every seat with more than eight open pockets, one for the rest together. Their contract is `plan/factory/builder.md`; their order: write the missing cases; wire and show
+   what waited for a part that is in the base now; what needs a real phone, a supplier, the owner or a part that is still missing stays open in one line. Claims stay in the file of the pocket's own unit, and `deliver.sh <unit>` runs once for each unit
+   they touched.
+4. The report again, short: closed and still open in numbers, and what the open ones wait for.
 
 **Guests.** Thirty machines run at once and no more, so P2 to P12 did not start: each of their seats is a guest on a running machine, next to the server part of the same feature. M1 p7a, M2 p5c, M3 p5b, M4 p6b, M5 p4b, M6 p4c, M7 p9a,
 M8 p8b, M9 p10b, M10 p2a, M11 p12a, M12 p12b, M13 p2b, M14 p3a, M15 p9b, M16 p2c, M17 p9c, M18 p5a, M19 p3b p8c, M20 p3c, M21 p4a, M22 p7b, M23 p6a, M24 p11b p11c, M25 p6c p10c, M26 p7c, M27 p8a p12c, M28 p10a, P1 p11a.
