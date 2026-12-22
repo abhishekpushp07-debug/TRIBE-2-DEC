@@ -22,9 +22,8 @@ export type OutboxOptions = { leaseMs: number; batch: number; maxAttempts: numbe
   /** P005 E: a remote call (or reconcile) that has not answered after this long fails the attempt, so a hung provider costs one backoff, not a lease. */
   remoteTimeoutMs?: number };
 export const codeOf = (e: unknown): string => (e as { code?: string }).code ?? "error";
-/**
- * A claim takes milliseconds. One that takes this long has lost its server; the next one gets another connection, and
- * what the lost one may have taken comes back with its lease. */
+/** A claim takes milliseconds. One that takes this long has lost its server: the next one gets another connection, and what the lost
+ *  one may have taken comes back with its lease. */
 const CLAIM_MS = 5000;
 const ROLLBACK = { text: "rollback", query_timeout: 1000 };  // on a silent connection it would wait in line for good
 const KEEP_MS = 7 * 86_400_000;  // 0029 holds the same week: the database refuses an earlier deletion
