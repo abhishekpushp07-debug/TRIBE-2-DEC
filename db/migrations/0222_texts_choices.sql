@@ -12,9 +12,6 @@ create trigger guard_rules before insert on app.comments for each row when (sess
 -- VD-718.02: only a row without a hole is an answer, and only its yes is a yes.
 create or replace function app.may_use(p_account uuid, p_purpose text) returns boolean language sql stable security definer set search_path = '' as $$
   select coalesce((select c is not null and c.given from app.consents c where c.account_id = p_account and c.purpose = p_purpose order by c.created_at desc, c.id desc limit 1), false) $$;
--- Ruling 25: what somebody did steers his feed only after his yes (0042 waited for this answer).
-create or replace function app.history_allowed() returns boolean language sql stable security definer set search_path = '' as $$
-  select app.may_use(app.me(), 'suggestions') $$;
 -- VD-718.04, ruling 63: a yes that is older than the last word is an act on an older state, as is a yes to an older text.
 create or replace function app.consent(p_purpose text, p_given boolean, p_edition integer, p_locale text, p_at timestamptz) returns boolean
 language plpgsql security definer set search_path = '' as $$

@@ -1,0 +1,18 @@
+id,file,test,open
+VD-418.01,db/test/search-own.test.mjs,"VD-418.01 100 searches of a guest leave no row, no mark and no word in the log",
+VD-418.04,db/test/feed-searched.test.mjs,"VD-418.04 after 100 searches are cleared the feed is that of somebody who never searched, also when 20 come late, and none is ever a reason in it",
+VD-418.06,db/test/feed-searched.test.mjs,VD-418.06 while the searches are paused 100 of them leave the feed as it is,
+VD-418.07,db/test/search-loop.test.mjs,"VD-418.07 a day after its date no search older than the chosen 3, 18 or 36 months is left, and every newer one is",
+VD-418.08,db/test/search-own.test.mjs,"VD-418.08 what saving, clearing and pausing read does not grow with the number of accounts",machine: 10 minutes with 1% of the viewers clearing beside searches (driver benchmarks/drama/searches.ts)
+VD-418.09,db/test/search-leave.test.mjs,VD-418.09 the export of a member holds 100 of his 100 searches and none of another's; after his erasure no row and no mark is left,
+VD-418.10,db/test/feed-searched.test.mjs,"VD-418.10 three searches for a genre lift it for the one who made them, not for another; removed one by one it falls back",
+VD-418.10,db/test/feed-searched.test.mjs,"VD-418.10 the newest wish weighs most, and beside what was watched a search is a small one",
+VD-418.10,db/test/feed-searched.test.mjs,"VD-418.10 without a yes to suggestions, and after it is taken back, a search moves nothing",
+VD-419.02,db/test/search-trending.test.mjs,"VD-419.02 500 accounts of today on one network and one phone with 10,000 searches push no word into the list",
+VD-419.03,db/test/search-trending.test.mjs,"VD-419.03 none of 10,000 forms of blocked words shows, by itself or at the top of the counts",
+VD-419.05,db/test/search-loop.test.mjs,"VD-419.05 the worker's own loop shows a rise of 10:00 by 10:20, in the Tamil list alone, and the list says its time",
+VD-419.06,db/test/search-words-out.test.mjs,"VD-419.06 20 words that staff take out are gone from the edge's copy within 60 s, with one row of the log for each",
+VD-419.06,db/test/search-words-out.test.mjs,VD-419.06 200 people who search 200 variants of the twenty bring none of them back,
+VD-419.06,db/test/search-words-out.test.mjs,"VD-419.06 a reviewer or a senior takes a word out, for one of the reasons; signs are no word",
+VD-419.07,db/test/search-trending.test.mjs,"VD-419.07 10,000 readers cost the list one query for each refill","machine: 1,700 searches a second for 10 minutes without a lock wait over 50 ms (driver benchmarks/drama/searches.ts)"
+VD-419.09,db/test/search-trending.test.mjs,VD-419.09 a word leaves the edge's copy within 60 s when holds leave 2 dramas behind it,

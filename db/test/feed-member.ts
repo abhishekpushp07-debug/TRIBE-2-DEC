@@ -85,25 +85,15 @@ export interface Watched {
   minutes?: number;
 }
 
-/**
- * The parts of other lanes, as a plain table of this disposable copy: likes, follows and searches.
- */
-export async function standInTaste(s: Stage): Promise<void> {
-  for (const sql of [
-    "create table app.stand_signals (account_id uuid, kind text, drama_id uuid, channel_id uuid, made_at timestamptz default now())",
-    "grant select on app.stand_signals to app_user",
-    "create or replace view app.taste_signals with (security_invoker = true) as select * from app.stand_signals",
-  ])
-    await s.seed(sql);
-}
-
-/** Suggestions from somebody's own history: yes or no, from now on. */
-export const sayHistory = (s: Stage, account: string, given: boolean): Promise<Row[]> =>
+/** What he says to suggestions from his history; the last word counts. */
+export const say = (s: Stage, ids: readonly string[], given: boolean): Promise<Row[]> =>
   s.seed(
     `insert into app.consents (account_id, purpose, given, edition, locale, said_at)
-     values ($1, 'suggestions', $2, 1, 'hi', clock_timestamp())`,
-    [account, given],
+     select id, 'suggestions', $2, 1, 'hi', now() from unnest($1::uuid[]) id`,
+    [ids, given],
   );
+const MARK = `insert into app.marks (account_id, target_id, kind, alerts)
+  values ($1, $2, $3, case when $3 = 'follow' then 'all' end)`;
 
 export class Member {
   readonly account: Account;
@@ -116,11 +106,11 @@ export class Member {
   /** A new account; with `yes` its history may steer its feed. */
   static async join(app: FeedApp, yes = false): Promise<Member> {
     const member = new Member(app, await app.s.account());
-    if (yes) await member.say(true);
+    if (yes) await member.agree();
     return member;
   }
-  say(given: boolean): Promise<Row[]> {
-    return sayHistory(this.app.s, this.account.id, given);
+  agree(): Promise<Row[]> {
+    return say(this.app.s, [this.account.id], true);
   }
 
   ask(route: string, body?: object): Promise<OwnAnswer> {
@@ -146,11 +136,19 @@ export class Member {
       ],
     );
   }
-  signal(kind: string, target: { drama?: string; channel?: string }): Promise<Row[]> {
-    return this.app.s.seed(
-      "insert into app.stand_signals (account_id, kind, drama_id, channel_id) values ($1, $2, $3, $4)",
-      [this.account.id, kind, target.drama ?? null, target.channel ?? null],
+  /** A like, or a follow of a drama or a channel, as his own login writes it. */
+  mark(kind: "like" | "follow", target: string): Promise<Row[]> {
+    return this.app.s.as(this.account, MARK, [this.account.id, target, kind]);
+  }
+  /** He typed the whole title of a drama, in capitals. */
+  async search(drama: string): Promise<void> {
+    await this.app.s.asWorker("select app.search_write(array[$1::uuid])", [drama]);
+    const [found] = await this.app.s.seed(
+      "select upper(title) as word from app.dramas where id = $1",
+      [drama],
     );
+    const keep = "select app.keep_searches('hi', array[$1], array[''], array[0], array[false])";
+    await this.app.s.as(this.account, keep, [found?.word]);
   }
 
   /** His own order. A busy machine may answer with the plain list first; this asks until the order itself comes. */

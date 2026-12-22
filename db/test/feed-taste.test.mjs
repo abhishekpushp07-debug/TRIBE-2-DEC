@@ -2,14 +2,13 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { Stage } from "./drama.ts";
-import { sayHistory, standInTaste } from "./feed-member.ts";
+import { say } from "./feed-member.ts";
 import { fillCatalogue, timing } from "./feed-scale.ts";
 import { TASTE } from "../../apps/api/dist/src/drama/feed/taste.js";
 
 const s = await Stage.open("feed_taste");
 after(() => s.close());
 await fillCatalogue(s, 2000);
-await standInTaste(s);
 
 /** The query as the API runs it, and its time. @param {import("./drama.ts").Account} who */
 async function read(who) {
@@ -31,22 +30,21 @@ async function read(who) {
 
 test("VD-405.01 5,000 watched episodes, 500 follows and 1,000 hides in one query by his own keys; another account has none", async (t) => {
   const [a, b] = [await s.account(), await s.account()];
-  for (const who of [a, b]) await sayHistory(s, who.id, true);
-  await s.seed("create index on app.stand_signals (account_id)");
+  await say(s, [a.id, b.id], true);
   await s.seed(
     `insert into app.watch_state (viewer_id, episode_id, position_ms, finished, seq)
      select $1, id, 60000, true, extract(epoch from now()) * 1000 - row_number() over () from app.episodes order by id limit 5000`,
     [a.id],
   );
   await s.seed(
-    "insert into app.stand_signals select $1, 'follow', id, null, now() from app.dramas order by id limit 500",
+    "insert into app.marks (account_id, target_id, kind, alerts) select $1, id, 'follow', 'all' from app.dramas order by id limit 500",
     [a.id],
   );
   await s.seed(
     "insert into app.hides (account_id, target_id, kind) select $1, id, 'drama' from app.dramas order by id desc limit 1000",
     [a.id],
   );
-  await s.seed("analyze app.watch_state; analyze app.hides; analyze app.stand_signals");
+  await s.seed("analyze app.watch_state; analyze app.hides; analyze app.marks");
   const mine = await read(a);
   assert.equal(mine.row.hidden.length, 1000);
   assert.ok(mine.row.seen.length > 0);

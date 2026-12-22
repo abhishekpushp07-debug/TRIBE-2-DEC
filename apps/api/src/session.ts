@@ -1,5 +1,5 @@
-// P007 / A02, D-241: who is calling. A phone holds two bearers. The opaque session (32 random bytes, base64url; only its
-// SHA-256 reaches the database) lives 180 days from its last use and is the refresh credential. The signed access token lives ten minutes and
+// P007 / A02, D-241: who is calling. A phone holds two bearers. The opaque session (20 random bytes and
+// 12 that only this server can make of them, base64url; only its SHA-256 reaches the database) lives 180 days from its last use and is the refresh credential. The signed access token lives ten minutes and
 // is checked in memory. Either one becomes the request's ActorContext here, and nowhere else.
 import { createHash } from "node:crypto";
 import type { NextFunction, Request, Response } from "express";
@@ -30,13 +30,16 @@ export async function lookup(pool: Pool, token: string): Promise<Found> {
     ctx: resolveContext({ actorId: row.account_id, sessionEpoch: generation }) };
 }
 
-/** Resolves `Authorization: Bearer …` once per request into res.locals.session (or res.locals.sessionRefused, the reason). */
-export function sessions(pool: () => Pool, keys: readonly string[], list: Pick<EndedSessions, "reason">) {
+/**
+ * Resolves `Authorization: Bearer …` once per request into res.locals.session (or res.locals.sessionRefused, the reason).
+ * `made`: is this opaque one worth a question to the database? (identity/api.ts sessionCheck)
+ */
+export function sessions(pool: () => Pool, keys: readonly string[], list: Pick<EndedSessions, "reason">, made: (token: string) => boolean = () => true) {
   return (req: Request, res: Response, next: NextFunction): void => {
     const h = req.headers.authorization; if (!h) return next();
     const settle = (s: Found): void => { if ("sessionId" in s) res.locals.session = s; else res.locals.sessionRefused = { reason: s.ended }; next(); };
     const opaque = OPAQUE.exec(h)?.[1];
-    if (opaque) return void lookup(pool(), opaque).then(settle, next);
+    if (opaque) return made(opaque) ? void lookup(pool(), opaque).then(settle, next) : settle({ ended: undefined });
     const signed = SIGNED.exec(h)?.[1];
     const who = signed ? readAccess(keys, signed, systemClock.now()) : null;
     const ended = who ? list.reason(who.sessionId) : undefined;

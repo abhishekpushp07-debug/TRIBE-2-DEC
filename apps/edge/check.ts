@@ -27,6 +27,10 @@ declare const cf: { kvs: () => { exists: (name: string) => Promise<boolean> } };
 // name in any other place is no file of ours, so no decoding and no store can make another file of it.
 const FILE =
   /^\/p\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\/([0-9a-f]{32})\/(?:[a-z0-9-]{1,32}\/){0,2}[a-z0-9-]{1,64}\.[a-z0-9]{2,5}$/;
+// c/<drama>/<package>/<width>.jpg: a cover is open to everybody (VD-215), so nothing in its address is signed. Only the block list
+// closes it, with its drama.
+const COVER =
+  /^\/c\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\/([0-9a-f]{32})\/[1-9]\d{1,3}\.jpg$/;
 // What our signer signs at CloudFront: one folder, with the number of the pass at the end or, in a free address, without one.
 const POLICY = /"Resource":"[^"?]*(?:\?v=([0-9a-f]{16}))?"/;
 const BASE64 = /^(?:[a-z0-9~-]{4})+(?:[a-z0-9~-]{2}__|[a-z0-9~-]{3}_)?$/i;
@@ -59,6 +63,10 @@ function odd(asked: Asked, number: string | undefined): boolean {
 type Names = [drama: string, pack: string, own: string];
 /** What the address opens by what was signed, or null when it is none of ours. */
 function namesOf(asked: Asked): Names | null {
+  const cover = COVER.exec(asked.uri);
+  if (cover !== null) {
+    return [`drama:${String(cover[1])}`, `package:${String(cover[2])}`, `free:${String(cover[2])}`];
+  }
   const token = TOKEN.exec(asked.uri);
   const signed = token ?? POLICY.exec(policyOf(asked.querystring));
   const file = FILE.exec(token === null ? asked.uri : String(token[2]));

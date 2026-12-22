@@ -41,17 +41,17 @@ begin
 end $$;
 -- Dramas whose words changed. The worker reads them within ten seconds and takes the row away.
 create table app.word_looks (drama_id uuid primary key references app.dramas (id) on delete cascade);
-create function app.words_changed() returns trigger language plpgsql security definer set search_path = '' as $$
+create function app.word_look_due() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   if app.by_program() then
     insert into app.word_looks (drama_id) values (case tg_table_name when 'dramas' then new.id else (to_jsonb(new) ->> 'drama_id')::uuid end) on conflict do nothing;
   end if;
   return null;
 end $$;
-create trigger words_new after insert on app.dramas for each row execute function app.words_changed();
-create trigger words_changed after update of title, synopsis on app.dramas for each row when ((old.title, old.synopsis) is distinct from (new.title, new.synopsis)) execute function app.words_changed();
-create trigger words_new after insert on app.episodes for each row when (new.title is not null) execute function app.words_changed();
-create trigger words_changed after update of title on app.episodes for each row when (old.title is distinct from new.title) execute function app.words_changed();
+create trigger words_new after insert on app.dramas for each row execute function app.word_look_due();
+create trigger words_changed after update of title, synopsis on app.dramas for each row when ((old.title, old.synopsis) is distinct from (new.title, new.synopsis)) execute function app.word_look_due();
+create trigger words_new after insert on app.episodes for each row when (new.title is not null) execute function app.word_look_due();
+create trigger words_changed after update of title on app.episodes for each row when (old.title is distinct from new.title) execute function app.word_look_due();
 -- The filter of comments and posts (0032, 0034) finds both words itself and hides the text; from here on a person looks at it.
 create function app.child_words() returns trigger language plpgsql security definer set search_path = '' as $$
 declare v_case uuid;
@@ -182,7 +182,7 @@ create policy word_looks_worker on app.word_looks for all to app_worker using ((
 grant select, delete on app.word_looks to app_worker;
 revoke all on function app.case_read(uuid) from app_user;
 do $$ declare f text; begin
-  foreach f in array array['app.is_sealed(text, uuid)', 'app.quiet_notice()', 'app.words_changed()', 'app.child_words()', 'app.child_confirmed()', 'app.child_lifted()', 'app.guard_lift()',
+  foreach f in array array['app.is_sealed(text, uuid)', 'app.quiet_notice()', 'app.word_look_due()', 'app.child_words()', 'app.child_confirmed()', 'app.child_lifted()', 'app.guard_lift()',
       'app.guard_proof()', 'app.guard_frozen()', 'app.guard_outside()', 'app.child_lane(text, uuid)', 'app.filings_late(timestamptz)', 'app.quiet(text)', 'app.proof_kept(uuid)',
       'app.case_file(uuid)', 'app.case_filing(uuid)', 'app.case_outside(uuid, integer, text, text, text)'] loop
     execute format('revoke all on function %s from public', f);

@@ -32,6 +32,7 @@ interface View {
   type: string;
   state: string;
   reason?: string | undefined;
+  notes?: string[] | undefined;
   bytes: number;
   part_bytes: number;
   parts_total: number;
@@ -71,6 +72,7 @@ function view(upload: Upload, present?: number[]): View {
     type,
     state,
     reason: reason ?? undefined,
+    notes: upload.notes.length > 0 ? upload.notes : undefined,
     bytes,
     part_bytes: partBytes(upload),
     parts_total: upload.checksums.length,

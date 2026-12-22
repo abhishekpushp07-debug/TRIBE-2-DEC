@@ -48,11 +48,12 @@ export async function makeVideo(task: Task): Promise<string> {
   await send(place, sent);
   await task.preview();
   const onProgress = between(task, "judge", [25, 45]);
-  const { verdict, posters } = await view(shop.judge, [file, video], { dir, signal, onProgress });
-  if ((await task.judged(sha256, verdict)) === "block") return task.close(null);
+  const seen = await view(shop.judge, [file, video], { dir, signal, onProgress });
+  if ((await task.judged(sha256, seen.verdict)) === "block") return task.close(null);
   const rest = await plan.make("rest", between(task, "convert", [45, 85]));
   const renditions = [...first, ...rest].sort((a, b) => a.w - b.w);
-  const { skipped, loudness, notes } = plan;
-  const made = { dir, video, renditions, skipped, loudness, posters, signal };
+  const { skipped, loudness } = plan;
+  const made = { dir, video, renditions, skipped, loudness, posters: seen.posters, signal };
+  const notes = [...plan.notes, ...seen.stills];
   return task.close({ ...(await packed(task, made, [place, sent])), notes });
 }

@@ -3,14 +3,13 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { GENRES } from "@tribe/validators";
 import { FeedApp } from "./feed-app.ts";
-import { Member, ask, longer, standInTaste } from "./feed-member.ts";
+import { Member, ask, longer, say } from "./feed-member.ts";
 import { force, plant, times } from "./feed-world.ts";
 import { startApi } from "../../apps/api/dist/test/harness.js";
 import { buildFeed } from "../../apps/worker/dist/src/feed/build.js";
 
 const app = await FeedApp.open("feed_mine", startApi, buildFeed);
 after(() => app.close());
-await standInTaste(app.s);
 /** 700 dramas of 100 channels: number i has genre i % 14. */
 const dramas = await plant(
   app.s,
@@ -32,27 +31,21 @@ before(async () => {
   plain = await (await Member.join(app)).mine();
 });
 
+/** Does an order hold more of a genre than the plain one? @returns {(ids: string[]) => boolean} */
+const grown =
+  (genre = "") =>
+  (ids) =>
+    share(ids, genre) > share(plain.ids, genre);
 test("VD-405.02, VD-405.07 with a yes each act moves the order; without one, or with it taken back, nothing does", async () => {
   /** @type {[string, (who: Member) => Promise<unknown>, (ids: string[]) => boolean][]} */
   const acts = [
-    [
-      "finished",
-      (m) => m.watch([drama(3)], { seconds: "all" }),
-      (ids) => share(ids, "thriller") > share(plain.ids, "thriller"),
-    ],
-    [
-      "like",
-      (m) => m.signal("like", { drama: drama(18) }),
-      (ids) => share(ids, "crime") > share(plain.ids, "crime"),
-    ],
-    [
-      "search",
-      (m) => m.signal("search", { drama: drama(300) }),
-      (ids) => share(ids, GENRES[300 % 14] ?? "") > share(plain.ids, GENRES[300 % 14] ?? ""),
-    ],
+    ["finished", (m) => m.watch([drama(3)], { seconds: "all" }), grown("thriller")],
+    ["like", (m) => m.mark("like", drama(18)), grown("crime")],
+    ["search", (m) => m.search(drama(300)), grown(GENRES[300 % 14])],
+    ["follow of a drama", (m) => m.mark("follow", drama(33)), grown(GENRES[33 % 14])],
     [
       "follow",
-      (m) => m.signal("follow", { channel: app.channel(399 * 37) }),
+      (m) => m.mark("follow", app.channel(399 * 37)),
       (ids) => ids.slice(0, 20).some((id) => dramas.indexOf(id) % 100 === 99),
     ],
   ];
@@ -63,7 +56,7 @@ test("VD-405.02, VD-405.07 with a yes each act moves the order; without one, or 
       await Member.join(app, true),
     ];
     for (const who of [yes, no, back]) await act(who);
-    await back.say(false);
+    await say(app.s, [back.account.id], false);
     assert.ok(moved((await yes.mine()).ids), name);
     assert.deepEqual((await no.mine()).ids, plain.ids, `${name} without a yes`);
     assert.deepEqual((await back.mine()).ids, plain.ids, `${name} with the yes taken back`);

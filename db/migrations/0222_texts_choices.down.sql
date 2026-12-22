@@ -19,7 +19,6 @@ begin
   insert into app.consents (account_id, purpose, given, edition, locale, said_at) values (app.me(), p_purpose, p_given, p_edition, p_locale, v_at);
   return true;
 end $$;
-create or replace function app.history_allowed() returns boolean language sql stable security invoker set search_path = '' as $$ select false $$;
 create or replace function app.may_use(p_account uuid, p_purpose text) returns boolean language sql stable security definer set search_path = '' as $$
   select coalesce((select c.given from app.consents c where c.account_id = p_account and c.purpose = p_purpose order by c.created_at desc, c.id desc limit 1), false) $$;
 drop trigger guard_rules on app.comments;

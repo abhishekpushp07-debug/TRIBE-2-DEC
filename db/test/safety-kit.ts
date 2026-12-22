@@ -108,8 +108,9 @@ async function drama(admin: Sql, released: number, count: number): Promise<Drama
   return { id, channel, owner, episodes };
 }
 
+type Hire = (roles: string[]) => Promise<Staff>;
 /** Makes staff: two admins of long ago gave the roles, and `desks` learns the open session. */
-function hiring(admin: Sql, desks: Map<string, string>): (roles: string[]) => Promise<Staff> {
+export function hiring(admin: Sql, desks: Map<string, string>): Hire {
   let bosses: Promise<Person[]> | undefined;
   return async (roles) => {
     bosses ??= Promise.all([person(admin), person(admin)]);

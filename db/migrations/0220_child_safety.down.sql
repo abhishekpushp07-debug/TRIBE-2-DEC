@@ -31,7 +31,7 @@ drop trigger words_new on app.dramas;
 drop trigger quiet_notice on app.notices;
 drop table app.word_looks;
 drop function app.guard_outside(), app.guard_frozen(), app.guard_proof(), app.proof_kept(uuid), app.guard_lift(), app.child_lifted(), app.child_confirmed(), app.child_words(),
-  app.words_changed(), app.child_lane(text, uuid), app.quiet_notice();
+  app.word_look_due(), app.child_lane(text, uuid), app.quiet_notice();
 alter table app.data_map no force row level security;
 delete from app.data_map where relation = 'word_looks';
 update app.data_map set takes = regexp_replace(regexp_replace(takes, 'case when not app\.is_sealed\([^)]*\) then (\w+) end as \w+', '\1', 'g'), 'app\.quiet\(rule\) as rule', 'rule')
