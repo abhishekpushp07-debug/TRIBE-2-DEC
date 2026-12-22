@@ -33,6 +33,9 @@ android {
         sourceSets.getByName("debug").manifest.srcFile("src/debug/compare/AndroidManifest.xml")
     }
 
+    // The client of the API is made from the contract and compiled into the app where it stands.
+    sourceSets.getByName("main").kotlin.directories.add("../../../packages/contracts/src/kotlin")
+
     buildFeatures { compose = true }
 
     lint {

@@ -28,6 +28,7 @@
     "test:api-integration": "node --test --test-concurrency=1 --test-timeout=120000 apps/api/dist/test/*.test.js apps/api/test/*.test.mjs db/test/*.test.mjs",
     "contract:gen": "node packages/contracts/scripts/gen.mjs",
     "contract:check": "node packages/contracts/scripts/check.mjs",
+    "contract:save": "node scripts/contracts/save.ts",
     "migrate": "node db/migrate.mjs"
   },
   "devDependencies": {
