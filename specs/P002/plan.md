@@ -163,3 +163,59 @@ list from the existing test-only probe. The two rate and ingress cases
 that used the retired endpoint will use the existing stats probe. Keep
 legacy preview scripts on their original host and the two generated client
 copies byte-identical. No provider or production route replaces the probe.
+
+## A.V · Two local paths
+
+Use the A.S temporary database and compiled API harness as an unprivileged
+local user. Disable test probes. The second request has no account, so
+measure only the normal NOT_AUTHENTICATED response and never infer the
+cost of a signed-in read. Limit concurrency to one. Keep the measured
+microseconds in request order so p95 can be recalculated without a server.
+
+The following one-off Node 24 command runs at the repository root after
+the API build. PostgreSQL 18 must be available as described in A.S.
+
+```sh
+node --input-type=module <<'JS'
+import assert from "node:assert/strict";
+import {freePort, startApi} from "./apps/api/dist/test/harness.js";
+import {temporaryDatabase} from "./scripts/p002/cluster.ts";
+const db=temporaryDatabase(await freePort());
+const sample={health:[],signedOut:[]};
+async function measure(url,path,series,keep) {
+  const start=performance.now();
+  const response=await fetch(url+path,{redirect:"error",signal:AbortSignal.timeout(3000)});
+  const body=await response.json();
+  const microseconds=Math.round((performance.now()-start)*1000);
+  if (path==="/api/health") {
+    assert.equal(response.status,200);
+    assert.deepEqual(body,{ok:true,db:true});
+  } else {
+    assert.equal(response.status,401);
+    assert.equal(body.code,"NOT_AUTHENTICATED");
+    assert.equal(body.status,401);
+    assert.ok(body.correlationId);
+    assert.equal(body.correlationId,response.headers.get("x-correlation-id"));
+  }
+  if (keep) series.push(microseconds);
+}
+try {
+  const clean=Object.fromEntries(Object.keys(process.env).map(k=>[k,undefined]));
+  delete clean.PORT;
+  delete clean.HOST;
+  const api=await startApi({...clean,DATABASE_URL:db.url,API_ENABLE_TEST_PROBE:"0"});
+  try {
+    for(let i=0;i<110;i++) {
+      await measure(api.url,"/api/health",sample.health,i>=10);
+      await measure(api.url,"/api/v1/me",sample.signedOut,i>=10);
+    }
+  } finally {
+    await api.stop();
+    assert.equal(await api.exited,0);
+  }
+} finally {
+  db.close();
+}
+console.log(JSON.stringify(sample));
+JS
+```

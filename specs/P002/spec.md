@@ -235,3 +235,11 @@ field paths or change the handling of an explicit application refusal.
   No operation advertises that route in the committed contract or generated
   clients. Keep all other operations and unique IDs in exact agreement with
   the served route list. Keep the generated mobile copy identical until S4.
+
+## A.V · Local API baseline
+
+- R39. Record the local 95th percentile for GET /api/health and one other
+  public application path. Make the second result explicitly a signed-out
+  response on GET /api/v1/me. Record the expected status and body checks,
+  process, sample count, order, timer, percentile rule and measurement limits.
+  Do not substitute the retired schema route or a test-only endpoint.
