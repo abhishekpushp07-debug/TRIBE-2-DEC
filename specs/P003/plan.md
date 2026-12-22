@@ -140,3 +140,26 @@ The permissive seed exposed that the first independent check allowed
 them. R21 now requires canonical lowercase spelling in both places.
 The worker's historical outbox and sweep fixtures directly insert an
 epoch. Port those fixtures to the real test sign-in before integration.
+
+## A.G · Worker fixture compatibility (R24)
+
+The legacy worker tests alone issue an INSERT into session_epochs.
+Use the real app.sign_in operation with a random synthetic subject.
+Close exactly the resulting account.created setup event in the worker
+fixture before creating jobs. Use the original barrier and sweep cases
+on a new PostgreSQL 18 cluster with private Unix sockets. Allow the
+test worker login in this cluster only. Keep D-181 retirement separate.
+
+The isolated D-146 outbox sweep initially saw zero expired rows. Its
+fixed clock preceded the SQL seed's current time, and a different test
+used to reset that clock. Read the database clock after seeding for
+this sweeper alone. The barrier held both claims open at once. All 50
+jobs were distinct. The four focused cases passed together. No change
+to the worker service, production roles or old account migrations.
+
+R4 for this case was a diagnostic on the already modified test file.
+The gate correctly refused that as a first receipt. Preserve that
+record under evidence/P003/worker-clock. From the untouched outbox
+test at b5f6c45 on the pre-0010 chain (through 0009), R5 reproduced
+the same zero-row sweep. Its first file hash matches the phase base.
+Reapply the fixture and clock changes together and check 0010.

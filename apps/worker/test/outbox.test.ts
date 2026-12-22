@@ -7,6 +7,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { Pool } from "pg";
+import { fixtureAccount } from "./fixture/account";
 import { TestClock, formatIST, fromIST } from "@tribe/policy";
 import { Outbox, runBackfill, type Job } from "../src/outbox";
 import { probeHandlers } from "../src/testing/probe-handlers";
@@ -15,7 +16,7 @@ const testdb = require("../../../../db/testdb.mjs");
 let user: Pool, wpool: Pool, urls: { app_worker: string }, drop: () => Promise<void>;
 const clock = new TestClock("2026-12-08T04:30:00Z");
 const opts = { leaseMs: 30_000, batch: 30, maxAttempts: 3, backoffMs: 1000, random: () => 0 };
-const ob = (id: string) => new Outbox(wpool, clock, id, probeHandlers(""), opts);
+const ob = (id: string, at = clock) => new Outbox(wpool, at, id, probeHandlers(""), opts);
 before(async () => { await testdb.ensureTemplate(); const d = await testdb.cloneDb("obx"); drop = d.drop; urls = d.urls; user = new Pool({ connectionString: d.urls.app_user, max: 2 }); wpool = new Pool({ connectionString: d.urls.app_worker, max: 6 }); });
 after(async () => { await user.end(); await wpool.end(); await drop(); });
 async function asActor(actor: string, fn: (q: (s: string, p?: unknown[]) => Promise<{ rows: Record<string, unknown>[] }>) => Promise<void>) {
@@ -23,9 +24,9 @@ async function asActor(actor: string, fn: (q: (s: string, p?: unknown[]) => Prom
 }
 /** n notes of a new actor, each with a probe.deliver (or `topic`) outbox row written in the same transaction. */
 async function seed(n: number, topic = "probe.deliver", runAfter = clock.now()): Promise<{ actor: string; notes: string[] }> {
-  const actor = randomUUID(); const notes: string[] = [];
+  const actor = await fixtureAccount(user, wpool); const notes: string[] = [];
   await asActor(actor, async (q) => {
-    await q("insert into app.session_epochs (actor_id) values ($1)", [actor]); await q("insert into _spine_probe.accounts (id) values ($1)", [actor]);
+    await q("insert into _spine_probe.accounts (id) values ($1)", [actor]);
     for (let i = 0; i < n; i++) { const id = String((await q("insert into _spine_probe.notes (owner_id, body) values ($1, $2) returning id", [actor, `note ${i}`])).rows[0]!.id); notes.push(id);
       await q("insert into app.outbox_events (topic, op_key, actor_id, subject_id, run_after) values ($1, $2, $3, $4, $5)", [topic, `note:${id}`, actor, id, runAfter]); }
   });
@@ -36,7 +37,7 @@ async function drainAll(o: Outbox) { for (;;) { const js = await o.claim(); if (
 
 test("J two workers claim at the same moment (barrier, distinct transaction ids) and never share a job", async () => {
   await w("update app.outbox_events set state = 'done', leased_by = null, lease_until = null where state in ('queued', 'leased')");
-  await seed(50);
+  await assert.doesNotReject(seed(50));
   let arrived = 0; let release!: () => void; const gate = new Promise<void>((r) => { release = r; });
   const barrier = async () => { if (++arrived === 2) release(); await gate; };
   const [a, b] = await Promise.all([ob("w-a").claim(30, barrier), ob("w-b").claim(30, barrier)]);
@@ -152,14 +153,15 @@ test("D-146 expired idempotency keys are swept in audited batches; unexpired key
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const sweep = (require("../src/outbox") as Record<string, unknown>).sweepExpiredKeys as ((o: Outbox, batch: number) => Promise<{ batches: number; rows: number }>) | undefined;
   assert.equal(typeof sweep, "function", "sweepExpiredKeys is exported");
-  const actor = randomUUID(); const h = "a".repeat(64);
+  const actor = await fixtureAccount(user, wpool); const h = "a".repeat(64);
   await asActor(actor, async (q) => {
-    await q("insert into app.session_epochs (actor_id) values ($1)", [actor]);
     for (let i = 0; i < 3; i++) await q("insert into app.idempotency_keys (actor_id, operation, key, request_hash, expires_at) values ($1, 'probe.note', $2, $3, now() - interval '1 day')", [actor, `old-key-${i}xx`, h]);
     await q("insert into app.idempotency_keys (actor_id, operation, key, request_hash, expires_at) values ($1, 'probe.note', 'fresh-key-1', $2, now() + interval '1 day')", [actor, h]);
   });
   const fresh = await w("delete from app.idempotency_keys where key = 'fresh-key-1' returning id"); assert.equal(fresh.length, 0, "the worker cannot delete a live key");
-  const r = await sweep!(ob("sweeper"), 2); assert.ok(r.rows >= 3 && r.batches >= 2, JSON.stringify(r));
+  // The SQL fixtures expire by database time. This case must run independently.
+  const stamp = await user.query<{ at: Date }>("select now() as at");
+  const r = await sweep!(ob("sweeper", new TestClock(stamp.rows[0]!.at)), 2); assert.ok(r.rows >= 3 && r.batches >= 2, JSON.stringify(r));
   const left = await w("select count(*)::int n from app.idempotency_keys where actor_id = $1", [actor]); assert.equal(left[0]!.n, 0, "the worker sees no expired keys of this actor any more");
   await asActor(actor, async (q) => { assert.equal((await q("select key from app.idempotency_keys")).rows.map((x) => x.key).join(), "fresh-key-1"); });
   const audit = await w("select count(*)::int n from app.audit_log where action = 'idempotency.sweep'"); assert.ok(Number(audit[0]!.n) >= 2, "one audit row per batch");

@@ -1,0 +1,62 @@
+✖ J two workers claim at the same moment (barrier, distinct transaction ids) and never share a job (247.268996ms)
+✖ D-146 the running worker sweeps expired keys on its schedule (audited), never a live one (142.539042ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1378.706848
+
+✖ failing tests:
+
+test at apps/worker/dist/test/outbox.test.js:61:22
+✖ J two workers claim at the same moment (barrier, distinct transaction ids) and never share a job (247.268996ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted rejection.
+  Actual message: "new row violates row-level security policy "request_scope" for table "session_epochs""
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (<repo>/apps/worker/dist/test/outbox.test.js:63:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: error: new row violates row-level security policy "request_scope" for table "session_epochs"
+        at /workspace/TRIBE-2-DEC/node_modules/pg/lib/client.js:694:17
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at async <repo>/apps/worker/dist/test/outbox.test.js:43:9
+        at async asActor (<repo>/apps/worker/dist/test/outbox.test.js:31:9)
+        at async seed (<repo>/apps/worker/dist/test/outbox.test.js:42:5)
+        at async waitForActual (node:assert:646:5)
+        at async strict.doesNotReject (node:assert:789:33)
+        at async TestContext.<anonymous> (<repo>/apps/worker/dist/test/outbox.test.js:63:5)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3),
+    expected: undefined,
+    operator: 'doesNotReject',
+    diff: 'simple'
+  }
+
+test at apps/worker/dist/test/worker.test.js:105:22
+✖ D-146 the running worker sweeps expired keys on its schedule (audited), never a live one (142.539042ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted rejection.
+  Actual message: "new row violates row-level security policy "request_scope" for table "session_epochs""
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (<repo>/apps/worker/dist/test/worker.test.js:106:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: error: new row violates row-level security policy "request_scope" for table "session_epochs"
+        at /workspace/TRIBE-2-DEC/node_modules/pg/lib/client.js:694:17
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at async expiredKeys (<repo>/apps/worker/dist/test/worker.test.js:91:9)
+        at async waitForActual (node:assert:646:5)
+        at async strict.doesNotReject (node:assert:789:33)
+        at async TestContext.<anonymous> (<repo>/apps/worker/dist/test/worker.test.js:106:5)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3),
+    expected: undefined,
+    operator: 'doesNotReject',
+    diff: 'simple'
+  }

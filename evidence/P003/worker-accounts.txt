@@ -1,0 +1,20 @@
+PostgreSQL 18.7. Fresh test-only cluster on a private Unix socket, no TCP.
+D-235 provisioning plus app_worker login for this disposable cluster only.
+Migrations 0001 through 0010, including 0008 from 92976a8, plus test fixtures.
+$ node_modules/.bin/tsc -b apps/worker
+exit 0
+$ node --test --test-concurrency=1 --test-reporter=spec '--test-name-pattern=^J two workers|^D-146 (the running worker|expired idempotency|ops CLI: sweep-keys)' apps/worker/dist/test/{outbox,worker}.test.js
+{"evidence":"J","claimed":[30,20],"txids":["778","779"],"both_open_at_barrier":true}
+✔ J two workers claim at the same moment (barrier, distinct transaction ids) and never share a job (434.222067ms)
+✔ D-146 expired idempotency keys are swept in audited batches; unexpired keys are untouchable by the worker (27.088396ms)
+✔ D-146 the running worker sweeps expired keys on its schedule (audited), never a live one (458.960442ms)
+✔ D-146 ops CLI: sweep-keys removes expired keys now and reports batches and rows (184.027604ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1786.707911
+exit 0

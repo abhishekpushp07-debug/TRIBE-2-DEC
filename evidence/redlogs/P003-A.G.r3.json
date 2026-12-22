@@ -1,0 +1,28 @@
+{
+ "pocket": "P003-A.G.r3",
+ "recorded_at": "2026-12-22T03:53:55.847Z",
+ "head": "b5f6c45452b69e940f5d14beef184df0065da170",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/worker/test/outbox.test.ts",
+  " M apps/worker/test/worker.test.ts",
+  " M specs/P003/plan.md",
+  " M specs/P003/spec.md",
+  " M specs/P003/tasks.md"
+ ],
+ "command": "node --test --test-concurrency=1 --test-reporter=spec --test-name-pattern=^J two workers|^D-146 the running worker apps/worker/dist/test/outbox.test.js apps/worker/dist/test/worker.test.js",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/test/fixture/account.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/test/fixture/package.json",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P003-A.G.r3.log"
+}

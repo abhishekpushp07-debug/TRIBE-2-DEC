@@ -253,3 +253,18 @@ In db/test/row-guard.test.mjs
 - R22 — G an API caller cannot manufacture or change an epoch
 - R22 — G recovery writes require a live owner and reveal no other row
 - R23 — G reverting only the new policies preserves the predecessor and its rows
+
+## A.G · Worker test accounts after the new epoch boundary
+
+- R24. Keep the original 50-job barrier and expired-key checks running
+  on disposable databases without giving app_user the right to create
+  an epoch. Use a synthetic account and the existing sign-in operation.
+  Consume only that fixture's queued account creation event. Keep the
+  worker's login test-only under D-235. No worker runtime change.
+
+In apps/worker/test/outbox.test.ts and worker.test.ts
+
+- R24 — J two workers claim at the same moment (barrier, distinct transaction ids) and never share a job
+- R24 — D-146 the running worker sweeps expired keys on its schedule (audited), never a live one
+- R24 — D-146 expired idempotency keys are swept in audited batches; unexpired keys are untouchable by the worker
+- R24 — D-146 ops CLI: sweep-keys removes expired keys now and reports batches and rows
