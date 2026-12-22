@@ -1,29 +1,22 @@
 // The master is read into a private folder and trusted only when its size and every part's checksum match the upload.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { existsSync } from "node:fs";
 import { mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { before, test } from "node:test";
+import { test } from "node:test";
+import { download } from "../dist/src/media/download.js";
+import { folderStore } from "../dist/src/media/store.js";
 import { scratch } from "../dist/test/media/files.js";
 
 const PART = 8 * 1024 * 1024;
 const key = "m/drama/file";
 const root = await scratch("download");
-before(() => {
-  assert.ok(
-    existsSync(new URL("../src/media/download.ts", import.meta.url)),
-    "the download exists",
-  );
-});
 
 /** @param {Buffer} b @param {"hex" | "base64"} [as] */
 const sha = (b, as = "hex") => createHash("sha256").update(b).digest(as);
 
 /** A store holding `bytes`, and the asset row that promised `promised`. @param {Buffer} bytes @param {Buffer} promised */
 async function stored(bytes, promised) {
-  const { folderStore } = await import("../dist/src/media/store.js");
-  const { download } = await import("../dist/src/media/download.js");
   const store = folderStore(await mkdtemp(join(root, "store-")));
   const file = join(root, "upload");
   await writeFile(file, bytes);
@@ -58,7 +51,6 @@ test("VD-206 a changed byte in the second part, a short or missing object: refus
 
 test("VD-206 a full disk stops the download before the first byte", async () => {
   const { store, dir } = await stored(Buffer.from("x"), Buffer.from("x"));
-  const { download } = await import("../dist/src/media/download.js");
   const huge = { object_key: key, bytes: 2 ** 60, checksums: [] };
   const lying = { ...store, head: () => Promise.resolve({ bytes: 2 ** 60 }) };
   await assert.rejects(download(lying, huge, dir), /disk/);
