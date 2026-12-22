@@ -1,0 +1,5 @@
+<resources>
+    <string name="feed_swipe_title">स्वाइप</string>
+    <string name="feed_following_title">फ़ॉलो किए हुए</string>
+    <string name="feed_choices_title">आपको क्या पसंद है?</string>
+</resources>

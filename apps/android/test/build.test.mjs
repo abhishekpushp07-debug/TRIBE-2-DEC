@@ -47,19 +47,12 @@ test("P006-A.1B pins the wrapper, dependencies and metadata verification", async
   }
 });
 
-test("a fresh machine finds the checksum of each pinned Guava and of its parent file", async () => {
+test("P006-A.1B every Guava version stands with its parent file, which an empty cache asks for", async () => {
   const checksums = await source("gradle/verification-metadata.xml");
-  /** @param {string} name */
-  const versions = (name) =>
-    [...checksums.matchAll(/<component group="([^"]+)" name="([^"]+)" version="([^"]+)">/gu)]
-      .filter(([, , found]) => found === name)
-      .map(([, , , version]) => version);
-  const parents = versions("guava-parent");
-  assert.ok(parents.length > 0);
-  assert.deepEqual(
-    versions("guava").filter((version) => !parents.includes(version)),
-    [],
-  );
+  const versions = checksums.match(/name="guava" version="[^"]+"/gu) ?? [];
+  assert.ok(versions.length > 0);
+  const alone = versions.filter((v) => !checksums.includes(v.replace("guava", "guava-parent")));
+  assert.deepEqual(alone, []);
 });
 
 test("P006-A.1B shrinks release builds without a debug signing key", async () => {
