@@ -49,4 +49,8 @@
     <string name="problem_store_unavailable">Uploads aren’t working right now. Keep your file and try again in a few minutes.</string>
     <string name="problem_playback_unavailable">Videos aren’t playing right now. Try again in a minute.</string>
     <string name="problem_ticket_invalid">This video has to start afresh. Open the drama again.</string>
+    <string name="gone_creator">The creator took this drama back. Go back and choose another one.</string>
+    <string name="gone_rules">This drama broke our rules. Go back and choose another one.</string>
+    <string name="gone_legal">This drama was removed for a legal reason. Go back and choose another one.</string>
+    <string name="gone_unavailable">This drama isn’t available right now. Go back and choose another one.</string>
 </resources>

@@ -1,14 +1,14 @@
 // Generated from packages/contracts/words/problems.json by npm run contract:gen.
-package dev.tribe.app.shell
+package dev.tribe.app.ui
 
 import androidx.annotation.StringRes
+import dev.tribe.app.GoneReason
 import dev.tribe.app.R
-import dev.tribe.contracts.Answer
 import dev.tribe.contracts.ProblemCode
 
 /** The app's own sentence, in the language of the phone. The server's title is English and is never shown. */
 @StringRes
-internal fun Answer.Problem.text(): Int = when (code) {
+internal fun ProblemCode.text(): Int = when (this) {
     ProblemCode.NOT_FOUND -> R.string.problem_not_found
     ProblemCode.VALIDATION_FAILED -> R.string.problem_validation_failed
     ProblemCode.BODY_TOO_LARGE -> R.string.problem_body_too_large
@@ -59,4 +59,13 @@ internal fun Answer.Problem.text(): Int = when (code) {
     ProblemCode.PLAYBACK_UNAVAILABLE -> R.string.problem_playback_unavailable
     ProblemCode.TICKET_INVALID -> R.string.problem_ticket_invalid
     ProblemCode.UNKNOWN -> R.string.problem_generic
+}
+
+/** Why a drama that was public once cannot be opened. */
+@StringRes
+internal fun GoneReason.text(): Int = when (this) {
+    GoneReason.CREATOR -> R.string.gone_creator
+    GoneReason.RULES -> R.string.gone_rules
+    GoneReason.LEGAL -> R.string.gone_legal
+    GoneReason.UNAVAILABLE -> R.string.gone_unavailable
 }

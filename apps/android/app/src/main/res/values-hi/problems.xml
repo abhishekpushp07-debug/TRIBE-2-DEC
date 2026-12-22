@@ -49,4 +49,8 @@
     <string name="problem_store_unavailable">अपलोड अभी काम नहीं कर रहा। अपनी फ़ाइल रखें और कुछ मिनट बाद फिर कोशिश करें।</string>
     <string name="problem_playback_unavailable">वीडियो अभी नहीं चल रहे। एक मिनट बाद फिर कोशिश करें।</string>
     <string name="problem_ticket_invalid">वीडियो नए सिरे से शुरू करना होगा। ड्रामा फिर से खोलें।</string>
+    <string name="gone_creator">क्रिएटर ने यह ड्रामा वापस ले लिया है। पीछे जाकर कोई और ड्रामा चुनें।</string>
+    <string name="gone_rules">यह ड्रामा हमारे नियमों के ख़िलाफ़ था। पीछे जाकर कोई और ड्रामा चुनें।</string>
+    <string name="gone_legal">यह ड्रामा कानूनी कारण से हटाया गया है। पीछे जाकर कोई और ड्रामा चुनें।</string>
+    <string name="gone_unavailable">यह ड्रामा अभी उपलब्ध नहीं है। पीछे जाकर कोई और ड्रामा चुनें।</string>
 </resources>
