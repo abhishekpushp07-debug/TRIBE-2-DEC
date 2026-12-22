@@ -24,6 +24,7 @@ export const REGISTRY = {
   ISSUER_PUBLIC_URL: { scope: "api", default: "" },                     // what the browser opens
   ISSUER_ID: { scope: "api", default: "" },                             // the expected `iss`
   ISSUER_SIGNING_SECRET: { scope: "api", default: "", secret: true },  // HS256 key shared with the issuer double only
+  PUSH_TOKEN_KEYS: { scope: "both", default: "", secret: true },        // "new,old", 32 characters or more: the first seals push addresses, all open them
   WORKER_ID: { scope: "worker", default: "" },
   WORKER_POLL_MS: { scope: "worker", default: "500" },
   WORKER_HEARTBEAT_MS: { scope: "worker", default: "5000" },

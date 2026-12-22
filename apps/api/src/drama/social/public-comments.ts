@@ -61,6 +61,29 @@ const REPLIES = view(
 const PARENT =
   "select from app.comments where id = $1 and parent_id is null and state in ('shown', 'deleted')";
 
+// What a bell entry opens: the comment, or the reply together with the comment it stands under.
+const ONE = view("select x.* from app.comments x where x.id = $1", AGE, "1");
+const FACE_OF = `select c.episode_id, c.drama_id, c.parent_id from app.comments c join app.episodes e on e.id = c.episode_id
+  where c.id = $1 and c.state = 'shown'`;
+interface Spot {
+  episode_id: string;
+  drama_id: string;
+  parent_id: string | null;
+}
+async function face(id: string) {
+  const { rows } = await db().query<Shown>(ONE, [id]);
+  return paged(rows, PAGE, (comment) => comment.id).items[0] ?? null;
+}
+async function spot(id: string) {
+  const { rows } = await db().query<Spot>(FACE_OF, [id]);
+  const [found] = rows;
+  if (!found) return null;
+  const { parent_id, ...where } = found;
+  const own = await face(id);
+  if (parent_id === null) return { ...where, comment: own, reply: null };
+  return { ...where, comment: await face(parent_id), reply: own };
+}
+
 async function read(sql: string, id: string, after: Cursor) {
   const { rows } = await db().query<Shown>(sql, [id, ...after]);
   const pin = rows[0]?.pinned === true ? 1 : 0;
@@ -82,6 +105,11 @@ export class PublicCommentsController {
       const sql = query.order === "newest" ? NEWEST : TOP;
       return { ...head.rows[0], ...(await read(sql, id, cursor(query.after))) };
     });
+  }
+
+  @Get("comments/:id")
+  one(@Param("id") id: string, @Res() res: Response): Promise<void> {
+    return publicJson(res, RULE, async () => (isId(id) ? spot(id) : null));
   }
 
   @Get("comments/:id/replies")

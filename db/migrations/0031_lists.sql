@@ -44,7 +44,7 @@ create trigger guard_lists before insert on app.playlist_items for each row exec
 
 -- VD-512: why a drama that was once public is gone, as one fixed code; null while it is there and for one never released.
 create function app.gone_reason(p_drama uuid) returns text language sql stable security definer set search_path = '' as $$
-  select case when state = 'removed' then 'rules' when held then 'checking' when state <> 'published' then 'withdrawn' end
+  select case when state = 'removed' then 'rules' when held then 'unavailable' when state <> 'published' then 'withdrawn' end
     from app.dramas where id = p_drama and published_at is not null $$;
 revoke all on function app.gone_reason(uuid) from public;
 grant execute on function app.gone_reason(uuid) to app_user;

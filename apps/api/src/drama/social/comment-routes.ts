@@ -63,6 +63,16 @@ export const COMMENT_OPERATIONS: readonly Operation[] = [
     query: { order: "top (default) or newest", after },
     ok: shape({ open: flag, count: whole, items: list(shape(face)), next: maybe("string") }),
   }),
+  open("GET /api/v1/public/comments/{id}", {
+    id: "oneComment",
+    summary: "One shown comment; a reply comes with the comment it stands under",
+    ok: shape({
+      episode_id: text,
+      drama_id: text,
+      comment: shape(face),
+      reply: { anyOf: [shape(face), { type: "null" }] },
+    }),
+  }),
   open("GET /api/v1/public/comments/{id}/replies", {
     id: "commentReplies",
     summary: "The replies to a comment, oldest first",
@@ -78,9 +88,10 @@ export const COMMENT_OPERATIONS: readonly Operation[] = [
   }),
   signed("GET /api/v1/me/comments", {
     id: "myComments",
-    summary: "My comments on one episode, and the ids of the comments I liked there",
+    summary:
+      "My comments on one episode, and the ids there that I liked or that people I blocked wrote",
     query: { episode: "the episode" },
-    ok: shape({ items: list(mine), liked: list(text) }),
+    ok: shape({ items: list(mine), liked: list(text), blocked: list(text) }),
   }),
   signed("PATCH /api/v1/me/comments/{id}", {
     id: "editComment",
@@ -117,8 +128,13 @@ export const COMMENT_OPERATIONS: readonly Operation[] = [
   signed("DELETE /api/v1/me/blocks/{id}", { id: "unblock", summary: "Lift a block", ok: on }),
   signed("GET /api/v1/creator/comments", {
     id: "waitingComments",
-    summary: "Held or hidden comments on my dramas, with the reason",
-    query: { state: "held (default) or hidden", after },
+    summary: "Comments on my dramas, with the reason when one is held",
+    query: {
+      state: "held (default), hidden, shown or unanswered",
+      drama: "one drama",
+      word: "a word in it",
+      after,
+    },
     ok: page(waiting),
   }),
   signed("PUT /api/v1/creator/comments", {

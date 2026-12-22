@@ -91,7 +91,7 @@ test("a removed drama stays in my list with one of the fixed reasons and nothing
   const nothing = { title: null, language: null, channel: null, channel_id: null };
   assert.partialDeepStrictEqual(items(list.body), [
     { drama_id: removed, gone: "rules", ...nothing },
-    { drama_id: held, gone: "checking", ...nothing },
+    { drama_id: held, gone: "unavailable", ...nothing },
     { drama_id: hidden, gone: "withdrawn", ...nothing },
     { drama_id: kept, gone: null, title: "Secret title" },
   ]);

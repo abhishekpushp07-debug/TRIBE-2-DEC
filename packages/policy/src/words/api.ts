@@ -67,6 +67,9 @@ const words = (text: string) => (text.match(WORD) ?? []).map(fold).join(" ");
 
 // "kameeena" may be a stretched e or a long i, so both readings count.
 const STRETCHED = /([eo])\1{2,}/gu;
+const short = (text: string) => text.replace(STRETCHED, "$1");
+/** One entry of a word list, or a word to look for, in normal form. */
+export const normal = (text: string): string => words(short(tidy(text)));
 /** The words of a text in normal form, one space around each: as written, with split words joined, and with stretches cut. */
 export function plain(text: string): string {
   const clean = tidy(text).replace(
@@ -76,7 +79,7 @@ export function plain(text: string): string {
   const joined = clean
     .replace(/[^\p{L}\p{M}\p{N}\s]/gu, "")
     .replace(RUN, (run) => run.replace(/\s/gu, ""));
-  const readings = [clean, joined].flatMap((form) => [form, form.replace(STRETCHED, "$1")]);
+  const readings = [clean, joined].flatMap((form) => [form, short(form)]);
   return ` ${[...new Set(readings.map(words))].join(" ")} `;
 }
 

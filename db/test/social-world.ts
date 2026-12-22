@@ -150,8 +150,8 @@ export class World {
   }
 
   /** A second API process on the same database. */
-  twin(): Promise<Api> {
-    return startApi(this.#env);
+  twin(env: Record<string, string> = {}): Promise<Api> {
+    return startApi({ ...this.#env, ...env });
   }
 
   /** A published drama with released episodes; the owner's channel is made once. */
@@ -209,11 +209,29 @@ export class World {
 
   /** One worker transaction, as the outbox engine binds it. */
   readonly work = <T>(fn: (c: pg.PoolClient) => Promise<T>): Promise<T> =>
-    inTransaction(this.#worker, ["select set_config('try.worker_id', $1, true)", ["social"]], fn);
+    inTransaction(
+      this.#worker,
+      [
+        "select set_config('try.worker_id', $1, true), set_config('try.job_kind', $1, true)",
+        ["social"],
+      ],
+      fn,
+    );
 
   /** One number, read past row security. */
   async count(sql: string, values: unknown[] = []): Promise<number> {
     const result = await this.admin.query<{ n: string | null }>(sql, values);
     return Number(result.rows[0]?.n ?? 0);
   }
+}
+
+/** A world with a named creator and one released episode. */
+export async function stage(
+  tag: string,
+  table: string,
+): Promise<{ w: World; creator: Named; drama: Drama; ep: string }> {
+  const w = await World.open(tag, table);
+  const creator = await w.named();
+  const drama = await w.drama(creator, 1);
+  return { w, creator, drama, ep: drama.episodes[0] ?? "" };
 }

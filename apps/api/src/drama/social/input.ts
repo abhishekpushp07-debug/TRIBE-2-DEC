@@ -62,9 +62,10 @@ export function paged<T extends { place: string }>(
   };
 }
 
-// 42501 is row security: the caller cannot see the target. The TR03x codes are raised in 0031 to 0034.
+// 42501 is row security: the caller cannot see the target. 22023 is a time zone that does not exist. The TR03x codes are raised in 0031 to 0034.
 const REFUSED = {
   "42501": "NOT_FOUND",
+  "22023": "VALIDATION_FAILED",
   TR030: "LIST_LIMIT",
   TR031: "MOVE_REFUSED",
   TR032: "FORBIDDEN",

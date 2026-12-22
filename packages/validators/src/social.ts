@@ -34,3 +34,14 @@ export const ItemInput = z.object({ after: id.nullable().optional() }).strict();
 export const PlaylistInput = z
   .object({ title: line(100), visibility: z.enum(["public", "unlisted", "private"]) })
   .strict();
+
+/** A phone's push address and its time zone, for example Asia/Kolkata; the database knows which zones exist. */
+export const DeviceInput = z
+  .object({
+    token: z.string().regex(/^[\x21-\x7e]{16,4096}$/u),
+    zone: z
+      .string()
+      .regex(/^[A-Za-z_]+(?:\/[A-Za-z0-9_+-]+){1,2}$/u)
+      .max(64),
+  })
+  .strict();

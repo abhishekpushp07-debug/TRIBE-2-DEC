@@ -1,8 +1,8 @@
 // VD-517: a creator keeps order: a silent block, hide, close, and the held list many at a time.
-import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { at, items, word, World } from "./social-world.ts";
+import { at, items, stage, word } from "./social-world.ts";
 
 /** @typedef {import("./social-world.ts").Person} Person */
 /** @type {Person} */
@@ -10,7 +10,7 @@ let creator;
 /** @type {import("./social-world.ts").Drama} */
 let drama;
 let ep = "";
-/** @type {World} */
+/** @type {import("./social-world.ts").World} */
 let w;
 
 const page = () => w.newest(ep);
@@ -18,10 +18,7 @@ const page = () => w.newest(ep);
 const say = (me, text) => w.comment(me, ep, text);
 
 before(async () => {
-  w = await World.open("soctools", "app.comments");
-  creator = await w.named();
-  drama = await w.drama(creator, 1);
-  [ep = ""] = drama.episodes;
+  ({ w, creator, drama, ep } = await stage("soctools", "app.comments"));
 });
 after(async () => {
   await w.close();
@@ -131,4 +128,30 @@ test("a creator clears the held list many at a time; another creator touches non
   assert.equal((await page()).match(/fan-clips/gu)?.length, 3);
   const many = Array.from({ length: 51 }, () => randomUUID());
   assert.equal((await settle(creator, true, many)).status, 400);
+});
+
+test("a creator narrows the list to what is not answered, one drama or a word", async () => {
+  const [me, other] = [await w.named(), await w.drama(creator, 1)];
+  const [elsewhere = ""] = other.episodes;
+  const asked = word((await say(me, "Kab aayega season two?")).body, "id");
+  const answered = word((await say(me, "Which city is this?")).body, "id");
+  const far = word((await w.comment(me, elsewhere, "Season two please")).body, "id");
+  const reply = { id: randomUUID(), text: "Jaipur", parent_id: answered };
+  await w.call(`POST /api/v1/episodes/${ep}/comments`, creator, reply);
+  const list = async (/** @type {string} */ query) => {
+    const read = await w.call(`GET /api/v1/creator/comments?${query}`, creator);
+    return items(read.body).map((x) => word(x, "id"));
+  };
+  const open = await list("state=unanswered");
+  const about = [asked, answered, far, reply.id];
+  assert.deepEqual(
+    open.filter((id) => about.includes(id)),
+    [far, asked],
+  );
+  assert.deepEqual(await list(`state=unanswered&drama=${other.id}`), [far]);
+  assert.deepEqual(await list("state=shown&word=SEASON%20twooo"), [far, asked]);
+  assert.deepEqual(
+    items((await w.call("GET /api/v1/creator/comments?state=unanswered", me)).body),
+    [],
+  );
 });

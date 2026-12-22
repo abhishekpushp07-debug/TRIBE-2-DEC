@@ -192,10 +192,11 @@ test("the text of a reported comment is kept closed for 180 days, whatever its w
 
 test("my own word list works on my dramas only", async () => {
   const [me, rival] = [await w.named(), await w.named()];
-  const words = ["Spoiler", "अंत"];
+  const words = ["Spoiler", "co-op", "अंत"];
   assert.equal((await w.call("PUT /api/v1/creator/words", creator, { words })).status, 200);
   assert.deepEqual(at((await w.call("GET /api/v1/creator/words", creator)).body, "words"), words);
   assert.equal(await verdict("Big SPOILERRR ahead", me), "OWNER_WORD");
+  assert.equal(await verdict("such a Co-Op scene", me), "OWNER_WORD");
   const [theirs = ""] = (await w.drama(rival, 1)).episodes;
   const there = await w.call(`POST /api/v1/episodes/${theirs}/comments`, me, {
     id: randomUUID(),

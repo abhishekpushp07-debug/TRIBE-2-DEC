@@ -1,4 +1,5 @@
-// VD-512: why a drama that was once public cannot be opened. One of four fixed reasons; none names who complained.
+// VD-512: why a drama that was once public cannot be opened. One of four fixed reasons; none names who complained
+// or says that something is being checked.
 // app.gone_reason (0031) answers with the code; every screen shows the same sentence for it.
 export const GONE_REASONS = {
   withdrawn: {
@@ -10,6 +11,6 @@ export const GONE_REASONS = {
     en: "This drama was removed for a legal reason.",
     hi: "यह ड्रामा कानूनी कारण से हटाया गया है।",
   },
-  checking: { en: "We are checking this drama.", hi: "हम इस ड्रामा की जाँच कर रहे हैं।" },
+  unavailable: { en: "This drama is not available right now.", hi: "यह ड्रामा अभी उपलब्ध नहीं है।" },
 } as const;
 export type GoneReason = keyof typeof GONE_REASONS;

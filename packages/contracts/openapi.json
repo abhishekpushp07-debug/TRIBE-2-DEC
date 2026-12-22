@@ -1892,7 +1892,7 @@
                               "withdrawn",
                               "rules",
                               "legal",
-                              "checking",
+                              "unavailable",
                               null
                             ]
                           },
@@ -2428,7 +2428,7 @@
                               "withdrawn",
                               "rules",
                               "legal",
-                              "checking",
+                              "unavailable",
                               null
                             ]
                           },
@@ -2769,7 +2769,7 @@
                               "withdrawn",
                               "rules",
                               "legal",
-                              "checking",
+                              "unavailable",
                               null
                             ]
                           },
@@ -3069,6 +3069,208 @@
         }
       }
     },
+    "/api/v1/public/comments/{id}": {
+      "get": {
+        "operationId": "oneComment",
+        "summary": "One shown comment; a reply comes with the comment it stands under",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "episode_id",
+                    "drama_id",
+                    "comment",
+                    "reply"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "episode_id": {
+                      "type": "string"
+                    },
+                    "drama_id": {
+                      "type": "string"
+                    },
+                    "comment": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "deleted",
+                        "text",
+                        "by",
+                        "creator",
+                        "likes",
+                        "replies",
+                        "pinned",
+                        "hearted",
+                        "edited",
+                        "created_at"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "deleted": {
+                          "type": "boolean"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "by": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "handle": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          }
+                        },
+                        "creator": {
+                          "type": "boolean"
+                        },
+                        "likes": {
+                          "type": "integer"
+                        },
+                        "replies": {
+                          "type": "integer"
+                        },
+                        "pinned": {
+                          "type": "boolean"
+                        },
+                        "hearted": {
+                          "type": "boolean"
+                        },
+                        "edited": {
+                          "type": "boolean"
+                        },
+                        "created_at": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "reply": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "required": [
+                            "id",
+                            "deleted",
+                            "text",
+                            "by",
+                            "creator",
+                            "likes",
+                            "replies",
+                            "pinned",
+                            "hearted",
+                            "edited",
+                            "created_at"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "deleted": {
+                              "type": "boolean"
+                            },
+                            "text": {
+                              "type": "string"
+                            },
+                            "by": {
+                              "type": [
+                                "object",
+                                "null"
+                              ],
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "handle": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              }
+                            },
+                            "creator": {
+                              "type": "boolean"
+                            },
+                            "likes": {
+                              "type": "integer"
+                            },
+                            "replies": {
+                              "type": "integer"
+                            },
+                            "pinned": {
+                              "type": "boolean"
+                            },
+                            "hearted": {
+                              "type": "boolean"
+                            },
+                            "edited": {
+                              "type": "boolean"
+                            },
+                            "created_at": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/public/comments/{id}/replies": {
       "get": {
         "operationId": "commentReplies",
@@ -3338,7 +3540,7 @@
     "/api/v1/me/comments": {
       "get": {
         "operationId": "myComments",
-        "summary": "My comments on one episode, and the ids of the comments I liked there",
+        "summary": "My comments on one episode, and the ids there that I liked or that people I blocked wrote",
         "parameters": [
           {
             "name": "episode",
@@ -3359,7 +3561,8 @@
                   "type": "object",
                   "required": [
                     "items",
-                    "liked"
+                    "liked",
+                    "blocked"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -3398,6 +3601,12 @@
                       }
                     },
                     "liked": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "blocked": {
                       "type": "array",
                       "items": {
                         "type": "string"
@@ -4011,13 +4220,31 @@
     "/api/v1/creator/comments": {
       "get": {
         "operationId": "waitingComments",
-        "summary": "Held or hidden comments on my dramas, with the reason",
+        "summary": "Comments on my dramas, with the reason when one is held",
         "parameters": [
           {
             "name": "state",
             "in": "query",
             "required": false,
-            "description": "held (default) or hidden",
+            "description": "held (default), hidden, shown or unanswered",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "drama",
+            "in": "query",
+            "required": false,
+            "description": "one drama",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "word",
+            "in": "query",
+            "required": false,
+            "description": "a word in it",
             "schema": {
               "type": "string"
             }
@@ -4648,6 +4875,501 @@
           },
           "4XX": {
             "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/inbox": {
+      "get": {
+        "operationId": "myInbox",
+        "summary": "Replies, mentions, hearts and account notices, newest first, and how many are unread",
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "description": "next of the last page",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "unread",
+                    "items",
+                    "next"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "unread": {
+                      "type": "integer"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "kind",
+                          "comment_id",
+                          "parent_id",
+                          "episode_id",
+                          "drama_id",
+                          "text",
+                          "note",
+                          "new",
+                          "created_at",
+                          "by"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "reply",
+                              "mention",
+                              "heart",
+                              "strike",
+                              "decision"
+                            ]
+                          },
+                          "comment_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "parent_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "episode_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "drama_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "text": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "note": {
+                            "type": "string"
+                          },
+                          "new": {
+                            "type": "boolean"
+                          },
+                          "created_at": {
+                            "type": "string"
+                          },
+                          "by": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/inbox/seen": {
+      "put": {
+        "operationId": "seenInbox",
+        "summary": "Everything up to now is read, entries and releases",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "on"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "on": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/alerts": {
+      "get": {
+        "operationId": "myAlerts",
+        "summary": "New episodes of what I follow in the last 30 days; what came out together is one line",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "drama_id",
+                          "title",
+                          "episode_id",
+                          "first",
+                          "last",
+                          "count",
+                          "released_at",
+                          "new"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "drama_id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "episode_id": {
+                            "type": "string"
+                          },
+                          "first": {
+                            "type": "integer"
+                          },
+                          "last": {
+                            "type": "integer"
+                          },
+                          "count": {
+                            "type": "integer"
+                          },
+                          "released_at": {
+                            "type": "string"
+                          },
+                          "new": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/devices": {
+      "put": {
+        "operationId": "keepDevice",
+        "summary": "This phone's push address and time zone, for the session that is signed in on it",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "token",
+                  "zone"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  },
+                  "zone": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "VALIDATION_FAILED or PUSH_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/devices/{id}": {
+      "delete": {
+        "operationId": "forgetDevice",
+        "summary": "No more pushes to this phone",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "on"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "on": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
             "content": {
               "application/problem+json": {
                 "schema": {

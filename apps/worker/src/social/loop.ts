@@ -1,6 +1,8 @@
 // The social lane's timed work, beside the outbox loop. Each job has its own rhythm and never overlaps itself.
 import { setTimeout as sleep } from "node:timers/promises";
+import { systemClock } from "@tribe/policy";
 import { foldCounts, recount, recountDue, type Work } from "./counts";
+import { type Pushing, pushPage } from "./push";
 import { sweepSocial } from "./sweep";
 
 interface Timed {
@@ -22,8 +24,21 @@ async function repeat(job: Timed, signal: AbortSignal, report: Report): Promise<
   }
 }
 
-/** Starts every job; the returned function stops them and waits for the ones that are running. */
-export function startSocial(work: Work, report: Report): () => Promise<void> {
+/** Page after page while something waits. A stop comes between two pages, so none is cut in half. */
+async function pushAll(pushing: Pushing, signal: AbortSignal): Promise<void> {
+  let wait = await pushPage(pushing, systemClock.now());
+  while (wait !== null) {
+    await sleep(wait, null, { signal });
+    wait = await pushPage(pushing, systemClock.now());
+  }
+}
+
+/** Starts every job; the returned function stops them and waits for the ones that are running. No sender, no pushes. */
+export function startSocial(
+  work: Work,
+  report: Report,
+  pushes?: Omit<Pushing, "work">,
+): () => Promise<void> {
   const stopping = new AbortController();
   const nightly = async () => {
     if (!(await recountDue(work))) return;
@@ -34,6 +49,7 @@ export function startSocial(work: Work, report: Report): () => Promise<void> {
     { ms: 3_000, run: () => foldCounts(work) },
     { ms: 600_000, run: nightly },
   ];
+  if (pushes) jobs.push({ ms: 1_000, run: (signal) => pushAll({ ...pushes, work }, signal) });
   const running = jobs.map((job) => repeat(job, stopping.signal, report));
   return async () => {
     stopping.abort();

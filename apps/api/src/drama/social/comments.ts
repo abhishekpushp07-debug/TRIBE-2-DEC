@@ -23,6 +23,9 @@ const ON_EPISODE = `select ${FACE} from app.comments where account_id = $1 and e
   order by created_at desc limit 100`;
 const LIKED = `select m.target_id as id from app.marks m join app.comments c on c.id = m.target_id
   where m.account_id = $1 and m.kind = 'like' and c.episode_id = $2 limit 500`;
+// The page is the same for everyone, so my own phone leaves out the people I blocked (VD-518.13).
+const BLOCKED = `select c.id from app.comments c join app.blocks b on b.account_id = c.account_id and b.owner_id = $1
+  where c.episode_id = $2 and c.state = 'shown' order by c.created_at desc limit 500`;
 
 async function mine(c: PoolClient, id: string, me: string): Promise<Mine | undefined> {
   const { rows } = await c.query<Mine>(ONE, [id, me]);
@@ -63,7 +66,9 @@ export class CommentsController {
     const body = await withActor(db(), session.ctx, async (c) => {
       const own = await c.query<Mine>(ON_EPISODE, values);
       const liked = await c.query<{ id: string }>(LIKED, values);
-      return { items: own.rows, liked: liked.rows.map((row) => row.id) };
+      const blocked = await c.query<{ id: string }>(BLOCKED, values);
+      const ids = ({ rows }: { rows: { id: string }[] }) => rows.map((row) => row.id);
+      return { items: own.rows, liked: ids(liked), blocked: ids(blocked) };
     });
     reply(res, body);
   }
