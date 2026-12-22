@@ -2,20 +2,14 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { only } from "../../../db/test/drama.ts";
-import { creator, draft, key, openApi, slots } from "../../../db/test/drama-api.ts";
+import { key, openApi, slots, slotted } from "../../../db/test/drama-api.ts";
 import { startApi } from "../dist/test/harness.js";
 
 const { s, call, close } = await openApi("episodes", startApi);
 after(close);
 
 /** A drama with `count` slots. @param {number} count */
-async function drama(count) {
-  const { account: as } = await creator(s, call);
-  const { id } = await draft(call, as, count);
-  const base = `/api/v1/dramas/${id}/episodes`;
-  const list = async () => (await call(`GET ${base}`, { as })).body.episodes;
-  return { as, id, base, list };
-}
+const drama = (count) => slotted(s, call, count);
 /** @param {{ number: number }[]} episodes */
 const numbers = (episodes) => episodes.map((e) => e.number);
 
@@ -42,7 +36,7 @@ test("VD-111 a slot takes the lowest free number, or the one it asks for; season
     ],
   };
   assert.equal((await call(`POST ${base}`, { as, key: key(), body: first })).status, 201);
-  const more = { episodes: [{ title: "a" }, { title: "b", season: 3 }, { title: "c" }] };
+  const more = { episodes: [{ title: "a" }, { title: "b", season: 2 }, { title: "c" }] };
   const added = await call(`POST ${base}`, { as, key: key(), body: more });
   assert.deepEqual(
     added.body.episodes.map((e) => [e.number, e.title]),
@@ -75,7 +69,35 @@ test("VD-114 a hundred slots in one call; the same key makes no more; 101, and a
   assert.deepEqual([over.status, over.body.code], [400, "VALIDATION_FAILED"]);
   await slots(call, as, [base.split("/")[4] ?? "", 400]);
   const full = await call(`POST ${base}`, { as, key: key(), body: { episodes: [{}] } });
-  assert.deepEqual([full.status, full.body.code], [409, "MOVE_REFUSED"]);
+  assert.deepEqual([full.status, full.body.code], [409, "EPISODES_FULL"]);
+});
+
+test("VD-111.02 after 1 to 7 comes 8, 5 is taken, and what goes past 500 is refused with the limit in words", async () => {
+  const { as, id, base, list } = await drama(7);
+  /** @param {object[]} episodes */
+  const add = (...episodes) => call(`POST ${base}`, { as, key: key(), body: { episodes } });
+  const eighth = await add({ title: "Next" });
+  assert.deepEqual([eighth.status, eighth.body.episodes[7]?.number], [201, 8]);
+  assert.equal(eighth.body.episodes[7]?.title, "Next");
+  const taken = await add({ number: 5 });
+  assert.deepEqual([taken.status, taken.body.code], [409, "EPISODE_NUMBER_TAKEN"]);
+  await slots(call, as, [id, 472]);
+  /** @param {number} left */
+  const limit = (left) => ({
+    code: "EPISODES_FULL",
+    title: "A drama holds 500 episodes at most",
+    issues: [{ path: "episodes", code: "maximum", maximum: 500, left }],
+  });
+  const many = await add(...Array.from({ length: 21 }, () => ({})));
+  assert.equal(many.status, 409, many.text);
+  assert.partialDeepStrictEqual(many.body, limit(20));
+  assert.equal((await list()).length, 480, "all or nothing");
+  await slots(call, as, [id, 20]);
+  const last = await add({});
+  assert.equal(last.status, 409, last.text);
+  assert.partialDeepStrictEqual(last.body, limit(0));
+  const beyond = await add({ number: 501 });
+  assert.deepEqual([beyond.status, beyond.body.code], [400, "VALIDATION_FAILED"]);
 });
 
 test("VD-114 many slots are renamed in one call, all or none", async () => {

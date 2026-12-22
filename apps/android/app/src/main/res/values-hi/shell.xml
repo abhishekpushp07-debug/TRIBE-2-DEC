@@ -1,0 +1,6 @@
+<resources>
+    <string name="shell_tab_home">होम</string>
+    <string name="shell_tab_swipe">स्वाइप</string>
+    <string name="shell_tab_following">फ़ॉलो</string>
+    <string name="shell_tab_you">आप</string>
+</resources>

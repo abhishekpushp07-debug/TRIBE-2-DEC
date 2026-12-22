@@ -1,54 +1,65 @@
-// TEST-DOUBLE(provider=cloudfront+bunny, paid=yes): the part of the edge that keeps public answers. Each place keeps an answer for
-// as long as the answer itself says, serves the old one while it asks for a new one, and asks once for all who wait.
-interface Kept {
-  readonly text: string;
-  readonly at: number;
-  /** Seconds a phone, this place, and this place while it asks may go on using it. */
-  readonly own: number;
-  readonly shared: number;
-  readonly refill: number;
+// TEST-DOUBLE(provider=cloudfront+bunny, paid=yes): the edge between readers and the API, as its suppliers keep public pages: by
+// Cache-Control alone, one call to the API for all who wait for the same page, and the old page while a new one is on its way. Its
+// clock can be moved.
+interface Page {
+  status: number;
+  text: string;
+  /** Seconds a phone may go on using its own copy. */
+  own: number;
+  /** Until when it is served as it is, and until when it is served while a new one is asked for. */
+  fresh: number;
+  old: number;
 }
-const now = () => performance.now() / 1000;
-const seconds = (rule: string, name: string) =>
-  Number(new RegExp(`(?:^|\\W)${name}=(\\d+)`, "u").exec(rule)?.[1] ?? 0);
+const seconds = (header: string, name: string): number =>
+  Number(new RegExp(`(?:^|\\W)${name}=(\\d+)`, "u").exec(header)?.[1] ?? 0);
 
 export class PageEdge {
-  /** When the origin was asked, in seconds of performance.now(). */
+  /** Calls to the API. */
+  calls = 0;
+  /** When each of them was made, in seconds of performance.now(). */
   readonly asked: number[] = [];
   readonly #origin: string;
-  readonly #kept = new Map<string, Kept>();
-  readonly #asking = new Map<string, Promise<Kept>>();
-  constructor(origin: string) {
+  readonly #now: () => number;
+  readonly #kept = new Map<string, Page>();
+  readonly #asked = new Map<string, Promise<Page>>();
+
+  constructor(origin: string, now: () => number = () => performance.now()) {
     this.#origin = origin;
+    this.#now = now;
   }
 
-  async get(path: string): Promise<Kept> {
+  get(path: string): Promise<Page> {
     const kept = this.#kept.get(path);
-    const age = now() - (kept?.at ?? -Infinity);
-    if (kept && age < kept.shared) return kept;
-    const fresh = this.#asking.get(path) ?? this.#ask(path);
-    return kept && age < kept.shared + kept.refill ? kept : fresh;
+    const now = this.#now();
+    if (kept && now < kept.fresh) return Promise.resolve(kept);
+    const asked = this.#ask(path);
+    return kept && now < kept.old ? Promise.resolve(kept) : asked;
   }
 
-  #ask(path: string): Promise<Kept> {
-    const asking = this.#fetch(path);
-    this.#asking.set(path, asking);
-    return asking;
+  /** Every page that is on its way has arrived. */
+  async settled(): Promise<void> {
+    await Promise.all(this.#asked.values());
   }
-  async #fetch(path: string): Promise<Kept> {
-    this.asked.push(now());
-    const answer = await fetch(this.#origin + path);
-    const rule = answer.headers.get("cache-control") ?? "";
-    const kept = {
-      text: await answer.text(),
-      at: now(),
-      own: seconds(rule, "max-age"),
-      shared: seconds(rule, "s-maxage"),
-      refill: seconds(rule, "stale-while-revalidate"),
-    };
-    this.#kept.set(path, kept);
-    this.#asking.delete(path);
-    return kept;
+
+  #ask(path: string): Promise<Page> {
+    const running = this.#asked.get(path);
+    if (running) return running;
+    const asked = this.#fetch(path).finally(() => this.#asked.delete(path));
+    this.#asked.set(path, asked);
+    return asked;
+  }
+
+  async #fetch(path: string): Promise<Page> {
+    this.calls += 1;
+    this.asked.push(performance.now() / 1000);
+    const answer = await fetch(`${this.#origin}${path}`);
+    const text = await answer.text();
+    const life = answer.headers.get("cache-control") ?? "";
+    const fresh = this.#now() + seconds(life, "s-maxage") * 1000;
+    const old = fresh + seconds(life, "stale-while-revalidate") * 1000;
+    const page = { status: answer.status, text, own: seconds(life, "max-age"), fresh, old };
+    this.#kept.set(path, page);
+    return page;
   }
 }
 
@@ -62,9 +73,9 @@ export class Reader {
     this.#path = path;
   }
   async page(): Promise<string> {
-    if (this.#held && this.#held.until > now()) return this.#held.text;
+    if (this.#held && this.#held.until > performance.now()) return this.#held.text;
     const { text, own } = await this.#place.get(this.#path);
-    this.#held = { text, until: now() + own };
+    this.#held = { text, until: performance.now() + own * 1000 };
     return text;
   }
 }

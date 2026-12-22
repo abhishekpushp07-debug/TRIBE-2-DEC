@@ -4,7 +4,8 @@ import type { Controllers, Operation } from "../shared";
 import { AccountController, accountOperations } from "./account";
 import { ConsentsController, consentOperations } from "./consents";
 import { ExportFileController } from "./export-file";
-import { NoticesController, noticeOperations } from "./notices";
+import { noticeOperations } from "./notice-contract";
+import { NoticesController } from "./notices";
 import { RulesController, rulesOperations } from "./rules";
 
 export const MINE: Controllers = [
