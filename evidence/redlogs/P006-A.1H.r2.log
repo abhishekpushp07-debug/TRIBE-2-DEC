@@ -1,0 +1,71 @@
+✖ P006 first launch initializes the device off the UI thread and allows retry (22.22622ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 961.624477
+
+✖ failing tests:
+
+test at apps/android/test/shell.test.mjs:125:1
+✖ P006 first launch initializes the device off the UI thread and allows retry (22.22622ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /withContext\(Dispatchers\.IO\)\s*\{\s*PhoneStore\.update\(applicationContext\)/u. Input:
+  
+  'package dev.tribe.app\n' +
+    '\n' +
+    'import android.content.res.Configuration\n' +
+    'import android.os.Bundle\n' +
+    'import androidx.activity.ComponentActivity\n' +
+    'import androidx.activity.SystemBarStyle\n' +
+    'import androidx.activity.compose.setContent\n' +
+    'import androidx.activity.enableEdgeToEdge\n' +
+    'import androidx.compose.runtime.CompositionLocalProvider\n' +
+    'import androidx.compose.runtime.getValue\n' +
+    'import androidx.compose.runtime.mutableStateOf\n' +
+    'import androidx.compose.runtime.remember\n' +
+    'import androidx.compose.runtime.setValue\n' +
+    'import androidx.compose.ui.platform.LocalConfiguration\n' +
+    'import androidx.compose.ui.platform.LocalContext\n' +
+    'import dev.tribe.app.shell.Home\n' +
+    'import dev.tribe.app.shell.ScreenState\n' +
+    'import java.util.Locale\n' +
+    '\n' +
+    'class MainActivity : ComponentActivity() {\n' +
+    '    override fun onCreate(savedInstanceState: Bundle?) {\n' +
+    '        super.onCreate(savedInstanceState)\n' +
+    '        val dark = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)\n' +
+    '        enableEdgeToEdge(statusBarStyle = dark, navigationBarStyle = dark)\n' +
+    '        val settings = getPreferences(MODE_PRIVATE)\n' +
+    '        setContent {\n' +
+    '            val system = LocalConfiguration.current\n' +
+    '            var choice by remember { mutableStateOf(settings.getString("language", null)) }\n' +
+    '            val localized = remember(system, choice) {\n' +
+    '                val config = Configuration(system)\n' +
+    '                choice?.let { config.setLocale(Locale.forLanguageTag(it)) }\n' +
+    '                createConfigurationContext(config)\n' +
+    '            }\n' +
+    '            val config = localized.resources.configuration\n' +
+    '            CompositionLocalProvider(LocalContext provides localized, LocalConfiguration provides config) {\n' +
+    '                Home(state = ScreenState.Empty, changeLanguage = {\n' +
+    '                    val next = if (config.locales[0].language == "hi") "en" else "hi"\n' +
+    '                    settings.edit().putString("language", next).apply()\n' +
+    '                    choice = next\n' +
+    '                })\n' +
+    '            }\n' +
+    '        }\n' +
+    '    }\n' +
+    '}\n'
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/shell.test.mjs:127:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'package dev.tribe.app\n\nimport android.content.res.Configuration\nimport android.os.Bundle\nimport androidx.activity.ComponentActivity\nimport androidx.activity.SystemBarStyle\nimport androidx.activity.compose.setContent\nimport androidx.activity.enableEdgeToEdge\nimport androidx.compose.runtime.CompositionLocalProvider\nimport androidx.compose.runtime.getValue\nimport androidx.compose.runtime.mutableStateOf\nimport androidx.compose.runtime.remember\nimport androidx.compose.runtime.setValue\nimport androidx.compose.ui.platform.LocalConfiguration\nimport androidx.compose.ui.platform.LocalContext\nimport dev.tribe.app.shell.Home\nimport dev.tribe.app.shell.ScreenState\nimport java.util.Locale\n\nclass MainActivity : ComponentActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        val dark = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)\n        enableEdgeToEdge(statusBarStyle = dark, navigationBarStyle = dark)\n        val settings = getPreferences(MODE_PRIVATE)\n        setContent {\n            val system = LocalConfiguration.current\n            var choice by remember { mutableStateOf(settings.getString("language", null)) }\n            val localized = remember(system, choice) {\n                val config = Configuration(system)\n                choice?.let { config.setLocale(Locale.forLanguageTag(it)) }\n                createConfigurationContext(config)\n            }\n            val config = localized.resources.configuration\n            CompositionLocalProvider(LocalContext provides localized, LocalConfiguration provides config) {\n                Home(state = ScreenState.Empty, changeLanguage = {\n                    val next = if (config.locales[0].language == "hi") "en" else "hi"\n                    settings.edit().putString("language", next).apply()\n                    choice = next\n                })\n            }\n        }\n    }\n}\n',
+    expected: /withContext\(Dispatchers\.IO\)\s*\{\s*PhoneStore\.update\(applicationContext\)/u,
+    operator: 'match',
+    diff: 'simple'
+  }

@@ -1,0 +1,24 @@
+{
+ "pocket": "P006-A.1P.r7",
+ "recorded_at": "2026-12-22T05:19:21.916Z",
+ "head": "d356c216a4da5e2d04beee764252da92886455f9",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M plan/crucial-paths.txt",
+  " M specs/P001-A.CRUCIAL/CARD.md",
+  " M specs/P006-1/plan.md",
+  " M specs/P006-1/spec.md",
+  " M specs/P006-1/tasks.md",
+  "?? apps/android/test/offline.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/android/test/offline.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt",
+   "at_base": null,
+   "at_record": "5266c94bcca096e19111a73219d51e13de69d9fe"
+  }
+ ],
+ "log": "P006-A.1P.r7.log"
+}

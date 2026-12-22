@@ -1,0 +1,43 @@
+{
+ "pocket": "P006-A.1R.r1",
+ "recorded_at": "2026-12-21T23:24:43.675Z",
+ "head": "a14d9dc1d79b4fa89af724afff0a6e83cf63422c",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/android/test/shell.test.mjs",
+  " M plan/crucial-paths.txt",
+  " M specs/P001-A.CRUCIAL/CARD.md",
+  " M specs/P006-1/spec.md",
+  " M specs/P006-1/tasks.md"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern bounded phone|unavailable optional apps/android/test/shell.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt",
+   "at_base": null,
+   "at_record": "072690d17b30c2d218b1c0f97bfee29434e21eff"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneStore.kt",
+   "at_base": null,
+   "at_record": "97f49d90287018ab4c94bb9e0bc323a7ec861fef"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneRecord.kt",
+   "at_base": null,
+   "at_record": "c378fc8b71ee37809f7629f1cf81a510e6ecf720"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DisplayOption.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt",
+   "at_base": null,
+   "at_record": "ccdc02db85026059916c6818a3941847bcedfe93"
+  }
+ ],
+ "log": "P006-A.1R.r1.log"
+}

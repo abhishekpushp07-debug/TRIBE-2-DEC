@@ -1,0 +1,112 @@
+Matched 6 source inputs at 6c7e93e5143224d5a4b6251b0e77d93e061f29b7
+window hi 240x400 dp. Android 37 font scale 2.0, [16, 26, 39] sp = [56.0, 73.333336, 91.942856] px.
+capture hi-240-failed-top.png
+action अंग्रेज़ी में देखें bounds=Rect.fromLTRB(40.0, 134.0, 295.0, 232.0) 1 lines. Bright ink 2852 / 2852
+tap अंग्रेज़ी में देखें
+layout Tribe 169 x 86, 1 lines. Complete. Lines Tribe
+layout होम लोड नहीं हो पाया 304 x 318, 3 lines. Complete. Lines होम लोड / नहीं हो / पाया
+scroll 0.0 -> 221.0 / 221.0
+capture hi-240-failed-bottom.png
+action फिर कोशिश करें bounds=Rect.fromLTRB(88.0, 465.0, 392.0, 656.0) 2 lines. Bright ink 4116 / 4116
+tap फिर कोशिश करें
+scroll 221.0 -> 0.0 / 221.0
+complete hi 240 failed language 1 retry 1
+window hi 240x400 dp. Android 37 font scale 2.0, [16, 26, 39] sp = [56.0, 73.333336, 91.942856] px.
+capture hi-240-offline-top.png
+action अंग्रेज़ी में देखें bounds=Rect.fromLTRB(40.0, 134.0, 295.0, 232.0) 1 lines. Bright ink 2852 / 2852
+tap अंग्रेज़ी में देखें
+layout Tribe 169 x 86, 1 lines. Complete. Lines Tribe
+layout आप ऑफ़लाइन हैं 358 x 75, 1 lines. Complete. Lines आप ऑफ़लाइन हैं
+layout आपकी जगह तैयार है 304 x 318, 3 lines. Complete. Lines आपकी / जगह / तैयार है
+layout आपकी क्लास, सीरीज़ और क्लब यहाँ दिखेंगे। 304 x 348, 4 lines. Complete. Lines आपकी क्लास, / सीरीज़ और / क्लब यहाँ / दिखेंगे।
+scroll 0.0 -> 395.0 / 789.0
+capture hi-240-offline-middle.png
+scroll 395.0 -> 789.0 / 789.0
+capture hi-240-offline-bottom.png
+scroll 789.0 -> 0.0 / 789.0
+complete hi 240 offline language 1 retry 0
+
+window en 240x400 dp. Android 37 font scale 2.0, [16, 26, 39] sp = [56.0, 73.333336, 91.942856] px.
+capture en-240-failed-top.png
+action Switch to Hindi bounds=Rect.fromLTRB(261.0, 32.0, 440.0, 139.0) 1 lines. Bright ink 1633 / 1633
+tap Switch to Hindi
+layout Tribe 169 x 86, 1 lines. Complete. Lines Tribe
+layout Couldn’t load your home 304 x 416, 4 lines. Complete. Lines Couldn’t / load / your / home
+scroll 0.0 -> 133.0 / 133.0
+capture en-240-failed-bottom.png
+action Try again bounds=Rect.fromLTRB(89.0, 558.0, 392.0, 656.0) 1 lines. Bright ink 3060 / 3060
+tap Try again
+scroll 133.0 -> 0.0 / 133.0
+complete en 240 failed language 1 retry 1
+window en 240x400 dp. Android 37 font scale 2.0, [16, 26, 39] sp = [56.0, 73.333336, 91.942856] px.
+capture en-240-offline-top.png
+action Switch to Hindi bounds=Rect.fromLTRB(261.0, 32.0, 440.0, 139.0) 1 lines. Bright ink 1633 / 1633
+tap Switch to Hindi
+layout Tribe 169 x 86, 1 lines. Complete. Lines Tribe
+layout You’re offline 324 x 66, 1 lines. Complete. Lines You’re offline
+layout Your space is ready 304 x 306, 3 lines. Complete. Lines Your / space is / ready
+layout Your classes, series and clubs will appear here. 304 x 521, 6 lines. Complete. Lines Your / classes, / series and / clubs will / appear / here.
+scroll 0.0 -> 424.0 / 848.0
+capture en-240-offline-middle.png
+scroll 424.0 -> 848.0 / 848.0
+capture en-240-offline-bottom.png
+scroll 848.0 -> 0.0 / 848.0
+complete en 240 offline language 1 retry 0
+
+window hi 280x480 dp. Android 37 font scale 2.0, [16, 26, 39] sp = [56.0, 73.333336, 91.942856] px.
+capture hi-280-failed-top.png
+action अंग्रेज़ी में देखें bounds=Rect.fromLTRB(265.0, 32.0, 520.0, 130.0) 1 lines. Bright ink 2852 / 2852
+tap अंग्रेज़ी में देखें
+layout Tribe 169 x 86, 1 lines. Complete. Lines Tribe
+layout होम लोड नहीं हो पाया 384 x 208, 2 lines. Complete. Lines होम लोड नहीं / हो पाया
+action फिर कोशिश करें bounds=Rect.fromLTRB(88.0, 549.0, 472.0, 740.0) 2 lines. Bright ink 4116 / 4116
+tap फिर कोशिश करें
+complete hi 280 failed language 1 retry 1
+window hi 280x480 dp. Android 37 font scale 2.0, [16, 26, 39] sp = [56.0, 73.333336, 91.942856] px.
+capture hi-280-offline-top.png
+action अंग्रेज़ी में देखें bounds=Rect.fromLTRB(265.0, 32.0, 520.0, 130.0) 1 lines. Bright ink 2852 / 2852
+tap अंग्रेज़ी में देखें
+layout Tribe 169 x 86, 1 lines. Complete. Lines Tribe
+layout आप ऑफ़लाइन हैं 358 x 75, 1 lines. Complete. Lines आप ऑफ़लाइन हैं
+layout आपकी जगह तैयार है 384 x 208, 2 lines. Complete. Lines आपकी जगह / तैयार है
+layout आपकी क्लास, सीरीज़ और क्लब यहाँ दिखेंगे। 384 x 257, 3 lines. Complete. Lines आपकी क्लास, / सीरीज़ और क्लब / यहाँ दिखेंगे।
+scroll 0.0 -> 326.0 / 326.0
+capture hi-280-offline-bottom.png
+scroll 326.0 -> 0.0 / 326.0
+complete hi 280 offline language 1 retry 0
+
+window en 280x480 dp. Android 37 font scale 2.0, [16, 26, 39] sp = [56.0, 73.333336, 91.942856] px.
+capture en-280-failed-top.png
+action Switch to Hindi bounds=Rect.fromLTRB(341.0, 32.0, 520.0, 139.0) 1 lines. Bright ink 1633 / 1633
+tap Switch to Hindi
+layout Tribe 169 x 86, 1 lines. Complete. Lines Tribe
+layout Couldn’t load your home 384 x 306, 3 lines. Complete. Lines Couldn’t / load your / home
+action Try again bounds=Rect.fromLTRB(129.0, 649.0, 432.0, 747.0) 1 lines. Bright ink 3060 / 3060
+tap Try again
+complete en 280 failed language 1 retry 1
+window en 280x480 dp. Android 37 font scale 2.0, [16, 26, 39] sp = [56.0, 73.333336, 91.942856] px.
+capture en-280-offline-top.png
+action Switch to Hindi bounds=Rect.fromLTRB(341.0, 32.0, 520.0, 139.0) 1 lines. Bright ink 1633 / 1633
+tap Switch to Hindi
+layout Tribe 169 x 86, 1 lines. Complete. Lines Tribe
+layout You’re offline 324 x 66, 1 lines. Complete. Lines You’re offline
+layout Your space is ready 384 x 196, 2 lines. Complete. Lines Your space / is ready
+layout Your classes, series and clubs will appear here. 384 x 339, 4 lines. Complete. Lines Your classes, / series and / clubs will / appear here.
+scroll 0.0 -> 396.0 / 396.0
+capture en-280-offline-bottom.png
+scroll 396.0 -> 0.0 / 396.0
+complete en 280 offline language 1 retry 0
+
+16 raw PNGs, 16 distinct decoded images. 8 screen states, 8 language taps, 4 retry taps.
+अंग्रेज़ी में देखें 40.0, 134.0, 295.0, 232.0 1 lines. Bright pixels 2852 of 2852 (100.0%)
+फिर कोशिश करें 88.0, 465.0, 392.0, 656.0 2 lines. Bright pixels 4116 of 4116 (100.0%)
+अंग्रेज़ी में देखें 40.0, 134.0, 295.0, 232.0 1 lines. Bright pixels 2852 of 2852 (100.0%)
+Switch to Hindi 261.0, 32.0, 440.0, 139.0 1 lines. Bright pixels 1633 of 1633 (100.0%)
+Try again 89.0, 558.0, 392.0, 656.0 1 lines. Bright pixels 3060 of 3060 (100.0%)
+Switch to Hindi 261.0, 32.0, 440.0, 139.0 1 lines. Bright pixels 1633 of 1633 (100.0%)
+अंग्रेज़ी में देखें 265.0, 32.0, 520.0, 130.0 1 lines. Bright pixels 2852 of 2852 (100.0%)
+फिर कोशिश करें 88.0, 549.0, 472.0, 740.0 2 lines. Bright pixels 4116 of 4116 (100.0%)
+अंग्रेज़ी में देखें 265.0, 32.0, 520.0, 130.0 1 lines. Bright pixels 2852 of 2852 (100.0%)
+Switch to Hindi 341.0, 32.0, 520.0, 139.0 1 lines. Bright pixels 1633 of 1633 (100.0%)
+Try again 129.0, 649.0, 432.0, 747.0 1 lines. Bright pixels 3060 of 3060 (100.0%)
+Switch to Hindi 341.0, 32.0, 520.0, 139.0 1 lines. Bright pixels 1633 of 1633 (100.0%)

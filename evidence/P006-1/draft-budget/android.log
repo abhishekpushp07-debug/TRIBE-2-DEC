@@ -1,0 +1,35 @@
+P006-A.1K · Draft persistence budget, R37
+
+Before the change on 79e9e05
+enormousCharacterCountDoesNotNeedAKey · java.lang.AssertionError: expected:<0> but was:<1>
+exactRecordReloadsAndOneMoreByteRetiresOnlyTheOldOperation · java.lang.AssertionError: expected:<2> but was:<3>
+anIncompletePairIsNeverReplacedWithDifferentText · java.lang.AssertionError: expected:<0> but was:<1>
+
+Offline JVM cases after the change
+DraftBudgetTest · 3 passed
+  enormousCharacterCountDoesNotNeedAKey
+  exactRecordReloadsAndOneMoreByteRetiresOnlyTheOldOperation
+  anIncompletePairIsNeverReplacedWithDifferentText
+DraftStoreTest · 10 passed
+  uncommittedTemporaryFileDoesNotHideValidDrafts
+  switchWaitsForAWriteThenErasesItAndItsKey
+  directReplayAfterSwitchFailsEvenWithTheOldKeyAndCounter
+  bodyAndPutSurviveReloadInOneEncryptedFile
+  failedKeyAndFileRemovalBlocksActivationUntilCleanupCanComplete
+  sharedPhonesAndUnavailableKeysKeepOnlyCurrentEditsInMemory
+  damagedRecoveryNeverQueuesAPartialSetOrWritesInPlainText
+  failedRewriteAndAckCannotRestoreSupersededOperations
+  retiredOwnerDoesNotExposeThePreviousAccountToTheNextOne
+  newerEditOwnsTheUploadAndAnotherAccountCannotResumeIt
+
+early-key: caught
+one-less: caught
+one-more: caught
+partial: caught
+malformed: caught
+low-estimate: caught
+
+Offline :app:assembleDebug
+BUILD SUCCESSFUL in 2s
+9865867 bytes  app-debug.apk
+7c93e4b31317e58dad3c375ba4dbcd5364858692d95b9dc96e043cf356d10e3c  app-debug.apk

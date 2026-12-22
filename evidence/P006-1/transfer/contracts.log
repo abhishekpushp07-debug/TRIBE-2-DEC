@@ -1,0 +1,28 @@
+✔ P006 local launcher allows no backup, cleartext or external link (29.109174ms)
+✔ P006 every Home state and action has English and Hindi copy (14.498055ms)
+✔ P006 the dark launch window matches the static sky (97.597691ms)
+✔ P006 state kit covers all five states and keeps data on Ready only (11.513576ms)
+✔ P006 both text colours meet 4.5 to 1 over the brightest glass fill (3.846235ms)
+✔ P006 private landing IDs expose no URL, action or personal data (3.421072ms)
+✔ P006 launcher uses an adaptive orbit on the same dark background (6.677204ms)
+✔ P006 phone data uses AndroidKeyStore and app-private atomic storage (3.456389ms)
+✔ P006 first launch initializes the device off the UI thread and allows retry (2.016694ms)
+✔ P006 large type can extend the panel past a short viewport (2.341948ms)
+✔ P006 an obsolete language preference cannot crash Home (1.973963ms)
+✔ P006 offline status follows Home visibility and changes without polling (3.052237ms)
+✔ P006 bounded phone reads include the post-write verification (1.463541ms)
+✔ P006 unavailable optional settings cannot prevent a local Home (1.828338ms)
+✔ P006 problem responses yield local copy only in both languages (2.894259ms)
+✔ P006 problem mapping accepts no server copy and stores no raw problem fields (1.62246ms)
+✔ P006 the language action wraps before it can squeeze the brand (6.614646ms)
+✔ P006 a touch target has one spoken label and keeps its click action (1.714223ms)
+✔ P006 no app data domain is eligible for backup or device transfer (8.242347ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 357.945992
+{"suite_ok":true,"tests":19,"pass":19,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}

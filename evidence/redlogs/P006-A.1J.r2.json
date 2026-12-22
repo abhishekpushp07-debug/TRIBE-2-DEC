@@ -1,0 +1,29 @@
+{
+ "pocket": "P006-A.1J.r2",
+ "recorded_at": "2026-12-22T03:21:54.744Z",
+ "head": "ad01cc5c1688f65161b37a338fcb128931a2ddb9",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M plan/crucial-paths.txt",
+  " M specs/P001-A.CRUCIAL/CARD.md",
+  " M specs/P006-1/plan.md",
+  " M specs/P006-1/spec.md",
+  " M specs/P006-1/tasks.md",
+  "?? apps/android/app/src/test/kotlin/dev/tribe/app/shell/QueryAgeTest.kt"
+ ],
+ "command": "bash -o pipefail -c cd apps/android && ./gradlew --offline --console=plain --max-workers=2 --info :app:testDebugUnitTest --tests '*QueryAgeTest' 2>&1 | sed -nE 's/^[[:space:]]*java\\.lang\\.(AssertionError:.*)/\\1/p; /QueryAgeTest.* (FAILED|PASSED)/p; /BUILD (FAILED|SUCCESSFUL)/p'",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryCache.kt",
+   "at_base": null,
+   "at_record": "dee535ad8b095ae0659f90a63659a73b3479952a"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryFiles.kt",
+   "at_base": null,
+   "at_record": "6cb9b8516a34e6b60930cb38e0d47a3bd3ad615b"
+  }
+ ],
+ "log": "P006-A.1J.r2.log"
+}

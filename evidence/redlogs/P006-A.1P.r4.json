@@ -1,0 +1,29 @@
+{
+ "pocket": "P006-A.1P.r4",
+ "recorded_at": "2026-12-22T02:19:12.133Z",
+ "head": "5ed75a6a16546698fff768c6544f016ff8301731",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/android/app/src/test/kotlin/dev/tribe/app/shell/UploadTest.kt",
+  " M apps/android/test/drafts.test.mjs",
+  " M apps/android/test/test-names.json",
+  " M specs/P006-1/plan.md",
+  " M specs/P006-1/spec.md",
+  " M specs/P006-1/tasks.md"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=unusable upload apps/android/test/drafts.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftStore.kt",
+   "at_base": null,
+   "at_record": "6f53ae5b18a3f7620df76d27c601758bbe7b2028"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftUploads.kt",
+   "at_base": null,
+   "at_record": "41c7b2aaaeead3861b70b5ab2d2fa7ec18e5d4a1"
+  }
+ ],
+ "log": "P006-A.1P.r4.log"
+}

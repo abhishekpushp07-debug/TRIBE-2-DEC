@@ -1,0 +1,36 @@
+P006-A.1J · public summary delivery deadline, R38
+
+The initial failure at ad01cc5 is in evidence/redlogs/P006-A.1J.r2.log.
+
+$ ./gradlew --offline --console=plain --max-workers=2 :app:testDebugUnitTest --tests '*QueryAgeTest' --tests '*QueryCacheTest' :app:assembleDebug
+> Task :app:testDebugUnitTest
+> Task :app:assembleDebug UP-TO-DATE
+BUILD SUCCESSFUL in 5s
+Exit code 0
+
+dev.tribe.app.shell.QueryAgeTest · 4 passed
+  expiryWhileOpeningTheKeyDropsTheFile
+  expiryWhileReturningToTheCallerDropsTheResult
+  lastFreshMillisecondIsUsable
+  newRequestWithDenialSuppressesSuspendedSummary
+
+dev.tribe.app.shell.QueryCacheTest · 9 passed
+  pausedReadCannotCrossSwitchAndLatestTapWinsDuringClear
+  failedCleanupDisablesDiskButOtherSlotsStillClearAndLiveResponsesRender
+  publicProjectionReloadsButPrivateViewNeverEntersTheFile
+  unreadableAndForeignRecordsAreMisses
+  twoHundredSeededSwitchTimingsRejectEveryLateResponse
+  pausedWriteCannotRepopulateTheNewSession
+  noStorePrivateSharedAndAccessChangesEvictAnySavedSummary
+  logoutEvictsEveryLandingAndOldCallbacksCannotRender
+  accessChangeWinsOverOlderDataAndConsumesItsTicket
+
+disk-too-late: caught
+disk-too-early: caught
+delivery-too-late: caught
+delivery-too-early: caught
+old-ticket: caught
+skip-expiry: caught
+
+9866211 bytes  app-debug.apk
+7841885cb9d48cf878f7adad47acb64b51b3179154a19b63a52e946007b9b2e3  app-debug.apk

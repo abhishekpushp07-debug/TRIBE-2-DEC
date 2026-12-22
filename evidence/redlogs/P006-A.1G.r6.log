@@ -1,0 +1,73 @@
+✖ P006 Settings focus ring follows keyboard focus without covering labels (8.937336ms)
+✖ P006 Settings and Home actions share a focus ring before their input targets (0.922211ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 180.365092
+
+✖ failing tests:
+
+test at apps/android/test/settings.test.mjs:86:1
+✖ P006 Settings focus ring follows keyboard focus without covering labels (8.937336ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(ring.includes("onFocusChanged { focused = it.isFocused }"))
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/settings.test.mjs:87:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at run (node:internal/test_runner/harness:398:12)
+      at test (node:internal/test_runner/harness:407:12)
+      at file://<repo>/apps/android/test/settings.test.mjs:86:1 {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/android/test/settings.test.mjs:97:1
+✖ P006 Settings and Home actions share a focus ring before their input targets (0.922211ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /\.focusOutline\(\)\s*\.clip\(CircleShape\)/u. Input:
+  
+  'private fun Action(label: String, description: String = label, onClick: () -> Unit) {\n' +
+    '    Box(\n' +
+    '        modifier = Modifier\n' +
+    '            .sizeIn(minWidth = 48.dp, minHeight = 48.dp)\n' +
+    '            .clip(CircleShape)\n' +
+    '            .background(Galaxy.Deep)\n' +
+    '            .background(Galaxy.Glass)\n' +
+    '            .border(1.dp, Galaxy.Cloud, CircleShape)\n' +
+    '            .clickable(role = Role.Button, onClick = onClick)\n' +
+    '            .clearAndSetSemantics { contentDescription = description }\n' +
+    '            .padding(horizontal = 18.dp, vertical = 8.dp),\n' +
+    '        contentAlignment = Alignment.Center,\n' +
+    '    ) {\n' +
+    '        BasicText(\n' +
+    '            text = label,\n' +
+    '            style = TextStyle(color = Galaxy.Star, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center),\n' +
+    '        )\n' +
+    '    }\n' +
+    '}\n'
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/settings.test.mjs:99:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'private fun Action(label: String, description: String = label, onClick: () -> Unit) {\n    Box(\n        modifier = Modifier\n            .sizeIn(minWidth = 48.dp, minHeight = 48.dp)\n            .clip(CircleShape)\n            .background(Galaxy.Deep)\n            .background(Galaxy.Glass)\n            .border(1.dp, Galaxy.Cloud, CircleShape)\n            .clickable(role = Role.Button, onClick = onClick)\n            .clearAndSetSemantics { contentDescription = description }\n            .padding(horizontal = 18.dp, vertical = 8.dp),\n        contentAlignment = Alignment.Center,\n    ) {\n        BasicText(\n            text = label,\n            style = TextStyle(color = Galaxy.Star, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center),\n        )\n    }\n}\n',
+    expected: /\.focusOutline\(\)\s*\.clip\(CircleShape\)/u,
+    operator: 'match',
+    diff: 'simple'
+  }

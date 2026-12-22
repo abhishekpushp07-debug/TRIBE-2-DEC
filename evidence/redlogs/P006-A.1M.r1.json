@@ -1,0 +1,38 @@
+{
+ "pocket": "P006-A.1M.r1",
+ "recorded_at": "2026-12-21T23:07:52.817Z",
+ "head": "417f420f545f04855667539c8c325f7a80a4e7d2",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M plan/crucial-paths.txt",
+  " M specs/P001-A.CRUCIAL/CARD.md",
+  " M specs/P006-1/spec.md",
+  " M specs/P006-1/tasks.md",
+  "?? apps/android/test/switch.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/android/test/switch.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt",
+   "at_base": null,
+   "at_record": "96a64c05733f937add3f0272d53d1d7602d3a1ee"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionWork.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneRecord.kt",
+   "at_base": null,
+   "at_record": "4b3e83c704928fa9522a6569871ba42e03d179bb"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/TribeApplication.kt",
+   "at_base": null,
+   "at_record": "fc0212102d78d7b64645e563a50f57b4c9e22e76"
+  }
+ ],
+ "log": "P006-A.1M.r1.log"
+}

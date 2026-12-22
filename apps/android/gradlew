@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Linux launcher for the pinned Gradle wrapper. Parse quoted JVM arguments without eval.
+set -euo pipefail
+root=$(dirname -- "$(readlink -f -- "$0")")
+options=()
+flags=$(xargs -r -n1 printf '%s\n' <<<"${JAVA_OPTS:-} ${GRADLE_OPTS:-}")
+if [[ -n "$flags" ]]; then
+  mapfile -t options <<<"$flags"
+fi
+exec "${JAVA_HOME:+$JAVA_HOME/bin/}java" -Xmx64m -XX:-UsePerfData "${options[@]}" \
+  -Dorg.gradle.appname=gradlew -jar "$root/gradle/wrapper/gradle-wrapper.jar" "$@"

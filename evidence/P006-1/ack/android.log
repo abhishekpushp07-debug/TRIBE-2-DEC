@@ -1,0 +1,55 @@
+P006-A.1P · Unusable draft acknowledgements, R36
+
+Before the change on 5ed75a6
+versionMustFitOneModifiedUtfFieldWithoutBreakingUnicode · java.lang.AssertionError
+unusableRepliesKeepTheOriginalOperationUntilAValidReply · java.lang.AssertionError: expected:<WAITING> but was:<null>
+
+Offline JVM cases on the new implementation
+DraftStoreTest · 10 passed
+  uncommittedTemporaryFileDoesNotHideValidDrafts
+  switchWaitsForAWriteThenErasesItAndItsKey
+  directReplayAfterSwitchFailsEvenWithTheOldKeyAndCounter
+  bodyAndPutSurviveReloadInOneEncryptedFile
+  failedKeyAndFileRemovalBlocksActivationUntilCleanupCanComplete
+  sharedPhonesAndUnavailableKeysKeepOnlyCurrentEditsInMemory
+  damagedRecoveryNeverQueuesAPartialSetOrWritesInPlainText
+  failedRewriteAndAckCannotRestoreSupersededOperations
+  retiredOwnerDoesNotExposeThePreviousAccountToTheNextOne
+  newerEditOwnsTheUploadAndAnotherAccountCannotResumeIt
+UploadTest · 6 passed
+  anEditDuringAuthorizationAndAConcurrentReconnectCannotSendOldWork
+  versionMustFitOneModifiedUtfFieldWithoutBreakingUnicode
+  aDropDuringValidationWaitsAndASwitchCancelsTheCall
+  offlineAndLostRepliesKeepOneStableIntentUntilSuccess
+  unusableRepliesKeepTheOriginalOperationUntilAValidReply
+  denialRetainsTheDraftButStopsAutomaticReplay
+
+✔ P006 reconnect uses the active session work and its own pending draft queue (18.37628ms)
+✔ P006 unusable upload acknowledgements leave the pending version alone (5.85892ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 192.342788
+
+Two focused JVM cases on the final test file
+  versionMustFitOneModifiedUtfFieldWithoutBreakingUnicode passed
+  unusableRepliesKeepTheOriginalOperationUntilAValidReply passed
+
+trust-reply: caught
+settle-on-invalid: caught
+blank: caught
+control: caught
+field-size: caught
+two-byte: caught
+three-byte: caught
+BUILD SUCCESSFUL in 10s
+package: name='dev.tribe.local' versionCode='1' versionName='0.1.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='dev.tribe.local.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+launchable-activity: name='dev.tribe.app.MainActivity'  label='' icon=''
+9788705 Tribe-P006-debug.apk
+8f87b14dd769c23479178076dae94ff561a4f0587eb7996f09e768ba4412452d  Tribe-P006-debug.apk

@@ -1,0 +1,204 @@
+✖ P006 bounded phone reads include the post-write verification (42.911644ms)
+✖ P006 unavailable optional settings cannot prevent a local Home (23.818047ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 561.623671
+
+✖ failing tests:
+
+test at apps/android/test/shell.test.mjs:164:1
+✖ P006 bounded phone reads include the post-write verification (42.911644ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /file\.readFully\(/u. Input:
+  
+  'package dev.tribe.app.shell\n' +
+    '\n' +
+    'import android.content.Context\n' +
+    'import android.os.Looper\n' +
+    'import android.security.keystore.KeyGenParameterSpec\n' +
+    'import android.security.keystore.KeyProperties\n' +
+    'import android.util.AtomicFile\n' +
+    'import java.io.File\n' +
+    'import java.io.FileNotFoundException\n' +
+    'import java.security.KeyStore\n' +
+    'import javax.crypto.KeyGenerator\n' +
+    'import javax.crypto.SecretKey\n' +
+    '\n' +
+    '/** One writer per app process. Invoke on an IO dispatcher, never during composition. */\n' +
+    'internal object PhoneStore {\n' +
+    '    private const val PROVIDER = "AndroidKeyStore"\n' +
+    '    private const val DRAFT_ALIAS = "tribe.drafts.v1"\n' +
+    '    private const val ALIAS = "tribe.phone.v1"\n' +
+    '\n' +
+    '    @Synchronized\n' +
+    '    fun update(context: Context, change: (PhoneRecord) -> PhoneRecord = { it }): PhoneRecord {\n' +
+    '        check(Looper.myLooper() != Looper.getMainLooper())\n' +
+    '        val file = AtomicFile(File(context.noBackupFilesDir, "phone"))\n' +
+    '        val saved = try {\n' +
+    '            file.readFully()\n' +
+    '        } catch (missing: FileNotFoundException) {\n' +
+    '            if (file.baseFile.exists()) throw missing\n' +
+    '            null\n' +
+    '        }\n' +
+    '        val key = key(create = saved == null)\n' +
+    '        val current = if (saved == null) PhoneRecord.create() else PhoneRecord.open(saved, key)\n' +
+    '        val next = change(current)\n' +
+    '        if (saved == null || next !== current) write(file, next.seal(key))\n' +
+    '        return next\n' +
+    '    }\n' +
+    '\n' +
+    '    fun draftFiles(context: Context) = DraftFiles(\n' +
+    '        File(context.noBackupFilesDir, "drafts"),\n' +
+    '        forgetKey = { KeyStore.getInstance(PROVIDER).apply { load(null) }.deleteEntry(DRAFT_ALIAS) },\n' +
+    '    ) { create -> key(create, DRAFT_ALIAS) }\n' +
+    '\n' +
+    '    fun queryFiles(context: Context): QueryFiles {\n' +
+    '        val directory = context.cacheDir\n' +
+    '        return QueryFiles(directory) { key(create = true, alias = "tribe.queries.v1") }\n' +
+    '    }\n' +
+    '\n' +
+    '    @Synchronized\n' +
+    '    private fun key(create: Boolean, alias: String = ALIAS): SecretKey {\n' +
+    '        val store = KeyStore.getInstance(PROVIDER).apply { load(null) }\n' +
+    '        val existing = store.getKey(alias, null)\n' +
+    '        if (existing is SecretKey) return existing\n' +
+    '        check(create && existing == null)\n' +
+    '        val purposes = KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT\n' +
+    '        val spec = KeyGenParameterSpec.Builder(alias, purposes)\n' +
+    '            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)\n' +
+    '            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)\n' +
+    '            .setKeySize(256)\n' +
+    '            .build()\n' +
+    '        return KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, PROVIDER).run {\n' +
+    '            init(spec)\n' +
+    '            generateKey()\n' +
+    '        }\n' +
+    '    }\n' +
+    '\n' +
+    '    private fun write(file: AtomicFile, encrypted: ByteArray) {\n' +
+    '        val stream = file.startWrite()\n' +
+    '        try {\n' +
+    '            stream.write(encrypted)\n' +
+    '            file.finishWrite(stream)\n' +
+    '        } catch (failure: Exception) {\n' +
+    '            file.failWrite(stream)\n' +
+    '            throw failure\n' +
+    '        }\n' +
+    '        check(file.readFully().contentEquals(encrypted))\n' +
+    '    }\n' +
+    '}\n'
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/shell.test.mjs:166:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'package dev.tribe.app.shell\n\nimport android.content.Context\nimport android.os.Looper\nimport android.security.keystore.KeyGenParameterSpec\nimport android.security.keystore.KeyProperties\nimport android.util.AtomicFile\nimport java.io.File\nimport java.io.FileNotFoundException\nimport java.security.KeyStore\nimport javax.crypto.KeyGenerator\nimport javax.crypto.SecretKey\n\n/** One writer per app process. Invoke on an IO dispatcher, never during composition. */\ninternal object PhoneStore {\n    private const val PROVIDER = "AndroidKeyStore"\n    private const val DRAFT_ALIAS = "tribe.drafts.v1"\n    private const val ALIAS = "tribe.phone.v1"\n\n    @Synchronized\n    fun update(context: Context, change: (PhoneRecord) -> PhoneRecord = { it }): PhoneRecord {\n        check(Looper.myLooper() != Looper.getMainLooper())\n        val file = AtomicFile(File(context.noBackupFilesDir, "phone"))\n        val saved = try {\n            file.readFully()\n        } catch (missing: FileNotFoundException) {\n            if (file.baseFile.exists()) throw missing\n            null\n        }\n        val key = key(create = saved == null)\n        val current = if (saved == null) PhoneRecord.create() else PhoneRecord.open(saved, key)\n        val next = change(current)\n        if (saved == null || next !== current) write(file, next.seal(key))\n        return next\n    }\n\n    fun draftFiles(context: Context) = DraftFiles(\n        File(context.noBackupFilesDir, "drafts"),\n        forgetKey = { KeyStore.getInstance(PROVIDER).apply { load(null) }.deleteEntry(DRAFT_ALIAS) },\n    ) { create -> key(create, DRAFT_ALIAS) }\n\n    fun queryFiles(context: Context): QueryFiles {\n        val directory = context.cacheDir\n        return QueryFiles(directory) { key(create = true, alias = "tribe.queries.v1") }\n    }\n\n    @Synchronized\n    private fun key(create: Boolean, alias: String = ALIAS): SecretKey {\n        val store = KeyStore.getInstance(PROVIDER).apply { load(null) }\n        val existing = store.getKey(alias, null)\n        if (existing is SecretKey) return existing\n        check(create && existing == null)\n        val purposes = KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT\n        val spec = KeyGenParameterSpec.Builder(alias, purposes)\n            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)\n            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)\n            .setKeySize(256)\n            .build()\n        return KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, PROVIDER).run {\n            init(spec)\n            generateKey()\n        }\n    }\n\n    private fun write(file: AtomicFile, encrypted: ByteArray) {\n        val stream = file.startWrite()\n        try {\n            stream.write(encrypted)\n            file.finishWrite(stream)\n        } catch (failure: Exception) {\n            file.failWrite(stream)\n            throw failure\n        }\n        check(file.readFully().contentEquals(encrypted))\n    }\n}\n',
+    expected: /file\.readFully\(/u,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at apps/android/test/shell.test.mjs:171:1
+✖ P006 unavailable optional settings cannot prevent a local Home (23.818047ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /displayOption \{ getPreferences\(MODE_PRIVATE\) \}/u. Input:
+  
+  'package dev.tribe.app\n' +
+    '\n' +
+    'import android.content.res.Configuration\n' +
+    'import android.os.Bundle\n' +
+    'import androidx.activity.ComponentActivity\n' +
+    'import androidx.activity.SystemBarStyle\n' +
+    'import androidx.activity.compose.ReportDrawnWhen\n' +
+    'import androidx.activity.compose.setContent\n' +
+    'import androidx.activity.enableEdgeToEdge\n' +
+    'import androidx.compose.runtime.Composable\n' +
+    'import androidx.compose.runtime.CompositionLocalProvider\n' +
+    'import androidx.compose.runtime.LaunchedEffect\n' +
+    'import androidx.compose.runtime.getValue\n' +
+    'import androidx.compose.runtime.mutableIntStateOf\n' +
+    'import androidx.compose.runtime.mutableStateOf\n' +
+    'import androidx.compose.runtime.remember\n' +
+    'import androidx.compose.runtime.setValue\n' +
+    'import androidx.compose.ui.platform.LocalConfiguration\n' +
+    'import androidx.compose.ui.platform.LocalContext\n' +
+    'import androidx.lifecycle.compose.collectAsStateWithLifecycle\n' +
+    'import dev.tribe.app.shell.Home\n' +
+    'import dev.tribe.app.shell.PhoneStore\n' +
+    'import dev.tribe.app.shell.ScreenState\n' +
+    'import dev.tribe.app.shell.offlineStatus\n' +
+    'import java.util.Locale\n' +
+    'import kotlinx.coroutines.CancellationException\n' +
+    'import kotlinx.coroutines.Dispatchers\n' +
+    'import kotlinx.coroutines.withContext\n' +
+    '\n' +
+    'class MainActivity : ComponentActivity() {\n' +
+    '    override fun onCreate(savedInstanceState: Bundle?) {\n' +
+    '        super.onCreate(savedInstanceState)\n' +
+    '        val dark = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)\n' +
+    '        enableEdgeToEdge(statusBarStyle = dark, navigationBarStyle = dark)\n' +
+    '        setContent { Tribe() }\n' +
+    '    }\n' +
+    '\n' +
+    '    @Composable\n' +
+    '    private fun Tribe() {\n' +
+    '        val network = remember { offlineStatus(applicationContext) }\n' +
+    '        val offline by network.collectAsStateWithLifecycle(initialValue = false)\n' +
+    '        val settings = remember { getPreferences(MODE_PRIVATE) }\n' +
+    '        var choice by remember { mutableStateOf<String?>(null) }\n' +
+    '        var attempt by remember { mutableIntStateOf(0) }\n' +
+    '        var state by remember { mutableStateOf<ScreenState<String>>(ScreenState.Loading) }\n' +
+    '\n' +
+    '        LaunchedEffect(attempt) {\n' +
+    '            state = ScreenState.Loading\n' +
+    '            val saved = withContext(Dispatchers.IO) {\n' +
+    '                (settings.all["language"] as? String)?.takeIf { it == "hi" || it == "en" }\n' +
+    '            }\n' +
+    '            if (choice == null) choice = saved\n' +
+    '            state = try {\n' +
+    '                withContext(Dispatchers.IO) {\n' +
+    '                    PhoneStore.update(applicationContext)\n' +
+    '                    Unit\n' +
+    '                }\n' +
+    '                // Opening the local record grants no account access.\n' +
+    '                ScreenState.Empty\n' +
+    '            } catch (cancelled: CancellationException) {\n' +
+    '                throw cancelled\n' +
+    '            } catch (_: Exception) {\n' +
+    '                ScreenState.Failed { attempt++ }\n' +
+    '            }\n' +
+    '        }\n' +
+    '\n' +
+    '        ReportDrawnWhen { state is ScreenState.Empty || state is ScreenState.Ready }\n' +
+    '\n' +
+    '        val system = LocalConfiguration.current\n' +
+    '        val localized = remember(system, choice) {\n' +
+    '            val config = Configuration(system)\n' +
+    '            choice?.let { config.setLocale(Locale.forLanguageTag(it)) }\n' +
+    '            createConfigurationContext(config)\n' +
+    '        }\n' +
+    '        val config = localized.resources.configuration\n' +
+    '        CompositionLocalProvider(LocalContext provides localized, LocalConfiguration provides config) {\n' +
+    '            Home(state, offline) {\n' +
+    '                val next = if (config.locales[0].language == "hi") "en" else "hi"\n' +
+    '                settings.edit().putString("language", next).apply()\n' +
+    '                choice = next\n' +
+    '            }\n' +
+    '        }\n' +
+    '    }\n' +
+    '}\n'
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/shell.test.mjs:174:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'package dev.tribe.app\n\nimport android.content.res.Configuration\nimport android.os.Bundle\nimport androidx.activity.ComponentActivity\nimport androidx.activity.SystemBarStyle\nimport androidx.activity.compose.ReportDrawnWhen\nimport androidx.activity.compose.setContent\nimport androidx.activity.enableEdgeToEdge\nimport androidx.compose.runtime.Composable\nimport androidx.compose.runtime.CompositionLocalProvider\nimport androidx.compose.runtime.LaunchedEffect\nimport androidx.compose.runtime.getValue\nimport androidx.compose.runtime.mutableIntStateOf\nimport androidx.compose.runtime.mutableStateOf\nimport androidx.compose.runtime.remember\nimport androidx.compose.runtime.setValue\nimport androidx.compose.ui.platform.LocalConfiguration\nimport androidx.compose.ui.platform.LocalContext\nimport androidx.lifecycle.compose.collectAsStateWithLifecycle\nimport dev.tribe.app.shell.Home\nimport dev.tribe.app.shell.PhoneStore\nimport dev.tribe.app.shell.ScreenState\nimport dev.tribe.app.shell.offlineStatus\nimport java.util.Locale\nimport kotlinx.coroutines.CancellationException\nimport kotlinx.coroutines.Dispatchers\nimport kotlinx.coroutines.withContext\n\nclass MainActivity : ComponentActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        val dark = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)\n        enableEdgeToEdge(statusBarStyle = dark, navigationBarStyle = dark)\n        setContent { Tribe() }\n    }\n\n    @Composable\n    private fun Tribe() {\n        val network = remember { offlineStatus(applicationContext) }\n        val offline by network.collectAsStateWithLifecycle(initialValue = false)\n        val settings = remember { getPreferences(MODE_PRIVATE) }\n        var choice by remember { mutableStateOf<String?>(null) }\n        var attempt by remember { mutableIntStateOf(0) }\n        var state by remember { mutableStateOf<ScreenState<String>>(ScreenState.Loading) }\n\n        LaunchedEffect(attempt) {\n            state = ScreenState.Loading\n            val saved = withContext(Dispatchers.IO) {\n                (settings.all["language"] as? String)?.takeIf { it == "hi" || it == "en" }\n            }\n            if (choice == null) choice = saved\n            state = try {\n                withContext(Dispatchers.IO) {\n                    PhoneStore.update(applicationContext)\n                    Unit\n                }\n                // Opening the local record grants no account access.\n                ScreenState.Empty\n            } catch (cancelled: CancellationException) {\n                throw cancelled\n            } catch (_: Exception) {\n                ScreenState.Failed { attempt++ }\n            }\n        }\n\n        ReportDrawnWhen { state is ScreenState.Empty || state is ScreenState.Ready }\n\n        val system = LocalConfiguration.current\n        val localized = remember(system, choice) {\n            val config = Configuration(system)\n            choice?.let { config.setLocale(Locale.forLanguageTag(it)) }\n            createConfigurationContext(config)\n        }\n        val config = localized.resources.configuration\n        CompositionLocalProvider(LocalContext provides localized, LocalConfiguration provides config) {\n            Home(state, offline) {\n                val next = if (config.locales[0].language == "hi") "en" else "hi"\n                settings.edit().putString("language", next).apply()\n                choice = next\n            }\n        }\n    }\n}\n',
+    expected: /displayOption \{ getPreferences\(MODE_PRIVATE\) \}/u,
+    operator: 'match',
+    diff: 'simple'
+  }

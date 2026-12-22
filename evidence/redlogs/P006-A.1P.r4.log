@@ -1,0 +1,28 @@
+✖ P006 unusable upload acknowledgements leave the pending version alone (12.071287ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 234.012744
+
+✖ failing tests:
+
+test at apps/android/test/drafts.test.mjs:28:1
+✖ P006 unusable upload acknowledgements leave the pending version alone (12.071287ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(store.includes("require(validVersion(ifMatch))"))
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/drafts.test.mjs:31:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

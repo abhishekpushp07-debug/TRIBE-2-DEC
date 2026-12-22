@@ -1,0 +1,24 @@
+$ node scripts/suite.mjs --dir .lint/offline-only --list apps/android/test/known-red.json --no-build --write-names
+✔ P006 offline Home keeps the latest Android status during callback bursts (1.432783ms)
+✔ P006 offline Home waits for validation after a default route changes (0.436403ms)
+✔ P006 offline Home takes a snapshot even if callback registration fails (0.426024ms)
+{"suite_ok":true,"tests":3,"pass":3,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}
+
+{"list": "specs/P006-1/defects/offline.json", "planted": 12, "caught": 12, "survived": []}
+
+$ ./gradlew --offline --console=plain --max-workers=2 :app:testDebugUnitTest --tests '*NetworkStatusTest' :app:assembleDebug :app:lintDebug
+> Task :app:assembleDebug
+> Task :app:testDebugUnitTest
+> Task :app:lintDebug
+BUILD SUCCESSFUL in 19s
+No issues found.
+NetworkStatusTest.startupPortalDropAndValidatedReconnection passed
+NetworkStatusTest.aStaleLossOrBlockCannotUndoAHandoff passed
+apksigner verify passed with the same certificate as the previous local debug APK.
+zipalign -c -P 16 4 passed.
+package: name='dev.tribe.local' versionCode='1' versionName='0.1.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='dev.tribe.local.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+launchable-activity: name='dev.tribe.app.MainActivity'  label='' icon=''
+8e1f6601ae21989fe275b445992bdfffb7fb886dec4deb77da44eae771e53e21  apps/android/app/build/outputs/apk/debug/app-debug.apk
+9951144 bytes

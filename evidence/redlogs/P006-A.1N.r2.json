@@ -1,0 +1,49 @@
+{
+ "pocket": "P006-A.1N.r2",
+ "recorded_at": "2026-12-21T22:53:26.455Z",
+ "head": "f634f7b727bb07675860a06a4647acec83f770f4",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneStore.kt",
+  " M apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt",
+  " M apps/android/app/src/test/kotlin/dev/tribe/app/shell/SessionRoutesTest.kt",
+  " M plan/crucial-paths.txt",
+  " M specs/P001-A.CRUCIAL/CARD.md",
+  " M specs/P006-1/plan.md",
+  " M specs/P006-1/spec.md",
+  " M specs/P006-1/tasks.md",
+  "?? apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryCache.kt",
+  "?? apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryFiles.kt",
+  "?? apps/android/app/src/test/kotlin/dev/tribe/app/shell/QueryCacheTest.kt",
+  "?? apps/android/test/cache.test.mjs",
+  "?? evidence/redlogs/P006-A.1J.r1.json",
+  "?? evidence/redlogs/P006-A.1J.r1.log",
+  "?? evidence/redlogs/P006-A.1N.r1.json",
+  "?? evidence/redlogs/P006-A.1N.r1.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern one session owner apps/android/test/cache.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/TribeApplication.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/AndroidManifest.xml",
+   "at_base": null,
+   "at_record": "f5eefb1a20e1175e336814c7fb61e47ad13f5b1b"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryCache.kt",
+   "at_base": null,
+   "at_record": "170ddb81034030f1a8623444cc6209d4b4bba6fb"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt",
+   "at_base": null,
+   "at_record": "1a14092a0283cade84cc18b70c6bdaa9e5320171"
+  }
+ ],
+ "log": "P006-A.1N.r2.log"
+}

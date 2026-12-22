@@ -1,0 +1,40 @@
+Modeled non-antialiased contrast from Galaxy.kt. Sky uses one star over Nebula.
+Prior label against fill over a star 4.07:1
+Prior decorative rim against that fill 1.48:1
+Action label against isolated fill 14.28:1
+Action outline against isolated fill 9.34:1
+Action outline against the sky 3.12:1
+Action outline against the retry panel 7.86:1
+$ ./gradlew --offline --max-workers=2 --console=plain :app:compileDebugKotlin
+BUILD SUCCESSFUL in 5s
+✔ P006 local launcher allows no backup, cleartext or external link (3.182021ms)
+✔ P006 every Home state and action has English and Hindi copy (1.597452ms)
+✔ P006 the dark launch window matches the static sky (22.664876ms)
+✔ P006 state kit covers all five states and keeps data on Ready only (0.570976ms)
+✔ P006 both text colours meet 4.5 to 1 over the brightest glass fill (2.978427ms)
+✔ P006 Home action contrast survives stars and the retry panel (0.598039ms)
+✔ P006 private landing IDs expose no URL, action or personal data (8.287078ms)
+✔ P006 launcher uses an adaptive orbit on the same dark background (3.31409ms)
+✔ P006 phone data uses AndroidKeyStore and app-private atomic storage (1.396905ms)
+✔ P006 first launch initializes the device off the UI thread and allows retry (0.551761ms)
+✔ P006 large type can extend the panel past a short viewport (0.493271ms)
+✔ P006 an obsolete language preference cannot crash Home (0.297672ms)
+✔ P006 offline status follows Home visibility and changes without polling (0.155193ms)
+✔ P006 bounded phone reads include the post-write verification (0.160433ms)
+✔ P006 unavailable optional settings cannot prevent a local Home (0.094598ms)
+✔ P006 problem responses yield local copy only in both languages (0.26001ms)
+✔ P006 problem mapping accepts no server copy and stores no raw problem fields (0.419391ms)
+✔ P006 the language action wraps before it can squeeze the brand (1.105274ms)
+✔ P006 a touch target has one spoken label and keeps its click action (0.41021ms)
+✔ P006 no app data domain is eligible for backup or device transfer (10.393566ms)
+✔ P006 both languages install together and switching uses a nonblocking edit (1.532711ms)
+✔ P006 the adaptive launcher reuses the orbit for themed icons (0.231817ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 230.481947
+{"suite_ok":true,"tests":22,"pass":22,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}

@@ -1,0 +1,28 @@
+$ ./gradlew --offline --console=plain --max-workers=3 :app:testDebugUnitTest :app:assembleDebug
+> Task :app:assembleDebug
+> Task :app:testDebugUnitTest
+BUILD SUCCESSFUL in 14s
+dev.tribe.app.shell.DraftStoreTest 10 passed
+dev.tribe.app.shell.NetworkStatusTest 2 passed
+dev.tribe.app.shell.NotificationTest 3 passed
+dev.tribe.app.shell.PhoneRecordTest 5 passed
+dev.tribe.app.shell.QueryCacheTest 9 passed
+dev.tribe.app.shell.SessionRoutesTest 6 passed
+dev.tribe.app.shell.StartupTest 4 passed
+dev.tribe.app.shell.SwitchTest 4 passed
+dev.tribe.app.shell.UploadTest 4 passed
+47 passed without skips, failures or errors
+$ ./gradlew --offline --console=plain --max-workers=2 :app:assembleRelease
+> Task :app:packageReleaseResources UP-TO-DATE
+> Task :app:minifyReleaseWithR8
+> Task :app:lintVitalRelease
+> Task :app:packageRelease
+> Task :app:assembleRelease
+BUILD SUCCESSFUL in 1m 35s
+Debug signature verified. The unsigned release passed zipalign -c -P 16 4.
+The two manifests declare identical permissions.
+ 9887569 apps/android/app/build/outputs/apk/debug/app-debug.apk
+  875086 apps/android/app/build/outputs/apk/release/app-release-unsigned.apk
+10762655 total
+fdf0fe4e8b48788b433522ba3fdd13f3b6ec6cb47c51943c8f5113b4d476796e  apps/android/app/build/outputs/apk/debug/app-debug.apk
+eaab36b5c410999347c0d26da72f2b7b83caf91907ac70ab4d077c3c0bdd3129  apps/android/app/build/outputs/apk/release/app-release-unsigned.apk

@@ -1,0 +1,42 @@
+✖ P006 launcher uses an adaptive orbit on the same dark background (81.10015ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 650.916616
+
+✖ failing tests:
+
+test at apps/android/test/shell.test.mjs:89:1
+✖ P006 launcher uses an adaptive orbit on the same dark background (81.10015ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /android:icon="@mipmap\/ic_launcher"/u. Input:
+  
+  '<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n' +
+    '    <application\n' +
+    '        android:allowBackup="false"\n' +
+    '        android:label="@string/app_name"\n' +
+    '        android:supportsRtl="true"\n' +
+    '        android:theme="@style/Tribe"\n' +
+    '        android:usesCleartextTraffic="false">\n' +
+    '        <activity android:name=".MainActivity" android:exported="true">\n' +
+    '            <intent-filter>\n' +
+    '                <action android:name="android.intent.action.MAIN" />\n' +
+    '                <category android:name="android.intent.category.LAUNCHER" />\n' +
+    '            </intent-filter>\n' +
+    '        </activity>\n' +
+    '    </application>\n' +
+    '</manifest>\n'
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/shell.test.mjs:91:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    <application\n        android:allowBackup="false"\n        android:label="@string/app_name"\n        android:supportsRtl="true"\n        android:theme="@style/Tribe"\n        android:usesCleartextTraffic="false">\n        <activity android:name=".MainActivity" android:exported="true">\n            <intent-filter>\n                <action android:name="android.intent.action.MAIN" />\n                <category android:name="android.intent.category.LAUNCHER" />\n            </intent-filter>\n        </activity>\n    </application>\n</manifest>\n',
+    expected: /android:icon="@mipmap\/ic_launcher"/u,
+    operator: 'match',
+    diff: 'simple'
+  }

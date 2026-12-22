@@ -1,0 +1,33 @@
+{
+ "pocket": "P006-A.1G.r8",
+ "recorded_at": "2026-12-22T05:04:51.843Z",
+ "head": "7612da0ce71e70664a22e3c78b4c4b722717fd28",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "MM apps/android/app/src/main/kotlin/dev/tribe/app/shell/Galaxy.kt",
+  "M  apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt",
+  "M  apps/android/app/src/main/kotlin/dev/tribe/app/shell/LanguageSettings.kt",
+  "MM apps/android/test/settings.test.mjs",
+  "MM apps/android/test/test-names.json",
+  "M  evidence/P006-A.1F.mut-restore/mutations.json",
+  "M  evidence/P006-A.1G.mut-actions/mutations.json",
+  "A  evidence/redlogs/P006-A.1G.r6.json",
+  "A  evidence/redlogs/P006-A.1G.r6.log",
+  "MM specs/P006-1/defects/actions.json",
+  "MM specs/P006-1/plan.md",
+  "MM specs/P006-1/spec.md",
+  "MM specs/P006-1/tasks.md",
+  "?? evidence/redlogs/P006-A.1G.r7.json",
+  "?? evidence/redlogs/P006-A.1G.r7.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern returns keyboard focus apps/android/test/settings.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt",
+   "at_base": null,
+   "at_record": "89a533afe7026e2e551ce77fbdb9e66269e6e3a4"
+  }
+ ],
+ "log": "P006-A.1G.r8.log"
+}

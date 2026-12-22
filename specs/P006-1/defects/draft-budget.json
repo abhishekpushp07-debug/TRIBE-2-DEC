@@ -1,0 +1,58 @@
+{
+ "id": "P006-A.1K.mut-budget",
+ "test": [
+  "bash",
+  "-o",
+  "pipefail",
+  "-c",
+  "cd apps/android && ./gradlew --offline --console=plain --max-workers=2 --info :app:testDebugUnitTest --tests '*DraftBudgetTest' 2>&1 | sed -nE 's/^[[:space:]]*java\\.lang\\.(AssertionError:.*)/\\1/p; /DraftBudgetTest.* (FAILED|PASSED)/p; /BUILD (FAILED|SUCCESSFUL)/p'"
+ ],
+ "binds": [
+  "apps/android/app/src/test/kotlin/dev/tribe/app/shell/DraftBudgetTest.kt"
+ ],
+ "timeout_s": 95,
+ "defects": [
+  {
+   "id": "early-key",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftFiles.kt",
+   "find": "val budget = MAX_RECORD_BYTES",
+   "replace": "Cipher.getInstance(TRANSFORMATION).init(Cipher.ENCRYPT_MODE, key(true))\n        val budget = MAX_RECORD_BYTES",
+   "covers": "R37. A failed replacement must not request another write key."
+  },
+  {
+   "id": "one-less",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftFiles.kt",
+   "find": "MAX_RECORD_BYTES - header.size()",
+   "replace": "MAX_RECORD_BYTES - header.size() - 1",
+   "covers": "R37. Accept a draft that reaches the exact record limit."
+  },
+  {
+   "id": "one-more",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftFiles.kt",
+   "find": "MAX_RECORD_BYTES - header.size()",
+   "replace": "MAX_RECORD_BYTES - header.size() + 1",
+   "covers": "R37. Reject one extra UTF-8 byte."
+  },
+  {
+   "id": "partial",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftFiles.kt",
+   "find": "require(encoded.isUnderflow)",
+   "replace": "require(!encoded.isError)",
+   "covers": "R37. Do not silently truncate on overflow."
+  },
+  {
+   "id": "malformed",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftFiles.kt",
+   "find": "require(encoded.isUnderflow)",
+   "replace": "require(!encoded.isOverflow)",
+   "covers": "R37. Reject malformed Unicode."
+  },
+  {
+   "id": "low-estimate",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftFiles.kt",
+   "find": "draft.body.length * 3",
+   "replace": "draft.body.length * 2",
+   "covers": "R37. Leave room for text in Hindi."
+  }
+ ]
+}

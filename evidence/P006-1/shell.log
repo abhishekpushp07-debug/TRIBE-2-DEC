@@ -1,0 +1,22 @@
+✔ P006-A.1B keeps one native client and one profile producer (20.585071ms)
+✔ P006-A.1B pins the wrapper, dependencies and metadata verification (14.55521ms)
+✔ P006-A.1B shrinks release builds without a debug signing key (7.133413ms)
+✔ P006 local launcher allows no backup, cleartext or external link (25.178034ms)
+✔ P006 every Home state and action has English and Hindi copy (8.426241ms)
+✔ P006 the dark launch window matches the static sky (16.654489ms)
+✔ P006 state kit covers all five states and keeps data on Ready only (5.787104ms)
+✔ P006 both text colours meet 4.5 to 1 over the brightest glass fill (24.743778ms)
+✔ P006 private landing IDs expose no URL, action or personal data (8.286449ms)
+✔ P006 launcher uses an adaptive orbit on the same dark background (22.501325ms)
+✔ P006 phone data uses AndroidKeyStore and app-private atomic storage (3.3778ms)
+✔ P006 first launch initializes the device off the UI thread and allows retry (2.211642ms)
+✔ P006 large type can extend the panel past a short viewport (2.9642ms)
+✔ P006 an obsolete language preference cannot crash Home (2.26402ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 482.797964

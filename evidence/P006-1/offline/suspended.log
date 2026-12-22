@@ -1,0 +1,39 @@
+P006-A.1P · Suspended and captive routes
+Robolectric 4.18.1 · local Android 37 fixture · English phone · 320 × 640 dp
+The 24 app inputs matched the host. NetworkStatus.kt was the only changed runtime source.
+Both routes carried INTERNET and VALIDATED. The host varied the suspension and captive flags.
+The fixture restored the route, restricted it again, blocked the app and then restored the route while blocked.
+True means Home shows the offline banner. Unblocking should finally hide it.
+The activity reached Retry in the absence of AndroidKeyStore. No account or external connection.
+
+SDK 37.2 API index · android/net/NetworkCapabilities
+NET_CAPABILITY_CAPTIVE_PORTAL since API 23
+NET_CAPABILITY_NOT_SUSPENDED since API 28
+API 26 and 27 were checked by source contract and lint only.
+
+Before at 1f25d680 · NetworkStatus.kt SHA-256 323963b416d4ebbdf19650a1ab0c4ce6b2ca62b0d23f54ba9530b460854a2a43
+suspendedMobile · java.lang.AssertionError: expected:<[true, false, true]> but was:<[false, true]>
+captivePortal · java.lang.AssertionError: expected:<[true, false, true]> but was:<[false, true]>
+CHECK suspended with INTERNET and VALIDATED · initial, usable, restricted again, blocked recovery · [false, true]
+CHECK suspended unblocked · offline [false, true, false]
+CHECK captive with INTERNET and VALIDATED · initial, usable, restricted again, blocked recovery · [false, true]
+CHECK captive unblocked · offline [false, true, false]
+
+After · NetworkStatus.kt SHA-256 322a77b8f5d0258aaf8bd1117432af7db29a3a8bd3c6e4cb79355740a69ef223
+suspendedMobile · passed
+captivePortal · passed
+CHECK suspended with INTERNET and VALIDATED · initial, usable, restricted again, blocked recovery · [true, false, true]
+CHECK suspended unblocked · offline [true, false, true, false]
+CHECK captive with INTERNET and VALIDATED · initial, usable, restricted again, blocked recovery · [true, false, true]
+CHECK captive unblocked · offline [true, false, true, false]
+
+MainActivity after · NetworkStatus.kt SHA-256 322a77b8f5d0258aaf8bd1117432af7db29a3a8bd3c6e4cb79355740a69ef223
+lifecycle · passed
+CHECK suspended default showed English status
+CHECK local Home · English status visible on loss
+CHECK Hindi selection and Settings keep the offline status
+CHECK captive flag with stale validation showed Hindi status and cleared on recovery
+CHECK portal stays offline · validation clears the status · old route ignored
+CHECK stop detached listener · quota-limited resume cleared stale status · old callback ignored
+CHECK next restart reattached · validated Wi-Fi cleared Hindi status and retained language
+CHECK two successful registrations · two detachments

@@ -1,0 +1,83 @@
+{
+ "apps/android/test/build.test.mjs": [
+  "P006-A.1B keeps one native client and one profile producer",
+  "P006-A.1B pins the wrapper, dependencies and metadata verification",
+  "P006-A.1B shrinks release builds without a debug signing key",
+  "P006-A.1Q records useful content and excludes the loading frame",
+  "P006-A.1Q the baseline and five cold launches require the localized Home"
+ ],
+ "apps/android/test/cache.test.mjs": [
+  "P006 a switch invalidates the active account before clearing its disk data",
+  "P006 binds one session owner to the app across activity recreation",
+  "P006 query records use evictable app storage and their own Keystore alias"
+ ],
+ "apps/android/test/copy.test.mjs": [
+  "P006-A.1E a new screen needs all five English and Hindi labels",
+  "P006-A.1E lint checks production screen words and translations",
+  "P006-A.1E missing Hindi, blank states and duplicate resources fail by key"
+ ],
+ "apps/android/test/drafts.test.mjs": [
+  "P006 draft storage has its own disposable AndroidKeyStore key and no backup",
+  "P006 reconnect uses the active session work and its own pending draft queue",
+  "P006 the app invalidates the old account before clearing its drafts",
+  "P006 unusable upload acknowledgements leave the pending version alone"
+ ],
+ "apps/android/test/health-body.test.mjs": [
+  "P006 health bodies check fractional syntax inside skipped values",
+  "P006 health bodies reject Android mixed-case literal coercion",
+  "P006 health bodies reject nonstandard digits in Unicode escapes",
+  "P006 health bodies reject repeated keys and trailing values",
+  "P006 health bodies require a bounded strict UTF-8 document",
+  "P006 health fields preserve primitive types and extension presence"
+ ],
+ "apps/android/test/notifications.test.mjs": [
+  "P006 each tap supersedes both deferred and in-flight navigation before validation",
+  "P006 notification routing requires a delivery session and an eligibility check"
+ ],
+ "apps/android/test/offline.test.mjs": [
+  "P006 offline Home keeps the latest Android status during callback bursts",
+  "P006 offline Home rejects a captive route even with stale validation",
+  "P006 offline Home requires an unsuspended route only from Android 28",
+  "P006 offline Home takes a snapshot even if callback registration fails",
+  "P006 offline Home waits for validation after a default route changes"
+ ],
+ "apps/android/test/settings.test.mjs": [
+  "P006 Settings and Home actions share a focus ring before their input targets",
+  "P006 Settings exposes a single selected option and exits without changing Home",
+  "P006 Settings focus ring follows keyboard focus without covering labels",
+  "P006 Settings keeps ordered language edits off the UI thread",
+  "P006 Settings keeps the focused control and outline in view after a resize",
+  "P006 Settings language mode follows device changes and keeps the shortcut",
+  "P006 Settings restores once without delaying startup or retry",
+  "P006 Settings returns keyboard focus to the opener after a pane closes",
+  "P006 Settings uses the visible translation for the shortcut and names every choice"
+ ],
+ "apps/android/test/shell.test.mjs": [
+  "P006 Home action contrast survives stars and the retry panel",
+  "P006 a touch target has one spoken label and keeps its click action",
+  "P006 an obsolete language preference cannot crash Home",
+  "P006 both languages install together and switching uses a nonblocking edit",
+  "P006 both text colours meet 4.5 to 1 over the brightest glass fill",
+  "P006 bounded phone reads include the post-write verification",
+  "P006 every Home state and action has English and Hindi copy",
+  "P006 first launch initializes the device off the UI thread and allows retry",
+  "P006 large type can extend the panel past a short viewport",
+  "P006 launcher uses an adaptive orbit on the same dark background",
+  "P006 local launcher allows no backup, cleartext or external link",
+  "P006 no app data domain is eligible for backup or device transfer",
+  "P006 offline status follows Home visibility and changes without polling",
+  "P006 phone data uses AndroidKeyStore and app-private atomic storage",
+  "P006 private landing IDs expose no URL, action or personal data",
+  "P006 problem mapping accepts no server copy and stores no raw problem fields",
+  "P006 problem responses yield local copy only in both languages",
+  "P006 state kit covers all five states and keeps data on Ready only",
+  "P006 the adaptive launcher reuses the orbit for themed icons",
+  "P006 the dark launch window matches the static sky",
+  "P006 the language action wraps before it can squeeze the brand",
+  "P006 unavailable optional settings cannot prevent a local Home"
+ ],
+ "apps/android/test/switch.test.mjs": [
+  "P006 the app drops the personal login off the UI thread without deleting the phone",
+  "P006 the identity verifier has no production default and precedes session activation"
+ ]
+}

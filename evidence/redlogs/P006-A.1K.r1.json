@@ -1,0 +1,44 @@
+{
+ "pocket": "P006-A.1K.r1",
+ "recorded_at": "2026-12-21T22:59:02.413Z",
+ "head": "0f6d8451a5be58fb04c6e9bab4c619bc706b63de",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M plan/crucial-paths.txt",
+  " M specs/P001-A.CRUCIAL/CARD.md",
+  " M specs/P006-1/plan.md",
+  " M specs/P006-1/spec.md",
+  " M specs/P006-1/tasks.md",
+  "?? apps/android/test/drafts.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/android/test/drafts.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneStore.kt",
+   "at_base": null,
+   "at_record": "378c7d43dcf243c752960cf3757eae4be5e316cc"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftFiles.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftStore.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt",
+   "at_base": null,
+   "at_record": "2fbb6d29d2764f0bd819dc0a6fc995f30b8cf5f4"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/TribeApplication.kt",
+   "at_base": null,
+   "at_record": "e88064309b99143fe18b0a0b2903a750c59706fb"
+  }
+ ],
+ "log": "P006-A.1K.r1.log"
+}

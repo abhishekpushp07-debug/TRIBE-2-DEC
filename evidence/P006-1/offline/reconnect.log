@@ -1,0 +1,37 @@
+P006-A.1P · The latest offline status wins
+Robolectric 4.18.1 · local Android 37 fixture · English phone · 320 × 640 dp
+The host copied and verified the 24 main app inputs. Only NetworkStatus.kt changed.
+The fixture supplied the active route, its capabilities and Android callbacks.
+It withheld the collector after its first value, sent 512 identical updates and one new state, then released it.
+True means the offline banner is visible. False means it is hidden.
+No real connection, provider, account or upload was involved.
+The local activity reached Retry in the absence of AndroidKeyStore. This is a host result.
+
+Before at d356c216 · NetworkStatus.kt SHA-256 892b43c9db8a1030fc7d790275df98ec3b7424494ef77d1601953d64e167e702
+lastLoss · java.lang.AssertionError: expected:<[false, true]> but was:<[false]>
+lastReconnect · java.lang.AssertionError: expected:<[true, false]> but was:<[true]>
+noRegistration · java.lang.AssertionError: expected:<[true]> but was:<[]>
+unvalidatedHandoff · java.lang.AssertionError: expected:<[false, true, false]> but was:<[false]>
+CHECK stalled collector, 512 callbacks then final loss · offline [false]
+CHECK stalled collector, 512 callbacks then final validation · offline [true]
+CHECK unavailable callback, foreground snapshots [] and []
+CHECK handoff, validated replacement, stale loss · offline [false]
+
+After · NetworkStatus.kt SHA-256 323963b416d4ebbdf19650a1ab0c4ce6b2ca62b0d23f54ba9530b460854a2a43
+lastLoss · passed
+lastReconnect · passed
+noRegistration · passed
+unvalidatedHandoff · passed
+CHECK stalled collector, 512 callbacks then final loss · offline [false, true]
+CHECK stalled collector, 512 callbacks then final validation · offline [true, false]
+CHECK unavailable callback, foreground snapshots [true] and [false]
+CHECK handoff, validated replacement, stale loss · offline [false, true, false]
+
+MainActivity after · NetworkStatus.kt SHA-256 323963b416d4ebbdf19650a1ab0c4ce6b2ca62b0d23f54ba9530b460854a2a43
+lifecycle · passed
+CHECK local Home · English status visible on loss
+CHECK Hindi selection and Settings keep the offline status
+CHECK portal stays offline · validation clears the status · old route ignored
+CHECK stop detached listener · quota-limited resume cleared stale status · old callback ignored
+CHECK next restart reattached · validated Wi-Fi cleared Hindi status and retained language
+CHECK two successful registrations · two detachments

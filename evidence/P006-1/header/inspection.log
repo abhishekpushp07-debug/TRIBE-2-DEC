@@ -1,0 +1,14 @@
+BundleConfig.pb verified. LANGUAGE split disabled.
+Android debug signature verified.
+    resource 0x7f090013 string/empty_detail
+      () "Your classes, series and clubs will appear here."
+      (hi) "आपकी क्लास, सीरीज़ और क्लब यहाँ दिखेंगे।"
+      E: uses-permission (line=11)
+        A: http://schemas.android.com/apk/res/android:name(0x01010003)="android.permission.ACCESS_NETWORK_STATE" (Raw: "android.permission.ACCESS_NETWORK_STATE")
+      E: uses-permission (line=17)
+        A: http://schemas.android.com/apk/res/android:allowBackup(0x01010280)=false
+        A: http://schemas.android.com/apk/res/android:fullBackupContent(0x010104eb)=false
+        A: http://schemas.android.com/apk/res/android:dataExtractionRules(0x0101063e)=@0x7f0c0000
+Debug APK size in bytes 9892752
+Debug APK SHA-256 f34c69b0f2378cf4e705906d13b2bda5d158d7d117837aadb5cacf4caed10961
+No issues found.

@@ -1,0 +1,232 @@
+✖ P006 offline Home rejects a captive route even with stale validation (2.687801ms)
+✖ P006 offline Home requires an unsuspended route only from Android 28 (0.71549ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 149.84909
+
+✖ failing tests:
+
+test at apps/android/test/offline.test.mjs:51:1
+✖ P006 offline Home rejects a captive route even with stale validation (2.687801ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /NET_CAPABILITY_VALIDATED\) &&\s*!hasCapability\(NetworkCapabilities\.NET_CAPABILITY_CAPTIVE_PORTAL\) &&/u. Input:
+  
+  'package dev.tribe.app.shell\n' +
+    '\n' +
+    'import android.content.Context\n' +
+    'import android.net.ConnectivityManager\n' +
+    'import android.net.Network\n' +
+    'import android.net.NetworkCapabilities\n' +
+    'import android.os.Handler\n' +
+    'import android.os.Looper\n' +
+    'import kotlinx.coroutines.channels.awaitClose\n' +
+    'import kotlinx.coroutines.flow.Flow\n' +
+    'import kotlinx.coroutines.flow.callbackFlow\n' +
+    'import kotlinx.coroutines.flow.conflate\n' +
+    'import kotlinx.coroutines.flow.distinctUntilChanged\n' +
+    '\n' +
+    "/** Only the system's current default network can change the banner. */\n" +
+    'internal class DefaultNetwork<N : Any> {\n' +
+    '    private var active: N? = null\n' +
+    '    private var validated = false\n' +
+    '    private var restricted = false\n' +
+    '    val offline: Boolean get() = active == null || !validated || restricted\n' +
+    '\n' +
+    '    fun available(network: N) {\n' +
+    '        if (active == network) return\n' +
+    '        active = network\n' +
+    '        validated = false\n' +
+    '        restricted = false\n' +
+    '    }\n' +
+    '\n' +
+    '    fun capabilities(network: N, usable: Boolean) {\n' +
+    '        if (network == active) validated = usable\n' +
+    '    }\n' +
+    '\n' +
+    '    fun blocked(network: N, blocked: Boolean) {\n' +
+    '        if (network == active) restricted = blocked\n' +
+    '    }\n' +
+    '\n' +
+    '    fun lost(network: N) {\n' +
+    '        if (network == active) active = null\n' +
+    '    }\n' +
+    '}\n' +
+    '\n' +
+    'private fun NetworkCapabilities?.usable() =\n' +
+    '    this != null && hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&\n' +
+    '        hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)\n' +
+    '\n' +
+    '/** Collected on Main only while Home is started. No traffic and no periodic tasks. */\n' +
+    'internal fun offlineStatus(context: Context): Flow<Boolean> = callbackFlow {\n' +
+    '    val service = displayOption { context.getSystemService(ConnectivityManager::class.java) } ?: run {\n' +
+    '        close()\n' +
+    '        return@callbackFlow\n' +
+    '    }\n' +
+    '    val state = DefaultNetwork<Network>()\n' +
+    '    val listener = object : ConnectivityManager.NetworkCallback() {\n' +
+    '        override fun onAvailable(network: Network) {\n' +
+    '            state.available(network)\n' +
+    '            trySend(state.offline)\n' +
+    '        }\n' +
+    '\n' +
+    '        override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {\n' +
+    '            state.capabilities(network, capabilities.usable())\n' +
+    '            trySend(state.offline)\n' +
+    '        }\n' +
+    '\n' +
+    '        override fun onBlockedStatusChanged(network: Network, blocked: Boolean) {\n' +
+    '            state.blocked(network, blocked)\n' +
+    '            trySend(state.offline)\n' +
+    '        }\n' +
+    '\n' +
+    '        override fun onLost(network: Network) {\n' +
+    '            state.lost(network)\n' +
+    '            trySend(state.offline)\n' +
+    '        }\n' +
+    '    }\n' +
+    '    val registered = displayOption {\n' +
+    '        service.registerDefaultNetworkCallback(listener, Handler(Looper.getMainLooper()))\n' +
+    '    } != null\n' +
+    '    try {\n' +
+    '        // Callback quota and reading the current route are independent.\n' +
+    '        displayOption {\n' +
+    '            service.activeNetwork?.let { network ->\n' +
+    '                state.available(network)\n' +
+    '                state.capabilities(network, service.getNetworkCapabilities(network).usable())\n' +
+    '            }\n' +
+    '            trySend(state.offline)\n' +
+    '        }\n' +
+    '        if (registered) awaitClose() else close()\n' +
+    '    } finally {\n' +
+    '        if (registered) displayOption { service.unregisterNetworkCallback(listener) }\n' +
+    '    }\n' +
+    '    // A busy screen must see the final status even after a burst fills the channel.\n' +
+    '}.conflate().distinctUntilChanged()\n'
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/offline.test.mjs:53:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "package dev.tribe.app.shell\n\nimport android.content.Context\nimport android.net.ConnectivityManager\nimport android.net.Network\nimport android.net.NetworkCapabilities\nimport android.os.Handler\nimport android.os.Looper\nimport kotlinx.coroutines.channels.awaitClose\nimport kotlinx.coroutines.flow.Flow\nimport kotlinx.coroutines.flow.callbackFlow\nimport kotlinx.coroutines.flow.conflate\nimport kotlinx.coroutines.flow.distinctUntilChanged\n\n/** Only the system's current default network can change the banner. */\ninternal class DefaultNetwork<N : Any> {\n    private var active: N? = null\n    private var validated = false\n    private var restricted = false\n    val offline: Boolean get() = active == null || !validated || restricted\n\n    fun available(network: N) {\n        if (active == network) return\n        active = network\n        validated = false\n        restricted = false\n    }\n\n    fun capabilities(network: N, usable: Boolean) {\n        if (network == active) validated = usable\n    }\n\n    fun blocked(network: N, blocked: Boolean) {\n        if (network == active) restricted = blocked\n    }\n\n    fun lost(network: N) {\n        if (network == active) active = null\n    }\n}\n\nprivate fun NetworkCapabilities?.usable() =\n    this != null && hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&\n        hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)\n\n/** Collected on Main only while Home is started. No traffic and no periodic tasks. */\ninternal fun offlineStatus(context: Context): Flow<Boolean> = callbackFlow {\n    val service = displayOption { context.getSystemService(ConnectivityManager::class.java) } ?: run {\n        close()\n        return@callbackFlow\n    }\n    val state = DefaultNetwork<Network>()\n    val listener = object : ConnectivityManager.NetworkCallback() {\n        override fun onAvailable(network: Network) {\n            state.available(network)\n            trySend(state.offline)\n        }\n\n        override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {\n            state.capabilities(network, capabilities.usable())\n            trySend(state.offline)\n        }\n\n        override fun onBlockedStatusChanged(network: Network, blocked: Boolean) {\n            state.blocked(network, blocked)\n            trySend(state.offline)\n        }\n\n        override fun onLost(network: Network) {\n            state.lost(network)\n            trySend(state.offline)\n        }\n    }\n    val registered = displayOption {\n        service.registerDefaultNetworkCallback(listener, Handler(Looper.getMainLooper()))\n    } != null\n    try {\n        // Callback quota and reading the current route are independent.\n        displayOption {\n            service.activeNetwork?.let { network ->\n                state.available(network)\n                state.capabilities(network, service.getNetworkCapabilities(network).usable())\n            }\n            trySend(state.offline)\n        }\n        if (registered) awaitClose() else close()\n    } finally {\n        if (registered) displayOption { service.unregisterNetworkCallback(listener) }\n    }\n    // A busy screen must see the final status even after a burst fills the channel.\n}.conflate().distinctUntilChanged()\n",
+    expected: /NET_CAPABILITY_VALIDATED\) &&\s*!hasCapability\(NetworkCapabilities\.NET_CAPABILITY_CAPTIVE_PORTAL\) &&/u,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at apps/android/test/offline.test.mjs:61:1
+✖ P006 offline Home requires an unsuspended route only from Android 28 (0.71549ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /\(Build\.VERSION\.SDK_INT < Build\.VERSION_CODES\.P \|\|\s*hasCapability\(NetworkCapabilities\.NET_CAPABILITY_NOT_SUSPENDED\)\)/u. Input:
+  
+  'package dev.tribe.app.shell\n' +
+    '\n' +
+    'import android.content.Context\n' +
+    'import android.net.ConnectivityManager\n' +
+    'import android.net.Network\n' +
+    'import android.net.NetworkCapabilities\n' +
+    'import android.os.Handler\n' +
+    'import android.os.Looper\n' +
+    'import kotlinx.coroutines.channels.awaitClose\n' +
+    'import kotlinx.coroutines.flow.Flow\n' +
+    'import kotlinx.coroutines.flow.callbackFlow\n' +
+    'import kotlinx.coroutines.flow.conflate\n' +
+    'import kotlinx.coroutines.flow.distinctUntilChanged\n' +
+    '\n' +
+    "/** Only the system's current default network can change the banner. */\n" +
+    'internal class DefaultNetwork<N : Any> {\n' +
+    '    private var active: N? = null\n' +
+    '    private var validated = false\n' +
+    '    private var restricted = false\n' +
+    '    val offline: Boolean get() = active == null || !validated || restricted\n' +
+    '\n' +
+    '    fun available(network: N) {\n' +
+    '        if (active == network) return\n' +
+    '        active = network\n' +
+    '        validated = false\n' +
+    '        restricted = false\n' +
+    '    }\n' +
+    '\n' +
+    '    fun capabilities(network: N, usable: Boolean) {\n' +
+    '        if (network == active) validated = usable\n' +
+    '    }\n' +
+    '\n' +
+    '    fun blocked(network: N, blocked: Boolean) {\n' +
+    '        if (network == active) restricted = blocked\n' +
+    '    }\n' +
+    '\n' +
+    '    fun lost(network: N) {\n' +
+    '        if (network == active) active = null\n' +
+    '    }\n' +
+    '}\n' +
+    '\n' +
+    'private fun NetworkCapabilities?.usable() =\n' +
+    '    this != null && hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&\n' +
+    '        hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)\n' +
+    '\n' +
+    '/** Collected on Main only while Home is started. No traffic and no periodic tasks. */\n' +
+    'internal fun offlineStatus(context: Context): Flow<Boolean> = callbackFlow {\n' +
+    '    val service = displayOption { context.getSystemService(ConnectivityManager::class.java) } ?: run {\n' +
+    '        close()\n' +
+    '        return@callbackFlow\n' +
+    '    }\n' +
+    '    val state = DefaultNetwork<Network>()\n' +
+    '    val listener = object : ConnectivityManager.NetworkCallback() {\n' +
+    '        override fun onAvailable(network: Network) {\n' +
+    '            state.available(network)\n' +
+    '            trySend(state.offline)\n' +
+    '        }\n' +
+    '\n' +
+    '        override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {\n' +
+    '            state.capabilities(network, capabilities.usable())\n' +
+    '            trySend(state.offline)\n' +
+    '        }\n' +
+    '\n' +
+    '        override fun onBlockedStatusChanged(network: Network, blocked: Boolean) {\n' +
+    '            state.blocked(network, blocked)\n' +
+    '            trySend(state.offline)\n' +
+    '        }\n' +
+    '\n' +
+    '        override fun onLost(network: Network) {\n' +
+    '            state.lost(network)\n' +
+    '            trySend(state.offline)\n' +
+    '        }\n' +
+    '    }\n' +
+    '    val registered = displayOption {\n' +
+    '        service.registerDefaultNetworkCallback(listener, Handler(Looper.getMainLooper()))\n' +
+    '    } != null\n' +
+    '    try {\n' +
+    '        // Callback quota and reading the current route are independent.\n' +
+    '        displayOption {\n' +
+    '            service.activeNetwork?.let { network ->\n' +
+    '                state.available(network)\n' +
+    '                state.capabilities(network, service.getNetworkCapabilities(network).usable())\n' +
+    '            }\n' +
+    '            trySend(state.offline)\n' +
+    '        }\n' +
+    '        if (registered) awaitClose() else close()\n' +
+    '    } finally {\n' +
+    '        if (registered) displayOption { service.unregisterNetworkCallback(listener) }\n' +
+    '    }\n' +
+    '    // A busy screen must see the final status even after a burst fills the channel.\n' +
+    '}.conflate().distinctUntilChanged()\n'
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/offline.test.mjs:62:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "package dev.tribe.app.shell\n\nimport android.content.Context\nimport android.net.ConnectivityManager\nimport android.net.Network\nimport android.net.NetworkCapabilities\nimport android.os.Handler\nimport android.os.Looper\nimport kotlinx.coroutines.channels.awaitClose\nimport kotlinx.coroutines.flow.Flow\nimport kotlinx.coroutines.flow.callbackFlow\nimport kotlinx.coroutines.flow.conflate\nimport kotlinx.coroutines.flow.distinctUntilChanged\n\n/** Only the system's current default network can change the banner. */\ninternal class DefaultNetwork<N : Any> {\n    private var active: N? = null\n    private var validated = false\n    private var restricted = false\n    val offline: Boolean get() = active == null || !validated || restricted\n\n    fun available(network: N) {\n        if (active == network) return\n        active = network\n        validated = false\n        restricted = false\n    }\n\n    fun capabilities(network: N, usable: Boolean) {\n        if (network == active) validated = usable\n    }\n\n    fun blocked(network: N, blocked: Boolean) {\n        if (network == active) restricted = blocked\n    }\n\n    fun lost(network: N) {\n        if (network == active) active = null\n    }\n}\n\nprivate fun NetworkCapabilities?.usable() =\n    this != null && hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&\n        hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)\n\n/** Collected on Main only while Home is started. No traffic and no periodic tasks. */\ninternal fun offlineStatus(context: Context): Flow<Boolean> = callbackFlow {\n    val service = displayOption { context.getSystemService(ConnectivityManager::class.java) } ?: run {\n        close()\n        return@callbackFlow\n    }\n    val state = DefaultNetwork<Network>()\n    val listener = object : ConnectivityManager.NetworkCallback() {\n        override fun onAvailable(network: Network) {\n            state.available(network)\n            trySend(state.offline)\n        }\n\n        override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {\n            state.capabilities(network, capabilities.usable())\n            trySend(state.offline)\n        }\n\n        override fun onBlockedStatusChanged(network: Network, blocked: Boolean) {\n            state.blocked(network, blocked)\n            trySend(state.offline)\n        }\n\n        override fun onLost(network: Network) {\n            state.lost(network)\n            trySend(state.offline)\n        }\n    }\n    val registered = displayOption {\n        service.registerDefaultNetworkCallback(listener, Handler(Looper.getMainLooper()))\n    } != null\n    try {\n        // Callback quota and reading the current route are independent.\n        displayOption {\n            service.activeNetwork?.let { network ->\n                state.available(network)\n                state.capabilities(network, service.getNetworkCapabilities(network).usable())\n            }\n            trySend(state.offline)\n        }\n        if (registered) awaitClose() else close()\n    } finally {\n        if (registered) displayOption { service.unregisterNetworkCallback(listener) }\n    }\n    // A busy screen must see the final status even after a burst fills the channel.\n}.conflate().distinctUntilChanged()\n",
+    expected: /\(Build\.VERSION\.SDK_INT < Build\.VERSION_CODES\.P \|\|\s*hasCapability\(NetworkCapabilities\.NET_CAPABILITY_NOT_SUSPENDED\)\)/u,
+    operator: 'match',
+    diff: 'simple'
+  }

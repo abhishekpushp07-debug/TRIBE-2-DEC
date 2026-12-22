@@ -1,0 +1,115 @@
+# P006-1 tasks
+
+- [x] T001 [overview] Record the native scope and local defaults in `specs/P006-1/spec.md`.
+- [x] T002 [head-band] Create the Gradle build and manifest in `apps/android/`.
+- [x] T003 [head-band] Add the Home screen, palette and bilingual resources in `apps/android/app/src/main/`.
+- [x] T004 [head] Implement the shared states in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/ScreenState.kt`.
+- [x] T005 [head] Bind navigation requests to in-memory sessions in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt`.
+- [ ] T006 [overview] Check device startup, type at 200%, Hindi and English, and TalkBack before review.
+- [x] T007 [head] Protect the local device record in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneRecord.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneStore.kt`.
+- [x] T008 [head] Cover the cache and interrupted writes in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/QueryCacheTest.kt`.
+- [x] T009 [head] Bind `apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryCache.kt` to `apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt`.
+- [x] T010 [head] Connect `apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryFiles.kt` to `apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneStore.kt`.
+- [x] T011 [head] Keep a single session owner in `apps/android/app/src/main/kotlin/dev/tribe/app/TribeApplication.kt` and `apps/android/app/src/main/AndroidManifest.xml`.
+- [x] T012 [head] Specify the draft outbox in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/DraftStoreTest.kt` and `apps/android/test/drafts.test.mjs`.
+- [x] T013 [head] Store one encrypted revision in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftFiles.kt` with `apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneStore.kt`.
+- [x] T014 [head] Fence pending writes in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftStore.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt`.
+- [x] T015 [head] Install the store in `apps/android/app/src/main/kotlin/dev/tribe/app/TribeApplication.kt`.
+- [x] T016 [head] Handle notification taps in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt` with `apps/android/app/src/test/kotlin/dev/tribe/app/shell/NotificationTest.kt`.
+- [x] T017 [head] Extend the seeded sweep in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/QueryCacheTest.kt` and verify `apps/android/test/notifications.test.mjs`.
+- [x] T018 [head] Specify cancellation and delayed identity checks in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/SwitchTest.kt` and `apps/android/test/switch.test.mjs`.
+- [x] T019 [head] Guard account changes in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt` and in-flight work in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionWork.kt`.
+- [x] T020 [head] Clear the saved token from `apps/android/app/src/main/kotlin/dev/tribe/app/TribeApplication.kt` using `apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneRecord.kt`.
+- [x] T021 [head] Limit `apps/android/app/src/main/AndroidManifest.xml` to network state and update `apps/android/test/shell.test.mjs`.
+- [x] T022 [head-band] Observe the default network with `apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt`.
+- [x] T023 [head-band] Add a polite status message to `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt` and `apps/android/app/src/main/res/values/strings.xml` and `apps/android/app/src/main/res/values-hi/strings.xml`.
+- [x] T024 [head] Check connection changes in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/NetworkStatusTest.kt`.
+- [x] T025 [head] Cover reconnect and authorization races in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/UploadTest.kt` and `apps/android/test/drafts.test.mjs`.
+- [x] T026 [head] Bind the single-attempt uploader in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftUploads.kt` to `apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftStore.kt`.
+- [x] T027 [head] Track disk, memory and stale completion separately in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/DraftStoreTest.kt` and `apps/android/app/src/test/kotlin/dev/tribe/app/shell/QueryCacheTest.kt`.
+- [x] T028 [head-band] Cover launch measurement in `apps/android/test/build.test.mjs` and instrument useful frames in `apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt`.
+- [x] T029 [head-band] Exercise Home in `apps/android/baselineprofile/src/main/kotlin/dev/tribe/app/baselineprofile/Startup.kt` and build `apps/android/baselineprofile/build.gradle.kts`.
+- [x] T030 [overview] Record local export results separately from device evidence in `evidence/P006-1/export/`.
+- [ ] T031 [overview] Collect the Home profile and five cold launches on a physical phone. Compare the median with Q-1502.
+- [x] T032 [head] Test damaged startup state in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/StartupTest.kt` and `apps/android/test/shell.test.mjs`.
+- [x] T033 [head] Bound encrypted reads and writes in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneStore.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneRecord.kt`.
+- [x] T034 [head-band] Isolate optional local settings in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/DisplayOption.kt`, `apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt`.
+- [x] T035 [head] Check failure messages and local retry in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/FailureTest.kt` and `apps/android/test/shell.test.mjs`.
+- [x] T036 [head] Limit the failed state to local resource IDs in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/ScreenState.kt`.
+- [x] T037 [head-band] Resolve the message in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt` with `apps/android/app/src/main/res/values/strings.xml` and `apps/android/app/src/main/res/values-hi/strings.xml`.
+- [ ] T038 [overview] Exercise the generated client against the health service on the CI emulator after P002-A.I integration.
+- [x] T039 [head] Cover the large-text header and spoken action in `apps/android/test/shell.test.mjs`.
+- [x] T040 [head-band] Wrap the language control without squeezing the brand in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt`.
+- [x] T041 [overview] Resolve the debug lint findings for device transfer, launcher theming and offline language changes. Keep T006 open for the device assessment.
+- [x] T042 [head] Verify complete transfer exclusions in `apps/android/test/shell.test.mjs`.
+- [x] T043 [head] Connect `apps/android/app/src/main/AndroidManifest.xml` and `apps/android/app/src/main/res/xml/data_extraction_rules.xml`.
+- [x] T044 [head] Verify the offline language setting and launcher resources in `apps/android/test/shell.test.mjs`.
+- [x] T045 [head-band] Keep both languages in `apps/android/app/build.gradle.kts` and save a change in `apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt`.
+- [x] T046 [head-band] Reuse the orbit in `apps/android/app/src/main/res/mipmap-anydpi/ic_launcher.xml` for themed icons.
+- [x] T047 [head] Disable legacy full backup explicitly in `apps/android/app/src/main/AndroidManifest.xml` for Android 8 through 11.
+- [x] T048 [head] Check the line height of all Home text styles in `apps/android/test/shell.test.mjs`.
+- [x] T049 [head-band] Set accessible line heights in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt`.
+- [x] T050 [overview] Record the initial 1X English and Hindi Home goldens in `apps/android/app/src/test/screenshots/home/`, `reports/P006-1.md`, `evidence/P006-1/header/home.log` and `PREVIEW.md`. Retain T006 and the additional screen states for device work.
+- [x] T051 [head] Pin the action fill and contrast against the sky and panel in `apps/android/test/shell.test.mjs`.
+- [x] T052 [head-band] Strengthen only the two Home actions in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt`.
+- [x] T053 [overview] Refresh `apps/android/test/test-names.json` and record the modeled contrast in `evidence/P006-1/header/actions.log`.
+- [x] T054 [overview] Reproduce outline and backing regressions from `specs/P006-1/defects/actions.json` and save the receipt in `evidence/P006-A.1G.mut-actions/`.
+- [x] T055 [head] Pin the saveable language and the delayed preference guard in `apps/android/test/shell.test.mjs`.
+- [x] T056 [head-band] Preserve only the language tag through Home recreation in `apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt`.
+- [x] T057 [overview] Record the isolated Android lifecycle checks in `evidence/P006-1/header/restore.log` and refresh the affected receipt in `evidence/P006-A.1G.mut-actions/`.
+- [x] T058 [overview] Exercise the lost choice, stale overwrite and extra saved state cases in `specs/P006-1/defects/restore.json` and save `evidence/P006-A.1F.mut-restore/`.
+- [x] T059 [overview] Refresh the six native views in `apps/android/app/src/test/screenshots/home/`. Record APK and pixel checks in `evidence/P006-1/header/home-actions.log`. Update `PREVIEW.md` and `reports/P006-1.md`.
+- [x] T060 [head] Pin R32 and R33 in `apps/android/test/copy.test.mjs` and `apps/android/test/test-names.json`. Register the paths in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
+- [x] T061 [head] Implement the inventory in `apps/android/tools/screen_copy.py` and run it from `Makefile`.
+- [x] T062 [head] Check the inventory against `specs/P006-1/defects/copy.json` and record `evidence/P006-1/copy/`.
+- [x] T063 [head] Refresh the recipe checks in `evidence/P001-A.B.mut-make/mutations.json` because they bind `Makefile`.
+- [x] T064 [head] Require R34 in `apps/android/test/shell.test.mjs`.
+- [x] T065 [head-band] Center multiline action labels in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt`.
+- [x] T066 [overview] Recheck `specs/P006-1/defects/actions.json` and `specs/P006-1/defects/restore.json` against the updated test source.
+- [x] T067 [overview] Record the local split-screen views and APK in `reports/P006-1.md` and `evidence/P006-1/header/`.
+- [x] T068 [head] Exercise superseded taps in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/SessionRoutesTest.kt` and `apps/android/test/notifications.test.mjs`. Update `apps/android/test/test-names.json`.
+- [x] T069 [head] Invalidate older navigation in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt`.
+- [x] T070 [head] Check `specs/P006-1/defects/navigation.json`, save `evidence/P006-1/navigation/` and `evidence/P006-A.1C.mut-navigation/`. Register the new paths in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
+- [x] T071 [head] Reproduce R36 in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/UploadTest.kt` and `apps/android/test/drafts.test.mjs`. Register `apps/android/test/test-names.json`.
+- [x] T072 [head] Share the version rule between `apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftStore.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftUploads.kt`.
+- [x] T073 [head] Verify `specs/P006-1/defects/ack.json` and record `evidence/P006-1/ack/` and `evidence/P006-A.1P.mut-ack/`. Update `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
+- [x] T074 [head] Reproduce R37 at the UTF-8 boundary in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/DraftBudgetTest.kt`.
+- [x] T075 [head] Bound the draft plaintext before opening the key in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftFiles.kt`.
+- [x] T076 [head] Run `specs/P006-1/defects/draft-budget.json`, save `evidence/P006-1/draft-budget/` and `evidence/P006-A.1K.mut-budget/`, and update `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
+- [x] T077 [head] Reproduce R38 in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/QueryAgeTest.kt`.
+- [x] T078 [head] Check freshness in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryFiles.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryCache.kt`. Pass the clock in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/QueryCacheTest.kt`.
+- [x] T079 [head] Check `specs/P006-1/defects/query-age.json` and record `evidence/P006-1/queries/` and `evidence/P006-A.1J.mut-age/`. Update `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
+- [x] T080 [head] Pin R39 in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/UploadTurnTest.kt`. Record `evidence/redlogs/P006-A.1P.r5.log` and `evidence/redlogs/P006-A.1P.r5.json`. Check the replacement in `evidence/redlogs/P006-A.1P.r6.log` and `evidence/redlogs/P006-A.1P.r6.json`.
+- [x] T081 [head] Schedule independent retries in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftUploads.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftStore.kt`.
+- [x] T082 [head] Extend `specs/P006-1/defects/ack.json` and refresh `evidence/P006-A.1P.mut-ack/` and `evidence/P006-1/ack/`.
+- [x] T083 [head] Specify R40 and R41 in `apps/android/test/shell.test.mjs` and `apps/android/test/settings.test.mjs`. Update `apps/android/test/test-names.json`, `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
+- [x] T084 [head-band] Connect the language picker in `apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt`, `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt`, `apps/android/app/src/main/kotlin/dev/tribe/app/shell/LanguageSettings.kt`, `apps/android/app/src/main/res/values/strings.xml` and `apps/android/app/src/main/res/values-hi/strings.xml`.
+- [x] T085 [overview] Refresh `specs/P006-1/defects/restore.json`, `evidence/P006-A.1F.mut-restore/` and `evidence/P006-A.1G.mut-actions/`. Keep scoped results in `evidence/P006-1/settings/`.
+- [x] T086 [overview] Record the local example in `PREVIEW.md` and `reports/P006-1.md`. Keep the language captures in `evidence/P006-1/settings/`.
+- [x] T087 [head] Pin R42 in `apps/android/test/settings.test.mjs` and `apps/android/test/test-names.json`.
+- [x] T088 [head-band] Separate preference and startup work in `apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt`.
+- [x] T089 [overview] Extend `specs/P006-1/defects/restore.json`, refresh `evidence/P006-A.1F.mut-restore/` and record launch and reset behavior in `evidence/P006-1/settings/` and `reports/P006-1.md`.
+- [x] T090 [head] Pin R43 in `apps/android/test/settings.test.mjs` and `apps/android/test/test-names.json`.
+- [x] T091 [head-band] Draw focused controls in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Galaxy.kt`, `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/shell/LanguageSettings.kt`.
+- [x] T092 [overview] Refresh `specs/P006-1/defects/actions.json`, `evidence/P006-A.1G.mut-actions/` and `evidence/P006-A.1F.mut-restore/`. Record the keyboard journey in `evidence/P006-1/keyboard/` and `reports/P006-1.md`.
+- [x] T093 [head] Cover R44 in `apps/android/test/settings.test.mjs` and `apps/android/test/test-names.json`.
+- [x] T094 [head-band] Reveal focused bounds in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Galaxy.kt`. Recheck `specs/P006-1/defects/actions.json` and `evidence/P006-1/keyboard/`.
+- [x] T095 [head] Pin the R45 return path in `apps/android/test/settings.test.mjs` and `apps/android/test/test-names.json`.
+- [x] T096 [head-band] Restore the opener in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt` and extend `specs/P006-1/defects/actions.json`.
+- [x] T097 [head] Pin R46 and R47 in `apps/android/test/offline.test.mjs` and `apps/android/test/test-names.json`. Update `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
+- [x] T098 [head-band] Deliver the last known default route status in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt`.
+- [x] T099 [overview] Record `specs/P006-1/defects/offline.json`, `evidence/P006-A.1P.mut-offline/` and `evidence/P006-1/offline/`. Update `reports/P006-1.md`.
+- [x] T100 [head] Pin the R48 route checks in `apps/android/test/offline.test.mjs` and `apps/android/test/test-names.json`.
+- [x] T101 [head-band] Handle suspended and captive routes in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt`.
+- [x] T102 [overview] Refresh `specs/P006-1/defects/offline.json` and `evidence/P006-A.1P.mut-offline/`. Record host behavior in `evidence/P006-1/offline/` and `reports/P006-1.md`.
+- [x] T103 [head] Pin R49 and R50 in `apps/android/test/health-body.test.mjs` and `apps/android/test/test-names.json`. Record `evidence/redlogs/P006-A.1O.r2.json` and `evidence/redlogs/P006-A.1O.r2.log`. Update `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
+- [x] T104 [head-band] Decode only the response body in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/HealthBody.kt`.
+- [x] T105 [overview] Verify `specs/P006-1/defects/health-body.json` and `evidence/P006-A.1O.mut-body/`. Record Android host and compiler evidence in `evidence/P006-1/health/` and update `reports/P006-1.md`.
+- [x] T106 [head] Pin R51 in `apps/android/test/health-body.test.mjs` and `apps/android/test/test-names.json`. Record `evidence/redlogs/P006-A.1O.r3.json` and `evidence/redlogs/P006-A.1O.r3.log`.
+- [x] T107 [head-band] Reject an unfinished fraction before skipping extensions in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/HealthBody.kt`.
+- [x] T108 [head] Pin R52 in `apps/android/test/health-body.test.mjs` and `apps/android/test/test-names.json`. Record `evidence/redlogs/P006-A.1O.r4.json` and `evidence/redlogs/P006-A.1O.r4.log`.
+- [x] T109 [head-band] Validate ASCII escapes in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/HealthBody.kt`. Keep the integration cases in `apps/android/test/HealthBodyCases.kt`.
+- [x] T110 [head] Pin the request deadline in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/QueryAgeTest.kt` and record `evidence/redlogs/P006-A.1J.r3.json` and `evidence/redlogs/P006-A.1J.r3.log`.
+- [x] T111 [head] Pass upstream ages in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryCache.kt`. Extend `apps/android/app/src/test/kotlin/dev/tribe/app/shell/QueryAgeTest.kt` with R54.
+- [x] T112 [head] Update `specs/P006-1/defects/query-age.json` and store `evidence/P006-1/queries/` and `evidence/P006-A.1J.mut-age/`.
+- [x] T113 [head] Record `evidence/redlogs/P006-A.1J.r4.json` and `evidence/redlogs/P006-A.1J.r4.log` for ambiguous policy spelling in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/QueryAgeTest.kt`.

@@ -1,0 +1,164 @@
+✖ P006 the app drops the personal login off the UI thread without deleting the phone (11.336253ms)
+✖ P006 the identity verifier has no production default and precedes session activation (4.78152ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 132.400661
+
+✖ failing tests:
+
+test at apps/android/test/switch.test.mjs:7:1
+✖ P006 the app drops the personal login off the UI thread without deleting the phone (11.336253ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /withContext\(Dispatchers\.IO\)/u. Input:
+  
+  'package dev.tribe.app\n' +
+    '\n' +
+    'import android.app.Application\n' +
+    'import android.os.SystemClock\n' +
+    'import dev.tribe.app.shell.PhoneStore\n' +
+    'import dev.tribe.app.shell.SessionRoutes\n' +
+    '\n' +
+    'class TribeApplication : Application() {\n' +
+    '    internal val sessions by lazy {\n' +
+    '        SessionRoutes(PhoneStore.queryFiles(this), PhoneStore.draftFiles(this), SystemClock::elapsedRealtime)\n' +
+    '    }\n' +
+    '}\n'
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/switch.test.mjs:9:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'package dev.tribe.app\n\nimport android.app.Application\nimport android.os.SystemClock\nimport dev.tribe.app.shell.PhoneStore\nimport dev.tribe.app.shell.SessionRoutes\n\nclass TribeApplication : Application() {\n    internal val sessions by lazy {\n        SessionRoutes(PhoneStore.queryFiles(this), PhoneStore.draftFiles(this), SystemClock::elapsedRealtime)\n    }\n}\n',
+    expected: /withContext\(Dispatchers\.IO\)/u,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at apps/android/test/switch.test.mjs:15:1
+✖ P006 the identity verifier has no production default and precedes session activation (4.78152ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /verify: suspend \(\) -> String\?,?\s*\)/u. Input:
+  
+  'package dev.tribe.app.shell\n' +
+    '\n' +
+    'import java.util.UUID\n' +
+    'import kotlinx.coroutines.NonCancellable\n' +
+    'import kotlinx.coroutines.sync.Mutex\n' +
+    'import kotlinx.coroutines.sync.withLock\n' +
+    'import kotlinx.coroutines.withContext\n' +
+    '\n' +
+    '/** Only local landing IDs. A link cannot carry private content or authorize an action. */\n' +
+    'internal enum class Landing(val id: String) {\n' +
+    '    LIBRARY("library"),\n' +
+    '    STUDIO("studio"),\n' +
+    '    ACCOUNT_NOTICES("account_notices"),\n' +
+    '}\n' +
+    '\n' +
+    '/** The UI thread owns this state. Pass elapsedRealtime for the monotonic clock. */\n' +
+    'internal class SessionRoutes(\n' +
+    '    files: QueryFiles? = null,\n' +
+    '    draftFiles: DraftFiles? = null,\n' +
+    '    private val nowMillis: () -> Long,\n' +
+    ') {\n' +
+    '    class Session(val accountId: String, val generation: Long, val personal: Boolean) {\n' +
+    '        internal var canRecoverDrafts = true\n' +
+    '        internal val activation: String = UUID.randomUUID().toString()\n' +
+    '    }\n' +
+    '\n' +
+    '    class Request(val session: Session, val landing: Landing)\n' +
+    '\n' +
+    '    sealed interface Notice {\n' +
+    '        data object Neutral : Notice\n' +
+    '        class Check(val request: Request) : Notice\n' +
+    '    }\n' +
+    '\n' +
+    '    @Volatile\n' +
+    '    var session: Session? = null\n' +
+    '        private set\n' +
+    '\n' +
+    '    private val cleanup = Mutex()\n' +
+    '    val drafts = DraftStore(draftFiles) { session }\n' +
+    '    val queries = QueryCache(files, nowMillis) { session }\n' +
+    '\n' +
+    '    private var generation = 0L\n' +
+    '    private var waiting: Landing? = null\n' +
+    '    private var queuedAt = 0L\n' +
+    '    private var active: Request? = null\n' +
+    '\n' +
+    '    suspend fun signIn(accountId: String, personal: Boolean = false): Request? {\n' +
+    '        require(accountId.isNotBlank())\n' +
+    '        val expected = reset(keepLink = true)\n' +
+    '        if (generation != expected) return null\n' +
+    '        val next = waiting\n' +
+    '        val age = nowMillis() - queuedAt\n' +
+    '        waiting = null\n' +
+    '        session = Session(accountId, generation, personal)\n' +
+    '        return if (next != null && age in 0L until 60_000L) request(next.id) else null\n' +
+    '    }\n' +
+    '\n' +
+    '    suspend fun signOut() {\n' +
+    '        val expected = reset()\n' +
+    '        if (generation == expected) waiting = null\n' +
+    '    }\n' +
+    '\n' +
+    '    private suspend fun reset(keepLink: Boolean = false): Long? {\n' +
+    '        val next = ++generation\n' +
+    '        session = null\n' +
+    '        active = null\n' +
+    '        if (!keepLink) waiting = null\n' +
+    '        val safe = withContext(NonCancellable) {\n' +
+    '            cleanup.withLock {\n' +
+    '                val cleared = drafts.clear()\n' +
+    '                queries.clear()\n' +
+    '                cleared\n' +
+    '            }\n' +
+    '        }\n' +
+    '        if (!safe && generation == next) waiting = null\n' +
+    '        return next.takeIf { safe }\n' +
+    '    }\n' +
+    '\n' +
+    '    fun isCurrent(captured: Session): Boolean = captured === session\n' +
+    '\n' +
+    '    /** Never turn a stale tap into a link for the next person to sign in. */\n' +
+    '    fun notification(delivered: Session?, fields: Map<String, String>): Notice {\n' +
+    '        active = null\n' +
+    '        waiting = null\n' +
+    '        if (delivered == null || !isCurrent(delivered)) return Notice.Neutral\n' +
+    '        if (fields.size != 2 || fields["account"] != delivered.accountId) return Notice.Neutral\n' +
+    '        val target = fields["route"] ?: return Notice.Neutral\n' +
+    '        return request(target)?.let { Notice.Check(it) } ?: Notice.Neutral\n' +
+    '    }\n' +
+    '\n' +
+    '    fun request(id: String): Request? {\n' +
+    '        val target = Landing.entries.firstOrNull { it.id == id } ?: return null\n' +
+    '        val current = session\n' +
+    '        if (current == null) {\n' +
+    '            waiting = target\n' +
+    '            queuedAt = nowMillis()\n' +
+    '            return null\n' +
+    '        }\n' +
+    '        return Request(current, target).also { active = it }\n' +
+    '    }\n' +
+    '\n' +
+    '    /** Only the latest eligibility response may navigate. A denial consumes it too. */\n' +
+    '    fun complete(request: Request, allowed: Boolean): Landing? {\n' +
+    '        if (request !== active || !isCurrent(request.session)) return null\n' +
+    '        active = null\n' +
+    '        return request.landing.takeIf { allowed }\n' +
+    '    }\n' +
+    '}\n'
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/switch.test.mjs:17:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'package dev.tribe.app.shell\n\nimport java.util.UUID\nimport kotlinx.coroutines.NonCancellable\nimport kotlinx.coroutines.sync.Mutex\nimport kotlinx.coroutines.sync.withLock\nimport kotlinx.coroutines.withContext\n\n/** Only local landing IDs. A link cannot carry private content or authorize an action. */\ninternal enum class Landing(val id: String) {\n    LIBRARY("library"),\n    STUDIO("studio"),\n    ACCOUNT_NOTICES("account_notices"),\n}\n\n/** The UI thread owns this state. Pass elapsedRealtime for the monotonic clock. */\ninternal class SessionRoutes(\n    files: QueryFiles? = null,\n    draftFiles: DraftFiles? = null,\n    private val nowMillis: () -> Long,\n) {\n    class Session(val accountId: String, val generation: Long, val personal: Boolean) {\n        internal var canRecoverDrafts = true\n        internal val activation: String = UUID.randomUUID().toString()\n    }\n\n    class Request(val session: Session, val landing: Landing)\n\n    sealed interface Notice {\n        data object Neutral : Notice\n        class Check(val request: Request) : Notice\n    }\n\n    @Volatile\n    var session: Session? = null\n        private set\n\n    private val cleanup = Mutex()\n    val drafts = DraftStore(draftFiles) { session }\n    val queries = QueryCache(files, nowMillis) { session }\n\n    private var generation = 0L\n    private var waiting: Landing? = null\n    private var queuedAt = 0L\n    private var active: Request? = null\n\n    suspend fun signIn(accountId: String, personal: Boolean = false): Request? {\n        require(accountId.isNotBlank())\n        val expected = reset(keepLink = true)\n        if (generation != expected) return null\n        val next = waiting\n        val age = nowMillis() - queuedAt\n        waiting = null\n        session = Session(accountId, generation, personal)\n        return if (next != null && age in 0L until 60_000L) request(next.id) else null\n    }\n\n    suspend fun signOut() {\n        val expected = reset()\n        if (generation == expected) waiting = null\n    }\n\n    private suspend fun reset(keepLink: Boolean = false): Long? {\n        val next = ++generation\n        session = null\n        active = null\n        if (!keepLink) waiting = null\n        val safe = withContext(NonCancellable) {\n            cleanup.withLock {\n                val cleared = drafts.clear()\n                queries.clear()\n                cleared\n            }\n        }\n        if (!safe && generation == next) waiting = null\n        return next.takeIf { safe }\n    }\n\n    fun isCurrent(captured: Session): Boolean = captured === session\n\n    /** Never turn a stale tap into a link for the next person to sign in. */\n    fun notification(delivered: Session?, fields: Map<String, String>): Notice {\n        active = null\n        waiting = null\n        if (delivered == null || !isCurrent(delivered)) return Notice.Neutral\n        if (fields.size != 2 || fields["account"] != delivered.accountId) return Notice.Neutral\n        val target = fields["route"] ?: return Notice.Neutral\n        return request(target)?.let { Notice.Check(it) } ?: Notice.Neutral\n    }\n\n    fun request(id: String): Request? {\n        val target = Landing.entries.firstOrNull { it.id == id } ?: return null\n        val current = session\n        if (current == null) {\n            waiting = target\n            queuedAt = nowMillis()\n            return null\n        }\n        return Request(current, target).also { active = it }\n    }\n\n    /** Only the latest eligibility response may navigate. A denial consumes it too. */\n    fun complete(request: Request, allowed: Boolean): Landing? {\n        if (request !== active || !isCurrent(request.session)) return null\n        active = null\n        return request.landing.takeIf { allowed }\n    }\n}\n',
+    expected: /verify: suspend \(\) -> String\?,?\s*\)/u,
+    operator: 'match',
+    diff: 'simple'
+  }

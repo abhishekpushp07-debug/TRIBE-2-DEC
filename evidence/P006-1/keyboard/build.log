@@ -1,0 +1,24 @@
+$ node scripts/suite.mjs --dir .lint/settings-only --list apps/android/test/known-red.json --no-build --write-names
+✔ P006 Settings focus ring follows keyboard focus without covering labels (0.92792ms)
+✔ P006 Settings and Home actions share a focus ring before their input targets (0.405766ms)
+✔ P006 Settings keeps the focused control and outline in view after a resize (0.215767ms)
+✔ P006 Settings returns keyboard focus to the opener after a pane closes (0.45105ms)
+{"suite_ok":true,"tests":31,"pass":31,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}
+
+{"list":"specs/P006-1/defects/actions.json","planted":21,"caught":21,"survived":[]}
+{"list":"specs/P006-1/defects/restore.json","planted":19,"caught":19,"survived":[]}
+
+$ ./gradlew --offline --console=plain --max-workers=2 :app:assembleDebug :app:lintDebug
+> Task :app:assembleDebug
+> Task :app:lintDebug
+BUILD SUCCESSFUL in 18s
+No issues found.
+
+apksigner verify passed with the same local certificate as the previous Home APK.
+zipalign -c -P 16 4 passed.
+package: name='dev.tribe.local' versionCode='1' versionName='0.1.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='dev.tribe.local.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+launchable-activity: name='dev.tribe.app.MainActivity'  label='' icon=''
+833c95bc95184f6d766beaed4a8e83e79c0104ff3e653be5b37f62368622ec0f  apps/android/app/build/outputs/apk/debug/app-debug.apk
+9951144 bytes

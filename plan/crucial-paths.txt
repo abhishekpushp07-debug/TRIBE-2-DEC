@@ -320,3 +320,72 @@ evidence/P002-A.O/
 evidence/redlogs/P002-A.STORE.*
 evidence/P002-A.STORE/
 evidence/P002-A.STORE.mut-*/
+# P006-1 shared state and session enforcement
+apps/android/app/src/main/kotlin/dev/tribe/app/shell/ScreenState.kt
+apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt
+apps/android/app/src/test/kotlin/dev/tribe/app/shell/
+evidence/redlogs/P006-A.1E.*
+evidence/redlogs/P006-A.1I.*
+apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneRecord.kt
+apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneStore.kt
+evidence/redlogs/P006-A.1H.*
+apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryCache.kt
+apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryFiles.kt
+apps/android/test/cache.test.mjs
+evidence/redlogs/P006-A.1J.*
+evidence/redlogs/P006-A.1N.*
+evidence/P006-1/queries/
+apps/android/app/src/main/kotlin/dev/tribe/app/TribeApplication.kt
+apps/android/app/src/main/AndroidManifest.xml
+apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftFiles.kt
+apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftStore.kt
+apps/android/test/drafts.test.mjs
+evidence/redlogs/P006-A.1K.*
+evidence/P006-1/drafts/
+apps/android/test/notifications.test.mjs
+evidence/redlogs/P006-A.1L.*
+evidence/P006-1/notifications/
+apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionWork.kt
+apps/android/test/switch.test.mjs
+evidence/redlogs/P006-A.1M.*
+evidence/P006-1/switch/
+apps/android/test/shell.test.mjs
+apps/android/test/settings.test.mjs
+evidence/redlogs/P006-A.1P.*
+apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftUploads.kt
+evidence/redlogs/P006-A.1R.*
+evidence/redlogs/P006-A.1O.*
+apps/android/app/src/main/res/xml/data_extraction_rules.xml
+# P006-A.1E · Q-1504 screen words and translations
+apps/android/tools/screen_copy.py
+apps/android/test/copy.test.mjs
+apps/android/test/test-names.json
+specs/P006-1/defects/copy.json
+evidence/P006-1/copy/
+evidence/P006-A.1E.mut-copy/
+# P006-A.1C · navigation while waiting for identity or eligibility
+specs/P006-1/defects/navigation.json
+evidence/redlogs/P006-A.1C.*
+evidence/P006-1/navigation/
+evidence/P006-A.1C.mut-navigation/
+# P006-A.1P · the acknowledgement must preserve the operation on invalid replies
+specs/P006-1/defects/ack.json
+evidence/P006-1/ack/
+evidence/P006-A.1P.mut-ack/
+# P006-A.1K · one bounded draft record
+specs/P006-1/defects/draft-budget.json
+evidence/P006-1/draft-budget/
+evidence/P006-A.1K.mut-budget/
+# P006-A.1J · freshness at delivery
+specs/P006-1/defects/query-age.json
+evidence/P006-A.1J.mut-age/
+# P006-A.1P · default network delivery
+apps/android/test/offline.test.mjs
+specs/P006-1/defects/offline.json
+evidence/P006-A.1P.mut-offline/
+evidence/P006-1/offline/
+# P006-A.1O · Android response decoding
+apps/android/test/health-body.test.mjs
+specs/P006-1/defects/health-body.json
+evidence/P006-A.1O.mut-body/
+evidence/P006-1/health/

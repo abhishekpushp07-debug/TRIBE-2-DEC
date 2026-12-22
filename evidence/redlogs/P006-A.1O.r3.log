@@ -1,0 +1,36 @@
+✔ P006 health bodies require a bounded strict UTF-8 document (1.353704ms)
+✔ P006 health bodies reject repeated keys and trailing values (0.323861ms)
+✔ P006 health fields preserve primitive types and extension presence (0.372784ms)
+✔ P006 health bodies reject Android mixed-case literal coercion (2.253792ms)
+✖ P006 health bodies check fractional syntax inside skipped values (7.396813ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 118.808498
+
+✖ failing tests:
+
+test at apps/android/test/health-body.test.mjs:44:1
+✖ P006 health bodies check fractional syntax inside skipped values (7.396813ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(body.includes("c == '.' ->"))
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/health-body.test.mjs:45:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

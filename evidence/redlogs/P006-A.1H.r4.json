@@ -1,0 +1,31 @@
+{
+ "pocket": "P006-A.1H.r4",
+ "recorded_at": "2026-12-21T23:47:36.462Z",
+ "head": "c80610ac55c0ab21b66c46e94f27c4994860e0ab",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "M  apps/android/app/build.gradle.kts",
+  "M  apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt",
+  "M  apps/android/app/src/main/res/mipmap-anydpi/ic_launcher.xml",
+  "MM apps/android/test/shell.test.mjs",
+  "M  apps/android/test/test-names.json",
+  "A  evidence/P006-1/languages/contracts.log",
+  "A  evidence/redlogs/P006-A.1B.r2.json",
+  "A  evidence/redlogs/P006-A.1B.r2.log",
+  "A  evidence/redlogs/P006-A.1F.r1.json",
+  "A  evidence/redlogs/P006-A.1F.r1.log",
+  "M  specs/P006-1/plan.md",
+  "M  specs/P006-1/spec.md",
+  "M  specs/P006-1/tasks.md"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern no app data domain apps/android/test/shell.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/main/AndroidManifest.xml",
+   "at_base": null,
+   "at_record": "225b2ba107c375dcc94f9ccac824f78a87f99f32"
+  }
+ ],
+ "log": "P006-A.1H.r4.log"
+}

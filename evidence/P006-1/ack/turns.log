@@ -1,0 +1,42 @@
+P006-A.1P · R39, independent foreground retries
+
+$ ./gradlew --offline --console=plain --max-workers=2 :app:testDebugUnitTest --tests '*UploadTurnTest' --tests '*UploadTest' --tests '*DraftStoreTest' :app:assembleDebug
+> Task :app:testDebugUnitTest
+> Task :app:assembleDebug
+BUILD SUCCESSFUL in 5s
+Exit code 0
+
+UploadTurnTest · 4 passed
+  busyAndOfflineChecksLeaveTheQueueAlone
+  authorizationTimeoutAndTransportFailureKeepTheirPlaceInRotation
+  lateFailureNeverRestoresAnEditedOrSignedOutDraft
+  lostAndInvalidRepliesLetOtherDraftsThrough
+
+UploadTest · 6 passed
+  anEditDuringAuthorizationAndAConcurrentReconnectCannotSendOldWork
+  versionMustFitOneModifiedUtfFieldWithoutBreakingUnicode
+  aDropDuringValidationWaitsAndASwitchCancelsTheCall
+  offlineAndLostRepliesKeepOneStableIntentUntilSuccess
+  unusableRepliesKeepTheOriginalOperationUntilAValidReply
+  denialRetainsTheDraftButStopsAutomaticReplay
+
+DraftStoreTest · 10 passed
+  uncommittedTemporaryFileDoesNotHideValidDrafts
+  switchWaitsForAWriteThenErasesItAndItsKey
+  directReplayAfterSwitchFailsEvenWithTheOldKeyAndCounter
+  bodyAndPutSurviveReloadInOneEncryptedFile
+  failedKeyAndFileRemovalBlocksActivationUntilCleanupCanComplete
+  sharedPhonesAndUnavailableKeysKeepOnlyCurrentEditsInMemory
+  damagedRecoveryNeverQueuesAPartialSetOrWritesInPlainText
+  failedRewriteAndAckCannotRestoreSupersededOperations
+  retiredOwnerDoesNotExposeThePreviousAccountToTheNextOne
+  newerEditOwnsTheUploadAndAnotherAccountCannotResumeIt
+
+Android Home debug build
+Signed with the same local debug certificate as the previous Home APK.
+package: name='dev.tribe.local' versionCode='1' versionName='0.1.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='dev.tribe.local.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+launchable-activity: name='dev.tribe.app.MainActivity'  label='' icon=''
+6aa89b3112563fb90401080f1c02350225c801618918e597e0ba36c600b38ab7  apps/android/app/build/outputs/apk/debug/app-debug.apk
+9866797 apps/android/app/build/outputs/apk/debug/app-debug.apk

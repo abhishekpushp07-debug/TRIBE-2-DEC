@@ -1,0 +1,24 @@
+{
+ "pocket": "P006-A.1J.r4",
+ "recorded_at": "2026-12-22T05:52:17.869Z",
+ "head": "d3437d9badc0adbe59ce3e7a9e9e91d7c96e3ce3",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/android/app/src/test/kotlin/dev/tribe/app/shell/QueryAgeTest.kt",
+  " M specs/P006-1/plan.md",
+  " M specs/P006-1/spec.md",
+  " M specs/P006-1/tasks.md",
+  "?? evidence/redlogs/P006-A.1J.r3.json",
+  "?? evidence/redlogs/P006-A.1J.r3.log"
+ ],
+ "command": "bash -o pipefail -c cd apps/android && ./gradlew --offline --console=plain --max-workers=2 --info :app:testDebugUnitTest --tests '*QueryAgeTest.malformedWhitespaceCannotAuthorizeStorage' 2>&1 | sed -nE 's/^[[:space:]]*java\\.lang\\.(AssertionError:.*)/\\1/p; /QueryAgeTest.* (FAILED|PASSED)/p; /BUILD (FAILED|SUCCESSFUL)/p'",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryCache.kt",
+   "at_base": null,
+   "at_record": "f5058e21ac8bf4a89997478867eb0cca0f965de1"
+  }
+ ],
+ "log": "P006-A.1J.r4.log"
+}

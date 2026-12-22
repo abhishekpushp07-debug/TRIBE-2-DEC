@@ -1,0 +1,22 @@
+{
+ "pocket": "P006-A.1O.r2",
+ "recorded_at": "2026-12-22T05:42:27.627Z",
+ "head": "227f7800fa1c9e425d7f7af5b7145c72df08632b",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M specs/P006-1/plan.md",
+  " M specs/P006-1/spec.md",
+  " M specs/P006-1/tasks.md",
+  "?? apps/android/test/health-body.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/android/test/health-body.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/HealthBody.kt",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P006-A.1O.r2.log"
+}

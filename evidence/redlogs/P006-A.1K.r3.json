@@ -1,0 +1,44 @@
+{
+ "pocket": "P006-A.1K.r3",
+ "recorded_at": "2026-12-21T23:03:15.683Z",
+ "head": "0f6d8451a5be58fb04c6e9bab4c619bc706b63de",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/android/app/src/main/kotlin/dev/tribe/app/TribeApplication.kt",
+  " M apps/android/app/src/main/kotlin/dev/tribe/app/shell/PhoneStore.kt",
+  " M apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt",
+  " M plan/crucial-paths.txt",
+  " M specs/P001-A.CRUCIAL/CARD.md",
+  " M specs/P006-1/plan.md",
+  " M specs/P006-1/spec.md",
+  " M specs/P006-1/tasks.md",
+  "?? apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftFiles.kt",
+  "?? apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftStore.kt",
+  "?? apps/android/app/src/test/kotlin/dev/tribe/app/shell/DraftStoreTest.kt",
+  "?? apps/android/test/drafts.test.mjs",
+  "?? evidence/redlogs/P006-A.1K.r1.json",
+  "?? evidence/redlogs/P006-A.1K.r1.log",
+  "?? evidence/redlogs/P006-A.1K.r2.json",
+  "?? evidence/redlogs/P006-A.1K.r2.log"
+ ],
+ "command": "bash -c cd apps/android || exit 2\n./gradlew --offline --console=plain --max-workers=3 :app:testDebugUnitTest --tests \"dev.tribe.app.shell.$1\" 2>&1 | grep -v \"^Picked up .*OPTIONS:\"\nstatus=${PIPESTATUS[0]}\nif [ \"$status\" = 1 ]; then\n  sed -n \"s/^.*>java.lang.\\\\(AssertionError: .*\\\\)$/\\\\1/p\" \"app/build/test-results/testDebugUnitTest/TEST-dev.tribe.app.shell.$1.xml\"\nfi\nexit \"$status\" android-test DraftStoreTest",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftFiles.kt",
+   "at_base": null,
+   "at_record": "9c3e8cc57765cda4556ad98a809fd797e250ef1c"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftStore.kt",
+   "at_base": null,
+   "at_record": "786b9220aa8762440262b6e36e065e079cf2bc42"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/SessionRoutes.kt",
+   "at_base": null,
+   "at_record": "397fd54f82c00137cde58da93114b916d0f6d06c"
+  }
+ ],
+ "log": "P006-A.1K.r3.log"
+}

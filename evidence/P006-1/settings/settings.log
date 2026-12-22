@@ -1,0 +1,161 @@
+P006-A.1F · Language settings on Home
+Robolectric 4.18.1 · native graphics · Roborazzi 1.82.0 · API 37 · 320 × 640 dp · xhdpi · night
+English and Hindi · 100% and 200% text · Empty Home with a local callback
+ComponentActivity hosted the production Home and Settings composables. The host applied the chosen locale in memory.
+Button and radio actions used touchscreen down and up. System back used the activity dispatcher.
+No device preference, account, network or physical phone was involved.
+Seven production input hashes matched before and after the run.
+Each locale and size used a separate JVM. A shared test JVM had previously missed the initial Settings transition on its second activity.
+48 taps, 24 selection checks and 12 full-window PNGs. All tapped targets measured at least 48 × 48 dp.
+68 Android text layouts reached the final character without ellipsis. The host flagged 18 line bounds. Each flagged line span fit its measured width within 1 px, and each bottom fit the measured height. The trace records left, right and bottom coordinates.
+
+en-100 Home en · choice phone
+en-100 capture en-100-home.png
+en-100 metric flag हिन्दी · 60 x 43 · [[206.0, 266.0, 43.0]]
+en-100 metric flag Settings · 119 x 38 · [[184.0, 304.0, 38.0]]
+en-100 metric flag Your space is ready · 453 x 61 · [[5.0, 459.0, 61.0]]
+en-100 text layouts 5, complete, no ellipsis
+en-100 tap Settings · 95.5 × 48.0 dp
+en-100 settings · selected Phone language
+en-100 capture en-100-settings.png
+en-100 metric flag Back · 71 x 38 · [[208.0, 280.0, 38.0]]
+en-100 text layouts 6, complete, no ellipsis
+en-100 tap Back · 71.5 × 48.0 dp
+en-100 Home en · choice phone
+en-100 tap Settings · 95.5 × 48.0 dp
+en-100 settings · selected Phone language
+en-100 tap हिन्दी · 232.0 × 48.0 dp
+en-100 Home hi · choice hi
+en-100 tap सेटिंग्स · 73.5 × 48.0 dp
+en-100 settings · selected हिन्दी
+en-100 capture en-100-selected.png
+en-100 tap फ़ोन की भाषा · 232.0 × 48.0 dp
+en-100 Home en · choice phone
+en-100 tap Settings · 95.5 × 48.0 dp
+en-100 settings · selected Phone language
+en-100 tap English · 232.0 × 48.0 dp
+en-100 Home en · choice en
+en-100 tap Settings · 95.5 × 48.0 dp
+en-100 settings · selected English
+en-100 metric flag Back · 71 x 38 · [[208.0, 280.0, 38.0]]
+en-100 text layouts 6, complete, no ellipsis
+en-100 tap Back · 71.5 × 48.0 dp
+en-100 Home en · choice en
+en-100 tap Switch to Hindi · 66.0 × 48.0 dp
+en-100 Home hi · choice hi
+en-100 tap सेटिंग्स · 73.5 × 48.0 dp
+en-100 settings · selected हिन्दी
+en-100 Home hi · choice hi
+en-100 PASS · back button, explicit choice, phone language, direct switch and system back
+en-200 Home en · choice phone
+en-200 capture en-200-home.png
+en-200 metric flag हिन्दी · 107 x 75 · [[182.0, 290.0, 75.0]]
+en-200 metric flag Settings · 208 x 66 · [[140.0, 348.0, 66.0]]
+en-200 text layouts 5, complete, no ellipsis
+en-200 tap Settings · 140.0 × 49.0 dp
+en-200 settings · selected Phone language
+en-200 capture en-200-settings.png
+en-200 metric flag Back · 123 x 66 · [[182.0, 306.0, 66.0]]
+en-200 text layouts 6, complete, no ellipsis
+en-200 tap Back · 97.5 × 49.0 dp
+en-200 Home en · choice phone
+en-200 tap Settings · 140.0 × 49.0 dp
+en-200 settings · selected Phone language
+en-200 tap हिन्दी · 232.0 × 53.5 dp
+en-200 Home hi · choice hi
+en-200 tap सेटिंग्स · 103.5 × 53.5 dp
+en-200 settings · selected हिन्दी
+en-200 capture en-200-selected.png
+en-200 tap फ़ोन की भाषा · 232.0 × 53.5 dp
+en-200 Home en · choice phone
+en-200 tap Settings · 140.0 × 49.0 dp
+en-200 settings · selected Phone language
+en-200 tap English · 232.0 × 49.0 dp
+en-200 Home en · choice en
+en-200 tap Settings · 140.0 × 49.0 dp
+en-200 settings · selected English
+en-200 metric flag Back · 123 x 66 · [[182.0, 306.0, 66.0]]
+en-200 text layouts 6, complete, no ellipsis
+en-200 tap Back · 97.5 × 49.0 dp
+en-200 Home en · choice en
+en-200 tap Switch to Hindi · 89.5 × 53.5 dp
+en-200 Home hi · choice hi
+en-200 tap सेटिंग्स · 103.5 × 53.5 dp
+en-200 settings · selected हिन्दी
+en-200 Home hi · choice hi
+en-200 PASS · back button, explicit choice, phone language, direct switch and system back
+hi-100 Home hi · choice phone
+hi-100 capture hi-100-home.png
+hi-100 metric flag English · 105 x 38 · [[183.0, 289.0, 38.0]]
+hi-100 metric flag सेटिंग्स · 75 x 43 · [[206.0, 282.0, 43.0]]
+hi-100 metric flag आपकी जगह तैयार है · 425 x 69 · [[19.0, 445.0, 69.0]]
+hi-100 text layouts 5, complete, no ellipsis
+hi-100 tap सेटिंग्स · 73.5 × 48.0 dp
+hi-100 settings · selected फ़ोन की भाषा
+hi-100 capture hi-100-settings.png
+hi-100 metric flag वापस · 65 x 43 · [[211.0, 277.0, 43.0]]
+hi-100 text layouts 6, complete, no ellipsis
+hi-100 tap वापस · 68.5 × 48.0 dp
+hi-100 Home hi · choice phone
+hi-100 tap सेटिंग्स · 73.5 × 48.0 dp
+hi-100 settings · selected फ़ोन की भाषा
+hi-100 tap English · 232.0 × 48.0 dp
+hi-100 Home en · choice en
+hi-100 tap Settings · 95.5 × 48.0 dp
+hi-100 settings · selected English
+hi-100 capture hi-100-selected.png
+hi-100 tap Phone language · 232.0 × 48.0 dp
+hi-100 Home hi · choice phone
+hi-100 tap सेटिंग्स · 73.5 × 48.0 dp
+hi-100 settings · selected फ़ोन की भाषा
+hi-100 tap हिन्दी · 232.0 × 48.0 dp
+hi-100 Home hi · choice hi
+hi-100 tap सेटिंग्स · 73.5 × 48.0 dp
+hi-100 settings · selected हिन्दी
+hi-100 metric flag वापस · 65 x 43 · [[211.0, 277.0, 43.0]]
+hi-100 text layouts 6, complete, no ellipsis
+hi-100 tap वापस · 68.5 × 48.0 dp
+hi-100 Home hi · choice hi
+hi-100 tap अंग्रेज़ी में देखें · 88.5 × 48.0 dp
+hi-100 Home en · choice en
+hi-100 tap Settings · 95.5 × 48.0 dp
+hi-100 settings · selected English
+hi-100 Home en · choice en
+hi-100 PASS · back button, explicit choice, phone language, direct switch and system back
+hi-200 Home hi · choice phone
+hi-200 capture hi-200-home.png
+hi-200 metric flag English · 183 x 66 · [[144.0, 328.0, 66.0]]
+hi-200 metric flag सेटिंग्स · 135 x 75 · [[176.0, 312.0, 75.0]]
+hi-200 text layouts 5, complete, no ellipsis
+hi-200 tap सेटिंग्स · 103.5 × 53.5 dp
+hi-200 settings · selected फ़ोन की भाषा
+hi-200 capture hi-200-settings.png
+hi-200 metric flag वापस · 116 x 75 · [[186.0, 302.0, 75.0]]
+hi-200 text layouts 6, complete, no ellipsis
+hi-200 tap वापस · 94.0 × 53.5 dp
+hi-200 Home hi · choice phone
+hi-200 tap सेटिंग्स · 103.5 × 53.5 dp
+hi-200 settings · selected फ़ोन की भाषा
+hi-200 tap English · 232.0 × 49.0 dp
+hi-200 Home en · choice en
+hi-200 tap Settings · 140.0 × 49.0 dp
+hi-200 settings · selected English
+hi-200 capture hi-200-selected.png
+hi-200 tap Phone language · 232.0 × 91.0 dp
+hi-200 Home hi · choice phone
+hi-200 tap सेटिंग्स · 103.5 × 53.5 dp
+hi-200 settings · selected फ़ोन की भाषा
+hi-200 tap हिन्दी · 232.0 × 53.5 dp
+hi-200 Home hi · choice hi
+hi-200 tap सेटिंग्स · 103.5 × 53.5 dp
+hi-200 settings · selected हिन्दी
+hi-200 metric flag वापस · 116 x 75 · [[186.0, 302.0, 75.0]]
+hi-200 text layouts 6, complete, no ellipsis
+hi-200 tap वापस · 94.0 × 53.5 dp
+hi-200 Home hi · choice hi
+hi-200 tap अंग्रेज़ी में देखें · 127.5 × 49.0 dp
+hi-200 Home en · choice en
+hi-200 tap Settings · 140.0 × 49.0 dp
+hi-200 settings · selected English
+hi-200 Home en · choice en
+hi-200 PASS · back button, explicit choice, phone language, direct switch and system back

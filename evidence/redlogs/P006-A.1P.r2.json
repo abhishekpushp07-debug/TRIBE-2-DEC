@@ -1,0 +1,37 @@
+{
+ "pocket": "P006-A.1P.r2",
+ "recorded_at": "2026-12-21T23:12:54.687Z",
+ "head": "e15ebc2e61a774c180a219a608520d654962a981",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "M  apps/android/app/src/main/AndroidManifest.xml",
+  "M  apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt",
+  "M  apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt",
+  "A  apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt",
+  "M  apps/android/app/src/main/res/values-hi/strings.xml",
+  "M  apps/android/app/src/main/res/values/strings.xml",
+  "AM apps/android/app/src/test/kotlin/dev/tribe/app/shell/NetworkStatusTest.kt",
+  "M  apps/android/test/shell.test.mjs",
+  "M  apps/android/test/test-names.json",
+  "A  evidence/P006-1/offline/build.log",
+  "A  evidence/P006-1/offline/contracts.log",
+  "A  evidence/P006-1/offline/permissions.log",
+  "A  evidence/redlogs/P006-A.1P.r1.json",
+  "A  evidence/redlogs/P006-A.1P.r1.log",
+  "M  plan/crucial-paths.txt",
+  "M  specs/P001-A.CRUCIAL/CARD.md",
+  "M  specs/P006-1/plan.md",
+  "M  specs/P006-1/spec.md",
+  "M  specs/P006-1/tasks.md"
+ ],
+ "command": "bash -c cd apps/android || exit 2\n./gradlew --offline --console=plain --max-workers=3 :app:testDebugUnitTest --tests \"dev.tribe.app.shell.$1\" 2>&1 | grep -v \"^Picked up .*OPTIONS:\"\nstatus=${PIPESTATUS[0]}\nif [ \"$status\" = 1 ]; then\n  sed -n \"s/^.*>java.lang.\\\\(AssertionError: .*\\\\)$/\\\\1/p\" \"app/build/test-results/testDebugUnitTest/TEST-dev.tribe.app.shell.$1.xml\"\nfi\nexit \"$status\" android-test NetworkStatusTest",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt",
+   "at_base": null,
+   "at_record": "e49c32dad0a0d97355620423ad0f3d30a7030dfc"
+  }
+ ],
+ "log": "P006-A.1P.r2.log"
+}

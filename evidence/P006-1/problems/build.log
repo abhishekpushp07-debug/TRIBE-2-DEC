@@ -1,0 +1,12 @@
+$ ./gradlew --offline --console=plain --max-workers=3 :app:testDebugUnitTest --tests dev.tribe.app.shell.FailureTest :app:assembleDebug
+> Task :app:assembleDebug
+> Task :app:testDebugUnitTest
+BUILD SUCCESSFUL in 19s
+dev.tribe.app.shell.FailureTest.recognizedProblemsGiveLocalMessagesWithoutReplayingCommands passed
+dev.tribe.app.shell.FailureTest.unexpectedResponsesAreGenericAndTransportIsSeparate passed
+dev.tribe.app.shell.FailureTest.localInitializationStillOffersAnExplicitRetry passed
+dev.tribe.app.shell.FailureTest.healthRequiresMatchingStatusAndCode passed
+4 passed without skips, failures or errors
+Debug signature verified.
+9892453 apps/android/app/build/outputs/apk/debug/app-debug.apk
+fc52a70d05d76131cda25bd2482901553b12798c34501cce5f68362f95f362b0  apps/android/app/build/outputs/apk/debug/app-debug.apk

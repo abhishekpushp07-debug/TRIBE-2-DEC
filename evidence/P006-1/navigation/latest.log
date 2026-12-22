@@ -1,0 +1,34 @@
+P006-A.1C • REQ-1506, R35
+At 8bc8b05, the three new route cases failed with an obsolete destination.
+rejectedTapReplacesADeferredLandingWithoutPreventingSignIn • java.lang.AssertionError: expected null, but was:<Request>
+rejectedTapDuringVerificationDropsTheDestinationOnly • java.lang.AssertionError: expected null, but was:<Request>
+rejectedTapRetiresAResponseButAllowsANewRequest • java.lang.AssertionError: expected null, but was:<ACCOUNT_NOTICES>
+Fresh local build • no account service or external links
+$ ./gradlew --offline --console=plain --max-workers=2 :app:testDebugUnitTest --tests dev.tribe.app.shell.SessionRoutesTest --tests dev.tribe.app.shell.NotificationTest :app:assembleDebug
+SessionRoutesTest • 9 passed, no skips or errors
+  pendingIntentExpiresAndNeverCrossesSignOut
+  onlyCanonicalRouteIdsCanStartACheck
+  authenticationStartsOneFreshCheckWithoutOpeningTheRoute
+  rejectedTapReplacesADeferredLandingWithoutPreventingSignIn
+  rejectedTapDuringVerificationDropsTheDestinationOnly
+  returningToTheSameAccountCannotReviveOldWork
+  latestTapWinsEvenForTheSameDestination
+  rejectedTapRetiresAResponseButAllowsANewRequest
+  anUnrelatedInstanceCannotCompleteAnIdenticalRequest
+NotificationTest • 3 passed, no skips or errors
+  theCorrectAccountStillRequiresFreshEligibility
+  noAccountOrAnOldDeliveryNeverDefersANotification
+  aNeutralTapInvalidatesAnyOutstandingDecision
+BUILD SUCCESSFUL in 12s
+✔ P006 notification routing requires a delivery session and an eligibility check (1.542489ms)
+✔ P006 each tap supersedes both deferred and in-flight navigation before validation (0.531993ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 135.347742
+{"suite_ok":true,"tests":2,"pass":2,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}
+specs/P006-1/defects/navigation.json • 4 of 4 source changes caught

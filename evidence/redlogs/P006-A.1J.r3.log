@@ -1,0 +1,9 @@
+QueryAgeTest > exhaustedRequestEvictsWithoutSuppressingLiveContent FAILED
+AssertionError: Exhausted request persisted
+QueryAgeTest > anUnrepresentableDeadlineLeavesNoRecord FAILED
+AssertionError: Overflow stored
+QueryAgeTest > requestTimeConsumesTheLifetime FAILED
+AssertionError: expected null, but was:<new>
+QueryAgeTest > aReversedClockCannotRefreshTheRecord FAILED
+AssertionError: expected null, but was:<new>
+BUILD FAILED in 4s

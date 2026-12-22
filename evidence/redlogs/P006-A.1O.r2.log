@@ -1,0 +1,96 @@
+✖ P006 health bodies require a bounded strict UTF-8 document (19.486093ms)
+✖ P006 health bodies reject repeated keys and trailing values (0.726651ms)
+✖ P006 health fields preserve primitive types and extension presence (0.84842ms)
+✖ P006 health bodies reject Android mixed-case literal coercion (0.9754ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 266.411193
+
+✖ failing tests:
+
+test at apps/android/test/health-body.test.mjs:11:1
+✖ P006 health bodies require a bounded strict UTF-8 document (19.486093ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(cap > 0 && decode > cap)
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/health-body.test.mjs:14:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/android/test/health-body.test.mjs:19:1
+✖ P006 health bodies reject repeated keys and trailing values (0.726651ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /beginObject\(\)[\s\S]*while \(hasNext\(\)\)/u. Input:
+  
+  ''
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/health-body.test.mjs:20:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /beginObject\(\)[\s\S]*while \(hasNext\(\)\)/u,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at apps/android/test/health-body.test.mjs:28:1
+✖ P006 health fields preserve primitive types and extension presence (0.84842ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(body.includes("fields[name] = when (peek())"))
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/health-body.test.mjs:29:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/android/test/health-body.test.mjs:37:1
+✖ P006 health bodies reject Android mixed-case literal coercion (0.9754ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(body.includes("if (!validLiterals(text)) return emptyMap()"))
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/health-body.test.mjs:38:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

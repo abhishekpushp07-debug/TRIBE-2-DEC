@@ -1,0 +1,61 @@
+✖ P006 state kit covers all five states and keeps data on Ready only (285.350374ms)
+✖ P006 problem responses yield local copy only in both languages (17.773424ms)
+✖ P006 problem mapping accepts no server copy and stores no raw problem fields (8.611152ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 608.707475
+
+✖ failing tests:
+
+test at apps/android/test/shell.test.mjs:61:1
+✖ P006 state kit covers all five states and keeps data on Ready only (285.350374ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(kit.includes("class Failed private constructor("))
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/shell.test.mjs:66:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/android/test/shell.test.mjs:184:1
+✖ P006 problem responses yield local copy only in both languages (17.773424ms)
+  AssertionError [ERR_ASSERTION]: Too many tries. Wait a little and try again.
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/shell.test.mjs:208:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/android/test/shell.test.mjs:213:1
+✖ P006 problem mapping accepts no server copy and stores no raw problem fields (8.611152ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(kit.includes("fun problem(status: Int, code: String): Failed"))
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/shell.test.mjs:215:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

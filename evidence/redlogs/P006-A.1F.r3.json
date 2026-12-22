@@ -1,0 +1,42 @@
+{
+ "pocket": "P006-A.1F.r3",
+ "recorded_at": "2026-12-22T04:08:26.822Z",
+ "head": "99132451567871e50a64e0f0ff08e38f9c56aefd",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/android/test/shell.test.mjs",
+  " M specs/P006-1/plan.md",
+  " M specs/P006-1/spec.md",
+  " M specs/P006-1/tasks.md"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=^P006 Settings apps/android/test/shell.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt",
+   "at_base": null,
+   "at_record": "64910005ac9f8a9126b6806f7c8d3ca63d897af8"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt",
+   "at_base": null,
+   "at_record": "819397964c48199410a1f1c9d80403e9daa3409d"
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/LanguageSettings.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/res/values/strings.xml",
+   "at_base": null,
+   "at_record": "a2969378e1ba88d7f4424c309d1d566b9fd73da4"
+  },
+  {
+   "path": "apps/android/app/src/main/res/values-hi/strings.xml",
+   "at_base": null,
+   "at_record": "04577b6f1e7d714aca1cf8ac67d07fcf870b567c"
+  }
+ ],
+ "log": "P006-A.1F.r3.log"
+}
