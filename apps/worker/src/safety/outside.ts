@@ -1,15 +1,17 @@
 // The list outside the database (VD-704, VD-719). A restored copy knows nothing of what was removed or deleted after it was
 // made; these lines in the store tell it. Objects are only added, never changed.
 import { randomUUID } from "node:crypto";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { LIST_SECONDS } from "../watch/edge-purge";
 import type { Outbox } from "./tx";
 
-/** The three calls of the media lane's store that are needed here. */
+/** The three calls of the store that are needed here. */
 export interface Shelf {
   get: (key: string, file: string) => Promise<void>;
-  put: (key: string, file: string, type: string) => Promise<void>;
+  /** A text that every cache asks for again after `seconds`. */
+  putJson: (key: string, text: string, seconds: number) => Promise<void>;
   list: (prefix: string) => Promise<{ key: string }[]>;
 }
 const LIST = "outside/";
@@ -26,11 +28,6 @@ async function withFile<T>(work: (file: string) => Promise<T>): Promise<T> {
     await rm(dir, { recursive: true, force: true });
   }
 }
-const write = (shelf: Shelf, key: string, text: string): Promise<void> =>
-  withFile(async (file) => {
-    await writeFile(file, text);
-    await shelf.put(key, file, "application/json");
-  });
 const read = (shelf: Shelf, key: string): Promise<string> =>
   withFile(async (file) => {
     await shelf.get(key, file);
@@ -51,7 +48,11 @@ export async function sendOutside(outbox: Outbox, shelf: Shelf): Promise<void> {
   const [first] = rows;
   if (first === undefined) return;
   const text = rows.map(({ kind, body }) => JSON.stringify({ kind, body })).join("\n");
-  await write(shelf, `${LIST}${first.seq.padStart(16, "0")}-${randomUUID()}.jsonl`, `${text}\n`);
+  await shelf.putJson(
+    `${LIST}${first.seq.padStart(16, "0")}-${randomUUID()}.jsonl`,
+    `${text}\n`,
+    LIST_SECONDS,
+  );
   await outbox.tx("safety.outside", (c) =>
     c.query("select app.outside_sent($1)", [rows.map((r) => r.id)]),
   );
@@ -114,6 +115,10 @@ export async function blockNow(shelf: Shelf, block: Block): Promise<void> {
   const lines = Object.entries(list instanceof Object ? list : {});
   const next = Object.fromEntries([...lines, [`${kind}:${name}`, Math.floor(until / 1000)]]);
   const line = { kind, name, until: new Date(until).toISOString(), by, why };
-  await write(shelf, `${URGENT}${String(until)}-${randomUUID()}.json`, JSON.stringify(line));
-  await write(shelf, BLOCKED, JSON.stringify(next));
+  await shelf.putJson(
+    `${URGENT}${String(until)}-${randomUUID()}.json`,
+    JSON.stringify(line),
+    LIST_SECONDS,
+  );
+  await shelf.putJson(BLOCKED, JSON.stringify(next), LIST_SECONDS);
 }
