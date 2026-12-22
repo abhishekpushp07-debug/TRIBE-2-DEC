@@ -4,12 +4,14 @@ import type { PoolClient, QueryResultRow } from "pg";
 
 // Three ways an attempt ends early on purpose. Anything else that is thrown is our own fault and is tried again.
 
-/** The file cannot be used, whatever we try. The creator sees the reason. */
+/** The file cannot be used, whatever we try. The creator sees the reason, and the second of the film where it shows. */
 export class Refused extends Error {
   readonly reason: string;
-  constructor(reason: string) {
+  readonly notes: string[];
+  constructor(reason: string, at?: number) {
     super(reason);
     this.reason = reason;
+    this.notes = at === undefined ? [] : [`${reason} ${Math.round(at * 10) / 10}`];
   }
 }
 /** The job belongs to someone else now, or its owner took the file back. */
@@ -95,17 +97,17 @@ const end = (c: PoolClient, id: string, state: "done" | "dead") =>
 const close = (
   c: PoolClient,
   held: Pick<Held, "asset_id" | "generation">,
-  [state, reason]: string[],
+  { state, reason, notes }: { state: "rejected" | "failed"; reason: string; notes: string[] },
 ) =>
   c.query(
-    `update app.media_assets set state = $3, reason = $4, updated_at = now()
+    `update app.media_assets set state = $3, reason = $4, notes = $5, updated_at = now()
      where id = $1 and generation = $2 and state = 'processing'`,
-    [held.asset_id, held.generation, state, reason],
+    [held.asset_id, held.generation, state, reason, notes],
   );
 /** Ends a job without a result. Its file fails with it, unless the owner took it back meanwhile. */
 async function bury(c: PoolClient, held: Pick<Held, "id" | "asset_id" | "generation">) {
   await end(c, held.id, "dead");
-  await close(c, held, ["failed", "CONVERSION_FAILED"]);
+  await close(c, held, { state: "failed", reason: "CONVERSION_FAILED", notes: [] });
 }
 /** Moves the file along with its job. Nothing comes back when the owner took it back or the job is of another kind. */
 const open = (c: PoolClient, held: Held) =>
@@ -173,10 +175,9 @@ export class Jobs {
   }
 
   /** The file itself is not usable. Trying again would change nothing, so the creator gets the reason now. */
-  refuse(job: Job, reason: string): Promise<boolean> {
-    return this.finish(job, (c) =>
-      close(c, { asset_id: job.asset.id, generation: job.generation }, ["rejected", reason]),
-    );
+  refuse(job: Job, reason: string, notes: string[] = []): Promise<boolean> {
+    const held = { asset_id: job.asset.id, generation: job.generation };
+    return this.finish(job, (c) => close(c, held, { state: "rejected", reason, notes }));
   }
 
   /** Something on our side went wrong: wait 30 s, then 2 minutes, then give up. */

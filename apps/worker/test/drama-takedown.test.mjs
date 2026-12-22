@@ -81,7 +81,7 @@ const awayStore = Object.fromEntries(
 
 test("a drama of 100 episodes is taken down in one try, with one purge, at 30 ms a store call and 100 ms a purge", async (t) => {
   const env = await edgeEnv("bunny");
-  const base = String(env.EDGE_BASE_URL);
+  const base = env.EDGE_BASE_URL;
   const purged = await slowSupplier(t, base);
   const x = await seed({ released: 100 });
   const folder = `p/${String(x.id)}/`;
@@ -93,11 +93,12 @@ test("a drama of 100 episodes is taken down in one try, with one purge, at 30 ms
   const began = performance.now();
   await work(outbox);
   const took = Math.round(performance.now() - began);
-  assert.deepEqual(purged, [`${base}/${folder}*`], "one call empties the whole drama");
+  const whole = ["c", "p"].map((root) => `${base}/${root}/${String(x.id)}/*`);
+  assert.deepEqual(purged.toSorted(), whole, "one call for its pictures, one for its packages");
   console.log(JSON.stringify({ evidence: "VD-307", episodes: 100, takedown_ms: took }));
   clock.advance(90_000);
   await work(outbox);
-  assert.equal(purged.length, 2, "and once more, half a minute later");
+  assert.equal(purged.length, 4, "and once more, half a minute later");
   const events = await rowsOf(
     "select state, attempts from app.outbox_events where topic = 'edge.purge' and subject_id = $1",
     [x.id],

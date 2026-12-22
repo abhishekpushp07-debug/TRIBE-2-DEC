@@ -185,13 +185,6 @@ async function listen(server: Server, base: string): Promise<Edge["close"]> {
   };
 }
 
-/** Pictures are open to everybody, without a signature and without our check; the block list holds for them too. */
-async function picture(list: List, uri: string): Promise<string | number> {
-  const [, , drama = "", pack = ""] = uri.split("/");
-  const shut = (await list.exists(`drama:${drama}`)) || (await list.exists(`package:${pack}`));
-  return shut ? 403 : uri;
-}
-
 interface Gate extends Pick<Edge, "unread" | "rules" | "log"> {
   /** The path of the file once both checks have let the request by, or the answer that ends it. */
   settle: (req: IncomingMessage) => Promise<string | number>;
@@ -204,9 +197,9 @@ async function gateOf(env: Settings, folder: string): Promise<Gate> {
   return {
     settle: async (req) => {
       const asked = askedOf(req);
-      if (asked.uri.startsWith("/c/")) return await picture(list, asked.uri);
-      // CloudFront asks no signature for the methods of a file; the second address is set up without one.
-      const open = asked.method === "OPTIONS" || asked.uri === "/edge/state";
+      // CloudFront asks no signature for the methods of a file; the second address and the pictures (covers, and those of posts)
+      // are set up without one.
+      const open = asked.method === "OPTIONS" || /^\/(?:edge\/state$|c\/)/u.test(asked.uri);
       const path = open ? asked.uri : signed(asked, (req.url ?? "").slice(asked.uri.length + 1));
       return path === null ? 403 : ((await ours(asked)) ?? path);
     },

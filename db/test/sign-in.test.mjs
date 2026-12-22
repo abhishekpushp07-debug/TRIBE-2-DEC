@@ -29,7 +29,9 @@ test("parallel wrong PINs: exactly five are compared, then the waits are 15, 30 
   await owner("update app.pin_tries set locked_until = now()");
   assert.equal((await attempt(mine)).tries_left, 4);
   assert.equal((await enter(mine)).account_id, mine.id);
-  assert.equal((await attempt(mine)).tries_left, 4, "the right PIN clears count and strikes");
+  assert.equal((await attempt(mine)).tries_left, 4, "the right PIN clears the count");
+  for (let i = 0; i < 4; i++) await attempt(mine);
+  assert.equal((await attempt(mine)).wait_s, 900, "and the locks before it");
 });
 
 test("a wait is never longer than its lock, also for a call that began before the lock", async () => {
@@ -104,6 +106,19 @@ test("parallel codes: exactly five wrong ones are counted, and the right one win
   assert.deepEqual(both.sort(), ["gone", "new"]);
 });
 
+test("two phones that send the right code together: the one that asked wins, once", async () => {
+  for (let i = 0; i < 20; i++) {
+    const [asker, other, code] = [hash(), hash(), hash()];
+    const { challenge_id: id } = await start({ device: asker, code });
+    const seen = await Promise.all(
+      [other, asker, other, asker].map((device) => verify(id, device, [code])),
+    );
+    const [first, own, second, again] = seen.map((row) => row.outcome);
+    assert.deepEqual([first, second], ["gone", "gone"], "another phone");
+    assert.deepEqual([own, again].sort(), ["gone", "new"]);
+  }
+});
+
 test("two phones that join with one number together make one account", async () => {
   const phone = hash();
   const first = await proof(phone);
@@ -120,6 +135,13 @@ test("two phones that join with one number together make one account", async () 
     ),
   );
   assert.deepEqual(outcomes.sort(), ["created", "exists"]);
+  const made = `select a.id, e.topic from app.accounts a left join app.outbox_events e on e.subject_id = a.id
+    where a.phone_hash = $1`;
+  assert.deepEqual(
+    (await owner(made, [phone])).map((row) => row.topic),
+    ["account.created"],
+    "one account, one join record",
+  );
 });
 
 test("a session lives 180 days from its last use; the first use of a day moves its end", async () => {

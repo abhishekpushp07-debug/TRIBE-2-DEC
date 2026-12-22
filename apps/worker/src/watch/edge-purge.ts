@@ -17,7 +17,10 @@ interface Handler {
   remote?: (job: Job, signal?: AbortSignal) => Promise<unknown>;
   apply: (c: PoolClient, job: Job) => Promise<void>;
 }
-/** The store of finished packages. A key is "p/<drama>/<package>/<file>", or "c/…" for pictures: covers, and those of posts. */
+/**
+ * The store of finished packages. A key is "p/<drama>/<package>/<file>", and that of a picture "c/<home>/<package>/<file>": a cover
+ * is at home in its drama, a post's picture in the post.
+ */
 type PackageStore = Pick<Store, "copy" | "putJson" | "remove"> & {
   list: (prefix: string) => Promise<{ key: string }[]>;
 };
@@ -45,8 +48,6 @@ function movesOf(job: Job): [string, string | null][] {
   });
 }
 
-/** Where the files of a drama or a post lie: an event names packages, and each of them is in one of the two. */
-const ROOTS = ["p", "c"];
 /** A folder that a try before this one has moved is empty and costs one call. */
 async function move(store: PackageStore, old: string, to: string | null): Promise<void> {
   const files = await store.list(old);
@@ -56,6 +57,16 @@ async function move(store: PackageStore, old: string, to: string | null): Promis
     await each(files, ({ key }) => store.copy(key, target + key.slice(old.length)));
   }
   await store.remove(old);
+}
+
+/** Moves one name of a drama or a post: its package, and its picture when it is one. Which are pictures is asked once for all. */
+async function moverOf(store: PackageStore, home: string) {
+  const pictures = await store.list(`c/${home}/`);
+  return async ([name, to]: [string, string | null]): Promise<void> => {
+    const picture = `c/${home}/${name}/`;
+    if (pictures.some(({ key }) => key.startsWith(picture))) await move(store, picture, to);
+    await move(store, `p/${home}/${name}/`, to);
+  };
 }
 
 const AGAIN = ":again";
@@ -112,9 +123,12 @@ export async function writeBlocks(
   }
 }
 
-/** More than one folder is always the whole drama, and its new ones are in no cache yet: one purge for all of it. */
+/**
+ * More than one folder is the whole drama or most of a post, and the new ones are in no cache yet: one purge for all of it. The
+ * pictures are named every time: whether one of them is a picture is known only until its files have moved.
+ */
 const foldersOf = (home: string, [only, ...more]: [string, string | null][]) =>
-  ROOTS.map((root) => `${root}/${home}/${only && more.length === 0 ? `${only[0]}/` : ""}`);
+  ["c", "p"].map((root) => `${root}/${home}/${only && more.length === 0 ? `${only[0]}/` : ""}`);
 
 export function edgeHandlers({ purge, store, pool }: Edge): Record<string, Handler> {
   const ready = (): PackageStore => {
@@ -131,9 +145,10 @@ export function edgeHandlers({ purge, store, pool }: Edge): Record<string, Handl
     await block(signal);
     const from = moves.map(([name]) => name);
     await waitTurn(pool, job, from);
-    const work = async ([name, to]: [string, string | null]) => {
+    const mover = await moverOf(ready(), home);
+    const work = async (one: [string, string | null]) => {
       signal?.throwIfAborted();
-      for (const root of ROOTS) await move(ready(), `${root}/${home}/${name}/`, to);
+      await mover(one);
     };
     await each(moves, work, FOLDERS_AT_ONCE);
     return purge ? purge(foldersOf(home, moves), job.op_key, signal) : true;
