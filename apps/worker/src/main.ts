@@ -8,6 +8,7 @@ import { type Handler, type Job, Outbox } from "./outbox";
 import { a02Handlers } from "./a02";
 import { openPurge } from "./watch/edge";
 import { edgeHandlers } from "./watch/edge-purge";
+import { startWatch } from "./watch/loop";
 const cfg = loadConfig("worker");
 const clock = systemClock;
 const me = cfg.WORKER_ID || `${hostname()}-${process.pid}`;
@@ -88,13 +89,14 @@ async function outboxLoop() {
   }
 }
 const outboxDone = outboxLoop().catch((e) => { log("fatal", { error: e instanceof Error ? e.message : "error" }); process.exit(1); });
+const watch = startWatch({ pool, worker: me.toLowerCase().replace(/[^a-z0-9._-]/g, "-").slice(0, 80), log, clock });
 async function shutdown() {
   if (stopping) return; stopping = true; log("draining", { job: current?.id ?? null });
   if (current) {
     const t = setTimeout(() => current?.abort.abort(), Number(cfg.WORKER_GRACE_MS));
     await current.done; clearTimeout(t);
   }
-  await done; await outboxDone; await beat("stopped").catch(() => {}); await pool.end(); log("stopped"); process.exit(0);
+  await done; await outboxDone; await watch.stop(); await beat("stopped").catch(() => {}); await pool.end(); log("stopped"); process.exit(0);
 }
 process.on("SIGTERM", () => void shutdown()); process.on("SIGINT", () => void shutdown());
 const done = loop().catch((e) => { log("fatal", { error: e instanceof Error ? e.message : "error" }); process.exit(1); });

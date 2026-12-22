@@ -1,10 +1,21 @@
 // VD-307: the worker's side of a takedown. The database already gave the files a new folder name (0024); here they move, the
 // old folder goes, and the edge forgets it. Every step may run twice. The block list of viewers is written the same way.
 import type { Pool, PoolClient } from "pg";
-import type { Handler, Job } from "../outbox";
 import type { Purge } from "./edge";
 import { asWorker } from "./tx";
 
+/** What this file reads of an outbox event, and one handler of it (../outbox). */
+interface Job {
+  topic: string;
+  op_key: string;
+  subject_id: string | null;
+  payload: Record<string, unknown>;
+}
+interface Handler {
+  persistent: boolean;
+  remote?: (job: Job, signal?: AbortSignal) => Promise<unknown>;
+  apply: (c: PoolClient, job: Job) => Promise<void>;
+}
 /** The store of finished packages. A key is "p/<drama>/<package>/<file>". */
 export interface PackageStore {
   list(prefix: string): Promise<string[]>;

@@ -2,9 +2,9 @@
 import { randomUUID } from "node:crypto";
 import { Body, Controller, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { systemClock } from "@tribe/policy";
 import { db, withActor } from "../../db";
 import { answer, Refusal } from "./answer";
+import { Budget, now } from "./limit";
 import {
   asViewer,
   type Claims,
@@ -17,43 +17,64 @@ import {
 } from "./ticket";
 
 const LIFE = 86_400;
-/** A phone sends one beacon every 30 seconds, 2,880 in a whole day. */
-const BEACONS_A_DAY = 5_000;
+/** A phone sends a record every 30 seconds, 2,880 in a whole day, and signals beside them. */
+const RECORDS_A_DAY = 8_000;
 
-/** The Indian state, as the edge works it out from the address; the address itself is never kept. */
-function regionOf(req: Request): string {
-  const region = String(req.headers["cloudfront-viewer-country-region"]);
-  return req.headers["cloudfront-viewer-country"] === "IN" && /^[A-Z]{2}$/u.test(region)
-    ? region
-    : "";
+/** New guests per address and hour. A mobile network puts thousands of people behind one address; whoever has a ticket is not asked. */
+export class Mint {
+  private readonly budget = new Budget(3_600, 100_000);
+  /** 0, or the seconds to wait. An IPv6 line owns a whole /64, so that is one address here. */
+  take(address: string): number {
+    const line = address.includes(".") ? address : address.split(":").slice(0, 4).join(":");
+    return this.budget.take(line, 1, 3_000);
+  }
 }
+const mint = new Mint();
+
 function ageStep(body: unknown): boolean | null {
   if (typeof body !== "object" || body === null || !("age_confirmed" in body)) return false;
   return typeof body.age_confirmed === "boolean" ? body.age_confirmed : null;
 }
-async function isPaused(who: Parameters<typeof asViewer>[0]): Promise<boolean> {
+interface Standing {
+  paused: boolean;
+  /** This guest's history went to an account: the phone goes on as a new guest. */
+  joined: boolean;
+}
+async function standingOf(who: Parameters<typeof asViewer>[0]): Promise<Standing> {
   const { rows } = await asViewer(who, (c) =>
-    c.query<{ paused: boolean }>("select paused from app.watch_settings where viewer_id = $1", [
-      who.viewer,
-    ]),
+    c.query<Standing>(
+      `select exists (select from app.watch_spans where viewer_id = $1 and kind = 'pause' and from_ms <= $2 and until_ms > $2) as paused,
+         exists (select from app.watch_joins where guest_id = $1) as joined`,
+      [who.viewer, now()],
+    ),
   );
-  return rows[0]?.paused ?? false;
+  return rows[0] ?? { paused: false, joined: false };
+}
+function newGuest(req: Request): string {
+  const wait = mint.take(req.ip ?? "");
+  if (wait > 0) throw new Refusal("RATE_LIMITED", wait);
+  return randomUUID();
 }
 
-async function claimsFor(desk: TicketDesk, req: Request, res: Response): Promise<Claims> {
-  const text = ticketText(req);
+/** Whom this phone is known as: the account of its session, else the guest of its ticket. */
+function knownAs(guest: Claims | null, res: Response): Parameters<typeof asViewer>[0] | null {
   const session = sessionOf(res);
-  if (!session && sessionEnded(res)) throw new Refusal("SESSION_EXPIRED");
-  const known = session?.accountId ?? desk.guest(text)?.viewer;
-  return {
-    viewer: known ?? randomUUID(),
-    member: session !== undefined,
-    paused: known !== undefined && (await isPaused({ viewer: known, ...(session && { session }) })),
-    grown: desk.read(text)?.grown ?? false, // the step belongs to the device, so any ticket of this phone carries it on
-    beacons: BEACONS_A_DAY,
-    region: regionOf(req),
-    expires: Math.floor(systemClock.now().getTime() / 1000) + LIFE,
+  if (session) return { viewer: session.accountId, session };
+  if (sessionEnded(res)) throw new Refusal("SESSION_EXPIRED");
+  return guest && { viewer: guest.viewer };
+}
+async function claimsFor(desk: TicketDesk, req: Request, res: Response) {
+  const text = ticketText(req);
+  const who = knownAs(desk.guest(text), res);
+  const { paused, joined } = who ? await standingOf(who) : { paused: false, joined: false };
+  const claims: Claims = {
+    viewer: who && !joined ? who.viewer : newGuest(req),
+    member: sessionOf(res) !== undefined,
+    grown: desk.read(text)?.grown === true, // the step belongs to the device, so any ticket of this phone carries it on
+    beacons: RECORDS_A_DAY,
+    expires: Math.floor(now() / 1000) + LIFE,
   };
+  return { claims, paused };
 }
 const iso = (second: number) => new Date(second * 1000).toISOString();
 
@@ -65,14 +86,14 @@ export class ViewerController {
       const desk = openDesk();
       const step = ageStep(body);
       if (step === null) throw new Refusal("VALIDATION_FAILED");
-      const claims = await claimsFor(desk, req, res);
+      const { claims, paused } = await claimsFor(desk, req, res);
       if (step) claims.grown = true;
       return {
         ticket: desk.make(claims),
         kind: claims.member ? "member" : "guest",
-        paused: claims.paused,
+        paused,
         age_confirmed: claims.grown,
-        now: iso(claims.expires - LIFE), // the phone sets its beacon clock by this
+        now: iso(claims.expires - LIFE), // for a phone that wants to know how wrong its clock is
         expires_at: iso(claims.expires),
       };
     });

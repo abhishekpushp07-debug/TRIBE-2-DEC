@@ -1,4 +1,4 @@
-// VD-311: the viewer ticket. 43 bytes, signed with HMAC-SHA256 and checked in memory, so a beacon needs no lookup to know
+// VD-311: the viewer ticket. 42 bytes, signed with HMAC-SHA256 and checked in memory, so a beacon needs no lookup to know
 // its viewer. It names an account or a guest, and carries what the hot path must know about them.
 import {
   createHash,
@@ -9,22 +9,18 @@ import {
 } from "node:crypto";
 import type { Request, Response } from "express";
 import type { PoolClient } from "pg";
-import { systemClock } from "@tribe/policy";
 import { db, withActor, withoutActor } from "../../db";
 import type { Session } from "../../session";
 import { Refusal } from "./answer";
+import { now } from "./limit";
 
 export interface Claims {
   viewer: string;
   member: boolean;
-  /** History is paused: beacons count, positions are not kept. */
-  paused: boolean;
   /** The age step was done on this device. */
   grown: boolean;
-  /** How many beacons a day this viewer may send. */
+  /** How many records a day this viewer may send. */
   beacons: number;
-  /** The two letters of an Indian state, or empty. */
-  region: string;
   /** Unix second. */
   expires: number;
 }
@@ -41,11 +37,10 @@ export interface TicketDesk {
 }
 
 const VERSION = 1;
-const BODY = 27;
-const MAC = 16;
-const LENGTH = 58;
+const BODY = 25;
+const MAC = 17; // 42 bytes are exactly 56 characters: none has spare bits, so no changed ticket reads the same
+const LENGTH = 56;
 const COMEBACK = 90 * 86_400;
-const now = () => systemClock.now().getTime() / 1000;
 
 interface Key {
   id: number;
@@ -70,12 +65,11 @@ const sameText = (a: string, b: string) =>
 function pack(c: Claims, keyId: number): Buffer {
   const b = Buffer.alloc(BODY);
   b.writeUInt8(VERSION, 0);
-  b.writeUInt8(Number(c.member) | (Number(c.paused) << 1) | (Number(c.grown) << 2), 1);
+  b.writeUInt8(Number(c.member) | (Number(c.grown) << 1), 1);
   b.write(c.viewer.replaceAll("-", ""), 2, "hex");
   b.writeUInt32BE(c.expires, 18);
   b.writeUInt16BE(c.beacons, 22);
-  b.write(c.region, 24, "latin1");
-  b.writeUInt8(keyId, 26);
+  b.writeUInt8(keyId, 24);
   return b;
 }
 function unpack(b: Buffer): Claims {
@@ -85,10 +79,8 @@ function unpack(b: Buffer): Claims {
   return {
     viewer,
     member: (flags & 1) !== 0,
-    paused: (flags & 2) !== 0,
-    grown: (flags & 4) !== 0,
+    grown: (flags & 2) !== 0,
     beacons: b.readUInt16BE(22),
-    region: b.readUInt8(24) === 0 ? "" : b.toString("latin1", 24, 26),
     expires: b.readUInt32BE(18),
   };
 }
@@ -122,7 +114,7 @@ export function ticketDesk(setting: string): TicketDesk {
   };
   const until = (text: string, late: number): Claims | null => {
     const claims = read(text);
-    return claims && claims.expires + late > now() ? claims : null;
+    return claims && claims.expires + late > now() / 1000 ? claims : null;
   };
   const [first] = keys;
   if (!first) throw new Error("Invalid VIEWER_TICKET_KEYS");
@@ -153,6 +145,20 @@ export function openDesk(): TicketDesk {
 }
 export const ticketText = (req: Request): string => String(req.headers["x-viewer-ticket"] ?? "");
 
+/** A phone that was away sends its records with the ticket it had; they count when they are from before that ticket's end. */
+const LATE = 8 * 86_400;
+export function lateTicket(req: Request): Claims {
+  const claims = openDesk().read(ticketText(req));
+  if (!claims || claims.expires + LATE < now() / 1000) throw new Refusal("TICKET_INVALID");
+  return claims;
+}
+/** The Indian state, as the edge works it out from the address; the address itself is never kept. */
+export function regionOf(req: Request): string | null {
+  const region = String(req.headers["cloudfront-viewer-country-region"]);
+  const inIndia = req.headers["cloudfront-viewer-country"] === "IN";
+  return inIndia && /^[A-Z]{2}$/u.test(region) ? region : null;
+}
+
 export interface Caller {
   viewer: string;
   session?: Session;
@@ -165,16 +171,19 @@ export function sessionOf(res: Response): Session | undefined {
 }
 export const sessionEnded = (res: Response): boolean => res.locals.sessionRefused === true;
 
-/** Who is watching: the live session's account, else the guest of a live ticket. */
-export function caller(req: Request, res: Response): Caller {
-  const text = ticketText(req);
-  const claims = state.desk?.live(text) ?? null;
-  const session = sessionOf(res);
-  if (session) return { viewer: session.accountId, session, grown: claims?.grown === true };
+function guestOf(res: Response, text: string): Caller {
   if (sessionEnded(res)) throw new Refusal("SESSION_EXPIRED");
+  const claims = state.desk?.live(text) ?? null;
   if (!claims && text !== "") throw new Refusal("TICKET_INVALID");
   if (claims?.member !== false) throw new Refusal("NOT_AUTHENTICATED");
   return { viewer: claims.viewer, grown: claims.grown };
+}
+/** Who is watching: the live session's account, else the guest of a live ticket. */
+export function caller(req: Request, res: Response): Caller {
+  const text = ticketText(req);
+  const session = sessionOf(res);
+  if (!session) return guestOf(res, text);
+  return { viewer: session.accountId, session, grown: state.desk?.live(text)?.grown === true };
 }
 
 /** One transaction as this viewer: row security shows the viewer's own rows, and the account's when there is a session. */

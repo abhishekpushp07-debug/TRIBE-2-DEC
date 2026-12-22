@@ -16,7 +16,7 @@ export class Refusal extends Error {
 
 const AWAY = /^(?:ECONN|EPIPE|ETIMEDOUT|EHOST|ENET|ENOTFOUND|08|53|57P|57014|55P03)/u;
 /** The database did not answer: a lost or refused connection, a time-out, or a server that is stopping. Anything else is a bug. */
-function databaseAway(error: unknown): boolean {
+export function databaseAway(error: unknown): boolean {
   if (!(error instanceof Error)) return false;
   const code = "code" in error ? String(error.code) : "";
   return AWAY.test(code) || /timeout|terminated|not queryable/iu.test(error.message);
