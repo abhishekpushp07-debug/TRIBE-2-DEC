@@ -29,20 +29,46 @@ export class Phones {
   readonly w: World;
   readonly creator: Person;
   #number = 5;
+  #comment: string | null = null;
   private constructor(w: World, creator: Person) {
     this.w = w;
     this.creator = creator;
   }
-  static async open(tag: string): Promise<Phones> {
-    const w = await World.open(tag, "app.devices", { PUSH_TOKEN_KEYS: KEYS });
+  static async open(
+    tag: string,
+    table = "app.devices",
+    env: Record<string, string> = {},
+  ): Promise<Phones> {
+    const w = await World.open(tag, table, { PUSH_TOKEN_KEYS: KEYS, ...env });
     return new Phones(w, await w.person());
   }
 
+  /** A phone of someone who allows messages. */
   async phone(me: Person, zone = "Asia/Kolkata"): Promise<{ id: string; token: string }> {
     const token = `test-address-${randomUUID()}`;
     const made = await this.w.call("PUT /api/v1/me/devices", me, { token, zone });
     assert.equal(made.status, 200, made.text);
+    await this.says(me, "messages", true);
     return { id: word(made.body, "id"), token };
+  }
+  /** What a person allows from now on. */
+  async says(
+    me: Pick<Person, "id">,
+    purpose: "messages" | "suggestions",
+    given: boolean,
+  ): Promise<void> {
+    await this.w.admin.query(
+      "insert into app.consents (account_id, purpose, given, edition, locale, said_at) values ($1, $2, $3, 1, 'en', now())",
+      [me.id, purpose, given],
+    );
+  }
+  /** One comment of a stranger under an episode of the creator, for entries about a comment. */
+  async comment(): Promise<string> {
+    if (this.#comment !== null) return this.#comment;
+    const { id, episodes } = await this.w.drama(this.creator, 1);
+    await this.w.admin.query("update app.releases set push = 'skipped' where drama_id = $1", [id]);
+    this.#comment = await this.w.said(await this.w.named(), episodes[0] ?? "", "What a scene");
+    return this.#comment;
   }
   /** Someone who follows dramas, with a phone. */
   async fan(dramas: string[], zone?: string): Promise<{ me: Person; id: string; token: string }> {
@@ -86,10 +112,11 @@ export class Phones {
     for (const drama of dramas) made.push(await this.release(drama, when));
     return made;
   }
-  /** Forgets every phone and follow of the tests before. */
+  /** Forgets every phone, follow and waiting alert of the tests before. */
   async clear(): Promise<void> {
-    await this.w.admin.query("delete from app.devices");
-    await this.w.admin.query("delete from app.marks");
+    for (const table of ["devices", "marks", "push_sends", "push_people"])
+      await this.w.admin.query(`delete from app.${table}`);
+    await this.w.admin.query("update app.inbox set ring_at = null where ring_at is not null");
   }
 
   /** Everything that may go out from one moment on, for up to an hour. */

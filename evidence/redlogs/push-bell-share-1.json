@@ -1,0 +1,111 @@
+{
+ "pocket": "push-bell-share-1",
+ "recorded_at": "2026-12-22T17:34:48.120Z",
+ "head": "e7455390b5e8eb44b7c9fe31a4b10cc1545a85fa",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/social-phones.ts",
+  "?? db/test/push-bell.test.mjs",
+  "?? db/test/push-day.test.mjs",
+  "?? db/test/push-fit.test.mjs",
+  "?? db/test/push-lab.ts",
+  "?? db/test/push-nights.test.mjs",
+  "?? db/test/push-outage.test.mjs",
+  "?? db/test/push-settings.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec db/test/push-day.test.mjs db/test/push-nights.test.mjs db/test/push-fit.test.mjs db/test/push-outage.test.mjs db/test/push-bell.test.mjs db/test/push-settings.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0148_pushes.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0148_pushes.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "895fa209d4b3ee81a5dfb9931b328175ecf03d63"
+  },
+  {
+   "path": "apps/worker/src/social/push.ts",
+   "at_base": null,
+   "at_record": "47e19eadbd0516cf85aad00e470b3e12d480ecfd"
+  },
+  {
+   "path": "apps/worker/src/social/offers.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/social/messages.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/social/sender.ts",
+   "at_base": null,
+   "at_record": "39f6c050df30fa14d1dbc74c2a5b298c3df0e270"
+  },
+  {
+   "path": "apps/worker/src/social/notices.ts",
+   "at_base": null,
+   "at_record": "cd83182aa94ca7fa7053b5de4b5d78ac6fcc6cb4"
+  },
+  {
+   "path": "apps/worker/src/social/loop.ts",
+   "at_base": null,
+   "at_record": "b2c3ddef11956437e324d5df89759d58dc4a41bb"
+  },
+  {
+   "path": "apps/worker/src/social/sweep.ts",
+   "at_base": null,
+   "at_record": "b0a09ab238ff23a51940d24e9375733a967b8c4c"
+  },
+  {
+   "path": "apps/worker/src/testing/push-sender.ts",
+   "at_base": null,
+   "at_record": "3b23e9cfff76d8999fa971f1d7f06830051ee95b"
+  },
+  {
+   "path": "apps/worker/src/main.ts",
+   "at_base": "62aa7f9f9b304337fd449ce118fd97a1bd257ef8",
+   "at_record": "563feb8b6faf42ca748c421965f324587120ea1d"
+  },
+  {
+   "path": "apps/api/src/drama/social/alert-routes.ts",
+   "at_base": null,
+   "at_record": "0d9f2d09f293f08d5ac2ea44b54ab7f7b8904dbd"
+  },
+  {
+   "path": "apps/api/src/drama/social/alert-settings.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/social/inbox.ts",
+   "at_base": null,
+   "at_record": "9a7fd112f54cd4cd294b15f9cb346ca9b44dbb73"
+  },
+  {
+   "path": "apps/api/src/drama/social/input.ts",
+   "at_base": null,
+   "at_record": "701f069e42b431d7151e8af871568a2cbdfeb767"
+  },
+  {
+   "path": "packages/validators/src/social.ts",
+   "at_base": null,
+   "at_record": "f1a2f834f3e9641bf2a67ced690e43e15e156aa7"
+  },
+  {
+   "path": "packages/validators/src/index.ts",
+   "at_base": "1b68f8e8e52a07521758ba48ff229aaba947d571",
+   "at_record": "3820f58b1f6128eb78b77ff568f31a36aaa8667f"
+  }
+ ],
+ "log": "push-bell-share-1.log"
+}

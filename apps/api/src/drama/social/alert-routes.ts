@@ -1,15 +1,21 @@
 // The inbox, alerts and phones: their controllers and their contract (VD-518 to VD-521).
 import type { Controllers, Operation } from "../shared";
+import { AlertSettingsController } from "./alert-settings";
 import { flag, list, maybe, oneOf, shape, signed, text, whole } from "./contract";
 import { DevicesController } from "./devices";
 import { InboxController } from "./inbox";
 
-export const ALERT_CONTROLLERS: Controllers = [InboxController, DevicesController];
+export const ALERT_CONTROLLERS: Controllers = [
+  InboxController,
+  DevicesController,
+  AlertSettingsController,
+];
 
 const on = shape({ on: flag });
+const KINDS = "reply mention heart strike decision held failed premiere sign_in".split(" ");
 const entry = shape({
   id: text,
-  kind: oneOf("reply", "mention", "heart", "strike", "decision", "held", "failed"),
+  kind: oneOf(...KINDS),
   comment_id: maybe("string"),
   parent_id: maybe("string"),
   episode_id: maybe("string"),
@@ -30,6 +36,19 @@ const release = shape({
   released_at: text,
   new: flag,
 });
+
+const clock = { type: "string", description: "HH:MM on the phone's own clock" };
+const choices = {
+  hours: oneOf("quiet", "always", "digest"),
+  quiet_from: clock,
+  quiet_until: clock,
+  digest_time: clock,
+  episodes: flag,
+  premieres: flag,
+  replies: flag,
+  mentions: flag,
+  hearts: flag,
+};
 
 export const ALERT_OPERATIONS: readonly Operation[] = [
   signed("GET /api/v1/me/inbox", {
@@ -55,6 +74,18 @@ export const ALERT_OPERATIONS: readonly Operation[] = [
     body: shape({ token: text, zone: text }),
     ok: shape({ id: text }),
     refuses: "VALIDATION_FAILED or PUSH_UNAVAILABLE",
+  }),
+  signed("GET /api/v1/me/alert-settings", {
+    id: "myAlertSettings",
+    summary: "When my phones may ring and about what; safety says why its notices have no switch",
+    ok: shape({ ...choices, safety: shape({ on: flag, why: text }) }),
+  }),
+  signed("PATCH /api/v1/me/alert-settings", {
+    id: "setAlertSettings",
+    summary: "Change some of my alert settings, for all my phones from the next message on",
+    body: { type: "object", additionalProperties: false, properties: choices },
+    ok: shape({ ...choices, safety: shape({ on: flag, why: text }) }),
+    refuses: "VALIDATION_FAILED",
   }),
   signed("DELETE /api/v1/me/devices/{id}", {
     id: "forgetDevice",

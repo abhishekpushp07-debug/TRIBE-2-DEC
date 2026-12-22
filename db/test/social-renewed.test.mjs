@@ -31,14 +31,14 @@ test("a renewed address keeps the day's count and what the morning owes", async 
   await p.run(send, india(8, "12:00"));
   await p.phone(me);
   await p.releases(dramas.slice(4), india(8, "15:00"));
-  await p.run(send, india(8, "15:00"));
+  for (const time of ["15:00", "20:30", "21:30"]) await p.run(send, india(8, time));
   assert.equal(sent.length, 3, "three a day, also with a new address");
-  const [night] = await p.releases(dramas.slice(0, 1), india(9, "23:30"));
+  const [night = ""] = await p.releases(dramas.slice(0, 1), india(9, "23:30"));
   await p.run(send, india(9, "23:30"));
   const { id } = await p.phone(me);
   await p.run(send, india(10, "08:31"));
   assert.equal(await phones(), 1);
-  assert.deepEqual([sent.length, sent[3]?.device, sent[3]?.data.episode_id], [4, id, night]);
+  assert.deepEqual([sent.length, sent[3]?.device, sent[3]?.tag], [4, id, `release:${night}`]);
 });
 
 test("nobody takes another person's phone away by naming its session", async () => {
@@ -61,8 +61,8 @@ test("when the day's first episode is taken back, the second one is told", async
   await p.run(send, india(11, "23:20"));
   for (const time of ["08:31", "12:00"]) await p.run(send, india(12, time));
   assert.deepEqual(
-    sent.map((message) => message.data.episode_id),
-    [second],
+    sent.map((message) => message.tag),
+    [`release:${second}`],
   );
 });
 
@@ -111,6 +111,6 @@ test("a worker without the key of a phone deletes nothing, says so, and leaves t
   await push.pushPage(right, india(14, "12:03"));
   assert.deepEqual([await phones(), sent.length, unread], [3, 2, [1]]);
   const owed =
-    "select count(*) n from app.devices where owed_at is not null and key_id = '00000000'";
+    "select count(*) n from app.push_sends s join app.devices d using (account_id) where d.key_id = '00000000'";
   assert.equal(await w.count(owed), 1, "it still waits for a worker with its key");
 });
