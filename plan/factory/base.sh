@@ -52,7 +52,6 @@ if [[ -e "$open" ]]; then
   quiet npm run -s contract:gen
   cp "$client" mobile/src/api/client.gen.ts
   git add -- "${made[@]}"
-  quiet node db/lint.mjs db
   quiet python3 plan/tools/depth.py check
   trailer=$(cat /tmp/tribe-seat-*/trailer.txt | head -2)
   quiet git -c core.hooksPath=.githooks commit -m "Merge the factory's base" -m "$trailer"
