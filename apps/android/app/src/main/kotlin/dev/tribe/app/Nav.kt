@@ -2,6 +2,7 @@ package dev.tribe.app
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import dev.tribe.app.player.SheetRoom
 
 /** What a screen may ask of the app around it. The shell answers at once, on the main thread. */
 internal interface Nav {
@@ -24,8 +25,15 @@ internal interface Nav {
     fun say(@StringRes text: Int, action: Action? = null)
 }
 
-/** The inside of a sheet: its [title] is spoken and drawn, [content] scrolls and may close it. */
-internal class SheetPage(@StringRes val title: Int, val content: @Composable (close: () -> Unit) -> Unit)
+/**
+ * The inside of a sheet: its [title] is spoken and drawn, [content] scrolls and may close it. [room] is what it asks of the
+ * player below it, read again whenever something that it reads changes: `{ SheetRoom(holdsNext = typing) }`.
+ */
+internal class SheetPage(
+    @StringRes val title: Int,
+    val room: () -> SheetRoom = { SheetRoom() },
+    val content: @Composable (close: () -> Unit) -> Unit,
+)
 
 /** A word on a button and what it does. */
 internal class Action(@StringRes val label: Int, val act: () -> Unit)

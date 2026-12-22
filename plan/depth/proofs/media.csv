@@ -22,8 +22,8 @@ VD-207.03,apps/worker/test/media-line.test.mjs,"VD-207 creators take turns, and 
 VD-207.04,apps/worker/test/media-line.test.mjs,VD-207 a set of 40 sent in random order: episodes 1 to 5 are the first five ready,
 VD-208.01,apps/worker/test/media-inspect.test.mjs,"VD-208 twenty good files: shape after rotation, frame rate to deliver, sound or silent",
 VD-208.01,apps/worker/test/media-inspect.test.mjs,VD-208 twenty-three bad files: each gets the one right reason,
-VD-208.02,apps/worker/test/media-convert.test.mjs,"VD-210 a phone video, turned by 90 degrees: five upright qualities, no trace of the place","40 files of an arrow card, mirrored too, in the header styles of 6 makers and in 5 qualities"
-VD-208.03,apps/worker/test/media-inspect.test.mjs,"VD-208 twenty good files: shape after rotation, frame rate to deliver, sound or silent","a circle card in 5 files with pixel ratios from 3:4 to 4:3, measured in every quality"
+VD-208.02,apps/worker/test/media-convert.test.mjs,"VD-210 a phone video, turned by 90 degrees: five upright qualities, no trace of the place",
+VD-208.03,apps/worker/test/media-inspect.test.mjs,"VD-208 twenty good files: shape after rotation, frame rate to deliver, sound or silent",
 VD-208.04,apps/worker/test/media-inspect.test.mjs,VD-208 twenty-three bad files: each gets the one right reason,"12 files with odd sizes, among them 1079x1919 and a turn mark that changes at 10 s"
 VD-208.07,apps/worker/test/media-inspect.test.mjs,"VD-208 9:16, 10:16 and 3:4 pass; 4:5, 1:1 and 16:9 are NOT_VERTICAL; 1920x1080 with a turn mark passes",
 VD-208.08,apps/worker/test/media-inspect.test.mjs,"VD-208 the length comes from the pictures: 31 minutes under a header of 90 s, half an hour, one second more, under one second",
@@ -116,7 +116,7 @@ VD-221.15,apps/worker/test/media-decide.test.mjs,VD-221 a live file found unsafe
 VD-221.16,apps/worker/test/media-decide.test.mjs,VD-221 after two refused files in 30 days a person sees every new file of the channel,channels with 1 and with 2 old refusals side by side; the creator is told
 VD-223.01,apps/worker/test/media-pipeline.test.mjs,VD-223 a doubtful cover waits unseen; a person's pass sends it to its own public address in four widths,"25 stand-ins over 5 kinds, avatar and banner among them; the 404 of the API"
 VD-223.01,apps/worker/test/media-cover.test.mjs,VD-223 the judge sees the whole picture and the part that will be shown,
-VD-223.03,apps/worker/test/media-rules.test.mjs,VD-223 a cover in doubt holds the release of the drama; a passed one frees it,"an unsafe title, and the name of the field in the refusal: catalogue lane"
+VD-223.03,apps/worker/test/media-rules.test.mjs,VD-223 a cover in doubt holds the release of the drama; a passed one frees it,
 VD-223.10,apps/worker/test/media-rules.test.mjs,"VD-223 a cover or trailer is a ready file of the right kind of the same drama, whoever writes it",
 VD-223.14,apps/worker/test/media-offer.test.mjs,"VD-215 three sharp pictures from three scenes, none near a marked second, none without a judge",6 marked seconds in one episode; the sentence for the creator
 VD-224.02,apps/worker/test/media-decide.test.mjs,"VD-224 a person decides on the exact file they saw, once, and never on their own","the staff API, ready in under 5 s and 5 kills in the middle: safety lane"

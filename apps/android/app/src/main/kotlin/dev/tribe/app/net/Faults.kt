@@ -10,7 +10,7 @@ import java.io.IOException
 internal fun Answer.Problem.fault(): Fault = when {
     status == 404 -> Fault.Gone(GoneReason.UNAVAILABLE)
     status == 410 -> Fault.Gone(GoneReason.of(reason))
-    status == 429 || status == 503 -> Fault.Busy(retryAfterSeconds)
+    status == 429 || status == 503 -> Fault.Busy(retryAfterSeconds, often = code == ProblemCode.RATE_LIMITED)
     status in 200..299 -> Fault.Unreadable
     // Something in front of our server said it.
     status >= 500 && code == ProblemCode.UNKNOWN -> Fault.Busy(retryAfterSeconds)
