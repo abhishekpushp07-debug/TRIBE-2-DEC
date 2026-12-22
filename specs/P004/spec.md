@@ -35,6 +35,15 @@ a populated ledger and be testable without the old command engine.
   policies and receipts across rollback and reapplication. Rollback of
   a fresh installation refuses to discard any receipt.
 
+## A.G · Stored outcome
+
+- R5. New outcomes can contain no reference, an empty acknowledgment or
+  a single opaque resource ID in canonical lowercase UUID form. Accept
+  no other fields, nested objects, arrays, token strings or links.
+  Preserve earlier outcomes in place without validating the entire table.
+  A reader must independently validate every old outcome before replay.
+  A downgrade must remove this constraint alone.
+
 ## Tests
 
 In db/test/command-keys.test.mjs
@@ -45,3 +54,8 @@ In db/test/command-keys.test.mjs
 - R3: B only a pending key can be completed and only expired keys removed
 - R4: B rollback refuses populated fresh storage and removes an empty installation
 - R4: B an upgrade and its reversal retain the same populated relation
+
+In db/test/command-references.test.mjs
+
+- R5: G allow only an empty acknowledgement or one canonical resource ID
+- R5: G old data survives upgrade and downgrade but new unsafe writes fail

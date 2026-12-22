@@ -1,0 +1,42 @@
+✖ G allow only an empty acknowledgement or one canonical resource ID (299.418855ms)
+✖ G old data survives upgrade and downgrade but new unsafe writes fail (213.638378ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 692.440292
+
+✖ failing tests:
+
+test at db/test/command-references.test.mjs:39:1
+✖ G allow only an empty acknowledgement or one canonical resource ID (299.418855ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/db/test/command-references.test.mjs:65:30)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { code: '23514', constraint: 'command_reference' },
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at db/test/command-references.test.mjs:69:1
+✖ G old data survives upgrade and downgrade but new unsafe writes fail (213.638378ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/db/test/command-references.test.mjs:75:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { code: '23514', constraint: 'command_reference' },
+    operator: 'rejects',
+    diff: 'simple'
+  }

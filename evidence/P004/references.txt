@@ -1,0 +1,26 @@
+$ node --test --test-reporter=spec db/test/command-references.test.mjs
+✔ G allow only an empty acknowledgement or one canonical resource ID (272.019321ms)
+✔ G old data survives upgrade and downgrade but new unsafe writes fail (215.175167ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 634.345517
+PostgreSQL 18.7. 0001 through 0010 then 0011 and 0012. Two separate accounts kept their own result for the same key.
+Upgrade, 0012 down and reapply preserved both receipt IDs, hashes, outcomes and timestamps.
+$ node scripts/mutate.mjs specs/P004/defects/references.json
+sql-null: caught
+empty: caught
+extra: caught
+allow-null: caught
+loose-type: caught
+start: caught
+end: caught
+uuid-chars: caught
+links: caught
+old: caught
+down: caught
+exit 0

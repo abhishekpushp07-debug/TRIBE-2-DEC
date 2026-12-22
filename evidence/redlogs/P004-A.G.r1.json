@@ -1,0 +1,27 @@
+{
+ "pocket": "P004-A.G.r1",
+ "recorded_at": "2026-12-22T04:40:44.444Z",
+ "head": "15cd4ce393b506907e21434292426f8244269841",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M specs/P004/plan.md",
+  " M specs/P004/spec.md",
+  " M specs/P004/tasks.md",
+  "?? db/test/command-references.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec db/test/command-references.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0012_command_references.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0012_command_references.down.sql",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P004-A.G.r1.log"
+}

@@ -20,3 +20,9 @@ the command table and its own migration pair. No new runtime dependency.
 Next: safe outcome representation, atomic reservation and completion,
 request hash binding, concurrent duplicates with an observable barrier,
 revoke ordering, cleanup and audit. Phase integration remains gated.
+
+A.G has an L1 cap of $22. Install an additive constraint on results. Allow
+an empty acknowledgement for a command without a resource and a single
+opaque UUID where the adapter will rebuild the view after authorization.
+A test fixture deliberately has no other constraint on JSON. This proves
+that the guard works on its own. Retain old receipts for reconciliation.
