@@ -1,0 +1,82 @@
+{
+ "pocket": "VD-feed-1",
+ "recorded_at": "2026-12-22T12:53:43.079Z",
+ "head": "a9b7c2660974851b9e8688123ef407db7e87deed",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? apps/worker/test/feed-build.test.mjs",
+  "?? db/test/feed-crowd.test.mjs",
+  "?? db/test/feed-pages.test.mjs",
+  "?? db/test/feed-world.ts"
+ ],
+ "command": "node --test --test-reporter=spec apps/worker/test/feed-build.test.mjs db/test/feed-pages.test.mjs db/test/feed-crowd.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0040_feed.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0040_feed.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/feed/build.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/feed/spread.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/feed/tx.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/main.ts",
+   "at_base": "62aa7f9f9b304337fd449ce118fd97a1bd257ef8",
+   "at_record": "9e59aad9b5711f8ae220baeb94ab34d1297e7dcb"
+  },
+  {
+   "path": "apps/api/src/drama/feed/feed.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/feed/contract.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/feed/index.ts",
+   "at_base": null,
+   "at_record": "080338de791c4595c731316b7148c7b6de1354b9"
+  },
+  {
+   "path": "apps/api/src/drama/edge.ts",
+   "at_base": null,
+   "at_record": "35c860e763787d66608c74c0e3e343f82472e0e3"
+  },
+  {
+   "path": "packages/validators/src/feed.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/validators/src/index.ts",
+   "at_base": "1b68f8e8e52a07521758ba48ff229aaba947d571",
+   "at_record": "7078451ddbca85314d6cdc7b323f192f042b3da0"
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "fae2e8b3e43ba45cda5544ea4e6a49d4a770c22b"
+  }
+ ],
+ "log": "VD-feed-1.log"
+}

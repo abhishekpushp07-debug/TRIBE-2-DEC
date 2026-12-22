@@ -14,7 +14,7 @@ const REQUIRED = Object.freeze([
   "app.accounts", "app.audit_log", "app.auth_transactions", "app.draft_probes",
   "app.eligibility_verdicts", "app.idempotency_keys", "app.outbox_events", "app.provider_inbox",
   "app.recovery_request_history", "app.recovery_requests", "app.session_epochs", "app.sessions",
-  "app.channels", "app.dramas", "app.episode_days", "app.episodes", "app.grants", "app.handles", "app.media_assets",
+  "app.channels", "app.dramas", "app.episode_days", "app.episodes", "app.feed_lists", "app.grants", "app.handles", "app.media_assets",
   "app.media_jobs", "app.safety_verdicts", "app.grant_events", "app.season_trailers", "app.share_codes", "app.watch_events", "app.watch_settings", "app.watch_state",
 ]);
 const FIXTURES = Object.freeze({

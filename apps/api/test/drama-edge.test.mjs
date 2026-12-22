@@ -55,7 +55,7 @@ test("VD-104 a public answer carries its rule's header and a strong ETag; a matc
 
 test("VD-306 every rule keeps a copy at most 60 s at the edge and names all four times", () => {
   /** @type {(keyof typeof edge.RULES)[]} */
-  const names = ["channel", "drama", "episodes", "share", "missing"];
+  const names = ["channel", "drama", "episodes", "share", "feed", "missing"];
   assert.deepEqual(Object.keys(edge.RULES), names);
   for (const name of names) {
     const rule = edge.RULES[name];
