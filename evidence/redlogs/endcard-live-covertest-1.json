@@ -1,0 +1,276 @@
+{
+ "pocket": "endcard-live-covertest-1",
+ "recorded_at": "2026-12-22T17:45:39.391Z",
+ "head": "0679f616d2056df3f74b22ef6bb9f4bded68009b",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/drama-api.ts",
+  "?? apps/api/test/studio-next.test.mjs",
+  "?? db/test/end-card.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/studio-next.test.mjs db/test/end-card.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0252_studio_live.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0252_studio_live.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0253_cover_tests.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0253_cover_tests.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "895fa209d4b3ee81a5dfb9931b328175ecf03d63"
+  },
+  {
+   "path": "db/testdb.mjs",
+   "at_base": "812f342b1eccf3b6263a1fe634e0dda4c8ef4ba2",
+   "at_record": "62017d5f8ff73fd57bae45d31938bdee5e4aeae7"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/pages.ts",
+   "at_base": null,
+   "at_record": "9bad2e2eec79d77d50bd3feebfbcc6863bd8027c"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/contract-public.ts",
+   "at_base": null,
+   "at_record": "36b127f44d687ffdeb7de0ea3a15366b8bee55f0"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/end-card.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/cover-test.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/reply.ts",
+   "at_base": null,
+   "at_record": "1321644c7ec5f8c33f1501bc2df692a04d5d0223"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/drama.ts",
+   "at_base": null,
+   "at_record": "6717f8ac5c065f9e5cace169c5984f33541d2859"
+  },
+  {
+   "path": "apps/api/src/drama/feed/feed.ts",
+   "at_base": null,
+   "at_record": "57dcc3d1e2b32346062c1202e4e3b8b5399c0f0e"
+  },
+  {
+   "path": "apps/api/src/drama/feed/cards.ts",
+   "at_base": null,
+   "at_record": "8411d59bdc34a445f60f3d86b787ed38437c3f8f"
+  },
+  {
+   "path": "apps/api/src/drama/feed/contract.ts",
+   "at_base": null,
+   "at_record": "e9078fd0e578cdcaed6d841b3095778ae6b048f7"
+  },
+  {
+   "path": "apps/api/src/drama/feed/contract-shelves.ts",
+   "at_base": null,
+   "at_record": "becb38fe78c17f2c550e5343947166181a10f8ee"
+  },
+  {
+   "path": "apps/api/src/drama/feed/home.ts",
+   "at_base": null,
+   "at_record": "c85df693a5c8cd312781f4a38ae494b7d9216ccb"
+  },
+  {
+   "path": "apps/api/src/drama/feed/shelves.ts",
+   "at_base": null,
+   "at_record": "3ed63ef13de3bf7d62a040eec9f49584eb7c4e75"
+  },
+  {
+   "path": "apps/api/src/drama/feed/related.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/index.ts",
+   "at_base": null,
+   "at_record": "927723bd18e5482be551aec5106d5287d208e5f2"
+  },
+  {
+   "path": "apps/api/src/drama/studio/rights.ts",
+   "at_base": null,
+   "at_record": "dfea28b4dd87d6a03c87d6375e468999c623c6ea"
+  },
+  {
+   "path": "apps/api/src/drama/studio/next-drama.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/end-card.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/live.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/live-parts.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/cover-tests.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/cover-rows.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/contract.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/contract-live.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/contract-covers.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/watch/rollup.ts",
+   "at_base": null,
+   "at_record": "64dc128ff00176af1854ac213d247e188012c3ce"
+  },
+  {
+   "path": "apps/worker/src/watch/live.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/watch/endcard.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/watch/loop.ts",
+   "at_base": null,
+   "at_record": "e2dd8816912e796f857b961ae03e1375130eb095"
+  },
+  {
+   "path": "apps/worker/src/watch/days.ts",
+   "at_base": null,
+   "at_record": "7c6f7935d31db43d8082b5b87496bbd6760fd346"
+  },
+  {
+   "path": "apps/worker/src/studio/index.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/studio/cover-counts.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/studio/cover-tests.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/studio/decide.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/main.ts",
+   "at_base": "62aa7f9f9b304337fd449ce118fd97a1bd257ef8",
+   "at_record": "563feb8b6faf42ca748c421965f324587120ea1d"
+  },
+  {
+   "path": "packages/validators/src/index.ts",
+   "at_base": "1b68f8e8e52a07521758ba48ff229aaba947d571",
+   "at_record": "3820f58b1f6128eb78b77ff568f31a36aaa8667f"
+  },
+  {
+   "path": "packages/validators/src/studio.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/validators/src/drama.ts",
+   "at_base": null,
+   "at_record": "56e0aef5ee9a5f63e913bc11e40b6c57cbc24490"
+  },
+  {
+   "path": "packages/policy/src/index.ts",
+   "at_base": "3da08dae3dd28a54a26a77ed2d0c441cd9f92a75",
+   "at_record": "7a79742519b5d36b0ab179c70423bf02916884a4"
+  },
+  {
+   "path": "packages/fixtures/src/drama.ts",
+   "at_base": null,
+   "at_record": "7bccb15994ab9d5776c87728fc3c170387d7507e"
+  },
+  {
+   "path": "scripts/drama/endcard-load.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/drama/live-load.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/drama/live-size.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/drama/edge-double.ts",
+   "at_base": null,
+   "at_record": "5cfda35193ba93502d37f922c680520ece6cf5d9"
+  },
+  {
+   "path": "scripts/drama/page-edge.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/drama/load-site.ts",
+   "at_base": null,
+   "at_record": "61aee29eef3b5ff90274789774581fc3e70c4f02"
+  },
+  {
+   "path": "scripts/drama/cover-draws.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "endcard-live-covertest-1.log"
+}

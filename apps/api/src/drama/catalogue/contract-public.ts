@@ -2,7 +2,7 @@
 import { bool, int, list, object, operation, orNull, str, time } from "./operation";
 
 const Play = object({ base: str, file: str, query: str, expires_at: time });
-const Shown = object({ manifest: { type: "object" }, play: orNull(Play) });
+export const Shown = object({ manifest: { type: "object" }, play: orNull(Play) });
 const DramaCard = object({
   id: str,
   title: str,
@@ -44,6 +44,7 @@ const EpisodeCard = {
   description: "A free episode has the members synopsis and play; a locked one has neither",
 };
 const episodes = { episodes: list(EpisodeCard), next: orNull(int) };
+const EndCard = object({ id: str, title: str, rating: str, channel: ChannelCard, cover: Shown });
 const DramaPage = object({
   id: str,
   title: str,
@@ -77,6 +78,11 @@ const DramaPage = object({
     }),
     description: `What comes next, without a call: "released" holds runs of numbers that are out, [from, to]; a number between two
 runs is away. "seasons" holds [season, its first number]. "next_at" is the time of the next release, if one is set.`,
+  },
+  end_card: {
+    ...list(EndCard),
+    description: `What follows the last episode that is out, best first: up to three dramas that play now. The phone shows the first
+one that its viewer has not finished. None: show the way home.`,
   },
   ...episodes,
 });

@@ -163,7 +163,9 @@ test("a pointer to the next drama stays in the same hands and goes with its targ
   const foreign = await (await Studio.of(studio.s)).drama();
   await assert.rejects(studio.set(id, `next_drama_id = '${foreign}'`), { code: "23503" });
   await assert.rejects(studio.set(id, `next_drama_id = '${id}'`), { code: "23514" });
-  await studio.set(id, `next_drama_id = '${next}', planned_episodes = 40, listed = false`);
+  await studio.set(id, "planned_episodes = 40, listed = false");
+  // 0252 refuses a draft as the next drama, so the pointer is planted.
+  await studio.s.seed("update app.dramas set next_drama_id = $2 where id = $1", [id, next]);
   await studio.s.as(studio.creator, "delete from app.dramas where id = $1", [next]);
   const kept = "(next_drama_id, planned_episodes, listed)";
   assert.equal(await studio.value(id, kept), "(,40,f)");

@@ -3,6 +3,7 @@
 import { db } from "../../db";
 import { Gone, Page, type Reason } from "../edge";
 import { type Play, coverPlay, freePlay } from "../playback/play";
+import { endCard } from "./end-card";
 
 const DRAMAS = 30;
 const CARDS = 50;
@@ -179,13 +180,14 @@ export async function dramaPage(id: string): Promise<Nullable<Page>> {
   const { until, cover, trailer, runs: released, seasons, ...page } = drama;
   const order = { free: page.free_episodes, released, seasons, next_at: until };
   const play = playable(page.rating, id, trailer?.package ?? null);
+  const end = await endCard(id);
   const files = {
     cover: shown(id, cover, null),
     trailer: trailer && { manifest: trailer.manifest, play },
   };
   return new Page(
-    { ...page, ...files, order, ...episodePage(page) },
-    { about: [id, page.channel.id], until },
+    { ...page, ...files, order, end_card: end.cards, ...episodePage(page) },
+    { about: [id, page.channel.id, ...end.about], until },
   );
 }
 

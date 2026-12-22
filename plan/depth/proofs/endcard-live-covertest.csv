@@ -1,0 +1,8 @@
+id,file,test,open
+VD-609.02,apps/api/test/studio-next.test.mjs,"VD-609.02 two calls pick the next drama; the drama itself, a draft, an unlisted, a hidden and a foreign one are refused and not offered",
+VD-609.02,apps/api/test/studio-next.test.mjs,"VD-609.02 the list belongs to who may edit the drama, goes on by pages, and a drama away has none",
+VD-609.03,db/test/end-card.test.mjs,"VD-609.03 with no other drama anywhere the end card is empty, which means home",
+VD-609.03,db/test/end-card.test.mjs,"VD-609.03 hide the picked drama 20 times: 20 cards show the channel's newest live drama within 60 s",
+VD-609.03,db/test/end-card.test.mjs,"VD-609.03 a channel with one drama shows three related ones, each of them live and playable",
+VD-609.03,db/test/end-card.test.mjs,"VD-609.03 held, unlisted, unfinished and UA16 dramas never stand on the card by themselves; a picked UA16 drama has no picture",
+VD-609.09,db/test/end-card.test.mjs,"VD-609.09 the end card is part of the one shared answer, names what a card needs and no more, and adds under 2 KB",

@@ -39,6 +39,8 @@ export interface Body {
   release_at: Nullable<string>;
   published_at: Nullable<string>;
   next: Nullable<string>;
+  /** The dramas on the end card. */
+  end_card: (Body & { cover: { play: Nullable<object> } })[];
   dramas: Body[];
   episodes: Body[];
   ranges: { from: number; to: number; access: string }[];

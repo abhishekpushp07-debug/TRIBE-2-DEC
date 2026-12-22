@@ -28,7 +28,7 @@ test("VD-118 the page holds the allowed members only, and a locked card no addre
   const page = await call(`GET ${PUBLIC}/${id}`);
   assert.equal(page.status, 200, page.text);
   const members =
-    "age_step ai_made channel completed cover descriptors episodes free_episodes genres id language next next_drama_id order planned_episodes published_at rating released share synopsis title total trailer";
+    "age_step ai_made channel completed cover descriptors end_card episodes free_episodes genres id language next next_drama_id order planned_episodes published_at rating released share synopsis title total trailer";
   assert.equal(Object.keys(page.body).toSorted().join(" "), members);
   assert.deepEqual(Object.keys(page.body.channel).toSorted(), ["handle", "id", "name"]);
   assert.deepEqual([page.body.channel.handle, page.body.channel.id], [handle, channel.id]);

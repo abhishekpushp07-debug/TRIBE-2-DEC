@@ -59,11 +59,12 @@ async function feedPage({ list, language, genre, version, page }: FeedQuery): Pr
  * full list, and a million dramas need no rebuild.
  *
  * $1 is the drama. In this order: four that its viewers watched next in its language, its genres in its language, more links, its
- * language, and trending in the others for a language with few dramas.
+ * language, and trending in the others for a language with few dramas. `own`: offers that stand before all these, with a step
+ * below 0 (the end card); they alone may be rated UA16.
  */
-const RELATED = `
-with me as (select id, channel_id, language, genres from app.dramas where id = $1 and state = 'published' and not held),
-  offers as (
+export const related = (most: number, own = ""): string => `
+with me as (select id, channel_id, language, genres, rating, next_drama_id from app.dramas where id = $1 and state = 'published' and not held),
+  offers as (${own}
     select u.id, case when u.place <= 4 then 0 else 2 end as step, u.place from me join app.related r on r.drama_id = me.id
       cross join unnest(r.dramas) with ordinality u (id, place) join app.dramas n on n.id = u.id and n.language = me.language
     union all
@@ -76,8 +77,9 @@ with me as (select id, channel_id, language, genres from app.dramas where id = $
   ranked as (select id, min(step * 1000 + place) as rank from offers where id <> $1 group by id),
   best as materialized (
     select r.id, row_number() over (order by r.rank, r.id) as place from (select * from ranked order by rank, id) r
-    cross join lateral (select from app.eligible_dramas e where e.id = r.id and e.rating <> 'UA16' limit 1) e order by r.rank, r.id limit 20)
+    cross join lateral (select from app.eligible_dramas e where e.id = r.id and (e.rating <> 'UA16' or r.rank < 0) limit 1) e order by r.rank, r.id limit ${most})
 select me.channel_id, me.language, ${cardsOf("best spot", "true")} as dramas from me`;
+const RELATED = related(20);
 
 interface Beside {
   channel_id: string;
