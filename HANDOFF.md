@@ -41,10 +41,10 @@ being changed. Do not repeat unchanged suites or start duplicate long runs.
 
 | Unit | Local work | Next |
 |---|---|---|
-| P001 | p001-platform at a432e35 checks Plan 05 without writing. All 3,738 statuses match the ledger. A.PROG refuses a symlink at both report checks. S4 at 20edeab checks the seven build files. Lint at 57e6d35 caught 172 defects. | S4 T008 needs the integrated parent. Keep D-230's budget separate from Plan 05's historical rates. The legacy folders are intact. |
-| P002 | p002-health at 1e077ac records D-234 and D-235. The generated Kotlin contract rejects unsupported mandatory headers. Both private upload resume paths and the completion manifest require the original checksums for every part. | Verify checksums with the approved SDK. Recheck authorization before signing, recover conflicts and complete idempotently. Initiation, re-encoding and purge remain open. A.L needs the replacement P004-A.B. |
-| P003 | p003-pg18 at 049098b checks the PostgreSQL commit result. One backend handled 1,000 actor reads and 100 anonymous reads. Fresh roles, 0009 history and 0010 mandatory policies passed on PostgreSQL 18. | Combine 0008 from p003-epoch at 92976a8 before 0009 and 0010. Keep provisioning fresh-only. Port the remaining worker URL and outbox read tests under D-181. Reconcile P002 db.ts and migrate.mjs, refresh the bound proofs, then address the P004-A.B prerequisite. |
-| P006-1 | p006-android at 9913245 rotates an unchanged stalled draft behind independent revisions. Its operation and original version survive retries. Reauthorization is mandatory. Cached summaries expire on delivery. | P012 owns the actual transfer. Physical startup, resizing, TalkBack, key storage and client integration remain open. Keep android-copy and android-contrast when reconciling the Makefile. |
+| P001 | p001-platform at c5c5c3d records the five Plan 05 checks. The existing X row points to f83a099. All 3,738 statuses match the ledger. A.PROG refuses a symlink at both report checks. S4 at 20edeab checks the seven build files. Lint at 57e6d35 caught 172 defects. | S4 T008 needs the integrated parent. Keep D-230's budget separate from Plan 05's historical rates. The legacy folders are intact. |
+| P002 | p002-health at 8f56488 requires a current permission check before signing each private part and before returning the link. Keep its bound session, revision and byte reservation with the caller. D-234 and D-235 are in the local register. | Supply trusted callbacks and SDK checksums. Recheck authorization for idempotent completion and recover conflicts. Initiation, processing and purge remain open. A.L needs the replacement P004-A.B. |
+| P003 | p003-pg18 at c7899c7 rejects ambiguous migration arguments before database access. The session resolver reads only exact data fields. Local rehearsal and event counts work without a worker login. | Keep 0008 from p003-epoch at 92976a8 before 0009 and 0010. Use fresh roles only for new installs. Reconcile P002 db.ts and migrate.mjs and refresh their proofs. Keep the older API and worker command tests separate until D-234 replacement. |
+| P006-1 | p006-android at 74a1237 adds Home settings for the phone language, Hindi and English. The existing one-tap switch remains available. Four host configurations and 12 captures passed. | Verify disk persistence, startup, resizing, TalkBack, key storage and client integration on devices. P012 owns transfers. Keep android-copy and android-contrast when reconciling the Makefile. |
 | P006-2 | p006-glass at bfafb04 adds a bilingual upload example to the five Home states. The host verified 28 upload states, 48 Home observations and 18 mini player gestures. | Use design/galaxy-glass.md. Recheck width flags, focus, feedback, TalkBack and performance on physical devices before choosing a direction. |
 | P007 A02 | p007-a02 contains the first feature spec and the Node 24 generator in `scripts/unit-new.ts` (D-200). | Implement sign-in after P002 and P003 S1. Keep SMS off. |
 
@@ -56,6 +56,19 @@ The D-146 sweeper now reads fixture time from PostgreSQL. A swallowed
 SQL error can end COMMIT with a ROLLBACK tag. Return a failure to the
 caller and never automatically rerun that callback.
 
+Only a verified server lookup can supply the identity. At 57e62c0
+the adapter rejects extra session fields, accessors and proxies before a
+connection. At cfeba51 the test helper accepts an API-only configuration.
+At 9809a2b local account event counts use read-only worker permissions.
+The test launcher needs the same local cluster as the clone. Never
+enable LOGIN on the production worker. For production-only migration
+checks, leave MIGRATE_DIRS unset so that fixtures stay separate.
+The migration CLI refuses non-integer rollback counts, unknown options
+and extra arguments before opening the ledger.
+
+The Settings host changed language in memory. See evidence/P006-1/settings.
+The selected PNG prefix identifies the starting phone language. The local
+gallery groups captures by the language displayed after the selection.
 P006-1 uses one session owner across activities.
 Account switches revoke calls before cleanup. The upload queue contains
 whole-draft revisions. P007 must verify identity and P012 must perform the
