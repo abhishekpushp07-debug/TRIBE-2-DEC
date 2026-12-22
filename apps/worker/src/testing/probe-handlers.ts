@@ -18,6 +18,5 @@ export function probeHandlers(providerUrl: string): Record<string, Handler> {
   return {
     "probe.deliver": deliver,
     "probe.fail": { apply: async () => { throw new Error("probe consumer failure (planned)"); } },
-    "inbox.apply": { apply: async (c, job) => { await c.query("update app.provider_inbox set state = 'applied' where id = $1 and state = 'accepted'", [job.subject_id]); await effect("applied")(c, job); } },
   };
 }

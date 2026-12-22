@@ -20,8 +20,6 @@ export type OutboxOptions = { leaseMs: number; batch: number; maxAttempts: numbe
   remoteTimeoutMs?: number };
 
 export class Outbox {
-  /** The injected clock's time (P004 F): jobs outside this class read time through here, never the system time directly. */
-  now(): Date { return this.clock.now(); }
   constructor(private pool: Pool, private clock: Clock, private workerId: string, private handlers: Record<string, Handler>, private o: OutboxOptions) {}
 
   /** A worker transaction: worker id (and job kind) bound transaction-locally, remote calls refused inside. */
@@ -116,23 +114,6 @@ export async function runBackfill(ob: Outbox, kind: string, batch: number): Prom
       const u = await c.query("update _spine_probe.notes set body_chars = length(body) where id = any($1) and body_chars is null", [ids]);
       await c.query("insert into app.audit_log (actor_kind, actor_ref, action, subject, detail) values ('worker', $1, 'backfill.batch', $2, $3)", [(await c.query("select app.worker_id() w")).rows[0].w, kind, JSON.stringify({ batch: batches + 1, rows: u.rowCount })]);
       return u.rowCount ?? 0;
-    });
-    if (!n) return { batches, rows };
-    batches++; rows += n;
-  }
-}
-
-/** D-146 (V-32): delete expired idempotency keys in small batches, oldest first, one audit row per batch. The cutoff is the
- *  earlier of the injected clock and the database clock, and the policy only exposes expired rows to app_worker anyway. */
-export async function sweepExpiredKeys(ob: Outbox, batch: number): Promise<{ batches: number; rows: number }> {
-  let batches = 0, rows = 0;
-  for (;;) {
-    const n = await ob.tx("idempotency.sweep", async (c) => {
-      // No FOR UPDATE: that needs UPDATE rights the worker must not have. A second sweeper racing on the same rows just deletes 0.
-      const d = await c.query("delete from app.idempotency_keys where id in (select id from app.idempotency_keys where expires_at < least($1::timestamptz, now()) order by expires_at limit $2)", [ob.now().toISOString(), batch]);
-      if (!d.rowCount) return 0;
-      await c.query("insert into app.audit_log (actor_kind, actor_ref, action, subject, detail) values ('worker', $1, 'idempotency.sweep', 'idempotency_keys', $2)", [(await c.query("select app.worker_id() w")).rows[0].w, JSON.stringify({ batch: batches + 1, rows: d.rowCount })]);
-      return d.rowCount ?? 0;
     });
     if (!n) return { batches, rows };
     batches++; rows += n;

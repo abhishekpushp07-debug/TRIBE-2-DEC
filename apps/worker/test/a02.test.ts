@@ -4,7 +4,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createHash, randomBytes } from "node:crypto";
 import { Pool } from "pg";
-import { TestClock } from "@tribe/policy";
+import { systemClock } from "@tribe/policy";
 import { Outbox, type Job } from "../src/outbox";
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const testdb = require("../../../../db/testdb.mjs");
@@ -12,12 +12,11 @@ type Handlers = Record<string, import("../src/outbox").Handler>;
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const a02Handlers: () => Handlers = (() => { try { return require(["..", "src", "a02"].join("/")).a02Handlers; } catch { return () => ({}); } })();
 let user: Pool, wpool: Pool, drop: () => Promise<void>;
-const clock = new TestClock("2026-12-08T04:30:00Z");
 const opts = { leaseMs: 30_000, batch: 30, maxAttempts: 3, backoffMs: 1000, random: () => 0 };
 before(async () => { await testdb.ensureTemplate(); const d = await testdb.cloneDb("a02w"); drop = d.drop;
   user = new Pool({ connectionString: d.urls.app_user, max: 2 }); wpool = new Pool({ connectionString: d.urls.app_worker, max: 4 }); });
 after(async () => { await user.end(); await wpool.end(); await drop(); });
-const ob = (id: string) => new Outbox(wpool, clock, id, a02Handlers(), opts);
+const ob = (id: string) => new Outbox(wpool, systemClock, id, a02Handlers(), opts);
 const signIn = async (sub: string) => (await user.query("select * from app.sign_in('https://issuer.test',$1,null,$2,false,3600)", [sub, createHash("sha256").update(randomBytes(16)).digest()])).rows[0];
 async function audits(action: string, subject: string) {
   return ob("reader").tx(action, async (c) => (await c.query("select actor_kind, detail from app.audit_log where action = $1 and subject = $2", [action, subject])).rows);

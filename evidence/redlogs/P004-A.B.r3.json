@@ -1,0 +1,51 @@
+{
+ "pocket": "P004-A.B.r3",
+ "recorded_at": "2026-12-22T11:25:21.082Z",
+ "head": "78a8e9524634ed3e78ea2380af5c441d5ec8013f",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/src/auth.ts",
+  " M apps/api/src/commands.ts",
+  " M apps/api/src/receipts/api.ts",
+  " M apps/api/src/testing/probe.module.ts",
+  " M apps/api/test/commands.test.ts",
+  " M apps/api/test/faults.test.ts",
+  " M apps/api/test/webhook-scope.test.mjs",
+  " M apps/worker/test/outbox.test.ts",
+  " M apps/worker/test/worker.test.ts",
+  " M scripts/test/test-names.json",
+  "?? .venv-lint",
+  "?? evidence/redlogs/P004-A.C.r4.json",
+  "?? evidence/redlogs/P004-A.C.r4.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=^D-181 ops CLI apps/worker/dist/test/worker.test.js",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/main.ts",
+   "at_base": "62aa7f9f9b304337fd449ce118fd97a1bd257ef8",
+   "at_record": "62aa7f9f9b304337fd449ce118fd97a1bd257ef8"
+  },
+  {
+   "path": "apps/worker/src/ops.ts",
+   "at_base": "addae6546bead94366a6aef3ca2ecaa8221fd7a0",
+   "at_record": "addae6546bead94366a6aef3ca2ecaa8221fd7a0"
+  },
+  {
+   "path": "apps/worker/src/outbox.ts",
+   "at_base": "14603a1db05f32cc55a5d1530f9cea4b82f595c9",
+   "at_record": "14603a1db05f32cc55a5d1530f9cea4b82f595c9"
+  },
+  {
+   "path": "apps/worker/src/testing/probe-handlers.ts",
+   "at_base": "c89deb32b800e82d318c5b660e11fcfd2d8899bc",
+   "at_record": "c89deb32b800e82d318c5b660e11fcfd2d8899bc"
+  },
+  {
+   "path": "packages/policy/src/config.ts",
+   "at_base": "0431ed6caf1747a4095914d07bf58c839c610dc9",
+   "at_record": "4050f359af44ef4c514679ff7f12a32b76a973ae"
+  }
+ ],
+ "log": "P004-A.B.r3.log"
+}

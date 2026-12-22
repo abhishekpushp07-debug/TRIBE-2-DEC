@@ -14,7 +14,7 @@ import { probeHandlers } from "../src/testing/probe-handlers";
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const testdb = require("../../../../db/testdb.mjs");
 let user: Pool, wpool: Pool, urls: { app_worker: string }, drop: () => Promise<void>;
-const clock = new TestClock("2026-12-08T04:30:00Z");
+const clock = new TestClock(new Date(Date.now() + 60_000));  // ahead of the database, which stamps created_at itself
 const opts = { leaseMs: 30_000, batch: 30, maxAttempts: 3, backoffMs: 1000, random: () => 0 };
 const ob = (id: string, at = clock) => new Outbox(wpool, at, id, probeHandlers(""), opts);
 before(async () => { await testdb.ensureTemplate(); const d = await testdb.cloneDb("obx"); drop = d.drop; urls = d.urls; user = new Pool({ connectionString: d.urls.app_user, max: 2 }); wpool = new Pool({ connectionString: d.urls.app_worker, max: 6 }); });
@@ -147,24 +147,6 @@ test("T SIGTERM drain: the job in hand finishes, the rest of the claimed batch i
   const states = await w("select state, count(*)::int n from app.outbox_events where op_key = any($1) group by 1 order by 1", [notes.map((n) => `note:${n}`)]);
   assert.deepEqual(states, [{ state: "done", n: 1 }, { state: "queued", n: 4 }]);
   assert.match(wk.out(), /outbox_released/);
-});
-
-test("D-146 expired idempotency keys are swept in audited batches; unexpired keys are untouchable by the worker", async () => {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const sweep = (require("../src/outbox") as Record<string, unknown>).sweepExpiredKeys as ((o: Outbox, batch: number) => Promise<{ batches: number; rows: number }>) | undefined;
-  assert.equal(typeof sweep, "function", "sweepExpiredKeys is exported");
-  const actor = await fixtureAccount(user, wpool); const h = "a".repeat(64);
-  await asActor(actor, async (q) => {
-    for (let i = 0; i < 3; i++) await q("insert into app.idempotency_keys (actor_id, operation, key, request_hash, expires_at) values ($1, 'probe.note', $2, $3, now() - interval '1 day')", [actor, `old-key-${i}xx`, h]);
-    await q("insert into app.idempotency_keys (actor_id, operation, key, request_hash, expires_at) values ($1, 'probe.note', 'fresh-key-1', $2, now() + interval '1 day')", [actor, h]);
-  });
-  const fresh = await w("delete from app.idempotency_keys where key = 'fresh-key-1' returning id"); assert.equal(fresh.length, 0, "the worker cannot delete a live key");
-  // The SQL fixtures expire by database time. This case must run independently.
-  const stamp = await user.query<{ at: Date }>("select now() as at");
-  const r = await sweep!(ob("sweeper", new TestClock(stamp.rows[0]!.at)), 2); assert.ok(r.rows >= 3 && r.batches >= 2, JSON.stringify(r));
-  const left = await w("select count(*)::int n from app.idempotency_keys where actor_id = $1", [actor]); assert.equal(left[0]!.n, 0, "the worker sees no expired keys of this actor any more");
-  await asActor(actor, async (q) => { assert.equal((await q("select key from app.idempotency_keys")).rows.map((x) => x.key).join(), "fresh-key-1"); });
-  const audit = await w("select count(*)::int n from app.audit_log where action = 'idempotency.sweep'"); assert.ok(Number(audit[0]!.n) >= 2, "one audit row per batch");
 });
 
 // ---- P005 E (REQ-1404): fault injection with the shared fixtures ----
