@@ -9,13 +9,15 @@ import { keyRules } from "./search-key";
 
 /**
  * $1 is the account. Choices and hides always count. What he watched, liked, followed or searched counts only after his yes
- * (ruling 25), and an act weighs half after two weeks. A hidden drama steers nothing and is never named. The cost is bounded:
+ * (ruling 25), and an act weighs half after two weeks. A hidden drama steers nothing and is never named, nor is one of a channel
+ * whose owner and he are apart by a block. The cost is bounded:
  * the 2,000 newest places tell what was seen, for the phone remembers older ones itself (VD-406.01), a new episode is
  * looked for in the 200 dramas watched last, and of his searches those count that stand in his own list (VD-418.02).
  */
 export const TASTE = `
 with allowed as materialized (select app.history_allowed() as yes),
-  hid as materialized (select target_id, kind, reason, created_at from app.hides where account_id = $1),
+  hid as materialized (
+    select target_id, kind, reason, created_at from app.hides where account_id = $1 union all select id, 'channel', null, null from app.apart() id),
   places as materialized (
     select e.drama_id, max(w.seq) as seq, count(*) filter (where w.finished) as finished, max(e.number) filter (where w.finished) as done
     from (select episode_id, finished, seq from app.viewer_places where viewer_id = $1 and (select yes from allowed) order by seq desc limit 2000) w
