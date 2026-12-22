@@ -1,0 +1,138 @@
+players verified 42 inputs at dfbe35d5fafe60eae3db18d89034813fdcca2049 before and after the run.
+Four native graphics methods passed (two sizes in each language). Font scale 1.0.
+40 distinct RGB captures with valid dimensions and CRCs. All differ from the earlier Player revision.
+Minimize measured from its colored outline in each image. The bounds follow.
+The visible outline measures 96 pixels (48 dp) in every view. Comparing all decoded pixels to 4d3f19f, only header rows 24 through 119 changed. The differences follow.
+file,width,height,action_x,action_top,action_bottom_exclusive,visible_height_dp
+astra-en-large.png,824,1830,479,24,120,48.0
+astra-en-small.png,640,1280,387,24,120,48.0
+astra-hi-large.png,824,1830,479,24,120,48.0
+astra-hi-small.png,640,1280,387,24,120,48.0
+bloom-en-large.png,824,1830,452,24,120,48.0
+bloom-en-small.png,640,1280,360,24,120,48.0
+bloom-hi-large.png,824,1830,452,24,120,48.0
+bloom-hi-small.png,640,1280,360,24,120,48.0
+dune-en-large.png,824,1830,487,24,120,48.0
+dune-en-small.png,640,1280,395,24,120,48.0
+dune-hi-large.png,824,1830,487,24,120,48.0
+dune-hi-small.png,640,1280,395,24,120,48.0
+film-en-large.png,824,1830,474,24,120,48.0
+film-en-small.png,640,1280,382,24,120,48.0
+film-hi-large.png,824,1830,474,24,120,48.0
+film-hi-small.png,640,1280,382,24,120,48.0
+night-en-large.png,824,1830,481,24,120,48.0
+night-en-small.png,640,1280,389,24,120,48.0
+night-hi-large.png,824,1830,481,24,120,48.0
+night-hi-small.png,640,1280,389,24,120,48.0
+stage-en-large.png,824,1830,482,24,120,48.0
+stage-en-small.png,640,1280,390,24,120,48.0
+stage-hi-large.png,824,1830,482,24,120,48.0
+stage-hi-small.png,640,1280,390,24,120,48.0
+sticker-en-large.png,824,1830,499,24,120,48.0
+sticker-en-small.png,640,1280,407,24,120,48.0
+sticker-hi-large.png,824,1830,499,24,120,48.0
+sticker-hi-small.png,640,1280,407,24,120,48.0
+tidal-en-large.png,824,1830,490,24,120,48.0
+tidal-en-small.png,640,1280,398,24,120,48.0
+tidal-hi-large.png,824,1830,490,24,120,48.0
+tidal-hi-small.png,640,1280,398,24,120,48.0
+velocity-en-large.png,824,1830,461,24,120,48.0
+velocity-en-small.png,640,1280,369,24,120,48.0
+velocity-hi-large.png,824,1830,461,24,120,48.0
+velocity-hi-small.png,640,1280,369,24,120,48.0
+warm-en-large.png,824,1830,492,24,120,48.0
+warm-en-small.png,640,1280,400,24,120,48.0
+warm-hi-large.png,824,1830,492,24,120,48.0
+warm-hi-small.png,640,1280,400,24,120,48.0
+file changed first_y last_y outside_header
+astra-en-large.png 33228 24 119 0
+astra-en-small.png 33227 24 119 0
+astra-hi-large.png 28532 24 119 0
+astra-hi-small.png 28532 24 119 0
+bloom-en-large.png 31068 24 119 0
+bloom-en-small.png 32364 24 119 0
+bloom-hi-large.png 26931 24 119 0
+bloom-hi-small.png 27912 24 119 0
+dune-en-large.png 31448 24 119 0
+dune-en-small.png 32512 24 119 0
+dune-hi-large.png 27109 24 119 0
+dune-hi-small.png 27974 24 119 0
+film-en-large.png 30980 24 119 0
+film-en-small.png 32047 24 119 0
+film-hi-large.png 26702 24 119 0
+film-hi-small.png 27575 24 119 0
+night-en-large.png 31101 24 119 0
+night-en-small.png 32178 24 119 0
+night-hi-large.png 26916 24 119 0
+night-hi-small.png 27792 24 119 0
+stage-en-large.png 31600 24 119 0
+stage-en-small.png 32535 24 119 0
+stage-hi-large.png 27272 24 119 0
+stage-hi-small.png 28107 24 119 0
+sticker-en-large.png 33882 24 119 0
+sticker-en-small.png 33893 24 119 0
+sticker-hi-large.png 29247 24 119 0
+sticker-hi-small.png 29252 24 119 0
+tidal-en-large.png 31376 24 119 0
+tidal-en-small.png 32451 24 119 0
+tidal-hi-large.png 27142 24 119 0
+tidal-hi-small.png 28021 24 119 0
+velocity-en-large.png 30705 24 119 0
+velocity-en-small.png 31770 24 119 0
+velocity-hi-large.png 26533 24 119 0
+velocity-hi-small.png 27403 24 119 0
+warm-en-large.png 31357 24 119 0
+warm-en-small.png 32419 24 119 0
+warm-hi-large.png 27151 24 119 0
+warm-hi-small.png 28021 24 119 0
+e16b0cac98f5612a5b9ebae920e8375b9d3192364388f0c7d52b7f73d0ef7a1a  astra-en-large.png
+9d0d1a82576c210a081d7cb34f641a3955752bf565678097b9798a0bfeb03f17  astra-en-small.png
+96a3cb2cb647cc69c34dfa48548a8f18065d85e8da5c3b9cabe1a6a73a5fbe6b  astra-hi-large.png
+f54d95bba5e803999a6f42efbfe8531faa09507c07638e683e55f8f0758a392b  astra-hi-small.png
+5b43b0704816a36fe5755d05f3033087eefc98e88ad3ee7e94983293ba29bb02  bloom-en-large.png
+e92b33fbbdb2dd162967a75e9749fd6a2daba0e2730204150bdb25abec6e91dc  bloom-en-small.png
+8f6818843c652b362e8eb5f395d2d9afb89f102c3642bb505de782f480cca44c  bloom-hi-large.png
+a43b6c684610223693a578ae3c8993ccd61b52fdef78864fab37f8ee252e634f  bloom-hi-small.png
+69370ea55c81dfe180e50aaa7406bd9312f6426e4fed498a357588a4d8dc32d1  dune-en-large.png
+e017b08c0f38dbf7357b9f55e2d89084bfa04a95e4e8daa65939063c06bd2e26  dune-en-small.png
+61c13b45026022d33f85cd7f30db715415de2fc323904b77b36e5d170bcfb6e9  dune-hi-large.png
+d9041b4964102362866abc4682f2990720dc05a10c885df641abfbd5d7a59257  dune-hi-small.png
+21c7ac476ef33b50adb64b6295bad115be1bb7dbfcf16a66c897ae461c69555c  film-en-large.png
+6f77887f2bc37c976da4bc0ffb46eac90694faed8ebbf871aa3645ff1241a6bb  film-en-small.png
+f67e98dcfc980964034af3066a3e56e1af49ae91d5e69715b42ec37e3d1bc02c  film-hi-large.png
+654cf50b98cd9ffafca37558549d5d8a7d61cd1e703066d326cc7e244bcc9d04  film-hi-small.png
+af71b6d4e13a12797ef9d9baf40cd0c03bc3f4e874f25b3222d0c66563333c14  night-en-large.png
+b6bb306a4aebd2526cba86cac3dad1271a8f21369aeb63b0a3079c41300eb458  night-en-small.png
+ea78fd5501de264184c5cb8fadba3acdf343ec742e852ab1110b1766785769a6  night-hi-large.png
+85f01fba55f4cb8d751d7b701a3225711876788390ad2a7229cdb821464aeeea  night-hi-small.png
+63a93329203671895f62235d1d98ece791784552a2830108d2b52e1e7e58099a  stage-en-large.png
+645d4e00bb11c6b5c9e8eb42ceab4627c2501029db42e46b93797587b4a1b17c  stage-en-small.png
+ce7032b290256f959d247fd36fa093eb391091df61a6d02ad5495fc036013a44  stage-hi-large.png
+4ad3ff039c812eaa92b162c1f36ee0f3a6bdc70a6fd1e2a7e971f3eac8c5a84d  stage-hi-small.png
+40dd4d6f88d9148a0d55f250862aab4b1d501433567257daf3b3d4ef27a03eef  sticker-en-large.png
+33fd94c13612bcd688102cd30e14b6970b19f67c806b73c6edc3c8f2c8f64c5c  sticker-en-small.png
+d079ae6f3a7e6082e9ed481f286980ba711d91efd331955f066a9fd75fc5f89b  sticker-hi-large.png
+86eadc04f49d9de136a35cad2ac26cc123b3d5029eb40286c2ffa0f01326f738  sticker-hi-small.png
+9a87505e90e7fc8fdf166099245593a18a93234404fddc5c79871e7989210318  tidal-en-large.png
+63ef7ec153fe60bc50c890a9675f187d825681f2978cb230699b5f6a7c1d13c0  tidal-en-small.png
+9f2392d9df15640d6455f78ff2079f8486eb897fc2ad174af610adae02efe72a  tidal-hi-large.png
+a7dd916297cf1fe76da5c63308730c7414f85140d730f40dc48d3f46717752f9  tidal-hi-small.png
+d8282a2c65248ef356651f90b5ac0652410b0683b6a7c39d59e17647f75e8986  velocity-en-large.png
+0354cd39c817c03bd6e2300fa860868512eb7aa9c800b82f9c00eda379e2313e  velocity-en-small.png
+f7f520e0a393843d319551fac00c34a3a44c785a2b07e652e10e20fc5afba1d7  velocity-hi-large.png
+3e7c7db16cbc605210f83b24ebc4f9444752b919b6c2317c9ea64ca8863c15a5  velocity-hi-small.png
+ffc4f9e93fd402926881c5fbdc1965ace524f44a6cd7821c559c332591022fd9  warm-en-large.png
+b337f5b9d2d7edb6ecfdcc5a94fc0c850fb87a570d7e17e2569eae8917416e47  warm-en-small.png
+f8ec7992e81738dd8ac79507a7a3194e17aa3a3db3211e1e85322a167e2969ba  warm-hi-large.png
+3817269f2870f4e04661ce33f80b8e40f1028fd357b1291930c522176058628e  warm-hi-small.png
+824dd598b0c2ddbd12956b216d4734a95c7031c550de5d7670046a8279406c0a  mini-en-small-200.png
+530d04ba15f71c60d8bcd4ad3462016ee633dd97438fac00ee7a21f175e8e96d  mini-en-small.png
+fe62b7b8f70e45b1e853410a07b3d9144b98a75c7fddce3fb38fe64f840c5c69  mini-hi-small-200.png
+77f0c0d4bb64d4fd8042554a2274d11d72258f58b395c9e9406d78c1e188f7b0  mini-hi-small.png
+
+BUILD SUCCESSFUL in 6s
+package: name='dev.tribe.local.compare' versionCode='1' versionName='0.1.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+uses-permission: name='dev.tribe.local.compare.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+launchable-activity: name='dev.tribe.app.glass.CompareActivity'  label='' icon=''
+10243573 bytes
+46720247da4ec2e7c756818df7dc99b6b8f4d512f66e1e90a82c642892ca732d  Tribe-Design-Demo.apk

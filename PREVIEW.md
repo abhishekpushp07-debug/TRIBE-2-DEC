@@ -24,6 +24,11 @@ ka samay 13 second par lautega. Wapas dabakar design menu kholein.
   karein. Dobara dabane par like hat jayega. Card se uski screen khulegi.
 - **Episode player** mein line par ungli khiskakar 42 second ke episode ka
   samay badlein. Speed se gati chunein. Yeh tasveer hai, video nahi chalta.
+  **Minimize** ya **छोटा करें** se Feed mein lautein. Neeche **प्लेयर खोलें**
+  ya episode par tap karne se samay aur gati dono wapas milenge.
+  × dabane par agli baar episode shuru ke demo samay par khulega.
+  [हिन्दी](apps/android/app/src/test/screenshots/mini-player/mini-hi-small.png)
+  · [English](apps/android/app/src/test/screenshots/mini-player/mini-en-small.png)
 - **Price preview** mein ₹19 sirf demo hai. Teer ko daayin taraf poora
   khiskayein ya rakam ka button dabayein. Abhi nahin se laut sakte hain.
   Koi paisa nahi katega aur koi episode unlock nahi hoga.

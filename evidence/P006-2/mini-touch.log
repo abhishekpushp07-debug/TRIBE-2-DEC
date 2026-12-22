@@ -1,0 +1,717 @@
+first verified 42 inputs at dfbe35d5fafe60eae3db18d89034813fdcca2049 before and after the run.
+hi-small completed. 18 taps, 3 drags, 2 Compose scroll actions and 2 Back dispatches. 33 text layout checks, 30 width flags.
+Mini pinned during feed scroll.
+trials verified 42 inputs at dfbe35d5fafe60eae3db18d89034813fdcca2049 before and after the run.
+en-small completed. 18 taps, 3 drags, 2 Compose scroll actions and 2 Back dispatches. 33 text layout checks, 30 width flags.
+Mini pinned during feed scroll.
+hi-small-200 completed. 18 taps, 3 drags, 2 Compose scroll actions and 2 Back dispatches. 33 text layout checks, 30 width flags.
+Mini pinned during feed scroll.
+en-small-200 completed. 18 taps, 3 drags, 7 Compose scroll actions and 2 Back dispatches. 33 text layout checks, 28 width flags.
+Mini pinned during feed scroll.
+Each route reopened the mini at 31 seconds and 1.5×, then the episode at 21 seconds and 1.5×. Latest and 129 likes persisted.
+Back on the resumed Player cleared the mini. Dismissing 31 seconds at 2× restored the next fresh episode to 13 seconds at 1×. Back on the minimized Feed returned to the lesson.
+This local host uses CompareActivity with Android touch events, activity Back dispatcher and Compose ScrollBy. No playback or physical-device measurement.
+The Android host reported 118 paragraph width flags. All 132 text checks reached the final character without ellipsis or height overflow.
+
+hi-small completed. 18 taps, 3 drags, 2 Compose scroll actions and 2 Back dispatches. 33 text layout checks, 30 width flags.
+Android 37 · hi_IN · 320 × 640 dp · fontScale 1.0
+sp [14, 16, 28] · Android px [28.0, 32.0, 56.0] · Compose px [28.0, 32.0, 56.0]
+visible: डिज़ाइन बदलें, अभी Astra Tribe · 139.0×48.0 dp
+tap: डिज़ाइन बदलें, अभी Astra Tribe
+visible: स्क्रीन चुनें · 296.0×48.0 dp
+layout flag: स्क्रीन चुनें · leaf 108 x 43, layout 108 x 43, para 560.0×43.0, last right 108.0, last bottom 43.0, width overflow true, height overflow false
+text: स्क्रीन चुनें · 1 lines, end 13/13, no ellipsis
+tap: स्क्रीन चुनें
+visible: एपिसोड प्लेयर · 296.0×48.0 dp
+text: एपिसोड प्लेयर · 1 lines, end 13/13, no ellipsis
+tap: एपिसोड प्लेयर
+Mini absent
+visible: आगे या पीछे करें · 256.0×48.0 dp
+position 13 of 42
+visible: गति · 1× · 256.0×48.0 dp
+layout flag: गति · 1× · leaf 103 x 43, layout 103 x 43, para 472.0×43.0, last right 288.0, last bottom 43.0, width overflow true, height overflow false
+text: गति · 1× · 1 lines, end 8/8, no ellipsis
+Player at 13 and 1×
+visible: आगे या पीछे करें · 256.0×48.0 dp
+drag: Offset(320.0, 907.0) → Offset(430.5, 907.0) release
+visible: आगे या पीछे करें · 256.0×48.0 dp
+position 31 of 42
+visible: गति · 1× · 256.0×48.0 dp
+layout flag: गति · 1× · leaf 103 x 43, layout 103 x 43, para 472.0×43.0, last right 288.0, last bottom 43.0, width overflow true, height overflow false
+text: गति · 1× · 1 lines, end 8/8, no ellipsis
+tap: गति · 1×
+visible: 1.5× · 288.0×48.0 dp
+text: 1.5× · 1 lines, end 4/4, no ellipsis
+tap: 1.5×
+visible: छोटा करें · 81.5×48.0 dp
+layout flag: छोटा करें · leaf 99 x 43, layout 99 x 43, para 512.0×43.0, last right 99.0, last bottom 43.0, width overflow true, height overflow false
+text: छोटा करें · 1 lines, end 9/9, no ellipsis
+tap: छोटा करें
+Feed labels डिज़ाइन बदलें, अभी Astra Tribe / आपके लिए / नया / संगीत की क्लास / 5 में से 2 पाठ पूरे / एपिसोड / बारिश के बाद / एपिसोड पसंद करें, 128 पसंद / ऑर्बिट क्लब / स्टूडियो सदस्यता / प्लेयर खोलें / रुका है · 00:31 · 1.5× / छोटा प्लेयर बंद करें
+visible: प्लेयर खोलें · 224.0×48.0 dp
+layout flag: प्लेयर खोलें · leaf 128 x 43, layout 128 x 43, para 332.0×43.0, last right 128.0, last bottom 43.0, width overflow true, height overflow false
+text: प्लेयर खोलें · 1 lines, end 12/12, no ellipsis
+visible: छोटा प्लेयर बंद करें · 48.0×48.0 dp
+layout flag: रुका है · 00:31 · 1.5× · leaf 233 x 37, layout 233 x 37, para 332.0×37.0, last right 233.0, last bottom 37.0, width overflow true, height overflow false
+text: रुका है · 00:31 · 1.5× · 1 lines, end 22/22, no ellipsis
+Mini at 31 and 1.5×. Separate actions Rect.fromLTRB(48.0, 1152.0, 496.0, 1248.0) / Rect.fromLTRB(496.0, 1152.0, 592.0, 1248.0)
+capture mini-hi-small.png
+visible: प्लेयर खोलें · 224.0×48.0 dp
+layout flag: प्लेयर खोलें · leaf 128 x 43, layout 128 x 43, para 332.0×43.0, last right 128.0, last bottom 43.0, width overflow true, height overflow false
+text: प्लेयर खोलें · 1 lines, end 12/12, no ellipsis
+scroll: 0.0 → 40.0
+visible: प्लेयर खोलें · 224.0×48.0 dp
+layout flag: प्लेयर खोलें · leaf 128 x 43, layout 128 x 43, para 332.0×43.0, last right 128.0, last bottom 43.0, width overflow true, height overflow false
+text: प्लेयर खोलें · 1 lines, end 12/12, no ellipsis
+scroll: 40.0 → 0.0
+Mini pinned during Feed scroll
+visible: नया · 140.0×48.0 dp
+layout flag: नया · leaf 45 x 43, layout 45 x 43, para 248.0×43.0, last right 147.0, last bottom 43.0, width overflow true, height overflow false
+text: नया · 1 lines, end 3/3, no ellipsis
+tap: नया
+visible: एपिसोड पसंद करें, 128 पसंद · 77.0×48.0 dp
+tap: एपिसोड पसंद करें, 128 पसंद
+visible: एपिसोड पसंद करें, 129 पसंद · 77.0×48.0 dp
+visible: प्लेयर खोलें · 224.0×48.0 dp
+layout flag: प्लेयर खोलें · leaf 128 x 43, layout 128 x 43, para 332.0×43.0, last right 128.0, last bottom 43.0, width overflow true, height overflow false
+text: प्लेयर खोलें · 1 lines, end 12/12, no ellipsis
+tap: प्लेयर खोलें
+Mini absent
+visible: आगे या पीछे करें · 256.0×48.0 dp
+position 31 of 42
+visible: गति · 1.5× · 256.0×48.0 dp
+layout flag: गति · 1.5× · leaf 129 x 43, layout 129 x 43, para 472.0×43.0, last right 301.0, last bottom 43.0, width overflow true, height overflow false
+text: गति · 1.5× · 1 lines, end 10/10, no ellipsis
+Player at 31 and 1.5×
+visible: आगे या पीछे करें · 256.0×48.0 dp
+drag: Offset(516.0, 907.0) → Offset(320.0, 907.0) release
+visible: आगे या पीछे करें · 256.0×48.0 dp
+position 21 of 42
+visible: छोटा करें · 81.5×48.0 dp
+layout flag: छोटा करें · leaf 99 x 43, layout 99 x 43, para 512.0×43.0, last right 99.0, last bottom 43.0, width overflow true, height overflow false
+text: छोटा करें · 1 lines, end 9/9, no ellipsis
+tap: छोटा करें
+Feed labels डिज़ाइन बदलें, अभी Astra Tribe / आपके लिए / नया / एपिसोड / बारिश के बाद / एपिसोड पसंद करें, 129 पसंद / ऑर्बिट क्लब / स्टूडियो सदस्यता / संगीत की क्लास / 5 में से 2 पाठ पूरे / प्लेयर खोलें / रुका है · 00:21 · 1.5× / छोटा प्लेयर बंद करें
+visible: प्लेयर खोलें · 224.0×48.0 dp
+layout flag: प्लेयर खोलें · leaf 128 x 43, layout 128 x 43, para 332.0×43.0, last right 128.0, last bottom 43.0, width overflow true, height overflow false
+text: प्लेयर खोलें · 1 lines, end 12/12, no ellipsis
+visible: छोटा प्लेयर बंद करें · 48.0×48.0 dp
+layout flag: रुका है · 00:21 · 1.5× · leaf 233 x 37, layout 233 x 37, para 332.0×37.0, last right 233.0, last bottom 37.0, width overflow true, height overflow false
+text: रुका है · 00:21 · 1.5× · 1 lines, end 22/22, no ellipsis
+Mini at 21 and 1.5×. Separate actions Rect.fromLTRB(48.0, 1152.0, 496.0, 1248.0) / Rect.fromLTRB(496.0, 1152.0, 592.0, 1248.0)
+visible: नया · 140.0×48.0 dp
+layout flag: नया · leaf 45 x 43, layout 45 x 43, para 248.0×43.0, last right 147.0, last bottom 43.0, width overflow true, height overflow false
+text: नया · 1 lines, end 3/3, no ellipsis
+visible: एपिसोड पसंद करें, 129 पसंद · 77.0×48.0 dp
+Latest tab and like count 129 retained
+visible: बारिश के बाद · 288.0×208.0 dp
+layout flag: बारिश के बाद · leaf 290 x 75, layout 290 x 75, para 342.0×75.0, last right 290.0, last bottom 75.0, width overflow true, height overflow false
+text: बारिश के बाद · 1 lines, end 12/12, no ellipsis
+tap: बारिश के बाद
+Mini absent
+visible: आगे या पीछे करें · 256.0×48.0 dp
+position 21 of 42
+visible: गति · 1.5× · 256.0×48.0 dp
+layout flag: गति · 1.5× · leaf 129 x 43, layout 129 x 43, para 472.0×43.0, last right 301.0, last bottom 43.0, width overflow true, height overflow false
+text: गति · 1.5× · 1 lines, end 10/10, no ellipsis
+Player at 21 and 1.5×
+Android Back dispatcher
+Mini absent
+visible: आपके लिए · 140.0×48.0 dp
+layout flag: आपके लिए · leaf 131 x 43, layout 131 x 43, para 248.0×43.0, last right 190.0, last bottom 43.0, width overflow true, height overflow false
+text: आपके लिए · 1 lines, end 8/8, no ellipsis
+visible: बारिश के बाद · 288.0×208.0 dp
+layout flag: बारिश के बाद · leaf 290 x 75, layout 290 x 75, para 342.0×75.0, last right 290.0, last bottom 75.0, width overflow true, height overflow false
+text: बारिश के बाद · 1 lines, end 12/12, no ellipsis
+tap: बारिश के बाद
+Mini absent
+visible: आगे या पीछे करें · 256.0×48.0 dp
+position 13 of 42
+visible: गति · 1× · 256.0×48.0 dp
+layout flag: गति · 1× · leaf 103 x 43, layout 103 x 43, para 472.0×43.0, last right 288.0, last bottom 43.0, width overflow true, height overflow false
+text: गति · 1× · 1 lines, end 8/8, no ellipsis
+Player at 13 and 1×
+visible: आगे या पीछे करें · 256.0×48.0 dp
+drag: Offset(320.0, 907.0) → Offset(430.5, 907.0) release
+visible: आगे या पीछे करें · 256.0×48.0 dp
+position 31 of 42
+visible: गति · 1× · 256.0×48.0 dp
+layout flag: गति · 1× · leaf 103 x 43, layout 103 x 43, para 472.0×43.0, last right 288.0, last bottom 43.0, width overflow true, height overflow false
+text: गति · 1× · 1 lines, end 8/8, no ellipsis
+tap: गति · 1×
+visible: 2× · 288.0×48.0 dp
+text: 2× · 1 lines, end 2/2, no ellipsis
+tap: 2×
+visible: छोटा करें · 81.5×48.0 dp
+layout flag: छोटा करें · leaf 99 x 43, layout 99 x 43, para 512.0×43.0, last right 99.0, last bottom 43.0, width overflow true, height overflow false
+text: छोटा करें · 1 lines, end 9/9, no ellipsis
+tap: छोटा करें
+Feed labels डिज़ाइन बदलें, अभी Astra Tribe / आपके लिए / नया / एपिसोड / बारिश के बाद / एपिसोड पसंद करें, 129 पसंद / ऑर्बिट क्लब / स्टूडियो सदस्यता / संगीत की क्लास / 5 में से 2 पाठ पूरे / प्लेयर खोलें / रुका है · 00:31 · 2× / छोटा प्लेयर बंद करें
+visible: प्लेयर खोलें · 224.0×48.0 dp
+layout flag: प्लेयर खोलें · leaf 128 x 43, layout 128 x 43, para 332.0×43.0, last right 128.0, last bottom 43.0, width overflow true, height overflow false
+text: प्लेयर खोलें · 1 lines, end 12/12, no ellipsis
+visible: छोटा प्लेयर बंद करें · 48.0×48.0 dp
+layout flag: रुका है · 00:31 · 2× · leaf 210 x 37, layout 210 x 37, para 332.0×37.0, last right 210.0, last bottom 37.0, width overflow true, height overflow false
+text: रुका है · 00:31 · 2× · 1 lines, end 20/20, no ellipsis
+Mini at 31 and 2×. Separate actions Rect.fromLTRB(48.0, 1152.0, 496.0, 1248.0) / Rect.fromLTRB(496.0, 1152.0, 592.0, 1248.0)
+visible: छोटा प्लेयर बंद करें · 48.0×48.0 dp
+tap: छोटा प्लेयर बंद करें
+Mini absent
+visible: बारिश के बाद · 288.0×208.0 dp
+layout flag: बारिश के बाद · leaf 290 x 75, layout 290 x 75, para 342.0×75.0, last right 290.0, last bottom 75.0, width overflow true, height overflow false
+text: बारिश के बाद · 1 lines, end 12/12, no ellipsis
+tap: बारिश के बाद
+Mini absent
+visible: आगे या पीछे करें · 256.0×48.0 dp
+position 13 of 42
+visible: गति · 1× · 256.0×48.0 dp
+layout flag: गति · 1× · leaf 103 x 43, layout 103 x 43, para 472.0×43.0, last right 288.0, last bottom 43.0, width overflow true, height overflow false
+text: गति · 1× · 1 lines, end 8/8, no ellipsis
+Player at 13 and 1×
+Dismiss cleared speed and position
+visible: छोटा करें · 81.5×48.0 dp
+layout flag: छोटा करें · leaf 99 x 43, layout 99 x 43, para 512.0×43.0, last right 99.0, last bottom 43.0, width overflow true, height overflow false
+text: छोटा करें · 1 lines, end 9/9, no ellipsis
+tap: छोटा करें
+Feed labels डिज़ाइन बदलें, अभी Astra Tribe / आपके लिए / नया / एपिसोड / बारिश के बाद / एपिसोड पसंद करें, 129 पसंद / ऑर्बिट क्लब / स्टूडियो सदस्यता / संगीत की क्लास / 5 में से 2 पाठ पूरे / प्लेयर खोलें / रुका है · 00:13 · 1× / छोटा प्लेयर बंद करें
+visible: प्लेयर खोलें · 224.0×48.0 dp
+layout flag: प्लेयर खोलें · leaf 128 x 43, layout 128 x 43, para 332.0×43.0, last right 128.0, last bottom 43.0, width overflow true, height overflow false
+text: प्लेयर खोलें · 1 lines, end 12/12, no ellipsis
+visible: छोटा प्लेयर बंद करें · 48.0×48.0 dp
+layout flag: रुका है · 00:13 · 1× · leaf 210 x 37, layout 210 x 37, para 332.0×37.0, last right 210.0, last bottom 37.0, width overflow true, height overflow false
+text: रुका है · 00:13 · 1× · 1 lines, end 20/20, no ellipsis
+Mini at 13 and 1×. Separate actions Rect.fromLTRB(48.0, 1152.0, 496.0, 1248.0) / Rect.fromLTRB(496.0, 1152.0, 592.0, 1248.0)
+Android Back dispatcher
+Mini absent
+visible: संगीत की क्लास · 175.0×37.5 dp
+layout flag: संगीत की क्लास · leaf 350 x 75, layout 350 x 75, para 496.0×75.0, last right 349.26562, last bottom 75.0, width overflow true, height overflow false
+text: संगीत की क्लास · 1 lines, end 14/14, no ellipsis
+Back from minimized Feed restored lesson
+
+en-small completed. 18 taps, 3 drags, 2 Compose scroll actions and 2 Back dispatches. 33 text layout checks, 30 width flags.
+Android 37 · en_US · 320 × 640 dp · fontScale 1.0
+sp [14, 16, 28] · Android px [28.0, 32.0, 56.0] · Compose px [28.0, 32.0, 56.0]
+visible: Switch design, now Astra Tribe · 155.0×48.0 dp
+tap: Switch design, now Astra Tribe
+visible: Choose a screen · 296.0×48.0 dp
+layout flag: Choose a screen · leaf 239 x 38, layout 239 x 38, para 560.0×38.0, last right 238.70312, last bottom 38.0, width overflow true, height overflow false
+text: Choose a screen · 1 lines, end 15/15, no ellipsis
+tap: Choose a screen
+visible: Episode player · 296.0×48.0 dp
+text: Episode player · 1 lines, end 14/14, no ellipsis
+tap: Episode player
+Mini absent
+visible: Scrub · 256.0×48.0 dp
+position 13 of 42
+visible: Speed · 1× · 256.0×48.0 dp
+layout flag: Speed · 1× · leaf 148 x 38, layout 148 x 38, para 472.0×38.0, last right 310.0, last bottom 38.0, width overflow true, height overflow false
+text: Speed · 1× · 1 lines, end 10/10, no ellipsis
+Player at 13 and 1×
+visible: Scrub · 256.0×48.0 dp
+drag: Offset(320.0, 901.0) → Offset(430.5, 901.0) release
+visible: Scrub · 256.0×48.0 dp
+position 31 of 42
+visible: Speed · 1× · 256.0×48.0 dp
+layout flag: Speed · 1× · leaf 148 x 38, layout 148 x 38, para 472.0×38.0, last right 310.0, last bottom 38.0, width overflow true, height overflow false
+text: Speed · 1× · 1 lines, end 10/10, no ellipsis
+tap: Speed · 1×
+visible: 1.5× · 288.0×48.0 dp
+text: 1.5× · 1 lines, end 4/4, no ellipsis
+tap: 1.5×
+visible: Minimize · 97.5×48.0 dp
+layout flag: Minimize · leaf 131 x 38, layout 131 x 38, para 512.0×38.0, last right 130.75, last bottom 38.0, width overflow true, height overflow false
+text: Minimize · 1 lines, end 8/8, no ellipsis
+tap: Minimize
+Feed labels Switch design, now Astra Tribe / For you / Latest / Music lesson / 2 of 5 lessons complete / Episode / After the rain / Like this episode, 128 likes / Orbit Club / Studio membership / Open player / Paused · 00:31 · 1.5× / Dismiss mini player
+visible: Open player · 224.0×48.0 dp
+layout flag: Open player · leaf 169 x 38, layout 169 x 38, para 332.0×38.0, last right 168.5625, last bottom 38.0, width overflow true, height overflow false
+text: Open player · 1 lines, end 11/11, no ellipsis
+visible: Dismiss mini player · 48.0×48.0 dp
+layout flag: Paused · 00:31 · 1.5× · leaf 260 x 33, layout 260 x 33, para 332.0×33.0, last right 259.85156, last bottom 33.0, width overflow true, height overflow false
+text: Paused · 00:31 · 1.5× · 1 lines, end 21/21, no ellipsis
+Mini at 31 and 1.5×. Separate actions Rect.fromLTRB(48.0, 1152.0, 496.0, 1248.0) / Rect.fromLTRB(496.0, 1152.0, 592.0, 1248.0)
+capture mini-en-small.png
+visible: Open player · 224.0×48.0 dp
+layout flag: Open player · leaf 169 x 38, layout 169 x 38, para 332.0×38.0, last right 168.5625, last bottom 38.0, width overflow true, height overflow false
+text: Open player · 1 lines, end 11/11, no ellipsis
+scroll: 0.0 → 27.0
+visible: Open player · 224.0×48.0 dp
+layout flag: Open player · leaf 169 x 38, layout 169 x 38, para 332.0×38.0, last right 168.5625, last bottom 38.0, width overflow true, height overflow false
+text: Open player · 1 lines, end 11/11, no ellipsis
+scroll: 27.0 → 0.0
+Mini pinned during Feed scroll
+visible: Latest · 140.0×48.0 dp
+layout flag: Latest · leaf 88 x 38, layout 88 x 38, para 248.0×38.0, last right 168.0, last bottom 38.0, width overflow true, height overflow false
+text: Latest · 1 lines, end 6/6, no ellipsis
+tap: Latest
+visible: Like this episode, 128 likes · 77.0×48.0 dp
+tap: Like this episode, 128 likes
+visible: Like this episode, 129 likes · 77.0×48.0 dp
+visible: Open player · 224.0×48.0 dp
+layout flag: Open player · leaf 169 x 38, layout 169 x 38, para 332.0×38.0, last right 168.5625, last bottom 38.0, width overflow true, height overflow false
+text: Open player · 1 lines, end 11/11, no ellipsis
+tap: Open player
+Mini absent
+visible: Scrub · 256.0×48.0 dp
+position 31 of 42
+visible: Speed · 1.5× · 256.0×48.0 dp
+layout flag: Speed · 1.5× · leaf 174 x 38, layout 174 x 38, para 472.0×38.0, last right 323.0, last bottom 38.0, width overflow true, height overflow false
+text: Speed · 1.5× · 1 lines, end 12/12, no ellipsis
+Player at 31 and 1.5×
+visible: Scrub · 256.0×48.0 dp
+drag: Offset(516.0, 901.0) → Offset(320.0, 901.0) release
+visible: Scrub · 256.0×48.0 dp
+position 21 of 42
+visible: Minimize · 97.5×48.0 dp
+layout flag: Minimize · leaf 131 x 38, layout 131 x 38, para 512.0×38.0, last right 130.75, last bottom 38.0, width overflow true, height overflow false
+text: Minimize · 1 lines, end 8/8, no ellipsis
+tap: Minimize
+Feed labels Switch design, now Astra Tribe / For you / Latest / Episode / After the rain / Like this episode, 129 likes / Orbit Club / Studio membership / Music lesson / 2 of 5 lessons complete / Open player / Paused · 00:21 · 1.5× / Dismiss mini player
+visible: Open player · 224.0×48.0 dp
+layout flag: Open player · leaf 169 x 38, layout 169 x 38, para 332.0×38.0, last right 168.5625, last bottom 38.0, width overflow true, height overflow false
+text: Open player · 1 lines, end 11/11, no ellipsis
+visible: Dismiss mini player · 48.0×48.0 dp
+layout flag: Paused · 00:21 · 1.5× · leaf 260 x 33, layout 260 x 33, para 332.0×33.0, last right 259.85156, last bottom 33.0, width overflow true, height overflow false
+text: Paused · 00:21 · 1.5× · 1 lines, end 21/21, no ellipsis
+Mini at 21 and 1.5×. Separate actions Rect.fromLTRB(48.0, 1152.0, 496.0, 1248.0) / Rect.fromLTRB(496.0, 1152.0, 592.0, 1248.0)
+visible: Latest · 140.0×48.0 dp
+layout flag: Latest · leaf 88 x 38, layout 88 x 38, para 248.0×38.0, last right 168.0, last bottom 38.0, width overflow true, height overflow false
+text: Latest · 1 lines, end 6/6, no ellipsis
+visible: Like this episode, 129 likes · 77.0×48.0 dp
+Latest tab and like count 129 retained
+visible: After the rain · 288.0×201.5 dp
+layout flag: After the rain · leaf 329 x 66, layout 329 x 66, para 342.0×66.0, last right 328.1797, last bottom 66.0, width overflow true, height overflow false
+text: After the rain · 1 lines, end 14/14, no ellipsis
+tap: After the rain
+Mini absent
+visible: Scrub · 256.0×48.0 dp
+position 21 of 42
+visible: Speed · 1.5× · 256.0×48.0 dp
+layout flag: Speed · 1.5× · leaf 174 x 38, layout 174 x 38, para 472.0×38.0, last right 323.0, last bottom 38.0, width overflow true, height overflow false
+text: Speed · 1.5× · 1 lines, end 12/12, no ellipsis
+Player at 21 and 1.5×
+Android Back dispatcher
+Mini absent
+visible: For you · 140.0×48.0 dp
+layout flag: For you · leaf 106 x 38, layout 106 x 38, para 248.0×38.0, last right 177.0, last bottom 38.0, width overflow true, height overflow false
+text: For you · 1 lines, end 7/7, no ellipsis
+visible: After the rain · 288.0×201.5 dp
+layout flag: After the rain · leaf 329 x 66, layout 329 x 66, para 342.0×66.0, last right 328.1797, last bottom 66.0, width overflow true, height overflow false
+text: After the rain · 1 lines, end 14/14, no ellipsis
+tap: After the rain
+Mini absent
+visible: Scrub · 256.0×48.0 dp
+position 13 of 42
+visible: Speed · 1× · 256.0×48.0 dp
+layout flag: Speed · 1× · leaf 148 x 38, layout 148 x 38, para 472.0×38.0, last right 310.0, last bottom 38.0, width overflow true, height overflow false
+text: Speed · 1× · 1 lines, end 10/10, no ellipsis
+Player at 13 and 1×
+visible: Scrub · 256.0×48.0 dp
+drag: Offset(320.0, 901.0) → Offset(430.5, 901.0) release
+visible: Scrub · 256.0×48.0 dp
+position 31 of 42
+visible: Speed · 1× · 256.0×48.0 dp
+layout flag: Speed · 1× · leaf 148 x 38, layout 148 x 38, para 472.0×38.0, last right 310.0, last bottom 38.0, width overflow true, height overflow false
+text: Speed · 1× · 1 lines, end 10/10, no ellipsis
+tap: Speed · 1×
+visible: 2× · 288.0×48.0 dp
+text: 2× · 1 lines, end 2/2, no ellipsis
+tap: 2×
+visible: Minimize · 97.5×48.0 dp
+layout flag: Minimize · leaf 131 x 38, layout 131 x 38, para 512.0×38.0, last right 130.75, last bottom 38.0, width overflow true, height overflow false
+text: Minimize · 1 lines, end 8/8, no ellipsis
+tap: Minimize
+Feed labels Switch design, now Astra Tribe / For you / Latest / Episode / After the rain / Like this episode, 129 likes / Orbit Club / Studio membership / Music lesson / 2 of 5 lessons complete / Open player / Paused · 00:31 · 2× / Dismiss mini player
+visible: Open player · 224.0×48.0 dp
+layout flag: Open player · leaf 169 x 38, layout 169 x 38, para 332.0×38.0, last right 168.5625, last bottom 38.0, width overflow true, height overflow false
+text: Open player · 1 lines, end 11/11, no ellipsis
+visible: Dismiss mini player · 48.0×48.0 dp
+layout flag: Paused · 00:31 · 2× · leaf 237 x 33, layout 237 x 33, para 332.0×33.0, last right 236.85156, last bottom 33.0, width overflow true, height overflow false
+text: Paused · 00:31 · 2× · 1 lines, end 19/19, no ellipsis
+Mini at 31 and 2×. Separate actions Rect.fromLTRB(48.0, 1152.0, 496.0, 1248.0) / Rect.fromLTRB(496.0, 1152.0, 592.0, 1248.0)
+visible: Dismiss mini player · 48.0×48.0 dp
+tap: Dismiss mini player
+Mini absent
+visible: After the rain · 288.0×201.5 dp
+layout flag: After the rain · leaf 329 x 66, layout 329 x 66, para 342.0×66.0, last right 328.1797, last bottom 66.0, width overflow true, height overflow false
+text: After the rain · 1 lines, end 14/14, no ellipsis
+tap: After the rain
+Mini absent
+visible: Scrub · 256.0×48.0 dp
+position 13 of 42
+visible: Speed · 1× · 256.0×48.0 dp
+layout flag: Speed · 1× · leaf 148 x 38, layout 148 x 38, para 472.0×38.0, last right 310.0, last bottom 38.0, width overflow true, height overflow false
+text: Speed · 1× · 1 lines, end 10/10, no ellipsis
+Player at 13 and 1×
+Dismiss cleared speed and position
+visible: Minimize · 97.5×48.0 dp
+layout flag: Minimize · leaf 131 x 38, layout 131 x 38, para 512.0×38.0, last right 130.75, last bottom 38.0, width overflow true, height overflow false
+text: Minimize · 1 lines, end 8/8, no ellipsis
+tap: Minimize
+Feed labels Switch design, now Astra Tribe / For you / Latest / Episode / After the rain / Like this episode, 129 likes / Orbit Club / Studio membership / Music lesson / 2 of 5 lessons complete / Open player / Paused · 00:13 · 1× / Dismiss mini player
+visible: Open player · 224.0×48.0 dp
+layout flag: Open player · leaf 169 x 38, layout 169 x 38, para 332.0×38.0, last right 168.5625, last bottom 38.0, width overflow true, height overflow false
+text: Open player · 1 lines, end 11/11, no ellipsis
+visible: Dismiss mini player · 48.0×48.0 dp
+layout flag: Paused · 00:13 · 1× · leaf 237 x 33, layout 237 x 33, para 332.0×33.0, last right 236.85156, last bottom 33.0, width overflow true, height overflow false
+text: Paused · 00:13 · 1× · 1 lines, end 19/19, no ellipsis
+Mini at 13 and 1×. Separate actions Rect.fromLTRB(48.0, 1152.0, 496.0, 1248.0) / Rect.fromLTRB(496.0, 1152.0, 592.0, 1248.0)
+Android Back dispatcher
+Mini absent
+visible: Music lesson · 165.5×33.0 dp
+layout flag: Music lesson · leaf 331 x 66, layout 331 x 66, para 496.0×66.0, last right 331.0, last bottom 66.0, width overflow true, height overflow false
+text: Music lesson · 1 lines, end 12/12, no ellipsis
+Back from minimized Feed restored lesson
+
+hi-small-200 completed. 18 taps, 3 drags, 2 Compose scroll actions and 2 Back dispatches. 33 text layout checks, 30 width flags.
+Android 37 · hi_IN · 320 × 640 dp · fontScale 2.0
+sp [14, 16, 28] · Android px [52.0, 56.0, 74.666664] · Compose px [52.0, 56.0, 74.666664]
+visible: डिज़ाइन बदलें, अभी Astra Tribe · 225.5×54.5 dp
+tap: डिज़ाइन बदलें, अभी Astra Tribe
+visible: स्क्रीन चुनें · 296.0×53.5 dp
+layout flag: स्क्रीन चुनें · leaf 192 x 75, layout 192 x 75, para 560.0×75.0, last right 192.0, last bottom 75.0, width overflow true, height overflow false
+text: स्क्रीन चुनें · 1 lines, end 13/13, no ellipsis
+tap: स्क्रीन चुनें
+visible: एपिसोड प्लेयर · 296.0×61.5 dp
+text: एपिसोड प्लेयर · 1 lines, end 13/13, no ellipsis
+tap: एपिसोड प्लेयर
+Mini absent
+visible: आगे या पीछे करें · 256.0×48.0 dp
+position 13 of 42
+visible: गति · 1× · 256.0×57.5 dp
+layout flag: गति · 1× · leaf 183 x 75, layout 183 x 75, para 472.0×75.0, last right 328.0, last bottom 75.0, width overflow true, height overflow false
+text: गति · 1× · 1 lines, end 8/8, no ellipsis
+Player at 13 and 1×
+visible: आगे या पीछे करें · 256.0×48.0 dp
+drag: Offset(320.0, 1016.0) → Offset(430.5, 1016.0) release
+visible: आगे या पीछे करें · 256.0×48.0 dp
+position 31 of 42
+visible: गति · 1× · 256.0×57.5 dp
+layout flag: गति · 1× · leaf 183 x 75, layout 183 x 75, para 472.0×75.0, last right 328.0, last bottom 75.0, width overflow true, height overflow false
+text: गति · 1× · 1 lines, end 8/8, no ellipsis
+tap: गति · 1×
+visible: 1.5× · 288.0×57.0 dp
+text: 1.5× · 1 lines, end 4/4, no ellipsis
+tap: 1.5×
+visible: छोटा करें · 120.5×57.5 dp
+layout flag: छोटा करें · leaf 177 x 75, layout 177 x 75, para 512.0×75.0, last right 177.0, last bottom 75.0, width overflow true, height overflow false
+text: छोटा करें · 1 lines, end 9/9, no ellipsis
+tap: छोटा करें
+Feed labels डिज़ाइन बदलें, अभी Astra Tribe / आपके लिए / नया / संगीत की क्लास / 5 में से 2 पाठ पूरे / एपिसोड / बारिश के बाद / एपिसोड पसंद करें, 128 पसंद / प्लेयर खोलें / रुका है · 00:31 · 1.5× / छोटा प्लेयर बंद करें
+visible: प्लेयर खोलें · 224.0×72.0 dp
+layout flag: प्लेयर खोलें · leaf 223 x 75, layout 223 x 75, para 448.0×75.0, last right 223.0, last bottom 75.0, width overflow true, height overflow false
+text: प्लेयर खोलें · 1 lines, end 12/12, no ellipsis
+visible: छोटा प्लेयर बंद करें · 48.0×48.0 dp
+layout flag: रुका है · 00:31 · 1.5× · leaf 432 x 69, layout 432 x 69, para 448.0×69.0, last right 432.0, last bottom 69.0, width overflow true, height overflow false
+text: रुका है · 00:31 · 1.5× · 1 lines, end 22/22, no ellipsis
+Mini at 31 and 1.5×. Separate actions Rect.fromLTRB(48.0, 1104.0, 496.0, 1248.0) / Rect.fromLTRB(496.0, 1128.0, 592.0, 1224.0)
+capture mini-hi-small-200.png
+visible: प्लेयर खोलें · 224.0×72.0 dp
+layout flag: प्लेयर खोलें · leaf 223 x 75, layout 223 x 75, para 448.0×75.0, last right 223.0, last bottom 75.0, width overflow true, height overflow false
+text: प्लेयर खोलें · 1 lines, end 12/12, no ellipsis
+scroll: 0.0 → 587.0
+visible: प्लेयर खोलें · 224.0×72.0 dp
+layout flag: प्लेयर खोलें · leaf 223 x 75, layout 223 x 75, para 448.0×75.0, last right 223.0, last bottom 75.0, width overflow true, height overflow false
+text: प्लेयर खोलें · 1 lines, end 12/12, no ellipsis
+scroll: 587.0 → 0.0
+Mini pinned during Feed scroll
+visible: नया · 140.0×53.5 dp
+layout flag: नया · leaf 78 x 75, layout 78 x 75, para 248.0×75.0, last right 163.0, last bottom 75.0, width overflow true, height overflow false
+text: नया · 1 lines, end 3/3, no ellipsis
+tap: नया
+visible: एपिसोड पसंद करें, 128 पसंद · 97.0×57.0 dp
+tap: एपिसोड पसंद करें, 128 पसंद
+visible: एपिसोड पसंद करें, 129 पसंद · 96.5×57.0 dp
+visible: प्लेयर खोलें · 224.0×72.0 dp
+layout flag: प्लेयर खोलें · leaf 223 x 75, layout 223 x 75, para 448.0×75.0, last right 223.0, last bottom 75.0, width overflow true, height overflow false
+text: प्लेयर खोलें · 1 lines, end 12/12, no ellipsis
+tap: प्लेयर खोलें
+Mini absent
+visible: आगे या पीछे करें · 256.0×48.0 dp
+position 31 of 42
+visible: गति · 1.5× · 256.0×57.5 dp
+layout flag: गति · 1.5× · leaf 229 x 75, layout 229 x 75, para 472.0×75.0, last right 351.0, last bottom 75.0, width overflow true, height overflow false
+text: गति · 1.5× · 1 lines, end 10/10, no ellipsis
+Player at 31 and 1.5×
+visible: आगे या पीछे करें · 256.0×48.0 dp
+drag: Offset(516.0, 1016.0) → Offset(320.0, 1016.0) release
+visible: आगे या पीछे करें · 256.0×48.0 dp
+position 21 of 42
+visible: छोटा करें · 120.5×57.5 dp
+layout flag: छोटा करें · leaf 177 x 75, layout 177 x 75, para 512.0×75.0, last right 177.0, last bottom 75.0, width overflow true, height overflow false
+text: छोटा करें · 1 lines, end 9/9, no ellipsis
+tap: छोटा करें
+Feed labels डिज़ाइन बदलें, अभी Astra Tribe / आपके लिए / नया / एपिसोड / बारिश के बाद / एपिसोड पसंद करें, 129 पसंद / ऑर्बिट क्लब / स्टूडियो सदस्यता / प्लेयर खोलें / रुका है · 00:21 · 1.5× / छोटा प्लेयर बंद करें
+visible: प्लेयर खोलें · 224.0×72.0 dp
+layout flag: प्लेयर खोलें · leaf 223 x 75, layout 223 x 75, para 448.0×75.0, last right 223.0, last bottom 75.0, width overflow true, height overflow false
+text: प्लेयर खोलें · 1 lines, end 12/12, no ellipsis
+visible: छोटा प्लेयर बंद करें · 48.0×48.0 dp
+layout flag: रुका है · 00:21 · 1.5× · leaf 432 x 69, layout 432 x 69, para 448.0×69.0, last right 432.0, last bottom 69.0, width overflow true, height overflow false
+text: रुका है · 00:21 · 1.5× · 1 lines, end 22/22, no ellipsis
+Mini at 21 and 1.5×. Separate actions Rect.fromLTRB(48.0, 1104.0, 496.0, 1248.0) / Rect.fromLTRB(496.0, 1128.0, 592.0, 1224.0)
+visible: नया · 140.0×53.5 dp
+layout flag: नया · leaf 78 x 75, layout 78 x 75, para 248.0×75.0, last right 163.0, last bottom 75.0, width overflow true, height overflow false
+text: नया · 1 lines, end 3/3, no ellipsis
+visible: एपिसोड पसंद करें, 129 पसंद · 96.5×57.0 dp
+Latest tab and like count 129 retained
+visible: बारिश के बाद · 288.0×293.0 dp
+layout flag: बारिश के बाद · leaf 384 x 99, layout 384 x 99, para 512.0×99.0, last right 384.0, last bottom 99.0, width overflow true, height overflow false
+text: बारिश के बाद · 1 lines, end 12/12, no ellipsis
+tap: बारिश के बाद
+Mini absent
+visible: आगे या पीछे करें · 256.0×48.0 dp
+position 21 of 42
+visible: गति · 1.5× · 256.0×57.5 dp
+layout flag: गति · 1.5× · leaf 229 x 75, layout 229 x 75, para 472.0×75.0, last right 351.0, last bottom 75.0, width overflow true, height overflow false
+text: गति · 1.5× · 1 lines, end 10/10, no ellipsis
+Player at 21 and 1.5×
+Android Back dispatcher
+Mini absent
+visible: आपके लिए · 140.0×53.5 dp
+layout flag: आपके लिए · leaf 230 x 75, layout 230 x 75, para 248.0×75.0, last right 239.0, last bottom 75.0, width overflow true, height overflow false
+text: आपके लिए · 1 lines, end 8/8, no ellipsis
+visible: बारिश के बाद · 288.0×293.0 dp
+layout flag: बारिश के बाद · leaf 384 x 99, layout 384 x 99, para 512.0×99.0, last right 384.0, last bottom 99.0, width overflow true, height overflow false
+text: बारिश के बाद · 1 lines, end 12/12, no ellipsis
+tap: बारिश के बाद
+Mini absent
+visible: आगे या पीछे करें · 256.0×48.0 dp
+position 13 of 42
+visible: गति · 1× · 256.0×57.5 dp
+layout flag: गति · 1× · leaf 183 x 75, layout 183 x 75, para 472.0×75.0, last right 328.0, last bottom 75.0, width overflow true, height overflow false
+text: गति · 1× · 1 lines, end 8/8, no ellipsis
+Player at 13 and 1×
+visible: आगे या पीछे करें · 256.0×48.0 dp
+drag: Offset(320.0, 1016.0) → Offset(430.5, 1016.0) release
+visible: आगे या पीछे करें · 256.0×48.0 dp
+position 31 of 42
+visible: गति · 1× · 256.0×57.5 dp
+layout flag: गति · 1× · leaf 183 x 75, layout 183 x 75, para 472.0×75.0, last right 328.0, last bottom 75.0, width overflow true, height overflow false
+text: गति · 1× · 1 lines, end 8/8, no ellipsis
+tap: गति · 1×
+visible: 2× · 288.0×57.0 dp
+text: 2× · 1 lines, end 2/2, no ellipsis
+tap: 2×
+visible: छोटा करें · 120.5×57.5 dp
+layout flag: छोटा करें · leaf 177 x 75, layout 177 x 75, para 512.0×75.0, last right 177.0, last bottom 75.0, width overflow true, height overflow false
+text: छोटा करें · 1 lines, end 9/9, no ellipsis
+tap: छोटा करें
+Feed labels डिज़ाइन बदलें, अभी Astra Tribe / आपके लिए / नया / एपिसोड / बारिश के बाद / एपिसोड पसंद करें, 129 पसंद / ऑर्बिट क्लब / स्टूडियो सदस्यता / प्लेयर खोलें / रुका है · 00:31 · 2× / छोटा प्लेयर बंद करें
+visible: प्लेयर खोलें · 224.0×72.0 dp
+layout flag: प्लेयर खोलें · leaf 223 x 75, layout 223 x 75, para 448.0×75.0, last right 223.0, last bottom 75.0, width overflow true, height overflow false
+text: प्लेयर खोलें · 1 lines, end 12/12, no ellipsis
+visible: छोटा प्लेयर बंद करें · 48.0×48.0 dp
+layout flag: रुका है · 00:31 · 2× · leaf 389 x 69, layout 389 x 69, para 448.0×69.0, last right 389.0, last bottom 69.0, width overflow true, height overflow false
+text: रुका है · 00:31 · 2× · 1 lines, end 20/20, no ellipsis
+Mini at 31 and 2×. Separate actions Rect.fromLTRB(48.0, 1104.0, 496.0, 1248.0) / Rect.fromLTRB(496.0, 1128.0, 592.0, 1224.0)
+visible: छोटा प्लेयर बंद करें · 48.0×48.0 dp
+tap: छोटा प्लेयर बंद करें
+Mini absent
+visible: बारिश के बाद · 288.0×293.0 dp
+layout flag: बारिश के बाद · leaf 384 x 99, layout 384 x 99, para 512.0×99.0, last right 384.0, last bottom 99.0, width overflow true, height overflow false
+text: बारिश के बाद · 1 lines, end 12/12, no ellipsis
+tap: बारिश के बाद
+Mini absent
+visible: आगे या पीछे करें · 256.0×48.0 dp
+position 13 of 42
+visible: गति · 1× · 256.0×57.5 dp
+layout flag: गति · 1× · leaf 183 x 75, layout 183 x 75, para 472.0×75.0, last right 328.0, last bottom 75.0, width overflow true, height overflow false
+text: गति · 1× · 1 lines, end 8/8, no ellipsis
+Player at 13 and 1×
+Dismiss cleared speed and position
+visible: छोटा करें · 120.5×57.5 dp
+layout flag: छोटा करें · leaf 177 x 75, layout 177 x 75, para 512.0×75.0, last right 177.0, last bottom 75.0, width overflow true, height overflow false
+text: छोटा करें · 1 lines, end 9/9, no ellipsis
+tap: छोटा करें
+Feed labels डिज़ाइन बदलें, अभी Astra Tribe / आपके लिए / नया / एपिसोड / बारिश के बाद / एपिसोड पसंद करें, 129 पसंद / ऑर्बिट क्लब / स्टूडियो सदस्यता / प्लेयर खोलें / रुका है · 00:13 · 1× / छोटा प्लेयर बंद करें
+visible: प्लेयर खोलें · 224.0×72.0 dp
+layout flag: प्लेयर खोलें · leaf 223 x 75, layout 223 x 75, para 448.0×75.0, last right 223.0, last bottom 75.0, width overflow true, height overflow false
+text: प्लेयर खोलें · 1 lines, end 12/12, no ellipsis
+visible: छोटा प्लेयर बंद करें · 48.0×48.0 dp
+layout flag: रुका है · 00:13 · 1× · leaf 389 x 69, layout 389 x 69, para 448.0×69.0, last right 389.0, last bottom 69.0, width overflow true, height overflow false
+text: रुका है · 00:13 · 1× · 1 lines, end 20/20, no ellipsis
+Mini at 13 and 1×. Separate actions Rect.fromLTRB(48.0, 1104.0, 496.0, 1248.0) / Rect.fromLTRB(496.0, 1128.0, 592.0, 1224.0)
+Android Back dispatcher
+Mini absent
+visible: संगीत की क्लास · 231.5×49.5 dp
+layout flag: संगीत की क्लास · leaf 463 x 99, layout 463 x 99, para 496.0×99.0, last right 462.38672, last bottom 99.0, width overflow true, height overflow false
+text: संगीत की क्लास · 1 lines, end 14/14, no ellipsis
+Back from minimized Feed restored lesson
+
+en-small-200 completed. 18 taps, 3 drags, 7 Compose scroll actions and 2 Back dispatches. 33 text layout checks, 28 width flags.
+Android 37 · en_US · 320 × 640 dp · fontScale 2.0
+sp [14, 16, 28] · Android px [52.0, 56.0, 74.666664] · Compose px [52.0, 56.0, 74.666664]
+visible: Switch design, now Astra Tribe · 256.0×50.5 dp
+tap: Switch design, now Astra Tribe
+visible: Choose a screen · 296.0×49.0 dp
+layout flag: Choose a screen · leaf 416 x 66, layout 416 x 66, para 560.0×66.0, last right 415.48047, last bottom 66.0, width overflow true, height overflow false
+text: Choose a screen · 1 lines, end 15/15, no ellipsis
+tap: Choose a screen
+visible: Episode player · 296.0×57.0 dp
+text: Episode player · 1 lines, end 14/14, no ellipsis
+tap: Episode player
+Mini absent
+visible: Scrub · 256.0×48.0 dp
+position 13 of 42
+scroll: 0.0 → 96.0
+visible: Speed · 1× · 256.0×53.0 dp
+layout flag: Speed · 1× · leaf 260 x 66, layout 260 x 66, para 472.0×66.0, last right 366.0, last bottom 66.0, width overflow true, height overflow false
+text: Speed · 1× · 1 lines, end 10/10, no ellipsis
+Player at 13 and 1×
+visible: Scrub · 256.0×48.0 dp
+drag: Offset(320.0, 961.0) → Offset(430.5, 961.0) release
+visible: Scrub · 256.0×48.0 dp
+position 31 of 42
+visible: Speed · 1× · 256.0×53.0 dp
+layout flag: Speed · 1× · leaf 260 x 66, layout 260 x 66, para 472.0×66.0, last right 366.0, last bottom 66.0, width overflow true, height overflow false
+text: Speed · 1× · 1 lines, end 10/10, no ellipsis
+tap: Speed · 1×
+visible: 1.5× · 288.0×57.0 dp
+text: 1.5× · 1 lines, end 4/4, no ellipsis
+tap: 1.5×
+visible: Minimize · 146.5×53.0 dp
+layout flag: Minimize · leaf 229 x 66, layout 229 x 66, para 512.0×66.0, last right 228.5625, last bottom 66.0, width overflow true, height overflow false
+text: Minimize · 1 lines, end 8/8, no ellipsis
+tap: Minimize
+Feed labels Switch design, now Astra Tribe / For you / Latest / Music lesson / 2 of 5 lessons complete / Episode / After the rain / Like this episode, 128 likes / Open player / Paused · 00:31 · 1.5× / Dismiss mini player
+visible: Open player · 224.0×102.5 dp
+layout flag: Open player · leaf 296 x 66, layout 296 x 66, para 448.0×66.0, last right 295.23438, last bottom 66.0, width overflow true, height overflow false
+text: Open player · 1 lines, end 11/11, no ellipsis
+visible: Dismiss mini player · 48.0×48.0 dp
+text: Paused · 00:31 · 1.5× · 2 lines, end 21/21, no ellipsis
+Mini at 31 and 1.5×. Separate actions Rect.fromLTRB(48.0, 1043.0, 496.0, 1248.0) / Rect.fromLTRB(496.0, 1098.0, 592.0, 1194.0)
+capture mini-en-small-200.png
+visible: Open player · 224.0×102.5 dp
+layout flag: Open player · leaf 296 x 66, layout 296 x 66, para 448.0×66.0, last right 295.23438, last bottom 66.0, width overflow true, height overflow false
+text: Open player · 1 lines, end 11/11, no ellipsis
+scroll: 0.0 → 595.0
+visible: Open player · 224.0×102.5 dp
+layout flag: Open player · leaf 296 x 66, layout 296 x 66, para 448.0×66.0, last right 295.23438, last bottom 66.0, width overflow true, height overflow false
+text: Open player · 1 lines, end 11/11, no ellipsis
+scroll: 595.0 → 0.0
+Mini pinned during Feed scroll
+visible: Latest · 140.0×49.0 dp
+layout flag: Latest · leaf 155 x 66, layout 155 x 66, para 248.0×66.0, last right 202.0, last bottom 66.0, width overflow true, height overflow false
+text: Latest · 1 lines, end 6/6, no ellipsis
+tap: Latest
+visible: Like this episode, 128 likes · 97.0×57.0 dp
+tap: Like this episode, 128 likes
+visible: Like this episode, 129 likes · 96.5×57.0 dp
+visible: Open player · 224.0×102.5 dp
+layout flag: Open player · leaf 296 x 66, layout 296 x 66, para 448.0×66.0, last right 295.23438, last bottom 66.0, width overflow true, height overflow false
+text: Open player · 1 lines, end 11/11, no ellipsis
+tap: Open player
+Mini absent
+visible: Scrub · 256.0×48.0 dp
+position 31 of 42
+scroll: 0.0 → 96.0
+visible: Speed · 1.5× · 256.0×53.0 dp
+layout flag: Speed · 1.5× · leaf 306 x 66, layout 306 x 66, para 472.0×66.0, last right 389.0, last bottom 66.0, width overflow true, height overflow false
+text: Speed · 1.5× · 1 lines, end 12/12, no ellipsis
+Player at 31 and 1.5×
+visible: Scrub · 256.0×48.0 dp
+drag: Offset(516.0, 961.0) → Offset(320.0, 961.0) release
+visible: Scrub · 256.0×48.0 dp
+position 21 of 42
+visible: Minimize · 146.5×53.0 dp
+layout flag: Minimize · leaf 229 x 66, layout 229 x 66, para 512.0×66.0, last right 228.5625, last bottom 66.0, width overflow true, height overflow false
+text: Minimize · 1 lines, end 8/8, no ellipsis
+tap: Minimize
+Feed labels Switch design, now Astra Tribe / For you / Latest / Episode / After the rain / Like this episode, 129 likes / Orbit Club / Studio membership / Open player / Paused · 00:21 · 1.5× / Dismiss mini player
+visible: Open player · 224.0×102.5 dp
+layout flag: Open player · leaf 296 x 66, layout 296 x 66, para 448.0×66.0, last right 295.23438, last bottom 66.0, width overflow true, height overflow false
+text: Open player · 1 lines, end 11/11, no ellipsis
+visible: Dismiss mini player · 48.0×48.0 dp
+text: Paused · 00:21 · 1.5× · 2 lines, end 21/21, no ellipsis
+Mini at 21 and 1.5×. Separate actions Rect.fromLTRB(48.0, 1043.0, 496.0, 1248.0) / Rect.fromLTRB(496.0, 1098.0, 592.0, 1194.0)
+visible: Latest · 140.0×49.0 dp
+layout flag: Latest · leaf 155 x 66, layout 155 x 66, para 248.0×66.0, last right 202.0, last bottom 66.0, width overflow true, height overflow false
+text: Latest · 1 lines, end 6/6, no ellipsis
+visible: Like this episode, 129 likes · 96.5×57.0 dp
+Latest tab and like count 129 retained
+visible: After the rain · 288.0×283.0 dp
+layout flag: After the rain · leaf 433 x 87, layout 433 x 87, para 512.0×87.0, last right 432.91797, last bottom 87.0, width overflow true, height overflow false
+text: After the rain · 1 lines, end 14/14, no ellipsis
+tap: After the rain
+Mini absent
+visible: Scrub · 256.0×48.0 dp
+position 21 of 42
+scroll: 0.0 → 96.0
+visible: Speed · 1.5× · 256.0×53.0 dp
+layout flag: Speed · 1.5× · leaf 306 x 66, layout 306 x 66, para 472.0×66.0, last right 389.0, last bottom 66.0, width overflow true, height overflow false
+text: Speed · 1.5× · 1 lines, end 12/12, no ellipsis
+Player at 21 and 1.5×
+Android Back dispatcher
+Mini absent
+visible: For you · 140.0×49.0 dp
+layout flag: For you · leaf 186 x 66, layout 186 x 66, para 248.0×66.0, last right 217.0, last bottom 66.0, width overflow true, height overflow false
+text: For you · 1 lines, end 7/7, no ellipsis
+visible: After the rain · 288.0×283.0 dp
+layout flag: After the rain · leaf 433 x 87, layout 433 x 87, para 512.0×87.0, last right 432.91797, last bottom 87.0, width overflow true, height overflow false
+text: After the rain · 1 lines, end 14/14, no ellipsis
+tap: After the rain
+Mini absent
+visible: Scrub · 256.0×48.0 dp
+position 13 of 42
+scroll: 0.0 → 96.0
+visible: Speed · 1× · 256.0×53.0 dp
+layout flag: Speed · 1× · leaf 260 x 66, layout 260 x 66, para 472.0×66.0, last right 366.0, last bottom 66.0, width overflow true, height overflow false
+text: Speed · 1× · 1 lines, end 10/10, no ellipsis
+Player at 13 and 1×
+visible: Scrub · 256.0×48.0 dp
+drag: Offset(320.0, 961.0) → Offset(430.5, 961.0) release
+visible: Scrub · 256.0×48.0 dp
+position 31 of 42
+visible: Speed · 1× · 256.0×53.0 dp
+layout flag: Speed · 1× · leaf 260 x 66, layout 260 x 66, para 472.0×66.0, last right 366.0, last bottom 66.0, width overflow true, height overflow false
+text: Speed · 1× · 1 lines, end 10/10, no ellipsis
+tap: Speed · 1×
+visible: 2× · 288.0×57.0 dp
+text: 2× · 1 lines, end 2/2, no ellipsis
+tap: 2×
+visible: Minimize · 146.5×53.0 dp
+layout flag: Minimize · leaf 229 x 66, layout 229 x 66, para 512.0×66.0, last right 228.5625, last bottom 66.0, width overflow true, height overflow false
+text: Minimize · 1 lines, end 8/8, no ellipsis
+tap: Minimize
+Feed labels Switch design, now Astra Tribe / For you / Latest / Episode / After the rain / Like this episode, 129 likes / Orbit Club / Studio membership / Open player / Paused · 00:31 · 2× / Dismiss mini player
+visible: Open player · 224.0×63.5 dp
+layout flag: Open player · leaf 296 x 66, layout 296 x 66, para 448.0×66.0, last right 295.23438, last bottom 66.0, width overflow true, height overflow false
+text: Open player · 1 lines, end 11/11, no ellipsis
+visible: Dismiss mini player · 48.0×48.0 dp
+layout flag: Paused · 00:31 · 2× · leaf 440 x 61, layout 440 x 61, para 448.0×61.0, last right 439.72266, last bottom 61.0, width overflow true, height overflow false
+text: Paused · 00:31 · 2× · 1 lines, end 19/19, no ellipsis
+Mini at 31 and 2×. Separate actions Rect.fromLTRB(48.0, 1121.0, 496.0, 1248.0) / Rect.fromLTRB(496.0, 1137.0, 592.0, 1233.0)
+visible: Dismiss mini player · 48.0×48.0 dp
+tap: Dismiss mini player
+Mini absent
+visible: After the rain · 288.0×283.0 dp
+layout flag: After the rain · leaf 433 x 87, layout 433 x 87, para 512.0×87.0, last right 432.91797, last bottom 87.0, width overflow true, height overflow false
+text: After the rain · 1 lines, end 14/14, no ellipsis
+tap: After the rain
+Mini absent
+visible: Scrub · 256.0×48.0 dp
+position 13 of 42
+scroll: 0.0 → 96.0
+visible: Speed · 1× · 256.0×53.0 dp
+layout flag: Speed · 1× · leaf 260 x 66, layout 260 x 66, para 472.0×66.0, last right 366.0, last bottom 66.0, width overflow true, height overflow false
+text: Speed · 1× · 1 lines, end 10/10, no ellipsis
+Player at 13 and 1×
+Dismiss cleared speed and position
+visible: Minimize · 146.5×53.0 dp
+layout flag: Minimize · leaf 229 x 66, layout 229 x 66, para 512.0×66.0, last right 228.5625, last bottom 66.0, width overflow true, height overflow false
+text: Minimize · 1 lines, end 8/8, no ellipsis
+tap: Minimize
+Feed labels Switch design, now Astra Tribe / For you / Latest / Episode / After the rain / Like this episode, 129 likes / Orbit Club / Studio membership / Open player / Paused · 00:13 · 1× / Dismiss mini player
+visible: Open player · 224.0×63.5 dp
+layout flag: Open player · leaf 296 x 66, layout 296 x 66, para 448.0×66.0, last right 295.23438, last bottom 66.0, width overflow true, height overflow false
+text: Open player · 1 lines, end 11/11, no ellipsis
+visible: Dismiss mini player · 48.0×48.0 dp
+layout flag: Paused · 00:13 · 1× · leaf 440 x 61, layout 440 x 61, para 448.0×61.0, last right 439.72266, last bottom 61.0, width overflow true, height overflow false
+text: Paused · 00:13 · 1× · 1 lines, end 19/19, no ellipsis
+Mini at 13 and 1×. Separate actions Rect.fromLTRB(48.0, 1121.0, 496.0, 1248.0) / Rect.fromLTRB(496.0, 1137.0, 592.0, 1233.0)
+Android Back dispatcher
+Mini absent
+visible: Music lesson · 219.0×43.5 dp
+layout flag: Music lesson · leaf 438 x 87, layout 438 x 87, para 496.0×87.0, last right 438.0, last bottom 87.0, width overflow true, height overflow false
+text: Music lesson · 1 lines, end 12/12, no ellipsis
+Back from minimized Feed restored lesson
