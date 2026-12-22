@@ -85,3 +85,7 @@
 - [x] T083 [overview] Check the sample on the native host and record scope and limits in `evidence/P006-2/guide-states-host.log` and `reports/P006-2.md`.
 - [x] T084 [head] Pin R43 in `apps/android/test/contrast-make.test.mjs`, connect `Makefile` and register the checks in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
 - [x] T085 [overview] Refresh `apps/android/test/test-names.json`, `specs/P001-A.SUITE/CARD.md`, `evidence/P001-A.B.mut-make/mutations.json`, `evidence/P006-2/contrast-make.log` and the command in `design/scorecard.md`.
+- [x] T086 [head-band] Pin R44 and R45 in `apps/android/test/mini-player.test.mjs` and `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/MiniSwipe.test.kt`.
+- [x] T087 [head-band] Handle swipes in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/MiniSwipe.kt` and `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/MiniPlayer.kt`.
+- [x] T088 [overview] Update `apps/android/test/test-names.json` and record scoped checks in `evidence/P006-2/mini-swipe.log`.
+- [ ] T089 [overview] Verify native input in `evidence/P006-2/mini-swipe-host.log` and document the gesture in `reports/P006-2.md` and `PREVIEW.md`.

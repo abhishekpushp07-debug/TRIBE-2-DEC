@@ -1,0 +1,26 @@
+$ node scripts/suite.mjs --dir .lint/swipe-only --list apps/android/test/known-red.json --no-build --write-names
+✔ P006 minimizes the current paused episode into one Feed card (29.510254ms)
+✔ P006 mini player exposes separate bilingual open and dismiss controls (16.068364ms)
+✔ P006 mini player reserves taps and handles only one uninterrupted swipe (0.795871ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 404.882424
+{"suite_ok":true,"tests":3,"pass":3,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}
+
+$ ./gradlew --offline --console=plain --max-workers=2 -PtribeCompare=true :app:testDebugUnitTest --tests dev.tribe.app.glass.MiniSwipeTest :app:assembleDebug
+> Task :app:testDebugUnitTest
+> Task :app:assembleDebug
+BUILD SUCCESSFUL in 5s
+<testsuite name="dev.tribe.app.glass.MiniSwipeTest" tests="2" skipped="0" failures="0" errors="0">
+  <testcase name="verticalOrInvalidMovementCannotBecomeADismissal" classname="dev.tribe.app.glass.MiniSwipeTest" time="0.003"/>
+  <testcase name="requiresHorizontalIntentAndFortyPercentOnRelease" classname="dev.tribe.app.glass.MiniSwipeTest" time="0.024"/>
+package: name='dev.tribe.local.compare' versionCode='1' versionName='0.1.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+uses-permission: name='dev.tribe.local.compare.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+launchable-activity: name='dev.tribe.app.glass.CompareActivity'  label='' icon=''
+4ce8fc266730deed967719f00f0635efb19c2ed6ccc28c82c2a65516385fc559  apps/android/app/build/outputs/apk/debug/app-debug.apk
+10239036 apps/android/app/build/outputs/apk/debug/app-debug.apk

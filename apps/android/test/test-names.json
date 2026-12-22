@@ -61,6 +61,7 @@
  ],
  "apps/android/test/mini-player.test.mjs": [
   "P006 mini player exposes separate bilingual open and dismiss controls",
+  "P006 mini player reserves taps and handles only one uninterrupted swipe",
   "P006 minimizes the current paused episode into one Feed card"
  ],
  "apps/android/test/notifications.test.mjs": [

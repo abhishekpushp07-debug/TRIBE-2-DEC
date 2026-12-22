@@ -179,3 +179,14 @@ target against the real wrapper. Refresh the bound Makefile mutation
 evidence on the five fake test layers. Keep p006-android's separate
 android-copy lint prerequisite at integration and refresh the binding on
 the combined file. S4 still owns migration of the inherited test layers.
+
+### 2M · Swipe on the pinned card
+
+Use the same local dismissal as the close button. Observe the initial
+pointer pass on the card alone so the two standard buttons keep keyboard
+and accessibility handling. Treat motion within touch slop as a tap.
+After horizontal intent, consume movement before the child buttons.
+Release checks the final distance and requires a preceding drag. Reset
+on cancellation and leave vertical movements available to scrolling.
+Keep the feedback to a static outline. Check the state transitions and
+separate gesture paths on the Android host.

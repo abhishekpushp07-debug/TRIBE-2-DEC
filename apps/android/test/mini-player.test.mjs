@@ -46,3 +46,20 @@ test("P006 mini player exposes separate bilingual open and dismiss controls", as
     assert.ok((player + mini).includes("R.string.mini_" + key));
   }
 });
+
+test("P006 mini player reserves taps and handles only one uninterrupted swipe", () => {
+  assert.ok(mini.includes("awaitFirstDown(pass = PointerEventPass.Initial)"));
+  assert.ok(mini.includes("awaitPointerEvent(PointerEventPass.Initial)"));
+  assert.ok(mini.includes("viewConfiguration.touchSlop"));
+  assert.ok(mini.includes("changes.singleOrNull()"));
+  assert.ok(mini.includes("change.id != down.id"));
+  assert.ok(mini.includes("change.isConsumed"));
+  assert.ok(mini.includes("size != bounds"));
+  assert.ok(mini.includes("change.changedToUp()"));
+  assert.ok(mini.includes("change.consume()"));
+  assert.ok(mini.includes("if (dragged && swipe == MiniSwipe.READY) closeCard()"));
+  assert.ok(mini.includes("finally"));
+  assert.ok(mini.includes("onClick = open"));
+  assert.ok(mini.includes("onClick = dismiss"));
+  assert.doesNotMatch(mini, /animate|rememberSaveable|LaunchedEffect|delay\(/u);
+});

@@ -363,3 +363,22 @@ test layers, their order and their combined output untouched.
 
 - P006 standalone contrast runs only the two named Android checks
 - P006 root verification waits for the gate and propagates contrast failure
+
+### 2M · Swipe away the mini player
+
+R44. On Feed, a horizontal swipe of the pinned mini player can dismiss
+the paused episode. A single pointer must move past Android touch slop
+and release at least 40% of the card width from its start, left or right.
+A thicker action outline marks a sufficient drag. It disappears if the
+pointer moves back, or on interruption. Nothing moves or animates.
+
+R45. Preserve taps on Open player and the bilingual close control. Keep
+ordinary vertical Feed scrolling. Once a drag exceeds touch slop it cannot
+activate either tap. A short drag, a first movement past slop dominated
+by vertical motion, vertical drift greater than half the card height,
+multiple pointers, cancellation or a size change must never dismiss the
+episode. Keep the saved time and speed intact on all these paths.
+
+- MiniSwipeTest.requiresHorizontalIntentAndFortyPercentOnRelease
+- MiniSwipeTest.verticalOrInvalidMovementCannotBecomeADismissal
+- P006 mini player reserves taps and handles only one uninterrupted swipe
