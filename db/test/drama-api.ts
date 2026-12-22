@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { type Account, Stage } from "./drama.ts";
 
+type Nullable<T> = T | null;
 /** Every member a drama answer may have; a test reads the ones its route returns. */
 export interface Body {
   id: string;
@@ -14,10 +15,19 @@ export interface Body {
   state: string;
   revision: number;
   number: number;
-  waiting: string | null;
-  release_at: string | null;
-  published_at: string | null;
-  next: string | null;
+  waiting: Nullable<string>;
+  share: string;
+  free: boolean;
+  poster: Nullable<string>;
+  released: number;
+  total: number;
+  channel: { id: string; handle: string; name: string };
+  cover: Nullable<object>;
+  trailer: Nullable<object>;
+  episode: Nullable<object>;
+  release_at: Nullable<string>;
+  published_at: Nullable<string>;
+  next: Nullable<string>;
   dramas: Body[];
   episodes: Body[];
   ranges: { from: number; to: number; access: string }[];
@@ -32,17 +42,19 @@ export interface Call {
   as?: Account | undefined;
   key?: string;
   match?: number;
+  ifNone?: string;
   body?: object;
 }
 export type Caller = (route: string, call?: Call) => Promise<Answer>;
 
 const isBody = (value: unknown): value is Body => typeof value === "object" && value !== null;
 
-function headersOf({ as, key: once, match, body }: Call): Headers {
+function headersOf({ as, key: once, match, ifNone, body }: Call): Headers {
   const headers = new Headers();
   if (as) headers.set("authorization", `Bearer ${as.token}`);
   if (once !== undefined) headers.set("idempotency-key", once);
   if (match !== undefined) headers.set("if-match", `"${match}"`);
+  if (ifNone !== undefined) headers.set("if-none-match", ifNone);
   if (body) headers.set("content-type", "application/json");
   return headers;
 }
@@ -114,4 +126,29 @@ export async function slots(
     const made = await call(route, { as, key: key(), body: { episodes } });
     assert.equal(made.status, 201, made.text);
   }
+}
+
+/** A command on one drama that must succeed. */
+export type Move = (route: string, body?: object) => Promise<Body>;
+export const mover =
+  (call: Caller, as: Account, id: string): Move =>
+  async (route, body) => {
+    const send = { as, key: key(), ...(body && { body }) };
+    const moved = await call(`POST /api/v1/dramas/${id}/${route}`, send);
+    assert.equal(moved.status, 200, moved.text);
+    return moved.body;
+  };
+
+/** A released drama with its first `count` episodes out. */
+export async function released(
+  s: Stage,
+  call: Caller,
+  [as, count]: readonly [Account, number],
+): Promise<{ id: string; move: Move }> {
+  const { id } = await draft(call, as, count);
+  await s.ready(id);
+  const move = mover(call, as, id);
+  await move("episodes/release", { from: 1, to: count });
+  await move("release");
+  return { id, move };
 }

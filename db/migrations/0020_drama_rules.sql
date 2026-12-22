@@ -95,3 +95,43 @@ create or replace function app.episode_access(p_episode uuid) returns text langu
 $$;
 revoke all on function app.drama_access(uuid, uuid) from public;
 grant execute on function app.drama_access(uuid, uuid) to app_user;
+
+-- VD-120: one short code for each drama and episode, made at its first release and kept for good. 50 random bits, in
+-- letters nobody misreads (no i, l, o, u).
+create function app.share_code() returns text language sql volatile set search_path = '' as $$
+  select string_agg(substr('0123456789abcdefghjkmnpqrstvwxyz', (get_byte(r.bytes, i) & 31) + 1, 1), '')
+  from (select uuid_send(gen_random_uuid()) as bytes) r, unnest(array[0, 1, 2, 3, 4, 5, 9, 10, 11, 12]) i -- 6 and 8 hold fixed bits
+$$;
+create table app.share_codes (
+  code       text primary key default app.share_code() check (code ~ '^[0-9a-hjkmnp-tv-z]{10}$'),
+  drama_id   uuid not null references app.dramas (id) on delete cascade,
+  episode_id uuid references app.episodes (id) on delete cascade, -- null: the drama itself
+  created_at timestamptz not null default now(),
+  unique nulls not distinct (drama_id, episode_id)
+);
+create index share_codes_episode_idx on app.share_codes (episode_id);
+alter table app.share_codes enable row level security; alter table app.share_codes force row level security;
+-- The rows of dramas and episodes this caller may see decide which codes it may see.
+create policy share_codes_public on app.share_codes for select to app_user
+  using (exists (select from app.dramas d where d.id = drama_id) and (episode_id is null or exists (select from app.episodes e where e.id = episode_id)));
+create policy share_codes_owner on app.share_codes for insert to app_user
+  with check (exists (select from app.dramas d where d.id = drama_id and d.owner_id = (select app.me()))
+    and (episode_id is null or exists (select from app.episodes e where e.id = episode_id and e.drama_id = share_codes.drama_id)));
+create policy share_codes_worker on app.share_codes for all to app_worker using ((select app.worker_id()) is not null) with check ((select app.worker_id()) is not null);
+grant select, insert (drama_id, episode_id) on app.share_codes to app_user, app_worker;
+revoke all on function app.share_code() from public;
+grant execute on function app.share_code() to app_user, app_worker;
+
+create function app.make_share_code() returns trigger language plpgsql set search_path = '' as $$
+begin
+  if tg_table_name = 'dramas' then
+    insert into app.share_codes (drama_id) values (new.id) on conflict (drama_id, episode_id) do nothing;
+  else
+    insert into app.share_codes (drama_id, episode_id) values (new.drama_id, new.id) on conflict (drama_id, episode_id) do nothing;
+  end if;
+  return null;
+end $$;
+create trigger make_share_code after update of state on app.dramas for each row
+  when (new.state = 'published' and old.state <> 'published') execute function app.make_share_code();
+create trigger make_share_code after update of state on app.episodes for each row
+  when (new.state = 'published' and old.state <> 'published') execute function app.make_share_code();

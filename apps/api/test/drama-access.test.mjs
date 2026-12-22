@@ -3,27 +3,17 @@ import assert from "node:assert/strict";
 import { loadavg } from "node:os";
 import { after, test } from "node:test";
 import { only } from "../../../db/test/drama.ts";
-import { creator, draft, key, openApi } from "../../../db/test/drama-api.ts";
+import { creator, draft, openApi, released as release } from "../../../db/test/drama-api.ts";
 import { startApi } from "../dist/test/harness.js";
 
 /** @typedef {import("../../../db/test/drama.ts").Account} Account */
 const { s, call, close } = await openApi("access", startApi);
 after(close);
 
-/** A released drama whose first `count` episodes are out. @param {number} count */
+/** A new creator's released drama. @param {number} count */
 async function released(count) {
   const { account: owner } = await creator(s, call);
-  const { id } = await draft(call, owner, count);
-  await s.ready(id);
-  /** @param {string} route @param {object} [body] */
-  const move = async (route, body) => {
-    const send = { as: owner, key: key(), ...(body && { body }) };
-    const moved = await call(`POST /api/v1/dramas/${id}/${route}`, send);
-    assert.equal(moved.status, 200, moved.text);
-  };
-  await move("episodes/release", { from: 1, to: count });
-  await move("release");
-  return { id, owner, move };
+  return { owner, ...(await release(s, call, [owner, count])) };
 }
 /** @param {string} id @param {Account} as */
 const words = async (id, as) => {

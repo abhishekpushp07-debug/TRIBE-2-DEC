@@ -1449,208 +1449,6 @@
         }
       }
     },
-    "/api/v1/public/channels/{handle}": {
-      "get": {
-        "operationId": "getPublicChannel",
-        "summary": "A channel and 30 of its released dramas, newest first",
-        "parameters": [
-          {
-            "name": "handle",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "after",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A channel and 30 of its released dramas, newest first",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "id",
-                    "handle",
-                    "name",
-                    "bio",
-                    "drama_count",
-                    "dramas",
-                    "next"
-                  ],
-                  "additionalProperties": false,
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "handle": {
-                      "type": "string",
-                      "description": "The current handle, also when an older one was asked for"
-                    },
-                    "name": {
-                      "type": "string"
-                    },
-                    "bio": {
-                      "type": "string"
-                    },
-                    "drama_count": {
-                      "type": "integer"
-                    },
-                    "dramas": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "required": [
-                          "id",
-                          "title",
-                          "language",
-                          "genres",
-                          "rating",
-                          "ai_made",
-                          "completed",
-                          "published_at",
-                          "cover"
-                        ],
-                        "additionalProperties": false,
-                        "properties": {
-                          "id": {
-                            "type": "string"
-                          },
-                          "title": {
-                            "type": "string"
-                          },
-                          "language": {
-                            "type": "string"
-                          },
-                          "genres": {
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            }
-                          },
-                          "rating": {
-                            "type": "string"
-                          },
-                          "ai_made": {
-                            "type": "boolean"
-                          },
-                          "completed": {
-                            "type": "boolean"
-                          },
-                          "published_at": {
-                            "type": "string",
-                            "format": "date-time"
-                          },
-                          "cover": {
-                            "type": [
-                              "object",
-                              "null"
-                            ],
-                            "required": [
-                              "manifest",
-                              "play"
-                            ],
-                            "additionalProperties": false,
-                            "properties": {
-                              "manifest": {
-                                "type": "object"
-                              },
-                              "play": {
-                                "type": [
-                                  "object",
-                                  "null"
-                                ],
-                                "required": [
-                                  "base",
-                                  "file",
-                                  "query",
-                                  "expires_at"
-                                ],
-                                "additionalProperties": false,
-                                "properties": {
-                                  "base": {
-                                    "type": "string"
-                                  },
-                                  "file": {
-                                    "type": "string"
-                                  },
-                                  "query": {
-                                    "type": "string"
-                                  },
-                                  "expires_at": {
-                                    "type": "string",
-                                    "format": "date-time"
-                                  }
-                                }
-                              }
-                            }
-                          }
-                        }
-                      }
-                    },
-                    "next": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "VALIDATION_FAILED",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "NOT_FOUND",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "RATE_LIMITED",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "DB_UNAVAILABLE",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/dramas": {
       "post": {
         "operationId": "createDrama",
@@ -5763,6 +5561,877 @@
           },
           "409": {
             "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or VIDEO_NOT_READY",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/channels/{handle}": {
+      "get": {
+        "operationId": "getPublicChannel",
+        "summary": "A channel and 30 of its released dramas, newest first",
+        "parameters": [
+          {
+            "name": "handle",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A channel and 30 of its released dramas, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "handle",
+                    "name",
+                    "bio",
+                    "drama_count",
+                    "dramas",
+                    "next"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "handle": {
+                      "type": "string",
+                      "description": "The current handle, also when an older one was asked for"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "bio": {
+                      "type": "string"
+                    },
+                    "drama_count": {
+                      "type": "integer"
+                    },
+                    "dramas": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "title",
+                          "language",
+                          "genres",
+                          "rating",
+                          "ai_made",
+                          "completed",
+                          "published_at",
+                          "cover"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "language": {
+                            "type": "string"
+                          },
+                          "genres": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "rating": {
+                            "type": "string"
+                          },
+                          "ai_made": {
+                            "type": "boolean"
+                          },
+                          "completed": {
+                            "type": "boolean"
+                          },
+                          "published_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "cover": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "required": [
+                              "manifest",
+                              "play"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "manifest": {
+                                "type": "object"
+                              },
+                              "play": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "base",
+                                  "file",
+                                  "query",
+                                  "expires_at"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "base": {
+                                    "type": "string"
+                                  },
+                                  "file": {
+                                    "type": "string"
+                                  },
+                                  "query": {
+                                    "type": "string"
+                                  },
+                                  "expires_at": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/dramas/{id}": {
+      "get": {
+        "operationId": "getPublicDrama",
+        "summary": "A released drama with its first 50 released episodes",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A released drama with its first 50 released episodes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "title",
+                    "synopsis",
+                    "language",
+                    "genres",
+                    "rating",
+                    "descriptors",
+                    "ai_made",
+                    "free_episodes",
+                    "completed",
+                    "published_at",
+                    "channel",
+                    "cover",
+                    "trailer",
+                    "share",
+                    "total",
+                    "released",
+                    "episodes",
+                    "next"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "synopsis": {
+                      "type": "string"
+                    },
+                    "language": {
+                      "type": "string"
+                    },
+                    "genres": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "rating": {
+                      "type": "string"
+                    },
+                    "descriptors": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "ai_made": {
+                      "type": "boolean"
+                    },
+                    "free_episodes": {
+                      "type": "integer"
+                    },
+                    "completed": {
+                      "type": "boolean"
+                    },
+                    "published_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "channel": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "handle",
+                        "name"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "handle": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "cover": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "manifest",
+                        "play"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "manifest": {
+                          "type": "object"
+                        },
+                        "play": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "required": [
+                            "base",
+                            "file",
+                            "query",
+                            "expires_at"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "base": {
+                              "type": "string"
+                            },
+                            "file": {
+                              "type": "string"
+                            },
+                            "query": {
+                              "type": "string"
+                            },
+                            "expires_at": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "trailer": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "manifest",
+                        "play"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "manifest": {
+                          "type": "object"
+                        },
+                        "play": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "required": [
+                            "base",
+                            "file",
+                            "query",
+                            "expires_at"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "base": {
+                              "type": "string"
+                            },
+                            "file": {
+                              "type": "string"
+                            },
+                            "query": {
+                              "type": "string"
+                            },
+                            "expires_at": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "share": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "total": {
+                      "type": "integer",
+                      "description": "The highest episode number that went out"
+                    },
+                    "released": {
+                      "type": "integer"
+                    },
+                    "episodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "number",
+                          "season",
+                          "title",
+                          "duration_ms",
+                          "free",
+                          "share",
+                          "poster"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "number": {
+                            "type": "integer"
+                          },
+                          "season": {
+                            "type": "integer"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "duration_ms": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "free": {
+                            "type": "boolean"
+                          },
+                          "share": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "poster": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "A file of the package; null for a locked episode"
+                          },
+                          "play": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "required": [
+                              "base",
+                              "file",
+                              "query",
+                              "expires_at"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "base": {
+                                "type": "string"
+                              },
+                              "file": {
+                                "type": "string"
+                              },
+                              "query": {
+                                "type": "string"
+                              },
+                              "expires_at": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            }
+                          }
+                        },
+                        "description": "A free episode has the member play; a locked one never does"
+                      }
+                    },
+                    "next": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/dramas/{id}/episodes": {
+      "get": {
+        "operationId": "listPublicEpisodes",
+        "summary": "The next 50 released episodes after a number",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 500
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The next 50 released episodes after a number",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "episodes",
+                    "next"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "episodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "number",
+                          "season",
+                          "title",
+                          "duration_ms",
+                          "free",
+                          "share",
+                          "poster"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "number": {
+                            "type": "integer"
+                          },
+                          "season": {
+                            "type": "integer"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "duration_ms": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "free": {
+                            "type": "boolean"
+                          },
+                          "share": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "poster": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "A file of the package; null for a locked episode"
+                          },
+                          "play": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "required": [
+                              "base",
+                              "file",
+                              "query",
+                              "expires_at"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "base": {
+                                "type": "string"
+                              },
+                              "file": {
+                                "type": "string"
+                              },
+                              "query": {
+                                "type": "string"
+                              },
+                              "expires_at": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            }
+                          }
+                        },
+                        "description": "A free episode has the member play; a locked one never does"
+                      }
+                    },
+                    "next": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/s/{code}": {
+      "get": {
+        "operationId": "openShareCode",
+        "summary": "What a share code leads to, with a preview",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What a share code leads to, with a preview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "drama_id",
+                    "title",
+                    "channel",
+                    "cover",
+                    "episode"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "drama_id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "channel": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "handle",
+                        "name"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "handle": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "cover": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "manifest",
+                        "play"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "manifest": {
+                          "type": "object"
+                        },
+                        "play": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "required": [
+                            "base",
+                            "file",
+                            "query",
+                            "expires_at"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "base": {
+                              "type": "string"
+                            },
+                            "file": {
+                              "type": "string"
+                            },
+                            "query": {
+                              "type": "string"
+                            },
+                            "expires_at": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "episode": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "id",
+                        "number",
+                        "title",
+                        "free"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "number": {
+                          "type": "integer"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "free": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
             "content": {
               "application/problem+json": {
                 "schema": {

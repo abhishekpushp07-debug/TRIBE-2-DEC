@@ -2,6 +2,7 @@
 import { ChannelEdit, ChannelInput, DramaEdit, DramaInput, DramaSchedule } from "@tribe/validators";
 import type { Operation } from "../shared";
 import { EPISODES } from "./contract-episodes";
+import { PUBLIC } from "./contract-public";
 import { bool, int, list, object, operation, orNull, str, time } from "./operation";
 
 const Channel = object({
@@ -12,31 +13,6 @@ const Channel = object({
   state: { type: "string", enum: ["active", "suspended", "closed"] },
   revision: int,
   created_at: time,
-});
-const Play = object({ base: str, file: str, query: str, expires_at: time });
-const Shown = object({ manifest: { type: "object" }, play: orNull(Play) });
-const DramaCard = object({
-  id: str,
-  title: str,
-  language: str,
-  genres: list(str),
-  rating: str,
-  ai_made: bool,
-  completed: bool,
-  published_at: time,
-  cover: orNull(Shown),
-});
-const ChannelPage = object({
-  id: str,
-  handle: {
-    type: "string",
-    description: "The current handle, also when an older one was asked for",
-  },
-  name: str,
-  bio: str,
-  drama_count: int,
-  dramas: list(DramaCard),
-  next: orNull(str),
 });
 
 const channels = [
@@ -60,13 +36,6 @@ const channels = [
     body: ChannelEdit,
     ok: Channel,
     refuses: ["NOT_FOUND", "HANDLE_TAKEN", "MOVE_REFUSED"],
-  }),
-  operation("get", "/api/v1/public/channels/{handle}", {
-    id: "getPublicChannel",
-    summary: "A channel and 30 of its released dramas, newest first",
-    after: str,
-    ok: ChannelPage,
-    refuses: ["NOT_FOUND"],
   }),
 ];
 
@@ -167,4 +136,10 @@ const access = operation("get", `${ONE}/access`, {
   refuses: ["NOT_FOUND"],
 });
 
-export const OPERATIONS: readonly Operation[] = [...channels, ...dramas, access, ...EPISODES];
+export const OPERATIONS: readonly Operation[] = [
+  ...channels,
+  ...dramas,
+  access,
+  ...EPISODES,
+  ...PUBLIC,
+];

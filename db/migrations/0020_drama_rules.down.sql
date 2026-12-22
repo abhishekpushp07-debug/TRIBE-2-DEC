@@ -1,3 +1,8 @@
+drop trigger make_share_code on app.episodes;
+drop trigger make_share_code on app.dramas;
+drop function app.make_share_code();
+drop table app.share_codes;
+drop function app.share_code();
 create or replace function app.episode_access(p_episode uuid) returns text language sql stable set search_path = '' as $$
   select case
     when e.number <= d.free_episodes then 'free'
