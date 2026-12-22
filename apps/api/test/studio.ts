@@ -31,8 +31,9 @@ export interface Answer {
     code?: string;
     max_bytes?: number;
     day_max?: number;
-    /** When this many files find room again. */
-    opens_at?: string;
+    /** When this many files find room again, and when a pause ends. */
+    again_at?: string;
+    until?: string;
     /** Of a set: the episode of each file. */
     files: { episode_id: string | null }[];
     missing?: number[];
@@ -167,12 +168,6 @@ export class Studio {
     } finally {
       c.release();
     }
-  }
-  /** A month old, without a strike, one drama out: such a creator may send more in a day than a new one (0036). */
-  async proven({ id }: Person, drama: string): Promise<void> {
-    const month = "update app.accounts set created_at = now() - interval '31 days' where id = $1";
-    await this.admin.query(month, [id]);
-    await this.admin.query("update app.dramas set published_at = now() where id = $1", [drama]);
   }
   /** `line` is the method and the path below /api/v1/. */
   async call(

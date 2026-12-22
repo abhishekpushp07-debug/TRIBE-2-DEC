@@ -31,3 +31,4 @@ export * from "./search";
 export * from "./safety";
 export * from "./names";
 export * from "./bulk";
+export * from "./studio";

@@ -84,3 +84,4 @@ export * from "./seal/api";
 export * from "./gone";
 export * from "./words/api";
 export * from "./address";
+export * from "./studio";

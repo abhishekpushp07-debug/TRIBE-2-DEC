@@ -7855,7 +7855,7 @@
             }
           },
           "403": {
-            "description": "REMOVED_BY_PLATFORM",
+            "description": "REMOVED_BY_PLATFORM, or CHANNEL_PAUSED with until",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -7895,7 +7895,7 @@
             }
           },
           "429": {
-            "description": "UPLOAD_LIMIT or RATE_LIMITED",
+            "description": "UPLOAD_LIMIT with unfinished_max, or with day_max and again_at; or RATE_LIMITED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -25821,6 +25821,470 @@
           },
           "429": {
             "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/studio/home": {
+      "get": {
+        "operationId": "getStudioHome",
+        "summary": "Every drama of the channel with its state and the first open item its creator can mend",
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Every drama of the channel with its state and the first open item its creator can mend",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "channel",
+                    "card",
+                    "dramas"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "channel": {
+                      "type": "string"
+                    },
+                    "card": {
+                      "type": "object",
+                      "required": [
+                        "day",
+                        "views",
+                        "watch_ms",
+                        "followers",
+                        "unanswered"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "day": {
+                          "type": "string"
+                        },
+                        "views": {
+                          "type": "integer"
+                        },
+                        "watch_ms": {
+                          "type": "integer"
+                        },
+                        "followers": {
+                          "type": "integer"
+                        },
+                        "unanswered": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    "dramas": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "title",
+                          "state",
+                          "reason"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "live",
+                              "draft",
+                              "scheduled",
+                              "hidden",
+                              "held",
+                              "removed"
+                            ]
+                          },
+                          "reason": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "required": [
+                              "code",
+                              "wait",
+                              "field",
+                              "episode",
+                              "detail",
+                              "percent",
+                              "seconds_left"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "code": {
+                                "type": "string",
+                                "enum": [
+                                  "VIDEO_FORMAT",
+                                  "VIDEO_SOUND",
+                                  "VIDEO_LENGTH",
+                                  "VIDEO_REFUSED",
+                                  "CONVERSION_FAILED",
+                                  "COVER_MISSING",
+                                  "TITLE_REFUSED",
+                                  "LANGUAGE_NOT_OPEN",
+                                  "GENRE_MISSING",
+                                  "RATING_MISSING",
+                                  "RATING_REASON_MISSING",
+                                  "AI_ANSWER_MISSING",
+                                  "RIGHTS_MISSING",
+                                  "UPLOAD_UNFINISHED",
+                                  "FREE_FIVE_MISSING",
+                                  "RULES_NOT_ACCEPTED",
+                                  "MISSED_TIME",
+                                  "NOT_RELEASED",
+                                  "HIDDEN",
+                                  "REMOVED",
+                                  "WAITING_FOR_CHECK",
+                                  "CONVERTING",
+                                  "HELD",
+                                  "PAUSED",
+                                  "SCHEDULED"
+                                ]
+                              },
+                              "wait": {
+                                "type": "boolean",
+                                "description": "Nothing to do for the creator: we or the clock end it"
+                              },
+                              "field": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "episode": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "detail": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "percent": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "seconds_left": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CHANNEL_REQUIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/studio/find": {
+      "get": {
+        "operationId": "findInStudio",
+        "summary": "The channel's dramas and episodes by title or number, 50 to a page",
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "live",
+                "draft",
+                "scheduled",
+                "hidden",
+                "held",
+                "removed"
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "newest",
+                "views",
+                "comments"
+              ]
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The channel's dramas and episodes by title or number, 50 to a page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "next"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "kind",
+                          "id",
+                          "drama_id",
+                          "number",
+                          "title",
+                          "drama",
+                          "state",
+                          "views",
+                          "comments",
+                          "created_at"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "drama",
+                              "episode"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "drama_id": {
+                            "type": "string"
+                          },
+                          "number": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "drama": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "live",
+                              "draft",
+                              "scheduled",
+                              "hidden",
+                              "held",
+                              "removed"
+                            ]
+                          },
+                          "views": {
+                            "type": "integer"
+                          },
+                          "comments": {
+                            "type": "integer"
+                          },
+                          "created_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CHANNEL_REQUIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
             "content": {
               "application/problem+json": {
                 "schema": {

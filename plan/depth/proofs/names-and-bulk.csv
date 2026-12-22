@@ -9,9 +9,9 @@ VD-602.02,apps/api/test/studio-set.test.mjs,"VD-602.02 nobody else makes a set: 
 VD-602.02,apps/api/test/studio-set.test.mjs,"VD-602.02 more than 100 files, a cover and a wrong answer are a 400 that names the row",
 VD-602.03,apps/api/test/studio-places.test.mjs,"VD-602.03 a set of 100 gets 100 places in one call, and never more than four files are open at the store",
 VD-602.03,apps/api/test/studio-places.test.mjs,"VD-602.03 a third set on the same day is a 429 that names the limit of 200 and the hour it opens again, and then it opens",
-VD-602.03,apps/api/test/studio-places.test.mjs,"VD-602.03 a new creator's day holds 100, and a paused one is told until when",
+VD-602.03,apps/api/test/studio-places.test.mjs,"VD-602.03 the hour is the one when the whole set fits, not when the first old upload leaves",
 VD-602.03,apps/api/test/studio-places.test.mjs,VD-602.03 what the database refuses at the door is an answer and no fault: the rules come first,
-VD-708.09,apps/api/test/studio-places.test.mjs,"VD-602.03 a new creator's day holds 100, and a paused one is told until when",
+VD-708.09,apps/api/test/uploads-start.test.mjs,"VD-708.09 the start asks the creator's record: a strike leaves 20 a day, a pause none, each with its reason and its time",
 VD-602.04,apps/api/test/studio-set.test.mjs,VD-602.04 five taken numbers are five questions and no silent change; a released one is not renumbered,
 VD-602.04,apps/api/test/studio-set.test.mjs,"VD-602.04 replace keeps the episode and its number, renumber moves the old draft, skip leaves both alone",
 VD-602.04,,,the questions on the Studio's page; the replacing itself (VD-220)

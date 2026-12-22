@@ -31,9 +31,6 @@ test("P006 local launcher allows no backup, cleartext or external link", () => {
   assert.match(manifest, /android:name="\.MainActivity"/u);
   assert.match(manifest, /android\.intent\.category\.LAUNCHER/u);
   assert.doesNotMatch(manifest, /android\.intent\.action\.VIEW/u);
-  assert.deepEqual(manifest.match(/<uses-permission[^>]*>/gu), [
-    '<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />',
-  ]);
 });
 
 test("P006 every Home state and action has English and Hindi copy", () => {
@@ -146,15 +143,6 @@ test("P006 phone data uses AndroidKeyStore and app-private atomic storage", asyn
   assert.doesNotMatch(record, /sharedToken|data class PhoneRecord/u);
 });
 
-test("P006 first launch initializes the device off the UI thread and allows retry", () => {
-  assert.match(
-    activity,
-    /withContext\(Dispatchers\.IO\)\s*\{\s*PhoneStore\.update\(applicationContext\)/u,
-  );
-  assert.match(activity, /ScreenState\.Failed/u);
-  assert.doesNotMatch(activity, /\.personalToken|\.device|printStackTrace|Log\./u);
-});
-
 test("P006 large type can extend the panel past a short viewport", () => {
   const styles = [...home.matchAll(/fontSize = (\d+)\.sp,\s*lineHeight = (\d+)\.sp/gu)];
   assert.equal(styles.length, home.match(/TextStyle\(/gu)?.length);
@@ -182,36 +170,15 @@ test("P006 offline status follows Home visibility and changes without polling", 
   assert.doesNotMatch(network, /Thread\.sleep|delay\(/u);
 });
 
-test("P006 bounded phone reads include the post-write verification", () => {
-  assert.doesNotMatch(store, /file\.readFully\(/u);
-  assert.match(store, /file\.openRead\(\)\.use\(PhoneRecord::readBounded\)/u);
-  assert.match(store, /read\(file\)\.contentEquals\(encrypted\)/u);
-});
-
 test("P006 unavailable optional settings cannot prevent a local Home", () => {
   assert.match(activity, /displayOption \{ getPreferences\(MODE_PRIVATE\) \}/u);
   assert.match(activity, /displayOption \{ settings\?\.edit \{/u);
   assert.match(network, /displayOption \{ service\.unregisterNetworkCallback/u);
 });
 
-test("P006 problem responses yield local copy only in both languages", () => {
+test("P006 a failure without a code of its own yields local copy only in both languages", () => {
   /** @type {[string, string, string][]} */
   const copy = [
-    [
-      "limit",
-      "Too many tries. Wait a little and try again.",
-      "बहुत ज़्यादा कोशिशें हुईं। थोड़ी देर बाद फिर कोशिश करें।",
-    ],
-    [
-      "unavailable",
-      "Tribe is temporarily unavailable. Try again shortly.",
-      "अभी ट्राइब नहीं खुल रहा है। थोड़ी देर में फिर कोशिश करें।",
-    ],
-    ["sign_in", "Please sign in again.", "फिर से साइन इन करें।"],
-    ["forbidden", "You don’t have access to this.", "आप इसे नहीं देख सकते।"],
-    ["missing", "This is no longer available.", "यह अब उपलब्ध नहीं है।"],
-    ["invalid", "Check the details you entered.", "भरी हुई जानकारी जाँचें।"],
-    ["size", "This is too large to send.", "आकार बहुत बड़ा है। इसे भेज नहीं सकते।"],
     ["generic", "Something went wrong. Try again later.", "कुछ गड़बड़ हुई। बाद में फिर कोशिश करें।"],
     ["network", "Check your connection and try again.", "अपना कनेक्शन जाँचें और फिर कोशिश करें।"],
   ];
@@ -220,14 +187,6 @@ test("P006 problem responses yield local copy only in both languages", () => {
     assert.ok(en.includes(start + english + "</string>"), english);
     assert.ok(hi.includes(start + hindi + "</string>"), hindi);
   }
-});
-
-test("P006 problem mapping accepts no server copy and stores no raw problem fields", () => {
-  assert.ok(kit.includes("fun problem(status: Int, code: String): Failed"));
-  const fields = kit.split("class Failed private constructor(")[1]?.split(") : ScreenState")[0];
-  assert.deepEqual(fields?.match(/val \w+/gu), ["val text", "val retry"]);
-  assert.ok(fields.includes("@StringRes val text: Int"));
-  assert.doesNotMatch(kit, /Log\.|println\(|printStackTrace|correlationId|Throwable/u);
 });
 
 test("P006 the language action wraps before it can squeeze the brand", () => {

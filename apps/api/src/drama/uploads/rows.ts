@@ -15,12 +15,11 @@ export class Refusal extends Error {
     this.extra = extra;
   }
 }
-
-/** A refusal of ours, or of the database's own rules: a pause, a full day, rules that were not accepted. */
-export function refusedBy(error: unknown): Refusal | undefined {
+/** The refusal an error stands for: our own, or a rule of the database (0036). */
+export function refusalIn(error: unknown): Refusal | undefined {
   if (error instanceof Refusal) return error;
-  const rule = refusal(error);
-  return rule && new Refusal(rule);
+  const code = refusal(error);
+  return code && new Refusal(code);
 }
 
 export interface Upload {
@@ -45,7 +44,6 @@ export interface Upload {
 }
 
 const UNFINISHED = 100;
-const A_DAY = 200;
 const TRAVELLING = 4;
 // A published drama shows its ready files to everyone, so ownership is asked for by name and not left to row security.
 const OWN = "owner_id = (select app.me())";
@@ -95,13 +93,13 @@ interface Quota {
   unfinished: number;
   /** When each upload of the last day is a day old and gives its place back, the first one first. */
   leaving: Date[];
-  /** What the safety rules let this creator send: none in a pause, more with a clean record (0036). */
   per_day: number;
   paused_until: Date | null;
 }
 /**
- * Counted, never stored: a finished, cancelled or dead upload gives its place back by itself. A full day names the moment when
- * so many find room again; no moment is named when they never fit into one day.
+ * Counted, never stored: a finished, cancelled or dead upload gives its place back by itself. How many a day somebody may
+ * start follows from their record (app.upload_limit, VD-708.09). A full day names the moment when so many find room again
+ * (VD-602.03), and none when they never fit into one day.
  */
 async function checkQuota(c: PoolClient, more: number): Promise<void> {
   const { rows } = await c.query<Quota>(
@@ -111,15 +109,14 @@ async function checkQuota(c: PoolClient, more: number): Promise<void> {
        l.per_day, l.paused_until from app.upload_limit() l`,
   );
   const [quota] = rows;
-  if (!quota) throw new Error("no upload limit");
-  const { unfinished, leaving, per_day, paused_until } = quota;
-  if (per_day === 0) throw new Refusal("CHANNEL_PAUSED", { paused_until });
-  const most = Math.min(per_day, A_DAY);
-  const over = leaving.length + more - most;
-  if (over > 0) throw new Refusal("UPLOAD_LIMIT", { day_max: most, opens_at: leaving[over - 1] });
-  if (unfinished + more > UNFINISHED) {
+  if (!quota || quota.per_day === 0)
+    throw new Refusal("CHANNEL_PAUSED", { until: quota?.paused_until ?? null });
+  const { unfinished, leaving, per_day } = quota;
+  const over = leaving.length + more - per_day;
+  if (over > 0)
+    throw new Refusal("UPLOAD_LIMIT", { day_max: per_day, again_at: leaving[over - 1] ?? null });
+  if (unfinished + more > UNFINISHED)
     throw new Refusal("UPLOAD_LIMIT", { unfinished_max: UNFINISHED });
-  }
 }
 
 const partsOf = ({ kind, bytes }: UploadFile) =>
