@@ -191,24 +191,9 @@ test("P006 unavailable optional settings cannot prevent a local Home", () => {
   assert.match(network, /displayOption \{ service\.unregisterNetworkCallback/u);
 });
 
-test("P006 problem responses yield local copy only in both languages", () => {
+test("P006 a failure without a code of its own yields local copy only in both languages", () => {
   /** @type {[string, string, string][]} */
   const copy = [
-    [
-      "limit",
-      "Too many tries. Wait a little and try again.",
-      "बहुत ज़्यादा कोशिशें हुईं। थोड़ी देर बाद फिर कोशिश करें।",
-    ],
-    [
-      "unavailable",
-      "Tribe is temporarily unavailable. Try again shortly.",
-      "अभी ट्राइब नहीं खुल रहा है। थोड़ी देर में फिर कोशिश करें।",
-    ],
-    ["sign_in", "Please sign in again.", "फिर से साइन इन करें।"],
-    ["forbidden", "You don’t have access to this.", "आप इसे नहीं देख सकते।"],
-    ["missing", "This is no longer available.", "यह अब उपलब्ध नहीं है।"],
-    ["invalid", "Check the details you entered.", "भरी हुई जानकारी जाँचें।"],
-    ["size", "This is too large to send.", "आकार बहुत बड़ा है। इसे भेज नहीं सकते।"],
     ["generic", "Something went wrong. Try again later.", "कुछ गड़बड़ हुई। बाद में फिर कोशिश करें।"],
     ["network", "Check your connection and try again.", "अपना कनेक्शन जाँचें और फिर कोशिश करें।"],
   ];
@@ -220,7 +205,7 @@ test("P006 problem responses yield local copy only in both languages", () => {
 });
 
 test("P006 problem mapping accepts no server copy and stores no raw problem fields", () => {
-  assert.ok(kit.includes("fun problem(status: Int, code: String): Failed"));
+  assert.ok(kit.includes("fun problem(problem: Answer.Problem) = Failed(problem.text(), null)"));
   const fields = kit.split("class Failed private constructor(")[1]?.split(") : ScreenState")[0];
   assert.deepEqual(fields?.match(/val \w+/gu), ["val text", "val retry"]);
   assert.ok(fields.includes("@StringRes val text: Int"));
