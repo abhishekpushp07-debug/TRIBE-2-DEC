@@ -71,7 +71,7 @@ test("a phone signed out from another phone loses its running pass, the other ph
 
 test("a free episode that goes behind the lock, or a rating raised to UA16, ends the shared address while passes play on", async () => {
   const s = await blockSite();
-  const x = await seed({ released: 8 });
+  const x = await seed({ released: 5, drafts: 3 }); // what was out and free stays free (VD-112.04)
   await putFiles(x);
   await admin.query("update app.dramas set free_episodes = 8 where id = $1", [x.id]);
   const holder = await s.give(await newAccount(), x);
@@ -85,7 +85,10 @@ test("a free episode that goes behind the lock, or a rating raised to UA16, ends
   await admin.query("update app.dramas set free_episodes = 5 where id = $1", [x.id]);
   await refusedAfter(async () => (await status(seventh, "master.m3u8")) === 403);
   assert.deepEqual(await both(), [200, 403, 200]);
-  await admin.query("update app.dramas set rating = 'UA16' where id = $1", [x.id]);
+  await admin.query(
+    "update app.dramas set rating = 'UA16', descriptors = '{themes}' where id = $1",
+    [x.id],
+  );
   await refusedAfter(async () => (await status(first, "master.m3u8")) === 403);
   assert.deepEqual(await both(), [403, 403, 200]);
   await admin.query("update app.dramas set rating = 'U', free_episodes = 8 where id = $1", [x.id]);
