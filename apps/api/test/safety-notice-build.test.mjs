@@ -34,7 +34,7 @@ test("every kind the table of notices takes has its texts, and the build stops w
   const kinds = [...String(row?.list).matchAll(/'([a-z_]+)'::text/g)].map((m) => String(m[1]));
   assert.ok(kinds.length >= 11, kinds.join());
   const place = { targetKind: "episode", drama: "T", episode: 1, second: 5, count: 1 };
-  const about = { ...place, rule: "violence", until: null, detail: null };
+  const about = { ...place, rule: "violence", until: null, detail: null, left: null, level: null };
   for (const kind of kinds) {
     const said = inBoth({ kind, ...about, createdAt: new Date(), appealUntil: null, appeal: null });
     assert.ok(said.en.body.length > 20 && said.hi.body.length > 20, kind);

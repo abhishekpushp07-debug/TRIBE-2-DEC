@@ -6,7 +6,7 @@ import { validate } from "@tribe/validators";
 import { answer, command } from "../../commands";
 import { sendProblem } from "../../problem";
 import type { Action } from "../../receipts/api";
-import { isId, refusal, signedIn } from "../shared";
+import { isId, issueIn, refusal, signedIn } from "../shared";
 
 type Session = NonNullable<ReturnType<typeof signedIn>>;
 
@@ -43,12 +43,6 @@ function refusedBy(error: unknown): Refused | undefined {
   const reason = CONSTRAINTS[error.constraint ?? ""];
   if (reason) return new Refused(reason);
   return error.code === ROW_SECURITY ? new Refused("CHANNEL_SUSPENDED") : undefined;
-}
-/** The detail of a rule of 0020 is the issue itself, as JSON. */
-function issueIn({ detail }: DatabaseError): ConstructorParameters<typeof Refused>[1] {
-  if (detail === undefined) return {};
-  const issue: unknown = JSON.parse(detail);
-  return { issues: [issue] };
 }
 
 /** Runs one signed-in request; every refusal in it becomes its problem answer. */

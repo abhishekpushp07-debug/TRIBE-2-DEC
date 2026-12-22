@@ -39,7 +39,8 @@ test("signed out: a ticket with a code and its due time comes back; both togethe
   const due = r.body.dueAt;
   const hours = (Date.parse(String(due)) - Date.now()) / 3_600_000;
   assert.ok(hours > 35.9 && hours <= 36);
-  assert.deepEqual((await look(r.body)).body, { state: "received", result: null, dueAt: due });
+  const known = { state: "received", result: null, dueAt: due, secondLook: null };
+  assert.deepEqual((await look(r.body)).body, known);
   // A wrong code, an unknown ticket and a ticket with another's code look the same.
   const other = await report(about(d.id));
   const wrong = [
@@ -159,10 +160,11 @@ test("wrong input is refused by name, a file is refused, and a draft looks like 
     got.map((r) => r.status),
     [400, 400, 400, 400, 400],
   );
-  await db.admin("update app.dramas set state = 'draft', published_at = null where id = $1", [
-    d.id,
-  ]);
-  assert.equal((await report(about(d.id))).status, 404);
+  const [draft] = await db.admin(
+    "insert into app.dramas (channel_id, owner_id, title, language) values ($1, $2, 'N', 'hi') returning id",
+    [d.channel, d.owner],
+  );
+  assert.equal((await report(about(String(draft?.id)))).status, 404);
 });
 
 test("a flood from one account stops; 500 people behind one address do not", async () => {

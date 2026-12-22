@@ -6,7 +6,7 @@ import type { ErrorCode } from "@tribe/policy";
 import { type ActorContext, db, resolveContext, withActor } from "../../db";
 import { sendProblem } from "../../problem";
 import { tokenHash } from "../../session";
-import { refusal, sessionOf, signedIn } from "../shared";
+import { issueIn, refusal, sessionOf, signedIn } from "../shared";
 import { answering } from "./kit";
 
 export type Work = (c: PoolClient) => Promise<object | null>;
@@ -27,7 +27,12 @@ export const MAY = lines({
   listCaseFiles: { roles: READERS },
   readHolds: { roles: READERS },
   listAppeals: { roles: READERS },
+  getAppeal: { roles: READERS },
+  takeAppeal: { roles: READERS },
+  takeNextAppeal: { roles: READERS },
   decideAppeal: { roles: READERS },
+  listDuty: { roles: [...READERS, "admin"] },
+  saveDuty: { roles: ["admin"] },
   enterOrder: { roles: ["reviewer", "senior"], status: 201 },
   labelDrama: { roles: ["reviewer", "senior"] },
   rateDrama: { roles: ["reviewer", "senior"] },
@@ -46,8 +51,11 @@ export const MAY = lines({
 });
 export type Act = keyof typeof MAY;
 
+/** The first reviewer's try: the database has written it down and changed nothing. */
+const isPart = (out: object): boolean => "refused" in out && out.refused === "SAME_REVIEWER";
 function send(res: Response, out: object | null, status: number): void {
   if (out === null) sendProblem(res, "NOT_FOUND");
+  else if (isPart(out)) sendProblem(res, "SAME_REVIEWER");
   else res.status(status).json(out);
 }
 /** Runs `work` as the caller in one transaction and sends its value; null is NOT_FOUND. */
@@ -113,7 +121,7 @@ export async function asStaff(res: Response, act: Act, work: Work): Promise<void
     const code = refusal(error);
     if (code === undefined) throw error;
     if (LOGGED.includes(code)) await refuse(res, desk, [act, code]);
-    else sendProblem(res, code);
+    else sendProblem(res, code, issueIn(error));
   }
 }
 

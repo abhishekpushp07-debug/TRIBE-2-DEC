@@ -56,6 +56,7 @@ export const ERROR_CODES = {
   RULES_NOT_ACCEPTED: { status: 409, title: "Accept the current rules first" },
   REQUEST_OPEN: { status: 409, title: "A request is already open" },
   CHANNEL_PAUSED: { status: 403, title: "Uploads and releases are paused for this channel" },
+  SAME_REVIEWER: { status: 403, title: "You had a part in this decision; another person looks at the appeal" },
   UPLOAD_LIMIT: { status: 429, title: "Too many uploads at once" },
   UPLOAD_INCOMPLETE: { status: 409, title: "Some parts of the file have not arrived" },
   UPLOAD_CLOSED: { status: 409, title: "This upload has ended; start again" },

@@ -1449,9 +1449,11 @@ export interface GetReportStateAnswer {
   state: GetReportStateState;
   result: GetReportStateResult | null;
   dueAt: string;
+  secondLook: GetReportStateSecondLook | null;
 }
 export type GetReportStateState = "received" | "in_review" | "decided" | (string & {});
 export type GetReportStateResult = "kept" | "removed" | "labelled" | "answered" | (string & {});
+export type GetReportStateSecondLook = "possible" | "open" | "upheld" | "overturned" | (string & {});
 export interface ListMyReportsAnswer {
   items: ListMyReportsItem[];
 }
@@ -1461,6 +1463,7 @@ export interface ListMyReportsItem {
   state: GetReportStateState;
   result: GetReportStateResult | null;
   dueAt: string;
+  secondLook: GetReportStateSecondLook | null;
   createdAt: string;
 }
 export interface ListCasesAnswer {
@@ -1590,17 +1593,46 @@ export interface ListAppealsAnswer {
 }
 export interface ListAppealsItem {
   id: string;
-  caseId: string;
+  about: string;
+  caseId: string | null;
   kind: string;
   targetId: string;
   category: string;
   createdAt: string;
   dueAt: string;
+  takenUntil: string | null;
 }
-export interface DecideAppealBody {
-  outcome: DecideAppealBodyOutcome;
+export interface TakeNextAppealAnswer {
+  id: string;
+  about: string;
+  caseId: string | null;
+  kind: string;
+  targetId: string;
+  category: string;
+  createdAt: string;
+  dueAt: string;
+  takenUntil: string | null;
+  text: string | null;
+  rating: string | null;
+  ratingBefore: string | null;
 }
-export type DecideAppealBodyOutcome = "upheld" | "overturned";
+export interface DecideAppealBodyUpheld {
+  outcome: "upheld";
+}
+export interface DecideAppealBodyOverturned {
+  outcome: "overturned";
+}
+export interface DecideAppealBodyRated {
+  outcome: "rated";
+  rating: DecideAppealBodyRatedRating;
+  descriptors: CreateDramaBodyDescriptor[];
+}
+export type DecideAppealBody = DecideAppealBodyUpheld | DecideAppealBodyOverturned | DecideAppealBodyRated;
+export type DecideAppealBodyRatedRating = "UA7" | "UA13" | "UA16";
+export interface DecideAppealAnswer {
+  outcome: string;
+  caseId: string | null;
+}
 export interface EnterOrderBody {
   kind: SetLegalHoldBodyKind;
   id: string;
@@ -1622,10 +1654,9 @@ export interface LabelDramaBody {
 export type LabelDramaBodyReason = "file_mark" | "viewer_report" | "own_look" | "wrong_label";
 export interface RateDramaBody {
   rating: CreateDramaBodyRating;
-  descriptors: RateDramaBodyDescriptor[];
+  descriptors: CreateDramaBodyDescriptor[];
   place?: DecideCaseBodyPlace;
 }
-export type RateDramaBodyDescriptor = "violence" | "language" | "fear" | "substance" | "themes";
 export interface GetGrievanceOfficerAnswer {
   name: string;
   email: string;
@@ -1660,6 +1691,26 @@ export interface GetMonthlyReportLate {
   dueAt: string;
   decidedAt: string | null;
 }
+export interface ListDutyAnswer {
+  items: ListDutyItem[];
+}
+export interface ListDutyItem {
+  day: string;
+  reviewers: string[];
+  night: string;
+}
+export interface SaveDutyBody {
+  month: string;
+  days: SaveDutyBodyDay[];
+}
+export interface SaveDutyBodyDay {
+  day: string;
+  reviewers: string[];
+  night: string | null;
+}
+export interface SaveDutyAnswer {
+  days: number;
+}
 export interface ListMyNoticesAnswer {
   items: ListMyNoticesItem[];
 }
@@ -1678,11 +1729,14 @@ export interface ListMyNoticesItem {
   detail: string | null;
   createdAt: string;
   appealUntil: string | null;
+  left: string | null;
+  level: string | null;
+  link: string | null;
   count: number;
   en: ListMyNoticesItemEn;
   hi: ListMyNoticesItemEn;
 }
-export type ListMyNoticesItemAppeal = "possible" | "open" | "upheld" | "overturned" | (string & {});
+export type ListMyNoticesItemAppeal = "possible" | "open" | "upheld" | "overturned" | "rated" | (string & {});
 export interface ListMyNoticesItemEn {
   title: string;
   body: string;
@@ -1702,6 +1756,9 @@ export interface GetMyNoticeAnswer {
   detail: string | null;
   createdAt: string;
   appealUntil: string | null;
+  left: string | null;
+  level: string | null;
+  link: string | null;
   count: number;
   en: ListMyNoticesItemEn;
   hi: ListMyNoticesItemEn;
@@ -2064,8 +2121,18 @@ export type DeletePostAnswer = PutMarkAnswer;
 export type AnnouncePremiereAnswer = PutMarkAnswer;
 export type TakePremiereBackAnswer = PutMarkAnswer;
 export type VoteAnswer = VoteBody;
+export type AskSecondLookBody = GetReportStateBody;
+export type AskSecondLookAnswer = GetReportStateAnswer;
+export type AskSecondLookState = GetReportStateState;
+export type AskSecondLookResult = GetReportStateResult;
+export type AskSecondLookSecondLook = GetReportStateSecondLook;
+export type AskMySecondLookAnswer = GetReportStateAnswer;
+export type AskMySecondLookState = GetReportStateState;
+export type AskMySecondLookResult = GetReportStateResult;
+export type AskMySecondLookSecondLook = GetReportStateSecondLook;
 export type ListMyReportsItemState = GetReportStateState;
 export type ListMyReportsItemResult = GetReportStateResult;
+export type ListMyReportsItemSecondLook = GetReportStateSecondLook;
 export type OpenCaseAnswer = KeepDeviceAnswer;
 export type ClaimCaseAnswer = ClaimCaseBody;
 export type OutsideCaseAnswer = ClaimCaseBody;
@@ -2075,11 +2142,14 @@ export type StaffLogoutAnswer = EndSessionAnswer;
 export type AskStaffRoleAnswer = KeepDeviceAnswer;
 export type GiveStaffRoleAnswer = EndStaffSessionsAnswer;
 export type EndStaffRoleAnswer = EndStaffSessionsAnswer;
-export type DecideAppealAnswer = EndStaffSessionsAnswer;
+export type GetAppealAnswer = TakeNextAppealAnswer;
+export type TakeAppealAnswer = TakeNextAppealAnswer;
+export type DecideAppealBodyRatedDescriptor = CreateDramaBodyDescriptor;
 export type EnterOrderBodyKind = SetLegalHoldBodyKind;
 export type LabelDramaBodyPlace = DecideCaseBodyPlace;
 export type LabelDramaAnswer = EndStaffSessionsAnswer;
 export type RateDramaBodyRating = CreateDramaBodyRating;
+export type RateDramaBodyDescriptor = CreateDramaBodyDescriptor;
 export type RateDramaBodyPlace = DecideCaseBodyPlace;
 export type RateDramaAnswer = EndStaffSessionsAnswer;
 export type ListMyNoticesItemHi = ListMyNoticesItemEn;
@@ -2529,6 +2599,12 @@ export function createClient(base: string, options: Options = {}) {
     /** The state of a report, for whoever holds its number and its code */
     getReportState: (input: { body: GetReportStateBody }, init?: Init) =>
       call<GetReportStateAnswer>(client, { method: "POST", path: `/api/v1/public/reports/state`, session: false, body: input.body }, init),
+    /** One more look by another person at a report that was turned down, with its ticket */
+    askSecondLook: (input: { body: GetReportStateBody }, init?: Init) =>
+      call<GetReportStateAnswer>(client, { method: "POST", path: `/api/v1/public/reports/second-look`, session: false, body: input.body }, init),
+    /** The same for the caller's own report */
+    askMySecondLook: (input: { receipt: string }, init?: Init) =>
+      call<GetReportStateAnswer>(client, { method: "POST", path: `/api/v1/me/reports/${part(input.receipt)}/second-look`, session: true }, init),
     /** The caller's own reports, newest first */
     listMyReports: (init?: Init) =>
       call<ListMyReportsAnswer>(client, { method: "GET", path: `/api/v1/me/reports`, session: true }, init),
@@ -2592,12 +2668,21 @@ export function createClient(base: string, options: Options = {}) {
     /** Admins: end somebody else's role; the next call is refused */
     endStaffRole: (input: { id: string }, init?: Init) =>
       call<EndStaffSessionsAnswer>(client, { method: "DELETE", path: `/api/v1/staff/roles/${part(input.id)}`, session: true }, init),
-    /** Staff: open appeals the caller may decide; the words are in the case */
+    /** Staff: open appeals the caller may decide, what is due first; opening one is logged */
     listAppeals: (init?: Init) =>
       call<ListAppealsAnswer>(client, { method: "GET", path: `/api/v1/staff/appeals`, session: true }, init),
-    /** Staff: keep the decision, or lift exactly that restriction and its strike */
+    /** Staff: the next appeal, for the caller alone during 15 minutes; 404 when none is left */
+    takeNextAppeal: (init?: Init) =>
+      call<TakeNextAppealAnswer>(client, { method: "POST", path: `/api/v1/staff/appeals/next`, session: true }, init),
+    /** Staff: one appeal with its words; every reading is written down */
+    getAppeal: (input: { id: string }, init?: Init) =>
+      call<TakeNextAppealAnswer>(client, { method: "GET", path: `/api/v1/staff/appeals/${part(input.id)}`, session: true }, init),
+    /** Staff: take this appeal; nobody else can take or decide it for 15 minutes */
+    takeAppeal: (input: { id: string }, init?: Init) =>
+      call<TakeNextAppealAnswer>(client, { method: "POST", path: `/api/v1/staff/appeals/${part(input.id)}/take`, session: true }, init),
+    /** Staff: keep the decision, end exactly what it did, or bring hidden content back with a higher age rating; caseId is the new case of a report that was right */
     decideAppeal: (input: { id: string; body: DecideAppealBody }, init?: Init) =>
-      call<EndStaffSessionsAnswer>(client, { method: "POST", path: `/api/v1/staff/appeals/${part(input.id)}/decide`, session: true, body: input.body }, init),
+      call<DecideAppealAnswer>(client, { method: "POST", path: `/api/v1/staff/appeals/${part(input.id)}/decide`, session: true, body: input.body }, init),
     /** Staff: an order of a court or officer; 3 hours from its arrival, missing parts named */
     enterOrder: (input: { body: EnterOrderBody }, init?: Init) =>
       call<EnterOrderAnswer>(client, { method: "POST", path: `/api/v1/staff/orders`, session: true, body: input.body }, init),
@@ -2613,6 +2698,12 @@ export function createClient(base: string, options: Options = {}) {
     /** Staff: what came in and what was done in one month (?month=2026-12, else the present one), late cases named */
     getMonthlyReport: (init?: Init) =>
       call<GetMonthlyReportAnswer>(client, { method: "GET", path: `/api/v1/staff/monthly-report`, session: true }, init),
+    /** Staff: who is on duty on each day of a month (?month=2027-02) */
+    listDuty: (init?: Init) =>
+      call<ListDutyAnswer>(client, { method: "GET", path: `/api/v1/staff/duty`, session: true }, init),
+    /** Admin: a whole month at once; a day without two different reviewers or a person for the night is named and nothing is saved */
+    saveDuty: (input: { body: SaveDutyBody }, init?: Init) =>
+      call<SaveDutyAnswer>(client, { method: "POST", path: `/api/v1/staff/duty`, session: true, body: input.body }, init),
     /** What was hidden, removed, lifted or counted against the caller, in Hindi and English */
     listMyNotices: (init?: Init) =>
       call<ListMyNoticesAnswer>(client, { method: "GET", path: `/api/v1/me/notices`, session: true }, init),

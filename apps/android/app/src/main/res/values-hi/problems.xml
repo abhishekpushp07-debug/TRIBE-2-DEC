@@ -47,6 +47,7 @@
     <string name="problem_episodes_stay_free">जो एपिसोड एक बार मुफ़्त था, वह मुफ़्त ही रहेगा। बाद का कोई एपिसोड चुनें।</string>
     <string name="problem_episode_locked">यह एपिसोड लॉक है। एपिसोड 1 से 5 मुफ़्त देखें।</string>
     <string name="problem_age_check_required">यह ड्रामा हर उम्र के लिए नहीं है। देखने के लिए अपनी उम्र की पुष्टि करें।</string>
+    <string name="problem_same_reviewer">इस फ़ैसले में आप शामिल थे। अपील किसी दूसरे व्यक्ति को देखनी होगी।</string>
     <string name="problem_upload_limit">बहुत सारे अपलोड चल रहे हैं। एक पूरा होने तक रुकें, फिर और जोड़ें।</string>
     <string name="problem_upload_incomplete">फ़ाइल का कुछ हिस्सा अभी नहीं पहुँचा। ऐप खुला रखें और अपलोड जारी रखें।</string>
     <string name="problem_upload_closed">यह अपलोड बंद हो चुका है। नया अपलोड शुरू करने के लिए फ़ाइल फिर से चुनें।</string>
@@ -55,6 +56,7 @@
     <string name="problem_store_unavailable">अपलोड अभी काम नहीं कर रहा। अपनी फ़ाइल रखें और कुछ मिनट बाद फिर कोशिश करें।</string>
     <string name="problem_playback_unavailable">वीडियो अभी नहीं चल रहे। एक मिनट बाद फिर कोशिश करें।</string>
     <string name="problem_ticket_invalid">वीडियो नए सिरे से शुरू करना होगा। ड्रामा फिर से खोलें।</string>
+    <string name="problem_notice_unavailable">यह सेव नहीं हुआ। एक मिनट बाद फिर कोशिश करें।</string>
     <string name="problem_push_unavailable">फ़ोन पर अलर्ट अभी नहीं आ रहे। ऐप में अपनी अलर्ट सूची खोलें।</string>
     <string name="problem_name_needed">पहले आपका एक नाम होना चाहिए जो सबको दिखे। नाम चुनें, फिर कोशिश करें।</string>
     <string name="problem_text_refused">इनमें से कुछ शब्द यहाँ नहीं लिखे जा सकते। इसे दूसरे शब्दों में लिखें।</string>

@@ -15,7 +15,6 @@ const DUE = `insert into app.case_alerts (case_id, kind, n, at)
       ('second', c.opened_at, c.second_by is not null),
       ('late', c.due_at, true)) as k(kind, at, applies)
    where c.state in ('open', 'acknowledged') and k.applies and k.at <= $1
-  union all select c.id, 'appeal', 0, $1 from app.cases c where c.state = 'appealed' and c.due_at - interval '1 day' <= $1
   on conflict do nothing returning case_id, kind, (select rank from app.cases where id = case_id) as rank`;
 // People, not reports: one person or phone counts once in a case.
 const COUNT = `update app.cases c set reports = t.n from (
@@ -29,6 +28,17 @@ export async function alertCases(outbox: Outbox, clock: Clock, log: Log): Promis
     return r.rows;
   });
   for (const a of alerts) log("case_alert", { case: a.case_id, kind: a.kind, rank: a.rank });
+}
+// An appeal has seven days. On the fifth somebody hears of one that is still open, once (VD-707.06). One whose decision ended
+// another way has ended with it.
+const RING = `update app.appeals set rang_at = $1 where outcome is null and rang_at is null and due_at - interval '2 days' <= $1
+  returning id, case_id`;
+export async function alertAppeals(outbox: Outbox, clock: Clock, log: Log): Promise<void> {
+  await outbox.tx("safety.appeals", (c) => c.query("select app.end_appeals($1)", [clock.now()]));
+  const { rows } = await outbox.tx("safety.appeals", (c) =>
+    c.query<{ id: string; case_id: string | null }>(RING, [clock.now()]),
+  );
+  for (const a of rows) log("appeal_due", { appeal: a.id, case: a.case_id });
 }
 export async function countReports(outbox: Outbox): Promise<void> {
   await outbox.tx("safety.count", (c) => c.query(COUNT));

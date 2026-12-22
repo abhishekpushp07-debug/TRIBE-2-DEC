@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
 import { edgeEnv } from "../../../db/test/edge-lab.ts";
 import { served } from "../../../db/test/safety-api.ts";
-import { named, owned } from "../../../db/test/safety-kit.ts";
+import { named, owned, rowsOf } from "../../../db/test/safety-kit.ts";
 
 const { db, api, call, close } = await served("holdsacts", {
   ...(await edgeEnv("cloudfront")),
@@ -107,4 +107,11 @@ test("a frozen account can neither release nor delete, and its public dramas sti
   const page = await call(`GET /public/dramas/${d.id}`);
   assert.equal(page.status, 200);
   assert.match(JSON.stringify(page.body.episodes), /"play":\{/, "free episodes keep their address");
+});
+
+test("the creator reads which act stopped and by which rule, in both languages", async () => {
+  const { mine } = await stopped("comment");
+  const [notice] = rowsOf((await call("GET /me/notices", null, mine.owner)).body.items);
+  assert.match(JSON.stringify(notice?.en), /you cannot comment for now\. Reason: spam/);
+  assert.match(JSON.stringify(notice?.hi), /अभी आप टिप्पणी नहीं कर सकते/);
 });
