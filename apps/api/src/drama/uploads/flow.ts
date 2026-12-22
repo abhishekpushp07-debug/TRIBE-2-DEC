@@ -88,12 +88,13 @@ async function mine(actor: ActorContext, id: string): Promise<Upload> {
 const JOIN_WAIT_MS = 3000;
 const JOIN_LIFE_S = 120;
 const EARLY: string[] = ["UPLOAD_CLOSED", "UPLOAD_INCOMPLETE"];
+const inJoin = ({ joining_for: seconds }: Upload) => seconds !== null && seconds <= JOIN_LIFE_S;
 /** Waits a moment when the store may still be joining the parts. Everything else is an end and is passed on. */
 async function whileJoining(error: unknown, row: () => Promise<Upload>, until: number) {
   if (!(error instanceof Refusal && EARLY.includes(error.code))) throw error;
   const now = await row();
   if (now.state === "expired") throw rows.closed(now);
-  if (now.joining_for === null || now.joining_for > JOIN_LIFE_S) throw error;
+  if (!inJoin(now)) throw error;
   if (systemClock.now().getTime() > until) throw new Refusal("STORE_UNAVAILABLE");
   await new Promise((resolve) => setTimeout(resolve, 500));
 }
@@ -141,6 +142,10 @@ async function arrived(
 async function look({ store, actor }: Desk, upload: Upload): Promise<[Upload, number[]]> {
   const { whole, parts } = await arrived(store, upload);
   if (whole) return [upload, numbersOf(upload)];
+  // A store that joins the parts may list none of them: nobody is told to send them again.
+  if (inJoin(upload) && parts.length < upload.checksums.length) {
+    throw new Refusal("UPLOAD_INCOMPLETE");
+  }
   const present = parts.map((part) => part.number);
   const last = new Date(Math.max(0, ...parts.map((part) => part.at.getTime())));
   if (last.getTime() + 7 * 86_400_000 <= upload.expires_at.getTime()) return [upload, present];
