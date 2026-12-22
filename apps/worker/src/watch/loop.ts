@@ -6,6 +6,7 @@ import { type Keeper, keepDays } from "./days";
 import { type Edge, writeBlocks } from "./edge-purge";
 import { roll, rollLess } from "./rollup";
 import { asWorker } from "./tx";
+import { walk } from "./walk";
 
 /** `step` says whether more is waiting; what it throws is logged under the name, and it runs again after `ms`. */
 type Every = (name: string, ms: number, step: () => Promise<boolean>) => void;
@@ -59,6 +60,10 @@ export function watchLoops(every: Every, { clock, edge, ...keeper }: Watch): voi
       await rollLess(keeper.pool, keeper.worker);
       throw error;
     }
+  });
+  every("watch_walk", MINUTE, async () => {
+    await daysFirst;
+    return walk(keeper.pool, keeper.worker);
   });
   every("watch_late", MINUTE, async () => {
     await tellLate(edge.pool, keeper);
