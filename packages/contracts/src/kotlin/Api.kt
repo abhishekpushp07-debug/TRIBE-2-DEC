@@ -579,7 +579,7 @@ class Api(private val calls: Calls) {
         json(GetPublicDramaAnswerForm),
     )
 
-    /** The next 50 released episodes after a number */
+    /** The released episodes after a number, up to the next multiple of 50: 300 gives the page of episode 312 */
     suspend fun listPublicEpisodes(
         id: String,
         after: Long? = null,
@@ -603,6 +603,19 @@ class Api(private val calls: Calls) {
             Signed.NEVER,
         ),
         json(OpenShareCodeAnswerForm),
+    )
+
+    /** The page behind a sent link: title, episode, text and pictures in its head for the readers of chat apps */
+    suspend fun openSharePreview(
+        code: String,
+    ): Answer<ByteArray> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/public/preview/${part(code)}",
+            Signed.NEVER,
+            accept = "*/*",
+        ),
+        bytes,
     )
 
     /** Start 1 to 100 uploads for my drama in one call: episodes, a trailer, covers */

@@ -2179,12 +2179,15 @@ export function createClient(base: string, options: Options = {}) {
     /** A released drama with its first 50 released episodes */
     getPublicDrama: (input: { id: string }, init?: Init) =>
       call<GetPublicDramaAnswer>(client, { method: "GET", path: `/api/v1/public/dramas/${part(input.id)}`, session: false }, init),
-    /** The next 50 released episodes after a number */
+    /** The released episodes after a number, up to the next multiple of 50: 300 gives the page of episode 312 */
     listPublicEpisodes: (input: { id: string; after?: number }, init?: Init) =>
       call<ListPublicEpisodesAnswer>(client, { method: "GET", path: `/api/v1/public/dramas/${part(input.id)}/episodes`, session: false, query: { "after": input.after } }, init),
     /** What a share code leads to, with a preview */
     openShareCode: (input: { code: string }, init?: Init) =>
       call<OpenShareCodeAnswer>(client, { method: "GET", path: `/api/v1/public/s/${part(input.code)}`, session: false }, init),
+    /** The page behind a sent link: title, episode, text and pictures in its head for the readers of chat apps */
+    openSharePreview: (input: { code: string }, init?: Init) =>
+      call<Blob>(client, { method: "GET", path: `/api/v1/public/preview/${part(input.code)}`, session: false, read: "blob" }, init),
     /** Start 1 to 100 uploads for my drama in one call: episodes, a trailer, covers */
     startUpload: (input: { id: string; retryKey: string; body: StartUploadBody }, init?: Init) =>
       call<StartUploadAnswer>(client, { method: "POST", path: `/api/v1/dramas/${part(input.id)}/uploads`, session: true, headers: { "Idempotency-Key": input.retryKey }, body: input.body }, init),

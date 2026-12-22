@@ -7284,7 +7284,7 @@
     "/api/v1/public/dramas/{id}/episodes": {
       "get": {
         "operationId": "listPublicEpisodes",
-        "summary": "The next 50 released episodes after a number",
+        "summary": "The released episodes after a number, up to the next multiple of 50: 300 gives the page of episode 312",
         "parameters": [
           {
             "name": "id",
@@ -7307,7 +7307,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The next 50 released episodes after a number",
+            "description": "The released episodes after a number, up to the next multiple of 50: 300 gives the page of episode 312",
             "content": {
               "application/json": {
                 "schema": {
@@ -7598,6 +7598,75 @@
                       }
                     }
                   }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "GONE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/preview/{code}": {
+      "get": {
+        "operationId": "openSharePreview",
+        "summary": "The page behind a sent link: title, episode, text and pictures in its head for the readers of chat apps",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page behind a sent link: title, episode, text and pictures in its head for the readers of chat apps",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }
