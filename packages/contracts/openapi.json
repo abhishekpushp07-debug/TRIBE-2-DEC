@@ -7855,7 +7855,7 @@
             }
           },
           "403": {
-            "description": "REMOVED_BY_PLATFORM",
+            "description": "REMOVED_BY_PLATFORM, or CHANNEL_PAUSED with until",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -7895,7 +7895,7 @@
             }
           },
           "429": {
-            "description": "UPLOAD_LIMIT or RATE_LIMITED",
+            "description": "UPLOAD_LIMIT with unfinished_max, or with day_max and again_at; or RATE_LIMITED",
             "content": {
               "application/problem+json": {
                 "schema": {

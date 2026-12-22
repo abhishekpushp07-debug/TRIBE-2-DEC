@@ -148,6 +148,8 @@ test("Q preview runs two API machines with separate readiness and liveness", () 
         ...store,
         ...edge,
         open("EDGE_KEY_ID"),
+        open("WEB_ORIGIN"),
+        open("APP_ID"),
         ...sealed,
       ],
     },

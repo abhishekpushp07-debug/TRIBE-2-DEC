@@ -98,6 +98,11 @@ services:
         scope: RUN_TIME
       - key: EDGE_KEY_ID
         scope: RUN_TIME
+      # The pages behind the share links: https://<web host>, and the app's name in the store once it is there.
+      - key: WEB_ORIGIN
+        scope: RUN_TIME
+      - key: APP_ID
+        scope: RUN_TIME
       - key: EDGE_SIGNING_KEY
         scope: RUN_TIME
         type: SECRET

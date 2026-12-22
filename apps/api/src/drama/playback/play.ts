@@ -2,7 +2,14 @@
 // episode is only ever made after the access check (plan 07, VD-301 to VD-304).
 import { randomInt } from "node:crypto";
 import { systemClock } from "@tribe/policy";
-import { type EdgeConfig, edgeOrigin, openEdge, type Signed, type Signer } from "./edge";
+import {
+  type EdgeConfig,
+  edgeOrigin,
+  openEdge,
+  openPathEdge,
+  type Signed,
+  type Signer,
+} from "./edge";
 import { permit } from "./licence";
 
 const PLAYLIST = "master.m3u8";
@@ -34,18 +41,25 @@ function cached(sign: Signer): Signer {
   };
 }
 
-const edge: { sign: Signer | null; free: Signer | null; origin: string } = {
+const edge: Record<"sign" | "free" | "path" | "freePath", Signer | null> & { origin: string } = {
   sign: null,
   free: null,
+  path: null,
+  freePath: null,
   origin: "",
 };
 /** Called once at boot. A bad key or setting throws and the API does not start. */
 export function openPlay(cfg: EdgeConfig): void {
   edge.sign = openEdge(cfg);
   edge.free = edge.sign && cached(edge.sign);
+  edge.path = openPathEdge(cfg);
+  edge.freePath = edge.path && cached(edge.path);
   edge.origin = edge.sign ? edgeOrigin(cfg.EDGE_BASE_URL) : "";
 }
-export const signer = (): Signer | null => edge.sign;
+/** `path`: for a player that cannot add a query to each file of a package. */
+export const signer = (path = false): Signer | null => (path ? edge.path : edge.sign);
+/** Where files and covers come from. */
+export const videoOrigin = (): string => edge.origin;
 
 /**
  * The shared answer for a free episode: the same text for everyone and from every process within one window of 24 hours, valid
@@ -57,6 +71,13 @@ export function freePlay(drama: string, pack: string, rating: string | null): Pl
   const until = freeUntil();
   const signed = edge.free(`p/${drama}/${pack}/`, until);
   return { ...signed, file: PLAYLIST, expires_at: iso(until), spare: null };
+}
+
+/** The same free address in the form for such a player (VD-322.02). */
+export function inPath(play: Play): Play {
+  const folder = new URL(play.base).pathname.slice(1);
+  if (!edge.freePath || play.query === "") return play;
+  return { ...play, ...edge.freePath(folder, Date.parse(play.expires_at) / 1000) };
 }
 
 /**

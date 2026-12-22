@@ -1,0 +1,27 @@
+id,file,test,open
+VD-322.01,apps/api/test/web-play.test.mjs,"VD-322.01 ten packages play to their end with sound in every engine here at phone and desktop size, from the files the converter made and no others","Firefox and WebKit engines: neither is on this machine, Chromium played"
+VD-322.02,apps/api/test/web-files.test.mjs,"VD-322.02 cloudfront: playlist, header, segment and captions open by their relative names with the token in the path, and none without it","Safari's own player: a WebKit engine, then an iPhone"
+VD-322.02,apps/api/test/web-files.test.mjs,"VD-322.02 bunny: playlist, header, segment and captions open by their relative names with the token in the path, and none without it","Safari's own player: a WebKit engine, then an iPhone"
+VD-322.02,apps/api/test/web-files.test.mjs,"VD-322.02 a path token opens its own folder until its end, and no trick path leaves the folder",
+VD-322.03,,,the TV page and the messages between phone and TV
+VD-322.04,apps/api/test/web-play.test.mjs,VD-322.04 a hundred links to episodes 1 to 5 open the right episode at the right second,"Firefox and WebKit engines: neither is on this machine, Chromium played"
+VD-322.04,apps/api/test/web-play.test.mjs,"VD-322.04 from the link to episode 1 the five free ones play in order, with no question about an account or an app between them","Firefox and WebKit engines: neither is on this machine, Chromium played"
+VD-322.05,,,the timing on a slow line
+VD-322.06,,,"Firefox and WebKit engines: neither is on this machine, Chromium played"
+VD-322.07,,,the lock card on three devices
+VD-322.08,apps/api/test/web-page.test.mjs,"VD-322.08 WhatsApp, Telegram, Facebook and Google read title, wide cover, text and episode number of a Hindi and an English drama without a script",the wide picture itself is made by VD-215.08; the test plants one in the cover's folder
+VD-322.08,apps/api/test/web-page.test.mjs,VD-322.08 a UA16 drama shows a robot its words and no picture,
+VD-322.09,apps/api/test/web-page.test.mjs,"VD-322.09 a draft's code, a made-up code and a code of a wrong form are one 404 page, byte for byte",
+VD-322.09,apps/api/test/web-page.test.mjs,"VD-322.09 a removed drama answers 410 with its fixed reason, the same page for every code of it, and no cover, title or address",the page polled at the edge until 60 s
+VD-322.10,,,the automatic check of the page
+VD-322.11,,,the ten states
+VD-322.12,,,the load
+VD-322.13,,,the app of VD-817 and VD-311.10 on a phone
+VD-322.14,,,"hostile titles, names and captions in a browser"
+VD-322.15,,,three UA16 links in a browser
+VD-322.16,,,"a WebKit engine, then an iPhone"
+VD-322.17,,,the sign-in on the page
+VD-322.18,,,the front page
+VD-322.19,apps/api/test/web-files.test.mjs,"VD-322.19 cloudfront: 200, 206, 304, 403 and 410 name our own web origin and no other, whoever asks; a file is read from the store once",
+VD-322.19,apps/api/test/web-files.test.mjs,"VD-322.19 bunny: 200, 206, 304, 403 and 410 name our own web origin and no other, whoever asks; a file is read from the store once",
+VD-322.19,apps/api/test/web-play.test.mjs,VD-322.19 our page plays ten of ten from a video host of another name; a foreign page reads none of those files by script,"Firefox and WebKit engines: neither is on this machine, Chromium played"

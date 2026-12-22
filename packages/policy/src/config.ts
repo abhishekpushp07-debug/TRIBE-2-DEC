@@ -54,6 +54,8 @@ export const REGISTRY = {
   EDGE_KEY_ID: { scope: "api", default: "" },                           // CloudFront's public key id
   EDGE_SIGNING_KEY: { scope: "api", default: "", secret: true },       // RSA 2048 PEM, or Bunny's token key
   LICENCE_KEY: { scope: "api", default: "", secret: true },            // VD-320.10: 32 characters or more, signs the permits for the licence server; empty: none are given
+  WEB_ORIGIN: { scope: "api", default: "" },                            // VD-322: https://<web host>, the host of every share link
+  APP_ID: { scope: "api", default: "" },                                // the app's name in the store; until it is there no web page offers it
   VIEWER_TICKET_KEYS: { scope: "api", default: "", secret: true },     // VD-311: "new" or "new,old", 32 characters or more each
   EDGE_PURGE_TARGET: { scope: "worker", default: "" },                  // CloudFront's distribution id
   EDGE_PURGE_KEY_ID: { scope: "worker", default: "" },                  // the AWS access key id
