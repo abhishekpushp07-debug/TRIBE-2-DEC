@@ -13,32 +13,28 @@ const BUDGET_MS = 60;
 const ranking = new Breaker({ budget: BUDGET_MS });
 const shared = new Shared();
 
-/** The language of the screen comes first, unless the viewer chose others. */
-const languagesOf = (chosen: readonly string[], asked: string): readonly string[] => {
-  if (chosen.length === 0) return [asked];
-  return chosen.toSorted((a, b) => Number(b === asked) - Number(a === asked));
-};
-
 /** The newest version, whichever that is; the phone finds its end itself. */
-const plain = (language: string) => ({
+const plain = (language: string, filled = false) => ({
   fallback: true,
-  lists: [{ list: "trending", language, genre: null, version: null, because: null }],
+  lists: [{ list: "trending", language, genre: null, version: null, because: null, filled }],
   places: Array.from({ length: 100 }, (_, i) => i),
 });
 
 async function personal(me: Session, asked: string): Promise<object> {
   const taste = await readTaste(me, BUDGET_MS);
-  const languages = languagesOf(taste.languages, asked);
+  // What he chose, in his own order; without a choice the language of the screen.
+  const languages = taste.languages.length > 0 ? taste.languages : [asked];
   const { lists, places } = order(await Promise.all(languages.map((l) => shared.get(l))), taste);
-  if (places.length === 0) return plain(asked);
+  if (places.length === 0) return plain(asked, !languages.includes(asked));
   return {
     fallback: false,
-    lists: lists.map(({ language, genre, version }) => ({
+    lists: lists.map(({ language, genre, version, filled }) => ({
       list: "feed",
       language,
       genre: genre === "" ? null : genre,
       version,
       because: taste.because.get(genre) ?? null,
+      filled,
     })),
     places,
   };

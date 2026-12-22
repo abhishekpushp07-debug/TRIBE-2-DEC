@@ -1,4 +1,4 @@
-// VD-405 (plan 07): the personal order. It deals places of the shared lists to one viewer, so his answer holds numbers and no
+// VD-405, VD-110.15 (plan 07): the personal order. It deals places of the shared lists to one viewer, so his answer holds numbers and no
 // card. Pure: the same lists and the same taste give the same order.
 import { type Card, type Deck, type Pile, type Spot, type Taste, pilesOf } from "./decks";
 
@@ -87,9 +87,14 @@ function fill(hand: Hand, piles: readonly Pile[]): void {
   }
 }
 
+/** Whether a language has fewer dramas than the first screen has places. */
+const small = ({ lists }: Deck): boolean =>
+  (lists.find(({ genre }) => genre === "")?.cards ?? []).filter((card) => card !== null).length <
+  FIRST;
+
 export interface Order {
-  /** The lists the places point into. */
-  readonly lists: readonly { language: string; genre: string; version: number }[];
+  /** The lists the places point into. `filled`: its cards fill up after the few of the first language. */
+  readonly lists: readonly { language: string; genre: string; version: number; filled: boolean }[];
   /** A thousand times the number of the list, and the place in it from 0. */
   readonly places: readonly number[];
 }
@@ -97,10 +102,19 @@ export interface Order {
 export function order(decks: readonly Deck[], taste: Taste): Order {
   const { lists, piles, seen } = pilesOf(decks, taste);
   const hand = new Hand(taste.genres.length === 0);
-  open(hand, piles);
+  const [few] = decks.slice(0, 1).filter(small);
+  if (few) {
+    // All it has comes first, from its one list of every genre; then the next chosen language fills the screen.
+    fill(hand, pilesOf([few], { ...taste, genres: [], liked: new Map() }).piles);
+    open(hand, pilesOf(decks.slice(0, 2), taste).piles);
+  } else open(hand, piles);
   fill(hand, piles);
   // What was seen comes back only when nothing else is left.
   const left = piles.some(({ spots }) => spots.some(({ card }) => !hand.taken.has(card.id)));
   if (!left) fill(hand, [seen]);
-  return { lists, places: hand.places };
+  const filled = (language: string) => few !== undefined && language !== few.language;
+  return {
+    lists: lists.map((list) => ({ ...list, filled: filled(list.language) })),
+    places: hand.places,
+  };
 }

@@ -14,7 +14,7 @@ interface List {
 }
 interface Order {
   fallback: boolean;
-  lists: List[];
+  lists: (List & { filled: boolean })[];
   places: number[];
 }
 interface Episode {
@@ -165,7 +165,10 @@ export class Member {
 async function resolve(s: Stage, { lists, places }: Own) {
   const key = (parts: readonly unknown[]) => parts.join(" ");
   const rows = await s.seed(
-    "select kind as word, language, genre, version, dramas from app.feed_lists",
+    `select f.kind as word, f.language, f.genre, f.version, f.dramas from app.feed_lists f
+     join json_to_recordset($1) as l (list text, language text, genre text, version int)
+       on (f.kind, f.language, f.genre, f.version) = (l.list, l.language, coalesce(l.genre, ''), l.version)`,
+    [JSON.stringify(lists)],
   );
   const all = new Map(rows.map((r) => [key([r.word, r.language, r.genre, r.version]), r.dramas]));
   const found = lists.map(({ list, language, genre, version }) => {

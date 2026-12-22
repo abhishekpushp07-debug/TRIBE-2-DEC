@@ -33,6 +33,11 @@ const Order = object({
         ...orNull(str),
         description: "The title of a drama the viewer watched that brought this list in",
       },
+      filled: {
+        ...bool,
+        description:
+          "The language chosen first has fewer than 20 dramas, or none: the cards of this list fill up after them, marked",
+      },
     }),
   ),
   places: {
