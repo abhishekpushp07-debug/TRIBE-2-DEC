@@ -97,6 +97,10 @@ async function drama(admin: Sql, released: number): Promise<Drama> {
   const id = String(rows[0]?.id);
   const episodes = (await admin(EPISODES, [id, owner, 6])).map((e) => String(e.id));
   await admin(FILES, [id]);
+  await admin(
+    "insert into app.drama_rights (drama_id, owner_id, picture, story, music) values ($1, $2, 'own', 'own', 'none')",
+    [id, owner],
+  );
   const release =
     "update app.episodes set state = 'published', published_at = now() where drama_id = $1 and number <= $2 and state = 'draft'";
   for (const last of [Math.min(released, 5), released]) await admin(release, [id, last]);
@@ -229,4 +233,16 @@ export async function removal(
   const decide = "select app.case_decide($1, 2, 'remove', $2)";
   await db.as(staff.id, decide, [c.id, told.strike ?? false]);
   return { d, staff, caseId: String(c.id) };
+}
+
+/** A drama whose creator has a session. */
+export async function owned(db: Lab): Promise<{ d: Drama; owner: Person }> {
+  const [d, owner] = [await db.drama(), await db.person()];
+  await db.admin("update app.channels set owner_id = $2 where id = $1", [d.channel, owner.id]);
+  for (const table of ["dramas", "drama_rights", "episodes"]) {
+    const column = table === "dramas" ? "id" : "drama_id";
+    const sql = `update app.${table} set owner_id = $2 where ${column} = $1`;
+    await db.admin(sql, [d.id, owner.id]);
+  }
+  return { d, owner };
 }

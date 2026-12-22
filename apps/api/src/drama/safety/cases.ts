@@ -17,13 +17,19 @@ const LIST = `select c.id, c.target_kind as kind, c.target_id as "targetId", c.c
     array(select a.kind from app.case_alerts a where a.case_id = c.id order by a.at) as alerts
   from app.cases c where c.state in ('open', 'acknowledged', 'appealed') order by c.sealed desc, c.due_at, c.id limit 100`;
 
-interface FileReport {
-  receipt: string;
-  contact: string | null;
+interface File {
+  reports: { receipt: string; contact: string | null }[];
+  claims: { receipt: string; claimant: string }[];
 }
-const readable = (r: FileReport): FileReport => ({
-  ...r,
-  contact: r.contact === null ? null : unseal(Buffer.from(r.contact, "base64"), r.receipt),
+const open = (box: string, receipt: string): string => unseal(Buffer.from(box, "base64"), receipt);
+/** The sealed names and addresses, opened for the one who may read this case. */
+const readable = (file: File): File => ({
+  ...file,
+  reports: file.reports.map((r) => ({
+    ...r,
+    contact: r.contact === null ? null : open(r.contact, r.receipt),
+  })),
+  claims: file.claims.map((c) => ({ ...c, claimant: open(c.claimant, c.receipt) })),
 });
 
 @Controller("api/v1/staff/cases")
@@ -43,8 +49,8 @@ export class CasesController {
     if (!idParam(id, res)) return;
     await asStaff(res, "getCase", async (c) => {
       const sql = "select app.case_file($1) as file";
-      const { rows } = await c.query<{ file: { reports: FileReport[] } }>(sql, [id]);
-      return rows[0] ? { ...rows[0].file, reports: rows[0].file.reports.map(readable) } : null;
+      const { rows } = await c.query<{ file: File }>(sql, [id]);
+      return rows[0] ? readable(rows[0].file) : null;
     });
   }
 

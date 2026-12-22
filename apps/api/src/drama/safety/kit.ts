@@ -77,6 +77,22 @@ export function operation(line: Line): Operation {
   };
 }
 
+/** A send that anybody may make, signed in or not: kept once, answered with a ticket. */
+export const sending = (line: Pick<Line, "route" | "id" | "summary" | "input">): Operation =>
+  operation({
+    ...line,
+    keyed: true,
+    status: 201,
+    output: obj({ receipt: text, code: { type: ["string", "null"] }, dueAt: text }),
+    refuses: [
+      "VALIDATION_FAILED",
+      "IDEMPOTENCY_KEY_REQUIRED",
+      "NOT_FOUND",
+      "IDEMPOTENCY_CONFLICT",
+      "INTAKE_UNAVAILABLE",
+    ],
+  });
+
 /** Runs one endpoint; a refusal the database raised becomes its problem answer, anything else goes to the filter. */
 export async function answering(res: Response, work: () => Promise<void>): Promise<void> {
   try {

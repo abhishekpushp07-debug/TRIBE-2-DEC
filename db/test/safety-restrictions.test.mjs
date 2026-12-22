@@ -134,6 +134,10 @@ test("the rows only grow, and the creator can neither lift, free, nor destroy wh
   assert.equal((await db.as(d.owner, drop, [slot])).length, 1);
 });
 
+/** The worker's round, some minutes on. @param {number} minutes */
+const unseen = (minutes) =>
+  db.worker("select app.hide_unseen($1)", [new Date(Date.now() + minutes * 60_000)]);
+
 test("two-hour and child-safety reports hide first; what a person has cleared is not hidden again unseen", async () => {
   for (const category of ["intimate_image", "impersonation", "child_safety"]) {
     const [d, staff] = [await db.drama(), await db.staff("reviewer", "child_safety")];
@@ -147,10 +151,51 @@ test("two-hour and child-safety reports hide first; what a person has cleared is
     assert.equal(await seen(d.id), true, `${category} cleared`);
     await db.report(d.id, category);
     assert.equal(await seen(d.id), true, `${category} again`);
+    await unseen(3);
+    assert.equal(await seen(d.id), category !== "child_safety", `${category} after two minutes`);
   }
   const plain = await db.drama();
   await db.report(plain.id, "violence");
   assert.equal(await seen(plain.id), true);
+});
+
+test("a cleared file that a second reviewer opens within two minutes stays up; the first one looking does not count", async () => {
+  /** @param {boolean} second */
+  const cleared = async (second) => {
+    const [d, first] = [await db.drama(), await db.staff("child_safety")];
+    const c = await db.report(d.id, "child_safety");
+    await db.as(first.id, "select app.case_claim($1, $2)", [c.id, c.version]);
+    await db.as(first.id, "select app.case_decide($1, 2, 'no_breach', false)", [c.id]);
+    const again = await db.report(d.id, "child_safety");
+    const who = second ? await db.staff("child_safety") : first;
+    await unseen(1);
+    assert.equal(await seen(d.id), true, "inside the two minutes");
+    await db.as(who.id, "select app.case_claim($1, $2)", [again.id, again.version]);
+    await Promise.all([unseen(3), unseen(3)]);
+    return seen(d.id);
+  };
+  assert.deepEqual([await cleared(true), await cleared(false)], [true, false]);
+});
+
+test("ten items an hour from one address, however many phones it says it has", async () => {
+  const report = "select outcome from app.file_report($1, null, $2)";
+  let hidden = 0;
+  for (let i = 0; i < 12; i++) {
+    const d = await db.drama(1);
+    const row = {
+      receipt: `R${String(i).padStart(16, "9")}`,
+      key: `mob-key-${String(i).padStart(4, "0")}`,
+      hash: "b".repeat(64),
+      kind: "drama",
+      id: d.id,
+      category: "intimate_image",
+    };
+    const keys = { viewer: `guest-${String(i)}`, address: "one-address" };
+    const [r] = await db.as(null, report, [row, keys]);
+    assert.equal(r?.outcome, "filed");
+    hidden += (await seen(d.id)) ? 0 : 1;
+  }
+  assert.equal(hidden, 10);
 });
 
 test("one person cannot hide drama after drama: the fourth waits for a person, first in line", async () => {

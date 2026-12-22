@@ -1,61 +1,84 @@
-// Saving a report: the ticket, the sealed contact, and the keys that limits count by.
+// Saving a report or a claim: the ticket, the sealed contact, and the keys that limits count by.
 import { createHash } from "node:crypto";
 import type { Request, Response } from "express";
-import { systemClock } from "@tribe/policy";
-import type { ReportInput } from "@tribe/validators";
-import { db, withActor, withoutActor } from "../../db";
-import { addressKey, canSeal, seal } from "./contact";
-import { codeOf, holds, newReceipt } from "./ticket";
-import { guestOf, sessionHere } from "./viewer";
+import type { ClaimInput, ReportInput } from "@tribe/validators";
+import { sendProblem } from "../../problem";
+import { canSeal, marks, seal } from "./contact";
+import { codeOf, newReceipt } from "./ticket";
+import { callerOf } from "./viewer";
 
-export interface Filed {
-  outcome: "filed" | "replayed" | "conflict" | "category" | "unknown" | "limited" | "unavailable";
+interface Filed {
+  outcome: "filed" | "replayed" | "conflict" | "category" | "unknown" | "limited";
   receipt: string | null;
   due: Date | null;
   wait: number | null;
 }
-type Transaction = Parameters<typeof withoutActor<Filed | undefined>>[1];
+const hashOf = (input: object): string =>
+  createHash("sha256").update(JSON.stringify(input)).digest("hex");
 
-export async function save(req: Request, res: Response, input: ReportInput): Promise<Filed> {
-  const { contact, ...report } = input;
-  if (contact !== undefined && !canSeal())
-    return { outcome: "unavailable", receipt: null, due: null, wait: null };
-  const session = await sessionHere(req, res);
-  const viewer = session?.accountId ?? guestOf(req) ?? undefined;
+interface Paper {
+  sql: string;
+  input: object;
+  row: object;
+  /** Sealed columns of the statement, made for this receipt. */
+  sealed: (receipt: string) => unknown[];
+}
+async function file(req: Request, res: Response, paper: Paper): Promise<void> {
+  const { viewer, keys, key, run } = await callerOf(req, res);
   const receipt = newReceipt();
-  const hash = createHash("sha256").update(JSON.stringify(input)).digest("hex");
-  const day = systemClock.now().toISOString().slice(0, 10);
-  const row = { ...report, receipt, key: req.headers["idempotency-key"], hash, viewer };
-  const limits = { address: addressKey(String(req.ip), day), viewer };
-  const insert: Transaction = async (c) =>
-    (
-      await c.query<Filed>("select * from app.file_report($1, $2, $3)", [
-        row,
-        contact === undefined ? null : seal(contact, receipt),
-        limits,
-      ])
-    ).rows[0];
-  const filed = await (session === null
-    ? withoutActor(db(), insert)
-    : withActor(db(), session.ctx, insert));
-  if (filed === undefined) throw new Error("no answer from file_report");
-  return filed;
+  const row = { ...paper.row, receipt, key, hash: hashOf(paper.input), viewer };
+  const args = [row, ...paper.sealed(receipt), keys];
+  const [filed] = (await run((c) => c.query<Filed>(paper.sql, args))).rows;
+  if (filed === undefined) throw new Error("no answer from the database");
+  reply(res, filed);
 }
-/** What the reporter keeps. */
-export const ticketOf = (receipt: string, due: Date | null): object => ({
-  receipt,
-  code: codeOf(receipt),
-  dueAt: due,
-});
 
-export interface State {
-  state: string;
-  result: string | null;
-  dueAt: Date;
+const REFUSED = {
+  filed: "INTAKE_UNAVAILABLE",
+  replayed: "INTAKE_UNAVAILABLE",
+  conflict: "IDEMPOTENCY_CONFLICT",
+  category: "VALIDATION_FAILED",
+  unknown: "NOT_FOUND",
+  limited: "RATE_LIMITED",
+} as const;
+/** The ticket goes out only for a row that is committed. */
+function reply(res: Response, { outcome, receipt, due, wait }: Filed): void {
+  if (receipt !== null && (outcome === "filed" || outcome === "replayed")) {
+    res.status(201).json({ receipt, code: codeOf(receipt), dueAt: due });
+    return;
+  }
+  const issues = [{ path: "category", code: "unknown" }];
+  const extra = outcome === "category" ? { issues } : {};
+  const later: Record<string, string> =
+    outcome === "limited" ? { "retry-after": String(wait ?? 0) } : {};
+  sendProblem(res, REFUSED[outcome], extra, later);
 }
-/** Null for a number nobody has and for a code that is not its own: the two look the same. */
-export async function stateOf(receipt: string, code: string): Promise<State | null> {
-  if (!holds(receipt, code)) return null;
-  const { rows } = await db().query<State>("select * from app.report_state($1)", [receipt]);
-  return rows[0] ?? null;
+/** Private words need a key; without one they are refused, never stored readable. */
+function sealable(res: Response): boolean {
+  if (canSeal()) return true;
+  sendProblem(res, "INTAKE_UNAVAILABLE");
+  return false;
+}
+
+export async function fileReport(req: Request, res: Response, input: ReportInput): Promise<void> {
+  const { contact, ...row } = input;
+  if (contact !== undefined && !sealable(res)) return;
+  await file(req, res, {
+    sql: "select * from app.file_report($1, $2, $3)",
+    input,
+    row,
+    sealed: (receipt) => [contact === undefined ? null : seal(contact, receipt)],
+  });
+}
+
+export async function fileClaim(req: Request, res: Response, input: ClaimInput): Promise<void> {
+  if (!sealable(res)) return;
+  const { claimant, signature, kind, ids, work, proof } = input;
+  const [mark] = marks("claimant", claimant.email.toLowerCase());
+  await file(req, res, {
+    sql: "select * from app.file_claim($1, $2, $3, $4)",
+    input,
+    row: { kind, ids, work, proof },
+    sealed: (receipt) => [seal(JSON.stringify({ ...claimant, signature }), receipt), mark],
+  });
 }

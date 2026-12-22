@@ -77,3 +77,53 @@ export const StaffRoleInput = z.strictObject({
 
 export const AppealInput = z.strictObject({ text: words(1000).min(3) });
 export const AppealDecideInput = z.strictObject({ outcome: z.enum(["upheld", "overturned"]) });
+
+// Rights
+const person = z.strictObject({ name: line, address: line, email: z.email().max(200) });
+const stated = z.literal(true);
+export const ClaimInput = z.strictObject({
+  kind: z.enum(["drama", "episode"]),
+  ids: z.array(id).min(1).max(100),
+  work: words(1000).min(3),
+  proof: words(2000).min(3),
+  claimant: person,
+  goodFaith: stated,
+  accurate: stated,
+  signature: line,
+});
+export type ClaimInput = z.infer<typeof ClaimInput>;
+export const CounterInput = z.strictObject({
+  text: words(2000).min(3),
+  accurate: stated,
+  contact: person,
+});
+export type CounterInput = z.infer<typeof CounterInput>;
+export const RightsInput = z
+  .strictObject({
+    picture: z.enum(["own", "licensed", "unsure"]),
+    story: z.enum(["own", "licensed", "unsure"]),
+    music: z.enum(["own", "licensed", "library", "none", "unsure"]),
+    proof: words(2000).min(3).optional(),
+    realPerson: z.boolean().default(false),
+    personConsent: z.boolean().default(false),
+  })
+  .refine((r) => r.proof !== undefined || ![r.picture, r.story, r.music].includes("licensed"), {
+    path: ["proof"],
+  });
+export const LabelInput = z.strictObject({
+  ai: z.boolean(),
+  reason: z.enum(["file_mark", "viewer_report", "own_look", "wrong_label"]),
+});
+export const RatingInput = z.strictObject({
+  rating: z.enum(["U", "UA7", "UA13", "UA16"]),
+  descriptors: z.array(z.enum(["violence", "language", "fear", "substance", "themes"])).max(5),
+});
+export const OrderInput = z.strictObject({
+  kind: z.enum(["drama", "episode", "channel", "account"]),
+  id,
+  receivedAt: z.iso.datetime({ offset: true }),
+  number: line.optional(),
+  officer: line.optional(),
+  law: line.optional(),
+  links: words(2000).min(3).optional(),
+});

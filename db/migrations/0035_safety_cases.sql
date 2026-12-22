@@ -285,8 +285,9 @@ create table app.velocity_counts (
 create index velocity_counts_bucket_idx on app.velocity_counts (bucket);
 -- One person files at most 20 reports a day. Behind one address sit thousands, so that limit only stops a machine.
 insert into app.velocity_rules (action, scope, every, most) values
-  ('hide_first', 'viewer', '1 day', 3), ('hide_first', 'address', '1 day', 20),
+  ('hide_first', 'viewer', '1 day', 3), ('hide_first', 'address', '1 hour', 10),
   ('takedown', 'staff', '1 hour', 20),
+  ('claim', 'viewer', '1 day', 20), ('claim', 'address', '1 day', 200),
   ('report', 'viewer', '1 day', 20), ('report', 'address', '1 hour', 3000);
 
 -- 0: go on, and it is counted. Above 0: seconds to wait, and nothing is counted. A scope without a key is not checked.
@@ -340,10 +341,12 @@ create table app.cases (
   outside        text check (outside in ('to_assess', 'to_file', 'filed', 'not_needed')),  -- the report to the authorities: a fact of its own
   outside_at     timestamptz,
   outside_by     uuid references app.accounts (id),
+  hide_at        timestamptz,                                              -- a new child-safety report on a cleared file: hidden then, unless a second reviewer looks
   foreign key (category, clock_version) references app.clocks (category, version),
   check (state = 'open' or acknowledged_at is not null)
 );
 create unique index cases_one_open_idx on app.cases (target_kind, target_id, media_id) nulls not distinct where state in ('open', 'acknowledged');
+create index cases_hide_idx on app.cases (hide_at) where hide_at is not null;
 create index cases_target_idx on app.cases (target_kind, target_id);
 create index cases_due_idx on app.cases (sealed desc, due_at, id) where state in ('open', 'acknowledged', 'appealed');
 create index cases_clock_idx on app.cases (category, clock_version);
@@ -546,7 +549,11 @@ begin
       'contact', encode(r.contact, 'base64'), 'member', r.reporter_id is not null, 'mediaId', r.media_id, 'part', r.part, 'second', r.at_second, 'createdAt', r.created_at) order by r.created_at desc)
       from (select * from app.reports x where x.case_id = c.id order by x.created_at desc limit 200) r), '[]'),
       'appeals', coalesce((select jsonb_agg(jsonb_build_object('id', a.id, 'text', a.text, 'outcome', a.outcome, 'createdAt', a.created_at) order by a.created_at)
-      from app.appeals a where a.case_id = c.id), '[]')) into v                                   -- 0036
+      from app.appeals a where a.case_id = c.id), '[]'),                                         -- 0036
+      'claims', coalesce((select jsonb_agg(jsonb_build_object('receipt', x.receipt, 'work', x.work, 'proof', x.proof, 'claimant', encode(x.claimant, 'base64'),
+      'state', t.state, 'counter', t.counter_words, 'hard', x.hard, 'createdAt', x.created_at) order by x.created_at)
+      from app.claim_targets t join app.claims x on x.id = t.claim_id where t.case_id = c.id), '[]'),     -- 0037
+      'order', (select to_jsonb(o) - 'entered_by' from app.legal_orders o where o.case_id = c.id)) into v
     from app.cases c where c.id = p_case and case when c.sealed then app.has_role('child_safety') else app.has_role('reviewer', 'senior') end;
   if v is null then raise exception 'no such case' using errcode = 'TS001'; end if;
   perform app.log_act('case.read', p_case, null, v ->> 'category');

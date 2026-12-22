@@ -1,26 +1,22 @@
 // Reports, cases, restrictions, rights and legal clocks (VD phase 7).
 import type { Controllers, Operation } from "../shared";
-import { AppealsController, appealOperations } from "./appeals";
-import { CasesController, caseOperations } from "./cases";
+import { ClaimsController } from "./claims";
+import { DESK, deskOperations } from "./desk";
 import { NoticesController, noticeOperations } from "./notices";
 import { ReportsController, reportOperations } from "./reports";
-import { RestrictionsController, restrictionOperations } from "./restrictions";
-import { staffOperations } from "./staff-contract";
-import { StaffController } from "./staff-roles";
+import { RightsController } from "./rights";
+import { rightsOperations } from "./rights-contract";
 
 export const CONTROLLERS: Controllers = [
+  ...DESK,
   ReportsController,
-  CasesController,
-  RestrictionsController,
-  StaffController,
   NoticesController,
-  AppealsController,
+  ClaimsController,
+  RightsController,
 ];
 export const OPERATIONS: readonly Operation[] = [
   ...reportOperations,
-  ...caseOperations,
-  ...restrictionOperations,
-  ...staffOperations,
+  ...deskOperations,
   ...noticeOperations,
-  ...appealOperations,
+  ...rightsOperations,
 ];

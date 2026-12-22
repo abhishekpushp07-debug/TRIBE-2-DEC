@@ -34,11 +34,20 @@ export type ListStaffRolesOk = { items: { id: string; accountId: string; name: s
 export type AskStaffRoleOk = { id: string };
 export type GiveStaffRoleOk = { done: boolean };
 export type EndStaffRoleOk = { done: boolean };
-export type ListMyNoticesOk = { items: { id: string; kind: string; rule: string; targetKind: string; targetId: string; until: Record<string, unknown>; createdAt: string; appealUntil: Record<string, unknown>; appeal: Record<string, unknown>; en: { title: string; body: string }; hi: { title: string; body: string } }[] };
-export type AppealNoticeOk = { id: string };
-export type GetMyStandingOk = { uploadsPerDay: number; pausedUntil: Record<string, unknown>; strikes: { level: string; rule: string; createdAt: string; endsAt: string; pausedUntil: Record<string, unknown> }[] };
 export type ListAppealsOk = { items: { id: string; caseId: string; kind: string; targetId: string; category: string; createdAt: string; dueAt: string }[] };
 export type DecideAppealOk = { done: boolean };
+export type EnterOrderOk = { caseId: string; missing: string[] };
+export type LabelDramaOk = { done: boolean };
+export type RateDramaOk = { done: boolean };
+export type ListMyNoticesOk = { items: { id: string; kind: string; rule: string; targetKind: string; targetId: string; until: Record<string, unknown>; detail: Record<string, unknown>; createdAt: string; appealUntil: Record<string, unknown>; appeal: Record<string, unknown>; canCounter: boolean; en: { title: string; body: string }; hi: { title: string; body: string } }[] };
+export type AppealNoticeOk = { id: string };
+export type GetMyStandingOk = { uploadsPerDay: number; pausedUntil: Record<string, unknown>; strikes: { level: string; rule: string; createdAt: string; endsAt: string; pausedUntil: Record<string, unknown> }[] };
+export type FileClaimOk = { receipt: string; code: Record<string, unknown>; dueAt: string };
+export type GetClaimStateOk = { work: string; createdAt: string; targets: { kind: string; id: string; state: string; dueAt: string; returnAt: Record<string, unknown>; courtOrder: boolean; counter: Record<string, unknown>; counteredAt: Record<string, unknown> }[] };
+export type WithdrawClaimOk = { withdrawn: boolean };
+export type CounterClaimOk = { id: string };
+export type GetDramaRightsOk = { picture: string; story: string; music: string; proof: Record<string, unknown>; realPerson: boolean; personConsent: boolean; declaredAt: string };
+export type DeclareDramaRightsOk = { picture: string; story: string; music: string; proof: Record<string, unknown>; realPerson: boolean; personConsent: boolean; declaredAt: string };
 
 export type Result<T> = { ok: true; status: number; data: T } | { ok: false; status: number; problem: Problem };
 async function call<T>(base: string, method: string, path: string, init?: RequestInit): Promise<Result<T>> {
@@ -46,7 +55,7 @@ async function call<T>(base: string, method: string, path: string, init?: Reques
   const body = await r.json();
   return r.ok ? { ok: true, status: r.status, data: body as T } : { ok: false, status: r.status, problem: body as Problem };
 }
-export const OPERATION_IDS = ["getHealth","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe","fileReport","getReportState","listMyReports","listCases","openCase","getCase","claimCase","decideCase","outsideCase","listCaseFiles","liftRestriction","setLegalHold","endLegalHold","staffLogin","staffLogout","enrolStaff","inviteStaff","endStaffSessions","listStaffRoles","askStaffRole","giveStaffRole","endStaffRole","listMyNotices","appealNotice","getMyStanding","listAppeals","decideAppeal"] as const;
+export const OPERATION_IDS = ["getHealth","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe","fileReport","getReportState","listMyReports","listCases","openCase","getCase","claimCase","decideCase","outsideCase","listCaseFiles","liftRestriction","setLegalHold","endLegalHold","staffLogin","staffLogout","enrolStaff","inviteStaff","endStaffSessions","listStaffRoles","askStaffRole","giveStaffRole","endStaffRole","listAppeals","decideAppeal","enterOrder","labelDrama","rateDrama","listMyNotices","appealNotice","getMyStanding","fileClaim","getClaimState","withdrawClaim","counterClaim","getDramaRights","declareDramaRights"] as const;
 export function createClient(base: string) {
   return {
   getHealth: (init?: RequestInit) => call<GetHealthOk>(base, "GET", "/api/health", init),
@@ -82,10 +91,19 @@ export function createClient(base: string) {
   askStaffRole: (init?: RequestInit) => call<AskStaffRoleOk>(base, "POST", "/api/v1/staff/roles", init),
   giveStaffRole: (path: { id: string }, init?: RequestInit) => call<GiveStaffRoleOk>(base, "POST", "/api/v1/staff/roles/{id}/approve".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   endStaffRole: (path: { id: string }, init?: RequestInit) => call<EndStaffRoleOk>(base, "DELETE", "/api/v1/staff/roles/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  listAppeals: (init?: RequestInit) => call<ListAppealsOk>(base, "GET", "/api/v1/staff/appeals", init),
+  decideAppeal: (path: { id: string }, init?: RequestInit) => call<DecideAppealOk>(base, "POST", "/api/v1/staff/appeals/{id}/decide".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  enterOrder: (init?: RequestInit) => call<EnterOrderOk>(base, "POST", "/api/v1/staff/orders", init),
+  labelDrama: (path: { id: string }, init?: RequestInit) => call<LabelDramaOk>(base, "POST", "/api/v1/staff/dramas/{id}/label".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  rateDrama: (path: { id: string }, init?: RequestInit) => call<RateDramaOk>(base, "POST", "/api/v1/staff/dramas/{id}/rating".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   listMyNotices: (init?: RequestInit) => call<ListMyNoticesOk>(base, "GET", "/api/v1/me/notices", init),
   appealNotice: (path: { id: string }, init?: RequestInit) => call<AppealNoticeOk>(base, "POST", "/api/v1/me/notices/{id}/appeal".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   getMyStanding: (init?: RequestInit) => call<GetMyStandingOk>(base, "GET", "/api/v1/me/standing", init),
-  listAppeals: (init?: RequestInit) => call<ListAppealsOk>(base, "GET", "/api/v1/staff/appeals", init),
-  decideAppeal: (path: { id: string }, init?: RequestInit) => call<DecideAppealOk>(base, "POST", "/api/v1/staff/appeals/{id}/decide".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  fileClaim: (init?: RequestInit) => call<FileClaimOk>(base, "POST", "/api/v1/public/claims", init),
+  getClaimState: (init?: RequestInit) => call<GetClaimStateOk>(base, "POST", "/api/v1/public/claims/state", init),
+  withdrawClaim: (init?: RequestInit) => call<WithdrawClaimOk>(base, "POST", "/api/v1/public/claims/withdraw", init),
+  counterClaim: (path: { id: string }, init?: RequestInit) => call<CounterClaimOk>(base, "POST", "/api/v1/me/notices/{id}/counter".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  getDramaRights: (path: { id: string }, init?: RequestInit) => call<GetDramaRightsOk>(base, "GET", "/api/v1/dramas/{id}/rights".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  declareDramaRights: (path: { id: string }, init?: RequestInit) => call<DeclareDramaRightsOk>(base, "PUT", "/api/v1/dramas/{id}/rights".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   };
 }

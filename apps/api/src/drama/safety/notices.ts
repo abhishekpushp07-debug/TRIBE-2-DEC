@@ -3,15 +3,16 @@ import { Controller, Get, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { AppealInput } from "@tribe/validators";
 import type { Operation } from "../shared";
-import { idAndBody, listOf, obj, operation, text, whole } from "./kit";
+import { idAndBody, listOf, obj, operation, text, whole, yes } from "./kit";
 import { type Notice, inBoth } from "./notice-texts";
 import { asMember, oneRow } from "./staff";
 
 // appeal: how it stands, or "possible" as long as one can be sent.
-const LIST = `select n.id, n.kind, n.rule, n.target_kind as "targetKind", n.target_id as "targetId", n.until, n.created_at as "createdAt",
+const LIST = `select n.id, n.kind, n.rule, n.target_kind as "targetKind", n.target_id as "targetId", n.until, n.detail, n.created_at as "createdAt",
     case when n.kind in ('removed', 'channel_ended') then n.created_at + interval '365 days' end as "appealUntil",
     case when a.id is not null then coalesce(a.outcome, 'open')
-      when n.kind in ('removed', 'channel_ended') and n.created_at > now() - interval '365 days' and l.restriction_id is null then 'possible' end as appeal
+      when n.kind in ('removed', 'channel_ended') and n.created_at > now() - interval '365 days' and l.restriction_id is null then 'possible' end as appeal,
+    app.can_counter(n.restriction_id) as "canCounter"
   from app.notices n left join app.appeals a on a.restriction_id = n.restriction_id
     left join app.restriction_lifts l on l.restriction_id = n.restriction_id
   where n.owner_id = app.me() order by n.created_at desc, n.id desc limit 100`;
@@ -53,12 +54,14 @@ const NOTICE = obj({
   targetKind: text,
   targetId: text,
   until: maybe,
+  detail: maybe,
   createdAt: text,
   appealUntil: maybe,
   appeal: {
     type: ["string", "null"],
     enum: ["possible", "open", "upheld", "overturned", null],
   },
+  canCounter: yes,
   en: SAID,
   hi: SAID,
 });

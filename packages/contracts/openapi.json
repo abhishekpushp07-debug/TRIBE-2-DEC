@@ -3433,6 +3433,633 @@
         }
       }
     },
+    "/api/v1/staff/appeals": {
+      "get": {
+        "operationId": "listAppeals",
+        "summary": "Staff: open appeals the caller may decide; the words are in the case",
+        "parameters": [],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "caseId",
+                          "kind",
+                          "targetId",
+                          "category",
+                          "createdAt",
+                          "dueAt"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "caseId": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "targetId": {
+                            "type": "string"
+                          },
+                          "category": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "dueAt": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/appeals/{id}/decide": {
+      "post": {
+        "operationId": "decideAppeal",
+        "summary": "Staff: keep the decision, or lift exactly that restriction and its strike",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "outcome": {
+                    "type": "string",
+                    "enum": [
+                      "upheld",
+                      "overturned"
+                    ]
+                  }
+                },
+                "required": [
+                  "outcome"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "done"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "done": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "MOVE_REFUSED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/orders": {
+      "post": {
+        "operationId": "enterOrder",
+        "summary": "Staff: an order of a court or officer; 3 hours from its arrival, missing parts named",
+        "parameters": [],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "drama",
+                      "episode",
+                      "channel",
+                      "account"
+                    ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                  },
+                  "receivedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  "number": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 200,
+                    "pattern": "^[^\\0\\p{Cs}]*$"
+                  },
+                  "officer": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 200,
+                    "pattern": "^[^\\0\\p{Cs}]*$"
+                  },
+                  "law": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 200,
+                    "pattern": "^[^\\0\\p{Cs}]*$"
+                  },
+                  "links": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 2000,
+                    "pattern": "^[^\\0\\p{Cs}]*$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id",
+                  "receivedAt"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "caseId",
+                    "missing"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "caseId": {
+                      "type": "string"
+                    },
+                    "missing": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/dramas/{id}/label": {
+      "post": {
+        "operationId": "labelDrama",
+        "summary": "Staff: put the AI label on, or take a wrong one off; the creator is told",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ai": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "file_mark",
+                      "viewer_report",
+                      "own_look",
+                      "wrong_label"
+                    ]
+                  }
+                },
+                "required": [
+                  "ai",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "done"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "done": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/dramas/{id}/rating": {
+      "post": {
+        "operationId": "rateDrama",
+        "summary": "Staff: set the age rating; the creator cannot go below it",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "rating": {
+                    "type": "string",
+                    "enum": [
+                      "U",
+                      "UA7",
+                      "UA13",
+                      "UA16"
+                    ]
+                  },
+                  "descriptors": {
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "violence",
+                        "language",
+                        "fear",
+                        "substance",
+                        "themes"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "rating",
+                  "descriptors"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "done"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "done": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/notices": {
       "get": {
         "operationId": "listMyNotices",
@@ -3466,9 +4093,11 @@
                           "targetKind",
                           "targetId",
                           "until",
+                          "detail",
                           "createdAt",
                           "appealUntil",
                           "appeal",
+                          "canCounter",
                           "en",
                           "hi"
                         ],
@@ -3495,6 +4124,12 @@
                               "null"
                             ]
                           },
+                          "detail": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "createdAt": {
                             "type": "string"
                           },
@@ -3516,6 +4151,9 @@
                               "overturned",
                               null
                             ]
+                          },
+                          "canCounter": {
+                            "type": "boolean"
                           },
                           "en": {
                             "type": "object",
@@ -3789,16 +4427,231 @@
         }
       }
     },
-    "/api/v1/staff/appeals": {
-      "get": {
-        "operationId": "listAppeals",
-        "summary": "Staff: open appeals the caller may decide; the words are in the case",
-        "parameters": [],
-        "security": [
+    "/api/v1/public/claims": {
+      "post": {
+        "operationId": "fileClaim",
+        "summary": "A copyright claim on a drama or on exactly these episodes; decided within 36 hours",
+        "parameters": [
           {
-            "session": []
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "drama",
+                      "episode"
+                    ]
+                  },
+                  "ids": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                    }
+                  },
+                  "work": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 1000,
+                    "pattern": "^[^\\0\\p{Cs}]*$"
+                  },
+                  "proof": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 2000,
+                    "pattern": "^[^\\0\\p{Cs}]*$"
+                  },
+                  "claimant": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 200,
+                        "pattern": "^[^\\0\\p{Cs}]*$"
+                      },
+                      "address": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 200,
+                        "pattern": "^[^\\0\\p{Cs}]*$"
+                      },
+                      "email": {
+                        "type": "string",
+                        "maxLength": 200,
+                        "format": "email",
+                        "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "address",
+                      "email"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "goodFaith": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "accurate": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "signature": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 200,
+                    "pattern": "^[^\\0\\p{Cs}]*$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "ids",
+                  "work",
+                  "proof",
+                  "claimant",
+                  "goodFaith",
+                  "accurate",
+                  "signature"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "receipt",
+                    "code",
+                    "dueAt"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "receipt": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "dueAt": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED or IDEMPOTENCY_KEY_REQUIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "IDEMPOTENCY_CONFLICT",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "INTAKE_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/claims/state": {
+      "post": {
+        "operationId": "getClaimState",
+        "summary": "How far a claim is, for whoever holds its number and its code",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "receipt": {
+                    "type": "string",
+                    "maxLength": 20
+                  },
+                  "code": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": [
+                  "receipt",
+                  "code"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Done",
@@ -3807,45 +4660,73 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "items"
+                    "work",
+                    "createdAt",
+                    "targets"
                   ],
                   "additionalProperties": false,
                   "properties": {
-                    "items": {
+                    "work": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "targets": {
                       "type": "array",
                       "items": {
                         "type": "object",
                         "required": [
-                          "id",
-                          "caseId",
                           "kind",
-                          "targetId",
-                          "category",
-                          "createdAt",
-                          "dueAt"
+                          "id",
+                          "state",
+                          "dueAt",
+                          "returnAt",
+                          "courtOrder",
+                          "counter",
+                          "counteredAt"
                         ],
                         "additionalProperties": false,
                         "properties": {
-                          "id": {
-                            "type": "string"
-                          },
-                          "caseId": {
-                            "type": "string"
-                          },
                           "kind": {
                             "type": "string"
                           },
-                          "targetId": {
+                          "id": {
                             "type": "string"
                           },
-                          "category": {
-                            "type": "string"
-                          },
-                          "createdAt": {
-                            "type": "string"
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "open",
+                              "removed",
+                              "rejected",
+                              "withdrawn",
+                              "returned"
+                            ]
                           },
                           "dueAt": {
                             "type": "string"
+                          },
+                          "returnAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "courtOrder": {
+                            "type": "boolean"
+                          },
+                          "counter": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "counteredAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         }
                       }
@@ -3855,8 +4736,8 @@
               }
             }
           },
-          "401": {
-            "description": "SESSION_EXPIRED",
+          "400": {
+            "description": "VALIDATION_FAILED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3865,8 +4746,8 @@
               }
             }
           },
-          "403": {
-            "description": "FORBIDDEN",
+          "404": {
+            "description": "NOT_FOUND",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3888,10 +4769,103 @@
         }
       }
     },
-    "/api/v1/staff/appeals/{id}/decide": {
+    "/api/v1/public/claims/withdraw": {
       "post": {
-        "operationId": "decideAppeal",
-        "summary": "Staff: keep the decision, or lift exactly that restriction and its strike",
+        "operationId": "withdrawClaim",
+        "summary": "Take a claim back; what it alone held comes back at once",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "receipt": {
+                    "type": "string",
+                    "maxLength": 20
+                  },
+                  "code": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": [
+                  "receipt",
+                  "code"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "withdrawn"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "withdrawn": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "MOVE_REFUSED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/notices/{id}/counter": {
+      "post": {
+        "operationId": "counterClaim",
+        "summary": "The creator's one answer to a claim; the claimant reads the words, not the contact",
         "parameters": [
           {
             "name": "id",
@@ -3914,16 +4888,50 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "outcome": {
+                  "text": {
                     "type": "string",
-                    "enum": [
-                      "upheld",
-                      "overturned"
-                    ]
+                    "minLength": 3,
+                    "maxLength": 2000,
+                    "pattern": "^[^\\0\\p{Cs}]*$"
+                  },
+                  "accurate": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "contact": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 200,
+                        "pattern": "^[^\\0\\p{Cs}]*$"
+                      },
+                      "address": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 200,
+                        "pattern": "^[^\\0\\p{Cs}]*$"
+                      },
+                      "email": {
+                        "type": "string",
+                        "maxLength": 200,
+                        "format": "email",
+                        "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "address",
+                      "email"
+                    ],
+                    "additionalProperties": false
                   }
                 },
                 "required": [
-                  "outcome"
+                  "text",
+                  "accurate",
+                  "contact"
                 ],
                 "additionalProperties": false
               }
@@ -3931,19 +4939,19 @@
           }
         },
         "responses": {
-          "200": {
+          "201": {
             "description": "Done",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "required": [
-                    "done"
+                    "id"
                   ],
                   "additionalProperties": false,
                   "properties": {
-                    "done": {
-                      "type": "boolean"
+                    "id": {
+                      "type": "string"
                     }
                   }
                 }
@@ -3970,8 +4978,117 @@
               }
             }
           },
-          "403": {
-            "description": "FORBIDDEN",
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "MOVE_REFUSED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "INTAKE_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dramas/{id}/rights": {
+      "get": {
+        "operationId": "getDramaRights",
+        "summary": "What the caller declared about their own drama",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "picture",
+                    "story",
+                    "music",
+                    "proof",
+                    "realPerson",
+                    "personConsent",
+                    "declaredAt"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "picture": {
+                      "type": "string"
+                    },
+                    "story": {
+                      "type": "string"
+                    },
+                    "music": {
+                      "type": "string"
+                    },
+                    "proof": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "realPerson": {
+                      "type": "boolean"
+                    },
+                    "personConsent": {
+                      "type": "boolean"
+                    },
+                    "declaredAt": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3990,8 +5107,163 @@
               }
             }
           },
-          "409": {
-            "description": "MOVE_REFUSED",
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "declareDramaRights",
+        "summary": "Whose picture, story and music it is; a release waits until all three are answered",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "picture": {
+                    "type": "string",
+                    "enum": [
+                      "own",
+                      "licensed",
+                      "unsure"
+                    ]
+                  },
+                  "story": {
+                    "type": "string",
+                    "enum": [
+                      "own",
+                      "licensed",
+                      "unsure"
+                    ]
+                  },
+                  "music": {
+                    "type": "string",
+                    "enum": [
+                      "own",
+                      "licensed",
+                      "library",
+                      "none",
+                      "unsure"
+                    ]
+                  },
+                  "proof": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 2000,
+                    "pattern": "^[^\\0\\p{Cs}]*$"
+                  },
+                  "realPerson": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "personConsent": {
+                    "default": false,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "picture",
+                  "story",
+                  "music"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "picture",
+                    "story",
+                    "music",
+                    "proof",
+                    "realPerson",
+                    "personConsent",
+                    "declaredAt"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "picture": {
+                      "type": "string"
+                    },
+                    "story": {
+                      "type": "string"
+                    },
+                    "music": {
+                      "type": "string"
+                    },
+                    "proof": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "realPerson": {
+                      "type": "boolean"
+                    },
+                    "personConsent": {
+                      "type": "boolean"
+                    },
+                    "declaredAt": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
             "content": {
               "application/problem+json": {
                 "schema": {

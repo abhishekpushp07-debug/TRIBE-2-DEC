@@ -39,8 +39,11 @@ export type Kind =
   | "channel_ended"
   | "appeal_refused"
   | "warning"
-  | "strike";
-/** {it} the thing, {rule} the rule, {day} the last day of a pause. */
+  | "strike"
+  | "labelled"
+  | "label_removed"
+  | "rated";
+/** {it} the thing, {rule} the rule, {day} the last day of a pause, {new} the new rating. */
 const TEXTS: Record<Kind, Both<Said>> = {
   held: {
     en: {
@@ -122,6 +125,30 @@ const TEXTS: Record<Kind, Both<Said>> = {
       body: "आपके चैनल को स्ट्राइक मिली है। कारण: {rule}। {day} तक आप अपलोड या रिलीज़ नहीं कर सकते। स्ट्राइक 90 दिन गिनी जाती है, वीडियो हटाने पर भी। तीन स्ट्राइक के बाद हम आपका चैनल बंद कर सकते हैं।",
     },
   },
+  labelled: {
+    en: {
+      title: "AI label added",
+      body: "We added the AI label to {it}, because viewers must know what is made by AI. Everything else stays as it was.",
+    },
+    hi: {
+      title: "AI लेबल जोड़ा गया",
+      body: "हमने {it} पर AI लेबल लगा दिया है, क्योंकि दर्शकों को पता होना चाहिए कि क्या AI से बना है। बाक़ी सब वैसा ही है।",
+    },
+  },
+  label_removed: {
+    en: { title: "AI label removed", body: "We took the AI label off {it}. It was not right." },
+    hi: { title: "AI लेबल हटाया गया", body: "हमने {it} से AI लेबल हटा दिया है। वह सही नहीं था।" },
+  },
+  rated: {
+    en: {
+      title: "New age rating",
+      body: "We changed the age rating of {it} to {new}. You can choose a higher one, not a lower one.",
+    },
+    hi: {
+      title: "नई आयु रेटिंग",
+      body: "हमने {it} की आयु रेटिंग {new} कर दी है। आप इससे ऊँची रेटिंग चुन सकते हैं, इससे नीची नहीं।",
+    },
+  },
 };
 const LOCALE = { en: "en-IN", hi: "hi-IN" };
 
@@ -130,6 +157,7 @@ export interface Notice {
   rule: string;
   targetKind: string;
   until: Date | null;
+  detail: string | null;
 }
 function said(n: Notice, language: "en" | "hi"): Said {
   const { title, body } = TEXTS[n.kind][language];
@@ -140,6 +168,7 @@ function said(n: Notice, language: "en" | "hi"): Said {
   const words = body
     .replace("{it}", (THINGS[n.targetKind] ?? ACCOUNT)[language])
     .replace("{rule}", (RULES[n.rule] ?? OTHER)[language])
+    .replace("{new}", n.detail ?? "")
     .replace("{day}", n.until === null ? "" : day.format(n.until));
   return { title, body: words.charAt(0).toUpperCase() + words.slice(1) };
 }

@@ -3,15 +3,13 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
 import { served } from "../../../db/test/safety-api.ts";
-import { removal, rowsOf } from "../../../db/test/safety-kit.ts";
+import { owned, removal, rowsOf } from "../../../db/test/safety-kit.ts";
 
 const { db, call, close } = await served("notices");
 after(close);
 /** A drama whose owner has a session, removed with a strike. */
 async function removed() {
-  const [d, owner] = [await db.drama(), await db.person()];
-  await db.admin("update app.channels set owner_id = $2 where id = $1", [d.channel, owner.id]);
-  await db.admin("update app.dramas set owner_id = $2 where id = $1", [d.id, owner.id]);
+  const { d, owner } = await owned(db);
   const { staff, caseId } = await removal(db, { strike: true, drama: d });
   return { d, owner, staff, caseId };
 }

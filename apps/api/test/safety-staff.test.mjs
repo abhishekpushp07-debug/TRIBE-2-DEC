@@ -156,6 +156,23 @@ test("the first two admins come from one command that works once, and no route m
   await assert.rejects(db.worker(sql, args), { code: "TS004" }, "staff exist already");
 });
 
+const id = randomUUID();
+/** A valid body per route: only then does the role decide. @type {Record<string, object>} */
+const bodies = {
+  openCase: { kind: "drama", id, category: "court_order" },
+  claimCase: { version: 1 },
+  decideCase: { version: 1, decision: "no_breach" },
+  outsideCase: { version: 1, state: "filed" },
+  liftRestriction: { why: "TEST" },
+  decideAppeal: { outcome: "upheld" },
+  enterOrder: { kind: "drama", id, receivedAt: "2026-12-22T10:00:00Z" },
+  labelDrama: { ai: true, reason: "own_look" },
+  rateDrama: { rating: "UA16", descriptors: [] },
+  setLegalHold: { kind: "drama", id, reason: "test", reviewOn: "2099-01-01" },
+  inviteStaff: { accountId: id, name: "some.name" },
+  askStaffRole: { accountId: id, role: "reviewer", days: 1 },
+};
+
 test("every staff route has its line in the table of roles, and each role gets what the line says", async () => {
   const routes = OPERATIONS.filter((o) => o.path.startsWith("/api/v1/staff/"));
   const ids = routes
@@ -167,19 +184,6 @@ test("every staff route has its line in the table of roles, and each role gets w
     senior: await db.staff("senior"),
     child_safety: await db.staff("child_safety"),
     admin: await db.staff("admin"),
-  };
-  const id = randomUUID();
-  /** A valid body per route: only then does the role decide. @type {Record<string, object>} */
-  const bodies = {
-    openCase: { kind: "drama", id, category: "court_order" },
-    claimCase: { version: 1 },
-    decideCase: { version: 1, decision: "no_breach" },
-    outsideCase: { version: 1, state: "filed" },
-    liftRestriction: { why: "TEST" },
-    decideAppeal: { outcome: "upheld" },
-    setLegalHold: { kind: "drama", id, reason: "test", reviewOn: "2099-01-01" },
-    inviteStaff: { accountId: id, name: "some.name" },
-    askStaffRole: { accountId: id, role: "reviewer", days: 1 },
   };
   for (const o of routes.filter((r) => r.operationId in MAY)) {
     const line = Object.entries(MAY).find(([id]) => id === o.operationId)?.[1];

@@ -14,7 +14,7 @@ create table app.restrictions (
   by_id       uuid references app.accounts (id),                           -- the staff member; null: a machine or the owner's own request
   created_at  timestamptz not null default now(),
   check (case_id is not null or source = 'deletion'),
-  check (by_id is not null or source <> 'staff')
+  check (by_id is not null or source not in ('staff', 'claim'))
 );
 create index restrictions_target_idx on app.restrictions (target_kind, target_id);
 create index restrictions_owner_idx on app.restrictions (owner_id);
@@ -106,7 +106,7 @@ begin
     p_case := app.join_case(p_kind, p_id, v_clock);
   end if;
   insert into app.restrictions (target_kind, target_id, owner_id, effect, source, rule, case_id, by_id)
-    values (p_kind, p_id, v_owner, p_effect, p_source, p_rule, p_case, case when p_source = 'staff' then app.me() end) returning id into v_id;
+    values (p_kind, p_id, v_owner, p_effect, p_source, p_rule, p_case, case when p_source in ('staff', 'claim') then app.me() end) returning id into v_id;
   return v_id;
 end $$;
 create function app.lift(p_restriction uuid, p_why text) returns boolean language plpgsql security definer set search_path = '' as $$
@@ -121,16 +121,35 @@ grant execute on function app.restrict(text, uuid, text, text, text, uuid), app.
 -- The two-hour kinds are hidden before anyone looks. That could be turned against a creator, so it has two brakes: what a
 -- person has already looked at and cleared for the same reason is not hidden again, and one reporter hides only a few
 -- things a day. Either way the case stands first in line with its two-hour clock.
+-- Who found the same file harmless before, under the same rule.
+create function app.cleared_by(v app.cases) returns uuid language sql stable set search_path = '' as $$
+  select c.decided_by from app.cases c where c.target_kind = v.target_kind and c.target_id = v.target_id and c.media_id is not distinct from v.media_id
+    and c.category = v.category and c.decision = 'no_breach' order by c.decided_at desc limit 1 $$;
 create function app.hide_first(p_case uuid, p_category text, p_keys jsonb) returns void language plpgsql set search_path = '' as $$
-declare v app.cases;
+declare v app.cases; v_cleared boolean;
 begin
   select * into v from app.cases where id = p_case;
-  if v.target_kind = 'service' or exists (select from app.cases c where c.target_kind = v.target_kind and c.target_id = v.target_id
-      and c.media_id is not distinct from v.media_id and c.category = p_category and c.decision = 'no_breach') then return; end if;
-  if exists (select from app.restrictions r where r.case_id = v.id and r.source = 'report') or app.velocity('hide_first', p_keys) > 0 then return; end if;
-  if p_category = 'underage' then perform app.restrict('account', app.owner_of(v.target_kind, v.target_id), 'freeze', 'report', p_category, v.id);
+  v_cleared := app.cleared_by(v) is not null;
+  if v.target_kind = 'service' or v.hide_at is not null or (v_cleared and p_category <> 'child_safety')
+    or exists (select from app.restrictions r where r.case_id = v.id and r.source = 'report') or app.velocity('hide_first', p_keys) > 0 then return; end if;
+  if v_cleared then update app.cases set hide_at = now() + interval '2 minutes' where id = v.id;
+  elsif p_category = 'underage' then perform app.restrict('account', app.owner_of(v.target_kind, v.target_id), 'freeze', 'report', p_category, v.id);
   else perform app.restrict(v.target_kind, v.target_id, 'hold', 'report', p_category, v.id); end if;
 end $$;
+-- The worker, every ten seconds: a child comes before a creator's release. Only a look by somebody else than the person who
+-- cleared the file keeps it up.
+create function app.hide_unseen(p_now timestamptz) returns integer language plpgsql security definer set search_path = '' as $$
+declare v app.cases; v_n integer := 0;
+begin
+  for v in select * from app.cases c where c.hide_at <= p_now order by c.hide_at limit 200 for update skip locked loop
+    update app.cases set hide_at = null where id = v.id;
+    if v.state = 'open' or (v.state = 'acknowledged' and v.owner_id = app.cleared_by(v)) then
+      perform app.restrict(v.target_kind, v.target_id, 'hold', 'report', v.category, v.id); v_n := v_n + 1; end if;
+  end loop;
+  return v_n;
+end $$;
+grant execute on function app.hide_unseen(timestamptz) to app_worker;
+revoke all on function app.cleared_by(app.cases), app.hide_unseen(timestamptz) from public;
 revoke all on function app.hide_first(uuid, text, jsonb) from public;
 
 -- A court or the law may ask to keep something longer than 180 days. The reason is private to the admins.
@@ -195,12 +214,13 @@ end $$;
 create table app.notices (
   id             uuid primary key default uuidv7(),
   owner_id       uuid not null references app.accounts (id),
-  kind           text not null check (kind in ('held', 'removed', 'frozen', 'lifted', 'channel_ended', 'appeal_refused', 'warning', 'strike')),
+  kind           text not null check (kind in ('held', 'removed', 'frozen', 'lifted', 'channel_ended', 'appeal_refused', 'warning', 'strike', 'labelled', 'label_removed', 'rated')),
   rule           text not null check (rule ~ '^[a-z][a-z_]{2,29}$'),
   target_kind    text not null,
   target_id      uuid not null,
   restriction_id uuid references app.restrictions (id),
   until          timestamptz,                                              -- the end of an upload pause
+  detail         text check (detail ~ '^[A-Za-z0-9_]{1,40}$'),             -- the new rating
   created_at     timestamptz not null default now()
 );
 create index notices_owner_idx on app.notices (owner_id, created_at desc);
@@ -275,6 +295,14 @@ begin
   insert into app.strike_cases (strike_id, case_id) values (v_id, v.id);
 end $$;
 
+-- A decision that no longer stands takes its strike with it, unless another fault of the same strike still does.
+create function app.void_strikes(p_case uuid) returns void language plpgsql set search_path = '' as $$
+begin
+  update app.strike_cases set voided_at = now() where case_id = p_case and voided_at is null;
+  update app.strikes s set voided_at = now() where s.voided_at is null and s.id in (select x.strike_id from app.strike_cases x where x.case_id = p_case)
+    and not exists (select from app.strike_cases x where x.strike_id = s.id and x.voided_at is null);
+end $$;
+
 -- How many files somebody may send in 24 hours: fewer while a strike counts, more with a clean record, none in a pause.
 create function app.upload_limit_of(p_account uuid, out per_day integer, out paused_until timestamptz) language plpgsql stable set search_path = '' as $$
 begin
@@ -312,21 +340,28 @@ create trigger guard_upload before insert on app.media_assets for each row when 
 -- One case, one decision, by its owner. What nobody has to wait for is closed at once; a removal stays open to an appeal.
 create function app.case_decide(p_case uuid, p_version integer, p_decision text, p_strike boolean) returns integer
 language plpgsql security definer set search_path = '' as $$
-declare v app.cases := app.staff_case(p_case, p_version);
+declare v app.cases := app.staff_case(p_case, p_version); v_claims boolean;
 begin
   if v.state <> 'acknowledged' or v.owner_id is distinct from app.me() or (v.category = 'channel_end' and not app.has_role('senior')) then
     raise exception 'claim the case first' using errcode = 'TS004'; end if;
   if p_decision = 'remove' and v.target_kind = 'service' then raise exception 'nothing to remove' using errcode = 'TS004'; end if;
+  if p_decision = 'label_ai' and v.target_kind not in ('drama', 'episode') then raise exception 'nothing to label' using errcode = 'TS004'; end if;
+  if not app.has_role('senior') and exists (select from app.claim_targets t join app.claims x on x.id = t.claim_id where t.case_id = v.id and t.state = 'open' and x.hard) then
+    raise exception 'a senior looks at this claimant' using errcode = 'TS003'; end if;                 -- 0037
   if p_decision = 'remove' and v.rank > 3 and app.velocity('takedown', jsonb_build_object('staff', app.me())) > 0 then
     raise exception 'another person goes on' using errcode = 'TS010'; end if;
   update app.cases set state = case when p_decision = 'remove' then 'decided' else 'closed' end, decision = p_decision, decided_at = now(),
     decided_by = app.me(), in_time = now() <= due_at, version = version + 1 where id = v.id;
+  v_claims := app.settle_claims(v, p_decision = 'remove');
+  if p_decision = 'label_ai' then
+    perform app.staff_label(coalesce((select e.drama_id from app.episodes e where v.target_kind = 'episode' and e.id = v.target_id), v.target_id), true, 'report');
+  end if;
   if p_decision = 'remove' then
-    perform app.restrict(v.target_kind, v.target_id, 'removal', 'staff', v.category, v.id);
+    if not v_claims then perform app.restrict(v.target_kind, v.target_id, 'removal', 'staff', v.category, v.id); end if;
     if v.sealed then perform app.restrict('account', app.owner_of(v.target_kind, v.target_id), 'freeze', 'staff', v.category, v.id); end if;
     if p_strike then perform app.give_strike(v); end if;
   end if;
-  perform app.lift(r.id, case when p_decision = 'remove' then 'REPLACED' else 'CLEARED' end) from app.restrictions r where r.case_id = v.id and r.source <> 'staff';
+  perform app.lift(r.id, case when p_decision = 'remove' then 'REPLACED' else 'CLEARED' end) from app.restrictions r where r.case_id = v.id and r.by_id is null;
   perform app.log_act('case.decide', v.id, v.target_id, p_decision || case when p_strike then '+strike' else '' end);
   return v.version + 1;
 end $$;
@@ -364,9 +399,7 @@ begin
   update app.appeals set outcome = p_outcome, decided_by = app.me(), decided_at = now() where id = a.id;
   if p_outcome = 'overturned' then
     perform app.lift(r.id, 'APPEAL') from app.restrictions r where r.id = a.restriction_id or (r.case_id = c.id and r.effect = 'freeze');
-    update app.strike_cases set voided_at = now() where case_id = c.id;
-    update app.strikes s set voided_at = now() where s.voided_at is null and s.id in (select x.strike_id from app.strike_cases x where x.case_id = c.id)
-      and not exists (select from app.strike_cases x where x.strike_id = s.id and x.voided_at is null);
+    perform app.void_strikes(c.id);
   else
     insert into app.notices (owner_id, kind, rule, target_kind, target_id)
       select a.owner_id, 'appeal_refused', case when c.sealed then 'safety_review' else r.rule end, r.target_kind, r.target_id from app.restrictions r where r.id = a.restriction_id;
@@ -424,7 +457,7 @@ do $$ declare t text; f text; begin
     execute format('grant execute on function %s to app_user', f);
   end loop;
 end $$;
-revoke all on function app.give_strike(app.cases), app.upload_limit_of(uuid), app.guard_pause(), app.guard_upload(), app.check_holds(), app.forget_words(timestamptz) from public;
+revoke all on function app.give_strike(app.cases), app.void_strikes(uuid), app.upload_limit_of(uuid), app.guard_pause(), app.guard_upload(), app.check_holds(), app.forget_words(timestamptz) from public;
 grant execute on function app.check_holds(), app.forget_words(timestamptz) to app_worker;
 -- The owner learns the rule from the notice, never who decided.
 grant select (id, target_kind, target_id, owner_id, effect, created_at) on app.restrictions to app_user;

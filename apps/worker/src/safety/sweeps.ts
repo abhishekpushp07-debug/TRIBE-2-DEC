@@ -18,3 +18,20 @@ export async function closeOld(outbox: Outbox, clock: Clock): Promise<void> {
   await outbox.tx("safety.close", (c) => c.query(CLOSE, [clock.now()]));
   await outbox.tx("safety.words", (c) => c.query("select app.forget_words($1)", [clock.now()]));
 }
+
+/** 200 a turn until none is left; the function takes each row once, whichever worker comes. */
+async function drain(outbox: Outbox, clock: Clock, call: string): Promise<void> {
+  const some = async (): Promise<boolean> => {
+    const { rows } = await outbox.tx(`safety.${call}`, (c) =>
+      c.query<{ n: number }>(`select app.${call}($1) as n`, [clock.now()]),
+    );
+    return (rows[0]?.n ?? 0) > 0;
+  };
+  while (await some());
+}
+/** What a claim took down comes back after 21 days, unless a court order lies on it. */
+export const returnClaims = (outbox: Outbox, clock: Clock): Promise<void> =>
+  drain(outbox, clock, "return_claims");
+/** A child-safety report on a file a person had cleared: nobody else looked within two minutes, so it is hidden. */
+export const hideUnseen = (outbox: Outbox, clock: Clock): Promise<void> =>
+  drain(outbox, clock, "hide_unseen");

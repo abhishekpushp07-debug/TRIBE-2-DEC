@@ -82,3 +82,32 @@ test("a missing mark is set, a mark without a reason only rings, and nothing is 
   assert.equal(rings.length, 1);
   assert.match(String(rings[0]), new RegExp(extra.id));
 });
+
+test("claims whose 21 days are over are given back by the round, each once", async () => {
+  const d = await db.drama();
+  const staff = await db.staff("reviewer");
+  const claim = "select app.file_claim($1, '\\x00', '\\x00', '{}')";
+  const row = {
+    receipt: "R00000000000000C1",
+    key: "claim-key-0001",
+    hash: "a".repeat(64),
+    kind: "episode",
+    ids: d.episodes.slice(0, 5),
+    work: "film",
+    proof: "proof",
+  };
+  await db.as(null, claim, [row]);
+  for (const c of await db.admin("select id from app.cases where target_id = any ($1)", [
+    row.ids,
+  ])) {
+    await db.as(staff.id, "select app.case_claim($1, 1)", [c.id]);
+    await db.as(staff.id, "select app.case_decide($1, 2, 'remove', false)", [c.id]);
+  }
+  await Promise.all([round(21.1), round(21.1)]);
+  const lifts = "select count(*)::int as n from app.restriction_lifts where why = 'RETURNED'";
+  assert.deepEqual(await db.admin(lifts), [{ n: 5 }]);
+  assert.equal(
+    (await db.as(null, "select id from app.episodes where drama_id = $1", [d.id])).length,
+    6,
+  );
+});
