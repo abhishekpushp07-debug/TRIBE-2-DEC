@@ -21,6 +21,10 @@ export type ReadCaseOk = Record<string, unknown>;
 export type ClaimCaseOk = { version: number };
 export type DecideCaseOk = { version: number };
 export type OutsideCaseOk = { version: number };
+export type ListCaseFilesOk = { items: { id: string; kind: string; episodeId: Record<string, unknown>; state: string; sha256: Record<string, unknown>; objectKey: string; package: Record<string, unknown> }[] };
+export type LiftRestrictionOk = { lifted: boolean };
+export type SetLegalHoldOk = { id: string };
+export type EndLegalHoldOk = { ended: boolean };
 
 export type Result<T> = { ok: true; status: number; data: T } | { ok: false; status: number; problem: Problem };
 async function call<T>(base: string, method: string, path: string, init?: RequestInit): Promise<Result<T>> {
@@ -28,7 +32,7 @@ async function call<T>(base: string, method: string, path: string, init?: Reques
   const body = await r.json();
   return r.ok ? { ok: true, status: r.status, data: body as T } : { ok: false, status: r.status, problem: body as Problem };
 }
-export const OPERATION_IDS = ["getHealth","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe","fileReport","getReportState","listMyReports","listCases","openCase","readCase","claimCase","decideCase","outsideCase"] as const;
+export const OPERATION_IDS = ["getHealth","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe","fileReport","getReportState","listMyReports","listCases","openCase","readCase","claimCase","decideCase","outsideCase","listCaseFiles","liftRestriction","setLegalHold","endLegalHold"] as const;
 export function createClient(base: string) {
   return {
   getHealth: (init?: RequestInit) => call<GetHealthOk>(base, "GET", "/api/health", init),
@@ -51,5 +55,9 @@ export function createClient(base: string) {
   claimCase: (path: { id: string }, init?: RequestInit) => call<ClaimCaseOk>(base, "POST", "/api/v1/staff/cases/{id}/claim".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   decideCase: (path: { id: string }, init?: RequestInit) => call<DecideCaseOk>(base, "POST", "/api/v1/staff/cases/{id}/decide".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   outsideCase: (path: { id: string }, init?: RequestInit) => call<OutsideCaseOk>(base, "POST", "/api/v1/staff/cases/{id}/outside".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  listCaseFiles: (path: { id: string }, init?: RequestInit) => call<ListCaseFilesOk>(base, "GET", "/api/v1/staff/cases/{id}/files".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  liftRestriction: (path: { id: string }, init?: RequestInit) => call<LiftRestrictionOk>(base, "POST", "/api/v1/staff/restrictions/{id}/lift".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  setLegalHold: (init?: RequestInit) => call<SetLegalHoldOk>(base, "POST", "/api/v1/staff/legal-holds", init),
+  endLegalHold: (path: { id: string }, init?: RequestInit) => call<EndLegalHoldOk>(base, "DELETE", "/api/v1/staff/legal-holds/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   };
 }

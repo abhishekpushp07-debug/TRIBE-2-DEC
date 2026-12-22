@@ -20,9 +20,11 @@ export interface Lab {
   admin: (sql: string, args?: unknown[]) => Promise<Row[]>;
   as: (who: string | null, sql: string, args?: unknown[]) => Promise<Row[]>;
   worker: (sql: string, args?: unknown[]) => Promise<Row[]>;
+  workers: pg.Pool;
   has: (relation: string) => Promise<boolean>;
   person: () => Promise<Person>;
   staff: (...roles: string[]) => Promise<Person>;
+  report: (id: string, category: string, told?: Told) => Promise<Row>;
   drama: (released?: number) => Promise<Drama>;
   close: () => Promise<void>;
 }
@@ -108,17 +110,20 @@ export async function lab(tag: string): Promise<Lab> {
     before = Promise.allSettled([mine]);
     return mine;
   };
+  const as: Lab["as"] = (who, sql, args = []) =>
+    bound(api, who === null ? null : [ACTOR, [who]], [sql, args]);
   return {
     urls: { app_user, app_worker, migrator },
     admin,
-    as: (who, sql, args = []) => bound(api, who === null ? null : [ACTOR, [who]], [sql, args]),
+    as,
+    report: (id, category, told = {}) => report({ as, admin }, { id, category, ...told }),
+    workers: work,
     worker: (sql, args = []) => bound(work, [WORKER, []], [sql, args]),
     has: async (relation) =>
       (await admin("select to_regclass($1) is not null as ok", [relation]))[0]?.ok === true,
     person: () => person(admin),
     staff: async (...roles) => {
-      const p = await person(admin);
-      const boss = await person(admin);
+      const [p, boss] = [await person(admin), await person(admin)];
       await admin(
         "insert into app.staff_roles (account_id, role, ends_at, granted_by) select $1, r, now() + interval '30 days', $2 from unnest($3::text[]) r",
         [p.id, boss.id, roles],
@@ -163,3 +168,24 @@ export const caller =
     const row = typeof answer === "object" ? answer : {};
     return { status: r.status, cache: r.headers.get("cache-control"), body: { ...row } };
   };
+
+export interface Told {
+  kind?: string;
+  who?: string;
+  text?: string;
+  key?: string;
+}
+/** Files one report as the API does and returns its case. A named reporter is counted by the limits. */
+async function report(db: Pick<Lab, "as" | "admin">, told: Told & Row): Promise<Row> {
+  const receipt = `R${randomUUID().replaceAll("-", "").slice(0, 16).toUpperCase()}`;
+  const row = { kind: "drama", text: "x", key: randomUUID(), hash: "a".repeat(64), receipt };
+  const sql = "select outcome from app.file_report($1, null, $2)";
+  const { who = null, ...rest } = told;
+  const keys = who === null ? {} : { viewer: who };
+  const [filed] = await db.as(who, sql, [{ ...row, ...rest }, keys]);
+  const find =
+    "select c.* from app.cases c join app.reports r on r.case_id = c.id where r.receipt = $1";
+  const [found] = await db.admin(find, [receipt]);
+  if (found === undefined) throw new Error(`the report was not filed: ${String(filed?.outcome)}`);
+  return found;
+}

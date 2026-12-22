@@ -17,6 +17,7 @@ const REQUIRED = Object.freeze([
   "app.channels", "app.dramas", "app.episode_days", "app.episodes", "app.grants", "app.handles", "app.media_assets",
   "app.media_jobs", "app.safety_verdicts", "app.watch_events", "app.watch_settings", "app.watch_state",
   "app.case_alerts", "app.cases", "app.clocks", "app.reports", "app.staff_roles", "app.velocity_counts", "app.velocity_rules",
+  "app.legal_holds", "app.restriction_lifts", "app.restrictions",
 ]);
 const FIXTURES = Object.freeze({
   "_spine_probe.accounts": "9001_spine_probe",
@@ -28,6 +29,8 @@ const FIXTURES = Object.freeze({
 const APPEND_ONLY = Object.freeze([
   "app.audit_log",
   "app.recovery_request_history",
+  "app.restriction_lifts",
+  "app.restrictions",
   "_spine_probe.events",
 ]);
 const ROLES = ["owner_migrator", "app_user", "app_worker", "app_guest", "app_staff", "epoch_admin", "auth_admin"];

@@ -1,1 +1,12 @@
-drop function app.case_decide(uuid, integer, text, boolean);
+drop function app.case_decide(uuid, integer, text, boolean), app.case_files(uuid), app.restriction_lift(uuid, text), app.legal_hold_end(uuid), app.legal_hold(text, uuid, text, date);
+drop function app.kept_by_law(uuid, uuid, uuid), app.hide_first(text, uuid, text, jsonb), app.lift(uuid, text), app.restrict(text, uuid, text, text, text, uuid);
+drop trigger channel_changed on app.channels;
+drop policy media_program on app.media_assets;
+drop policy dramas_free_channel on app.dramas;
+drop policy dramas_sealed on app.dramas;
+drop policy episodes_sealed on app.episodes;
+drop policy channels_public on app.channels;
+create policy channels_public on app.channels for select to app_user using (state = 'active');
+alter table app.channels drop column held;
+drop table app.legal_holds, app.restriction_lifts, app.restrictions;
+drop function app.channel_changed(), app.restriction_changed(), app.settle_hold(text, uuid), app.settle_dramas(uuid[]), app.restricted(text, uuid);

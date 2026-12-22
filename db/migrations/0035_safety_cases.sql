@@ -99,6 +99,7 @@ create table app.velocity_counts (
 create index velocity_counts_bucket_idx on app.velocity_counts (bucket);
 -- One person files at most 20 reports an hour. Behind one address sit thousands, so that limit only stops a machine.
 insert into app.velocity_rules (action, scope, every, most) values
+  ('hide_first', 'viewer', '1 day', 3), ('hide_first', 'address', '1 day', 20),
   ('report', 'viewer', '1 hour', 20), ('report', 'address', '1 hour', 3000), ('report', 'target', '1 hour', 5000);
 
 -- 0: go on, and it is counted. Above 0: seconds to wait, and nothing is counted. A scope without a key is not checked.
@@ -250,6 +251,7 @@ begin
   insert into app.reports (id, receipt, submission_key, body_hash, reporter_id, viewer_id, case_id, target_kind, target_id, media_id, category, text, contact)
     values (v_id, p ->> 'receipt', p ->> 'key', p ->> 'hash', v_me, case when v_me is null then (p ->> 'viewer')::uuid end, app.join_case(v_kind, v_target, v_clock), v_kind, v_target,
       (select e.media_id from app.episodes e where v_kind = 'episode' and e.id = v_target), v_clock.category, coalesce(p ->> 'text', ''), p_contact);
+  if v_clock.hide_first then perform app.hide_first(v_kind, v_target, v_clock.category, p_keys); end if;  -- 0036
   outcome := 'filed'; receipt := p ->> 'receipt';
 end $$;
 create function app.report_state(p_receipt text) returns text language sql stable security definer set search_path = '' as $$

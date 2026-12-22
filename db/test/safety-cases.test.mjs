@@ -12,29 +12,6 @@ before(async () => {
 });
 after(() => db.close());
 
-/** Files one report and returns its case. @param {string} id @param {string} category @param {{ who?: string, text?: string }} [more] */
-async function open(id, category, { who, text = "x" } = {}) {
-  const receipt = `R${randomUUID().replaceAll("-", "").slice(0, 16).toUpperCase()}`;
-  const row = {
-    receipt,
-    key: randomUUID(),
-    hash: "a".repeat(64),
-    kind: "drama",
-    id,
-    category,
-    text,
-  };
-  const [r] = await db.as(who ?? null, "select outcome from app.file_report($1, null, '{}')", [
-    row,
-  ]);
-  assert.equal(r?.outcome, "filed");
-  const [c] = await db.admin(
-    "select c.* from app.cases c join app.reports r on r.case_id = c.id where r.receipt = $1",
-    [receipt],
-  );
-  assert.ok(c);
-  return c;
-}
 /** @param {unknown} id */
 const caseNow = async (id) => (await db.admin("select * from app.cases where id = $1", [id]))[0];
 const CLAIM = "select app.case_claim($1, $2) as version";
@@ -42,22 +19,22 @@ const DECIDE = "select app.case_decide($1, $2, $3, false)";
 
 test("a later report joins the case and never moves its times; a graver one tightens them", async () => {
   const d = await db.drama();
-  const first = await open(d.id, "spam");
-  const again = await open(d.id, "spam");
+  const first = await db.report(d.id, "spam");
+  const again = await db.report(d.id, "spam");
   assert.deepEqual(
     [again.id, again.due_at, again.version, again.reports],
     [first.id, first.due_at, 1, 2],
   );
-  const graver = await open(d.id, "copyright");
+  const graver = await db.report(d.id, "copyright");
   assert.deepEqual([graver.id, graver.category, graver.version], [first.id, "copyright", 2]);
   assert.ok(Number(graver.due_at) < Number(first.due_at));
-  const lighter = await open(d.id, "spam");
+  const lighter = await db.report(d.id, "spam");
   assert.deepEqual([lighter.category, lighter.due_at], ["copyright", graver.due_at]);
 });
 
 test("two reviewers claim the same version: one wins, the other reloads; the decision is the owner's alone", async () => {
   const [d, a, b] = [await db.drama(), await db.staff("reviewer"), await db.staff("reviewer")];
-  const c = await open(d.id, "violence");
+  const c = await db.report(d.id, "violence");
   const tries = await Promise.allSettled([a, b].map((p) => db.as(p.id, CLAIM, [c.id, 1])));
   assert.deepEqual(tries.map((t) => t.status).sort(), ["fulfilled", "rejected"]);
   const lost = tries.find((t) => t.status === "rejected");
@@ -83,7 +60,7 @@ test("a senior takes over an owned case, a second reviewer cannot", async () => 
     await db.staff("reviewer"),
     await db.staff("senior"),
   ];
-  const c = await open(d.id, "violence");
+  const c = await db.report(d.id, "violence");
   await db.as(a.id, CLAIM, [c.id, 1]);
   await assert.rejects(db.as(b.id, CLAIM, [c.id, 2]), { code: "TS004" });
   await db.as(s.id, CLAIM, [c.id, 2]);
@@ -127,8 +104,8 @@ test("child safety: sealed from every other role, first in the list, and each vi
     await db.staff("child_safety", "reviewer"),
   ];
   const others = await Promise.all(["reviewer", "senior", "admin"].map((r) => db.staff(r)));
-  const plain = await open(e.id, "violence");
-  const c = await open(d.id, "child_safety", { text: "marker-child-text" });
+  const plain = await db.report(e.id, "violence");
+  const c = await db.report(d.id, "child_safety", { text: "marker-child-text" });
   for (const p of others) {
     assert.equal((await db.as(p.id, "select id from app.cases where id = $1", [c.id])).length, 0);
     await assert.rejects(db.as(p.id, "select app.case_file($1)", [c.id]), { code: "TS001" });
@@ -157,9 +134,9 @@ test("child safety: sealed from every other role, first in the list, and each vi
 
 test("a case that turns into child safety leaves its ordinary reviewer, and closing it never files the outside report", async () => {
   const [d, a, k] = [await db.drama(), await db.staff("reviewer"), await db.staff("child_safety")];
-  const c = await open(d.id, "violence");
+  const c = await db.report(d.id, "violence");
   await db.as(a.id, CLAIM, [c.id, 1]);
-  const now = await open(d.id, "child_safety");
+  const now = await db.report(d.id, "child_safety");
   assert.deepEqual(
     [now.id, now.owner_id, now.sealed, now.outside],
     [c.id, null, true, "to_assess"],
@@ -186,7 +163,7 @@ test("nobody judges their own drama or their own report, and an ended role opens
     "insert into app.staff_roles (account_id, role, ends_at, granted_by) values ($1, 'reviewer', now() + interval '1 day', $2)",
     [d.owner, boss?.granted_by],
   );
-  const own = await open(d.id, "violence", { who: a.id });
+  const own = await db.report(d.id, "violence", { who: a.id });
   await assert.rejects(db.as(d.owner, CLAIM, [own.id, 1]), { code: "TS003" });
   await assert.rejects(db.as(a.id, CLAIM, [own.id, 1]), { code: "TS003" });
   await db.admin(
@@ -199,7 +176,7 @@ test("nobody judges their own drama or their own report, and an ended role opens
 
 test("the API's login cannot change a case, an alert or the audit log by hand", async () => {
   const s = await db.staff("senior", "child_safety", "admin");
-  const c = await open((await db.drama()).id, "violence");
+  const c = await db.report((await db.drama()).id, "violence");
   for (const sql of [
     `update app.cases set state = 'closed' where id = '${String(c.id)}'`,
     "delete from app.cases",

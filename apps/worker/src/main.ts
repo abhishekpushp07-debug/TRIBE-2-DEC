@@ -75,7 +75,7 @@ async function outboxLoop() {
   outbox = new Outbox(pool, clock, me.toLowerCase().replace(/[^a-z0-9._-]/g, "-").slice(0, 80), handlers, { leaseMs: Number(cfg.OUTBOX_LEASE_MS), batch: Number(cfg.OUTBOX_BATCH),
     maxAttempts: Number(cfg.OUTBOX_MAX_ATTEMPTS), backoffMs: Number(cfg.OUTBOX_BACKOFF_MS), crashAfterRemote: cfg.WORKER_CRASH_AFTER_REMOTE === "1",
     remoteTimeoutMs: Number(cfg.OUTBOX_REMOTE_TIMEOUT_MS) });
-  stopSafety = startSafety(outbox, clock, log);
+  stopSafety = startSafety(outbox, clock, { log });  // the head adds the store's remove(prefix) at the merge
   while (!stopping) {
     pendingBatch = await outbox.claim().catch((e) => { log("outbox_claim_error", { code: (e as { code?: string }).code ?? "error" }); return []; });
     if (!pendingBatch.length) { await new Promise((r) => setTimeout(r, Number(cfg.OUTBOX_POLL_MS))); continue; }

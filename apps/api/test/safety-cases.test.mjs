@@ -1,28 +1,10 @@
 // VD-702, VD-715, VD-721, VD-722 through the API: who may enter, what they see first, and what is written down.
 import assert from "node:assert/strict";
-import { after, before, test } from "node:test";
-import { caller, lab } from "../../../db/test/safety-kit.ts";
-import { startApi } from "../dist/test/harness.js";
+import { after, test } from "node:test";
+import { served } from "../../../db/test/safety-api.ts";
 
-/** @type {import("../../../db/test/safety-kit.ts").Lab} */
-let db;
-/** @type {import("../dist/test/harness.js").Api} */
-let api;
-/** @type {import("../../../db/test/safety-kit.ts").Call} */
-let call;
-before(async () => {
-  db = await lab("cases");
-  api = await startApi({
-    DATABASE_URL: db.urls.app_user,
-    SAFETY_KEY: "11".repeat(32),
-    API_ENABLE_TEST_PROBE: "0",
-  });
-  call = caller(api.url);
-});
-after(async () => {
-  await api.stop();
-  await db.close();
-});
+const { db, api, call, close } = await served("cases");
+after(close);
 /** @param {string} category @param {object} [more] */
 async function reported(category, more = {}) {
   const d = await db.drama();

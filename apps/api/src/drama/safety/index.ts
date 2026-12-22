@@ -2,6 +2,15 @@
 import type { Controllers, Operation } from "../shared";
 import { CasesController, caseOperations } from "./cases";
 import { ReportsController, reportOperations } from "./reports";
+import { RestrictionsController, restrictionOperations } from "./restrictions";
 
-export const CONTROLLERS: Controllers = [ReportsController, CasesController];
-export const OPERATIONS: readonly Operation[] = [...reportOperations, ...caseOperations];
+export const CONTROLLERS: Controllers = [
+  ReportsController,
+  CasesController,
+  RestrictionsController,
+];
+export const OPERATIONS: readonly Operation[] = [
+  ...reportOperations,
+  ...caseOperations,
+  ...restrictionOperations,
+];

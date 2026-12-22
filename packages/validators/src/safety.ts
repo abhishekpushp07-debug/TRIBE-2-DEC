@@ -9,7 +9,7 @@ const words = (max: number) =>
     .trim()
     .max(max)
     .regex(/^[^\0\p{Cs}]*$/u);
-const some = (max: number) => words(max).min(1);
+const line = words(200).min(3);
 
 /** The category is checked against the dated clocks table, so a new one needs no release. */
 export const ReportInput = z
@@ -18,7 +18,7 @@ export const ReportInput = z
     id: id.optional(),
     category: z.string().regex(/^[a-z][a-z_]{2,29}$/),
     text: words(1000).default(""),
-    contact: some(200).optional(),
+    contact: line.optional(),
   })
   .refine((r) => (r.kind === "service" ? r.text !== "" : r.id !== undefined), {
     path: ["id"],
@@ -40,4 +40,11 @@ export const CaseOpenInput = z.strictObject({
   kind: z.enum(["drama", "episode", "channel", "comment", "account"]),
   id,
   category: z.string().regex(/^[a-z][a-z_]{2,29}$/),
+});
+export const LiftInput = z.strictObject({ why: z.string().regex(/^[A-Z][A-Z_]{1,40}$/) });
+export const LegalHoldInput = z.strictObject({
+  kind: z.enum(["drama", "episode", "channel", "account"]),
+  id,
+  reason: line,
+  reviewOn: z.iso.date(),
 });

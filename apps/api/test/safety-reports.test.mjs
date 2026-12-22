@@ -1,28 +1,13 @@
 // VD-701, VD-705: anyone can report, signed in or not; the receipt exists only after the save and shows a state only.
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { after, before, test } from "node:test";
-import { caller, lab } from "../../../db/test/safety-kit.ts";
+import { after, test } from "node:test";
+import { served } from "../../../db/test/safety-api.ts";
+import { caller } from "../../../db/test/safety-kit.ts";
 import { startApi } from "../dist/test/harness.js";
 
-/** @type {import("../../../db/test/safety-kit.ts").Lab} */
-let db;
-/** @type {import("../dist/test/harness.js").Api} */
-let api;
-/** @type {import("../../../db/test/safety-kit.ts").Call} */
-let call;
-/** @param {string} key */
-const start = (key) =>
-  startApi({ DATABASE_URL: db.urls.app_user, SAFETY_KEY: key, API_ENABLE_TEST_PROBE: "0" });
-before(async () => {
-  db = await lab("reports");
-  api = await start("11".repeat(32)); // a test key, used nowhere else
-  call = caller(api.url);
-});
-after(async () => {
-  await api.stop();
-  await db.close();
-});
+const { db, api, call, close } = await served("reports");
+after(close);
 
 /** @param {string} id @param {object} [more] */
 const about = (id, more = {}) => ({
@@ -103,7 +88,7 @@ test("the contact is unreadable in the table, and neither it nor the text reache
 
 test("without the key a contact is refused, never stored readable; the report itself still works", async () => {
   const d = await db.drama();
-  const bare = await start("");
+  const bare = await startApi({ DATABASE_URL: db.urls.app_user, API_ENABLE_TEST_PROBE: "0" });
   try {
     const send = caller(bare.url);
     const refused = about(d.id, { contact: "x@example.invalid" });

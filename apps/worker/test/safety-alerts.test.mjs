@@ -1,7 +1,6 @@
 // VD-705: a case near its time wakes a person: one alert at half, one 15 minutes before, one when nobody has it.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import pg from "pg";
 import { TestClock } from "@tribe/policy";
 import { lab } from "../../../db/test/safety-kit.ts";
 import { Outbox } from "../dist/src/outbox.js";
@@ -9,16 +8,10 @@ import { safetyRound } from "../dist/src/safety/index.js";
 
 /** @type {import("../../../db/test/safety-kit.ts").Lab} */
 let db;
-/** @type {pg.Pool} */
-let pool;
 before(async () => {
   db = await lab("alerts");
-  pool = new pg.Pool({ connectionString: db.urls.app_worker, max: 3 });
 });
-after(async () => {
-  await pool.end();
-  await db.close();
-});
+after(() => db.close());
 
 test("each alert is written once, at its minute, and names no one", async () => {
   const d = await db.drama();
@@ -35,7 +28,7 @@ test("each alert is written once, at its minute, and names no one", async () => 
   const [c] = await db.admin("select id, opened_at from app.cases");
   const clock = new TestClock(String(c?.opened_at));
   const ob = new Outbox(
-    pool,
+    db.workers,
     clock,
     "w-alerts",
     {},
@@ -48,8 +41,8 @@ test("each alert is written once, at its minute, and names no one", async () => 
   /** @param {number} minutes */
   const at = async (minutes) => {
     clock.set(new Date(Number(c?.opened_at) + minutes * 60_000 + 500));
-    await safetyRound(ob, clock, log);
-    await safetyRound(ob, clock, log);
+    await safetyRound(ob, clock, { log });
+    await safetyRound(ob, clock, { log });
     return (await db.admin("select kind from app.case_alerts order by at, kind")).map(
       (r) => r.kind,
     );
