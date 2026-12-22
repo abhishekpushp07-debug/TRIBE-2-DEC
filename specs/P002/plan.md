@@ -1,4 +1,15 @@
-# P002 · A.E plan
+# P002 · Foundation API plan
+
+## A.A · Scope and inherited code
+
+L3, plan 04, cap $10. Apply Rules 52 and 97 to C-063. Check the
+recorded work order in the guide and the P003 report. Align the
+decision register, conflicts and generated index. Keep the historical
+checkout intact and require replacement in the owning isolated units.
+Use the red and green evidence for each new implementation. Reconcile
+the API and database branches before the independent integration review.
+
+## A.E · Readiness
 
 - Use lean-context, the builder checklist and D-233 lane 2. L1, cap $50 per plan 05.
 - Sources are memory/product/try/P002/requirement.md, D-183, D-194 and D-229.

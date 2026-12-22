@@ -1457,3 +1457,12 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Amends:** D-213 (a fix check is a closure check after one fix round), D-226 (levels apply per unit stage, not per pocket). Where God's Plan says pocket for review, mutation run and fold, read unit stage.
 - **Reason:** the owner's order; the bill is context read per agent run, so fewer, better-fed runs.
 - **Undo:** the checkpoint after three units, or the owner's word.
+
+## D-234 · Rebuild the first command and database controls from their tests (P002-A.A, C-063)
+
+- **Status:** local decision, 22 December 2026. Applies Rules 52 and 97 and narrows D-179.
+- **Evidence:** The build guide records the P004 ordering breach at `memory/product/TRIBE-BUILD-GUIDE/GUIDE.md` lines 616–619. `memory/product/try/P003/report.md` line 34 identifies B, G and O. A later mutation can show detection but cannot establish the original order of work.
+- **Options:** Readmit these implementations after a new failure, or reproduce the required behavior from the books and tests independently.
+- **Choice:** Rebuild the implementation introduced by 2e02d2a and the first P003 role bootstrap, row policies and append-only controls from failing tests. Exclude that production code from builder references, copying and restoration. Preserve the historical checkout. Work in the owning isolated unit, establish the failure without the old implementation, then write the smallest passing replacement. Preserve applied migration history and use a new migration for an existing database. Record the new source and tests at review. D-179 continues elsewhere.
+- **Reason:** A green surrounding build cannot establish how an inherited control was developed.
+- **Undo:** A later decision can correct the affected scope with primary evidence of test order. Rule 52 still applies.

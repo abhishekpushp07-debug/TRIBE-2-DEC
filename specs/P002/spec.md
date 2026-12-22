@@ -1,5 +1,31 @@
 # P002 · Foundation API
 
+## A.A · Foundation boundary (REQ-1102 to REQ-1118, D-179 and D-234)
+
+A person can tell whether the API is ready, read a stable error and
+retry a failed request. The client and the API share the declared
+contract. The phone can transfer private objects directly to storage
+after a feature has verified the current user, asset and quota.
+
+**Owner restatement** — App ko server se ek hi tarah ka jawab milega.
+Server taiyaar na ho to app ko dobara koshish ka samay milega. Private
+file ke liye do minute ka link milega. Upload beech mein ruk jaaye to
+sirf bache hue hisse bhejne honge. Abhi storage ki jaanch local hai.
+
+The unit owns the readiness endpoint, committed contract and generated
+clients, request validation, error and log policy, limits, shutdown,
+configuration, preview template, storage adapter and recovery checks.
+P002 adds no business tables or customer screens. P003 owns database
+isolation. P004 owns command persistence. P007 verifies identity. P012
+owns the phone transfer. The first remote effect brings its own outbox
+under D-181. No second worker or live deployment is authorized here.
+
+At integration, use the named checks below and D-234's source boundary.
+Treat inherited command, role, policy and history code as pending
+replacement even when a surrounding build passes. A.Q still needs the
+real ingress and private database. A.L requires the replacement P004-A.B.
+The current SDK fixtures establish local behavior only.
+
 ## A.E · Database readiness (REQ-1102, REQ-1103, D-229)
 
 A load balancer can send traffic to this instance only when the database answers.
@@ -400,3 +426,28 @@ field paths or change the handling of an explicit application refusal.
   invalid length, duplicate, out-of-order number, broken marker or lost
   page. Return a neutral failure without provider data. Reject a bad
   upload record before I/O. Never sign during the listing itself.
+
+### A.STORE · Named checks
+
+- R54 — P002-A.STORE issues fresh opaque targets and a two minute private read
+- R54 — P002-A.STORE releases only an exact private origin and object
+- R55 — P002-A.STORE alerts on the 400th successful mint across a second boundary
+- R55 — P002-A.STORE counts completed reads while the alert sink is busy
+- R55 — P002-A.STORE failed grants and other buckets cannot trigger an alert
+- R55 — P002-A.STORE logs only aggregate rate data
+- R55 — P002-A.STORE reports a failed log on the next alert without losing reads
+- R56 — P002-A.STORE single PUT binds private ACL, length and checksum to a fresh target
+- R56 — P002-A.STORE single PUT refuses invalid lengths and digests before signing
+- R57 — P002-A.STORE single PUT rejects unsigned fields and foreign targets
+- R58 — P002-A.STORE multipart plan covers the bytes through 5 TB within 10000 parts
+- R59 — P002-A.STORE multipart resume keeps only gaps in a complete listing
+- R59 — P002-A.STORE multipart resume refuses a partial or inconsistent listing
+- R60 — P002-A.STORE missing part grants never sign present, invalid or unlisted requests
+- R61 — P002-A.STORE missing part grants require exactly the signed multipart operation
+- R61 — P002-A.STORE missing part grants use the original key and exact byte counts
+- R61 — P002-A.STORE single uploads refuse part coordinates
+- R62 — P002-A.STORE reads check the returned expiry and host binding before counting
+- R63 — P002-A.STORE paged resume bounds work before the first and last read
+- R63 — P002-A.STORE paged resume snapshots identity and grants only gaps
+- R64 — P002-A.STORE paged resume discards partial work on a bad second page
+- R64 — P002-A.STORE paged resume rejects broken and mixed responses immediately

@@ -1,4 +1,4 @@
-# P002 · A.E readiness
+# P002 · Foundation API
 
 - [x] T001 [head] Test R1–R3 in `scripts/test/p002-health.test.mjs` and record the red run.
 - [x] T002 [head] Fix `apps/api/src/health.controller.ts` with the existing response contract.
@@ -84,3 +84,6 @@
 - [x] T082 [head] Reproduce the missing paged resume in `apps/api/test/storage-pages.test.mjs` and `apps/api/test/test-names.json`.
 - [x] T083 [head] Collect normalized pages in `apps/api/src/suppliers/parts.ts`. Rewrite source extensions with `apps/api/tsconfig.json`. Use the authorized snapshot in `apps/api/src/suppliers/storage.ts`.
 - [x] T084 [head] Update `specs/P002/defects/storage.json` and `evidence/P002-A.STORE.mut-storage/`. Save the paged resume results in `evidence/P002-A.STORE/`.
+- [x] T085 [overview] Record the scope of A.A and map completed local storage checks in `specs/P002/spec.md` and `specs/P002/plan.md`.
+- [x] T086 [head] Resolve C-063 in `plan/conflicts.md` and amend D-179 in `plan/02-decision-register.md`.
+- [x] T087 [overview] Regenerate `plan/decisions-index.md` and compare the entries with the register.
