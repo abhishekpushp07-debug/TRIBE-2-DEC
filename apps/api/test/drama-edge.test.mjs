@@ -55,7 +55,7 @@ test("VD-104 a public answer carries its rule's header and a strong ETag; a matc
 
 test("VD-104.05 without a purge no answer is older than 60 s from the change to the phone", () => {
   /** @type {(keyof typeof edge.RULES)[]} */
-  const names = ["channel", "drama", "episodes", "share", "missing"];
+  const names = ["channel", "drama", "episodes", "share", "feed", "missing"];
   assert.deepEqual(Object.keys(edge.RULES), names);
   for (const name of names) {
     const { phone, edge: shared, refill, error } = edge.RULES[name];

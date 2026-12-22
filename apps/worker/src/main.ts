@@ -8,6 +8,7 @@ import { type Handler, type Job, Outbox } from "./outbox";
 import { a02Handlers } from "./a02";
 import { dramaHandlers } from "./drama-events";
 import { releaseDue } from "./release";
+import { buildFeed } from "./feed/build";
 const cfg = loadConfig("worker");
 const clock = systemClock;
 const me = cfg.WORKER_ID || `${hostname()}-${process.pid}`;
@@ -93,13 +94,23 @@ async function releaseLoop() {
   }
 }
 const releaseDone = releaseLoop();
+// ---- VD-401: the shared feed lists, looked at once a minute ----
+async function feedLoop() {
+  for (let due = 0; !stopping; await new Promise((r) => setTimeout(r, Number(cfg.WORKER_POLL_MS)))) {
+    if (clock.now().getTime() < due) continue;
+    due = clock.now().getTime() + 60_000;
+    const made = await buildFeed({ pool, worker: actor }, clock.now()).catch((e) => { log("feed_error", { code: (e as { code?: string }).code ?? "error" }); return 0; });
+    if (made) log("feed_built", { versions: made });
+  }
+}
+const feedDone = feedLoop();
 async function shutdown() {
   if (stopping) return; stopping = true; log("draining", { job: current?.id ?? null });
   if (current) {
     const t = setTimeout(() => current?.abort.abort(), Number(cfg.WORKER_GRACE_MS));
     await current.done; clearTimeout(t);
   }
-  await done; await outboxDone; await releaseDone; await beat("stopped").catch(() => {}); await pool.end(); log("stopped"); process.exit(0);
+  await done; await outboxDone; await releaseDone; await feedDone; await beat("stopped").catch(() => {}); await pool.end(); log("stopped"); process.exit(0);
 }
 process.on("SIGTERM", () => void shutdown()); process.on("SIGINT", () => void shutdown());
 const done = loop().catch((e) => { log("fatal", { error: e instanceof Error ? e.message : "error" }); process.exit(1); });
