@@ -52,4 +52,4 @@
 - [x] T050 [head-band] Check R29 in `apps/android/test/scenes.test.mjs` and `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Direction.test.kt`.
 - [x] T051 [head-band] Outline the selected screen in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/CompareActivity.kt`.
 - [x] T052 [overview] Update `apps/android/test/test-names.json` and save the focused checks in `evidence/P006-2/screen-outline.log`.
-- [ ] T053 [overview] Refresh `apps/android/app/src/test/screenshots/club-picker/`, `reports/P006-2.md` and `PREVIEW.md` with the separate comparison build.
+- [x] T053 [overview] Refresh `apps/android/app/src/test/screenshots/club-picker/`, `reports/P006-2.md` and `PREVIEW.md` with the separate comparison build.

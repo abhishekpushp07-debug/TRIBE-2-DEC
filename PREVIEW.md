@@ -10,6 +10,7 @@ Tribe Demo aur Home alag install hote hain. Demo bina internet ke chalega.
 
 Upar design ka naam dabakar Hindi, English ya koi doosra design chunein.
 **Choose a screen** ya **स्क्रीन चुनें** se paanchon screen khulti hain.
+Jis screen par aap hain uske naam ke chaaron taraf ek lakeer dikhegi.
 Back se pichhli screen par laut sakte hain.
 
 - **Music lesson** mein Agla paath dabakar abhyaas karein. Paath poora karke
