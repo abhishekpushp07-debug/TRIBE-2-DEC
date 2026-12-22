@@ -30,6 +30,15 @@ const states = async () =>
   ).map((r) => `${Number(r.n)} ${String(r.state)}`);
 
 const JOBS = 1000;
+/** The worker with the most jobs in hand: a lease is signed with the process id. @param {import("../../../db/test/outbox-kit.ts").Running[]} workers */
+async function busiest(workers) {
+  const [most] = await db.sql(
+    "select leased_by from app.outbox_events where state = 'leased' group by 1 order by count(*) desc limit 1",
+  );
+  const found = workers.find((w) => String(most?.leased_by).endsWith(`-${String(w.child.pid)}`));
+  assert.ok(found, "a worker has jobs in hand");
+  return found;
+}
 /** Forty events to idle workers: from each commit to the start of its effect, both on the database's clock, in ms. */
 async function idleWaits() {
   for (let i = 0; i < 40; i++) {
@@ -56,7 +65,8 @@ for (const count of [2, 4])
       startWorker(t, db.url, { PROBE_PROVIDER_URL: provider.url, OUTBOX_LEASE_MS: "2000" }),
     );
     assert.equal(await until(() => Promise.resolve(provider.posts() > JOBS / 3)), true);
-    workers[0]?.child.kill("SIGKILL");
+    const victim = await busiest(workers);
+    victim.child.kill("SIGKILL");
     const all = await until(async () => (await states()).join() === `${JOBS} done`, 40_000);
     const seconds = (performance.now() - begun) / 1000;
     assert.equal(all, true, (await states()).join());
@@ -74,5 +84,5 @@ for (const count of [2, 4])
       idleWaitMs: await idleWaits(),
       load: loadavg()[0],
     });
-    for (const w of workers.slice(1)) assert.equal(await w.stop(), 0);
+    for (const w of workers) if (w !== victim) assert.equal(await w.stop(), 0);
   });
