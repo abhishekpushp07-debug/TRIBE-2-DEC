@@ -1,11 +1,12 @@
-# Plan 07 · Vertical drama first: 9 phases, 225 pockets
+# Plan 07 · Vertical drama first: the design, and the 225 parents of the depth plan
 
 Owner's order of 22 December 2026: build the vertical drama app first ("vertical YouTube"), lean, backend first, sized for
 1,000,000 people watching at once, with every YouTube feature and more, so that creators can sell their dramas. The first
 five episodes of every drama are free, always. Payments come later. Finished work is reused.
 
 This plan replaces the build order of plan 05 until the drama app is live. Classes, live rooms, clubs and networking wait.
-`plan/drama-pockets.csv` is the ledger, `plan/07b-youtube-180.md` the comparison with YouTube.
+The 225 pockets below are the parents; the ledger is `plan/depth/pockets.csv` (2,525 pockets,
+`plan/08-depth-plan.md`), and `plan/depth/rulings.md` wins where it differs from this page.
 
 ## The design in ten lines
 
@@ -13,7 +14,7 @@ This plan replaces the build order of plan 05 until the drama app is live. Class
    shared signature of episodes 1 to 5. A play of a free episode makes no API call and no database query.
 2. **Locked plays make one call per drama.** The API checks the grant and returns a signed pass for that drama alone. The edge
    checks the signature on every playlist, segment, caption and preview.
-3. **Video is ours.** The worker converts with ffmpeg to 360, 540, 720 and 1080 vertical H.264, 6 s segments, a keyframe
+3. **Video is ours.** The worker converts with ffmpeg to 270, 360, 540, 720 and 1080 vertical H.264, 6 s segments, a keyframe
    every 2 s, and writes sealed packages to the object store. Mux is out for dramas: it lists about $34,000 an hour at one
    million viewers.
 4. **First edge supplier: CloudFront**, on a flat-rate plan at launch. **Second: Bunny.** Both sit behind one small adapter.

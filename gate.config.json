@@ -26,5 +26,15 @@
   "scripts/gate.mjs",
   "scripts/redlog.mjs"
  ],
- "ledger": "evidence/redlogs"
+ "ledger": "evidence/redlogs",
+ "mutation": [
+  "specs/P002/defects/lifetimes.json",
+  "specs/P003/defects/context.json",
+  "specs/P003/defects/epoch.json",
+  "specs/P003/defects/roles.json",
+  "specs/P003/defects/row-guard.json",
+  "specs/P004/defects/keys.json",
+  "specs/P004/defects/policies.json",
+  "specs/P004/defects/retry.json"
+ ]
 }

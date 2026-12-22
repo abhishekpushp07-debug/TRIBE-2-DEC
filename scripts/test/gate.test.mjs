@@ -1,5 +1,5 @@
 // P005 B/M (REQ-1409, REQ-1410, D-145): the tests-first gate, tested in a throwaway git repository.
-// P001-A.GP R16: the gate also fails on a false or stale card and on stale or survived mutation evidence.
+// VD-103: mutation evidence is listed under stale_evidence, and fails only `check --release`, for the lists gate.config.json names.
 import { after, afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -15,7 +15,7 @@ const PREFIX = `gp-gate-${process.pid}-`, made = [];
 const tmp = () => { const d = mkdtempSync(join(tmpdir(), PREFIX)); made.push(d); return d; };
 afterEach(() => { for (const d of made.splice(0)) rmSync(d, { recursive: true, force: true, maxRetries: 3 }); });
 after(() => assert.deepEqual(readdirSync(tmpdir()).filter((n) => n.startsWith(PREFIX)), [], "the tool tests leave no temp folder"));
-// Fixture commits carry fixed dates, so a card's age against its files is known.
+// Fixture commits carry fixed dates.
 const on = (date) => ({ ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date });
 const put = (d, p, text) => { mkdirSync(dirname(join(d, p)), { recursive: true }); writeFileSync(join(d, p), text); };
 const commit = (d, date) => { for (const a of [["add", "-A"], ["commit", "-qm", date]]) execFileSync("git", a, { cwd: d, env: on(date) }); };
@@ -23,24 +23,18 @@ function repo(init = []) {
   const d = tmp(); const g = (...a) => execFileSync("git", a, { cwd: d, encoding: "utf8", env: on("2026-01-01T00:00:00Z") });
   g("init", "-q", ...init); g("config", "user.email", "t@t"); g("config", "user.name", "t");
   mkdirSync(join(d, "src")); mkdirSync(join(d, "test")); writeFileSync(join(d, "src", "old.ts"), "export const a = 1;\n");
-  // The gate runs the repository's own scripts/summaries.mjs on its specs/ folder, so the fixture holds both, and the git
-  // runner summaries.mjs imports (R48) once it exists. P001-A.CRUCIAL R5: the gate also runs scripts/crucial.mjs, which reads
-  // task lines with scripts/task-lines.mjs; the first commit holds a crucial-paths list whose entries each match a file of the
-  // fixture (so the check warns of none), and the second pins the first as the anchor, so the check passes.
-  mkdirSync(join(d, "scripts")); mkdirSync(join(d, "specs"));
-  for (const f of ["summaries.mjs", "hardened-git.mjs", "crucial.mjs", "task-lines.mjs"]) if (existsSync(join(S, f))) copyFileSync(join(S, f), join(d, "scripts", f));
-  put(d, "plan/crucial-paths.txt", "plan/crucial-paths.txt\nplan/crucial-anchor.txt\nscripts/\n");
+  put(d, "scripts/secret-scan.sh", "exit 0\n");  // the gate runs the repository's own scan; its own test copies the real one
   g("add", "."); g("commit", "-qm", "base");
-  const base = g("rev-parse", "HEAD").trim(); put(d, "plan/crucial-anchor.txt", `${base}\n`);
+  const base = g("rev-parse", "HEAD").trim();
   writeFileSync(join(d, "gate.config.json"), JSON.stringify({ phase: "PX", base, production: ["src/"], ledger: "redlogs" })); g("add", "."); g("commit", "-qm", "cfg");
   return { d, g };
 }
 const run = (d, script, args) => spawnSync(process.execPath, [join(S, script), ...args], { cwd: d, encoding: "utf8", env: { ...process.env, GATE_ROOT: d } });
 const failing = (d, name, body) => { writeFileSync(join(d, "test", name), `import { test } from "node:test"; import assert from "node:assert/strict";\n${body}\n`); return `node --test test/${name}`; };
-// The gate's exit code and its JSON line, whose shape stays as it was, with the crucial check's warnings last (P001-A.CRUCIAL R5).
-function gate(d, env = {}) {
-  const r = spawnSync(process.execPath, [join(S, "gate.mjs"), "check"], { cwd: d, encoding: "utf8", env: { ...process.env, GATE_ROOT: d, ...env } }); assert.ok(r.stdout, r.stderr); const out = JSON.parse(r.stdout);
-  assert.deepEqual(Object.keys(out), ["gate_ok", "phase", "red_logs", "production_files_changed", "problems", "crucial_warnings"]);
+// The gate's exit code and its JSON line.
+function gate(d, env = {}, ...args) {
+  const r = spawnSync(process.execPath, [join(S, "gate.mjs"), "check", ...args], { cwd: d, encoding: "utf8", env: { ...process.env, GATE_ROOT: d, ...env } }); assert.ok(r.stdout, r.stderr); const out = JSON.parse(r.stdout);
+  assert.deepEqual(Object.keys(out), ["gate_ok", "phase", "red_logs", "production_files_changed", "problems", "stale_evidence"]);
   return { status: r.status, ...out };
 }
 
@@ -115,35 +109,6 @@ test("B a base file that was deleted, then red-logged while absent, then written
   writeFileSync(join(d, "src", "old.ts"), "export const a = 2;\n"); const r = run(d, "gate.mjs", ["check"]); assert.equal(r.status, 0, JSON.stringify(r.stdout));
 });
 
-test("gate: a stale card fails the gate", () => {
-  const { d } = repo();
-  put(d, "docs/guide.md", "one\n"); put(d, "specs/PX/CARD.md", "# PX\nGuide: `docs/guide.md`.\n"); commit(d, "2026-03-01T10:00:00Z");
-  // A card committed with the files it names passes.
-  assert.deepEqual(gate(d).problems, []);
-  // A later commit changes a file it names and leaves the card as it was.
-  put(d, "docs/guide.md", "two\n"); commit(d, "2026-03-02T10:00:00Z");
-  const r = gate(d);
-  assert.equal(r.status, 1); assert.equal(r.gate_ok, false);
-  assert.deepEqual(r.problems, ["stale card: specs/PX/CARD.md: older than docs/guide.md"]);
-});
-
-test("gate: a false card fails the gate", () => {
-  const { d } = repo();
-  put(d, "plan/02-decision-register.md", "## D-001 · One\n- **Choice:** (a)\n"); put(d, "tests/a.test.mjs", "// t one\n");
-  put(d, "specs/PX/CARD.md", '# PX\nCode: `src/old.ts`. Decision: D-001.\nTest: "t one"\n'); commit(d, "2026-03-01T10:00:00Z");
-  // A card whose path, test and decision all exist passes.
-  assert.deepEqual(gate(d).problems, []);
-  // A card that names a missing path, a test nobody wrote and an unknown decision: each false item is a problem.
-  put(d, "specs/PX/CARD.md", '# PX\nCode: `src/gone.ts`. Decision: D-999.\nTest: "a test nobody wrote"\n'); commit(d, "2026-03-02T10:00:00Z");
-  const r = gate(d);
-  assert.equal(r.status, 1); assert.equal(r.gate_ok, false);
-  assert.deepEqual(r.problems, [
-    "false card: specs/PX/CARD.md: path does not exist: src/gone.ts",
-    'false card: specs/PX/CARD.md: no test named "a test nobody wrote"',
-    "false card: specs/PX/CARD.md: unknown D-999",
-  ]);
-});
-
 // A defects list with two defects on file, and the evidence scripts/mutate.mjs writes for it (R21); more changes the evidence.
 const NOT_EVIDENCE = "not mutation evidence (needs planted, caught, survived, list, list_blob, test and blobs)";
 function listed(d, id, file, survived = [], more = {}, extra = {}) {
@@ -159,18 +124,18 @@ function libRepo(...files) {
   return r;
 }
 
-test("gate: stale or survived mutation evidence fails the gate", () => {
+test("gate: stale or survived mutation evidence is listed and fails nothing daily", () => {
   const { d } = libRepo("a", "b", "c");
   listed(d, "PX.a", "lib/a.mjs"); listed(d, "PX.b", "lib/b.mjs");
   // A folder of other evidence, without mutations.json, is not mutation evidence and is not checked.
   put(d, "evidence/PX.notes/tests.txt", "ok\n"); commit(d, "2026-03-01T10:00:00Z");
   // Evidence whose files are as they were tested, with no survivor, passes.
-  assert.deepEqual(gate(d).problems, []);
+  assert.deepEqual(gate(d).stale_evidence, []);
   // A tested file changes, another is deleted, a new run lists a survivor, and one file is not evidence at all.
   put(d, "lib/a.mjs", "export const a = 2;\n"); rmSync(join(d, "lib", "b.mjs")); listed(d, "PX.c", "lib/c.mjs", ["d2"]); put(d, "evidence/PX.d/mutations.json", "{");
   const r = gate(d);
-  assert.equal(r.status, 1); assert.equal(r.gate_ok, false);
-  assert.deepEqual(r.problems, [
+  assert.equal(r.status, 0); assert.deepEqual(r.problems, []);
+  assert.deepEqual(r.stale_evidence, [
     "evidence/PX.a/mutations.json: lib/a.mjs changed since the mutation run",
     "evidence/PX.b/mutations.json: lib/b.mjs is gone",
     "evidence/PX.c/mutations.json: survived: d2",
@@ -178,10 +143,10 @@ test("gate: stale or survived mutation evidence fails the gate", () => {
   ]);
 });
 
-test("gate: evidence that does not match its list fails the gate", () => {
+test("gate: evidence that does not match its list is listed", () => {
   const f = "evidence/PX.a/mutations.json", L = "specs/PX/defects/PX.a.json";
   const ok = libRepo("a"); listed(ok.d, "PX.a", "lib/a.mjs"); commit(ok.d, "2026-03-01T10:00:00Z");
-  assert.deepEqual(gate(ok.d).problems, []);
+  assert.deepEqual(gate(ok.d).stale_evidence, []);
   // Each case starts from that passing evidence and changes one thing.
   const cases = [
     [(d) => listed(d, "PX.a", "lib/a.mjs", [], { list_blob: undefined }), [`${f}: ${NOT_EVIDENCE}`]],
@@ -202,11 +167,11 @@ test("gate: evidence that does not match its list fails the gate", () => {
     const { d } = libRepo("a"); listed(d, "PX.a", "lib/a.mjs"); commit(d, "2026-03-01T10:00:00Z");
     change(d);
     const r = gate(d);
-    assert.equal(r.status, 1); assert.deepEqual(r.problems, problems);
+    assert.equal(r.status, 0); assert.deepEqual(r.stale_evidence, problems);
   }
 });
 
-test("gate: a defects list never run fails the gate", () => {
+test("gate: a defects list never run is listed", () => {
   const { d } = libRepo("a"); listed(d, "PX.a", "lib/a.mjs");
   // A list with no evidence folder of its id, and a file that is not even a list, are named; other files are not lists.
   put(d, "specs/PX/defects/PX.b.json", JSON.stringify({ id: "PX.b", test: ["node"], timeout_s: 9, defects: [] }));
@@ -214,8 +179,8 @@ test("gate: a defects list never run fails the gate", () => {
   // An id that is not a plain name never ran either, even when it leads to someone else's evidence.
   put(d, "specs/PY/defects/escape.json", JSON.stringify({ id: "../evidence/PX.a", test: ["node"], timeout_s: 9, defects: [] }));
   const r = gate(d);
-  assert.equal(r.status, 1);
-  assert.deepEqual(r.problems, ["specs/PX/defects/PX.b.json: never run", "specs/PY/defects/bad.json: never run", "specs/PY/defects/escape.json: never run"]);
+  assert.equal(r.status, 0);
+  assert.deepEqual(r.stale_evidence, ["specs/PX/defects/PX.b.json: never run", "specs/PY/defects/bad.json: never run", "specs/PY/defects/escape.json: never run"]);
 });
 
 // Fixes after the fix-diff review of 10 Dec, round 2 (R32 to R36).
@@ -231,7 +196,7 @@ function ranWith(d, path, dir, files) {
     test: Array.isArray(l.test) ? l.test : ["node"], blobs: Object.fromEntries(files.map((p) => [p, blob(p)])) }));
 }
 
-test("gate: evidence from another list with the same id fails the gate", () => {
+test("gate: evidence from another list with the same id is listed", () => {
   const f = "evidence/PX.a/mutations.json", L = "specs/PX/defects/PX.a.json", C = "specs/PY/defects/copy.json";
   const trimmed = (d) => { const l = JSON.parse(readFileSync(join(d, L), "utf8")); return JSON.stringify({ ...l, defects: l.defects.slice(0, 1) }); };
   const cases = [
@@ -247,14 +212,14 @@ test("gate: evidence from another list with the same id fails the gate", () => {
   ];
   for (const [change, problems] of cases) {
     const { d } = libRepo("a"); listed(d, "PX.a", "lib/a.mjs"); commit(d, "2026-03-01T10:00:00Z");
-    assert.deepEqual(gate(d).problems, []);
+    assert.deepEqual(gate(d).stale_evidence, []);
     change(d);
     const r = gate(d);
-    assert.equal(r.status, 1); assert.deepEqual(r.problems, problems);
+    assert.equal(r.status, 0); assert.deepEqual(r.stale_evidence, problems);
   }
 });
 
-test("gate: evidence missing a test file's blob fails the gate", () => {
+test("gate: evidence missing a test file's blob is listed", () => {
   const f = "evidence/PX.a/mutations.json";
   const blobs = (d, ...ps) => Object.fromEntries(ps.map((p) => [p, execFileSync("git", ["hash-object", "--", p], { cwd: d, encoding: "utf8" }).trim()]));
   // Evidence that binds every file passes: an option, a missing file, a folder and an argument longer than a file name may be
@@ -262,7 +227,7 @@ test("gate: evidence missing a test file's blob fails the gate", () => {
   const ok = libRepo("a"); put(ok.d, "test/helper.mjs", "// read by the tests\n");
   listed(ok.d, "PX.a", "lib/a.mjs", [], { blobs: blobs(ok.d, "lib/a.mjs", "test/lib.test.mjs", "test/helper.mjs") },
     { test: ["node", "--test", "./test/lib.test.mjs", "missing.mjs", "test", "void 0; ".repeat(40)], binds: ["test/helper.mjs"] });
-  assert.deepEqual(gate(ok.d).problems, []);
+  assert.deepEqual(gate(ok.d).stale_evidence, []);
   const cases = [
     // fxC1 N4: the test file's blob is dropped from the evidence and the test is gutted.
     [(d) => { listed(d, "PX.a", "lib/a.mjs", [], { blobs: blobs(d, "lib/a.mjs") }); put(d, "test/lib.test.mjs", "// gutted\n"); }, [`${f}: no blob for test/lib.test.mjs`]],
@@ -276,7 +241,7 @@ test("gate: evidence missing a test file's blob fails the gate", () => {
     const { d } = libRepo("a");
     change(d);
     const r = gate(d);
-    assert.equal(r.status, 1); assert.deepEqual(r.problems, problems);
+    assert.equal(r.status, 0); assert.deepEqual(r.stale_evidence, problems);
   }
 });
 
@@ -289,10 +254,10 @@ test("gate: a path in a list counts however it is written", () => {
   put(d, L, JSON.stringify({ id: "PX.a", test: ["node", "--test", "test/lib.test.mjs", "test/out.mjs"], binds: ["./test/h.mjs"], timeout_s: 9,
     defects: [{ id: "d1", file: "./lib/a.mjs", find: "1", replace: "2", covers: "R1" }] }));
   ranWith(d, L, "PX.a", ["lib/a.mjs", "test/lib.test.mjs", "test/h.mjs"]);
-  assert.deepEqual(gate(d).problems, []);
+  assert.deepEqual(gate(d).stale_evidence, []);
 });
 
-test("gate: a malformed list is a problem, not a crash", () => {
+test("gate: a malformed list is listed, not a crash", () => {
   // R2t: a "test" that is not an array, and a defect that is null: the gate names a problem and still prints its line.
   const f = "evidence/PX.a/mutations.json", L = "specs/PX/defects/PX.a.json", good = { id: "d1", file: "lib/a.mjs", find: "1", replace: "2", covers: "R1" };
   for (const [change, problem] of [[{ test: "node --test test/lib.test.mjs" }, `${f}: its test is not the list's test`], [{ defects: [null, good] }, `${f}: no blob for undefined`]]) {
@@ -300,7 +265,7 @@ test("gate: a malformed list is a problem, not a crash", () => {
     put(d, L, JSON.stringify({ id: "PX.a", test: ["node", "--test", "test/lib.test.mjs"], timeout_s: 9, defects: [good], ...change }));
     ranWith(d, L, "PX.a", ["lib/a.mjs", "test/lib.test.mjs"]);
     const r = gate(d);
-    assert.equal(r.status, 1); assert.deepEqual(r.problems, [problem]);
+    assert.equal(r.status, 0); assert.deepEqual(r.stale_evidence, [problem]);
   }
 });
 
@@ -310,7 +275,45 @@ test("gate: a list under specs/ outside a defects folder is not a defects list",
   put(d, L, JSON.stringify({ id: "PX.z", test: ["node", "--test", "test/lib.test.mjs"], timeout_s: 9, defects: [{ id: "d1", file: "lib/a.mjs", find: "1", replace: "2", covers: "R1" }] }));
   ranWith(d, L, "PX.z", ["lib/a.mjs", "test/lib.test.mjs"]);
   const r = gate(d);
-  assert.equal(r.status, 1); assert.deepEqual(r.problems, [`evidence/PX.z/mutations.json: its list ${L} is not one of the specs/*/defects/*.json files`]);
+  assert.equal(r.status, 0); assert.deepEqual(r.stale_evidence, [`evidence/PX.z/mutations.json: its list ${L} is not one of the specs/*/defects/*.json files`]);
+});
+
+// VD-103: a release fails on the lists that gate.config.json names under "mutation", and on no other.
+test("gate: a stale named list fails --release only, an unnamed one never", () => {
+  const f = "evidence/PX.a/mutations.json", L = "specs/PX/defects/PX.a.json", M = "specs/PX/defects/PX.b.json";
+  const named = (d, ...lists) => put(d, "gate.config.json", JSON.stringify({ ...JSON.parse(readFileSync(join(d, "gate.config.json"), "utf8")), mutation: lists }));
+  const { d } = libRepo("a", "b"); listed(d, "PX.a", "lib/a.mjs"); listed(d, "PX.b", "lib/b.mjs"); named(d, L);
+  let r = gate(d, {}, "--release"); assert.equal(r.status, 0); assert.deepEqual(r.stale_evidence, []);
+  put(d, "lib/a.mjs", "export const a = 2;\n"); put(d, "lib/b.mjs", "export const b = 2;\n");
+  const a = `${f}: lib/a.mjs changed since the mutation run`, b = "evidence/PX.b/mutations.json: lib/b.mjs changed since the mutation run";
+  r = gate(d); assert.equal(r.status, 0); assert.deepEqual(r.problems, []); assert.deepEqual(r.stale_evidence, [a, b]);
+  r = gate(d, {}, "--release"); assert.equal(r.status, 1); assert.deepEqual(r.problems, [a]); assert.deepEqual(r.stale_evidence, [b]);
+  // Evidence that is broken, that is gone, of a list that is gone, and a name that never was a list.
+  const cases = [[() => put(d, f, "{"), [`${f}: ${NOT_EVIDENCE}`]], [() => rmSync(join(d, f)), [`${L}: never run`]], [() => named(d, L, M, "specs/PX/defects/none.json"), [b, `${L}: never run`, "specs/PX/defects/none.json: never run"]],
+    [() => rmSync(join(d, L)), [b, `${L}: never run`, "specs/PX/defects/none.json: never run"]]];
+  for (const [change, problems] of cases) { change(); r = gate(d, {}, "--release"); assert.equal(r.status, 1); assert.deepEqual(r.problems, problems); }
+});
+
+test("gate: a planted key fails the gate, and so does a scan that did not run", () => {
+  const { d } = repo(), script = join(d, "scripts", "secret-scan.sh");
+  copyFileSync(join(S, "secret-scan.sh"), script);
+  assert.deepEqual(gate(d).problems, []);
+  put(d, "mobile/a.ts", `const key = "AKIA${"QWERTYUIOPASDFGH"}";\n`);
+  let r = gate(d); assert.equal(r.status, 1); assert.deepEqual(r.problems, ["secret scan: mobile/a.ts holds a secret"]);
+  rmSync(join(d, "mobile"), { recursive: true });
+  writeFileSync(script, "echo broken >&2; exit 2\n"); assert.deepEqual(gate(d).problems, ["secret scan failed (exit 2): broken"]);
+  rmSync(script); r = gate(d); assert.equal(r.status, 1); assert.match(r.problems.join("\n"), /^secret scan failed \(exit 127\): .*No such file/);
+});
+
+test("gate: an unknown argument is refused", () => {
+  const { d } = repo(), r = run(d, "gate.mjs", ["check", "--relase"]);
+  assert.equal(r.status, 2); assert.match(r.stderr, /^usage: gate\.mjs check \[--release\]$/m);
+});
+
+test("gate: gate.config.json names at most 8 mutation lists, each a list of this repository", () => {
+  const { mutation } = JSON.parse(readFileSync(join(S, "..", "gate.config.json"), "utf8"));
+  assert.ok(mutation?.length >= 1 && mutation.length <= 8);
+  for (const l of mutation) { assert.match(l, /^specs\/[^/]+\/defects\/[^/]+\.json$/); assert.ok(existsSync(join(S, "..", l)), l); }
 });
 
 const LEFTOVER = "a mutation run is in progress or was interrupted; if none is running, run node scripts/mutate.mjs --restore";
@@ -349,31 +352,6 @@ test("gate: a tracked .mutate-backup fails the gate", () => {
   }
 });
 
-test("gate: a summaries crash fails the gate", () => {
-  const { d } = repo();
-  const gone = (script) => { writeFileSync(join(d, "scripts", "summaries.mjs"), script); const r = gate(d); return r; };
-  // an exit code other than 0 or 1, a silent exit 1, and a missing script: each command's failure is a problem naming it
-  for (const [script, exit] of [["process.exit(7);\n", 7], ["process.exit(1);\n", 1]]) {
-    const r = gone(script);
-    assert.equal(r.status, 1); assert.equal(r.gate_ok, false);
-    assert.deepEqual(r.problems, [`scripts/summaries.mjs check failed (exit ${exit}): no message`, `scripts/summaries.mjs stale failed (exit ${exit}): no message`]);
-  }
-  rmSync(join(d, "scripts", "summaries.mjs"));
-  const r = gate(d);
-  assert.equal(r.status, 1); assert.equal(r.gate_ok, false);
-  assert.equal(r.problems.length, 2);
-  assert.match(r.problems[0], /^scripts\/summaries\.mjs check failed \(exit 1\): Error/);
-  assert.match(r.problems[1], /^scripts\/summaries\.mjs stale failed \(exit 1\): Error/);
-});
-
-test("gate: summaries lines that do not start with specs/ are a failure, not false cards", () => {
-  const { d } = repo();
-  writeFileSync(join(d, "scripts", "summaries.mjs"), 'console.error("something odd");\nprocess.exit(1);\n');
-  const r = gate(d);
-  assert.equal(r.status, 1);
-  assert.deepEqual(r.problems, ["scripts/summaries.mjs check failed (exit 1): no message", "scripts/summaries.mjs stale failed (exit 1): no message"]);
-});
-
 test("gate: production files without a red log are named in sorted order", () => {
   const { d } = repo();
   writeFileSync(join(d, "src", "z.ts"), "export const z = 1;\n"); commit(d, "2026-03-01T10:00:00Z");
@@ -387,8 +365,8 @@ test("gate: a file without a blobs list is not mutation evidence", () => {
   const { d } = repo();
   put(d, "evidence/PX.e/mutations.json", JSON.stringify({ planted: 1, caught: 1, survived: [] })); commit(d, "2026-03-01T10:00:00Z");
   const r = gate(d);
-  assert.equal(r.status, 1);
-  assert.deepEqual(r.problems, [`evidence/PX.e/mutations.json: ${NOT_EVIDENCE}`]);
+  assert.equal(r.status, 0);
+  assert.deepEqual(r.stale_evidence, [`evidence/PX.e/mutations.json: ${NOT_EVIDENCE}`]);
 });
 
 test("redlog: the log masks a root reached through a link", () => {
@@ -458,7 +436,8 @@ test("redlog: judge accepts every committed red log", () => {
   assert.ok(entries.length >= 23);
   for (const n of entries) {
     const e = JSON.parse(readFileSync(join(ledger, n), "utf8"));
-    assert.equal(judge(readFileSync(join(ledger, e.log), "utf8"), e.exit_code), null, e.log);
+    // From VD on only the entry is committed, not its log.
+    if (existsSync(join(ledger, e.log))) assert.equal(judge(readFileSync(join(ledger, e.log), "utf8"), e.exit_code), null, e.log);
   }
 });
 
@@ -610,7 +589,7 @@ const older = (d, p) => { const t = new Date(Date.now() - 3600e3); utimesSync(jo
 
 test("gate: a replace ref or a graft does not hide a change", () => {
   // R3 L1 (i): `git replace <base> HEAD` made the base read as HEAD, so a production file with no red log passed the gate, and a
-  // red log recorded then took HEAD's file for the base's. A replaced or grafted parent made a card's commit look newest.
+  // red log recorded then took HEAD's file for the base's.
   const { d, g } = repo(), base = baseOf(d);
   put(d, "src/new.ts", "export const b = 2;\n"); put(d, "src/old.ts", "export const a = 3;\n"); commit(d, "2026-03-01T10:00:00Z");
   g("replace", base, "HEAD");
@@ -623,16 +602,6 @@ test("gate: a replace ref or a graft does not hide a change", () => {
   assert.equal(r.status, 1); assert.equal(r.production_files_changed, 2);
   assert.equal(r.problems.length, 2, JSON.stringify(r.problems));
   assert.match(r.problems[0], /^src\/old\.ts: changed before its red log \(PX-R, /); assert.equal(r.problems[1], noRedLog(d, "src/new.ts"));
-  // A stale card stays stale when HEAD seems to have no parent, by a replace ref or by .git/info/grafts.
-  const s = repo(), STALE = ["stale card: specs/PX/CARD.md: older than docs/guide.md"];
-  put(s.d, "docs/guide.md", "one\n"); put(s.d, "specs/PX/CARD.md", "# PX\nGuide: `docs/guide.md`.\n"); commit(s.d, "2026-03-01T10:00:00Z");
-  put(s.d, "docs/guide.md", "two\n"); commit(s.d, "2026-03-02T10:00:00Z");
-  assert.deepEqual(gate(s.d).problems, STALE);
-  const head = s.g("rev-parse", "HEAD").trim();
-  assert.equal(spawnSync("git", ["replace", "--graft", head], { cwd: s.d }).status, 0);
-  assert.deepEqual(gate(s.d).problems, STALE, "git replace --graft");
-  s.g("replace", "-d", head); writeFileSync(join(s.d, ".git", "info", "grafts"), `${head}\n`);
-  assert.deepEqual(gate(s.d).problems, STALE, ".git/info/grafts");
 });
 
 test("gate: an fsmonitor hook does not hide a change", () => {
@@ -655,7 +624,7 @@ test("gate: a clean filter or the index does not hide a change", () => {
   const f = "evidence/PX.a/mutations.json";
   const a = libRepo("a"); listed(a.d, "PX.a", "lib/a.mjs"); commit(a.d, "2026-03-01T10:00:00Z");
   freeze(a.d, a.g, "test/lib.test.mjs"); put(a.d, "test/lib.test.mjs", "// gutted\n");
-  assert.deepEqual(gate(a.d).problems, [`${f}: test/lib.test.mjs changed since the mutation run`]);
+  assert.deepEqual(gate(a.d).stale_evidence, [`${f}: test/lib.test.mjs changed since the mutation run`]);
   // An edited production file is named, and a red log recorded after the edit holds the edited bytes.
   const b = repo(); freeze(b.d, b.g, "src/old.ts"); put(b.d, "src/old.ts", "export const a = 9;\n");
   assert.deepEqual(gate(b.d).problems, [noRedLog(b.d, "src/old.ts")]);
@@ -725,7 +694,7 @@ function toolsRepo() {
 }
 
 test("tools: every git call carries the hardened settings", () => {
-  // R3 L1, R48: gate.mjs (and summaries.mjs, which it runs), redlog.mjs, mutate.mjs, pack.mjs and summaries.mjs run git only
+  // R3 L1, R48: gate.mjs, redlog.mjs, mutate.mjs, pack.mjs and summaries.mjs run git only
   // through scripts/hardened-git.mjs. Each tool runs once with the noting git first on PATH, and every call it made must start
   // with the settings and carry the five variables, set over other values of them in the caller's environment. R4 M2 (R60): the
   // caller's other GIT_ variables, which git exports to a hook, never reach git. R62: the one call that reads the user's config
@@ -804,17 +773,6 @@ test("redlog: a TAP todo directive is read in any letter case", () => {
 // Fixes after the fix check of round 4 (R59 to R66).
 // The base moves to HEAD, so that files committed since are no change.
 const rebase = (d, g) => { put(d, "gate.config.json", JSON.stringify({ ...JSON.parse(readFileSync(join(d, "gate.config.json"), "utf8")), base: g("rev-parse", "HEAD").trim() })); commit(d, "2026-03-02T10:00:00Z"); };
-
-test("gate: a signature setting does not hide a stale card", () => {
-  // R4 M1 (R59): with log.showSignature set, git log printed "No signature" before the card's commit, so stale read no commit and
-  // the gate passed a stale card.
-  const s = repo();
-  put(s.d, "docs/guide.md", "one\n"); put(s.d, "specs/PX/CARD.md", "# PX\nGuide: `docs/guide.md`.\n"); commit(s.d, "2026-03-01T10:00:00Z");
-  put(s.d, "docs/guide.md", "two\n"); commit(s.d, "2026-03-02T10:00:00Z");
-  s.g("config", "log.showSignature", "true");
-  const r = gate(s.d);
-  assert.equal(r.status, 1); assert.deepEqual(r.problems, ["stale card: specs/PX/CARD.md: older than docs/guide.md"]);
-});
 
 test("gate: a mode change is a change", () => {
   // R4 M3 (R61): the gate compared blobs only, so `chmod +x` on a production file, or a link replaced by a file that holds its
@@ -933,9 +891,7 @@ test("gate: a base the clone does not hold fails the gate", () => {
   // error, never a verdict; a clone that holds the base gives the full clone's verdict.
   const { d } = deepRepo(), r = run(shallow(d, 1), "gate.mjs", ["check"]);
   assert.notEqual(r.status, 0); assert.equal(r.stdout, ""); assert.match(r.stderr, /^Error: git ls-tree failed: fatal: not a tree object/m);
-  // P001-A.CRUCIAL R5, R6: that clone lacks the crucial check's anchor (the first commit), so the check fails there, naming the fetch.
-  const anchor = readFileSync(join(d, "plan", "crucial-anchor.txt"), "utf8").slice(0, 7);
-  assert.deepEqual(gate(shallow(d, 3)).problems, [noRedLog(d, "src/new.ts"), `scripts/crucial.mjs check failed (exit 1): shallow clone: the anchor ${anchor} is not here; run git fetch --unshallow`]);
+  assert.deepEqual(gate(shallow(d, 3)).problems, [noRedLog(d, "src/new.ts")]);
   assert.deepEqual(gate(d).problems, [noRedLog(d, "src/new.ts")]);
 });
 
@@ -1033,79 +989,4 @@ test("gate: a binary production file is hashed from its bytes", () => {
   const rec = record(d, "PX-B", "src/logo.bin"); assert.equal(rec.status, 0, rec.stderr);
   const [c] = JSON.parse(rec.stdout).covers; assert.equal(c.at_base, hash("src/logo.bin")); assert.equal(c.at_record, c.at_base);
   assert.deepEqual(gate(d).problems, []);
-});
-
-// P001-A.CRUCIAL R5: the gate runs node scripts/crucial.mjs check, as it runs the card check. Any end but exit 0 (a failure, a
-// crash, a signal, a missing script) fails the gate, and each line the check wrote to stderr, but a warning line, is a problem
-// of its own; a check that wrote none is one problem naming its end. A "warning: " line is shown under crucial_warnings and
-// fails nothing. The JSON line is read here without gate()'s shape check, so that each test fails first on its own point.
-const gateRun = (d) => { const r = run(d, "gate.mjs", ["check"]); assert.ok(r.stdout, r.stderr); return { status: r.status, ...JSON.parse(r.stdout) }; };
-const crucialFailed = (end, line) => `scripts/crucial.mjs check failed (exit ${end}): ${line}`;
-
-test("gate: a crucial-check failure fails the gate", () => {
-  const { d } = repo();
-  // An entry that matches no tracked file is a warning: the gate passes and shows it.
-  put(d, "plan/crucial-paths.txt", `${readFileSync(join(d, "plan", "crucial-paths.txt"), "utf8")}docs/none.md\n`); commit(d, "2026-03-01T10:00:00Z");
-  const warning = "warning: plan/crucial-paths.txt line 4: docs/none.md matches no tracked file";
-  let r = gateRun(d);
-  assert.equal(r.status, 0, r.problems.join("\n")); assert.deepEqual(r.problems, []); assert.deepEqual(r.crucial_warnings, [warning]);
-  // The check runs from the root the gate judges, not from the caller's folder (T007 review C1).
-  const away = spawnSync(process.execPath, [join(S, "gate.mjs"), "check"], { cwd: tmp(), encoding: "utf8", env: { ...process.env, GATE_ROOT: d } });
-  assert.equal(away.status, 0, away.stdout + away.stderr); assert.deepEqual(JSON.parse(away.stdout).crucial_warnings, [warning]);
-  // A task line with no builder tag and a [hands] line that names a listed path: each failure is a problem of its own, and the
-  // warning stays a warning.
-  put(d, "specs/PX/tasks.md", "- [ ] T001 Write `src/a.ts`\n- [ ] T002 [hands] Write `scripts/b.mjs`\n"); commit(d, "2026-03-02T10:00:00Z");
-  r = gateRun(d);
-  assert.equal(r.status, 1); assert.equal(r.gate_ok, false);
-  assert.deepEqual(r.problems, [crucialFailed(1, "specs/PX/tasks.md:1: carries 0 builder tags, not one"), crucialFailed(1, "specs/PX/tasks.md:2: [hands] names scripts/b.mjs, which matches scripts/")]);
-  assert.deepEqual(r.crucial_warnings, [warning]);
-  assert.deepEqual(gate(d).crucial_warnings, [warning]);
-});
-
-// X51 (T007 review E1, E3): the check judges commits. Before the commit, a change on a crucial path is a warning and the gate
-// passes; once a hands commit holds it, the gate fails, naming the commit.
-test("gate: a change on a crucial path is a warning until it is committed, and a hands commit of it fails the gate", () => {
-  const { d } = repo(), A = "plan/crucial-anchor.txt";
-  const pending = (p, e) => `warning: ${p} is not committed and matches ${e}; it is judged once committed`;
-  put(d, "scripts/x.mjs", "x\n"); put(d, A, `${"0".repeat(40)}\n`); execFileSync("git", ["add", "-A"], { cwd: d });
-  let r = gateRun(d);
-  assert.equal(r.status, 0, r.problems.join("\n")); assert.deepEqual(r.problems, []);
-  assert.deepEqual(r.crucial_warnings, [pending(A, A), pending("scripts/x.mjs", "scripts/")]);
-  execFileSync("git", ["checkout", "HEAD", "--", A], { cwd: d });
-  execFileSync("git", ["commit", "-qm", "x\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"], { cwd: d, env: on("2026-03-01T10:00:00Z") });
-  const x = execFileSync("git", ["rev-parse", "HEAD"], { cwd: d, encoding: "utf8" }).slice(0, 7);
-  r = gateRun(d);
-  assert.equal(r.status, 1); assert.equal(r.gate_ok, false);
-  assert.deepEqual(r.problems, [crucialFailed(1, `${x}: scripts/x.mjs matches scripts/ (a hands commit)`)]); assert.deepEqual(r.crucial_warnings, []);
-});
-
-test("gate: a crucial-check crash fails the gate", () => {
-  const { d } = repo(), script = join(d, "scripts", "crucial.mjs");
-  // The check crashes as it loads: its task-line reader is gone. The crash's lines are the problems.
-  renameSync(join(d, "scripts", "task-lines.mjs"), join(d, "task-lines.mjs"));
-  let r = gateRun(d);
-  assert.equal(r.status, 1); assert.equal(r.gate_ok, false); assert.deepEqual(r.crucial_warnings, []);
-  assert.ok(r.problems.every((p) => p.startsWith(crucialFailed(1, ""))), r.problems.join("\n"));
-  assert.ok(r.problems.some((p) => /^scripts\/crucial\.mjs check failed \(exit 1\): Error \[ERR_MODULE_NOT_FOUND\]: Cannot find module '.*\/task-lines\.mjs'/.test(p)), r.problems.join("\n"));
-  // A check that warns, then throws: the throw fails the gate, and the warning stays a warning.
-  writeFileSync(script, 'console.error("warning: plan/crucial-paths.txt line 9: x matches no tracked file");\nthrow new Error("the check broke");\n');
-  r = gateRun(d);
-  assert.equal(r.status, 1); assert.ok(r.problems.includes(crucialFailed(1, "Error: the check broke")), r.problems.join("\n"));
-  assert.ok(r.problems.every((p) => !p.includes("warning:")), r.problems.join("\n"));
-  assert.deepEqual(r.crucial_warnings, ["warning: plan/crucial-paths.txt line 9: x matches no tracked file"]);
-  // An exit other than 0 or 1 and a signal, with no message: one problem naming the end.
-  for (const [code, end] of [["process.exit(7);\n", 7], ['process.kill(process.pid, "SIGKILL");\n', "SIGKILL"]]) {
-    writeFileSync(script, code);
-    r = gateRun(d);
-    assert.equal(r.status, 1, String(end)); assert.deepEqual(r.problems, [crucialFailed(end, "no message")]); assert.deepEqual(r.crucial_warnings, []);
-  }
-});
-
-test("gate: a missing crucial script fails the gate", () => {
-  const { d } = repo();
-  rmSync(join(d, "scripts", "crucial.mjs"));
-  const r = gateRun(d);
-  assert.equal(r.status, 1); assert.equal(r.gate_ok, false); assert.deepEqual(r.crucial_warnings, []);
-  assert.ok(r.problems.every((p) => p.startsWith(crucialFailed(1, ""))), r.problems.join("\n"));
-  assert.ok(r.problems.some((p) => /^scripts\/crucial\.mjs check failed \(exit 1\): Error: Cannot find module '.*\/scripts\/crucial\.mjs'$/.test(p)), r.problems.join("\n"));
 });

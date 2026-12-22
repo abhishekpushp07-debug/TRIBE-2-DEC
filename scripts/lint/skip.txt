@@ -109,7 +109,6 @@ scripts/redlog.mjs P001-A.GP
 scripts/rehearsal-report.mjs P005
 scripts/rollback-legacy.sh P002
 scripts/scan-logs.mjs P006
-scripts/secret-scan.sh P001-A.E
 scripts/slow-query-report.sh P003
 scripts/strikes.mjs P005
 scripts/suite-check.mjs P005

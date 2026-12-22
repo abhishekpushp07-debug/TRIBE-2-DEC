@@ -1,9 +1,10 @@
 # HANDOFF (read this first; check it against the repository, CLAUDE.md section 9)
 
 ## Where things stand (22 Dec 2026)
-- The owner's order of 22 December: the vertical drama app comes first (D-236). `plan/07-drama-first.md` is the plan (9 phases, 225 pockets), `plan/drama-pockets.csv` the ledger, `plan/07b-youtube-180.md` the comparison with YouTube. Everything else waits.
+- The owner's order of 22 December: the vertical drama app comes first (D-236). `plan/07-drama-first.md` is the design, `plan/08-depth-plan.md` the plan (2,525 pockets, 180 parameters, mark 90), `plan/depth/pockets.csv` the ledger, `plan/depth/rulings.md` the binding decisions (D-243). `python3 plan/tools/depth.py score` says where we are; `unit VD-112` prints a builder's sheet. Everything else waits.
 - Rules that never bend: the first five episodes of every drama are free (D-237); a million viewers play from the edge (D-238); nothing is public before the check on that exact file (D-240); $17,000 is the hard limit and ordinary work stops at $15,300 (D-230); the date is 4 January 2027.
 - ChatGPT's 11 branches are reviewed and joined (D-242). Migrations 0008 to 0016 come from them, 0017 to 0019 are the drama catalogue, media and watch tables.
+- **Not on `tribe` yet:** the joined base (`drama-p1`) and the lanes. Six files of the base changed without a red log first (`apps/api/src/drama/{feed,safety,social,studio}/index.ts`, `apps/api/src/drama/playback/play.ts`, `packages/policy/src/index.ts`), so the gate is red there and nothing of it is pushed. The way out is the owner's decision.
 - The drama code lives in `apps/api/src/drama/` (one folder per lane), `apps/worker/src/media/` and `apps/worker/src/watch/`.
 
 ## The next step
