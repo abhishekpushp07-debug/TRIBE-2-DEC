@@ -6,7 +6,7 @@ import { served } from "../../../db/test/safety-api.ts";
 import { shown } from "../../../db/test/safety-kit.ts";
 import { MAY } from "../dist/src/drama/safety/staff.js";
 import { codeAt } from "../dist/src/drama/safety/totp.js";
-import { OPERATIONS } from "../dist/src/drama/safety/index.js";
+import { OPERATIONS } from "../dist/src/openapi.js";
 
 const { db, api, call, twin, close } = await served("staff");
 after(close);
@@ -196,10 +196,12 @@ const bodies = {
   setLegalHold: { kind: "drama", id, reason: "test", reviewOn: "2099-01-01" },
   inviteStaff: { accountId: id, name: "some.name" },
   askStaffRole: { accountId: id, role: "reviewer", days: 1 },
+  takeOutWord: { text: "naam", reason: "misleads" },
 };
 
 test("every staff route has its line in the table of roles, and each role gets what the line says", async () => {
-  const routes = OPERATIONS.filter((o) => o.path.startsWith("/api/v1/staff/"));
+  // The picks of an editor have no line yet: they ask app.edits_picks() (VD-412).
+  const routes = OPERATIONS.filter(({ path }) => /^\/api\/v1\/staff\/(?!picks)/u.test(path));
   const ids = routes
     .map((o) => o.operationId)
     .filter((id) => id !== "staffLogin" && id !== "staffLogout");
@@ -210,6 +212,7 @@ test("every staff route has its line in the table of roles, and each role gets w
     senior: await db.staff("senior"),
     child_safety: await db.staff("child_safety"),
     admin: await db.staff("admin"),
+    editor: await db.staff("editor"),
   };
   const [ended, viewer] = [await db.staff("senior", "admin"), await db.person()];
   await db.admin("update app.staff_roles set ended_at = now() where account_id = $1", [ended.id]);

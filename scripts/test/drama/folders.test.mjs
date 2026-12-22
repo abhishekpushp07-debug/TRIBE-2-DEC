@@ -56,15 +56,17 @@ test("VD-103.05 one failing test in a new folder of the API, the worker, a packa
   assert.notEqual(after.status, 0);
 });
 
-/** The patterns of every `node --test` in these npm scripts. @param {string[]} layers */
-function patterns(layers) {
-  const lines = read("package.json").split("\n");
-  const all = lines.filter((line) => layers.some((layer) => line.includes(`"${layer}": `)));
-  return all
+/** The patterns of the test files in these lines. @param {string[]} lines */
+const patterns = (lines) =>
+  lines
     .join(" ")
     .split(/[\s"']+/u)
     .filter((word) => /\.test\.[\w{},]+$/u.test(word));
-}
+/** The lines of these npm scripts. @param {string[]} layers */
+const scripts = (layers) =>
+  read("package.json")
+    .split("\n")
+    .filter((line) => layers.some((layer) => line.includes(`"${layer}": `)));
 /** Where the build puts a test that is written in TypeScript. @param {string} path */
 const built = (path) =>
   path
@@ -88,13 +90,15 @@ test("VD-103.05 every test file of the tree is run by npm test and by the pipeli
     .filter((path) => /^(?:apps|db|packages|scripts)\/.*\.test\.(?:mjs|ts)$/u.test(path))
     .filter((path) => !path.startsWith(PLANTED));
   assert.ok(files.length > 100, "the tree was not read");
-  const pipeline = [...read(".github/workflows/check.yml").matchAll(/npm run -s (test:[\w-]+)/gu)];
+  const pipeline = read(".github/workflows/check.yml");
+  const named = [...pipeline.matchAll(/npm run -s (test:[\w-]+)/gu)].map(([, name = ""]) => name);
+  const own = pipeline.split("\n").filter((line) => line.includes("node --test "));
   const layers = {
-    "npm test": ["test:api", "test:db", "test:worker", "test:api-unit"],
-    "the pipeline": pipeline.map(([, name = ""]) => name),
+    "npm test": scripts(["test:api", "test:db", "test:worker", "test:api-unit"]),
+    "the pipeline": [...scripts(named), ...own],
   };
-  for (const [who, names] of Object.entries(layers)) {
-    const run = [...patterns(names), ...Object.keys(ELSEWHERE)];
+  for (const [who, lines] of Object.entries(layers)) {
+    const run = [...patterns(lines), ...Object.keys(ELSEWHERE)];
     const hidden = files.filter((path) => !run.some((glob) => matchesGlob(built(path), glob)));
     assert.deepEqual(hidden, [], `${who} does not run these`);
   }

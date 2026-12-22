@@ -1,0 +1,34 @@
+{
+ "pocket": "VD-doorp-5",
+ "recorded_at": "2026-12-22T17:07:38.514Z",
+ "head": "d9693881b1367bf98ec1d2228b6ab864cf1e4f3c",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? apps/api/test/false-tokens.test.mjs"
+ ],
+ "command": "node --test --test-timeout=100000 apps/api/test/false-tokens.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/identity/api.ts",
+   "at_base": null,
+   "at_record": "7501c808d24fd3b48b52c9a81552811c7dabb0e4"
+  },
+  {
+   "path": "apps/api/src/auth.ts",
+   "at_base": "d0ac82c837018052ce9d6a39ff012fcf8d755bc3",
+   "at_record": "61e6485e328084c58bf64bb7c5d36a6d0e94b6fa"
+  },
+  {
+   "path": "apps/api/src/session.ts",
+   "at_base": "73b45f2854505f16a1f8b7eb67ea2bcb937d5ddf",
+   "at_record": "6f0ad7e36e1b405e74b8988d1265d3395bcd5b01"
+  },
+  {
+   "path": "apps/api/src/main.ts",
+   "at_base": "0b2ccde0fc23b855c3c49089c5851acac80932b4",
+   "at_record": "1c3d88ea56a62bd0430347f260c1274003e253f9"
+  }
+ ],
+ "log": "VD-doorp-5.log"
+}

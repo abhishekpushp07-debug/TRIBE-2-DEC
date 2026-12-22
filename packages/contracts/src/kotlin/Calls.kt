@@ -8,7 +8,7 @@ import java.net.UnknownHostException
 
 /** Who is signed in on this phone. */
 interface Session {
-    /** The access token of now, or null for a guest. */
+    /** The access token of now, or null for a guest; throws an [IOException] when it needs the network and has none. */
     suspend fun token(): String?
 
     /**
@@ -74,7 +74,11 @@ class Calls(
     private val waits: Waits = Waits(),
 ) {
     internal suspend fun <T> ask(ask: Ask, read: (ByteArray) -> T): Answer<T> {
-        var token = if (ask.signed == Signed.NEVER) null else session.token()
+        var token = try {
+            if (ask.signed == Signed.NEVER) null else session.token()
+        } catch (_: IOException) {
+            return Answer.NoNetwork(mayBeDone = false)
+        }
         var renewed = false
         var repeats = 0
         var mayBeDone = false

@@ -74,6 +74,9 @@ test("after 14 days only the law's rows are left, after 180 more none; the other
   const left =
     "select (select count(*) from app.watch_state where viewer_id = $1)::int as w, (select count(*) from app.grants where account_id = $1)::int as g";
   assert.deepEqual(await db.admin(left, [owner.id]), [{ w: 0, g: 0 }]);
+  const nameless =
+    "select count(*)::int as grants, (select count(*)::int from app.grant_events e join app.grants x on x.id = e.grant_id where x.drama_id = $1 and x.account_id is null) as lines from app.grants where drama_id = $1 and account_id is null";
+  assert.deepEqual(await db.admin(nameless, [d.id]), [{ grants: 1, lines: 1 }], "no line is lost");
   assert.deepEqual(await db.admin(left, [other.owner.id]), [{ w: 1, g: 1 }]);
   assert.equal(
     (await db.admin("select status from app.accounts where id = $1", [owner.id]))[0]?.status,
