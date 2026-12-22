@@ -19,13 +19,16 @@ const text = (max: number) =>
 /** An edit names at least one member. */
 const some = (value: object) => Object.keys(value).length > 0;
 
+// Ticks and badges: a name cannot wear the mark that our staff give (0219).
+const PLAIN =
+  /^[^\u221a\u237b\u24cb\u24e5\u2611\u2705\u2713\u2714\u272a\u{1f396}\u{1f3c5}\u{1f4a0}\u{1f4db}\u{1f530}\u{1f535}-\u{1f539}\u{1f5f8}\u{1f5f9}\u{1f6e1}\u{1f947}-\u{1f949}]*$/u;
 const channel = {
   handle: z
     .string()
     .trim()
     .toLowerCase()
     .regex(/^[a-z][a-z0-9_]{2,29}$/),
-  name: line(60),
+  name: line(60).regex(PLAIN),
   bio: text(1000),
 };
 export const ChannelInput = z.strictObject({ ...channel, bio: channel.bio.optional() });

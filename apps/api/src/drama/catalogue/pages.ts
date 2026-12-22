@@ -45,7 +45,8 @@ const file = (column: "cover_id" | "trailer_id") =>
 const VISIBLE = "d.state = 'published' and not d.held";
 /** A list never names a drama its creator took off the lists; the link to it works. */
 const LISTED = `${VISIBLE} and d.listed`;
-const CHANNEL_CARD = "json_build_object('id', c.id, 'handle', h.handle, 'name', c.name)";
+const CHANNEL_CARD =
+  "json_build_object('id', c.id, 'handle', h.handle, 'name', c.name, 'verified', c.verified)";
 const CHANNEL_OF_D = `join app.channels c on c.id = d.channel_id and c.state = 'active'
   join app.handles h on h.channel_id = c.id and h.current`;
 
@@ -65,13 +66,14 @@ interface ChannelPage {
   id: string;
   handle: string;
   name: string;
+  verified: boolean;
   bio: string;
   drama_count: number;
   dramas: DramaCard[];
 }
 /** $1 is any handle the channel ever had; $2 and $3 are the last drama of the page before. */
 export const CHANNEL = `
-  select c.id, now.handle, c.name, c.bio,
+  select c.id, now.handle, c.name, c.verified, c.bio,
     (select count(*)::int from app.dramas d where d.channel_id = c.id and ${LISTED}) as drama_count,
     (select coalesce(json_agg(card), '[]') from (
       select d.id, d.title, d.language, d.genres, d.rating, d.ai_made, d.completed, d.published_at,

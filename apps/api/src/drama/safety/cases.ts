@@ -22,13 +22,15 @@ interface File {
   claims: { receipt: string; claimant: string }[];
 }
 const open = (box: string, receipt: string): string => unseal(Buffer.from(box, "base64"), receipt);
+/** Whom a report concerns and how to reach the sender, as intake.ts sealed it. */
+function personOf(box: string | null, receipt: string): object {
+  const known: unknown = box === null ? null : JSON.parse(open(box, receipt));
+  return { contact: null, about: null, ...(typeof known === "object" ? known : {}) };
+}
 /** The sealed names and addresses, opened for the one who may read this case. */
-const readable = (file: File): File => ({
+const readable = (file: File): object => ({
   ...file,
-  reports: file.reports.map((r) => ({
-    ...r,
-    contact: r.contact === null ? null : open(r.contact, r.receipt),
-  })),
+  reports: file.reports.map((r) => ({ ...r, ...personOf(r.contact, r.receipt) })),
   claims: file.claims.map((c) => ({ ...c, claimant: open(c.claimant, c.receipt) })),
 });
 

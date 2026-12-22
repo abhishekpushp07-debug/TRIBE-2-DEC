@@ -1,5 +1,12 @@
 // The contract of channels and dramas: one line per endpoint. Episodes and the public pages have their own files.
-import { ChannelEdit, ChannelInput, DramaEdit, DramaInput, DramaSchedule } from "@tribe/validators";
+import {
+  AppealInput,
+  ChannelEdit,
+  ChannelInput,
+  DramaEdit,
+  DramaInput,
+  DramaSchedule,
+} from "@tribe/validators";
 import type { Operation } from "../shared";
 import { EPISODES } from "./contract-episodes";
 import { PUBLIC } from "./contract-public";
@@ -11,8 +18,21 @@ const Channel = object({
   name: str,
   bio: str,
   state: { type: "string", enum: ["active", "suspended", "closed"] },
+  verified: bool,
   revision: int,
   created_at: time,
+  waiting: {
+    ...orNull(
+      object({
+        name: str,
+        state: { type: "string", enum: ["waiting", "refused"] },
+        due_at: time,
+        appeal: orNull(str),
+      }),
+    ),
+    description:
+      "A name that a person looks at before anyone sees it: until when, and where to say something to it",
+  },
 });
 
 const channels = [
@@ -32,10 +52,19 @@ const channels = [
   }),
   operation("patch", "/api/v1/me/channel", {
     id: "editChannel",
-    summary: "Change the name, the text or the handle; an old handle keeps pointing here",
+    summary:
+      "Change the name, the text or the handle; an old handle keeps pointing here. 202: the name waits for a person",
     body: ChannelEdit,
     ok: Channel,
+    also: "202",
     refuses: ["NOT_FOUND", "HANDLE_TAKEN", "MOVE_REFUSED", "CHANNEL_SUSPENDED"],
+  }),
+  operation("post", "/api/v1/me/channel/name/appeal", {
+    id: "appealName",
+    summary: "Say why the name that waits is yours; after a no, another person looks once more",
+    body: AppealInput,
+    ok: Channel,
+    refuses: ["NOT_FOUND", "MOVE_REFUSED"],
   }),
 ];
 

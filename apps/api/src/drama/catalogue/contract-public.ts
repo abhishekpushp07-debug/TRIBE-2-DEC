@@ -21,12 +21,13 @@ const ChannelPage = object({
     description: "The current handle, also when an older one was asked for",
   },
   name: str,
+  verified: { type: "boolean", description: "Our mark. A name can never wear a tick of its own" },
   bio: str,
   drama_count: int,
   dramas: list(DramaCard),
   next: orNull(str),
 });
-const ChannelCard = object({ id: str, handle: str, name: str });
+const ChannelCard = object({ id: str, handle: str, name: str, verified: bool });
 const card = {
   id: str,
   number: int,

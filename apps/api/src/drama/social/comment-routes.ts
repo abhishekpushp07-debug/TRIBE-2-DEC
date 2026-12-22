@@ -13,7 +13,10 @@ export const COMMENT_CONTROLLERS: Controllers = [
   BlocksController,
 ];
 
-const by = { type: ["object", "null"], properties: { name: text, handle: maybe("string") } };
+const by = {
+  type: ["object", "null"],
+  properties: { name: text, handle: maybe("string"), verified: flag },
+};
 const face = {
   id: text,
   deleted: flag,

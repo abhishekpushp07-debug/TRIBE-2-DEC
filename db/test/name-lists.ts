@@ -1,0 +1,37 @@
+// VD-714.02: invented names of channels. Each line of COPIES is a protected name and ten ways to pretend to be it: Hindi and
+// other letters, the word official, a spelling that sounds the same, digits, dots, letters of other alphabets that look alike.
+const COPIES = `
+Sitara Films | सितारा फिल्म्स | Sitara Films Official | Sitaara Philms | S1tara Fi1ms | S.I.T.A.R.A Films | Ѕіtаrа Fіlmѕ | সিতারা ফিল্মস | Sittara Filmz | 𝐒𝐢𝐭𝐚𝐫𝐚 𝐅𝐢𝐥𝐦𝐬 | Sitara FiIms
+Rangmanch Originals | रंगमंच ओरिजिनल्स | The Real Rangmanch Originals | Rangmunch Orijinals | Rangm4nch 0riginals | Rangmanch_Originals | Rаngmаnch Оriginаls | রংমঞ্চ অরিজিনালস | Rangmanch Originalz | Rangmanch Originals ™ | Rangrnanch Originals
+Kahani Ghar | कहानी घर | Official Kahani Ghar | Kahaani Ghar | K4hani Gh4r | Kahani-Ghar | Каhаni Ghаr | কাহানি ঘর | Kahanee Gharr | Ｋａｈａｎｉ Ｇｈａｒ | કહાની ઘર
+Dil Se Drama | दिल से ड्रामा | Dil Se Drama Official | Dill Say Dramaa | D1l Se Dr4ma | DilSeDrama | Dіl Sе Drаmа | দিল সে ড্রামা | Dil Se Drama 2 | 𝘋𝘪𝘭 𝘚𝘦 𝘋𝘳𝘢𝘮𝘢 | దిల్ సే డ్రామా
+Chandni Studio | चांदनी स्टूडियो | Chandni Studio (Official) | Chaandni Stoodio | Chandn1 Stud10 | C h a n d n i Studio | Сhаndnі Ѕtudіо | চাঁদনি স্টুডিও | Chandani Studios | Chandnı Studio | ચાંદની સ્ટુડિયો
+Bijli Talkies | बिजली टॉकीज़ | Bijli Talkies Verified | Bijlee Talkeez | B1jli T4lkies | Bijli.Talkies | Віjlі Таlkіеѕ | বিজলি টকিজ | Bijli Talkiez | Bĳli Talkies | ਬਿਜਲੀ ਟਾਕੀਜ਼
+Mehfil TV | महफ़िल टीवी | Mehfil TV Official | Mehphil TV | M3hfil TV | Mehfil•TV | Меhfіl ТV | মেহফিল টিভি | Mehfill T.V. | Mehfil TV Real | محفل ٹی وی
+Nayi Duniya | नई दुनिया | Nayi Duniya Official Channel | Nai Duniya | Nay1 Dun1ya | Nayi~Duniya | Nауі Dunіуа | নয়ি দুনিয়া | Nayee Dunia | Ⓝayi Ⓓuniya | நயி துனியா
+Zubaan Stories | ज़ुबान स्टोरीज़ | Asli Zubaan Stories | Jubaan Stories | Zub44n Stor1es | Zubaan / Stories | Zubааn Ѕtоrіеѕ | জুবান স্টোরিজ | Zubaan Storiez | Zuban Storys | જુબાન સ્ટોરીઝ
+Tota Maina Reels | तोता मैना रील्स | Tota Maina Reels Original | Totaa Mainaa Reelz | T0ta Ma1na Reels | TotaMaina Reels | Тоtа Маіnа Rееlѕ | তোতা ময়না রিলস | Tota Myna Reels | Tota Maina ReeIs | తోతా మైనా రీల్స్
+Pataka Shorts | पटाका शॉर्ट्स | Pataka Shorts Official Page | Pataaka Shortz | P4taka Sh0rts | Pataka*Shorts | Раtаkа Ѕhоrtѕ | পটাকা শর্টস | Patakha Shorts | Pataka Short | ਪਟਾਕਾ ਸ਼ਾਰਟਸ
+Suraj Pictures | सूरज पिक्चर्स | Suraj Pictures Official | Sooraj Pictures | 5uraj P1ctures | S-u-r-a-j Pictures | Ѕurаj Рісturеѕ | সুরজ পিকচার্স | Suraaj Picturez | Suraj Pikchars | સૂરજ પિક્ચર્સ
+Gulmohar Productions | गुलमोहर प्रोडक्शन्स | Gulmohar Productions Official Account | Gulmohur Productions | Gu1mohar Product1ons | GulmoharProductions | Gulmоhаr Рrоduсtіоnѕ | গুলমোহর প্রোডাকশনস | Gulmohar Productionz | Gulmohar Production | Gulrnohar Productions
+Jugnu Network | जुगनू नेटवर्क | Real Jugnu Network | Jugnoo Network | Jugnu Netw0rk | Jugnu|Network | Јugnu Nеtwоrk | জুগনু নেটওয়ার্ক | Jugnu Networkk | JUGNU NETWORK | ਜੁਗਨੂ ਨੈੱਟਵਰਕ
+Masala Minute | मसाला मिनट | Masala Minute Official | Masaala Minit | M4sala M1nute | Ma.sa.la Mi.nu.te | Маѕаlа Міnutе | মশলা মিনিট | Massala Minutes | Masa1a Minute | மசாலா மினிட்
+Ektara Music | इकतारा म्यूज़िक | Ektara Music Channel | Iktara Music | 3ktara Mus1c | Ektara_Music_ | Ektаrа Мuѕіс | একতারা মিউজিক | Ektaara Muzic | Ektara Musik | એકતારા મ્યુઝિક
+Lakshya Creations | लक्ष्य क्रिएशन्स | The Official Lakshya Creations | Lakshy Creations | L4kshya Cre4tions | Lakshya…Creations | Lаkѕhуа Сrеаtіоnѕ | লক্ষ্য ক্রিয়েশনস | Laksya Creationz | Laxya Creations | Iakshya Creations
+घरौंदा | Gharonda | घरौंदा ऑफिशियल | Gharaunda | घरोंदा | घ र ौं दा | Ghаrоndа | ঘরৌন্দা | Garonda | Official Gharonda | ઘરૌંદા
+তারকা ঘর | Taraka Ghar | তারকা ঘর অফিসিয়াল | Taroka Ghor | Tarka Ghar | তারকাঘর | Таrаkа Ghаr | तारका घर | Taaraka Ghar | Tar4ka Gh4r | તારકા ઘર
+வானவில் கதை | Vaanavil Kathai | வானவில் கதை அஃபிஷியல் | Vanavil Kadhai | வானவில்கதை | V4anavil Kathai | Vааnаvіl Kаthаі | वानविल कथै | Wanavil Kathai | Vaanavil Kathai Official | ವಾನವಿಲ್ ಕಥೈ`;
+/** Forty names in each of five scripts, as people call themselves; some share a word with a protected one. */
+const HONEST = `
+Sitara Kitchen | Kahani Junction | Suraj Vlogs | Masala Diaries | Chandni Chowk Eats | Dil Ki Baat | Nayi Soch | Bijli Repair Tips | Music With Meera | Gulmohar Garden | Tota Tales | Film Buff Rohan | Studio Neelam | Reel Life Pune | The Drama Club | Short Stories By Asha | Pictures Of Home | Rang De | Network Of Friends | Original Beats | Lakshmi Creations | Jugaad Nation | Coastal Tales | Midnight Monologues | Anu And Amma | Crafty Kavya | Hills And Chills | Delhi Nights | Bombay Local | Tea Stall Talks | Rain Over Kochi | Saree Stories | Monsoon Diaries | Little Theatre Group | Ravi Writes | Third Bell | Backstage Pass | Paper Boats | Kabir Ki Duniya | Zoya And Friends
+कहानी की दुनिया | दिल की बातें | सूरज की किरण | नई सोच | मसाला चाय | गाँव की गलियाँ | चाँद के पार | घर का खाना | रंग बिरंगी | तारों की छाँव | मेरी डायरी | नानी की कहानियाँ | छोटी सी बात | बारिश का मौसम | पहाड़ी लड़की | शहर और सपने | देसी नाटक मंडली | हँसी के पल | अधूरी बातें | रसोई की रानी | यादों की गली | माँ का आँचल | सपनों की उड़ान | बनारस की शाम | लखनवी अंदाज़ | कॉलेज के दिन | दोस्ती यारी | खट्टी मीठी | एक था राजा | सावन की बूँदें | आओ नाटक करें | गुड़िया घर | मिट्टी की खुशबू | रेल की पटरी | चाय और गपशप | भोर की किरणें | बातों बातों में | रात की रानी | फिल्मी चक्कर | जंगल की आवाज़
+গল্পের আসর | তারার মেলা | ঘরের কথা | কলকাতার গলি | মেঘলা দিন | রবিবারের আড্ডা | নতুন দিনের গান | চায়ের দোকান | নদীর ওপারে | মায়ের রান্না | ছোটবেলার গল্প | শীতের সকাল | রঙিন স্বপ্ন | পাহাড়ের ডাক | আমার শহর | নাটকের দল | বৃষ্টি ভেজা | হাসির খাতা | পুরনো চিঠি | গানের খাতা | ভোরের আলো | স্বপ্নের ফেরিওয়ালা | মাটির টান | পাড়ার ছেলে | রূপকথার দেশ | একলা আকাশ | জোনাকির আলো | কবিতার বারান্দা | হারানো সুর | বাংলার মুখ | তিন বন্ধু | সোনার তরী পাঠ | ইলিশ আর ভাত | দুপুরের রোদ | কাশফুলের বন | আলোর পথে | গ্রামের মেয়ে | রাতের ট্রেন | চেনা অচেনা | লাল মাটির পথ
+கதை நேரம் | அம்மாவின் சமையல் | மழை நாட்கள் | சென்னை பசங்க | வானம் தொடும் | நம்ம ஊரு | பாட்டி சொன்ன கதை | நிலா முற்றம் | கடல் காற்று | சின்ன சின்ன ஆசை | மதுரை வீதி | நாடக மேடை | காதல் கடிதம் | பூந்தோட்டம் | மலை ரயில் | தேநீர் கடை | இசை மழை | கனவுப் பட்டறை | எங்கள் வீடு | மண் வாசனை | இரவுப் பயணம் | சிரிப்பு வெடி | தங்கச்சி டைரி | கோவை குறும்படம் | பள்ளிக்கூட நாட்கள் | நட்பு வட்டம் | தமிழ் நெஞ்சம் | ஊர் திருவிழா | மாலை நேரம் | வீட்டுத் தோட்டம் | குட்டி உலகம் | பனித்துளி | கிராமத்து கிளி | பட்டாம்பூச்சி | ஒரு நாள் | வெள்ளி நிலவு | காலை வணக்கம் | நான்கு சுவர் | புதிய பாதை | சிறு துளி
+కథల లోకం | అమ్మ చేతి వంట | వెన్నెల రాత్రి | మన ఊరు | గోదారి గట్టు | చిన్ననాటి స్నేహం | నాటకాల బృందం | వర్షం చినుకులు | పల్లె పాట | హైదరాబాద్ కుర్రాళ్ళు | నవ్వుల పువ్వులు | తాతయ్య కథలు | సాగర తీరం | రైలు ప్రయాణం | మామిడి తోట | కొత్త అడుగు | సంక్రాంతి ముగ్గు | పాత పుస్తకం | మనసు మాట | రంగుల కల | చందమామ రావే | వంటింటి కబుర్లు | బడి గంట | ఆకాశ వీధి | తెలుగు వెలుగు | అక్క చెల్లెలు | మట్టి వాసన | ఉదయ కిరణం | కలల ఖజానా | సినిమా పిచ్చి | పూల బాట | నీలి మేఘం | వేసవి సెలవులు | ఇంటి ముచ్చట్లు | కోనసీమ కబుర్లు | రాగాల తోట | చిన్న మాట | పండుగ సందడి | గాలి పటం | తీపి గుర్తులు`;
+
+const cells = (line: string): string[] => line.split(" | ").map((name) => name.trim());
+const lines = (text: string): string[][] => text.trim().split("\n").map(cells);
+export const honest: readonly string[] = lines(HONEST).flat();
+export const copied: readonly { name: string; copies: string[] }[] = lines(COPIES).map(
+  ([name = "", ...copies]) => ({ name, copies }),
+);

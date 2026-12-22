@@ -21,6 +21,8 @@ export const ReportInput = z
     part: z.enum(["video", "sound", "caption", "cover", "text"]).optional(),
     second: z.int().min(0).max(36_000).optional(),
     contact: line.optional(),
+    /** Whose face or name it is: the sender's own, or somebody's whom they help. */
+    about: z.strictObject({ who: z.enum(["me", "other"]), name: words(200).min(1) }).optional(),
   })
   .refine((r) => (r.kind === "service" ? r.text !== "" : r.id !== undefined), {
     path: ["id"],
@@ -114,6 +116,18 @@ export const RightsInput = z
 export const LabelInput = z.strictObject({
   ai: z.boolean(),
   reason: z.enum(["file_mark", "viewer_report", "own_look", "wrong_label"]),
+});
+export const ProtectInput = z.strictObject({
+  name: words(60).min(1),
+  reason: z.enum(["well_known", "public_body", "reported"]),
+});
+export const NameDecideInput = z.strictObject({
+  allow: z.boolean(),
+  reason: z.enum(["honest_name", "fan_page", "copies_another"]),
+});
+export const MarkInput = z.strictObject({
+  on: z.boolean(),
+  reason: z.enum(["papers_seen", "known_brand", "wrong_mark"]),
 });
 export const RatingInput = z.strictObject({
   rating: z.enum(["U", "UA7", "UA13", "UA16"]),

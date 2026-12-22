@@ -10,7 +10,7 @@ export const cards = (from: string, place: string, more: string): string => `(
     select ${place} as place, d.id, d.title, d.language, d.genres, d.rating, d.ai_made, d.completed, d.published_at, ${more},
       (select json_build_object('name', n.name, 'language', n.language) from app.search_names n
         where n.drama_id = d.id and n.kind = 'title' and not n.held) as title_other,
-      json_build_object('id', c.id, 'handle', h.handle, 'name', c.name) as channel,
+      json_build_object('id', c.id, 'handle', h.handle, 'name', c.name, 'verified', c.verified) as channel,
       (select json_build_object('package', m.package, 'manifest', m.manifest) from app.media_assets m where m.id = e.cover_id) as cover
     from ${from}
     join app.dramas d on d.id = e.id

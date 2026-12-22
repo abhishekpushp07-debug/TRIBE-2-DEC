@@ -68,13 +68,14 @@ function sealable(res: Response): boolean {
 }
 
 export async function fileReport(req: Request, res: Response, input: ReportInput): Promise<void> {
-  const { contact, ...row } = input;
-  if (contact !== undefined && !sealable(res)) return;
+  const { contact, about, ...row } = input;
+  const person = contact === undefined && about === undefined ? null : { contact, about };
+  if (person !== null && !sealable(res)) return;
   await file(req, res, {
     sql: "select * from app.file_report($1, $2, $3)",
     input,
     row,
-    sealed: (receipt) => [contact === undefined ? null : seal(contact, receipt)],
+    sealed: (receipt) => [person && seal(JSON.stringify(person), receipt)],
   });
 }
 

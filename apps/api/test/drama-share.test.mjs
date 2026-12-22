@@ -30,7 +30,7 @@ test("the page carries a code for the drama and each episode; each leads to its 
     drama_id: id,
     title: "Rang",
     ai_made: false,
-    channel: { id: channel.id, handle, name: "Rang Manch" },
+    channel: { id: channel.id, handle, name: "Rang Manch", verified: false },
     cover: null,
     episode: null,
   });
