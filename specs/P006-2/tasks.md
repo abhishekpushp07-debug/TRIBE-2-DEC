@@ -67,4 +67,4 @@
 - [x] T065 [head-band] Pin R35 and R36 in `apps/android/test/feedback.test.mjs` and `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Feedback.test.kt`.
 - [x] T066 [head-band] Apply the platform map in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/Feedback.kt` to `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClassScene.kt`, `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/CompareActivity.kt`, `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/PlayerScene.kt` and `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ConfirmationRail.kt`.
 - [x] T067 [overview] Refresh `apps/android/test/test-names.json`, record `evidence/P006-2/feedback.log` and describe behavior in `PREVIEW.md`.
-- [ ] T068 [overview] Verify host events and debug permissions in `evidence/P006-2/feedback-host.log` and `reports/P006-2.md`.
+- [x] T068 [overview] Verify host events and debug permissions in `evidence/P006-2/feedback-host.log` and `reports/P006-2.md`.
