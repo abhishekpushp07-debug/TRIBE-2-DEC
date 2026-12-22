@@ -20,6 +20,7 @@ VD-705.07,db/test/safety-late.test.mjs,200 cases of a month with 13 late ones: t
 VD-705.08,apps/api/test/safety-mob.test.mjs,"one phone with 20 guest ids reports 40 dramas: 10 are hidden, for the other 30 a person is called within 2 minutes",
 VD-705.08,apps/api/test/safety-mob.test.mjs,"a drama that a person cleared stays up; when a new file of it comes out, the next report hides it again",
 VD-705.10,apps/worker/test/safety-lag.test.mjs,"one of two workers is killed with calls in its hand while a crowd uses the API: each call that is due goes out, none a minute late",
+VD-705.10,benchmarks/drama/alerts.csv,latest call of a case,
 VD-705.10,,,the million-viewer load of VD-903 behind the run; here twenty people use two API processes without a pause
 VD-705.11,apps/api/test/safety-legal-print.test.mjs,"the print has every clock, every notice in both languages, all words that fill them and each step of an order, with their versions",
 VD-705.11,apps/api/test/safety-legal-print.test.mjs,"a signature stands for its own print alone: one changed word of a clock, a notice or a step, and it says signed: no",
