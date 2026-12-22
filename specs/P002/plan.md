@@ -317,3 +317,14 @@ Use a checked URL on the same private origin as reads. Keep its query
 intact. The provider checks signatures, checksums and expiry. A separate
 feature decision must limit the asset type, quota and audience before
 granting an upload and verify the stored object before publication.
+
+### A.STORE · Reconcile a complete provider listing
+
+Use the smallest integer part length satisfying both the 5 MiB minimum
+and the 10,000-part limit. Count the 5 TB upper bound in decimal bytes.
+Even its full parts stay below the documented 5 GB maximum. Allocate
+one bounded presence map, scan the listing once and emit only gaps.
+Read the total from the authorized upload record and the listing from
+the private origin for that object and upload ID. Do not accept a
+phone's claim of which parts exist. Check ETags and checksums later
+before completing an upload. See P001-A.N source lines 31, 33 and 105.

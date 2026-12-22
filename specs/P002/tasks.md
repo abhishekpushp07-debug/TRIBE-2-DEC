@@ -72,3 +72,6 @@
 - [x] T070 [head] Specify R56 and R57 in `apps/api/test/storage-put.test.mjs` and `apps/api/test/test-names.json`.
 - [x] T071 [head] Implement small private PUT grants in `apps/api/src/suppliers/storage.ts`.
 - [x] T072 [head] Extend `specs/P002/defects/storage.json`, refresh `evidence/P002-A.STORE.mut-storage/` and record the PUT checks in `evidence/P002-A.STORE/`.
+- [x] T073 [head] Pin R58 and R59 in `apps/api/test/storage-resume.test.mjs` and `apps/api/test/test-names.json`.
+- [x] T074 [head] Compute the bounded missing parts in `apps/api/src/suppliers/storage.ts`.
+- [x] T075 [head] Update `specs/P002/defects/storage.json` and `evidence/P002-A.STORE.mut-storage/`. Save focused results under `evidence/P002-A.STORE/`.

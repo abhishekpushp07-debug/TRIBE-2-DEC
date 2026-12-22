@@ -1,0 +1,23 @@
+{
+ "pocket": "P002-A.STORE.r3",
+ "recorded_at": "2026-12-22T02:42:26.155Z",
+ "head": "cdbe15e3ad10bd4e6c1a889caaf066ae124742d1",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/test-names.json",
+  " M specs/P002/plan.md",
+  " M specs/P002/spec.md",
+  " M specs/P002/tasks.md",
+  "?? apps/api/test/storage-resume.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/storage-resume.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/suppliers/storage.ts",
+   "at_base": null,
+   "at_record": "7f12bac50325687e5a7a2da65397eb2a977cbfbf"
+  }
+ ],
+ "log": "P002-A.STORE.r3.log"
+}

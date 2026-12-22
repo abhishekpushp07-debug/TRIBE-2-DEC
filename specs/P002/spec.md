@@ -353,3 +353,16 @@ field paths or change the handling of an explicit application refusal.
   only the URL for that origin and key and the exact upload headers.
   No file bytes or provider errors pass through this API. A malformed
   or failed grant is unavailable. A rejected input never calls storage.
+
+## A.STORE · Multipart resume (D-225, P001-A.N R3)
+
+- R58. Split the original byte count deterministically into at most
+  10,000 parts. Use 5 MiB parts when possible. Grow them just enough
+  to keep that count through 5 TB. The last part alone can be smaller.
+  Reject a fractional size or a file outside the multipart range.
+- R59. After a break, compare all pages of the provider's ListParts
+  with the plan. Return missing numbers only, in increasing order.
+  Reject truncated, duplicate, out-of-range or wrong-size listings.
+  Never mutate a provider list or treat a partial list as complete.
+  A complete list means no new transfers. Verification of content
+  and the provider completion call remain separate.

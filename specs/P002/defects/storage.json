@@ -3,12 +3,13 @@
  "test": [
   "bash",
   "-c",
-  "node_modules/.bin/tsc -b apps/api && node --test --test-reporter=spec apps/api/test/storage.test.mjs apps/api/test/storage-put.test.mjs"
+  "node_modules/.bin/tsc -b apps/api && node --test --test-reporter=spec apps/api/test/storage.test.mjs apps/api/test/storage-put.test.mjs apps/api/test/storage-resume.test.mjs"
  ],
  "binds": [
   "apps/api/test/storage.test.mjs",
   "apps/api/src/suppliers/package.json",
-  "apps/api/test/storage-put.test.mjs"
+  "apps/api/test/storage-put.test.mjs",
+  "apps/api/test/storage-resume.test.mjs"
  ],
  "timeout_s": 40,
  "defects": [
@@ -172,6 +173,69 @@
    "find": "if (!exactGrant(url, origin, key) || !boundPut(url))",
    "replace": "if (!boundPut(url))",
    "covers": "R57 only the allocated private target"
+  },
+  {
+   "id": "resume-min",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "bytes >= MULTIPART",
+   "replace": "bytes > MULTIPART",
+   "covers": "R58 start multipart at the exact threshold"
+  },
+  {
+   "id": "resume-max",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "bytes <= MAX_BYTES",
+   "replace": "bytes < MAX_BYTES",
+   "covers": "R58 include the largest supported object"
+  },
+  {
+   "id": "resume-oversize",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "bytes <= MAX_BYTES",
+   "replace": "bytes <= MAX_BYTES + 1",
+   "covers": "R58 reject files over 5 TB"
+  },
+  {
+   "id": "resume-cap",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "Math.ceil(bytes / MAX_PARTS)",
+   "replace": "Math.floor(bytes / MAX_PARTS)",
+   "covers": "R58 keep the total at or below 10000"
+  },
+  {
+   "id": "resume-last",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "partBytes * (totalParts - 1)",
+   "replace": "partBytes * totalParts",
+   "covers": "R58 size the last part correctly"
+  },
+  {
+   "id": "resume-incomplete",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "listing.truncated !== false",
+   "replace": "listing.truncated === true",
+   "covers": "R59 require an explicitly final list"
+  },
+  {
+   "id": "resume-duplicate",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "missing.delete(part.number)",
+   "replace": "(missing.delete(part.number), true)",
+   "covers": "R59 reject duplicate and unknown part numbers"
+  },
+  {
+   "id": "resume-bad-size",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "part.bytes === expected && missing.delete(part.number)",
+   "replace": "missing.delete(part.number)",
+   "covers": "R59 reject mismatched sizes even at the end"
+  },
+  {
+   "id": "resume-resend",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "missing: [...missing]",
+   "replace": "missing: Array.from({ length: totalParts }, (_, i) => i + 1)",
+   "covers": "R59 retain parts already present"
   }
  ]
 }

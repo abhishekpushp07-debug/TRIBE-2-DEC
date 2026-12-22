@@ -155,3 +155,36 @@ export function privateUploads(bucket: string, signPut: PrivatePut) {
     return { kind: "private-upload", key, url, headers };
   };
 }
+
+const MAX_PARTS = 10_000;
+const MAX_BYTES = 5_000_000_000_000;
+
+interface Listing {
+  truncated?: boolean;
+  parts: readonly { number: number; bytes: number }[];
+}
+
+type ResumeResult =
+  | { kind: "invalid" }
+  | { kind: "unavailable" }
+  | { kind: "parts"; partBytes: number; lastBytes: number; totalParts: number; missing: number[] };
+
+/** Use the authorized upload's size and the provider's full listing for that upload. */
+export function resumeUpload(bytes: number, listing: Listing): ResumeResult {
+  const whole = Number.isSafeInteger(bytes) && bytes >= MULTIPART && bytes <= MAX_BYTES;
+  if (!whole) return { kind: "invalid" };
+  const partBytes = Math.max(MULTIPART, Math.ceil(bytes / MAX_PARTS));
+  const totalParts = Math.ceil(bytes / partBytes);
+  if (listing.truncated !== false || listing.parts.length > totalParts) {
+    return { kind: "unavailable" };
+  }
+  const lastBytes = bytes - partBytes * (totalParts - 1);
+  const missing = new Set(Array.from({ length: totalParts }, (_, index) => index + 1));
+  const valid = listing.parts.every((part) => {
+    const expected = part.number === totalParts ? lastBytes : partBytes;
+    // Only an in-range, whole part number can be removed, and only once.
+    return part.bytes === expected && missing.delete(part.number);
+  });
+  if (!valid) return { kind: "unavailable" };
+  return { kind: "parts", partBytes, lastBytes, totalParts, missing: [...missing] };
+}

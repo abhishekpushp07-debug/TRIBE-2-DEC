@@ -43,6 +43,11 @@
   "P002-A.STORE single PUT refuses invalid lengths and digests before signing",
   "P002-A.STORE single PUT rejects unsigned fields and foreign targets"
  ],
+ "apps/api/test/storage-resume.test.mjs": [
+  "P002-A.STORE multipart plan covers the bytes through 5 TB within 10000 parts",
+  "P002-A.STORE multipart resume keeps only gaps in a complete listing",
+  "P002-A.STORE multipart resume refuses a partial or inconsistent listing"
+ ],
  "apps/api/test/storage.test.mjs": [
   "P002-A.STORE alerts on the 400th successful mint across a second boundary",
   "P002-A.STORE counts completed reads while the alert sink is busy",
