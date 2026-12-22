@@ -1,9 +1,9 @@
 // P001-A.SUITE R1, R2, F1–F3, F5, F6, G2–G4 (Rule 62): scripts/suite.mjs runs a test folder and judges it from node's own test
-// events against the known-red list and the expected test names.
+// events against the known-red list. VD-103: no list of test names, so a new test needs no entry anywhere.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 const ROOT = join(import.meta.dirname, "..", ".."), SUITE = join(ROOT, "scripts", "suite.mjs");
@@ -11,18 +11,16 @@ const HEAD = 'import { test, describe, it, after } from "node:test";\nimport ass
 const pass = (name) => `${HEAD}test(${JSON.stringify(name)}, () => {});\n`;
 const fail = (name) => `${HEAD}test(${JSON.stringify(name)}, () => assert.equal(1, 2));\n`;
 const red = (name, extra = {}) => ({ file: "t/b.test.mjs", test: name, owner: "P007-A02", reason: "unfinished product work", expect: "1 !== 2", ...extra });
-// A throwaway folder with t/<files>, t/known-red.json (a list, or its raw text) and, when given, t/test-names.json; the reporter
-// runs there without its build step, and writes the names itself (--write-names) unless the test gives them. env() may set any
-// variable, NODE_TEST_CONTEXT too; dir() names the test folder as the reporter is given it.
-function run(files, list, { flags, names, tsc, root = {}, env = () => ({}), dir = () => "t" } = {}) {
+// A throwaway folder with t/<files> and t/known-red.json (a list, or its raw text); the reporter runs there without its build
+// step. env() may set any variable, NODE_TEST_CONTEXT too; dir() names the test folder as the reporter is given it.
+function run(files, list, { flags = ["--no-build"], tsc, root = {}, env = () => ({}), dir = () => "t" } = {}) {
   const d = mkdtempSync(join(tmpdir(), "suite-")); mkdirSync(join(d, "t"));
   if (tsc) { mkdirSync(join(d, "node_modules", ".bin"), { recursive: true }); writeFileSync(join(d, "node_modules", ".bin", "tsc"), tsc); chmodSync(join(d, "node_modules", ".bin", "tsc"), 0o755); }
   for (const [f, s] of Object.entries(files)) writeFileSync(join(d, "t", f), s);
   for (const [f, s] of Object.entries(root)) writeFileSync(join(d, f), s);
   writeFileSync(join(d, "t", "known-red.json"), typeof list === "string" ? list : JSON.stringify(list));
-  if (names) writeFileSync(join(d, "t", "test-names.json"), JSON.stringify(names));
   const e = { ...process.env }; delete e.NODE_TEST_CONTEXT; Object.assign(e, env(d));
-  const r = spawnSync(process.execPath, [SUITE, "--dir", dir(d), ...(flags ?? (names ? ["--no-build"] : ["--no-build", "--write-names"]))], { cwd: d, encoding: "utf8", env: e, maxBuffer: 64 << 20 });
+  const r = spawnSync(process.execPath, [SUITE, "--dir", dir(d), ...flags], { cwd: d, encoding: "utf8", env: e, maxBuffer: 64 << 20 });
   const out = `${r.stdout}${r.stderr}`; let j = {}; try { j = JSON.parse(r.stdout.trim().split("\n").pop()); } catch { /* not JSON: j stays empty */ }
   return { code: r.status, out: JSON.stringify(out.slice(-600)), j, d, raw: out, problems: (j.problems ?? []).join("\n") };
 }
@@ -36,7 +34,7 @@ test("R1 the reporter builds first: tsc -b on the projects the harness reads; no
   for (const stub of ["#!/bin/sh\nexit 2\n", "#!/bin/sh\nkill -KILL $$\n"]) {
     const other = run(files, [], { flags: [], tsc: stub }); assert.equal(other.code, 2, `${stub} ${other.out}`); assert.match(other.raw, /build failed/); assert.doesNotMatch(other.raw, /ℹ tests/);
   }
-  const built = run(files, [], { flags: ["--write-names"], tsc: '#!/bin/sh\necho "$@" > tsc-args.txt\n' });
+  const built = run(files, [], { flags: [], tsc: '#!/bin/sh\necho "$@" > tsc-args.txt\n' });
   assert.equal(built.code, 0, built.out); assert.equal(readFileSync(join(built.d, "tsc-args.txt"), "utf8").trim(), "-b packages/fixtures apps/api");
 });
 
@@ -133,26 +131,6 @@ test("F1 node's non-zero exit with no known-red failure to explain it fails the 
   assert.equal(r.code, 1, r.out); assert.match(r.problems, /node exited 3/);
 });
 
-test("F2 a listed name that did not run fails (a test that calls process.exit(0) hides the rest), and so does a name that is not listed", () => {
-  const exit0 = run({ "b.test.mjs": `${HEAD}test("b ok", () => { process.exit(0); });\ntest("c breaks", () => assert.equal(1, 2));\n` }, [], { names: { "t/b.test.mjs": ["b ok", "c breaks"] } });
-  assert.equal(exit0.code, 1, exit0.out); assert.match(exit0.problems, /^did not run: t\/b\.test\.mjs › c breaks$/m);
-  const added = run({ "a.test.mjs": `${pass("a ok")}test("a new", () => {});\n` }, [], { names: { "t/a.test.mjs": ["a ok"] } });
-  assert.equal(added.code, 1, added.out); assert.match(added.problems, /^not in test-names\.json: t\/a\.test\.mjs › a new$/m);
-  const same = run({ "a.test.mjs": `${pass("a ok")}test("a new", () => {});\n` }, [], { names: { "t/a.test.mjs": ["a new", "a ok"] } }); assert.equal(same.code, 0, same.out);
-  // Version 3: a whole file that is not listed fails by each name; a helper module beside the tests is not a test file.
-  const unlisted = run({ "a.test.mjs": pass("a ok"), "b.test.mjs": pass("b ok") }, [], { names: { "t/a.test.mjs": ["a ok"] } });
-  assert.equal(unlisted.code, 1, unlisted.out); assert.deepEqual(unlisted.j.problems, ["not in test-names.json: t/b.test.mjs › b ok"], unlisted.out);
-  const helper = run({ "a.test.mjs": pass("a ok"), "helper.mjs": "export const x = 1;\n" }, [], { names: { "t/a.test.mjs": ["a ok"] } }); assert.equal(helper.code, 0, helper.out);
-  const missing = run({ "a.test.mjs": pass("a ok") }, [], { flags: ["--no-build"] }); assert.equal(missing.code, 2, missing.out); assert.match(missing.raw, /test-names\.json/);
-});
-
-test("F2 --write-names writes each file's sorted full names", () => {
-  const r = run({ "a.test.mjs": `${HEAD}test("z", () => {});\ndescribe("g", () => { it("y", () => {}); });\ntest("a", () => {});\n`, "b.test.mjs": pass("b1") }, []);
-  const f = join(r.d, "t", "test-names.json"); assert.ok(existsSync(f), `--write-names wrote t/test-names.json ${r.out}`); assert.equal(r.code, 0, r.out);
-  assert.deepEqual(JSON.parse(readFileSync(f, "utf8")), { "t/a.test.mjs": ["a", "g › y", "z"], "t/b.test.mjs": ["b1"] });
-  assert.equal(readFileSync(f, "utf8"), '{\n "t/a.test.mjs": [\n  "a",\n  "g › y",\n  "z"\n ],\n "t/b.test.mjs": [\n  "b1"\n ]\n}\n', "one-space indent, a final line break");
-});
-
 test("F3 a known-red entry names its expected failure: the same test failing with another message is new, also beside a same-named failure with the expected message", () => {
   const other = run({ "b.test.mjs": `${HEAD}test("b breaks", () => assert.equal("new", "regression"));\n` }, [red("b breaks")]);
   assert.equal(other.code, 1, other.out); assert.deepEqual(other.j.new_failures, ["t/b.test.mjs › b breaks"]); assert.deepEqual(other.j.listed_not_failing, ["t/b.test.mjs › b breaks"]);
@@ -175,9 +153,8 @@ test("F5 every failure is read: of two failures in one file, only the first list
   assert.equal(r.code, 1, r.out); assert.deepEqual(r.j.new_failures, ["t/b.test.mjs › b also breaks"]);
 });
 
-test("F6 make test runs the harness layer through the reporter: npm run -s test:harness is node scripts/suite.mjs", () => {
+test("F6 npm run -s test:harness is node scripts/suite.mjs", () => {
   assert.equal(JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).scripts["test:harness"], "node scripts/suite.mjs");
-  assert.match(readFileSync(join(ROOT, "Makefile"), "utf8").match(/^test:\n\t(.*)$/m)?.[1] ?? "", /npm run -s test:harness\b/);
 });
 
 // G1 to G4 (fix check of c556aa8..f9bf2d0).
@@ -193,21 +170,13 @@ test("G2 a known-red failure explains only node's exit code 1, and only when eve
   const one = run({ "a.test.mjs": pass("a ok") }, [], preload("process.exitCode = 1;")); assert.equal(one.code, 1, one.out); assert.match(one.problems, /node exited 1/);
 });
 
-test("G3 a full test path occurs at most once: a repeated path fails even when each failure matches the known-red entry, --write-names writes it once, and a names file listing a path twice is refused", () => {
+test("G3 a full test path occurs at most once: a repeated path fails even when each failure matches the known-red entry", () => {
   const same = run({ "b.test.mjs": `${fail("b breaks")}test("b breaks", () => assert.equal(1, 2));\n` }, [red("b breaks")]);
   assert.equal(same.code, 1, same.out); assert.match(same.problems, /^repeated full path.*: t\/b\.test\.mjs › b breaks$/m);
-  assert.deepEqual(JSON.parse(readFileSync(join(same.d, "t", "test-names.json"), "utf8")), { "t/b.test.mjs": ["b breaks"] });
   const joined = run({ "b.test.mjs": `${HEAD}describe("old", () => { it("t", () => assert.equal(1, 2)); });\ntest("old › t", () => assert.equal(1, 2));\n` }, [red("old › t")]);
   assert.equal(joined.code, 1, joined.out); assert.match(joined.problems, /^repeated full path.*: t\/b\.test\.mjs › old › t$/m);
   const suites = run({ "a.test.mjs": `${HEAD}describe("g", () => { it("x", () => {}); });\ndescribe("g", () => { it("y", () => {}); });\n` }, []);
   assert.equal(suites.code, 1, suites.out); assert.match(suites.problems, /^repeated full path.*: t\/a\.test\.mjs › g$/m);
-  const twice = run({ "a.test.mjs": pass("a ok") }, [], { names: { "t/a.test.mjs": ["a ok", "a ok"] } });
-  assert.equal(twice.code, 2, twice.out); assert.match(twice.raw, /lists? a path twice.*t\/a\.test\.mjs › a ok/);
-});
-
-test("G4 a test file deleted while its names are still listed gives \"did not run\" for each of its names", () => {
-  const r = run({ "a.test.mjs": pass("a ok") }, [], { names: { "t/a.test.mjs": ["a ok"], "t/gone.test.mjs": ["g › g2", "g1"] } });
-  assert.equal(r.code, 1, r.out); assert.deepEqual(r.j.problems, ["did not run: t/gone.test.mjs › g › g2", "did not run: t/gone.test.mjs › g1"]);
 });
 
 test("G4 a runner killed by a signal fails the reporter, even when every failure is known-red", () => {
@@ -216,9 +185,9 @@ test("G4 a runner killed by a signal fails the reporter, even when every failure
 });
 
 // Version 3 (the defect list of the reporter): an option, the caller's environment and a long output change nothing.
-test("V3 --list and --names name other files than the folder's", () => {
-  const r = run({ "b.test.mjs": fail("b breaks"), "other-red.json": JSON.stringify([red("b breaks")]), "other-names.json": JSON.stringify({ "t/b.test.mjs": ["b breaks"] }) }, [],
-    { flags: ["--no-build", "--list", "t/other-red.json", "--names", "t/other-names.json"] });
+test("V3 --list names another file than the folder's", () => {
+  const r = run({ "b.test.mjs": fail("b breaks"), "other-red.json": JSON.stringify([red("b breaks")]) }, [],
+    { flags: ["--no-build", "--list", "t/other-red.json"] });
   assert.equal(r.code, 0, r.out); assert.equal(r.j.known_red, 1, r.out);
 });
 

@@ -30,3 +30,24 @@ const noJsdocCast: Rule.RuleModule = {
 };
 
 export const local = { rules: { "no-jsdoc-cast": noJsdocCast } };
+
+const OFF = "off" as const;
+/** The agreed exceptions, by file; each new one needs its line in the decision register. */
+export const EXCEPTIONS = [
+  {
+    // ESLint itself reads these two through their default export.
+    files: ["scripts/lint/eslint.config.mjs", "scripts/lint/agent-format.ts"],
+    rules: { "import-x/no-default-export": OFF },
+  },
+  {
+    // D-244: a test reads database rows and HTTP answers, both `any`; its assertions check them.
+    files: ["{apps,db,packages}/**/test/**", "{apps,db,packages}/**/*.test.{ts,mjs}"],
+    rules: {
+      "@typescript-eslint/no-unsafe-argument": OFF,
+      "@typescript-eslint/no-unsafe-assignment": OFF,
+      "@typescript-eslint/no-unsafe-call": OFF,
+      "@typescript-eslint/no-unsafe-member-access": OFF,
+      "@typescript-eslint/no-unsafe-return": OFF,
+    },
+  },
+];
