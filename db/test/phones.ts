@@ -15,12 +15,15 @@ export interface Row {
   pin_hash: string | null;
   tries_left: number;
   wait_s: number;
+  new_phone: boolean | null;
   alarm: boolean | null;
   expires_at: Date;
 }
+/** A phone in the hand: bound to the number, or with a `challenge` one that has just entered its code. */
 export interface Held {
   phone: Buffer;
   device: Buffer;
+  challenge?: string | null;
 }
 interface Ask {
   phone?: Buffer;
@@ -113,19 +116,36 @@ function steps(one: One) {
 }
 
 function pins(one: One) {
-  const attempt = ({ phone, device }: Held, address = "home") =>
-    one("select * from app.pin_try(null,array[$1::bytea],$2,null,$3)", [phone, device, address]);
+  const attempt = ({ phone, device, challenge = null }: Held, address = "home") =>
+    one("select * from app.pin_try($1,$2,$3,null,$4)", [
+      challenge,
+      challenge === null ? [phone] : null,
+      device,
+      address,
+    ]);
+  /** A try whose PIN is wrong, up to what the API does then. `alarm`: it closed the address to new phones. */
+  async function miss(mine: Held, address = "home"): Promise<Row> {
+    const given = await attempt(mine, address);
+    if (given.pin_hash === null || given.new_phone !== true) return given;
+    const sql = "select app.pin_missed($1,$2) as alarm";
+    return { ...given, ...(await one(sql, [given.account_id, address])) };
+  }
   /** The sign-in after a PIN that matched `compared`. `again` is the hash made of it with a newer secret. */
-  const enter = ({ phone, device }: Held, address = "home", [compared, again]: string[] = [PIN]) =>
-    one(`select * from app.pin_passed(null,array[$1::bytea],$2,$3,$4,$5,false,null,$6,$7,$8,$9)`, [
-      phone,
+  const enter = (
+    { phone, device, challenge = null }: Held,
+    address = "home",
+    [compared, again]: string[] = [PIN],
+  ) =>
+    one("select * from app.pin_passed($1,$2,$3,$4,$5,$6,false,null,$7,$8,$9,$10)", [
+      challenge,
+      challenge === null ? [phone] : null,
       device,
       address,
       compared,
       hash(),
       ...newer(phone, again),
     ]);
-  return { attempt, enter };
+  return { attempt, miss, enter };
 }
 const newer = (phone: Buffer, pin?: string) =>
   pin === undefined ? [null, null, null, null] : [2, phone, SEALED, pin];

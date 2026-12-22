@@ -309,6 +309,17 @@
       "post": {
         "operationId": "signUp",
         "summary": "Make the account after a verified code. The birth date is checked and not kept; under 18 waits 24 hours",
+        "parameters": [
+          {
+            "name": "X-App-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The version as the app names it, for the list of phones"
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -452,6 +463,17 @@
       "post": {
         "operationId": "signIn",
         "summary": "Enter the PIN on a phone that is bound to the number, or right after its code",
+        "parameters": [
+          {
+            "name": "X-App-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The version as the app names it, for the list of phones"
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -708,6 +730,17 @@
       "post": {
         "operationId": "refreshAccess",
         "summary": "A new ten-minute access token. The bearer is the session token from sign-in, never an access token",
+        "parameters": [
+          {
+            "name": "X-App-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The version as the app names it, for the list of phones"
+          }
+        ],
         "security": [
           {
             "session": []
@@ -1128,7 +1161,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The sessions. newer: a phone that came after this one, to be told once. No token and no hash",
+            "description": "The sessions. newer: a phone that came after this one, to be told once. appVersion: what its app said in x-app-version when it last signed in or refreshed. place: its state or city then. No token, hash or address",
             "content": {
               "application/json": {
                 "schema": {
@@ -1145,6 +1178,8 @@
                         "required": [
                           "id",
                           "device",
+                          "appVersion",
+                          "place",
                           "shared",
                           "current",
                           "newer",
@@ -1157,6 +1192,18 @@
                             "type": "string"
                           },
                           "device": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "appVersion": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "place": {
                             "type": [
                               "string",
                               "null"
@@ -6883,7 +6930,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -6899,6 +6947,26 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same package at a second supplier, for when base does not answer"
                                   }
                                 }
                               }
@@ -7120,7 +7188,8 @@
                             "base",
                             "file",
                             "query",
-                            "expires_at"
+                            "expires_at",
+                            "spare"
                           ],
                           "additionalProperties": false,
                           "properties": {
@@ -7136,6 +7205,26 @@
                             "expires_at": {
                               "type": "string",
                               "format": "date-time"
+                            },
+                            "spare": {
+                              "type": [
+                                "object",
+                                "null"
+                              ],
+                              "required": [
+                                "base",
+                                "query"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "base": {
+                                  "type": "string"
+                                },
+                                "query": {
+                                  "type": "string"
+                                }
+                              },
+                              "description": "The same package at a second supplier, for when base does not answer"
                             }
                           }
                         }
@@ -7164,7 +7253,8 @@
                             "base",
                             "file",
                             "query",
-                            "expires_at"
+                            "expires_at",
+                            "spare"
                           ],
                           "additionalProperties": false,
                           "properties": {
@@ -7180,6 +7270,26 @@
                             "expires_at": {
                               "type": "string",
                               "format": "date-time"
+                            },
+                            "spare": {
+                              "type": [
+                                "object",
+                                "null"
+                              ],
+                              "required": [
+                                "base",
+                                "query"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "base": {
+                                  "type": "string"
+                                },
+                                "query": {
+                                  "type": "string"
+                                }
+                              },
+                              "description": "The same package at a second supplier, for when base does not answer"
                             }
                           }
                         }
@@ -7371,7 +7481,8 @@
                               "base",
                               "file",
                               "query",
-                              "expires_at"
+                              "expires_at",
+                              "spare"
                             ],
                             "additionalProperties": false,
                             "properties": {
@@ -7387,11 +7498,31 @@
                               "expires_at": {
                                 "type": "string",
                                 "format": "date-time"
+                              },
+                              "spare": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "base",
+                                  "query"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "base": {
+                                    "type": "string"
+                                  },
+                                  "query": {
+                                    "type": "string"
+                                  }
+                                },
+                                "description": "The same package at a second supplier, for when base does not answer"
                               }
                             }
                           }
                         },
-                        "description": "A free episode has the members synopsis and play; a locked one has neither"
+                        "description": "A free episode has the members synopsis and play; a locked one has neither. A play of null: ask for a pass after the age step"
                       }
                     },
                     "next": {
@@ -7550,7 +7681,8 @@
                               "base",
                               "file",
                               "query",
-                              "expires_at"
+                              "expires_at",
+                              "spare"
                             ],
                             "additionalProperties": false,
                             "properties": {
@@ -7566,11 +7698,31 @@
                               "expires_at": {
                                 "type": "string",
                                 "format": "date-time"
+                              },
+                              "spare": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "base",
+                                  "query"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "base": {
+                                    "type": "string"
+                                  },
+                                  "query": {
+                                    "type": "string"
+                                  }
+                                },
+                                "description": "The same package at a second supplier, for when base does not answer"
                               }
                             }
                           }
                         },
-                        "description": "A free episode has the members synopsis and play; a locked one has neither"
+                        "description": "A free episode has the members synopsis and play; a locked one has neither. A play of null: ask for a pass after the age step"
                       }
                     },
                     "next": {
@@ -7717,7 +7869,8 @@
                             "base",
                             "file",
                             "query",
-                            "expires_at"
+                            "expires_at",
+                            "spare"
                           ],
                           "additionalProperties": false,
                           "properties": {
@@ -7733,6 +7886,26 @@
                             "expires_at": {
                               "type": "string",
                               "format": "date-time"
+                            },
+                            "spare": {
+                              "type": [
+                                "object",
+                                "null"
+                              ],
+                              "required": [
+                                "base",
+                                "query"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "base": {
+                                  "type": "string"
+                                },
+                                "query": {
+                                  "type": "string"
+                                }
+                              },
+                              "description": "The same package at a second supplier, for when base does not answer"
                             }
                           }
                         }
@@ -9341,6 +9514,7 @@
                           "title",
                           "duration_ms",
                           "free",
+                          "share",
                           "poster"
                         ],
                         "additionalProperties": false,
@@ -9366,13 +9540,30 @@
                           "free": {
                             "type": "boolean"
                           },
-                          "poster": {
+                          "share": {
                             "type": [
                               "string",
                               "null"
                             ]
                           },
+                          "synopsis": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "poster": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "A file of the package; null for a locked episode"
+                          },
                           "play": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
                             "required": [
                               "base",
                               "file",
@@ -9396,6 +9587,10 @@
                                 "format": "date-time"
                               },
                               "spare": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
                                 "required": [
                                   "base",
                                   "query"
@@ -9409,19 +9604,12 @@
                                     "type": "string"
                                   }
                                 },
-                                "type": [
-                                  "object",
-                                  "null"
-                                ]
+                                "description": "The same package at a second supplier, for when base does not answer"
                               }
-                            },
-                            "type": [
-                              "object",
-                              "null"
-                            ]
+                            }
                           }
                         },
-                        "description": "Only a free episode has the member play; null means ask for a pass after the age step"
+                        "description": "A free episode has the members synopsis and play; a locked one has neither. A play of null: ask for a pass after the age step"
                       }
                     },
                     "completed": {
@@ -9481,6 +9669,16 @@
           },
           "404": {
             "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "GONE, with its reason",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -10734,7 +10932,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -10750,6 +10949,26 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same package at a second supplier, for when base does not answer"
                                   }
                                 }
                               }
@@ -10793,7 +11012,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -10809,6 +11029,26 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same package at a second supplier, for when base does not answer"
                                   }
                                 }
                               }
@@ -11114,7 +11354,8 @@
                                       "base",
                                       "file",
                                       "query",
-                                      "expires_at"
+                                      "expires_at",
+                                      "spare"
                                     ],
                                     "additionalProperties": false,
                                     "properties": {
@@ -11130,6 +11371,26 @@
                                       "expires_at": {
                                         "type": "string",
                                         "format": "date-time"
+                                      },
+                                      "spare": {
+                                        "type": [
+                                          "object",
+                                          "null"
+                                        ],
+                                        "required": [
+                                          "base",
+                                          "query"
+                                        ],
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "base": {
+                                            "type": "string"
+                                          },
+                                          "query": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "description": "The same package at a second supplier, for when base does not answer"
                                       }
                                     }
                                   }
@@ -11184,7 +11445,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -11200,6 +11462,26 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same package at a second supplier, for when base does not answer"
                                   }
                                 }
                               }
@@ -12352,7 +12634,8 @@
                                         "base",
                                         "file",
                                         "query",
-                                        "expires_at"
+                                        "expires_at",
+                                        "spare"
                                       ],
                                       "additionalProperties": false,
                                       "properties": {
@@ -12368,6 +12651,26 @@
                                         "expires_at": {
                                           "type": "string",
                                           "format": "date-time"
+                                        },
+                                        "spare": {
+                                          "type": [
+                                            "object",
+                                            "null"
+                                          ],
+                                          "required": [
+                                            "base",
+                                            "query"
+                                          ],
+                                          "additionalProperties": false,
+                                          "properties": {
+                                            "base": {
+                                              "type": "string"
+                                            },
+                                            "query": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "description": "The same package at a second supplier, for when base does not answer"
                                         }
                                       }
                                     }
@@ -12411,7 +12714,8 @@
                                         "base",
                                         "file",
                                         "query",
-                                        "expires_at"
+                                        "expires_at",
+                                        "spare"
                                       ],
                                       "additionalProperties": false,
                                       "properties": {
@@ -12427,6 +12731,26 @@
                                         "expires_at": {
                                           "type": "string",
                                           "format": "date-time"
+                                        },
+                                        "spare": {
+                                          "type": [
+                                            "object",
+                                            "null"
+                                          ],
+                                          "required": [
+                                            "base",
+                                            "query"
+                                          ],
+                                          "additionalProperties": false,
+                                          "properties": {
+                                            "base": {
+                                              "type": "string"
+                                            },
+                                            "query": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "description": "The same package at a second supplier, for when base does not answer"
                                         }
                                       }
                                     }
@@ -12651,7 +12975,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -12667,6 +12992,26 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same package at a second supplier, for when base does not answer"
                                   }
                                 }
                               }
@@ -12710,7 +13055,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -12726,6 +13072,26 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same package at a second supplier, for when base does not answer"
                                   }
                                 }
                               }
@@ -13456,7 +13822,8 @@
                                         "base",
                                         "file",
                                         "query",
-                                        "expires_at"
+                                        "expires_at",
+                                        "spare"
                                       ],
                                       "additionalProperties": false,
                                       "properties": {
@@ -13472,6 +13839,26 @@
                                         "expires_at": {
                                           "type": "string",
                                           "format": "date-time"
+                                        },
+                                        "spare": {
+                                          "type": [
+                                            "object",
+                                            "null"
+                                          ],
+                                          "required": [
+                                            "base",
+                                            "query"
+                                          ],
+                                          "additionalProperties": false,
+                                          "properties": {
+                                            "base": {
+                                              "type": "string"
+                                            },
+                                            "query": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "description": "The same package at a second supplier, for when base does not answer"
                                         }
                                       }
                                     }
@@ -13632,7 +14019,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -13648,6 +14036,26 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same package at a second supplier, for when base does not answer"
                                   }
                                 }
                               }
@@ -13868,7 +14276,8 @@
                                           "base",
                                           "file",
                                           "query",
-                                          "expires_at"
+                                          "expires_at",
+                                          "spare"
                                         ],
                                         "additionalProperties": false,
                                         "properties": {
@@ -13884,6 +14293,26 @@
                                           "expires_at": {
                                             "type": "string",
                                             "format": "date-time"
+                                          },
+                                          "spare": {
+                                            "type": [
+                                              "object",
+                                              "null"
+                                            ],
+                                            "required": [
+                                              "base",
+                                              "query"
+                                            ],
+                                            "additionalProperties": false,
+                                            "properties": {
+                                              "base": {
+                                                "type": "string"
+                                              },
+                                              "query": {
+                                                "type": "string"
+                                              }
+                                            },
+                                            "description": "The same package at a second supplier, for when base does not answer"
                                           }
                                         }
                                       }
@@ -14588,7 +15017,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -14604,6 +15034,26 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same package at a second supplier, for when base does not answer"
                                   }
                                 }
                               }
@@ -16188,7 +16638,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -16204,6 +16655,26 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same package at a second supplier, for when base does not answer"
                                   }
                                 }
                               }
@@ -16660,7 +17131,8 @@
                                     "base",
                                     "file",
                                     "query",
-                                    "expires_at"
+                                    "expires_at",
+                                    "spare"
                                   ],
                                   "additionalProperties": false,
                                   "properties": {
@@ -16676,6 +17148,26 @@
                                     "expires_at": {
                                       "type": "string",
                                       "format": "date-time"
+                                    },
+                                    "spare": {
+                                      "type": [
+                                        "object",
+                                        "null"
+                                      ],
+                                      "required": [
+                                        "base",
+                                        "query"
+                                      ],
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "base": {
+                                          "type": "string"
+                                        },
+                                        "query": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "description": "The same package at a second supplier, for when base does not answer"
                                     }
                                   }
                                 }
@@ -17022,7 +17514,8 @@
                               "base",
                               "file",
                               "query",
-                              "expires_at"
+                              "expires_at",
+                              "spare"
                             ],
                             "additionalProperties": false,
                             "properties": {
@@ -17038,6 +17531,26 @@
                               "expires_at": {
                                 "type": "string",
                                 "format": "date-time"
+                              },
+                              "spare": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "base",
+                                  "query"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "base": {
+                                    "type": "string"
+                                  },
+                                  "query": {
+                                    "type": "string"
+                                  }
+                                },
+                                "description": "The same package at a second supplier, for when base does not answer"
                               }
                             }
                           }
@@ -17178,7 +17691,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -17194,6 +17708,26 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same package at a second supplier, for when base does not answer"
                                   }
                                 }
                               }
@@ -17641,7 +18175,8 @@
                               "base",
                               "file",
                               "query",
-                              "expires_at"
+                              "expires_at",
+                              "spare"
                             ],
                             "additionalProperties": false,
                             "properties": {
@@ -17657,6 +18192,26 @@
                               "expires_at": {
                                 "type": "string",
                                 "format": "date-time"
+                              },
+                              "spare": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "base",
+                                  "query"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "base": {
+                                    "type": "string"
+                                  },
+                                  "query": {
+                                    "type": "string"
+                                  }
+                                },
+                                "description": "The same package at a second supplier, for when base does not answer"
                               }
                             }
                           }
@@ -17797,7 +18352,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -17813,6 +18369,26 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The same package at a second supplier, for when base does not answer"
                                   }
                                 }
                               }
@@ -17924,7 +18500,8 @@
                                     "base",
                                     "file",
                                     "query",
-                                    "expires_at"
+                                    "expires_at",
+                                    "spare"
                                   ],
                                   "additionalProperties": false,
                                   "properties": {
@@ -17940,6 +18517,26 @@
                                     "expires_at": {
                                       "type": "string",
                                       "format": "date-time"
+                                    },
+                                    "spare": {
+                                      "type": [
+                                        "object",
+                                        "null"
+                                      ],
+                                      "required": [
+                                        "base",
+                                        "query"
+                                      ],
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "base": {
+                                          "type": "string"
+                                        },
+                                        "query": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "description": "The same package at a second supplier, for when base does not answer"
                                     }
                                   }
                                 }
@@ -23909,7 +24506,8 @@
                       "reviewer",
                       "senior",
                       "child_safety",
-                      "admin"
+                      "admin",
+                      "editor"
                     ]
                   },
                   "days": {
