@@ -74,6 +74,9 @@ test("after 14 days only the law's rows are left, after 180 more none; the other
   const left =
     "select (select count(*) from app.watch_state where viewer_id = $1)::int as w, (select count(*) from app.grants where account_id = $1)::int as g";
   assert.deepEqual(await db.admin(left, [owner.id]), [{ w: 0, g: 0 }]);
+  const nameless =
+    "select count(*)::int as grants, (select count(*)::int from app.grant_events e join app.grants x on x.id = e.grant_id where x.drama_id = $1 and x.account_id is null) as lines from app.grants where drama_id = $1 and account_id is null";
+  assert.deepEqual(await db.admin(nameless, [d.id]), [{ grants: 1, lines: 1 }], "no line is lost");
   assert.deepEqual(await db.admin(left, [other.owner.id]), [{ w: 1, g: 1 }]);
   assert.equal(
     (await db.admin("select status from app.accounts where id = $1", [owner.id]))[0]?.status,
@@ -118,18 +121,12 @@ test("a legal hold on anything of the person stops the erase until it ends", asy
 });
 
 test("rows that hang on others go first, so no task fails on its first round", async () => {
-  // The catalogue's history of access, as a stand-in.
-  await db.admin(
-    "create table app.grant_events (id uuid primary key default gen_random_uuid(), grant_id uuid not null references app.grants (id))",
-  );
-  await db.admin("alter table app.grant_events owner to owner_migrator");
+  const RECORD = "select count(*)::int as n from app.grant_events";
   await planted();
-  await db.admin("insert into app.grant_events (grant_id) select id from app.grants");
+  const before = await db.admin(RECORD);
   const lines = await shift(db, 15).round({ remove: () => Promise.resolve() });
   assert.doesNotMatch(lines.join(), /erase_task_failed/);
-  const left =
-    "select (select count(*) from app.grant_events) = (select count(*) from app.grants) and exists (select from app.grants) as yes";
-  assert.deepEqual(await db.admin(left), [{ yes: true }], "the others' rows stay");
+  assert.deepEqual(await db.admin(RECORD), before, "the record of access stays whole");
 });
 
 test("many leave on one day: held ones in front stop nobody, a broken table does not either, and it is done in minutes", async () => {

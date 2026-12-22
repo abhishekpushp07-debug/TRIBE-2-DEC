@@ -1,5 +1,5 @@
 // The nightly end of what is kept for a time only: the words of reported comments after 180 days (0032), inbox entries
-// after 90 (0033), who shared after two days, and the day's shares per network (0034). Each kind goes in steps with a
+// after 90 (0033), who shared after three days, for so long the ranking counts a day anew, and the day's shares per network (0034). Each kind goes in steps with a
 // transaction of their own, so no day is too big for the time limit, and one kind that fails does not keep the others.
 import type { Work } from "./counts";
 
@@ -11,7 +11,7 @@ const gone = (table: string, old: string) => `delete from app.${table} ${step("c
 const KINDS = [
   gone("kept_comments", "kept_until < now()"),
   gone("inbox", "created_at < now() - interval '90 days'"),
-  `update app.shares set viewer_id = null ${step("link", "shares", `viewer_id is not null and day < ${TODAY} - 1`)}`,
+  `update app.shares set viewer_id = null ${step("link", "shares", `viewer_id is not null and day < ${TODAY} - 2`)}`,
   gone("share_sources", `day < ${TODAY}`),
 ];
 
