@@ -1,0 +1,19 @@
+{
+ "pocket": "VD-spine-19",
+ "recorded_at": "2026-12-22T16:22:17.053Z",
+ "head": "f918e4d39ea9144159eb890270ddf68fe1534c55",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/worker/test/outbox-load.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec --test-timeout=60000 apps/worker/test/outbox-load.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/outbox.ts",
+   "at_base": "14603a1db05f32cc55a5d1530f9cea4b82f595c9",
+   "at_record": "11a61c629f45b7c8307e2b6600b4ec431393abe9"
+  }
+ ],
+ "log": "VD-spine-19.log"
+}

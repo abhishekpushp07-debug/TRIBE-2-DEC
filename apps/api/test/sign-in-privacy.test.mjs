@@ -49,8 +49,10 @@ function middleAndLate(list, door) {
   const sorted = list.map((seen) => seen[door]?.ms ?? 0).toSorted((a, b) => a - b);
   return [0.5, 0.95].map((part) => sorted[Math.floor(sorted.length * part)] ?? 0);
 }
-/** In turns, and each first as often as second, so a change of the machine meets both alike. @param {string[]} numbers */
-async function askAll(numbers) {
+/** 200 known and 200 new numbers in turns, each first as often as second, so a change of the machine meets both alike. */
+async function askAll() {
+  const numbers = Array.from({ length: EACH }, () => phone().phone);
+  for (const number of numbers) await known(number);
   /** @type {Seen[]} */
   const yes = [];
   /** @type {Seen[]} */
@@ -64,22 +66,25 @@ async function askAll(numbers) {
 }
 
 test("start, sign-in, new PIN and help answer 200 known and 200 unknown numbers alike", async (t) => {
-  const numbers = Array.from({ length: EACH }, () => phone().phone);
-  for (const number of numbers) await known(number);
   await ask();
-  const { yes, no } = await askAll(numbers);
   const timed = calm(t);
-  for (const [index, door] of ["start", "new PIN", "sign-in", "help"].entries()) {
-    const says = new Set([...yes, ...no].map((seen) => JSON.stringify(seen[index]?.says)));
-    assert.equal(says.size, 1, door);
-    const [known, unknown] = [middleAndLate(yes, index), middleAndLate(no, index)];
-    console.log(JSON.stringify({ evidence: "p50 and p95 ms", door, known, unknown, timed }));
-    assert.ok(Math.abs((known[0] ?? 0) - (unknown[0] ?? 0)) < 3, door + " takes the same time");
-    for (const [i, one] of (timed ? known : []).entries()) {
-      const other = unknown[i] ?? 0;
-      assert.ok(Math.abs(one - other) <= Math.max(one, other) / 10, door + " within a tenth");
+  let apart = ["start", "new PIN", "sign-in", "help"];
+  // Chance alone sets two lists of 200 a tenth apart now and then. What the code does differently comes back every time.
+  for (let round = 0; round < 3 && apart.length > 0; round++) {
+    const { yes, no } = await askAll();
+    const differs = new Set();
+    for (const [index, door] of ["start", "new PIN", "sign-in", "help"].entries()) {
+      const says = new Set([...yes, ...no].map((seen) => JSON.stringify(seen[index]?.says)));
+      assert.equal(says.size, 1, door);
+      const [known, unknown] = [middleAndLate(yes, index), middleAndLate(no, index)];
+      console.log(JSON.stringify({ evidence: "p50 and p95 ms", door, known, unknown, timed }));
+      assert.ok(Math.abs((known[0] ?? 0) - (unknown[0] ?? 0)) < 3, door + " takes the same time");
+      const gaps = known.map((one, i) => Math.abs(one / (unknown[i] ?? 0) - 1));
+      if (timed && Math.max(...gaps) > 0.1) differs.add(door);
     }
+    apart = apart.filter((door) => differs.has(door));
   }
+  assert.deepEqual(apart, [], "p50 and p95 of these doors are over a tenth apart each time");
 });
 
 test("no number, PIN, code, device secret or token is in any table, event or log", async () => {

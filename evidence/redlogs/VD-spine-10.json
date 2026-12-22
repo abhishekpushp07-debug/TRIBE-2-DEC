@@ -1,0 +1,25 @@
+{
+ "pocket": "VD-spine-10",
+ "recorded_at": "2026-12-22T15:20:11.902Z",
+ "head": "209bf126a85e20da8733bedbaa03c1e111bed18c",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/worker/test/outbox-once.test.mjs",
+  " M apps/worker/test/sms.test.mjs"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec --test-name-pattern=effect that|skipped after|last try failed apps/worker/test/outbox-once.test.mjs apps/worker/test/sms.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/outbox.ts",
+   "at_base": "14603a1db05f32cc55a5d1530f9cea4b82f595c9",
+   "at_record": "ed72091a519ac11ac8465ba42d1c488d75e870e8"
+  },
+  {
+   "path": "apps/worker/src/a02.ts",
+   "at_base": "7541cb19069b45184baa54736c1e4dcd8acadd43",
+   "at_record": "aab5faf3e198cecd1a6a0b467a5e4143f632619c"
+  }
+ ],
+ "log": "VD-spine-10.log"
+}
