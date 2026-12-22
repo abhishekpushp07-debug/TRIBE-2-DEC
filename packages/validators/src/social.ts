@@ -35,6 +35,27 @@ export const PlaylistInput = z
   .object({ title: line(100), visibility: z.enum(["public", "unlisted", "private"]) })
   .strict();
 
+/** The phone makes the link's id: ten signs without i, l, o and u. */
+export const ShareInput = z
+  .object({ target: id, link: z.string().regex(/^[0-9a-hjkmnp-tv-z]{10}$/u) })
+  .strict();
+
+const time = z.iso.datetime({ offset: true });
+/** A poll has 2 to 4 choices and an end; a post without a time is out at once. */
+export const PostInput = z
+  .object({
+    text: line(2000),
+    drama_id: id.optional(),
+    choices: z.array(line(65)).min(2).max(4).optional(),
+    closes_at: time.optional(),
+    publish_at: time.optional(),
+  })
+  .strict()
+  .refine((post) => (post.choices === undefined) === (post.closes_at === undefined), {
+    path: ["closes_at"],
+  });
+export const VoteInput = z.object({ choice: z.int().min(1).max(4) }).strict();
+
 /** A phone's push address and its time zone, for example Asia/Kolkata; the database knows which zones exist. */
 export const DeviceInput = z
   .object({
