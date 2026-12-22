@@ -2621,4 +2621,91 @@ class Api(private val calls: Calls) {
         ),
         json(FindInStudioAnswerForm),
     )
+
+    /** Make a draft of each of 1 to 100 films; SET_QUESTIONS lists the numbers to ask about */
+    suspend fun makeSet(
+        id: String,
+        retryKey: RetryKey,
+        body: MakeSetBody,
+    ): Answer<MakeSetAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/dramas/${part(id)}/set",
+            Signed.ALWAYS,
+            headers = listOf("Idempotency-Key" to retryKey.text),
+            body = MakeSetBodyForm.write(body),
+        ),
+        json(MakeSetAnswerForm),
+    )
+
+    /** Say language, genre, rating, AI and rights once for up to 100 episodes, apart for some */
+    suspend fun saveSetForm(
+        id: String,
+        retryKey: RetryKey,
+        body: SaveSetFormBody,
+    ): Answer<SaveSetFormAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/dramas/${part(id)}/set/form",
+            Signed.ALWAYS,
+            headers = listOf("Idempotency-Key" to retryKey.text),
+            body = SaveSetFormBodyForm.write(body),
+        ),
+        json(SaveSetFormAnswerForm),
+    )
+
+    /** The last form the caller saved for a set, without its licence, to begin the next with */
+    suspend fun getLastSetForm(): Answer<GetLastSetFormAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/studio/form",
+            Signed.ALWAYS,
+        ),
+        json(GetLastSetFormAnswerForm),
+    )
+
+    /** Change title, season, synopsis or language of 1 to 100 episodes, all or none */
+    suspend fun saveEpisodes(
+        id: String,
+        retryKey: RetryKey,
+        body: SaveEpisodesBody,
+    ): Answer<SaveEpisodesAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/dramas/${part(id)}/episodes/save",
+            Signed.ALWAYS,
+            headers = listOf("Idempotency-Key" to retryKey.text),
+            body = SaveEpisodesBodyForm.write(body),
+        ),
+        json(SaveEpisodesAnswerForm),
+    )
+
+    /** Give 2 to 50 dramas one genre, comment mode or next drama, or hide them, all or none */
+    suspend fun saveDramas(
+        retryKey: RetryKey,
+        body: SaveDramasBody,
+    ): Answer<SaveDramasAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/dramas/save",
+            Signed.ALWAYS,
+            headers = listOf("Idempotency-Key" to retryKey.text),
+            body = SaveDramasBodyForm.write(body),
+        ),
+        json(SaveDramasAnswerForm),
+    )
+
+    /** Take the last bulk edit back within 10 minutes; what was changed since stays and is named */
+    suspend fun undoEdit(
+        id: String,
+        retryKey: RetryKey,
+    ): Answer<UndoEditAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/me/studio/edits/${part(id)}/undo",
+            Signed.ALWAYS,
+            headers = listOf("Idempotency-Key" to retryKey.text),
+        ),
+        json(UndoEditAnswerForm),
+    )
 }

@@ -67,6 +67,8 @@ enum class ProblemCode {
     LIST_DAY_LIMIT,
     AGE_CHECK_REQUIRED,
     TICKET_INVALID,
+    SET_QUESTIONS,
+    UNDO_ENDED,
     NOTICE_UNAVAILABLE,
 
     /** Came after this app, or from something in front of the server. */

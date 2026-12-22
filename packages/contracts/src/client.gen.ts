@@ -469,6 +469,8 @@ export interface ListEpisodesEpisode {
   title: string;
   synopsis: string;
   /** Null: the drama's own */
+  language: string | null;
+  /** Null: the drama's own */
   rating: string | null;
   descriptors: string[];
   state: CreateDramaState;
@@ -505,6 +507,7 @@ export interface EditEpisodeBody {
   season?: number;
   number?: number;
   synopsis?: string;
+  language?: CreateDramaBodyLanguage | null;
   rating?: CreateDramaBodyRating | null;
   descriptors?: CreateDramaBodyDescriptor[];
 }
@@ -609,6 +612,8 @@ export interface GetPublicDramaEpisode {
   number: number;
   season: number;
   title: string;
+  /** What it is spoken in: its own language, else the drama's */
+  language: string;
   duration_ms: number | null;
   free: boolean;
   share: string | null;
@@ -2045,6 +2050,120 @@ export interface FindInStudioItem {
   created_at: string;
 }
 export type FindInStudioItemKind = "drama" | "episode" | (string & {});
+export interface MakeSetBody {
+  files: MakeSetBodyFile[];
+}
+export interface MakeSetBodyFile {
+  name: string;
+  number?: number;
+  season?: number;
+  title?: string;
+  answer?: MakeSetBodyFileAnswerValue;
+}
+export type MakeSetBodyFileAnswerValue = "replace" | "renumber" | "skip";
+export interface MakeSetAnswer {
+  files: MakeSetFile[];
+  episodes: ListEpisodesEpisode[];
+}
+export interface MakeSetFile {
+  name: string;
+  number: number | null;
+  episode_id: string | null;
+}
+export interface SaveSetFormBody {
+  language: CreateDramaBodyLanguage;
+  rating: CreateDramaBodyRating;
+  descriptors: CreateDramaBodyDescriptor[];
+  genres: CreateDramaBodyGenre[];
+  ai_made: boolean;
+  rights: DeclareDramaRightsBody;
+  episodes: SaveSetFormBodyEpisode[];
+}
+export interface SaveSetFormBodyEpisode {
+  id: string;
+  language?: CreateDramaBodyLanguage;
+  rating?: CreateDramaBodyRating;
+  descriptors?: CreateDramaBodyDescriptor[];
+}
+export interface SaveSetFormAnswer {
+  drama: CreateDramaAnswer;
+  episodes: ListEpisodesEpisode[];
+}
+export interface GetLastSetFormAnswer {
+  form: GetLastSetFormForm | null;
+}
+export interface GetLastSetFormForm {
+  language: string;
+  genres: string[];
+  rating: string;
+  descriptors: string[];
+  ai_made: boolean;
+  rights: GetLastSetFormFormRights;
+}
+export interface GetLastSetFormFormRights {
+  picture: string;
+  story: string;
+  music: string;
+  realPerson: boolean;
+  personConsent: boolean;
+}
+export interface SaveEpisodesBody {
+  episodes: SaveEpisodesBodyEpisode[];
+}
+export interface SaveEpisodesBodyEpisode {
+  id: string;
+  revision: number;
+  title?: string;
+  season?: number;
+  synopsis?: string;
+  language?: CreateDramaBodyLanguage | null;
+}
+export interface SaveEpisodesAnswer {
+  episodes: ListEpisodesEpisode[];
+  /** The way back; null once it was taken or another save of this kind came after it */
+  undo: SaveEpisodesUndo | null;
+}
+export interface SaveEpisodesUndo {
+  id: string;
+  until: string;
+}
+export interface SaveDramasBodyGenres {
+  ids: string[];
+  set: "genres";
+  to: CreateDramaBodyGenre[];
+}
+export interface SaveDramasBodyComments {
+  ids: string[];
+  set: "comments";
+  to: SaveDramasBodyCommentsTo;
+}
+export interface SaveDramasBodyNextDramaId {
+  ids: string[];
+  set: "next_drama_id";
+  to: string | null;
+}
+export interface SaveDramasBodyState {
+  ids: string[];
+  set: "state";
+  to: "hidden";
+}
+export type SaveDramasBody = SaveDramasBodyGenres | SaveDramasBodyComments | SaveDramasBodyNextDramaId | SaveDramasBodyState;
+export type SaveDramasBodyCommentsTo = "open" | "closed";
+export interface SaveDramasAnswer {
+  dramas: CreateDramaAnswer[];
+  /** The way back; null once it was taken or another save of this kind came after it */
+  undo: SaveEpisodesUndo | null;
+}
+export interface UndoEditAnswer {
+  returned: number;
+  changed: UndoEditChanged[];
+}
+export interface UndoEditChanged {
+  id: string;
+  title: string;
+  /** Of an episode */
+  number?: number;
+}
 export type SignInAnswer = SignUpAnswer;
 export type CreateDraftProbeAnswer = ListDraftProbesItem;
 export type GetDraftProbeAnswer = ListDraftProbesItem;
@@ -2083,6 +2202,7 @@ export type OrderEpisodesAnswer = ListEpisodesAnswer;
 export type OrderEpisodesEpisode = ListEpisodesEpisode;
 export type OrderEpisodesEpisodeState = CreateDramaState;
 export type OrderEpisodesEpisodeWaiting = ListEpisodesEpisodeWaiting;
+export type EditEpisodeBodyLanguage = CreateDramaBodyLanguage;
 export type EditEpisodeBodyRating = CreateDramaBodyRating;
 export type EditEpisodeBodyDescriptor = CreateDramaBodyDescriptor;
 export type EditEpisodeAnswer = ListEpisodesEpisode;
@@ -2311,6 +2431,33 @@ export type CounterClaimAnswer = KeepDeviceAnswer;
 export type DeclareDramaRightsBodyStory = DeclareDramaRightsBodyPicture;
 export type DeclareDramaRightsAnswer = GetDramaRightsAnswer;
 export type FindInStudioItemState = GetStudioHomeDramaState;
+export type MakeSetEpisode = ListEpisodesEpisode;
+export type MakeSetEpisodeState = CreateDramaState;
+export type MakeSetEpisodeWaiting = ListEpisodesEpisodeWaiting;
+export type SaveSetFormBodyLanguage = CreateDramaBodyLanguage;
+export type SaveSetFormBodyRating = CreateDramaBodyRating;
+export type SaveSetFormBodyDescriptor = CreateDramaBodyDescriptor;
+export type SaveSetFormBodyGenre = CreateDramaBodyGenre;
+export type SaveSetFormBodyRights = DeclareDramaRightsBody;
+export type SaveSetFormBodyRightsPicture = DeclareDramaRightsBodyPicture;
+export type SaveSetFormBodyRightsStory = DeclareDramaRightsBodyPicture;
+export type SaveSetFormBodyRightsMusic = DeclareDramaRightsBodyMusic;
+export type SaveSetFormBodyEpisodeLanguage = CreateDramaBodyLanguage;
+export type SaveSetFormBodyEpisodeRating = CreateDramaBodyRating;
+export type SaveSetFormBodyEpisodeDescriptor = CreateDramaBodyDescriptor;
+export type SaveSetFormDrama = CreateDramaAnswer;
+export type SaveSetFormDramaState = CreateDramaState;
+export type SaveSetFormEpisode = ListEpisodesEpisode;
+export type SaveSetFormEpisodeState = CreateDramaState;
+export type SaveSetFormEpisodeWaiting = ListEpisodesEpisodeWaiting;
+export type SaveEpisodesBodyEpisodeLanguage = CreateDramaBodyLanguage;
+export type SaveEpisodesEpisode = ListEpisodesEpisode;
+export type SaveEpisodesEpisodeState = CreateDramaState;
+export type SaveEpisodesEpisodeWaiting = ListEpisodesEpisodeWaiting;
+export type SaveDramasBodyGenresTo = CreateDramaBodyGenre;
+export type SaveDramasDrama = CreateDramaAnswer;
+export type SaveDramasDramaState = CreateDramaState;
+export type SaveDramasUndo = SaveEpisodesUndo;
 
 export function createClient(base: string, options: Options = {}) {
   const client = clientOf(base, options);
@@ -2921,5 +3068,23 @@ export function createClient(base: string, options: Options = {}) {
     /** The channel's dramas and episodes by title or number, 50 to a page */
     findInStudio: (input: { channel?: string; q?: string; state?: FindInStudioState; sort?: FindInStudioSort; after?: string } = {}, init?: Init) =>
       call<FindInStudioAnswer>(client, { method: "GET", path: `/api/v1/me/studio/find`, session: true, query: { "channel": input.channel, "q": input.q, "state": input.state, "sort": input.sort, "after": input.after } }, init),
+    /** Make a draft of each of 1 to 100 films; SET_QUESTIONS lists the numbers to ask about */
+    makeSet: (input: { id: string; retryKey: string; body: MakeSetBody }, init?: Init) =>
+      call<MakeSetAnswer>(client, { method: "POST", path: `/api/v1/dramas/${part(input.id)}/set`, session: true, headers: { "Idempotency-Key": input.retryKey }, body: input.body }, init),
+    /** Say language, genre, rating, AI and rights once for up to 100 episodes, apart for some */
+    saveSetForm: (input: { id: string; retryKey: string; body: SaveSetFormBody }, init?: Init) =>
+      call<SaveSetFormAnswer>(client, { method: "POST", path: `/api/v1/dramas/${part(input.id)}/set/form`, session: true, headers: { "Idempotency-Key": input.retryKey }, body: input.body }, init),
+    /** The last form the caller saved for a set, without its licence, to begin the next with */
+    getLastSetForm: (init?: Init) =>
+      call<GetLastSetFormAnswer>(client, { method: "GET", path: `/api/v1/me/studio/form`, session: true }, init),
+    /** Change title, season, synopsis or language of 1 to 100 episodes, all or none */
+    saveEpisodes: (input: { id: string; retryKey: string; body: SaveEpisodesBody }, init?: Init) =>
+      call<SaveEpisodesAnswer>(client, { method: "POST", path: `/api/v1/dramas/${part(input.id)}/episodes/save`, session: true, headers: { "Idempotency-Key": input.retryKey }, body: input.body }, init),
+    /** Give 2 to 50 dramas one genre, comment mode or next drama, or hide them, all or none */
+    saveDramas: (input: { retryKey: string; body: SaveDramasBody }, init?: Init) =>
+      call<SaveDramasAnswer>(client, { method: "POST", path: `/api/v1/dramas/save`, session: true, headers: { "Idempotency-Key": input.retryKey }, body: input.body }, init),
+    /** Take the last bulk edit back within 10 minutes; what was changed since stays and is named */
+    undoEdit: (input: { id: string; retryKey: string }, init?: Init) =>
+      call<UndoEditAnswer>(client, { method: "POST", path: `/api/v1/me/studio/edits/${part(input.id)}/undo`, session: true, headers: { "Idempotency-Key": input.retryKey } }, init),
   };
 }

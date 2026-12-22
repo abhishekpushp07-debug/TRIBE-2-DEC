@@ -4565,6 +4565,7 @@
                           "season",
                           "title",
                           "synopsis",
+                          "language",
                           "rating",
                           "descriptors",
                           "state",
@@ -4591,6 +4592,13 @@
                           },
                           "synopsis": {
                             "type": "string"
+                          },
+                          "language": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "Null: the drama's own"
                           },
                           "rating": {
                             "type": [
@@ -4794,6 +4802,7 @@
                           "season",
                           "title",
                           "synopsis",
+                          "language",
                           "rating",
                           "descriptors",
                           "state",
@@ -4820,6 +4829,13 @@
                           },
                           "synopsis": {
                             "type": "string"
+                          },
+                          "language": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "Null: the drama's own"
                           },
                           "rating": {
                             "type": [
@@ -5058,6 +5074,7 @@
                           "season",
                           "title",
                           "synopsis",
+                          "language",
                           "rating",
                           "descriptors",
                           "state",
@@ -5084,6 +5101,13 @@
                           },
                           "synopsis": {
                             "type": "string"
+                          },
+                          "language": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "Null: the drama's own"
                           },
                           "rating": {
                             "type": [
@@ -5303,6 +5327,7 @@
                           "season",
                           "title",
                           "synopsis",
+                          "language",
                           "rating",
                           "descriptors",
                           "state",
@@ -5329,6 +5354,13 @@
                           },
                           "synopsis": {
                             "type": "string"
+                          },
+                          "language": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "Null: the drama's own"
                           },
                           "rating": {
                             "type": [
@@ -5532,6 +5564,32 @@
                     "maxLength": 1000,
                     "pattern": "^[^\\0\\p{Cs}]*$"
                   },
+                  "language": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "hi",
+                          "en",
+                          "bn",
+                          "te",
+                          "mr",
+                          "ta",
+                          "ur",
+                          "gu",
+                          "kn",
+                          "or",
+                          "ml",
+                          "pa",
+                          "as",
+                          "bho"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "rating": {
                     "anyOf": [
                       {
@@ -5582,6 +5640,7 @@
                     "season",
                     "title",
                     "synopsis",
+                    "language",
                     "rating",
                     "descriptors",
                     "state",
@@ -5608,6 +5667,13 @@
                     },
                     "synopsis": {
                       "type": "string"
+                    },
+                    "language": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Null: the drama's own"
                     },
                     "rating": {
                       "type": [
@@ -5844,6 +5910,7 @@
                           "season",
                           "title",
                           "synopsis",
+                          "language",
                           "rating",
                           "descriptors",
                           "state",
@@ -5870,6 +5937,13 @@
                           },
                           "synopsis": {
                             "type": "string"
+                          },
+                          "language": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "Null: the drama's own"
                           },
                           "rating": {
                             "type": [
@@ -6102,6 +6176,7 @@
                           "season",
                           "title",
                           "synopsis",
+                          "language",
                           "rating",
                           "descriptors",
                           "state",
@@ -6128,6 +6203,13 @@
                           },
                           "synopsis": {
                             "type": "string"
+                          },
+                          "language": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "Null: the drama's own"
                           },
                           "rating": {
                             "type": [
@@ -6347,6 +6429,7 @@
                           "season",
                           "title",
                           "synopsis",
+                          "language",
                           "rating",
                           "descriptors",
                           "state",
@@ -6373,6 +6456,13 @@
                           },
                           "synopsis": {
                             "type": "string"
+                          },
+                          "language": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "Null: the drama's own"
                           },
                           "rating": {
                             "type": [
@@ -6592,6 +6682,7 @@
                           "season",
                           "title",
                           "synopsis",
+                          "language",
                           "rating",
                           "descriptors",
                           "state",
@@ -6618,6 +6709,13 @@
                           },
                           "synopsis": {
                             "type": "string"
+                          },
+                          "language": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "Null: the drama's own"
                           },
                           "rating": {
                             "type": [
@@ -7315,6 +7413,7 @@
                           "number",
                           "season",
                           "title",
+                          "language",
                           "duration_ms",
                           "free",
                           "share",
@@ -7333,6 +7432,10 @@
                           },
                           "title": {
                             "type": "string"
+                          },
+                          "language": {
+                            "type": "string",
+                            "description": "What it is spoken in: its own language, else the drama's"
                           },
                           "duration_ms": {
                             "type": [
@@ -7494,6 +7597,7 @@
                           "number",
                           "season",
                           "title",
+                          "language",
                           "duration_ms",
                           "free",
                           "share",
@@ -7512,6 +7616,10 @@
                           },
                           "title": {
                             "type": "string"
+                          },
+                          "language": {
+                            "type": "string",
+                            "description": "What it is spoken in: its own language, else the drama's"
                           },
                           "duration_ms": {
                             "type": [
@@ -8077,7 +8185,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT",
+            "description": "IDEMPOTENCY_CONFLICT or RULES_NOT_ACCEPTED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -28324,6 +28432,1912 @@
           },
           "409": {
             "description": "CHANNEL_REQUIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dramas/{id}/set": {
+      "post": {
+        "operationId": "makeSet",
+        "summary": "Make a draft of each of 1 to 100 films; SET_QUESTIONS lists the numbers to ask about",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "files": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500,
+                          "pattern": "^[^\\p{Cc}\\p{Cs}]*$"
+                        },
+                        "number": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 500
+                        },
+                        "season": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 50
+                        },
+                        "title": {
+                          "type": "string",
+                          "maxLength": 120,
+                          "pattern": "^[^\\0\\p{Cs}]*$"
+                        },
+                        "answer": {
+                          "type": "string",
+                          "enum": [
+                            "replace",
+                            "renumber",
+                            "skip"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "files"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Make a draft of each of 1 to 100 films; SET_QUESTIONS lists the numbers to ask about",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "files",
+                    "episodes"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "files": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "name",
+                          "number",
+                          "episode_id"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "number": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "episode_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "episodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "number",
+                          "season",
+                          "title",
+                          "synopsis",
+                          "language",
+                          "rating",
+                          "descriptors",
+                          "state",
+                          "held",
+                          "video_ready",
+                          "waiting",
+                          "release_at",
+                          "published_at",
+                          "revision"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "number": {
+                            "type": "integer"
+                          },
+                          "season": {
+                            "type": "integer"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "synopsis": {
+                            "type": "string"
+                          },
+                          "language": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "Null: the drama's own"
+                          },
+                          "rating": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "Null: the drama's own"
+                          },
+                          "descriptors": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "draft",
+                              "scheduled",
+                              "published",
+                              "hidden",
+                              "removed"
+                            ]
+                          },
+                          "held": {
+                            "type": "boolean"
+                          },
+                          "video_ready": {
+                            "type": "boolean"
+                          },
+                          "waiting": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "VIDEO_NOT_READY",
+                              "FREE_EPISODES_FIRST",
+                              "RELEASE_MISSED",
+                              null
+                            ],
+                            "description": "What keeps a scheduled episode from going out"
+                          },
+                          "release_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "published_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "revision": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED or IDEMPOTENCY_KEY_REQUIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or REMOVED_BY_PLATFORM or CHANNEL_SUSPENDED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "IDEMPOTENCY_CONFLICT or SET_QUESTIONS or EPISODES_FULL or SEASON_BACKWARDS",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dramas/{id}/set/form": {
+      "post": {
+        "operationId": "saveSetForm",
+        "summary": "Say language, genre, rating, AI and rights once for up to 100 episodes, apart for some",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "hi",
+                      "en",
+                      "bn",
+                      "te",
+                      "mr",
+                      "ta",
+                      "ur",
+                      "gu",
+                      "kn",
+                      "or",
+                      "ml",
+                      "pa",
+                      "as",
+                      "bho"
+                    ]
+                  },
+                  "rating": {
+                    "type": "string",
+                    "enum": [
+                      "U",
+                      "UA7",
+                      "UA13",
+                      "UA16"
+                    ]
+                  },
+                  "descriptors": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "violence",
+                        "nudity",
+                        "sex",
+                        "language",
+                        "horror",
+                        "substance",
+                        "themes"
+                      ]
+                    }
+                  },
+                  "genres": {
+                    "minItems": 1,
+                    "maxItems": 3,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "romance",
+                        "family",
+                        "revenge",
+                        "thriller",
+                        "crime",
+                        "mystery",
+                        "comedy",
+                        "horror",
+                        "fantasy",
+                        "action",
+                        "youth",
+                        "history",
+                        "devotional",
+                        "social"
+                      ]
+                    }
+                  },
+                  "ai_made": {
+                    "type": "boolean"
+                  },
+                  "rights": {
+                    "type": "object",
+                    "properties": {
+                      "picture": {
+                        "type": "string",
+                        "enum": [
+                          "own",
+                          "licensed",
+                          "unsure"
+                        ]
+                      },
+                      "story": {
+                        "type": "string",
+                        "enum": [
+                          "own",
+                          "licensed",
+                          "unsure"
+                        ]
+                      },
+                      "music": {
+                        "type": "string",
+                        "enum": [
+                          "own",
+                          "licensed",
+                          "library",
+                          "none",
+                          "unsure"
+                        ]
+                      },
+                      "proof": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 2000,
+                        "pattern": "^[^\\0\\p{Cs}]*$"
+                      },
+                      "realPerson": {
+                        "default": false,
+                        "type": "boolean"
+                      },
+                      "personConsent": {
+                        "default": false,
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "picture",
+                      "story",
+                      "music"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "episodes": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "language": {
+                          "type": "string",
+                          "enum": [
+                            "hi",
+                            "en",
+                            "bn",
+                            "te",
+                            "mr",
+                            "ta",
+                            "ur",
+                            "gu",
+                            "kn",
+                            "or",
+                            "ml",
+                            "pa",
+                            "as",
+                            "bho"
+                          ]
+                        },
+                        "rating": {
+                          "type": "string",
+                          "enum": [
+                            "U",
+                            "UA7",
+                            "UA13",
+                            "UA16"
+                          ]
+                        },
+                        "descriptors": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "violence",
+                              "nudity",
+                              "sex",
+                              "language",
+                              "horror",
+                              "substance",
+                              "themes"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "language",
+                  "rating",
+                  "descriptors",
+                  "genres",
+                  "ai_made",
+                  "rights",
+                  "episodes"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Say language, genre, rating, AI and rights once for up to 100 episodes, apart for some",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "drama",
+                    "episodes"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "drama": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "title",
+                        "synopsis",
+                        "language",
+                        "genres",
+                        "rating",
+                        "descriptors",
+                        "ai_made",
+                        "free_episodes",
+                        "completed",
+                        "planned_episodes",
+                        "listed",
+                        "next_drama_id",
+                        "state",
+                        "held",
+                        "release_at",
+                        "published_at",
+                        "revision",
+                        "created_at",
+                        "updated_at"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "synopsis": {
+                          "type": "string"
+                        },
+                        "language": {
+                          "type": "string"
+                        },
+                        "genres": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "rating": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "descriptors": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "ai_made": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "free_episodes": {
+                          "type": "integer"
+                        },
+                        "completed": {
+                          "type": "boolean"
+                        },
+                        "planned_episodes": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "listed": {
+                          "type": "boolean",
+                          "description": "False: no public list names it, its link works"
+                        },
+                        "next_drama_id": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "draft",
+                            "scheduled",
+                            "published",
+                            "hidden",
+                            "removed"
+                          ]
+                        },
+                        "held": {
+                          "type": "boolean"
+                        },
+                        "release_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "published_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "revision": {
+                          "type": "integer"
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    },
+                    "episodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "number",
+                          "season",
+                          "title",
+                          "synopsis",
+                          "language",
+                          "rating",
+                          "descriptors",
+                          "state",
+                          "held",
+                          "video_ready",
+                          "waiting",
+                          "release_at",
+                          "published_at",
+                          "revision"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "number": {
+                            "type": "integer"
+                          },
+                          "season": {
+                            "type": "integer"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "synopsis": {
+                            "type": "string"
+                          },
+                          "language": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "Null: the drama's own"
+                          },
+                          "rating": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "Null: the drama's own"
+                          },
+                          "descriptors": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "draft",
+                              "scheduled",
+                              "published",
+                              "hidden",
+                              "removed"
+                            ]
+                          },
+                          "held": {
+                            "type": "boolean"
+                          },
+                          "video_ready": {
+                            "type": "boolean"
+                          },
+                          "waiting": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "VIDEO_NOT_READY",
+                              "FREE_EPISODES_FIRST",
+                              "RELEASE_MISSED",
+                              null
+                            ],
+                            "description": "What keeps a scheduled episode from going out"
+                          },
+                          "release_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "published_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "revision": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED or IDEMPOTENCY_KEY_REQUIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or REMOVED_BY_PLATFORM or CHANNEL_SUSPENDED or DECLARATION_FINAL",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "IDEMPOTENCY_CONFLICT",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/studio/form": {
+      "get": {
+        "operationId": "getLastSetForm",
+        "summary": "The last form the caller saved for a set, without its licence, to begin the next with",
+        "parameters": [],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The last form the caller saved for a set, without its licence, to begin the next with",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "form"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "form": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "language",
+                        "genres",
+                        "rating",
+                        "descriptors",
+                        "ai_made",
+                        "rights"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "language": {
+                          "type": "string"
+                        },
+                        "genres": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "rating": {
+                          "type": "string"
+                        },
+                        "descriptors": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "ai_made": {
+                          "type": "boolean"
+                        },
+                        "rights": {
+                          "type": "object",
+                          "required": [
+                            "picture",
+                            "story",
+                            "music",
+                            "realPerson",
+                            "personConsent"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "picture": {
+                              "type": "string"
+                            },
+                            "story": {
+                              "type": "string"
+                            },
+                            "music": {
+                              "type": "string"
+                            },
+                            "realPerson": {
+                              "type": "boolean"
+                            },
+                            "personConsent": {
+                              "type": "boolean"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dramas/{id}/episodes/save": {
+      "post": {
+        "operationId": "saveEpisodes",
+        "summary": "Change title, season, synopsis or language of 1 to 100 episodes, all or none",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "episodes": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "revision": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "title": {
+                          "type": "string",
+                          "maxLength": 120,
+                          "pattern": "^[^\\0\\p{Cs}]*$"
+                        },
+                        "season": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 50
+                        },
+                        "synopsis": {
+                          "type": "string",
+                          "maxLength": 1000,
+                          "pattern": "^[^\\0\\p{Cs}]*$"
+                        },
+                        "language": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "hi",
+                                "en",
+                                "bn",
+                                "te",
+                                "mr",
+                                "ta",
+                                "ur",
+                                "gu",
+                                "kn",
+                                "or",
+                                "ml",
+                                "pa",
+                                "as",
+                                "bho"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "revision"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "episodes"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Change title, season, synopsis or language of 1 to 100 episodes, all or none",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "episodes",
+                    "undo"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "episodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "number",
+                          "season",
+                          "title",
+                          "synopsis",
+                          "language",
+                          "rating",
+                          "descriptors",
+                          "state",
+                          "held",
+                          "video_ready",
+                          "waiting",
+                          "release_at",
+                          "published_at",
+                          "revision"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "number": {
+                            "type": "integer"
+                          },
+                          "season": {
+                            "type": "integer"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "synopsis": {
+                            "type": "string"
+                          },
+                          "language": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "Null: the drama's own"
+                          },
+                          "rating": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "Null: the drama's own"
+                          },
+                          "descriptors": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "draft",
+                              "scheduled",
+                              "published",
+                              "hidden",
+                              "removed"
+                            ]
+                          },
+                          "held": {
+                            "type": "boolean"
+                          },
+                          "video_ready": {
+                            "type": "boolean"
+                          },
+                          "waiting": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "VIDEO_NOT_READY",
+                              "FREE_EPISODES_FIRST",
+                              "RELEASE_MISSED",
+                              null
+                            ],
+                            "description": "What keeps a scheduled episode from going out"
+                          },
+                          "release_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "published_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "revision": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    },
+                    "undo": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "id",
+                        "until"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "until": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "description": "The way back; null once it was taken or another save of this kind came after it"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED or IDEMPOTENCY_KEY_REQUIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or REMOVED_BY_PLATFORM or CHANNEL_SUSPENDED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "IDEMPOTENCY_CONFLICT or SEASON_BACKWARDS",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "REVISION_CHANGED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dramas/save": {
+      "post": {
+        "operationId": "saveDramas",
+        "summary": "Give 2 to 50 dramas one genre, comment mode or next drama, or hide them, all or none",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "ids": {
+                        "minItems": 2,
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "set": {
+                        "type": "string",
+                        "const": "genres"
+                      },
+                      "to": {
+                        "minItems": 1,
+                        "maxItems": 3,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "romance",
+                            "family",
+                            "revenge",
+                            "thriller",
+                            "crime",
+                            "mystery",
+                            "comedy",
+                            "horror",
+                            "fantasy",
+                            "action",
+                            "youth",
+                            "history",
+                            "devotional",
+                            "social"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "ids",
+                      "set",
+                      "to"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "ids": {
+                        "minItems": 2,
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "set": {
+                        "type": "string",
+                        "const": "comments"
+                      },
+                      "to": {
+                        "type": "string",
+                        "enum": [
+                          "open",
+                          "closed"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "ids",
+                      "set",
+                      "to"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "ids": {
+                        "minItems": 2,
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "set": {
+                        "type": "string",
+                        "const": "next_drama_id"
+                      },
+                      "to": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "ids",
+                      "set",
+                      "to"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "ids": {
+                        "minItems": 2,
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "set": {
+                        "type": "string",
+                        "const": "state"
+                      },
+                      "to": {
+                        "type": "string",
+                        "const": "hidden"
+                      }
+                    },
+                    "required": [
+                      "ids",
+                      "set",
+                      "to"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Give 2 to 50 dramas one genre, comment mode or next drama, or hide them, all or none",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "dramas",
+                    "undo"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "dramas": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "title",
+                          "synopsis",
+                          "language",
+                          "genres",
+                          "rating",
+                          "descriptors",
+                          "ai_made",
+                          "free_episodes",
+                          "completed",
+                          "planned_episodes",
+                          "listed",
+                          "next_drama_id",
+                          "state",
+                          "held",
+                          "release_at",
+                          "published_at",
+                          "revision",
+                          "created_at",
+                          "updated_at"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "synopsis": {
+                            "type": "string"
+                          },
+                          "language": {
+                            "type": "string"
+                          },
+                          "genres": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "rating": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "descriptors": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "ai_made": {
+                            "type": [
+                              "boolean",
+                              "null"
+                            ]
+                          },
+                          "free_episodes": {
+                            "type": "integer"
+                          },
+                          "completed": {
+                            "type": "boolean"
+                          },
+                          "planned_episodes": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "listed": {
+                            "type": "boolean",
+                            "description": "False: no public list names it, its link works"
+                          },
+                          "next_drama_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "draft",
+                              "scheduled",
+                              "published",
+                              "hidden",
+                              "removed"
+                            ]
+                          },
+                          "held": {
+                            "type": "boolean"
+                          },
+                          "release_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "published_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "revision": {
+                            "type": "integer"
+                          },
+                          "created_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updated_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    },
+                    "undo": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "id",
+                        "until"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "until": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "description": "The way back; null once it was taken or another save of this kind came after it"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED or IDEMPOTENCY_KEY_REQUIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or REMOVED_BY_PLATFORM or CHANNEL_SUSPENDED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/studio/edits/{id}/undo": {
+      "post": {
+        "operationId": "undoEdit",
+        "summary": "Take the last bulk edit back within 10 minutes; what was changed since stays and is named",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Take the last bulk edit back within 10 minutes; what was changed since stays and is named",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "returned",
+                    "changed"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "returned": {
+                      "type": "integer"
+                    },
+                    "changed": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "title"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "number": {
+                            "type": "integer",
+                            "description": "Of an episode"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "IDEMPOTENCY_KEY_REQUIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or REMOVED_BY_PLATFORM or CHANNEL_SUSPENDED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "IDEMPOTENCY_CONFLICT or UNDO_ENDED or SEASON_BACKWARDS",
             "content": {
               "application/problem+json": {
                 "schema": {

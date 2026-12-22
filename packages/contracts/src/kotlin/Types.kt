@@ -1136,6 +1136,8 @@ data class ListEpisodesEpisode(
     val title: String,
     val synopsis: String,
     /** Null: the drama's own */
+    val language: String?,
+    /** Null: the drama's own */
     val rating: String?,
     val descriptors: List<String>,
     val state: CreateDramaState,
@@ -1159,6 +1161,7 @@ internal object ListEpisodesEpisodeForm : Form<ListEpisodesEpisode> {
             season = from.must("season", WholeForm),
             title = from.must("title", TextForm),
             synopsis = from.must("synopsis", TextForm),
+            language = from.must("language", MaybeForm(TextForm)),
             rating = from.must("rating", MaybeForm(TextForm)),
             descriptors = from.must("descriptors", ListForm(TextForm)),
             state = from.must("state", CreateDramaStateForm),
@@ -1177,6 +1180,7 @@ internal object ListEpisodesEpisodeForm : Form<ListEpisodesEpisode> {
         "season" to WholeForm.write(value.season),
         "title" to TextForm.write(value.title),
         "synopsis" to TextForm.write(value.synopsis),
+        "language" to MaybeForm(TextForm).write(value.language),
         "rating" to MaybeForm(TextForm).write(value.rating),
         "descriptors" to ListForm(TextForm).write(value.descriptors),
         "state" to CreateDramaStateForm.write(value.state),
@@ -1304,6 +1308,7 @@ data class EditEpisodeBody(
     val season: Long? = null,
     val number: Long? = null,
     val synopsis: String? = null,
+    val language: Given<CreateDramaBodyLanguage?>? = null,
     val rating: Given<CreateDramaBodyRating?>? = null,
     val descriptors: List<CreateDramaBodyDescriptor>? = null,
 ) {
@@ -1318,6 +1323,7 @@ internal object EditEpisodeBodyForm : Form<EditEpisodeBody> {
             season = from.may("season", WholeForm),
             number = from.may("number", WholeForm),
             synopsis = from.may("synopsis", TextForm),
+            language = from.given("language", MaybeForm(CreateDramaBodyLanguageForm)),
             rating = from.given("rating", MaybeForm(CreateDramaBodyRatingForm)),
             descriptors = from.may("descriptors", ListForm(CreateDramaBodyDescriptorForm)),
         )
@@ -1328,6 +1334,7 @@ internal object EditEpisodeBodyForm : Form<EditEpisodeBody> {
         "season" to value.season?.let { WholeForm.write(it) },
         "number" to value.number?.let { WholeForm.write(it) },
         "synopsis" to value.synopsis?.let { TextForm.write(it) },
+        "language" to value.language?.let { MaybeForm(CreateDramaBodyLanguageForm).write(it.value) },
         "rating" to value.rating?.let { MaybeForm(CreateDramaBodyRatingForm).write(it.value) },
         "descriptors" to value.descriptors?.let { ListForm(CreateDramaBodyDescriptorForm).write(it) },
     )
@@ -1712,6 +1719,8 @@ data class GetPublicDramaEpisode(
     val number: Long,
     val season: Long,
     val title: String,
+    /** What it is spoken in: its own language, else the drama's */
+    val language: String,
     val durationMs: Long?,
     val free: Boolean,
     val share: String?,
@@ -1731,6 +1740,7 @@ internal object GetPublicDramaEpisodeForm : Form<GetPublicDramaEpisode> {
             number = from.must("number", WholeForm),
             season = from.must("season", WholeForm),
             title = from.must("title", TextForm),
+            language = from.must("language", TextForm),
             durationMs = from.must("duration_ms", MaybeForm(WholeForm)),
             free = from.must("free", FlagForm),
             share = from.must("share", MaybeForm(TextForm)),
@@ -1745,6 +1755,7 @@ internal object GetPublicDramaEpisodeForm : Form<GetPublicDramaEpisode> {
         "number" to WholeForm.write(value.number),
         "season" to WholeForm.write(value.season),
         "title" to TextForm.write(value.title),
+        "language" to TextForm.write(value.language),
         "duration_ms" to MaybeForm(WholeForm).write(value.durationMs),
         "free" to FlagForm.write(value.free),
         "share" to MaybeForm(TextForm).write(value.share),
@@ -8273,6 +8284,534 @@ enum class FindInStudioItemKind(override val text: String) : Word {
 
 internal object FindInStudioItemKindForm : Form<FindInStudioItemKind> by WordForm(FindInStudioItemKind.entries, FindInStudioItemKind.UNKNOWN)
 
+data class MakeSetBody(
+    val files: List<MakeSetBodyFile>,
+)
+
+internal object MakeSetBodyForm : Form<MakeSetBody> {
+    override fun read(json: Json): MakeSetBody {
+        val from = json.fields()
+        return MakeSetBody(
+            files = from.must("files", ListForm(MakeSetBodyFileForm)),
+        )
+    }
+
+    override fun write(value: MakeSetBody): Json = fieldsOf(
+        "files" to ListForm(MakeSetBodyFileForm).write(value.files),
+    )
+}
+
+data class MakeSetBodyFile(
+    val name: String,
+    val number: Long? = null,
+    val season: Long? = null,
+    val title: String? = null,
+    val answer: MakeSetBodyFileAnswerValue? = null,
+) {
+    override fun toString(): String = "MakeSetBodyFile"
+}
+
+internal object MakeSetBodyFileForm : Form<MakeSetBodyFile> {
+    override fun read(json: Json): MakeSetBodyFile {
+        val from = json.fields()
+        return MakeSetBodyFile(
+            name = from.must("name", TextForm),
+            number = from.may("number", WholeForm),
+            season = from.may("season", WholeForm),
+            title = from.may("title", TextForm),
+            answer = from.may("answer", MakeSetBodyFileAnswerValueForm),
+        )
+    }
+
+    override fun write(value: MakeSetBodyFile): Json = fieldsOf(
+        "name" to TextForm.write(value.name),
+        "number" to value.number?.let { WholeForm.write(it) },
+        "season" to value.season?.let { WholeForm.write(it) },
+        "title" to value.title?.let { TextForm.write(it) },
+        "answer" to value.answer?.let { MakeSetBodyFileAnswerValueForm.write(it) },
+    )
+}
+
+enum class MakeSetBodyFileAnswerValue(override val text: String) : Word {
+    REPLACE("replace"),
+    RENUMBER("renumber"),
+    SKIP("skip"),
+}
+
+internal object MakeSetBodyFileAnswerValueForm : Form<MakeSetBodyFileAnswerValue> by WordForm(MakeSetBodyFileAnswerValue.entries)
+
+data class MakeSetAnswer(
+    val files: List<MakeSetFile>,
+    val episodes: List<ListEpisodesEpisode>,
+)
+
+internal object MakeSetAnswerForm : Form<MakeSetAnswer> {
+    override fun read(json: Json): MakeSetAnswer {
+        val from = json.fields()
+        return MakeSetAnswer(
+            files = from.must("files", ListForm(MakeSetFileForm)),
+            episodes = from.must("episodes", ListForm(ListEpisodesEpisodeForm)),
+        )
+    }
+
+    override fun write(value: MakeSetAnswer): Json = fieldsOf(
+        "files" to ListForm(MakeSetFileForm).write(value.files),
+        "episodes" to ListForm(ListEpisodesEpisodeForm).write(value.episodes),
+    )
+}
+
+data class MakeSetFile(
+    val name: String,
+    val number: Long?,
+    val episodeId: String?,
+) {
+    override fun toString(): String = "MakeSetFile"
+}
+
+internal object MakeSetFileForm : Form<MakeSetFile> {
+    override fun read(json: Json): MakeSetFile {
+        val from = json.fields()
+        return MakeSetFile(
+            name = from.must("name", TextForm),
+            number = from.must("number", MaybeForm(WholeForm)),
+            episodeId = from.must("episode_id", MaybeForm(TextForm)),
+        )
+    }
+
+    override fun write(value: MakeSetFile): Json = fieldsOf(
+        "name" to TextForm.write(value.name),
+        "number" to MaybeForm(WholeForm).write(value.number),
+        "episode_id" to MaybeForm(TextForm).write(value.episodeId),
+    )
+}
+
+data class SaveSetFormBody(
+    val language: CreateDramaBodyLanguage,
+    val rating: CreateDramaBodyRating,
+    val descriptors: List<CreateDramaBodyDescriptor>,
+    val genres: List<CreateDramaBodyGenre>,
+    val aiMade: Boolean,
+    val rights: DeclareDramaRightsBody,
+    val episodes: List<SaveSetFormBodyEpisode>,
+)
+
+internal object SaveSetFormBodyForm : Form<SaveSetFormBody> {
+    override fun read(json: Json): SaveSetFormBody {
+        val from = json.fields()
+        return SaveSetFormBody(
+            language = from.must("language", CreateDramaBodyLanguageForm),
+            rating = from.must("rating", CreateDramaBodyRatingForm),
+            descriptors = from.must("descriptors", ListForm(CreateDramaBodyDescriptorForm)),
+            genres = from.must("genres", ListForm(CreateDramaBodyGenreForm)),
+            aiMade = from.must("ai_made", FlagForm),
+            rights = from.must("rights", DeclareDramaRightsBodyForm),
+            episodes = from.must("episodes", ListForm(SaveSetFormBodyEpisodeForm)),
+        )
+    }
+
+    override fun write(value: SaveSetFormBody): Json = fieldsOf(
+        "language" to CreateDramaBodyLanguageForm.write(value.language),
+        "rating" to CreateDramaBodyRatingForm.write(value.rating),
+        "descriptors" to ListForm(CreateDramaBodyDescriptorForm).write(value.descriptors),
+        "genres" to ListForm(CreateDramaBodyGenreForm).write(value.genres),
+        "ai_made" to FlagForm.write(value.aiMade),
+        "rights" to DeclareDramaRightsBodyForm.write(value.rights),
+        "episodes" to ListForm(SaveSetFormBodyEpisodeForm).write(value.episodes),
+    )
+}
+
+data class SaveSetFormBodyEpisode(
+    val id: String,
+    val language: CreateDramaBodyLanguage? = null,
+    val rating: CreateDramaBodyRating? = null,
+    val descriptors: List<CreateDramaBodyDescriptor>? = null,
+)
+
+internal object SaveSetFormBodyEpisodeForm : Form<SaveSetFormBodyEpisode> {
+    override fun read(json: Json): SaveSetFormBodyEpisode {
+        val from = json.fields()
+        return SaveSetFormBodyEpisode(
+            id = from.must("id", TextForm),
+            language = from.may("language", CreateDramaBodyLanguageForm),
+            rating = from.may("rating", CreateDramaBodyRatingForm),
+            descriptors = from.may("descriptors", ListForm(CreateDramaBodyDescriptorForm)),
+        )
+    }
+
+    override fun write(value: SaveSetFormBodyEpisode): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "language" to value.language?.let { CreateDramaBodyLanguageForm.write(it) },
+        "rating" to value.rating?.let { CreateDramaBodyRatingForm.write(it) },
+        "descriptors" to value.descriptors?.let { ListForm(CreateDramaBodyDescriptorForm).write(it) },
+    )
+}
+
+data class SaveSetFormAnswer(
+    val drama: CreateDramaAnswer,
+    val episodes: List<ListEpisodesEpisode>,
+)
+
+internal object SaveSetFormAnswerForm : Form<SaveSetFormAnswer> {
+    override fun read(json: Json): SaveSetFormAnswer {
+        val from = json.fields()
+        return SaveSetFormAnswer(
+            drama = from.must("drama", CreateDramaAnswerForm),
+            episodes = from.must("episodes", ListForm(ListEpisodesEpisodeForm)),
+        )
+    }
+
+    override fun write(value: SaveSetFormAnswer): Json = fieldsOf(
+        "drama" to CreateDramaAnswerForm.write(value.drama),
+        "episodes" to ListForm(ListEpisodesEpisodeForm).write(value.episodes),
+    )
+}
+
+data class GetLastSetFormAnswer(
+    val form: GetLastSetFormForm?,
+)
+
+internal object GetLastSetFormAnswerForm : Form<GetLastSetFormAnswer> {
+    override fun read(json: Json): GetLastSetFormAnswer {
+        val from = json.fields()
+        return GetLastSetFormAnswer(
+            form = from.must("form", MaybeForm(GetLastSetFormFormForm)),
+        )
+    }
+
+    override fun write(value: GetLastSetFormAnswer): Json = fieldsOf(
+        "form" to MaybeForm(GetLastSetFormFormForm).write(value.form),
+    )
+}
+
+data class GetLastSetFormForm(
+    val language: String,
+    val genres: List<String>,
+    val rating: String,
+    val descriptors: List<String>,
+    val aiMade: Boolean,
+    val rights: GetLastSetFormFormRights,
+)
+
+internal object GetLastSetFormFormForm : Form<GetLastSetFormForm> {
+    override fun read(json: Json): GetLastSetFormForm {
+        val from = json.fields()
+        return GetLastSetFormForm(
+            language = from.must("language", TextForm),
+            genres = from.must("genres", ListForm(TextForm)),
+            rating = from.must("rating", TextForm),
+            descriptors = from.must("descriptors", ListForm(TextForm)),
+            aiMade = from.must("ai_made", FlagForm),
+            rights = from.must("rights", GetLastSetFormFormRightsForm),
+        )
+    }
+
+    override fun write(value: GetLastSetFormForm): Json = fieldsOf(
+        "language" to TextForm.write(value.language),
+        "genres" to ListForm(TextForm).write(value.genres),
+        "rating" to TextForm.write(value.rating),
+        "descriptors" to ListForm(TextForm).write(value.descriptors),
+        "ai_made" to FlagForm.write(value.aiMade),
+        "rights" to GetLastSetFormFormRightsForm.write(value.rights),
+    )
+}
+
+data class GetLastSetFormFormRights(
+    val picture: String,
+    val story: String,
+    val music: String,
+    val realPerson: Boolean,
+    val personConsent: Boolean,
+)
+
+internal object GetLastSetFormFormRightsForm : Form<GetLastSetFormFormRights> {
+    override fun read(json: Json): GetLastSetFormFormRights {
+        val from = json.fields()
+        return GetLastSetFormFormRights(
+            picture = from.must("picture", TextForm),
+            story = from.must("story", TextForm),
+            music = from.must("music", TextForm),
+            realPerson = from.must("realPerson", FlagForm),
+            personConsent = from.must("personConsent", FlagForm),
+        )
+    }
+
+    override fun write(value: GetLastSetFormFormRights): Json = fieldsOf(
+        "picture" to TextForm.write(value.picture),
+        "story" to TextForm.write(value.story),
+        "music" to TextForm.write(value.music),
+        "realPerson" to FlagForm.write(value.realPerson),
+        "personConsent" to FlagForm.write(value.personConsent),
+    )
+}
+
+data class SaveEpisodesBody(
+    val episodes: List<SaveEpisodesBodyEpisode>,
+)
+
+internal object SaveEpisodesBodyForm : Form<SaveEpisodesBody> {
+    override fun read(json: Json): SaveEpisodesBody {
+        val from = json.fields()
+        return SaveEpisodesBody(
+            episodes = from.must("episodes", ListForm(SaveEpisodesBodyEpisodeForm)),
+        )
+    }
+
+    override fun write(value: SaveEpisodesBody): Json = fieldsOf(
+        "episodes" to ListForm(SaveEpisodesBodyEpisodeForm).write(value.episodes),
+    )
+}
+
+data class SaveEpisodesBodyEpisode(
+    val id: String,
+    val revision: Long,
+    val title: String? = null,
+    val season: Long? = null,
+    val synopsis: String? = null,
+    val language: Given<CreateDramaBodyLanguage?>? = null,
+)
+
+internal object SaveEpisodesBodyEpisodeForm : Form<SaveEpisodesBodyEpisode> {
+    override fun read(json: Json): SaveEpisodesBodyEpisode {
+        val from = json.fields()
+        return SaveEpisodesBodyEpisode(
+            id = from.must("id", TextForm),
+            revision = from.must("revision", WholeForm),
+            title = from.may("title", TextForm),
+            season = from.may("season", WholeForm),
+            synopsis = from.may("synopsis", TextForm),
+            language = from.given("language", MaybeForm(CreateDramaBodyLanguageForm)),
+        )
+    }
+
+    override fun write(value: SaveEpisodesBodyEpisode): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "revision" to WholeForm.write(value.revision),
+        "title" to value.title?.let { TextForm.write(it) },
+        "season" to value.season?.let { WholeForm.write(it) },
+        "synopsis" to value.synopsis?.let { TextForm.write(it) },
+        "language" to value.language?.let { MaybeForm(CreateDramaBodyLanguageForm).write(it.value) },
+    )
+}
+
+data class SaveEpisodesAnswer(
+    val episodes: List<ListEpisodesEpisode>,
+    /** The way back; null once it was taken or another save of this kind came after it */
+    val undo: SaveEpisodesUndo?,
+)
+
+internal object SaveEpisodesAnswerForm : Form<SaveEpisodesAnswer> {
+    override fun read(json: Json): SaveEpisodesAnswer {
+        val from = json.fields()
+        return SaveEpisodesAnswer(
+            episodes = from.must("episodes", ListForm(ListEpisodesEpisodeForm)),
+            undo = from.must("undo", MaybeForm(SaveEpisodesUndoForm)),
+        )
+    }
+
+    override fun write(value: SaveEpisodesAnswer): Json = fieldsOf(
+        "episodes" to ListForm(ListEpisodesEpisodeForm).write(value.episodes),
+        "undo" to MaybeForm(SaveEpisodesUndoForm).write(value.undo),
+    )
+}
+
+data class SaveEpisodesUndo(
+    val id: String,
+    val until: Moment,
+)
+
+internal object SaveEpisodesUndoForm : Form<SaveEpisodesUndo> {
+    override fun read(json: Json): SaveEpisodesUndo {
+        val from = json.fields()
+        return SaveEpisodesUndo(
+            id = from.must("id", TextForm),
+            until = from.must("until", MomentForm),
+        )
+    }
+
+    override fun write(value: SaveEpisodesUndo): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "until" to MomentForm.write(value.until),
+    )
+}
+
+sealed interface SaveDramasBody
+
+data class SaveDramasBodyGenres(
+    val ids: List<String>,
+    val to: List<CreateDramaBodyGenre>,
+) : SaveDramasBody
+
+internal object SaveDramasBodyGenresForm : Form<SaveDramasBodyGenres> {
+    override fun read(json: Json): SaveDramasBodyGenres {
+        val from = json.fields()
+        return SaveDramasBodyGenres(
+            ids = from.must("ids", ListForm(TextForm)),
+            to = from.must("to", ListForm(CreateDramaBodyGenreForm)),
+        )
+    }
+
+    override fun write(value: SaveDramasBodyGenres): Json = fieldsOf(
+        "ids" to ListForm(TextForm).write(value.ids),
+        "set" to Json.Text("genres"),
+        "to" to ListForm(CreateDramaBodyGenreForm).write(value.to),
+    )
+}
+
+data class SaveDramasBodyComments(
+    val ids: List<String>,
+    val to: SaveDramasBodyCommentsTo,
+) : SaveDramasBody
+
+internal object SaveDramasBodyCommentsForm : Form<SaveDramasBodyComments> {
+    override fun read(json: Json): SaveDramasBodyComments {
+        val from = json.fields()
+        return SaveDramasBodyComments(
+            ids = from.must("ids", ListForm(TextForm)),
+            to = from.must("to", SaveDramasBodyCommentsToForm),
+        )
+    }
+
+    override fun write(value: SaveDramasBodyComments): Json = fieldsOf(
+        "ids" to ListForm(TextForm).write(value.ids),
+        "set" to Json.Text("comments"),
+        "to" to SaveDramasBodyCommentsToForm.write(value.to),
+    )
+}
+
+data class SaveDramasBodyNextDramaId(
+    val ids: List<String>,
+    val to: String?,
+) : SaveDramasBody
+
+internal object SaveDramasBodyNextDramaIdForm : Form<SaveDramasBodyNextDramaId> {
+    override fun read(json: Json): SaveDramasBodyNextDramaId {
+        val from = json.fields()
+        return SaveDramasBodyNextDramaId(
+            ids = from.must("ids", ListForm(TextForm)),
+            to = from.must("to", MaybeForm(TextForm)),
+        )
+    }
+
+    override fun write(value: SaveDramasBodyNextDramaId): Json = fieldsOf(
+        "ids" to ListForm(TextForm).write(value.ids),
+        "set" to Json.Text("next_drama_id"),
+        "to" to MaybeForm(TextForm).write(value.to),
+    )
+}
+
+data class SaveDramasBodyState(
+    val ids: List<String>,
+) : SaveDramasBody
+
+internal object SaveDramasBodyStateForm : Form<SaveDramasBodyState> {
+    override fun read(json: Json): SaveDramasBodyState {
+        val from = json.fields()
+        return SaveDramasBodyState(
+            ids = from.must("ids", ListForm(TextForm)),
+        )
+    }
+
+    override fun write(value: SaveDramasBodyState): Json = fieldsOf(
+        "ids" to ListForm(TextForm).write(value.ids),
+        "set" to Json.Text("state"),
+        "to" to Json.Text("hidden"),
+    )
+}
+
+internal object SaveDramasBodyForm : Form<SaveDramasBody> {
+    override fun read(json: Json): SaveDramasBody {
+        val from = json.fields()
+        return when (from.may("set", TextForm)) {
+            "genres" -> SaveDramasBodyGenresForm.read(json)
+            "comments" -> SaveDramasBodyCommentsForm.read(json)
+            "next_drama_id" -> SaveDramasBodyNextDramaIdForm.read(json)
+            "state" -> SaveDramasBodyStateForm.read(json)
+            else -> throw Unreadable("no option of the list")
+        }
+    }
+
+    override fun write(value: SaveDramasBody): Json = when (value) {
+        is SaveDramasBodyGenres -> SaveDramasBodyGenresForm.write(value)
+        is SaveDramasBodyComments -> SaveDramasBodyCommentsForm.write(value)
+        is SaveDramasBodyNextDramaId -> SaveDramasBodyNextDramaIdForm.write(value)
+        is SaveDramasBodyState -> SaveDramasBodyStateForm.write(value)
+    }
+}
+
+enum class SaveDramasBodyCommentsTo(override val text: String) : Word {
+    OPEN("open"),
+    CLOSED("closed"),
+}
+
+internal object SaveDramasBodyCommentsToForm : Form<SaveDramasBodyCommentsTo> by WordForm(SaveDramasBodyCommentsTo.entries)
+
+data class SaveDramasAnswer(
+    val dramas: List<CreateDramaAnswer>,
+    /** The way back; null once it was taken or another save of this kind came after it */
+    val undo: SaveEpisodesUndo?,
+)
+
+internal object SaveDramasAnswerForm : Form<SaveDramasAnswer> {
+    override fun read(json: Json): SaveDramasAnswer {
+        val from = json.fields()
+        return SaveDramasAnswer(
+            dramas = from.must("dramas", ListForm(CreateDramaAnswerForm)),
+            undo = from.must("undo", MaybeForm(SaveEpisodesUndoForm)),
+        )
+    }
+
+    override fun write(value: SaveDramasAnswer): Json = fieldsOf(
+        "dramas" to ListForm(CreateDramaAnswerForm).write(value.dramas),
+        "undo" to MaybeForm(SaveEpisodesUndoForm).write(value.undo),
+    )
+}
+
+data class UndoEditAnswer(
+    val returned: Long,
+    val changed: List<UndoEditChanged>,
+)
+
+internal object UndoEditAnswerForm : Form<UndoEditAnswer> {
+    override fun read(json: Json): UndoEditAnswer {
+        val from = json.fields()
+        return UndoEditAnswer(
+            returned = from.must("returned", WholeForm),
+            changed = from.must("changed", ListForm(UndoEditChangedForm)),
+        )
+    }
+
+    override fun write(value: UndoEditAnswer): Json = fieldsOf(
+        "returned" to WholeForm.write(value.returned),
+        "changed" to ListForm(UndoEditChangedForm).write(value.changed),
+    )
+}
+
+data class UndoEditChanged(
+    val id: String,
+    val title: String,
+    /** Of an episode */
+    val number: Long? = null,
+) {
+    override fun toString(): String = "UndoEditChanged"
+}
+
+internal object UndoEditChangedForm : Form<UndoEditChanged> {
+    override fun read(json: Json): UndoEditChanged {
+        val from = json.fields()
+        return UndoEditChanged(
+            id = from.must("id", TextForm),
+            title = from.must("title", TextForm),
+            number = from.may("number", WholeForm),
+        )
+    }
+
+    override fun write(value: UndoEditChanged): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "title" to TextForm.write(value.title),
+        "number" to value.number?.let { WholeForm.write(it) },
+    )
+}
+
 typealias SignInAnswer = SignUpAnswer
 typealias CreateDraftProbeAnswer = ListDraftProbesItem
 typealias GetDraftProbeAnswer = ListDraftProbesItem
@@ -8311,6 +8850,7 @@ typealias OrderEpisodesAnswer = ListEpisodesAnswer
 typealias OrderEpisodesEpisode = ListEpisodesEpisode
 typealias OrderEpisodesEpisodeState = CreateDramaState
 typealias OrderEpisodesEpisodeWaiting = ListEpisodesEpisodeWaiting
+typealias EditEpisodeBodyLanguage = CreateDramaBodyLanguage
 typealias EditEpisodeBodyRating = CreateDramaBodyRating
 typealias EditEpisodeBodyDescriptor = CreateDramaBodyDescriptor
 typealias EditEpisodeAnswer = ListEpisodesEpisode
@@ -8539,3 +9079,30 @@ typealias CounterClaimAnswer = KeepDeviceAnswer
 typealias DeclareDramaRightsBodyStory = DeclareDramaRightsBodyPicture
 typealias DeclareDramaRightsAnswer = GetDramaRightsAnswer
 typealias FindInStudioItemState = GetStudioHomeDramaState
+typealias MakeSetEpisode = ListEpisodesEpisode
+typealias MakeSetEpisodeState = CreateDramaState
+typealias MakeSetEpisodeWaiting = ListEpisodesEpisodeWaiting
+typealias SaveSetFormBodyLanguage = CreateDramaBodyLanguage
+typealias SaveSetFormBodyRating = CreateDramaBodyRating
+typealias SaveSetFormBodyDescriptor = CreateDramaBodyDescriptor
+typealias SaveSetFormBodyGenre = CreateDramaBodyGenre
+typealias SaveSetFormBodyRights = DeclareDramaRightsBody
+typealias SaveSetFormBodyRightsPicture = DeclareDramaRightsBodyPicture
+typealias SaveSetFormBodyRightsStory = DeclareDramaRightsBodyPicture
+typealias SaveSetFormBodyRightsMusic = DeclareDramaRightsBodyMusic
+typealias SaveSetFormBodyEpisodeLanguage = CreateDramaBodyLanguage
+typealias SaveSetFormBodyEpisodeRating = CreateDramaBodyRating
+typealias SaveSetFormBodyEpisodeDescriptor = CreateDramaBodyDescriptor
+typealias SaveSetFormDrama = CreateDramaAnswer
+typealias SaveSetFormDramaState = CreateDramaState
+typealias SaveSetFormEpisode = ListEpisodesEpisode
+typealias SaveSetFormEpisodeState = CreateDramaState
+typealias SaveSetFormEpisodeWaiting = ListEpisodesEpisodeWaiting
+typealias SaveEpisodesBodyEpisodeLanguage = CreateDramaBodyLanguage
+typealias SaveEpisodesEpisode = ListEpisodesEpisode
+typealias SaveEpisodesEpisodeState = CreateDramaState
+typealias SaveEpisodesEpisodeWaiting = ListEpisodesEpisodeWaiting
+typealias SaveDramasBodyGenresTo = CreateDramaBodyGenre
+typealias SaveDramasDrama = CreateDramaAnswer
+typealias SaveDramasDramaState = CreateDramaState
+typealias SaveDramasUndo = SaveEpisodesUndo
