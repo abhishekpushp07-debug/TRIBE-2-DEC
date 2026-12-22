@@ -15,12 +15,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 private const val TARGET = "dev.tribe.local"
-private val emptyHome = Pattern.compile("Your space is ready|आपकी जगह तैयार है")
+private val homeTab = Pattern.compile("Home|होम")
 
 private fun MacrobenchmarkScope.openHome() {
     startActivityAndWait()
-    val home = By.pkg(TARGET).text(emptyHome)
-    assertTrue("Empty Home did not appear", device.wait(Until.hasObject(home), 5_000L))
+    val home = By.pkg(TARGET).text(homeTab)
+    assertTrue("Home did not appear", device.wait(Until.hasObject(home), 5_000L))
 }
 
 @RunWith(AndroidJUnit4::class)
