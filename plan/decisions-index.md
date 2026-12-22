@@ -91,3 +91,4 @@
 - D-242 · ChatGPT's 11 branches: what is taken (closes D-234 for code not yet rebuilt; amends D-235) · taken: P002 (health, contract, limits, configuration, upload chain after two proven fixes), P003 and P004 (session epoch
 - D-243 · The depth plan: 125 planning pockets, 2,525 build pockets, 90 on every parameter (owner, 22 Dec; amends D-236) · `plan/08-depth-plan.md`. 180 parameters with 100 points each, 1,193 checks, 2,525 pockets. A score is only what `plan/to
 - D-244 · Lint reads the services as what they are, and lets a test read untyped rows (amends D-200) · `make lint` checks `apps/` and `packages/` with that one option off and everything else with it on. The five `no-unsafe-
+- D-245 · Six files of the joined base pass the gate once, each as one exact version (owner, 22 Dec; beside D-145 and D-242) · `gate.config.json` names the six under `no_red_log`, each with its blob and this decision. The gate lets exactly that ve

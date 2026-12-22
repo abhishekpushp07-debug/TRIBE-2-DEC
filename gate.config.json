@@ -36,5 +36,37 @@
   "specs/P004/defects/keys.json",
   "specs/P004/defects/policies.json",
   "specs/P004/defects/retry.json"
+ ],
+ "no_red_log": [
+  {
+   "path": "apps/api/src/drama/feed/index.ts",
+   "blob": "080338de791c4595c731316b7148c7b6de1354b9",
+   "decision": "D-245"
+  },
+  {
+   "path": "apps/api/src/drama/playback/play.ts",
+   "blob": "b7a96562860bdddb9d551145bd6dbc7c02c8482f",
+   "decision": "D-245"
+  },
+  {
+   "path": "apps/api/src/drama/safety/index.ts",
+   "blob": "2a5d466792eacdd61af28629e399c8f4f8735353",
+   "decision": "D-245"
+  },
+  {
+   "path": "apps/api/src/drama/social/index.ts",
+   "blob": "b4c756a5949ce6b5cea4417e9766381d10a93148",
+   "decision": "D-245"
+  },
+  {
+   "path": "apps/api/src/drama/studio/index.ts",
+   "blob": "927723bd18e5482be551aec5106d5287d208e5f2",
+   "decision": "D-245"
+  },
+  {
+   "path": "packages/policy/src/index.ts",
+   "blob": "3a2e096961cf5843e45dbd2c325534a2ddf075eb",
+   "decision": "D-245"
+  }
  ]
 }
