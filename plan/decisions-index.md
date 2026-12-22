@@ -93,3 +93,4 @@
 - D-244 · Lint reads the services as what they are, and lets a test read untyped rows (amends D-200) · `make lint` checks `apps/` and `packages/` with that one option off and everything else with it on. The five `no-unsafe-
 - D-245 · Six files of the joined base pass the gate once, each as one exact version (owner, 22 Dec; beside D-145 and D-242) · `gate.config.json` names the six under `no_red_log`, each with its blob and this decision. The gate lets exactly that ve
 - D-246 · Ten builders side by side, one join, checks by risk, pockets counted by a program (owner, 22 Dec; amends D-236, D-243) · At least ten builders work at once, each on its own feature, branch, worktree and database cluster. All code is written
+- D-247 · Forty machines at once, three builders on each (owner, 22 Dec; amends D-246) · `plan/factory/units.csv` gives every open pocket exactly one seat (`units.py check`): 84 seats for server and Studio on

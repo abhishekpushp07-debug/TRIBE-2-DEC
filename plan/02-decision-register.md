@@ -1554,3 +1554,20 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Reason:** in the first 40 hours the shared test line and repeated looks took more time than the code. The audit of the first 88 pockets let two stand; most of the others lacked one assertion. So the plan line is now the specification of the test, and a program compares names and results.
 - **What one machine cannot show stays open:** page reads within 10 percent beside PIN work (VD-121.10) need the second service of ruling 56 on a machine of its own. The test here shows that a page never waits for a hash.
 - **Undo:** the owner's word, or a join in which more than one in twenty counted pockets turns out false; then the reader returns for that lane.
+
+## D-247 · Forty machines at once, three builders on each (owner, 22 Dec; amends D-246)
+- **Status:** decided, 2026-12-22, by the owner; the split and the order by the head.
+- **Owner's words:** "Sab lane ko 20 agent each do bhai 120 agent chalao", "120 agent use kro sab ke sab [one named model] max pr. ultracode mode me multiple phases ke pockets / features jo baad me compile ho ske", "ek sath 40 machine chalao sab pr 3 builder. 40 phase pr ek sath kaam kro sab builder ko 3 phase each do".
+- **Choice:**
+  1. `plan/factory/units.csv` gives every open pocket exactly one seat (`units.py check`): 84 seats for server and Studio on the machines M1 to M28, 36 for the phone on P1 to P12, 15 to 30 open pockets each. H are the seats that were taken before, Z the
+     proofs that need real phones or the whole system.
+  2. A machine is a cloud session on a branch of its own. `scripts/new-machine.sh` makes it ready, `plan/factory/open.sh` opens its seats, `plan/factory/lane.txt` runs its three builders, `plan/factory/deliver.sh` joins a seat into the machine's branch after build,
+     contract, database lint, its own tests and the secret scan. The contract of a builder is `plan/factory/builder.md`, the order of a machine `plan/factory/machine.md`.
+  3. Three on a machine, not twenty: a machine has four processors, and a build or a test run takes one or two of them. Twenty would wait for each other.
+  4. All server machines start from one joined tree. It is pushed as a work branch as soon as it builds, applies its migrations and passes the secret scan; its whole run goes on beside them, and what that run mends reaches the machines through `tribe`. The
+     phone's machines start when the ground of the app stands (`plan/depth/android.md`, section 14).
+  5. The join is a tree: seat, machine, joiner, `tribe`. The whole suites run once on the end of it, and there the program counts the pockets (D-246).
+- **Reason:** the owner wants speed, and the work splits well: the first ten lanes met in few files. What could collide has one owner: migration numbers by row of the table, generated files by delivery, lists with one line for each entry.
+- **Cost:** about 60 dollars a seat by the first lanes, so about 7,500 for all; ordinary work still stops at 15,300 of the owner's 17,000.
+- **Undo:** the owner's word; or machines whose deliveries are red more than twice in a row, then fewer builders on more time.
+

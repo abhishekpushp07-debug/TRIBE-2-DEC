@@ -71,3 +71,15 @@
 59. **A guesser is told from a crowd by the phone.** Only wrong PINs from a phone that is not bound to that number count against an address. It is closed for such phones for an hour when they missed on 200 different numbers and missed more often than they hit; a phone bound to its number is never refused by it.
 60. **The test sender never runs on a public host,** in the API or in the worker, and no setting makes an exception. The login for the store's reviewers works beside the real sender.
 61. **A removed target is answered first.** Finishing a file, or asking for its next addresses, says that the drama or episode is gone or the channel is stopped before it says which parts are missing.
+62. **Who is not signed in gets 401 on a private route,** whatever the address asks for, with the same bytes each time. The unknown-address answer (404) is for the signed-in person who has no right there.
+63. **Statuses in safety follow ruling 58:** a wrong or missing field is 400 with its name, an act on an older revision, edition or text is 412, a reference that leads nowhere is 404.
+64. **A held comment is told to its writer** once and stands on his screen with the word Waiting; no answer names the rule or the word. This wins over the silent hold that the first lane was asked for. A person whom a creator has hidden is not told.
+65. **What a drama brought out while it was held** is one alert for each follower after it is back, never one for each episode.
+66. **A made-up page key is 400** on every list; the app then begins again with the first page. A silent first page would show the same cards twice.
+67. **A failed job is tried again three times** (after 30 seconds, 2 minutes and 8 minutes), then it stands as Needs you with its reason.
+68. **The rules' reminder comes every 85 days,** because three months can be 89 days short. An appeal that is still open rings on day 5, not a day before its end.
+69. **An alert that no sender carries yet is one named log line;** the alarms of VD-912 read these names, and the list of names stands beside them.
+70. **A shared list is raw material:** it keeps the channel rule (two of ten); the phone and the web page keep the genre rule when they choose from it.
+71. **`plan/depth/android.md` binds the phone's seats.** Two players behind one owner; SurfaceView; first segment 2 seconds, then 6; no library beyond Media3, Compose and Firebase messaging. Data saver starts off with a ceiling of 540 on mobile
+    data (ruling 39), and the plan lines 314.03 and 806.19 now say so.
+72. **A clause measured on a machine** counts from a load under 4 with the load in the row. On a busy machine it stays open; nobody waits for a calm hour inside a seat.

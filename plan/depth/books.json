@@ -1,0 +1,1325 @@
+{
+ "A05": {
+  "title": "Switching on professional mode",
+  "edit": "Keep one row per account: creator_modes(account_id, enabled, revision, changed_at). Drop pause_until, setup_stage, offers, sale-guard, onboarding sessions and the Open Policy Agent option. The publish check is a plain server function over live facts: account active, eligibility verdict adult, current rules edition accepted, creator mode on. Keep the rule about pauses and old buyers for the payments phase.",
+  "rules": [
+   "creator_modes.enabled only shows or hides studio tools; it never authorises publishing, selling or payout.",
+   "Publishing re-reads adult verdict, account status, accepted rules edition and creator mode on the server inside the publish transaction.",
+   "A request body containing readiness, verified, payout or commission fields is refused with 400 FIELD_NOT_WRITABLE.",
+   "Turning creator mode off never unpublishes a drama, deletes a draft or changes any viewer's access.",
+   "PUT /v1/me/professional carries an expected revision and returns 409 REVISION_CHANGED when stale."
+  ],
+  "tests": [
+   "PUT with {enabled:true, verified:true} -> 400 FIELD_NOT_WRITABLE, no row change.",
+   "Creator mode on but the current rules edition not accepted -> publish refused, the draft is kept.",
+   "Creator turns mode off while a viewer is on episode 3 -> the drama stays public and episode 4 still opens.",
+   "Account whose verdict is 'pending' calls publish -> refused, zero published rows."
+  ]
+ },
+ "A08": {
+  "title": "Search across creators, classes and series",
+  "edit": "One search_documents table with kind in (creator, drama), genre tags and language, written only by the worker from outbox events. Change POST /v1/search with an Idempotency-Key to GET /v1/search with no key: it is a public read and must be CDN-cacheable for a short time. Drop viewer-scoped cursors, lenses, the OpenSearch, ICU and IndicXlit tracks, campus and price filters. Cursor is a signed keyset bound to query and ordering. Search returns only published, unrestricted rows with the state check in the same SQL query, so no second hydration query. Creators enter their own Roman Hindi title as the alias. Verify the database locale: with a C character type pg_trgm ignores Devanagari letters, so the Hindi test must run on the real database image.",
+  "rules": [
+   "An exact handle match ranks first, then exact title or alias, then prefix, then trigram.",
+   "A query under three characters uses a bounded prefix path capped at 20 candidates and never a trigram scan.",
+   "Only published and unrestricted rows are returned, checked on the current state in the same query, with no total counts.",
+   "The indexer applies an event only if its source_revision is newer, and a tombstone wins over a late replay.",
+   "An alias family adds at most five candidates and never contains personal names.",
+   "Popularity, payment and promotion do not change the order inside a rank tier."
+  ],
+  "tests": [
+   "Search 'awaaz' where a creator has handle awaaz and three dramas contain it -> the creator is item 1.",
+   "Hindi title 'आवाज़' and its Roman alias 'awaaz' -> the same drama is in the top five for both queries.",
+   "Two-character prefix with 100,000 documents -> EXPLAIN shows no trigram index scan and at most 20 candidates.",
+   "Drama restricted before the index worker runs -> absent from results and suggestions at once."
+  ]
+ },
+ "A10": {
+  "title": "Notifications and quiet hours",
+  "edit": "Two paths. Personal notices (moderation decision, appeal result, comment reply, account security) are one inbox row each. New-episode notices are not written per follower: store one release row and compute the inbox by joining the person's follows at read time. Push for a release goes out in keyset pages of followers by the worker, with a resumable cursor and a per-release rate cap. Topics on day one: new_episode, replies, creator_decisions, account. Drop APNs, seats, class reminders and digests. Keep FCM behind one adapter with a test double. One default quiet window in Asia/Kolkata.",
+  "rules": [
+   "The inbox entry exists before any push and stays correct when push fails.",
+   "A personal notice is unique per (recipient_id, logical_key), so a replayed event creates one row.",
+   "Consent, topic switch, quiet hours, expiry and token binding are re-read just before every send and retry.",
+   "A push due in quiet hours is deferred, and dropped if it would arrive after it stops being useful.",
+   "Android ttl is milliseconds computed from the remaining life and is recomputed on every retry.",
+   "A push token is bound to the current session; sign-out or another account signing in stops sends to the old account."
+  ],
+  "tests": [
+   "Publish one episode for a drama with 1,000,000 follows -> one release row, zero per-follower inbox rows, and each follower's inbox shows it.",
+   "Kill the worker at follower page 50 of 100 -> the restart continues at page 51; the only possible repeats are within one page.",
+   "45 seconds of life left, fake clock -> android.ttl = 45000; retry after 15 seconds -> 30000; after 45 seconds no send.",
+   "Queue an alert for A, sign in B on the same phone -> zero pushes to that phone for A."
+  ]
+ },
+ "A12": {
+  "title": "Limited data and offline use",
+  "edit": "Do not build offline_items or the sync endpoint. Keep the size fact: store byte size per rendition at transcode time so data-saver and later downloads can show it. The lost-reply problem is already solved by the existing command runner. Revisit when access grants exist.",
+  "rules": [
+   "Byte size is stored per rendition when transcoding finishes and is never estimated.",
+   "An offline copy of a locked episode needs a current grant and becomes expired when the grant is revoked.",
+   "No payment, unlock or publish action may be queued offline.",
+   "One offline item exists per account, installation and episode by a unique index."
+  ],
+  "tests": [
+   "Ask for episode sizes -> values equal the stored object sizes for each rendition.",
+   "Grant revoked, then licence renewal -> 403 and state expired.",
+   "Offline sync containing an unlock operation -> 422 ACTION_NOT_ALLOWED_OFFLINE, zero rows."
+  ]
+ },
+ "B07": {
+  "title": "Media inspection and quarantine",
+  "edit": "Turn media_inspections into the one safety gate with two checks per asset: technical (the supplier decoded it, size, length) and nudity (AI on frames, cover, trailer, title and caption text). Store the model name and version in engine_build. Drop ClamAV: raw files are never served, only supplier renditions. Call the AI from the existing outbox worker (remote step), not a new internal HTTP endpoint. Fix the index: unique (media_asset_id, policy_version) where result in (clean, rejected) stops a human from overturning the AI under one policy, so add decided_by (ai, human) and let the human row win. Encoding may run while held if only the owner and reviewers can get a link.",
+  "rules": [
+   "Nothing is public until every required check for the exact asset version and the current policy_version is clean.",
+   "A missing, timed-out or unreadable result is unresolved and the asset stays held; it is never treated as clean.",
+   "A result names the asset digest or version it judged, and a mismatch returns 409 DIGEST_MISMATCH with the asset still held.",
+   "arrived_at is set once when the upload completes and is never rewritten.",
+   "The owner sees only a safe status and the allowed actions: no scores, storage paths or reviewer notes.",
+   "A new model or policy runs in shadow first, and old assets are marked unknown, never clean."
+  ],
+  "tests": [
+   "The AI times out twice, then answers clean: held throughout, arrived_at unchanged, clean only after the answer.",
+   "Replace the file during a check, then the old file's clean result arrives: the new file stays held.",
+   "The AI rejects and a human clears under the same policy_version: both rows are kept and the asset is clean.",
+   "Publish while the check is unresolved: refused with a hold reason, and no public link exists."
+  ]
+ },
+ "B08": {
+  "title": "Video conversion and packaging",
+  "edit": "Use the managed supplier (D-186: Mux) behind the one video file. Drop transcode workers, packager, renditions.start_pts, marked moments and both internal HTTP endpoints. Supplier webhooks enter through app.provider_inbox (signature check, one row per channel, merchant and event id) and an outbox handler applies them. Keep one transcode_jobs row per asset and generation with an opaque video_ref; put duration, size and top quality on the edition instead of a renditions table.",
+  "rules": [
+   "A supplier 'ready' event moves a job to candidate only; it never publishes and never grants viewing.",
+   "One job exists per media asset and generation; the same key for another input returns 409.",
+   "An edition goes live only after its checks pass: length, portrait size, and sound present unless the creator declared it silent.",
+   "The earlier approved edition stays live until the new one is verified, and a failed job changes nothing for viewers.",
+   "The quality ladder starts at short edges of 360, 540, 720 and 1080 pixels and never upscales.",
+   "Job states are queued, running, candidate, verified, failed and superseded."
+  ],
+  "tests": [
+   "The same ready webhook delivered twice: one inbox row, one state change.",
+   "A ready webhook for an episode whose nudity check is pending: job is candidate, episode is still private.",
+   "Two candidates verified at the same moment: one live pointer, the other superseded.",
+   "A 480-pixel source: no 720 or 1080 rendition is advertised."
+  ]
+ },
+ "B10": {
+  "title": "Captions and transcripts",
+  "edit": "The single cues column with one review_status breaks the unit's own R3; keep approved_cues and pending_cues (or a caption_revisions table). Add unique (edition_id, language_tag, kind): 409 TRACK_EXISTS is promised but the index is not unique. Drop the second-person approval (403 NOT_APPROVER): a solo creator could never publish captions. The owner approves, after the text passes the safety check. Take a whole WebVTT or SRT file first; per-cue PATCH, transcript search, reviewer disputes and whisper.cpp come later.",
+  "rules": [
+   "Cue times are whole milliseconds with start before end and inside the measured length, else 422 CUE_INVALID.",
+   "A pending change never alters the live track until it is approved.",
+   "A new edition voids the timing approval of every caption track of the old one; approving against the old one returns 409 EDITION_REPLACED.",
+   "A bad import returns the first faulty line and leaves the live track untouched.",
+   "Cue text is stored as plain text and markup in it is escaped, never run."
+  ],
+  "tests": [
+   "Save a pending cue: the viewer's track still shows the old text; after approval it shows the new one.",
+   "Import cues of 1000-3000, 2000-4000 and 4000-5000 ms: at 2500 two show, at 4000 only the third.",
+   "Replace the video, then approve the old track: 409 and no captions on the new edition.",
+   "Import Devanagari with a literal '<': the text survives exactly and nothing runs."
+  ]
+ },
+ "B11": {
+  "title": "Covers and discovery previews",
+  "edit": "Covers belong to a drama or an episode. source_revision_id is not null, which refuses the uploaded artwork the product page offers: make it nullable with exactly one source, a frame or an uploaded image. Add language and put it in the unique index, since R3 promises one cover per work, placement and language but the index leaves language out. Add the withdraw endpoint, which the tests use and the endpoint table lacks. 'Recheck approval on every picture request' is impossible at the edge: use a fresh unguessable file name per approved cover, drop it from feeds at once, delete the public copy and purge (one hour at most by D-225). Covers pass the nudity check too. Skip the A/B cover trial.",
+  "rules": [
+   "Exactly one approved cover exists per drama or episode, placement and language; approving a second marks the first superseded.",
+   "A crop must lie inside the picture (0 to 1 on both axes), else 422 CROP_INVALID and no row.",
+   "Feed cards receive an opaque cover id and never build a picture address from the video id.",
+   "A withdrawn cover is replaced by a plain title card, never by an automatic frame.",
+   "A late render never replaces an approved cover, and a replaced video returns 409 EDITION_REPLACED.",
+   "A frame from a locked episode is never public until its owner approves that exact image."
+  ],
+  "tests": [
+   "Approve cover 2 while cover 1 is live: one approved row remains and cover 1 is superseded.",
+   "Approve racing withdraw on one cover: state withdrawn, zero approved rows, title card served.",
+   "A cover with nudity on a clean episode: the cover is held and the title card is shown.",
+   "Account B reads A's pending cover status: 404."
+  ]
+ },
+ "B12": {
+  "title": "Music permission and attribution",
+  "edit": "Now: every episode carries a music declaration (none, own, licensed with proof), one music_claims row per track and surface (free_view, paid_episode, teaser), and a release-gate check. Drop the silent fallback: muting a drama also removes the dialogue, so offer a replacement upload. Later: per-part, territory and purpose clearances, specialist reviewers and the derived-clip graph. The reference table lacks the territory, part and purpose columns that R1 claims, so do not promise them.",
+  "rules": [
+   "An episode with no music declaration cannot be released, and an empty track list never counts as cleared.",
+   "Permission for free_view does not cover paid_episode or teaser; each surface needs its own approved claim.",
+   "The end of a permission is exclusive: at effective_to the release is held.",
+   "A credit line or an open-licence link alone leaves the claim open.",
+   "Proof files are visible only to the owner and rights reviewers, never in a public response."
+  ],
+  "tests": [
+   "Release with no declaration: held with reason music, nothing public.",
+   "Claim ends 13:00:00 and dispatch runs at 13:00:01: held.",
+   "Approved for free_view, then the episode becomes locked: a paid_episode claim is required before release.",
+   "Account B reads A's claims: 404."
+  ]
+ },
+ "B13": {
+  "title": "Scheduling and publishing",
+  "edit": "Write no new dispatcher: put one app.outbox_events row per intent and generation (run_after = release time, op_key = release:<id>:<generation>) and let the handler's reread check drop old generations as skipped_stale. Drop host gatherings and Temporal. Fix three contradictions: cancel is DELETE only (the logic page uses POST /cancel); PATCH needs If-Match and returns 412 (missing from the endpoint table); and a late slot has one number. The engineering page publishes on the next run while the product page forbids going live hours late, so: publish if at most 10 minutes late, else hold (my number). Release several episodes of a drama in one call. Freeze episode numbers at first publish so a free episode can never become a locked one.",
+  "rules": [
+   "One episode has at most one release in state scheduled or held (partial unique index); another returns 409 ALREADY_SCHEDULED.",
+   "The server turns local time plus zone into one UTC instant; a past time returns 422 TIME_PASSED and an offset that does not fit the zone returns 422 ZONE_MISMATCH.",
+   "All gates run again at dispatch: safety clean, edition verified, cover approved, music declared, creator active, no restriction; one failure sets state held with a reason and publishes nothing.",
+   "A reschedule raises generation and only the current generation can publish.",
+   "Only the committed release row makes an episode visible; a queue message, a cache or the device clock never does.",
+   "States are scheduled, held, published and cancelled, and each release emits publication.released exactly once."
+  ],
+  "tests": [
+   "The worker dies after claiming a due release: a second worker publishes once, with one released event.",
+   "Generations 1 and 2 reach two workers together: only 2 publishes.",
+   "A takedown lands one second before the slot: held, not visible, one held event.",
+   "Database time one second before, at, and past the late window: private, published, held."
+  ]
+ },
+ "B14": {
+  "title": "Corrections, editions and deletion",
+  "edit": "works has no access_generation or restriction columns although R1 and the logic page need them: put both on dramas and episodes. Keep two separate holds, creator_hidden and platform_removed, so a creator can never undo a staff takedown. Add unhide for the creator's own hold. Drop operation_key: the Idempotency-Key already does it. Run cleanup steps (cover purge, search row, supplier delete) as outbox jobs, not Temporal. The remix graph is later. A drama with live grants can be closed to new buyers but not deleted.",
+  "rules": [
+   "Hide commits the restriction and raises access_generation before the response returns, and no new playback link is issued after that commit.",
+   "A replacement edition goes live only when it is verified and no restriction is active; otherwise 409 EDITION_NOT_VERIFIED or still hidden.",
+   "A staff removal stays in force whatever the creator edits, republishes or unhides.",
+   "Removal never deletes grants, receipts, audit rows or safety records.",
+   "A failed cleanup step stays visible and can be retried alone, while the episode stays blocked.",
+   "A shared asset is deleted only when no other drama uses it."
+  ],
+  "tests": [
+   "Hide racing a replacement: the episode is hidden, the new edition is not served, one case exists.",
+   "The same hide sent twice: one case, generation raised once.",
+   "The creator unhides after a staff removal: refused and still blocked.",
+   "The cover purge fails after the hide: the episode is blocked, the step shows failed, and a retry finishes it once."
+  ]
+ },
+ "B15": {
+  "title": "Creator studio and audience insight",
+  "edit": "studio_daily_stats per episode with metrics views, completes, watch_seconds and unlocks. Do not read metric_events (G18): it has no edition or watch time. The phone sends small batches with one summary per watched episode, not a heartbeat every 30 s; the API does one multi-row insert into a time-partitioned table and the worker rolls it up and drops old partitions. Apply 'Under 10' only to breakdown cells (city, age), not to an episode's total views, which are public on a video platform. CSV export, funnels, collaborator scopes and ClickHouse are later.",
+  "rules": [
+   "Every read checks that the caller may see this drama's numbers now; a stranger gets 404.",
+   "Only listed metrics and ranges of at most 90 days are accepted, else 422 REPORT_NOT_ALLOWED.",
+   "One viewer counts at most one view per episode per India day; preloads and replays do not add views.",
+   "Every report carries definition_version, complete_through and last_corrected_at.",
+   "A failed rebuild leaves the last complete day in place and never shows a half-built one.",
+   "A breakdown cell under 10 shows 'Under 10', and the shown totals never reveal it by subtraction."
+  ],
+  "tests": [
+   "Two play summaries from one viewer for the same day arrive together: views rise by 1.",
+   "A 200-day range or an unknown metric: 422 for both.",
+   "The nightly rebuild dies halfway: complete_through is unchanged.",
+   "A late event for a removed episode: dropped, and its numbers do not come back."
+  ]
+ },
+ "E01": {
+  "title": "Creating a drama series",
+  "edit": "Build POST /v1/series, GET and PATCH /v1/series/{id}, GET /v1/me/series. (1) Drop series.operation_key and its unique index: the existing command runner already enforces unique (actor_id, operation, key). Its replay returns the STORED status (201), not the book's 200; fix that in every E unit's Retry test. (2) Keep premise private, and add public columns: synopsis, poster ref, genre tags, maturity rating, published_at. The book hides the premise (R1) but shows it on the page (Product p585). (3) visibility = private, public, withdrawn, removed; 'in_review' comes from the submission row, not here. (4) Widen the language check (hi, en, mr, ta, te, bn) to at least kn, ml, gu, pa. (5) Drop the creator_modes read and CREATOR_MODE_OFF until that unit exists; any active 18+ account may create. (6) Cut Yjs, series_member, invitations and transfer. (7) Use the next free migration numbers (0008 onward), not 0531.",
+  "rules": [
+   "POST /v1/series stores visibility='private' and takes owner_account_id only from the bearer session, never from the body.",
+   "The same Idempotency-Key with the same body returns the same series id and writes one row; the same key with a different body returns 409.",
+   "A missing title, language or premise returns 422 SERIES_FIELDS_MISSING and writes no row.",
+   "PATCH needs If-Match equal to metadata_revision; a mismatch returns 412 REVISION_CHANGED and a success raises the revision by exactly one.",
+   "Another account's private series always answers 404 NOT_FOUND, the same as an unknown id.",
+   "Two accounts may use the same title; a title never gives control of another series."
+  ],
+  "tests": [
+   "POST without a title -> 422 SERIES_FIELDS_MISSING and zero new rows in series.",
+   "The same key and body sent twice in parallel -> one row, both answers carry the same id.",
+   "Two PATCH calls with the same If-Match -> one 200, one 412, revision +1.",
+   "App role bound to account B selects account A's private series -> zero rows."
+  ]
+ },
+ "E02": {
+  "title": "Seasons, episodes and bonus material",
+  "edit": "(1) Add seasons.season_number with unique (series_id, season_number); without it 'the first 5 episodes of the drama' cannot be computed. Create season 1 with the series. (2) Add to episodes: series_ordinal, access (free, locked), revision, approved_revision, approved_submission_id, duration_ms, description, thumbnail ref, published_at; replace work_id with the media asset ref (no works table). (3) episodes.state = draft, ready, published, withdrawn, removed. (4) The book's partial unique index on main_number cannot be deferred: swapping episodes 1 and 2 in one UPDATE failed with a duplicate-key error on PostgreSQL 18 (measured). Use unique (season_id, main_number) DEFERRABLE INITIALLY DEFERRED plus check ((kind='main') = (main_number is not null)). (5) Cut BONUS_REQUIRED, the branch graph, story_slot and slot_release: next main comes from main_number, so a bonus can never block. (6) GET /v1/episodes/{id}/next must serve guests, not only accounts. (7) Add bulk episode create.",
+  "rules": [
+   "Main episodes have a unique positive main_number in their season; bonus, trailer and recap rows have none.",
+   "PUT /v1/seasons/{id}/order takes the full list with If-Match; it must be an exact permutation with unchanged kinds, else 422 ORDER_INVALID.",
+   "The order is replaced in one transaction with the season row locked; a stale version returns 412 ORDER_CHANGED and changes nothing.",
+   "Grants, progress and links point at the episode id, never at its number, so a reorder or rename moves nobody's access.",
+   "Next main skips bonus items; if the next main is unavailable the answer says so and never jumps over the gap.",
+   "Kind is set by the creator and never guessed from duration."
+  ],
+  "tests": [
+   "Swap main 1 and 2 in one PUT -> 200, numbers swapped, order_version +1.",
+   "PUT leaving out one episode or repeating one -> 422 ORDER_INVALID, version unchanged.",
+   "Two reorders with the same If-Match -> one 200, one 412.",
+   "Episodes 1, 2, bonus, 3: next of 2 -> 3; withdraw 3 -> 'unavailable', not 4."
+  ]
+ },
+ "E03": {
+  "title": "Continue watching and next episode",
+  "edit": "(1) No Idempotency-Key on checkpoints: (writer_epoch, sequence) already makes them safe to repeat, and the command runner would add two writes per save. (2) No POST /v1/progress/sessions round trip: the play answer carries a server-issued epoch in a signed ticket, with no write at start. (3) Drop the 15-second beat: save on pause, exit and end, plus about every 60 seconds. The book's own sum (30,000 viewers = 2,000 writes/s) becomes about 67,000/s at 1M. (4) Primary key (account_id, episode_id), fillfactor about 70, and NO index on updated_at: with the book's (account_id, updated_at) index 0 of 20,000 updates were in-place (HOT) in a local test, against 8,832 without it. (5) The book has no home for the account's current history_generation (privacy_settings is read-only here and lacks it): add watch_settings (account_id, history_on, history_generation). (6) Define completed: end event or 95% of duration. (7) Check access when resuming, not on each save. Cut recaps and WebVTT cues.",
+  "rules": [
+   "A checkpoint is accepted only if its (writer_epoch, sequence) is newer than the stored one; an older epoch returns 409 STALE_WRITER.",
+   "Store the last accepted position, clamped to 0..duration, never the furthest position.",
+   "DELETE /v1/me/watch-history raises history_generation; an older checkpoint returns 409 HISTORY_CLEARED and recreates no row.",
+   "GET /v1/me/continue-watching returns one row per series and only episodes playable now; a row whose grant ended is kept but not returned.",
+   "completed_at is set once and survives a rewatch.",
+   "Creators and shared responses never receive a viewer's progress."
+  ],
+  "tests": [
+   "Epoch 4 seq 7 at 18:00, epoch 5 seq 1 at 11:00, then late epoch 4 seq 8 at 19:00 -> 409, position stays 660000 ms.",
+   "Clear history while a phone is offline, then its queued checkpoint arrives -> 409 HISTORY_CLEARED, no row.",
+   "The same (epoch, sequence) sent twice -> one change, same answer.",
+   "Sign out and sign in as account B on the same phone -> empty continue-watching list."
+  ]
+ },
+ "E05": {
+  "title": "Episode samples and paid boundaries",
+  "edit": "(1) Replace check (first_paid_main_number >= 1) with the owner's rule, counted across the whole drama: episodes.series_ordinal plus check (kind <> 'main' or series_ordinal > 5 or access = 'free'). A creator may give more than five, never fewer. (2) Renumber ordinals and set access in the same transaction as every reorder, publish or withdrawal, under the series lock, so five free published episodes exist before any locked one is public. (3) Build PUT /v1/series/{id}/access (first locked ordinal, If-Match, stale = 412, not the book's 409) and the grants table now, with source_kind 'staff' or 'test' only. (4) No unlock_rules table: one ordinal on series is enough. (5) Later: offers, bundles, cheapest-route, ₹ prices. (6) Cut FFmpeg excerpts and sample-sessions; the free taste is a whole episode or the trailer.",
+  "rules": [
+   "Main episodes with series_ordinal 1 to 5 are free for everyone, guests included; a database CHECK refuses access='locked' on them.",
+   "A locked episode can be published only when at least five free main episodes of that drama are published.",
+   "A boundary below 6 or on a bonus, trailer or recap returns 422 BOUNDARY_INVALID and changes nothing.",
+   "One database function decides free, granted or locked, and the page, player, next-episode and continue-watching all use it.",
+   "A grant holds account_id, scope (series, season or episode id), valid_from, valid_until and revoked_at, with unique (source_kind, source_key); it is active only if started, not ended and not revoked.",
+   "Changing the boundary never alters an existing grant."
+  ],
+  "tests": [
+   "Set the first locked episode to 5 -> 422; set it to 6 -> 200.",
+   "Season 1 has 3 episodes, season 2 has 4: S2E1 and S2E2 are free, S2E3 may be locked.",
+   "A direct SQL update as the app role to lock ordinal 3 -> CHECK violation.",
+   "Account A holds a grant for episode 6; account B on the same phone -> locked for B."
+  ]
+ },
+ "E07": {
+  "title": "The vertical episode player (server side)",
+  "edit": "(1) Two paths. Free episode: the same short-lived link for every viewer, signed once per time bucket and served from a shared cache; no per-viewer write. Locked episode: grant read plus a link per request. If an episode averages 90 seconds [guessed], 1M viewers is about 11,000 starts/s; one core here signed about 2,000 RS256 tokens/s. (2) No Idempotency-Key on playback: it is a decision, not a change, the runner needs an account, and its CHECK forbids storing url or token. (3) No playback_sessions row: use a signed stateless ticket with account or guest id, episode, epoch and expiry (the book promises a guest id, p633, that its table lacks, p980). (4) One summary row per play (started, watched_ms, last position, stalls, completed), sent with the E03 checkpoint, in day partitions dropped after roll-up; not one row per event. (5) Drop PUT /v1/me/watch-progress: it duplicates E03 and says 'last write wins'. (6) 'A copied URL fails for another account' is not true for a CDN token (C-019): bound it by expiry. (7) Let one call answer the next few episodes for preload.",
+  "rules": [
+   "Check in this order: episode published, no takedown, free rule, then an active grant; any error fails closed with no link.",
+   "A locked episode without a grant returns 403 GRANT_NOT_ACTIVE with wall data and no media key of any kind.",
+   "Links are short-lived, made fresh for each answer and never stored in the database or in an idempotency record.",
+   "Every renewal repeats all checks; after a revoke or takedown no new link is issued, and an old link lives at most its stated expiry.",
+   "A report batch holds at most 50 items, and (play id, client_seq) is unique so a resend stores nothing twice; more than 50 returns 422 BATCH_TOO_LARGE.",
+   "A failed or slow report call never delays or stops playback."
+  ],
+  "tests": [
+   "Matrix: guest, no grant, active grant, revoked grant by episodes 1 to 7 -> links for 1 to 5 for all; 6 and 7 only for the active grant.",
+   "The grant query times out -> an error with no link, and a metric is written.",
+   "A grant is revoked between two renewals -> the second call returns 403.",
+   "The same batch sent twice -> same row count, second answer reports them as ignored."
+  ]
+ },
+ "E08": {
+  "title": "Series review before release",
+  "edit": "(1) The no_explicit check is the AI nudity verdict, delivered through the signed provider inbox, covering the video, thumbnail, poster and trailer. Clear = passed. Explicit = sent_back with a reason. Unsure, error or timeout = stays private and goes to a person; never approved by default. (2) script_rights, music, cast_consent and no_impersonation are creator declarations stored with the submission; people look only at unsure, reported and sampled items. All clear = approved automatically. (3) Captions: warn, do not refuse, until a captions unit exists. (4) Put approved_submission_id and approved_revision on episodes in E02's migration; the book marks that table read-only here yet needs both (C-037). (5) Accept a whole season in one submission. (6) Staff decisions start in the existing operator tool, not a console. (7) Fix the state moves, see LC-SUBMISSIONS.",
+  "rules": [
+   "Nothing is scheduled or published unless episodes.approved_revision equals the current revision; it is checked at scheduling and again at release (409 NOT_APPROVED).",
+   "Any change to video, thumbnail, title or description raises the revision and so removes the approval.",
+   "No AI verdict, a late one or an unsure one never approves; the episode stays private.",
+   "A send-back needs a written reason, else 422 REASONS_REQUIRED and the state is unchanged.",
+   "One open submission per (episode, revision) by a partial unique index, else 409 ALREADY_SUBMITTED; a check is unique per (submission_id, check_key).",
+   "A reviewer cannot decide their own series (403 SELF_REVIEW, enforced in SQL), and every decision writes audit_log with who and why."
+  ],
+  "tests": [
+   "Publish an episode whose AI verdict never arrived -> 409 NOT_APPROVED, not public.",
+   "Approve revision 4, replace the video -> revision 5, release held.",
+   "The same AI verdict webhook arrives twice -> one decision, one event.",
+   "Two reviewers decide at the same time -> one stored, the other 409."
+  ]
+ },
+ "E09": {
+  "title": "The house series as the free hook",
+  "edit": "Do not build programming_slots, its three endpoints or the 'making_class' step. The free hook is the five-free rule in E05. A pinned row on Home is one ordered list in the feed unit. Keep only the worker rules below; they belong to the release worker (E04).",
+  "rules": [
+   "The house series uses the same upload, review, release and playback code as every creator; no code path skips a check for it.",
+   "The release worker picks due rows with FOR UPDATE SKIP LOCKED and re-reads episode, approval and safety state in the same transaction.",
+   "Home and feed queries return an item only while its episode is published and not held or removed.",
+   "A late worker releases every overdue row once on its next run."
+  ],
+  "tests": [
+   "Three due approved episodes and one unapproved, two workers at once -> three published, one held, three events.",
+   "Kill the worker after commit and before the event is handled -> exactly one event is applied after restart."
+  ]
+ },
+ "E11": {
+  "title": "Series insight: completion and unlocks",
+  "edit": "(1) Now: starts, completions, wall views, drop-off. Later: unlocks, money_paise, the ledger match and MONEY_CHECK_PENDING. (2) unique (series_id, episode_id, stat_date) lets duplicate series totals in, because a null episode_id is distinct; two rows were accepted in a local test. Use UNIQUE NULLS NOT DISTINCT. (3) Drop-off counts a next start within seven days but only two days are rebuilt, so days 3 to 7 are never counted: rebuild eight days, or define drop-off as same-day. (4) Hide counts under 10, not 5 (C-050 already chose the stricter number). (5) A day is an Asia/Kolkata day. (6) Say how guests count, since they have no account id. (7) Build from E07's one-row-per-play table.",
+  "rules": [
+   "Only the series owner reads it; every other caller gets 404 NOT_FOUND.",
+   "Only app_worker writes series_daily_stats; the API role has no insert, update or delete right on it.",
+   "No row or response holds a viewer, session or device id.",
+   "A count under 10 returns null with suppressed=true, as does any rate or total that would reveal it.",
+   "Rebuilding a day replaces its rows in one transaction under a (series, day) lock and gives identical rows each time.",
+   "A range over 92 days returns 422 RANGE_TOO_LONG, and the answer states the last complete day."
+  ],
+  "tests": [
+   "An episode with 3 viewers -> null, suppressed=true, and the series total does not reveal 3.",
+   "Build the same day twice, and twice at once -> identical rows, no duplicate total row.",
+   "Creator B asks for creator A's series -> 404 and no numbers.",
+   "A viewer starts episode 2 six days after episode 1 -> it is counted in episode 1's drop-off after the next build."
+  ]
+ },
+ "G01": {
+  "title": "Community rules in practice",
+  "edit": "rules_versions(edition, scope, locale, digest, body, status) with scopes community and creator_terms, in English and Hindi. Record acceptance in the one consents table (G10). GET is public and CDN-cached; the Data and API pages say /v1/standards while the Reference says /v1/rules: use /v1/rules. Drop the Open Policy Agent preview matrix, signed bundles and worker edition acknowledgements. Give each rule a short stable code so notices and AI checks point at it.",
+  "rules": [
+   "At most one active edition exists per scope and locale, by a partial unique index.",
+   "Published edition text and digest never change; a correction is a new edition.",
+   "Acceptance stores edition and digest; a wrong digest is 422 DIGEST_MISMATCH and a replaced edition is 409 NEWER_EDITION.",
+   "The first acceptance time never changes on replay, and accepting E7 never counts as accepting E8.",
+   "Publishing is refused until the current creator edition is accepted; drafts and uploads are kept.",
+   "Accepting rules never clears a hold on content."
+  ],
+  "tests": [
+   "Accept with an altered digest -> 422 and no consents row.",
+   "E8 activates while an E7 acceptance is in flight -> E7 saved or 409, and zero E8 rows.",
+   "Creator who accepted E7 publishes after E8 is active -> refused with a pointer to E8, the draft is intact.",
+   "Send the same acceptance twice -> one row, the original time."
+  ]
+ },
+ "G02": {
+  "title": "Reporting and evidence",
+  "edit": "One reports table with note and offset_ms on the row; drop report_evidence, the capture workers, receipt_hash for signed-in reporters and the Zammad track. Targets: drama, episode, comment, profile, with the exact media version. Drama categories: nudity, violence, hate, harassment, child_safety, copyright, impersonation, unlabelled_ai, privacy, spam, other. Allow a null reporter with source = public so one table also serves signed-out complaints (G06, G08). The book describes a signed-out route but its endpoint list has only the signed-in one. The existing command runner needs an actor, so public intake uses a unique submission_key on the row instead. Decide whether N distinct reporters hold a drama automatically; the safe default is no, only a priority raise.",
+  "rules": [
+   "A receipt is returned only after the report row has committed; a failed insert returns 503 INTAKE_UNAVAILABLE and no receipt.",
+   "submission_key is unique per reporter: the same key and body replays the same report, a different body returns 409 SUBMISSION_KEY_REUSED.",
+   "Each report stores the target kind, id and exact media version seen, and is kept even if the target is removed later.",
+   "Reports open or join one moderation case per target and media version, and each reporter still sees only their own report.",
+   "Links in a report are stored as plain text and never fetched.",
+   "A reporter's identity never reaches the creator, any public response or a notice."
+  ],
+  "tests": [
+   "Ten replays of one report after a lost reply -> one row, one reference.",
+   "500 people report the same episode -> 500 reports, one open case, priority raised.",
+   "Account B opens A's report reference -> 404 with no detail.",
+   "Report an episode removed a minute ago -> 201, the media version is recorded, no media is exposed."
+  ]
+ },
+ "G03": {
+  "title": "Urgent escalation and response",
+  "edit": "Fold into the one moderation_cases table: priority, received_at, due_at, owner_id, version. A worker job scans overdue and unowned cases every minute and alerts through one adapter. Drop contact modes, private codes, the public progress lookup, Alertmanager and duty rosters. Put deadlines in one reviewed table by category, because the law changes them.",
+  "rules": [
+   "A case keeps its first received_at and due_at through retries, joined reports, reassignment and restarts.",
+   "due_at is an absolute timestamp set at intake from the category's deadline table and shown in IST.",
+   "Claiming a case needs a fresh staff session and the expected version; the loser gets 409 VERSION_CHANGED.",
+   "An independent scan finds urgent cases with no owner after five minutes even when alerting is down.",
+   "An alert being delivered or acknowledged never sets an owner or restarts a clock.",
+   "A case is closed only after the restriction is confirmed live, including the CDN purge."
+  ],
+  "tests": [
+   "Receipt 23:58 IST with a two-hour deadline and a worker restart at midnight -> due_at is 01:58 IST, unchanged.",
+   "Two reviewers claim version 4 together -> one 200, one 409, the owner is the winner.",
+   "Alert adapter down for seven minutes -> exactly one overdue event at five minutes.",
+   "A second report joins a case one hour later -> due_at does not move."
+  ]
+ },
+ "G04": {
+  "title": "Multilingual review and moderation",
+  "edit": "Rebuild as one moderation_cases queue with sources ai_check, report, rights and staff, bound to an immutable media version, with language tags as a filter. Drop second readers, clearances, scripts, context revisions, translation models and the language-context endpoint. ADD the missing decision command: G04 says the final decision belongs to G05, G05 says it belongs to G04, so neither defines it. POST /v1/staff/cases/{id}/decision takes the expected version, media version, outcome (approve, reject, restrict, no_action), rule code and reason, and in one transaction writes the decision, the restriction, the notice, the audit row and the outbox event.",
+  "rules": [
+   "A reviewer can approve only the exact media version they opened; if it changed the decision returns 409 STALE_REVIEW.",
+   "An episode becomes public only when its current media version has an approved check; a missing, failed or timed-out check means not public.",
+   "Replacing video, cover or title creates a new version that needs its own check while the last approved version stays live.",
+   "The decision, restriction, notice, audit row and outbox event commit together or not at all.",
+   "The original media and report text are never edited; machine translation helps triage only.",
+   "A case with no available reviewer stays visible and its deadline keeps running."
+  ],
+  "tests": [
+   "AI check times out three times -> the episode is held, a case is opened, nothing is public.",
+   "Creator swaps the cover while the case is open, then the reviewer approves -> 409 STALE_REVIEW, the new cover is unpublished.",
+   "The same AI result is delivered twice -> one check result, one case.",
+   "Two reviewers decide the same case version -> one decision row, one 409."
+  ]
+ },
+ "G05": {
+  "title": "Creator notices and appeals",
+  "edit": "Keep notices and appeals with target kind drama, episode, comment or profile. Drop version stamps for templates, supporting_refs uploads and finance repair. Restrictions are their own rows, so visibility equals no active restriction. The Build or adopt and Emergent task pages are about jury slots; ignore them. A one-person pilot team can never satisfy the different-reviewer rule, so name a second reviewer before launch. The book gives no appeal window length: set one constant.",
+  "rules": [
+   "Every hold, rejection or removal creates a notice with rule code, edition, affected version, action and appeal_by.",
+   "At most one open appeal exists per notice, by a partial unique index; a second returns 409 APPEAL_ALREADY_OPEN.",
+   "The appeal reviewer must differ from the original decider, checked in the decision transaction (403 SAME_REVIEWER).",
+   "An overturn lifts only the challenged restriction; any other active restriction keeps the drama hidden.",
+   "A push failure never removes the notice or the right to appeal.",
+   "If the creator deleted the drama, an overturn does not bring it back."
+  ],
+  "tests": [
+   "Two restrictions on one drama, one overturned -> still hidden, the notice names the remaining one.",
+   "The original decider submits the appeal outcome -> 403 SAME_REVIEWER, the stage is unchanged.",
+   "Two phones appeal the same notice at once -> one row, one 409.",
+   "Creator B opens creator A's notice id -> 404."
+  ]
+ },
+ "G06": {
+  "title": "Copyright and takedowns",
+  "edit": "Public intake without login writes a report row of kind copyright with claimant name, contact, original-work description and target links; the case and decision reuse G04. Scope is a drama or named episodes, not audio stems. Keep one counter notice per claim. Drop music_claims, asset_use, permissions, licence dependency graphs and fingerprinting. Remove the dependencies on refunds and music units. Add an uploader rights declaration at publish and a count of upheld claims per creator, both missing here. Published summaries of India's Copyright Rules 2013, rule 75, give 36 hours to restrict and 21 days before access may be restored without a court order: a lawyer must confirm, and the timer must be a review prompt, not an automatic restore.",
+  "rules": [
+   "A takedown can be filed without an account and returns a receipt only after commit.",
+   "A restriction covers only the episodes or drama named in the claim and leaves other work playing.",
+   "A replayed or stale decision creates no second restriction (409 VERSION_CHANGED).",
+   "Media that finishes processing after the restriction stays unpublished, because publish checks active restrictions under the drama lock.",
+   "A restriction never deletes or changes a viewer's access grants, saves or progress.",
+   "Claimant contact details are never shown to the creator beyond what the law requires, and creator contact details are never shown to the claimant."
+  ],
+  "tests": [
+   "Claim names episodes 7 to 9 -> those three are blocked, episodes 1 to 6 still play.",
+   "Restriction commits while episode 8's transcode finishes -> episode 8 is not published.",
+   "Claim with a link that matches nothing -> 422 BAD_WORK_REF, nothing restricted, no other creator's data shown.",
+   "Second counter notice on one claim -> 409 COUNTER_ALREADY_OPEN."
+  ]
+ },
+ "G07": {
+  "title": "Impersonation and synthetic media",
+  "edit": "Add an AI declaration to each episode version at upload (none, partly AI, fully AI, realistic face or voice of a real person) and return a public label in the drama and playback responses. Impersonation becomes a report category with target profile, not a second claims table. Its own test sheet accepts complaints from non-users while its endpoint demands an account: use the public intake. Drop c2pa-rs, provenance states, synthetic dub scopes and media-declaration preview.",
+  "rules": [
+   "An episode version cannot publish without an explicit AI declaration; there is no default answer.",
+   "The declaration binds to one media version, and a new version needs a new declaration.",
+   "When AI use is declared or decided by a reviewer, the label is in every public response and the creator cannot remove it.",
+   "A reviewer may set the label; it goes through the notice and appeal path.",
+   "A copied-face, voice or account complaint is accepted without login and opens an urgent case.",
+   "A failed or missing technical check is stored as unknown, never as clean and never as fake."
+  ],
+  "tests": [
+   "Publish with the declaration missing -> 422, the draft is kept.",
+   "Replace the video on a declared episode -> publish blocked until declared again.",
+   "Creator edits the label to none after a reviewer set it -> refused, the label is still in GET drama.",
+   "A non-user reports a copied face -> receipt returned, urgent case with due_at set."
+  ]
+ },
+ "G08": {
+  "title": "Minors and exploitation response",
+  "edit": "Use the shared public intake (G02) with category child_safety: text only, no attachments, no login. Row-level security lets only the safeguarding role read those rows. Keep external_report_state (to_assess, to_file, filed) with who and when. If the AI check or a reviewer suspects a child in sexual content, block at once, lock the media to the safeguarding role and open this case instead of the ordinary queue. Drop the separate credentials, partner adapter and twelve-way browser matrix. Move from week 8 to before public launch.",
+  "rules": [
+   "The public route accepts text with no login and no age check, and refuses attachments with 422 ATTACHMENT_NOT_ALLOWED.",
+   "A receipt is returned only after commit; a storage failure returns 503 and shows the outside help contact.",
+   "Only the safeguarding role can read child_safety cases or the locked media; support and ordinary reviewers get zero rows.",
+   "Filing the outside report is a separate recorded fact and closing the internal case never marks it done.",
+   "Child-safety text never enters logs, outbox payloads, search or ordinary audit detail."
+  ],
+  "tests": [
+   "Signed-out text concern with no link -> 202 and one row.",
+   "Ordinary reviewer selects child_safety rows -> zero rows.",
+   "Close the case without a filing -> external_report_state is still to_file and the overdue scan lists it.",
+   "Post a note with a known marker string -> the marker appears in no log line or outbox payload."
+  ]
+ },
+ "G09": {
+  "title": "Blocking across surfaces",
+  "edit": "blocks(blocker_id, blocked_id, created_at) with the pair as primary key; delete the row to unblock. Drop the pair lock, guard revisions, source, session-bound target tokens, delegated roles and OpenFGA. The comment insert checks both directions in its own statement; a comment that commits in the same instant is hidden by the read filter, so no lock is needed. Ship it in the same pocket as comments, not earlier.",
+  "rules": [
+   "A block in either direction refuses a new comment, reply or mention between the two accounts with 403 CONTACT_NOT_ALLOWED.",
+   "A block by a creator covers every drama that creator owns.",
+   "A blocked person can still watch public and free episodes and keeps any access grant.",
+   "Only the blocker can list or lift the block, and no response tells the other side it exists.",
+   "A queued reply alert re-checks the block just before sending."
+  ],
+  "tests": [
+   "Creator A blocks B, B comments on A's drama -> 403, zero rows.",
+   "B blocks A, A lists blocks -> A's list does not reveal it.",
+   "Blocked B opens episodes 1 to 5 of A's drama -> all play.",
+   "Reply alert queued, then a block commits -> zero pushes, zero inbox rows."
+  ]
+ },
+ "G10": {
+  "title": "Privacy choices and consent",
+  "edit": "Build consents exactly as the Reference table and use it for terms, rules editions, privacy notice and two optional purposes: personalised feed from watch history, and promotional push. Drop the processor registry, epochs, propagation states, the history route (export covers it later) and Open Policy Agent. The poster-printing example is another product.",
+  "rules": [
+   "Each decision is a new row and the current choice is the highest revision for (account_id, purpose_id).",
+   "No row means no: optional processing runs only when the latest row says granted.",
+   "A stale revision returns 409 STALE_DECISION and an old notice version returns 422 NOTICE_OBSOLETE.",
+   "A delayed grant never overrides a newer withdrawal, and withdrawing always works even after the notice changes.",
+   "Workers re-read the latest row just before each optional send or profile build.",
+   "Security alerts and moderation notices never depend on this table."
+  ],
+  "tests": [
+   "New account with no personalisation row -> the feed is the general ranked feed and no taste profile row exists.",
+   "Withdraw, then replay an older offline grant -> 409, still withdrawn.",
+   "Withdraw promotional push with a send queued -> zero sends; a moderation notice still arrives.",
+   "Update or delete a consents row as the app role -> permission denied."
+  ]
+ },
+ "G11": {
+  "title": "Access, export and correction",
+  "edit": "Do not build data_requests now. Publish a contact route and keep one allowlisted query per table so a manual export is possible. Profile correction is already PATCH /v1/me/profile. Build the self-service version before wide launch. The Build or adopt page is about public role proofs and does not apply.",
+  "rules": [
+   "An export contains only server-approved categories about the requester and never another person's content or reporter identities.",
+   "Starting an export needs a recent sign-in, and each download re-checks session, owner and expiry.",
+   "A failed category keeps the request open; a partial file is never presented as complete."
+  ],
+  "tests": [
+   "Plant a marker in another person's private row, run the export -> the marker is absent.",
+   "Download after expires_at -> 403 DOWNLOAD_EXPIRED.",
+   "Account B asks for A's request id -> 404."
+  ]
+ },
+ "G12": {
+  "title": "Deletion, retention and legal holds",
+  "edit": "deletion_requests plus one task row per destination (database rows, object storage, CDN purge, search, push tokens), run by the existing worker. Use task rows, not a task_status jsonb. Keep legal_holds as a small staff-only table with a review date. Drop the restore frontier machinery and pgBackRest: write a runbook that replays accepted deletions after any restore. Decide a retention schedule first, because removed content and account records may have to be kept for a legal period. Decide what happens to a deleted creator's dramas when buyers exist. Add the web deletion page.",
+  "rules": [
+   "Deletion needs a recent sign-in, exact confirmation words and an Idempotency-Key, and signs out every session at once.",
+   "Accepting a request hides the profile, dramas and comments immediately, before the slow deletes run.",
+   "Each destination is its own task and the request is completed only when every task is done.",
+   "A legal hold covers named records only; other tasks continue and held data is readable by no app role.",
+   "After a restore, every accepted deletion since the backup is replayed before the service opens.",
+   "A deleted account's handle is not given to another person before release_after."
+  ],
+  "tests": [
+   "Kill the worker after the storage delete, restart -> finished tasks are not repeated and the rest complete once.",
+   "CDN purge fails -> the request stays running and the drama is already unreachable from the API.",
+   "Restore a backup taken before a deletion and run the replay -> the profile is 404 and absent from search.",
+   "Delete a drama under hold -> hidden from the public, media retained, zero rows visible to the app role."
+  ]
+ },
+ "G13": {
+  "title": "Account takeover response",
+  "edit": "No takeover_cases table now. Use the existing session_epochs, logout_everywhere and recovery_requests. Add one restriction kind on accounts so staff can freeze publishing and deletion on a compromised creator. Return to this unit with payouts. The co-teacher passkey pages do not apply.",
+  "rules": [
+   "Every sensitive write re-checks the session epoch inside its own transaction, which runCommand already does.",
+   "Recovery raises the epoch, so every earlier session fails.",
+   "A frozen account cannot publish, delete dramas, change its handle or delete itself, and its public dramas stay up."
+  ],
+  "tests": [
+   "A session from before the epoch rise tries to delete a drama -> 401, nothing deleted.",
+   "Freeze a creator account -> publish returns 403 and existing dramas still play."
+  ]
+ },
+ "G14": {
+  "title": "Device and session controls",
+  "edit": "Add GET /v1/me/sessions and DELETE /v1/me/sessions/{id} over the existing app.sessions (device_label, generation, revoked_at). Drop the devices table, nicknames, last-seen dates, refresh-race handling (opaque bearer sessions have no refresh) and the shared-display pages. State the playback rule: a media token already issued works until it expires, so its life is the revocation delay. No per-segment session check at the origin.",
+  "rules": [
+   "Ending a session takes effect locally at commit; the next API call with that token returns 401.",
+   "A revoked session gets no new playback token, and its push token stops receiving.",
+   "Another account's session id returns the same 404 as an unknown id.",
+   "Lists never return tokens or token hashes and mark the current session.",
+   "Playback token life is short and documented, because it is the longest a revoked viewer can keep streaming."
+  ],
+  "tests": [
+   "End session S5, then ask for playback with S5 -> 401 and no token issued.",
+   "End one of three sessions -> the other two still work.",
+   "Media token issued one second before revocation -> plays only until its stated expiry.",
+   "Account B deletes A's session id -> 404, A stays signed in."
+  ]
+ },
+ "G15": {
+  "title": "Administrator and reviewer access",
+  "edit": "staff_roles(account_id, role reviewer|lead|safeguarding, starts_at, ends_at, approved_by). Case access equals an active role plus being the case owner, enforced by row-level security under the reserved app_staff role that already exists in the spine. Drop staff_access_grants, Open Policy Agent, OpenFGA, views by purpose and conflict graphs. Keep assignment generation as the case version. The text asks for a separate staff identity while the table links to ordinary accounts: use accounts with a separate staff session that needs recent authentication and is never accepted on viewer routes. The first staff role is created by a migration or operator command, never by a public route.",
+  "rules": [
+   "Every staff read and write re-checks an active, unexpired role and case ownership at the time of the action.",
+   "Nobody can approve their own role, by a check that approved_by differs from account_id.",
+   "Reassignment raises the case version, and a decision with the old version returns 409 and changes nothing.",
+   "A reviewer cannot decide a case about their own drama, comment or report.",
+   "An unknown role, action or policy error is a refusal.",
+   "Every staff read of private case data writes an audit row in the same request."
+  ],
+  "tests": [
+   "Reviewer role expired one minute ago -> 403, no case fields, one audit row.",
+   "Reviewer A decides at version 7 after reassignment to version 9 -> 409, no decision row.",
+   "An ordinary session token on any /v1/staff route -> 403 or 404, zero rows.",
+   "A creator who is also a reviewer opens the case on their own drama -> 403."
+  ]
+ },
+ "G16": {
+  "title": "Audit history and accountability",
+  "edit": "Reuse app.audit_log and add no table. Require one audit row in the same transaction for publish, unpublish, moderation decision, restriction, appeal outcome, takedown, role change, deletion, legal hold and staff reads of private data. Never audit watching, likes, saves or searches: at one million viewers that would be the largest write load in the system. Drop the data-use statement, activity feed, pgAudit, signed manifests and statement questions.",
+  "rules": [
+   "A consequential change and its audit row commit together; if the audit insert fails the change rolls back.",
+   "App roles can insert audit rows but never update or delete them; a correction is a new row pointing at the old one.",
+   "Audit detail holds allowlisted fields only: no bodies, tokens, phone numbers, report text or media URLs.",
+   "One operation writes one audit row per action, by the existing unique op_key index.",
+   "A denied staff action is recorded separately so its rollback does not erase it.",
+   "High-volume viewer events are never written to the audit log."
+  ],
+  "tests": [
+   "Force the audit insert to fail during a restriction -> no restriction row, the drama is still public, an error is returned.",
+   "Update or delete audit_log as app_user, app_worker and app_staff -> permission denied.",
+   "Replay the same outbox job twice -> one audit row.",
+   "Run 1,000 plays, likes and saves -> zero audit rows."
+  ]
+ },
+ "R01": {
+  "title": "A beginning worth staying for",
+  "edit": "Keep GET /v1/public/links/{token}, poster bound to a release revision, and separate start_intent / first_frame signals. Drop the opening_review table (first_change_ms, payoff_ms), the crop-derivative optimizer and all player adapter code. Poster sizes are made once at processing time, never on request.",
+  "rules": [
+   "GET /v1/public/links/{token} returns either the approved public card or one generic unavailable answer; a withdrawn, a private and an unknown token look the same.",
+   "Signing in never widens what the public link answer contains.",
+   "A poster is bound to the published release revision by its digest; if it is withdrawn the server serves a neutral series graphic, never an auto-picked frame.",
+   "A delayed worker holding an older publication epoch can never restore a withdrawn poster.",
+   "start_intent, first_frame and explicit_pause are separate signals, each carrying an attempt id and an increasing sequence.",
+   "A lease that expires near the end of a still-public episode is renewed at the last position; it never turns into a sign-in or purchase answer."
+  ],
+  "tests": [
+   "Withdraw a poster after it is cached, then ask for a different size as a guest: denied, and no new derivative is created.",
+   "Request a random token and a withdrawn token: same status, same body.",
+   "Replay an outbox publish job with epoch 3 when the current epoch is 4: no change to the public card.",
+   "Send first_frame for attempt 1 after attempt 2 has started: attempt 2 gets no first frame."
+  ]
+ },
+ "R07": {
+  "title": "Mastering for the weakest acceptable picture",
+  "edit": "Keep the inventory digest, the isolated ffprobe check, forced keyframes, immutable paths and the locked publication pointer. Drop the train-number text recognition check, critical clue spans, rational-time cut import and multi-reviewer roles. Add the AI safety result as a required input of the publish gate.",
+  "rules": [
+   "A package digest covers the manifest, every segment, captions, alternate audio and poster; changing any one makes a new package and voids the earlier approval.",
+   "Publishing locks the publication pointer, compares the expected revision, checks that rights and safety results match this digest, then writes the promotion record and the outbox row in one transaction.",
+   "'Encode completed' from a provider is not 'ready'; the worker inspects real segments with ffprobe before the package can be approved.",
+   "Keyframe interval must equal the segment length: the book measured 3-second segments at 24 fps from a 72-frame keyframe interval although 2 seconds was requested.",
+   "Segments and playlists live under a path that contains the package digest or version and are never overwritten.",
+   "Uploaded media is processed in a worker with limits on CPU, memory, network and run time."
+  ],
+  "tests": [
+   "Approve package P1, change only the caption file: publishing with P1's approval fails.",
+   "Two publish commands with the same expected revision: one wins, the other gets 409.",
+   "Encoder produces a 3 s segment where 2 s was requested: package check fails before publishing.",
+   "Roll back to the earlier package after it was put on hold: refused."
+  ]
+ },
+ "R08": {
+  "title": "Catch up without losing your place",
+  "edit": "Merge with R20 (order) and R21 (progress). Keep nextMain and independent access. Drop recap assets, recap selection and scope boundaries. Do not open a progress session per episode start: the playback answer carries the writer epoch and the row is created at the first checkpoint.",
+  "rules": [
+   "nextMain(e2) is always e3, even when e3 is held or locked; the server never skips a gap or renumbers.",
+   "Access to episode 5 never depends on access to 3 or 4; there is no hidden sequential lock on dramas.",
+   "Availability is worked out after the next slot is chosen, and the answer gives both the slot and its state.",
+   "Two accounts get the same next slot and may get different playability.",
+   "The resume card uses the episode's approved cover, never a frame near the saved position.",
+   "Loading a card or preloading a video never creates or moves progress."
+  ],
+  "tests": [
+   "Grant only for e7, with e6 locked: GET access for e7 says playable, for e6 locked.",
+   "Hold e3 while e4 is public: next after e2 is e3 with state held, not e4.",
+   "Preload e3 while e2 plays: no progress row for e3."
+  ]
+ },
+ "R09": {
+  "title": "The opening pair as a complete invitation",
+  "edit": "Change 2 to 5 and make it a platform rule enforced by the server and database, not a pilot setting. Free slots are fixed by slot id and stay free after any reorder. Serve free episodes from the CDN with no per-viewer database work. Drop the lesson cross-link and the course card.",
+  "rules": [
+   "Main slots 1 to 5 of every drama (the whole drama, not each season) are access = free; a database constraint refuses any other value.",
+   "The free set is stored by slot id, not worked out from position at read time; once a published slot is free it can never become locked, and a reorder that would put a locked slot in positions 1 to 5 is refused or makes it free.",
+   "Trailers, recaps and bonus items never count toward the 5.",
+   "A free episode plays with checkout, sign-in and suggestion services all down; free still means the current publication is checked, so withdrawal stops it.",
+   "A guest answer never contains other viewers' state or the creator's draft inventory, and public HTML or JSON is never stored with personal state.",
+   "A seek near the end, a deactivation or a network failure is not a completion."
+  ],
+  "tests": [
+   "PATCH episode 5 to locked: 422; direct SQL update as the application role: constraint error.",
+   "Reorder so that locked slot 9 becomes position 3: refused, or 9 becomes free and the old third slot stays free.",
+   "Stop the grant and identity paths, play e1 to e5 as a guest: all five finish and the grant table has zero new rows.",
+   "Withdraw e2 mid-play: the next protected or manifest request fails, e1 still plays."
+  ]
+ },
+ "R10": {
+  "title": "Translate the clue as well as the dialogue",
+  "edit": "Build media_track (edition, BCP 47 language tag, kind caption | subtitle | audio | description, revision, state). Drop qualified reviewer grants, glossary, action anchors, demand signals and break-even sums. Offer coverage at checkout waits for payments.",
+  "rules": [
+   "Audio languages and caption languages are separate lists; a translated title or synopsis never creates an audio badge.",
+   "Language badges come only from released tracks of the published package.",
+   "A series page shows language coverage per episode and names the episodes that lack a language; it never claims the union.",
+   "A draft or machine-made track is not listed until approved.",
+   "Publishing a new language track must not change other tracks, the edition id or progress.",
+   "A missing requested language is reported in the answer; the server never silently switches the spoken language."
+  ],
+  "tests": [
+   "e1 audio [hi, en], e6 audio [hi], captions [hi, en] on both: series audio intersection is [hi] and e6 is listed as having no English audio.",
+   "Translate only the title into Tamil: no Tamil badge.",
+   "Withdraw the English dub of e4: the badge disappears for e4 only."
+  ]
+ },
+ "R12": {
+  "title": "A trailer with its own boundary",
+  "edit": "Make a trailer an ordinary uploaded work with kind = trailer and its own package, poster, captions and safety result. No server-made excerpts of locked episodes now (see R23). If a cut is ever made on the server, decode and re-encode; never stream copy.",
+  "rules": [
+   "A trailer has its own media package and object path; no reference in it may point into an episode's package.",
+   "A trailer token or path never opens any episode file, including thumbnails, captions and keys.",
+   "Any server-side cut is decoded and re-encoded; the book's stream copy exposed 30 earlier video frames and 51 earlier audio windows of 20 ms that normal playback did not show.",
+   "Published media carries no source metadata, chapters, attached pictures or unlisted streams.",
+   "Finishing a trailer never touches episode progress or completion.",
+   "Withdrawing a trailer leaves the episodes public, and the withdrawal stays in history."
+  ],
+  "tests": [
+   "Swap the episode id into a trailer's signed path: denied for playlist, segment, VTT and thumbnail.",
+   "Package playlist containing an absolute external URL: rejected.",
+   "Source file with a location tag and an attached picture: neither appears in the served bytes."
+  ]
+ },
+ "R13": {
+  "title": "An honest release calendar",
+  "edit": "Keep states, generation and re-check at run time. Store one UTC instant (shown in Asia/Kolkata); drop named-zone and ambiguous-local-time handling, readiness boards and incident records. Reminders move to R22.",
+  "rules": [
+   "Release states are draft, scheduled, held, published and withdrawn, changed only through an allowed transition table.",
+   "A scheduled job carries release id and generation; at run time it locks the row, compares generation and time, checks package, rights and safety, then publishes or holds.",
+   "Rescheduling raises the generation, so an old job does nothing.",
+   "A countdown in the client never makes a work playable; playback reads the release state.",
+   "A hold on one episode leaves all others playable and does not reset a public date silently.",
+   "Upload, encoding, captions and checks finish before the release instant; publishing only moves a pointer and queues refreshes."
+  ],
+  "tests": [
+   "Schedule for 19:00, move to 20:00, let the 19:00 job run: still scheduled.",
+   "Safety result missing at release time: state becomes held, nothing public, creator notified.",
+   "Hold and publish race on the same release: exactly one final state, and if held no manifest is served.",
+   "Run the publish job twice: one published event in the outbox."
+  ]
+ },
+ "R20": {
+  "title": "Seasons, episodes and bonus material",
+  "edit": "Build season, story_slot, slot_release and season_order_entry as written, with If-Match on PUT /v1/seasons/{id}/order. Drop the branch graph and route enumeration. Add the 5-free rule counted across the whole drama. Adding a slot is its own command, because the reorder call accepts only an exact permutation. A single-season drama gets its season created automatically.",
+  "rules": [
+   "Progress, grants, comments and links point to the stable slot or episode id, never to an episode number.",
+   "PUT /v1/seasons/{id}/order takes If-Match and the full slot list; missing, extra or repeated slots are refused.",
+   "Main numbers are unique and positive within an order; trailer, recap and bonus entries have none.",
+   "Moving a slot and replacing its video are two different commands.",
+   "If the order changes while a client is paging, the cursor is refused with a fresh one; no episode is shown twice.",
+   "A restricted episode keeps its number and shows a neutral placeholder."
+  ],
+  "tests": [
+   "Grant on slot B, insert recap R between A and B, reorder: grant still opens B, next after A is B.",
+   "Two reorders with the same If-Match: one 200, one 412.",
+   "Submit an order that puts a bonus in main position 2: refused.",
+   "Restore an earlier order: no progress, grant or release row changed."
+  ]
+ },
+ "R21": {
+  "title": "Continue watching and next episode",
+  "edit": "Keep writer epoch, sequence and history generation. Drop Valkey, recaps, watched ranges and the POST /v1/progress/sessions call. Drop the Idempotency-Key and expectedProgressRevision on checkpoints: epoch plus sequence already makes them safe, and the command runner would double the writes. Checkpoint on pause, seek, exit and episode end, plus a slow random timer; accept a batch per call.",
+  "rules": [
+   "A checkpoint is accepted only if edition, writer epoch and history generation match and the sequence is higher; the position itself is never compared, so a rewind wins.",
+   "A repeated or lower sequence returns the earlier acknowledgement and writes nothing.",
+   "DELETE /v1/me/watch-history raises the history generation in the same transaction, so an old offline write cannot bring a row back.",
+   "completed_at survives a rewatch until the viewer clears history.",
+   "Creators and other viewers can never read an individual's progress.",
+   "Checkpoint timers are random and slow: the book's 30,000 viewers at 15 s give 2,000 writes per second; 1,000,000 at 15 s would give about 66,700."
+  ],
+  "tests": [
+   "Accept epoch 4 seq 7 at 18:00, epoch 5 seq 1 at 11:00, then epoch 4 seq 8 at 19:00: result stays 11:00.",
+   "Clear history, then deliver a queued checkpoint: refused, continue-watching list empty.",
+   "Send seq 12 twice: one write.",
+   "Progress storage down: playback of free and granted episodes continues."
+  ]
+ },
+ "R23": {
+  "title": "Episode samples and paid boundaries",
+  "edit": "Keep its boundary rule in the playback unit now: a lock is enforced by the server and the edge, never by a client timer or an overlay. Leave sample-sessions, trim jobs and leak-scan gates until creators ask for them.",
+  "rules": [
+   "A locked episode's playlist, segments, keys, captions and scrub thumbnails all need authorization; a client-side stop is not a lock.",
+   "Public and protected media live in separate path spaces and separate cache spaces, even with the same title.",
+   "The edge validates the token before serving cached bytes.",
+   "A failed access check says 'being checked' and never turns an owner into a new buyer.",
+   "No playback call takes an amount or creates a debit."
+  ],
+  "tests": [
+   "Free episode token used on a locked episode's playlist, segment, key and VTT, with warm and cold cache: all denied.",
+   "Play answer for a locked episode without a grant: contains no media URL at all."
+  ]
+ },
+ "R24": {
+  "title": "One-time sales and season passes",
+  "edit": "Build access_grant (viewer, scope = work or fixed work set, source, valid_from, valid_to, revoked_at) and one decision function used by playback and the shelf. Drop pass_manifest, slot binding, replacement authority, store products and the companion lesson edition. Reason codes: free, granted, locked, not_released, restricted.",
+  "rules": [
+   "GET /v1/episodes/{id}/access returns state, reason and canPlay from publication, audience and grants, using the stable id.",
+   "No catalogue, feed or access answer for a locked episode contains the protected media address.",
+   "Editing the public series (order, title, poster, added episode) never changes what an existing grant covers.",
+   "A grant covers the work, so a corrected cut of the same episode opens without a new grant; a different film cannot reuse the slot.",
+   "A grant over many works is one row with a frozen scope; a premiere never writes one row per viewer per episode.",
+   "A takedown stops playback for holders too, but keeps the grant row and the reason."
+  ],
+  "tests": [
+   "Grant {e6, e7, e8}, reorder, rename e7, append e9: the holder plays e6 to e8 and gets locked on e9.",
+   "Take down e7: holder gets restricted, e6 still plays, the grant row is unchanged.",
+   "Viewer from a blocked audience asks access for a private series: same answer as an unknown id, no title.",
+   "Second account on the same phone: no inherited grant."
+  ]
+ },
+ "R25": {
+  "title": "The 8:17 / The announcement",
+  "edit": "Do not build a unit. Hand the script to the owner as pilot content. Use its shape (6 episodes of 90 s, 24 fps, 2,160 frames) as the synthetic seed drama, extended to at least 8 episodes, since with 5 free only episode 6 would be locked. Move the rules below into R07, R09 and R17.",
+  "rules": [
+   "A cookie or session never decides which public page or JSON a shared cache stores.",
+   "An automatic thumbnail is chosen only from the allowed interval lo <= pts < hi; if none fits, use the neutral series art.",
+   "Stream-copy cutting is not frame-exact: 20 of the book's 30 test clips carried 6 to 42 earlier frames (0.25 to 1.75 s); re-encoding gave exact frames.",
+   "The next episode's public state is read again when the viewer acts, not taken from a card already on screen."
+  ],
+  "tests": [
+   "Warm the link as a signed-in viewer paused at episode 5, open as guest: no position in the answer.",
+   "Force the sharpest frame one frame past the allowed interval: the chosen thumbnail is inside the interval or neutral art.",
+   "Double tap Next while the release flag flips: at most one playback start, zero purchase intents."
+  ]
+ },
+ "R30": {
+  "title": "The 8:17 / Return to sender",
+  "edit": "Nothing as a unit. Add the end-of-drama and credit rules to R20 and R19.",
+  "rules": [
+   "nextMain(last slot) is null and creates no purchase, follow or membership.",
+   "A scheduled showing of a finished film is never labelled live and gives no right to speak.",
+   "Changing or removing a public credit link changes no payment or access record."
+  ],
+  "tests": [
+   "Finish the last episode as guest and as grant holder: next is null, zero new intents, follows or notifications."
+  ]
+ },
+ "S11": {
+  "title": "Proof that the next launch leaves the last one intact (compatibility)",
+  "edit": "Merge with T35 into one release-check unit. Keep the OpenAPI diff against docs/contracts/released, the unknown-enum rule and expand-first migrations. Drop player presentation profiles per product.",
+  "rules": [
+   "Every release diffs the new OpenAPI file against each still-supported released contract and fails on a removed field, a new required input or a changed type.",
+   "A client must be able to ignore an unknown item kind or enum value, so new values are added to the contract as additive and list items are independent of each other.",
+   "Migrations are expand first (additive column, compatible readers), then bounded resumable backfill, then contract only after no supported client or rollback build reads the old shape.",
+   "A down migration that would discard confirmed facts (grants, decisions, reports) is blocked; repair goes forward."
+  ],
+  "tests": [
+   "Old reader on expanded schema with new rows written: all old responses still validate against the released contract.",
+   "Response list with one unknown item kind: the other items still decode.",
+   "A required field is removed from a response schema: the diff check exits non-zero."
+  ]
+ },
+ "S12": {
+  "title": "A guest's first minute (public share link and preview)",
+  "edit": "Keep the public_link table, the allowlisted public projection and the identical 404. Change caching: public title, episode-list and trailer responses are shared-cacheable with a short TTL and a versioned key, purged by the outbox event on restriction; per-viewer state is a separate small call. Drop Next.js, hydration and warm-edge drills tied to it.",
+  "rules": [
+   "GET /v1/public/links/{token} resolves an opaque token (stored as a hash) to one immutable target ID, so a handle or title change never breaks the link.",
+   "A public response is built from a positive allowlist schema (title, byline, poster, trailer reference, free-episode references) and never by stripping fields from an internal record.",
+   "Withdrawn, missing, under-review and unauthorised targets return one identical 404 body; a policy or database outage returns 503 with a bounded retry hint, never anonymous access.",
+   "A public response is byte-identical with and without a session header, so it can be shared-cached.",
+   "A derived public asset is installed only if the source revision is unchanged and still public at commit time.",
+   "A restriction commits an outbox event with target ID and version that purges the cached projection, and the age of the oldest unfinished purge is measured."
+  ],
+  "tests": [
+   "Same token requested as guest, signed-in viewer and crawler: byte-identical bodies and no private fields.",
+   "guest(underReview).body == guest(deleted).body == guest(neverExisted).body.",
+   "Poster job finishes after the episode is restricted: poster is not published.",
+   "Restrict a title: new requests return 404 within the stated maximum cache lifetime, measured."
+  ]
+ },
+ "S14": {
+  "title": "Adult eligibility and appeal",
+  "edit": "Reuse app.eligibility_verdicts; add valid_until, method and an appeal state. One typed predicate requireAdult checked when a session is issued and on creator writes, not on every play. Drop Open Policy Agent, the provisional applicant record and provider callbacks until a provider is chosen.",
+  "rules": [
+   "Age state is one of eligible, unavailable, review or expired; unknown, missing or expired is never treated as adult.",
+   "The client can never submit its own verdict; a provider result is matched to the attempt and its generation.",
+   "An older verdict never replaces a newer one, so a delayed success cannot undo a denial.",
+   "The decision stores threshold, result, method version, time and expiry, and never a birth date or document in profile, logs or analytics.",
+   "The state changes to review exactly at valid_until (exclusive end), and an action that commits after it is refused.",
+   "Losing eligibility blocks new sessions and publishing but never deletes the account, drafts or reports."
+  ],
+  "tests": [
+   "valid_until 12:00:00.000Z: allowed at 11:59:59.999Z, review_required at 12:00:00.000Z.",
+   "Denial recorded, then an older success callback arrives: state stays denied.",
+   "No verdict row: session issue for viewing is refused with a stable reason code.",
+   "A request body carrying ageState='eligible' is rejected as an unknown field."
+  ]
+ },
+ "S17": {
+  "title": "The public profile boundary (channel page)",
+  "edit": "Build one public channel projection (handle, display name, bio, avatar, published dramas, follower count), identical for everyone and edge-cached. Apply blocks in the personalised overlay and in actions, not in the shared page. Drop member views, owner preview simulation and per-field audience settings.",
+  "rules": [
+   "The public profile is validated against an explicit schema, and a new internal column appears nowhere until it is added to that schema.",
+   "Unknown or unset field visibility means hidden.",
+   "Email, phone, verification evidence, session data and account status never appear in a public profile, its metadata or an error body.",
+   "A block between viewer and creator is enforced on follow, comment, reminder and personalised feeds using server state.",
+   "A visibility reduction carries a higher revision, and consumers ignore any older revision."
+  ],
+  "tests": [
+   "Add a synthetic column 'secret_note' to the profile table: absent from every public response and error body.",
+   "Privacy revision 5 is applied, then revision 4's event arrives late: revision 5 stands.",
+   "keys(response) equals the allowlist exactly."
+  ]
+ },
+ "S19": {
+  "title": "Search for a creator or title",
+  "edit": "Build search_document fed by the outbox for published public dramas and creators only, so no viewer-specific filter is needed at query time; keep reviewed aliases (Hindi, Hinglish, English). Add a short in-process cache for popular prefixes and a statement timeout. Drop OpenSearch, transliteration models, priceFilter and studioId.",
+  "rules": [
+   "Only published, non-restricted items enter search_document; drafts, items under review and locked-episode text never do.",
+   "Order is exact handle or title, then approved alias, then prefix, then trigram, with a stable tie-break that does not use sales.",
+   "Trigram matching is off for very short input, and a bounded prefix path is used instead.",
+   "A withdrawal writes a tombstone with the source revision, and a delayed older update cannot bring the item back.",
+   "The original script text is stored unchanged beside the normalised key.",
+   "The cursor is bound to the query fingerprint and expires; a cursor from another query is rejected."
+  ],
+  "tests": [
+   "Search 'Awaaz' and 'आवाज़' where both are approved aliases of one drama: the same drama ranks in the top 5 for both.",
+   "Withdraw a title, then replay its older index event: zero hits in results and suggestions.",
+   "A private draft with a unique word: zero hits and zero suggestions for any account.",
+   "Use query A's cursor with query B: 400."
+  ]
+ },
+ "S20": {
+  "title": "Private saves and collections",
+  "edit": "Build bookmark and collection tables under row security with PUT/DELETE. Drop assignment references, private notes and offline replay tombstones (use expected revision). Hydrate cards from the cached public projection, not one authorisation query per item.",
+  "rules": [
+   "bookmark has primary key (owner_id, target_kind, target_id), and PUT /v1/me/bookmarks/{kind}/{id} is idempotent.",
+   "Deleting a collection removes only its links, and deleting a bookmark removes its links in all the owner's collections.",
+   "A save is never a right: adding or removing one never changes a grant.",
+   "An item that is no longer public appears as a generic unavailable marker without title or poster, and can still be removed.",
+   "Collection names and membership never enter analytics, logs or outbox events.",
+   "Owner-aware composite foreign keys make it impossible to link another account's bookmark or collection."
+  ],
+  "tests": [
+   "PUT the same bookmark twice: one row, same savedAt.",
+   "Delete a collection holding 3 dramas: 3 bookmarks remain.",
+   "Account B adds to A's collection ID: neutral 404.",
+   "A saved drama is withdrawn: the list row has no title or poster URL."
+  ]
+ },
+ "S21": {
+  "title": "Reminders and quiet hours",
+  "edit": "Store one release event per drama and compute each follower's inbox on read; the worker sends push in batches with bounded concurrency. Keep device binding, preferences and quiet hours (default zone Asia/Kolkata). Android push only. Drop APNs, waitlists and class alerts.",
+  "rules": [
+   "A logical notification key (recipient, event, revision) is unique, so a retried event is sent and shown once.",
+   "Before each send the worker rechecks follow state, topic preference, quiet hours, device binding and that the episode is still public.",
+   "An alert that would only be allowed after its usefulUntil is dropped, not delayed.",
+   "Sign-out or token rotation advances binding_generation, and an 'invalid token' answer for an old generation never disables the new one.",
+   "The push payload carries an opaque destination and approved copy only, and opening it goes through the normal read policy.",
+   "android.ttl is milliseconds, computed from the remaining useful life at each attempt."
+  ],
+  "tests": [
+   "The outbox delivers the same release event twice: one inbox entry.",
+   "Quiet hours 22:00-07:00 IST, event at 23:30: sent at or after 07:00, or dropped if usefulUntil is earlier.",
+   "The episode is withdrawn before the send: no push goes out.",
+   "45,000 ms left: android.ttl == 45000; after 45 s the next attempt is suppressed."
+  ]
+ },
+ "S25": {
+  "title": "Device and session controls",
+  "edit": "Add GET /v1/me/sessions and DELETE /v1/me/sessions/{id} on app.sessions. Drop display pairing, websockets and provider session mapping. State the residual: after a revoke, new playback tokens stop at once and an issued token lives until its own expiry.",
+  "rules": [
+   "The session list returns an opaque ID, device label, coarse last-seen time and a current marker, and never a token or its hash.",
+   "The surviving session in 'end others' comes from the server's session context, never from the request.",
+   "Revoking an already revoked session returns the same result.",
+   "A revoked session cannot obtain a new playback token, and the longest remaining playback time equals the token TTL, written in the contract."
+  ],
+  "tests": [
+   "Revoke S5, then S5 asks for a playback token: 401.",
+   "DELETE another account's session ID: neutral 404.",
+   "'End others' with four sessions: only the caller's remains.",
+   "A token minted one second before the revoke stops working at its own expiry and not later."
+  ]
+ },
+ "T15": {
+  "title": "Access grants and locked media",
+  "edit": "Build access_grant now with no money code. Free episodes need no grant and no per-viewer check: they are public CDN objects. For locked episodes the API mints a stateless signed token covering the whole drama, verified at the CDN edge, with the token outside the cache key and a TTL of 10 minutes or more. Takedown is done at the edge (deny or purge the path), not by short leases. Drop private notes, OpenFGA and LiveKit grants. The token response must not go through the idempotent command runner, whose response_ref refuses token and url keys.",
+  "rules": [
+   "Episodes at position 1 to 5 of every drama are free by a server rule plus a database constraint; no creator field, price, grant or staff action can lock them.",
+   "access_grant stores principal, resource or collection, action, source_kind, source_key, valid_from, exclusive valid_until, revoked_at and revision, and each grant has exactly one source.",
+   "Access is the union of usable grants minus any overriding restriction; revoking one source never removes access that another source gives.",
+   "Token expiry = min(grant end, now + TTL, policy end); if that is not in the future, no token is issued.",
+   "Only a designated service role can insert or revoke grants; app_user can only read its own.",
+   "If the grant store cannot be read, no new locked token is issued, the error is marked temporary, and free episodes keep playing."
+  ],
+  "tests": [
+   "Viewer with no grant: episodes 1-5 play, episode 6 returns LOCKED with no media URL, caption URL or segment path.",
+   "Grant valid until T: allowed at T-1 ms, denied at T; a second grant from another source still allows at T.",
+   "Two accounts request the same segment path, one without a token: 200 and 403 from the same cached object.",
+   "An update that sets position 5 to locked: rejected by the database constraint."
+  ]
+ },
+ "T25": {
+  "title": "Urgent escalation and response",
+  "edit": "Add obligation rows (kind, trigger_at, due_at, owner, status) and one worker sweep that alerts on unowned or near-due rows. Drop Alertmanager, Prometheus, handover signatures and a contact-prohibition store. Set the hour limits from the current IT Rules text after legal confirmation, not from this book.",
+  "rules": [
+   "due_at is computed from the original receipt time in UTC and never resets on retry, reassignment, restart or a merged case.",
+   "A sent alert never counts as ownership; only a named person's accepted claim does.",
+   "An urgent row without an owner for 5 minutes escalates to the backup (internal rule, separate from the legal deadline).",
+   "A takedown closes only after a check shows feed, search, title page, manifest and segments are unreachable.",
+   "A claim takes expected_version, and a late claim gets 409."
+  ],
+  "tests": [
+   "Receipt Friday 22:10 IST with a 2-hour duty: due Saturday 00:10 IST after a worker restart.",
+   "The manifest is still readable at the CDN after the takedown: state stays verification_pending.",
+   "The sweep runs twice on one overdue row: one escalation event."
+  ]
+ },
+ "T31": {
+  "title": "Deletion, retention and legal holds",
+  "edit": "Build removal_request and removal_task run by the existing worker (destinations: database rows, media storage, CDN, search, push tokens), one hold table, and a small deletion journal kept outside the database backup. Drop pgBackRest, subject-lock epochs across services and a separate receipt session.",
+  "rules": [
+   "POST /v1/me/removal-requests is idempotent, hides public content at once and returns 202 with a reference.",
+   "Each destination has its own task and is done only on a verified result; an unanswered provider keeps the task open.",
+   "An active hold blocks destruction of only the rows in its scope; releasing one hold leaves the others.",
+   "After a database restore, the deletion journal is replayed before any public traffic is served.",
+   "A delayed delete matches the immutable ID, so it can never remove a new holder of the same handle or path.",
+   "A creator deleting a drama with active viewer grants follows one written rule and never silently voids them."
+  ],
+  "tests": [
+   "Restore a backup taken before a deletion: public reads stay closed until the journal is replayed, then the item is absent.",
+   "Storage accepts the delete but the acknowledgement is lost: the retry succeeds and removes nothing else.",
+   "Two holds on one record, one released: the record is still kept."
+  ]
+ },
+ "T34": {
+  "title": "Backup and recovery",
+  "edit": "Use managed PostgreSQL point-in-time recovery plus one scripted drill into an isolated database. The media check compares database asset rows with stored objects by digest. Originals are kept; renditions can be rebuilt. Drop the manifest service, dual approval tables and warm-standby analysis.",
+  "rules": [
+   "A backup counts only after a restore into an isolated database has passed schema, row-count and constraint checks, with achieved recovery point and duration recorded.",
+   "The restored environment has all outbound work off (push, storage deletes, provider calls) until outbox op_keys are reconciled.",
+   "Current restrictions, takedowns and deletions are applied before any read is public.",
+   "An episode is public after a restore only if its video, captions and decision revisions all match stored objects.",
+   "The previous writer is fenced before the new one takes traffic.",
+   "Original masters and their checksums are stored separately from the database backup."
+  ],
+  "tests": [
+   "Restored row has video v8, captions v7: not public; v8 with v8 and a current decision: candidate.",
+   "A restored outbox row that was already sent: not sent again.",
+   "A takedown made after the backup point: still in force after the restore.",
+   "2 TB at 250 MB/s is 8,000 s (133 min) of copy alone: a 30-minute target for that size must fail the plan check."
+  ]
+ },
+ "V02": {
+  "title": "Playback on a limited data budget",
+  "edit": "Backend part only: store measured bytes per rendition and per episode when packaging finishes, and return size, duration and the next few playable episodes in one response so the Android app can preload without extra calls. Give no media reference for a locked next episode. Drop the 20 MB planner, the preparation service and the React Native wrapper; decoder disposal and account fencing go to the Android spec.",
+  "rules": [
+   "Store measured video, audio and caption byte counts per rendition at packaging time, and never estimate from the profile name alone.",
+   "Decimal MB equals bits per second times seconds divided by 8,000,000.",
+   "The response for a locked episode carries only its approved public cover and text, never a manifest, a segment or an opening clip.",
+   "A viewer's data-saver choice can only narrow the allowed renditions, never widen what the lease permits.",
+   "Preloading a next episode is not a view and does not count as a play attempt."
+  ],
+  "tests": [
+   "800,000 bit/s for 720 s returns 72 decimal MB.",
+   "Next-episode response at the lock boundary (episode 5 playing, viewer has no grant): episode 6 has cover, title and lock state, and zero media URLs.",
+   "Account switch during an in-flight preload: no request with the old viewer's token succeeds after its expiry and no progress lands on the new account."
+  ]
+ },
+ "V06": {
+  "title": "What a preview can accidentally reveal",
+  "edit": "Use two storage/CDN path families: public (episodes 1 to 5, trailers, covers) and locked (episode 6 onwards), with masters in a third private store. Model access_grant(viewer, drama or episode, source, starts_at, ends_at, revoked_at) now, with no money code. Issue one CDN signature per viewer and drama prefix, checked at the edge. Drop the club and refund flows and the custom edge decision layer.",
+  "rules": [
+   "A trailer or sample is its own rendered file with its own captions, cover and digest, never a time range or stream copy of the locked master.",
+   "A viewer may play when any current grant permits it and no global denial (hidden work, rights, safety, age, account) applies.",
+   "Revoking one grant leaves every other valid grant working, and grant history is appended to, never overwritten.",
+   "The client never sends its own eligibility or expiry; it sends only the item and the action.",
+   "A public response contains no master keys, original timeline, unapproved cue text or playlist that names a locked rendition.",
+   "Every object class (playlist, init, segment, key, caption, cover, storyboard) is checked separately at the edge, including on a cache hit."
+  ],
+  "tests": [
+   "Sample interval [78,162) at 24 fps yields exactly 84 frames and no earlier video or audio data in the file.",
+   "With warm caches, request a locked episode's master playlist, child playlist, segment and caption without a signature: all four are denied.",
+   "Viewer holds two grants and one is revoked: a fresh request still plays. The work is hidden: a fresh request is denied and both grant rows survive.",
+   "Withdraw a trailer, then request its cached segment, caption and cover from another browser: all are denied within the stated bound."
+  ]
+ },
+ "V08": {
+  "title": "From finished upload to dependable release",
+  "edit": "No internal HTTP route (POST /v1/internal/media/jobs): the API writes a media_job row in the same transaction and the existing worker claims it. Reuse the signed provider inbox for callbacks. Release needs video, cover and nudity verdict; captions are optional unless the creator marks a language as required. Make GET /v1/assets/{id}/status the single status read for V15, V18 and V19.",
+  "rules": [
+   "Transfer, inspection, package, approval and release are separate facts, and a ready video never implies any of the others.",
+   "Claim jobs in a short transaction with FOR UPDATE SKIP LOCKED, store lease expiry, attempt and a rising fence number, and release the connection before external or FFmpeg work.",
+   "Every progress or completion write must match the current fence, and a worker that returns after expiry can only leave a private orphan for cleanup.",
+   "Verify the provider signature over the exact raw body before parsing, store the receipt and outbox row before answering success, and never let a valid signature authorise an old generation or another owner's job.",
+   "A bounded sweep finds jobs whose callback never came and checks the provider before submitting another paid job.",
+   "Track the oldest runnable job's age and reserve capacity for corrections so many small clips cannot starve a promised repair."
+  ],
+  "tests": [
+   "Generation 4 succeeds, then two valid generation 3 successes arrive: generation 4 stays active and exactly one catalogue update is emitted.",
+   "A callback with one changed body byte is rejected before any row changes.",
+   "Crash after the receipt is written: after restart the replay yields one active output and one effective event.",
+   "A worker with an expired lease and a stale fence reports success: the update affects 0 rows."
+  ]
+ },
+ "V09": {
+  "title": "Choose a video supplier you can leave",
+  "edit": "Keep one thin media adapter and one provider_binding row (master digest, profile, provider, external id, state, package digest). Drop the versioned rate-card tables and invoice reconciliation; keep a one-page cost worksheet. Default to our own FFmpeg worker plus object storage and a CDN priced per GB, because per-minute video pricing is the main cost risk at 1M viewers.",
+  "rules": [
+   "TRY owns the master, the edition ID and the active-package pointer, and a provider only returns candidates.",
+   "The active binding changes by compare-and-swap, and only if the candidate has the same master digest, all required tracks and current rights.",
+   "Progress, grants and links reference the TRY episode and edition, never a provider asset ID.",
+   "Rolling back to an older binding re-checks current rights, and if both are invalid the episode is unavailable rather than restored.",
+   "Preloaded but unwatched seconds are measured separately from watched seconds because some providers bill them."
+  ],
+  "tests": [
+   "A candidate package missing the required Hindi track is rejected and the old binding stays active.",
+   "Rights are withdrawn during a switch: neither the switch nor a late provider callback makes the episode playable.",
+   "Cost worksheet: 100,000 unwatched 12-second preloads equal 20,000 minutes, or 160,000 paise at 8,000 paise per 1,000 minutes."
+  ]
+ },
+ "V10": {
+  "title": "Capacity comes in several currencies",
+  "edit": "Drop rooms, publishers, SFU and IVS limits. Re-run the maths for the owner's target: 1,000,000 x 1.2 Mbit/s = 1,200 Gbit/s and 540 TB per hour, or 1,500 Gbit/s with 25% headroom. Add episode-change load (1,000,000 / 90 s = about 11,100 playback starts per second) and segment load (about 250,000 requests per second at 4 s segments). Make the load proof a repeatable script against the API plus a CDN capacity commitment.",
+  "rules": [
+   "Delivered Gbit/s equals viewers times average Mbit/s divided by 1,000, with 25% headroom as the planning case.",
+   "Media bytes never pass through the API, and media-edge load is budgeted apart from API load.",
+   "Playback access, creator upload and optional browsing have separate limits, and optional browsing is shed first.",
+   "The total PostgreSQL connection pool is counted across all API replicas and workers together.",
+   "An overload answer carries a bounded, jittered retry hint, and if access cannot be confirmed no new grant is issued.",
+   "A load result is published with its device, duration, region and settings, and a synthetic API test is never called a media test."
+  ],
+  "tests": [
+   "120,000 viewers at 1.2 Mbit/s gives 144 Gbit/s and 64.8 TB per hour; 1,000,000 gives 1,200 Gbit/s and 540 TB per hour.",
+   "60,000 arrivals in 15 s with 3 sequential calls each gives 12,000 API requests per second before retries.",
+   "Saturate browse and search: playback starts keep their reserved capacity and stay inside their latency target.",
+   "A regional cache-miss storm on a new episode: origin request rate stays under its limit through origin shielding and request collapsing."
+  ]
+ },
+ "V11": {
+  "title": "Recover a live promise after interruption",
+  "rules": [
+   "A provider 'recovered' message triggers a check against the provider and a viewer-side probe; it is not proof of recovery.",
+   "A recovery notice is sent only after re-reading the current incident revision, so an old 'interrupted' notice never follows a newer 'restored' one."
+  ],
+  "tests": [
+   "Two genuine callbacks arrive in reverse order: the final state matches the newest provider state."
+  ]
+ },
+ "V12": {
+  "title": "A playback scorecard the founder can trust",
+  "edit": "Keep one compact client event per play attempt (intent, access result, first frame ms, stall ms, end reason, build, device tier), sent in batches and sampled. Aggregate per minute in the worker and never write one PostgreSQL row per event at full rate. Drop the WebRTC, course and club measures.",
+  "rules": [
+   "The attempt ID is created on the user's play tap, before the access call, so failures before the first frame are counted.",
+   "Eligible attempts exclude correct denials but include technical errors and unknowns, and unknown is never counted as success.",
+   "A retry keeps the intent ID with a new attempt number, a deliberate replay is a new intent, and preloading is outside the denominator.",
+   "Release gate: at least 95 of 100 eligible attempts show the first usable frame within 3,000 ms on the stated network, and unauthorised bytes equal 0.",
+   "Stall ratio equals stall time divided by play time plus stall time, excluding pauses and seeks.",
+   "Events carry no tokens, signed URLs, free text, permanent device IDs or precise location."
+  ],
+  "tests": [
+   "200 attempts, 12 correct denials, 174 started, 8 errors, 6 unknown: report 92.6% confirmed and 95.7% upper bound over 188.",
+   "The slowest devices fail before the first frame: the average gets faster, but no 'improved' label appears because start success fell.",
+   "A duplicate first-frame callback for one attempt counts one start.",
+   "Privacy check: one unauthorised segment served fails the gate even with a perfect start time."
+  ]
+ },
+ "V17": {
+  "title": "Long vertical and horizontal video",
+  "edit": "Keep only ingest geometry: probe rotation and pixel aspect, bake rotation once, store display width, height and duration_us, and derive orientation from them. Decide a clear policy for landscape uploads (fit with bars or reject; never crop silently). Drop chapters (episodes run 1 to 3 minutes), the detail crop, board views and the thumbnail track.",
+  "rules": [
+   "Probe coded size, sample aspect ratio, display transform, duration and streams in an isolated worker, and apply rotation exactly once.",
+   "Publish display_width and display_height after rotation, both positive, and refuse unsupported matrices instead of guessing.",
+   "A new master is a new video_revision, and nothing is overwritten in place.",
+   "Raw probe output stays private, and the public answer has only display size, duration and playable tracks.",
+   "A processing profile that breaks on a device class is dropped from new manifests and the last good profile is used."
+  ],
+  "tests": [
+   "Upload one landscape, one true portrait and one landscape-coded file with a 90-degree transform, each with corner symbols: display geometry is right for all and none is rotated twice.",
+   "A phone portrait video coded 1920x1080 with rotation 90 is published as 1080x1920.",
+   "A file with an unsupported display matrix is rejected with a stable reason."
+  ]
+ },
+ "V18": {
+  "title": "Media inspection and quarantine",
+  "edit": "Add the AI nudity and sexual-content judge as a required check with verdict allow, hold (human review) or deny, run on sampled frames of the video, on every cover and trailer, and bound to the file digest. Run FFmpeg, ffprobe and Sharp in the existing worker container with networking off, only local file input allowed, and hard limits. Make ClamAV optional, since video is re-encoded and originals are never served. Drop the signed internal callback for our own worker and the course-deadline receipt screens.",
+  "rules": [
+   "Raw uploads sit in a private quarantine store with no CDN origin access, and no original is ever served to a viewer.",
+   "Each verdict is stored against the immutable file digest and policy_version, with engine version, result code and times.",
+   "Only a complete set of valid passes unlocks transformation; a timeout, crash, unavailable checker or exceeded limit is unresolved, never clean.",
+   "A verdict for version 1 can never approve version 2, even with the same name.",
+   "Before any output is exposed the worker re-checks that the asset is still active and the policy version is still current.",
+   "Existing files start as unknown, and the existence of a thumbnail is not evidence that a file passed."
+  ],
+  "tests": [
+   "Inspect version 1, replace it with version 2, then deliver the late pass for 1: version 2 stays pending.",
+   "The nudity checker is down for 18 minutes: the episode stays held, nothing is public, and it continues by itself after recovery without a new upload.",
+   "A truncated MP4 and a renamed .txt are refused with a clear next step; a valid file passes.",
+   "A request for a quarantined original or a derivative of a held asset is denied by direct URL."
+  ]
+ },
+ "V19": {
+  "title": "Video conversion and packaging",
+  "edit": "Use FFmpeg alone to write CMAF/fMP4 HLS and skip Shaka Packager and the Mux trial. Ladder by short edge for 9:16: 360, 540 and 720, with 1080 optional; H.264 and AAC first. Content-addressed versioned paths with a one-year immutable cache. Drop the marked-clue review tool.",
+  "rules": [
+   "Candidate short edges are 360, 540, 720 and 1080, never upscaled, and a smaller source keeps one source-sized output.",
+   "All renditions share the same keyframe times (0, 2, 4, 6, 8, 10 s and so on), or the package is rejected.",
+   "A package_revision seals the full list of objects with digests, is written to a fresh versioned prefix and is never edited.",
+   "The active-package pointer moves only after every referenced object is fetched and probed, and the previous package stays for a bounded time.",
+   "A retry of the same recipe (master digest, transform, encoder build, profile-set hash) reuses verified outputs.",
+   "A missing required rendition blocks release, an optional one is reported, and a silent file is held unless the creator declared it silent."
+  ],
+  "tests": [
+   "A source with a 480 short edge yields 360 and 480 only, no 540 or 720.",
+   "One rendition starts at off-grid keyframes: the package is refused and the old package stays active.",
+   "Delete one required segment before sealing: the candidate never becomes active. Send the completion event twice: one promotion.",
+   "A segment from another edit with a matching start time fails on its digest."
+  ]
+ },
+ "V20": {
+  "title": "Adaptive playback and orientation",
+  "edit": "Episodes 1 to 5 play from cacheable metadata and public CDN paths with no session row and no per-play API call. For locked episodes, POST /v1/playback/sessions returns one signed CDN lease scoped to the viewer and the whole drama, longer than an episode, with no row written per play. Renewal re-checks grant and hide state. Drop hls.js, Expo and the separate broker service; the stop, pause and focus rules go to the Android spec.",
+  "rules": [
+   "POST /v1/playback/sessions returns session ID, expiry, permitted media and text tracks, with expiry capped at the end of the grant.",
+   "POST /v1/playback/sessions/{id}/renew re-checks the grant and package state, and the deadline moves only on success.",
+   "Changing rendition never creates a new session, view or charge.",
+   "Signing the master playlist alone is not enough: child playlists, init, segments and captions must all be refused without a valid signature.",
+   "A lease that expired but is still allowed is recoverable, while a revoked right stops and returns no usable media address.",
+   "Signed query values are removed from every log, and authorization is never bypassed to improve start time."
+  ],
+  "tests": [
+   "Request a child segment and a caption without credentials, after expiry and after revocation, cached and uncached: all are denied.",
+   "Revoke the grant mid-episode: renewal is refused and playback ends within the stated bound.",
+   "Let the lease expire while access is still valid: renewal succeeds at the same position on the same edition.",
+   "1,000,000 viewers on free episodes changing every 90 s: API requests per second stay flat because CDN and cache answer."
+  ]
+ },
+ "V21": {
+  "title": "Captions and transcripts",
+  "edit": "Merge V07 in. Build now: import WebVTT (add SRT), edit a cue, approve, publish; several languages per episode. Later: speech-to-text drafts, reviewer adjudication, transcript search, interval index. Caption text also passes the content policy check. Locked episodes' captions live under the locked path.",
+  "rules": [
+   "text_track holds language tag, kind (captions, subtitles, descriptions), video revision, review status and track revision.",
+   "Import goes to staging with per-cue errors, and a failed import leaves the current published track untouched.",
+   "Cue times are integer milliseconds, half-open, start < end, within the measured duration; overlaps are allowed and flagged.",
+   "Publishing a caption change creates a new immutable text file and playlist reference and never re-encodes the video.",
+   "Cue text is escaped, and unsupported markup never executes or breaks the file.",
+   "A new video revision invalidates the timing approval of all its tracks."
+  ],
+  "tests": [
+   "Cues 1000-3000, 2000-4000 and 4000-5000 ms: at 2500 two show, at 4000 only the third.",
+   "Import Devanagari, Latin, combining marks and a literal '<': the text survives a round trip and no markup runs.",
+   "Submit an approved cue decision made on cut 4 after cut 5 is live: 409 and cut 5's track is unchanged.",
+   "A broken VTT file reports the first bad cue and the old track still plays."
+  ]
+ },
+ "V22": {
+  "title": "Covers and discovery previews",
+  "edit": "Build: upload a cover or pick a frame, run V18 checks including nudity, crop with Sharp in the worker (9:16 card, square, wide share), approve, publish under an immutable versioned path. Drop the HMAC experiment, assignment and exposure tables and the language trial (later). A cover per drama is required; per episode it is optional and falls back to the drama cover.",
+  "rules": [
+   "No video frame becomes a public cover automatically; a cover is public only after creator approval and a passed check on that exact digest.",
+   "Cards receive an approved cover ID or path and never build a thumbnail address from a video ID.",
+   "Approval sends the expected source revision and variant digest, and a stale preview gets 409.",
+   "The crop is the largest target-ratio rectangle centred on the chosen anchor and clamped inside the source, and the result is deterministic.",
+   "Withdrawal first denies delivery, then unlinks, then purges the CDN, and shows a neutral title card and never a private frame.",
+   "Share links and link previews are always rendered with the rules for a signed-out visitor."
+  ],
+  "tests": [
+   "A marker symbol in a locked frame never appears in feed cards, link previews, notifications or storyboards.",
+   "Very wide, very narrow and tiny sources with corner anchors: coordinates are never negative or outside the source.",
+   "Withdraw a cached cover: old URL denied, card shows the neutral or replacement cover.",
+   "The video passes but the cover fails the nudity check: the drama cannot be published with that cover."
+  ]
+ },
+ "V23": {
+  "title": "Music permission and attribution",
+  "edit": "One audio_declaration per episode revision (original, licensed with private evidence, none, unsure) plus one rights decision (allow, hold, deny) with territory and end date. 'Unsure' holds the release. Drop separate composition and recording claims, the catalogue, reverse graph traversal and audio replacement jobs until music volume needs them. Copyright complaints use the V25 hide path.",
+  "rules": [
+   "A missing or incomplete music declaration is a hold; an empty result never means cleared.",
+   "A decision names the exact revision, surface (episode or trailer), mode (free or paid), territory and time interval, with ends_at exclusive.",
+   "Changing an episode from free to paid, or reusing it as a trailer, invalidates the earlier clearance.",
+   "A credit line is not permission.",
+   "The clearance is re-read inside the publish transaction, and a rights change after publication blocks new playback grants."
+  ],
+  "tests": [
+   "The licence ends 13:00:00Z: a publish committing at 13:00:01Z is held, and exactly at 13:00:00Z it is also held.",
+   "Delete the declaration and publish: held, not allowed.",
+   "Approved for a free episode only: the same audio in a paid episode or public trailer is held."
+  ]
+ },
+ "V24": {
+  "title": "Scheduling and publishing",
+  "edit": "Drop class occurrences, reminders and Temporal. Add bulk scheduling for a season (for example two episodes a day), one intent per episode, and publish in episode order. Readiness at commit is package sealed, nudity verdict allow, cover approved, music not held, creator in good standing. After commit an outbox event refreshes feed, search and CDN metadata.",
+  "rules": [
+   "release_intent pins episode revision, release_at (UTC timestamptz), display_zone Asia/Kolkata, generation, state, readiness_digest and missed_slot_policy, with one active intent per episode by partial unique index.",
+   "The due check uses the database clock, and device clocks never open an episode.",
+   "Readiness is re-checked for the exact pinned revision in the commit transaction, with no network call while a row lock is held.",
+   "A release that misses its window is held for a human choice and never goes live hours later by itself.",
+   "Reschedule needs If-Match and raises the generation, an old wake-up does nothing, and cancel after publish reports 'already published'.",
+   "The visible pointer, release record and outbox event commit together, once per intent and generation."
+  ],
+  "tests": [
+   "Database time just before, exactly at and just after the window: private, released, held.",
+   "Two dispatchers, one cancel and one reschedule race on an intent: one coherent result, at most one release event.",
+   "Upload cut B after cut A is scheduled: A is released; B needs its own readiness and confirmation.",
+   "1,200 releases due in one minute: at least 20 commits per second sustained, all visible within the proposed one-minute tolerance."
+  ]
+ },
+ "V25": {
+  "title": "Corrections, editions and deletion",
+  "edit": "Keep work, work_revision, access_generation, hide, delete-with-case, shared-asset check and restore replay. Drop OpenTimelineIO ranges, remix propagation and Temporal; add descendants only when V16 clips are built. Add a safety hide by staff that the creator cannot undo. A hide must also purge CDN paths of free episodes, since those carry no signature.",
+  "rules": [
+   "Edits happen on a private revision, and the public pointer moves only with the expected ETag, a completed review, an unchanged access_generation and no active restriction.",
+   "POST /v1/works/{id}/hide commits the block and raises access_generation before it answers, and cleanup is reported separately.",
+   "If publish and hide race, hide wins in both orders, and no republish or late job clears a restriction.",
+   "DELETE returns 202 with a case reference, replays return the same case, and grant and incident records are never cascaded away.",
+   "A shared asset is deleted only when no surviving work references it, checked again at the final delete.",
+   "A restored backup replays later hides and deletions before it serves any public read."
+  ],
+  "tests": [
+   "Approve a new title while staff hides the drama: the drama ends hidden whichever commits first.",
+   "Hide, then try direct link, search, feed, cover URL and a cached free-episode segment: all are blocked within the stated bound.",
+   "Asset X is used by two dramas and one is deleted: X still plays in the other.",
+   "Restore a snapshot taken before a hide: the drama is still hidden when reads open."
+  ]
+ }
+}

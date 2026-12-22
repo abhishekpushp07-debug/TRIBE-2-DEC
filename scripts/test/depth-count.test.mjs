@@ -87,6 +87,29 @@ test("a second run counts nothing twice, and a run without a pocket's test takes
   assert.equal(readFileSync(join(root, "plan/depth/pockets.csv"), "utf8"), before);
 });
 
+test("a builder's sheet says under each pocket which tests show it and what is still open", () => {
+  const sheet = depth("unit", "VD-900").stdout.split("\n");
+  const under = (/** @type {string} */ id) => {
+    const from = sheet.findIndex((line) => line.startsWith(id)) + 1;
+    return sheet.slice(
+      from,
+      sheet.findIndex((line, i) => i >= from && !line.startsWith("    ")),
+    );
+  };
+  assert.deepEqual(under("VD-900.02").slice(-2), [
+    "    shown: a.test.mjs: a door closes",
+    "    shown: a.test.mjs: a door that fails",
+  ]);
+  assert.deepEqual(under("VD-900.03").slice(-1), ["    open: the phone part: needs a phone"]);
+  assert.equal(under("VD-900.08").length, 2);
+});
+
+test("the rules of a book unit that a pocket names are printed, and an unknown one is named", () => {
+  put("plan/depth/books.json", '{"T15": {"title": "Reports", "rules": ["one", "two"]}}');
+  const run = depth("book", "T15", "Z99");
+  assert.equal(run.stdout, "T15 Reports\nrules:\n- one\n- two\n\nZ99 has no rules here\n\n");
+});
+
 test("the plan's check names a proof of an unknown pocket, of no file, and one that says nothing", () => {
   put(
     "plan/depth/proofs/two.csv",
