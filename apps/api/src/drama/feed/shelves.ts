@@ -1,4 +1,5 @@
 // VD-411, VD-412.05 (plan 07): what the shelves of home are called, and which cards stand on them.
+import { GENRE_NAMES } from "@tribe/validators";
 import { type Card, shown } from "./cards";
 
 interface Title {
@@ -11,20 +12,7 @@ const TITLES: Readonly<Record<string, Title | undefined>> = {
   fresh: { en: "New dramas", hi: "नए ड्रामा" },
   picks: { en: "Picked by us", hi: "हमारी पसंद" },
   complete: { en: "Complete dramas", hi: "पूरे ड्रामा" },
-  romance: { en: "Romance", hi: "रोमांस" },
-  family: { en: "Family", hi: "परिवार" },
-  revenge: { en: "Revenge", hi: "बदला" },
-  thriller: { en: "Thriller", hi: "थ्रिलर" },
-  crime: { en: "Crime", hi: "अपराध" },
-  mystery: { en: "Mystery", hi: "रहस्य" },
-  comedy: { en: "Comedy", hi: "कॉमेडी" },
-  horror: { en: "Horror", hi: "डरावनी" },
-  fantasy: { en: "Fantasy", hi: "फैंटेसी" },
-  action: { en: "Action", hi: "एक्शन" },
-  youth: { en: "Youth", hi: "युवा" },
-  history: { en: "History", hi: "इतिहास" },
-  devotional: { en: "Devotional", hi: "भक्ति" },
-  social: { en: "Society", hi: "समाज" },
+  ...GENRE_NAMES,
 };
 
 const CARDS = 10;

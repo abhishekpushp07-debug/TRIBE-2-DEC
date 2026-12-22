@@ -23,6 +23,8 @@ export * from "./latest";
 export * from "./auth";
 export * from "./uploads";
 export * from "./drama";
+export * from "./names";
+export * from "./rating";
 export * from "./feed";
 export * from "./feed-own";
 export * from "./feed-shelves";
