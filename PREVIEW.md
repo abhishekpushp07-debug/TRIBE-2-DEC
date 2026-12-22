@@ -30,7 +30,9 @@ Wapas dabakar design menu kholein.
   samay badlein. Speed se gati chunein. Yeh tasveer hai, video nahi chalta.
   **Minimize** ya **छोटा करें** se Feed mein lautein. Neeche **प्लेयर खोलें**
   ya episode par tap karne se samay aur gati dono wapas milenge.
-  × dabane par agli baar episode shuru ke demo samay par khulega.
+  Card hatane ke liye × dabayein ya card ki chaudai ka kam se kam
+  40% baayen ya daayen swipe karke ungli chhodein. Agli baar episode
+  13 second aur 1× se khulega. Chhota swipe karne par card wahin rahega.
   [हिन्दी](apps/android/app/src/test/screenshots/mini-player/mini-hi-small.png)
   · [English](apps/android/app/src/test/screenshots/mini-player/mini-en-small.png)
 - **Price preview** mein ₹19 sirf demo hai. Teer ko daayin taraf poora
