@@ -1,0 +1,14 @@
+id,file,test,open
+VD-706.01,apps/api/test/safety-acts.test.mjs,"eight kinds of decision and a claim: one notice each with the rule, the thing, the act and the last day to appeal",
+VD-706.01,apps/api/test/safety-acts.test.mjs,"a decision whose notice cannot be written answers 503 by name and changes nothing, all eight kinds and a claim",
+VD-706.02,apps/api/test/safety-notice-texts.test.mjs,"eight kinds in two languages: 16 texts with the rule, the episode, the second, the date and the next step",
+VD-706.02,apps/api/test/safety-notice-texts.test.mjs,"the last day of an appeal stands in the text of a removal, by the calendar of India",
+VD-706.02,apps/api/test/safety-notice-build.test.mjs,"every kind the table of notices takes has its texts, and the build stops when one is taken out",
+VD-706.02,apps/api/test/safety-acts.test.mjs,"the place that staff name goes before a reporter's, and an episode of another creator is refused",
+VD-706.02,apps/api/test/safety-acts.test.mjs,a case about a child tells its creator no accusation and no second,
+VD-706.03,apps/worker/test/safety-told.test.mjs,"all choices at no, no sender, 2 at night: the inbox has it at once, and the appeal works before any push",
+VD-706.03,apps/worker/test/safety-told.test.mjs,a sender that is still down at 8 loses nothing: one push when it returns,
+VD-706.04,apps/api/test/safety-acts.test.mjs,"a notice opens by its number to its owner alone: another creator 404, no session 401, an ended session 401",
+VD-706.04,,,"an editor who reads it and a viewer role that gets 404: the roles of a channel, app.may_studio of VD-623.01"
+VD-706.05,apps/worker/test/safety-told.test.mjs,"40 episodes in 3 dramas of 2 creators held in one act: 2 notices with 40 lines in all, 2 pushes",
+VD-706.05,apps/worker/test/safety-told.test.mjs,"an appeal names one line or all that are left, and wins that line back alone",

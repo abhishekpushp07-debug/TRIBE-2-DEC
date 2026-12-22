@@ -1,0 +1,9 @@
+<resources>
+    <string name="library_you_title">You</string>
+    <string name="library_history_title">History</string>
+    <string name="library_mylist_title">My List</string>
+    <string name="library_liked_title">Liked</string>
+    <string name="library_playlists_title">Playlists</string>
+    <string name="library_playlist_title">Playlist</string>
+    <string name="library_downloads_title">Downloads</string>
+</resources>

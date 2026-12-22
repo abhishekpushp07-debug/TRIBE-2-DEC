@@ -1,32 +1,31 @@
-// VD-513: playlists by viewers, the owner's side. The phone makes the id, so a repeated save is one list. Closing a list
-// ends its code. A name others can read passes the word filter first.
+// VD-513: playlists by viewers, the owner's side. The phone makes the id, so a repeated save is one list. Closing a list ends
+// its code. What others can read has clean words and its owner's public name on it.
 import { Body, Controller, Delete, Get, Param, Put, Res } from "@nestjs/common";
 import type { Response } from "express";
 import { PlaylistInput } from "@tribe/validators";
 import { db, withActor } from "../../db";
-import { sendProblem } from "../../problem";
+import { type Cover, THERE, covers, pictures } from "./cards";
 import { caller, reply, sentBody, written } from "./input";
-import { myItems } from "./mine";
-import { fitName } from "./names";
+import { mayOpen } from "./names";
 
-const SAVE = `insert into app.playlists as p (id, owner_id, title, visibility) values ($1, $2, $3, $4)
-  on conflict (id) do update set title = excluded.title, visibility = excluded.visibility, updated_at = now(),
+const WORDS = "p.id, p.title, p.description, p.visibility, p.code, p.revision";
+const SAVE = `insert into app.playlists as p (id, owner_id, title, description, visibility) values ($1, $2, $3, $4, $5)
+  on conflict (id) do update set title = excluded.title, description = excluded.description, visibility = excluded.visibility, updated_at = now(),
     code = case when excluded.visibility = 'private' and p.visibility <> 'private' then replace(gen_random_uuid()::text, '-', '') else p.code end
-  returning id, title, visibility, code`;
-const MINE = `select p.id, p.title, p.visibility, p.code, (select count(*)::int from app.playlist_items i where i.playlist_id = p.id) as size
+  returning ${WORDS}`;
+const MINE = `select ${WORDS}, (select count(*)::int from app.playlist_items i where i.playlist_id = p.id) as size, ${covers(THERE)} as covers
   from app.playlists p where p.owner_id = $1 order by p.created_at desc, p.id`;
-interface Playlist {
-  id: string;
-  title: string;
-  visibility: string;
-  code: string;
-}
 
 @Controller("api/v1/me/playlists")
 export class PlaylistsController {
   @Get()
-  mine(@Res() res: Response): Promise<void> {
-    return myItems(res, MINE);
+  async mine(@Res() res: Response): Promise<void> {
+    const session = caller(res);
+    if (!session) return;
+    const { rows } = await withActor(db(), session.ctx, (c) =>
+      c.query<{ covers: Cover[] }>(MINE, [session.accountId]),
+    );
+    res.json({ items: rows.map((list) => ({ ...list, covers: pictures(list.covers) })) });
   }
 
   @Put(":id")
@@ -34,15 +33,14 @@ export class PlaylistsController {
     const session = caller(res, id);
     const sent = session && sentBody(res, PlaylistInput, body);
     if (!sent) return;
-    const values = [id, session.accountId, sent.title, sent.visibility];
+    const { title, description, visibility } = sent;
     const saved = await written(res, () =>
       withActor(db(), session.ctx, async (c) => {
-        const fit = sent.visibility === "private" || (await fitName(c, sent.title));
-        return fit ? (await c.query<Playlist>(SAVE, values)).rows : null;
-      }).then((rows) => ({ rows })),
+        if (visibility !== "private") await mayOpen(c, session.accountId, sent);
+        return c.query<object>(SAVE, [id, session.accountId, title, description, visibility]);
+      }),
     );
-    if (saved?.rows === null) sendProblem(res, "TEXT_REFUSED");
-    else if (saved) reply(res, saved.rows[0]);
+    if (saved) reply(res, saved.rows[0]);
   }
 
   @Delete(":id")
