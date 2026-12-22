@@ -32,17 +32,17 @@ internal class Draft(val id: UUID, val body: String, val ifMatch: String, val op
 
 internal enum class Saved { DISK, MEMORY, STALE }
 
-/** Where drafts outlive the process. Called on an IO thread, one call at a time; a failure is an exception. */
+/** Where drafts outlive the process. One call at a time; a failure is an exception. */
 internal interface DraftRows {
     /** Replaces the text and its waiting PUT in one step, or changes nothing. */
-    fun write(owner: SessionRoutes.Session, draft: Draft)
+    suspend fun write(owner: SessionRoutes.Session, draft: Draft)
 
-    fun readAll(owner: SessionRoutes.Session): List<Draft>
+    suspend fun readAll(owner: SessionRoutes.Session): List<Draft>
 
-    fun discard(id: UUID)
+    suspend fun discard(id: UUID)
 
     /** False: some of it may be left, so nothing more is written. An exception: the next person must not come in. */
-    fun clear(): Boolean
+    suspend fun clear(): Boolean
 }
 
 /** UI-thread state for a single activation. A retry reuses the original operation ID. */
@@ -141,7 +141,7 @@ internal class DraftStore(
         }
     }
 
-    private suspend fun <T> disk(operation: () -> T): T? {
+    private suspend fun <T> disk(operation: suspend () -> T): T? {
         return try {
             withContext(Dispatchers.IO) { operation() }
         } catch (cancelled: CancellationException) {

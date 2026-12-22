@@ -40,8 +40,12 @@ export class Rules {
   /** A second key may read what the policy names for it, and nothing else. */
   admits(who: string, { method, key }: Call): boolean {
     const policy = String(this.#kept.get("policy") ?? "");
-    const folder = /"Resource":\["arn:aws:s3:::[^/"]+\/([^*"]*)\*"\]/u.exec(policy)?.[1];
-    if (folder === undefined || !policy.includes(`"${who}"`) || key === "") return false;
-    return /GET|HEAD/u.test(method) && key.startsWith(folder);
+    if (!policy.includes(`"${who}"`) || key === "" || !/GET|HEAD/u.test(method)) return false;
+    const names = [...policy.matchAll(/"arn:aws:s3:::[^/"]+\/([^"]+)"/gu)].map(
+      ([, name = ""]) => name,
+    );
+    return names.some((name) =>
+      name.endsWith("*") ? key.startsWith(name.slice(0, -1)) : key === name,
+    );
   }
 }

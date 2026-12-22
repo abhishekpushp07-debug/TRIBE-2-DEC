@@ -1,14 +1,14 @@
 // Generated from packages/contracts/words/problems.json by npm run contract:gen.
-package dev.tribe.app.shell
+package dev.tribe.app.ui
 
 import androidx.annotation.StringRes
+import dev.tribe.app.GoneReason
 import dev.tribe.app.R
-import dev.tribe.contracts.Answer
 import dev.tribe.contracts.ProblemCode
 
 /** The app's own sentence, in the language of the phone. The server's title is English and is never shown. */
 @StringRes
-internal fun Answer.Problem.text(): Int = when (code) {
+internal fun ProblemCode.text(): Int = when (this) {
     ProblemCode.NOT_FOUND -> R.string.problem_not_found
     ProblemCode.VALIDATION_FAILED -> R.string.problem_validation_failed
     ProblemCode.BODY_TOO_LARGE -> R.string.problem_body_too_large
@@ -49,7 +49,7 @@ internal fun Answer.Problem.text(): Int = when (code) {
     ProblemCode.VIDEO_NOT_READY -> R.string.problem_video_not_ready
     ProblemCode.MOVE_REFUSED -> R.string.problem_move_refused
     ProblemCode.REMOVED_BY_PLATFORM -> R.string.problem_removed_by_platform
-    ProblemCode.GONE -> goneText(reason)
+    ProblemCode.GONE -> R.string.problem_gone
     ProblemCode.CHANNEL_SUSPENDED -> R.string.problem_channel_suspended
     ProblemCode.DECLARATION_FINAL -> R.string.problem_declaration_final
     ProblemCode.EPISODES_STAY_FREE -> R.string.problem_episodes_stay_free
@@ -75,10 +75,9 @@ internal fun Answer.Problem.text(): Int = when (code) {
 
 /** Why a drama that was public once cannot be opened. */
 @StringRes
-private fun goneText(reason: String?): Int = when (reason) {
-    "creator", "withdrawn" -> R.string.gone_creator
-    "rules" -> R.string.gone_rules
-    "legal" -> R.string.gone_legal
-    "unavailable" -> R.string.gone_unavailable
-    else -> R.string.problem_gone
+internal fun GoneReason.text(): Int = when (this) {
+    GoneReason.CREATOR -> R.string.gone_creator
+    GoneReason.RULES -> R.string.gone_rules
+    GoneReason.LEGAL -> R.string.gone_legal
+    GoneReason.UNAVAILABLE -> R.string.gone_unavailable
 }
