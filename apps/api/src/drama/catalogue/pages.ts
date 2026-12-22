@@ -45,7 +45,8 @@ const file = (column: "cover_id" | "trailer_id") =>
 const VISIBLE = "d.state = 'published' and not d.held";
 /** A list never names a drama its creator took off the lists; the link to it works. */
 const LISTED = `${VISIBLE} and d.listed`;
-const CHANNEL_CARD = "json_build_object('id', c.id, 'handle', h.handle, 'name', c.name)";
+const CHANNEL_CARD =
+  "json_build_object('id', c.id, 'handle', h.handle, 'name', c.name, 'verified', c.verified)";
 const CHANNEL_OF_D = `join app.channels c on c.id = d.channel_id and c.state = 'active'
   join app.handles h on h.channel_id = c.id and h.current`;
 
@@ -65,13 +66,14 @@ interface ChannelPage {
   id: string;
   handle: string;
   name: string;
+  verified: boolean;
   bio: string;
   drama_count: number;
   dramas: DramaCard[];
 }
 /** $1 is any handle the channel ever had; $2 and $3 are the last drama of the page before. */
 export const CHANNEL = `
-  select c.id, now.handle, c.name, c.bio,
+  select c.id, now.handle, c.name, c.verified, c.bio,
     (select count(*)::int from app.dramas d where d.channel_id = c.id and ${LISTED}) as drama_count,
     (select coalesce(json_agg(card), '[]') from (
       select d.id, d.title, d.language, d.genres, d.rating, d.ai_made, d.completed, d.published_at,
@@ -144,6 +146,7 @@ function episodePage({ id, rating, episodes: found }: Cards): {
 }
 
 interface DramaPage extends Cards {
+  ai_made: boolean;
   channel: { id: string };
   cover: Nullable<File>;
   trailer: Nullable<File>;
@@ -189,7 +192,7 @@ export async function dramaPage(id: string): Promise<Nullable<Page>> {
   );
 }
 
-export const EPISODES = `select d.id, d.rating, ${CHANNEL_CARD} as channel, app.next_release(d.id) as until, ${EPISODE_CARDS} as episodes
+export const EPISODES = `select d.id, d.rating, d.ai_made, ${CHANNEL_CARD} as channel, app.next_release(d.id) as until, ${EPISODE_CARDS} as episodes
   from app.dramas d ${CHANNEL_OF_D}
   where d.id = $1 and ${VISIBLE}`;
 
@@ -197,7 +200,8 @@ export async function moreEpisodes(id: string, after: number): Promise<Nullable<
   const found = await db().query<DramaPage>(EPISODES, [id, after]);
   const page = found.rows[0];
   if (!page) return departed(AWAY, id);
-  return new Page(episodePage(page), { about: [id, page.channel.id], until: page.until });
+  const { ai_made, until } = page;
+  return new Page({ ai_made, ...episodePage(page) }, { about: [id, page.channel.id], until });
 }
 
 interface SharePage {
@@ -207,7 +211,7 @@ interface SharePage {
   cover: Nullable<File>;
 }
 export const SHARE = `
-  select d.id as drama_id, d.rating, d.title, ${CHANNEL_CARD} as channel, ${file("cover_id")} as cover,
+  select d.id as drama_id, d.rating, d.title, d.ai_made, ${CHANNEL_CARD} as channel, ${file("cover_id")} as cover,
     case when e.id is not null then
       json_build_object('id', e.id, 'number', e.number, 'title', e.title, 'free', e.number <= d.free_episodes) end as episode
   from app.share_codes s

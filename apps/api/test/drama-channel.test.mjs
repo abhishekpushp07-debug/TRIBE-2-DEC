@@ -153,6 +153,7 @@ test("VD-108 the public page is the same bytes for guest and member and holds on
     "id",
     "name",
     "next",
+    "verified",
   ]);
   assert.equal(guest.text.includes(account.id), false);
   assert.match(guest.headers.get("cache-control") ?? "", /^public, max-age=10, s-maxage=30,/u);

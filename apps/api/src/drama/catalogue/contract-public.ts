@@ -21,12 +21,13 @@ const ChannelPage = object({
     description: "The current handle, also when an older one was asked for",
   },
   name: str,
+  verified: { type: "boolean", description: "Our mark. A name can never wear a tick of its own" },
   bio: str,
   drama_count: int,
   dramas: list(DramaCard),
   next: orNull(str),
 });
-const ChannelCard = object({ id: str, handle: str, name: str });
+const ChannelCard = object({ id: str, handle: str, name: str, verified: bool });
 const card = {
   id: str,
   number: int,
@@ -84,6 +85,7 @@ const Target = object({ id: str, number: int, title: str, free: bool });
 const SharePage = object({
   drama_id: str,
   title: str,
+  ai_made: bool,
   channel: ChannelCard,
   cover: orNull(Shown),
   episode: orNull(Target),
@@ -107,7 +109,7 @@ export const PUBLIC = [
     id: "listPublicEpisodes",
     summary: "The next 50 released episodes after a number",
     after: { type: "integer", minimum: 0, maximum: 500 },
-    ok: object(episodes),
+    ok: object({ ai_made: bool, ...episodes }),
     refuses: ["NOT_FOUND", "GONE"],
   }),
   operation("get", "/api/v1/public/s/{code}", {

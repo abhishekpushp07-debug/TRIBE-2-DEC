@@ -14,7 +14,7 @@ export const WHOLE = `d.completed and coalesce(d.planned_episodes, 1) <=
 export const cardsOf = (spots: string, where: string): string => `(
   select coalesce(json_agg(to_jsonb(card) - 'place' order by card.place), '[]') from (
     select spot.place, d.id, d.title, d.language, d.genres, d.rating, d.ai_made, d.completed, d.published_at,
-      json_build_object('id', c.id, 'handle', h.handle, 'name', c.name) as channel, ${file("e.cover_id")} as cover,
+      json_build_object('id', c.id, 'handle', h.handle, 'name', c.name, 'verified', c.verified) as channel, ${file("e.cover_id")} as cover,
       json_build_object('id', e.episode_id, 'number', 1, 'duration_ms', v.duration_ms, 'poster', v.manifest ->> 'card',
         'package', case when e.rating <> 'UA16' then v.package end) as episode
     from ${spots}

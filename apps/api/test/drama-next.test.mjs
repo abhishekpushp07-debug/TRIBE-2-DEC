@@ -23,7 +23,7 @@ test("the next five after episode 3 of 40: addresses on 4 and 5 only, and nothin
   assert.match(String(r.headers.get("cache-control")), /^public, max-age=\d+, s-maxage=\d+/u);
   const text = await r.text();
   const { episodes, ...drama } = JSON.parse(text);
-  assert.deepEqual(drama, { completed: false, age_step: false });
+  assert.deepEqual(drama, { completed: false, ai_made: false, age_step: false });
   assert.deepEqual(
     episodes.map((/** @type {any} */ e) => [e.number, e.free, "play" in e]),
     [
@@ -73,6 +73,7 @@ test("the next card is right at every edge of a drama", async () => {
   assert.deepEqual(await read(await next(drama.id, 15)), {
     episodes: [],
     completed: true,
+    ai_made: false,
     age_step: false,
   });
 });

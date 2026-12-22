@@ -25,7 +25,7 @@ const view = (
   place: string,
   order: string,
 ) => `select c.id, c.state = 'deleted' as deleted, c.body as text,
-    case when c.state = 'shown' and ch.id is not null then jsonb_build_object('name', ch.name, 'handle', h.handle) end as by,
+    case when c.state = 'shown' and ch.id is not null then jsonb_build_object('name', ch.name, 'handle', h.handle, 'verified', ch.verified) end as by,
     c.state = 'shown' and c.account_id = c.owner_id as creator, c.likes, c.replies, c.pinned, c.hearted,
     c.edited_at is not null as edited, c.created_at, (${place})::text as place
   from (${from}) c

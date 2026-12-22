@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+    <title>Tribe · Report a copied name or face · नकली नाम या चेहरे की शिकायत</title>
+    <script type="module" src="report.js"></script>
+    <style>
+      :root { color-scheme: dark; }
+      :root[lang="en"] span[lang="hi"], :root[lang="hi"] span[lang="en"], [hidden] { display: none; }
+      body { margin: 0; min-height: 100svh; background: radial-gradient(ellipse at top, #272457, #090b18 70%) fixed; color: #f8f6ff; font: 1.0625rem/1.6 system-ui, sans-serif; }
+      main { max-width: 34rem; margin: auto; padding: 1.5rem; }
+      h1 { font-size: 1.75rem; line-height: 1.25; }
+      form, output { display: grid; gap: 1.25rem; padding: 1.25rem; border: 1px solid #ffffff2e; border-radius: 1.25rem; background: #ffffff12; }
+      fieldset { display: grid; gap: .5rem; margin: 0; padding: 0; border: 0; }
+      label, legend { display: grid; gap: .375rem; padding: 0; font-weight: 600; }
+      fieldset label { grid-template-columns: auto 1fr; align-items: center; min-height: 3rem; font-weight: 400; }
+      input[type="radio"] { width: 1.5rem; height: 1.5rem; }
+      input:not([type="radio"]), textarea, button { box-sizing: border-box; width: 100%; min-height: 3rem; padding: .75rem 1rem; border: 1px solid #ffffff66; border-radius: .875rem; background: #00000059; color: inherit; font: inherit; }
+      button { border: 0; background: #8f7bff; color: #0b0920; font-weight: 700; }
+      #language { width: auto; float: right; padding: 0 1rem; border: 1px solid #ffffff66; background: none; color: inherit; font-weight: 400; }
+      :focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+      small { font-weight: 400; color: #d6d2f4; }
+      output b { font-size: 1.25rem; letter-spacing: .04em; overflow-wrap: anywhere; user-select: all; }
+      [role="alert"] { color: #ffd166; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <button id="language" type="button"><span lang="en">हिन्दी</span><span lang="hi">English</span></button>
+      <h1><span lang="en">Somebody uses my name or my face</span><span lang="hi">कोई मेरा नाम या चेहरा इस्तेमाल कर रहा है</span></h1>
+      <p><span lang="en">You need no account and no papers. We hide it first and decide within 2 hours.</span><span lang="hi">न अकाउंट चाहिए, न कोई काग़ज़। हम उसे पहले छिपाते हैं और 2 घंटे में फ़ैसला करते हैं।</span></p>
+      <form>
+        <label>
+          <span lang="en">The channel or drama</span><span lang="hi">चैनल या ड्रामा</span>
+          <input name="link" required maxlength="300" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="@name">
+          <small><span lang="en">Paste its link, or write the channel's @name</span><span lang="hi">उसका लिंक चिपकाएँ, या चैनल का @नाम लिखें</span></small>
+        </label>
+        <fieldset>
+          <legend><span lang="en">Whose name or face is it?</span><span lang="hi">नाम या चेहरा किसका है?</span></legend>
+          <label><input type="radio" name="who" value="me" checked><span lang="en">Mine</span><span lang="hi">मेरा</span></label>
+          <label><input type="radio" name="who" value="other"><span lang="en">Somebody's whom I help</span><span lang="hi">किसी और का, मैं मदद कर रहा हूँ</span></label>
+        </fieldset>
+        <label>
+          <span lang="en">The name of this person</span><span lang="hi">इस इंसान का नाम</span>
+          <input name="name" required maxlength="200" autocomplete="name">
+        </label>
+        <label>
+          <span lang="en">What is copied? (You can leave this empty)</span><span lang="hi">क्या नकल किया गया है? (खाली छोड़ सकते हैं)</span>
+          <textarea name="words" rows="3" maxlength="1000"></textarea>
+        </label>
+        <label>
+          <span lang="en">How can we reach you? (You can leave this empty)</span><span lang="hi">आपसे कैसे संपर्क करें? (खाली छोड़ सकते हैं)</span>
+          <input name="contact" maxlength="200" autocomplete="email">
+          <small><span lang="en">Only the person who decides reads it</span><span lang="hi">इसे सिर्फ़ फ़ैसला करने वाला पढ़ता है</span></small>
+        </label>
+        <button><span lang="en">Send the report</span><span lang="hi">शिकायत भेजें</span></button>
+        <p role="alert" id="LINK" hidden><span lang="en">We can't find this channel or drama. Check the link.</span><span lang="hi">यह चैनल या ड्रामा नहीं मिला। लिंक जाँचें।</span></p>
+        <p role="alert" id="NAME" hidden><span lang="en">Write the name of the person.</span><span lang="hi">इंसान का नाम लिखें।</span></p>
+        <p role="alert" id="LATER" hidden><span lang="en">It was not sent. Try again in a minute.</span><span lang="hi">शिकायत नहीं गई। एक मिनट बाद फिर कोशिश करें।</span></p>
+      </form>
+      <output id="ticket" tabindex="-1" hidden>
+        <span lang="en">Your report is here. Keep this number and this code: with both you can ask how it stands.</span><span lang="hi">आपकी शिकायत मिल गई। यह नंबर और कोड सँभालकर रखें: इन दोनों से आप पूछ सकते हैं कि क्या हुआ।</span>
+        <b id="receipt"></b>
+        <b id="code"></b>
+        <p><span lang="en">A person decides by</span><span lang="hi">फ़ैसला इस समय तक</span> <b id="due"></b></p>
+      </output>
+    </main>
+  </body>
+</html>

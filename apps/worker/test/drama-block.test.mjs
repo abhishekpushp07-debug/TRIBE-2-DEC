@@ -82,10 +82,16 @@ test("a free episode that goes behind the lock, or a rating raised to UA16, ends
     await status(holder, `${String(x.episodes[6].package)}/master.m3u8`),
   ];
   assert.deepEqual(await both(), [200, 200, 200]);
+  // The catalogue refuses this for an episode that is out (TR007); the edge does not lean on that.
+  await admin.query("alter table app.dramas disable trigger guard_details");
   await admin.query("update app.dramas set free_episodes = 5 where id = $1", [x.id]);
+  await admin.query("alter table app.dramas enable trigger guard_details");
   await refusedAfter(async () => (await status(seventh, "master.m3u8")) === 403);
   assert.deepEqual(await both(), [200, 403, 200]);
-  await admin.query("update app.dramas set rating = 'UA16' where id = $1", [x.id]);
+  await admin.query(
+    "update app.dramas set rating = 'UA16', descriptors = '{violence}' where id = $1",
+    [x.id],
+  );
   await refusedAfter(async () => (await status(first, "master.m3u8")) === 403);
   assert.deepEqual(await both(), [403, 403, 200]);
   await admin.query("update app.dramas set rating = 'U', free_episodes = 8 where id = $1", [x.id]);

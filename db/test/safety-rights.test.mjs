@@ -31,11 +31,12 @@ test("an episode goes out only when picture, story and music are answered; licen
     ["own", "unsure", "none", null, false, false],
     ["own", "own", "unsure", null, false, false],
     ["own", "licensed", "library", null, false, false],
-    ["own", "own", "none", null, true, false],
   ]) {
     await declare(...answers);
     await assert.rejects(db.as(d.owner, RELEASE, [next]), refused, answers.join());
   }
+  await declare("own", "own", "none", null, true, false); // a real person who has not agreed (0218)
+  await assert.rejects(db.as(d.owner, RELEASE, [next]), { code: "TS13B" });
   await declare("own", "licensed", "library", "https://example.invalid/licence", true, true);
   assert.equal((await db.as(d.owner, RELEASE, [next])).length, 1);
 });

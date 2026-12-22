@@ -126,7 +126,7 @@ test("the contact is unreadable in the table, and neither it nor the text reache
     "select length(contact) as size, encode(contact, 'escape') as raw from app.reports where receipt = $1",
     [r.body.receipt],
   );
-  assert.equal(row?.size, 3 + 28 + 23, "key id, nonce and tag, words");
+  assert.equal(row?.size, 3 + 28 + 37, "key id, nonce and tag, the contact as JSON");
   assert.doesNotMatch(String(row.raw), /example/);
   assert.doesNotMatch(api.logs.join("\n"), /marker-7781|example\.invalid/);
 });

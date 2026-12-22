@@ -41,7 +41,8 @@ export const appealOperations: readonly Operation[] = [
   operation({
     route: "post /api/v1/staff/appeals/{id}/decide",
     id: "decideAppeal",
-    summary: "Staff: keep the decision, or lift exactly that restriction and its strike",
+    summary:
+      "Staff: keep the decision, or take back that removal with its strike, or that AI label",
     input: AppealDecideInput,
     output: obj({ done: yes }),
     refuses: ["VALIDATION_FAILED", "FORBIDDEN", "NOT_FOUND", "MOVE_REFUSED"],

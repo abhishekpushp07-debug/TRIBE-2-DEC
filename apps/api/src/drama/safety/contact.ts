@@ -3,6 +3,9 @@
 // opens as long as its key stays in the list.
 import { createCipheriv, createDecipheriv, createHmac, randomBytes } from "node:crypto";
 import { loadConfig } from "@tribe/policy";
+import type { ClaimInput } from "@tribe/validators";
+import { db } from "../../db";
+import { deviceHash, Identity } from "../../identity/api";
 
 interface Key {
   id: string;
@@ -51,3 +54,12 @@ export const addressKey = (address: string, day: string): string =>
   createHmac("sha256", keys()[0]?.bytes ?? ownPepper)
     .update(`${day}:${address}`)
     .digest("base64url");
+
+/** The number whose code came back from this phone within the last ten minutes; undefined counts as well, and staff see it. */
+export async function reachedAt(reach: ClaimInput["reach"]): Promise<string | undefined> {
+  if (reach === undefined) return undefined;
+  const sql = "select phone_sealed as phone from app.code_proof($1, $2) where purpose = 'claim'";
+  const args = [reach.challengeId, deviceHash(reach.device)];
+  const [proven] = (await db().query<{ phone: string }>(sql, args)).rows;
+  return proven && new Identity(loadConfig("api").AUTH_PEPPER).phone(proven.phone);
+}

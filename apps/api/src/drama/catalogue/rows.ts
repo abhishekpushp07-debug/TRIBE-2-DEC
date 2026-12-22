@@ -12,6 +12,8 @@ export interface Drama {
   rating: Nullable<string>;
   descriptors: string[];
   ai_made: Nullable<boolean>;
+  /** The label is on and its creator cannot take it off: staff said so, a file does, or the drama is out. */
+  ai_locked: boolean;
   free_episodes: number;
   completed: boolean;
   planned_episodes: Nullable<number>;
@@ -46,8 +48,9 @@ export interface Episode {
 }
 
 const MEMBERS = `id, title, synopsis, language, genres, rating, descriptors, ai_made, free_episodes, completed,
-  planned_episodes, listed, next_drama_id, state, held, release_at, published_at, revision, created_at, updated_at`;
-export const DRAMA = `select ${MEMBERS} from app.dramas where owner_id = (select app.me())`;
+  planned_episodes, listed, next_drama_id, state, held, release_at, published_at, revision, created_at, updated_at,
+  coalesce(ai_made and (ai_locked or published_at is not null or app.file_says_ai(d)), false) as ai_locked`;
+export const DRAMA = `select ${MEMBERS} from app.dramas d where owner_id = (select app.me())`;
 
 export async function ownDrama(c: PoolClient, id: string): Promise<Drama> {
   const found = await c.query<Drama>(`${DRAMA} and id = $1`, [id]);

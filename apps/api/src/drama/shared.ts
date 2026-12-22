@@ -51,6 +51,9 @@ const REFUSED: Record<string, ErrorCode> = {
   TS009: "UPLOAD_LIMIT",
   TS010: "RATE_LIMITED",
   TS011: "VALIDATION_FAILED",
+  // The AI label (0218)
+  TS13A: "AI_MARK_FOUND",
+  TS13B: "PERSON_CONSENT_MISSING",
 };
 export function refusal(error: unknown): ErrorCode | undefined {
   if (typeof error !== "object" || error === null || !("code" in error)) return undefined;

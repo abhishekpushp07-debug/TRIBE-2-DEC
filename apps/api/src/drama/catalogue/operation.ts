@@ -10,6 +10,8 @@ interface Line {
   readonly summary: string;
   readonly ok: Schema;
   readonly status?: "200" | "201";
+  /** A second good answer of the same shape. */
+  readonly also?: "202";
   readonly body?: { toJSONSchema(options: { io: "input" }): Schema };
   /** The query member that continues a list. */
   readonly after?: Schema;
@@ -82,6 +84,7 @@ export function operation(method: Method, path: string, line: Line): Operation {
     schema: str,
   }));
   const { parameters, refuses, ...request } = sent(line);
+  const done = { description: line.summary, ...json(line.ok) };
   const standard = STANDARD[method];
   const open = path.startsWith("/api/v1/public/");
   const identity = open ? [] : SIGNED_IN;
@@ -95,7 +98,8 @@ export function operation(method: Method, path: string, line: Line): Operation {
     ...(open ? {} : { security: [{ session: [] }] }),
     ...request,
     responses: {
-      [line.status ?? "200"]: { description: line.summary, ...json(line.ok) },
+      [line.status ?? "200"]: done,
+      ...(line.also && { [line.also]: done }),
       ...refusals([...codes, "RATE_LIMITED", "DB_UNAVAILABLE"]),
     },
   };

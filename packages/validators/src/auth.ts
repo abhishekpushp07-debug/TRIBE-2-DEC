@@ -16,7 +16,7 @@ const challengeId = z.string().regex(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}
 // What the session list shows, for example "Redmi 12". PostgreSQL text cannot contain NUL.
 const deviceName = z.string().trim().min(1).max(80).regex(/^[^\u0000-\u001F\uD800-\uDFFF]*$/u).optional();
 const shared = z.boolean().optional();
-const purpose = z.enum(["sign_in", "pin_reset", "new_number"]);
+const purpose = z.enum(["sign_in", "pin_reset", "new_number", "claim"]);  // claim (VD-709): it shows that a claimant can be reached and opens nothing
 const birthDate = z.iso.date().refine((date) => date >= "1900-01-01");  // checked, then dropped: only the yes or no is kept
 export const StartInput = z.object({ phone, device, purpose }).strict();
 export const VerifyInput = z.object({ challengeId, code: digits, device }).strict();

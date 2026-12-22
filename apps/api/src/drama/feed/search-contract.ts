@@ -15,11 +15,12 @@ const Card = object({
   language: str,
   genres: list(str),
   rating: str,
+  ai_made: bool,
   episodes: { ...int, description: "How many episodes are out" },
   length_ms: { ...int, description: "The length of all of them together" },
   completed: bool,
   cover: object({ manifest: { type: "object" }, play: orNull(Play) }),
-  channel: object({ id: str, handle: str, name: str }),
+  channel: object({ id: str, handle: str, name: str, verified: bool }),
   published_at: time,
 });
 const SearchPage = object({
@@ -40,6 +41,7 @@ const SearchPage = object({
       id: str,
       handle: str,
       name: str,
+      verified: bool,
       followers: int,
       drama_count: int,
       dramas: {

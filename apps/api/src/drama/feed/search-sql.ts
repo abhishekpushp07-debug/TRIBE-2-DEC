@@ -44,7 +44,7 @@ export const SEARCH = `
   select ${FOUND} as dramas, (
     select coalesce(json_agg(to_jsonb(own) - 'place' order by own.place), '[]') from (
       select own.*, case when own.place = 1 and own.step <= $13 then ${OWN_DRAMAS} else '[]' end as dramas from (
-        select f.place, f.step, c.id, h.handle, c.name, coalesce(t.n, 0) as followers,
+        select f.place, f.step, c.id, h.handle, c.name, c.verified, coalesce(t.n, 0) as followers,
           (select count(*)::int from app.dramas d where d.channel_id = c.id and d.state = 'published' and not d.held and d.listed) as drama_count
         from homes f join app.channels c on c.id = f.channel_id and c.state = 'active'
         join app.handles h on h.channel_id = c.id and h.current

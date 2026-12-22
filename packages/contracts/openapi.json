@@ -143,7 +143,8 @@
                     "enum": [
                       "sign_in",
                       "pin_reset",
-                      "new_number"
+                      "new_number",
+                      "claim"
                     ]
                   }
                 },
@@ -1696,8 +1697,10 @@
                     "name",
                     "bio",
                     "state",
+                    "verified",
                     "revision",
-                    "created_at"
+                    "created_at",
+                    "waiting"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -1721,12 +1724,51 @@
                         "closed"
                       ]
                     },
+                    "verified": {
+                      "type": "boolean"
+                    },
                     "revision": {
                       "type": "integer"
                     },
                     "created_at": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "waiting": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "name",
+                        "state",
+                        "due_at",
+                        "appeal"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "waiting",
+                            "refused"
+                          ]
+                        },
+                        "due_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "appeal": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "description": "A name that a person looks at before anyone sees it: until when, and where to say something to it"
                     }
                   }
                 }
@@ -1811,7 +1853,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 60,
-                    "pattern": "^[^\\p{Cc}\\p{Cs}]*$"
+                    "pattern": "^[^\\p{Cc}\\p{Cs}\\u221a\\u237b\\u24cb\\u24e5\\u2611\\u2705\\u2713\\u2714\\u272a\\u{1f396}\\u{1f3c5}\\u{1f4a0}\\u{1f4db}\\u{1f530}\\u{1f535}-\\u{1f539}\\u{1f5f8}\\u{1f5f9}\\u{1f6e1}\\u{1f947}-\\u{1f949}]*$"
                   },
                   "bio": {
                     "type": "string",
@@ -1841,8 +1883,10 @@
                     "name",
                     "bio",
                     "state",
+                    "verified",
                     "revision",
-                    "created_at"
+                    "created_at",
+                    "waiting"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -1866,12 +1910,51 @@
                         "closed"
                       ]
                     },
+                    "verified": {
+                      "type": "boolean"
+                    },
                     "revision": {
                       "type": "integer"
                     },
                     "created_at": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "waiting": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "name",
+                        "state",
+                        "due_at",
+                        "appeal"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "waiting",
+                            "refused"
+                          ]
+                        },
+                        "due_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "appeal": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "description": "A name that a person looks at before anyone sees it: until when, and where to say something to it"
                     }
                   }
                 }
@@ -1932,7 +2015,7 @@
       },
       "patch": {
         "operationId": "editChannel",
-        "summary": "Change the name, the text or the handle; an old handle keeps pointing here",
+        "summary": "Change the name, the text or the handle; an old handle keeps pointing here. 202: the name waits for a person",
         "parameters": [
           {
             "name": "If-Match",
@@ -1963,7 +2046,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 60,
-                    "pattern": "^[^\\p{Cc}\\p{Cs}]*$"
+                    "pattern": "^[^\\p{Cc}\\p{Cs}\\u221a\\u237b\\u24cb\\u24e5\\u2611\\u2705\\u2713\\u2714\\u272a\\u{1f396}\\u{1f3c5}\\u{1f4a0}\\u{1f4db}\\u{1f530}\\u{1f535}-\\u{1f539}\\u{1f5f8}\\u{1f5f9}\\u{1f6e1}\\u{1f947}-\\u{1f949}]*$"
                   },
                   "bio": {
                     "type": "string",
@@ -1978,7 +2061,7 @@
         },
         "responses": {
           "200": {
-            "description": "Change the name, the text or the handle; an old handle keeps pointing here",
+            "description": "Change the name, the text or the handle; an old handle keeps pointing here. 202: the name waits for a person",
             "content": {
               "application/json": {
                 "schema": {
@@ -1989,8 +2072,10 @@
                     "name",
                     "bio",
                     "state",
+                    "verified",
                     "revision",
-                    "created_at"
+                    "created_at",
+                    "waiting"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -2014,12 +2099,141 @@
                         "closed"
                       ]
                     },
+                    "verified": {
+                      "type": "boolean"
+                    },
                     "revision": {
                       "type": "integer"
                     },
                     "created_at": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "waiting": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "name",
+                        "state",
+                        "due_at",
+                        "appeal"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "waiting",
+                            "refused"
+                          ]
+                        },
+                        "due_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "appeal": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "description": "A name that a person looks at before anyone sees it: until when, and where to say something to it"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Change the name, the text or the handle; an old handle keeps pointing here. 202: the name waits for a person",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "handle",
+                    "name",
+                    "bio",
+                    "state",
+                    "verified",
+                    "revision",
+                    "created_at",
+                    "waiting"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "handle": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "bio": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "active",
+                        "suspended",
+                        "closed"
+                      ]
+                    },
+                    "verified": {
+                      "type": "boolean"
+                    },
+                    "revision": {
+                      "type": "integer"
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "waiting": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "name",
+                        "state",
+                        "due_at",
+                        "appeal"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "waiting",
+                            "refused"
+                          ]
+                        },
+                        "due_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "appeal": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "description": "A name that a person looks at before anyone sees it: until when, and where to say something to it"
                     }
                   }
                 }
@@ -2088,6 +2302,204 @@
           },
           "428": {
             "description": "PRECONDITION_REQUIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/channel/name/appeal": {
+      "post": {
+        "operationId": "appealName",
+        "summary": "Say why the name that waits is yours; after a no, another person looks once more",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 1000,
+                    "pattern": "^[^\\0\\p{Cs}]*$"
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Say why the name that waits is yours; after a no, another person looks once more",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "handle",
+                    "name",
+                    "bio",
+                    "state",
+                    "verified",
+                    "revision",
+                    "created_at",
+                    "waiting"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "handle": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "bio": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "active",
+                        "suspended",
+                        "closed"
+                      ]
+                    },
+                    "verified": {
+                      "type": "boolean"
+                    },
+                    "revision": {
+                      "type": "integer"
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "waiting": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "name",
+                        "state",
+                        "due_at",
+                        "appeal"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "waiting",
+                            "refused"
+                          ]
+                        },
+                        "due_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "appeal": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "description": "A name that a person looks at before anyone sees it: until when, and where to say something to it"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED or IDEMPOTENCY_KEY_REQUIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2259,6 +2671,7 @@
                     "rating",
                     "descriptors",
                     "ai_made",
+                    "ai_locked",
                     "free_episodes",
                     "completed",
                     "planned_episodes",
@@ -2309,6 +2722,10 @@
                         "boolean",
                         "null"
                       ]
+                    },
+                    "ai_locked": {
+                      "type": "boolean",
+                      "description": "True: the AI label is on and its creator cannot take it off"
                     },
                     "free_episodes": {
                       "type": "integer"
@@ -2483,6 +2900,7 @@
                           "rating",
                           "descriptors",
                           "ai_made",
+                          "ai_locked",
                           "free_episodes",
                           "completed",
                           "planned_episodes",
@@ -2533,6 +2951,10 @@
                               "boolean",
                               "null"
                             ]
+                          },
+                          "ai_locked": {
+                            "type": "boolean",
+                            "description": "True: the AI label is on and its creator cannot take it off"
                           },
                           "free_episodes": {
                             "type": "integer"
@@ -2686,6 +3108,7 @@
                     "rating",
                     "descriptors",
                     "ai_made",
+                    "ai_locked",
                     "free_episodes",
                     "completed",
                     "planned_episodes",
@@ -2736,6 +3159,10 @@
                         "boolean",
                         "null"
                       ]
+                    },
+                    "ai_locked": {
+                      "type": "boolean",
+                      "description": "True: the AI label is on and its creator cannot take it off"
                     },
                     "free_episodes": {
                       "type": "integer"
@@ -3014,6 +3441,7 @@
                     "rating",
                     "descriptors",
                     "ai_made",
+                    "ai_locked",
                     "free_episodes",
                     "completed",
                     "planned_episodes",
@@ -3064,6 +3492,10 @@
                         "boolean",
                         "null"
                       ]
+                    },
+                    "ai_locked": {
+                      "type": "boolean",
+                      "description": "True: the AI label is on and its creator cannot take it off"
                     },
                     "free_episodes": {
                       "type": "integer"
@@ -3171,7 +3603,7 @@
             }
           },
           "409": {
-            "description": "MOVE_REFUSED or DETAILS_MISSING or EPISODES_STAY_FREE",
+            "description": "MOVE_REFUSED or DETAILS_MISSING or AI_MARK_FOUND or EPISODES_STAY_FREE",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3397,6 +3829,7 @@
                     "rating",
                     "descriptors",
                     "ai_made",
+                    "ai_locked",
                     "free_episodes",
                     "completed",
                     "planned_episodes",
@@ -3447,6 +3880,10 @@
                         "boolean",
                         "null"
                       ]
+                    },
+                    "ai_locked": {
+                      "type": "boolean",
+                      "description": "True: the AI label is on and its creator cannot take it off"
                     },
                     "free_episodes": {
                       "type": "integer"
@@ -3554,7 +3991,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING or FREE_EPISODES_FIRST",
+            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING or PERSON_CONSENT_MISSING or FREE_EPISODES_FIRST",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3660,6 +4097,7 @@
                     "rating",
                     "descriptors",
                     "ai_made",
+                    "ai_locked",
                     "free_episodes",
                     "completed",
                     "planned_episodes",
@@ -3710,6 +4148,10 @@
                         "boolean",
                         "null"
                       ]
+                    },
+                    "ai_locked": {
+                      "type": "boolean",
+                      "description": "True: the AI label is on and its creator cannot take it off"
                     },
                     "free_episodes": {
                       "type": "integer"
@@ -3817,7 +4259,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING or FREE_EPISODES_FIRST",
+            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING or PERSON_CONSENT_MISSING or FREE_EPISODES_FIRST",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3895,6 +4337,7 @@
                     "rating",
                     "descriptors",
                     "ai_made",
+                    "ai_locked",
                     "free_episodes",
                     "completed",
                     "planned_episodes",
@@ -3945,6 +4388,10 @@
                         "boolean",
                         "null"
                       ]
+                    },
+                    "ai_locked": {
+                      "type": "boolean",
+                      "description": "True: the AI label is on and its creator cannot take it off"
                     },
                     "free_episodes": {
                       "type": "integer"
@@ -4130,6 +4577,7 @@
                     "rating",
                     "descriptors",
                     "ai_made",
+                    "ai_locked",
                     "free_episodes",
                     "completed",
                     "planned_episodes",
@@ -4180,6 +4628,10 @@
                         "boolean",
                         "null"
                       ]
+                    },
+                    "ai_locked": {
+                      "type": "boolean",
+                      "description": "True: the AI label is on and its creator cannot take it off"
                     },
                     "free_episodes": {
                       "type": "integer"
@@ -4287,7 +4739,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING or FREE_EPISODES_FIRST",
+            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING or PERSON_CONSENT_MISSING or FREE_EPISODES_FIRST",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5881,7 +6333,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or VIDEO_NOT_READY or FREE_EPISODES_FIRST",
+            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING or PERSON_CONSENT_MISSING or VIDEO_NOT_READY or FREE_EPISODES_FIRST",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6139,7 +6591,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED",
+            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING or PERSON_CONSENT_MISSING",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6629,7 +7081,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or VIDEO_NOT_READY or FREE_EPISODES_FIRST",
+            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or DETAILS_MISSING or PERSON_CONSENT_MISSING or VIDEO_NOT_READY or FREE_EPISODES_FIRST",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6694,6 +7146,7 @@
                     "id",
                     "handle",
                     "name",
+                    "verified",
                     "bio",
                     "drama_count",
                     "dramas",
@@ -6710,6 +7163,10 @@
                     },
                     "name": {
                       "type": "string"
+                    },
+                    "verified": {
+                      "type": "boolean",
+                      "description": "Our mark. A name can never wear a tick of its own"
                     },
                     "bio": {
                       "type": "string"
@@ -6982,7 +7439,8 @@
                       "required": [
                         "id",
                         "handle",
-                        "name"
+                        "name",
+                        "verified"
                       ],
                       "additionalProperties": false,
                       "properties": {
@@ -6994,6 +7452,9 @@
                         },
                         "name": {
                           "type": "string"
+                        },
+                        "verified": {
+                          "type": "boolean"
                         }
                       }
                     },
@@ -7313,11 +7774,15 @@
                 "schema": {
                   "type": "object",
                   "required": [
+                    "ai_made",
                     "episodes",
                     "next"
                   ],
                   "additionalProperties": false,
                   "properties": {
+                    "ai_made": {
+                      "type": "boolean"
+                    },
                     "episodes": {
                       "type": "array",
                       "items": {
@@ -7494,6 +7959,7 @@
                   "required": [
                     "drama_id",
                     "title",
+                    "ai_made",
                     "channel",
                     "cover",
                     "episode"
@@ -7506,12 +7972,16 @@
                     "title": {
                       "type": "string"
                     },
+                    "ai_made": {
+                      "type": "boolean"
+                    },
                     "channel": {
                       "type": "object",
                       "required": [
                         "id",
                         "handle",
-                        "name"
+                        "name",
+                        "verified"
                       ],
                       "additionalProperties": false,
                       "properties": {
@@ -7523,6 +7993,9 @@
                         },
                         "name": {
                           "type": "string"
+                        },
+                        "verified": {
+                          "type": "boolean"
                         }
                       }
                     },
@@ -7855,7 +8328,7 @@
             }
           },
           "403": {
-            "description": "REMOVED_BY_PLATFORM",
+            "description": "REMOVED_BY_PLATFORM, or CHANNEL_PAUSED with until",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -7895,7 +8368,7 @@
             }
           },
           "429": {
-            "description": "UPLOAD_LIMIT or RATE_LIMITED",
+            "description": "UPLOAD_LIMIT with unfinished_max, or with day_max and again_at; or RATE_LIMITED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -8650,6 +9123,7 @@
                 "schema": {
                   "type": "object",
                   "required": [
+                    "ai_made",
                     "file",
                     "passes",
                     "episodes",
@@ -8659,6 +9133,9 @@
                   ],
                   "additionalProperties": false,
                   "properties": {
+                    "ai_made": {
+                      "type": "boolean"
+                    },
                     "file": {
                       "type": "string"
                     },
@@ -8767,6 +9244,16 @@
           },
           "404": {
             "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "GONE with its reason: the drama, or the episode the caller holds, is away",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -8948,6 +9435,7 @@
                   "required": [
                     "episodes",
                     "completed",
+                    "ai_made",
                     "age_step"
                   ],
                   "additionalProperties": false,
@@ -9047,6 +9535,9 @@
                       }
                     },
                     "completed": {
+                      "type": "boolean"
+                    },
+                    "ai_made": {
                       "type": "boolean"
                     },
                     "age_step": {
@@ -10286,7 +10777,8 @@
                             "required": [
                               "id",
                               "handle",
-                              "name"
+                              "name",
+                              "verified"
                             ],
                             "additionalProperties": false,
                             "properties": {
@@ -10298,6 +10790,9 @@
                               },
                               "name": {
                                 "type": "string"
+                              },
+                              "verified": {
+                                "type": "boolean"
                               }
                             }
                           },
@@ -10628,6 +11123,7 @@
                               "title",
                               "language",
                               "rating",
+                              "ai_made",
                               "cover"
                             ],
                             "additionalProperties": false,
@@ -10643,6 +11139,9 @@
                               },
                               "rating": {
                                 "type": "string"
+                              },
+                              "ai_made": {
+                                "type": "boolean"
                               },
                               "cover": {
                                 "type": "object",
@@ -11869,7 +12368,8 @@
                                   "required": [
                                     "id",
                                     "handle",
-                                    "name"
+                                    "name",
+                                    "verified"
                                   ],
                                   "additionalProperties": false,
                                   "properties": {
@@ -11881,6 +12381,9 @@
                                     },
                                     "name": {
                                       "type": "string"
+                                    },
+                                    "verified": {
+                                      "type": "boolean"
                                     }
                                   }
                                 },
@@ -12133,7 +12636,8 @@
                             "required": [
                               "id",
                               "handle",
-                              "name"
+                              "name",
+                              "verified"
                             ],
                             "additionalProperties": false,
                             "properties": {
@@ -12145,6 +12649,9 @@
                               },
                               "name": {
                                 "type": "string"
+                              },
+                              "verified": {
+                                "type": "boolean"
                               }
                             }
                           },
@@ -12828,6 +13335,7 @@
                           "id",
                           "handle",
                           "name",
+                          "verified",
                           "followers",
                           "drama_count",
                           "dramas"
@@ -12842,6 +13350,9 @@
                           },
                           "name": {
                             "type": "string"
+                          },
+                          "verified": {
+                            "type": "boolean"
                           },
                           "followers": {
                             "type": "integer"
@@ -12860,6 +13371,7 @@
                                 "language",
                                 "genres",
                                 "rating",
+                                "ai_made",
                                 "episodes",
                                 "length_ms",
                                 "completed",
@@ -12906,6 +13418,9 @@
                                 },
                                 "rating": {
                                   "type": "string"
+                                },
+                                "ai_made": {
+                                  "type": "boolean"
                                 },
                                 "episodes": {
                                   "type": "integer",
@@ -12964,7 +13479,8 @@
                                   "required": [
                                     "id",
                                     "handle",
-                                    "name"
+                                    "name",
+                                    "verified"
                                   ],
                                   "additionalProperties": false,
                                   "properties": {
@@ -12976,6 +13492,9 @@
                                     },
                                     "name": {
                                       "type": "string"
+                                    },
+                                    "verified": {
+                                      "type": "boolean"
                                     }
                                   }
                                 },
@@ -13001,6 +13520,7 @@
                           "language",
                           "genres",
                           "rating",
+                          "ai_made",
                           "episodes",
                           "length_ms",
                           "completed",
@@ -13047,6 +13567,9 @@
                           },
                           "rating": {
                             "type": "string"
+                          },
+                          "ai_made": {
+                            "type": "boolean"
                           },
                           "episodes": {
                             "type": "integer",
@@ -13105,7 +13628,8 @@
                             "required": [
                               "id",
                               "handle",
-                              "name"
+                              "name",
+                              "verified"
                             ],
                             "additionalProperties": false,
                             "properties": {
@@ -13117,6 +13641,9 @@
                               },
                               "name": {
                                 "type": "string"
+                              },
+                              "verified": {
+                                "type": "boolean"
                               }
                             }
                           },
@@ -13202,6 +13729,7 @@
                                   "language",
                                   "genres",
                                   "rating",
+                                  "ai_made",
                                   "episodes",
                                   "length_ms",
                                   "completed",
@@ -13248,6 +13776,9 @@
                                   },
                                   "rating": {
                                     "type": "string"
+                                  },
+                                  "ai_made": {
+                                    "type": "boolean"
                                   },
                                   "episodes": {
                                     "type": "integer",
@@ -13306,7 +13837,8 @@
                                     "required": [
                                       "id",
                                       "handle",
-                                      "name"
+                                      "name",
+                                      "verified"
                                     ],
                                     "additionalProperties": false,
                                     "properties": {
@@ -13318,6 +13850,9 @@
                                       },
                                       "name": {
                                         "type": "string"
+                                      },
+                                      "verified": {
+                                        "type": "boolean"
                                       }
                                     }
                                   },
@@ -15437,6 +15972,7 @@
                           "gone",
                           "title",
                           "language",
+                          "ai_made",
                           "completed",
                           "channel_id",
                           "channel"
@@ -15468,6 +16004,12 @@
                           "language": {
                             "type": [
                               "string",
+                              "null"
+                            ]
+                          },
+                          "ai_made": {
+                            "type": [
+                              "boolean",
                               "null"
                             ]
                           },
@@ -15973,6 +16515,7 @@
                           "gone",
                           "title",
                           "language",
+                          "ai_made",
                           "completed",
                           "channel_id",
                           "channel"
@@ -16004,6 +16547,12 @@
                           "language": {
                             "type": [
                               "string",
+                              "null"
+                            ]
+                          },
+                          "ai_made": {
+                            "type": [
+                              "boolean",
                               "null"
                             ]
                           },
@@ -16314,6 +16863,7 @@
                           "gone",
                           "title",
                           "language",
+                          "ai_made",
                           "completed",
                           "channel_id",
                           "channel"
@@ -16345,6 +16895,12 @@
                           "language": {
                             "type": [
                               "string",
+                              "null"
+                            ]
+                          },
+                          "ai_made": {
+                            "type": [
+                              "boolean",
                               "null"
                             ]
                           },
@@ -16571,6 +17127,9 @@
                                   "string",
                                   "null"
                                 ]
+                              },
+                              "verified": {
+                                "type": "boolean"
                               }
                             }
                           },
@@ -16707,6 +17266,9 @@
                                 "string",
                                 "null"
                               ]
+                            },
+                            "verified": {
+                              "type": "boolean"
                             }
                           }
                         },
@@ -16775,6 +17337,9 @@
                                     "string",
                                     "null"
                                   ]
+                                },
+                                "verified": {
+                                  "type": "boolean"
                                 }
                               }
                             },
@@ -16912,6 +17477,9 @@
                                   "string",
                                   "null"
                                 ]
+                              },
+                              "verified": {
+                                "type": "boolean"
                               }
                             }
                           },
@@ -20213,6 +20781,29 @@
                     "minLength": 3,
                     "maxLength": 200,
                     "pattern": "^[^\\0\\p{Cs}]*$"
+                  },
+                  "about": {
+                    "type": "object",
+                    "properties": {
+                      "who": {
+                        "type": "string",
+                        "enum": [
+                          "me",
+                          "other"
+                        ]
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200,
+                        "pattern": "^[^\\0\\p{Cs}]*$"
+                      }
+                    },
+                    "required": [
+                      "who",
+                      "name"
+                    ],
+                    "additionalProperties": false
                   }
                 },
                 "required": [
@@ -20760,7 +21351,7 @@
     "/api/v1/staff/cases/{id}": {
       "get": {
         "operationId": "getCase",
-        "summary": "Staff: one case with its reports; every reading is written down",
+        "summary": "Staff: one case with its reports and what the creator stated about a real person; every reading is written down",
         "parameters": [
           {
             "name": "id",
@@ -22768,7 +23359,7 @@
     "/api/v1/staff/appeals/{id}/decide": {
       "post": {
         "operationId": "decideAppeal",
-        "summary": "Staff: keep the decision, or lift exactly that restriction and its strike",
+        "summary": "Staff: keep the decision, or take back that removal with its strike, or that AI label",
         "parameters": [
           {
             "name": "id",
@@ -23563,10 +24154,12 @@
                           "targetId",
                           "until",
                           "detail",
+                          "maker",
                           "createdAt",
                           "appealUntil",
                           "appeal",
                           "canCounter",
+                          "claim",
                           "en",
                           "hi"
                         ],
@@ -23597,7 +24190,15 @@
                             "type": [
                               "string",
                               "null"
-                            ]
+                            ],
+                            "description": "The new rating, or file: the AI label comes from the file itself"
+                          },
+                          "maker": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "The AI tool that the file names"
                           },
                           "createdAt": {
                             "type": "string"
@@ -23619,10 +24220,54 @@
                               "upheld",
                               "overturned",
                               null
-                            ]
+                            ],
+                            "description": "For something held until a person has looked: the owner's answer to that person"
                           },
                           "canCounter": {
                             "type": "boolean"
+                          },
+                          "claim": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "required": [
+                              "number",
+                              "episodes",
+                              "dueAt",
+                              "returnAt",
+                              "courtAt"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "number": {
+                                "type": "string"
+                              },
+                              "episodes": {
+                                "type": "array",
+                                "items": {
+                                  "type": "integer"
+                                }
+                              },
+                              "dueAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "returnAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "courtAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            }
                           },
                           "en": {
                             "type": "object",
@@ -23690,7 +24335,7 @@
     "/api/v1/me/notices/{id}/appeal": {
       "post": {
         "operationId": "appealNotice",
-        "summary": "One appeal against a removal, within a year; another person decides",
+        "summary": "One appeal against a removal or an AI label, within a year; another person decides. For a hold: one answer to its case",
         "parameters": [
           {
             "name": "id",
@@ -25068,6 +25713,24 @@
                     "minLength": 3,
                     "maxLength": 200,
                     "pattern": "^[^\\0\\p{Cs}]*$"
+                  },
+                  "reach": {
+                    "type": "object",
+                    "properties": {
+                      "challengeId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "device": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{43}$"
+                      }
+                    },
+                    "required": [
+                      "challengeId",
+                      "device"
+                    ],
+                    "additionalProperties": false
                   }
                 },
                 "required": [
@@ -25172,7 +25835,7 @@
     "/api/v1/public/claims/state": {
       "post": {
         "operationId": "getClaimState",
-        "summary": "How far a claim is, for whoever holds its number and its code",
+        "summary": "How far a claim is and what its sender was told, for whoever holds its number and its code",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -25209,7 +25872,9 @@
                   "required": [
                     "work",
                     "createdAt",
-                    "targets"
+                    "reached",
+                    "targets",
+                    "notices"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -25218,6 +25883,9 @@
                     },
                     "createdAt": {
                       "type": "string"
+                    },
+                    "reached": {
+                      "type": "boolean"
                     },
                     "targets": {
                       "type": "array",
@@ -25274,6 +25942,112 @@
                               "string",
                               "null"
                             ]
+                          }
+                        }
+                      }
+                    },
+                    "notices": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "kind",
+                          "targetKind",
+                          "targetId",
+                          "createdAt",
+                          "claim",
+                          "en",
+                          "hi"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "targetKind": {
+                            "type": "string"
+                          },
+                          "targetId": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "claim": {
+                            "type": "object",
+                            "required": [
+                              "number",
+                              "episodes",
+                              "dueAt",
+                              "returnAt",
+                              "courtAt"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "number": {
+                                "type": "string"
+                              },
+                              "episodes": {
+                                "type": "array",
+                                "items": {
+                                  "type": "integer"
+                                }
+                              },
+                              "dueAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "returnAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "courtAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            }
+                          },
+                          "en": {
+                            "type": "object",
+                            "required": [
+                              "title",
+                              "body"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "title": {
+                                "type": "string"
+                              },
+                              "body": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "hi": {
+                            "type": "object",
+                            "required": [
+                              "title",
+                              "body"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "title": {
+                                "type": "string"
+                              },
+                              "body": {
+                                "type": "string"
+                              }
+                            }
                           }
                         }
                       }
@@ -25441,6 +26215,12 @@
                     "maxLength": 2000,
                     "pattern": "^[^\\0\\p{Cs}]*$"
                   },
+                  "proof": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 2000,
+                    "pattern": "^[^\\0\\p{Cs}]*$"
+                  },
                   "accurate": {
                     "type": "boolean",
                     "const": true
@@ -25473,12 +26253,19 @@
                       "email"
                     ],
                     "additionalProperties": false
+                  },
+                  "signature": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 200,
+                    "pattern": "^[^\\0\\p{Cs}]*$"
                   }
                 },
                 "required": [
                   "text",
                   "accurate",
-                  "contact"
+                  "contact",
+                  "signature"
                 ],
                 "additionalProperties": false
               }
@@ -25668,7 +26455,7 @@
       },
       "put": {
         "operationId": "declareDramaRights",
-        "summary": "Whose picture, story and music it is; a release waits until all three are answered",
+        "summary": "Whose picture, story and music it is, and whether a real person made by AI has agreed; a release waits for these answers",
         "parameters": [
           {
             "name": "id",
@@ -25811,6 +26598,588 @@
           },
           "404": {
             "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/names": {
+      "get": {
+        "operationId": "listNames",
+        "summary": "Staff: names that wait for a person, what is due first",
+        "parameters": [],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "channelId",
+                          "handle",
+                          "name",
+                          "shown",
+                          "like",
+                          "live",
+                          "words",
+                          "again",
+                          "dueAt"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "channelId": {
+                            "type": "string"
+                          },
+                          "handle": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "name": {
+                            "type": "string",
+                            "description": "The name that waits"
+                          },
+                          "shown": {
+                            "type": "string",
+                            "description": "The name everyone sees now"
+                          },
+                          "like": {
+                            "type": "string",
+                            "description": "The protected name it copies; the channel is never told"
+                          },
+                          "live": {
+                            "type": "boolean",
+                            "description": "The channel had this name before the other one was protected"
+                          },
+                          "words": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "again": {
+                            "type": "boolean",
+                            "description": "An appeal against another person's no"
+                          },
+                          "dueAt": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "protectName",
+        "summary": "Seniors: protect a name; names that copy it wait from now on, and older ones are listed",
+        "parameters": [],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60,
+                    "pattern": "^[^\\0\\p{Cs}]*$"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "well_known",
+                      "public_body",
+                      "reported"
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/names/{id}/decide": {
+      "post": {
+        "operationId": "decideName",
+        "summary": "Staff: let a name go in, or not; the channel can appeal once",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "allow": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "honest_name",
+                      "fan_page",
+                      "copies_another"
+                    ]
+                  }
+                },
+                "required": [
+                  "allow",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "allowed"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "allowed": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "MOVE_REFUSED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/marks": {
+      "get": {
+        "operationId": "listMarks",
+        "summary": "Staff: channels that wait for the second person, or for a check of their new name",
+        "parameters": [],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "handle",
+                          "name",
+                          "askedAt",
+                          "mine"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "handle": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "askedAt": {
+                            "type": "string"
+                          },
+                          "mine": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/channels/{id}/mark": {
+      "post": {
+        "operationId": "markChannel",
+        "summary": "Staff: one person asks for the verified mark, another one gives it, either takes it off",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "papers_seen",
+                      "known_brand",
+                      "wrong_mark"
+                    ]
+                  }
+                },
+                "required": [
+                  "on",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "verified",
+                    "waits"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "verified": {
+                      "type": "boolean"
+                    },
+                    "waits": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "MOVE_REFUSED",
             "content": {
               "application/problem+json": {
                 "schema": {

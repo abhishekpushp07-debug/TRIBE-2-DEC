@@ -32,13 +32,12 @@ test("a mark found in a file sets the drama's AI label and the creator cannot ta
   const change = "update app.dramas set ai_made = $2 where id = $1";
   await as(s.owner, change, [s.drama, false]);
   assert.equal((await label(s.drama)).ai_made, false, "without a mark the creator decides");
-  await admin.query('update app.media_assets set ai_marks = \'{"ai": "yes"}\' where id = $1', [
-    s.asset,
-  ]);
+  const mark =
+    'update app.media_assets set ai_marks = \'{"ai": "yes"}\' where id = $1 returning 1 as answer';
+  await work(mark, [s.asset]);
   assert.equal((await label(s.drama)).ai_made, true);
-  assert.equal(await as(s.owner, change, [s.drama, false]), 1);
-  assert.equal((await label(s.drama)).ai_made, true);
-  await as(s.owner, change, [s.drama, null]);
+  for (const no of [false, null])
+    await assert.rejects(as(s.owner, change, [s.drama, no]), { code: "TS13A" });
   assert.equal((await label(s.drama)).ai_made, true);
   await assert.rejects(
     as(s.owner, "update app.media_assets set ai_marks = null where id = $1", [s.asset]),

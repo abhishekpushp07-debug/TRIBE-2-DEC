@@ -1,5 +1,12 @@
 // The contract of channels and dramas: one line per endpoint. Episodes and the public pages have their own files.
-import { ChannelEdit, ChannelInput, DramaEdit, DramaInput, DramaSchedule } from "@tribe/validators";
+import {
+  AppealInput,
+  ChannelEdit,
+  ChannelInput,
+  DramaEdit,
+  DramaInput,
+  DramaSchedule,
+} from "@tribe/validators";
 import type { Operation } from "../shared";
 import { EPISODES } from "./contract-episodes";
 import { PUBLIC } from "./contract-public";
@@ -11,8 +18,21 @@ const Channel = object({
   name: str,
   bio: str,
   state: { type: "string", enum: ["active", "suspended", "closed"] },
+  verified: bool,
   revision: int,
   created_at: time,
+  waiting: {
+    ...orNull(
+      object({
+        name: str,
+        state: { type: "string", enum: ["waiting", "refused"] },
+        due_at: time,
+        appeal: orNull(str),
+      }),
+    ),
+    description:
+      "A name that a person looks at before anyone sees it: until when, and where to say something to it",
+  },
 });
 
 const channels = [
@@ -32,10 +52,19 @@ const channels = [
   }),
   operation("patch", "/api/v1/me/channel", {
     id: "editChannel",
-    summary: "Change the name, the text or the handle; an old handle keeps pointing here",
+    summary:
+      "Change the name, the text or the handle; an old handle keeps pointing here. 202: the name waits for a person",
     body: ChannelEdit,
     ok: Channel,
+    also: "202",
     refuses: ["NOT_FOUND", "HANDLE_TAKEN", "MOVE_REFUSED", "CHANNEL_SUSPENDED"],
+  }),
+  operation("post", "/api/v1/me/channel/name/appeal", {
+    id: "appealName",
+    summary: "Say why the name that waits is yours; after a no, another person looks once more",
+    body: AppealInput,
+    ok: Channel,
+    refuses: ["NOT_FOUND", "MOVE_REFUSED"],
   }),
 ];
 
@@ -48,6 +77,10 @@ const Drama = object({
   rating: orNull(str),
   descriptors: list(str),
   ai_made: orNull(bool),
+  ai_locked: {
+    type: "boolean",
+    description: "True: the AI label is on and its creator cannot take it off",
+  },
   free_episodes: int,
   completed: bool,
   planned_episodes: orNull(int),
@@ -63,6 +96,12 @@ const Drama = object({
 });
 const ONE = "/api/v1/dramas/{id}";
 const MOVES = ["NOT_FOUND", "MOVE_REFUSED", "REMOVED_BY_PLATFORM", "CHANNEL_SUSPENDED"] as const;
+const RELEASE = [
+  ...MOVES,
+  "DETAILS_MISSING",
+  "PERSON_CONSENT_MISSING",
+  "FREE_EPISODES_FIRST",
+] as const;
 const dramas = [
   operation("post", "/api/v1/dramas", {
     id: "createDrama",
@@ -89,7 +128,13 @@ const dramas = [
     summary: "Change the details named in the body",
     body: DramaEdit,
     ok: Drama,
-    refuses: [...MOVES, "DETAILS_MISSING", "DECLARATION_FINAL", "EPISODES_STAY_FREE"],
+    refuses: [
+      ...MOVES,
+      "DETAILS_MISSING",
+      "DECLARATION_FINAL",
+      "AI_MARK_FOUND",
+      "EPISODES_STAY_FREE",
+    ],
   }),
   operation("delete", ONE, {
     id: "deleteDrama",
@@ -101,14 +146,14 @@ const dramas = [
     id: "releaseDrama",
     summary: "Release a drama now",
     ok: Drama,
-    refuses: [...MOVES, "DETAILS_MISSING", "FREE_EPISODES_FIRST"],
+    refuses: RELEASE,
   }),
   operation("post", `${ONE}/schedule`, {
     id: "scheduleDrama",
     summary: "Release a drama at a time, or take the plan back with null",
     body: DramaSchedule,
     ok: Drama,
-    refuses: [...MOVES, "DETAILS_MISSING", "FREE_EPISODES_FIRST"],
+    refuses: RELEASE,
   }),
   operation("post", `${ONE}/hide`, {
     id: "hideDrama",
@@ -120,7 +165,7 @@ const dramas = [
     id: "showDrama",
     summary: "Show a hidden drama again",
     ok: Drama,
-    refuses: [...MOVES, "DETAILS_MISSING", "FREE_EPISODES_FIRST"],
+    refuses: RELEASE,
   }),
 ];
 

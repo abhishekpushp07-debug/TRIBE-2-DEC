@@ -1,0 +1,39 @@
+id,file,test,open
+VD-303.02,apps/api/test/claims-grants.test.mjs,"VD-709.14 ten grants on a claimed drama: no row changes, the pass call says why and gives no address, and on its return all ten play",
+VD-709.01,apps/api/test/claims-file.test.mjs,VD-709.01 twenty whole claims without an account give twenty numbers; twenty with a gap name that part; one on nothing is 404; nothing is hidden,
+VD-709.01,,,the form on the web page and the one in the app: the API behind both is shown
+VD-709.02,apps/api/test/claims-notices.test.mjs,"VD-709.02 ten claims with planted contacts: neither side, no log and no readable cell of the database holds one",
+VD-709.03,db/test/claims-edge.test.mjs,"VD-709.03 a claim on episodes 7 to 9 of forty: their pages say 410, their files are refused, no list names them; the other 37 play and no other row changes","a file at the edge answers 403, not 410, and the local double reads edge/blocked.json in the place of the edge function of VD-304.02"
+VD-709.03,db/test/claims-edge.test.mjs,"VD-709.03 a claim on a whole drama takes its card and its search result too, and leaves every other drama",
+VD-709.04,apps/worker/test/claims-clock.test.mjs,"VD-709.04 ten claims on a moved clock, one of a Saturday at 23:50: an alert at 18 and at 27 hours, none before, and every one decided in time",
+VD-709.04,apps/worker/test/claims-clock.test.mjs,VD-709.04 a claim that nobody decided in 36 hours rings as late and is counted as late,
+VD-709.04,db/test/claims-sides.test.mjs,VD-709.04 a claim that arrives while a person looks at another report is not decided with it,
+VD-709.04,db/test/claims-sides.test.mjs,VD-709.04 a claim that arrives in the moment of a decision gets a case of its own with 36 hours,
+VD-709.04,,,the proof time on the case: the probe from outside with its stored time is VD-307.06
+VD-709.05,apps/api/test/claims-notices.test.mjs,"VD-709.05 ten claims, twenty notices in two languages: number, thing and day agree with the case row, and each says what its reader may do next",
+VD-709.05,apps/api/test/claims-notices.test.mjs,"VD-709.05 a stranger with a hundred claims never pushes a removal out of the creator's list, and no sentence has a gap",
+VD-709.05,db/test/claims-sides.test.mjs,VD-709.05 every step of a claim is told once to the side it concerns,
+VD-709.06,db/test/claims-moves.test.mjs,"VD-709.06 five states by five acts: six moves happen, nineteen are refused, and the state always says what a guest finds",
+VD-709.06,db/test/claims-moves.test.mjs,"VD-709.06 the table refuses every other move itself, and the API's login has no way to it",
+VD-709.06,db/test/claims-moves.test.mjs,"VD-709.06 the creator's delete, hide and leaving end no claim: it is decided all the same and stays down when he is back",
+VD-709.06,db/test/claims-sides.test.mjs,"VD-709.06 an open claim that is taken back closes the case it was alone in, and leaves one with a report to the staff",
+VD-709.06,db/test/claims-sides.test.mjs,VD-709.06 an appeal that is won and a claim that is taken back in the same moment never block each other,
+VD-709.07,apps/worker/test/claims-files.test.mjs,"VD-709.07 a claim that lands while episode 8 converts, and a new file of episode 7 that passes: both stay down, and the case names the new files",
+VD-709.08,apps/api/test/claims-file.test.mjs,"VD-709.08 of five claimants the two with three wrong claims in 90 days need a senior, three do not, and the staff read each one's share",
+VD-709.10,apps/api/test/claims-notices.test.mjs,"VD-709.10 ten creators answer from their notice with reason, proof and signature: ten claimants read it at once under the same number; a stranger finds nothing",
+VD-709.10,,,proof files: a private upload for papers and a signed reading of them for staff; the answer's screen on the phone; the viewer role of a channel (VD-623)
+VD-709.12,apps/api/test/claims-return.test.mjs,"VD-709.12 day 20 down, day 21 and 22 back: same link, number, watch count and grants, and its strike has ended",
+VD-709.13,db/test/claims-orders.test.mjs,VD-709.13 an order on day 1 and one an hour before the end keep the work down; one a day late takes it down again by its own three hours; its day is kept and both sides are told,
+VD-709.13,db/test/claims-orders.test.mjs,VD-709.13 an order that reaches a claim before its decision holds: neither the 21 days nor the claimant bring the work back,
+VD-709.13,db/test/claims-orders.test.mjs,VD-709.13 an order that a person finds void lets the 21 days run on,
+VD-709.13,db/test/claims-orders.test.mjs,VD-709.13 a claim on something that was removed for another reason too does not take that reason back with it,
+VD-709.13,apps/api/test/claims-notices.test.mjs,VD-709.13 the day of an order is told to both sides in both languages,
+VD-709.14,apps/api/test/claims-grants.test.mjs,"VD-709.14 ten grants on a claimed drama: no row changes, the pass call says why and gives no address, and on its return all ten play",
+VD-709.14,apps/api/test/claims-grants.test.mjs,"VD-709.14 a claim on one episode: who holds that one reads why, who holds the drama plays the others",
+VD-709.15,,,"the run of 1,000 returns with two workers and one killed; the full load beside it is VD-903"
+VD-709.16,,,the run of 500 claims in ten minutes; the full load beside it is VD-903
+VD-709.17,apps/api/test/claims-file.test.mjs,"VD-709.17 ten claims whose sender cannot be reached keep their 36 hours, are marked for the staff, and wait for a person",
+VD-709.17,apps/api/test/claims-file.test.mjs,VD-709.17 a code on the phone shows that the claimant can be reached; it counts on that phone alone and opens no account,
+VD-709.17,apps/api/test/claims-file.test.mjs,"VD-709.17 five false claims of new people hide nothing and the creator reads each at once; a true one is down before its 36 hours, by a person",
+VD-709.17,db/test/claims-sides.test.mjs,"VD-709.17 a claim on forty episodes of two dramas is two lines, one for each drama, and names the episodes",
+VD-710.05,,,nothing keeps the print of a picture yet

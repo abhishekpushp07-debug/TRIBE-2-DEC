@@ -1,25 +1,35 @@
-// VD-106, VD-107 (plan 07): one channel for each account, and a handle that stays with its channel for good.
+// VD-106, VD-107, VD-714 (plan 07): one channel for each account, a handle that stays with its channel for good, and a name
+// that waits for a person when it copies a protected one.
 import { Controller, Get, Patch, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import type { PoolClient } from "pg";
-import { ChannelEdit, ChannelInput } from "@tribe/validators";
+import { AppealInput, ChannelEdit, ChannelInput } from "@tribe/validators";
 import { db, withActor } from "../../db";
 import { Refused, expected, input, perform, signed } from "./reply";
 
 const HANDLES = 10; // a channel keeps every handle it ever had, so the number of them has an end
 
+/** The last name that did not go in, or null. */
+type Wish = {
+  name: string;
+  state: "waiting" | "refused";
+  due_at: string;
+  appeal: string | null;
+} | null;
 interface Channel {
   id: string;
   handle: string;
   name: string;
   bio: string;
   state: string;
+  verified: boolean;
   revision: number;
   created_at: Date;
+  waiting: Wish;
 }
 async function mine(c: PoolClient): Promise<Channel | null> {
   const found = await c.query<Channel>(
-    `select c.id, h.handle, c.name, c.bio, c.state, c.revision, c.created_at
+    `select c.id, h.handle, c.name, c.bio, c.state, c.verified, c.revision, c.created_at, app.my_wish() as waiting
      from app.channels c join app.handles h on h.channel_id = c.id and h.current
      where c.owner_id = (select app.me())`,
   );
@@ -94,7 +104,24 @@ export class ChannelController {
         if (handle !== undefined) await claim(c, id, handle);
         return owned(c);
       });
-      res.json(channel);
+      res.status(name === undefined || name === channel.name ? 200 : 202).json(channel);
+    });
+  }
+
+  @Post("name/appeal")
+  appeal(@Req() req: Request, @Res() res: Response): Promise<void> {
+    return signed(res, (me) => {
+      const body = input(AppealInput, req);
+      return perform(req, res, {
+        me,
+        operation: "channel.name.appeal",
+        body,
+        effect: async (c) => {
+          await c.query("select app.appeal_name($1)", [body.text]);
+          return { status: 200, ref: {} };
+        },
+        render: mine,
+      });
     });
   }
 }

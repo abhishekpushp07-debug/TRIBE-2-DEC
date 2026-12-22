@@ -13,7 +13,7 @@ export const Card = object({
   ai_made: bool,
   completed: bool,
   published_at: time,
-  channel: object({ id: str, handle: str, name: str }),
+  channel: object({ id: str, handle: str, name: str, verified: bool }),
   cover: object({ manifest: { type: "object" }, play: orNull(Play) }),
   episode: {
     ...object({

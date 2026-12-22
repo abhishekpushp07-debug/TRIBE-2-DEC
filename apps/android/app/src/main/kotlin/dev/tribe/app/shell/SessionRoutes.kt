@@ -17,8 +17,7 @@ internal enum class Landing(val id: String) {
 
 /** The UI thread owns this state. Pass elapsedRealtime for the monotonic clock. */
 internal class SessionRoutes(
-    files: QueryFiles? = null,
-    draftFiles: DraftFiles? = null,
+    draftRows: DraftRows? = null,
     private val forgetLogin: suspend () -> Unit = {},
     private val nowMillis: () -> Long,
 ) {
@@ -39,10 +38,9 @@ internal class SessionRoutes(
         private set
 
     private val cleanup = Mutex()
-    val drafts = DraftStore(draftFiles) { session }
+    val drafts = DraftStore(draftRows) { session }
     val work = SessionWork { session }
     val uploads = DraftUploads(drafts, work)
-    val queries = QueryCache(files, nowMillis) { session }
 
     private var generation = 0L
     private var waiting: Landing? = null
@@ -93,7 +91,6 @@ internal class SessionRoutes(
                         forgetLogin()
                     } finally {
                         val cleared = drafts.clear()
-                        queries.clear()
                         if (!cleared && generation == next) waiting = null
                         safe = cleared
                     }
