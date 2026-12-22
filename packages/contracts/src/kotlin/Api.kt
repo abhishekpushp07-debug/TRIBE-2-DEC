@@ -52,11 +52,13 @@ class Api(private val calls: Calls) {
     /** Make the account after a verified code. The birth date is checked and not kept; under 18 waits 24 hours */
     suspend fun signUp(
         body: SignUpBody,
+        appVersion: String? = null,
     ): Answer<SignUpAnswer> = calls.ask(
         Ask(
             "POST",
             "/api/v1/auth/sign-up",
             Signed.NEVER,
+            headers = listOf("X-App-Version" to appVersion),
             body = SignUpBodyForm.write(body),
         ),
         json(SignUpAnswerForm),
@@ -65,11 +67,13 @@ class Api(private val calls: Calls) {
     /** Enter the PIN on a phone that is bound to the number, or right after its code */
     suspend fun signIn(
         body: SignInBody,
+        appVersion: String? = null,
     ): Answer<SignUpAnswer> = calls.ask(
         Ask(
             "POST",
             "/api/v1/auth/sign-in",
             Signed.NEVER,
+            headers = listOf("X-App-Version" to appVersion),
             body = SignInBodyForm.write(body),
         ),
         json(SignUpAnswerForm),
@@ -89,11 +93,14 @@ class Api(private val calls: Calls) {
     )
 
     /** A new ten-minute access token. The bearer is the session token from sign-in, never an access token */
-    suspend fun refreshAccess(): Answer<RefreshAccessAnswer> = calls.ask(
+    suspend fun refreshAccess(
+        appVersion: String? = null,
+    ): Answer<RefreshAccessAnswer> = calls.ask(
         Ask(
             "POST",
             "/api/v1/auth/refresh",
             Signed.ALWAYS,
+            headers = listOf("X-App-Version" to appVersion),
         ),
         json(RefreshAccessAnswerForm),
     )

@@ -478,6 +478,8 @@ internal object ListSessionsAnswerForm : Form<ListSessionsAnswer> {
 data class ListSessionsItem(
     val id: String,
     val device: String?,
+    val appVersion: String?,
+    val place: String?,
     val shared: Boolean,
     val current: Boolean,
     val newer: Boolean,
@@ -493,6 +495,8 @@ internal object ListSessionsItemForm : Form<ListSessionsItem> {
         return ListSessionsItem(
             id = from.must("id", TextForm),
             device = from.must("device", MaybeForm(TextForm)),
+            appVersion = from.must("appVersion", MaybeForm(TextForm)),
+            place = from.must("place", MaybeForm(TextForm)),
             shared = from.must("shared", FlagForm),
             current = from.must("current", FlagForm),
             newer = from.must("newer", FlagForm),
@@ -504,6 +508,8 @@ internal object ListSessionsItemForm : Form<ListSessionsItem> {
     override fun write(value: ListSessionsItem): Json = fieldsOf(
         "id" to TextForm.write(value.id),
         "device" to MaybeForm(TextForm).write(value.device),
+        "appVersion" to MaybeForm(TextForm).write(value.appVersion),
+        "place" to MaybeForm(TextForm).write(value.place),
         "shared" to FlagForm.write(value.shared),
         "current" to FlagForm.write(value.current),
         "newer" to FlagForm.write(value.newer),

@@ -123,11 +123,12 @@ async function outboxLoop() {
   }
   const handlers: Record<string, Handler> = {};
   const only = (mine: (topic: string) => boolean) => Object.fromEntries(Object.entries(handlers).filter(([topic]) => mine(topic)));
+  const sms = smsSender(cfg, { loopback: isLoopback(new URL(cfg.DATABASE_URL).hostname), clock, log });
   if (process.env.OUTBOX_PROBE_HANDLERS === "1") {
     const path = ["./testing", "probe-handlers"].join("/");
     Object.assign(handlers, (await import(path)).probeHandlers(cfg.PROBE_PROVIDER_URL));
   }
-  Object.assign(handlers, a02Handlers(smsSender(cfg.SMS_PROVIDER), cfg.AUTH_PEPPER), dramaHandlers(store));  // P007, VD-122, VD-104
+  Object.assign(handlers, a02Handlers(sms, cfg.AUTH_PEPPER), dramaHandlers);  // P007, VD-122, VD-104
   const edge = { purge: openPurge(cfg), store, pool: urgentPool };
   Object.assign(handlers, edgeHandlers(edge));  // VD-307
   if (store) Object.assign(handlers, goneHandlers(store));  // VD-109.05

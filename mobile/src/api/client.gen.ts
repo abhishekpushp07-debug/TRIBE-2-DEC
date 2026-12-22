@@ -333,6 +333,8 @@ export interface ListSessionsAnswer {
 export interface ListSessionsItem {
   id: string;
   device: string | null;
+  appVersion: string | null;
+  place: string | null;
   shared: boolean;
   current: boolean;
   newer: boolean;
@@ -2340,17 +2342,17 @@ export function createClient(base: string, options: Options = {}) {
     verifyCode: (input: { body: VerifyCodeBody }, init?: Init) =>
       call<VerifyCodeAnswer>(client, { method: "POST", path: `/api/v1/auth/verify`, session: false, body: input.body }, init),
     /** Make the account after a verified code. The birth date is checked and not kept; under 18 waits 24 hours */
-    signUp: (input: { body: SignUpBody }, init?: Init) =>
-      call<SignUpAnswer>(client, { method: "POST", path: `/api/v1/auth/sign-up`, session: false, body: input.body }, init),
+    signUp: (input: { appVersion?: string; body: SignUpBody }, init?: Init) =>
+      call<SignUpAnswer>(client, { method: "POST", path: `/api/v1/auth/sign-up`, session: false, headers: { "X-App-Version": input.appVersion }, body: input.body }, init),
     /** Enter the PIN on a phone that is bound to the number, or right after its code */
-    signIn: (input: { body: SignInBody }, init?: Init) =>
-      call<SignUpAnswer>(client, { method: "POST", path: `/api/v1/auth/sign-in`, session: false, body: input.body }, init),
+    signIn: (input: { appVersion?: string; body: SignInBody }, init?: Init) =>
+      call<SignUpAnswer>(client, { method: "POST", path: `/api/v1/auth/sign-in`, session: false, headers: { "X-App-Version": input.appVersion }, body: input.body }, init),
     /** A new PIN after a code for pin_reset, on any phone. Every session ends; sign in with the same challenge and the new PIN */
     resetPin: (input: { body: ResetPinBody }, init?: Init) =>
       call<undefined>(client, { method: "POST", path: `/api/v1/auth/pin-reset`, session: false, body: input.body, read: "nothing" }, init),
     /** A new ten-minute access token. The bearer is the session token from sign-in, never an access token */
-    refreshAccess: (init?: Init) =>
-      call<RefreshAccessAnswer>(client, { method: "POST", path: `/api/v1/auth/refresh`, session: true }, init),
+    refreshAccess: (input: { appVersion?: string } = {}, init?: Init) =>
+      call<RefreshAccessAnswer>(client, { method: "POST", path: `/api/v1/auth/refresh`, session: true, headers: { "X-App-Version": input.appVersion } }, init),
     /** Sign out every other device of the caller */
     revokeSessions: (input: { retryKey: string }, init?: Init) =>
       call<RevokeSessionsAnswer>(client, { method: "POST", path: `/api/v1/me/sessions/revoke`, session: true, headers: { "Idempotency-Key": input.retryKey } }, init),

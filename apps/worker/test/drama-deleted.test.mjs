@@ -6,7 +6,7 @@ import { openStore } from "../../../packages/store/dist/src/index.js";
 import { front } from "../../../packages/store/dist/test/front.js";
 import { admin, uuid } from "../../../db/test/drama-lab.ts";
 import { stepped } from "../../../db/test/purge-lab.ts";
-import * as events from "../dist/src/drama-events.js";
+import { goneHandlers } from "../dist/src/drama-gone.js";
 
 /** Every kind of file one drama can have in the store. @param {string} drama */
 const filesOf = (drama) => [
@@ -36,7 +36,7 @@ test("VD-109, VD-205 a deleted draft leaves nothing in the store, its neighbour 
     "insert into app.outbox_events (topic, op_key, subject_id) values ('drama.deleted', $1, $2)",
     [`drama.deleted:${gone}`, gone],
   );
-  const { outbox, clock } = stepped(events.dramaHandlers(store), { batch: 5, maxAttempts: 2 });
+  const { outbox, clock } = stepped(goneHandlers(store), { batch: 5, maxAttempts: 2 });
   const back = door.plant(() => true, "<Error><Code>SlowDown</Code></Error>");
   for (let turn = 0; turn < 4; turn += 1) {
     const [job] = await outbox.claim();
@@ -52,16 +52,4 @@ test("VD-109, VD-205 a deleted draft leaves nothing in the store, its neighbour 
     assert.equal((await store.list(`${root}/${stays}/`)).length, kept, `the neighbour's ${root}`);
   }
   assert.deepEqual(await store.openUploads(`m/${gone}/`), []);
-});
-
-test("without a store nothing was ever stored, and the event is done", async () => {
-  await admin.query("update app.outbox_events set state = 'done' where state = 'queued'");
-  const id = uuid();
-  await admin.query(
-    "insert into app.outbox_events (topic, op_key, subject_id) values ('drama.deleted', $1, $2)",
-    [`drama.deleted:${id}`, id],
-  );
-  const { outbox } = stepped(events.dramaHandlers(null), { batch: 5, maxAttempts: 2 });
-  const [job] = await outbox.claim();
-  assert.equal(await outbox.process(job), "done");
 });
