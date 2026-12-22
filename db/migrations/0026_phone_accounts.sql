@@ -174,6 +174,19 @@ begin
   perform set_config('try.auth_op', '', true);
 end $$;
 
+-- Asked in the round trip of every private COMMIT, which a failure stops: does the caller's epoch still stand? Under an older
+-- one row security hides everything, so what the call read or did not find means nothing. A call that moved the epoch itself
+-- stands: the row then carries this transaction's own number.
+create function app.epoch_held() returns void language plpgsql security definer set search_path = '' as $$
+begin
+  perform set_config('try.auth_op', 'epoch_held', true);
+  if not exists (select from app.session_epochs e where e.actor_id = app.actor_id()
+      and (e.epoch = app.session_epoch() or e.xmin = pg_current_xact_id_if_assigned()::xid)) then
+    raise exception 'the session epoch moved' using errcode = '28000';
+  end if;
+  perform set_config('try.auth_op', '', true);
+end $$;
+
 -- As before, plus the bindings: every other phone needs a code again. The session comes from the server, never the request.
 create or replace function app.revoke_other_sessions(p_session uuid)
 returns table (revoked integer, generation bigint)
@@ -248,7 +261,7 @@ end $$;
 
 grant create on schema app to auth_admin;  -- ALTER … OWNER needs it at that moment only
 do $$ declare f text; begin
-  foreach f in array array['app.session_actor(bytea)', 'app.ended_sessions(integer)', 'app.end_session(uuid,boolean)',
+  foreach f in array array['app.session_actor(bytea)', 'app.ended_sessions(integer)', 'app.epoch_held()', 'app.end_session(uuid,boolean)',
     'app.recovery_open(integer,bytea[],text,bytea,text)'] loop
     execute format('revoke all on function %s from public', f);
     execute format('alter function %s owner to auth_admin', f);

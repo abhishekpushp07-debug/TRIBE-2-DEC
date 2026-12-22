@@ -14,7 +14,11 @@ test("parallel wrong PINs: exactly five are compared, then the waits are 15, 30 
   const answers = await Promise.all(Array.from({ length: 200 }, () => attempt(mine)));
   assert.equal(answers.filter((given) => given.pin_hash !== null).length, 5);
   const waits = answers.filter((given) => given.pin_hash === null).map((given) => given.wait_s);
-  assert.deepEqual(new Set(waits), new Set([900]));
+  // The lock is 900 s; the last of two hundred calls may begin some seconds into it.
+  assert.ok(
+    waits.every((wait) => wait <= 900 && wait > 840),
+    String([...new Set(waits)]),
+  );
   for (const wait of [1800, 3600]) {
     await settled();
     await owner("update app.pin_tries set locked_until = now()");
@@ -26,6 +30,22 @@ test("parallel wrong PINs: exactly five are compared, then the waits are 15, 30 
   assert.equal((await attempt(mine)).tries_left, 4);
   assert.equal((await enter(mine)).account_id, mine.id);
   assert.equal((await attempt(mine)).tries_left, 4, "the right PIN clears count and strikes");
+});
+
+test("a wait is never longer than its lock, also for a call that began before the lock", async () => {
+  const mine = await account();
+  const early = await user.connect();
+  await early.query("begin");
+  await new Promise((resolve) => setTimeout(resolve, 1200));
+  for (let i = 0; i < 5; i++) await attempt(mine);
+  /** @type {import("pg").QueryResult<{ wait_s: number }>} */
+  const { rows } = await early.query(
+    "select wait_s from app.pin_try(null,array[$1::bytea],$2,null,'home')",
+    [mine.phone, mine.device],
+  );
+  await early.query("commit");
+  early.release();
+  assert.equal(rows[0]?.wait_s, 900);
 });
 
 test("one device that tries many numbers stops at twenty wrong PINs an hour", async () => {

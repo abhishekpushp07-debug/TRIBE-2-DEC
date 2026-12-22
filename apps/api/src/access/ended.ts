@@ -20,7 +20,7 @@ interface Database {
 
 export class EndedSessions {
   readonly #ended = new Map<string, { reason: string; until: number }>();
-  #readAt = 0;
+  #readAt = -Infinity;
   #told = false;
   #timer: ReturnType<typeof setTimeout> | undefined;
   readonly #database: Database;

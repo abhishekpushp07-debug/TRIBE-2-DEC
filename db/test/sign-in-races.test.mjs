@@ -197,6 +197,19 @@ test("a sign-in beside a PIN reset, and beside a PIN change, never locks both", 
   assert.deepEqual(await behind([path, [other.id]], [() => enter(other), changing]), both);
 });
 
+test("a PIN try on one phone beside a PIN change on another, behind one address, never locks both", async () => {
+  const mine = await account();
+  const other = await second(mine);
+  await attempt(mine);
+  await attempt(other);
+  const path = "select from app.pin_tries where key = 'phone:' || $1 || ':' || $2 for update";
+  const row = [mine.id, other.device.toString("hex")];
+  // The try stands first in line for its own row; the change needs that row and the address both of them count on.
+  const calls = [() => attempt(other), () => changed(mine, { pin: NEXT })];
+  assert.deepEqual(await behind([path, row], calls), both);
+  assert.equal(await stored(mine), NEXT);
+});
+
 test("the first refresh of a day beside a sign-in on the same phone never locks both", async () => {
   const mine = await account();
   await owner("update app.sessions set last_seen_on = current_date - 1 where id = $1", [
