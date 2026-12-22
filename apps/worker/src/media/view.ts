@@ -5,6 +5,7 @@ import { EDGE, sampleFrames } from "./frames.ts";
 import type { Video } from "./inspect.ts";
 import { judging, type Judge, type Verdict } from "./judge.ts";
 import { sampleSheets } from "./sheets.ts";
+import { stills } from "./still.ts";
 
 const CELL = 24;
 const SIDE = EDGE / CELL;
@@ -76,6 +77,8 @@ export interface View {
   verdict: Verdict;
   /** Milliseconds of the covers to offer. */
   posters: number[];
+  /** Where the picture stands still or is black: a warning for the creator. */
+  stills: string[];
 }
 export async function view(
   judge: Judge,
@@ -96,7 +99,8 @@ export async function view(
   });
   const small = await sampleSheets(video, { dir, signal, see: bench.see });
   const verdict = bench.verdict({ ...taken, times: [...taken.times, ...small.times] });
-  if (verdict.away) return { verdict, posters: [] };
+  const told = { verdict, stills: await stills(dir, video.seconds) };
+  if (verdict.away) return { ...told, posters: [] };
   const shown = seen.map((quality, i) => ({ ...quality, ms: taken.times[i] ?? 0 }));
-  return { verdict, posters: pick(shown, verdict.marked, video.seconds).map(({ ms }) => ms) };
+  return { ...told, posters: pick(shown, verdict.marked, video.seconds).map(({ ms }) => ms) };
 }

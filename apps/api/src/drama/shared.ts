@@ -42,6 +42,7 @@ const REFUSED: Record<string, ErrorCode> = {
   TR006: "DECLARATION_FINAL",
   TR007: "EPISODES_STAY_FREE",
   TR106: "SEASON_BACKWARDS", // 0106
+  TR162: "RELEASE_HELD",
   // Safety (0035 to 0039)
   TS001: "NOT_FOUND",
   TS002: "REVISION_CHANGED",
@@ -57,10 +58,14 @@ const REFUSED: Record<string, ErrorCode> = {
   TS012: "CHANNEL_ENDED",
 };
 const isObject = (value: unknown): value is object => typeof value === "object" && value !== null;
-/** What the database's own refusal says besides its code, as JSON: the wrong field, or members of the answer such as `until`. */
+/**
+ * What the database's own refusal says besides its code, as JSON: the wrong field, several at once (0162), or members of the
+ * answer such as `until`.
+ */
 export function extraIn(error: unknown): NonNullable<Parameters<typeof sendProblem>[2]> {
   if (!(error instanceof DatabaseError) || error.detail === undefined) return {};
   const said: unknown = JSON.parse(error.detail);
+  if (Array.isArray(said)) return { issues: said };
   if (!isObject(said)) return {};
   return "path" in said ? { issues: [said] } : { ...said };
 }

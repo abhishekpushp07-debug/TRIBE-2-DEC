@@ -197,8 +197,8 @@ async function gateOf(env: Settings, folder: string): Promise<Gate> {
   return {
     settle: async (req) => {
       const asked = askedOf(req);
-      // CloudFront asks no signature for the methods of a file; the second address is set up without one.
-      const open = asked.method === "OPTIONS" || asked.uri === "/edge/state";
+      // CloudFront asks no signature for the methods of a file; the second address and the covers are set up without one.
+      const open = asked.method === "OPTIONS" || /^\/(?:edge\/state$|c\/)/u.test(asked.uri);
       const path = open ? asked.uri : signed(asked, (req.url ?? "").slice(asked.uri.length + 1));
       return path === null ? 403 : ((await ours(asked)) ?? path);
     },

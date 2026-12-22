@@ -1,0 +1,66 @@
+{
+ "pocket": "VD-doorp-6",
+ "recorded_at": "2026-12-22T17:15:36.544Z",
+ "head": "ce9c0dd4b9bee6837a64fa62af42893dfa579c9d",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/harness.ts",
+  " M apps/api/test/sessions.test.mjs",
+  "?? apps/api/test/my-phones.test.mjs"
+ ],
+ "command": "node --test --test-timeout=100000 apps/api/test/my-phones.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0051_session_about.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0051_session_about.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/auth.ts",
+   "at_base": "d0ac82c837018052ce9d6a39ff012fcf8d755bc3",
+   "at_record": "c01738f9682919dfd53e2ab110717c5a541e043f"
+  },
+  {
+   "path": "apps/api/src/session.ts",
+   "at_base": "73b45f2854505f16a1f8b7eb67ea2bcb937d5ddf",
+   "at_record": "db5b3d91153f781e2a0b247ff83dff35c8acb73f"
+  },
+  {
+   "path": "apps/api/src/http.ts",
+   "at_base": "bb136b53d7e000761e7bd4114d70f0a0de546a2a",
+   "at_record": "bf93b8ee96f5c293bc4c64b3c89e6858959308a6"
+  },
+  {
+   "path": "apps/api/src/openapi.ts",
+   "at_base": "6df894c500d63367505efb2db07d54863397e95a",
+   "at_record": "4bc5c090112e4dd5ddac1f1445db9cfb565dff0b"
+  },
+  {
+   "path": "packages/policy/src/config.ts",
+   "at_base": "0431ed6caf1747a4095914d07bf58c839c610dc9",
+   "at_record": "99d5f0e064a2a8008ef4a991f7c24a3c0562843e"
+  },
+  {
+   "path": "packages/contracts/openapi.json",
+   "at_base": "8d57c6d18ba82f198f119d7c5e30b2b5c465a3ae",
+   "at_record": "a1cf39fbd0d7ab86b1e56dec4a9f02f4ab05b10d"
+  },
+  {
+   "path": "packages/contracts/src/client.gen.ts",
+   "at_base": "ed463273cfe462a60d03a4830c6fb09edfa361ec",
+   "at_record": "b548d376819a597f9280a8a4c399e69307b68238"
+  },
+  {
+   "path": "mobile/src/api/client.gen.ts",
+   "at_base": "ed463273cfe462a60d03a4830c6fb09edfa361ec",
+   "at_record": "b548d376819a597f9280a8a4c399e69307b68238"
+  }
+ ],
+ "log": "VD-doorp-6.log"
+}

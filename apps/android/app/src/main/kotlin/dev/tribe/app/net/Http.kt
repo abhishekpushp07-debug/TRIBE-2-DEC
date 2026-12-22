@@ -89,7 +89,11 @@ private fun HttpURLConnection.exchange(request: HttpRequest): HttpReply {
     val status = responseCode
     val stream = if (status < 400) inputStream else errorStream
     val heard = headerFields.entries.mapNotNull { (name, values) -> name?.let { it.lowercase() to values.first() } }
-    return HttpReply(status, stream?.use(::whole) ?: ByteArray(0), heard.toMap())
+    val body = stream?.use(::whole) ?: ByteArray(0)
+    val promised = getHeaderField("Content-Length")?.toLongOrNull()
+    // Not every phone's stack notices that the line broke in the middle.
+    if (status in 200..299 && promised != null && body.size < promised) throw IOException("the answer broke off")
+    return HttpReply(status, body, heard.toMap())
 }
 
 private fun whole(stream: InputStream): ByteArray {

@@ -1,7 +1,7 @@
 // The contract of channels and dramas: one line per endpoint. Episodes and the public pages have their own files.
 import { ChannelEdit, ChannelInput, DramaEdit, DramaInput, DramaSchedule } from "@tribe/validators";
 import type { Operation } from "../shared";
-import { EPISODES } from "./contract-episodes";
+import { EPISODES, HeldTexts } from "./contract-episodes";
 import { PUBLIC } from "./contract-public";
 import { bool, int, list, object, operation, orNull, str, time } from "./operation";
 
@@ -13,6 +13,7 @@ const Channel = object({
   state: { type: "string", enum: ["active", "suspended", "closed"] },
   revision: int,
   created_at: time,
+  held_texts: HeldTexts,
 });
 
 const channels = [
@@ -28,14 +29,14 @@ const channels = [
     body: ChannelInput,
     status: "201",
     ok: Channel,
-    refuses: ["CHANNEL_EXISTS", "CHANNEL_ENDED", "HANDLE_TAKEN"],
+    refuses: ["CHANNEL_EXISTS", "CHANNEL_ENDED", "HANDLE_TAKEN", "TEXT_REFUSED"],
   }),
   operation("patch", "/api/v1/me/channel", {
     id: "editChannel",
     summary: "Change the name, the text or the handle; an old handle keeps pointing here",
     body: ChannelEdit,
     ok: Channel,
-    refuses: ["NOT_FOUND", "HANDLE_TAKEN", "MOVE_REFUSED", "CHANNEL_SUSPENDED"],
+    refuses: ["NOT_FOUND", "HANDLE_TAKEN", "TEXT_REFUSED", "MOVE_REFUSED", "CHANNEL_SUSPENDED"],
   }),
   operation("get", "/api/v1/handles/{handle}", {
     id: "askHandle",
@@ -65,6 +66,7 @@ const Drama = object({
   revision: int,
   created_at: time,
   updated_at: time,
+  held_texts: HeldTexts,
 });
 const ONE = "/api/v1/dramas/{id}";
 const MOVES = ["NOT_FOUND", "MOVE_REFUSED", "REMOVED_BY_PLATFORM", "CHANNEL_SUSPENDED"] as const;
@@ -94,7 +96,13 @@ const dramas = [
     summary: "Change the details named in the body; a 412 holds the newer drama as `current`",
     body: DramaEdit,
     ok: Drama,
-    refuses: [...MOVES, "DETAILS_MISSING", "DECLARATION_FINAL", "EPISODES_STAY_FREE"],
+    refuses: [
+      ...MOVES,
+      "DETAILS_MISSING",
+      "DECLARATION_FINAL",
+      "EPISODES_STAY_FREE",
+      "RELEASE_HELD",
+    ],
   }),
   operation("delete", ONE, {
     id: "deleteDrama",
@@ -106,7 +114,7 @@ const dramas = [
     id: "releaseDrama",
     summary: "Release a drama now",
     ok: Drama,
-    refuses: [...MOVES, "CHANNEL_PAUSED", "DETAILS_MISSING", "FREE_EPISODES_FIRST"],
+    refuses: [...MOVES, "CHANNEL_PAUSED", "DETAILS_MISSING", "FREE_EPISODES_FIRST", "RELEASE_HELD"],
   }),
   operation("post", `${ONE}/schedule`, {
     id: "scheduleDrama",
@@ -125,7 +133,7 @@ const dramas = [
     id: "showDrama",
     summary: "Show a hidden drama again",
     ok: Drama,
-    refuses: [...MOVES, "CHANNEL_PAUSED", "DETAILS_MISSING", "FREE_EPISODES_FIRST"],
+    refuses: [...MOVES, "CHANNEL_PAUSED", "DETAILS_MISSING", "FREE_EPISODES_FIRST", "RELEASE_HELD"],
   }),
 ];
 

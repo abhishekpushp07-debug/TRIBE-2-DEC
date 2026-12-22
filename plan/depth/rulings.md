@@ -87,3 +87,5 @@
     whole API; what one address can do to the public numbers is limited instead (VD-311.07 now says so). The numbers keep a wide margin above real crowds, and an alarm rings before it.
 74. **A source the server does not know is stored as "other"** and counts: an app that is newer than the server loses no view. Only a record with an impossible value is set aside (VD-501.06 now names an unknown kind in its place).
 75. **A departed drama answers 410 with its reason** wherever a person or a phone asks for it, for a pass and a ticket too (VD-303.02). 404 is for what was never public.
+76. **A mobile number is stored twice, never in plain:** as a keyed hash to find the account, and sealed (encrypted with a key outside the database), because the PIN rule on a person's own digits, the message to the old number and the help
+    case need the whole number. The hidden last four digits alone would not do (VD-121.08 now says so). A list with too many numbers is a wrong field, so it is 400 and not 422 (VD-203.03, as ruling 58).

@@ -42,6 +42,13 @@ class FaultsTest {
     }
 
     @Test
+    fun whoAskedTooOftenIsNotToldThatManyPeopleAreHere() {
+        val fault = problem(429, "RATE_LIMITED", 9).fault()
+        assertEquals(Fault.Busy(9, often = true), fault)
+        assertEquals(R.string.problem_rate_limited, fault.text())
+    }
+
+    @Test
     fun aDramaThatWasTakenDownSaysWhy() {
         assertEquals(Fault.Gone(GoneReason.LEGAL), problem(410, "GONE", reason = "legal").fault())
         assertEquals(Fault.Gone(GoneReason.UNAVAILABLE), problem(410, "GONE", reason = "a new word").fault())

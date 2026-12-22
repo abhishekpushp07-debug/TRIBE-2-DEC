@@ -164,6 +164,10 @@
       "en": "The video is still being prepared. Wait until it is ready, then try again.",
       "hi": "वीडियो अभी तैयार हो रहा है। तैयार होने तक रुकें, फिर कोशिश करें।"
     },
+    "RELEASE_HELD": {
+      "en": "A title, a text or the cover has not passed its check yet. Change what is marked, or wait for the answer.",
+      "hi": "कोई नाम, टेक्स्ट या कवर अभी जाँच में पास नहीं हुआ है। जिस पर निशान है उसे बदलें, या जवाब का इंतज़ार करें।"
+    },
     "MOVE_REFUSED": {
       "en": "This can’t be done right now. Open it again to see where it stands.",
       "hi": "यह अभी नहीं हो सकता। इसकी स्थिति देखने के लिए इसे फिर से खोलें।"

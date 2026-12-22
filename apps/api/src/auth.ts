@@ -1,14 +1,14 @@
 // VD-121 to VD-123 (D-196): sign-in with a phone number and a PIN. A PIN is tried only on a phone that is bound to the
 // number or has just entered its code, so a number alone opens, locks and tells nothing. The database counts and decides
 // (0027); identity/api.ts makes every hash.
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { Body, Controller, Delete, Get, Headers, Param, Post, Res } from "@nestjs/common";
 import type { Response } from "express";
 import type { PoolClient } from "pg";
 import { type ErrorCode, isLoopback, loadConfig, systemClock, whole } from "@tribe/policy";
 import { DraftProbeInput, NumberChangeInput, PinChangeInput, PinResetInput, RecoveryInput, SignInInput, SignUpInput, StartInput, TERMS_VERSION, validate, VerifyInput } from "@tribe/validators";
 import { type Access, type Issued, accessKeys, issueAccess } from "./access/api";
-import { deviceHash, HashSlots, Identity, isAdult, newCode, pinRefusal, promisesCodes } from "./identity/api";
+import { deviceHash, HashSlots, Identity, isAdult, newCode, pinRefusal } from "./identity/api";
 import { isIdempotencyKey } from "./inputs/api";
 import { answer, command } from "./commands";
 import { db, withActor } from "./db";
@@ -38,14 +38,19 @@ const access = (who: Access, sessionEnds: Date): Issued =>
 const later = (res: Response, code: "RATE_LIMITED" | "PIN_LOCKED" | "NOT_ELIGIBLE", seconds: number): void =>
   sendProblem(res, code, {}, { "retry-after": String(seconds) });
 const addressOf = (res: Response): string => identity().address(network(res.req.ip ?? ""));
-const newToken = (): string => randomBytes(32).toString("base64url");
 type Row = { account_id: string; session_id: string; generation: string; expires_at: Date };
 const sessionBody = (token: string, r: Row, shared: boolean) =>
   ({ sessionToken: token, accountId: r.account_id, expiresAt: r.expires_at.toISOString(),
     ...access({ accountId: r.account_id, sessionId: r.session_id, generation: Number(r.generation), shared }, r.expires_at) });
+/** For the list of phones: the version that this one's app names, and the state or city that the edge saw it in. Anything else is left out. */
+async function about(res: Response, token: string): Promise<void> {
+  const said = (name: string, form: RegExp) => form.exec((name && res.req.get(name)) || "")?.[0];
+  const version = said("x-app-version", /^[\w .()+-]{1,40}$/), place = said(cfg.PLACE_HEADER, /^[A-Za-z .&'()-]{2,60}$/);
+  if (version || place) await one("select app.session_about($1,$2,$3)", [tokenHash(token), version, place]);
+}
 
 const PIN_TRY = "select * from app.pin_try($1,$2,$3,$4,$5)";
-type Try = { pin_hash: string | null; phone_sealed: string; tries_left: number; wait_s: number; alarm: boolean | null };
+type Try = { account_id: string; pin_hash: string | null; phone_sealed: string; tries_left: number; wait_s: number; new_phone: boolean };
 /** The value `next` made, the hash the PIN matched, and what to say when the account holds another hash by the time of the write. */
 type Right<T> = { value: T; compared: string; changed: () => void };
 /**
@@ -57,12 +62,14 @@ async function rightPin<T>(res: Response, pin: string, count: () => Promise<Try 
   const done = await slots.run(async () => {
     const t = await count(), compared = t?.pin_hash;
     const right = compared ? await identity().pinMatches(pin, compared) : false;
-    return { t, right: t && compared && right ? { value: await next(t, compared), compared, changed: () => wrong(t) } : undefined };
+    // Ruling 59: what a phone that is new to the number missed counts at its address.
+    const missed = t?.new_phone && compared && !right ? await one("select app.pin_missed($1,$2) as closed", [t.account_id, addressOf(res)]) : undefined;
+    return { t, closed: missed?.closed === true, right: t && compared && right ? { value: await next(t, compared), compared, changed: () => wrong(t) } : undefined };
   });
   if (!done) later(res, "RATE_LIMITED", 1);
   else if (!done.t) sendProblem(res, missing);
   else {
-    if (done.t.alarm) log("address_alarm", { correlationId: res.locals.correlationId, wrong: "PIN", perHour: 300 });
+    if (done.closed) log("address_alarm", { correlationId: res.locals.correlationId, wrong: "PIN", numbers: 200 });
     if (!done.t.pin_hash) later(res, "PIN_LOCKED", done.t.wait_s);
     else if (!done.right) wrong(done.t);
   }
@@ -87,7 +94,6 @@ export class AuthController {
   @Post("auth/start") async start(@Body() b: unknown, @Res() res: Response): Promise<void> {
     const { phone, device, purpose } = parsed(StartInput, b), keys = identity(), limit = whole(cfg, "SMS_DAILY_LIMIT");
     const review = phone === cfg.REVIEW_PHONE;  // the store reviewer's phone: a fixed code, no SMS
-    if (!review && !promisesCodes(cfg.SMS_PROVIDER, isLoopback(cfg.HOST))) return sendProblem(res, "SIGN_IN_UNAVAILABLE");
     const id = randomUUID(), code = review ? cfg.REVIEW_CODE : newCode(), { key, hashes, sealed } = keys.number(phone);
     const r = await one("select * from app.code_start($1,$2,$3,$4,$5,$6,$7,$8,$9)",
       [id, key, hashes, sealed, deviceHash(device), keys.codeHashes(id, code)[0], purpose, review ? null : keys.message(phone, code), limit]);
@@ -115,9 +121,10 @@ export class AuthController {
     if (wait) return later(res, "NOT_ELIGIBLE", wait);
     if (!goodPin(res, pin, { phone: identity().phone(p.phone_sealed), birthDate })) return;
     const stored = await newPin(res, pin); if (!stored) return;
-    const token = newToken();
+    const token = identity().newSession();
     const r = await one("select * from app.sign_up($1,$2,$3,$4,$5,$6,$7)", [challengeId, device, stored, TERMS_VERSION, tokenHash(token), shared, v.deviceName]);
     if (r.outcome !== "created") return sendProblem(res, r.outcome === "exists" ? "ACCOUNT_EXISTS" : "CODE_EXPIRED");
+    await about(res, token);
     log("signed_in", { correlationId: res.locals.correlationId, created: true, shared });
     res.status(201).json(sessionBody(token, r, shared));
   }
@@ -131,11 +138,12 @@ export class AuthController {
       return [key, hashes[0], sealed, await keys.newPin(v.pin)];
     });
     if (!right) return;
-    const token = newToken(), shared = v.kind === "code" && v.shared === true;
+    const token = keys.newSession(), shared = v.kind === "code" && v.shared === true;
     const r = await one("select * from app.pin_passed($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)",
       [challenge, phones, device, address, right.compared, tokenHash(token), shared, v.deviceName, ...right.value]);
     if (!r) return sendProblem(res, missing);
     if (!r.session_id) return right.changed();
+    await about(res, token);
     log("signed_in", { correlationId: res.locals.correlationId, created: false, shared });
     res.status(200).json(sessionBody(token, r, shared));
   }
@@ -156,9 +164,10 @@ export class AuthController {
     if (done) res.status(204).end(); else sendProblem(res, "CODE_EXPIRED");
   }
   /** The bearer is the session itself. An access token has no `endsAt`, so it can never renew itself. */
-  @Post("auth/refresh") refresh(@Res() res: Response): void {
+  @Post("auth/refresh") async refresh(@Headers("authorization") bearer: string, @Res() res: Response): Promise<void> {
     const s = signedIn(res); if (!s) return;
     if (!s.endsAt) return sendProblem(res, "NOT_AUTHENTICATED");
+    await about(res, bearer.slice("Bearer ".length));
     res.status(200).json(access(s, s.endsAt));
   }
   /** Help with a lost number or PIN: nothing changes on any account, and the answer never says whether there is one. */
@@ -206,10 +215,10 @@ export class MeController {
   }
   @Get("me/sessions") async phones(@Res() res: Response): Promise<void> {
     const s = signedIn(res); if (!s) return;
-    const rows = await withActor(db(), s.ctx, async (c) => (await c.query(`select id, device_label, shared, created_at, last_seen_on::text, known_since
+    const rows = await withActor(db(), s.ctx, async (c) => (await c.query(`select id, device_label, app_version, place, shared, created_at, last_seen_on::text, known_since
       from app.sessions where revoked_at is null and expires_at > now() order by created_at desc limit 100`)).rows);
     const since = rows.find((r) => r.id === s.sessionId)?.known_since;
-    res.status(200).json({ items: rows.map((r) => ({ id: r.id, device: r.device_label, shared: r.shared, current: r.id === s.sessionId, newer: r.known_since > since,
+    res.status(200).json({ items: rows.map((r) => ({ id: r.id, device: r.device_label, appVersion: r.app_version, place: r.place, shared: r.shared, current: r.id === s.sessionId, newer: r.known_since > since,
       createdAt: r.created_at.toISOString(), lastSeenOn: r.last_seen_on })) });
   }
   /** Another account's session and an unknown one are the same 404. Ending it again is the same 204. */
@@ -218,13 +227,22 @@ export class MeController {
     const mine = UUID.test(id) && await withActor(db(), s.ctx, async (c) => (await c.query("select app.end_session($1, true) as mine", [id])).rows[0].mine);
     if (mine) res.status(204).end(); else sendProblem(res, "NOT_FOUND");
   }
+  /** Sent again with its key it answers the same. The epoch moves inside, so the receipt and the new token belong to the new one. */
   @Post("me/sessions/revoke") async revoke(@Headers("idempotency-key") key: string | undefined, @Res() res: Response): Promise<void> {
     const s = await strict(res); if (!s?.endsAt) return;
     if (!isIdempotencyKey(key)) return sendProblem(res, "IDEMPOTENCY_KEY_REQUIRED");
+    const { sessionId, endsAt } = s; let { generation } = s;
     try {
-      const r = await withActor(db(), s.ctx, async (c) => (await c.query("select revoked, generation from app.revoke_other_sessions($1)", [s.sessionId])).rows[0]);
-      const generation = Number(r.generation);  // the epoch moved, so the caller's old access token no longer opens its rows
-      res.status(200).json({ revoked: r.revoked, generation, ...access({ ...s, generation }, s.endsAt) });
+      answer(res, await command(s.ctx, { operation: "sessions.revoke", key, body: {} }, {
+        effect: async (c) => {
+          const { rows } = await c.query("select generation, set_config('try.session_epoch', generation::text, true) from app.revoke_other_sessions($1)", [sessionId]);
+          generation = Number(rows[0].generation);
+          return { status: 200, ref: {} };
+        },
+        // One transaction writes one time everywhere, so the receipt's time finds the sessions that its call ended.
+        render: async (c) => ({ generation, ...access({ ...s, generation }, endsAt), ...(await c.query(`select count(*)::int as revoked from app.sessions s
+          join app.idempotency_keys k on k.created_at = s.revoked_at where k.operation = 'sessions.revoke' and k.key = $1`, [key])).rows[0] }),
+      }));
     } catch (e) { if ((e as { code?: string }).code === "42501") return sendProblem(res, "SESSION_EXPIRED"); throw e; }
   }
   /** Sign out. A personal phone stays bound, so it comes back with the PIN alone. */
