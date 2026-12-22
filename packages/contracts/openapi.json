@@ -8167,6 +8167,12 @@
                           "reason": {
                             "type": "string"
                           },
+                          "notes": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
                           "bytes": {
                             "type": "integer"
                           },
@@ -8357,6 +8363,12 @@
                     "reason": {
                       "type": "string"
                     },
+                    "notes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
                     "bytes": {
                       "type": "integer"
                     },
@@ -8511,6 +8523,12 @@
                     },
                     "reason": {
                       "type": "string"
+                    },
+                    "notes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     },
                     "bytes": {
                       "type": "integer"
@@ -8857,6 +8875,12 @@
                     },
                     "reason": {
                       "type": "string"
+                    },
+                    "notes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     },
                     "bytes": {
                       "type": "integer"
