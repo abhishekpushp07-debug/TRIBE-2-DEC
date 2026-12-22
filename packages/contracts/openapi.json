@@ -7259,6 +7259,963 @@
         }
       }
     },
+    "/api/v1/public/search": {
+      "get": {
+        "operationId": "searchDramas",
+        "summary": "Dramas and channels for a typed text and filters, the best match first",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": "",
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "type": "string",
+              "enum": [
+                "all",
+                "dramas",
+                "channels"
+              ]
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "hi",
+                "en",
+                "bn",
+                "te",
+                "mr",
+                "ta",
+                "ur",
+                "gu",
+                "kn",
+                "or",
+                "ml",
+                "pa",
+                "as",
+                "bho"
+              ]
+            }
+          },
+          {
+            "name": "genre",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "romance",
+                "family",
+                "revenge",
+                "thriller",
+                "crime",
+                "mystery",
+                "comedy",
+                "horror",
+                "fantasy",
+                "action",
+                "youth",
+                "history",
+                "devotional",
+                "social"
+              ]
+            }
+          },
+          {
+            "name": "length",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "short",
+                "medium",
+                "long"
+              ]
+            }
+          },
+          {
+            "name": "complete",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": "0",
+              "type": "string",
+              "enum": [
+                "0",
+                "1"
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": "best",
+              "type": "string",
+              "enum": [
+                "best",
+                "newest",
+                "watched"
+              ]
+            }
+          },
+          {
+            "name": "ua16",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": "0",
+              "type": "string",
+              "enum": [
+                "0",
+                "1"
+              ]
+            }
+          },
+          {
+            "name": "exact",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": "0",
+              "type": "string",
+              "enum": [
+                "0",
+                "1"
+              ]
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[\\w-]{8}\\.\\d{1,2}\\.\\d{1,18}\\.[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dramas and channels for a typed text and filters, the best match first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "q",
+                    "said",
+                    "episode",
+                    "channels",
+                    "dramas",
+                    "next",
+                    "empty"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "q": {
+                      "type": "string",
+                      "description": "The text as it was searched: small letters, single spaces, no signs"
+                    },
+                    "said": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Nothing was found as typed; these words were. Search again with exact=1 for none"
+                    },
+                    "episode": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "number",
+                        "state",
+                        "id"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "number": {
+                          "type": "integer"
+                        },
+                        "state": {
+                          "enum": [
+                            "free",
+                            "locked",
+                            "later"
+                          ]
+                        },
+                        "id": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "description": "The episode the text names, of the first drama; later: it is not out"
+                    },
+                    "channels": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "handle",
+                          "name",
+                          "followers",
+                          "drama_count",
+                          "dramas"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "handle": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "followers": {
+                            "type": "integer"
+                          },
+                          "drama_count": {
+                            "type": "integer"
+                          },
+                          "dramas": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "id",
+                                "title",
+                                "title_other",
+                                "language",
+                                "genres",
+                                "rating",
+                                "episodes",
+                                "length_ms",
+                                "completed",
+                                "published_at",
+                                "channel",
+                                "cover"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "title_other": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "required": [
+                                    "name",
+                                    "language"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "language": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "description": "The title in a second language, or null"
+                                },
+                                "language": {
+                                  "type": "string"
+                                },
+                                "genres": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "rating": {
+                                  "type": "string"
+                                },
+                                "episodes": {
+                                  "type": "integer",
+                                  "description": "How many episodes are out"
+                                },
+                                "length_ms": {
+                                  "type": "integer",
+                                  "description": "The length of all of them together"
+                                },
+                                "completed": {
+                                  "type": "boolean"
+                                },
+                                "published_at": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
+                                "channel": {
+                                  "type": "object",
+                                  "required": [
+                                    "id",
+                                    "handle",
+                                    "name"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "handle": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "cover": {
+                                  "type": "object",
+                                  "required": [
+                                    "manifest",
+                                    "play"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "manifest": {
+                                      "type": "object"
+                                    },
+                                    "play": {
+                                      "type": [
+                                        "object",
+                                        "null"
+                                      ],
+                                      "required": [
+                                        "base",
+                                        "file",
+                                        "query",
+                                        "expires_at"
+                                      ],
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "base": {
+                                          "type": "string"
+                                        },
+                                        "file": {
+                                          "type": "string"
+                                        },
+                                        "query": {
+                                          "type": "string"
+                                        },
+                                        "expires_at": {
+                                          "type": "string",
+                                          "format": "date-time"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "description": "The first dramas of its page, for a channel asked for by its name or handle"
+                          }
+                        }
+                      }
+                    },
+                    "dramas": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "title",
+                          "title_other",
+                          "language",
+                          "genres",
+                          "rating",
+                          "episodes",
+                          "length_ms",
+                          "completed",
+                          "published_at",
+                          "channel",
+                          "cover"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "title_other": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "required": [
+                              "name",
+                              "language"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "language": {
+                                "type": "string"
+                              }
+                            },
+                            "description": "The title in a second language, or null"
+                          },
+                          "language": {
+                            "type": "string"
+                          },
+                          "genres": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "rating": {
+                            "type": "string"
+                          },
+                          "episodes": {
+                            "type": "integer",
+                            "description": "How many episodes are out"
+                          },
+                          "length_ms": {
+                            "type": "integer",
+                            "description": "The length of all of them together"
+                          },
+                          "completed": {
+                            "type": "boolean"
+                          },
+                          "published_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "channel": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "handle",
+                              "name"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "handle": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "cover": {
+                            "type": "object",
+                            "required": [
+                              "manifest",
+                              "play"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "manifest": {
+                                "type": "object"
+                              },
+                              "play": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "base",
+                                  "file",
+                                  "query",
+                                  "expires_at"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "base": {
+                                    "type": "string"
+                                  },
+                                  "file": {
+                                    "type": "string"
+                                  },
+                                  "query": {
+                                    "type": "string"
+                                  },
+                                  "expires_at": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "description": "Up to 20. Fewer when some were taken away meanwhile, so go on until next is null"
+                    },
+                    "next": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "empty": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [],
+                      "additionalProperties": false,
+                      "properties": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dramas/{id}/names": {
+      "get": {
+        "operationId": "getDramaNames",
+        "summary": "What else the creator calls this drama: every one of these names finds it",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What else the creator calls this drama: every one of these names finds it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "spellings",
+                    "actors",
+                    "story",
+                    "held"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "title": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "name",
+                        "language"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "language": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "spellings": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "actors": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "story": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "held": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Those with a blocked word: nobody finds or sees them"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "setDramaNames",
+        "summary": "Replaces the other names of a drama: a second title, 5 spellings, 10 actors, 5 story words",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 120,
+                            "pattern": "^[^\\p{Cc}\\p{Cs}]*$"
+                          },
+                          "language": {
+                            "type": "string",
+                            "enum": [
+                              "hi",
+                              "en",
+                              "bn",
+                              "te",
+                              "mr",
+                              "ta",
+                              "ur",
+                              "gu",
+                              "kn",
+                              "or",
+                              "ml",
+                              "pa",
+                              "as",
+                              "bho"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "language"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "spellings": {
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120,
+                      "pattern": "^[^\\p{Cc}\\p{Cs}]*$"
+                    }
+                  },
+                  "actors": {
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120,
+                      "pattern": "^[^\\p{Cc}\\p{Cs}]*$"
+                    }
+                  },
+                  "story": {
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120,
+                      "pattern": "^[^\\p{Cc}\\p{Cs}]*$"
+                    }
+                  }
+                },
+                "required": [
+                  "title",
+                  "spellings",
+                  "actors",
+                  "story"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Replaces the other names of a drama: a second title, 5 spellings, 10 actors, 5 story words",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "spellings",
+                    "actors",
+                    "story",
+                    "held"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "title": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "name",
+                        "language"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "language": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "spellings": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "actors": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "story": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "held": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Those with a blocked word: nobody finds or sees them"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED or IDEMPOTENCY_KEY_REQUIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CHANNEL_SUSPENDED or REMOVED_BY_PLATFORM",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "IDEMPOTENCY_CONFLICT",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/dramas/{id}/{mark}": {
       "put": {
         "operationId": "putMark",

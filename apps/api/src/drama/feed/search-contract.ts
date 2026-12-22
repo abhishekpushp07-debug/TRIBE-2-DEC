@@ -1,0 +1,102 @@
+// The contract of the search and of a drama's other names.
+import { NamesInput, SearchQuery } from "@tribe/validators";
+import { bool, int, list, object, operation, orNull, str, time } from "../catalogue/operation";
+import type { Operation } from "../shared";
+
+const NAME = { name: str, language: str };
+const Play = object({ base: str, file: str, query: str, expires_at: time });
+const Card = object({
+  id: str,
+  title: str,
+  title_other: {
+    ...orNull(object(NAME)),
+    description: "The title in a second language, or null",
+  },
+  language: str,
+  genres: list(str),
+  rating: str,
+  episodes: { ...int, description: "How many episodes are out" },
+  length_ms: { ...int, description: "The length of all of them together" },
+  completed: bool,
+  published_at: time,
+  channel: object({ id: str, handle: str, name: str }),
+  cover: object({ manifest: { type: "object" }, play: orNull(Play) }),
+});
+const SearchPage = object({
+  q: { ...str, description: "The text as it was searched: small letters, single spaces, no signs" },
+  said: {
+    ...orNull(str),
+    description: "Nothing was found as typed; these words were. Search again with exact=1 for none",
+  },
+  episode: {
+    ...orNull(
+      object({ number: int, state: { enum: ["free", "locked", "later"] }, id: orNull(str) }),
+    ),
+    description: "The episode the text names, of the first drama; later: it is not out",
+  },
+  channels: list(
+    object({
+      id: str,
+      handle: str,
+      name: str,
+      followers: int,
+      drama_count: int,
+      dramas: {
+        ...list(Card),
+        description: "The first dramas of its page, for a channel asked for by its name or handle",
+      },
+    }),
+  ),
+  dramas: {
+    ...list(Card),
+    description: "Up to 20. Fewer when some were taken away meanwhile, so go on until next is null",
+  },
+  next: orNull(str),
+  empty: orNull(object({})),
+});
+
+const queryOf = (): NonNullable<Operation["parameters"]> => {
+  const { properties = {} } = SearchQuery.toJSONSchema({ io: "input" });
+  return Object.entries(properties).map(([name, schema]) => ({
+    name,
+    in: "query",
+    required: false,
+    schema,
+  }));
+};
+const names = {
+  title: orNull(object(NAME)),
+  spellings: list(str),
+  actors: list(str),
+  story: list(str),
+};
+const Names = object({
+  ...names,
+  held: { ...list(str), description: "Those with a blocked word: nobody finds or sees them" },
+});
+
+export const SEARCH_OPERATIONS: readonly Operation[] = [
+  {
+    ...operation("get", "/api/v1/public/search", {
+      id: "searchDramas",
+      summary: "Dramas and channels for a typed text and filters, the best match first",
+      ok: SearchPage,
+      refuses: ["VALIDATION_FAILED"],
+    }),
+    parameters: queryOf(),
+  },
+  operation("get", "/api/v1/dramas/{id}/names", {
+    id: "getDramaNames",
+    summary: "What else the creator calls this drama: every one of these names finds it",
+    ok: Names,
+    refuses: ["NOT_FOUND"],
+  }),
+  operation("post", "/api/v1/dramas/{id}/names", {
+    id: "setDramaNames",
+    summary:
+      "Replaces the other names of a drama: a second title, 5 spellings, 10 actors, 5 story words",
+    body: NamesInput,
+    ok: Names,
+    refuses: ["NOT_FOUND", "CHANNEL_SUSPENDED", "REMOVED_BY_PLATFORM"],
+  }),
+];

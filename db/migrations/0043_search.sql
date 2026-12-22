@@ -342,48 +342,35 @@ end $$;
 -- What a typed word may have been: words one slip away (two in a long one), or one it is a part of, nearest first, and only
 -- such as a public drama holds now.
 create function app.search_alternatives(p_word text) returns text[] language sql stable set search_path = '' as $$
-  select array(select word from (
-      select word, public.levenshtein(word, p_word) as far from app.search_words where near && app.one_less(p_word) and word <> p_word
-      union select word, public.levenshtein(word, p_word) from app.search_words where length(p_word) >= 7 and word operator(public.%) p_word and public.levenshtein(word, p_word) <= 2 and word <> p_word
-      union select word, 1 + length(word) - length(p_word) from app.search_words where length(p_word) >= 3 and word like '%' || p_word || '%' and word <> p_word) w
+  select array(select word from (select word, min(far) as far from (
+      select word, public.levenshtein(word, p_word) as far from app.search_words where near && app.one_less(p_word)
+      union all select word, public.levenshtein(word, p_word) from app.search_words where length(p_word) >= 7 and word operator(public.%) p_word and public.levenshtein(word, p_word) <= 2
+      union all select word, 1 + length(word) - length(p_word) from app.search_words where word like '%' || p_word || '%') w
+      where word <> p_word group by word order by far, word limit 40) nearest
     where exists (select from app.search_dramas s where s.words @@ (app.lexeme(word) || app.lexeme('*' || word)))
     order by far, word limit 12) $$;
 create function app.search_known(p_word text) returns boolean language sql stable set search_path = '' as $$ select exists (select from app.search_words where word = p_word) $$;
 
--- The steps of one search in their order, each row in the first step it fits. p_each asks for each typed word by itself, for
--- the last step: near words. p_loose says which of them may be a slip.
-create function app.search_find(p_steps tsquery[], p_facets tsquery, p_sort text, p_adult boolean, p_step integer, p_rank bigint, p_id uuid, p_limit integer,
-  p_sound text default '', p_words text[] default '{}', p_loose boolean[] default '{}', p_each tsquery[] default '{}')
-returns table (drama_id uuid, step integer, rank bigint, said text[]) language plpgsql stable security definer
-set search_path = '' set enable_seqscan = off set jit = off as $$
+-- The dramas for typed words some of which may be slips: each such word may be one of its alternatives, two words in one, or
+-- one with the word after it. p_not leaves out what was found as typed.
+create function app.search_near(p_not tsquery, p_facets tsquery, p_adult boolean, p_rank bigint, p_id uuid, p_limit integer,
+  p_sound text, p_words text[], p_loose boolean[], p_each tsquery[])
+returns table (drama_id uuid, rank bigint, said text[]) language plpgsql stable set search_path = '' as $$
 declare
-  v_not tsquery; v_near tsquery; v_all tsquery; v_other text[]; v_groups tsquery[] := '{}'; v_said jsonb := '{}'; v_got integer := 0; v_rows integer; i integer; a text;
+  v_near tsquery; v_all tsquery; v_other text[]; v_groups tsquery[] := '{}'; v_said jsonb := '{}'; i integer; a text;
 begin
-  for i in 1 .. cardinality(p_steps) loop
-    if i >= p_step then
-      return query select s.drama_id, i, s.rank, null::text[] from app.search_scan(case when p_steps[i] is null then p_facets when p_facets is null then p_steps[i] else p_steps[i] && p_facets end,
-        v_not, p_sort, p_adult, case when i = p_step then p_rank end, case when i = p_step then p_id end, p_limit - v_got, i >= 4 or p_sort <> 'quality' or p_steps[i] is null) s;
-      get diagnostics v_rows = row_count;
-      v_got := v_got + v_rows;
-      if v_got >= p_limit then return; end if;
-    end if;
-    v_not := coalesce(v_not || p_steps[i], p_steps[i]);
-  end loop;
-  if not true = any (p_loose) then return; end if;
   for i in 1 .. cardinality(p_words) loop
     v_groups[i] := p_each[i];
     if p_loose[i] then
       v_other := app.search_alternatives(p_words[i]);
       v_said := v_said || jsonb_build_object(i::text, v_other);
       foreach a in array v_other loop v_groups[i] := v_groups[i] || app.lexeme(a) || app.lexeme('*' || a); end loop;
-      -- Two words typed as one.
       select v_groups[i] || (app.lexeme(left(p_words[i], n)) && app.lexeme(substr(p_words[i], n + 1))) into v_all from generate_series(2, length(p_words[i]) - 2) n
         where app.search_known(left(p_words[i], n)) and app.search_known(substr(p_words[i], n + 1)) order by abs(length(p_words[i]) - 2 * n) limit 1;
       if found then v_groups[i] := v_all; end if;
     end if;
     v_near := coalesce(v_near && v_groups[i], v_groups[i]);
   end loop;
-  -- One word typed as two.
   for i in 1 .. cardinality(p_words) - 1 loop
     if app.search_known(p_words[i] || p_words[i + 1]) then
       v_all := app.lexeme(p_words[i] || p_words[i + 1]);
@@ -392,14 +379,60 @@ begin
     end if;
   end loop;
   return query with hits as materialized (select s.drama_id, s.words, (public.similarity(s.sound, p_sound) * 1000)::bigint * 1000000000000 + least(s.quality, 999999999999) as rank
-      from app.search_dramas s where s.words @@ (case when p_facets is null then v_near else v_near && p_facets end) and (v_not is null or not s.words @@ v_not) and (p_adult or not s.adult) limit 3000)
-    select h.drama_id, cardinality(p_steps) + 1, h.rank, array(select coalesce((select o.word from jsonb_array_elements_text(v_said -> n::text) o (word)
+      from app.search_dramas s where s.words @@ (case when p_facets is null then v_near else v_near && p_facets end) and not s.words @@ p_not and (p_adult or not s.adult) limit 1000)
+    select h.drama_id, h.rank, array(select coalesce((select o.word from jsonb_array_elements_text(v_said -> n::text) o (word)
         where not h.words @@ p_each[n] and h.words @@ (app.lexeme(o.word) || app.lexeme('*' || o.word)) limit 1), p_words[n]) from generate_subscripts(p_words, 1) n order by n)
-    from hits h where p_step <= cardinality(p_steps) or h.rank < p_rank or (h.rank = p_rank and h.drama_id > p_id) order by h.rank desc, h.drama_id limit p_limit - v_got;
+    from hits h where p_rank is null or h.rank < p_rank or (h.rank = p_rank and h.drama_id > p_id) order by h.rank desc, h.drama_id limit p_limit;
+end $$;
+
+-- One search. p_steps are the ways to match, the closest first, and a drama stands in the first it fits; with no text there is
+-- one step, null. Up to 1,000 hits are looked up once and ranked; for more, each step is read by itself until the page is full.
+-- Near words are the step after the last, and are asked only when fewer than five dramas hold what was typed.
+create function app.search_find(p_steps tsquery[], p_facets tsquery, p_sort text, p_adult boolean, p_step integer, p_rank bigint, p_id uuid, p_limit integer,
+  p_sound text default '', p_words text[] default '{}', p_loose boolean[] default '{}', p_each tsquery[] default '{}')
+returns table (drama_id uuid, step integer, rank bigint, said text[], episodes integer, length_ms bigint) language plpgsql stable security definer rows 21
+set search_path = '' set enable_seqscan = off set jit = off as $$
+declare
+  v_last constant integer := cardinality(p_steps);
+  v_any tsquery; v_want tsquery; v_not tsquery; v_ids uuid[] := '{}'; v_steps integer[] := '{}'; v_ranks bigint[] := '{}'; v_more uuid[]; v_more_ranks bigint[]; v_hits integer := 1001; i integer;
+begin
+  select string_agg('(' || q::text || ')', ' | ')::tsquery into v_any from unnest(p_steps) q;
+  if v_any is not null and p_step <= v_last then
+    v_want := case when p_facets is null then v_any else v_any && p_facets end;
+    with hits as materialized (
+      select s.drama_id, s.words, s.adult, case p_sort when 'quality' then s.quality when 'released' then s.released else s.watched end as rank
+      from app.search_dramas s where s.words @@ v_want limit 1001
+    ), placed as materialized (
+      select h.drama_id, h.rank, (select min(n) from generate_subscripts(p_steps, 1) n where h.words @@ p_steps[n]) as step
+      from hits h where (p_adult or not h.adult) and (select count(*) from hits) <= 1000
+    ), best as (
+      select p.drama_id, p.step, p.rank from placed p where p.step > p_step or (p.step = p_step and (p.rank < p_rank or (p.rank = p_rank and p.drama_id > p_id)))
+      order by p.step, p.rank desc, p.drama_id limit p_limit)
+    select (select count(*) from hits), coalesce(array_agg(b.drama_id), '{}'), coalesce(array_agg(b.step), '{}'), coalesce(array_agg(b.rank), '{}') into v_hits, v_ids, v_steps, v_ranks from best b;
+  end if;
+  if v_hits > 1000 then
+    for i in 1 .. v_last loop
+      if i >= p_step then
+        select coalesce(array_agg(s.drama_id), '{}'), coalesce(array_agg(s.rank), '{}') into v_more, v_more_ranks
+          from app.search_scan(case when p_steps[i] is null then p_facets when p_facets is null then p_steps[i] else p_steps[i] && p_facets end, v_not, p_sort, p_adult,
+            case when i = p_step then p_rank end, case when i = p_step then p_id end, p_limit - cardinality(v_ids), i >= 4 or p_sort <> 'quality' or p_steps[i] is null) s;
+        v_ids := v_ids || v_more; v_ranks := v_ranks || v_more_ranks; v_steps := v_steps || array_fill(i, array[cardinality(v_more)]);
+        exit when cardinality(v_ids) >= p_limit;
+      end if;
+      v_not := coalesce(v_not || p_steps[i], p_steps[i]);
+    end loop;
+  end if;
+  return query select d.drama_id, f.step, f.rank, null::text[], d.episodes, d.length_ms from unnest(v_ids, v_steps, v_ranks) with ordinality f (id, step, rank, place)
+    join app.search_dramas d on d.drama_id = f.id order by f.place;
+  if true = any (p_loose) and (p_step > v_last or (p_step = 0 and cardinality(v_ids) < 5)) then
+    return query select d.drama_id, v_last + 1, n.rank, n.said, d.episodes, d.length_ms
+      from app.search_near(v_any, p_facets, p_adult, p_rank, p_id, p_limit - cardinality(v_ids), p_sound, p_words, p_loose, p_each) with ordinality n (id, rank, said, place)
+      join app.search_dramas d on d.drama_id = n.id order by n.place;
+  end if;
 end $$;
 
 create function app.search_find_channels(p_steps tsquery[], p_step integer, p_rank bigint, p_id uuid, p_limit integer)
-returns table (channel_id uuid, step integer, rank bigint) language sql stable security definer set search_path = '' set enable_seqscan = off set jit = off as $$
+returns table (channel_id uuid, step integer, rank bigint) language sql stable security definer rows 3 set search_path = '' set enable_seqscan = off set jit = off as $$
   select s.channel_id, s.step, s.watched from (
     select c.channel_id, c.watched, (select min(n) from generate_subscripts(p_steps, 1) n where c.words @@ p_steps[n]) as step
     from app.search_channels c where c.words @@ (select string_agg('(' || q::text || ')', ' | ')::tsquery from unnest(p_steps) q)) s
@@ -441,6 +474,7 @@ grant select, update (watched) on app.search_channels to app_worker;
 revoke all on function app.search_rule(), app.search_sound(text, integer, integer), app.search_mapped(text, integer), app.search_key(text), app.judge_name(), app.one_less(text),
   app.search_lexemes(integer, text[], text[]), app.learn_words(text[]), app.search_write(uuid[]), app.search_write_channels(uuid[]), app.search_drama(), app.search_channel(),
   app.search_episodes(), app.search_file(), app.search_named(), app.asked_by_api(), app.lexeme(text, boolean), app.search_alternatives(text), app.search_known(text),
+  app.search_near(tsquery, tsquery, boolean, bigint, uuid, integer, text, text[], boolean[], tsquery[]),
   app.search_scan(tsquery, tsquery, text, boolean, bigint, uuid, integer, boolean),
   app.search_find(tsquery[], tsquery, text, boolean, integer, bigint, uuid, integer, text, text[], boolean[], tsquery[]), app.search_find_channels(tsquery[], integer, bigint, uuid, integer) from public;
 grant execute on function app.search_rule(), app.search_sound(text, integer, integer), app.search_mapped(text, integer), app.search_key(text) to app_user, app_worker;
