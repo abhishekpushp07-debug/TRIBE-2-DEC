@@ -7,12 +7,9 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { join } from "node:path";
 import { createHash, randomBytes } from "node:crypto";
-import pg from "pg";
-import { execFile } from "node:child_process";
 import { copyFile, mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { promisify } from "node:util";
+import pg from "pg";
 import { cloneDb, emptyDb, ensureTemplate } from "../testdb.mjs";
 
 const dbs = [];
@@ -32,7 +29,7 @@ async function asActor(url, actor, epoch, fn) {
 // The local fixture observes the same historical grants even when the worker cannot log in.
 const run = promisify(execFile);
 async function outbox(d, topic) {
-  assert.match(d.name, /^t_acct_(signin|revoke|rls)_[a-f0-9]{8}$/);
+  assert.match(d.name, /^t_(acct_(signin|revoke|rls)|singleepoch)_[a-f0-9]{8}$/);
   const { stdout } = await run("bash", [join(import.meta.dirname, "../../scripts/pg-local.sh"),
     "psql", "-XqAt", "-v", "ON_ERROR_STOP=1", "-d", d.name, "-c", `
       begin read only;

@@ -5,19 +5,19 @@ import { receive, recover } from "../../apps/api/dist/src/receipts/intake.js";
 import { after, before, test } from "node:test";
 import pg from "pg";
 import { withoutActor } from "../../apps/api/dist/src/db.js";
-import { emptyDb, migrate } from "../testdb.mjs";
+import { adminClient, emptyDb, migrate } from "../testdb.mjs";
 
 const db = await emptyDb("projection");
 const owner = new pg.Client({ connectionString: db.urls.migrator });
-// The migration role cannot inspect supplier rows. Use the isolated fixture observer.
-const observer = new pg.Client({ connectionString: db.urls.provisioner });
+// The migration role cannot inspect supplier rows. The administrator observes this disposable database.
+const observer = await adminClient(db.name);
 const pool = new pg.Pool({ connectionString: db.urls.app_user, max: 3 });
 const service = { pool, withoutActor };
 const key = randomBytes(32);
 
 before(async () => {
   migrate(db.name, ["up"]);
-  await Promise.all([owner.connect(), observer.connect()]);
+  await owner.connect();
   await owner.query(`create table app.targets(value int primary key);
  insert into app.targets values(1);
  create table app.local_effects(

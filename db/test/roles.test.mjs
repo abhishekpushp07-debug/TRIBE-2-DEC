@@ -9,6 +9,13 @@ import { promisify } from "node:util";
 import pg from "pg";
 
 const run = promisify(execFile);
+// PostgreSQL refuses to run as root, so root starts the private server as the postgres user.
+const root = process.getuid?.() === 0;
+/** @param {string} tool @param {string[]} args */
+const server = (tool, args) =>
+  root
+    ? run("runuser", ["-u", "postgres", "--", join(bin, tool), ...args])
+    : run(join(bin, tool), args);
 const bin = process.env.PGBIN ?? "/usr/lib/postgresql/18/bin";
 const db = join(import.meta.dirname, "..");
 const denied = { code: "42501" };
@@ -18,7 +25,8 @@ const expected = [...logins, ...reserved].sort();
 
 /** @param {string} home */
 async function startPrivateServer(home) {
-  await run(join(bin, "initdb"), [
+  if (root) await run("chown", ["postgres:", home]);
+  await server("initdb", [
     "-D",
     home,
     "-U",
@@ -34,19 +42,18 @@ async function startPrivateServer(home) {
     join(home, "postgresql.conf"),
     "\nlisten_addresses = ''\nunix_socket_directories = '.'\n",
   );
-  await run(join(bin, "pg_ctl"), ["-D", home, "-l", join(home, "startup.log"), "-w", "start"]);
+  await server("pg_ctl", ["-D", home, "-l", join(home, "startup.log"), "-w", "start"]);
 }
 
 /** @param {import("node:test").TestContext} t */
 async function cluster(t) {
   const home = await mkdtemp(join(tmpdir(), "roles-"));
-  const ctl = join(bin, "pg_ctl");
   /** @type {Set<pg.Client>} */
   const clients = new Set();
   let started = false;
   t.after(async () => {
     await Promise.all(Array.from(clients, (c) => c.end()));
-    if (started) await run(ctl, ["-D", home, "-w", "stop", "-m", "fast"]);
+    if (started) await server("pg_ctl", ["-D", home, "-w", "stop", "-m", "fast"]);
     await rm(home, { recursive: true, force: true });
   });
   await startPrivateServer(home);

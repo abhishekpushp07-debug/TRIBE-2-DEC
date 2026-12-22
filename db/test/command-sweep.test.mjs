@@ -4,7 +4,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 import pg from "pg";
-import { emptyDb, migrate } from "../testdb.mjs";
+import { adminClient, emptyDb, migrate } from "../testdb.mjs";
 
 const dir = join(import.meta.dirname, "../migrations");
 const sweep = "select app.sweep_expired_commands() as deleted";
@@ -22,7 +22,7 @@ const fresh = `create schema app;
 async function fixture(t, installed = false) {
   const db = await emptyDb("sweep");
   const owner = new pg.Client({ connectionString: db.urls.migrator });
-  const admin = new pg.Client({ connectionString: db.urls.provisioner });
+  const admin = await adminClient(db.name);
   const api = new pg.Client({ connectionString: db.urls.app_user });
   const peer = new pg.Client({ connectionString: db.urls.app_user });
   const clients = [admin, owner, api, peer];
@@ -30,7 +30,7 @@ async function fixture(t, installed = false) {
     await Promise.allSettled(clients.map((c) => c.end()));
     await db.drop();
   });
-  await Promise.all(clients.map((c) => c.connect()));
+  await Promise.all([owner, api, peer].map((c) => c.connect()));
   if (installed) migrate(db.name, ["up"]);
   else {
     await owner.query(fresh);

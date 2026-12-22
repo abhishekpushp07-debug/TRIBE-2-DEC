@@ -116,15 +116,15 @@
   {
    "id": "ignore-explicit-file",
    "file": "db/testdb.mjs",
-   "find": "if (process.env.PGAPP_ENV)",
-   "replace": "if (false)",
+   "find": "=> process.env.PGAPP_ENV || ",
+   "replace": "=> ",
    "covers": "R4 explicit path takes precedence"
   },
   {
    "id": "ignore-custom-data",
    "file": "db/testdb.mjs",
-   "find": "process.env.PGDATA || execFileSync",
-   "replace": "execFileSync",
+   "find": "process.env.PGDATA || join(",
+   "replace": "join(",
    "covers": "R4 config follows the custom data directory"
   },
   {
@@ -137,8 +137,8 @@
   {
    "id": "inside-data-dir",
    "file": "db/testdb.mjs",
-   "find": "join(dirname(data), \".pgdata-app.env\")",
-   "replace": "join(data, \".pgdata-app.env\")",
+   "find": "join(dirname(dataDir()), \".pgdata-app.env\")",
+   "replace": "join(dataDir(), \".pgdata-app.env\")",
    "covers": "R4 config is beside the data directory"
   },
   {

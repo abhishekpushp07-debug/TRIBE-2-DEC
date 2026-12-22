@@ -11,13 +11,11 @@ import pg from "pg";
 
 const ROOT = join(import.meta.dirname, "..");
 const TEMPLATE = "tribe_template";
-// D-223: pg-bootstrap.sh writes one file for all linked worktrees.
-function envFile() {
-  if (process.env.PGAPP_ENV) return process.env.PGAPP_ENV;
-  const data = process.env.PGDATA || execFileSync("git",
-    ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: ROOT, encoding: "utf8" }).trimEnd();
-  return join(dirname(data), ".pgdata-app.env");
-}
+const DISPOSABLE = /^t_[a-z0-9_]+$/;
+// D-223: pg-bootstrap.sh gives all linked worktrees one cluster, with its env file beside the data folder.
+const dataDir = () => process.env.PGDATA || join(dirname(execFileSync("git",
+  ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: ROOT, encoding: "utf8" }).trimEnd()), ".pgdata");
+const envFile = () => process.env.PGAPP_ENV || join(dirname(dataDir()), ".pgdata-app.env");
 
 export function env() {
   /** @type {Record<string, string>} */
@@ -69,8 +67,23 @@ export async function emptyDb(tag = "x") {
   await grantPublic(name);
   return { name, urls: urls(name), drop: () => dropDb(name) };
 }
+/**
+ * The cluster's administrator on one disposable database, to seed and observe rows that forced row security hides from every
+ * login. Its socket admits the postgres OS user alone (peer), so the caller, root here, connects as that user.
+ * @param {string} name
+ */
+export async function adminClient(name) {
+  if (!DISPOSABLE.test(name)) throw new Error("refusing an administrator on a non-test database");
+  const c = new pg.Client({ host: join(dataDir(), "run"), port: Number(process.env.PGPORT ?? 5432), user: "postgres", database: name });
+  const me = process.geteuid();
+  process.seteuid("postgres");
+  let connected;
+  try { connected = c.connect(); } finally { process.seteuid(me); }  // the socket is connected before connect() returns
+  await connected;
+  return c;
+}
 /** @param {string} name */
-export async function dropDb(name) { if (!/^t_[a-z0-9_]+$/.test(name)) throw new Error("refusing to drop a non-test database"); await admin((c) => c.query(`drop database if exists ${name} with (force)`)); }
+export async function dropDb(name) { if (!DISPOSABLE.test(name)) throw new Error("refusing to drop a non-test database"); await admin((c) => c.query(`drop database if exists ${name} with (force)`)); }
 export async function ensureTemplate() {
   const hash = migrationsHash();
   const cur = await admin(async (c) => (await c.query("select shobj_description(oid, 'pg_database') d from pg_database where datname=$1", [TEMPLATE])).rows[0]);

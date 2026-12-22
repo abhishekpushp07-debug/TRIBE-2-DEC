@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { formatIST, fromIST } from "../../packages/policy/src/presentation/india.ts";
 import { test } from "node:test";
 import pg from "pg";
-import { emptyDb, migrate } from "../testdb.mjs";
+import { adminClient, emptyDb, migrate } from "../testdb.mjs";
 
 test("R an Indian evening is stored at 12:30 UTC and displayed at 18:00 IST", () => {
   assert.doesNotThrow(() => fromIST("2026-12-08 18:00"));
@@ -59,13 +59,13 @@ test("R only exact valid calendar minutes and instants are accepted", () => {
 test("Q event time is database time across two session zones", async (t) => {
   const db = await emptyDb("clock");
   const api = new pg.Client({ connectionString: db.urls.app_user });
-  const observer = new pg.Client({ connectionString: db.urls.provisioner });
+  const observer = await adminClient(db.name);
   t.after(async () => {
     await Promise.allSettled([api.end(), observer.end()]);
     await db.drop();
   });
   migrate(db.name, ["up"]);
-  await Promise.all([api.connect(), observer.connect()]);
+  await api.connect();
   await observer.query("set time zone 'Pacific/Auckland'");
   await api.query("begin");
   await api.query("set local time zone 'America/Los_Angeles'");
