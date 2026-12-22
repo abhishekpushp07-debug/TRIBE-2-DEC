@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { dramaA, granted, pass, signed, sites, tokenEnv } from "../../../db/test/play-lab.ts";
 import { openLine } from "../../../db/test/cut-lab.ts";
-import { places, played } from "../../../db/test/pass-lab.ts";
+import { played } from "../../../db/test/pass-lab.ts";
+import { places } from "../../../db/test/pass-phone.ts";
 import { boot, links, read, rowOf } from "../../../db/test/drama-lab.ts";
 import { calm } from "../dist/test/harness.js";
 

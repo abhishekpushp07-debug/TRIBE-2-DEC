@@ -14,7 +14,7 @@ import {
   tokenEnv,
   viewer,
 } from "../../../db/test/play-lab.ts";
-import { numbersOf } from "../../../db/test/pass-lab.ts";
+import { numbersOf } from "../../../db/test/pass-phone.ts";
 import {
   admin,
   ask,

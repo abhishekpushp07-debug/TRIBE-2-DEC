@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { heard, nothingWaits } from "../../../db/test/back-lab.ts";
 import { putFiles } from "../../../db/test/edge-lab.ts";
-import { laid, numbersOf, places, played, release } from "../../../db/test/pass-lab.ts";
+import { played, release } from "../../../db/test/pass-lab.ts";
+import { laid, numbersOf, places } from "../../../db/test/pass-phone.ts";
 import {
   code,
   creator,
@@ -17,7 +18,7 @@ import {
 import { ask, asWorker, newAccount, newDrama, read, rowOf } from "../../../db/test/drama-lab.ts";
 
 /** @typedef {import("@tribe/fixtures").SeededAccount} Person */
-/** @typedef {import("../../../db/test/pass-lab.ts").Place} Place */
+/** @typedef {import("../../../db/test/pass-phone.ts").Place} Place */
 const both = Object.entries(sites);
 /** @type {(from: number, to: number) => number[]} */
 const run = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);

@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 import { test } from "node:test";
 import { dramaA, granted, number, pass, sites } from "../../../db/test/play-lab.ts";
 import { get } from "../../../db/test/edge-lab.ts";
-import { policyOf } from "../../../db/test/pass-lab.ts";
+import { policyOf } from "../../../db/test/pass-phone.ts";
 import { read, rowOf } from "../../../db/test/drama-lab.ts";
 
 /** @typedef {import("../../../db/test/edge-lab.ts").Signed} Signed */

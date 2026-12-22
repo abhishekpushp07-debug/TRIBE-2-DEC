@@ -5,7 +5,7 @@ import { Agent, request } from "node:http";
 import { test } from "node:test";
 import { dramaA, dramaB, granted, number, sites } from "../../../db/test/play-lab.ts";
 import { FILES } from "../../../db/test/edge-lab.ts";
-import { policyOf } from "../../../db/test/pass-lab.ts";
+import { policyOf } from "../../../db/test/pass-phone.ts";
 import { atEnd, built } from "../../../db/test/drama-lab.ts";
 
 /** @typedef {import("../../../db/test/edge-lab.ts").Signed} Signed */
