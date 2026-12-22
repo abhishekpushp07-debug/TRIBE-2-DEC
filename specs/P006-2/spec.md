@@ -201,3 +201,11 @@ motion or a hidden screen suspends live effects without an upgrade on return.
 R26. No new permission, listener, storage, dependency or network request.
 Do not activate live rendering before a phone result. The debug comparison
 stays static and release Home keeps its current appearance.
+
+## 2F · Scorecard
+
+R27. Use the ten directions and the same five screens from R6. Mark the
+evidence level of every column. Include both languages, the dark theme,
+beauty, distinctness, worst-case text contrast, Hindi typography, size cost,
+frame rate and tap response. A static lead cannot win the release decision.
+Keep the owner override window for the documented final selection.

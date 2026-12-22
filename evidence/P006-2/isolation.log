@@ -1,0 +1,17 @@
+Source d7ae79c3cf6650d1a5ddc81ba8256eadad3efa4f
+$ ./gradlew --offline --console=plain --max-workers=2 :app:assembleRelease
+> Task :app:minifyReleaseWithR8
+> Task :app:lintVitalRelease
+> Task :app:assembleRelease
+BUILD SUCCESSFUL in 2m 59s
+878218 apps/android/app/build/outputs/apk/release/app-release-unsigned.apk
+08c18df2df201c83cd4d28547e3e33654d0903a8b951f984e7d4023d0e85e8e0  apps/android/app/build/outputs/apk/release/app-release-unsigned.apk
+package: name='dev.tribe.local' versionCode='1' versionName='0.1.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='dev.tribe.local.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'Tribe'
+application-label-hi:'Tribe'
+launchable-activity: name='dev.tribe.app.MainActivity'  label='' icon=''
+Release alignment OK. No comparison entry in the manifest or R8 mapping.
+Strings in both debug locales 56. In the comparison APK 56. In release 0.
+DEX checked 1 with no comparison markers. No screenshot cases in the APK.

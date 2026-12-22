@@ -65,3 +65,11 @@ unproven in this build. Only evaluate optional OS calls if a tier could
 actually run. Use the existing display exception boundary and immutable
 signal values. Check the policy on the JVM and verify its process owner.
 2H and 2I consume the effective level. 2Q supplies the device evidence.
+
+## 2F · Comparison evidence
+
+Keep the guide columns in addition to the required six (C-055). Compare
+matching content and inspect the smallest view first. Calculate WCAG text
+contrast for opaque foregrounds against the brightest possible composited
+panel. Record subjective judgments separately from measurements. Require
+real phone and bundle evidence before ranking for release.

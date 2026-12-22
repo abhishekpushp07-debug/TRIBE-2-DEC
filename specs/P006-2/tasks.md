@@ -43,3 +43,6 @@
 - [x] T041 [overview] Save the scoped results in `evidence/P006-2/quality.log` and refresh `apps/android/test/test-names.json`.
 - [x] T042 [overview] Supplement the large-type trace with `evidence/P006-2/price-text.log` and `reports/P006-2.md`.
 - [x] T043 [head] Initialize once in `apps/android/app/src/main/kotlin/dev/tribe/app/TribeApplication.kt`.
+- [x] T044 [overview] Verify R5 and R26 after the five-screen build. Inspect the unsigned release manifest, resources and R8 class mapping locally and record the scope in `evidence/P006-2/isolation.log` and `reports/P006-2.md`.
+- [x] T045 [overview] Compare the native captures and record the static results in `design/scorecard.md` and `evidence/P006-2/panel-contrast.log`.
+- [ ] T046 [overview] Add device timing, bundle cost and the final choice in `design/scorecard.md` once measured.
