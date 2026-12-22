@@ -44,16 +44,16 @@ export type Kind =
   | "label_removed"
   | "rated"
   | "rules_reminder";
-/** {it} the thing, {rule} the rule, {day} the last day of a pause, {new} the new rating. */
-const TEXTS: Record<Kind, Both<Said>> = {
+/** {it} the thing, {rule} the rule, {day} the last day of a pause, {new} the new rating, {maker} the tool that a file names. */
+const TEXTS: Record<Kind | "marked", Both<Said>> = {
   held: {
     en: {
       title: "Under review",
-      body: "Nobody can see {it} while a person checks it. Reason: {rule}. We tell you here how it ends.",
+      body: "Nobody can see {it} while a person checks it. Reason: {rule}. You can answer here, and that person reads it. We tell you here how it ends.",
     },
     hi: {
       title: "जाँच चल रही है",
-      body: "जब तक हमारी टीम जाँच रही है, {it} किसी को नहीं दिखेगा। कारण: {rule}। नतीजा आपको यहीं बताया जाएगा।",
+      body: "जब तक हमारी टीम जाँच रही है, {it} किसी को नहीं दिखेगा। कारण: {rule}। आप यहीं जवाब लिख सकते हैं, जाँचने वाला व्यक्ति उसे पढ़ेगा। नतीजा आपको यहीं बताया जाएगा।",
     },
   },
   removed: {
@@ -129,11 +129,21 @@ const TEXTS: Record<Kind, Both<Said>> = {
   labelled: {
     en: {
       title: "AI label added",
-      body: "We added the AI label to {it}, because viewers must know what is made by AI. Everything else stays as it was.",
+      body: "We added the AI label to {it}, because viewers must know what is made by AI. Everything else stays as it was. If you think this is wrong, appeal here. Another person will decide within 7 days.",
     },
     hi: {
       title: "AI लेबल जोड़ा गया",
-      body: "हमने {it} पर AI लेबल लगा दिया है, क्योंकि दर्शकों को पता होना चाहिए कि क्या AI से बना है। बाक़ी सब वैसा ही है।",
+      body: "हमने {it} पर AI लेबल लगा दिया है, क्योंकि दर्शकों को पता होना चाहिए कि क्या AI से बना है। बाक़ी सब वैसा ही है। अगर आपको यह ग़लत लगता है तो यहीं अपील करें। 7 दिनों में कोई दूसरा व्यक्ति फ़ैसला करेगा।",
+    },
+  },
+  marked: {
+    en: {
+      title: "AI label added",
+      body: "Your file itself says that AI made it{maker}, so {it} now shows the AI label. You cannot take it off yourself. If you think this is wrong, appeal here. Another person will decide within 7 days.",
+    },
+    hi: {
+      title: "AI लेबल जोड़ा गया",
+      body: "आपकी फ़ाइल में ही लिखा है कि इसे AI ने बनाया है{maker}, इसलिए {it} पर अब AI लेबल है। इसे आप ख़ुद नहीं हटा सकते। अगर आपको यह ग़लत लगता है तो यहीं अपील करें। 7 दिनों में कोई दूसरा व्यक्ति फ़ैसला करेगा।",
     },
   },
   label_removed: {
@@ -169,9 +179,10 @@ export interface Notice {
   targetKind: string;
   until: Date | null;
   detail: string | null;
+  maker: string | null;
 }
 function said(n: Notice, language: "en" | "hi"): Said {
-  const { title, body } = TEXTS[n.kind][language];
+  const { title, body } = TEXTS[n.detail === "file" ? "marked" : n.kind][language];
   const day = new Intl.DateTimeFormat(LOCALE[language], {
     dateStyle: "long",
     timeZone: "Asia/Kolkata",
@@ -180,6 +191,7 @@ function said(n: Notice, language: "en" | "hi"): Said {
     .replace("{it}", (THINGS[n.targetKind] ?? ACCOUNT)[language])
     .replace("{rule}", (RULES[n.rule] ?? OTHER)[language])
     .replace("{new}", n.detail ?? "")
+    .replace("{maker}", n.maker === null ? "" : ` (${n.maker})`)
     .replace("{day}", n.until === null ? "" : day.format(n.until));
   return { title, body: words.charAt(0).toUpperCase() + words.slice(1) };
 }

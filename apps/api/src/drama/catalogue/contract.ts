@@ -48,6 +48,10 @@ const Drama = object({
   rating: orNull(str),
   descriptors: list(str),
   ai_made: orNull(bool),
+  ai_locked: {
+    type: "boolean",
+    description: "True: the AI label is on and its creator cannot take it off",
+  },
   free_episodes: int,
   completed: bool,
   planned_episodes: orNull(int),
@@ -63,6 +67,12 @@ const Drama = object({
 });
 const ONE = "/api/v1/dramas/{id}";
 const MOVES = ["NOT_FOUND", "MOVE_REFUSED", "REMOVED_BY_PLATFORM", "CHANNEL_SUSPENDED"] as const;
+const RELEASE = [
+  ...MOVES,
+  "DETAILS_MISSING",
+  "PERSON_CONSENT_MISSING",
+  "FREE_EPISODES_FIRST",
+] as const;
 const dramas = [
   operation("post", "/api/v1/dramas", {
     id: "createDrama",
@@ -89,7 +99,13 @@ const dramas = [
     summary: "Change the details named in the body",
     body: DramaEdit,
     ok: Drama,
-    refuses: [...MOVES, "DETAILS_MISSING", "DECLARATION_FINAL", "EPISODES_STAY_FREE"],
+    refuses: [
+      ...MOVES,
+      "DETAILS_MISSING",
+      "DECLARATION_FINAL",
+      "AI_MARK_FOUND",
+      "EPISODES_STAY_FREE",
+    ],
   }),
   operation("delete", ONE, {
     id: "deleteDrama",
@@ -101,14 +117,14 @@ const dramas = [
     id: "releaseDrama",
     summary: "Release a drama now",
     ok: Drama,
-    refuses: [...MOVES, "DETAILS_MISSING", "FREE_EPISODES_FIRST"],
+    refuses: RELEASE,
   }),
   operation("post", `${ONE}/schedule`, {
     id: "scheduleDrama",
     summary: "Release a drama at a time, or take the plan back with null",
     body: DramaSchedule,
     ok: Drama,
-    refuses: [...MOVES, "DETAILS_MISSING", "FREE_EPISODES_FIRST"],
+    refuses: RELEASE,
   }),
   operation("post", `${ONE}/hide`, {
     id: "hideDrama",
@@ -120,7 +136,7 @@ const dramas = [
     id: "showDrama",
     summary: "Show a hidden drama again",
     ok: Drama,
-    refuses: [...MOVES, "DETAILS_MISSING", "FREE_EPISODES_FIRST"],
+    refuses: RELEASE,
   }),
 ];
 

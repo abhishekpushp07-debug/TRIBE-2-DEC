@@ -8,15 +8,13 @@ import { type Notice, inBoth } from "./notice-texts";
 import { asMember, oneRow } from "./staff";
 
 // appeal: how it stands, or "possible" as long as one can be sent.
-const LIST = `select n.id, n.kind, n.rule, n.target_kind as "targetKind", n.target_id as "targetId", n.until, n.detail, n.created_at as "createdAt",
-    case when n.kind in ('removed', 'channel_ended') then n.created_at + interval '365 days' end as "appealUntil",
-    case when a.id is not null then coalesce(a.outcome, 'open')
-      when n.kind in ('removed', 'channel_ended') and n.created_at > now() - interval '365 days' and l.restriction_id is null then 'possible' end as appeal,
+const LIST = `select n.id, n.kind, n.rule, n.target_kind as "targetKind", n.target_id as "targetId", n.until, n.detail, n.maker, n.created_at as "createdAt",
+    case when n.kind in ('removed', 'channel_ended', 'labelled') then n.created_at + interval '365 days' end as "appealUntil",
+    case when a.id is not null then coalesce(a.outcome, 'open') when app.may_appeal(n) then 'possible' end as appeal,
     app.can_counter(n.restriction_id) as "canCounter"
-  from app.notices n left join app.appeals a on a.restriction_id = n.restriction_id
-    left join app.restriction_lifts l on l.restriction_id = n.restriction_id
-  where n.owner_id = app.me()
-  union all select b.id, b.kind, 'rules', 'service', b.id, null, null, b.created_at, null, null, false from app.broadcasts b
+  from (select * from app.notices where owner_id = app.me() order by created_at desc, id desc limit 100) n
+    left join app.appeals a on a.restriction_id = n.restriction_id or (a.restriction_id is null and a.case_id = n.case_id)
+  union all select b.id, b.kind, 'rules', 'service', b.id, null, null, null, b.created_at, null, null, false from app.broadcasts b
   order by "createdAt" desc, id desc limit 100`;
 const STANDING = `select l.per_day as "uploadsPerDay", l.paused_until as "pausedUntil", coalesce((select jsonb_agg(jsonb_build_object(
       'level', s.level, 'rule', s.rule, 'createdAt', s.created_at, 'endsAt', s.ends_at, 'pausedUntil', s.paused_until) order by s.created_at desc)
@@ -56,12 +54,17 @@ const NOTICE = obj({
   targetKind: text,
   targetId: text,
   until: maybe,
-  detail: maybe,
+  detail: {
+    ...maybe,
+    description: "The new rating, or file: the AI label comes from the file itself",
+  },
+  maker: { ...maybe, description: "The AI tool that the file names" },
   createdAt: text,
   appealUntil: maybe,
   appeal: {
     type: ["string", "null"],
     enum: ["possible", "open", "upheld", "overturned", null],
+    description: "For something held until a person has looked: the owner's answer to that person",
   },
   canCounter: yes,
   en: SAID,
@@ -79,7 +82,8 @@ export const noticeOperations: readonly Operation[] = [
   operation({
     route: "post /api/v1/me/notices/{id}/appeal",
     id: "appealNotice",
-    summary: "One appeal against a removal, within a year; another person decides",
+    summary:
+      "One appeal against a removal or an AI label, within a year; another person decides. For a hold: one answer to its case",
     input: AppealInput,
     status: 201,
     output: obj({ id: text }),

@@ -114,10 +114,11 @@ test("a refused appeal keeps the removal and says so; a hold and a removal of la
   await decide((await db.staff("senior")).id, id, "upheld");
   assert.equal(await held(d.id), true);
   assert.equal((await notices(d.owner)).at(-1)?.kind, "appeal_refused");
+  const old = "update app.notices set created_at = now() - $2::interval where owner_id = $1";
   const e = await db.drama();
   await db.report(e.id, "intimate_image");
+  await db.admin(old, [e.owner, "366 days"]);
   await assert.rejects(appeal(e.owner, await noticeOf(e.owner, "held")), { code: "TS004" });
-  const old = "update app.notices set created_at = now() - $2::interval where owner_id = $1";
   const [last, late] = [await removal(db), await removal(db)];
   await db.admin(old, [last.d.owner, "364 days"]);
   await db.admin(old, [late.d.owner, "366 days"]);
