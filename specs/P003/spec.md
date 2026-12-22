@@ -283,9 +283,7 @@ In db/test/row-guard.test.mjs
 In apps/worker/test/outbox.test.ts and worker.test.ts
 
 - R24 — J two workers claim at the same moment (barrier, distinct transaction ids) and never share a job
-- R24 — D-146 the running worker sweeps expired keys on its schedule (audited), never a live one
-- R24 — D-146 expired idempotency keys are swept in audited batches; unexpired keys are untouchable by the worker
-- R24 — D-146 ops CLI: sweep-keys removes expired keys now and reports batches and rows
+- R24 — D-181 ops CLI has no key sweep: the API's own loop removes expired keys
 
 ## A.E and A.H · Confirm committed work (REQ-1206, REQ-1209, Q-1201)
 

@@ -77,10 +77,10 @@ export async function emptyDb(tag = "x") {
 export async function adminClient(name) {
   if (!DISPOSABLE.test(name)) throw new Error("refusing an administrator on a non-test database");
   const c = new pg.Client({ host: join(dataDir(), "run"), port: Number(process.env.PGPORT ?? 5432), user: "postgres", database: name });
-  const me = process.geteuid();
-  process.seteuid("postgres");
+  const me = process.geteuid?.() ?? 0;
+  process.seteuid?.("postgres");
   let connected;
-  try { connected = c.connect(); } finally { process.seteuid(me); }  // the socket is connected before connect() returns
+  try { connected = c.connect(); } finally { process.seteuid?.(me); }  // the socket is connected before connect() returns
   await connected;
   return c;
 }

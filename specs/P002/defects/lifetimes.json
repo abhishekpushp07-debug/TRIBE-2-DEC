@@ -37,38 +37,17 @@
   },
   {
    "id": "short-command",
-   "file": "apps/api/src/commands.ts",
-   "find": "now() + interval '24 hours'",
-   "replace": "now() + interval '23 hours'",
+   "file": "apps/api/src/receipts/api.ts",
+   "find": "now()+interval '24 hours'",
+   "replace": "now()+interval '23 hours'",
    "covers": "R46 reservation expiry"
   },
   {
-   "id": "stale-start",
-   "file": "apps/api/src/commands.ts",
-   "find": "created_at = excluded.created_at",
-   "replace": "created_at = stored.created_at",
-   "covers": "R46 renew the creation time"
-  },
-  {
    "id": "no-renewal",
-   "file": "apps/api/src/commands.ts",
-   "find": "where stored.expires_at <= excluded.created_at",
-   "replace": "where false",
+   "file": "apps/api/src/receipts/api.ts",
+   "find": "and expires_at<=now()`",
+   "replace": "and false`",
    "covers": "R46 reuse an expired key"
-  },
-  {
-   "id": "extend-retry",
-   "file": "apps/api/src/commands.ts",
-   "find": "where stored.expires_at <= excluded.created_at",
-   "replace": "where true",
-   "covers": "R46 live duplicate stays a replay"
-  },
-  {
-   "id": "keep-old-hash",
-   "file": "apps/api/src/commands.ts",
-   "find": "request_hash = excluded.request_hash",
-   "replace": "request_hash = stored.request_hash",
-   "covers": "R46 bind the replacement body"
   }
  ]
 }

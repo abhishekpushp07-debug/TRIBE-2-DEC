@@ -409,17 +409,6 @@
   "R9 record: no hook, replaced object or fsmonitor command of the repository changes what runs",
   "R9 the caller's GIT_ variables reach no git call: another repository's GIT_DIR changes no verdict, and GIT_INDEX_FILE no index"
  ],
- "scripts/test/p003-bench.test.mjs": [
-  "disposable benchmark defaults to twenty and allows exact counts",
-  "disposable benchmark rejects invalid counts before database setup"
- ],
- "scripts/test/p003-local.test.mjs": [
-  "disposable databases resolve the shared configuration and both overrides",
-  "local tools forward overrides and arguments without splitting them",
-  "local tools refuse an unknown command",
-  "local tools use the main checkout from a linked worktree",
-  "slow query limits are positive decimal integers",
-  "the report uses the configured cluster and database"
  "scripts/test/p002-health.test.mjs": [
   "readiness checks PostgreSQL on every request and recovers after a query error",
   "readiness refuses a string value",
@@ -431,6 +420,18 @@
   "P002-A.S an unrelated outage or stale success fails and always restores",
   "P002-A.S each trial brackets a real health transition with two successful requests",
   "P002-A.S refuses a broken baseline and a false recovery"
+ ],
+ "scripts/test/p003-bench.test.mjs": [
+  "disposable benchmark defaults to twenty and allows exact counts",
+  "disposable benchmark rejects invalid counts before database setup"
+ ],
+ "scripts/test/p003-local.test.mjs": [
+  "disposable databases resolve the shared configuration and both overrides",
+  "local tools forward overrides and arguments without splitting them",
+  "local tools refuse an unknown command",
+  "local tools use the main checkout from a linked worktree",
+  "slow query limits are positive decimal integers",
+  "the report uses the configured cluster and database"
  ],
  "scripts/test/p007-contract.test.mjs": [
   "D the A02 endpoints are in the contract with their operation ids, Idempotency-Key, bearer auth and exact refusal codes"

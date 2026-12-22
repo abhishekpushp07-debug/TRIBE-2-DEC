@@ -1,6 +1,6 @@
 // P003 spine tests: roles (B), runner (C), rehearsal (D), lints (L/M/N/Q), append-only (O), NOT VALID → VALIDATE (P),
 // pg_stat_statements (S), disposable databases (U). Each test that needs a database clones one and drops it.
-import { test, after } from "node:test";
+import { before, test, after } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, writeFileSync, appendFileSync, rmSync, readdirSync } from "node:fs";
@@ -100,12 +100,20 @@ test("D rehearsal: a rollback that forgets an object fails with the diff", () =>
 });
 
 const lint = (d, extra = []) => { const r = run("lint.mjs", ["db", d.name, ...extra]); return { status: r.status, out: r.stdout + r.stderr }; };
-const protectedTables = Object.freeze(["_spine_probe.accounts", "_spine_probe.effects", "_spine_probe.events", "_spine_probe.notes", "app.accounts", "app.audit_log", "app.auth_transactions", "app.draft_probes", "app.eligibility_verdicts", "app.idempotency_keys", "app.outbox_events", "app.provider_inbox", "app.recovery_request_history", "app.recovery_requests", "app.session_epochs", "app.sessions"]);
+// Read from the real chain, so a new table that db/lint.mjs does not require fails here, and no list is kept by hand.
+let protectedTables, partitions;
+before(async () => {
+  const d = await clone("tables");
+  const { rows } = await q(d.urls.migrator, `select n.nspname || '.' || c.relname rel, c.relispartition part from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace where n.nspname in ('app', '_spine_probe') and c.relkind in ('r', 'p')`);
+  protectedTables = rows.filter((r) => !r.part).map((r) => r.rel).sort();
+  partitions = rows.filter((r) => r.part).map((r) => r.rel);
+});
 test("L/M/N lint: the clean chain passes and the inventory lists every protected relation as enabled and forced", async () => {
   const d = await clone("lint");
   const r = lint(d); assert.equal(r.status, 0, r.out);
   const out = JSON.parse(r.out);
-  assert.deepEqual(out.inventory.map((x) => x.relation).sort(), protectedTables);
+  assert.deepEqual(out.inventory.map((x) => x.relation).sort(), [...protectedTables, ...partitions].sort());
   assert.ok(out.inventory.every((x) => x.enabled && x.forced && x.policies > 0));
 });
 test("L inventory: renamed schemas and a substitute view cannot stand in for protected tables", async () => {
@@ -135,7 +143,7 @@ test("L inventory: an empty database fails but the production chain needs no tes
   assert.equal(migrated.status, 0, migrated.stderr);
   const accepted = lint(d);
   assert.equal(accepted.status, 0, accepted.out);
-  assert.deepEqual(JSON.parse(accepted.out).inventory.map((t) => t.relation).sort(), expected);
+  assert.deepEqual(JSON.parse(accepted.out).inventory.map((t) => t.relation).sort(), [...expected, ...partitions].sort());
 });
 
 test("L inventory: a fixture rollback removes only its own requirement", async () => {
@@ -300,8 +308,9 @@ test("P NOT VALID then VALIDATE: the constraint is added without checking old ro
 });
 
 test("S pg_stat_statements is on and the slow-query report prints the top statements", () => {
-  const out = execFileSync("bash", [join(DB, "..", "scripts", "slow-query-report.sh"), "5"], { encoding: "utf8" });
-  const r = JSON.parse(out);
+  // The first report puts its own statement in the window: the shared cluster's full table may have evicted all of tribe_dev's.
+  const report = () => execFileSync("bash", [join(DB, "..", "scripts", "slow-query-report.sh"), "5"], { encoding: "utf8" });
+  report(); const r = JSON.parse(report());
   assert.equal(r.extension, true); assert.ok(Array.isArray(r.slowest) && r.slowest.length > 0);
 });
 
