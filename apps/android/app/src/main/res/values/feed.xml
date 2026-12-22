@@ -1,0 +1,5 @@
+<resources>
+    <string name="feed_swipe_title">Swipe</string>
+    <string name="feed_following_title">Following</string>
+    <string name="feed_choices_title">What do you like?</string>
+</resources>

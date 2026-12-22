@@ -1,6 +1,7 @@
 // Files for the media tests: a scratch folder that removes itself, and small clips made by ffmpeg on the spot.
 import { execFile } from "node:child_process";
 import { chmod, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after } from "node:test";
@@ -12,6 +13,23 @@ export async function scratch(tag: string): Promise<string> {
   await chmod(dir, 0o711); // the tools run as another user and must be able to pass through
   after(() => rm(dir, { recursive: true, force: true }));
   return dir;
+}
+
+/** A web server of ours that counts its callers: a tool that opens a stranger's file must never be one. */
+export async function lure(): Promise<{ url: string; calls: () => number; close: () => void }> {
+  let calls = 0;
+  const server = createServer((_, res) => {
+    calls++;
+    res.end("x");
+  });
+  await new Promise<void>((ok) => server.listen(0, "127.0.0.1", ok));
+  const address = server.address();
+  if (address === null || typeof address === "string") throw new Error("no port");
+  return {
+    url: `http://127.0.0.1:${address.port}`,
+    calls: () => calls,
+    close: () => server.close(),
+  };
 }
 
 export const run = promisify(execFile);

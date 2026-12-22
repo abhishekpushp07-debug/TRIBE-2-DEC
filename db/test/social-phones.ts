@@ -14,6 +14,10 @@ export const KEYS = [randomBytes(32), randomBytes(32)]
 export const india = (day: number, time: string): Date =>
   new Date(`2027-03-${String(day).padStart(2, "0")}T${time}:00+05:30`);
 
+/** What a push is about. A decision about the creator's work names neither. */
+export const about = ({ data }: PushMessage): { drama?: string; episode?: string } =>
+  "drama_id" in data ? { drama: data.drama_id, episode: data.episode_id } : {};
+
 /** A supplier that answers after a while, and what it took. */
 export function supplier(ms = 0): { sent: PushMessage[]; send: PushSender } {
   const sent: PushMessage[] = [];

@@ -1,7 +1,7 @@
 // VD-519, VD-520: the limits of a day and "nobody is missed" with several workers and a supplier that takes its time.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { india, Phones, supplier } from "./social-phones.ts";
+import { about, india, Phones, supplier } from "./social-phones.ts";
 
 /** @typedef {import("../../apps/worker/dist/src/social/sender.js").PushSender} PushSender */
 /** @type {Phones} */
@@ -13,7 +13,7 @@ after(async () => {
   await p.w.close();
 });
 /** @param {import("../../apps/worker/dist/src/social/sender.js").PushMessage[]} sent */
-const episodes = (sent) => sent.map((message) => message.data.episode_id);
+const episodes = (sent) => sent.map((message) => about(message).episode);
 const owed = () => p.w.count("select count(*) n from app.devices where owed_at is not null");
 
 test("a drama and its channel followed: two workers and a slow supplier send one push", async () => {
@@ -32,7 +32,7 @@ test("seven dramas in one minute: two workers and a slow supplier send three pus
   const { sent, send } = supplier(200);
   await p.workers(2, send, [india(2, "12:00"), 3000]);
   assert.equal(sent.length, 3);
-  assert.equal(new Set(sent.map((message) => message.data.drama_id)).size, 3);
+  assert.equal(new Set(sent.map((message) => about(message).drama)).size, 3);
   assert.equal(await owed(), 0, "all of them confirmed");
 });
 

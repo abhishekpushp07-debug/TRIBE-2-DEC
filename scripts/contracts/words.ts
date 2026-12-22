@@ -10,10 +10,6 @@ type Table = Readonly<Record<string, Sentence>>;
 
 const FROM = "packages/contracts/words/problems.json";
 const APP = "apps/android/app/src/main";
-const GONE = "GONE";
-/** The policy package says `withdrawn` where the routes say `creator`. */
-const REASONS: Readonly<Record<string, readonly string[]>> = { creator: ["creator", "withdrawn"] };
-
 /** Each file by its path from the repository's root. */
 export function writeWords(codes: readonly string[]): Map<string, string> {
   const sentences: Table = table.codes;
@@ -24,20 +20,19 @@ export function writeWords(codes: readonly string[]): Map<string, string> {
     ...pick(sentences, codes).map(
       ([code, said]) => [`problem_${code.toLowerCase()}`, said] as const,
     ),
-    ...reasonsOf(codes).map(([reason, said]) => [`gone_${reason}`, said] as const),
+    ...Object.entries<Sentence>(table.gone).map(
+      ([reason, said]) => [`gone_${reason}`, said] as const,
+    ),
   ];
   return new Map([
     [`${APP}/res/values/problems.xml`, resources(strings.map(([name, { en }]) => [name, en]))],
     [`${APP}/res/values-hi/problems.xml`, resources(strings.map(([name, { hi }]) => [name, hi]))],
-    [`${APP}/kotlin/dev/tribe/app/shell/ProblemText.kt`, screenText(codes)],
+    [`${APP}/kotlin/dev/tribe/app/ui/ProblemText.kt`, screenText(codes)],
   ]);
 }
 
 const pick = (from: Table, names: readonly string[]) =>
   Object.entries(from).filter(([name]) => names.includes(name));
-
-const reasonsOf = (codes: readonly string[]) =>
-  codes.includes(GONE) ? Object.entries<Sentence>(table.gone) : [];
 
 function resources(strings: readonly (readonly [string, string])[]): string {
   const lines = strings.map(([name, sentence]) => {
@@ -52,33 +47,29 @@ ${lines.join("")}</resources>
 }
 
 function screenText(codes: readonly string[]): string {
-  const cases = codes.map((code) => {
-    const text = code === GONE ? "goneText(reason)" : `R.string.problem_${code.toLowerCase()}`;
-    return `    ProblemCode.${code} -> ${text}\n`;
-  });
-  const reasons = reasonsOf(codes).map(([reason]) => {
-    const names = (REASONS[reason] ?? [reason]).map((name) => `"${name}"`);
-    return `    ${names.join(", ")} -> R.string.gone_${reason}\n`;
-  });
-  const gone = `
-/** Why a drama that was public once cannot be opened. */
-@StringRes
-private fun goneText(reason: String?): Int = when (reason) {
-${reasons.join("")}    else -> R.string.problem_gone
-}
-`;
+  const cases = codes.map(
+    (code) => `    ProblemCode.${code} -> R.string.problem_${code.toLowerCase()}\n`,
+  );
+  const reasons = Object.keys(table.gone).map(
+    (reason) => `    GoneReason.${reason.toUpperCase()} -> R.string.gone_${reason}\n`,
+  );
   return `// Generated from ${FROM} by npm run contract:gen.
-package dev.tribe.app.shell
+package dev.tribe.app.ui
 
 import androidx.annotation.StringRes
+import dev.tribe.app.GoneReason
 import dev.tribe.app.R
-import dev.tribe.contracts.Answer
 import dev.tribe.contracts.ProblemCode
 
 /** The app's own sentence, in the language of the phone. The server's title is English and is never shown. */
 @StringRes
-internal fun Answer.Problem.text(): Int = when (code) {
-${cases.join("")}    ProblemCode.UNKNOWN -> R.string.problem_generic
+internal fun ProblemCode.text(): Int = when (this) {
+${cases.join("")}    ProblemCode.UNKNOWN -> R.string.ui_fault_unknown
 }
-${reasons.length === 0 ? "" : gone}`;
+
+/** Why a drama that was public once cannot be opened. */
+@StringRes
+internal fun GoneReason.text(): Int = when (this) {
+${reasons.join("")}}
+`;
 }
