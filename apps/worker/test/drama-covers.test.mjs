@@ -41,7 +41,8 @@ test("VD-215, VD-307 a cover leaves its open address with its drama and comes ba
     const seen = async (/** @type {string} */ key) => (await fetch(`${edge.url}/${key}`)).status;
     const old = await picture();
     assert.equal(await seen(old), 200, "no signature is asked for");
-    assert.equal(await seen(old.replace("c/", "p/")), 403, "only covers lie open");
+    for (const other of [old.replace("c/", "p/"), old.replace("jpg", "json"), `${old}/x.m4s`])
+      assert.equal(await seen(other), 403, "only covers lie open");
     const stop = engine(edgeHandlers({ purge: openPurge(env), store, pool: worker }));
     const hold = "update app.dramas set held = $2 where id = $1";
     await admin.query(hold, [x.id, true]);

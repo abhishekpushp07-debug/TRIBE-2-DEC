@@ -3,6 +3,7 @@ import { FeedQuery } from "@tribe/validators";
 import { Play } from "../catalogue/contract-public";
 import { bool, int, list, object, operation, orNull, str, time } from "../catalogue/operation";
 import type { Operation } from "../shared";
+import { WallMember } from "../wall";
 
 export const Card = object({
   id: str,
@@ -25,6 +26,7 @@ export const Card = object({
     }),
     description: "The first episode, which is always free. A UA16 drama names no address here",
   },
+  wall: WallMember,
 });
 const FeedPage = object({
   version: {

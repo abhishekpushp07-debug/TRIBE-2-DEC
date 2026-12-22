@@ -71,6 +71,18 @@ test("the rules draw nothing, and no part of the app reaches into another", () =
   }
 });
 
+test("VD-802.01 no screen holds a colour, a text size or a corner of its own", () => {
+  const all = files(code, /\.kt$/u);
+  assert.ok(existsSync(join(code, "ui/Galaxy.kt")), "the token file is missing");
+  const raw =
+    /Color\(0x|Color\.(?:White|Black|Red|Green|Blue|Gray|Yellow|Cyan|Magenta)\b|\d\.sp\b|CornerShape\(\d|#[0-9A-Fa-f]{6}\b/u;
+  const found = all.filter((file) => !file.endsWith("ui/Galaxy.kt") && raw.test(read(file)));
+  assert.deepEqual(
+    found.map((file) => relative(code, file)),
+    [],
+  );
+});
+
 test("VD-801.03 the app's own manifest asks for the rights on the written list", () => {
   const list = fileURLToPath(new URL("../app/rights.txt", import.meta.url));
   assert.ok(existsSync(list), "the list is missing");

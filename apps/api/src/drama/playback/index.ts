@@ -1,6 +1,7 @@
 // Free and locked play addresses (VD-301 to VD-312).
 import { EpisodeCard } from "../catalogue/contract-public";
 import type { Controllers, Operation } from "../shared";
+import { WallMember } from "../wall";
 import { NextController } from "./next";
 import { PassController } from "./pass";
 
@@ -107,7 +108,7 @@ export const OPERATIONS: readonly Operation[] = [
     responses: {
       "200": answer(
         "The cards. age_step: nothing here plays, ask for a pass after the age step",
-        object({ episodes: list(EpisodeCard), completed: flag, age_step: flag }),
+        object({ episodes: list(EpisodeCard), completed: flag, age_step: flag, wall: WallMember }),
       ),
       "400": problem("VALIDATION_FAILED"),
       "404": problem("NOT_FOUND"),

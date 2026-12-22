@@ -3,6 +3,7 @@ import { NamesInput, SearchQuery } from "@tribe/validators";
 import { Play } from "../catalogue/contract-public";
 import { bool, int, list, object, operation, orNull, str, time } from "../catalogue/operation";
 import type { Operation } from "../shared";
+import { WallMember } from "../wall";
 
 const NAME = { name: str, language: str };
 const Card = object({
@@ -21,6 +22,7 @@ const Card = object({
   cover: object({ manifest: { type: "object" }, play: orNull(Play) }),
   channel: object({ id: str, handle: str, name: str }),
   published_at: time,
+  wall: WallMember,
 });
 const SearchPage = object({
   q: { ...str, description: "The text as it was searched: small letters, single spaces, no signs" },

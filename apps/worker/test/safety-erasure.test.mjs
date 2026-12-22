@@ -121,12 +121,18 @@ test("a legal hold on anything of the person stops the erase until it ends", asy
 });
 
 test("rows that hang on others go first, so no task fails on its first round", async () => {
-  const RECORD = "select count(*)::int as n from app.grant_events";
-  await planted();
-  const before = await db.admin(RECORD);
+  const { owner } = await planted();
+  const books = `select count(*)::int as grants, count(*) filter (where account_id = $1)::int as mine,
+    (select count(*)::int from app.grant_events) as lines from app.grants`;
+  const [was] = await db.admin(books, [owner.id]);
+  assert.equal(was?.mine, 1);
   const lines = await shift(db, 15).round({ remove: () => Promise.resolve() });
   assert.doesNotMatch(lines.join(), /erase_task_failed/);
-  assert.deepEqual(await db.admin(RECORD), before, "the record of access stays whole");
+  assert.deepEqual(
+    await db.admin(books, [owner.id]),
+    [{ ...was, mine: 0 }],
+    "0110: the books stay",
+  );
 });
 
 test("many leave on one day: held ones in front stop nobody, a broken table does not either, and it is done in minutes", async () => {

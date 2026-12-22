@@ -1,105 +1,68 @@
 package dev.tribe.app
 
-import android.content.res.Configuration
+import android.content.Context
+import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
-import androidx.activity.compose.ReportDrawnWhen
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
-import androidx.core.content.edit
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.tribe.app.shell.Home
-import dev.tribe.app.shell.PhoneStore
-import dev.tribe.app.shell.ScreenState
-import dev.tribe.app.shell.offlineStatus
-import java.util.Locale
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import dev.tribe.app.shell.LINKS
+import dev.tribe.app.shell.ShellModel
+import dev.tribe.app.shell.TribeApp
 
-private fun String?.supportedLanguage() = this?.takeIf { it == "hi" || it == "en" }
-
+/**
+ * The one activity. The manifest says that it takes every change of the phone itself, so turning, folding, another language
+ * or another size of the letters never makes a second one and the video goes on.
+ */
 class MainActivity : ComponentActivity() {
-    private companion object {
-        // Keep file access ordered across activity replacements. Edits hold no activity.
-        val languageIO = Dispatchers.IO.limitedParallelism(1)
-        val languageEdits = CoroutineScope(SupervisorJob() + languageIO)
-    }
+    internal var shell: ShellModel? = null
+        private set
+    private var waiting: Arrival? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val dark = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
-        enableEdgeToEdge(statusBarStyle = dark, navigationBarStyle = dark)
-        setContent { Tribe() }
+        val dark = SystemBarStyle.dark(Color.TRANSPARENT)
+        enableEdgeToEdge(dark, dark)
+        // Android gives the old intent again when it brings the app back; the shell has kept its place by itself.
+        if (savedInstanceState == null) arrive(intent)
+        setContent {
+            TribeApp((application as TribeApplication).graph) { model ->
+                shell = model
+                waiting?.let(model::arrive)
+                waiting = null
+            }
+        }
     }
 
-    @Composable
-    private fun Tribe() {
-        val network = remember { offlineStatus(applicationContext) }
-        val offline by network.collectAsStateWithLifecycle(initialValue = false)
-        val settings = remember { displayOption { getPreferences(MODE_PRIVATE) } }
-        var choice by rememberSaveable { mutableStateOf<String?>(null) }
-        var attempt by remember { mutableIntStateOf(0) }
-        var state by remember { mutableStateOf<ScreenState<String>>(ScreenState.Loading) }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        arrive(intent)
+    }
 
-        LaunchedEffect(Unit) {
-            val saved = withContext(languageIO) {
-                displayOption {
-                    val language = if (settings == null) null else settings.all["language"] as? String
-                    language.supportedLanguage()
-                }
-            }
-            if (choice == null) choice = saved
-        }
+    /** One way in for a link, an alert and a player outside the app. */
+    private fun arrive(intent: Intent) {
+        val arrival = intent.arrival() ?: return
+        shell?.arrive(arrival) ?: run { waiting = arrival }
+    }
 
-        LaunchedEffect(attempt) {
-            state = ScreenState.Loading
-            state = try {
-                withContext(Dispatchers.IO) {
-                    PhoneStore.read(applicationContext)
-                    Unit
-                }
-                // Opening the local record grants no account access.
-                ScreenState.Empty
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                ScreenState.Failed { attempt++ }
-            }
-        }
+    private fun Intent.arrival(): Arrival? =
+        getStringExtra(VIDEO)?.let(Target::of)?.let(Arrival::Video)
+            ?: getStringExtra(PAGE)?.let(Screen::of)?.let(Arrival::Page)
+            ?: data?.let { address -> LINKS.firstNotNullOfOrNull { it.read(address) } }
 
-        ReportDrawnWhen { state is ScreenState.Empty || state is ScreenState.Ready }
+    internal companion object {
+        private const val VIDEO = "video"
+        private const val PAGE = "page"
 
-        val system = LocalConfiguration.current
-        val localized = remember(system, choice) {
-            val config = Configuration(system)
-            choice.supportedLanguage()?.let { config.setLocale(Locale.forLanguageTag(it)) }
-            createConfigurationContext(config)
-        }
-        val config = localized.resources.configuration
-        CompositionLocalProvider(LocalContext provides localized, LocalConfiguration provides config) {
-            Home(state, offline, choice.supportedLanguage()) { next ->
-                // null clears the preference. An empty choice also wins over a late read.
-                choice = next.orEmpty()
-                languageEdits.launch {
-                    displayOption { settings?.edit { putString("language", next) } }
-                }
-            }
-        }
+        /** Opens this video from outside the app: an alert, the media card. */
+        fun opens(context: Context, target: Target): Intent = intent(context).putExtra(VIDEO, target.line)
+
+        /** Opens this page from outside the app. */
+        fun opens(context: Context, screen: Screen): Intent = intent(context).putExtra(PAGE, screen.line)
+
+        private fun intent(context: Context) = Intent(context, MainActivity::class.java).setAction(Intent.ACTION_VIEW)
     }
 }

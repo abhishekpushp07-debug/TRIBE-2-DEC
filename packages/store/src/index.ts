@@ -63,6 +63,11 @@ export class Store {
       await pipeline((await this.#body(key)).from, createWriteStream(file), { signal: stop });
     });
   }
+  /** A small text, or null when the store holds none of this name. */
+  async text(key: string): Promise<string | null> {
+    const read = async () => (await this.#body(key)).how.Body?.transformToString() ?? "";
+    return this.#bucket.call("store.text", read, ["NoSuchKey"]);
+  }
   async put(key: string, file: string, type: string): Promise<void> {
     const { size } = await stat(file);
     await this.#bucket.call("store.put", async () => {

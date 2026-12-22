@@ -2,28 +2,50 @@
 import { Controller, Get, Patch, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import type { PoolClient } from "pg";
+import { DRAMA } from "@tribe/policy";
 import { EpisodeEdit, EpisodesInput, EpisodesOrder, EpisodesRename } from "@tribe/validators";
 import { db, withActor } from "../../db";
 import { Refused, expected, input, pathId, perform, signed } from "./reply";
 import { type Episode, openDrama, ownDrama, ownEpisodes } from "./rows";
 
-const LAST = 500; // the highest number a slot can have (0017)
+/** The highest number a slot can have (0017), so also how many slots a drama has at most. */
+const LAST = DRAMA.maxEpisodes;
+
+interface Place {
+  number: number;
+  season?: number | undefined;
+}
+/** The season at each number. A slot that names none stands in that of the slot before it. */
+function seasonsAlong(slots: readonly Place[]): Map<number, number> {
+  const seasons = new Map<number, number>();
+  let last = 1;
+  for (const { number, season = last } of slots.toSorted((a, b) => a.number - b.number)) {
+    seasons.set(number, season);
+    last = season;
+  }
+  return seasons;
+}
 
 /** Slots without a number get the lowest free ones. The drama is locked, so two calls never pick the same. */
 async function add(c: PoolClient, id: string, slots: EpisodesInput["episodes"]): Promise<void> {
   const drama = await openDrama(c, id);
-  const held = await c.query<{ number: number }>(
-    "select number from app.episodes where drama_id = $1",
+  const { rows: held } = await c.query<Place>(
+    "select number, season from app.episodes where drama_id = $1",
     [drama.id],
   );
-  const used = new Set([...held.rows, ...slots].map((slot) => slot.number));
+  const used = new Set([...held, ...slots].map((slot) => slot.number));
   const free = Array.from({ length: LAST }, (_, i) => i + 1).filter((n) => !used.has(n));
-  const numbers = slots.map((slot) => slot.number ?? free.shift());
-  if (numbers.includes(undefined)) throw new Refused("MOVE_REFUSED");
+  const numbers = slots.map((slot) => slot.number ?? free.shift()).filter((n) => n !== undefined);
+  if (numbers.length < slots.length) {
+    const limit = { code: "maximum", maximum: LAST, left: LAST - held.length };
+    throw new Refused("EPISODES_FULL", { issues: [{ path: "episodes", ...limit }] });
+  }
+  const places = numbers.map((number, i) => ({ number, season: slots[i]?.season }));
+  const seasons = seasonsAlong([...held, ...places]);
   await c.query(
     `insert into app.episodes (drama_id, owner_id, number, season, title)
      select $1, (select app.me()), slot.* from unnest($2::int[], $3::int[], $4::text[]) slot`,
-    [id, numbers, slots.map((slot) => slot.season ?? 1), slots.map((slot) => slot.title ?? "")],
+    [id, numbers, numbers.map((n) => seasons.get(n)), slots.map((slot) => slot.title ?? "")],
   );
 }
 
@@ -37,7 +59,7 @@ async function rename(c: PoolClient, id: string, slots: EpisodesRename["episodes
   if (changed.rowCount !== slots.length) throw new Refused("NOT_FOUND");
 }
 
-/** The named drafts share out the numbers they hold now, lowest first in the order given. */
+/** The named drafts share out the numbers they hold now, lowest first in the order given. A number keeps its season. */
 async function reorder(c: PoolClient, id: string, ids: readonly string[]): Promise<void> {
   await openDrama(c, id);
   const found = await c.query<{ state: string; released: boolean }>(
@@ -49,9 +71,9 @@ async function reorder(c: PoolClient, id: string, ids: readonly string[]): Promi
   if (found.rows.some((e) => e.released)) throw new Refused("EPISODE_NUMBER_FROZEN");
   if (found.rows.some((e) => e.state !== "draft")) throw new Refused("MOVE_REFUSED");
   await c.query(
-    `update app.episodes e set number = held.number
+    `update app.episodes e set number = held.number, season = held.season
      from unnest($2::uuid[]) with ordinality wanted (id, place)
-     join (select number, row_number() over (order by number) as place from app.episodes
+     join (select number, season, row_number() over (order by number) as place from app.episodes
        where drama_id = $1 and id = any($2::uuid[])) held using (place)
      where e.id = wanted.id`,
     [id, ids],
