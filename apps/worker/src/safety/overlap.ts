@@ -3,11 +3,15 @@ import { HASH, type Print, WINDOWS } from "./print";
 
 /** Of 64 bits. Two different pictures differ in about 28; hardly any two in fewer than 16. */
 const NEAR = 13;
-/** `scenes`: how many different pictures the stretch must hold, so one still card is no proof. */
-const RULES = [
-  { length: 10, hits: 9, scenes: 3 },
-  { length: 30, hits: 18, scenes: 4 },
-] as const;
+/** A stretch of `length` seconds in which `hits` are alike. `scenes`: how many different pictures it must hold, so that one
+ * still card is no proof. */
+export interface Rule {
+  length: number;
+  hits: number;
+  scenes: number;
+}
+const TEN: Rule = { length: 10, hits: 9, scenes: 3 };
+const RULES = [TEN, { length: 30, hits: 18, scenes: 4 }];
 /** Which window of mine is held against which of theirs: whole and whole; mine is a crop; mine has a border; and the middles
  * alone, because a logo or a line of text sits at the edge. */
 const VIEWS = [
@@ -29,7 +33,7 @@ export interface Overlap {
   change: "same" | "mirrored" | "speed";
 }
 
-function ones(n: number): number {
+export function ones(n: number): number {
   let v = n - ((n >>> 1) & 0x5555_5555);
   v = (v & 0x3333_3333) + ((v >>> 2) & 0x3333_3333);
   return Math.imul((v + (v >>> 4)) & 0x0f0f_0f0f, 0x0101_0101) >>> 24;
@@ -92,7 +96,7 @@ interface Line {
   scene: number[];
 }
 /** The stretches of one rule's length that satisfy it, by their first second. */
-function passing({ hits, scene }: Line, rule: (typeof RULES)[number]): number[] {
+function passing({ hits, scene }: Line, rule: Rule): number[] {
   const { length } = rule;
   let sum = 0;
   return hits.flatMap((hit, end) => {
@@ -104,22 +108,28 @@ function passing({ hits, scene }: Line, rule: (typeof RULES)[number]): number[] 
   });
 }
 /** First second and end of everything that satisfies a rule, cut to the first and last hit. */
-function stretch(line: Line): { from: number; to: number } | null {
-  const spans = RULES.flatMap((rule) =>
+export function stretch(line: Line, rules: Rule[]): { from: number; to: number } | null {
+  const spans = rules.flatMap((rule) =>
     passing(line, rule).map((from) => ({ from, to: from + rule.length })),
   );
   if (spans.length === 0) return null;
   const from = Math.min(...spans.map((s) => s.from));
   const to = Math.max(...spans.map((s) => s.to));
-  return { from: line.hits.indexOf(1, from), to: line.hits.lastIndexOf(1, to - 1) + 1 };
+  const { hits } = line;
+  // One second alone at an edge is chance: the stretch begins and ends where three in a row are alike, if anywhere.
+  const sure = hits.map((hit, i) => hit * (hits[i + 1] ?? 0) * (hits[i + 2] ?? 0));
+  const [first, last] = [sure.indexOf(1, from), sure.lastIndexOf(1, to - 3)];
+  if (first === -1 || last < first)
+    return { from: hits.indexOf(1, from), to: hits.lastIndexOf(1, to - 1) + 1 };
+  return { from: first, to: last + 3 };
 }
 
 interface Way {
   speed: number;
   shift: number;
 }
-/** Which seconds of mine show theirs when laid on it this way; null when too few do for any rule. */
-function lay({ mine, theirs, near }: Grid, { speed, shift }: Way): number[] | null {
+/** Which seconds of mine show theirs when laid on it this way. */
+function lay({ mine, theirs, near }: Grid, { speed, shift }: Way): { hits: number[]; sum: number } {
   const hits: number[] = [];
   let sum = 0;
   for (let i = 0; i < mine; i++) {
@@ -129,7 +139,16 @@ function lay({ mine, theirs, near }: Grid, { speed, shift }: Way): number[] | nu
     sum += hit;
     hits.push(hit);
   }
-  return sum < RULES[0].hits ? null : hits;
+  return { hits, sum };
+}
+/** The most hits in any ten seconds. */
+function densest(hits: number[]): number {
+  let [sum, most] = [0, 0];
+  for (const [end, hit] of hits.entries()) {
+    sum += hit - (hits[end - TEN.length] ?? 0);
+    most = Math.max(most, sum);
+  }
+  return most;
 }
 const ways = ({ mine, theirs }: Grid): Way[] =>
   SPEEDS.flatMap((speed) => {
@@ -137,37 +156,41 @@ const ways = ({ mine, theirs }: Grid): Way[] =>
     return Array.from({ length: theirs - first }, (_, i) => ({ speed, shift: first + i }));
   });
 
-interface Found {
-  where: Overlap;
+/** Where two files show the same; else the most seconds alike within ten, of the nine that make a match. */
+export type Answer = { where: Overlap } | { where: null; most: number };
+type Found = Answer & {
   /** Seconds that are alike. */
   sure: number;
-}
-function found(grid: Grid, way: Way, scene: number[]): Found | null {
-  const hits = lay(grid, way);
-  const s = hits && stretch({ hits, scene });
-  if (!s) return null;
+};
+function found(grid: Grid, way: Way, scene: number[]): Found {
+  const { hits, sum } = lay(grid, way);
+  const s = sum < TEN.hits ? null : stretch({ hits, scene }, RULES);
+  if (!s) return { where: null, most: sum === 0 ? 0 : densest(hits), sure: 0 };
   const where = {
     at: s.from,
     otherAt: Math.max(0, Math.round(way.shift + s.from * way.speed)),
     seconds: s.to - s.from,
     change: way.speed === 1 ? "same" : "speed",
   } as const;
-  return {
-    where,
-    sure: hits.slice(s.from, s.to).reduce((a, b) => a + b, 0),
-  };
+  return { where, sure: hits.slice(s.from, s.to).reduce((a, b) => a + b, 0) };
 }
 /** The way with the most seconds alike; of equal ones the plainest, which comes first. */
-function best(mine: Row[], theirs: Row[]): Overlap | null {
+function best(mine: Row[], theirs: Row[]): Answer {
   const [grid, scene] = [gridOf(mine, theirs), scenes(mine[0] ?? new Uint32Array())];
-  const all = ways(grid).flatMap((way) => found(grid, way, scene) ?? []);
-  return all.toSorted((a, b) => b.sure - a.sure)[0]?.where ?? null;
+  let first: Found = { where: null, most: 0, sure: 0 };
+  for (const way of ways(grid)) {
+    const next = found(grid, way, scene);
+    const nearer = next.where === null && first.where === null && next.most > first.most;
+    if (next.sure > first.sure || nearer) first = next;
+  }
+  return first.where === null ? { where: null, most: first.most } : { where: first.where };
 }
 
-export function overlap(mine: Print, theirs: Buffer): Overlap | null {
+export function overlap(mine: Print, theirs: Buffer): Answer {
   const other = rowsOf(theirs);
   const straight = best(rowsOf(mine.hashes), other);
-  if (straight !== null) return straight;
+  if (straight.where !== null) return straight;
   const turned = best(rowsOf(mine.mirrored), other);
-  return turned && { ...turned, change: "mirrored" };
+  if (turned.where !== null) return { where: { ...turned.where, change: "mirrored" } };
+  return { where: null, most: Math.max(straight.most, turned.most) };
 }

@@ -21,6 +21,8 @@ export interface Recipe {
   sound: string | null;
   /** Written into the start file of every quality when the drama is made with AI. */
   tag: string | null;
+  /** The small pictures and the plain sound that a print is made from (VD-711): nothing decodes the file for them again. */
+  print?: Record<"pictures" | "sound", { filter: string; file: string }> | undefined;
   signal?: AbortSignal | undefined;
   onProgress?: ((share: number) => void) | undefined;
 }
@@ -35,22 +37,31 @@ const COUNTED = words("-stats_enc_post:v:0 pipe:1 -stats_enc_post_fmt:v:0 {n}");
 
 /** Decode once, scale to the largest quality, and every smaller one from there. The sound has a graph of its own: ffmpeg
  * begins a graph anew when a stream changes its format, and the seek preview would lose the pictures it holds. */
-function graphs(video: Video, { rungs, sound }: Recipe): string[] {
-  const sheets = hasSheets(rungs);
+function graphs(video: Video, { rungs, sound, print }: Recipe): string[] {
   const top = rungs.at(-1) ?? fit(video, video.width);
-  const taps = rungs.map(({ w }) => `[s${w}]`).join("");
-  const parts = [
-    `[0:${video.video}]${steady(video.fps)},${look(video, top)},split=${rungs.length + Number(sheets)}${taps}${sheets ? "[sheet]" : ""}`,
-    ...rungs.map(({ w, h }) => `[s${w}]scale=${w}:${h}:flags=bicubic[v${w}]`),
-  ];
-  const { w, h } = fit(video, SHEET.w);
-  const small = `select='not(mod(n\\,${GROUP * video.fps}))',scale=${w}:${h},tile=${SHEET.columns}x${SHEET.rows}`;
-  if (sheets) parts.push(`[sheet]${small}[tiles]`);
-  const heard = rungs.map((rung) => `[a${rung.w}]`).join("");
-  const picture = parts.join(";");
+  const taps = rungs.map(({ w }) => `[s${w}]`);
+  const parts = rungs.map(({ w, h }) => `[s${w}]scale=${w}:${h}:flags=bicubic[v${w}]`);
+  if (hasSheets(rungs)) {
+    const { w, h } = fit(video, SHEET.w);
+    const small = `select='not(mod(n\\,${GROUP * video.fps}))',scale=${w}:${h},tile=${SHEET.columns}x${SHEET.rows}`;
+    parts.push(`[sheet]${small}[tiles]`);
+    taps.push("[sheet]");
+  }
+  if (print) taps.push("[still]");
+  if (print) parts.push(`[still]${print.pictures.filter}[stills]`);
+  const whole = `[0:${video.video}]${steady(video.fps)},${look(video, top)},split=${taps.length}`;
+  const picture = [whole + taps.join(""), ...parts].join(";");
   if (sound === null) return [picture];
-  return [picture, `[0:${video.audio ?? 0}]${sound},asplit=${rungs.length}${heard}`];
+  const heard = rungs.map(({ w }) => `[a${w}]`);
+  if (print) heard.push(`[plain];[plain]${print.sound.filter}[samples]`);
+  return [picture, `[0:${video.audio ?? 0}]${sound},asplit=${heard.length}${heard.join("")}`];
 }
+/** What a run writes besides its qualities. */
+const extras = ({ rungs, sound, print }: Recipe): string[] => [
+  ...(hasSheets(rungs) ? words("-map [tiles] -fps_mode vfr sheet-%02d.png") : []),
+  ...(print ? words(`-map [stills] -fps_mode vfr -f rawvideo ${print.pictures.file}`) : []),
+  ...(print && sound !== null ? words(`-map [samples] -f s16le ${print.sound.file}`) : []),
+];
 
 /** The segments a finished playlist names. */
 export async function segments(playlist: string): Promise<Segment[]> {
@@ -97,7 +108,7 @@ export async function convert(file: string, video: Video, recipe: Recipe): Promi
         ...(i === 0 ? COUNTED : []),
         `${rung.w}/index.m3u8`,
       ]),
-      ...(hasSheets(rungs) ? words("-map [tiles] -fps_mode vfr sheet-%02d.png") : []),
+      ...extras(recipe),
     ],
     dir,
     limits: { cpuS: 120 + 60 * seconds, wallS: 300 + 30 * seconds, memoryMb: 6000, fileMb: 64 },
@@ -106,6 +117,9 @@ export async function convert(file: string, video: Video, recipe: Recipe): Promi
       pictures += text.split("\n").length - 1;
       onProgress?.(Math.min(1, pictures / (seconds * video.fps)));
     },
+  }).catch(async (error: unknown) => {
+    await notFull(dir);
+    throw error;
   });
   return written(dir, rungs, seconds);
 }

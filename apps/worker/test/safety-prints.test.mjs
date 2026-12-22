@@ -41,7 +41,7 @@ test("ten kinds of changed copies are known again", async () => {
     const [original, ...changed] = await printsOf(w, ["original", ...names]);
     assert.ok(original);
     const { hashes } = original;
-    missed.push(...names.filter((_, i) => !changed[i] || !pair.overlap(changed[i], hashes)));
+    missed.push(...names.filter((_, i) => !changed[i] || !pair.overlap(changed[i], hashes).where));
   }
   console.log("altered copies", { of: WORKS * names.length, missed });
   assert.ok(missed.length <= 0.05 * WORKS * names.length);
@@ -54,7 +54,7 @@ test("different works are not taken for each other", async () => {
   const from = performance.now();
   const pairs = works.flatMap((a, i) => works.slice(i + 1).map((b) => pair.overlap(a, b.hashes)));
   const each = Math.round(((performance.now() - from) / pairs.length) * 100) / 100;
-  const wrong = pairs.filter((p) => p !== null).length;
+  const wrong = pairs.filter((p) => p.where !== null).length;
   const load = loadavg()[0];
   console.log("different works", {
     clips: CLIPS,
@@ -78,7 +78,7 @@ test("a stretch of twelve seconds is found at its place to the second, one of fi
     mine.splice(15 * 4, seconds * 4, ...[...film(501, 45)].slice(20 * 4, (20 + seconds) * 4));
     const [mixed] = await printsOf(503, ["original"], mine);
     assert.ok(mixed);
-    const found = pair.overlap(mixed, source.hashes);
+    const { where: found } = pair.overlap(mixed, source.hashes);
     assert.equal(found !== null, known, `${String(seconds)} s`);
     if (found === null) continue;
     assert.ok(
@@ -95,5 +95,5 @@ test("a black or empty picture matches nothing", async () => {
     await printsOf(602, ["original"], black),
   ];
   assert.ok(a[0] && b[0]);
-  assert.equal(pair.overlap(a[0], b[0].hashes), null);
+  assert.equal(pair.overlap(a[0], b[0].hashes).where, null);
 });

@@ -2,10 +2,14 @@
 // shade leaves most bits alone. A crop does not, so the middle of each picture is printed as well.
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { note, PIECES, type Places } from "./closer";
+import { type Sound, SOUND_FILE, soundOf } from "./sound";
+
+export { SOUND_FILE, SOUND_FILTER } from "./sound";
 
 const EDGE = 64;
-/** One small grey picture a second. The media worker writes them with this filter, as raw bytes, into PRINT_FILE. */
-export const PRINT_FILTER = `fps=1,scale=${EDGE}:${EDGE}:flags=area,format=gray`;
+/** The picture at each full second, small and grey. The media worker writes them with this filter, as raw bytes, into PRINT_FILE. */
+export const PRINT_FILTER = `fps=1:round=up,scale=${EDGE}:${EDGE}:flags=area,format=gray`;
 export const PRINT_FILE = "print.gray";
 /** The whole picture, seven eighths and three quarters of it. */
 export const WINDOWS = [64, 56, 48] as const;
@@ -32,18 +36,10 @@ function waves(picture: Uint8Array, { size, cos }: (typeof TABLES)[number]): num
   const rows = Array.from({ length: size }, (_, y) =>
     Float64Array.from(picture.subarray((from + y) * EDGE + from, (from + y) * EDGE + from + size)),
   );
-  const mean =
-    rows.reduce(
-      (sum, row) =>
-        sum +
-        dot(
-          row,
-          row.map(() => 1),
-        ),
-      0,
-    ) /
-    size ** 2;
-  const power = rows.reduce((sum, row) => sum + dot(row, row), 0) / size ** 2;
+  const average = (weigh: (row: Float64Array) => Float64Array): number =>
+    rows.reduce((sum, row) => sum + dot(row, weigh(row)), 0) / size ** 2;
+  const mean = average((row) => row.map(() => 1));
+  const power = average((row) => row);
   if (power - mean ** 2 < FLAT ** 2) return null;
   const across = cos.map((wave) => Float64Array.from(rows, (row) => dot(row, wave)));
   return WAVES.map(({ u, v }) => {
@@ -51,49 +47,84 @@ function waves(picture: Uint8Array, { size, cos }: (typeof TABLES)[number]): num
     return column && wave ? dot(column, wave) : 0;
   });
 }
-function bits(strengths: number[], out: Buffer): void {
-  const middle = strengths.toSorted((a, b) => a - b)[32] ?? 0;
+const HALF = 32;
+interface Bits {
+  words: [number, number];
+  /** Of each word, the bits that nearly fell the other way. */
+  weak: [number[], number[]];
+}
+function bits(strengths: number[]): Bits {
+  const middle = strengths.toSorted((a, b) => a - b)[HALF] ?? 0;
+  const words: Bits["words"] = [0, 0];
   for (const [i, s] of strengths.entries())
-    if (s >= middle) out[i >> 3] = (out[i >> 3] ?? 0) | (1 << (i & 7));
+    if (s >= middle) words[i < HALF ? 0 : 1] |= 1 << (i % HALF);
+  const near = strengths.map((s, i) => ({ i, far: Math.abs(s - middle) }));
+  near.sort((a, b) => a.far - b.far);
+  const weakest = (from: number): number[] =>
+    near.flatMap(({ i }) => (i >= from && i < from + HALF ? [i - from] : [])).slice(0, 3);
+  return { words, weak: [weakest(0), weakest(HALF)] };
 }
 
 export interface Print {
+  /** Which way of printing this is; two ways are never compared with each other. */
+  version: number;
   seconds: number;
   /** Eight bytes a second, one window after the other; all zero for a flat picture. */
   hashes: Buffer;
   /** The same for the picture seen in a mirror. */
   mirrored: Buffer;
+  places: Places;
+  sound: Sound;
 }
-export function printOf(pictures: Uint8Array): Print {
+/** A mirror turns every odd sideways wave upside down and leaves the others. */
+const turned = (strengths: number[]): number[] =>
+  strengths.map((s, k) => ((WAVES[k]?.u ?? 0) % 2 === 1 ? -s : s));
+
+/** Writes down one look at second `i` through window `w`, straight and in a mirror. */
+function add(
+  { seconds, hashes, mirrored, places }: Print,
+  found: number[],
+  [w, i]: [number, number],
+): void {
+  for (const [side, out] of [hashes, mirrored].entries()) {
+    const { words, weak } = bits(side === 0 ? found : turned(found));
+    for (const half of [0, 1] as const) {
+      out.writeInt32BE(words[half], (w * seconds + i) * HASH + 4 * half);
+      const place = i * PIECES + 4 * w + 2 * half + side;
+      note(places, { word: words[half], weak: weak[half], place });
+    }
+  }
+}
+export function printOf(pictures: Uint8Array, samples: Int16Array = new Int16Array()): Print {
   const seconds = Math.floor(pictures.length / EDGE ** 2);
-  const print = {
+  const size = WINDOWS.length * seconds * HASH;
+  const print: Print = {
+    version: 1,
     seconds,
-    hashes: Buffer.alloc(WINDOWS.length * seconds * HASH),
-    mirrored: Buffer.alloc(WINDOWS.length * seconds * HASH),
+    hashes: Buffer.alloc(size),
+    mirrored: Buffer.alloc(size),
+    places: new Map(),
+    sound: soundOf(samples),
   };
   for (const [w, table] of TABLES.entries())
     for (let i = 0; i < seconds; i++) {
       const found = waves(pictures.subarray(i * EDGE ** 2, (i + 1) * EDGE ** 2), table);
-      if (found === null) continue;
-      const at = (w * seconds + i) * HASH;
-      bits(found, print.hashes.subarray(at, at + HASH));
-      // A mirror turns every odd sideways wave upside down and leaves the others.
-      const turned = found.map((s, k) => ((WAVES[k]?.u ?? 0) % 2 === 1 ? -s : s));
-      bits(turned, print.mirrored.subarray(at, at + HASH));
+      if (found !== null) add(print, found, [w, i]);
     }
   return print;
 }
-/** The print of the video whose small pictures lie in this folder. */
-export const fingerprint = async (dir: string): Promise<Print> =>
-  printOf(await readFile(join(dir, PRINT_FILE)));
-
-/** Four pieces of 16 bits a second: two prints that share many are worth a closer look. */
-export function bands(hashes: Buffer): number[] {
-  const all = new Set<number>();
-  for (let at = 0; at + HASH <= hashes.length; at += HASH) {
-    if (hashes.readBigUInt64LE(at) === 0n) continue;
-    for (let piece = 0; piece < 4; piece++)
-      all.add(piece * 65_536 + hashes.readUInt16LE(at + 2 * piece));
+/** Raw samples of a file that may not be there: a video without a sound. */
+async function samplesOf(file: string): Promise<Int16Array> {
+  let raw: Buffer;
+  try {
+    raw = await readFile(file);
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT")
+      return new Int16Array();
+    throw error;
   }
-  return [...all];
+  return new Int16Array(raw.buffer, raw.byteOffset, Math.floor(raw.length / 2));
 }
+/** The print of the video whose small pictures and samples lie in this folder. */
+export const fingerprint = async (dir: string): Promise<Print> =>
+  printOf(await readFile(join(dir, PRINT_FILE)), await samplesOf(join(dir, SOUND_FILE)));

@@ -46,21 +46,25 @@ function scene(roll: () => number): Scene {
     spots,
   };
 }
-function draw({ low, slope, spots }: Scene, t: number): Buffer {
-  const at = spots.map((s) => ({ ...s, x: s.x + s.dx * t, y: s.y + s.dy * t }));
-  const light = (x: number, y: number): number => {
-    let sum = low + slope * y;
-    for (const s of at) {
-      const far = Math.hypot(x - s.x, y - s.y) / s.r;
-      if (far < 1) sum += s.light * (1 - far * far);
+/** Adds the light of one spot to the points it reaches. */
+function shine(sum: Float64Array, { x, y, r, light }: Spot, [w, h]: [number, number]): void {
+  const [left, right] = [Math.max(0, ((x - r) * w) / W), Math.min(w, ((x + r) * w) / W)];
+  const [top, bottom] = [Math.max(0, ((y - r) * h) / H), Math.min(h, ((y + r) * h) / H)];
+  for (let j = Math.floor(top); j < bottom; j++)
+    for (let i = Math.floor(left); i < right; i++) {
+      const far = (((i * W) / w - x) ** 2 + ((j * H) / h - y) ** 2) / r ** 2;
+      if (far < 1) sum[j * w + i] = (sum[j * w + i] ?? 0) + light * (1 - far);
     }
-    return sum;
-  };
-  return Buffer.from(
-    Array.from({ length: W * H }, (_, i) =>
-      Math.max(0, Math.min(255, light(i % W, Math.floor(i / W)))),
-    ),
-  );
+}
+/** The scene at one moment, `w` by `h` points of it. */
+function draw({ low, slope, spots }: Scene, t: number, size: [number, number] = [W, H]): Buffer {
+  const [w, h] = size;
+  const sum = new Float64Array(w * h);
+  for (let j = 0; j < h; j++) sum.fill(low + (slope * j * H) / h, j * w, (j + 1) * w);
+  for (const s of spots) shine(sum, { ...s, x: s.x + s.dx * t, y: s.y + s.dy * t }, size);
+  const out = Buffer.alloc(w * h);
+  for (const [i, light] of sum.entries()) out[i] = Math.max(0, Math.min(255, light));
+  return out;
 }
 /** `seconds` of scenes that change every two to six seconds. */
 export function* film(seed: number, seconds: number): Generator<Buffer> {
@@ -70,6 +74,19 @@ export function* film(seed: number, seconds: number): Generator<Buffer> {
     const s = scene(roll);
     for (let t = 0; t < s.frames && left > 0; t++, left--) yield draw(s, t);
   }
+}
+
+/** One picture a second of the same film, as small and grey as the media worker leaves them for a print. */
+export function stills(seed: number, seconds: number): Buffer {
+  const roll = dice(seed);
+  const out: Buffer[] = [];
+  let at = 0;
+  while (out.length < seconds) {
+    const s = scene(roll);
+    for (let t = (FPS - (at % FPS)) % FPS; t < s.frames; t += FPS) out.push(draw(s, t, [64, 64]));
+    at += s.frames;
+  }
+  return Buffer.concat(out.slice(0, seconds));
 }
 
 async function ffmpeg(args: string[], frames: Iterable<Buffer> = []): Promise<void> {

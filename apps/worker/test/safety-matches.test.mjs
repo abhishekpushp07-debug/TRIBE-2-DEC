@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { writeFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
-import { dice, folder } from "../../../db/test/clips.ts";
+import { folder, printed } from "../../../db/test/copies.ts";
 import { lab, ops, removal } from "../../../db/test/safety-kit.ts";
 import { shift } from "../../../db/test/safety-worker.ts";
 import { eraseSealed } from "../dist/src/safety/sealed.js";
@@ -24,15 +24,10 @@ after(() => db.close());
 let files = 0;
 /** @param {number} n */
 const shaOf = (n) => n.toString(16).padStart(64, "0");
-/** A print of 40 different pictures; the same seed is the same video. @param {number} seed */
-function printOf(seed) {
-  const roll = dice(seed);
-  const hashes = Buffer.from(Array.from({ length: 3 * 40 * 8 }, () => Math.floor(roll() * 256)));
-  return { seconds: 40, hashes, mirrored: Buffer.from(hashes).reverse() };
-}
 /** Compares the first episode's file of a drama. @param {import("../../../db/test/safety-kit.ts").Drama} d @param {number} seed @param {{ sha256?: string, worker?: import("../dist/src/outbox.js").Outbox }} [more] */
 async function compare(d, seed, { sha256 = shaOf(++files), worker = outbox } = {}) {
-  return matching.match(worker, { mediaId: await mediaOf(d), sha256, print: printOf(seed) });
+  const prints = /** @type {const} */ ([printed(seed)]);
+  return (await matching.match(worker, { mediaId: await mediaOf(d), sha256, prints })).matches;
 }
 /** Gives a drama's files to another account. @param {import("../../../db/test/safety-kit.ts").Drama} d @param {string} owner */
 const give = (d, owner) =>
@@ -106,7 +101,8 @@ test("on day 181 the files go, and the block stays with nothing in it about a pe
   const [row] = await db.admin("select * from app.fingerprints where case_id = $1", [caseId]);
   assert.ok(row?.hashes instanceof Buffer && row.hashes.length > 0);
   assert.deepEqual([row.sha256, row.reason], [sha256, "violence"]);
-  const fields = "case_id created_at hashes media_id reason seconds seq sha256 sound";
+  const fields =
+    "case_id compared_at created_at hashes media_id reason seconds seq sha256 sound version";
   assert.equal(Object.keys(row).sort().join(" "), fields, "no account, phone or title");
   assert.equal((await compare(await db.drama(), 210, { sha256 })).length, 1, "still refused");
 });

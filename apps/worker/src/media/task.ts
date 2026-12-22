@@ -40,9 +40,13 @@ export class Task {
     this.report = run.report;
   }
 
-  /** Writes under the fence, or stops the work. */
-  async #write(work: (c: PoolClient) => Promise<unknown>): Promise<void> {
-    if (!(await this.shop.jobs.hold(this.job, work))) throw new Lost();
+  /** Works under the fence, or stops: a worker that lost its file writes nothing. */
+  async fenced<T>(work: (c: PoolClient) => Promise<T>): Promise<T> {
+    const done: { value: T }[] = [];
+    await this.shop.jobs.hold(this.job, async (c) => done.push({ value: await work(c) }));
+    const [answer] = done;
+    if (answer === undefined) throw new Lost();
+    return answer.value;
   }
 
   /** The uploaded file, checked against its checksums, and whether it says that it was made with AI. */
@@ -52,7 +56,7 @@ export class Task {
     const master = await download(this.shop.store, asset, this);
     this.report("inspect", 10);
     const marks = await readMarks(master.file);
-    await this.#write((c) =>
+    await this.fenced((c) =>
       c.query("update app.media_assets set sha256 = $2, ai_marks = $3 where id = $1", [
         asset.id,
         master.sha256,
@@ -68,7 +72,7 @@ export class Task {
     const { id, asset, stray } = this.job;
     if (stray !== null) await store.remove(folderOf(asset, stray));
     this.#package = randomBytes(16).toString("hex");
-    await this.#write((c) =>
+    await this.fenced((c) =>
       c.query("update app.media_jobs set package = $2 where id = $1", [id, this.#package]),
     );
     this.state = "open";
@@ -76,8 +80,8 @@ export class Task {
   }
 
   /** From here on the creator alone may look at the 360 quality. */
-  preview(): Promise<void> {
-    return this.#write((c) =>
+  async preview(): Promise<void> {
+    await this.fenced((c) =>
       c.query("update app.media_jobs set preview = true where id = $1", [this.job.id]),
     );
   }
@@ -91,13 +95,11 @@ export class Task {
       worst: verdict.worst,
       frames: verdict.frames,
     };
-    let counts = "";
-    await this.#write(async (c) => {
+    return this.fenced(async (c) => {
       const sql = "select app.judge_media($1, $2, $3) as counts";
       const { rows } = await c.query<{ counts: string }>(sql, [this.job.asset.id, sha256, told]);
-      counts = rows[0]?.counts ?? "";
+      return rows[0]?.counts ?? "";
     });
-    return counts;
   }
 
   /** The end: package, digest, state and pointer in one transaction, or nothing. Answers "ready" or "review". */

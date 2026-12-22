@@ -21,7 +21,7 @@ const REQUIRED = Object.freeze([
   "app.known_files", "app.legal_holds", "app.legal_orders", "app.log_links", "app.marks", "app.media_assets",
   "app.media_jobs", "app.notices", "app.otp_challenges", "app.outbox_events", "app.outside_lines", "app.paces",
   "app.pass_blocks", "app.passes", "app.pick_shelves", "app.picks", "app.pin_tries", "app.playlist_items", "app.playlists",
-  "app.posts", "app.premieres", "app.print_bands", "app.print_matches", "app.provider_inbox", "app.push_control",
+  "app.posts", "app.premieres", "app.print_matches", "app.print_runs", "app.print_tasks", "app.provider_inbox", "app.push_control",
   "app.rank_days", "app.rank_inputs", "app.recovery_request_history", "app.recovery_requests", "app.related",
   "app.releases", "app.reports", "app.restriction_lifts", "app.restrictions", "app.rule_acceptances", "app.rule_editions",
   "app.safety_verdicts", "app.search_channels", "app.search_counts", "app.search_dramas", "app.search_marks",
@@ -31,6 +31,7 @@ const REQUIRED = Object.freeze([
   "app.strikes", "app.target_counts", "app.velocity_counts", "app.velocity_rules", "app.votes", "app.watch_cards",
   "app.watch_events", "app.watch_joins", "app.watch_rolls", "app.watch_salts", "app.watch_signals", "app.watch_spans",
   "app.watch_state", "app.watch_viewers", "app.word_lists", "app.words", "app.words_out",
+  "app.sound_uses", "app.sounds", "app.work_permits", "app.work_references",
 ]);
 const FIXTURES = Object.freeze({
   "_spine_probe.accounts": "9001_spine_probe",

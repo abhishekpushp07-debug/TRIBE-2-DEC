@@ -5,8 +5,9 @@ import { join } from "node:path";
 import { lengthOf, type Rendition } from "./convert.ts";
 import type { Video } from "./inspect.ts";
 import { covers, preview } from "./offer.ts";
-import { describe, digestOf, type Files } from "./pack.ts";
+import { confirm, describe, digestOf, send, type Files, type Place } from "./pack.ts";
 import { codecsOf, mainPlaylist, type Told } from "./playlist.ts";
+import { shows } from "./same.ts";
 
 export interface Made {
   dir: string;
@@ -40,7 +41,7 @@ export interface Package {
 }
 
 /** The files of one quality. */
-export const named = ({ w, segments }: Rendition): string[] =>
+const named = ({ w, segments }: Rendition): string[] =>
   ["index.m3u8", "init.mp4", ...segments.map(({ name }) => name)].map((name) => `${w}/${name}`);
 
 async function measured(
@@ -92,4 +93,26 @@ export async function finish(made: Made): Promise<Package> {
     captions: [],
   };
   return { files, digest: digestOf(files), manifest };
+}
+
+/** Sends the first quality alone, so that its creator can look at it early. Answers what was sent. */
+export async function early(place: Place, first: Rendition[]): Promise<Files> {
+  const sent = await describe(place.dir, first.flatMap(named));
+  await send(place, sent);
+  return sent;
+}
+type Report = (step: "pack" | "verify", percent: number) => void;
+/** Checks, packs, uploads and reads back. `sent` is already in the store. */
+export async function packed(
+  report: Report,
+  made: Made,
+  [place, sent]: [Place, Files],
+): Promise<Package> {
+  if (!(await shows(made))) throw new Error("a quality does not show what was judged");
+  report("pack", 86);
+  const { files, digest, manifest } = await finish(made);
+  await send(place, Object.fromEntries(Object.entries(files).filter(([name]) => !(name in sent))));
+  report("verify", 95);
+  await confirm(place, files);
+  return { files, digest, manifest };
 }
