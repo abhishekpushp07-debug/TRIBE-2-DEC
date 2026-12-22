@@ -33,3 +33,6 @@
 - [x] T031 [head] Bind `specs/P004/defects/india.json`, `evidence/P004.mut-india/mutations.json`. Update the crucial registry and card.
 - [x] T032 [head] Describe the new caller contract in `specs/P004/usage.md`.
 - [x] T033 [head] Verify the missing transformations separately in `evidence/redlogs/P004-A.R.r2.json` and `evidence/redlogs/P004-A.R.r2.log`.
+- [x] T034 [head] Record A.B sweep failures in `db/test/command-sweep.test.mjs`, `evidence/redlogs/P004-A.B.r2.json` and `evidence/redlogs/P004-A.B.r2.log`.
+- [x] T035 [head] Add `db/migrations/0015_expired_commands.sql` and `db/migrations/0015_expired_commands.down.sql`. Document the P002 call in `specs/P004/usage.md`.
+- [x] T036 [head] Bind `specs/P004/defects/sweep.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Save `evidence/P004.mut-sweep/mutations.json` and `evidence/P004/sweep.txt`.

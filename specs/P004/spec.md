@@ -109,6 +109,22 @@ a populated ledger and be testable without the old command engine.
   defaults. Reject impossible dates, offsets, seconds and invalid instants
   with a fixed error that includes none of the submitted text.
 
+## A.B · Expired receipts for the P002-A.L loop
+
+- R18. Sweep across accounts as app_user with a fixed, no-argument
+  function. Delete up to 500 unlocked receipts per call, oldest expiry
+  first, using the existing expiry index. Include the exact statement
+  timestamp. Keep live keys replayable. Skip writers without waiting.
+  Return the integer count, including zero. Expose no row contents.
+- R19. Append one idempotency.sweep audit with only the deleted count
+  for each nonempty batch. A missing audit or transaction rollback
+  keeps the original keys. Concurrent calls must not count a key twice.
+- R20. Require forced row security on receipts and audit history. Give
+  the owner access only to expired receipts and the narrow audit insert.
+  Fix the function search path, grant execution only to the API among
+  runtime roles and leave direct permissions untouched. Downgrade and
+  reapply on a populated installation without disturbing data or grants.
+
 ## Tests
 
 In db/test/command-keys.test.mjs
@@ -188,3 +204,13 @@ In db/test/india-time.test.mjs
 - R17: R Indian midnight crosses year and leap-day boundaries
 - R17: R only exact valid calendar minutes and instants are accepted
 - R16: Q event time is database time across two session zones
+
+In db/test/command-sweep.test.mjs
+
+- R18: B sweep expires at the statement deadline across actors
+- R18: B sweep takes the oldest 500 and skips locked writers
+- R19: B competing sweep transactions own disjoint audited batches
+- R19: B a failed or suppressed audit preserves every receipt
+- R20: B only the API can call the fixed sweep and direct access stays narrow
+- R20: B sweep requires forced security on both tables
+- R20: B installed receipts and grants survive sweep rollback and reapplication

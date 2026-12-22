@@ -119,3 +119,23 @@ module in the policy package. Validate an exact minute by round-tripping
 through Asia/Kolkata. No new dependency or old command implementation.
 A.Q and A.R are L1 with caps of $18 and $24. A.V is the one-page usage
 contract for the new surface. Preserve prior entry points until cutover.
+
+### A.B · Maintenance dependency of P002-A.L
+
+D-181 moves the periodic call into the API. Keep V-32, V-43 and
+P005 REQ-1419. Use the existing expiry index, one security definer,
+a statement-time cutoff and 500 locked rows at most. Skip locked rows
+so a caller never waits for a contested key. Keep the existing worker
+audit category for compatibility, using api as the source and only the
+count as detail. No worker login or caller-supplied cutoff. Reject an
+upgrade without forced row security. Reverse only the new function and
+its two policies. Test the fresh 0011 schema and the populated migration
+chain in private PostgreSQL 18. Use one simple query for both the exact
+timestamp seed and sweep. Use open transactions for lock and rollback
+checks. Apply the lean-context skill and the existing A.B L1 scope.
+
+The private 0015 chain used the existing expiry index with 500 expired
+and 9,500 live receipts. P003 lintDb reported the same two findings
+before and after reversing 0015. The command actor policy uses an
+implicit check and the earlier inbox writer policy is unrestricted.
+Keep both open for a separate correction. See evidence/P004/sweep.txt.

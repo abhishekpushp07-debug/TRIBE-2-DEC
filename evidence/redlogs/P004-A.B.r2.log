@@ -1,0 +1,143 @@
+✖ B sweep expires at the statement deadline across actors (227.322226ms)
+✖ B sweep takes the oldest 500 and skips locked writers (180.88639ms)
+✖ B competing sweep transactions own disjoint audited batches (104.237489ms)
+✖ B a failed or suppressed audit preserves every receipt (109.184263ms)
+✖ B only the API can call the fixed sweep and direct access stays narrow (97.727786ms)
+✖ B sweep requires forced security on both tables (100.636761ms)
+✖ B installed receipts and grants survive sweep rollback and reapplication (369.908888ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 0
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1322.068414
+
+✖ failing tests:
+
+test at db/test/command-sweep.test.mjs:80:1
+✖ B sweep expires at the statement deadline across actors (227.322226ms)
+  AssertionError [ERR_ASSERTION]: 0015_expired_commands.sql
+      at apply (file://<repo>/db/test/command-sweep.test.mjs:42:12)
+      at async TestContext.<anonymous> (file://<repo>/db/test/command-sweep.test.mjs:82:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at db/test/command-sweep.test.mjs:94:1
+✖ B sweep takes the oldest 500 and skips locked writers (180.88639ms)
+  AssertionError [ERR_ASSERTION]: 0015_expired_commands.sql
+      at apply (file://<repo>/db/test/command-sweep.test.mjs:42:12)
+      at async TestContext.<anonymous> (file://<repo>/db/test/command-sweep.test.mjs:96:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at db/test/command-sweep.test.mjs:111:1
+✖ B competing sweep transactions own disjoint audited batches (104.237489ms)
+  AssertionError [ERR_ASSERTION]: 0015_expired_commands.sql
+      at apply (file://<repo>/db/test/command-sweep.test.mjs:42:12)
+      at async TestContext.<anonymous> (file://<repo>/db/test/command-sweep.test.mjs:113:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at db/test/command-sweep.test.mjs:125:1
+✖ B a failed or suppressed audit preserves every receipt (109.184263ms)
+  AssertionError [ERR_ASSERTION]: 0015_expired_commands.sql
+      at apply (file://<repo>/db/test/command-sweep.test.mjs:42:12)
+      at async TestContext.<anonymous> (file://<repo>/db/test/command-sweep.test.mjs:127:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at db/test/command-sweep.test.mjs:140:1
+✖ B only the API can call the fixed sweep and direct access stays narrow (97.727786ms)
+  AssertionError [ERR_ASSERTION]: 0015_expired_commands.sql
+      at apply (file://<repo>/db/test/command-sweep.test.mjs:42:12)
+      at async TestContext.<anonymous> (file://<repo>/db/test/command-sweep.test.mjs:142:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at db/test/command-sweep.test.mjs:168:1
+✖ B sweep requires forced security on both tables (100.636761ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   code: 'ERR_ASSERTION'
+  -   code: '55000'
+    }
+  
+      at async TestContext.<anonymous> (file://<repo>/db/test/command-sweep.test.mjs:172:7)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: AssertionError [ERR_ASSERTION]: 0015_expired_commands.sql
+        at apply (file://<repo>/db/test/command-sweep.test.mjs:42:12)
+        at async waitForActual (node:assert:646:5)
+        at async strict.rejects (node:assert:769:25)
+        at async TestContext.<anonymous> (file://<repo>/db/test/command-sweep.test.mjs:172:7)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
+    expected: { code: '55000' },
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at db/test/command-sweep.test.mjs:179:1
+✖ B installed receipts and grants survive sweep rollback and reapplication (369.908888ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+  +     fn: null
+  -     fn: 'app.sweep_expired_commands()'
+      }
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/command-sweep.test.mjs:182:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { fn: null } ],
+    expected: [ { fn: 'app.sweep_expired_commands()' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

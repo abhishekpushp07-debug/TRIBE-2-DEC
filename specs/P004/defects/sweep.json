@@ -1,0 +1,186 @@
+{
+ "id": "P004.mut-sweep",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "db/test/command-sweep.test.mjs"
+ ],
+ "binds": [
+  "db/test/command-sweep.test.mjs",
+  "db/testdb.mjs",
+  "db/migrations/0011_command_keys.sql",
+  "db/migrate.mjs"
+ ],
+ "timeout_s": 30,
+ "defects": [
+  {
+   "id": "no-force",
+   "file": "db/migrations/0015_expired_commands.sql",
+   "find": " and relforcerowsecurity",
+   "replace": "",
+   "covers": "R20 Reject a table on which the owner bypasses policies."
+  },
+  {
+   "id": "disabled",
+   "file": "db/migrations/0015_expired_commands.sql",
+   "find": "relrowsecurity and ",
+   "replace": "",
+   "covers": "R20 Reject disabled row security."
+  },
+  {
+   "id": "owner-live",
+   "file": "db/migrations/0015_expired_commands.sql",
+   "find": "using (expires_at <= statement_timestamp())",
+   "replace": "using (true)",
+   "covers": "R20 Even the definer cannot see live keys."
+  },
+  {
+   "id": "owner-write",
+   "file": "db/migrations/0015_expired_commands.sql",
+   "find": "with check (false)",
+   "replace": "with check (true)",
+   "covers": "R20 Row locks never authorize changes to a receipt."
+  },
+  {
+   "id": "audit-fields",
+   "file": "db/migrations/0015_expired_commands.sql",
+   "find": "and detail = jsonb_build_object('deleted', detail->'deleted')",
+   "replace": "",
+   "covers": "R20 Allow only the count in the audit detail."
+  },
+  {
+   "id": "invoker",
+   "file": "db/migrations/0015_expired_commands.sql",
+   "find": "security definer",
+   "replace": "security invoker",
+   "covers": "R20 Actor-independent maintenance runs as the owner."
+  },
+  {
+   "id": "unsafe-path",
+   "file": "db/migrations/0015_expired_commands.sql",
+   "find": "search_path=pg_catalog",
+   "replace": "search_path=public,pg_catalog",
+   "covers": "R20 Resolve names only in the fixed catalog."
+  },
+  {
+   "id": "public-execute",
+   "file": "db/migrations/0015_expired_commands.sql",
+   "find": "revoke all on function app.sweep_expired_commands() from public;",
+   "replace": "",
+   "covers": "R20 No execution grant to public."
+  },
+  {
+   "id": "worker-execute",
+   "file": "db/migrations/0015_expired_commands.sql",
+   "find": "() to app_user;",
+   "replace": "() to app_worker;",
+   "covers": "R20 Leave execution with the API only."
+  },
+  {
+   "id": "exact-expiry",
+   "file": "db/migrations/0015_expired_commands.sql",
+   "find": "where expires_at <= statement_timestamp()",
+   "replace": "where expires_at < statement_timestamp()",
+   "covers": "R18 Reclaim a key precisely at its deadline."
+  },
+  {
+   "id": "transaction-clock",
+   "file": "db/migrations/0015_expired_commands.sql",
+   "find": "where expires_at <= statement_timestamp()",
+   "replace": "where expires_at <= now()",
+   "covers": "R18 Evaluate expiry at this statement even in an older transaction."
+  },
+  {
+   "id": "ignore-completed",
+   "file": "db/migrations/0015_expired_commands.sql",
+   "find": "where expires_at <=",
+   "replace": "where status='pending' and expires_at <=",
+   "covers": "R18 Reclaim completed as well as pending receipts."
+  },
+  {
+   "id": "newest-first",
+   "file": "db/migrations/0015_expired_commands.sql",
+   "find": "order by expires_at limit",
+   "replace": "order by expires_at desc limit",
+   "covers": "R18 Choose the earliest eligible unlocked receipts."
+  },
+  {
+   "id": "tiny-batch",
+   "file": "db/migrations/0015_expired_commands.sql",
+   "find": "limit 500",
+   "replace": "limit 499",
+   "covers": "R18 A full batch contains exactly 500 deletions."
+  },
+  {
+   "id": "over-batch",
+   "file": "db/migrations/0015_expired_commands.sql",
+   "find": "limit 500",
+   "replace": "limit 501",
+   "covers": "R18 Do not process the remainder in the same transaction."
+  },
+  {
+   "id": "wait-for-writer",
+   "file": "db/migrations/0015_expired_commands.sql",
+   "find": " skip locked",
+   "replace": "",
+   "covers": "R18 Do not wait for writers or duplicate an in-flight batch."
+  },
+  {
+   "id": "silent-success",
+   "file": "db/migrations/0015_expired_commands.sql",
+   "find": "return removed;",
+   "replace": "return 0;",
+   "covers": "R18 Report the actual number of removed rows."
+  },
+  {
+   "id": "suppress-audit",
+   "file": "db/migrations/0015_expired_commands.sql",
+   "find": "if removed > 0 then",
+   "replace": "if false then",
+   "covers": "R19 Preserve one audit per nonempty transaction."
+  },
+  {
+   "id": "empty-audit",
+   "file": "db/migrations/0015_expired_commands.sql",
+   "find": "if removed > 0 then",
+   "replace": "if removed >= 0 then",
+   "covers": "R19 No audit on empty calls."
+  },
+  {
+   "id": "wrong-count",
+   "file": "db/migrations/0015_expired_commands.sql",
+   "find": "'deleted',removed",
+   "replace": "'deleted',1",
+   "covers": "R19 Audit the number actually deleted."
+  },
+  {
+   "id": "lost-audit",
+   "file": "db/migrations/0015_expired_commands.sql",
+   "find": "if not found then",
+   "replace": "if false then",
+   "covers": "R19 Roll back a deletion whose audit was suppressed."
+  },
+  {
+   "id": "retain-function",
+   "file": "db/migrations/0015_expired_commands.down.sql",
+   "find": "drop function app.sweep_expired_commands();",
+   "replace": "",
+   "covers": "R20 Retire execution on downgrade."
+  },
+  {
+   "id": "retain-audit-policy",
+   "file": "db/migrations/0015_expired_commands.down.sql",
+   "find": "drop policy command_sweep_audit on app.audit_log;",
+   "replace": "",
+   "covers": "R20 Remove the new audit policy on downgrade."
+  },
+  {
+   "id": "retain-sweep-policy",
+   "file": "db/migrations/0015_expired_commands.down.sql",
+   "find": "drop policy command_sweep on app.idempotency_keys;",
+   "replace": "",
+   "covers": "R20 Remove the new receipt policy on downgrade."
+  }
+ ]
+}

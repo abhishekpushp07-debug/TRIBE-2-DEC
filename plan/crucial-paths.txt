@@ -177,6 +177,7 @@ specs/P004/defects/inbox.json
 specs/P004/defects/webhook.json
 specs/P004/defects/projection.json
 specs/P004/defects/india.json
+specs/P004/defects/sweep.json
 specs/P004/usage.md
 
 # Crucial evidence: red logs, mutation runs and test records

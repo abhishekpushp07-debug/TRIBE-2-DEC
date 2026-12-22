@@ -1,0 +1,34 @@
+$ node --test --test-reporter=spec db/test/command-sweep.test.mjs
+✔ B sweep expires at the statement deadline across actors (339.641299ms)
+✔ B sweep takes the oldest 500 and skips locked writers (225.335285ms)
+✔ B competing sweep transactions own disjoint audited batches (178.385075ms)
+✔ B a failed or suppressed audit preserves every receipt (155.024952ms)
+✔ B only the API can call the fixed sweep and direct access stays narrow (137.244965ms)
+✔ B sweep requires forced security on both tables (128.885039ms)
+✔ B installed receipts and grants survive sweep rollback and reapplication (461.853329ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1818.229243
+
+$ node scripts/mutate.mjs specs/P004/defects/sweep.json
+{"planted":24,"caught":24,"survived":[],"list":"specs/P004/defects/sweep.json","list_blob":"0f6e1b4ae5658f809e673e70b28ba46acc613734","test":["node","--test","--test-reporter=spec","db/test/command-sweep.test.mjs"],"blobs":{"db/test/command-sweep.test.mjs":"2a53e38e6bfb2c9ce99f1117e1a5d8e1ade0775c","db/testdb.mjs":"45e131850910f6a556d9cd20437dcfb7320c2ed5","db/migrations/0011_command_keys.sql":"04fad1bc517240e15a77f601592492ba15637763","db/migrate.mjs":"83a45b8d9c3d63a859402e951a31c8a87fe72d1c","db/migrations/0015_expired_commands.sql":"9aa862d801eb6c8111f205e638348f5a88d8a30f","db/migrations/0015_expired_commands.down.sql":"76b1542c3400cc9d3ca2a4aa94fc9c3a82d8ab90"}}
+
+PostgreSQL 18, populated upgrade, 500 expired and 9500 live, owner_migrator
+explain (costs off) select id from app.idempotency_keys
+    where expires_at <= statement_timestamp()
+    order by expires_at limit 500 for update skip locked;
+Limit
+  ->  LockRows
+        ->  Index Scan using idempotency_keys_expires_at_idx on idempotency_keys
+              Index Cond: ((expires_at <= statement_timestamp()) AND (expires_at <= statement_timestamp()))
+
+$ node db/lint.mjs lock-order db/migrations/0015_expired_commands.sql db/migrations/0015_expired_commands.down.sql
+{"ok":true,"files":2,"problems":[]}
+
+P003 lintDb on the same disposable installation with 0015 up, then down
+{"with0015":["app.idempotency_keys: a write policy has no WITH CHECK","app.provider_inbox: policy event_writer is always true (it grants every row)"],"without0015":["app.idempotency_keys: a write policy has no WITH CHECK","app.provider_inbox: policy event_writer is always true (it grants every row)"],"delta":0}

@@ -28,6 +28,15 @@ field and any parent resource ID in the body. The route owns authorization.
 Sign-in uses its consumed challenge. Revoke must finalize before moving
 the epoch. Neither operation uses this generic post-effect finalizer.
 
+## The API removes expired commands
+
+Use `select app.sweep_expired_commands()` once per P002-A.L transaction
+with `withoutActor`. After commit, a count of 500 allows another batch.
+Check shutdown first. A smaller count ends this pass. Locked rows stay
+for a later attempt. PostgreSQL chooses the cutoff and writes one
+`idempotency.sweep` audit per nonempty batch with only the count in
+`detail.deleted`. A failed transaction rolls back both changes.
+
 ## A supplier sends an event
 
 Use `receive` from `apps/api/src/receipts/intake.ts` before ordinary JSON
