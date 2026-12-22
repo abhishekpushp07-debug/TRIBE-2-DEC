@@ -1497,9 +1497,26 @@ export interface DecideCaseBody {
   version: number;
   decision: DecideCaseBodyDecision;
   strike?: boolean;
+  only?: DecideCaseBodyOnly;
   place?: DecideCaseBodyPlace;
 }
 export type DecideCaseBodyDecision = "no_breach" | "remove" | "label_ai" | "answered";
+export interface DecideCaseBodyOnlyCover {
+  kind: "cover";
+}
+export interface DecideCaseBodyOnlyTrailer {
+  kind: "trailer";
+}
+export interface DecideCaseBodyOnlyFiles {
+  kind: "files";
+  paths: string[];
+}
+export interface DecideCaseBodyOnlyActs {
+  kind: "acts";
+  acts: DecideCaseBodyOnlyActsAct[];
+}
+export type DecideCaseBodyOnly = DecideCaseBodyOnlyCover | DecideCaseBodyOnlyTrailer | DecideCaseBodyOnlyFiles | DecideCaseBodyOnlyActs;
+export type DecideCaseBodyOnlyActsAct = "upload" | "release" | "comment" | "change";
 export interface DecideCaseBodyPlace {
   episode: string;
   second?: number;
@@ -1513,6 +1530,26 @@ export interface OutsideCaseBody {
   state: OutsideCaseBodyState;
 }
 export type OutsideCaseBodyState = "to_file" | "filed" | "not_needed";
+export interface ReadHoldsAnswer {
+  items: ReadHoldsItem[];
+}
+export interface ReadHoldsItem {
+  id: string;
+  kind: string;
+  targetId: string;
+  episode: number | null;
+  effect: string;
+  source: string;
+  rule: string;
+  parts: string[] | null;
+  caseId: string | null;
+  sealed: boolean;
+  by: string | null;
+  at: string;
+  liftedAt: string | null;
+  liftedBy: string | null;
+  why: string | null;
+}
 export interface ListCaseFilesAnswer {
   items: ListCaseFilesItem[];
 }
@@ -2626,6 +2663,9 @@ export function createClient(base: string, options: Options = {}) {
     /** Child safety: the report to the authorities */
     outsideCase: (input: { id: string; body: OutsideCaseBody }, init?: Init) =>
       call<ClaimCaseBody>(client, { method: "POST", path: `/api/v1/staff/cases/${part(input.id)}/outside`, session: true, body: input.body }, init),
+    /** Staff: every hold on a thing, under it and over it, oldest first; the look is logged */
+    readHolds: (input: { kind: string; id: string }, init?: Init) =>
+      call<ReadHoldsAnswer>(client, { method: "GET", path: `/api/v1/staff/holds/${part(input.kind)}/${part(input.id)}`, session: true }, init),
     /** Staff: the sealed files of a case; every look is written down */
     listCaseFiles: (input: { id: string }, init?: Init) =>
       call<ListCaseFilesAnswer>(client, { method: "GET", path: `/api/v1/staff/cases/${part(input.id)}/files`, session: true }, init),

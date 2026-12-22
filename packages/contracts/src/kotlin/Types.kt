@@ -5786,6 +5786,7 @@ data class DecideCaseBody(
     val version: Long,
     val decision: DecideCaseBodyDecision,
     val strike: Boolean? = null,
+    val only: DecideCaseBodyOnly? = null,
     val place: DecideCaseBodyPlace? = null,
 )
 
@@ -5796,6 +5797,7 @@ internal object DecideCaseBodyForm : Form<DecideCaseBody> {
             version = from.must("version", WholeForm),
             decision = from.must("decision", DecideCaseBodyDecisionForm),
             strike = from.may("strike", FlagForm),
+            only = from.may("only", DecideCaseBodyOnlyForm),
             place = from.may("place", DecideCaseBodyPlaceForm),
         )
     }
@@ -5804,6 +5806,7 @@ internal object DecideCaseBodyForm : Form<DecideCaseBody> {
         "version" to WholeForm.write(value.version),
         "decision" to DecideCaseBodyDecisionForm.write(value.decision),
         "strike" to value.strike?.let { FlagForm.write(it) },
+        "only" to value.only?.let { DecideCaseBodyOnlyForm.write(it) },
         "place" to value.place?.let { DecideCaseBodyPlaceForm.write(it) },
     )
 }
@@ -5816,6 +5819,93 @@ enum class DecideCaseBodyDecision(override val text: String) : Word {
 }
 
 internal object DecideCaseBodyDecisionForm : Form<DecideCaseBodyDecision> by WordForm(DecideCaseBodyDecision.entries)
+
+sealed interface DecideCaseBodyOnly
+
+data object DecideCaseBodyOnlyCover : DecideCaseBodyOnly
+
+internal object DecideCaseBodyOnlyCoverForm : Form<DecideCaseBodyOnlyCover> {
+    override fun read(json: Json): DecideCaseBodyOnlyCover = DecideCaseBodyOnlyCover
+
+    override fun write(value: DecideCaseBodyOnlyCover): Json = fieldsOf(
+        "kind" to Json.Text("cover"),
+    )
+}
+
+data object DecideCaseBodyOnlyTrailer : DecideCaseBodyOnly
+
+internal object DecideCaseBodyOnlyTrailerForm : Form<DecideCaseBodyOnlyTrailer> {
+    override fun read(json: Json): DecideCaseBodyOnlyTrailer = DecideCaseBodyOnlyTrailer
+
+    override fun write(value: DecideCaseBodyOnlyTrailer): Json = fieldsOf(
+        "kind" to Json.Text("trailer"),
+    )
+}
+
+data class DecideCaseBodyOnlyFiles(
+    val paths: List<String>,
+) : DecideCaseBodyOnly
+
+internal object DecideCaseBodyOnlyFilesForm : Form<DecideCaseBodyOnlyFiles> {
+    override fun read(json: Json): DecideCaseBodyOnlyFiles {
+        val from = json.fields()
+        return DecideCaseBodyOnlyFiles(
+            paths = from.must("paths", ListForm(TextForm)),
+        )
+    }
+
+    override fun write(value: DecideCaseBodyOnlyFiles): Json = fieldsOf(
+        "kind" to Json.Text("files"),
+        "paths" to ListForm(TextForm).write(value.paths),
+    )
+}
+
+data class DecideCaseBodyOnlyActs(
+    val acts: List<DecideCaseBodyOnlyActsAct>,
+) : DecideCaseBodyOnly
+
+internal object DecideCaseBodyOnlyActsForm : Form<DecideCaseBodyOnlyActs> {
+    override fun read(json: Json): DecideCaseBodyOnlyActs {
+        val from = json.fields()
+        return DecideCaseBodyOnlyActs(
+            acts = from.must("acts", ListForm(DecideCaseBodyOnlyActsActForm)),
+        )
+    }
+
+    override fun write(value: DecideCaseBodyOnlyActs): Json = fieldsOf(
+        "kind" to Json.Text("acts"),
+        "acts" to ListForm(DecideCaseBodyOnlyActsActForm).write(value.acts),
+    )
+}
+
+internal object DecideCaseBodyOnlyForm : Form<DecideCaseBodyOnly> {
+    override fun read(json: Json): DecideCaseBodyOnly {
+        val from = json.fields()
+        return when (from.may("kind", TextForm)) {
+            "cover" -> DecideCaseBodyOnlyCoverForm.read(json)
+            "trailer" -> DecideCaseBodyOnlyTrailerForm.read(json)
+            "files" -> DecideCaseBodyOnlyFilesForm.read(json)
+            "acts" -> DecideCaseBodyOnlyActsForm.read(json)
+            else -> throw Unreadable("no option of the list")
+        }
+    }
+
+    override fun write(value: DecideCaseBodyOnly): Json = when (value) {
+        is DecideCaseBodyOnlyCover -> DecideCaseBodyOnlyCoverForm.write(value)
+        is DecideCaseBodyOnlyTrailer -> DecideCaseBodyOnlyTrailerForm.write(value)
+        is DecideCaseBodyOnlyFiles -> DecideCaseBodyOnlyFilesForm.write(value)
+        is DecideCaseBodyOnlyActs -> DecideCaseBodyOnlyActsForm.write(value)
+    }
+}
+
+enum class DecideCaseBodyOnlyActsAct(override val text: String) : Word {
+    UPLOAD("upload"),
+    RELEASE("release"),
+    COMMENT("comment"),
+    CHANGE("change"),
+}
+
+internal object DecideCaseBodyOnlyActsActForm : Form<DecideCaseBodyOnlyActsAct> by WordForm(DecideCaseBodyOnlyActsAct.entries)
 
 data class DecideCaseBodyPlace(
     val episode: String,
@@ -5884,6 +5974,82 @@ enum class OutsideCaseBodyState(override val text: String) : Word {
 }
 
 internal object OutsideCaseBodyStateForm : Form<OutsideCaseBodyState> by WordForm(OutsideCaseBodyState.entries)
+
+data class ReadHoldsAnswer(
+    val items: List<ReadHoldsItem>,
+)
+
+internal object ReadHoldsAnswerForm : Form<ReadHoldsAnswer> {
+    override fun read(json: Json): ReadHoldsAnswer {
+        val from = json.fields()
+        return ReadHoldsAnswer(
+            items = from.must("items", ListForm(ReadHoldsItemForm)),
+        )
+    }
+
+    override fun write(value: ReadHoldsAnswer): Json = fieldsOf(
+        "items" to ListForm(ReadHoldsItemForm).write(value.items),
+    )
+}
+
+data class ReadHoldsItem(
+    val id: String,
+    val kind: String,
+    val targetId: String,
+    val episode: Long?,
+    val effect: String,
+    val source: String,
+    val rule: String,
+    val parts: List<String>?,
+    val caseId: String?,
+    val sealed: Boolean,
+    val by: String?,
+    val at: String,
+    val liftedAt: String?,
+    val liftedBy: String?,
+    val why: String?,
+)
+
+internal object ReadHoldsItemForm : Form<ReadHoldsItem> {
+    override fun read(json: Json): ReadHoldsItem {
+        val from = json.fields()
+        return ReadHoldsItem(
+            id = from.must("id", TextForm),
+            kind = from.must("kind", TextForm),
+            targetId = from.must("targetId", TextForm),
+            episode = from.must("episode", MaybeForm(WholeForm)),
+            effect = from.must("effect", TextForm),
+            source = from.must("source", TextForm),
+            rule = from.must("rule", TextForm),
+            parts = from.must("parts", MaybeForm(ListForm(TextForm))),
+            caseId = from.must("caseId", MaybeForm(TextForm)),
+            sealed = from.must("sealed", FlagForm),
+            by = from.must("by", MaybeForm(TextForm)),
+            at = from.must("at", TextForm),
+            liftedAt = from.must("liftedAt", MaybeForm(TextForm)),
+            liftedBy = from.must("liftedBy", MaybeForm(TextForm)),
+            why = from.must("why", MaybeForm(TextForm)),
+        )
+    }
+
+    override fun write(value: ReadHoldsItem): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "kind" to TextForm.write(value.kind),
+        "targetId" to TextForm.write(value.targetId),
+        "episode" to MaybeForm(WholeForm).write(value.episode),
+        "effect" to TextForm.write(value.effect),
+        "source" to TextForm.write(value.source),
+        "rule" to TextForm.write(value.rule),
+        "parts" to MaybeForm(ListForm(TextForm)).write(value.parts),
+        "caseId" to MaybeForm(TextForm).write(value.caseId),
+        "sealed" to FlagForm.write(value.sealed),
+        "by" to MaybeForm(TextForm).write(value.by),
+        "at" to TextForm.write(value.at),
+        "liftedAt" to MaybeForm(TextForm).write(value.liftedAt),
+        "liftedBy" to MaybeForm(TextForm).write(value.liftedBy),
+        "why" to MaybeForm(TextForm).write(value.why),
+    )
+}
 
 data class ListCaseFilesAnswer(
     val items: List<ListCaseFilesItem>,

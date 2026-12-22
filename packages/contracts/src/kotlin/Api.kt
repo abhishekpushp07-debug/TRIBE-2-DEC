@@ -1998,6 +1998,19 @@ class Api(private val calls: Calls) {
         json(ClaimCaseBodyForm),
     )
 
+    /** Staff: every hold on a thing, under it and over it, oldest first; the look is logged */
+    suspend fun readHolds(
+        kind: String,
+        id: String,
+    ): Answer<ReadHoldsAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/staff/holds/${part(kind)}/${part(id)}",
+            Signed.ALWAYS,
+        ),
+        json(ReadHoldsAnswerForm),
+    )
+
     /** Staff: the sealed files of a case; every look is written down */
     suspend fun listCaseFiles(
         id: String,
