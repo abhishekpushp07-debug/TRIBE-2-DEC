@@ -133,7 +133,8 @@ test("VD-202 a wrong kind, type, size or target is refused before anything is ma
 });
 
 test("VD-202 a hundred unfinished uploads, also in a race; a passed deadline gives the place back", async () => {
-  const { start } = await creator();
+  const { who, drama, start } = await creator();
+  await world.proven(who, drama);
   const { body } = await start(Array.from({ length: 99 }, () => trailer));
   const race = await Promise.all(Array.from({ length: 20 }, () => start([trailer])));
   assert.equal(race.filter((r) => r.status === 201).length, 1);
@@ -147,6 +148,7 @@ test("VD-202 a hundred unfinished uploads, also in a race; a passed deadline giv
 
 test("VD-202 two hundred uploads a day, whatever became of them", async () => {
   const { who, drama, start } = await creator();
+  await world.proven(who, drama);
   await world.admin.query(
     `insert into app.media_assets (owner_id, drama_id, kind, bytes, checksums, object_key, state)
        select $1, $2::uuid, 'trailer', 1, '{x}', 'test/' || $2::uuid || '/' || n, 'expired'
