@@ -73,7 +73,7 @@ test("an event whose consumer this worker does not have waits for a worker that 
   assert.deepEqual(row, { state: "queued", attempts: 0 });
 });
 
-/** Runs one worker's engine for the length of `work`. @param {ConstructorParameters<typeof Outbox>[3]} handlers @param {() => Promise<void>} work */
+/** Runs one worker's engine for the length of `work`. @param {Record<string, import("../dist/src/outbox.js").Handler>} handlers @param {() => Promise<void>} work */
 async function running(handlers, work) {
   const engine = new Outbox(db.pool, clock, "w-run", handlers, { ...OPTIONS, batch: 4 });
   assert.equal(typeof engine.run, "function", "the engine runs its own loop");
