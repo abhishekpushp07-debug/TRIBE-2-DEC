@@ -71,27 +71,29 @@ internal class QueryFiles(
         }
     }
 
-    fun read(tag: SessionRoutes.Session, landing: Landing, now: Long): String? {
+    class Summary(val text: String, val expires: Long)
+
+    fun read(tag: SessionRoutes.Session, landing: Landing, nowMillis: () -> Long): Summary? {
         val source = path(landing)
         if (!Files.exists(source)) return null
-        val text = if (Files.size(source) in 29L..8192L) {
-            decode(Files.readAllBytes(source), tag, landing, now)
-        } else {
-            null
+        if (Files.size(source) in 29L..8192L) {
+            val entry = decode(Files.readAllBytes(source), tag, landing)
+            if (entry != null && nowMillis() < entry.expires) return entry
         }
-        if (text == null) remove(landing)
-        return text
+        remove(landing)
+        return null
     }
 
-    private fun decode(bytes: ByteArray, tag: SessionRoutes.Session, landing: Landing, now: Long): String? {
+    private fun decode(bytes: ByteArray, tag: SessionRoutes.Session, landing: Landing): Summary? {
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, bytes, 0, IV_BYTES))
         val plain = cipher.doFinal(bytes, IV_BYTES, bytes.size - IV_BYTES)
         return DataInputStream(plain.inputStream()).use { input ->
             if (input.readInt() != version || input.readUTF() != tag.accountId) return null
             if (input.readLong() != tag.generation || input.readUTF() != tag.activation) return null
-            if (input.readUTF() != landing.id || input.readLong() <= now) return null
-            input.readUTF().takeIf { input.available() == 0 }
+            if (input.readUTF() != landing.id) return null
+            val expires = input.readLong()
+            Summary(input.readUTF(), expires).takeIf { input.available() == 0 }
         }
     }
 

@@ -76,3 +76,6 @@
 - [x] T074 [head] Reproduce R37 at the UTF-8 boundary in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/DraftBudgetTest.kt`.
 - [x] T075 [head] Bound the draft plaintext before opening the key in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftFiles.kt`.
 - [x] T076 [head] Run `specs/P006-1/defects/draft-budget.json`, save `evidence/P006-1/draft-budget/` and `evidence/P006-A.1K.mut-budget/`, and update `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
+- [x] T077 [head] Reproduce R38 in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/QueryAgeTest.kt`.
+- [x] T078 [head] Check freshness in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryFiles.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/shell/QueryCache.kt`. Pass the clock in `apps/android/app/src/test/kotlin/dev/tribe/app/shell/QueryCacheTest.kt`.
+- [x] T079 [head] Check `specs/P006-1/defects/query-age.json` and record `evidence/P006-1/queries/` and `evidence/P006-A.1J.mut-age/`. Update `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.

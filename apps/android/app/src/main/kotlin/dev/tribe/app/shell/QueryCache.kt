@@ -34,8 +34,9 @@ internal class QueryCache(
     suspend fun read(tag: SessionRoutes.Session, landing: Landing): String? {
         if (!tag.personal) return null
         fun readable() = tag === current() && landing !in pending
-        val text = access(landing, ::readable) { it.read(tag, landing, nowMillis()) }
-        return text.takeIf { readable() }
+        val entry = access(landing, ::readable) { it.read(tag, landing, nowMillis) } ?: return null
+        // The caller can resume long after the IO dispatcher finished.
+        return entry.text.takeIf { readable() && nowMillis() < entry.expires }
     }
 
     /** Only a public projection is eligible for storage. Consume even a denial once. */

@@ -235,3 +235,16 @@ limit. Accept text through the exact UTF-8 boundary. Bound the encoding
 allocation before it starts. Invalid Unicode and larger replacements stay
 in memory without opening a write key. Never recover the older queued edit
 in their place. Preserve the existing file format and retry identity.
+
+## 1J and 1N · Freshness at delivery
+
+R38 (R7–R9). A personal phone may display a public summary only before
+its original deadline. Check after opening the encrypted record and again
+when delivery resumes. Evict an entry that expired during decoding. A new
+request for the same destination also rules out a suspended result. Keep
+shared phones memory-only and never extend the lifetime by reading.
+
+- QueryAgeTest.expiryWhileOpeningTheKeyDropsTheFile
+- QueryAgeTest.expiryWhileReturningToTheCallerDropsTheResult
+- QueryAgeTest.lastFreshMillisecondIsUsable
+- QueryAgeTest.newRequestWithDenialSuppressesSuspendedSummary

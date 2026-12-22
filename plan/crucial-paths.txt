@@ -258,3 +258,6 @@ evidence/P006-A.1P.mut-ack/
 specs/P006-1/defects/draft-budget.json
 evidence/P006-1/draft-budget/
 evidence/P006-A.1K.mut-budget/
+# P006-A.1J · freshness at delivery
+specs/P006-1/defects/query-age.json
+evidence/P006-A.1J.mut-age/

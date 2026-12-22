@@ -194,3 +194,11 @@ header and file overhead. Exercise a mixed Hindi and supplementary-character
 body, the exact byte limit, one byte over, malformed text and a body longer
 than the entire record. Verify that the encrypted file still reloads and
 that a superseded pending operation cannot be restored after fallback.
+
+## 1J and 1N · Delivery deadline (L1, $10 cap)
+
+Carry the stored monotonic deadline with the decoded summary until the
+caller can consume it. Recheck the session and pending request on return.
+Keep file version, bytes, keys, storage policy and login behavior unchanged.
+Advance the fixture clock while opening the key and while a completed
+read awaits its caller. Use the query JVM cases only. No network or UI.

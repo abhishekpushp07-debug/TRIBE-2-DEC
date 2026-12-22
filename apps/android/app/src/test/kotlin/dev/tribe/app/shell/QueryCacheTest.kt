@@ -84,7 +84,7 @@ class QueryCacheTest {
         file.writeBytes(byteArrayOf(1, 2))
         assertNull(queries.read(first, target))
         file.writeBytes(bytes)
-        assertNull(QueryFiles(folder.root, version = 2) { key }.read(first, target, clock))
+        assertNull(QueryFiles(folder.root, version = 2) { key }.read(first, target) { clock })
         val other = login("two")
         assertFalse(file.exists())
         file.writeBytes(bytes)
