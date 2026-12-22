@@ -9,6 +9,7 @@ import android.os.SystemClock
 import androidx.test.core.app.ApplicationProvider
 import dev.tribe.app.Again
 import dev.tribe.app.Graph
+import dev.tribe.app.OffMain
 import dev.tribe.app.Open
 import dev.tribe.app.Outside
 import dev.tribe.app.PlayItem
@@ -19,8 +20,6 @@ import dev.tribe.app.net.Network
 import java.io.File
 import java.time.Duration
 import java.time.Instant
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExecutorCoroutineDispatcher
 import kotlinx.coroutines.async
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowNetworkCapabilities
@@ -40,7 +39,7 @@ internal fun serverTime(): Instant = START.plusMillis(SystemClock.elapsedRealtim
  * the same one before and after a restart.
  */
 internal class TestPhone(http: Http, lengthMs: Long = 90_000, name: String = "one") {
-    private val app = OnePhone(ApplicationProvider.getApplicationContext<Application>(), name)
+    private val app = OnePhone(ApplicationProvider.getApplicationContext<Application>(), name).also { OffMain.inline = true }
     val player = HandPlayer(lengthMs)
     val graph = Graph(app, Outside(http, "https://server.test", vault = { MemoryVault() }, player = { _, _ -> player }))
     private val door = Door(graph.pages, graph.viewers::now)
@@ -107,17 +106,5 @@ internal fun pass(seconds: Int, step: Int = 1) = repeat(seconds / step) {
     settle()
 }
 
-/** Waits until nothing runs any more, on the main thread and behind it. */
-internal fun settle() {
-    val main = shadowOf(Looper.getMainLooper())
-    do {
-        main.idle()
-        while (behindIsBusy()) Thread.sleep(0, 100_000)
-    } while (!main.isIdle)
-}
-
-/** The threads behind the main one count what they were given, so nothing is missed on a busy machine. */
-private fun behindIsBusy(): Boolean {
-    val state = (Dispatchers.Default as ExecutorCoroutineDispatcher).executor.toString()
-    return listOf("blocking tasks = 0,", "global CPU queue size = 0,", "CPUs acquired = 0").any { it !in state }
-}
+/** Whatever has been started is finished. */
+internal fun settle() = shadowOf(Looper.getMainLooper()).idle()

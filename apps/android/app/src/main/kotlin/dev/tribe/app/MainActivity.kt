@@ -36,6 +36,9 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Every finger and every key, wherever it lands: somebody is watching. */
+    override fun onUserInteraction() = (application as TribeApplication).graph.autoplay.touch()
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
