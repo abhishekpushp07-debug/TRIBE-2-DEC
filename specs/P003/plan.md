@@ -48,3 +48,14 @@ as trusted migration input. This is a single-column helper. No general
 SQL parser, migration, role change or database connection change.
 Use a separate contract test file and verify the two SQL steps on local
 PostgreSQL 18. Integration waits for independent review.
+
+## A.L · Missing policy inventory entries (L1, $22 cap)
+
+A catalogue query alone cannot report a table that disappeared. Keep the
+current expected names beside the exemptions in db/lint.mjs. Update that
+inventory alongside any migration changing protected tables. Use the applied
+test versions for fixture expectations. D-182 retains app.session_epochs.
+Compare the existing clean-chain expectation against a clone with renamed
+schemas, then exercise the production-only migration chain on an empty clone.
+Rerun the index and type receipts bound to this lint and test file.
+No changes to the runner, roles, migrations or policy definitions.

@@ -92,13 +92,56 @@ test("D rehearsal: a rollback that forgets an object fails with the diff", () =>
 });
 
 const lint = (d, extra = []) => { const r = run("lint.mjs", ["db", d.name, ...extra]); return { status: r.status, out: r.stdout + r.stderr }; };
+const protectedTables = Object.freeze(["_spine_probe.accounts", "_spine_probe.effects", "_spine_probe.events", "_spine_probe.notes", "app.accounts", "app.audit_log", "app.auth_transactions", "app.draft_probes", "app.eligibility_verdicts", "app.idempotency_keys", "app.outbox_events", "app.provider_inbox", "app.recovery_request_history", "app.recovery_requests", "app.session_epochs", "app.sessions"]);
 test("L/M/N lint: the clean chain passes and the inventory lists every protected relation as enabled and forced", async () => {
   const d = await clone("lint");
   const r = lint(d); assert.equal(r.status, 0, r.out);
   const out = JSON.parse(r.out);
-  assert.deepEqual(out.inventory.map((x) => x.relation).sort(), ["_spine_probe.accounts", "_spine_probe.effects", "_spine_probe.events", "_spine_probe.notes", "app.accounts", "app.audit_log", "app.auth_transactions", "app.draft_probes", "app.eligibility_verdicts", "app.idempotency_keys", "app.outbox_events", "app.provider_inbox", "app.recovery_request_history", "app.recovery_requests", "app.session_epochs", "app.sessions"]);
+  assert.deepEqual(out.inventory.map((x) => x.relation).sort(), protectedTables);
   assert.ok(out.inventory.every((x) => x.enabled && x.forced && x.policies > 0));
 });
+test("L inventory: renamed schemas and a substitute view cannot stand in for protected tables", async () => {
+  const d = await clone("lintgone");
+  await q(d.urls.migrator, `
+    alter schema app rename to former_app;
+    alter schema _spine_probe rename to former_probe;
+    create schema app;
+    create view app.draft_probes as select * from former_app.draft_probes;
+  `);
+  const r = lint(d);
+  assert.deepEqual(JSON.parse(r.out).problems, protectedTables.map((rel) => rel + ": missing protected table"));
+  assert.equal(r.status, 1);
+});
+
+test("L inventory: an empty database fails but the production chain needs no test tables", async () => {
+  const d = await emptyDb("lintbase");
+  dbs.push(d);
+  const expected = protectedTables.filter((rel) => rel.startsWith("app."));
+  const empty = lint(d);
+  assert.deepEqual(JSON.parse(empty.out).problems, [
+    "public.schema_migrations: missing migration ledger",
+    ...expected.map((rel) => rel + ": missing protected table"),
+  ]);
+  assert.equal(empty.status, 1);
+  const migrated = run("migrate.mjs", ["up"], { DATABASE_URL: d.urls.migrator });
+  assert.equal(migrated.status, 0, migrated.stderr);
+  const accepted = lint(d);
+  assert.equal(accepted.status, 0, accepted.out);
+  assert.deepEqual(JSON.parse(accepted.out).inventory.map((t) => t.relation).sort(), expected);
+});
+
+test("L inventory: a fixture rollback removes only its own requirement", async () => {
+  const d = await clone("lintpartial");
+  const rollback = run("migrate.mjs", ["down", "1", "--with-test"], { DATABASE_URL: d.urls.migrator });
+  assert.equal(rollback.status, 0, rollback.stderr);
+  const accepted = lint(d);
+  assert.equal(accepted.status, 0, accepted.out);
+  await q(d.urls.migrator, "alter table _spine_probe.events rename to previous_events");
+  const r = lint(d);
+  assert.deepEqual(JSON.parse(r.out).problems, ["_spine_probe.events: missing protected table"]);
+  assert.equal(r.status, 1);
+});
+
 test("L lint: a protected table without FORCE fails and is named", async () => {
   const d = await clone("lintf");
   await q(d.urls.migrator, "create table app.unforced (id uuid primary key, created_at timestamptz not null default now()); alter table app.unforced enable row level security; create policy p on app.unforced using (false);");

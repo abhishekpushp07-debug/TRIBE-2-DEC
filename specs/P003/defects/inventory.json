@@ -1,0 +1,55 @@
+{
+ "id": "P003.mut-inventory",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "--test-name-pattern=^L inventory:",
+  "db/test/spine.test.mjs"
+ ],
+ "timeout_s": 45,
+ "defects": [
+  {
+   "id": "skip-audit-table",
+   "file": "db/lint.mjs",
+   "find": "\"app.audit_log\", ",
+   "replace": "",
+   "covers": "R12 name each missing application table"
+  },
+  {
+   "id": "accept-without-ledger",
+   "file": "db/lint.mjs",
+   "find": "problems.push(\"public.schema_migrations: missing migration ledger\");",
+   "replace": "",
+   "covers": "R12 flag a missing ledger"
+  },
+  {
+   "id": "require-fixtures",
+   "file": "db/lint.mjs",
+   "find": "if (versions.has(version)) required.push(rel);",
+   "replace": "required.push(rel);",
+   "covers": "R12 accept the production-only chain"
+  },
+  {
+   "id": "lose-events-after-rollback",
+   "file": "db/lint.mjs",
+   "find": "\"9002_spine_probe_events\"",
+   "replace": "\"9003_command_probe\"",
+   "covers": "R12 a rollback of 9003 retains the 9002 requirement"
+  },
+  {
+   "id": "ignore-schema",
+   "file": "db/lint.mjs",
+   "find": "new Set(tables.map((t) => t.rel))",
+   "replace": "new Set(tables.map((t) => t.rel.replace(\"former_app.\", \"app.\")))",
+   "covers": "R12 another schema does not satisfy the inventory"
+  },
+  {
+   "id": "count-views",
+   "file": "db/lint.mjs",
+   "find": "where c.relkind in ('r','p') and ${USER_SCHEMAS} order by 2",
+   "replace": "where c.relkind in ('r','p','v') and ${USER_SCHEMAS} order by 2",
+   "covers": "R12 a view cannot replace a protected table"
+  }
+ ]
+}

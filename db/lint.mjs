@@ -9,6 +9,18 @@ import { cloneDb, ensureTemplate, urls } from "./testdb.mjs";
 
 // Relations that hold no personal data and are reached only by the platform (queue, heartbeats, migration ledger).
 const NOT_PROTECTED = new Set(["platform.jobs", "platform.worker_heartbeats", "public.schema_migrations"]);
+// Keep this list in step with protected-table migrations. pg_class alone cannot show a missing table.
+const REQUIRED = Object.freeze([
+  "app.accounts", "app.audit_log", "app.auth_transactions", "app.draft_probes",
+  "app.eligibility_verdicts", "app.idempotency_keys", "app.outbox_events", "app.provider_inbox",
+  "app.recovery_request_history", "app.recovery_requests", "app.session_epochs", "app.sessions",
+]);
+const FIXTURES = Object.freeze({
+  "_spine_probe.accounts": "9001_spine_probe",
+  "_spine_probe.notes": "9001_spine_probe",
+  "_spine_probe.events": "9002_spine_probe_events",
+  "_spine_probe.effects": "9003_command_probe",
+});
 const ROLES = ["owner_migrator", "app_user", "app_worker", "app_guest", "app_staff", "epoch_admin", "auth_admin"];
 const SNAKE = /^_?[a-z][a-z0-9_]*$/;
 const USER_SCHEMAS = "n.nspname not in ('pg_catalog','information_schema','pg_toast') and n.nspname not like 'pg_temp%' and n.nspname not like 'pg_toast_temp%'";
@@ -40,6 +52,16 @@ export async function lintDb(url) {
         (select count(*)::int from pg_policy p where p.polrelid=c.oid and p.polcmd in ('*','a','w') and p.polwithcheck is null) writes_without_check
       from pg_class c join pg_namespace n on n.oid=c.relnamespace where c.relkind in ('r','p') and ${USER_SCHEMAS} order by 2`)).rows;
     const inventory = tables.filter((t) => !NOT_PROTECTED.has(t.rel)).map(({ oid: _oid, rel, ...t }) => ({ relation: rel, ...t }));
+    const present = new Set(tables.map((t) => t.rel));
+    const required = [...REQUIRED];
+    if (present.has("public.schema_migrations")) {
+      const applied = await c.query("select version from public.schema_migrations where version like '9%'");
+      const versions = new Set(applied.rows.map((row) => row.version));
+      for (const [rel, version] of Object.entries(FIXTURES)) if (versions.has(version)) required.push(rel);
+    } else {
+      problems.push("public.schema_migrations: missing migration ledger");
+    }
+    for (const rel of required.sort()) if (!present.has(rel)) problems.push(`${rel}: missing protected table`);
     for (const t of inventory) {
       if (!t.enabled) problems.push(`${t.relation}: row security not enabled`);
       if (!t.forced) problems.push(`${t.relation}: row security not forced`);

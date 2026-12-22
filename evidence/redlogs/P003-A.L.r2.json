@@ -1,0 +1,24 @@
+{
+ "pocket": "P003-A.L.r2",
+ "recorded_at": "2026-12-22T01:56:59.819Z",
+ "head": "c39801000016cbfe3f05ca6fd3866d2b48cca42e",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/spine.test.mjs",
+  " M specs/P003/plan.md",
+  " M specs/P003/spec.md",
+  " M specs/P003/tasks.md",
+  "?? evidence/redlogs/P003-A.L.r1.json",
+  "?? evidence/redlogs/P003-A.L.r1.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=^L inventory: a fixture db/test/spine.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "3666e97658401f39376c6bd94f15db795561b4cf"
+  }
+ ],
+ "log": "P003-A.L.r2.log"
+}

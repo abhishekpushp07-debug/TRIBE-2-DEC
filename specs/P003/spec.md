@@ -118,3 +118,20 @@ In db/test/constraints.test.mjs
 In db/test/spine.test.mjs
 
 - R11: P NOT VALID then VALIDATE: the constraint is added without checking old rows, VALIDATE then fails until they are fixed
+
+## A.L · Missing policy inventory entries (REQ-1213)
+
+- R12. The policy audit must fail by name when a required protected table
+  is absent. A different schema, a view or an extra table cannot satisfy
+  that requirement. Require the current application tables even when the
+  migration ledger is absent and flag the missing ledger. Expect test tables
+  only for their applied fixture migrations. Continue checking every other
+  discovered table for its own row policies.
+
+In db/test/spine.test.mjs
+
+- R12: L inventory: renamed schemas and a substitute view cannot stand in for protected tables
+- R12: L inventory: an empty database fails but the production chain needs no test tables
+- R12: L inventory: a fixture rollback removes only its own requirement
+- R12: L/M/N lint: the clean chain passes and the inventory lists every protected relation as enabled and forced
+- R12: L lint: a protected table without FORCE fails and is named

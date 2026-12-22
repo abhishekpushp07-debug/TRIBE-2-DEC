@@ -20,3 +20,6 @@
 - [x] T018 [head] Pin R11 in `db/test/constraints.test.mjs` and record the failures in `evidence/redlogs/P003-A.P.r1.log` and `evidence/redlogs/P003-A.P.r1.json`.
 - [x] T019 [head] Limit identifier positions and foreign key arity in `db/sql-helpers.mjs`. Save the local PostgreSQL run in `evidence/P003/constraints.txt`.
 - [x] T020 [head] Register `specs/P003/defects/constraints.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Record `evidence/P003.mut-constraints/mutations.json`.
+- [x] T021 [head] Pin R12 in `db/test/spine.test.mjs` with `evidence/redlogs/P003-A.L.r1.log` and `evidence/redlogs/P003-A.L.r1.json`. Record the rollback in `evidence/redlogs/P003-A.L.r2.log` and `evidence/redlogs/P003-A.L.r2.json`.
+- [x] T022 [head] Require protected tables in `db/lint.mjs` and record the focused checks in `evidence/P003/inventory.txt`.
+- [x] T023 [head] Register `specs/P003/defects/inventory.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Record `evidence/P003.mut-inventory/mutations.json` and refresh `evidence/P003.mut-indexes/mutations.json` and `evidence/P003.mut-types/mutations.json`.
