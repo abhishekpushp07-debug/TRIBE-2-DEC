@@ -12,6 +12,9 @@ Upar design ka naam dabakar Hindi, English ya koi doosra design chunein.
 **Choose a screen** ya **स्क्रीन चुनें** se paanchon screen khulti hain.
 Jis screen par aap hain uske naam ke chaaron taraf ek lakeer dikhegi.
 Back se pichhli screen par laut sakte hain.
+**Design guide** ya **डिज़ाइन गाइड** se chune hue design ke rang aur
+aksharon ka aakar dekhein. Timeline ko khiskayein. Reset se sirf guide
+ka samay 13 second par lautega. Wapas dabakar design menu kholein.
 
 - **Music lesson** mein Agla paath dabakar abhyaas karein. Paath poora karke
   Undo se pichhla kadam wapas le sakte hain.
@@ -28,7 +31,7 @@ Back se pichhli screen par laut sakte hain.
 Demo band karne par badlaav bhool jaata hai.
 Yeh local debug build hai. Koi public release upload nahi hua hai.
 
-[200 screenshots aur dono menu](reports/P006-2.md)
+[200 screenshots, dono menu aur design guide](reports/P006-2.md)
 
 ## Music lesson
 
@@ -118,3 +121,11 @@ Yeh local debug build hai. Koi public release upload nahi hua hai.
 |---|---|---|
 | Small | [देखें](apps/android/app/src/test/screenshots/club-picker/picker-hi-small.png) | [View](apps/android/app/src/test/screenshots/club-picker/picker-en-small.png) |
 | Large | [देखें](apps/android/app/src/test/screenshots/club-picker/picker-hi-large.png) | [View](apps/android/app/src/test/screenshots/club-picker/picker-en-large.png) |
+
+## Design guide
+
+| Size | हिन्दी | English |
+|---|---|---|
+| Small | [देखें](apps/android/app/src/test/screenshots/guide/guide-hi-small.png) | [View](apps/android/app/src/test/screenshots/guide/guide-en-small.png) |
+| Large | [देखें](apps/android/app/src/test/screenshots/guide/guide-hi-large.png) | [View](apps/android/app/src/test/screenshots/guide/guide-en-large.png) |
+| Small · 200% | [देखें](evidence/P006-2/guide-large/hi-200-timeline.png) | [View](evidence/P006-2/guide-large/en-200-timeline.png) |
