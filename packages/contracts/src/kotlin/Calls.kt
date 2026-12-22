@@ -36,6 +36,8 @@ internal class Ask(
     private val query: List<Pair<String, String?>> = emptyList(),
     private val headers: List<Pair<String, String?>> = emptyList(),
     private val body: Json? = null,
+    /** Instead of [body]: a file, which goes as its own bytes. */
+    private val file: ByteArray? = null,
     private val accept: String = "application/json",
 ) {
     val writes: Boolean = method != "GET"
@@ -49,10 +51,11 @@ internal class Ask(
         sent["Accept"] = accept
         if (token != null) sent["Authorization"] = "Bearer $token"
         if (body != null) sent["Content-Type"] = "application/json"
+        if (file != null) sent["Content-Type"] = "application/octet-stream"
         for ((name, value) in headers) if (value != null) sent[name] = value
         val asked = query.mapNotNull { (name, value) -> value?.let { "$name=${part(it)}" } }
         val whole = if (asked.isEmpty()) path else asked.joinToString("&", "$path?")
-        return Request(method, whole, sent, body?.encoded()?.encodeToByteArray())
+        return Request(method, whole, sent, file ?: body?.encoded()?.encodeToByteArray())
     }
 }
 

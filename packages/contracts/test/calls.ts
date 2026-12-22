@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { formOf, identifier, typeOf } from "../../../scripts/contracts/kotlin-types.ts";
 import { type Input, type Operation, readContract } from "../../../scripts/contracts/model.ts";
 import { camel, nameTypes, type Names } from "../../../scripts/contracts/names.ts";
-import type { Json } from "../../../scripts/contracts/schema.ts";
+import type { Json, Shape } from "../../../scripts/contracts/schema.ts";
 import { run } from "./kotlin.ts";
 import { sample, turns } from "./samples.ts";
 
@@ -89,7 +89,7 @@ export function everyCall(document: unknown): string {
       const given = givenOf(operation, full);
       const values = given.map((input) => `${kotlinName(input)} = ${kotlinValue(input, names)}`);
       const sent = body !== undefined && sends(operation, full);
-      if (sent) values.push(`body = ${formOf(body.shape, names)}.read(body)`);
+      if (sent) values.push(`body = ${formIn(body.shape, names)}.read(body)`);
       const form = answerForm(operation, names);
       const call = `api.${identifier(id)}(${values.join(", ")}).seen(${form})`;
       return `    call("${id}${full ? "" : " bare"}") { api, ${sent ? "body" : "_"} -> ${call} },\n`;
@@ -114,10 +114,11 @@ function kotlinValue({ name, shape }: Input, names: Names): string {
   return shape.kind === "integer" ? "7" : `"${WORD}"`;
 }
 
-function answerForm({ answer }: Operation, names: Names): string {
-  if (answer === undefined) return "NothingForm";
-  return answer.kind === "binary" ? "SizeForm" : formOf(answer, names);
-}
+const formIn = (shape: Shape, names: Names) =>
+  shape.kind === "binary" ? "SizeForm" : formOf(shape, names);
+
+const answerForm = ({ answer }: Operation, names: Names) =>
+  answer === undefined ? "NothingForm" : formIn(answer, names);
 
 /** What the web client takes for the same call. */
 export function webInput(operation: Operation, one: Case): Record<string, Json | undefined> {
@@ -135,6 +136,9 @@ function inputValue({ name, shape }: Input): string | number | boolean {
   if (shape.kind === "boolean") return true;
   return shape.kind === "integer" ? 7 : WORD;
 }
+
+const bodyType = ({ body }: Operation) =>
+  body?.shape.kind === "binary" ? "application/octet-stream" : "application/json";
 
 /** The method, the address, the headers and the body that the contract asks for in this call. */
 export function expected(operation: Operation, one: Case): Sent {
@@ -154,7 +158,7 @@ export function expected(operation: Operation, one: Case): Sent {
     headers: {
       accept: operation.answer?.kind === "binary" ? "*/*" : "application/json",
       ...(operation.session === "never" ? {} : { authorization: "Bearer token-1" }),
-      ...("body" in body ? { "content-type": "application/json" } : {}),
+      ...("body" in body ? { "content-type": bodyType(operation) } : {}),
       ...Object.fromEntries(named("header").map(({ name, value }) => [name.toLowerCase(), value])),
     },
     ...body,

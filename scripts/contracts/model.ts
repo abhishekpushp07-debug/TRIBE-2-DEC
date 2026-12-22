@@ -130,11 +130,16 @@ function readInput(parameter: JsonObject, id: string): Input {
   };
 }
 
-function readBody(body: Json, id: string): Operation["body"] {
+/** A file goes as its own bytes, everything else as JSON. */
+const FILE = "application/octet-stream";
+
+function readBody(body: Json, id: string): Body {
   const at = `${id} body`;
   const whole = record(body, at);
   only(whole, new Set(["required", "content", "description"]), at);
   const content = record(whole.content, at);
+  if (Object.keys(content).join() === FILE)
+    return { required: whole.required === true, shape: { kind: "binary" } };
   only(content, new Set(["application/json"]), at);
   const { schema } = record(content["application/json"], at);
   return { required: whole.required === true, shape: readShape(schema, { at, side: "request" }) };
