@@ -1,0 +1,72 @@
+{
+ "pocket": "inspect-and-cage-1",
+ "recorded_at": "2026-12-22T17:45:38.368Z",
+ "head": "e7455390b5e8eb44b7c9fe31a4b10cc1545a85fa",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? apps/api/test/uploads-notes.test.mjs",
+  "?? apps/worker/test/media-heard.test.mjs",
+  "?? apps/worker/test/media-told.test.mjs",
+  "?? apps/worker/test/media/sounds.ts"
+ ],
+ "command": "node --test --test-reporter=spec apps/worker/test/media-heard.test.mjs apps/worker/test/media-told.test.mjs apps/api/test/uploads-notes.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/media/heard.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/media/still.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/media/inspect.ts",
+   "at_base": null,
+   "at_record": "274b385400ca766e01bdab7ab30054627748841c"
+  },
+  {
+   "path": "apps/worker/src/media/frames.ts",
+   "at_base": null,
+   "at_record": "9b82934c1f779713152a98fafe4f45dae29d8674"
+  },
+  {
+   "path": "apps/worker/src/media/video.ts",
+   "at_base": null,
+   "at_record": "118e4c83fad00f0be61033c98b82084df5ea5866"
+  },
+  {
+   "path": "apps/worker/src/media/task.ts",
+   "at_base": null,
+   "at_record": "d10c97b70672dd955d9d97721bd6f77d6ed2f2f6"
+  },
+  {
+   "path": "apps/worker/src/media/jobs.ts",
+   "at_base": null,
+   "at_record": "89eaa8a5e8799e76c7675f85e40d29bf27949de3"
+  },
+  {
+   "path": "apps/worker/src/media/pipeline.ts",
+   "at_base": null,
+   "at_record": "4ed687f3267703c788743ec7660d932f31a24a70"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/rows.ts",
+   "at_base": null,
+   "at_record": "f2bf1d10b3c9a875e80d0d8738f2e8f15aaf8ba3"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/flow.ts",
+   "at_base": null,
+   "at_record": "6aea8e48d662bd08a00a05a44581f66ca76b1c33"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/contract.ts",
+   "at_base": null,
+   "at_record": "e077ad3fc7cd72458c7db8e663fc3e5be701709e"
+  }
+ ],
+ "log": "inspect-and-cage-1.log"
+}
