@@ -236,6 +236,10 @@
       "en": "This list is full. Remove something from it, then try again.",
       "hi": "यह सूची भर गई है। इसमें से कुछ हटाएँ, फिर कोशिश करें।"
     },
+    "LIST_DAY_LIMIT": {
+      "en": "You made 20 lists for everyone today. Keep this one private, or try again tomorrow.",
+      "hi": "आज आप सबको दिखने वाली 20 सूचियाँ बना चुके हैं। इसे अभी निजी रखें, या कल फिर कोशिश करें।"
+    },
     "RULES_NOT_ACCEPTED": {
       "en": "The rules are new. Read and accept them, then try again.",
       "hi": "नियम नए हैं। उन्हें पढ़ें और स्वीकार करें, फिर कोशिश करें।"

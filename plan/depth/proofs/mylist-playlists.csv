@@ -20,11 +20,15 @@ VD-513.01,db/test/playlists.test.mjs,"VD-513.01 a playlist of dramas and episode
 VD-513.01,db/test/playlists.test.mjs,"VD-513.01 taking an item out and deleting a list leaves the dramas, the likes and My List as they were",
 VD-513.01,db/test/playlists.test.mjs,"VD-513.01 nobody else reads, fills, moves, renames or deletes my list, and it takes only what everyone can see",
 VD-513.01,db/test/playlists.test.mjs,"VD-513.01 VD-513.07 item 501 and list 201 are refused with a sentence, also when two requests race",
+VD-513.01,db/test/playlists.test.mjs,VD-513.01 VD-513.06 VD-513.07 the app has one plain sentence in English and in Hindi for each refusal of a list,
 VD-513.02,db/test/playlists-readers.test.mjs,"VD-513.02 three states, four readers, six places: every answer is the table's, and private and unknown are the same 404","units search and feed: a public list is found in search and stands on home, for the four readers (8 of the 72 answers)"
 VD-513.03,db/test/playlists-edge.test.mjs,"VD-513.03 50 public lists turn private: all 50 are 404 behind the edge within 60 s, and only a new link opens one again",
 VD-513.04,db/test/playlists-race.test.mjs,"VD-513.04 1,000 moves from two phones on 100 items: 100 different places, none lost, none doubled, and a stale one is a 412",
 VD-513.04,db/test/playlists-race.test.mjs,"VD-513.04 a move needs the revision that was read; any change of the list makes a new one, and a refused move changes nothing",
 VD-513.06,db/test/playlists.test.mjs,VD-513.06 only a clean name and a clean description become public; a caught one keeps the list private,
+VD-513.06,db/test/playlists.test.mjs,VD-513.01 VD-513.06 VD-513.07 the app has one plain sentence in English and in Hindi for each refusal of a list,
+VD-513.07,db/test/playlists.test.mjs,VD-513.01 VD-513.06 VD-513.07 the app has one plain sentence in English and in Hindi for each refusal of a list,
+VD-513.07,db/test/playlists.test.mjs,"VD-513.01 VD-513.07 item 501 and list 201 are refused with a sentence, also when two requests race",
 VD-513.07,db/test/playlists.test.mjs,"VD-513.07 a guest is told to sign in; public list 21 of one day is refused with a sentence, and the next day works","phone: the guest's tap leads to the sign-in, and then the new list is there"
 VD-513.08,db/test/playlists-edge.test.mjs,"VD-513.08 100,000 people open a list of 500 items in 10 s: under 50 calls to the API, and a cold page costs at most 2 queries",
 VD-513.09,db/test/playlists-edge.test.mjs,"VD-513.09 the cover is made of the first four live dramas; a removed one leaves it within 60 s, is counted as not available and adds no length",

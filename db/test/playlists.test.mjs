@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
+import words from "../../packages/contracts/words/problems.json" with { type: "json" };
 import { EDGE, LIST, closed, files, ids, playlist, save, shelf, whole } from "./lists-kit.ts";
 import { at, items, word, World } from "./social-world.ts";
 
@@ -245,4 +246,22 @@ test("VD-513.11 the public name is asked for once, before the first list that ot
     at((await open("public", `${MINE}/${randomUUID()}`)).body, "code"),
     "CHANNEL_SUSPENDED",
   );
+});
+
+test("VD-513.01 VD-513.06 VD-513.07 the app has one plain sentence in English and in Hindi for each refusal of a list", () => {
+  const { LIST_LIMIT, LIST_DAY_LIMIT, TEXT_REFUSED, NAME_NEEDED } = words.codes;
+  assert.deepEqual(LIST_LIMIT, {
+    en: "This list is full. Remove something from it, then try again.",
+    hi: "यह सूची भर गई है। इसमें से कुछ हटाएँ, फिर कोशिश करें।",
+  });
+  assert.deepEqual(LIST_DAY_LIMIT, {
+    en: "You made 20 lists for everyone today. Keep this one private, or try again tomorrow.",
+    hi: "आज आप सबको दिखने वाली 20 सूचियाँ बना चुके हैं। इसे अभी निजी रखें, या कल फिर कोशिश करें।",
+  });
+  assert.deepEqual(TEXT_REFUSED, {
+    en: "Some of these words can’t be used here. Write it in other words.",
+    hi: "इनमें से कुछ शब्द यहाँ नहीं लिखे जा सकते। इसे दूसरे शब्दों में लिखें।",
+  });
+  assert.match(NAME_NEEDED.en, /public name/u);
+  assert.match(NAME_NEEDED.hi, /नाम/u);
 });
