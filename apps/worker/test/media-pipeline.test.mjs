@@ -183,6 +183,21 @@ test("VD-206 taken back while it is worked on: the tools stop and nothing is lef
   await empty();
 });
 
+test("VD-213 a drama removed while its file is converted: the result is sealed and never switched on", async () => {
+  const s = await put(film);
+  const score = async () => {
+    await admin.query("update app.dramas set state = 'removed' where id = $1", [s.drama]);
+    return 0;
+  };
+  const end = await next("long", { judge: { name: "slow", score } });
+  assert.equal(await live(admin, s), false, end);
+  const { media_id: shown } = await one(admin, "select media_id from app.episodes where id = $1", [
+    s.episode,
+  ]);
+  assert.equal(shown, null);
+  await empty();
+});
+
 test("VD-208 a file that cannot be used ends with its one reason; a very quiet one is named and goes on", async () => {
   const wide = await put(await clip(`${root}/wide.mp4`, { size: "640x360", seconds: 1 }));
   assert.equal(await next(), "refused");

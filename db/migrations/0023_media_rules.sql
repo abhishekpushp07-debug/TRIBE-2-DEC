@@ -87,6 +87,7 @@ begin
   update app.media_assets set state = 'ready', reason = null, updated_at = now() where id = m.id;
   -- An older upload that finishes late never replaces a newer one.
   update app.episodes e set media_id = m.id, updated_at = now() where e.id = m.episode_id and e.state <> 'removed'
+    and exists (select from app.dramas d where d.id = e.drama_id and d.state <> 'removed')
     and not exists (select from app.media_assets n where n.id = e.media_id and n.created_at > m.created_at);
   update app.dramas d set cover_id = m.id, updated_at = now() where d.id = m.drama_id and m.kind = 'cover' and d.state <> 'removed'
     and not exists (select from app.media_assets n where n.id = d.cover_id and n.created_at > m.created_at);
