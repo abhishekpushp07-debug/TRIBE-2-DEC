@@ -113,7 +113,9 @@ export async function blockSite(supplier: Supplier = "cloudfront"): Promise<Bloc
     give: async (who, drama, session) => {
       const number = randomBytes(8).toString("hex");
       await admin.query(
-        "insert into app.passes (day, number, viewer_id, drama_id, session_id, ends_at) values (current_date, $1, $2, $3, $4, now() + interval '1 hour')",
+        // The day is the one in India on which the pass ends, as playback/pass.ts writes it: in UTC it is another from 18:30 on.
+        `insert into app.passes (day, number, viewer_id, drama_id, session_id, ends_at)
+         select (ends at time zone 'Asia/Kolkata')::date, $1, $2, $3, $4, ends from (select now() + interval '1 hour' as ends) e`,
         [number, who.id, drama.id, session ?? null],
       );
       return { number, ...openEdge(env)(["p", drama.id, ""].join("/"), hour(), number) };
