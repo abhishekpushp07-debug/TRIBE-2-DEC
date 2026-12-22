@@ -39,6 +39,9 @@ create index episodes_gone_at_idx on app.episodes_gone (at);
 
 create function app.episode_left() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
+  -- In a drama that is off show already the files have moved: its creator may hide or change episodes there without moving them again.
+  if new.state in ('published', 'hidden') and not new.held
+    and not exists (select from app.dramas where id = old.drama_id and state = 'published' and not held) then return null; end if;
   insert into app.episodes_gone values (old.id, now()) on conflict (episode_id) do update set at = excluded.at;
   perform app.reseal(old.drama_id, old.media_id);
   return null;
@@ -165,6 +168,7 @@ grant select, delete on app.episodes_gone to app_worker;
 -- The trigger functions run as the migrator, which row security also binds: these rows open only from inside a trigger.
 create policy media_reseal     on app.media_assets for all to owner_migrator using (pg_trigger_depth() > 0) with check (pg_trigger_depth() > 0);
 create policy episodes_trigger on app.episodes     for select to owner_migrator using (pg_trigger_depth() > 0);
+create policy dramas_trigger   on app.dramas       for select to owner_migrator using (pg_trigger_depth() > 0);
 create policy gone_trigger     on app.episodes_gone for all to owner_migrator using (pg_trigger_depth() > 0) with check (pg_trigger_depth() > 0);
 create policy lines_trigger    on app.edge_blocks  for all to owner_migrator using (pg_trigger_depth() > 0) with check (pg_trigger_depth() > 0);
 create policy passes_trigger   on app.passes       for select to owner_migrator using (pg_trigger_depth() > 0);

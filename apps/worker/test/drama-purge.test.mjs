@@ -108,6 +108,18 @@ test("a new package on a released episode deletes the old one; other edits and d
   assert.equal((await events(x.id)).length, 1, "a rolled back hide leaves nothing");
 });
 
+test("an episode hidden inside a drama that nobody can see moves nothing; a removal by the platform always does", async () => {
+  const x = await seed();
+  await asCreator("update app.dramas set state = 'hidden' where id = $1", [x.id]);
+  const before = await packages(x.id);
+  await asCreator("update app.episodes set state = 'hidden' where id = $1", [x.episodes[5].id]);
+  assert.deepEqual(await packages(x.id), before);
+  assert.equal((await events(x.id)).length, 1, "the drama's own takedown");
+  await admin.query("update app.episodes set held = true where id = $1", [x.episodes[4].id]);
+  assert.equal((await events(x.id)).length, 2);
+  assert.notEqual((await packages(x.id))[4], before[4]);
+});
+
 test("the API's login cannot move an address, write a purge or touch the block list by hand", async () => {
   const x = await seed();
   /** @type {[string, string[]][]} */
