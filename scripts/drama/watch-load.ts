@@ -1,6 +1,6 @@
 // The honest rates of the watch batch and of the rollup, each measured alone, with the machine's load beside it.
 //   node scripts/drama/watch-load.ts db <seconds> <connections> <rows a batch>   app.beacons() without the API
-//   node scripts/drama/watch-load.ts roll <rows> <workers>                        one minute of raw rows
+//   node scripts/drama/watch-load.ts roll <rows> <workers> <episodes>             one minute of raw rows, over so many episodes
 // The worker must be built. It works in a database of its own and drops it. 1 in 10 viewers has history paused.
 import { randomInt } from "node:crypto";
 import pg from "pg";
@@ -17,11 +17,11 @@ const rawBytes = async (admin: pg.Client): Promise<number> => {
 };
 
 const TYPES =
-  "uuid,uuid,uuid,bigint,bigint,integer,integer,integer,integer,integer,integer,smallint,smallint,text,text,text,text,text,text,text,text,text";
+  "uuid,uuid,uuid,bigint,bigint,integer,integer,integer,integer,integer,integer,smallint,smallint,text,text,text,text,text,text,text,text,text,boolean";
 const SEND = `select app.beacons(${TYPES.split(",")
   .map((type, i) => `$${i + 1}::${type}[]`)
   .join(", ")})`;
-/** The 22 columns of a batch as the API writes them: every field filled, the rare ones as often as in life. */
+/** The 23 columns of a batch as the API writes them: every field filled, the rare ones as often as in life. */
 function batch(site: Site, n: number): string[] {
   const now = Date.now();
   const each = (value: () => string | number) => array(Array.from({ length: n }, value));
@@ -35,7 +35,16 @@ function batch(site: Site, n: number): string[] {
   const who = [each(site.viewer), each(site.episode), array(ids(n)), each(ago), each(play)];
   const times = [real, real, none, each(place), each(sometimes(0.3, 400)), none];
   const share = each(sometimes(0.05, "Ab3dEf7h"));
-  return [...who, ...times, each(() => 540), each(sometimes(0.5, 1)), ...same, share, ...call];
+  return [
+    ...who,
+    ...times,
+    each(() => 540),
+    each(sometimes(0.5, 1)),
+    ...same,
+    share,
+    ...call,
+    each(() => "true"),
+  ];
 }
 
 async function database([seconds = 10, connections = 2, size = 1000]: number[]): Promise<void> {
@@ -76,9 +85,9 @@ insert into app.watch_events (day, happened, at, id, viewer_id, episode_id, play
   from (select n as play, gen_random_uuid() as viewer, $2::uuid[] as list from generate_series(1, $1::int / 2) n) v,
     lateral (select list[1 + play % cardinality(list)] as episode) e, generate_series(0, 1) as half,
     lateral (select date_trunc('minute', now()) - interval '3 minutes' + half * interval '30 seconds' + random() * interval '29 seconds' as at) t`;
-async function roll([rows = 400_000, workers = 1]: number[]): Promise<void> {
-  const site = await open();
-  await site.admin.query(MINUTE, [rows, Array.from({ length: 2000 }, site.episode)]);
+async function roll([rows = 400_000, workers = 1, episodes = 2_000]: number[]): Promise<void> {
+  const site = await open(episodes);
+  await site.admin.query(MINUTE, [rows, site.episodes]);
   await site.admin.query("analyze app.watch_events");
   await site.admin.query(
     "update app.watch_rolls set done_to = (select date_trunc('minute', min(at)) from app.watch_events)",
@@ -102,6 +111,7 @@ async function roll([rows = 400_000, workers = 1]: number[]): Promise<void> {
   print("VD-502 rollup", {
     rows,
     workers,
+    episodes,
     seconds: round(took, 1),
     rows_per_second: round(rows / took),
     processor_us_per_row: round(((processor(pids) - before) * 1e6) / rows, 1),

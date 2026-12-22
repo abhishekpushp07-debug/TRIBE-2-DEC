@@ -8,6 +8,7 @@ const REST = [
   ["'feed'", "'feed'", "'playing'", "null", "'UP'", "'1.0.0'", "'4g'", "'mid'", "'cloudfront'"].map(
     (v) => `${v}::text`,
   ),
+  "true",
 ]
   .flat()
   .map((v) => `array_fill(${v}, $6::int[])`)

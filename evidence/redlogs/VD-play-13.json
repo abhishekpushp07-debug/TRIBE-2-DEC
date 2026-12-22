@@ -1,0 +1,66 @@
+{
+ "pocket": "VD-play-13",
+ "recorded_at": "2026-12-22T16:27:54.146Z",
+ "head": "10f57ba0ede1c3a502ad24931f917cfc8db6a8cb",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/drama-history.test.mjs",
+  " M apps/worker/test/drama-numbers.test.mjs",
+  " M apps/worker/test/drama-rollup.test.mjs",
+  " M db/test/roll-lab.ts",
+  "?? apps/api/test/drama-crowd.test.mjs",
+  "?? apps/api/test/drama-resend.test.mjs",
+  "?? apps/worker/test/drama-views.test.mjs",
+  "?? db/test/drama-again.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec --test-concurrency=2 apps/api/test/drama-crowd.test.mjs apps/api/test/drama-resend.test.mjs apps/api/test/drama-history.test.mjs apps/worker/test/drama-rollup.test.mjs apps/worker/test/drama-numbers.test.mjs db/test/drama-again.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0019_watch.sql",
+   "at_base": null,
+   "at_record": "9417c218c50ba8c0ecda9a99866ff0b4169f92f1"
+  },
+  {
+   "path": "db/migrations/0025_watch_days.sql",
+   "at_base": null,
+   "at_record": "187cd9178e4a2d274105495a8e25ec0c69a60d7a"
+  },
+  {
+   "path": "db/migrations/0025_watch_days.down.sql",
+   "at_base": null,
+   "at_record": "973a8deac6f07972091b13ca4d98dc007c87dadc"
+  },
+  {
+   "path": "apps/worker/src/watch/rollup.ts",
+   "at_base": null,
+   "at_record": "bb2785e15ff4fb3e5675c7f999776fd107b1a3ff"
+  },
+  {
+   "path": "apps/api/src/drama/watch/crowd.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/watch/beacons.ts",
+   "at_base": null,
+   "at_record": "92c28fbb610f406e6acca3d24d72e79d4d70d86a"
+  },
+  {
+   "path": "apps/api/src/drama/watch/intake.ts",
+   "at_base": null,
+   "at_record": "5cb1d62ca7062cba721a8db4acd19edd4720ba99"
+  },
+  {
+   "path": "apps/api/src/drama/watch/parse.ts",
+   "at_base": null,
+   "at_record": "9f9a7413f4a156bef013c58b242213eecafe0bf0"
+  },
+  {
+   "path": "apps/api/src/drama/watch/history.ts",
+   "at_base": null,
+   "at_record": "2bf22c0a36e62501e7d26a68aa8f82b1c6f75d17"
+  }
+ ],
+ "log": "VD-play-13.log"
+}

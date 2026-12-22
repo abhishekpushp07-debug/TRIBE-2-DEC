@@ -116,7 +116,7 @@ export class Intake {
   }
 }
 
-type Value = string | number | null | undefined;
+type Value = string | number | boolean | null | undefined;
 type Column<T> = readonly [type: string, of: (row: T) => Value];
 const BEACONS: readonly Column<Beacon>[] = [
   ["uuid", (b) => b.viewer],
@@ -141,6 +141,7 @@ const BEACONS: readonly Column<Beacon>[] = [
   ["text", (b) => b.call.net],
   ["text", (b) => b.call.phone],
   ["text", (b) => b.call.supplier],
+  ["boolean", (b) => b.counted],
 ];
 const SIGNALS: readonly Column<Signal>[] = [
   ["uuid", (s) => s.viewer],
@@ -161,8 +162,9 @@ const CARDS: readonly Column<Cards>[] = [
 ];
 
 // The text of an array. The guards let through ids, whole numbers and words without quotes or backslashes, nothing else.
-const plain = (value: Value) => value ?? "NULL";
-const quoted = (value: Value) => (value === null || value === undefined ? "NULL" : `"${value}"`);
+const plain = (value: Value) => String(value ?? "NULL");
+const quoted = (value: Value) =>
+  value === null || value === undefined ? "NULL" : `"${String(value)}"`;
 const arrayOf = (values: readonly Value[]) => `{${values.map(plain).join(",")}}`;
 const textOf = <T>(rows: readonly T[], [type, of]: Column<T>) =>
   `{${rows.map((row) => (type === "text" ? quoted : plain)(of(row))).join(",")}}`;

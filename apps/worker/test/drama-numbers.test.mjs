@@ -25,7 +25,7 @@ import {
   asActor,
 } from "../../../db/test/drama-lab.ts";
 
-test("start time counts failures as the slowest, and a stall is in the numbers", async () => {
+test("the start time is that of the plays that started, failures are counted beside it, and a stall is in the numbers", async () => {
   for (let i = 1; i <= 90; i++) await event({ start: i * 10 });
   for (let i = 0; i < 10; i++) await event({ start: null, watched: 0, to: 0, outcome: "failed" });
   await event({ stall: 7000 });
@@ -33,11 +33,8 @@ test("start time counts failures as the slowest, and a stall is in the numbers",
   const [row] = await days();
   assert.equal(row.failures, 10);
   assert.equal(row.start_p50_ms, 500);
-  assert.equal(
-    row.start_p95_ms,
-    120_000,
-    "one start in ten failed, so the slowest 5 in 100 never started",
-  );
+  assert.equal(row.start_p95_ms, 900, "a tap that never became a picture has no start time");
+  assert.equal(row.starts, 101);
   assert.equal(row.stall_ms, 7000);
 });
 
@@ -174,6 +171,11 @@ test("a creator sees the numbers of the own dramas only", async () => {
     "one episode day, and its state and first source",
   );
   assert.deepEqual(await seenBy(other.id), [0, 0]);
+  const [start] = await asActor(
+    creator.id,
+    "select app.quantile_ms(start_hist[1:210], 0.95) as p95 from app.episode_days",
+  );
+  assert.equal(start?.p95, 400, "worked out when somebody reads it");
   await assert.rejects(user.query("select * from app.watch_viewers"), { code: "42501" });
 });
 
