@@ -49,6 +49,11 @@ kotlin {
     }
 }
 
+// RatingTest reads the server's written cases, so a change of them runs it again.
+tasks.withType<Test>().configureEach {
+    inputs.file(rootProject.file("../../packages/validators/test/rating.json")).withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.foundation)
