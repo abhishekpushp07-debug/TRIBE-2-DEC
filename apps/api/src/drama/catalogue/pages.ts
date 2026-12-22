@@ -120,8 +120,8 @@ interface EpisodeCard {
   poster: Nullable<string>;
   package: Nullable<string>;
 }
-/** The released episodes of drama d after number $2, one more than a page. */
-const EPISODE_CARDS = `(select coalesce(json_agg(card), '[]') from (
+/** The released episodes of drama d after number $2. */
+const episodeCards = (limit: number) => `(select coalesce(json_agg(card), '[]') from (
   select e.id, e.number, e.season, e.title, m.duration_ms, free, s.code as share,
     case when free then e.synopsis end as synopsis, case when free then m.manifest ->> 'card' end as poster, case when free then m.package end as package
   from app.episodes e
@@ -129,7 +129,9 @@ const EPISODE_CARDS = `(select coalesce(json_agg(card), '[]') from (
   left join app.media_assets m on m.id = e.media_id and m.state = 'ready'
   left join app.share_codes s on s.drama_id = e.drama_id and s.episode_id = e.id
   where e.drama_id = d.id and e.number > $2 and e.state = 'published' and not e.held
-  order by e.number limit ${CARDS + 1}) card)`;
+  order by e.number limit ${limit}) card)`;
+/** One more than a page, to know whether another follows. */
+const EPISODE_CARDS = episodeCards(CARDS + 1);
 
 interface Cards {
   readonly id: string;
@@ -215,6 +217,29 @@ export async function moreEpisodes(id: string, after: number): Promise<Nullable<
   const page = found.rows[0];
   if (!page) return departed(AWAY, id);
   return new Page(episodePage(page), { about: [id, page.channel.id], until: page.until });
+}
+
+/** VD-312. The five after an episode; none when the drama is at its end. */
+const NEXT = `select d.id, d.rating, k.word = 'complete' as completed, c.id as channel, app.next_release(d.id) as until, ${WALL} as wall, ${episodeCards(5)} as episodes
+  from app.dramas d join app.channels c on c.id = d.channel_id and c.state = 'active' ${MARKED}
+  where d.id = $1 and ${VISIBLE}`;
+interface NextPage extends Cards {
+  completed: boolean;
+  channel: string;
+  until: Nullable<Date>;
+  wall: Counts;
+}
+
+export async function nextEpisodes(id: string, after: number): Promise<Nullable<Page>> {
+  const found = await db().query<NextPage>(NEXT, [id, after]);
+  const page = found.rows[0];
+  if (!page) return departed(AWAY, id);
+  const { completed, rating, channel, until } = page;
+  const body = { completed, age_step: rating === "UA16", wall: wall(page.wall) };
+  return new Page(
+    { episodes: episodePage(page).episodes, ...body },
+    { about: [id, channel], until },
+  );
 }
 
 interface SharePage {

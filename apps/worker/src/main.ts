@@ -20,13 +20,14 @@ import { indiaDay } from "./feed/tx";
 import { startSocial } from "./social/loop";
 import { clearOrphans } from "./media/orphans";
 import { startSafety } from "./safety";
+import { rereader } from "./safety/reread";
 import { smsSender } from "./sms/api";
 import { openPurge } from "./watch/edge";
 import { edgeHandlers } from "./watch/edge-purge";
 import { watchLoops } from "./watch/loop";
 const cfg = loadConfig("worker");
-const MEDIA = cfg.WORKER_ROLE === "media";
-const wrong = !MEDIA && cfg.WORKER_ROLE !== "quick" ? "WORKER_ROLE" : MEDIA && !cfg.MEDIA_STORE_DIR ? "MEDIA_STORE_DIR" : null;
+const MEDIA = cfg.WORKER_ROLE === "media", store = openStore(cfg);  // one store for everything this process does
+const wrong = !MEDIA && cfg.WORKER_ROLE !== "quick" ? "WORKER_ROLE" : MEDIA && !store && !cfg.MEDIA_STORE_DIR ? "STORE_ENDPOINT or MEDIA_STORE_DIR" : null;
 if (wrong) { console.error(JSON.stringify({ msg: "config_invalid", key: wrong })); process.exit(78); }
 const clock = systemClock;
 const me = cfg.WORKER_ID || `${hostname()}-${process.pid}`;
@@ -119,17 +120,18 @@ const engine = (on: Pool, handlers: Record<string, Handler>) => new Outbox(on, c
   crashAfterRemote: cfg.WORKER_CRASH_AFTER_REMOTE === "1", remoteTimeoutMs: Number(cfg.OUTBOX_REMOTE_TIMEOUT_MS) });
 async function outboxLoop() {
   if (MEDIA) {  // before the handlers: this process has no message sender and no edge, and takes no event
-    const { mediaLoops } = await import("./media/role.js"), box = engine(pool, {});
-    return mediaLoops({ tx: (work) => box.tx(null, work), me: workerId, log, settings: cfg }, stop.signal);
+    const { mediaLoops, folderStore } = await import("./media/role.js"), box = engine(pool, {});
+    return mediaLoops({ tx: (work) => box.tx(null, work), me: workerId, log, settings: cfg, store: store ?? folderStore(cfg.MEDIA_STORE_DIR) }, stop.signal);
   }
   const handlers: Record<string, Handler> = {};
   const only = (mine: (topic: string) => boolean) => Object.fromEntries(Object.entries(handlers).filter(([topic]) => mine(topic)));
+  const sms = smsSender(cfg, { loopback: isLoopback(new URL(cfg.DATABASE_URL).hostname), clock, log });
   if (process.env.OUTBOX_PROBE_HANDLERS === "1") {
     const path = ["./testing", "probe-handlers"].join("/");
     Object.assign(handlers, (await import(path)).probeHandlers(cfg.PROBE_PROVIDER_URL));
   }
-  Object.assign(handlers, a02Handlers(smsSender(cfg.SMS_PROVIDER), cfg.AUTH_PEPPER), dramaHandlers);  // P007, VD-122, VD-104
-  const store = openStore(cfg), edge = { purge: openPurge(cfg), store, pool: urgentPool };
+  Object.assign(handlers, a02Handlers(sms, cfg.AUTH_PEPPER), dramaHandlers);  // P007, VD-122, VD-104
+  const edge = { purge: openPurge(cfg), store, pool: urgentPool };
   Object.assign(handlers, edgeHandlers(edge));  // VD-307
   if (store) Object.assign(handlers, goneHandlers(store));  // VD-109.05
   const outbox = engine(pool, only((topic) => !URGENT.includes(topic))), urgent = engine(urgentPool, only((topic) => URGENT.includes(topic)));
@@ -149,6 +151,8 @@ async function outboxLoop() {
     if (versions) log("feed_built", { versions });
     return false;
   });
+  const reread = rereader(outbox, log);
+  every("reread", 60_000, async () => { const more = await reread(); if (more) await pause(100); return more; });  // VD-223.12: after a change of the word lists
   watchLoops(every, { pool, worker: workerId, log, clock, edge });  // VD-307, VD-502, VD-503
   const stopSocial = startSocial((fn) => outbox.tx("social", fn), log);  // counts, alerts and pushes (plan 07, phase 5)
   const stopSearch = startSearch(desk, log);  // search rows, their numbers and words (VD-413 to VD-419)

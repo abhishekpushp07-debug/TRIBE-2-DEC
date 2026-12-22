@@ -10,6 +10,7 @@ import type { Readable } from "node:stream";
 import { caged, source, ToolFailed, words } from "./cage.ts";
 import type { Video } from "./inspect.ts";
 import { look, steady, TINY } from "./look.ts";
+import { CHANGES } from "./still.ts";
 
 export const EDGE = 384;
 const BYTES = EDGE * EDGE * 3;
@@ -67,13 +68,15 @@ export async function showPictures(bytes: Readable, see: Work["see"]): Promise<v
   }
 }
 
-/** Shows the pictures to `see` in order. Also writes `judged.gray`, one tiny print a second of what was judged. */
+/** Shows the pictures to `see` in order. Also writes `judged.gray`, one tiny print a second of what was judged, and
+ * `moved.txt`, the seconds in which the picture changed. */
 export async function sampleFrames(file: string, video: Seen, work: Work): Promise<Taken> {
   const { dir, signal, see } = work;
   const { seconds, fps } = video;
   const most = 6 * Math.ceil(seconds) + 12;
   const all = `[0:${video.video}]${steady(fps)},${look(video, { w: EDGE, h: EDGE })},split[a][b]`;
-  const graph = `${all};[a]${pick(fps)}[kept];[b]select='not(mod(n\\,${fps}))',${TINY}[prints]`;
+  const once = `[b]select='not(mod(n\\,${fps}))',split[d][e];[d]${TINY}[prints];[e]${CHANGES}`;
+  const graph = `${all};[a]${pick(fps)}[kept];${once}`;
   const kept = `-map [kept] -fps_mode passthrough -frames:v ${most} -pix_fmt rgb24 -f rawvideo pipe:1`;
   let broken = false;
   try {

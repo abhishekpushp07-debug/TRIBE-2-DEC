@@ -81,7 +81,7 @@ const awayStore = Object.fromEntries(
 
 test("a drama of 100 episodes is taken down in one try, with one purge, at 30 ms a store call and 100 ms a purge", async (t) => {
   const env = await edgeEnv("bunny");
-  const base = String(env.EDGE_BASE_URL);
+  const base = env.EDGE_BASE_URL;
   const purged = await slowSupplier(t, base);
   const x = await seed({ released: 100 });
   const folder = `p/${String(x.id)}/`;

@@ -5,11 +5,15 @@ internal class DraftRow(val name: String, val body: String, val version: String?
 
 /** The table `drafts`: comments, forms and drafts of a creator, each under a name that its page chooses. */
 internal class Drafts(private val db: ViewerDb, private val now: () -> Long = System::currentTimeMillis) {
-    suspend fun keep(row: DraftRow) = db.write(TABLE) {
-        execSQL(
-            "insert or replace into drafts values (?, ?, ?, ?, ?)",
-            with(row) { arrayOf<Any?>(name, body, version, operation, now()) },
-        )
+    /** A text over [LONGEST] letters is not kept: no field of the app is that long, and SQLite could not read it back. */
+    suspend fun keep(row: DraftRow) {
+        if (row.body.length > LONGEST) return
+        db.write(TABLE) {
+            execSQL(
+                "insert or replace into drafts values (?, ?, ?, ?, ?)",
+                with(row) { arrayOf<Any?>(name, body, version, operation, now()) },
+            )
+        }
     }
 
     suspend fun read(name: String): DraftRow? = named("name = ?", name).firstOrNull()
@@ -25,7 +29,9 @@ internal class Drafts(private val db: ViewerDb, private val now: () -> Long = Sy
         }
     }
 
-    private companion object {
-        const val TABLE = "drafts"
+    companion object {
+        /** Letters of Hindi take three bytes, and a row has to fit into the two megabytes of a cursor. */
+        const val LONGEST = 300_000
+        private const val TABLE = "drafts"
     }
 }
