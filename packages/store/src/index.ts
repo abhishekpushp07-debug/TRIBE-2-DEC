@@ -41,7 +41,7 @@ export class Store {
   #at(key: string): { Bucket: string; Key: string } {
     return this.#bucket.at(key);
   }
-  /** The store must begin its answer in time; the file behind it may take as long as it is large. */
+  /** The store must begin its answer in time; the file behind it may take as long as it is large, or until `stop` says so. */
   async #body(key: string): Promise<{ from: Readable; how: s3.GetObjectCommandOutput }> {
     const wait = new AbortController();
     const late = setTimeout(() => {
@@ -57,10 +57,16 @@ export class Store {
     }
   }
 
-  async get(key: string, file: string): Promise<void> {
+  async get(key: string, file: string, stop?: AbortSignal): Promise<void> {
     await this.#bucket.call("store.get", async () => {
-      await pipeline((await this.#body(key)).from, createWriteStream(file));
+      stop?.throwIfAborted();
+      await pipeline((await this.#body(key)).from, createWriteStream(file), { signal: stop });
     });
+  }
+  /** A small text, or null when the store holds none of this name. */
+  async text(key: string): Promise<string | null> {
+    const read = async () => (await this.#body(key)).how.Body?.transformToString() ?? "";
+    return this.#bucket.call("store.text", read, ["NoSuchKey"]);
   }
   async put(key: string, file: string, type: string): Promise<void> {
     const { size } = await stat(file);

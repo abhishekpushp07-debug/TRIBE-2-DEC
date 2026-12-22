@@ -7,6 +7,7 @@ import { systemClock } from "@tribe/policy";
 import { DramaSchedule, EpisodeRange, EpisodeSchedule } from "@tribe/validators";
 import { Refused, input, pathId, perform, signed } from "./reply";
 import { type Drama, openDrama, ownDrama, ownEpisodes } from "./rows";
+import { readAgain } from "./texts";
 
 const MOVES = {
   release: { from: ["draft", "scheduled"], to: "published" },
@@ -25,6 +26,8 @@ const plan = (at: string | null): Move => ({
   ...MOVES[at === null ? "unschedule" : "schedule"],
   at,
 });
+
+const goesOut = ({ to }: Move): boolean => to === "published" || to === "scheduled";
 
 function ahead({ at }: Move): void {
   if (at === null || new Date(at) > systemClock.now()) return;
@@ -48,9 +51,9 @@ async function moveDrama(c: PoolClient, id: string, move: Move): Promise<void> {
   ahead(move);
   const drama = await openDrama(c, id);
   if (!move.from.includes(drama.state)) throw new Refused("MOVE_REFUSED");
-  const issues = move.to === "published" || move.to === "scheduled" ? lacking(drama) : [];
+  const issues = goesOut(move) ? lacking(drama) : [];
   if (issues.length > 0) throw new Refused("DETAILS_MISSING", { issues });
-  if (move.to === "published" || move.to === "scheduled") {
+  if (goesOut(move)) {
     const later = `select number from app.episodes where drama_id = $1 and number > 5 and state = 'published' limit 1`;
     if ((await c.query(later, [id])).rowCount === 1) await firstFive(c, id);
   }
@@ -143,10 +146,11 @@ async function moveEpisodes(c: PoolClient, { id, from, to }: Target, move: Move)
 }
 
 function dramaMove(req: Request, res: Response, name?: Name): Promise<void> {
-  return signed(res, (me) => {
+  return signed(res, async (me) => {
     const id = pathId(req);
     const move = name ? { ...MOVES[name], at: null } : plan(input(DramaSchedule, req).release_at);
-    return perform(req, res, {
+    if (goesOut(move)) await readAgain(me.ctx, id);
+    await perform(req, res, {
       me,
       operation: "drama.move",
       body: { id, ...move },
@@ -160,7 +164,7 @@ function dramaMove(req: Request, res: Response, name?: Name): Promise<void> {
 }
 
 function episodeMove(req: Request, res: Response, name?: Name): Promise<void> {
-  return signed(res, (me) => {
+  return signed(res, async (me) => {
     const id = pathId(req);
     const {
       release_at = null,
@@ -172,7 +176,8 @@ function episodeMove(req: Request, res: Response, name?: Name): Promise<void> {
       release_at?: string | null;
     }>(name ? EpisodeRange : EpisodeSchedule, req);
     const move = name ? { ...MOVES[name], at: null } : plan(release_at);
-    return perform(req, res, {
+    if (goesOut(move)) await readAgain(me.ctx, id, { from, to });
+    await perform(req, res, {
       me,
       operation: "episodes.move",
       body: { id, range: [from, to], ...move },

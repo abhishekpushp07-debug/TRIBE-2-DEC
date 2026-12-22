@@ -1,9 +1,8 @@
 // VD-109, VD-110, VD-112 (plan 07): a drama's details: made, edited under a revision, listed and deleted by its owner alone.
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
 import { only } from "../../../db/test/drama.ts";
-import { creator, draft, key, openApi } from "../../../db/test/drama-api.ts";
+import { creator, detailRoutes, draft, key, openApi } from "../../../db/test/drama-api.ts";
 import { startApi } from "../dist/test/harness.js";
 
 const { s, call, close } = await openApi("dramas", startApi);
@@ -13,16 +12,13 @@ const DRAMAS = "/api/v1/dramas";
 /** @typedef {import("../../../db/test/drama-api.ts").Call} Call */
 /** Every route on one drama, with a body it would accept. @param {string} id @returns {Record<string, Call>} */
 const routes = (id) => ({
-  [`GET ${DRAMAS}/${id}`]: {},
-  [`PATCH ${DRAMAS}/${id}`]: { match: 1, body: { title: "Mine" } },
-  [`DELETE ${DRAMAS}/${id}`]: { match: 1 },
-  [`GET ${DRAMAS}/${id}/episodes`]: {},
+  ...detailRoutes(id),
   [`POST ${DRAMAS}/${id}/episodes`]: { key: key(), body: { episodes: [{}] } },
   [`POST ${DRAMAS}/${id}/episodes/rename`]: {
     key: key(),
     body: { episodes: [{ id, title: "x" }] },
   },
-  [`POST ${DRAMAS}/${id}/episodes/order`]: { key: key(), body: { ids: [id, randomUUID()] } },
+  [`POST ${DRAMAS}/${id}/episodes/order`]: { key: key(), body: { ids: [id, crypto.randomUUID()] } },
   [`PATCH ${DRAMAS}/${id}/episodes/${id}`]: { match: 1, body: { title: "x" } },
   [`POST ${DRAMAS}/${id}/release`]: { key: key() },
   [`POST ${DRAMAS}/${id}/schedule`]: { key: key(), body: { release_at: null } },

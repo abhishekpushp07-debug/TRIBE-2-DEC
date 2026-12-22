@@ -87,6 +87,12 @@ test("VD-201 files of 0, 1 and 8 MiB + 1 bytes come back byte for byte; a missin
   await assert.rejects(store.get("p/drama/pack/2.m4s", to), api.StoreUnavailable);
 });
 
+test("VD-208 a long read ends when its caller stops it", async () => {
+  await plant("p/drama/stopped/1", "abc");
+  const stop = AbortSignal.abort();
+  await assert.rejects(store.get("p/drama/stopped/1", folder + "/never", stop));
+});
+
 test("VD-201 list and remove by prefix work past one page and touch nothing beside it", async () => {
   const names = Array.from({ length: 1001 }, (_, i) => `p/drama/many/${i}`);
   await plantAll(["p/drama/many-more/0", ...names]);

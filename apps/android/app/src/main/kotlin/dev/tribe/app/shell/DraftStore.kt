@@ -1,8 +1,8 @@
 package dev.tribe.app.shell
 
+import dev.tribe.app.OffMain
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -51,6 +51,7 @@ internal class DraftStore(
     private val current: () -> SessionRoutes.Session?,
 ) {
     private val writer = Mutex()
+    private val disk = OffMain.lanes(1)
     private var owner: SessionRoutes.Session? = null
     private val local = linkedMapOf<UUID, Draft>()
     private var durable = files != null
@@ -143,7 +144,7 @@ internal class DraftStore(
 
     private suspend fun <T> disk(operation: suspend () -> T): T? {
         return try {
-            withContext(Dispatchers.IO) { operation() }
+            withContext(disk) { operation() }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
