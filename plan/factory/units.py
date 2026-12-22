@@ -1,6 +1,6 @@
 """The seats of the factory (D-246): which builder builds what, from plan/factory/units.csv.
 
-args MACHINE            what plan/factory/lane.txt takes as its arguments, as JSON
+args MACHINE [SEAT ...] what plan/factory/lane.txt takes as its arguments, as JSON: all seats or these
 seats MACHINE           the names of its seats, one in a line (e1a)
 pockets SEAT            the pocket ids of one seat that are still open
 brief SEAT              what the builder of this seat must know besides the contract
@@ -96,11 +96,11 @@ def main(args: list[str]) -> int:
     """Run one command; see the top of the file."""
     seats = table(HERE / "units.csv")
     match args:
-        case ["args", machine]:
+        case ["args", machine, *only]:
             work = [
                 {"seat": called(s), "unit": s["unit"], "read": s["read"]}
                 for s in seats
-                if s["machine"] == machine
+                if s["machine"] == machine and (not only or called(s) in only)
             ]
             print(json.dumps({"machine": machine, "root": str(HERE.parents[2]), "seats": work}))
         case ["seats", machine]:

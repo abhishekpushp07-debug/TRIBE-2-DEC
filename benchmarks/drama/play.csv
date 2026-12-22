@@ -1,0 +1,15 @@
+name,pocket,what,measured,limit,load,result
+ticket checks,VD-311.01,"1,000,000 viewer tickets looked at in memory, one core, no database opened, three runs","4.2 to 4.8 us of processor each: 210,000 to 236,000 a second on one core; by the clock 78,176, 85,628 and 133,078 while other programs shared that core","at least 100,000 a second on one core",32 to 38,ok
+"count of 2,000 episodes",VD-508.10,"400,000 raw rows of one minute, two workers",23714 rows a second; 53 us of processor a row,"33,300 rows a second",19,over
+"count of 20,000 episodes",VD-508.10,"400,000 raw rows of one minute, two workers",4586 rows a second; 169 us of processor a row,"33,300 rows a second",27,over
+"count of 100,000 episodes",VD-508.10,"400,000 raw rows of one minute, two workers",6664 rows a second; 182 us of processor a row,"33,300 rows a second",21,over
+batch alone,VD-501.15,"app.beacons() without the API, 10 s, 2 connections, 1,000 rows a batch, 1 viewer in 10 paused",69402 rows a second; 18 us of processor a row,under 25 us a row over 10 million rows and four sizes of batch,20,smaller
+bytes of a raw row,VD-503.06,"the day table with its indexes divided by its rows, every field filled",192 bytes,at most 180 bytes,20,over
+pass call without a database,VD-303.07,"500 calls while the database is stopped, all 503","23 and 38 ms p95, 51 and 145 ms the slowest",under 200 ms,22 and 31,ok
+400 calls at once,VD-501.02,"20 records each, the driver on the same machine",11 commits; 1439 ms p99; 107 ms a lone call,at most 12 commits; p99 under 250 ms; a lone call under 150 ms,17,over
+places of 500 episodes,VD-504.02,"one call, one query, 20 calls",3.4 and 6.2 ms mean,under 10 ms,25 and 41,ok
+first page of a long history,VD-505.14,"10,000 places, 500 removed dramas, the whole call",437 ms,"p95 under 20 ms of database time at 100,000,000 rows",25,over
+cut to refused,VD-305.09,"one viewer cut off, at the local doubles of both suppliers",4936 and 4978 ms,"under 60 s, 50 accounts",25,smaller
+hidden to refused,VD-307.01,"a drama hidden, its files warm, at the local doubles of both suppliers",1515 and 484 ms,"under 60 s, 50 episodes",25,smaller
+drama of 100 episodes taken down,VD-307.07,"30 ms a store call, 100 ms a purge, one try",5.1 s,under the 10 s of one try,25,ok
+drop of a day,VD-503.04,"300,000 rows beside three writers","148 ms, the longest wait of a writer 4.5 ms",under 1 s and 50 ms with 100 and 300 million rows,30,smaller
