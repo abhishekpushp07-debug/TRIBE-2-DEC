@@ -27,3 +27,134 @@
 - Lint (D-200): `make lint-tools` once per checkout (pinned tools into `node_modules` and `.venv-lint`; it does nothing while both locks' stamps match, and it replaces a linked `node_modules` with its own `npm ci`), then `make lint` before a commit.
 - Progress: `python3 scripts/progress.py status`. Every 3 hours and at a pause: `update --now --blocked --next` and commit; the owner gets only D-232's format (pockets, work done, satisfaction out of 2,000, spend).
 - Books by page: `pdftotext -f N -l M <pdf> -`. Book index: `docs/books/CROSSWALK.md` (phases, features and units by page; D-192).
+
+## Local work after D-233 · 22 December 2026 UTC
+
+Use the five lanes in `plan/queue.md`. The sections above are historical.
+The newer rulebook is GODS-PLAN.md v5. Read current branch tips and uncommitted
+edits before starting work. These are local checkpoints based on tribe at
+73ae061. No additional unit has passed its integration review. The accepted
+count is 27 of 3,738. The local P002 register now ends at D-235.
+Read D-234 before replacing the first build's P003 and P004 controls
+and D-235 for fresh installations. The owner requests checks scoped to the pocket or phase
+being changed. Do not repeat unchanged suites or start duplicate long runs.
+
+| Unit | Local work | Next |
+|---|---|---|
+| P001 | p001-platform at c5c5c3d records the five Plan 05 checks. The existing X row points to f83a099. All 3,738 statuses match the ledger. A.PROG refuses a symlink at both report checks. S4 at 20edeab checks the seven build files. Lint at 57e6d35 caught 172 defects. | S4 T008 needs the integrated parent. Keep D-230's budget separate from Plan 05's historical rates. The legacy folders are intact. |
+| P002 | p002-health at 2825cdbd rejects GET inputs the generated health client cannot send. Public contract and Kotlin output are unchanged. A.L at c36cfa94 shares the API pool. A.STORE at d8b4512a retires one public copy. | Bind committed claims and the real SDKs only with the approved supplier. Keep D-234 and D-235. Install 0015 before starting the loop. |
+| P003 | p003-pg18 at c7899c7 rejects ambiguous migration arguments before database access. The session resolver reads only exact data fields. Local rehearsal and event counts work without a worker login. | Keep 0008 from p003-epoch at 92976a8 before 0009 and 0010. Use fresh roles only for new installs. Reconcile P002 db.ts and migrate.mjs and refresh their proofs. Keep the older API and worker command tests separate until D-234 replacement. |
+| P004 | p004-commands at 778339dc builds on p003-pg18 at c7899c7. Migrations 0011 to 0016 add command receipts, event recovery, a 500-key audited sweep and role checks. The 0016 policies resolve both lint findings recorded at b9b75642. | Read specs/P004/usage.md. Wire the real session lookup, audit and revoke ordering. Keep raw verified events separate from ordinary JSON. Only trusted server adapters may register recovery. No provider in production yet. |
+| P006-1 | p006-android at 1bc94acc deducts request time and upstream age from public reuse. At d3437d9b the generated client gained a bounded health decoder. Home remains offline. | Pass all Age fields when attaching transport. Replay apps/android/test/HealthBodyCases.kt with P002. Keep T038 for CI. Check routes, keyboard, process death, startup, TalkBack and key storage on devices. |
+| P006-2 | p006-glass at bfafb04 adds a bilingual upload example to the five Home states. The host verified 28 upload states, 48 Home observations and 18 mini player gestures. | Use design/galaxy-glass.md. Recheck width flags, focus, feedback, TalkBack and performance on physical devices before choosing a direction. |
+| P007 A02 | p007-a02 contains the first feature spec and the Node 24 generator in `scripts/unit-new.ts` (D-200). | Implement sign-in after P002 and P003 S1. Keep SMS off. |
+
+The 0010 policies require a lowercase validated actor and its exact
+current epoch. An API role cannot create its own epoch. In 6555191 the
+three direct inserts by worker fixtures moved to synthetic sign-in.
+Keep the legacy P004 command probe separate. Its operation-specific JSON
+must be reconciled before replacing any live caller. The local adapter
+accepts only an empty acknowledgement or one canonical UUID. It rejects
+unexpected historical data on read. The test chain included 0008 from
+p003-epoch. Preserve P003 withActor, the fixed 24-hour database lifetime,
+the 8 to 128 character P002 key contract and both sides of the lock test.
+Q-1301 passed 500 retries and 500 blocked concurrent requests with zero
+duplicate writes. Keep the remote double-delivery case open.
+No remote work belongs in that transaction. Follow D-181 and D-182.
+The D-146 sweeper now reads fixture time from PostgreSQL. A swallowed
+SQL error can end COMMIT with a ROLLBACK tag. Return a failure to the
+caller and never automatically rerun that callback.
+
+Only a verified server lookup can supply the identity. At 57e62c0
+the adapter rejects extra session fields, accessors and proxies before a
+connection. At cfeba51 the test helper accepts an API-only configuration.
+At 9809a2b local account event counts use read-only worker permissions.
+The test launcher needs the same local cluster as the clone. Never
+enable LOGIN on the production worker. For production-only migration
+checks, leave MIGRATE_DIRS unset so that fixtures stay separate.
+The migration CLI refuses non-integer rollback counts, unknown options
+and extra arguments before opening the ledger.
+
+After a public listen the first sweep runs immediately. A short batch
+waits an hour. A full batch yields 25 ms. Only a failed sweep retries
+in one minute. Do not launch a worker or run migrations at API startup.
+In a private PostgreSQL 18.7 rehearsal through 0016 a single app_user
+pool connection removed 501 expired keys in batches of 500 and 1.
+The audit matched and the original live row survived. A synthetic signed
+event survived a failed projection. A registered callback applied it
+once. The next turn found no work and redelivery was a duplicate.
+
+A retired copy has its own permanent opaque key. Confirm origin removal
+and persist it before purging that path. A receipt means the purge
+was accepted. The edge may still have a copy for the one-hour TTL.
+Use separate public and private buckets with versioning off.
+
+For supplier deliveries, preserve exact raw bytes. Reject unverified
+events before opening a database transaction. After migration 0014
+only pending_since marks a new event for recovery. Earlier accepted
+rows do not belong to this loop. The projection savepoint must follow
+the evidence write. A 200 confirms durable evidence only. Reconcile
+payments using authoritative records before any grant. Keep the live
+adapter and shared JSON route separate until integration. Clock storage
+uses PostgreSQL time. Display Indian minutes at the boundary only.
+
+For P006-A.1O, use the generated HealthClient. Bound uncompressed
+responses to 16 KiB during reading and again in the Android decoder.
+Unknown-length input may consume one more byte to detect overflow.
+Reject duplicate headers before building a HealthResponse. Never send
+server text directly to the failure screen. In an isolated host the
+JVM transport, Android reader and generated client worked together
+for an exact-limit body, invalid input, a typed 503 and an overflow.
+The app has no new networking dependency. The Android library itself
+needs the D1 decision and a manifest review before integration.
+
+P006-A.1J and A.1N at 1bc94acc use a monotonic request start.
+A public minute with 59 seconds of age and 250 ms in flight has
+750 ms left. Bad or repeated Age clears the old disk value.
+See evidence/P006-1/queries/delay.log. The API still sends no-store.
+
+The Settings host now exercises XML preferences. See evidence/P006-1/settings.
+The selected PNG prefix identifies the starting phone language. The local
+gallery groups captures by the language displayed after the selection.
+P006-1 uses one session owner across activities.
+Account switches revoke calls before cleanup. The upload queue contains
+whole-draft revisions. P007 must verify identity and P012 must perform the
+actual transfer. The 200 interleavings are local fixtures only. Pending live
+checks remain recorded in the unit. The launcher observes network status
+while visible. It does not have Android Internet permission.
+
+The signed Android debug build uses a local application ID. Reproduce it in
+`apps/android` with the pinned SDK, isolated JVM, JDK 21 and
+`./gradlew :app:assembleDebug :app:lintDebug :app:bundleDebug`.
+The 1R checkpoint passed 47 JVM cases. Four more checked local problem
+mapping in 1O. The narrow Home pass covered eight language taps and four Retry taps.
+The debug bundle disables language splitting. Its APK contains Hindi
+and English. See `evidence/P006-1/header/` on the Android branch.
+Keep T006 open until a real phone has been checked.
+
+The 1Q startup code compiles. Device timing is still open.
+The R8 export is unsigned. The installable APK is a debug build. The reconnect
+guard in dcb7032 uses an injected sender. The Android client in P002 needs
+the approved transport and contract integration before a live request.
+The two historical P001 lint validations are distinct from the 1b receipt.
+The interrupted lint runs finished in 15 groups. Inspect the committed
+receipts before resuming work. Avoid starting the old queues. Database defect evidence is in the P003 and P004 branches.
+
+Use `./gradlew --offline -PtribeCompare=true :app:assembleDebug` in
+p006-glass for the separate offline comparison. Its app ID ends in
+`.compare`. Earlier Class Demo installations share that ID. The launcher
+opens a music lesson. Tap the design name to choose a screen, language
+or direction. The design guide opens from the same menu. Below the
+timeline, Next state previews Loading, Empty, Ready, Access changed
+and Failed. Try again returns the example to Ready. Below that,
+Upload preview starts at 2 of 8 MB. Pause and Resume keep the count.
+Next part confirms 2 MB. At 100%, Start over restores 25%. No file
+leaves the device. The player
+shows a still frame. Minimize leaves a card on Feed. Reopen through the
+card or the episode to recover time and speed. Tap × or swipe at
+least 40% of the card width to the left or right and release to dismiss.
+No sign-in, media call, money movement or access grant takes place.
+The P001-A.E scanner CLI patch was checked separately against a432e35.
+It remains outside Git pending the two bound PostgreSQL 18 proofs.
+Do not use the unsupported staged option. Use the normal tree scan.
+Keep current local evidence and queued work separate from accepted pockets.
