@@ -1,0 +1,14 @@
+<resources>
+    <string name="studio_studio_title">Studio</string>
+    <string name="studio_mychannel_title">Your channel</string>
+    <string name="studio_mydrama_title">Drama details</string>
+    <string name="studio_myepisodes_title">Episodes</string>
+    <string name="studio_plan_title">Release plan</string>
+    <string name="studio_cover_title">Cover</string>
+    <string name="studio_captions_title">Captions</string>
+    <string name="studio_numbers_title">Numbers</string>
+    <string name="studio_curve_title">Where viewers leave</string>
+    <string name="studio_codes_title">Codes</string>
+    <string name="studio_team_title">Team</string>
+    <string name="studio_guides_title">Guides</string>
+</resources>

@@ -1,0 +1,11 @@
+id,file,test,open
+VD-423.01,db/test/feed-grown.test.mjs,"VD-423.01 a hundred UA16 dramas with the best of every score: 0 in 10,000 default answers, and no U drama leads on to one",
+VD-423.03,db/test/feed-raised.test.mjs,"VD-423.03 50 dramas are raised to UA16 during 5,000 reads a second: the last sight and the last file come within a minute",
+VD-424.03,db/test/feed-edge-away.test.mjs,"VD-424.03 the database gone, then the API, and 23 hours later 50 phones open and 50 dramas play: 0 failures",
+VD-424.05,db/test/feed-removed.test.mjs,"VD-424.05 with the ranking dead, 20 dramas are taken down: no card and no file of them after a minute",
+VD-424.05,db/test/feed-removed.test.mjs,"VD-424.05 with the database dead, 20 dramas are stopped by hand: no card and no file of them after a minute",
+VD-424.05,apps/api/test/drama-stops.test.mjs,"VD-424.05 its cards leave every list and its own pages are gone, in old copies and in new ones, until its line ends",
+VD-424.05,db/test/feed-removed.test.mjs,"VD-424.05 with the API gone too, the files of a drama that is stopped by hand are refused all the same",with the API gone too a list page at the edge keeps the text of the card for up to a day: the feed screen of the phone leaves out a card whose files are refused (403)
+VD-424.08,apps/api/test/feed-fallback-share.test.mjs,"VD-424.08 one line with the share when a tenth of the feeds are plain, none while it lasts, one when it is over",
+VD-424.08,db/test/feed-removed.test.mjs,"VD-424.08 a dead ranking is one alarm with the share of plain feeds, and one all clear",the pictures of both feeds in Hindi and English: the feed screen of the phone; the sender that reads the line feed_fallback: VD-912
+VD-424.09,db/test/feed-edge-away.test.mjs,"VD-424.09 two new processes without a database answer that they are busy, and the good copies at the edge stay",

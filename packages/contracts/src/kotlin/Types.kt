@@ -744,6 +744,34 @@ internal object EditChannelBodyForm : Form<EditChannelBody> {
     )
 }
 
+data class AskHandleAnswer(
+    val answer: AskHandleAnswerValue,
+)
+
+internal object AskHandleAnswerForm : Form<AskHandleAnswer> {
+    override fun read(json: Json): AskHandleAnswer {
+        val from = json.fields()
+        return AskHandleAnswer(
+            answer = from.must("answer", AskHandleAnswerValueForm),
+        )
+    }
+
+    override fun write(value: AskHandleAnswer): Json = fieldsOf(
+        "answer" to AskHandleAnswerValueForm.write(value.answer),
+    )
+}
+
+enum class AskHandleAnswerValue(override val text: String) : Word {
+    AVAILABLE("available"),
+    UNAVAILABLE("unavailable"),
+    INVALID("invalid"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object AskHandleAnswerValueForm : Form<AskHandleAnswerValue> by WordForm(AskHandleAnswerValue.entries, AskHandleAnswerValue.UNKNOWN)
+
 data class CreateDramaBody(
     val title: String,
     val language: CreateDramaBodyLanguage,
@@ -1491,9 +1519,13 @@ data class GetPublicDramaAnswer(
     val cover: GetPublicChannelDramaCover?,
     val trailer: GetPublicChannelDramaCover?,
     val share: String?,
-    /** The highest episode number that went out */
+    /** The highest episode number that ever went out */
     val total: Long,
     val released: Long,
+    /** The numbers up to "total" whose episodes were out and are gone, with the words for each; a number that is neither here nor among the episodes never went out */
+    val away: List<GetPublicDramaAway>,
+    /** Episodes 1 to "free" of "of" are free, the rest is locked; the same number twice: all are free. "words" is the sentence for it, to be shown as it is */
+    val wall: GetPublicDramaWall,
     /** What comes next, without a call: "released" holds runs of numbers that are out, [from, to]; a number between two runs is away. "seasons" holds [season, its first number]. "next_at" is the time of the next release, if one is set. */
     val order: GetPublicDramaOrder,
     val episodes: List<GetPublicDramaEpisode>,
@@ -1524,6 +1556,8 @@ internal object GetPublicDramaAnswerForm : Form<GetPublicDramaAnswer> {
             share = from.must("share", MaybeForm(TextForm)),
             total = from.must("total", WholeForm),
             released = from.must("released", WholeForm),
+            away = from.must("away", ListForm(GetPublicDramaAwayForm)),
+            wall = from.must("wall", GetPublicDramaWallForm),
             order = from.must("order", GetPublicDramaOrderForm),
             episodes = from.must("episodes", ListForm(GetPublicDramaEpisodeForm)),
             next = from.must("next", MaybeForm(WholeForm)),
@@ -1551,6 +1585,8 @@ internal object GetPublicDramaAnswerForm : Form<GetPublicDramaAnswer> {
         "share" to MaybeForm(TextForm).write(value.share),
         "total" to WholeForm.write(value.total),
         "released" to WholeForm.write(value.released),
+        "away" to ListForm(GetPublicDramaAwayForm).write(value.away),
+        "wall" to GetPublicDramaWallForm.write(value.wall),
         "order" to GetPublicDramaOrderForm.write(value.order),
         "episodes" to ListForm(GetPublicDramaEpisodeForm).write(value.episodes),
         "next" to MaybeForm(WholeForm).write(value.next),
@@ -1577,6 +1613,71 @@ internal object GetPublicDramaChannelForm : Form<GetPublicDramaChannel> {
         "id" to TextForm.write(value.id),
         "handle" to TextForm.write(value.handle),
         "name" to TextForm.write(value.name),
+    )
+}
+
+data class GetPublicDramaAway(
+    val number: Long,
+    val words: GetPublicDramaAwayWords,
+) {
+    override fun toString(): String = "GetPublicDramaAway"
+}
+
+internal object GetPublicDramaAwayForm : Form<GetPublicDramaAway> {
+    override fun read(json: Json): GetPublicDramaAway {
+        val from = json.fields()
+        return GetPublicDramaAway(
+            number = from.must("number", WholeForm),
+            words = from.must("words", GetPublicDramaAwayWordsForm),
+        )
+    }
+
+    override fun write(value: GetPublicDramaAway): Json = fieldsOf(
+        "number" to WholeForm.write(value.number),
+        "words" to GetPublicDramaAwayWordsForm.write(value.words),
+    )
+}
+
+data class GetPublicDramaAwayWords(
+    val en: String,
+    val hi: String,
+)
+
+internal object GetPublicDramaAwayWordsForm : Form<GetPublicDramaAwayWords> {
+    override fun read(json: Json): GetPublicDramaAwayWords {
+        val from = json.fields()
+        return GetPublicDramaAwayWords(
+            en = from.must("en", TextForm),
+            hi = from.must("hi", TextForm),
+        )
+    }
+
+    override fun write(value: GetPublicDramaAwayWords): Json = fieldsOf(
+        "en" to TextForm.write(value.en),
+        "hi" to TextForm.write(value.hi),
+    )
+}
+
+data class GetPublicDramaWall(
+    val free: Long,
+    val of: Long,
+    val words: GetPublicDramaAwayWords,
+)
+
+internal object GetPublicDramaWallForm : Form<GetPublicDramaWall> {
+    override fun read(json: Json): GetPublicDramaWall {
+        val from = json.fields()
+        return GetPublicDramaWall(
+            free = from.must("free", WholeForm),
+            of = from.must("of", WholeForm),
+            words = from.must("words", GetPublicDramaAwayWordsForm),
+        )
+    }
+
+    override fun write(value: GetPublicDramaWall): Json = fieldsOf(
+        "free" to WholeForm.write(value.free),
+        "of" to WholeForm.write(value.of),
+        "words" to GetPublicDramaAwayWordsForm.write(value.words),
     )
 }
 
@@ -1679,6 +1780,8 @@ data class OpenShareCodeAnswer(
     val channel: GetPublicDramaChannel,
     val cover: GetPublicChannelDramaCover?,
     val episode: OpenShareCodeEpisode?,
+    /** Episodes 1 to "free" of "of" are free, the rest is locked; the same number twice: all are free. "words" is the sentence for it, to be shown as it is */
+    val wall: GetPublicDramaWall,
 )
 
 internal object OpenShareCodeAnswerForm : Form<OpenShareCodeAnswer> {
@@ -1690,6 +1793,7 @@ internal object OpenShareCodeAnswerForm : Form<OpenShareCodeAnswer> {
             channel = from.must("channel", GetPublicDramaChannelForm),
             cover = from.must("cover", MaybeForm(GetPublicChannelDramaCoverForm)),
             episode = from.must("episode", MaybeForm(OpenShareCodeEpisodeForm)),
+            wall = from.must("wall", GetPublicDramaWallForm),
         )
     }
 
@@ -1699,6 +1803,7 @@ internal object OpenShareCodeAnswerForm : Form<OpenShareCodeAnswer> {
         "channel" to GetPublicDramaChannelForm.write(value.channel),
         "cover" to MaybeForm(GetPublicChannelDramaCoverForm).write(value.cover),
         "episode" to MaybeForm(OpenShareCodeEpisodeForm).write(value.episode),
+        "wall" to GetPublicDramaWallForm.write(value.wall),
     )
 }
 
@@ -2108,6 +2213,8 @@ data class ListNextEpisodesAnswer(
     val episodes: List<ListNextEpisodesEpisode>,
     val completed: Boolean,
     val ageStep: Boolean,
+    /** Episodes 1 to "free" of "of" are free, the rest is locked; the same number twice: all are free. "words" is the sentence for it, to be shown as it is */
+    val wall: GetPublicDramaWall,
 )
 
 internal object ListNextEpisodesAnswerForm : Form<ListNextEpisodesAnswer> {
@@ -2117,6 +2224,7 @@ internal object ListNextEpisodesAnswerForm : Form<ListNextEpisodesAnswer> {
             episodes = from.must("episodes", ListForm(ListNextEpisodesEpisodeForm)),
             completed = from.must("completed", FlagForm),
             ageStep = from.must("age_step", FlagForm),
+            wall = from.must("wall", GetPublicDramaWallForm),
         )
     }
 
@@ -2124,6 +2232,7 @@ internal object ListNextEpisodesAnswerForm : Form<ListNextEpisodesAnswer> {
         "episodes" to ListForm(ListNextEpisodesEpisodeForm).write(value.episodes),
         "completed" to FlagForm.write(value.completed),
         "age_step" to FlagForm.write(value.ageStep),
+        "wall" to GetPublicDramaWallForm.write(value.wall),
     )
 }
 
@@ -2795,6 +2904,8 @@ data class GetFeedPageDrama(
     val cover: GetPublicChannelDramaCover,
     /** The first episode, which is always free. A UA16 drama names no address here */
     val episode: GetFeedPageDramaEpisode,
+    /** Episodes 1 to "free" of "of" are free, the rest is locked; the same number twice: all are free. "words" is the sentence for it, to be shown as it is */
+    val wall: GetPublicDramaWall,
 )
 
 internal object GetFeedPageDramaForm : Form<GetFeedPageDrama> {
@@ -2812,6 +2923,7 @@ internal object GetFeedPageDramaForm : Form<GetFeedPageDrama> {
             channel = from.must("channel", GetPublicDramaChannelForm),
             cover = from.must("cover", GetPublicChannelDramaCoverForm),
             episode = from.must("episode", GetFeedPageDramaEpisodeForm),
+            wall = from.must("wall", GetPublicDramaWallForm),
         )
     }
 
@@ -2827,6 +2939,7 @@ internal object GetFeedPageDramaForm : Form<GetFeedPageDrama> {
         "channel" to GetPublicDramaChannelForm.write(value.channel),
         "cover" to GetPublicChannelDramaCoverForm.write(value.cover),
         "episode" to GetFeedPageDramaEpisodeForm.write(value.episode),
+        "wall" to GetPublicDramaWallForm.write(value.wall),
     )
 }
 
@@ -3248,7 +3361,7 @@ data class GetHomeShelf(
     /** trending, fresh, picks, genre or complete; an app shows the title of a kind it does not know */
     val kind: String,
     val genre: String?,
-    val title: GetHomeShelfTitle,
+    val title: GetPublicDramaAwayWords,
     /** The list behind the shelf: these cards first, then the list without them */
     val more: GetHomeShelfMore?,
     val dramas: List<GetFeedPageDrama>,
@@ -3260,7 +3373,7 @@ internal object GetHomeShelfForm : Form<GetHomeShelf> {
         return GetHomeShelf(
             kind = from.must("kind", TextForm),
             genre = from.must("genre", MaybeForm(TextForm)),
-            title = from.must("title", GetHomeShelfTitleForm),
+            title = from.must("title", GetPublicDramaAwayWordsForm),
             more = from.must("more", MaybeForm(GetHomeShelfMoreForm)),
             dramas = from.must("dramas", ListForm(GetFeedPageDramaForm)),
         )
@@ -3269,29 +3382,9 @@ internal object GetHomeShelfForm : Form<GetHomeShelf> {
     override fun write(value: GetHomeShelf): Json = fieldsOf(
         "kind" to TextForm.write(value.kind),
         "genre" to MaybeForm(TextForm).write(value.genre),
-        "title" to GetHomeShelfTitleForm.write(value.title),
+        "title" to GetPublicDramaAwayWordsForm.write(value.title),
         "more" to MaybeForm(GetHomeShelfMoreForm).write(value.more),
         "dramas" to ListForm(GetFeedPageDramaForm).write(value.dramas),
-    )
-}
-
-data class GetHomeShelfTitle(
-    val en: String,
-    val hi: String,
-)
-
-internal object GetHomeShelfTitleForm : Form<GetHomeShelfTitle> {
-    override fun read(json: Json): GetHomeShelfTitle {
-        val from = json.fields()
-        return GetHomeShelfTitle(
-            en = from.must("en", TextForm),
-            hi = from.must("hi", TextForm),
-        )
-    }
-
-    override fun write(value: GetHomeShelfTitle): Json = fieldsOf(
-        "en" to TextForm.write(value.en),
-        "hi" to TextForm.write(value.hi),
     )
 }
 
@@ -3574,6 +3667,8 @@ data class SearchDramasChannelDrama(
     val cover: GetPublicChannelDramaCover,
     val channel: GetPublicDramaChannel,
     val publishedAt: Moment,
+    /** Episodes 1 to "free" of "of" are free, the rest is locked; the same number twice: all are free. "words" is the sentence for it, to be shown as it is */
+    val wall: GetPublicDramaWall,
 )
 
 internal object SearchDramasChannelDramaForm : Form<SearchDramasChannelDrama> {
@@ -3592,6 +3687,7 @@ internal object SearchDramasChannelDramaForm : Form<SearchDramasChannelDrama> {
             cover = from.must("cover", GetPublicChannelDramaCoverForm),
             channel = from.must("channel", GetPublicDramaChannelForm),
             publishedAt = from.must("published_at", MomentForm),
+            wall = from.must("wall", GetPublicDramaWallForm),
         )
     }
 
@@ -3608,6 +3704,7 @@ internal object SearchDramasChannelDramaForm : Form<SearchDramasChannelDrama> {
         "cover" to GetPublicChannelDramaCoverForm.write(value.cover),
         "channel" to GetPublicDramaChannelForm.write(value.channel),
         "published_at" to MomentForm.write(value.publishedAt),
+        "wall" to GetPublicDramaWallForm.write(value.wall),
     )
 }
 
@@ -5768,6 +5865,7 @@ data class DecideCaseBody(
     val version: Long,
     val decision: DecideCaseBodyDecision,
     val strike: Boolean? = null,
+    val place: DecideCaseBodyPlace? = null,
 )
 
 internal object DecideCaseBodyForm : Form<DecideCaseBody> {
@@ -5777,6 +5875,7 @@ internal object DecideCaseBodyForm : Form<DecideCaseBody> {
             version = from.must("version", WholeForm),
             decision = from.must("decision", DecideCaseBodyDecisionForm),
             strike = from.may("strike", FlagForm),
+            place = from.may("place", DecideCaseBodyPlaceForm),
         )
     }
 
@@ -5784,6 +5883,7 @@ internal object DecideCaseBodyForm : Form<DecideCaseBody> {
         "version" to WholeForm.write(value.version),
         "decision" to DecideCaseBodyDecisionForm.write(value.decision),
         "strike" to value.strike?.let { FlagForm.write(it) },
+        "place" to value.place?.let { DecideCaseBodyPlaceForm.write(it) },
     )
 }
 
@@ -5795,6 +5895,26 @@ enum class DecideCaseBodyDecision(override val text: String) : Word {
 }
 
 internal object DecideCaseBodyDecisionForm : Form<DecideCaseBodyDecision> by WordForm(DecideCaseBodyDecision.entries)
+
+data class DecideCaseBodyPlace(
+    val episode: String,
+    val second: Long? = null,
+)
+
+internal object DecideCaseBodyPlaceForm : Form<DecideCaseBodyPlace> {
+    override fun read(json: Json): DecideCaseBodyPlace {
+        val from = json.fields()
+        return DecideCaseBodyPlace(
+            episode = from.must("episode", TextForm),
+            second = from.may("second", WholeForm),
+        )
+    }
+
+    override fun write(value: DecideCaseBodyPlace): Json = fieldsOf(
+        "episode" to TextForm.write(value.episode),
+        "second" to value.second?.let { WholeForm.write(it) },
+    )
+}
 
 data class DecideCaseAnswer(
     val version: Long,
@@ -6357,6 +6477,7 @@ internal object EnterOrderAnswerForm : Form<EnterOrderAnswer> {
 data class LabelDramaBody(
     val ai: Boolean,
     val reason: LabelDramaBodyReason,
+    val place: DecideCaseBodyPlace? = null,
 )
 
 internal object LabelDramaBodyForm : Form<LabelDramaBody> {
@@ -6365,12 +6486,14 @@ internal object LabelDramaBodyForm : Form<LabelDramaBody> {
         return LabelDramaBody(
             ai = from.must("ai", FlagForm),
             reason = from.must("reason", LabelDramaBodyReasonForm),
+            place = from.may("place", DecideCaseBodyPlaceForm),
         )
     }
 
     override fun write(value: LabelDramaBody): Json = fieldsOf(
         "ai" to FlagForm.write(value.ai),
         "reason" to LabelDramaBodyReasonForm.write(value.reason),
+        "place" to value.place?.let { DecideCaseBodyPlaceForm.write(it) },
     )
 }
 
@@ -6386,6 +6509,7 @@ internal object LabelDramaBodyReasonForm : Form<LabelDramaBodyReason> by WordFor
 data class RateDramaBody(
     val rating: CreateDramaBodyRating,
     val descriptors: List<RateDramaBodyDescriptor>,
+    val place: DecideCaseBodyPlace? = null,
 )
 
 internal object RateDramaBodyForm : Form<RateDramaBody> {
@@ -6394,12 +6518,14 @@ internal object RateDramaBodyForm : Form<RateDramaBody> {
         return RateDramaBody(
             rating = from.must("rating", CreateDramaBodyRatingForm),
             descriptors = from.must("descriptors", ListForm(RateDramaBodyDescriptorForm)),
+            place = from.may("place", DecideCaseBodyPlaceForm),
         )
     }
 
     override fun write(value: RateDramaBody): Json = fieldsOf(
         "rating" to CreateDramaBodyRatingForm.write(value.rating),
         "descriptors" to ListForm(RateDramaBodyDescriptorForm).write(value.descriptors),
+        "place" to value.place?.let { DecideCaseBodyPlaceForm.write(it) },
     )
 }
 
@@ -6549,6 +6675,140 @@ internal object GetMonthlyReportLateForm : Form<GetMonthlyReportLate> {
     )
 }
 
+data class GetCaseAccessAnswer(
+    val since: String,
+    val status: String,
+    val grants: List<GetCaseAccessGrant>,
+)
+
+internal object GetCaseAccessAnswerForm : Form<GetCaseAccessAnswer> {
+    override fun read(json: Json): GetCaseAccessAnswer {
+        val from = json.fields()
+        return GetCaseAccessAnswer(
+            since = from.must("since", TextForm),
+            status = from.must("status", TextForm),
+            grants = from.must("grants", ListForm(GetCaseAccessGrantForm)),
+        )
+    }
+
+    override fun write(value: GetCaseAccessAnswer): Json = fieldsOf(
+        "since" to TextForm.write(value.since),
+        "status" to TextForm.write(value.status),
+        "grants" to ListForm(GetCaseAccessGrantForm).write(value.grants),
+    )
+}
+
+data class GetCaseAccessGrant(
+    val id: String,
+    val dramaId: String,
+    val title: String,
+    /** Null: the whole drama */
+    val episode: Long?,
+    val source: String,
+    val state: GetCaseAccessGrantState,
+    val from: String,
+    val until: String?,
+    val takenBackAt: String?,
+    val lines: List<GetCaseAccessGrantLine>,
+    val watched: List<GetCaseAccessGrantWatched>,
+)
+
+internal object GetCaseAccessGrantForm : Form<GetCaseAccessGrant> {
+    override fun read(json: Json): GetCaseAccessGrant {
+        val from = json.fields()
+        return GetCaseAccessGrant(
+            id = from.must("id", TextForm),
+            dramaId = from.must("dramaId", TextForm),
+            title = from.must("title", TextForm),
+            episode = from.must("episode", MaybeForm(WholeForm)),
+            source = from.must("source", TextForm),
+            state = from.must("state", GetCaseAccessGrantStateForm),
+            from = from.must("from", TextForm),
+            until = from.must("until", MaybeForm(TextForm)),
+            takenBackAt = from.must("takenBackAt", MaybeForm(TextForm)),
+            lines = from.must("lines", ListForm(GetCaseAccessGrantLineForm)),
+            watched = from.must("watched", ListForm(GetCaseAccessGrantWatchedForm)),
+        )
+    }
+
+    override fun write(value: GetCaseAccessGrant): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "dramaId" to TextForm.write(value.dramaId),
+        "title" to TextForm.write(value.title),
+        "episode" to MaybeForm(WholeForm).write(value.episode),
+        "source" to TextForm.write(value.source),
+        "state" to GetCaseAccessGrantStateForm.write(value.state),
+        "from" to TextForm.write(value.from),
+        "until" to MaybeForm(TextForm).write(value.until),
+        "takenBackAt" to MaybeForm(TextForm).write(value.takenBackAt),
+        "lines" to ListForm(GetCaseAccessGrantLineForm).write(value.lines),
+        "watched" to ListForm(GetCaseAccessGrantWatchedForm).write(value.watched),
+    )
+}
+
+enum class GetCaseAccessGrantState(override val text: String) : Word {
+    OPEN("open"),
+    LATER("later"),
+    ENDED("ended"),
+    TAKEN_BACK("taken_back"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object GetCaseAccessGrantStateForm : Form<GetCaseAccessGrantState> by WordForm(GetCaseAccessGrantState.entries, GetCaseAccessGrantState.UNKNOWN)
+
+data class GetCaseAccessGrantLine(
+    val at: String,
+    val move: String,
+    val until: String?,
+    val why: String?,
+)
+
+internal object GetCaseAccessGrantLineForm : Form<GetCaseAccessGrantLine> {
+    override fun read(json: Json): GetCaseAccessGrantLine {
+        val from = json.fields()
+        return GetCaseAccessGrantLine(
+            at = from.must("at", TextForm),
+            move = from.must("move", TextForm),
+            until = from.must("until", MaybeForm(TextForm)),
+            why = from.must("why", MaybeForm(TextForm)),
+        )
+    }
+
+    override fun write(value: GetCaseAccessGrantLine): Json = fieldsOf(
+        "at" to TextForm.write(value.at),
+        "move" to TextForm.write(value.move),
+        "until" to MaybeForm(TextForm).write(value.until),
+        "why" to MaybeForm(TextForm).write(value.why),
+    )
+}
+
+data class GetCaseAccessGrantWatched(
+    val number: Long,
+    val finished: Boolean,
+    val at: String,
+) {
+    override fun toString(): String = "GetCaseAccessGrantWatched"
+}
+
+internal object GetCaseAccessGrantWatchedForm : Form<GetCaseAccessGrantWatched> {
+    override fun read(json: Json): GetCaseAccessGrantWatched {
+        val from = json.fields()
+        return GetCaseAccessGrantWatched(
+            number = from.must("number", WholeForm),
+            finished = from.must("finished", FlagForm),
+            at = from.must("at", TextForm),
+        )
+    }
+
+    override fun write(value: GetCaseAccessGrantWatched): Json = fieldsOf(
+        "number" to WholeForm.write(value.number),
+        "finished" to FlagForm.write(value.finished),
+        "at" to TextForm.write(value.at),
+    )
+}
+
 data class ListMyNoticesAnswer(
     val items: List<ListMyNoticesItem>,
 )
@@ -6568,16 +6828,20 @@ internal object ListMyNoticesAnswerForm : Form<ListMyNoticesAnswer> {
 
 data class ListMyNoticesItem(
     val id: String,
-    val kind: String,
-    val rule: String,
     val targetKind: String,
     val targetId: String,
+    val drama: String?,
+    val episode: Long?,
+    val second: Long?,
+    val appeal: ListMyNoticesItemAppeal?,
+    val canCounter: Boolean,
+    val kind: String,
+    val rule: String,
     val until: String?,
     val detail: String?,
     val createdAt: String,
     val appealUntil: String?,
-    val appeal: ListMyNoticesItemAppeal?,
-    val canCounter: Boolean,
+    val count: Long,
     val en: ListMyNoticesItemEn,
     val hi: ListMyNoticesItemEn,
 )
@@ -6587,16 +6851,20 @@ internal object ListMyNoticesItemForm : Form<ListMyNoticesItem> {
         val from = json.fields()
         return ListMyNoticesItem(
             id = from.must("id", TextForm),
-            kind = from.must("kind", TextForm),
-            rule = from.must("rule", TextForm),
             targetKind = from.must("targetKind", TextForm),
             targetId = from.must("targetId", TextForm),
+            drama = from.must("drama", MaybeForm(TextForm)),
+            episode = from.must("episode", MaybeForm(WholeForm)),
+            second = from.must("second", MaybeForm(WholeForm)),
+            appeal = from.must("appeal", MaybeForm(ListMyNoticesItemAppealForm)),
+            canCounter = from.must("canCounter", FlagForm),
+            kind = from.must("kind", TextForm),
+            rule = from.must("rule", TextForm),
             until = from.must("until", MaybeForm(TextForm)),
             detail = from.must("detail", MaybeForm(TextForm)),
             createdAt = from.must("createdAt", TextForm),
             appealUntil = from.must("appealUntil", MaybeForm(TextForm)),
-            appeal = from.must("appeal", MaybeForm(ListMyNoticesItemAppealForm)),
-            canCounter = from.must("canCounter", FlagForm),
+            count = from.must("count", WholeForm),
             en = from.must("en", ListMyNoticesItemEnForm),
             hi = from.must("hi", ListMyNoticesItemEnForm),
         )
@@ -6604,16 +6872,20 @@ internal object ListMyNoticesItemForm : Form<ListMyNoticesItem> {
 
     override fun write(value: ListMyNoticesItem): Json = fieldsOf(
         "id" to TextForm.write(value.id),
-        "kind" to TextForm.write(value.kind),
-        "rule" to TextForm.write(value.rule),
         "targetKind" to TextForm.write(value.targetKind),
         "targetId" to TextForm.write(value.targetId),
+        "drama" to MaybeForm(TextForm).write(value.drama),
+        "episode" to MaybeForm(WholeForm).write(value.episode),
+        "second" to MaybeForm(WholeForm).write(value.second),
+        "appeal" to MaybeForm(ListMyNoticesItemAppealForm).write(value.appeal),
+        "canCounter" to FlagForm.write(value.canCounter),
+        "kind" to TextForm.write(value.kind),
+        "rule" to TextForm.write(value.rule),
         "until" to MaybeForm(TextForm).write(value.until),
         "detail" to MaybeForm(TextForm).write(value.detail),
         "createdAt" to TextForm.write(value.createdAt),
         "appealUntil" to MaybeForm(TextForm).write(value.appealUntil),
-        "appeal" to MaybeForm(ListMyNoticesItemAppealForm).write(value.appeal),
-        "canCounter" to FlagForm.write(value.canCounter),
+        "count" to WholeForm.write(value.count),
         "en" to ListMyNoticesItemEnForm.write(value.en),
         "hi" to ListMyNoticesItemEnForm.write(value.hi),
     )
@@ -6648,6 +6920,152 @@ internal object ListMyNoticesItemEnForm : Form<ListMyNoticesItemEn> {
     override fun write(value: ListMyNoticesItemEn): Json = fieldsOf(
         "title" to TextForm.write(value.title),
         "body" to TextForm.write(value.body),
+    )
+}
+
+data class GetMyNoticeAnswer(
+    val id: String,
+    val targetKind: String,
+    val targetId: String,
+    val drama: String?,
+    val episode: Long?,
+    val second: Long?,
+    val appeal: ListMyNoticesItemAppeal?,
+    val canCounter: Boolean,
+    val kind: String,
+    val rule: String,
+    val until: String?,
+    val detail: String?,
+    val createdAt: String,
+    val appealUntil: String?,
+    val count: Long,
+    val en: ListMyNoticesItemEn,
+    val hi: ListMyNoticesItemEn,
+    val lines: List<GetMyNoticeLine>,
+)
+
+internal object GetMyNoticeAnswerForm : Form<GetMyNoticeAnswer> {
+    override fun read(json: Json): GetMyNoticeAnswer {
+        val from = json.fields()
+        return GetMyNoticeAnswer(
+            id = from.must("id", TextForm),
+            targetKind = from.must("targetKind", TextForm),
+            targetId = from.must("targetId", TextForm),
+            drama = from.must("drama", MaybeForm(TextForm)),
+            episode = from.must("episode", MaybeForm(WholeForm)),
+            second = from.must("second", MaybeForm(WholeForm)),
+            appeal = from.must("appeal", MaybeForm(ListMyNoticesItemAppealForm)),
+            canCounter = from.must("canCounter", FlagForm),
+            kind = from.must("kind", TextForm),
+            rule = from.must("rule", TextForm),
+            until = from.must("until", MaybeForm(TextForm)),
+            detail = from.must("detail", MaybeForm(TextForm)),
+            createdAt = from.must("createdAt", TextForm),
+            appealUntil = from.must("appealUntil", MaybeForm(TextForm)),
+            count = from.must("count", WholeForm),
+            en = from.must("en", ListMyNoticesItemEnForm),
+            hi = from.must("hi", ListMyNoticesItemEnForm),
+            lines = from.must("lines", ListForm(GetMyNoticeLineForm)),
+        )
+    }
+
+    override fun write(value: GetMyNoticeAnswer): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "targetKind" to TextForm.write(value.targetKind),
+        "targetId" to TextForm.write(value.targetId),
+        "drama" to MaybeForm(TextForm).write(value.drama),
+        "episode" to MaybeForm(WholeForm).write(value.episode),
+        "second" to MaybeForm(WholeForm).write(value.second),
+        "appeal" to MaybeForm(ListMyNoticesItemAppealForm).write(value.appeal),
+        "canCounter" to FlagForm.write(value.canCounter),
+        "kind" to TextForm.write(value.kind),
+        "rule" to TextForm.write(value.rule),
+        "until" to MaybeForm(TextForm).write(value.until),
+        "detail" to MaybeForm(TextForm).write(value.detail),
+        "createdAt" to TextForm.write(value.createdAt),
+        "appealUntil" to MaybeForm(TextForm).write(value.appealUntil),
+        "count" to WholeForm.write(value.count),
+        "en" to ListMyNoticesItemEnForm.write(value.en),
+        "hi" to ListMyNoticesItemEnForm.write(value.hi),
+        "lines" to ListForm(GetMyNoticeLineForm).write(value.lines),
+    )
+}
+
+data class GetMyNoticeLine(
+    val id: String,
+    val targetKind: String,
+    val targetId: String,
+    val drama: String?,
+    val episode: Long?,
+    val second: Long?,
+    val appeal: ListMyNoticesItemAppeal?,
+    val canCounter: Boolean,
+)
+
+internal object GetMyNoticeLineForm : Form<GetMyNoticeLine> {
+    override fun read(json: Json): GetMyNoticeLine {
+        val from = json.fields()
+        return GetMyNoticeLine(
+            id = from.must("id", TextForm),
+            targetKind = from.must("targetKind", TextForm),
+            targetId = from.must("targetId", TextForm),
+            drama = from.must("drama", MaybeForm(TextForm)),
+            episode = from.must("episode", MaybeForm(WholeForm)),
+            second = from.must("second", MaybeForm(WholeForm)),
+            appeal = from.must("appeal", MaybeForm(ListMyNoticesItemAppealForm)),
+            canCounter = from.must("canCounter", FlagForm),
+        )
+    }
+
+    override fun write(value: GetMyNoticeLine): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "targetKind" to TextForm.write(value.targetKind),
+        "targetId" to TextForm.write(value.targetId),
+        "drama" to MaybeForm(TextForm).write(value.drama),
+        "episode" to MaybeForm(WholeForm).write(value.episode),
+        "second" to MaybeForm(WholeForm).write(value.second),
+        "appeal" to MaybeForm(ListMyNoticesItemAppealForm).write(value.appeal),
+        "canCounter" to FlagForm.write(value.canCounter),
+    )
+}
+
+data class AppealNoticeBody(
+    val text: String,
+    val line: String? = null,
+)
+
+internal object AppealNoticeBodyForm : Form<AppealNoticeBody> {
+    override fun read(json: Json): AppealNoticeBody {
+        val from = json.fields()
+        return AppealNoticeBody(
+            text = from.must("text", TextForm),
+            line = from.may("line", TextForm),
+        )
+    }
+
+    override fun write(value: AppealNoticeBody): Json = fieldsOf(
+        "text" to TextForm.write(value.text),
+        "line" to value.line?.let { TextForm.write(it) },
+    )
+}
+
+data class AppealNoticeAnswer(
+    val id: String,
+    val lines: Long,
+)
+
+internal object AppealNoticeAnswerForm : Form<AppealNoticeAnswer> {
+    override fun read(json: Json): AppealNoticeAnswer {
+        val from = json.fields()
+        return AppealNoticeAnswer(
+            id = from.must("id", TextForm),
+            lines = from.must("lines", WholeForm),
+        )
+    }
+
+    override fun write(value: AppealNoticeAnswer): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "lines" to WholeForm.write(value.lines),
     )
 }
 
@@ -6938,6 +7356,8 @@ data class GetDeletionAnswer(
     val planned: Long,
     val uploads: Long,
     val holders: Long,
+    /** Numbered records of access that stay by law, without the person */
+    val accessRecords: Long,
 )
 
 internal object GetDeletionAnswerForm : Form<GetDeletionAnswer> {
@@ -6953,6 +7373,7 @@ internal object GetDeletionAnswerForm : Form<GetDeletionAnswer> {
             planned = from.must("planned", WholeForm),
             uploads = from.must("uploads", WholeForm),
             holders = from.must("holders", WholeForm),
+            accessRecords = from.must("accessRecords", WholeForm),
         )
     }
 
@@ -6966,6 +7387,7 @@ internal object GetDeletionAnswerForm : Form<GetDeletionAnswer> {
         "planned" to WholeForm.write(value.planned),
         "uploads" to WholeForm.write(value.uploads),
         "holders" to WholeForm.write(value.holders),
+        "accessRecords" to WholeForm.write(value.accessRecords),
     )
 }
 
@@ -7689,12 +8111,15 @@ typealias GetPublicDramaCover = GetPublicChannelDramaCover
 typealias GetPublicDramaCoverPlay = GetPublicChannelDramaCoverPlay
 typealias GetPublicDramaTrailer = GetPublicChannelDramaCover
 typealias GetPublicDramaTrailerPlay = GetPublicChannelDramaCoverPlay
+typealias GetPublicDramaWallWords = GetPublicDramaAwayWords
 typealias GetPublicDramaEpisodePlay = GetPublicChannelDramaCoverPlay
 typealias ListPublicEpisodesEpisode = GetPublicDramaEpisode
 typealias ListPublicEpisodesEpisodePlay = GetPublicChannelDramaCoverPlay
 typealias OpenShareCodeChannel = GetPublicDramaChannel
 typealias OpenShareCodeCover = GetPublicChannelDramaCover
 typealias OpenShareCodeCoverPlay = GetPublicChannelDramaCoverPlay
+typealias OpenShareCodeWall = GetPublicDramaWall
+typealias OpenShareCodeWallWords = GetPublicDramaAwayWords
 typealias GetUploadAnswer = StartUploadUpload
 typealias GetUploadKind = StartUploadUploadKind
 typealias GetUploadJob = StartUploadUploadJob
@@ -7705,6 +8130,8 @@ typealias FinishUploadAnswer = StartUploadUpload
 typealias FinishUploadKind = StartUploadUploadKind
 typealias FinishUploadJob = StartUploadUploadJob
 typealias RenewPassPasse = CreatePassPasse
+typealias ListNextEpisodesWall = GetPublicDramaWall
+typealias ListNextEpisodesWallWords = GetPublicDramaAwayWords
 typealias SendWatchRecordsBodyBeaconFirst = SendWatchRecordsBodyBeaconSource
 typealias GetFeedPageLanguage = CreateDramaBodyLanguage
 typealias GetFeedPageGenre = CreateDramaBodyGenre
@@ -7712,6 +8139,8 @@ typealias GetFeedPageDramaChannel = GetPublicDramaChannel
 typealias GetFeedPageDramaCover = GetPublicChannelDramaCover
 typealias GetFeedPageDramaCoverPlay = GetPublicChannelDramaCoverPlay
 typealias GetFeedPageDramaEpisodePlay = GetPublicChannelDramaCoverPlay
+typealias GetFeedPageDramaWall = GetPublicDramaWall
+typealias GetFeedPageDramaWallWords = GetPublicDramaAwayWords
 typealias GetContinueItemDramaCoverPlay = GetPublicChannelDramaCoverPlay
 typealias GetContinueItemEpisodePlay = GetPublicChannelDramaCoverPlay
 typealias PutDramaHideAnswer = ClearHidesAnswer
@@ -7723,18 +8152,23 @@ typealias DeleteChannelHideAnswer = ClearHidesAnswer
 typealias SetChoicesBodyLanguage = CreateDramaBodyLanguage
 typealias SetChoicesBodyGenre = CreateDramaBodyGenre
 typealias SetChoicesAnswer = GetChoicesAnswer
+typealias GetHomeShelfTitle = GetPublicDramaAwayWords
 typealias GetHomeShelfDrama = GetFeedPageDrama
 typealias GetHomeShelfDramaChannel = GetPublicDramaChannel
 typealias GetHomeShelfDramaCover = GetPublicChannelDramaCover
 typealias GetHomeShelfDramaCoverPlay = GetPublicChannelDramaCoverPlay
 typealias GetHomeShelfDramaEpisode = GetFeedPageDramaEpisode
 typealias GetHomeShelfDramaEpisodePlay = GetPublicChannelDramaCoverPlay
+typealias GetHomeShelfDramaWall = GetPublicDramaWall
+typealias GetHomeShelfDramaWallWords = GetPublicDramaAwayWords
 typealias GetRelatedDrama = GetFeedPageDrama
 typealias GetRelatedDramaChannel = GetPublicDramaChannel
 typealias GetRelatedDramaCover = GetPublicChannelDramaCover
 typealias GetRelatedDramaCoverPlay = GetPublicChannelDramaCoverPlay
 typealias GetRelatedDramaEpisode = GetFeedPageDramaEpisode
 typealias GetRelatedDramaEpisodePlay = GetPublicChannelDramaCoverPlay
+typealias GetRelatedDramaWall = GetPublicDramaWall
+typealias GetRelatedDramaWallWords = GetPublicDramaAwayWords
 typealias SetPicksBodyPick = GetPicksPick
 typealias SetPicksAnswer = GetPicksAnswer
 typealias SetPicksPick = GetPicksPick
@@ -7745,16 +8179,22 @@ typealias SearchDramasExact = SearchDramasComplete
 typealias SearchDramasChannelDramaCover = GetPublicChannelDramaCover
 typealias SearchDramasChannelDramaCoverPlay = GetPublicChannelDramaCoverPlay
 typealias SearchDramasChannelDramaChannel = GetPublicDramaChannel
+typealias SearchDramasChannelDramaWall = GetPublicDramaWall
+typealias SearchDramasChannelDramaWallWords = GetPublicDramaAwayWords
 typealias SearchDramasDrama = SearchDramasChannelDrama
 typealias SearchDramasDramaTitleOther = SearchDramasChannelDramaTitleOther
 typealias SearchDramasDramaCover = GetPublicChannelDramaCover
 typealias SearchDramasDramaCoverPlay = GetPublicChannelDramaCoverPlay
 typealias SearchDramasDramaChannel = GetPublicDramaChannel
+typealias SearchDramasDramaWall = GetPublicDramaWall
+typealias SearchDramasDramaWallWords = GetPublicDramaAwayWords
 typealias SearchDramasEmptyInsteadDrama = SearchDramasChannelDrama
 typealias SearchDramasEmptyInsteadDramaTitleOther = SearchDramasChannelDramaTitleOther
 typealias SearchDramasEmptyInsteadDramaCover = GetPublicChannelDramaCover
 typealias SearchDramasEmptyInsteadDramaCoverPlay = GetPublicChannelDramaCoverPlay
 typealias SearchDramasEmptyInsteadDramaChannel = GetPublicDramaChannel
+typealias SearchDramasEmptyInsteadDramaWall = GetPublicDramaWall
+typealias SearchDramasEmptyInsteadDramaWallWords = GetPublicDramaAwayWords
 typealias GetDramaNamesTitle = SearchDramasChannelDramaTitleOther
 typealias SetDramaNamesBodyTitleLanguage = CreateDramaBodyLanguage
 typealias SetDramaNamesAnswer = GetDramaNamesAnswer
@@ -7829,12 +8269,16 @@ typealias GiveStaffRoleAnswer = EndStaffSessionsAnswer
 typealias EndStaffRoleAnswer = EndStaffSessionsAnswer
 typealias DecideAppealAnswer = EndStaffSessionsAnswer
 typealias EnterOrderBodyKind = SetLegalHoldBodyKind
+typealias LabelDramaBodyPlace = DecideCaseBodyPlace
 typealias LabelDramaAnswer = EndStaffSessionsAnswer
 typealias RateDramaBodyRating = CreateDramaBodyRating
+typealias RateDramaBodyPlace = DecideCaseBodyPlace
 typealias RateDramaAnswer = EndStaffSessionsAnswer
 typealias ListMyNoticesItemHi = ListMyNoticesItemEn
-typealias AppealNoticeBody = EditCommentBody
-typealias AppealNoticeAnswer = KeepDeviceAnswer
+typealias GetMyNoticeAppeal = ListMyNoticesItemAppeal
+typealias GetMyNoticeEn = ListMyNoticesItemEn
+typealias GetMyNoticeHi = ListMyNoticesItemEn
+typealias GetMyNoticeLineAppeal = ListMyNoticesItemAppeal
 typealias PublishRulesBodyScope = AcceptRulesBodyScope
 typealias SetConsentAnswer = GetConsentsAnswer
 typealias DeleteAccountAnswer = GetDeletionAnswer

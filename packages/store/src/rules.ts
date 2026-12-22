@@ -1,7 +1,8 @@
 // VD-201.07 and .08. Setting up a bucket. Run it once per bucket, and again after any change; a second run changes nothing:
 //   node packages/store/dist/src/rules.js <the edge's key> <web origin> [<web origin> ...]    with the five STORE_ settings
-// It leaves two rules: a browser may send parts from our own web origins only, and the edge's key may open packages (p/)
-// only, never a master (m/). Nothing in the bucket is public. The supplier's own switch against public access stays on.
+// It leaves two rules: a browser may send parts from our own web origins only, and the edge's key may open packages (p/), the
+// pictures everybody may see (c/) and the list of what the edge refuses, never a master (m/). Nothing in the bucket is public.
+// The supplier's own switch against public access stays on.
 import { isDeepStrictEqual } from "node:util";
 import * as s3 from "@aws-sdk/client-s3";
 import { loadConfig } from "@tribe/policy";
@@ -36,7 +37,9 @@ async function setReader(bucket: Bucket, edge: string): Promise<number> {
     Effect: "Allow",
     Principal: { AWS: [edge] },
     Action: ["s3:GetObject"],
-    Resource: [`arn:aws:s3:::${bucket.name}/p/*`],
+    Resource: ["p/*", "c/*", "edge/blocked.json"].map(
+      (key) => `arn:aws:s3:::${bucket.name}/${key}`,
+    ),
   };
   const policy = { Version: "2012-10-17", Statement: [read] };
   const ask = new s3.GetBucketPolicyCommand(at);

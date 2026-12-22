@@ -1,4 +1,4 @@
-"""P006-A.1E. Check production Android screen words without starting Gradle."""
+"""P006-A.1E. Check the words of the Android app in both languages without starting Gradle."""
 
 import json
 import re
@@ -7,7 +7,8 @@ from pathlib import Path
 from xml.etree import ElementTree as xml
 
 MAIN = Path(__file__).resolve().parents[1] / "app/src/main"
-STATES = ("loading", "empty", "ready", "failed", "access_changed")
+# Names of the whole app, and the sentences that the contract tool writes.
+FREE = ("strings", "problems")
 
 
 def parse(path: Path) -> xml.Element:
@@ -29,28 +30,30 @@ def parse(path: Path) -> xml.Element:
 
 
 def strings(lang: str, folder: str) -> dict[str, str]:
+    """Every text by its name. A folder of the app has one file, and its names begin with the folder's."""
     seen: set[str] = set()
     words: dict[str, str] = {}
     for path in sorted((MAIN / "res" / folder).glob("*.xml")):
-        for item in parse(path).findall("string"):
+        for item in parse(path):
             key = item.get("name")
+            if item.tag not in ("string", "plurals"):
+                continue
             if not key:
                 raise ValueError(f"unnamed string in {folder}/{path.name}")
             if key in seen:
                 raise ValueError(f"duplicate {lang}:{key}")
+            if path.stem not in FREE and not key.startswith(f"{path.stem}_"):
+                raise ValueError(f"{lang}:{key} does not begin with {path.stem}_")
             seen.add(key)
             if item.get("translatable") != "false":
                 words[key] = "".join(item.itertext()).strip()
     return words
 
 
-def screen_keys() -> list[set[str]]:
-    groups = [set(STATES)]
-    for path in sorted((MAIN / "kotlin").rglob("*Screen.kt")):
-        name = path.stem.removesuffix("Screen")
-        prefix = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", name).lower()
-        groups.append({f"{prefix}_{state}" for state in STATES})
-    return groups
+def demo() -> set[str]:
+    """Names of the debug build. One that the app has too would win there without a word."""
+    files = (MAIN.parent / "debug/res/values").glob("*.xml")
+    return {item.get("name", "") for path in files for item in parse(path)}
 
 
 def label(value: str) -> str:
@@ -61,28 +64,20 @@ def label(value: str) -> str:
 
 
 def check() -> int:
-    groups = screen_keys()
     en, hi = strings("en", "values"), strings("hi", "values-hi")
-    required = {name for group in groups for name in group}
-    missing_en = {key for key in en if not en[key]}
-    missing_hi = {key for key in en if not hi.get(key)}
-    for key in required:
-        if not re.search("[a-zA-Z]", label(en.get(key, ""))):
-            missing_en.add(key)
-        if not re.search("[ऄ-हक़-ॡ]", label(hi.get(key, ""))):
-            missing_hi.add(key)
-    affected = sum(bool(keys & (missing_en | missing_hi)) for keys in groups)
-    problems = [f"en:{k}" for k in sorted(missing_en)] + [f"hi:{k}" for k in sorted(missing_hi)]
-    print(
-        json.dumps(
-            {
-                "screens": len(groups),
-                "missing_copy": affected,
-                "missing_hi": len(missing_hi),
-                "problems": problems,
-            }
-        )
-    )
+    problems = [
+        f"en:{key}" for key in sorted(en) if not re.search("[a-zA-Z]", label(en[key]))
+    ]
+    problems += [
+        f"hi:{key}"
+        for key in sorted(en)
+        if not re.search("[ऄ-हक़-ॡ]", label(hi.get(key, "")))
+    ]
+    problems += [f"hi only:{key}" for key in sorted(hi.keys() - en.keys())]
+    problems += [
+        f"the demo has this name too:{key}" for key in sorted(en.keys() & demo())
+    ]
+    print(json.dumps({"texts": len(en), "problems": problems}))
     return int(bool(problems))
 
 
