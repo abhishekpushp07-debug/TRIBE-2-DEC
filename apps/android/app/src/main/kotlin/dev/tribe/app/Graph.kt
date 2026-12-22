@@ -41,6 +41,7 @@ internal class Outside(
     val http: Http = PhoneHttp(),
     val host: String = BuildConfig.API,
     val elapsed: () -> Long = SystemClock::elapsedRealtime,
+    val network: (Context, CoroutineScope) -> StateFlow<Network> = ::networkState,
     val vault: (Context) -> Vault = ::PhoneVault,
     val player: (Context, Sources) -> ExoPlayer = ::makePlayer,
 )
@@ -53,7 +54,7 @@ internal class Graph(val app: Context, private val outside: Outside = Outside())
     /** Lives as long as the process, on the main thread. */
     val scope: CoroutineScope = MainScope()
     val language: Language by lazy { Language(app, scope) }
-    val network: StateFlow<Network> by lazy { networkState(app, scope) }
+    val network: StateFlow<Network> by lazy { outside.network(app, scope) }
     val clock: ServerClock by lazy { ServerClock(outside.elapsed) }
     val server: Server by lazy { Server(outside.http, outside.host, clock) }
     val session: PhoneSession by lazy { PhoneSession(outside.vault(app), Around(), server) }
@@ -65,9 +66,9 @@ internal class Graph(val app: Context, private val outside: Outside = Outside())
     val viewers: Viewers by lazy { Viewers(app, TABLES, session::open) }
     val wishes: Wishes by lazy { Wishes(viewers, server.calls(session)) }
     val sessions: SessionRoutes by lazy { SessionRoutes(ViewerDrafts(viewers), nowMillis = outside.elapsed) }
+    val door: Door by lazy { Door(pages, viewers::now) }
     val player: PlayerOwner by lazy {
         val sources = Sources(videoHttp())
-        val door = Door(pages, viewers::now)
         PlayerOwner(sources, door, again = door, clock, scope) { outside.player(app, sources) }
             .also { Meter(it.events, viewers::now).start(scope) }
     }

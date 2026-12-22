@@ -13,8 +13,8 @@ internal sealed interface Fault {
     /** A network, but no answer in time. */
     data object Slow : Fault
 
-    /** The server asks to come back later. */
-    data class Busy(val seconds: Long?) : Fault
+    /** The server asks to come back later: many people are here, or this one asked too [often]. */
+    data class Busy(val seconds: Long?, val often: Boolean = false) : Fault
 
     /** The server said no. [field] names the first field that it did not take. */
     data class Refused(val code: ProblemCode, val field: String? = null) : Fault

@@ -1,7 +1,7 @@
 // Playlists: their controllers and their contract (VD-513), and the card that all lists of viewers share.
 import { GONE_REASONS } from "@tribe/policy";
+import { Play } from "../catalogue/contract-public";
 import { object, orNull } from "../catalogue/operation";
-import { Play } from "../feed/contract";
 import type { Controllers, Operation } from "../shared";
 import { flag, list, maybe, oneOf, open, paging, shape, signed, text, whole } from "./contract";
 import { PlaylistItemsController } from "./playlist-items";

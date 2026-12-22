@@ -4,13 +4,7 @@ import { FeedController } from "./feed";
 import { HomeController } from "./home";
 import { CONTROLLERS as OWN } from "./own-parts";
 import { CONTROLLERS as SEARCH, OPERATIONS as SEARCHES } from "./search-parts";
-import { StaffPicksController } from "./staff-picks";
+import { CONTROLLERS as STAFF, OPERATIONS as DESK } from "./staff-contract";
 
-export const CONTROLLERS = [
-  FeedController,
-  HomeController,
-  ...OWN,
-  StaffPicksController,
-  ...SEARCH,
-];
-export const OPERATIONS = [...SHELVES, ...SEARCHES];
+export const CONTROLLERS = [FeedController, HomeController, ...OWN, ...STAFF, ...SEARCH];
+export const OPERATIONS = [...SHELVES, ...SEARCHES, ...DESK];

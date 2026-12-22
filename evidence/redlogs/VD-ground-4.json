@@ -1,0 +1,48 @@
+{
+ "pocket": "VD-ground-4",
+ "recorded_at": "2026-12-22T18:03:17.136Z",
+ "head": "9e04ca56266517876e74349b162694f895dd061a",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/android/app/src/main/kotlin/dev/tribe/app/Graph.kt",
+  " M apps/android/app/src/main/kotlin/dev/tribe/app/net/Http.kt",
+  " M apps/android/app/src/main/kotlin/dev/tribe/app/play/Door.kt",
+  " M apps/android/app/src/main/res/values-hi/ui.xml",
+  " M apps/android/app/src/main/res/values/ui.xml",
+  " M apps/android/app/src/test/kotlin/dev/tribe/app/kit/AppRule.kt",
+  " M apps/android/app/src/test/kotlin/dev/tribe/app/kit/FakeHttp.kt",
+  " M apps/android/app/src/test/kotlin/dev/tribe/app/kit/Phone.kt",
+  " M apps/android/app/src/test/kotlin/dev/tribe/app/kit/WholeApp.kt",
+  " M packages/contracts/src/kotlin/Waits.kt",
+  " M packages/contracts/test/calls.ts",
+  " M packages/contracts/test/client.test.mjs",
+  " M packages/contracts/test/kotlin/Runs.kt",
+  "?? apps/android/app/src/main/kotlin/dev/tribe/app/ui/Counts.kt",
+  "?? apps/android/app/src/main/kotlin/dev/tribe/app/ui/Marks.kt",
+  "?? apps/android/app/src/main/kotlin/dev/tribe/app/ui/Words.kt",
+  "?? apps/android/app/src/test/kotlin/dev/tribe/app/kit/Clip.kt",
+  "?? apps/android/app/src/test/kotlin/dev/tribe/app/net/HttpTest.kt",
+  "?? apps/android/app/src/test/kotlin/dev/tribe/app/net/PagesTest.kt",
+  "?? apps/android/app/src/test/kotlin/dev/tribe/app/net/PhoneSessionTest.kt",
+  "?? apps/android/app/src/test/kotlin/dev/tribe/app/net/PicturesTest.kt",
+  "?? apps/android/app/src/test/kotlin/dev/tribe/app/net/WishesTest.kt",
+  "?? apps/android/app/src/test/kotlin/dev/tribe/app/play/",
+  "?? apps/android/app/src/test/kotlin/dev/tribe/app/ui/WordsTest.kt",
+  "?? apps/android/app/src/test/kotlin/dev/tribe/app/watch/",
+  "?? apps/android/app/src/test/resources/answers/",
+  "?? apps/android/app/src/test/resources/hls/",
+  "?? apps/android/test/answers.test.mjs",
+  "?? plan/depth/android.md",
+  "?? plan/factory/"
+ ],
+ "command": "node --test --test-reporter=spec packages/contracts/test/client.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "packages/contracts/src/kotlin/Calls.kt",
+   "at_base": null,
+   "at_record": "9cade01ab81929630e73bdcb8bd7b908ab48aeae"
+  }
+ ],
+ "log": "VD-ground-4.log"
+}
