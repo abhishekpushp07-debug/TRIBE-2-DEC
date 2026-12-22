@@ -220,21 +220,32 @@ test("VD-418.01 100 searches of a guest leave no row, no mark and no word in the
   );
 });
 
-test("VD-418.08 what saving and clearing read does not grow with the number of accounts", async () => {
+test("VD-418.08 what saving, clearing and pausing read does not grow with the number of accounts", async () => {
   const who = await member(app.s);
-  await app.s.seed(
-    "insert into app.session_epochs (actor_id, epoch) select gen_random_uuid(), 1 from generate_series(1, 50000)",
-  );
-  await app.s.seed("analyze app.session_epochs");
-  for (const call of [
+  const calls = [
     "app.keep_searches('hi', '{ek,do}', '{ek,do}', '{0,1}', '{false,false}')",
     "app.clear_searches(null, 'ek')",
     "app.clear_searches('1 hour', null)",
-    "app.pause_searches(true)",
-  ]) {
-    const plan = await app.s.as(who, `explain (analyze, buffers, format json) select ${call}`);
-    const [, blocks = "0"] =
-      /"Shared Hit Blocks": (\d+)/u.exec(JSON.stringify(plan, null, 1)) ?? [];
-    assert.ok(Number(blocks) > 0 && Number(blocks) < 300, `${call} reads ${blocks} blocks`);
-  }
+    "app.pause_searches(false)",
+  ];
+  /** The blocks each of them reads. */
+  const read = async () => {
+    const all = [];
+    for (const call of calls) {
+      const plan = await app.s.as(who, `explain (analyze, buffers, format json) select ${call}`);
+      all.push(Number(/"Shared Hit Blocks": (\d+)/u.exec(JSON.stringify(plan, null, 1))?.[1]));
+    }
+    return all;
+  };
+  await read();
+  const few = await read();
+  await app.s.seed(
+    "insert into app.session_epochs (actor_id, epoch) select gen_random_uuid(), 1 from generate_series(1, 50000)",
+  );
+  const many = await read();
+  assert.ok(few.every((blocks) => blocks > 0));
+  assert.ok(
+    many.every((blocks, n) => blocks < (few[n] ?? 0) + 50),
+    `${few.join(", ")} blocks, with 50,000 accounts more ${many.join(", ")}`,
+  );
 });

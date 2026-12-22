@@ -74,8 +74,8 @@ test("VD-419.06 200 people who search 200 variants of the twenty bring none of t
   const variants = twenty.flatMap(spellings);
   assert.equal(variants.length, 200);
   const search = variants.map((text) => ({ word: text }));
-  for (let n = 0; n < 200; n += 10) {
-    const people = await Promise.all(variants.slice(n, n + 10).map(() => member(app.s)));
+  for (let n = 0; n < 200; n += 5) {
+    const people = await Promise.all(variants.slice(n, n + 5).map(() => member(app.s)));
     await Promise.all(people.map((one) => new Own(app, one).send(search)));
   }
   await jobs.build();

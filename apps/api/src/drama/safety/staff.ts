@@ -30,6 +30,7 @@ export const MAY = lines({
   enterOrder: { roles: ["reviewer", "senior"], status: 201 },
   labelDrama: { roles: ["reviewer", "senior"] },
   rateDrama: { roles: ["reviewer", "senior"] },
+  takeOutWord: { roles: ["reviewer", "senior"], status: 201 },
   getMonthlyReport: { roles: ["senior", "admin"] },
   publishRules: { roles: ["admin"], status: 201 },
   liftRestriction: { roles: ["senior"] },

@@ -143,3 +143,8 @@ export const SearchSettingsInput = z
   })
   .refine(({ paused, months }) => paused !== undefined || months !== undefined);
 export type SearchSettingsInput = z.infer<typeof SearchSettingsInput>;
+/** A word that staff take out of the suggestions and the trending words, and why, as the staff log keeps it. */
+export const WordOutInput = z.strictObject({
+  text: name,
+  reason: z.enum(["private_person", "hurts", "misleads", "court_order"]),
+});

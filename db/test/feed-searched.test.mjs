@@ -33,9 +33,12 @@ async function send(who, path, body) {
   const { status, text } = await who.ask(`POST /api/v1/me/searches${path}`, body);
   assert.equal(status, 200, text);
 }
-/** @param {Member} who @param {readonly string[]} words @param {number} [ago] */
+/** One a second, the last of them `ago` seconds ago. @param {Member} who @param {readonly string[]} words @param {number} [ago] */
 const search = (who, words, ago = 0) =>
-  send(who, "", { language: "hi", searches: words.map((word) => ({ word, ago, empty: false })) });
+  send(who, "", {
+    language: "hi",
+    searches: words.map((word, n) => ({ word, ago: ago + words.length - n, empty: false })),
+  });
 
 /** The order of somebody who said yes and never did anything. @type {readonly string[]} */
 let plain;
@@ -98,7 +101,8 @@ test("VD-418.06 while the searches are paused 100 of them leave the feed as it i
 test("VD-418.04 after 100 searches are cleared the feed is that of somebody who never searched, also when 20 come late, and none is ever a reason in it", async () => {
   const who = await Member.join(app, true);
   const hundred = times(100, (n) => `${n % 2 === 0 ? "horror" : "comedy"} gupt ${n}`);
-  for (const from of [0, 50]) await search(who, hundred.slice(from, from + 50), 60);
+  await search(who, hundred.slice(0, 50), 110);
+  await search(who, hundred.slice(50), 60);
   const seen = await who.mine();
   assert.ok(share(seen.ids, "horror") > share(plain, "horror"));
   assert.ok(seen.body.lists.every(({ because }) => because === null));
