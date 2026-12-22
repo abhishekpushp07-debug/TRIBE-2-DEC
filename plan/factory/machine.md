@@ -9,10 +9,14 @@ the strongest coding model at the highest effort for all code, and orchestration
    mend that and run it again.
 3. Start the builders: the Workflow tool with `scriptPath` = `<checkout>/node_modules/.factory/lane.js` (the full path) and `args` = the object in `node_modules/.factory/args.json` (given as an object, not as a string). It runs in the background for hours and
    wakes you when it ends. Do not look at it in between, do not repeat its work, start no second one. If it dies, start it again with `resumeFromRunId`.
-4. When it has ended: `git log --oneline -20` on your branch shows the deliveries. A seat that did not deliver: go into its worktree, finish the delivery yourself (`bash plan/factory/deliver.sh <unit>`). Then once, on the
-   quiet machine: the build, `make lint`, and the test files that the proofs files of your units name, with the output in a file. Mend what is red, commit through the hook, push your branch.
+4. When it has ended: `git log --oneline -20` on your branch shows the deliveries. A seat that did not deliver: go into its worktree, finish the delivery yourself (`bash plan/factory/deliver.sh <unit>`). No whole run on your
+   machine: see "One base".
 5. Send one message to the session that opened you (its id stands in your first message; tool send_message): branch and commit; for each unit closed and open in numbers; what is red and why; the notes of the builders that the
    join must know, not shortened to nothing (replaced functions, settings, faults in the code of others); every command that was refused. Then stop; the session is closed for you.
+
+**One base.** Every delivery first takes in the newest `claude/drama-base`, tests the unit on it and pushes your branch. The head of the factory joins the branches of all machines back into that base every few minutes, by a program, and GitHub's machines
+run the lint and every whole suite there. So two works meet early and small, and the builder who knows the code solves it. When a message names files of your branch that meet others: merge the base in your checkout (under the lock, as in step 1 below), solve them by
+meaning so that both works stay, build, run the tests of both sides, commit through the hook, push.
 
 **Guests.** Thirty machines run at once and no more, so P2 to P12 did not start: each of their seats is a guest on a running machine, next to the server part of the same feature. M1 p7a, M2 p5c, M3 p5b, M4 p6b, M5 p4b, M6 p4c, M7 p9a,
 M8 p8b, M9 p10b, M10 p2a, M11 p12a, M12 p12b, M13 p2b, M14 p3a, M15 p9b, M16 p2c, M17 p9c, M18 p5a, M19 p3b p8c, M20 p3c, M21 p4a, M22 p7b, M23 p6a, M24 p11b p11c, M25 p6c p10c, M26 p7c, M27 p8a p12c, M28 p10a, P1 p11a.

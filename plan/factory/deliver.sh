@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# D-246: brings the committed work of one seat into the machine's branch and pushes that branch.
+# D-246: takes the machine's branch and the factory's base into one seat, tests the seat's unit on
+# that, and brings the whole into the machine's branch and to GitHub.
 #   bash plan/factory/deliver.sh <unit>     in the seat's worktree, with its env.sh loaded; as often
 #                                           as you like
 # Exit 0: delivered. 2: a wrong call or uncommitted work. 3: two works meet in the same lines and
@@ -14,6 +15,9 @@ claims=plan/depth/proofs/$unit.csv
 client=packages/contracts/src/client.gen.ts
 phone_client=mobile/src/api/client.gen.ts
 generated=(packages/contracts/openapi.json packages/contracts/src "$phone_client")
+app=apps/android/app/src/main
+generated+=("$app/res/values/problems.xml" "$app/res/values-hi/problems.xml")
+generated+=("$app/kotlin/dev/tribe/app/ui/ProblemText.kt")
 packages=(packages/validators packages/policy packages/store packages/fixtures)
 packages+=(apps/api apps/worker packages/contracts)
 gradle=(./gradlew --offline --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g)
@@ -39,13 +43,25 @@ quiet() { "$@" >"$log" 2>&1 || {
 }; }
 exec 9>"$main/.git/deliver.lock"
 flock -w 1500 9 || stop 1 "another seat has been delivering for 25 minutes"
-if ! git merge-base --is-ancestor "$branch" HEAD; then
-  git merge -q --no-ff --no-commit "$branch" || {
-    git diff --name-only --diff-filter=U
-    stop 3 "these files meet; solve, commit, run this again"
+take() { # <commit> <its name>: both sides went through the hook, so a clean merge needs none
+  local message=(-m "Merge $2 into $unit" -m "$(cat "$seat/trailer.txt")") left
+  if git merge-base --is-ancestor "$1" HEAD; then return; fi
+  if git merge -q --no-ff "${message[@]}" "$1" >"$log" 2>&1; then return; fi
+  git rev-parse -q --verify MERGE_HEAD >/dev/null ||
+    stop 1 "the merge of $2 did not begin: $(tail -c 1000 "$log")"
+  left=$(python3 plan/factory/meet.py) || {
+    echo "$left"
+    stop 3 "these files of $2 meet; solve by meaning, build, commit, run this again"
   }
-  commit "Merge the machine's branch into $unit"
-fi
+  git commit -q "${message[@]}"
+}
+take "$branch" "the machine's branch"
+for wait in 2 4 8 16 0; do
+  git fetch -q origin claude/drama-base && break
+  [[ "$wait" -gt 0 ]] || stop 1 "GitHub gives no base; run this again later"
+  sleep "$wait"
+done
+take "$(git rev-parse FETCH_HEAD)" "the base"
 
 quiet npx tsc -b "${packages[@]}"
 quiet npm run -s contract:gen

@@ -10,11 +10,10 @@ import { DRAMA, type Drama, openDrama, ownDrama } from "./rows";
 
 const PAGE = 30;
 
-/** The drama, locked, in the revision the caller last read. */
-async function current(c: PoolClient, id: string, revision: number): Promise<Drama> {
-  const drama = await openDrama(c, id);
-  if (drama.revision !== revision) throw new Refused("REVISION_CHANGED");
-  return drama;
+/** Locks the drama in the revision the caller last read. A caller with an older one gets the drama as it stands now. */
+async function lock(c: PoolClient, id: string, revision: number): Promise<void> {
+  const { revision: now } = await openDrama(c, id);
+  if (now !== revision) throw new Refused("REVISION_CHANGED", { current: await ownDrama(c, id) });
 }
 
 async function add(c: PoolClient, owner: string, body: DramaInput): Promise<string> {
@@ -89,7 +88,7 @@ export class DramaController {
     return signed(res, async (me) => {
       const [id, body, revision] = [pathId(req), input(DramaEdit, req), expected(req)];
       const drama = await withActor(db(), me.ctx, async (c) => {
-        await current(c, id, revision);
+        await lock(c, id, revision);
         await change(c, id, body);
         return ownDrama(c, id);
       });
@@ -102,14 +101,12 @@ export class DramaController {
     return signed(res, async (me) => {
       const [id, revision] = [pathId(req), expected(req)];
       await withActor(db(), me.ctx, async (c) => {
-        const drama = await current(c, id, revision);
-        if (drama.published_at) throw new Refused("MOVE_REFUSED");
-        const files = await c.query("select from app.media_assets where drama_id = $1 limit 1", [
-          id,
-        ]);
+        await lock(c, id, revision);
         const event = { topic: "drama.deleted", opKey: `drama.deleted:${id}`, subjectId: id };
-        if (files.rowCount === 1) await enqueue(c, { ...event, actorId: me.accountId });
-        await c.query("delete from app.dramas where id = $1", [id]);
+        await enqueue(c, { ...event, actorId: me.accountId }); // the worker clears the store
+        const gone = await c.query("delete from app.dramas where id = $1", [id]);
+        // Row security keeps what was public once and what is held.
+        if (gone.rowCount === 0) throw new Refused("MOVE_REFUSED");
       });
       res.json({ deleted: true });
     });

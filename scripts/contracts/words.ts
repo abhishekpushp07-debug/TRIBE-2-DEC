@@ -64,7 +64,7 @@ import dev.tribe.contracts.ProblemCode
 /** The app's own sentence, in the language of the phone. The server's title is English and is never shown. */
 @StringRes
 internal fun ProblemCode.text(): Int = when (this) {
-${cases.join("")}    ProblemCode.UNKNOWN -> R.string.problem_generic
+${cases.join("")}    ProblemCode.UNKNOWN -> R.string.ui_fault_unknown
 }
 
 /** Why a drama that was public once cannot be opened. */

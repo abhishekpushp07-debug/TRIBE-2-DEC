@@ -1,0 +1,22 @@
+{
+ "pocket": "VD-release-and-lock-2",
+ "recorded_at": "2026-12-22T17:42:22.684Z",
+ "head": "a6441083af14a3bca856ee155e994a6269a3bec6",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [],
+ "command": "node --test --test-reporter=spec packages/contracts/test/words.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/main/res/values/problems.xml",
+   "at_base": null,
+   "at_record": "b0d1d39f0ff588d7ea3affe76d9d30ed353dd24f"
+  },
+  {
+   "path": "apps/android/app/src/main/res/values-hi/problems.xml",
+   "at_base": null,
+   "at_record": "675b0161e5f381360493ecc7bd4780581db49e7f"
+  }
+ ],
+ "log": "VD-release-and-lock-2.log"
+}

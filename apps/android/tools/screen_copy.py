@@ -43,8 +43,6 @@ def strings(lang: str, folder: str) -> dict[str, str]:
     seen: set[str] = set()
     words: dict[str, str] = {}
     for path in sorted((MAIN / "res" / folder).glob("*.xml")):
-        if path.stem == "strings":  # The words of the first home; they go with it.
-            continue
         for key, item in named(path):
             if key in seen:
                 raise ValueError(f"duplicate {lang}:{key}")
@@ -54,6 +52,12 @@ def strings(lang: str, folder: str) -> dict[str, str]:
             if item.get("translatable") != "false":
                 words[key] = "".join(item.itertext()).strip()
     return words
+
+
+def demo() -> set[str]:
+    """Names of the debug build. One that the app has too would win there without a word."""
+    files = (MAIN.parent / "debug/res/values").glob("*.xml")
+    return {item.get("name", "") for path in files for item in parse(path)}
 
 
 def label(value: str) -> str:
@@ -70,6 +74,7 @@ def check() -> int:
         f"hi:{key}" for key in sorted(en) if not re.search("[ऄ-हक़-ॡ]", label(hi.get(key, "")))
     ]
     problems += [f"hi only:{key}" for key in sorted(hi.keys() - en.keys())]
+    problems += [f"the demo has this name too:{key}" for key in sorted(en.keys() & demo())]
     print(json.dumps({"texts": len(en), "problems": problems}))
     return int(bool(problems))
 
