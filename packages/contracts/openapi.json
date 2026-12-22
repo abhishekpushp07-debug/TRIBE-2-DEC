@@ -15035,7 +15035,7 @@
     "/api/v1/me/follows": {
       "get": {
         "operationId": "myFollows",
-        "summary": "The dramas and channels I follow",
+        "summary": "What I follow, the newest episode on top; what went away stands apart with its reason",
         "parameters": [
           {
             "name": "after",
@@ -15056,6 +15056,7 @@
                   "type": "object",
                   "required": [
                     "items",
+                    "gone",
                     "next"
                   ],
                   "additionalProperties": false,
@@ -15069,7 +15070,8 @@
                           "kind",
                           "name",
                           "alerts",
-                          "gone"
+                          "newest_at",
+                          "unseen"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -15077,16 +15079,14 @@
                             "type": "string"
                           },
                           "kind": {
-                            "type": [
-                              "string",
-                              "null"
+                            "type": "string",
+                            "enum": [
+                              "drama",
+                              "channel"
                             ]
                           },
                           "name": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
+                            "type": "string"
                           },
                           "alerts": {
                             "type": "string",
@@ -15096,8 +15096,50 @@
                               "none"
                             ]
                           },
-                          "gone": {
-                            "type": "boolean"
+                          "newest_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "unseen": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "gone": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "kind",
+                          "reason"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "drama",
+                              "channel"
+                            ]
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "creator",
+                              "rules",
+                              "legal",
+                              "unavailable"
+                            ]
                           }
                         }
                       }
@@ -15135,6 +15177,150 @@
           },
           "429": {
             "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/likes": {
+      "get": {
+        "operationId": "myLikes",
+        "summary": "The episodes I like, the newest like on top",
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "description": "next of the last page",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "next"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "drama_id",
+                          "number",
+                          "title",
+                          "gone"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "drama_id": {
+                            "type": "string"
+                          },
+                          "number": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "title": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "gone": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "creator",
+                              "rules",
+                              "legal",
+                              "unavailable",
+                              null
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "VALIDATION_FAILED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -15296,7 +15482,7 @@
     "/api/v1/public/counts": {
       "get": {
         "operationId": "publicCounts",
-        "summary": "The counts of up to 50 dramas, episodes or channels, a few seconds late",
+        "summary": "The numbers of up to 50 dramas, episodes or channels, with the time they were made",
         "parameters": [
           {
             "name": "ids",
@@ -15317,7 +15503,8 @@
                   "type": "object",
                   "required": [
                     "items",
-                    "as_of"
+                    "as_of",
+                    "views_as_of"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -15327,6 +15514,7 @@
                         "type": "object",
                         "required": [
                           "id",
+                          "views",
                           "likes",
                           "saves",
                           "follows",
@@ -15337,6 +15525,12 @@
                         "properties": {
                           "id": {
                             "type": "string"
+                          },
+                          "views": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
                           },
                           "likes": {
                             "type": "integer"
@@ -15351,12 +15545,21 @@
                             "type": "integer"
                           },
                           "comments": {
-                            "type": "integer"
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
                           }
                         }
                       }
                     },
                     "as_of": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "views_as_of": {
                       "type": [
                         "string",
                         "null"

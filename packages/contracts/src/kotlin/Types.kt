@@ -4135,6 +4135,7 @@ internal object MyReactionsItemForm : Form<MyReactionsItem> {
 
 data class MyFollowsAnswer(
     val items: List<MyFollowsItem>,
+    val gone: List<MyFollowsGone>,
     val next: String?,
 )
 
@@ -4143,22 +4144,25 @@ internal object MyFollowsAnswerForm : Form<MyFollowsAnswer> {
         val from = json.fields()
         return MyFollowsAnswer(
             items = from.must("items", ListForm(MyFollowsItemForm)),
+            gone = from.must("gone", ListForm(MyFollowsGoneForm)),
             next = from.must("next", MaybeForm(TextForm)),
         )
     }
 
     override fun write(value: MyFollowsAnswer): Json = fieldsOf(
         "items" to ListForm(MyFollowsItemForm).write(value.items),
+        "gone" to ListForm(MyFollowsGoneForm).write(value.gone),
         "next" to MaybeForm(TextForm).write(value.next),
     )
 }
 
 data class MyFollowsItem(
     val id: String,
-    val kind: String?,
-    val name: String?,
+    val kind: GetHidesItemKind,
+    val name: String,
     val alerts: MyFollowsItemAlerts,
-    val gone: Boolean,
+    val newestAt: String?,
+    val unseen: Long?,
 )
 
 internal object MyFollowsItemForm : Form<MyFollowsItem> {
@@ -4166,19 +4170,21 @@ internal object MyFollowsItemForm : Form<MyFollowsItem> {
         val from = json.fields()
         return MyFollowsItem(
             id = from.must("id", TextForm),
-            kind = from.must("kind", MaybeForm(TextForm)),
-            name = from.must("name", MaybeForm(TextForm)),
+            kind = from.must("kind", GetHidesItemKindForm),
+            name = from.must("name", TextForm),
             alerts = from.must("alerts", MyFollowsItemAlertsForm),
-            gone = from.must("gone", FlagForm),
+            newestAt = from.must("newest_at", MaybeForm(TextForm)),
+            unseen = from.must("unseen", MaybeForm(WholeForm)),
         )
     }
 
     override fun write(value: MyFollowsItem): Json = fieldsOf(
         "id" to TextForm.write(value.id),
-        "kind" to MaybeForm(TextForm).write(value.kind),
-        "name" to MaybeForm(TextForm).write(value.name),
+        "kind" to GetHidesItemKindForm.write(value.kind),
+        "name" to TextForm.write(value.name),
         "alerts" to MyFollowsItemAlertsForm.write(value.alerts),
-        "gone" to FlagForm.write(value.gone),
+        "newest_at" to MaybeForm(TextForm).write(value.newestAt),
+        "unseen" to MaybeForm(WholeForm).write(value.unseen),
     )
 }
 
@@ -4193,9 +4199,96 @@ enum class MyFollowsItemAlerts(override val text: String) : Word {
 
 internal object MyFollowsItemAlertsForm : Form<MyFollowsItemAlerts> by WordForm(MyFollowsItemAlerts.entries, MyFollowsItemAlerts.UNKNOWN)
 
+data class MyFollowsGone(
+    val id: String,
+    val kind: GetHidesItemKind,
+    val reason: MyFollowsGoneReason,
+)
+
+internal object MyFollowsGoneForm : Form<MyFollowsGone> {
+    override fun read(json: Json): MyFollowsGone {
+        val from = json.fields()
+        return MyFollowsGone(
+            id = from.must("id", TextForm),
+            kind = from.must("kind", GetHidesItemKindForm),
+            reason = from.must("reason", MyFollowsGoneReasonForm),
+        )
+    }
+
+    override fun write(value: MyFollowsGone): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "kind" to GetHidesItemKindForm.write(value.kind),
+        "reason" to MyFollowsGoneReasonForm.write(value.reason),
+    )
+}
+
+enum class MyFollowsGoneReason(override val text: String) : Word {
+    CREATOR("creator"),
+    RULES("rules"),
+    LEGAL("legal"),
+    UNAVAILABLE("unavailable"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object MyFollowsGoneReasonForm : Form<MyFollowsGoneReason> by WordForm(MyFollowsGoneReason.entries, MyFollowsGoneReason.UNKNOWN)
+
+data class MyLikesAnswer(
+    val items: List<MyLikesItem>,
+    val next: String?,
+)
+
+internal object MyLikesAnswerForm : Form<MyLikesAnswer> {
+    override fun read(json: Json): MyLikesAnswer {
+        val from = json.fields()
+        return MyLikesAnswer(
+            items = from.must("items", ListForm(MyLikesItemForm)),
+            next = from.must("next", MaybeForm(TextForm)),
+        )
+    }
+
+    override fun write(value: MyLikesAnswer): Json = fieldsOf(
+        "items" to ListForm(MyLikesItemForm).write(value.items),
+        "next" to MaybeForm(TextForm).write(value.next),
+    )
+}
+
+data class MyLikesItem(
+    val id: String,
+    val dramaId: String,
+    val number: Long?,
+    val title: String?,
+    val gone: MyFollowsGoneReason?,
+) {
+    override fun toString(): String = "MyLikesItem"
+}
+
+internal object MyLikesItemForm : Form<MyLikesItem> {
+    override fun read(json: Json): MyLikesItem {
+        val from = json.fields()
+        return MyLikesItem(
+            id = from.must("id", TextForm),
+            dramaId = from.must("drama_id", TextForm),
+            number = from.must("number", MaybeForm(WholeForm)),
+            title = from.must("title", MaybeForm(TextForm)),
+            gone = from.must("gone", MaybeForm(MyFollowsGoneReasonForm)),
+        )
+    }
+
+    override fun write(value: MyLikesItem): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "drama_id" to TextForm.write(value.dramaId),
+        "number" to MaybeForm(WholeForm).write(value.number),
+        "title" to MaybeForm(TextForm).write(value.title),
+        "gone" to MaybeForm(MyFollowsGoneReasonForm).write(value.gone),
+    )
+}
+
 data class PublicCountsAnswer(
     val items: List<PublicCountsItem>,
     val asOf: String?,
+    val viewsAsOf: String?,
 )
 
 internal object PublicCountsAnswerForm : Form<PublicCountsAnswer> {
@@ -4204,22 +4297,25 @@ internal object PublicCountsAnswerForm : Form<PublicCountsAnswer> {
         return PublicCountsAnswer(
             items = from.must("items", ListForm(PublicCountsItemForm)),
             asOf = from.must("as_of", MaybeForm(TextForm)),
+            viewsAsOf = from.must("views_as_of", MaybeForm(TextForm)),
         )
     }
 
     override fun write(value: PublicCountsAnswer): Json = fieldsOf(
         "items" to ListForm(PublicCountsItemForm).write(value.items),
         "as_of" to MaybeForm(TextForm).write(value.asOf),
+        "views_as_of" to MaybeForm(TextForm).write(value.viewsAsOf),
     )
 }
 
 data class PublicCountsItem(
     val id: String,
+    val views: Long?,
     val likes: Long,
     val saves: Long,
     val follows: Long,
     val shares: Long,
-    val comments: Long,
+    val comments: Long?,
 )
 
 internal object PublicCountsItemForm : Form<PublicCountsItem> {
@@ -4227,21 +4323,23 @@ internal object PublicCountsItemForm : Form<PublicCountsItem> {
         val from = json.fields()
         return PublicCountsItem(
             id = from.must("id", TextForm),
+            views = from.must("views", MaybeForm(WholeForm)),
             likes = from.must("likes", WholeForm),
             saves = from.must("saves", WholeForm),
             follows = from.must("follows", WholeForm),
             shares = from.must("shares", WholeForm),
-            comments = from.must("comments", WholeForm),
+            comments = from.must("comments", MaybeForm(WholeForm)),
         )
     }
 
     override fun write(value: PublicCountsItem): Json = fieldsOf(
         "id" to TextForm.write(value.id),
+        "views" to MaybeForm(WholeForm).write(value.views),
         "likes" to WholeForm.write(value.likes),
         "saves" to WholeForm.write(value.saves),
         "follows" to WholeForm.write(value.follows),
         "shares" to WholeForm.write(value.shares),
-        "comments" to WholeForm.write(value.comments),
+        "comments" to MaybeForm(WholeForm).write(value.comments),
     )
 }
 
@@ -4269,7 +4367,7 @@ data class MyListItem(
     val itemId: String,
     val dramaId: String,
     val episode: OpenShareCodeEpisode?,
-    val gone: MyListItemGone?,
+    val gone: MyFollowsGoneReason?,
     val accessKept: Boolean,
     val title: String?,
     val language: String?,
@@ -4288,7 +4386,7 @@ internal object MyListItemForm : Form<MyListItem> {
             itemId = from.must("item_id", TextForm),
             dramaId = from.must("drama_id", TextForm),
             episode = from.must("episode", MaybeForm(OpenShareCodeEpisodeForm)),
-            gone = from.must("gone", MaybeForm(MyListItemGoneForm)),
+            gone = from.must("gone", MaybeForm(MyFollowsGoneReasonForm)),
             accessKept = from.must("access_kept", FlagForm),
             title = from.must("title", MaybeForm(TextForm)),
             language = from.must("language", MaybeForm(TextForm)),
@@ -4305,7 +4403,7 @@ internal object MyListItemForm : Form<MyListItem> {
         "item_id" to TextForm.write(value.itemId),
         "drama_id" to TextForm.write(value.dramaId),
         "episode" to MaybeForm(OpenShareCodeEpisodeForm).write(value.episode),
-        "gone" to MaybeForm(MyListItemGoneForm).write(value.gone),
+        "gone" to MaybeForm(MyFollowsGoneReasonForm).write(value.gone),
         "access_kept" to FlagForm.write(value.accessKept),
         "title" to MaybeForm(TextForm).write(value.title),
         "language" to MaybeForm(TextForm).write(value.language),
@@ -4317,18 +4415,6 @@ internal object MyListItemForm : Form<MyListItem> {
         "new" to FlagForm.write(value.new),
     )
 }
-
-enum class MyListItemGone(override val text: String) : Word {
-    CREATOR("creator"),
-    RULES("rules"),
-    LEGAL("legal"),
-    UNAVAILABLE("unavailable"),
-
-    /** Came after this app: say that the app has to be updated to see it. */
-    UNKNOWN("unknown"),
-}
-
-internal object MyListItemGoneForm : Form<MyListItemGone> by WordForm(MyListItemGone.entries, MyListItemGone.UNKNOWN)
 
 data class PlaceInMyListBody(
     val after: String?,
@@ -4591,7 +4677,7 @@ data class PlaylistItemsItem(
     val itemId: String,
     val dramaId: String,
     val episode: OpenShareCodeEpisode?,
-    val gone: MyListItemGone?,
+    val gone: MyFollowsGoneReason?,
     val accessKept: Boolean,
     val title: String?,
     val language: String?,
@@ -4609,7 +4695,7 @@ internal object PlaylistItemsItemForm : Form<PlaylistItemsItem> {
             itemId = from.must("item_id", TextForm),
             dramaId = from.must("drama_id", TextForm),
             episode = from.must("episode", MaybeForm(OpenShareCodeEpisodeForm)),
-            gone = from.must("gone", MaybeForm(MyListItemGoneForm)),
+            gone = from.must("gone", MaybeForm(MyFollowsGoneReasonForm)),
             accessKept = from.must("access_kept", FlagForm),
             title = from.must("title", MaybeForm(TextForm)),
             language = from.must("language", MaybeForm(TextForm)),
@@ -4625,7 +4711,7 @@ internal object PlaylistItemsItemForm : Form<PlaylistItemsItem> {
         "item_id" to TextForm.write(value.itemId),
         "drama_id" to TextForm.write(value.dramaId),
         "episode" to MaybeForm(OpenShareCodeEpisodeForm).write(value.episode),
-        "gone" to MaybeForm(MyListItemGoneForm).write(value.gone),
+        "gone" to MaybeForm(MyFollowsGoneReasonForm).write(value.gone),
         "access_kept" to FlagForm.write(value.accessKept),
         "title" to MaybeForm(TextForm).write(value.title),
         "language" to MaybeForm(TextForm).write(value.language),
@@ -7705,9 +7791,13 @@ typealias FollowChannelBody = PutMarkBody
 typealias FollowChannelBodyAlerts = PutMarkBodyAlerts
 typealias FollowChannelAnswer = PutMarkAnswer
 typealias UnfollowChannelAnswer = PutMarkAnswer
+typealias MyFollowsItemKind = GetHidesItemKind
+typealias MyFollowsGoneKind = GetHidesItemKind
+typealias MyLikesItemGone = MyFollowsGoneReason
 typealias LikeEpisodeAnswer = PutMarkAnswer
 typealias UnlikeEpisodeAnswer = PutMarkAnswer
 typealias MyListItemEpisode = OpenShareCodeEpisode
+typealias MyListItemGone = MyFollowsGoneReason
 typealias MyListItemCover = GetPublicChannelDramaCover
 typealias MyListItemCoverPlay = GetPublicChannelDramaCoverPlay
 typealias PlaceInMyListAnswer = PutMarkAnswer
@@ -7720,7 +7810,7 @@ typealias PlaylistItemsVisibility = MyPlaylistsItemVisibility
 typealias PlaylistItemsCover = GetPublicChannelDramaCover
 typealias PlaylistItemsCoverPlay = GetPublicChannelDramaCoverPlay
 typealias PlaylistItemsItemEpisode = OpenShareCodeEpisode
-typealias PlaylistItemsItemGone = MyListItemGone
+typealias PlaylistItemsItemGone = MyFollowsGoneReason
 typealias PlaylistItemsItemCover = GetPublicChannelDramaCover
 typealias PlaylistItemsItemCoverPlay = GetPublicChannelDramaCoverPlay
 typealias RemovePlaylistItemAnswer = AddPlaylistItemAnswer
@@ -7731,7 +7821,7 @@ typealias PublicPlaylistCover = GetPublicChannelDramaCover
 typealias PublicPlaylistCoverPlay = GetPublicChannelDramaCoverPlay
 typealias PublicPlaylistItem = PlaylistItemsItem
 typealias PublicPlaylistItemEpisode = OpenShareCodeEpisode
-typealias PublicPlaylistItemGone = MyListItemGone
+typealias PublicPlaylistItemGone = MyFollowsGoneReason
 typealias PublicPlaylistItemCover = GetPublicChannelDramaCover
 typealias PublicPlaylistItemCoverPlay = GetPublicChannelDramaCoverPlay
 typealias ChannelPlaylistsItemCover = GetPublicChannelDramaCover

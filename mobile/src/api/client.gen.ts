@@ -1146,27 +1146,48 @@ export interface MyReactionsItem {
 }
 export interface MyFollowsAnswer {
   items: MyFollowsItem[];
+  gone: MyFollowsGone[];
   next: string | null;
 }
 export interface MyFollowsItem {
   id: string;
-  kind: string | null;
-  name: string | null;
+  kind: GetHidesItemKind;
+  name: string;
   alerts: MyFollowsItemAlerts;
-  gone: boolean;
+  newest_at: string | null;
+  unseen: number | null;
 }
 export type MyFollowsItemAlerts = "all" | "some" | "none" | (string & {});
+export interface MyFollowsGone {
+  id: string;
+  kind: GetHidesItemKind;
+  reason: MyFollowsGoneReason;
+}
+export type MyFollowsGoneReason = "creator" | "rules" | "legal" | "unavailable" | (string & {});
+export interface MyLikesAnswer {
+  items: MyLikesItem[];
+  next: string | null;
+}
+export interface MyLikesItem {
+  id: string;
+  drama_id: string;
+  number: number | null;
+  title: string | null;
+  gone: MyFollowsGoneReason | null;
+}
 export interface PublicCountsAnswer {
   items: PublicCountsItem[];
   as_of: string | null;
+  views_as_of: string | null;
 }
 export interface PublicCountsItem {
   id: string;
+  views: number | null;
   likes: number;
   saves: number;
   follows: number;
   shares: number;
-  comments: number;
+  comments: number | null;
 }
 export interface MyListAnswer {
   items: MyListItem[];
@@ -1176,7 +1197,7 @@ export interface MyListItem {
   item_id: string;
   drama_id: string;
   episode: OpenShareCodeEpisode | null;
-  gone: MyListItemGone | null;
+  gone: MyFollowsGoneReason | null;
   access_kept: boolean;
   title: string | null;
   language: string | null;
@@ -1187,7 +1208,6 @@ export interface MyListItem {
   cover: GetPublicChannelDramaCover | null;
   new: boolean;
 }
-export type MyListItemGone = "creator" | "rules" | "legal" | "unavailable" | (string & {});
 export interface PlaceInMyListBody {
   after: string | null;
 }
@@ -1246,7 +1266,7 @@ export interface PlaylistItemsItem {
   item_id: string;
   drama_id: string;
   episode: OpenShareCodeEpisode | null;
-  gone: MyListItemGone | null;
+  gone: MyFollowsGoneReason | null;
   access_kept: boolean;
   title: string | null;
   language: string | null;
@@ -2033,9 +2053,13 @@ export type FollowChannelBody = PutMarkBody;
 export type FollowChannelBodyAlerts = PutMarkBodyAlerts;
 export type FollowChannelAnswer = PutMarkAnswer;
 export type UnfollowChannelAnswer = PutMarkAnswer;
+export type MyFollowsItemKind = GetHidesItemKind;
+export type MyFollowsGoneKind = GetHidesItemKind;
+export type MyLikesItemGone = MyFollowsGoneReason;
 export type LikeEpisodeAnswer = PutMarkAnswer;
 export type UnlikeEpisodeAnswer = PutMarkAnswer;
 export type MyListItemEpisode = OpenShareCodeEpisode;
+export type MyListItemGone = MyFollowsGoneReason;
 export type MyListItemCover = GetPublicChannelDramaCover;
 export type MyListItemCoverPlay = GetPublicChannelDramaCoverPlay;
 export type PlaceInMyListAnswer = PutMarkAnswer;
@@ -2048,7 +2072,7 @@ export type PlaylistItemsVisibility = MyPlaylistsItemVisibility;
 export type PlaylistItemsCover = GetPublicChannelDramaCover;
 export type PlaylistItemsCoverPlay = GetPublicChannelDramaCoverPlay;
 export type PlaylistItemsItemEpisode = OpenShareCodeEpisode;
-export type PlaylistItemsItemGone = MyListItemGone;
+export type PlaylistItemsItemGone = MyFollowsGoneReason;
 export type PlaylistItemsItemCover = GetPublicChannelDramaCover;
 export type PlaylistItemsItemCoverPlay = GetPublicChannelDramaCoverPlay;
 export type RemovePlaylistItemAnswer = AddPlaylistItemAnswer;
@@ -2059,7 +2083,7 @@ export type PublicPlaylistCover = GetPublicChannelDramaCover;
 export type PublicPlaylistCoverPlay = GetPublicChannelDramaCoverPlay;
 export type PublicPlaylistItem = PlaylistItemsItem;
 export type PublicPlaylistItemEpisode = OpenShareCodeEpisode;
-export type PublicPlaylistItemGone = MyListItemGone;
+export type PublicPlaylistItemGone = MyFollowsGoneReason;
 export type PublicPlaylistItemCover = GetPublicChannelDramaCover;
 export type PublicPlaylistItemCoverPlay = GetPublicChannelDramaCoverPlay;
 export type ChannelPlaylistsItemCover = GetPublicChannelDramaCover;
@@ -2400,16 +2424,19 @@ export function createClient(base: string, options: Options = {}) {
     /** My own marks for up to 50 dramas, episodes, comments or channels */
     myReactions: (input: { ids?: string } = {}, init?: Init) =>
       call<MyReactionsAnswer>(client, { method: "GET", path: `/api/v1/me/reactions`, session: true, query: { "ids": input.ids } }, init),
-    /** The dramas and channels I follow */
+    /** What I follow, the newest episode on top; what went away stands apart with its reason */
     myFollows: (input: { after?: string } = {}, init?: Init) =>
       call<MyFollowsAnswer>(client, { method: "GET", path: `/api/v1/me/follows`, session: true, query: { "after": input.after } }, init),
+    /** The episodes I like, the newest like on top */
+    myLikes: (input: { after?: string } = {}, init?: Init) =>
+      call<MyLikesAnswer>(client, { method: "GET", path: `/api/v1/me/likes`, session: true, query: { "after": input.after } }, init),
     /** Like an episode */
     likeEpisode: (input: { id: string }, init?: Init) =>
       call<PutMarkAnswer>(client, { method: "PUT", path: `/api/v1/me/episodes/${part(input.id)}/like`, session: true }, init),
     /** Take the like of an episode back */
     unlikeEpisode: (input: { id: string }, init?: Init) =>
       call<PutMarkAnswer>(client, { method: "DELETE", path: `/api/v1/me/episodes/${part(input.id)}/like`, session: true }, init),
-    /** The counts of up to 50 dramas, episodes or channels, a few seconds late */
+    /** The numbers of up to 50 dramas, episodes or channels, with the time they were made */
     publicCounts: (input: { ids?: string } = {}, init?: Init) =>
       call<PublicCountsAnswer>(client, { method: "GET", path: `/api/v1/public/counts`, session: false, query: { "ids": input.ids } }, init),
     /** My saved dramas in my own order, by when they were added or by when they were last watched; new: an episode came out since the drama was last opened */

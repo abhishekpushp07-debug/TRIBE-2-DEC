@@ -1232,7 +1232,7 @@ class Api(private val calls: Calls) {
         json(MyReactionsAnswerForm),
     )
 
-    /** The dramas and channels I follow */
+    /** What I follow, the newest episode on top; what went away stands apart with its reason */
     suspend fun myFollows(
         after: String? = null,
     ): Answer<MyFollowsAnswer> = calls.ask(
@@ -1243,6 +1243,19 @@ class Api(private val calls: Calls) {
             query = listOf("after" to after),
         ),
         json(MyFollowsAnswerForm),
+    )
+
+    /** The episodes I like, the newest like on top */
+    suspend fun myLikes(
+        after: String? = null,
+    ): Answer<MyLikesAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/likes",
+            Signed.ALWAYS,
+            query = listOf("after" to after),
+        ),
+        json(MyLikesAnswerForm),
     )
 
     /** Like an episode */
@@ -1269,7 +1282,7 @@ class Api(private val calls: Calls) {
         json(PutMarkAnswerForm),
     )
 
-    /** The counts of up to 50 dramas, episodes or channels, a few seconds late */
+    /** The numbers of up to 50 dramas, episodes or channels, with the time they were made */
     suspend fun publicCounts(
         ids: String? = null,
     ): Answer<PublicCountsAnswer> = calls.ask(
