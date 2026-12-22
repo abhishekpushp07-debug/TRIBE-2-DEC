@@ -37,10 +37,9 @@ async function add(c: PoolClient, owner: string, body: DramaInput): Promise<stri
   return row.id;
 }
 
-/** A member the caller left out stays as it is; null clears one that may be empty. */
+/** Only what the caller named is said once more (0104); null clears a member that may be empty. */
 async function change(c: PoolClient, id: string, body: DramaEdit): Promise<void> {
-  const members =
-    "title, language, synopsis, genres, rating, descriptors, ai_made, free_episodes, completed, planned_episodes, listed, next_drama_id";
+  const members = Object.keys(body).join(", "); // the validator knows no other names than those of the columns
   await c.query(
     `update app.dramas d set (${members}) = (select ${members} from jsonb_populate_record(d, $2::jsonb)) where id = $1`,
     [id, JSON.stringify(body)],

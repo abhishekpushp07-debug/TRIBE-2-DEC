@@ -22,8 +22,9 @@ const Episode = object({
   video_ready: bool,
   waiting: {
     type: ["string", "null"],
-    enum: ["VIDEO_NOT_READY", "FREE_EPISODES_FIRST", "RELEASE_MISSED", null],
-    description: "What keeps a scheduled episode from going out",
+    enum: ["VIDEO_NOT_READY", "DETAILS_MISSING", "FREE_EPISODES_FIRST", "RELEASE_MISSED", null],
+    description:
+      "What keeps a scheduled episode from going out. DETAILS_MISSING: a new video asks again whether AI made it",
   },
   release_at: orNull(time),
   published_at: orNull(time),

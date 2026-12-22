@@ -1,5 +1,6 @@
 // Drama safety inputs (plan 07, phase 7). Strict: an unknown member, an attachment for one, is a validation failure.
 import { z } from "zod";
+import { DESCRIPTORS, RATINGS } from "./drama";
 
 const id = z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
 // PostgreSQL text cannot contain NUL. Unicode mode treats a valid surrogate pair as a single scalar.
@@ -115,10 +116,13 @@ export const LabelInput = z.strictObject({
   ai: z.boolean(),
   reason: z.enum(["file_mark", "viewer_report", "own_look", "wrong_label"]),
 });
-export const RatingInput = z.strictObject({
-  rating: z.enum(["U", "UA7", "UA13", "UA16"]),
-  descriptors: z.array(z.enum(["violence", "language", "fear", "substance", "themes"])).max(5),
-});
+/** A rating above U names its reason, as the database asks of every drama that is out. */
+export const RatingInput = z
+  .strictObject({
+    rating: z.enum(RATINGS),
+    descriptors: z.array(z.enum(DESCRIPTORS)).max(DESCRIPTORS.length),
+  })
+  .refine((r) => r.rating === "U" || r.descriptors.length > 0, { path: ["descriptors"] });
 export const OrderInput = z.strictObject({
   kind: z.enum(["drama", "episode", "channel", "account"]),
   id,

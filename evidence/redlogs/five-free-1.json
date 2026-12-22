@@ -1,0 +1,119 @@
+{
+ "pocket": "five-free-1",
+ "recorded_at": "2026-12-22T17:36:22.231Z",
+ "head": "f046aed9857df1ad32cfffe03e9584807ef5ff7d",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/feed-member.ts",
+  "?? apps/android/app/src/test/kotlin/dev/tribe/app/studio/",
+  "?? apps/api/test/drama-asked.test.mjs",
+  "?? apps/api/test/drama-floor.test.mjs",
+  "?? apps/api/test/drama-lifted.test.mjs",
+  "?? apps/api/test/drama-ratings.test.mjs",
+  "?? db/test/drama-codes.test.mjs",
+  "?? db/test/feed-languages.test.mjs",
+  "?? db/test/launch-count.test.mjs",
+  "?? db/test/raised-ratings.test.mjs",
+  "?? packages/validators/test/"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/drama-ratings.test.mjs apps/api/test/drama-asked.test.mjs apps/api/test/drama-floor.test.mjs db/test/drama-codes.test.mjs db/test/feed-languages.test.mjs db/test/launch-count.test.mjs packages/validators/test/names.test.mjs packages/validators/test/rating.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0104_said.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0104_said.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/validators/src/names.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/validators/src/rating.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/validators/src/safety.ts",
+   "at_base": null,
+   "at_record": "a6438b90bb01ee1a888748bcaf725ce6a1e4359d"
+  },
+  {
+   "path": "packages/validators/src/index.ts",
+   "at_base": "1b68f8e8e52a07521758ba48ff229aaba947d571",
+   "at_record": "3820f58b1f6128eb78b77ff568f31a36aaa8667f"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/drama.ts",
+   "at_base": null,
+   "at_record": "89d1c57081ad7ffb351e86f07c4e916c781067a5"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/rows.ts",
+   "at_base": null,
+   "at_record": "b373b14aa08cac3e5f0476dec9bf172bb966beae"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/moves.ts",
+   "at_base": null,
+   "at_record": "53930e26ed73a749b1cc3e195419f3a2900c2bb6"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/contract-episodes.ts",
+   "at_base": null,
+   "at_record": "82c27beb40ff00f1eae48a3b8d120f48ef9a870e"
+  },
+  {
+   "path": "apps/api/src/drama/feed/me-feed.ts",
+   "at_base": null,
+   "at_record": "adee3aeb65e81e40efc694498fafa2c8df376e82"
+  },
+  {
+   "path": "apps/api/src/drama/feed/order.ts",
+   "at_base": null,
+   "at_record": "721ec2f1ce496c7317328202113fff8fbe60d793"
+  },
+  {
+   "path": "apps/api/src/drama/feed/decks.ts",
+   "at_base": null,
+   "at_record": "1f48df912eb5e2118a2d843cd65055f30f6e2ad4"
+  },
+  {
+   "path": "apps/api/src/drama/feed/contract-own.ts",
+   "at_base": null,
+   "at_record": "6f4d14302a9647e26cf3555698f564427b26d215"
+  },
+  {
+   "path": "apps/api/src/drama/feed/shelves.ts",
+   "at_base": null,
+   "at_record": "3ed63ef13de3bf7d62a040eec9f49584eb7c4e75"
+  },
+  {
+   "path": "apps/worker/src/release.ts",
+   "at_base": null,
+   "at_record": "6784e392be771d84bb478687a3b0fd5c55c0bc30"
+  },
+  {
+   "path": "scripts/drama/launch-count.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/studio/Rating.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/build.gradle.kts",
+   "at_base": null,
+   "at_record": "d2fdda696945d8e582daa81bee0e258c41ab982f"
+  }
+ ],
+ "log": "five-free-1.log"
+}

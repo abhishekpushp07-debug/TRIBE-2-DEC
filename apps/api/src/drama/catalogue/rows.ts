@@ -11,6 +11,7 @@ export interface Drama {
   genres: string[];
   rating: Nullable<string>;
   descriptors: string[];
+  /** Null: not answered, or a new video asks again (0104). */
   ai_made: Nullable<boolean>;
   free_episodes: number;
   completed: boolean;
@@ -45,9 +46,9 @@ export interface Episode {
   revision: number;
 }
 
-const MEMBERS = `id, title, synopsis, language, genres, rating, descriptors, ai_made, free_episodes, completed,
-  planned_episodes, listed, next_drama_id, state, held, release_at, published_at, revision, created_at, updated_at`;
-export const DRAMA = `select ${MEMBERS} from app.dramas where owner_id = (select app.me())`;
+const MEMBERS = `id, title, synopsis, language, genres, rating, descriptors, case when not app.ai_asked(d) then ai_made end as ai_made,
+  free_episodes, completed, planned_episodes, listed, next_drama_id, state, held, release_at, published_at, revision, created_at, updated_at`;
+export const DRAMA = `select ${MEMBERS} from app.dramas d where owner_id = (select app.me())`;
 
 export async function ownDrama(c: PoolClient, id: string): Promise<Drama> {
   const found = await c.query<Drama>(`${DRAMA} and id = $1`, [id]);
@@ -81,10 +82,11 @@ export async function ownEpisodes(
        case when e.state <> 'scheduled' then null
          when e.release_at < now() - interval '10 minutes' then 'RELEASE_MISSED'
          when not video.ready then 'VIDEO_NOT_READY'
+         when first.asked then 'DETAILS_MISSING'
          when e.number > 5 and first.missing <> '{}' then 'FREE_EPISODES_FIRST' end as waiting,
        e.release_at, e.published_at, e.revision
      from app.dramas d
-     cross join lateral (select app.five_missing(d.id) as missing) first
+     cross join lateral (select app.five_missing(d.id) as missing, app.ai_asked(d) as asked) first
      join app.episodes e on e.drama_id = d.id
      cross join lateral (select exists (select from app.media_assets m
        where m.id = e.media_id and m.state = 'ready') as ready) video
