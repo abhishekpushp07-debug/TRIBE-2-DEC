@@ -5,12 +5,18 @@ import type { Operation } from "../shared";
 
 const NAME = { name: str, language: str };
 const Play = object({ base: str, file: str, query: str, expires_at: time });
+const Places = list(object({ from: int, to: int }));
 const Card = object({
   id: str,
   title: str,
   title_other: {
     ...orNull(object(NAME)),
     description: "The title in a second language, or null",
+  },
+  typed: {
+    ...orNull(object({ whole: bool, title: Places, other: Places })),
+    description:
+      "The typed words in title and in title_other, always whole words, as places in UTF-16 units; whole: the text is the drama's whole name. Null in a list that is not made of the text",
   },
   language: str,
   genres: list(str),
@@ -40,6 +46,7 @@ const SearchPage = object({
       id: str,
       handle: str,
       name: str,
+      whole: { ...bool, description: "The text is its name or handle" },
       followers: int,
       drama_count: int,
       dramas: {
@@ -53,6 +60,11 @@ const SearchPage = object({
     description: "Up to 20. Fewer when some were taken away meanwhile, so go on until next is null",
   },
   next: orNull(str),
+  age_step: {
+    ...orNull(str),
+    description:
+      "A UA16 drama has the text as its whole name. The app says so without its name and opens the age step with this id; after it, ua16=1 finds the drama",
+  },
   empty: {
     ...orNull(
       object({

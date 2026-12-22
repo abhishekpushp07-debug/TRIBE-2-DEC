@@ -33,4 +33,5 @@ export interface Card {
 export const shown = ({ cover, ...card }: Card): object => ({
   ...card,
   cover: { manifest: cover.manifest, play: coverPlay(card.id, cover.package, card.rating) },
+  typed: null,
 });

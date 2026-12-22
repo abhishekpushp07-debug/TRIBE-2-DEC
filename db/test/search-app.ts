@@ -6,10 +6,13 @@ import type { Account, Stage } from "./drama.ts";
 import { type Wire, wire } from "./wire.ts";
 
 type Nullable<T> = T | null;
+/** Where typed words stand in a title. */
+type Places = { from: number; to: number }[];
 export interface Card {
   id: string;
   title: string;
   title_other: Nullable<{ name: string; language: string }>;
+  typed: Nullable<{ whole: boolean; title: Places; other: Places }>;
   language: string;
   genres: string[];
   rating: string;
@@ -21,6 +24,7 @@ export interface Card {
 }
 export interface Channel {
   id: string;
+  whole: boolean;
   handle: string;
   name: string;
   followers: number;
@@ -35,6 +39,7 @@ export interface Found {
   channels: Channel[];
   dramas: Card[];
   next: string | null;
+  age_step: string | null;
   empty: {
     maybe: string | null;
     without: { filter: string; dramas: number } | null;

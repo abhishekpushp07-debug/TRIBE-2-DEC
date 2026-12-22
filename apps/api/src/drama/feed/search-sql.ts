@@ -3,7 +3,8 @@
 import { db } from "../../db";
 import { type SearchQuery, filtersOf } from "@tribe/validators";
 import { Page } from "../edge";
-import { type Asked, asks, corrected, signOf } from "./search-ask";
+import { type Asked, asks, corrected, signOf, wholeName } from "./search-ask";
+import { typedIn } from "./search-bold";
 import { offer } from "./search-empty";
 import { type Card, SIZE, SIZES, cards, shown } from "./search-list";
 
@@ -30,7 +31,7 @@ const FOUND = cards(
  * the page before ended with, $8 the key of the text, $9 its words, $10 the letters of a correction for those
  * that may be a slip, $11 each word by itself,
  * $12 the steps to a channel, $13 how many of them name one, $14 whether only channels are asked for, $15 the episode number or 0,
- * $16 what a page's mark begins with.
+ * $16 what a page's mark begins with, $17 the steps that a whole name of a drama meets, for a UA16 one that is only told of.
  */
 export const SEARCH = `
   with found as materialized (
@@ -43,7 +44,7 @@ export const SEARCH = `
     select step, rank, drama_id as id, place from found union all select step, rank, channel_id, place from homes where $14)
   select ${FOUND} as dramas, (
     select coalesce(json_agg(to_jsonb(own) - 'place' order by own.place), '[]') from (
-      select own.*, case when own.place = 1 and own.step <= $13 then ${OWN_DRAMAS} else '[]' end as dramas from (
+      select own.*, own.step <= $13 as whole, case when own.place = 1 and own.step <= $13 then ${OWN_DRAMAS} else '[]' end as dramas from (
         select f.place, f.step, c.id, h.handle, c.name, coalesce(t.n, 0) as followers,
           (select count(*)::int from app.dramas d where d.channel_id = c.id and d.state = 'published' and not d.held and d.listed) as drama_count
         from homes f join app.channels c on c.id = f.channel_id and c.state = 'active'
@@ -52,16 +53,20 @@ export const SEARCH = `
         where f.place <= ${CARDS}) own) own) as channels,
     (select $16 || '.' || e.step || '.' || e.rank || '.' || e.id from ends e where e.place = ${CARDS} and exists (select from ends where place = ${CARDS + 1})) as next,
     (select json_build_object('id', x.id, 'free', x.number <= d.free_episodes) from found f join app.episodes x on x.drama_id = f.drama_id
-      join app.dramas d on d.id = x.drama_id where f.place = 1 and x.number = $15 and x.state = 'published' and not x.held) as episode`;
+      join app.dramas d on d.id = x.drama_id where f.place = 1 and x.number = $15 and x.state = 'published' and not x.held) as episode,
+    array(select e.id from app.search_find($17::text[]::tsquery[], nullif($2, '')::tsquery, 'quality', true, 0, null, null, ${CARDS + 1}) with ordinality as f (drama_id, step, rank, said, episodes, length_ms, place)
+      join app.eligible_dramas e on e.id = f.drama_id and e.rating = 'UA16' order by f.place limit 1) as told`;
 
 type Nullable<T> = T | null;
 interface Hit extends Card {
+  title_other: Nullable<{ name: string }>;
   step: number;
   said: Nullable<Nullable<string>[]>;
 }
 interface Channel {
   id: string;
   step: number;
+  whole: boolean;
   dramas: Card[];
 }
 interface Found {
@@ -69,6 +74,8 @@ interface Found {
   channels: Channel[];
   next: Nullable<string>;
   episode: Nullable<{ id: string; free: boolean }>;
+  /** A UA16 drama with the text as its whole name, when nobody asked for UA16. */
+  told: string[];
 }
 const hit = ({ step: _, said: __, ...card }: Hit): object => shown(card);
 const withDramas = ({ step: _, dramas, ...channel }: Channel): object => ({
@@ -90,7 +97,7 @@ function episodeOf({ episode, named }: Asked, { dramas, episode: out }: Found): 
 }
 
 const SORT = { best: "quality", newest: "released", watched: "watched" } as const;
-const NONE: Found = { dramas: [], channels: [], next: null, episode: null };
+const NONE: Found = { dramas: [], channels: [], next: null, episode: null, told: [] };
 async function find(asked: SearchQuery): Promise<{ words: Asked; found: Found }> {
   const { dramas: words, channels } = await asks(asked);
   const facets = filtersOf(asked).map((filter) => `'#${filter}'`);
@@ -104,7 +111,7 @@ async function find(asked: SearchQuery): Promise<{ words: Asked; found: Found }>
   const { rows } = await db().query<Found>({
     name,
     text: SEARCH,
-    values: [...place, ...near, ...rest],
+    values: [...place, ...near, ...rest, wholeName(asked, words)],
   });
   return { words, found: rows[0] ?? NONE };
 }
@@ -112,19 +119,22 @@ async function find(asked: SearchQuery): Promise<{ words: Asked; found: Found }>
 /** One page of a search. `without` is told when nothing was found. */
 export async function answer(asked: SearchQuery, without: () => void): Promise<Page> {
   const { words, found } = await find(asked);
-  const about = [...found.dramas, ...found.channels].map((one) => one.id);
+  const about = [...[...found.dramas, ...found.channels].map((one) => one.id), ...found.told];
   // The step after the near ones holds one title further away: it is offered, not shown.
   const [far] = found.dramas.filter((one) => one.step > words.steps.length + 1);
   const hits = far ? [] : found.dramas;
-  const none = asked.after === undefined && hits.length + found.channels.length === 0;
+  const count = hits.length + found.channels.length + found.told.length;
+  const none = asked.after === undefined && count === 0;
   if (none) without();
+  const typed = await typedIn(words);
   const body = {
     q: asked.q,
     said: saidOf(words, hits),
     episode: episodeOf(words, { ...found, dramas: hits }),
     channels: found.channels.map(withDramas),
-    dramas: hits.map(hit),
+    dramas: hits.map((one) => ({ ...hit(one), typed: typed(one) })),
     next: found.next,
+    age_step: found.told[0] ?? null,
     empty: none ? await offer(asked, words, far?.title ?? null) : null,
   };
   return new Page(body, { about });
