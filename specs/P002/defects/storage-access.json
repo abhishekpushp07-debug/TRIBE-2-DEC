@@ -1,0 +1,101 @@
+{
+ "id": "P002-A.STORE.mut-storage-access",
+ "test": [
+  "bash",
+  "-c",
+  "node_modules/.bin/tsc -b apps/api && node --test --test-reporter=spec apps/api/test/storage-access.test.mjs"
+ ],
+ "binds": [
+  "apps/api/test/storage-access.test.mjs",
+  "apps/api/src/suppliers/parts.ts",
+  "apps/api/src/suppliers/package.json",
+  "apps/api/tsconfig.json"
+ ],
+ "timeout_s": 40,
+ "defects": [
+  {
+   "id": "check-after-sign",
+   "file": "apps/api/src/suppliers/part-access.ts",
+   "find": "if (!approved(await current(part))) return;",
+   "replace": "await current(part);",
+   "covers": "R70 deny signing when access has just changed"
+  },
+  {
+   "id": "unclear-before",
+   "file": "apps/api/src/suppliers/part-access.ts",
+   "find": "if (!approved(await current(part))) return;",
+   "replace": "if ((await current(part)) === false) return;",
+   "covers": "R71 explicit true before signing"
+  },
+  {
+   "id": "unavailable-before",
+   "file": "apps/api/src/suppliers/part-access.ts",
+   "find": "if (!approved(await current(part))) return;",
+   "replace": "if ((await current(part).catch(() => true)) !== true) return;",
+   "covers": "R71 deny on a failed check"
+  },
+  {
+   "id": "deny-all",
+   "file": "apps/api/src/suppliers/part-access.ts",
+   "find": "if (!approved(await current(part))) return;",
+   "replace": "if ((await current(part)) === true) return;",
+   "covers": "R70 permit a current authorized part"
+  },
+  {
+   "id": "mutable-part",
+   "file": "apps/api/src/suppliers/part-access.ts",
+   "find": "Object.freeze(request)",
+   "replace": "request",
+   "covers": "R70 bind the exact immutable part"
+  },
+  {
+   "id": "replace-part",
+   "file": "apps/api/src/suppliers/part-access.ts",
+   "find": "await sign(part)",
+   "replace": "await sign({ ...part })",
+   "covers": "R70 pass the checked request unchanged"
+  },
+  {
+   "id": "skip-recheck",
+   "file": "apps/api/src/suppliers/part-access.ts",
+   "find": "return approved(await current(part)) ? url : undefined;",
+   "replace": "return url;",
+   "covers": "R71 withhold a URL after access loss during signing"
+  },
+  {
+   "id": "unclear-release",
+   "file": "apps/api/src/suppliers/part-access.ts",
+   "find": "return approved(await current(part)) ? url : undefined;",
+   "replace": "return (await current(part)) ? url : undefined;",
+   "covers": "R71 explicit true before returning a link"
+  },
+  {
+   "id": "failed-release",
+   "file": "apps/api/src/suppliers/part-access.ts",
+   "find": "return approved(await current(part)) ? url : undefined;",
+   "replace": "return (await current(part).catch(() => true)) === true ? url : undefined;",
+   "covers": "R71 discard a link when the final check fails"
+  },
+  {
+   "id": "late-source",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "const sign = liveSigner(source);",
+   "replace": "const sign: Sign = part => liveSigner(source)(part);",
+   "covers": "R70 fix the access callback before the first listing"
+  },
+  {
+   "id": "complete-skip",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "liveSigner(access)",
+   "replace": "access.sign",
+   "covers": "R70 check preloaded inventories too"
+  },
+  {
+   "id": "mutable-headers",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "const headers = Object.freeze({",
+   "replace": "const headers = ({",
+   "covers": "R70 freeze length and digest through both checks"
+  }
+ ]
+}

@@ -410,3 +410,14 @@ resume and completion. Require verified digests at both internal signing
 entry points. Only their offline fixtures call them today. Keep the
 size-only resume planner and the upload grant response unchanged.
 No provider access, SDK, durable state or new dependency.
+
+### A.STORE · Current access on each grant
+
+P002 A.A gives the caller the current user, asset and quota decision.
+P012 requires cleanup on sign-out or account switch. Approval can lapse
+while listing pages or awaiting the signer. Bind the trusted callbacks
+once and check inside each validated grant on both sides of signing.
+Keep actor data in the feature's closure. Fixtures change a local
+account, revision or quota without an SDK, credentials or requests.
+Use the signed request's frozen primitive values and headers, the
+existing neutral failure, and separate access and storage defect lists.

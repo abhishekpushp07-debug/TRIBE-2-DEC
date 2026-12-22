@@ -1,6 +1,7 @@
 // D-186 and D-225. Object references never embed a person, original name or asset ID.
 import { randomBytes } from "node:crypto";
 import { systemClock, type Clock } from "@tribe/policy";
+import { liveSigner, type PartHeaders, type Signing, type Sign } from "./part-access.ts";
 
 import {
   MULTIPART,
@@ -106,10 +107,6 @@ export function privateReads(bucket: string, signGet: PrivateGet, monitoring: Mo
   };
 }
 
-interface PartHeaders {
-  readonly "content-length": string;
-  readonly "x-amz-checksum-sha256": string;
-}
 interface PutHeaders extends PartHeaders {
   readonly "x-amz-acl": "private";
 }
@@ -189,13 +186,6 @@ export function privateUploads(bucket: string, signPut: PrivatePut) {
 }
 
 type List = (request: Target & { after: number }) => Promise<Target & Page>;
-type Sign = (request: PartRequest) => Promise<string>;
-
-interface PartRequest extends Coordinates, Target {
-  expiresIn: number;
-  headers: PartHeaders;
-}
-
 type PartResult = Failure | { kind: "private-part"; url: string; headers: PartHeaders };
 
 type Grant = (partNumber: number, checksum: string) => Promise<PartResult>;
@@ -215,22 +205,23 @@ function bindUpload(bucket: string, upload: Upload): Bound | undefined {
 }
 
 type Listed = Upload & { listing: Listing };
-export function privateParts(bucket: string, upload: Listed, sign: Sign): PartSession {
+export function privateParts(bucket: string, upload: Listed, access: Signing): PartSession {
   const bound = bindUpload(bucket, upload);
   if (!bound) return { kind: "invalid" };
-  return session(bound, inspect(bound.plan, upload.listing), sign);
+  return session(bound, inspect(bound.plan, upload.listing), liveSigner(access));
 }
 
 /** Re-open after a break using only the authorized server record. */
 export async function loadPrivateParts(
   bucket: string,
   upload: Upload,
-  { list, sign }: { list: List; sign: Sign },
+  source: Signing & { list: List },
 ): Promise<PartSession> {
   privateOrigin(bucket);
   const bound = bindUpload(bucket, upload);
   if (!bound) return { kind: "invalid" };
-  const result = await readInventory(bound.plan, privatePages(bound.target, list), 0);
+  const sign = liveSigner(source);
+  const result = await readInventory(bound.plan, privatePages(bound.target, source.list), 0);
   return session(bound, result, sign);
 }
 
@@ -269,13 +260,13 @@ function session(bound: Bound, plan: ResumeResult, sign: Sign): PartSession {
       "x-amz-checksum-sha256": checksum,
     });
     const part = { uploadId, partNumber };
-    let url: string;
+    let url: string | undefined;
     try {
       url = await sign({ bucket, key, ...part, headers, expiresIn: PUT_SECONDS });
     } catch {
       return { kind: "unavailable" };
     }
-    if (!exactGrant(url, origin + key, part)) return { kind: "unavailable" };
+    if (url === undefined || !exactGrant(url, origin + key, part)) return { kind: "unavailable" };
     return { kind: "private-part", url, headers };
   }
   return { kind: "parts", missing: plan.missing, grant };

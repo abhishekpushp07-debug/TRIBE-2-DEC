@@ -9,6 +9,7 @@ const uploadId = "fixture+/=&%2B";
 const size = 5 * 1024 * 1024;
 const digest = Buffer.alloc(32, 7).toString("base64");
 const other = Buffer.alloc(32, 9).toString("base64");
+const current = () => Promise.resolve(true);
 const bound = "content-length;host;x-amz-checksum-sha256";
 const record = {
   key,
@@ -39,9 +40,12 @@ test("P002-A.STORE missing part grants use the original key and exact byte count
   /** @type {unknown[]} */
   const requests = [];
   const snapshot = { ...record };
-  const session = storage.privateParts(bucket, snapshot, (request) => {
-    requests.push(request);
-    return Promise.resolve(link(queryFor(request.partNumber)));
+  const session = storage.privateParts(bucket, snapshot, {
+    current,
+    sign(request) {
+      requests.push(request);
+      return Promise.resolve(link(queryFor(request.partNumber)));
+    },
   });
   assert.equal(session.kind, "parts");
   snapshot.key = "ef".repeat(16);
@@ -71,15 +75,15 @@ test("P002-A.STORE missing part grants never sign present, invalid or unlisted r
     return Promise.resolve(link(queryFor(1)));
   }
   for (const bad of [{ key: "user" }, { uploadId: " " }, { uploadId: "abc\n" }, { bytes: 0 }]) {
-    assert.deepEqual(storage.privateParts(bucket, { ...record, ...bad }, sign), {
+    assert.deepEqual(storage.privateParts(bucket, { ...record, ...bad }, { sign, current }), {
       kind: "invalid",
     });
   }
   const listing = { truncated: true, parts: [] };
-  assert.deepEqual(storage.privateParts(bucket, { ...record, listing }, sign), {
+  assert.deepEqual(storage.privateParts(bucket, { ...record, listing }, { sign, current }), {
     kind: "unavailable",
   });
-  const session = storage.privateParts(bucket, record, sign);
+  const session = storage.privateParts(bucket, record, { sign, current });
   assert.equal(session.kind, "parts");
   const refused = await Promise.all([
     ...[0, 2, 4, 1.5, NaN].map((n) => session.grant(n, digest)),
@@ -113,9 +117,10 @@ test("P002-A.STORE missing part grants require exactly the signed multipart oper
   }
   const replies = await Promise.all(
     [...urls, null].map((url) => {
-      const session = storage.privateParts(bucket, record, () =>
-        url === null ? Promise.reject(new Error("offline")) : Promise.resolve(url),
-      );
+      const session = storage.privateParts(bucket, record, {
+        current,
+        sign: () => (url === null ? Promise.reject(new Error("offline")) : Promise.resolve(url)),
+      });
       assert.equal(session.kind, "parts");
       return session.grant(1, digest);
     }),
@@ -139,11 +144,11 @@ test("P002-A.STORE complete inventory rejects conflicting receipts before signin
   const sign = () => Promise.reject(new Error("unexpected signer call"));
   for (const checksum of [undefined, digest]) {
     const listing = { truncated: false, parts: [{ number: 2, bytes: size, checksum }] };
-    assert.deepEqual(storage.privateParts(bucket, { ...record, listing }, sign), {
+    assert.deepEqual(storage.privateParts(bucket, { ...record, listing }, { sign, current }), {
       kind: "unavailable",
     });
   }
-  assert.deepEqual(storage.privateParts(bucket, { ...record, checksums: [] }, sign), {
+  assert.deepEqual(storage.privateParts(bucket, { ...record, checksums: [] }, { sign, current }), {
     kind: "invalid",
   });
 });
@@ -151,9 +156,12 @@ test("P002-A.STORE complete inventory rejects conflicting receipts before signin
 test("P002-A.STORE complete inventory pins the digest for each retry", async () => {
   const upload = structuredClone(record);
   let calls = 0;
-  const session = storage.privateParts(bucket, upload, ({ partNumber }) => {
-    calls++;
-    return Promise.resolve(link(queryFor(partNumber)));
+  const session = storage.privateParts(bucket, upload, {
+    current,
+    sign({ partNumber }) {
+      calls++;
+      return Promise.resolve(link(queryFor(partNumber)));
+    },
   });
   assert.equal(session.kind, "parts");
   upload.checksums[0] = other;

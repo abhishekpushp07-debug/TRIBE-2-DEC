@@ -18,6 +18,7 @@ const first = {
   parts: [{ number: 1, bytes: unit, checksum: digest }],
 };
 const last = { ...identity, truncated: false, parts: [{ number: 4, bytes: 9, checksum: other }] };
+const current = () => Promise.resolve(true);
 const sign = () => Promise.reject(new Error("unexpected signer call"));
 
 test("P002-A.STORE paged resume snapshots identity and grants only gaps", async () => {
@@ -27,6 +28,7 @@ test("P002-A.STORE paged resume snapshots identity and grants only gaps", async 
   /** @type {unknown[]} */
   const requests = [];
   const result = await storage.loadPrivateParts(bucket, upload, {
+    current,
     list(request) {
       requests.push(request);
       upload.key = "ef".repeat(16);
@@ -79,7 +81,7 @@ test("P002-A.STORE paged resume rejects broken and mixed responses immediately",
   ]) {
     let reads = 0;
     const list = () => Promise.resolve(++reads === 1 ? { ...first, ...bad } : last);
-    assert.deepEqual(await storage.loadPrivateParts(bucket, record, { list, sign }), {
+    assert.deepEqual(await storage.loadPrivateParts(bucket, record, { list, sign, current }), {
       kind: "unavailable",
     });
     assert.equal(reads, 1);
@@ -108,7 +110,7 @@ test("P002-A.STORE paged resume discards partial work on a bad second page", asy
       if (bad === null) return Promise.reject(new Error("private provider detail"));
       return Promise.resolve({ ...last, ...bad });
     };
-    assert.deepEqual(await storage.loadPrivateParts(bucket, record, { list, sign }), {
+    assert.deepEqual(await storage.loadPrivateParts(bucket, record, { list, sign, current }), {
       kind: "unavailable",
     });
     assert.equal(reads, 2);
@@ -133,7 +135,7 @@ test("P002-A.STORE paged resume bounds work before the first and last read", asy
     { bytes: 5_000_000_000_001 },
   ]) {
     assert.deepEqual(
-      await storage.loadPrivateParts(bucket, { ...record, ...bad }, { list, sign }),
+      await storage.loadPrivateParts(bucket, { ...record, ...bad }, { list, sign, current }),
       { kind: "invalid" },
     );
   }
@@ -143,12 +145,13 @@ test("P002-A.STORE paged resume bounds work before the first and last read", asy
     bytes: unit * 10000,
     checksums: Array.from({ length: 10000 }, () => digest),
   };
-  const full = await storage.loadPrivateParts(bucket, upload, { list, sign });
+  const full = await storage.loadPrivateParts(bucket, upload, { list, sign, current });
   assert.equal(full.kind, "parts");
   assert.deepEqual(full.missing, []);
   assert.equal(reads, 10);
   const empty = await storage.loadPrivateParts(bucket, record, {
     sign,
+    current,
     list: () => Promise.resolve({ ...last, parts: [] }),
   });
   assert.equal(empty.kind, "parts");
@@ -173,7 +176,7 @@ test("P002-A.STORE paged grants validate every expected digest before any listin
     { ...record, checksums: [digest, other, digest, "broken"] },
   ];
   const replies = await Promise.all(
-    inputs.map((upload) => storage.loadPrivateParts(bucket, upload, { list, sign })),
+    inputs.map((upload) => storage.loadPrivateParts(bucket, upload, { list, sign, current })),
   );
   assert.equal(reads, 0);
   for (const reply of replies) assert.deepEqual(reply, { kind: "invalid" });
@@ -185,11 +188,11 @@ test("P002-A.STORE paged grants stop at the first conflicting checksum", async (
     reads++;
     return Promise.resolve({ ...first, parts: [{ number: 1, bytes: unit, checksum: other }] });
   };
-  const bad = await storage.loadPrivateParts(bucket, record, { list, sign });
+  const bad = await storage.loadPrivateParts(bucket, record, { list, sign, current });
   assert.equal(reads, 1);
   assert.deepEqual(bad, { kind: "unavailable" });
   const tail = () => Promise.resolve({ ...last, parts: [{ number: 4, bytes: 9 }] });
-  assert.deepEqual(await storage.loadPrivateParts(bucket, record, { list: tail, sign }), {
+  assert.deepEqual(await storage.loadPrivateParts(bucket, record, { list: tail, sign, current }), {
     kind: "unavailable",
   });
 });
@@ -199,6 +202,7 @@ test("P002-A.STORE paged grants retain each digest across reads and retries", as
   /** @type {string[]} */
   const digests = [];
   const session = await storage.loadPrivateParts(bucket, upload, {
+    current,
     list({ after }) {
       upload.checksums[1] = digest;
       upload.checksums[3] = digest;

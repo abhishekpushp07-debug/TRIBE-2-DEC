@@ -514,3 +514,28 @@ field paths or change the handling of an explicit application refusal.
 - R68 — P002-A.STORE paged grants validate every expected digest before any listing
 - R68 — P002-A.STORE paged grants stop at the first conflicting checksum
 - R69 — P002-A.STORE paged grants retain each digest across reads and retries
+
+## A.STORE · Current access for private part grants (R60, R64, R69)
+
+- R70. Both a complete inventory and the paged path require a
+  feature-owned current access check. Capture the sign and check
+  functions before the first page. After reconciling the full
+  inventory, check every valid grant and retry immediately before
+  signing. Give the check and signer the same frozen target, part
+  number, expiry and headers. Invalid parts and mismatched checksums
+  reach neither function. A newer actor, a changed asset or a lost
+  quota must be able to prevent signing.
+- R71. Check again after signing and before releasing a URL. Require
+  explicit true each time. A missing, failing or ambiguous decision
+  returns only unavailable. Never expose the URL, headers or reason
+  for a denied request. The feature still owns identity verification,
+  live revision and quota lookup. This check cannot cancel a URL
+  already delivered or authorize a later completion.
+
+### Tests in apps/api/test/storage-access.test.mjs
+
+- R70 — P002-A.STORE the same immutable request reaches both checks and the signer
+- R70 — P002-A.STORE an account switch during listing blocks signing after the last page
+- R70 — P002-A.STORE invalid requests skip access and retries check fresh quota
+- R71 — P002-A.STORE revocation during signing withholds the part link
+- R71 — P002-A.STORE unclear access before or after signing releases no grant

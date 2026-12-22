@@ -97,3 +97,6 @@
 - [x] T095 [head] Reproduce R68 and R69 in `apps/api/test/storage-parts.test.mjs` and `apps/api/test/storage-pages.test.mjs`. Refresh `apps/api/test/test-names.json`.
 - [x] T096 [head] Use one checked server digest snapshot in `apps/api/src/suppliers/parts.ts` and `apps/api/src/suppliers/storage.ts`.
 - [x] T097 [head] Extend `specs/P002/defects/storage.json` and record `evidence/P002-A.STORE/` and `evidence/P002-A.STORE.mut-storage/`.
+- [x] T098 [head] Assert R70 and R71 in `apps/api/test/storage-access.test.mjs`. Supply the check in `apps/api/test/storage-parts.test.mjs` and `apps/api/test/storage-pages.test.mjs`. Refresh `apps/api/test/test-names.json`.
+- [x] T099 [head] Guard each part in `apps/api/src/suppliers/part-access.ts`. Bind both signing paths in `apps/api/src/suppliers/storage.ts`.
+- [x] T100 [head] Update `specs/P002/defects/storage.json` and `specs/P002/defects/storage-access.json`. Register the list in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Record `evidence/P002-A.STORE/`, `evidence/P002-A.STORE.mut-storage/` and `evidence/P002-A.STORE.mut-storage-access/`.

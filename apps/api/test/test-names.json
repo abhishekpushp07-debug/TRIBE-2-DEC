@@ -38,6 +38,13 @@
   "P002-A.G public catalogue response for NOT_FOUND",
   "P002-A.G public catalogue response for VALIDATION_FAILED"
  ],
+ "apps/api/test/storage-access.test.mjs": [
+  "P002-A.STORE an account switch during listing blocks signing after the last page",
+  "P002-A.STORE invalid requests skip access and retries check fresh quota",
+  "P002-A.STORE revocation during signing withholds the part link",
+  "P002-A.STORE the same immutable request reaches both checks and the signer",
+  "P002-A.STORE unclear access before or after signing releases no grant"
+ ],
  "apps/api/test/storage-finish.test.mjs": [
   "P002-A.STORE completion permits a single full part",
   "P002-A.STORE completion refuses incomplete server records before I/O",

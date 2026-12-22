@@ -13,7 +13,8 @@
   "apps/api/test/storage-parts.test.mjs",
   "apps/api/test/storage-pages.test.mjs",
   "apps/api/tsconfig.json",
-  "apps/api/test/storage-finish.test.mjs"
+  "apps/api/test/storage-finish.test.mjs",
+  "apps/api/src/suppliers/part-access.ts"
  ],
  "timeout_s": 40,
  "defects": [
