@@ -1,0 +1,18 @@
+id,file,test,open
+VD-311.01,benchmarks/drama/tickets.csv,ticket check,
+VD-311.02,apps/api/test/ticket-refused.test.mjs,"VD-311.02 10,000 broken tickets of six kinds: none is accepted, all get one answer, no question reaches the database and no ticket the log",
+VD-311.03,apps/api/test/ticket-ids.test.mjs,"VD-311.03 100 guests whose phones tell all their ids: none is in a ticket, a row or the log; two installs on one phone are two guests",
+VD-311.05,apps/api/test/ticket-refused.test.mjs,"VD-311.05 the age step and the pause, set by hand in 1,000 tickets each: none is accepted",
+VD-311.05,apps/api/test/ticket-guests.test.mjs,"VD-311.05 a pause stands in the next ticket within 5 s: records with it keep no place, and their plays count",
+VD-311.06,apps/api/test/ticket-keys.test.mjs,VD-311.06 the ticket key changes on two machines during 500 records a second: none is refused; without the old key an old ticket gets a fresh one,
+VD-311.07,apps/api/test/ticket-guests.test.mjs,"VD-311.07 5,000 new guests in an hour from one address: 3,000 get tickets, the rest a wait; 500 people with tickets there play and count as before",
+VD-311.07,apps/api/test/ticket-guests.test.mjs,VD-311.07 a phone that writes its own network in ever new ways is still one address,
+VD-311.08,apps/api/test/ticket-ended.test.mjs,VD-311.08 the ticket of an ended session reads no place and no history within 60 s and for the 24 hours it has,
+VD-311.08,apps/api/test/ticket-ended.test.mjs,"VD-311.08 what was watched before the session ended is kept once, however often the phone sends it",
+VD-311.10,apps/api/test/ticket-ended.test.mjs,"VD-311.10 the first person to sign in gets the guest's 12 dramas, the second sees nothing of them; the same call five times ends the same",
+VD-312.01,apps/api/test/drama-next.test.mjs,"VD-312.01 the next five after episode 3 of 40: addresses on 4 and 5 only, and nothing of the locked ones but their card",
+VD-312.02,apps/api/test/next-moves.test.mjs,VD-312.02 the next card at nine edges of a drama is the written one,
+VD-312.04,apps/api/test/next-moves.test.mjs,"VD-312.04 7 is hidden and 9 released while phones play 5: the next read within 60 s shows 6, 8 and 9, and who taps the old card of 7 goes on to 8",
+VD-312.04,,,"The calm line on the screen and the move to 8 after a tap on the old card of 7: the player on the phone (VD-409.04, VD-409.06)"
+VD-312.06,db/test/next-sizes.test.mjs,"VD-312.06 the cards of 20 episodes name the length, the sizes with the megabytes a minute that are stored, and only the languages that are there",
+VD-312.07,apps/api/test/drama-next.test.mjs,"VD-312.07 1,000 random numbers on a drama of 40: at most 41 copies at the edge, one end for all behind the last, without a look at the database; letters are refused",
