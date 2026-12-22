@@ -1,0 +1,46 @@
+{
+ "pocket": "trending-shows-taste-2",
+ "recorded_at": "2026-12-22T17:44:23.372Z",
+ "head": "e7455390b5e8eb44b7c9fe31a4b10cc1545a85fa",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/lint.mjs",
+  " M db/test/drama-api.ts",
+  " M db/test/feed-app.ts",
+  " M db/test/feed-member.ts",
+  " M db/test/feed-mine.test.mjs",
+  " M db/test/search-twin.test.mjs",
+  "?? apps/worker/test/feed-real.test.mjs",
+  "?? db/migrations/0116_trials.down.sql",
+  "?? db/migrations/0116_trials.sql",
+  "?? db/migrations/0117_taste_keys.down.sql",
+  "?? db/migrations/0117_taste_keys.sql",
+  "?? evidence/redlogs/trending-shows-taste-1.json",
+  "?? evidence/redlogs/trending-shows-taste-1.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern VD-405.02 db/test/search-twin.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/feed/search-key.ts",
+   "at_base": null,
+   "at_record": "6b6a57a4eb6d12c42137fd22e25d7b2e086dcf26"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-empty.ts",
+   "at_base": null,
+   "at_record": "86542b8f5a6af92cbacb5a5ea626248fdb329c56"
+  },
+  {
+   "path": "apps/api/src/drama/feed/continue.ts",
+   "at_base": null,
+   "at_record": "b39ee334642a052eae23a4066b7b44237e230842"
+  },
+  {
+   "path": "apps/api/src/drama/feed/searches.ts",
+   "at_base": null,
+   "at_record": "7bb04233de1f19dc4d6ce89d36f32fdf897d0b6a"
+  }
+ ],
+ "log": "trending-shows-taste-2.log"
+}

@@ -1,5 +1,6 @@
 // The API on a catalogue of its own, with the worker's builder beside it and the line to the database counted.
 import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
 import type { Answer, Call, Caller } from "./drama-api.ts";
 import { openApi } from "./drama-api.ts";
 import type { Stage } from "./drama.ts";
@@ -31,6 +32,7 @@ type Build = (desk: { pool: Stage["worker"]; worker: string }, now: Date) => Pro
 const isFeed = (value: unknown): value is Feed => typeof value === "object" && value !== null;
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 const START = Date.now();
+const KEYS = { VIEWER_TICKET_KEYS: randomBytes(32).toString("hex") };
 
 export class FeedApp {
   readonly s: Stage;
@@ -60,7 +62,7 @@ export class FeedApp {
     const app = await openApi(tag, async (env) => {
       const made = await wire(env.DATABASE_URL ?? "", "_lists");
       lines.push(made);
-      return start({ ...env, DATABASE_URL: made.url });
+      return start({ ...env, ...KEYS, DATABASE_URL: made.url });
     });
     const [line] = lines;
     assert.ok(line);

@@ -17,6 +17,9 @@ await plant(
 );
 await app.build(0);
 
+const [{ allowed = "" } = {}] = await app.s.seed(
+  "select pg_get_functiondef('app.history_allowed()'::regprocedure) as allowed",
+);
 const FAULTS = {
   dead: [
     "alter table app.choices rename to choices_away",
@@ -25,7 +28,7 @@ const FAULTS = {
   slow: [
     `create or replace function app.history_allowed() returns boolean language plpgsql volatile set search_path = '' as $$
        begin perform pg_catalog.pg_sleep(5); return false; end $$`,
-    "create or replace function app.history_allowed() returns boolean language sql stable set search_path = '' as $$ select false $$",
+    String(allowed),
   ],
   frozen: ["begin; lock table app.hides in access exclusive mode", "commit"],
 };

@@ -2,7 +2,7 @@
 // filter to take off with the number of dramas that shows, and dramas to start now. Those follow a genre or language word of
 // the search, else its script; a phone that knows its viewer's language better has its feed at hand. VD-417.14: who is slowed.
 import { WindowLimiter, systemClock } from "@tribe/policy";
-import { GENRE_WORDS, LANGUAGE_WORDS, type SearchQuery, filtersOf } from "@tribe/validators";
+import { type SearchQuery, filtersOf } from "@tribe/validators";
 import type { Request } from "express";
 import { db } from "../../db";
 import { network } from "../../http";
@@ -62,18 +62,11 @@ const SCRIPTS: readonly (readonly [string, RegExp])[] = [
   ["ml", /\p{Script=Malayalam}/u],
   ["pa", /\p{Script=Gurmukhi}/u],
 ];
-type Words = Readonly<Record<string, string>>;
-/** The name in the list one of whose words was typed. */
-function meant(rule: KeyRule | undefined, text: string, list: Words): string | undefined {
-  if (!rule) return undefined;
-  const typed = new Set(rule.key(text).split(" "));
-  const has = (words: string) => words.split(" ").some((word) => typed.has(rule.key(word)));
-  return Object.keys(list).find((name) => has(list[name] ?? ""));
-}
-function wishes(rule: KeyRule | undefined, { q, language, genre }: SearchQuery): string[][] {
-  const script = SCRIPTS.find(([, letters]) => letters.test(q))?.[0] ?? "hi";
-  const spoken = language ?? meant(rule, q, LANGUAGE_WORDS) ?? script;
-  const wanted = genre ?? meant(rule, q, GENRE_WORDS) ?? "";
+function wishes(rule: KeyRule | undefined, asked: SearchQuery): string[][] {
+  const script = SCRIPTS.find(([, letters]) => letters.test(asked.q))?.[0] ?? "hi";
+  const named = (kind: "language" | "genre") => asked[kind] ?? rule?.[kind](asked.q);
+  const spoken = named("language") ?? script;
+  const wanted = named("genre") ?? "";
   return [
     [spoken, wanted],
     [spoken, ""],

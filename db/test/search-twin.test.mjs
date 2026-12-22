@@ -66,3 +66,16 @@ test("VD-414.01 the API and the database give one key for 5,000 texts in every s
   assert.ok(texts.length >= 4800);
   assert.deepEqual(wrong, []);
 });
+
+test("VD-405.02 a typed word names a genre or a language in every script and spelling, and a title names none", async () => {
+  const [rule] = await twin.readRules(s.api);
+  const typed = ["Bhoot wali kahani", "pyar", "प्यार", "crime story", "Meri Kahani 304", ""];
+  assert.deepEqual(
+    typed.map((text) => rule?.genre(text)),
+    ["horror", "romance", "romance", "crime", undefined, undefined],
+  );
+  assert.deepEqual(
+    ["telugu drama", "తెలుగు", "drama"].map((text) => rule?.language(text)),
+    ["te", "te", undefined],
+  );
+});

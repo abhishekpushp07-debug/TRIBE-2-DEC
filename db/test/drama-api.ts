@@ -55,19 +55,22 @@ export interface Call {
   match?: number;
   ifNone?: string;
   origin?: string | undefined;
+  /** The viewer ticket of a phone. */
+  ticket?: string;
   body?: object;
 }
 export type Caller = (route: string, call?: Call) => Promise<Answer>;
 
 const isBody = (value: unknown): value is Body => typeof value === "object" && value !== null;
 
-function headersOf({ as, key: once, match, ifNone, origin, body }: Call): Headers {
+function headersOf({ as, key: once, match, ifNone, origin, ticket, body }: Call): Headers {
   const headers = new Headers();
   if (as) headers.set("authorization", `Bearer ${as.token}`);
   if (once !== undefined) headers.set("idempotency-key", once);
   if (match !== undefined) headers.set("if-match", `"${match}"`);
   if (ifNone !== undefined) headers.set("if-none-match", ifNone);
   if (origin !== undefined) headers.set("origin", origin);
+  if (ticket !== undefined) headers.set("x-viewer-ticket", ticket);
   if (body) headers.set("content-type", "application/json");
   return headers;
 }

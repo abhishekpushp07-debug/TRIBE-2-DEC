@@ -1,5 +1,6 @@
 // One member with a phone: what he watched, and his own order read back as dramas.
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import type { Answer, Call } from "./drama-api.ts";
 import type { Account, Row, Stage } from "./drama.ts";
 import type { FeedApp } from "./feed-app.ts";
@@ -66,13 +67,13 @@ interface Shared {
   };
 }
 /** Every member an answer of these routes may have; a test reads the ones its route returns. */
-export type Own = Order & Said & Shared & { hidden: boolean };
+export type Own = Order & Said & Shared & { hidden: boolean; ticket: string; accepted: number };
 export type OwnAnswer = Omit<Answer, "body"> & { body: Own };
 const isOwn = (value: unknown): value is Own => typeof value === "object" && value !== null;
 
 export async function ask(app: FeedApp, route: string, call: Call = {}): Promise<OwnAnswer> {
   const answer = await app.call(route, call);
-  const body: unknown = JSON.parse(answer.text);
+  const body: unknown = JSON.parse(answer.text === "" ? "{}" : answer.text);
   if (!isOwn(body)) throw new Error("not an object");
   return { ...answer, body };
 }
@@ -85,21 +86,11 @@ export interface Watched {
   minutes?: number;
 }
 
-/**
- * The parts of other lanes, as plain tables of this disposable copy: who said yes to suggestions from history, and likes,
- * follows and searches.
- */
-export async function standInTaste(s: Stage): Promise<void> {
-  for (const sql of [
-    "create table app.stand_yes (account_id uuid primary key)",
-    "create table app.stand_signals (account_id uuid, kind text, drama_id uuid, channel_id uuid, made_at timestamptz default now())",
-    "grant select on app.stand_yes, app.stand_signals to app_user",
-    `create or replace function app.history_allowed() returns boolean language sql stable set search_path = '' as $$
-       select exists (select from app.stand_yes where account_id = app.me()) $$`,
-    "create or replace view app.taste_signals with (security_invoker = true) as select * from app.stand_signals",
-  ])
-    await s.seed(sql);
-}
+/** The privacy text that a yes has to have seen. */
+export const publishPrivacy = (s: Stage): Promise<Row[]> =>
+  s.seed(
+    "insert into app.rule_editions (scope, edition, locale, body) values ('privacy', 1, 'hi', 'x'), ('privacy', 1, 'en', 'x')",
+  );
 
 export class Member {
   readonly account: Account;
@@ -109,14 +100,22 @@ export class Member {
     this.account = account;
   }
 
-  /** A new account; with `yes` its history may steer its feed. */
+  /** A new account; with `yes` its history may steer its feed (needs publishPrivacy). */
   static async join(app: FeedApp, yes = false): Promise<Member> {
     const member = new Member(app, await app.s.account());
     if (yes) await member.agree();
     return member;
   }
-  agree(): Promise<Row[]> {
-    return this.app.s.seed("insert into app.stand_yes values ($1)", [this.account.id]);
+  /** What he says about suggestions from his history. */
+  async agree(given = true): Promise<void> {
+    const at = new Date().toISOString();
+    await this.done("POST /api/v1/me/consents", {
+      purpose: "suggestions",
+      given,
+      edition: 1,
+      locale: "hi",
+      at,
+    });
   }
 
   ask(route: string, body?: object): Promise<OwnAnswer> {
@@ -142,11 +141,43 @@ export class Member {
       ],
     );
   }
-  signal(kind: string, target: { drama?: string; channel?: string }): Promise<Row[]> {
-    return this.app.s.seed(
-      "insert into app.stand_signals (account_id, kind, drama_id, channel_id) values ($1, $2, $3, $4)",
-      [this.account.id, kind, target.drama ?? null, target.channel ?? null],
+  /** A call that has to succeed: "PUT /api/v1/me/dramas/…/like". */
+  async done(route: string, body?: object): Promise<OwnAnswer> {
+    const answer = await this.ask(route, body);
+    assert.ok([200, 204].includes(answer.status), `${route} ${answer.text}`);
+    return answer;
+  }
+  /** He typed this a moment ago. */
+  search(word: string): Promise<OwnAnswer> {
+    const searches = [{ word, ago: 0, empty: false }];
+    return this.done("POST /api/v1/me/searches", { language: "hi", searches });
+  }
+  /** His phone plays episode 1 of these dramas to the end and tells it as a phone does. */
+  async play(dramas: readonly string[]): Promise<void> {
+    const { ticket } = (await this.done("POST /api/v1/viewer/ticket", {})).body;
+    const rows = await this.app.s.seed(
+      "select id from app.episodes where drama_id = any ($1) and number = 1",
+      [dramas],
     );
+    const now = Date.now();
+    const seen = { watched: 90_000, played: 90_000, from: 0, to: 90_000, start: 300, stall: 0 };
+    const beacons = rows.map(({ id: episode }, n) => ({
+      ...seen,
+      id: randomUUID(),
+      episode,
+      play: n,
+      at: now,
+      quality: 540,
+      source: "feed",
+      first: "feed",
+      outcome: "finished",
+    }));
+    for (let i = 0; i < beacons.length; i += 20) {
+      const some = beacons.slice(i, i + 20);
+      const body = { sent: now, app: "1.4.0", net: "4g", phone: "mid", beacons: some };
+      const told = await ask(this.app, "POST /api/v1/viewer/beacons", { ticket, body });
+      assert.equal(told.body.accepted, some.length, told.text);
+    }
   }
 
   /** His own order. A busy machine may answer with the plain list first; this asks until the order itself comes. */

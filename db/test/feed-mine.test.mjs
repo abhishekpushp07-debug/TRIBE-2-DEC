@@ -3,14 +3,14 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { GENRES } from "@tribe/validators";
 import { FeedApp } from "./feed-app.ts";
-import { Member, ask, longer, standInTaste } from "./feed-member.ts";
+import { Member, ask, longer, publishPrivacy } from "./feed-member.ts";
 import { force, plant, times } from "./feed-world.ts";
 import { startApi } from "../../apps/api/dist/test/harness.js";
 import { buildFeed } from "../../apps/worker/dist/src/feed/build.js";
 
 const app = await FeedApp.open("feed_mine", startApi, buildFeed);
 after(() => app.close());
-await standInTaste(app.s);
+await publishPrivacy(app.s);
 /** 700 dramas of 100 channels: number i has genre i % 14. */
 const dramas = await plant(
   app.s,
@@ -29,45 +29,76 @@ const share = (ids, genre) =>
 /** The order of somebody the server knows nothing about. @type {Awaited<ReturnType<Member["mine"]>>} */
 let plain;
 before(async () => {
+  await app.s.seed("update app.dramas set title = 'Raat Rani' where id = $1", [drama(304)]);
   plain = await (await Member.join(app)).mine();
 });
 
-test("VD-405.02, VD-405.07 with a yes each act moves the order; without one, or with it taken back, nothing does", async () => {
-  /** @type {[string, (who: Member) => Promise<unknown>, (ids: string[]) => boolean][]} */
-  const acts = [
-    [
-      "finished",
-      (m) => m.watch([drama(3)], { seconds: "all" }),
-      (ids) => share(ids, "thriller") > share(plain.ids, "thriller"),
-    ],
-    [
-      "like",
-      (m) => m.signal("like", { drama: drama(18) }),
-      (ids) => share(ids, "crime") > share(plain.ids, "crime"),
-    ],
-    [
-      "search",
-      (m) => m.signal("search", { drama: drama(300) }),
-      (ids) => share(ids, GENRES[300 % 14] ?? "") > share(plain.ids, GENRES[300 % 14] ?? ""),
-    ],
-    [
-      "follow",
-      (m) => m.signal("follow", { channel: app.channel(399 * 37) }),
-      (ids) => ids.slice(0, 20).some((id) => dramas.indexOf(id) % 100 === 99),
-    ],
-  ];
-  for (const [name, act, moved] of acts) {
-    const [yes, no, back] = [
-      await Member.join(app, true),
-      await Member.join(app),
-      await Member.join(app, true),
-    ];
-    for (const who of [yes, no, back]) await act(who);
-    await app.s.seed("delete from app.stand_yes where account_id = $1", [back.account.id]);
-    assert.ok(moved((await yes.mine()).ids), name);
-    assert.deepEqual((await no.mine()).ids, plain.ids, `${name} without a yes`);
-    assert.deepEqual((await back.mine()).ids, plain.ids, `${name} with the yes taken back`);
-  }
+/** Five viewers' acts through their real routes, and what the order must show at the next refresh. */
+const ACTS = {
+  finished: {
+    act: (/** @type {Member} */ m) => m.play([drama(3)]),
+    moved: (/** @type {string[]} */ ids) => share(ids, "thriller") > share(plain.ids, "thriller"),
+  },
+  follow: {
+    act: (/** @type {Member} */ m) =>
+      m.done(`PUT /api/v1/me/channels/${app.channel(399 * 37)}/follow`),
+    moved: (/** @type {string[]} */ ids) =>
+      ids.slice(0, 20).some((id) => dramas.indexOf(id) % 100 === 99),
+  },
+  like: {
+    act: (/** @type {Member} */ m) => m.done(`PUT /api/v1/me/dramas/${drama(18)}/like`),
+    moved: (/** @type {string[]} */ ids) => share(ids, "crime") > share(plain.ids, "crime"),
+  },
+  search: {
+    act: (/** @type {Member} */ m) => m.search("raat raani"),
+    moved: (/** @type {string[]} */ ids) => share(ids, "youth") > share(plain.ids, "youth"),
+  },
+  hide: {
+    act: (/** @type {Member} */ m) => m.done(`PUT /api/v1/me/hides/dramas/${drama(0)}`),
+    moved: (/** @type {string[]} */ ids) =>
+      !ids.includes(drama(0)) && share(ids, "romance") < share(plain.ids, "romance"),
+  },
+};
+for (const [name, { act, moved }] of Object.entries(ACTS))
+  test(`VD-405.02 ${name}: one act through its real route moves the order the expected way at the next refresh`, async () => {
+    const who = await Member.join(app, true);
+    assert.deepEqual((await who.mine()).ids, plain.ids);
+    assert.ok(!moved(plain.ids));
+    await act(who);
+    assert.ok(moved((await who.mine()).ids));
+  });
+
+test("VD-405.02 a like of an episode counts for its drama, and a word for a kind counts for that kind", async () => {
+  const [liked, typed] = [await Member.join(app, true), await Member.join(app, true)];
+  const [episode] = await app.s.seed(
+    "select id from app.episodes where drama_id = $1 and number = 2",
+    [drama(18)],
+  );
+  await liked.done(`PUT /api/v1/me/episodes/${String(episode?.id)}/like`);
+  assert.ok(ACTS.like.moved((await liked.mine()).ids));
+  await typed.search("Bhoot wali kahani");
+  assert.ok(share((await typed.mine()).ids, "horror") > share(plain.ids, "horror"));
+});
+
+test("VD-405.07 the same viewer without a yes, with it and with it taken back: only the yes steers", async () => {
+  const who = await Member.join(app);
+  await who.play([drama(3), drama(17)]);
+  await who.search("Raat Rani");
+  await who.done(`PUT /api/v1/me/dramas/${drama(18)}/like`);
+  await who.done(`PUT /api/v1/me/channels/${app.channel(399 * 37)}/follow`);
+  assert.deepEqual((await who.mine()).ids, plain.ids, "he never said yes");
+  await who.agree();
+  const { ids } = await who.mine();
+  for (const name of /** @type {const} */ (["finished", "like", "search", "follow"]))
+    assert.ok(ACTS[name].moved(ids), name);
+  await who.agree(false);
+  const from = performance.now();
+  assert.deepEqual((await who.mine()).ids, plain.ids, "he took it back");
+  assert.ok(performance.now() - from < 60_000);
+  const other = await Member.join(app);
+  await other.agree(false);
+  await other.play([drama(3)]);
+  assert.deepEqual((await other.mine()).ids, plain.ids, "he said no");
 });
 
 test("VD-405.02, VD-422.01 chosen genres lead at the next refresh, with no yes at all", async () => {
@@ -78,15 +109,19 @@ test("VD-405.02, VD-422.01 chosen genres lead at the next refresh, with no yes a
   assert.ok(share(ids.slice(0, 20), "horror") >= 16);
 });
 
-test("VD-405.08 cleared history stops steering: the order is a new viewer's", async () => {
+test("VD-405.08 history cleared on one phone stops steering the other; what plays during a pause changes nothing", async () => {
   const who = await Member.join(app, true);
-  await who.watch(dramas.slice(0, 30), { seconds: "all", minutes: 5 });
+  await who.play(dramas.slice(0, 30));
   assert.notDeepEqual((await who.mine()).ids, plain.ids);
-  await app.s.seed(
-    "insert into app.watch_spans (viewer_id, kind, from_ms, until_ms) values ($1, 'clear', 0, extract(epoch from now()) * 1000 + 1)",
-    [who.account.id],
-  );
-  assert.deepEqual((await who.mine()).ids, plain.ids);
+  await who.done("DELETE /api/v1/viewer/history");
+  // The other phone has a ticket of its own and the same account.
+  assert.deepEqual((await who.mine()).ids, plain.ids, "as if he had never watched");
+  await who.done("PUT /api/v1/viewer/history/paused", { paused: true });
+  await who.play(dramas.slice(30, 50));
+  assert.deepEqual((await who.mine()).ids, plain.ids, "nothing of the pause");
+  await who.done("PUT /api/v1/viewer/history/paused", { paused: false });
+  await who.play(dramas.slice(0, 3));
+  assert.notDeepEqual((await who.mine()).ids, plain.ids, "what he watches after it steers again");
 });
 
 test("VD-405.03 the answer is numbers for this viewer only: small, never stored, refused without a session", async () => {

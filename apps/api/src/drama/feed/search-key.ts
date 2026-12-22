@@ -1,5 +1,6 @@
 // VD-414, VD-416 (plan 07): the key rule of 0043 followed in this process, step for step as app.search_sound follows it.
 import { systemClock } from "@tribe/policy";
+import { GENRE_WORDS, LANGUAGE_WORDS } from "@tribe/validators";
 import type { Pool, PoolClient } from "pg";
 import { db } from "../../db";
 
@@ -24,6 +25,9 @@ export interface KeyRule {
   key: (text: string) => string;
   /** Whether a word, by its key, is one a title may have or lack. */
   small: (key: string) => boolean;
+  /** The genre, or the language, that the first such word of a text names. */
+  genre: (text: string) => string | undefined;
+  language: (text: string) => string | undefined;
 }
 const SMALL = "ka ki ke ko se me hai aur the a an of and का की के को से में है और".split(" ");
 
@@ -40,6 +44,17 @@ function change({ how, find, put }: Step): Change {
   for (const [i, letter] of Array.from(find).entries())
     if (!letters.has(letter)) letters.set(letter, to[i] ?? ""); // the first partner wins; one without goes
   return (text) => Array.from(text, (letter) => letters.get(letter) ?? letter).join("");
+}
+
+/** The words of a list by their key, so that a typed text is looked up and not compared. */
+function naming(list: Readonly<Record<string, string>>, key: Change): KeyRule["genre"] {
+  const names = new Map(
+    Object.entries(list).flatMap(([name, all]) =>
+      all.split(" ").map((word) => [key(word), name] as const),
+    ),
+  );
+  const nameOf = (word: string) => names.get(word);
+  return (text) => key(text).split(" ").map(nameOf).find(Boolean);
 }
 
 const PLAIN = 19; // the last step of the plain form
@@ -61,13 +76,16 @@ function follow({ steps, words }: Rule): KeyRule {
       .split(" ")
       .map((word) => known.get(word) ?? word)
       .join(" ");
-  const small = new Set(SMALL.map((word) => mapped(sound(word))));
+  const key = (text: string) => mapped(sound(text));
+  const small = new Set(SMALL.map(key));
   return {
     plain: (text) => run(text, PLAIN),
     sound,
     mapped,
-    key: (text) => mapped(sound(text)),
-    small: (key) => small.has(key),
+    key,
+    small: (word) => small.has(word),
+    genre: naming(GENRE_WORDS, key),
+    language: naming(LANGUAGE_WORDS, key),
   };
 }
 
