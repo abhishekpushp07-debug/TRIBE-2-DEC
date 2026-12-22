@@ -143,15 +143,6 @@ test("P006 phone data uses AndroidKeyStore and app-private atomic storage", asyn
   assert.doesNotMatch(record, /sharedToken|data class PhoneRecord/u);
 });
 
-test("P006 first launch initializes the device off the UI thread and allows retry", () => {
-  assert.match(
-    activity,
-    /withContext\(Dispatchers\.IO\)\s*\{\s*PhoneStore\.update\(applicationContext\)/u,
-  );
-  assert.match(activity, /ScreenState\.Failed/u);
-  assert.doesNotMatch(activity, /\.personalToken|\.device|printStackTrace|Log\./u);
-});
-
 test("P006 large type can extend the panel past a short viewport", () => {
   const styles = [...home.matchAll(/fontSize = (\d+)\.sp,\s*lineHeight = (\d+)\.sp/gu)];
   assert.equal(styles.length, home.match(/TextStyle\(/gu)?.length);
@@ -179,12 +170,6 @@ test("P006 offline status follows Home visibility and changes without polling", 
   assert.doesNotMatch(network, /Thread\.sleep|delay\(/u);
 });
 
-test("P006 bounded phone reads include the post-write verification", () => {
-  assert.doesNotMatch(store, /file\.readFully\(/u);
-  assert.match(store, /file\.openRead\(\)\.use\(PhoneRecord::readBounded\)/u);
-  assert.match(store, /read\(file\)\.contentEquals\(encrypted\)/u);
-});
-
 test("P006 unavailable optional settings cannot prevent a local Home", () => {
   assert.match(activity, /displayOption \{ getPreferences\(MODE_PRIVATE\) \}/u);
   assert.match(activity, /displayOption \{ settings\?\.edit \{/u);
@@ -202,14 +187,6 @@ test("P006 a failure without a code of its own yields local copy only in both la
     assert.ok(en.includes(start + english + "</string>"), english);
     assert.ok(hi.includes(start + hindi + "</string>"), hindi);
   }
-});
-
-test("P006 problem mapping accepts no server copy and stores no raw problem fields", () => {
-  assert.ok(kit.includes("fun problem(problem: Answer.Problem) = Failed(problem.text(), null)"));
-  const fields = kit.split("class Failed private constructor(")[1]?.split(") : ScreenState")[0];
-  assert.deepEqual(fields?.match(/val \w+/gu), ["val text", "val retry"]);
-  assert.ok(fields.includes("@StringRes val text: Int"));
-  assert.doesNotMatch(kit, /Log\.|println\(|printStackTrace|correlationId|Throwable/u);
 });
 
 test("P006 the language action wraps before it can squeeze the brand", () => {

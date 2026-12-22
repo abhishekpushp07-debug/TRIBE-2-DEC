@@ -1,0 +1,16 @@
+<resources>
+    <string name="ui_loading">Loading…</string>
+    <string name="ui_empty">Nothing here yet.</string>
+    <string name="ui_retry">Try again</string>
+    <string name="ui_fault_offline">You’re offline. Turn on mobile data or Wi-Fi, then try again.</string>
+    <string name="ui_fault_wifi">This Wi-Fi wants you to sign in first. Open its page, then try again.</string>
+    <string name="ui_fault_slow">The connection is very slow right now. Try again.</string>
+    <string name="ui_fault_busy">Many people are here right now. We’ll try again in a moment.</string>
+    <string name="ui_fault_unreadable">This part needs a newer app. Update Tribe, then try again.</string>
+    <string name="ui_settings_watching">Watching</string>
+    <string name="ui_settings_alerts">Alerts</string>
+    <string name="ui_settings_safety">Safety</string>
+    <string name="ui_settings_account">Account</string>
+    <string name="ui_settings_phone">This phone</string>
+    <string name="ui_settings_help">Help and rules</string>
+</resources>
