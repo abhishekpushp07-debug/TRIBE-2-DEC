@@ -152,7 +152,10 @@ test("D current account and operation own the outcome", async () => {
   assert.notEqual(one.body, two.body);
   assert.notEqual(one.body, three.body);
   const stale = resolveContext({ ...actor, sessionEpoch: 2 });
-  assert.equal((await run({ pool: first, actor: stale, withActor }, req, write)).status, 401);
+  await assert.rejects(run({ pool: first, actor: stale, withActor }, req, write), {
+    name: "Refused",
+    code: "SESSION_EXPIRED",
+  });
   assert.equal(await count(req.key), 3);
 });
 

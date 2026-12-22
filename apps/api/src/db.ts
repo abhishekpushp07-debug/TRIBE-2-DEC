@@ -1,5 +1,5 @@
 import { types } from "node:util";
-import { Pool, type PoolConfig } from "pg";
+import { DatabaseError, Pool, type PoolConfig } from "pg";
 import { systemClock } from "@tribe/policy";
 import { databaseOptions } from "./postgres/api";
 import { Refused } from "./problem";
@@ -62,29 +62,38 @@ class TransactionRolledBack extends Error {
   override name = "TransactionRolledBack";
 }
 
+// Begin and identity travel together: one round trip. resolveContext allowed only a lowercase uuid and a whole number, so the
+// text is safe to write in place. Transaction-local (third argument true): the values vanish at COMMIT or ROLLBACK and never
+// stay on the pooled connection. The epoch is asked in the same round trip: under an older one row security hides everything,
+// and an empty list would read as an answer.
+const begin = ({ actorId, sessionEpoch }: ActorContext): string =>
+  `begin; select set_config('try.actor_id', '${actorId}', true), set_config('try.session_epoch', '${sessionEpoch}', true); select app.epoch_ok() as ok`;
+const epochOk = (answers: unknown): boolean => (answers as { rows: { ok?: boolean }[] }[]).some((one) => one.rows[0]?.ok === true);
+/** A statement failed, the callback caught it and went on: nothing of its transaction can be kept. */
+const swallowed = (e: unknown): boolean => e instanceof DatabaseError && e.code === "25P02";
+
+/** SESSION_EXPIRED without a reason, so the app renews its token, when the epoch moved before or during the transaction. */
 async function run<T>(p: Pool, bind: ActorContext | null, fn: (c: PoolClient) => Promise<T>): Promise<T> {
   const c = await p.connect();
   let discard = false;
   try {
-    // Begin and identity travel together: one round trip. resolveContext allowed only a lowercase uuid and a whole number,
-    // so the text is safe to write in place. Transaction-local (third argument true): the values vanish at COMMIT or
-    // ROLLBACK and never stay on the pooled connection. The epoch is checked in the same round trip: under an older one row
-    // security hides everything, and an empty list would read as an answer. The refusal gives no reason, so the app renews.
-    const bound: unknown = await c.query(bind
-      ? `begin; select set_config('try.actor_id', '${bind.actorId}', true), set_config('try.session_epoch', '${bind.sessionEpoch}', true); select app.epoch_ok() as ok`
-      : "begin");
-    if (bind && !(bound as { rows: { ok?: boolean }[] }[])[2]?.rows[0]?.ok) throw new Refused("SESSION_EXPIRED");
-    // After a caught statement error PostgreSQL answers COMMIT with a ROLLBACK tag.
+    const bound: unknown = await c.query(bind ? begin(bind) : "begin");
+    if (bind && !epochOk(bound)) throw new Refused("SESSION_EXPIRED");
+    // After a caught statement error PostgreSQL answers COMMIT with a ROLLBACK tag; epoch_held fails there, and when the epoch moved.
     let committed = false;
     const out = await inScope(async () => {
       const value = await fn(c);
-      committed = (await c.query("commit")).command === "COMMIT";
+      if (bind) await c.query("select app.epoch_held(); commit");
+      committed = bind !== null || (await c.query("commit")).command === "COMMIT";
       return value;
     });
     if (committed) return out;
   } catch (e) {
-    await c.query("rollback").catch(() => { discard = true; });  // a connection that cannot roll back is destroyed, not reused
-    throw e;
+    // Did the call fail because the epoch moved under it? Asked in the round trip of the rollback.
+    const answers: unknown = await c.query(bind ? `rollback; ${begin(bind)}; rollback` : "rollback")
+      .catch(() => { discard = true; });  // a connection that cannot roll back is destroyed, not reused
+    if (bind && !discard && !epochOk(answers)) throw new Refused("SESSION_EXPIRED");
+    throw swallowed(e) ? new TransactionRolledBack("transaction did not commit") : e;
   } finally {
     c.release(discard);
   }

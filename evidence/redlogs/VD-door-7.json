@@ -1,0 +1,55 @@
+{
+ "pocket": "VD-door-7",
+ "recorded_at": "2026-12-22T15:11:31.482Z",
+ "head": "20173524099cc5ee32ae8df98b3be07385a93991",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/api.test.ts",
+  " M apps/api/test/faults.test.ts",
+  " M apps/api/test/forgot-pin.test.mjs",
+  " M apps/api/test/isolation.test.ts",
+  " M db/test/command-retry.test.mjs",
+  " M db/test/sign-in-races.test.mjs",
+  " M db/test/sign-in.test.mjs"
+ ],
+ "command": "node --test --test-concurrency=2 --test-reporter=spec --test-timeout=60000 db/test/sign-in.test.mjs db/test/sign-in-races.test.mjs db/test/command-retry.test.mjs apps/api/test/forgot-pin.test.mjs apps/api/test/ended.test.mjs apps/api/dist/test/isolation.test.js apps/api/dist/test/api.test.js apps/api/dist/test/faults.test.js",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0026_phone_accounts.sql",
+   "at_base": null,
+   "at_record": "099a0d9914822fbd58d5a8a82dc5a3b43ce3bf35"
+  },
+  {
+   "path": "db/migrations/0026_phone_accounts.down.sql",
+   "at_base": null,
+   "at_record": "6479b13d704352928fde2a000818b41b57606587"
+  },
+  {
+   "path": "db/migrations/0027_phone_sign_in.sql",
+   "at_base": null,
+   "at_record": "8bfa1ed169509f2bb25d2f8febb4e058d0dc6928"
+  },
+  {
+   "path": "db/migrations/0027_phone_sign_in.down.sql",
+   "at_base": null,
+   "at_record": "8ffa6ec0a1784fcc036878338fafb4c4e6fb8fb2"
+  },
+  {
+   "path": "apps/api/src/auth.ts",
+   "at_base": "d0ac82c837018052ce9d6a39ff012fcf8d755bc3",
+   "at_record": "582b7fe706338422b69ca6428d90846a9f3f7f8f"
+  },
+  {
+   "path": "apps/api/src/db.ts",
+   "at_base": "d810e6c5b524cab315d4fd8b285f926a9576a32f",
+   "at_record": "a620a4444683fb93129c59978f38488a36293571"
+  },
+  {
+   "path": "apps/api/src/access/ended.ts",
+   "at_base": null,
+   "at_record": "311d607440a19eab4da2b02e9c2ca896975daf39"
+  }
+ ],
+ "log": "VD-door-7.log"
+}
