@@ -69,7 +69,8 @@ const FORMS = {
   ],
 };
 
-/** A number under five, no number, a released number, an episode that was free, and a login without the right. */
+/** A number under five, no number, a released number, an episode that was free, and a login without the right.
+ * @type {Set<number | string>} */
 const RULES = new Set(["23514", "23502", "TR001", "TR007", "42501"]);
 
 test("VD-112.01 insert, update, copy, bulk and season move, as the API login and as the worker: 40 tries, none gives fewer or locks one", async () => {

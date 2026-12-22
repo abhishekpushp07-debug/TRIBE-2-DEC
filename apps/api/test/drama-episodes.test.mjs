@@ -2,20 +2,14 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { only } from "../../../db/test/drama.ts";
-import { creator, draft, key, openApi, slots } from "../../../db/test/drama-api.ts";
+import { key, openApi, slots, slotted } from "../../../db/test/drama-api.ts";
 import { startApi } from "../dist/test/harness.js";
 
 const { s, call, close } = await openApi("episodes", startApi);
 after(close);
 
 /** A drama with `count` slots. @param {number} count */
-async function drama(count) {
-  const { account: as } = await creator(s, call);
-  const { id } = await draft(call, as, count);
-  const base = `/api/v1/dramas/${id}/episodes`;
-  const list = async () => (await call(`GET ${base}`, { as })).body.episodes;
-  return { as, id, base, list };
-}
+const drama = (count) => slotted(s, call, count);
 /** @param {{ number: number }[]} episodes */
 const numbers = (episodes) => episodes.map((e) => e.number);
 

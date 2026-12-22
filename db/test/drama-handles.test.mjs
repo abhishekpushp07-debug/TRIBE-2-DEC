@@ -77,3 +77,30 @@ test("VD-107.06 honest names pass: at most 2 of 200 are stopped", async () => {
   for (const name of honest) if (!(await claims(copier, name))) stopped += 1;
   assert.ok(stopped <= 2, `${stopped} stopped`);
 });
+
+test("VD-107.06 o and 0, l and 1, m and rn, a letter twice, an underscore: none of 250 look-alikes of 50 known handles gets in", async () => {
+  const first = "kamal komal nirmal amol vimal milan shyamal bilal sonal payal".split(" ");
+  const second = "mohan omkar moksh sohom gomti".split(" ");
+  const fifty = first.flatMap((one) => second.map((two) => `${one}${two}`));
+  /** @type {((name: string) => string)[]} */
+  const swaps = [
+    (name) => name.replace("o", "0"),
+    (name) => name.replace("l", "1"),
+    (name) => name.replace("m", "rn"),
+    (name) => name.replace("a", "aa"),
+    (name) => `${name.slice(0, 4)}_${name.slice(4)}`,
+  ];
+  for (const name of fifty) assert.equal(await claims(known, name), true, name);
+  const add = "insert into app.handles (handle, channel_id) values ($1, $2)";
+  const free = "update app.handles set current = false where channel_id = $1 and current";
+  await copier.s.as(copier.creator, free, [copier.channel]);
+  let stopped = 0;
+  for (const name of fifty)
+    for (const copy of swaps.map((swap) => swap(name))) {
+      assert.notEqual(copy, name);
+      const got = await outcome(copier.s.as(copier.creator, add, [copy, copier.channel]));
+      assert.equal(got, "23P01", `${copy}: stopped because it looks like ${name}`);
+      stopped += 1;
+    }
+  assert.equal(stopped, 250);
+});

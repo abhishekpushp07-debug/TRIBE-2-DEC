@@ -1,12 +1,12 @@
 // VD-108, VD-118 to VD-120 (plan 07): the routes everyone may read. The key of an answer names every input of its page.
 import { Controller, Get, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
+import { Handle, validate } from "@tribe/validators";
 import { sendProblem } from "../../problem";
 import { missing, publicJson } from "../edge";
 import { isId } from "../shared";
 import { channelPage, dramaPage, moreEpisodes, sharePage } from "./pages";
 
-const HANDLE = /^[a-z][a-z0-9_]{2,29}$/u;
 const CODE = /^[0-9a-hjkmnp-tv-z]{10}$/u;
 /** Where a page of dramas ended: the release time in microseconds and the id of its last drama. */
 const CURSOR = /^(\d{1,16})\.([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/u;
@@ -21,8 +21,8 @@ function badAfter(res: Response): void {
 export class PublicController {
   @Get("channels/:handle")
   async channel(@Req() req: Request, @Res() res: Response): Promise<void> {
-    const handle = String(req.params.handle).toLowerCase();
-    if (!HANDLE.test(handle)) {
+    const handle = validate(Handle, req.params.handle);
+    if (!handle.ok) {
       missing(res);
       return;
     }
@@ -32,8 +32,8 @@ export class PublicController {
       badAfter(res);
       return;
     }
-    const key = `channel:${handle}:${cursor.at(0) ?? ""}`;
-    await publicJson(req, res, key, "channel", () => channelPage(handle, cursor));
+    const key = `channel:${handle.value}:${cursor.at(0) ?? ""}`;
+    await publicJson(req, res, key, "channel", () => channelPage(handle.value, cursor));
   }
 
   @Get("dramas/:id")

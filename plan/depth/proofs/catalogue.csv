@@ -40,35 +40,33 @@ VD-106.06,apps/api/test/drama-limits.test.mjs,VD-106.06 every write of a suspend
 VD-106.06,db/test/drama-limits.test.mjs,"VD-106.06 a suspended creator changes no row by SQL, and reads everything",
 VD-106.07,,,"build: zero-width and direction marks are still accepted in a name, and fitName of the social lane only looks past them; the joiners inside Indian letters must stay; then the 12 names"
 VD-106.08,,,build: a channel has no picture yet; it needs the image check of the media lane
-VD-107.01,apps/api/test/drama-channel.test.mjs,"VD-107 two racing claims have one winner, whatever the letter case, and the loser can try again","case: 100 rounds of 2 claims through 2 API processes, channels without a handle counted (shown: 1 round of 8 through 1)"
-VD-107.02,apps/api/test/drama-channel.test.mjs,"VD-107 a rename keeps the old handle pointing home, and nobody else can ever take it",case: the claim of the old handle by a second account in SQL
-VD-107.03,apps/api/test/drama-channel.test.mjs,"VD-107 a rename that fails changes nothing, and one channel cannot hoard handles","case: 50 kills between the two writes and 100 races of 2 renames, each with exactly 1 current handle"
-VD-107.04,apps/api/test/drama-channel.test.mjs,"VD-107 two racing claims have one winner, whatever the letter case, and the loser can try again",build: an @ before the handle is refused in a claim and unknown in an address
+VD-107.01,apps/api/test/drama-channel.test.mjs,"VD-107 two racing claims have one winner, whatever the letter case, and the loser can try again",
+VD-107.02,apps/api/test/drama-channel.test.mjs,"VD-107 a rename keeps the old handle pointing home, and nobody else can ever take it",
+VD-107.03,apps/api/test/drama-channel.test.mjs,"VD-107 a rename that fails changes nothing, and one channel cannot hoard handles",
+VD-107.04,apps/api/test/drama-channel.test.mjs,"VD-107 two racing claims have one winner, whatever the letter case, and the loser can try again",
 VD-107.04,apps/api/test/drama-channel.test.mjs,VD-108 the public page is the same bytes for guest and member and holds only the allowed fields,
-VD-107.05,db/test/drama-handles.test.mjs,VD-107.05 reserved words stay reserved with digits and underscores around them,case: the 60 refusals over the API as well (shown there: 1; by SQL: 65)
+VD-107.05,db/test/drama-handles.test.mjs,VD-107.05 reserved words stay reserved with digits and underscores around them,
 VD-107.05,db/test/drama-handles.test.mjs,VD-107.05 a reserved name is not to be had in another spelling; rbl and upl are ordinary names,
 VD-107.05,db/test/drama-rules.test.mjs,"reserved and look-alike handles are refused, ordinary ones pass",
 VD-107.05,apps/api/test/drama-channel.test.mjs,VD-107 a reserved handle is taken and a malformed one is not valid,
-VD-107.06,db/test/drama-handles.test.mjs,"VD-107.06 a look-alike of a known handle is stopped for others, not for its own channel","case: l and 1 swapped in a known handle (none of the 50 names has an l; o, m, doubled letters and underscores are shown)"
+VD-107.06,db/test/drama-handles.test.mjs,"VD-107.06 a look-alike of a known handle is stopped for others, not for its own channel",
 VD-107.06,db/test/drama-handles.test.mjs,VD-107.06 honest names pass: at most 2 of 200 are stopped,
 VD-107.07,,,"machine: 2 million handles and names with 100 checks a second, p95 under 200 ms and the plan of the index"
-VD-107.08,,,build: there is no free-or-taken question yet
-VD-108.01,apps/api/test/drama-channel.test.mjs,VD-108 the public page is the same bytes for guest and member and holds only the allowed fields,"case: a new column secret_note shows up in no answer; plan line: it counts 9 fields, the page has 7"
-VD-108.02,apps/api/test/drama-channel.test.mjs,"ruling 54: a channel that left says why and no name; one never public, an unknown and a malformed handle are one 404","case: all headers compared, and times within 10% over 200 tries"
-VD-108.03,apps/api/test/drama-channel.test.mjs,"VD-108 released dramas page by 30 without a gap or repeat; drafts, hidden and held ones never show",case: 500 dramas with one release and one hide between the pages (shown: 66 and nothing moves)
-VD-108.04,,,"case: 6 public, 3 drafts and 2 held say 6, after one more release 7; no other count in the cursor or an error"
+VD-108.01,apps/api/test/drama-channel.test.mjs,VD-108 the public page is the same bytes for guest and member and holds only the allowed fields,
+VD-108.02,apps/api/test/drama-channel.test.mjs,"ruling 54: a channel that left says why and no name; one never public, an unknown and a malformed handle are one 404",
+VD-108.03,apps/api/test/drama-channel.test.mjs,"VD-108 released dramas page by 30 without a gap or repeat; drafts, hidden and held ones never show",
 VD-108.05,apps/api/test/drama-channel.test.mjs,VD-108 the public page is the same bytes for guest and member and holds only the allowed fields,case: the empty list and the missing cursor asserted; phone: the one sentence and no endless spinner
 VD-108.06,apps/api/test/drama-scale.test.mjs,no public page reads a table from end to end,"machine: 100,000 channels and 1 million dramas, p95 under 20 ms over 500 channels (shown: 1,000 dramas)"
-VD-109.01,apps/api/test/drama-create.test.mjs,"VD-109 a draft is made once for one key, with the caller as its owner",case: one 400 that names both missing fields; 5 parallel calls with one key (shown: 2)
+VD-109.01,apps/api/test/drama-create.test.mjs,"VD-109 a draft is made once for one key, with the caller as its owner",
 VD-109.01,apps/api/test/drama-create.test.mjs,"VD-109 no channel, a bad detail or an owner in the body makes no drama",
-VD-109.02,apps/api/test/drama-create.test.mjs,VD-109 an edit needs the revision last read; two at once have one winner,build: the 412 does not carry the current revision and fields
-VD-109.03,apps/api/test/drama-create.test.mjs,"VD-109 a second account finds nothing on any route, released or not; no session and an ended one are refused","case: 10 drafts, answers equal to those of a random id in bytes, times within 10%; plan line: a guest and an ended phone get 401 on every private route, not the 404"
+VD-109.02,apps/api/test/drama-create.test.mjs,VD-109 an edit needs the revision last read; two at once have one winner,
+VD-109.03,apps/api/test/drama-create.test.mjs,"VD-109 a second account finds nothing on any route, released or not; no session and an ended one are refused",
 VD-109.03,db/test/drama-free.test.mjs,"a hidden drama and a draft episode give no answer at all, and a stranger cannot write",
-VD-109.05,apps/api/test/drama-create.test.mjs,VD-109 a drama that never went out can be deleted with its files; a released one cannot,"other lane: the handler of drama.deleted (uploads): a running upload ends, the files leave the store, the quota comes back once"
-VD-109.06,db/test/drama-rules.test.mjs,"a drama the platform removed stays removed for its owner, in every column","case: delete of a once public drama by SQL; the run on 0017 alone; plan line: published_at = null is not refused, it has no effect"
+VD-109.05,apps/api/test/drama-create.test.mjs,VD-109 a drama that never went out can be deleted with its files; a released one cannot,
+VD-109.06,db/test/drama-rules.test.mjs,"a drama the platform removed stays removed for its owner, in every column",
 VD-109.06,db/test/drama-rules.test.mjs,the first release time is set once and stays; every visible change raises the revision,
 VD-109.06,apps/api/test/drama-create.test.mjs,VD-109 a drama that never went out can be deleted with its files; a released one cannot,
-VD-109.07,apps/api/test/drama-create.test.mjs,"VD-109 the owner's list pages by 30, newest first, and holds only the owner's","case: 500 dramas while two are edited, page 17 under 20 ms, an empty list for a second account (shown: 61)"
+VD-109.07,apps/api/test/drama-create.test.mjs,"VD-109 the owner's list pages by 30, newest first, and holds only the owner's",
 VD-109.12,apps/api/test/drama-away.test.mjs,VD-105 a withdrawn drama is gone from a busy API within seconds of the commit,"other lane: search, feed and the video files at the edge double, 20 dramas in play with the times printed"
 VD-109.12,apps/api/test/drama-share.test.mjs,VD-120.02 a code of what left the public says why; an unknown and a malformed code are one 404,
 VD-110.01,db/test/drama-rules.test.mjs,a drama goes out or is scheduled only with every detail set,"plan line: no drama exists without a language, and reasons are asked for only beside a UA rating, so 4 refusals and 3 names in one answer are the most there can be"

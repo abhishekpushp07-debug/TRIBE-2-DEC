@@ -21,4 +21,11 @@
     <string name="upload_restart">फिर शुरू करें</string>
     <string name="upload_amount">%2$d में से %1$d\u00a0एमबी की पुष्टि</string>
     <string name="upload_percent">%1$d%%</string>
+    <string name="loading">होम खुल रहा है…</string>
+    <string name="empty">आपकी जगह तैयार है</string>
+    <string name="empty_detail">आपकी क्लास, सीरीज़ और क्लब यहाँ दिखेंगे।</string>
+    <string name="ready">आपका होम</string>
+    <string name="failed">होम लोड नहीं हो पाया</string>
+    <string name="access_changed">अब आप यह सामग्री नहीं देख सकते।</string>
+    <string name="retry">फिर कोशिश करें</string>
 </resources>

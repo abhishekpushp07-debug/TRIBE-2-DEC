@@ -64,8 +64,10 @@ enum class ProblemCode {
     NAME_NEEDED,
     TEXT_REFUSED,
     LIST_LIMIT,
+    LIST_DAY_LIMIT,
     AGE_CHECK_REQUIRED,
     TICKET_INVALID,
+    NOTICE_UNAVAILABLE,
 
     /** Came after this app, or from something in front of the server. */
     UNKNOWN,

@@ -94,8 +94,14 @@ test("VD-201 list and remove by prefix work past one page and touch nothing besi
   await store.remove("p/drama/many");
   assert.deepEqual(await store.list("p/drama/many/"), []);
   assert.equal((await store.list("p/drama/many-more/")).length, 1);
+  await plantAll(["c/drama/cover/640.jpg"]);
+  await assert.doesNotReject(
+    store.remove("c/drama/cover/"),
+    "the pictures everybody may see go too",
+  );
+  assert.deepEqual(await store.list("c/"), []);
   const calls = door.calls.length;
-  for (const short of ["", "m/", "p/x", "p/x/", "x/y/z"]) {
+  for (const short of ["", "m/", "p/x", "p/x/", "c/x", "outside/a/b", "x/y/z"]) {
     await assert.rejects(store.remove(short), /one folder/u);
   }
   assert.equal(door.calls.length, calls, "refused before the store is called");

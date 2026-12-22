@@ -57,10 +57,12 @@
     <string name="problem_store_unavailable">Uploads aren’t working right now. Keep your file and try again in a few minutes.</string>
     <string name="problem_playback_unavailable">Videos aren’t playing right now. Try again in a minute.</string>
     <string name="problem_ticket_invalid">This video has to start afresh. Open the drama again.</string>
+    <string name="problem_notice_unavailable">This wasn’t saved. Try again in a minute.</string>
     <string name="problem_push_unavailable">Phone alerts aren’t working right now. Open your alerts list in the app.</string>
     <string name="problem_name_needed">You need a public name first. Choose one, then try again.</string>
     <string name="problem_text_refused">Some of these words can’t be used here. Write it in other words.</string>
     <string name="problem_list_limit">This list is full. Remove something from it, then try again.</string>
+    <string name="problem_list_day_limit">You made 20 lists for everyone today. Keep this one private, or try again tomorrow.</string>
     <string name="problem_rules_not_accepted">The rules are new. Read and accept them, then try again.</string>
     <string name="problem_request_open">You asked for this already. Our answer comes in your alerts, so please wait for it.</string>
     <string name="gone_creator">The creator took this drama back. Go back and choose another one.</string>
