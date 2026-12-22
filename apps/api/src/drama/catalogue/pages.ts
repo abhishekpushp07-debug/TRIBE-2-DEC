@@ -164,7 +164,8 @@ const SEASONS = `(select coalesce(json_agg(json_build_array(season, first) order
 export const DRAMA = `
   select d.id, d.title, d.synopsis, d.language, d.genres, d.rating, d.descriptors, d.ai_made, d.free_episodes, d.completed,
     d.planned_episodes, d.published_at, d.rating = 'UA16' as age_step, app.next_release(d.id) as until,
-    (select n.id from app.dramas n where n.id = d.next_drama_id and n.state = 'published' and not n.held) as next_drama_id, ${CHANNEL_CARD} as channel, ${file("cover_id")} as cover, ${file("trailer_id")} as trailer,
+    (select n.id from app.dramas n where n.id = d.next_drama_id and n.state = 'published' and not n.held
+      and (d.rating = 'UA16' or n.rating <> 'UA16')) as next_drama_id, ${CHANNEL_CARD} as channel, ${file("cover_id")} as cover, ${file("trailer_id")} as trailer,
     (select s.code from app.share_codes s where s.drama_id = d.id and s.episode_id is null) as share,
     counts.total, counts.released, ${RUNS} as runs, ${SEASONS} as seasons, ${EPISODE_CARDS} as episodes
   from app.dramas d ${CHANNEL_OF_D}

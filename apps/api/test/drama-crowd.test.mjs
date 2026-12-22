@@ -3,9 +3,18 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
-import { beacon, ep, send, state, ticket } from "../../../db/test/beacon-lab.ts";
+import { beacon, ep, events, send, state, ticket } from "../../../db/test/beacon-lab.ts";
 import { countNow } from "../../../db/test/roll-lab.ts";
-import { boot, built, read, rowOf, rowsOf, uuid, uuids } from "../../../db/test/drama-lab.ts";
+import {
+  boot,
+  built,
+  newAccount,
+  read,
+  rowOf,
+  rowsOf,
+  uuid,
+  uuids,
+} from "../../../db/test/drama-lab.ts";
 
 const CROWD = new URL("../dist/src/drama/watch/crowd.js", import.meta.url).pathname;
 const DAY = 86_400_000;
@@ -116,6 +125,9 @@ test("past the day's limit of an address its phones are served as before and kee
   for (const v of people) assert.equal((await say(v)).status, 200);
   assert.deepEqual(await stored(), [2, 2, 2, 0, 0], "a play that is counted goes on being counted");
   for (const v of people) assert.equal((await state(v)).length, 1, "everybody keeps the place");
+  const { id } = await newAccount();
+  assert.equal((await send(ticket(id, { member: true }), [beacon()], { at: full })).status, 200);
+  assert.equal((await events(id)).length, 1, "a member counts: an account needs a phone number");
   const told = full.logs.filter((line) => line.includes("watch_crowd"));
   assert.equal(told.length, 1, "said once");
   for (const name of ["127.0.0.1", ...people]) assert.ok(!told.join("").includes(name));

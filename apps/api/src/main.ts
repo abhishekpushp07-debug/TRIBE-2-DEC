@@ -9,6 +9,7 @@ import { openStore } from "@tribe/store";
 import { accessKeys, EndedSessions } from "./access/api";
 import { AppModule } from "./app.module";
 import { closeDb, db, watchPool } from "./db";
+import { hearStops } from "./drama/edge";
 import { openPlay } from "./drama/playback/play";
 import { uploadSweep } from "./drama/uploads/sweep";
 import { openTickets } from "./drama/watch/ticket";
@@ -50,6 +51,7 @@ async function listen(root: Type, ingress: RequestHandler, limits: ReturnType<ty
   await app.listen(Number(cfg.PORT), cfg.HOST);
   log("listening", { port: Number(cfg.PORT) });
   const store = openStore(cfg);
+  if (store) hearStops(store);
   const recoveries = store ? [uploadSweep(pool, store)] : [];
   const maintenance = root === AppModule
     ? startMaintenance(pool, { now: () => systemClock.now().getTime(), report: log, recoveries })
