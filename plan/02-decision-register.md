@@ -1542,3 +1542,15 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Reason:** finished work must not go to waste (D-242), and work that lies only on one machine can be lost.
 - **Evidence of the gate's own change:** `evidence/VD-gate-6/` (5 of 5 new tests red before it). It lies outside the ledger because its record also names `gate.config.json`, which is not a production file and had changed before.
 - **Undo:** remove the entry once the file has its first red log. A seventh name needs a decision of its own.
+
+## D-246 · Ten builders side by side, one join, checks by risk, pockets counted by a program (owner, 22 Dec; amends D-236, D-243)
+- **Status:** decided, 2026-12-22, by the owner; the form of the checks by the head.
+- **Owner's words:** "Coding bas [one named model] at max effort kregi with ultra code", "jaanch utna kro jitna jaruri ho bina matlab baar baar sab pocket mat kro", "Kam se kam 10 agent lagao alag alag phase ya feature pr baad me compile kr lena".
+- **Choice:**
+  1. At least ten builders work at once, each on its own feature, branch, worktree and database cluster. All code is written by the model the owner named, at its highest effort. A lane is a chain of short units; each unit gets a fresh builder.
+  2. A lane runs its own test files, the build, the database lint and the commit hook. The whole suites, the whole lint, the rehearsal and the gate run once, on the joined tree.
+  3. One independent reader looks once at a unit only where people can be hurt: sign-in, who may watch what, child safety, erasing data, rights, money, migrations of shared tables. Its blockers and majors are mended once. No other unit gets a second look, and no pocket is audited one by one.
+  4. Each lane writes `plan/depth/proofs/<lane>.csv`: the pocket, the file, the exact name of the test, and in `open` every clause that nothing shows yet with what it needs. `python3 plan/tools/depth.py count <outputs of the joined run>` marks a pocket done when every named test passed there and nothing is open.
+- **Reason:** in the first 40 hours the shared test line and repeated looks took more time than the code. The audit of the first 88 pockets let two stand; most of the others lacked one assertion. So the plan line is now the specification of the test, and a program compares names and results.
+- **What one machine cannot show stays open:** page reads within 10 percent beside PIN work (VD-121.10) need the second service of ruling 56 on a machine of its own. The test here shows that a page never waits for a hash.
+- **Undo:** the owner's word, or a join in which more than one in twenty counted pockets turns out false; then the reader returns for that lane.
