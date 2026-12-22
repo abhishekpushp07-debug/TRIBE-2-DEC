@@ -23,6 +23,7 @@ function repo(init = []) {
   const d = tmp(); const g = (...a) => execFileSync("git", a, { cwd: d, encoding: "utf8", env: on("2026-01-01T00:00:00Z") });
   g("init", "-q", ...init); g("config", "user.email", "t@t"); g("config", "user.name", "t");
   mkdirSync(join(d, "src")); mkdirSync(join(d, "test")); writeFileSync(join(d, "src", "old.ts"), "export const a = 1;\n");
+  put(d, "scripts/secret-scan.sh", "exit 0\n");  // the gate runs the repository's own scan; its own test copies the real one
   g("add", "."); g("commit", "-qm", "base");
   const base = g("rev-parse", "HEAD").trim();
   writeFileSync(join(d, "gate.config.json"), JSON.stringify({ phase: "PX", base, production: ["src/"], ledger: "redlogs" })); g("add", "."); g("commit", "-qm", "cfg");
@@ -291,6 +292,17 @@ test("gate: a stale named list fails --release only, an unnamed one never", () =
   const cases = [[() => put(d, f, "{"), [`${f}: ${NOT_EVIDENCE}`]], [() => rmSync(join(d, f)), [`${L}: never run`]], [() => named(d, L, M, "specs/PX/defects/none.json"), [b, `${L}: never run`, "specs/PX/defects/none.json: never run"]],
     [() => rmSync(join(d, L)), [b, `${L}: never run`, "specs/PX/defects/none.json: never run"]]];
   for (const [change, problems] of cases) { change(); r = gate(d, {}, "--release"); assert.equal(r.status, 1); assert.deepEqual(r.problems, problems); }
+});
+
+test("gate: a planted key fails the gate, and so does a scan that did not run", () => {
+  const { d } = repo(), script = join(d, "scripts", "secret-scan.sh");
+  copyFileSync(join(S, "secret-scan.sh"), script);
+  assert.deepEqual(gate(d).problems, []);
+  put(d, "mobile/a.ts", `const key = "AKIA${"QWERTYUIOPASDFGH"}";\n`);
+  let r = gate(d); assert.equal(r.status, 1); assert.deepEqual(r.problems, ["secret scan: mobile/a.ts holds a secret"]);
+  rmSync(join(d, "mobile"), { recursive: true });
+  writeFileSync(script, "echo broken >&2; exit 2\n"); assert.deepEqual(gate(d).problems, ["secret scan failed (exit 2): broken"]);
+  rmSync(script); r = gate(d); assert.equal(r.status, 1); assert.match(r.problems.join("\n"), /^secret scan failed \(exit 127\): .*No such file/);
 });
 
 test("gate: an unknown argument is refused", () => {

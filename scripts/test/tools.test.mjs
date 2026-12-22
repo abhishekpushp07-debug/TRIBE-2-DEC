@@ -87,6 +87,7 @@ test("U secret-scan catches raw provider tokens, and never truncates the log it 
 
 test("U secret-scan scans the repository it lives in (a fresh clone), not a fixed /app path", () => {
   const d = tmp(); mkdirSync(join(d, "scripts")); writeFileSync(join(d, "scripts", "secret-scan.sh"), readFileSync(join(S, "secret-scan.sh")));
+  assert.equal(spawnSync("git", ["init", "-q", d]).status, 0);
   writeFileSync(join(d, "leak.txt"), `KEY=AKIA${"ZXCVBNMASDFGHJKL"}\n`);
   const r = spawnSync("bash", [join(d, "scripts", "secret-scan.sh")], { cwd: tmpdir(), encoding: "utf8" });
   assert.notEqual(r.status, 0, JSON.stringify(r.stdout.slice(-300))); assert.match(r.stdout, /AWS-style access key: 1 file/);

@@ -2,10 +2,11 @@
 // must be covered by a red log, and must not have changed between the base and that red log. Violations are named.
 // VD-103: `check` lists stale mutation evidence under stale_evidence; `check --release` fails on it for the lists that
 // gate.config.json names under "mutation". P001-A.GP R50, R61-R63, R65, R69, R70: it reads each changed path's mode and bytes itself, as git would record them, with paths as bytes,
-// and refuses a work tree git puts elsewhere.
+// and refuses a work tree git puts elsewhere. It also runs the full secret scan.
+import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
-import { blobs, entryOf, excludesFile, git as run } from "./hardened-git.mjs";
+import { blobs, entryOf, excludesFile, git as run, withoutGit } from "./hardened-git.mjs";
 const [command, ...flags] = process.argv.slice(2), release = flags[0] === "--release";
 if (command !== "check" || flags.length > (release ? 1 : 0)) { console.error("usage: gate.mjs check [--release]"); process.exit(2); }
 const root = process.env.GATE_ROOT || process.cwd();
@@ -60,6 +61,11 @@ for (const e of [...entries].sort((a, b) => a.recorded_at.localeCompare(b.record
   if (!covered.has(p)) covered.set(p, e.pocket);
 }
 for (const p of [...changed].sort()) if (!covered.has(p) && !exempt.includes(p)) problems.push(`${shown(p)}: production file changed since ${cfg.base.slice(0, 7)} with no red log`);
+// The full secret scan of the repository; a scan that did not finish fails the gate too.
+const scan = spawnSync("bash", ["scripts/secret-scan.sh"], { cwd: root, encoding: "utf8", env: withoutGit(process.env) });
+const said = `${scan.stderr ?? ""}`.split("\n").filter(Boolean), found = said.filter((l) => l.startsWith("  in: ")).map((l) => l.slice(6));
+if (scan.status === 1 && found.length) problems.push(...new Set(found.map((p) => `secret scan: ${p} holds a secret`)));
+else if (scan.status !== 0) problems.push(`secret scan failed (exit ${scan.status ?? scan.signal}): ${said[0] ?? "no message"}`);
 // A mutation run holds .mutate-backup while it runs (R20, R33); one left behind may mean a file is still planted, and one
 // that git tracks was never a run's here: --restore would put back whatever it holds.
 if (existsSync(join(root, ".mutate-backup"))) problems.push("a mutation run is in progress or was interrupted; if none is running, run node scripts/mutate.mjs --restore");
