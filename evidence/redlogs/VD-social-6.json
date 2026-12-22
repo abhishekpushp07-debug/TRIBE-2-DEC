@@ -1,0 +1,67 @@
+{
+ "pocket": "VD-social-6",
+ "recorded_at": "2026-12-22T13:05:36.337Z",
+ "head": "d9f74b202a3d3dc3f06c31c968b8debbd96a6dac",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? db/test/social-posts.test.mjs",
+  "?? db/test/social-premiere.test.mjs",
+  "?? db/test/social-share.test.mjs",
+  "?? evidence/redlogs/VD-social-5.json"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec db/test/social-premiere.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0034_shares_posts.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0034_shares_posts.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0032_comments.sql",
+   "at_base": null,
+   "at_record": "291f0dcd37f335cc360cc59df61ee225f6c70ba3"
+  },
+  {
+   "path": "db/migrations/0032_comments.down.sql",
+   "at_base": null,
+   "at_record": "a831d86bfe8bde201d4343b609b64737aa29abed"
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "841db78a9af1dfbd82f285b21bc32a4e0394b17b"
+  },
+  {
+   "path": "apps/api/src/drama/social/premieres.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/social/post-routes.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/social/public-comments.ts",
+   "at_base": null,
+   "at_record": "bf98f9a7779a074aa21c2f9beb47b668f2fa8ee1"
+  },
+  {
+   "path": "apps/api/src/drama/social/index.ts",
+   "at_base": null,
+   "at_record": "c6b54a63e309a149acfa0b97da0065e7b1871df2"
+  },
+  {
+   "path": "packages/contracts/src/client.gen.ts",
+   "at_base": "ed463273cfe462a60d03a4830c6fb09edfa361ec",
+   "at_record": "23d657288ec0168d7bc895123e3cfde035a14805"
+  }
+ ],
+ "log": "VD-social-6.log"
+}

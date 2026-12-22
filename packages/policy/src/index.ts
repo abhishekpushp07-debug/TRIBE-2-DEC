@@ -47,6 +47,10 @@ export const ERROR_CODES = {
   UPLOAD_CLOSED: { status: 409, title: "This upload has ended; start again" },
   STORE_UNAVAILABLE: { status: 503, title: "Uploads are unavailable; try again shortly" },
   PLAYBACK_UNAVAILABLE: { status: 503, title: "Playback is unavailable; try again shortly" },
+  PUSH_UNAVAILABLE: { status: 503, title: "Phone alerts are unavailable; your alerts list still works" },
+  NAME_NEEDED: { status: 409, title: "Choose a public name first" },
+  TEXT_REFUSED: { status: 409, title: "Please choose other words" },
+  LIST_LIMIT: { status: 409, title: "This list is full" },
   TICKET_INVALID: { status: 401, title: "Get a new viewer ticket" },
 } as const;
 export type ErrorCode = keyof typeof ERROR_CODES;
@@ -55,3 +59,7 @@ export * from "./config";
 export * from "./clock";
 export * from "./limiter";
 export * from "./guard";
+export * from "./gone";
+export * from "./words/api";
+export * from "./seal/api";
+export * from "./address";
