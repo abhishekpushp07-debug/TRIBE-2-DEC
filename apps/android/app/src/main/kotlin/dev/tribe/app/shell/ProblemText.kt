@@ -57,6 +57,7 @@ internal fun Answer.Problem.text(): Int = when (code) {
     ProblemCode.RULES_NOT_ACCEPTED -> R.string.problem_rules_not_accepted
     ProblemCode.REQUEST_OPEN -> R.string.problem_request_open
     ProblemCode.CHANNEL_PAUSED -> R.string.problem_channel_paused
+    ProblemCode.SAME_REVIEWER -> R.string.problem_same_reviewer
     ProblemCode.UPLOAD_LIMIT -> R.string.problem_upload_limit
     ProblemCode.UPLOAD_INCOMPLETE -> R.string.problem_upload_incomplete
     ProblemCode.UPLOAD_CLOSED -> R.string.problem_upload_closed

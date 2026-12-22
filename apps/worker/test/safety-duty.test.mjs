@@ -7,7 +7,7 @@ import { Phones } from "../../../db/test/safety-phones.ts";
 
 const phones = new Phones();
 const { served, clock } = await phones.open("duty");
-const { db, close } = served;
+const { db, call, close } = served;
 after(close);
 /** @typedef {import("../../../db/test/safety-minutes.ts").Called} Called */
 
@@ -33,29 +33,48 @@ const about = (calls, id) => calls.filter((c) => c.case === id);
 const caseOf = async (id) =>
   (await db.admin("select owner_id, state, version from app.cases where id = $1", [id]))[0];
 
-test("a two-hour case of 01:00 that nobody takes calls a person at 02:00, another at 02:30 and a third at 02:45", async () => {
+/** A duty list for March: its last night is that of 1 April, 01:00. @param {string[]} people */
+async function onDuty([one, two, night]) {
+  const month = "2027-03";
+  const days = Array.from({ length: 31 }, (_, i) => ({
+    day: `${month}-${String(i + 1).padStart(2, "0")}`,
+    reviewers: [one, two],
+    night,
+  }));
+  const saved = await call("POST /staff/duty", { month, days }, await db.staff("admin"));
+  assert.equal(saved.status, 200);
+}
+test("a two-hour case of 01:00 that nobody takes calls who has the night at 02:00, the next on duty at 02:30 and a third at 02:45", async () => {
   const { staff, id } = await received("2027-04-01");
+  const [one, two, night] = staff.map((s) => s.id);
+  await onDuty([String(one), String(two), String(night)]);
   const sender = new TestSender();
-  const calls = about(
-    await callsOf(phones, { from: "2027-04-01 01:00", to: "2027-04-01 03:30", sender }),
-    id,
-  );
+  const span = { from: "2027-04-01 01:00", to: "2027-04-01 03:30", sender };
+  const calls = about(await callsOf(phones, span), id);
   assert.deepEqual(
-    calls.map((c) => [c.at, c.alert]),
+    calls.map((c) => [c.at, c.alert, c.who]),
     [
-      ["01:05", "unowned"],
-      ["02:00", "half"],
-      ["02:30", "three_quarters"],
-      ["02:45", "last"],
-      ["03:00", "late"],
+      ["01:05", "unowned", night],
+      ["02:00", "half", night],
+      ["02:30", "three_quarters", one],
+      ["02:45", "last", two],
+      ["03:00", "late", night],
     ],
   );
-  const [, half, next, third] = calls.map((c) => c.who);
-  const people = staff.map((s) => s.id).sort();
-  assert.deepEqual([half, next, third].sort(), people, "three people, each once");
   assert.ok(sender.sent.every((m) => m.tag === `case:${id}`));
   assert.doesNotMatch(JSON.stringify(sender.sent) + phones.log.join(), /marker|impersonation/);
   assert.partialDeepStrictEqual(await caseOf(id), { owner_id: null, state: "open" });
+});
+
+test("without a duty list the three calls go to three people all the same", async () => {
+  const { staff, id } = await received("2027-05-01");
+  const span = { from: "2027-05-01 02:00", to: "2027-05-01 02:46", sender: new TestSender() };
+  const calls = about(await callsOf(phones, span), id).filter((c) => c.alert !== "unowned");
+  assert.deepEqual(
+    calls.map((c) => c.at),
+    ["02:00", "02:30", "02:45"],
+  );
+  assert.deepEqual(calls.map((c) => c.who).sort(), staff.map((s) => s.id).sort());
 });
 
 test("taking the case stops every further call to the others; who took it is reminded once, and a decision ends that too", async () => {

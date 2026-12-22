@@ -40,7 +40,7 @@ end $$;
 alter table app.data_map no force row level security;
 delete from app.data_map where relation = 'case_alerts';
 alter table app.data_map force row level security;
-drop function app.on_duty(app.cases, integer, timestamptz), app.may_judge(app.cases, timestamptz);
+drop function app.on_duty(app.cases, integer, timestamptz, uuid[]), app.may_judge(app.cases, timestamptz);
 alter table app.case_alerts no force row level security;
 delete from app.case_alerts where kind not in ('unowned', 'acknowledge', 'half', 'three_quarters', 'last', 'late', 'appeal', 'return', 'second');
 alter table app.case_alerts force row level security;

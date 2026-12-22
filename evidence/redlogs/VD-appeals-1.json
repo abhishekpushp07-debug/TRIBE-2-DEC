@@ -1,0 +1,200 @@
+{
+ "pocket": "VD-appeals-1",
+ "recorded_at": "2026-12-22T17:29:55.184Z",
+ "head": "e7455390b5e8eb44b7c9fe31a4b10cc1545a85fa",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? apps/api/test/appeal-kinds.test.mjs",
+  "?? apps/api/test/appeal-results.test.mjs",
+  "?? apps/api/test/appeal-reviewer.test.mjs",
+  "?? apps/api/test/appeal-week.test.mjs",
+  "?? apps/api/test/duty.test.mjs",
+  "?? apps/api/test/second-look.test.mjs",
+  "?? db/test/appeal-kit.ts"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/appeal-kinds.test.mjs apps/api/test/appeal-reviewer.test.mjs apps/api/test/appeal-results.test.mjs apps/api/test/appeal-week.test.mjs apps/api/test/second-look.test.mjs apps/api/test/duty.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0212_appeals.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0212_appeals.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0213_strikes.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0213_strikes.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "895fa209d4b3ee81a5dfb9931b328175ecf03d63"
+  },
+  {
+   "path": "packages/policy/src/index.ts",
+   "at_base": "3da08dae3dd28a54a26a77ed2d0c441cd9f92a75",
+   "at_record": "7a79742519b5d36b0ab179c70423bf02916884a4"
+  },
+  {
+   "path": "packages/validators/src/safety.ts",
+   "at_base": null,
+   "at_record": "a6438b90bb01ee1a888748bcaf725ce6a1e4359d"
+  },
+  {
+   "path": "packages/validators/src/index.ts",
+   "at_base": "1b68f8e8e52a07521758ba48ff229aaba947d571",
+   "at_record": "3820f58b1f6128eb78b77ff568f31a36aaa8667f"
+  },
+  {
+   "path": "apps/api/src/drama/shared.ts",
+   "at_base": null,
+   "at_record": "18e6197bf4eb9594d57037aad3d7df85004f8b48"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/reply.ts",
+   "at_base": null,
+   "at_record": "1321644c7ec5f8c33f1501bc2df692a04d5d0223"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/channel.ts",
+   "at_base": null,
+   "at_record": "6e24c3b3c561d90023de0693e3e4318761ccf24b"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/moves.ts",
+   "at_base": null,
+   "at_record": "53930e26ed73a749b1cc3e195419f3a2900c2bb6"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/drama.ts",
+   "at_base": null,
+   "at_record": "6717f8ac5c065f9e5cace169c5984f33541d2859"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/rows.ts",
+   "at_base": null,
+   "at_record": "b373b14aa08cac3e5f0476dec9bf172bb966beae"
+  },
+  {
+   "path": "apps/api/src/drama/safety/appeals.ts",
+   "at_base": null,
+   "at_record": "b52715724788215eeca7e2c5547c34b159572f28"
+  },
+  {
+   "path": "apps/api/src/drama/safety/appeal-texts.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/safety/notices.ts",
+   "at_base": null,
+   "at_record": "5dd761965d7e3f67c6942b2a4105feb51d78aa74"
+  },
+  {
+   "path": "apps/api/src/drama/safety/notice-texts.ts",
+   "at_base": null,
+   "at_record": "dfae23e39a39edb24c8bc393057b00c257094bd9"
+  },
+  {
+   "path": "apps/api/src/drama/safety/reports.ts",
+   "at_base": null,
+   "at_record": "8a2149872cd1d75c8cf002700ed93facaba9bfd2"
+  },
+  {
+   "path": "apps/api/src/drama/safety/ticket.ts",
+   "at_base": null,
+   "at_record": "86adca5063f57a21172f0e602a76a601efb6bd4b"
+  },
+  {
+   "path": "apps/api/src/drama/safety/staff.ts",
+   "at_base": null,
+   "at_record": "1e1a1a614d555fb7d23056eabd5967585c7da5d3"
+  },
+  {
+   "path": "apps/api/src/drama/safety/kit.ts",
+   "at_base": null,
+   "at_record": "6125d5d38170b2b0c5af2b2cdb61fca50dfb81e1"
+  },
+  {
+   "path": "apps/api/src/drama/safety/desk.ts",
+   "at_base": null,
+   "at_record": "1805c70403c1954397781895a5cd7b201b79b7e0"
+  },
+  {
+   "path": "apps/api/src/drama/safety/duty.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/safety/cases.ts",
+   "at_base": null,
+   "at_record": "8b8cd3a3346de18a50caab5fbe58b856811e8a4a"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/flow.ts",
+   "at_base": null,
+   "at_record": "6aea8e48d662bd08a00a05a44581f66ca76b1c33"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/rows.ts",
+   "at_base": null,
+   "at_record": "f2bf1d10b3c9a875e80d0d8738f2e8f15aaf8ba3"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/controller.ts",
+   "at_base": null,
+   "at_record": "ef25e7dac5baed13105e773996f3559a424d4177"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/contract.ts",
+   "at_base": null,
+   "at_record": "e077ad3fc7cd72458c7db8e663fc3e5be701709e"
+  },
+  {
+   "path": "apps/api/src/drama/social/input.ts",
+   "at_base": null,
+   "at_record": "701f069e42b431d7151e8af871568a2cbdfeb767"
+  },
+  {
+   "path": "apps/worker/src/safety/alerts.ts",
+   "at_base": null,
+   "at_record": "768ccc4bce3d3621a7182c9329b66df292ec777f"
+  },
+  {
+   "path": "apps/worker/src/safety/sweeps.ts",
+   "at_base": null,
+   "at_record": "c601d1520c60128d28b931c0451cbaf2b91bf9fa"
+  },
+  {
+   "path": "apps/worker/src/safety/index.ts",
+   "at_base": null,
+   "at_record": "d1830ebf56226de9dc31f493ecb4738fb8bc0b06"
+  },
+  {
+   "path": "apps/worker/src/release.ts",
+   "at_base": null,
+   "at_record": "6784e392be771d84bb478687a3b0fd5c55c0bc30"
+  },
+  {
+   "path": "scripts/drama/appeal-load.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/drama/strike-load.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "VD-appeals-1.log"
+}

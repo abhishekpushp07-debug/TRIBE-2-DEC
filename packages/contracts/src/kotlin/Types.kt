@@ -5553,6 +5553,7 @@ data class GetReportStateAnswer(
     val state: GetReportStateState,
     val result: GetReportStateResult?,
     val dueAt: String,
+    val secondLook: GetReportStateSecondLook?,
 )
 
 internal object GetReportStateAnswerForm : Form<GetReportStateAnswer> {
@@ -5562,6 +5563,7 @@ internal object GetReportStateAnswerForm : Form<GetReportStateAnswer> {
             state = from.must("state", GetReportStateStateForm),
             result = from.must("result", MaybeForm(GetReportStateResultForm)),
             dueAt = from.must("dueAt", TextForm),
+            secondLook = from.must("secondLook", MaybeForm(GetReportStateSecondLookForm)),
         )
     }
 
@@ -5569,6 +5571,7 @@ internal object GetReportStateAnswerForm : Form<GetReportStateAnswer> {
         "state" to GetReportStateStateForm.write(value.state),
         "result" to MaybeForm(GetReportStateResultForm).write(value.result),
         "dueAt" to TextForm.write(value.dueAt),
+        "secondLook" to MaybeForm(GetReportStateSecondLookForm).write(value.secondLook),
     )
 }
 
@@ -5595,6 +5598,18 @@ enum class GetReportStateResult(override val text: String) : Word {
 
 internal object GetReportStateResultForm : Form<GetReportStateResult> by WordForm(GetReportStateResult.entries, GetReportStateResult.UNKNOWN)
 
+enum class GetReportStateSecondLook(override val text: String) : Word {
+    POSSIBLE("possible"),
+    OPEN("open"),
+    UPHELD("upheld"),
+    OVERTURNED("overturned"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object GetReportStateSecondLookForm : Form<GetReportStateSecondLook> by WordForm(GetReportStateSecondLook.entries, GetReportStateSecondLook.UNKNOWN)
+
 data class ListMyReportsAnswer(
     val items: List<ListMyReportsItem>,
 )
@@ -5618,6 +5633,7 @@ data class ListMyReportsItem(
     val state: GetReportStateState,
     val result: GetReportStateResult?,
     val dueAt: String,
+    val secondLook: GetReportStateSecondLook?,
     val createdAt: String,
 )
 
@@ -5630,6 +5646,7 @@ internal object ListMyReportsItemForm : Form<ListMyReportsItem> {
             state = from.must("state", GetReportStateStateForm),
             result = from.must("result", MaybeForm(GetReportStateResultForm)),
             dueAt = from.must("dueAt", TextForm),
+            secondLook = from.must("secondLook", MaybeForm(GetReportStateSecondLookForm)),
             createdAt = from.must("createdAt", TextForm),
         )
     }
@@ -5640,6 +5657,7 @@ internal object ListMyReportsItemForm : Form<ListMyReportsItem> {
         "state" to GetReportStateStateForm.write(value.state),
         "result" to MaybeForm(GetReportStateResultForm).write(value.result),
         "dueAt" to TextForm.write(value.dueAt),
+        "secondLook" to MaybeForm(GetReportStateSecondLookForm).write(value.secondLook),
         "createdAt" to TextForm.write(value.createdAt),
     )
 }
@@ -5768,6 +5786,7 @@ data class DecideCaseBody(
     val version: Long,
     val decision: DecideCaseBodyDecision,
     val strike: Boolean? = null,
+    val only: DecideCaseBodyOnly? = null,
     val place: DecideCaseBodyPlace? = null,
 )
 
@@ -5778,6 +5797,7 @@ internal object DecideCaseBodyForm : Form<DecideCaseBody> {
             version = from.must("version", WholeForm),
             decision = from.must("decision", DecideCaseBodyDecisionForm),
             strike = from.may("strike", FlagForm),
+            only = from.may("only", DecideCaseBodyOnlyForm),
             place = from.may("place", DecideCaseBodyPlaceForm),
         )
     }
@@ -5786,6 +5806,7 @@ internal object DecideCaseBodyForm : Form<DecideCaseBody> {
         "version" to WholeForm.write(value.version),
         "decision" to DecideCaseBodyDecisionForm.write(value.decision),
         "strike" to value.strike?.let { FlagForm.write(it) },
+        "only" to value.only?.let { DecideCaseBodyOnlyForm.write(it) },
         "place" to value.place?.let { DecideCaseBodyPlaceForm.write(it) },
     )
 }
@@ -5798,6 +5819,93 @@ enum class DecideCaseBodyDecision(override val text: String) : Word {
 }
 
 internal object DecideCaseBodyDecisionForm : Form<DecideCaseBodyDecision> by WordForm(DecideCaseBodyDecision.entries)
+
+sealed interface DecideCaseBodyOnly
+
+data object DecideCaseBodyOnlyCover : DecideCaseBodyOnly
+
+internal object DecideCaseBodyOnlyCoverForm : Form<DecideCaseBodyOnlyCover> {
+    override fun read(json: Json): DecideCaseBodyOnlyCover = DecideCaseBodyOnlyCover
+
+    override fun write(value: DecideCaseBodyOnlyCover): Json = fieldsOf(
+        "kind" to Json.Text("cover"),
+    )
+}
+
+data object DecideCaseBodyOnlyTrailer : DecideCaseBodyOnly
+
+internal object DecideCaseBodyOnlyTrailerForm : Form<DecideCaseBodyOnlyTrailer> {
+    override fun read(json: Json): DecideCaseBodyOnlyTrailer = DecideCaseBodyOnlyTrailer
+
+    override fun write(value: DecideCaseBodyOnlyTrailer): Json = fieldsOf(
+        "kind" to Json.Text("trailer"),
+    )
+}
+
+data class DecideCaseBodyOnlyFiles(
+    val paths: List<String>,
+) : DecideCaseBodyOnly
+
+internal object DecideCaseBodyOnlyFilesForm : Form<DecideCaseBodyOnlyFiles> {
+    override fun read(json: Json): DecideCaseBodyOnlyFiles {
+        val from = json.fields()
+        return DecideCaseBodyOnlyFiles(
+            paths = from.must("paths", ListForm(TextForm)),
+        )
+    }
+
+    override fun write(value: DecideCaseBodyOnlyFiles): Json = fieldsOf(
+        "kind" to Json.Text("files"),
+        "paths" to ListForm(TextForm).write(value.paths),
+    )
+}
+
+data class DecideCaseBodyOnlyActs(
+    val acts: List<DecideCaseBodyOnlyActsAct>,
+) : DecideCaseBodyOnly
+
+internal object DecideCaseBodyOnlyActsForm : Form<DecideCaseBodyOnlyActs> {
+    override fun read(json: Json): DecideCaseBodyOnlyActs {
+        val from = json.fields()
+        return DecideCaseBodyOnlyActs(
+            acts = from.must("acts", ListForm(DecideCaseBodyOnlyActsActForm)),
+        )
+    }
+
+    override fun write(value: DecideCaseBodyOnlyActs): Json = fieldsOf(
+        "kind" to Json.Text("acts"),
+        "acts" to ListForm(DecideCaseBodyOnlyActsActForm).write(value.acts),
+    )
+}
+
+internal object DecideCaseBodyOnlyForm : Form<DecideCaseBodyOnly> {
+    override fun read(json: Json): DecideCaseBodyOnly {
+        val from = json.fields()
+        return when (from.may("kind", TextForm)) {
+            "cover" -> DecideCaseBodyOnlyCoverForm.read(json)
+            "trailer" -> DecideCaseBodyOnlyTrailerForm.read(json)
+            "files" -> DecideCaseBodyOnlyFilesForm.read(json)
+            "acts" -> DecideCaseBodyOnlyActsForm.read(json)
+            else -> throw Unreadable("no option of the list")
+        }
+    }
+
+    override fun write(value: DecideCaseBodyOnly): Json = when (value) {
+        is DecideCaseBodyOnlyCover -> DecideCaseBodyOnlyCoverForm.write(value)
+        is DecideCaseBodyOnlyTrailer -> DecideCaseBodyOnlyTrailerForm.write(value)
+        is DecideCaseBodyOnlyFiles -> DecideCaseBodyOnlyFilesForm.write(value)
+        is DecideCaseBodyOnlyActs -> DecideCaseBodyOnlyActsForm.write(value)
+    }
+}
+
+enum class DecideCaseBodyOnlyActsAct(override val text: String) : Word {
+    UPLOAD("upload"),
+    RELEASE("release"),
+    COMMENT("comment"),
+    CHANGE("change"),
+}
+
+internal object DecideCaseBodyOnlyActsActForm : Form<DecideCaseBodyOnlyActsAct> by WordForm(DecideCaseBodyOnlyActsAct.entries)
 
 data class DecideCaseBodyPlace(
     val episode: String,
@@ -5866,6 +5974,82 @@ enum class OutsideCaseBodyState(override val text: String) : Word {
 }
 
 internal object OutsideCaseBodyStateForm : Form<OutsideCaseBodyState> by WordForm(OutsideCaseBodyState.entries)
+
+data class ReadHoldsAnswer(
+    val items: List<ReadHoldsItem>,
+)
+
+internal object ReadHoldsAnswerForm : Form<ReadHoldsAnswer> {
+    override fun read(json: Json): ReadHoldsAnswer {
+        val from = json.fields()
+        return ReadHoldsAnswer(
+            items = from.must("items", ListForm(ReadHoldsItemForm)),
+        )
+    }
+
+    override fun write(value: ReadHoldsAnswer): Json = fieldsOf(
+        "items" to ListForm(ReadHoldsItemForm).write(value.items),
+    )
+}
+
+data class ReadHoldsItem(
+    val id: String,
+    val kind: String,
+    val targetId: String,
+    val episode: Long?,
+    val effect: String,
+    val source: String,
+    val rule: String,
+    val parts: List<String>?,
+    val caseId: String?,
+    val sealed: Boolean,
+    val by: String?,
+    val at: String,
+    val liftedAt: String?,
+    val liftedBy: String?,
+    val why: String?,
+)
+
+internal object ReadHoldsItemForm : Form<ReadHoldsItem> {
+    override fun read(json: Json): ReadHoldsItem {
+        val from = json.fields()
+        return ReadHoldsItem(
+            id = from.must("id", TextForm),
+            kind = from.must("kind", TextForm),
+            targetId = from.must("targetId", TextForm),
+            episode = from.must("episode", MaybeForm(WholeForm)),
+            effect = from.must("effect", TextForm),
+            source = from.must("source", TextForm),
+            rule = from.must("rule", TextForm),
+            parts = from.must("parts", MaybeForm(ListForm(TextForm))),
+            caseId = from.must("caseId", MaybeForm(TextForm)),
+            sealed = from.must("sealed", FlagForm),
+            by = from.must("by", MaybeForm(TextForm)),
+            at = from.must("at", TextForm),
+            liftedAt = from.must("liftedAt", MaybeForm(TextForm)),
+            liftedBy = from.must("liftedBy", MaybeForm(TextForm)),
+            why = from.must("why", MaybeForm(TextForm)),
+        )
+    }
+
+    override fun write(value: ReadHoldsItem): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "kind" to TextForm.write(value.kind),
+        "targetId" to TextForm.write(value.targetId),
+        "episode" to MaybeForm(WholeForm).write(value.episode),
+        "effect" to TextForm.write(value.effect),
+        "source" to TextForm.write(value.source),
+        "rule" to TextForm.write(value.rule),
+        "parts" to MaybeForm(ListForm(TextForm)).write(value.parts),
+        "caseId" to MaybeForm(TextForm).write(value.caseId),
+        "sealed" to FlagForm.write(value.sealed),
+        "by" to MaybeForm(TextForm).write(value.by),
+        "at" to TextForm.write(value.at),
+        "liftedAt" to MaybeForm(TextForm).write(value.liftedAt),
+        "liftedBy" to MaybeForm(TextForm).write(value.liftedBy),
+        "why" to MaybeForm(TextForm).write(value.why),
+    )
+}
 
 data class ListCaseFilesAnswer(
     val items: List<ListCaseFilesItem>,
@@ -6263,12 +6447,14 @@ internal object ListAppealsAnswerForm : Form<ListAppealsAnswer> {
 
 data class ListAppealsItem(
     val id: String,
-    val caseId: String,
+    val about: String,
+    val caseId: String?,
     val kind: String,
     val targetId: String,
     val category: String,
     val createdAt: String,
     val dueAt: String,
+    val takenUntil: String?,
 )
 
 internal object ListAppealsItemForm : Form<ListAppealsItem> {
@@ -6276,49 +6462,168 @@ internal object ListAppealsItemForm : Form<ListAppealsItem> {
         val from = json.fields()
         return ListAppealsItem(
             id = from.must("id", TextForm),
-            caseId = from.must("caseId", TextForm),
+            about = from.must("about", TextForm),
+            caseId = from.must("caseId", MaybeForm(TextForm)),
             kind = from.must("kind", TextForm),
             targetId = from.must("targetId", TextForm),
             category = from.must("category", TextForm),
             createdAt = from.must("createdAt", TextForm),
             dueAt = from.must("dueAt", TextForm),
+            takenUntil = from.must("takenUntil", MaybeForm(TextForm)),
         )
     }
 
     override fun write(value: ListAppealsItem): Json = fieldsOf(
         "id" to TextForm.write(value.id),
-        "caseId" to TextForm.write(value.caseId),
+        "about" to TextForm.write(value.about),
+        "caseId" to MaybeForm(TextForm).write(value.caseId),
         "kind" to TextForm.write(value.kind),
         "targetId" to TextForm.write(value.targetId),
         "category" to TextForm.write(value.category),
         "createdAt" to TextForm.write(value.createdAt),
         "dueAt" to TextForm.write(value.dueAt),
+        "takenUntil" to MaybeForm(TextForm).write(value.takenUntil),
     )
 }
 
-data class DecideAppealBody(
-    val outcome: DecideAppealBodyOutcome,
+data class TakeNextAppealAnswer(
+    val id: String,
+    val about: String,
+    val caseId: String?,
+    val kind: String,
+    val targetId: String,
+    val category: String,
+    val createdAt: String,
+    val dueAt: String,
+    val takenUntil: String?,
+    val text: String?,
+    val rating: String?,
+    val ratingBefore: String?,
 )
+
+internal object TakeNextAppealAnswerForm : Form<TakeNextAppealAnswer> {
+    override fun read(json: Json): TakeNextAppealAnswer {
+        val from = json.fields()
+        return TakeNextAppealAnswer(
+            id = from.must("id", TextForm),
+            about = from.must("about", TextForm),
+            caseId = from.must("caseId", MaybeForm(TextForm)),
+            kind = from.must("kind", TextForm),
+            targetId = from.must("targetId", TextForm),
+            category = from.must("category", TextForm),
+            createdAt = from.must("createdAt", TextForm),
+            dueAt = from.must("dueAt", TextForm),
+            takenUntil = from.must("takenUntil", MaybeForm(TextForm)),
+            text = from.must("text", MaybeForm(TextForm)),
+            rating = from.must("rating", MaybeForm(TextForm)),
+            ratingBefore = from.must("ratingBefore", MaybeForm(TextForm)),
+        )
+    }
+
+    override fun write(value: TakeNextAppealAnswer): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "about" to TextForm.write(value.about),
+        "caseId" to MaybeForm(TextForm).write(value.caseId),
+        "kind" to TextForm.write(value.kind),
+        "targetId" to TextForm.write(value.targetId),
+        "category" to TextForm.write(value.category),
+        "createdAt" to TextForm.write(value.createdAt),
+        "dueAt" to TextForm.write(value.dueAt),
+        "takenUntil" to MaybeForm(TextForm).write(value.takenUntil),
+        "text" to MaybeForm(TextForm).write(value.text),
+        "rating" to MaybeForm(TextForm).write(value.rating),
+        "ratingBefore" to MaybeForm(TextForm).write(value.ratingBefore),
+    )
+}
+
+sealed interface DecideAppealBody
+
+data object DecideAppealBodyUpheld : DecideAppealBody
+
+internal object DecideAppealBodyUpheldForm : Form<DecideAppealBodyUpheld> {
+    override fun read(json: Json): DecideAppealBodyUpheld = DecideAppealBodyUpheld
+
+    override fun write(value: DecideAppealBodyUpheld): Json = fieldsOf(
+        "outcome" to Json.Text("upheld"),
+    )
+}
+
+data object DecideAppealBodyOverturned : DecideAppealBody
+
+internal object DecideAppealBodyOverturnedForm : Form<DecideAppealBodyOverturned> {
+    override fun read(json: Json): DecideAppealBodyOverturned = DecideAppealBodyOverturned
+
+    override fun write(value: DecideAppealBodyOverturned): Json = fieldsOf(
+        "outcome" to Json.Text("overturned"),
+    )
+}
+
+data class DecideAppealBodyRated(
+    val rating: DecideAppealBodyRatedRating,
+    val descriptors: List<CreateDramaBodyDescriptor>,
+) : DecideAppealBody
+
+internal object DecideAppealBodyRatedForm : Form<DecideAppealBodyRated> {
+    override fun read(json: Json): DecideAppealBodyRated {
+        val from = json.fields()
+        return DecideAppealBodyRated(
+            rating = from.must("rating", DecideAppealBodyRatedRatingForm),
+            descriptors = from.must("descriptors", ListForm(CreateDramaBodyDescriptorForm)),
+        )
+    }
+
+    override fun write(value: DecideAppealBodyRated): Json = fieldsOf(
+        "outcome" to Json.Text("rated"),
+        "rating" to DecideAppealBodyRatedRatingForm.write(value.rating),
+        "descriptors" to ListForm(CreateDramaBodyDescriptorForm).write(value.descriptors),
+    )
+}
 
 internal object DecideAppealBodyForm : Form<DecideAppealBody> {
     override fun read(json: Json): DecideAppealBody {
         val from = json.fields()
-        return DecideAppealBody(
-            outcome = from.must("outcome", DecideAppealBodyOutcomeForm),
+        return when (from.may("outcome", TextForm)) {
+            "upheld" -> DecideAppealBodyUpheldForm.read(json)
+            "overturned" -> DecideAppealBodyOverturnedForm.read(json)
+            "rated" -> DecideAppealBodyRatedForm.read(json)
+            else -> throw Unreadable("no option of the list")
+        }
+    }
+
+    override fun write(value: DecideAppealBody): Json = when (value) {
+        is DecideAppealBodyUpheld -> DecideAppealBodyUpheldForm.write(value)
+        is DecideAppealBodyOverturned -> DecideAppealBodyOverturnedForm.write(value)
+        is DecideAppealBodyRated -> DecideAppealBodyRatedForm.write(value)
+    }
+}
+
+enum class DecideAppealBodyRatedRating(override val text: String) : Word {
+    UA7("UA7"),
+    UA13("UA13"),
+    UA16("UA16"),
+}
+
+internal object DecideAppealBodyRatedRatingForm : Form<DecideAppealBodyRatedRating> by WordForm(DecideAppealBodyRatedRating.entries)
+
+data class DecideAppealAnswer(
+    val outcome: String,
+    val caseId: String?,
+)
+
+internal object DecideAppealAnswerForm : Form<DecideAppealAnswer> {
+    override fun read(json: Json): DecideAppealAnswer {
+        val from = json.fields()
+        return DecideAppealAnswer(
+            outcome = from.must("outcome", TextForm),
+            caseId = from.must("caseId", MaybeForm(TextForm)),
         )
     }
 
-    override fun write(value: DecideAppealBody): Json = fieldsOf(
-        "outcome" to DecideAppealBodyOutcomeForm.write(value.outcome),
+    override fun write(value: DecideAppealAnswer): Json = fieldsOf(
+        "outcome" to TextForm.write(value.outcome),
+        "caseId" to MaybeForm(TextForm).write(value.caseId),
     )
 }
-
-enum class DecideAppealBodyOutcome(override val text: String) : Word {
-    UPHELD("upheld"),
-    OVERTURNED("overturned"),
-}
-
-internal object DecideAppealBodyOutcomeForm : Form<DecideAppealBodyOutcome> by WordForm(DecideAppealBodyOutcome.entries)
 
 data class EnterOrderBody(
     val kind: SetLegalHoldBodyKind,
@@ -6411,7 +6716,7 @@ internal object LabelDramaBodyReasonForm : Form<LabelDramaBodyReason> by WordFor
 
 data class RateDramaBody(
     val rating: CreateDramaBodyRating,
-    val descriptors: List<RateDramaBodyDescriptor>,
+    val descriptors: List<CreateDramaBodyDescriptor>,
     val place: DecideCaseBodyPlace? = null,
 )
 
@@ -6420,27 +6725,17 @@ internal object RateDramaBodyForm : Form<RateDramaBody> {
         val from = json.fields()
         return RateDramaBody(
             rating = from.must("rating", CreateDramaBodyRatingForm),
-            descriptors = from.must("descriptors", ListForm(RateDramaBodyDescriptorForm)),
+            descriptors = from.must("descriptors", ListForm(CreateDramaBodyDescriptorForm)),
             place = from.may("place", DecideCaseBodyPlaceForm),
         )
     }
 
     override fun write(value: RateDramaBody): Json = fieldsOf(
         "rating" to CreateDramaBodyRatingForm.write(value.rating),
-        "descriptors" to ListForm(RateDramaBodyDescriptorForm).write(value.descriptors),
+        "descriptors" to ListForm(CreateDramaBodyDescriptorForm).write(value.descriptors),
         "place" to value.place?.let { DecideCaseBodyPlaceForm.write(it) },
     )
 }
-
-enum class RateDramaBodyDescriptor(override val text: String) : Word {
-    VIOLENCE("violence"),
-    LANGUAGE("language"),
-    FEAR("fear"),
-    SUBSTANCE("substance"),
-    THEMES("themes"),
-}
-
-internal object RateDramaBodyDescriptorForm : Form<RateDramaBodyDescriptor> by WordForm(RateDramaBodyDescriptor.entries)
 
 data class GetGrievanceOfficerAnswer(
     val name: String,
@@ -6578,6 +6873,106 @@ internal object GetMonthlyReportLateForm : Form<GetMonthlyReportLate> {
     )
 }
 
+data class ListDutyAnswer(
+    val items: List<ListDutyItem>,
+)
+
+internal object ListDutyAnswerForm : Form<ListDutyAnswer> {
+    override fun read(json: Json): ListDutyAnswer {
+        val from = json.fields()
+        return ListDutyAnswer(
+            items = from.must("items", ListForm(ListDutyItemForm)),
+        )
+    }
+
+    override fun write(value: ListDutyAnswer): Json = fieldsOf(
+        "items" to ListForm(ListDutyItemForm).write(value.items),
+    )
+}
+
+data class ListDutyItem(
+    val day: String,
+    val reviewers: List<String>,
+    val night: String,
+)
+
+internal object ListDutyItemForm : Form<ListDutyItem> {
+    override fun read(json: Json): ListDutyItem {
+        val from = json.fields()
+        return ListDutyItem(
+            day = from.must("day", TextForm),
+            reviewers = from.must("reviewers", ListForm(TextForm)),
+            night = from.must("night", TextForm),
+        )
+    }
+
+    override fun write(value: ListDutyItem): Json = fieldsOf(
+        "day" to TextForm.write(value.day),
+        "reviewers" to ListForm(TextForm).write(value.reviewers),
+        "night" to TextForm.write(value.night),
+    )
+}
+
+data class SaveDutyBody(
+    val month: String,
+    val days: List<SaveDutyBodyDay>,
+)
+
+internal object SaveDutyBodyForm : Form<SaveDutyBody> {
+    override fun read(json: Json): SaveDutyBody {
+        val from = json.fields()
+        return SaveDutyBody(
+            month = from.must("month", TextForm),
+            days = from.must("days", ListForm(SaveDutyBodyDayForm)),
+        )
+    }
+
+    override fun write(value: SaveDutyBody): Json = fieldsOf(
+        "month" to TextForm.write(value.month),
+        "days" to ListForm(SaveDutyBodyDayForm).write(value.days),
+    )
+}
+
+data class SaveDutyBodyDay(
+    val day: Day,
+    val reviewers: List<String>,
+    val night: String?,
+)
+
+internal object SaveDutyBodyDayForm : Form<SaveDutyBodyDay> {
+    override fun read(json: Json): SaveDutyBodyDay {
+        val from = json.fields()
+        return SaveDutyBodyDay(
+            day = from.must("day", DayForm),
+            reviewers = from.must("reviewers", ListForm(TextForm)),
+            night = from.must("night", MaybeForm(TextForm)),
+        )
+    }
+
+    override fun write(value: SaveDutyBodyDay): Json = fieldsOf(
+        "day" to DayForm.write(value.day),
+        "reviewers" to ListForm(TextForm).write(value.reviewers),
+        "night" to MaybeForm(TextForm).write(value.night),
+    )
+}
+
+data class SaveDutyAnswer(
+    val days: Long,
+)
+
+internal object SaveDutyAnswerForm : Form<SaveDutyAnswer> {
+    override fun read(json: Json): SaveDutyAnswer {
+        val from = json.fields()
+        return SaveDutyAnswer(
+            days = from.must("days", WholeForm),
+        )
+    }
+
+    override fun write(value: SaveDutyAnswer): Json = fieldsOf(
+        "days" to WholeForm.write(value.days),
+    )
+}
+
 data class ListMyNoticesAnswer(
     val items: List<ListMyNoticesItem>,
 )
@@ -6610,6 +7005,9 @@ data class ListMyNoticesItem(
     val detail: String?,
     val createdAt: String,
     val appealUntil: String?,
+    val left: String?,
+    val level: String?,
+    val link: String?,
     val count: Long,
     val en: ListMyNoticesItemEn,
     val hi: ListMyNoticesItemEn,
@@ -6633,6 +7031,9 @@ internal object ListMyNoticesItemForm : Form<ListMyNoticesItem> {
             detail = from.must("detail", MaybeForm(TextForm)),
             createdAt = from.must("createdAt", TextForm),
             appealUntil = from.must("appealUntil", MaybeForm(TextForm)),
+            left = from.must("left", MaybeForm(TextForm)),
+            level = from.must("level", MaybeForm(TextForm)),
+            link = from.must("link", MaybeForm(TextForm)),
             count = from.must("count", WholeForm),
             en = from.must("en", ListMyNoticesItemEnForm),
             hi = from.must("hi", ListMyNoticesItemEnForm),
@@ -6654,6 +7055,9 @@ internal object ListMyNoticesItemForm : Form<ListMyNoticesItem> {
         "detail" to MaybeForm(TextForm).write(value.detail),
         "createdAt" to TextForm.write(value.createdAt),
         "appealUntil" to MaybeForm(TextForm).write(value.appealUntil),
+        "left" to MaybeForm(TextForm).write(value.left),
+        "level" to MaybeForm(TextForm).write(value.level),
+        "link" to MaybeForm(TextForm).write(value.link),
         "count" to WholeForm.write(value.count),
         "en" to ListMyNoticesItemEnForm.write(value.en),
         "hi" to ListMyNoticesItemEnForm.write(value.hi),
@@ -6665,6 +7069,7 @@ enum class ListMyNoticesItemAppeal(override val text: String) : Word {
     OPEN("open"),
     UPHELD("upheld"),
     OVERTURNED("overturned"),
+    RATED("rated"),
 
     /** Came after this app: say that the app has to be updated to see it. */
     UNKNOWN("unknown"),
@@ -6707,6 +7112,9 @@ data class GetMyNoticeAnswer(
     val detail: String?,
     val createdAt: String,
     val appealUntil: String?,
+    val left: String?,
+    val level: String?,
+    val link: String?,
     val count: Long,
     val en: ListMyNoticesItemEn,
     val hi: ListMyNoticesItemEn,
@@ -6731,6 +7139,9 @@ internal object GetMyNoticeAnswerForm : Form<GetMyNoticeAnswer> {
             detail = from.must("detail", MaybeForm(TextForm)),
             createdAt = from.must("createdAt", TextForm),
             appealUntil = from.must("appealUntil", MaybeForm(TextForm)),
+            left = from.must("left", MaybeForm(TextForm)),
+            level = from.must("level", MaybeForm(TextForm)),
+            link = from.must("link", MaybeForm(TextForm)),
             count = from.must("count", WholeForm),
             en = from.must("en", ListMyNoticesItemEnForm),
             hi = from.must("hi", ListMyNoticesItemEnForm),
@@ -6753,6 +7164,9 @@ internal object GetMyNoticeAnswerForm : Form<GetMyNoticeAnswer> {
         "detail" to MaybeForm(TextForm).write(value.detail),
         "createdAt" to TextForm.write(value.createdAt),
         "appealUntil" to MaybeForm(TextForm).write(value.appealUntil),
+        "left" to MaybeForm(TextForm).write(value.left),
+        "level" to MaybeForm(TextForm).write(value.level),
+        "link" to MaybeForm(TextForm).write(value.link),
         "count" to WholeForm.write(value.count),
         "en" to ListMyNoticesItemEnForm.write(value.en),
         "hi" to ListMyNoticesItemEnForm.write(value.hi),
@@ -7712,8 +8126,18 @@ typealias DeletePostAnswer = PutMarkAnswer
 typealias AnnouncePremiereAnswer = PutMarkAnswer
 typealias TakePremiereBackAnswer = PutMarkAnswer
 typealias VoteAnswer = VoteBody
+typealias AskSecondLookBody = GetReportStateBody
+typealias AskSecondLookAnswer = GetReportStateAnswer
+typealias AskSecondLookState = GetReportStateState
+typealias AskSecondLookResult = GetReportStateResult
+typealias AskSecondLookSecondLook = GetReportStateSecondLook
+typealias AskMySecondLookAnswer = GetReportStateAnswer
+typealias AskMySecondLookState = GetReportStateState
+typealias AskMySecondLookResult = GetReportStateResult
+typealias AskMySecondLookSecondLook = GetReportStateSecondLook
 typealias ListMyReportsItemState = GetReportStateState
 typealias ListMyReportsItemResult = GetReportStateResult
+typealias ListMyReportsItemSecondLook = GetReportStateSecondLook
 typealias OpenCaseAnswer = KeepDeviceAnswer
 typealias ClaimCaseAnswer = ClaimCaseBody
 typealias OutsideCaseAnswer = ClaimCaseBody
@@ -7723,11 +8147,14 @@ typealias StaffLogoutAnswer = EndSessionAnswer
 typealias AskStaffRoleAnswer = KeepDeviceAnswer
 typealias GiveStaffRoleAnswer = EndStaffSessionsAnswer
 typealias EndStaffRoleAnswer = EndStaffSessionsAnswer
-typealias DecideAppealAnswer = EndStaffSessionsAnswer
+typealias GetAppealAnswer = TakeNextAppealAnswer
+typealias TakeAppealAnswer = TakeNextAppealAnswer
+typealias DecideAppealBodyRatedDescriptor = CreateDramaBodyDescriptor
 typealias EnterOrderBodyKind = SetLegalHoldBodyKind
 typealias LabelDramaBodyPlace = DecideCaseBodyPlace
 typealias LabelDramaAnswer = EndStaffSessionsAnswer
 typealias RateDramaBodyRating = CreateDramaBodyRating
+typealias RateDramaBodyDescriptor = CreateDramaBodyDescriptor
 typealias RateDramaBodyPlace = DecideCaseBodyPlace
 typealias RateDramaAnswer = EndStaffSessionsAnswer
 typealias ListMyNoticesItemHi = ListMyNoticesItemEn

@@ -123,3 +123,16 @@ Each is needed only when its phase starts; a sheet with exact steps and prices w
 - **Cost:** the SIM's plan only.
 - **If no answer:** the app cannot pass Play review. Nothing else waits.
 - **Hinglish mein:** Google ke reviewers ke paas Indian SIM nahi hota, isliye unke liye ek alag login chahiye. OA-09 ke baad, ek alag Indian SIM se Tribe mein sign up karein aur PIN banayein. Ek fixed 6 digit ka review code chunein (123456 jaisa aasaan nahi). Number aur code DigitalOcean mein secret ki tarah paste karein. Play Console mein number, code aur PIN bharein. Yeh code sirf us number par chalega, aur PIN phir bhi lagega.
+
+## OA-11 · Two reviewers, and a third for leave days (VD-707.09)
+- **Why:** when we remove something, a second person decides about the appeal, never the one who decided first. The app enforces this, so with only one reviewer an appeal could never be decided. The law gives us 7 days (India IT Rules), and some reports must be decided within 2 to 36 hours, also at night.
+- **Needed by:** the first day on which people outside your own circle can upload or comment.
+- **Steps:**
+  1. Choose two adults who read Hindi and English well, and a third one for leave days. Decide who can be woken at night; it may be one of the three.
+  2. Each of them signs up in Tribe on their own phone, as any member does.
+  3. You and the second admin give each of them the role "reviewer" in the staff pages: one of you asks for the role, the other one confirms it. A role ends after 90 days and is then given again.
+  4. Before each month starts, save its duty list in the staff pages: two different reviewers and one person for the night for every day. A month with a short day is refused, and the day is named.
+- **Security:** never send the names, numbers or passwords of these people in the chat or put them in the repository.
+- **Cost:** what you agree with them; the app needs no paid service for this.
+- **If no answer:** the code and its tests go on with test people. The app does not open to strangers before these people exist.
+- **Hinglish mein:** Appeal ka faisla hamesha koi doosra insaan karta hai, isliye kam se kam do reviewer chahiye, aur chhutti ke dinon ke liye teesra. Teeno Hindi aur English padh sakein. Woh apne phone se Tribe mein sign up karein, phir aap aur doosra admin unhe "reviewer" ka role dein. Har mahine ki duty list pehle se save karein: har din do alag reviewer aur raat ke liye ek insaan. Naam, number ya password chat mein kabhi na bhejein.

@@ -112,12 +112,13 @@ create function app.may_judge(c app.cases, p_at timestamptz) returns uuid[] lang
   select array_agg(x.id order by md5(x.id::text || c.id::text)) from (select distinct r.account_id as id from app.staff_roles r
       where r.role = any (case when c.sealed then '{child_safety}' when c.category = 'channel_end' or c.second_by is not null then '{senior}' else '{reviewer,senior}' end::text[])
         and r.ended_at is null and r.starts_at <= p_at and r.ends_at > p_at) x
-   where x.id is distinct from app.owner_of(c.target_kind, c.target_id) and x.id is distinct from c.second_by and not (c.state = 'appealed' and x.id is not distinct from c.decided_by)
+   where x.id is distinct from app.owner_of(c.target_kind, c.target_id) and x.id is distinct from c.second_by
      and not exists (select from app.reports p where p.case_id = c.id and p.reporter_id = x.id) $$;
--- Whom the next alert of a case calls: each step another one, and first those with a phone in front. Only the worker sees the
--- phones, in the jobs that ring them. The duty list of VD-707.09 goes before this order when it is there.
-create function app.on_duty(c app.cases, p_step integer, p_at timestamptz) returns uuid language sql stable set search_path = '' as $$
-  with line as (select w.id, count(*) over () as people, row_number() over (order by exists (select from app.devices d where d.account_id = w.id and app.phone_live(d)) desc, w.place) - 1 as place
+-- Whom the next alert of a case calls: each step another one. Those with a phone in front come first, and of them the people on
+-- duty, in the order given. Only the worker sees the phones, in the jobs that ring them.
+create function app.on_duty(c app.cases, p_step integer, p_at timestamptz, p_duty uuid[]) returns uuid language sql stable set search_path = '' as $$
+  with line as (select w.id, count(*) over () as people, row_number() over (order by exists (select from app.devices d where d.account_id = w.id and app.phone_live(d)) desc,
+        array_position(p_duty, w.id), w.place) - 1 as place
       from unnest(app.may_judge(c, p_at)) with ordinality w (id, place))
   select id from line where place = p_step % people $$;
 
@@ -130,7 +131,7 @@ create or replace function app.cleared_by(v app.cases) returns uuid language sql
    order by c.decided_at desc limit 1 $$;
 
 revoke all on function app.change_clock(text, date, interval, text), app.order_clock(timestamptz), app.order_lacks(app.legal_orders), app.order_paper(uuid, jsonb), app.case_times(),
-  app.case_late(app.cases), app.may_judge(app.cases, timestamptz), app.on_duty(app.cases, integer, timestamptz) from public;
+  app.case_late(app.cases), app.may_judge(app.cases, timestamptz), app.on_duty(app.cases, integer, timestamptz, uuid[]) from public;
 grant execute on function app.order_paper(uuid, jsonb) to app_user;
 grant execute on function app.change_clock(text, date, interval, text), app.order_lacks(app.legal_orders), app.may_judge(app.cases, timestamptz),
-  app.on_duty(app.cases, integer, timestamptz) to app_worker;
+  app.on_duty(app.cases, integer, timestamptz, uuid[]) to app_worker;

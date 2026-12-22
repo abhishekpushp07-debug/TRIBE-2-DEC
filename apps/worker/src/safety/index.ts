@@ -2,12 +2,20 @@
 // their time have a loop of their own, so no long round and no slow store makes an alert late.
 import type { Clock } from "@tribe/policy";
 import type { Outbox } from "./tx";
-import { countReports, keepLog, linkLog, type Watch, watchCases } from "./alerts";
+import { alertAppeals, countReports, keepLog, linkLog, type Watch, watchCases } from "./alerts";
 import { eraseAccounts } from "./erasure";
 import { makeExports } from "./export";
 import { type Shelf, outsideRound } from "./outside-round";
 import { type Remove, eraseSealed } from "./sealed";
-import { checkHolds, closeOld, hideUnseen, remindRules, returnClaims, tidy } from "./sweeps";
+import {
+  checkHolds,
+  closeOld,
+  hideUnseen,
+  holdTwins,
+  remindRules,
+  returnClaims,
+  tidy,
+} from "./sweeps";
 
 export { eraseSealed } from "./sealed";
 export type Log = (msg: string, fields: Record<string, unknown>) => void;
@@ -27,8 +35,10 @@ export async function safetyRound(
   { log, remove, shelf, size = "hour" }: Tools,
 ): Promise<void> {
   await hideUnseen(outbox, clock);
+  await holdTwins(outbox, clock);
   await outsideRound(outbox, { log, shelf });
   if (size === "short") return;
+  await alertAppeals(outbox, clock, log);
   await countReports(outbox);
   await linkLog(outbox);
   await returnClaims(outbox, clock);

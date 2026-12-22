@@ -8,11 +8,14 @@ import type { Log } from ".";
 import { proveCases } from "./proof";
 import { ringPhones } from "./ring";
 
-// first: an urgent case that is still open to everybody calls after one minute, a hidden one after five. step: which person of
-// those who may judge it (app.on_duty).
-const DUE = `insert into app.case_alerts (case_id, kind, n, at, to_id, ring_at)
+// duty: today's people; the night runs from 23:00 to 08:00, as the quiet hours do, and has its own person. first: an urgent case
+// that is still open to everybody calls after one minute, any other after five. step: which person it is (app.on_duty).
+const DUE = `with duty as (select case when extract(hour from x.here) between 8 and 22 then array[d.one, d.two, d.night] else array[d.night, d.one, d.two] end as ids
+    from (select $1::timestamptz at time zone 'Asia/Kolkata' as here) x join app.duty_days d on d.day = (x.here - interval '8 hours')::date)
+  insert into app.case_alerts (case_id, kind, n, at, to_id, ring_at)
   select x.id, x.kind, x.n, $1, x.who, case when x.who is not null then $1::timestamptz end from (
-    select c.id, k.kind, k.n, case when c.owner_id is not null and k.kind not in ('second', 'appeal') then c.owner_id else app.on_duty(c, k.step, $1) end as who
+    select c.id, k.kind, k.n, case when c.owner_id is not null and k.kind <> 'second' then c.owner_id
+        else app.on_duty(c, k.step, $1, (select ids from duty)) end as who
       from app.cases c join app.clocks l on l.category = c.category and l.version = c.clock_version
         left join app.legal_orders o on o.case_id = c.id
         cross join lateral (select c.owner_id is null as free, c.due_at - c.opened_at as whole, c.opened_at + case when c.rank = 1
@@ -28,9 +31,7 @@ const DUE = `insert into app.case_alerts (case_id, kind, n, at, to_id, ring_at)
           ('order', 0, 0, coalesce(o.created_at, c.opened_at) + interval '5 minutes', (o.case_id is not null or c.category = 'court_order') and cardinality(app.order_lacks(o)) > 0),
           ('late', 0, 3, c.due_at, true)) as k(kind, n, step, at, applies)
       where c.state in ('open', 'acknowledged') and k.applies and k.at <= $1
-        and not exists (select from app.case_alerts a where a.case_id = c.id and a.kind = k.kind and a.n = k.n)
-    union all select c.id, 'appeal', 0, app.on_duty(c, 0, $1) from app.cases c where c.state = 'appealed' and c.due_at - interval '1 day' <= $1
-        and not exists (select from app.case_alerts a where a.case_id = c.id and a.kind = 'appeal')) x
+        and not exists (select from app.case_alerts a where a.case_id = c.id and a.kind = k.kind and a.n = k.n)) x
   on conflict do nothing returning case_id, kind, to_id is null as nobody, (select rank from app.cases where id = case_id) as rank`;
 // One worker looks at a time; two would wait for each other's rows.
 const ALONE = "select pg_try_advisory_xact_lock(hashtext('safety.alerts')) as mine";
@@ -73,6 +74,17 @@ export async function watchCases(
   await alertCases(outbox, clock, log);
   await proveCases(outbox, clock);
   if (rings !== undefined) await ringPhones(outbox, clock, { rings, log });
+}
+// An appeal has seven days. On the fifth somebody hears of one that is still open, once (VD-707.06). One whose decision ended
+// another way has ended with it.
+const RING = `update app.appeals set rang_at = $1 where outcome is null and rang_at is null and due_at - interval '2 days' <= $1
+  returning id, case_id`;
+export async function alertAppeals(outbox: Outbox, clock: Clock, log: Log): Promise<void> {
+  await outbox.tx("safety.appeals", (c) => c.query("select app.end_appeals($1)", [clock.now()]));
+  const { rows } = await outbox.tx("safety.appeals", (c) =>
+    c.query<{ id: string; case_id: string | null }>(RING, [clock.now()]),
+  );
+  for (const a of rows) log("appeal_due", { appeal: a.id, case: a.case_id });
 }
 export async function countReports(outbox: Outbox): Promise<void> {
   await outbox.tx("safety.count", (c) => c.query(COUNT));

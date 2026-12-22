@@ -11,8 +11,9 @@ export async function checkHolds(outbox: Outbox, log: Log): Promise<void> {
   for (const drama of rows.flatMap((r) => r.ids)) log("held_without_reason", { drama });
 }
 
-// The year for an appeal is over; the words of a case live 180 days after its decision.
-const CLOSE = `update app.cases c set state = 'closed' where c.state = 'decided' and c.decided_at < $1::timestamptz - interval '366 days'
+// The year for an appeal is over, or the last one ended; the words of a case live 180 days after its decision.
+const CLOSE = `update app.cases c set state = 'closed'
+  where (c.state = 'appealed' or (c.state = 'decided' and c.decided_at < $1::timestamptz - interval '367 days'))
   and not exists (select from app.appeals a where a.case_id = c.id and a.outcome is null)`;
 export async function closeOld(outbox: Outbox, clock: Clock): Promise<void> {
   await outbox.tx("safety.close", (c) => c.query(CLOSE, [clock.now()]));
@@ -35,6 +36,9 @@ export const returnClaims = (outbox: Outbox, clock: Clock): Promise<void> =>
 /** A child-safety report on a file a person had cleared: nobody else looked within two minutes, so it is hidden. */
 export const hideUnseen = (outbox: Outbox, clock: Clock): Promise<void> =>
   drain(outbox, clock, "hide_unseen");
+/** The same bytes in another place: held too, each for its own person to look at. */
+export const holdTwins = (outbox: Outbox, clock: Clock): Promise<void> =>
+  drain(outbox, clock, "hold_twins");
 /** The law wants every user reminded of the rules at least every three months. */
 export async function remindRules(outbox: Outbox, clock: Clock): Promise<void> {
   await outbox.tx("safety.remind", (c) => c.query("select app.remind_rules($1)", [clock.now()]));

@@ -13,7 +13,7 @@ interface Call {
 // A call that nobody needs any more ends here: somebody else has the case, or it is closed.
 const TAKE = `with due as (select a.case_id, a.kind, a.n from app.case_alerts a where a.ring_at <= $1 order by a.ring_at, a.case_id limit 100 for update skip locked),
     taken as (update app.case_alerts a set ring_at = case when case a.kind when 'second' then c.second_by is not null and c.state = 'acknowledged'
-        when 'appeal' then c.state = 'appealed' else c.state in ('open', 'acknowledged') and coalesce(c.owner_id = a.to_id, true) end
+        else c.state in ('open', 'acknowledged') and coalesce(c.owner_id = a.to_id, true) end
         then $1::timestamptz + interval '1 minute' end
       from due, app.cases c where (a.case_id, a.kind, a.n) = (due.case_id, due.kind, due.n) and c.id = a.case_id returning a.*)
   select t.case_id, t.kind, t.n, t.ring_at is not null as wanted, coalesce(jsonb_agg(jsonb_build_object('id', d.id, 'key_id', d.key_id, 'sealed', d.token_sealed,

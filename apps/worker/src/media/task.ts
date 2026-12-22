@@ -2,7 +2,7 @@
 import { randomBytes } from "node:crypto";
 import type { PoolClient } from "pg";
 import { download, type Master } from "./download.ts";
-import { Lost, type Asset, type Job, type Lease } from "./jobs.ts";
+import { Lost, Refused, type Asset, type Job, type Lease } from "./jobs.ts";
 import { POLICY, type Verdict } from "./judge.ts";
 import { readMarks } from "./marks.ts";
 import type { Files, Place } from "./pack.ts";
@@ -45,20 +45,30 @@ export class Task {
     if (!(await this.shop.jobs.hold(this.job, work))) throw new Lost();
   }
 
-  /** The uploaded file, checked against its checksums, and whether it says that it was made with AI. */
+  /** Stops the work for good when the database names a reason. */
+  async refuse(ask: (c: PoolClient) => Promise<string | null>): Promise<void> {
+    let reason = "";
+    await this.#write(async (c) => {
+      reason = (await ask(c)) ?? "";
+    });
+    if (reason) throw new Refused(reason);
+  }
+
+  /** The uploaded file, checked against its checksums, and whether it says that it was made with AI. What is held in one
+   * place does not come in at another (VD-703.03). */
   async master(): Promise<Master & { ai: boolean }> {
     const { asset } = this.job;
     this.report("download", 1);
     const master = await download(this.shop.store, asset, this);
     this.report("inspect", 10);
     const marks = await readMarks(master.file);
-    await this.#write((c) =>
-      c.query("update app.media_assets set sha256 = $2, ai_marks = $3 where id = $1", [
-        asset.id,
-        master.sha256,
-        marks,
-      ]),
-    );
+    await this.refuse(async (c) => {
+      await c.query("select app.lock_media($1)", [asset.id]);
+      const facts = [asset.id, master.sha256, marks];
+      await c.query("update app.media_assets set sha256 = $2, ai_marks = $3 where id = $1", facts);
+      const sql = "select app.held_door($1) as reason";
+      return (await c.query<{ reason: string | null }>(sql, [asset.id])).rows[0]?.reason ?? null;
+    });
     return { ...master, ai: marks.ai === "yes" || asset.ai_made === true };
   }
 
@@ -100,12 +110,13 @@ export class Task {
     return counts;
   }
 
-  /** The end: package, digest, state and pointer in one transaction, or nothing. Answers "ready" or "review". */
+  /** The end: package, digest, state and pointer in one transaction, or nothing. Answers "ready", "review" or "rejected". */
   async close(result: Result | null): Promise<string> {
     const { id, asset } = this.job;
     if (result) this.state = "closing";
     let answer = "";
     const held = await this.shop.jobs.finish(this.job, async (c) => {
+      await c.query("select app.lock_media($1)", [asset.id]);
       if (result) await take(c, asset.id, { ...result, package: this.#package });
       if (result) await c.query("update app.media_jobs set package = null where id = $1", [id]);
       const sql = "select app.settle_media($1) as answer";

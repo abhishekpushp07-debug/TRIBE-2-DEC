@@ -188,6 +188,10 @@
       "en": "This drama is not for every age. Confirm your age to watch it.",
       "hi": "यह ड्रामा हर उम्र के लिए नहीं है। देखने के लिए अपनी उम्र की पुष्टि करें।"
     },
+    "SAME_REVIEWER": {
+      "en": "You took part in this decision. Another person must look at the appeal.",
+      "hi": "इस फ़ैसले में आप शामिल थे। अपील किसी दूसरे व्यक्ति को देखनी होगी।"
+    },
     "UPLOAD_LIMIT": {
       "en": "Too many uploads are running. Wait until one is done, then add more.",
       "hi": "बहुत सारे अपलोड चल रहे हैं। एक पूरा होने तक रुकें, फिर और जोड़ें।"

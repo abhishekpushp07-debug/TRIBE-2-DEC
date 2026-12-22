@@ -1,0 +1,388 @@
+{
+ "pocket": "VD-hold-and-remove-1",
+ "recorded_at": "2026-12-22T17:38:19.955Z",
+ "head": "e7455390b5e8eb44b7c9fe31a4b10cc1545a85fa",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/safety-kit.ts",
+  "?? apps/api/test/holds-acts.test.mjs",
+  "?? apps/api/test/holds-comment.test.mjs",
+  "?? db/test/holds-race.test.mjs",
+  "?? db/test/holds-second.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/holds-acts.test.mjs apps/api/test/holds-comment.test.mjs db/test/holds-second.test.mjs db/test/holds-race.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0208_exact_holds.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0208_exact_holds.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0209_removals.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0209_removals.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/shared.ts",
+   "at_base": null,
+   "at_record": "18e6197bf4eb9594d57037aad3d7df85004f8b48"
+  },
+  {
+   "path": "apps/api/src/drama/safety/cases.ts",
+   "at_base": null,
+   "at_record": "8b8cd3a3346de18a50caab5fbe58b856811e8a4a"
+  },
+  {
+   "path": "apps/api/src/drama/safety/decide.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/safety/holds.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/safety/sealed.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/safety/recall.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/safety/staff.ts",
+   "at_base": null,
+   "at_record": "1e1a1a614d555fb7d23056eabd5967585c7da5d3"
+  },
+  {
+   "path": "apps/api/src/drama/safety/restrictions.ts",
+   "at_base": null,
+   "at_record": "74a066633496e47ec649c364d44d48aa399181ee"
+  },
+  {
+   "path": "apps/api/src/drama/safety/desk.ts",
+   "at_base": null,
+   "at_record": "1805c70403c1954397781895a5cd7b201b79b7e0"
+  },
+  {
+   "path": "apps/api/src/drama/safety/index.ts",
+   "at_base": null,
+   "at_record": "810e2d3861962cc6145590782eb5a42ee22b4a09"
+  },
+  {
+   "path": "apps/api/src/drama/safety/kit.ts",
+   "at_base": null,
+   "at_record": "6125d5d38170b2b0c5af2b2cdb61fca50dfb81e1"
+  },
+  {
+   "path": "apps/api/src/drama/safety/notices.ts",
+   "at_base": null,
+   "at_record": "5dd761965d7e3f67c6942b2a4105feb51d78aa74"
+  },
+  {
+   "path": "apps/api/src/drama/safety/notice-texts.ts",
+   "at_base": null,
+   "at_record": "dfae23e39a39edb24c8bc393057b00c257094bd9"
+  },
+  {
+   "path": "apps/api/src/drama/social/posts.ts",
+   "at_base": null,
+   "at_record": "a4ea18fb696b83ccb4f1bc0f46fbc9bd402a240b"
+  },
+  {
+   "path": "apps/api/src/drama/social/inbox.ts",
+   "at_base": null,
+   "at_record": "9a7fd112f54cd4cd294b15f9cb346ca9b44dbb73"
+  },
+  {
+   "path": "apps/api/src/drama/social/input.ts",
+   "at_base": null,
+   "at_record": "701f069e42b431d7151e8af871568a2cbdfeb767"
+  },
+  {
+   "path": "apps/api/src/drama/social/comments.ts",
+   "at_base": null,
+   "at_record": "238f4dab06e3f0451308d1a5bc2762430c152e1d"
+  },
+  {
+   "path": "apps/api/src/drama/social/public-comments.ts",
+   "at_base": null,
+   "at_record": "37e34e18a73b4c6771f9050f77607f3c1e589b6e"
+  },
+  {
+   "path": "apps/api/src/drama/social/comment-routes.ts",
+   "at_base": null,
+   "at_record": "7ee0e5d16f3bf3422ac36f87f9d96ad9b3e1e438"
+  },
+  {
+   "path": "apps/api/src/drama/social/premieres.ts",
+   "at_base": null,
+   "at_record": "f027cf63eac6393a09a5237bb0197251a2c58e34"
+  },
+  {
+   "path": "apps/api/src/drama/feed/continue.ts",
+   "at_base": null,
+   "at_record": "b39ee334642a052eae23a4066b7b44237e230842"
+  },
+  {
+   "path": "apps/api/src/drama/feed/home.ts",
+   "at_base": null,
+   "at_record": "c85df693a5c8cd312781f4a38ae494b7d9216ccb"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search.ts",
+   "at_base": null,
+   "at_record": "29f2b8e96f2608e0ce1fee31882131f4dffeabef"
+  },
+  {
+   "path": "apps/api/src/drama/playback/play.ts",
+   "at_base": null,
+   "at_record": "b953b1fdf44806d83b92b98d143fb978f3dec3aa"
+  },
+  {
+   "path": "apps/api/src/drama/playback/edge.ts",
+   "at_base": null,
+   "at_record": "af387d3e1de37c839fe2a9d96644d6fcc997e505"
+  },
+  {
+   "path": "apps/api/src/drama/playback/pass.ts",
+   "at_base": null,
+   "at_record": "5426bb33fcbc8de73eb46eb4ed3480c9bf0aead6"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/drama.ts",
+   "at_base": null,
+   "at_record": "6717f8ac5c065f9e5cace169c5984f33541d2859"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/pages.ts",
+   "at_base": null,
+   "at_record": "9bad2e2eec79d77d50bd3feebfbcc6863bd8027c"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/channel.ts",
+   "at_base": null,
+   "at_record": "6e24c3b3c561d90023de0693e3e4318761ccf24b"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/reply.ts",
+   "at_base": null,
+   "at_record": "1321644c7ec5f8c33f1501bc2df692a04d5d0223"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/rows.ts",
+   "at_base": null,
+   "at_record": "b373b14aa08cac3e5f0476dec9bf172bb966beae"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/flow.ts",
+   "at_base": null,
+   "at_record": "6aea8e48d662bd08a00a05a44581f66ca76b1c33"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/controller.ts",
+   "at_base": null,
+   "at_record": "ef25e7dac5baed13105e773996f3559a424d4177"
+  },
+  {
+   "path": "apps/api/src/drama/uploads/sweep.ts",
+   "at_base": null,
+   "at_record": "93d8fd75801d9aa083d79d9069204862f350233b"
+  },
+  {
+   "path": "apps/worker/src/main.ts",
+   "at_base": "62aa7f9f9b304337fd449ce118fd97a1bd257ef8",
+   "at_record": "563feb8b6faf42ca748c421965f324587120ea1d"
+  },
+  {
+   "path": "apps/worker/src/drama-events.ts",
+   "at_base": null,
+   "at_record": "b7d7108f9bf6e1f291d06ecec15fe497b84f0d0a"
+  },
+  {
+   "path": "apps/worker/src/safety/index.ts",
+   "at_base": null,
+   "at_record": "d1830ebf56226de9dc31f493ecb4738fb8bc0b06"
+  },
+  {
+   "path": "apps/worker/src/safety/sealed.ts",
+   "at_base": null,
+   "at_record": "fc58dbbf7df1db05497e1433e73ffce4708fb58a"
+  },
+  {
+   "path": "apps/worker/src/safety/erasure.ts",
+   "at_base": null,
+   "at_record": "ffb4feffd5da78dbafa72f812abee90f1b364b96"
+  },
+  {
+   "path": "apps/worker/src/safety/sweeps.ts",
+   "at_base": null,
+   "at_record": "c601d1520c60128d28b931c0451cbaf2b91bf9fa"
+  },
+  {
+   "path": "apps/worker/src/safety/alerts.ts",
+   "at_base": null,
+   "at_record": "768ccc4bce3d3621a7182c9329b66df292ec777f"
+  },
+  {
+   "path": "apps/worker/src/safety/match.ts",
+   "at_base": null,
+   "at_record": "c506c166bea9c81ba38c5de31f732cf8f5ce8cf9"
+  },
+  {
+   "path": "apps/worker/src/safety/print.ts",
+   "at_base": null,
+   "at_record": "461781eda1d099c8f0d992f7357fed5ed8041ded"
+  },
+  {
+   "path": "apps/worker/src/safety/overlap.ts",
+   "at_base": null,
+   "at_record": "b8fcd6d6a7ec595814ab7f988cb26e53f0c4808e"
+  },
+  {
+   "path": "apps/worker/src/safety/probe.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/safety/parts.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/safety/recall.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/watch/edge-purge.ts",
+   "at_base": null,
+   "at_record": "ccfff7a9579f8e0ebd4d7fb62acb9f8fe310c4c2"
+  },
+  {
+   "path": "apps/worker/src/watch/loop.ts",
+   "at_base": null,
+   "at_record": "e2dd8816912e796f857b961ae03e1375130eb095"
+  },
+  {
+   "path": "apps/worker/src/watch/edge.ts",
+   "at_base": null,
+   "at_record": "8b0b3cce712a4adbc2b4bd81c4fb724b2e50189c"
+  },
+  {
+   "path": "apps/worker/src/media/task.ts",
+   "at_base": null,
+   "at_record": "d10c97b70672dd955d9d97721bd6f77d6ed2f2f6"
+  },
+  {
+   "path": "apps/worker/src/media/picture.ts",
+   "at_base": null,
+   "at_record": "a4eb9f29e6abb1c34d7a319a062f1575fcb300b8"
+  },
+  {
+   "path": "apps/worker/src/media/cover.ts",
+   "at_base": null,
+   "at_record": "d3d258b5c9d2d943b273a90fe407a0d51bc585ca"
+  },
+  {
+   "path": "apps/worker/src/media/jobs.ts",
+   "at_base": null,
+   "at_record": "89eaa8a5e8799e76c7675f85e40d29bf27949de3"
+  },
+  {
+   "path": "apps/worker/src/media/sweep.ts",
+   "at_base": null,
+   "at_record": "2166801ee11e53620098e4c1654089bfc524084f"
+  },
+  {
+   "path": "apps/worker/src/media/orphans.ts",
+   "at_base": null,
+   "at_record": "21260d39edfbba42018c14c92f9eab24aa48e786"
+  },
+  {
+   "path": "apps/worker/src/media/video.ts",
+   "at_base": null,
+   "at_record": "118e4c83fad00f0be61033c98b82084df5ea5866"
+  },
+  {
+   "path": "apps/worker/src/media/store.ts",
+   "at_base": null,
+   "at_record": "9081c22933eba40e2662ba5b41e4e9ffbade8d05"
+  },
+  {
+   "path": "apps/worker/src/social/push.ts",
+   "at_base": null,
+   "at_record": "47e19eadbd0516cf85aad00e470b3e12d480ecfd"
+  },
+  {
+   "path": "apps/worker/src/social/notices.ts",
+   "at_base": null,
+   "at_record": "cd83182aa94ca7fa7053b5de4b5d78ac6fcc6cb4"
+  },
+  {
+   "path": "packages/store/src/index.ts",
+   "at_base": null,
+   "at_record": "9b2dc709851a12dfd4ae83660aa534f594aea89c"
+  },
+  {
+   "path": "packages/store/src/client.ts",
+   "at_base": null,
+   "at_record": "f71f6fe12728e2f1e96050709ad772a549ca5d8b"
+  },
+  {
+   "path": "packages/store/src/rules.ts",
+   "at_base": null,
+   "at_record": "a701754f822ee8205acccf0aa9aebbdc1717e39f"
+  },
+  {
+   "path": "packages/validators/src/safety.ts",
+   "at_base": null,
+   "at_record": "a6438b90bb01ee1a888748bcaf725ce6a1e4359d"
+  },
+  {
+   "path": "packages/validators/src/index.ts",
+   "at_base": "1b68f8e8e52a07521758ba48ff229aaba947d571",
+   "at_record": "3820f58b1f6128eb78b77ff568f31a36aaa8667f"
+  },
+  {
+   "path": "packages/policy/src/index.ts",
+   "at_base": "3da08dae3dd28a54a26a77ed2d0c441cd9f92a75",
+   "at_record": "7a79742519b5d36b0ab179c70423bf02916884a4"
+  },
+  {
+   "path": "packages/policy/src/config.ts",
+   "at_base": "0431ed6caf1747a4095914d07bf58c839c610dc9",
+   "at_record": "22aef9a8918e678d1c540594790c3feb8540abbe"
+  },
+  {
+   "path": "scripts/drama/edge-double.ts",
+   "at_base": null,
+   "at_record": "5cfda35193ba93502d37f922c680520ece6cf5d9"
+  },
+  {
+   "path": "scripts/drama/purge-double.ts",
+   "at_base": null,
+   "at_record": "4b4b27e28c68e2e571a55fc107d16a587d4de6a4"
+  },
+  {
+   "path": "scripts/drama/takedown.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "VD-hold-and-remove-1.log"
+}
