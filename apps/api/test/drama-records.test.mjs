@@ -168,13 +168,13 @@ test("100 guests, each with a device, an advertising and a network number: a sta
 });
 
 test("the Indian state comes from the edge's header alone: missing, foreign or made up it is unknown", async () => {
-  /** @type {[Record<string, string>, string | null][]} */
+  /** @type {[Record<string, string>, string][]} */
   const cases = [
     [INDIA, "MH"],
-    [{}, null],
-    [{ ...INDIA, "cloudfront-viewer-country": "US" }, null],
-    [{ "cloudfront-viewer-country-region": "MH" }, null],
-    [{ ...INDIA, "cloudfront-viewer-country-region": "Mumbai, a long way home" }, null],
+    [{}, "unknown"],
+    [{ ...INDIA, "cloudfront-viewer-country": "US" }, "unknown"],
+    [{ "cloudfront-viewer-country-region": "MH" }, "unknown"],
+    [{ ...INDIA, "cloudfront-viewer-country-region": "Mumbai, a long way home" }, "unknown"],
   ];
   for (const [headers, region] of cases) {
     const viewer = uuid();
