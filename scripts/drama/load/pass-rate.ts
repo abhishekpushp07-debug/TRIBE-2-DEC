@@ -69,7 +69,9 @@ async function statements({ admin }: Site): Promise<{ all: number; passes: numbe
      select coalesce(sum(calls), 0)::float8 as all, coalesce(sum(calls) filter (where pass), 0)::float8 as passes,
        coalesce(sum(total_exec_time) filter (where pass), 0)::float8 as ms from s`,
   );
-  await admin.query("select pg_stat_statements_reset()");
+  await admin.query(
+    "select pg_stat_statements_reset(0, oid) from pg_database where datname = current_database()",
+  );
   return rows[0] ?? { all: 0, passes: 0, ms: 0 };
 }
 /** What the API's process has used since, in processor seconds, and the passes given. */
