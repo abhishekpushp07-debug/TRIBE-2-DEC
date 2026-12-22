@@ -1,0 +1,29 @@
+P006-A.2U · CompareActivity · 99ad634395171f65631938ab0bbac0d5a65ae836
+Robolectric 4.18.1 · API 37 · native graphics · en-US, hi-IN · 320 × 640 dp · xhdpi · night
+All 43 source inputs matched the checkout before and after the run.
+Only CompareActivity.kt differed from the 43 inputs bound to 40e6310.
+CompareActivity.kt SHA-256 78fddc66408b703dc5cb2d147feaba040e3d210748c5342d8fed2666fe62982e
+Touchscreen taps and the activity Back dispatcher, with the in-app language toggle.
+At each stop the merged and unmerged Compose trees each contained one visible pane.
+The pane exposed only PaneTitle, without merging or clearing descendants.
+Clickable child semantics remained present. Both locales matched all five screen labels.
+Before · 40e6310 · same host and test · 8 dialog checks showed the starting locale
+DIALOG DesignPicker pane=hi dialog=en | Choose a design
+DIALOG DesignGuide pane=hi dialog=en | Design guide
+DIALOG ScreenList pane=hi dialog=en | Choose a screen
+DIALOG SpeedSheet pane=hi dialog=en | Playback speed
+DIALOG DesignPicker pane=en dialog=hi | डिज़ाइन चुनें
+DIALOG DesignGuide pane=en dialog=hi | डिज़ाइन गाइड
+DIALOG ScreenList pane=en dialog=hi | स्क्रीन चुनें
+DIALOG SpeedSheet pane=en dialog=hi | चलाने की गति
+After · each dialog label matched the current pane locale
+DIALOG DesignPicker pane=hi dialog=hi | डिज़ाइन चुनें
+DIALOG DesignGuide pane=hi dialog=hi | डिज़ाइन गाइड
+DIALOG ScreenList pane=hi dialog=hi | स्क्रीन चुनें
+DIALOG SpeedSheet pane=hi dialog=hi | चलाने की गति
+DIALOG DesignPicker pane=en dialog=en | Choose a design
+DIALOG DesignGuide pane=en dialog=en | Design guide
+DIALOG ScreenList pane=en dialog=en | Choose a screen
+DIALOG SpeedSheet pane=en dialog=en | Playback speed
+PASS · PaneTouch.localizedPanes · 24 pane observations, 8 dialog checks
+This host check does not measure TalkBack speech or focus behavior.

@@ -71,7 +71,7 @@
 - [x] T069 [head-band] Pin R37 in `apps/android/test/scenes.test.mjs`.
 - [x] T070 [head-band] Give the current scene its localized pane title in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/CompareActivity.kt`.
 - [x] T071 [overview] Update `apps/android/test/test-names.json` and record the checks and comparison build in `evidence/P006-2/pane-title.log`.
-- [ ] T072 [overview] Record the localized native pane checks in `evidence/P006-2/pane-title-host.log` and `reports/P006-2.md`.
+- [x] T072 [overview] Record the localized native pane checks in `evidence/P006-2/pane-title-host.log` and `reports/P006-2.md`.
 - [x] T073 [head-band] Pin R38 in `apps/android/test/scenes.test.mjs` and carry the selected resources into dialogs in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/CompareActivity.kt`.
 - [x] T074 [overview] Refresh `apps/android/test/test-names.json` and save the scoped results in `evidence/P006-2/dialog-language.log`.
-- [ ] T075 [overview] Compare both language switches on the native host in `evidence/P006-2/dialog-language-host.log` and `reports/P006-2.md`.
+- [x] T075 [overview] Compare both language switches on the native host in `evidence/P006-2/dialog-language-host.log` and `reports/P006-2.md`.
