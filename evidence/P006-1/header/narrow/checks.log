@@ -1,0 +1,76 @@
+Matched 6 source inputs at 6c7e93e5143224d5a4b6251b0e77d93e061f29b7
+Android API 37, native graphics, xhdpi, portrait night. Font scale 2.0.
+Android and Compose agree on nonlinear scaling. 16 sp measures 56 px and 26 sp measures 73.33 px.
+Both states reached their action callbacks once per enabled button. No text ellipsis.
+Locale  Window dp  State    Scroll extent px   Label ink in language and Retry controls
+hi      240x400    failed                221   2852 / 2852, 4116 / 4116
+hi      240x400    offline               789   2852 / 2852
+en      240x400    failed                133   1633 / 1633, 3060 / 3060
+en      240x400    offline               848   1633 / 1633
+hi      280x480    failed                  0   2852 / 2852, 4116 / 4116
+hi      280x480    offline               326   2852 / 2852
+en      280x480    failed                  0   1633 / 1633, 3060 / 3060
+en      280x480    offline               396   1633 / 1633
+16 captures, 24 complete text layouts, 14 Compose scroll actions, 8 language taps, 4 Retry taps.
+Each enabled control measured at least 48 dp. All bright label pixel counts matched unmasked paragraphs.
+The host dispatches down and up touch events. Callback counters do not perform locale or network changes.
+Live multi-window resizing, TalkBack, system bars and real phone behavior remain unverified.
+Original e82bc52
+hi-240-failed-bottom.png 4116 bright ink pixels. Closest bright pixel center to inner outline 1.97 px at (132, 484).
+Centered 6c7e93e
+hi-240-failed-bottom.png 4116 bright ink pixels. Closest bright pixel center to inner outline 15.01 px at (352, 615).
+Original e82bc52
+hi-280-failed-top.png 4116 bright ink pixels. Closest bright pixel center to inner outline 1.97 px at (132, 568).
+Centered 6c7e93e
+hi-280-failed-top.png 4116 bright ink pixels. Closest bright pixel center to inner outline 15.24 px at (169, 567).
+hi-240-failed-bottom.png 6425 changed pixels in (124, 482, 356, 618) exclusive.
+Differences confined to the Retry label inside the 18 dp by 8 dp padding.
+hi-240-failed-top.png 3516 changed pixels in (124, 703, 355, 800) exclusive.
+Differences confined to the Retry label inside the 18 dp by 8 dp padding.
+hi-280-failed-top.png 9041 changed pixels in (124, 566, 403, 702) exclusive.
+Differences confined to the Retry label inside the 18 dp by 8 dp padding.
+13 of 16 unchanged rasters. All bright label ink counts matched unconstrained-height references.
+✔ P006 Home action contrast survives stars and the retry panel (5.616965ms)
+✔ P006 large type can extend the panel past a short viewport (0.88013ms)
+✔ P006 the language action wraps before it can squeeze the brand (4.302496ms)
+✔ P006 a touch target has one spoken label and keeps its click action (0.320946ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 164.384338
+exposed-label: caught
+decorative-rim: caught
+bright-star: caught
+wrapped-edge: caught
+drop-choice: caught
+replace-choice: caught
+retain-retry: caught
+$ ./gradlew --offline --console=plain --max-workers=2 :app:assembleDebug
+BUILD SUCCESSFUL in 9s
+package: name='dev.tribe.local' versionCode='1' versionName='0.1.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='dev.tribe.local.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+launchable-activity: name='dev.tribe.app.MainActivity'  label='' icon=''
+APK signature verified. Same certificate as the earlier local Home.
+9892752 Tribe-P006-debug.apk
+de624f6513ba06cc49a448315a768ae75f9ad31475621fa364f2e63a747a6f45  Tribe-P006-debug.apk
+3296f3b2f26e086096aa8a07dd9dcf4bfa27489f7fb0784e3f3cd812be18de06  en-240-failed-bottom.png
+3fd337f01f52ebd4b82a08d46ccaa732b1e70b1348125978a7ed4e5cfb74c53a  en-240-failed-top.png
+aeec427f1e2ad76678eb98f05b485d6c857a10875fade373ae11b0fa858de73b  en-240-offline-bottom.png
+a6b5018c3c1c09bb1bdc5ac6d24f923ce6b4462ac70946696cf6c10601690aa0  en-240-offline-middle.png
+ec8487cf7ed127db24b6bc94da7ca1fa69abc76ef13333dfbaec61fbe9765932  en-240-offline-top.png
+e18f5c5ed2c140d7716852fd18ebef5569c4d55acf519ff223d089bffe6841c4  en-280-failed-top.png
+6b38ba4927e29174b35d3e18397a4b9d0bec3985564b19886d316baf2a9a87b2  en-280-offline-bottom.png
+a890fadcebaa79063d73d1a2455d092cd708b0278b7495ff4770abb1c1d76988  en-280-offline-top.png
+d7d5dba748b93ce44e042cd0b7f98b901270e9b618b77b3e763ee529cf8bc112  hi-240-failed-bottom.png
+4d191dd696fbcf1687e7bb44993e2a77cdfe0c9fc22671a127b8ed91a1753304  hi-240-failed-top.png
+6e2fd08d3ffa4f3f326c2984a73a4c0e825cdd5ac9e3a17af72067e95e9ed0ed  hi-240-offline-bottom.png
+6afff247b35f5befb5ba6ec160805eaf76ee2f38130bf1c5e0afe87bcf588521  hi-240-offline-middle.png
+926706ca56b2c23592d641c45c352b5d2bfa9acb1d9fc2214ab31a96e17da6cf  hi-240-offline-top.png
+1393b47fa89aeb2c13ab7ee30fa822086383f562e9a019c477eba8ee9503f20f  hi-280-failed-top.png
+273d2160078aef9d762797ba9d754781138b72d3ee18b5e832fb3287c68018d9  hi-280-offline-bottom.png
+8eaf885081cc6356bf935811056b5233142ef501e36aa2510920e05cfee8e3ad  hi-280-offline-top.png

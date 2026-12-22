@@ -66,4 +66,4 @@
 - [x] T064 [head] Require R34 in `apps/android/test/shell.test.mjs`.
 - [x] T065 [head-band] Center multiline action labels in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt`.
 - [x] T066 [overview] Recheck `specs/P006-1/defects/actions.json` and `specs/P006-1/defects/restore.json` against the updated test source.
-- [ ] T067 [overview] Record the local split-screen views and APK in `reports/P006-1.md` and `evidence/P006-1/header/`.
+- [x] T067 [overview] Record the local split-screen views and APK in `reports/P006-1.md` and `evidence/P006-1/header/`.

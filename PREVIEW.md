@@ -15,7 +15,9 @@ local files backup aur transfer se bahar rakhi gayi hain.
 | Large | [देखें](apps/android/app/src/test/screenshots/home/hi-large.png) | [View](apps/android/app/src/test/screenshots/home/en-large.png) |
 | Small at 200% | [देखें](apps/android/app/src/test/screenshots/home/hi-small-200.png) | [View](apps/android/app/src/test/screenshots/home/en-small-200.png) |
 
-[Capture details](reports/P006-1.md)
+Chhoti window mein bhi “फिर कोशिश करें” ki dono line button ke beech mein dikhti hain.
+
+[240 dp par dekhein](evidence/P006-1/header/narrow/hi-240-failed-bottom.png) · [Capture details](reports/P006-1.md)
 
 ## Local debug build
 
