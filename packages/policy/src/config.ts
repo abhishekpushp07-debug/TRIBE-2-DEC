@@ -53,6 +53,7 @@ export const REGISTRY = {
   EDGE_BASE_URL: { scope: "both", default: "" },                        // https://<edge host>, no path
   EDGE_KEY_ID: { scope: "api", default: "" },                           // CloudFront's public key id
   EDGE_SIGNING_KEY: { scope: "api", default: "", secret: true },       // RSA 2048 PEM, or Bunny's token key
+  EDGE_ORIGIN_KEY: { scope: "api", default: "", secret: true },        // VD-302.09: the edge sends it for what lies behind the age pass; 32 characters or more
   VIEWER_TICKET_KEYS: { scope: "api", default: "", secret: true },     // VD-311: "new" or "new,old", 32 characters or more each
   EDGE_PURGE_TARGET: { scope: "worker", default: "" },                  // CloudFront's distribution id
   EDGE_PURGE_KEY_ID: { scope: "worker", default: "" },                  // the AWS access key id

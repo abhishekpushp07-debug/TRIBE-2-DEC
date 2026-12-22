@@ -47,7 +47,7 @@ test("VD-401.03 a card holds what a list shows, and nobody's account", async () 
   const card = only((await app.page("language=en&version=1&page=3")).body.dramas.slice(0, 1));
   assert.deepEqual(
     Object.keys(card).toSorted().join(" "),
-    "ai_made channel completed cover episode genres id language published_at rating title",
+    "age_step ai_made channel completed cover episode genres id language published_at rating title",
   );
   assert.deepEqual([card.episode.number, card.episode.poster], [1, "card.jpg"]);
   const owner = only(

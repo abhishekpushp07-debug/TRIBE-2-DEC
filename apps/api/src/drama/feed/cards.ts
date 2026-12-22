@@ -40,6 +40,7 @@ export function shown({ cover, episode, ...card }: Card): object {
   const { package: pack, ...first } = episode;
   return {
     ...card,
+    age_step: card.rating === "UA16",
     cover: { manifest: cover.manifest, play: coverPlay(card.id, cover.package, card.rating) },
     episode: { ...first, play: pack === null ? null : freePlay(card.id, pack, card.rating) },
   };

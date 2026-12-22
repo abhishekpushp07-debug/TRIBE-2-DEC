@@ -5,7 +5,7 @@ import { ChannelController } from "./channel";
 import { DramaController } from "./drama";
 import { EpisodeController } from "./episodes";
 import { MoveController } from "./moves";
-import { PublicController } from "./public";
+import { GrownController, PublicController } from "./public";
 
 // Moves before episodes: "episodes/release" is a route of its own, not an episode's id.
 export const CONTROLLERS: Controllers = [
@@ -15,5 +15,6 @@ export const CONTROLLERS: Controllers = [
   MoveController,
   EpisodeController,
   PublicController,
+  GrownController,
 ];
 export { OPERATIONS } from "./contract";

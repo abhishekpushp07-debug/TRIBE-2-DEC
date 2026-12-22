@@ -1,5 +1,6 @@
 // Viewer tickets, beacons, resume and history (VD-311, VD-501 to VD-507).
 import {
+  AGE_PASS,
   answer,
   flag,
   list,
@@ -23,6 +24,7 @@ const TICKET = object({
   kind: { type: "string", enum: ["guest", "member"] },
   paused: flag,
   age_confirmed: flag,
+  age_pass: AGE_PASS,
   now: time,
   expires_at: time,
 });
@@ -142,8 +144,7 @@ export const OPERATIONS: readonly Operation[] = [
     method: "post",
     path: "/api/v1/viewer/ticket",
     operationId: "createViewerTicket",
-    summary:
-      "A ticket for whoever watches: the account, the guest of the old ticket, or a new guest",
+    summary: "A ticket for whoever watches: the account, the guest of its ticket, or a new guest",
     security: [{ session: [] }, {}],
     parameters: [ticketHeader],
     requestBody: { required: false, content: { "application/json": { schema: AGE } } },
@@ -159,8 +160,7 @@ export const OPERATIONS: readonly Operation[] = [
     method: "post",
     path: "/api/v1/viewer/merge",
     operationId: "mergeGuestHistory",
-    summary:
-      "Move the history of this phone's guest ticket to the signed-in account; may be repeated",
+    summary: "Move the history of this phone's guest to the signed-in account; may be repeated",
     security: [{ session: [] }],
     parameters: [{ ...ticketHeader, required: true }],
     responses: {

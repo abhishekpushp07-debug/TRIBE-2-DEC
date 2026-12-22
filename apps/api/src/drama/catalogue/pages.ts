@@ -20,9 +20,8 @@ interface Shown {
 /** A list never shows the picture of a UA16 drama; its own page does, beside the age step. */
 const shown = (drama: string, cover: Nullable<File>, rating: Nullable<string>): Nullable<Shown> =>
   cover && { manifest: cover.manifest, play: coverPlay(drama, cover.package, rating) };
-/** Ruling 3: nothing of a UA16 drama plays from a shared answer. Its address comes with the pass, after the age step. */
-const playable = (rating: string, drama: string, files: Nullable<string>): Nullable<Play> =>
-  files === null ? null : freePlay(drama, files, rating);
+/** Who may see the answer decides the address: freePlay for everybody, where ruling 3 leaves a UA16 drama out. */
+type Address = (drama: string, files: string, rating: string) => Nullable<Play>;
 
 export const AWAY = "select x.drama_id as about, x.reason from app.departures x where x.id = $1";
 /** By any handle the channel ever had. */
@@ -132,14 +131,15 @@ interface Cards {
   readonly rating: string;
   readonly episodes: readonly EpisodeCard[];
 }
-function episodePage({ id, rating, episodes: found }: Cards): {
-  episodes: object[];
-  next: Nullable<number>;
-} {
+function episodePage(
+  { id, rating, episodes: found }: Cards,
+  address: Address = freePlay,
+): { episodes: object[]; next: Nullable<number> } {
   const page = found.slice(0, CARDS);
-  const episodes = page.map(({ package: files, synopsis, ...card }) =>
-    card.free ? { ...card, synopsis, play: playable(rating, id, files) } : card,
-  );
+  const episodes = page.map(({ package: files, synopsis, ...card }) => {
+    if (!card.free) return card;
+    return { ...card, synopsis, play: files === null ? null : address(id, files, rating) };
+  });
   return { episodes, next: found.length > CARDS ? (page.at(-1)?.number ?? null) : null };
 }
 
@@ -160,13 +160,17 @@ const RUNS = `(select coalesce(json_agg(json_build_array(first, last) order by f
       select e.number, e.number - row_number() over (order by e.number) as run from app.episodes e where ${OUT}) n group by run) r)`;
 const SEASONS = `(select coalesce(json_agg(json_build_array(season, first) order by first), '[]') from (
     select e.season, min(e.number) as first from app.episodes e where ${OUT} group by 1) s)`;
+/** VD-302.11: the free numbers that went out and are away now. The lock stays where it is; nothing moves up for them. */
+const MISSING = `(select coalesce(json_agg(n order by n), '[]') from generate_series(1, least(d.free_episodes,
+    greatest(counts.total, counts.released + (select count(*)::int from app.departures x where x.drama_id = d.id and x.id <> d.id)))) n
+  where not exists (select from app.episodes e where ${OUT} and e.number = n))`;
 /** `total` is the highest number that went out, so a missing number shows as a gap and a draft is never counted. */
 export const DRAMA = `
   select d.id, d.title, d.synopsis, d.language, d.genres, d.rating, d.descriptors, d.ai_made, d.free_episodes, d.completed,
     d.planned_episodes, d.published_at, d.rating = 'UA16' as age_step, app.next_release(d.id) as until,
     (select n.id from app.dramas n where n.id = d.next_drama_id and n.state = 'published' and not n.held) as next_drama_id, ${CHANNEL_CARD} as channel, ${file("cover_id")} as cover, ${file("trailer_id")} as trailer,
     (select s.code from app.share_codes s where s.drama_id = d.id and s.episode_id is null) as share,
-    counts.total, counts.released, ${RUNS} as runs, ${SEASONS} as seasons, ${EPISODE_CARDS} as episodes
+    counts.total, counts.released, ${MISSING} as missing, ${RUNS} as runs, ${SEASONS} as seasons, ${EPISODE_CARDS} as episodes
   from app.dramas d ${CHANNEL_OF_D}
   cross join lateral (select coalesce(max(e.number), 0) as total, count(*)::int as released
     from app.episodes e where e.drama_id = d.id and e.state = 'published' and not e.held) counts
@@ -178,7 +182,7 @@ export async function dramaPage(id: string): Promise<Nullable<Page>> {
   if (!drama) return departed(AWAY, id);
   const { until, cover, trailer, runs: released, seasons, ...page } = drama;
   const order = { free: page.free_episodes, released, seasons, next_at: until };
-  const play = playable(page.rating, id, trailer?.package ?? null);
+  const play = trailer && freePlay(id, trailer.package, page.rating);
   const files = {
     cover: shown(id, cover, null),
     trailer: trailer && { manifest: trailer.manifest, play },
@@ -193,11 +197,15 @@ export const EPISODES = `select d.id, d.rating, ${CHANNEL_CARD} as channel, app.
   from app.dramas d ${CHANNEL_OF_D}
   where d.id = $1 and ${VISIBLE}`;
 
-export async function moreEpisodes(id: string, after: number): Promise<Nullable<Page>> {
+export async function moreEpisodes(
+  id: string,
+  after: number,
+  address?: Address,
+): Promise<Nullable<Page>> {
   const found = await db().query<DramaPage>(EPISODES, [id, after]);
   const page = found.rows[0];
   if (!page) return departed(AWAY, id);
-  return new Page(episodePage(page), { about: [id, page.channel.id], until: page.until });
+  return new Page(episodePage(page, address), { about: [id, page.channel.id], until: page.until });
 }
 
 interface SharePage {
@@ -221,5 +229,6 @@ export async function sharePage(code: string): Promise<Nullable<Page>> {
   if (!row) return departed(AWAY_CODE, code);
   const { rating, ...page } = row;
   const about = [page.drama_id, page.channel.id];
-  return new Page({ ...page, cover: shown(page.drama_id, page.cover, rating) }, { about });
+  const cover = shown(page.drama_id, page.cover, rating);
+  return new Page({ ...page, cover, age_step: rating === "UA16" }, { about });
 }

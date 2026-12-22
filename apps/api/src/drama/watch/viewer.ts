@@ -1,9 +1,9 @@
 // VD-311 and VD-506: a ticket for whoever watches, and a guest's history joining the account at sign-in.
-import { randomUUID } from "node:crypto";
 import { Body, Controller, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { db, withActor } from "../../db";
 import { network } from "../../http";
+import { agePass } from "../playback/age";
 import { answer, Refusal } from "./answer";
 import { Budget, now } from "./limit";
 import {
@@ -69,7 +69,7 @@ async function claimsFor(desk: TicketDesk, req: Request, res: Response) {
   const { paused, joined } = who ? await standingOf(who) : { paused: false, joined: false };
   const known = joined ? null : who;
   const claims: Claims = {
-    viewer: known?.viewer ?? randomUUID(),
+    viewer: known?.viewer ?? crypto.randomUUID(),
     member: sessionOf(res) !== undefined,
     grown: desk.read(text)?.grown === true, // the step belongs to the device, so any ticket of this phone carries it on
     beacons: known ? RECORDS_A_DAY : mint.records(req.ip ?? ""),
@@ -94,6 +94,7 @@ export class ViewerController {
         kind: claims.member ? "member" : "guest",
         paused,
         age_confirmed: claims.grown,
+        age_pass: claims.grown ? agePass() : null,
         now: iso(claims.expires - LIFE), // for a phone that wants to know how wrong its clock is
         expires_at: iso(claims.expires),
       };

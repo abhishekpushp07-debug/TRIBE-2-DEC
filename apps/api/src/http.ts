@@ -57,9 +57,9 @@ function isWebOrigin(value: string): boolean {
   const url = URL.parse(value);
   return url?.origin === value && (url.protocol === "https:" || url.protocol === "http:") && !value.includes("*");
 }
-/** Public answers are the same for everyone and kept at the edge, so they never look at identity (plan 07, VD-104).
- * Routes match in any letter case, so this does too. */
-export const isPublic = (req: Request): boolean => req.path.toLowerCase().startsWith("/api/v1/public/");
+/** Public answers are the same for everyone and kept at the edge, so they never look at identity (plan 07, VD-104). What lies
+ * behind the age pass is the same for all who have one. Routes match in any letter case, so this does too. */
+export const isPublic = (req: Request): boolean => /^\/api\/v1\/(?:public|grown)\//i.test(req.path);
 export function headers(cfg: Config): Mw {
   const allow = new Set(cfg.CORS_ALLOWLIST.split(",").map((s) => s.trim()).filter(isWebOrigin));
   return (req, res, next) => {

@@ -1,6 +1,7 @@
 // A database that can be taken away in the middle: a line to it that is cut on demand.
 import { connect, createServer, type Socket } from "node:net";
-import { atEnd } from "./drama-lab.ts";
+import { admin, atEnd, rowOf, user, worker } from "./drama-lab.ts";
+import { adminClient, cloneDb } from "../testdb.mjs";
 
 export interface Line {
   /** The address of the database through this line. */
@@ -41,4 +42,18 @@ export async function openLine(database: string): Promise<Line> {
   target.hostname = "127.0.0.1";
   target.port = String(typeof at === "object" ? at?.port : at);
   return { url: target.href, cut };
+}
+
+/** Takes the database of these tests away from everybody for good: every connection ends and no new one is taken. */
+export async function shutDatabase(): Promise<void> {
+  for (const own of [admin, user, worker]) own.on("error", () => null); // ours end with the rest
+  const { name } = await rowOf("select current_database() as name");
+  const beside = await cloneDb("beside"); // a database is only shut from another one
+  const server = await adminClient(beside.name);
+  await server.query(`alter database ${String(name)} with allow_connections false`);
+  await server.query("select pg_terminate_backend(pid) from pg_stat_activity where datname = $1", [
+    name,
+  ]);
+  await server.end();
+  await beside.drop();
 }

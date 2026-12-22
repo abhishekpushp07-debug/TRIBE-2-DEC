@@ -32,6 +32,7 @@ test("the page carries a code for the drama and each episode; each leads to its 
     channel: { id: channel.id, handle, name: "Rang Manch" },
     cover: null,
     episode: null,
+    age_step: false,
   });
   const sixth = page.episodes[5];
   const episode = await open(String(sixth?.share).toUpperCase());

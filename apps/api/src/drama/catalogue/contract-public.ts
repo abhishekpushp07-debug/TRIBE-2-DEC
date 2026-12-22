@@ -68,6 +68,11 @@ const DramaPage = object({
   share: orNull(str),
   total: { type: "integer", description: "The highest episode number that went out" },
   released: int,
+  missing: {
+    ...list(int),
+    description:
+      "The free numbers that were out and are away now; no later episode is free instead",
+  },
   order: {
     ...object({
       free: int,
@@ -87,6 +92,7 @@ const SharePage = object({
   channel: ChannelCard,
   cover: orNull(Shown),
   episode: orNull(Target),
+  age_step: { type: "boolean", description: "True: it plays only after the age step" },
 });
 
 export const PUBLIC = [
@@ -109,6 +115,13 @@ export const PUBLIC = [
     after: { type: "integer", minimum: 0, maximum: 500 },
     ok: object(episodes),
     refuses: ["NOT_FOUND", "GONE"],
+  }),
+  operation("get", "/api/v1/grown/dramas/{id}/{after}", {
+    id: "openGrownEpisodes",
+    summary:
+      "The same with the addresses of a UA16 drama: asked at the edge under the age pass of the viewer ticket, never here",
+    ok: object(episodes),
+    refuses: ["AGE_CHECK_REQUIRED", "NOT_FOUND", "GONE"],
   }),
   operation("get", "/api/v1/public/s/{code}", {
     id: "openShareCode",

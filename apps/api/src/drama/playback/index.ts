@@ -35,6 +35,12 @@ export const orNull = ({ type, ...more }: Schema): Schema => ({ ...more, type: [
 const PASS_LIST = list(
   object({ base: text, query: text, expires_at: time, access_until: orNull(time) }),
 );
+/** VD-302.17: beside a ticket that carries the age step. */
+export const AGE_PASS = {
+  ...orNull(object({ base: text, query: text, expires_at: time })),
+  description: `Only after the age step. The free episodes of a UA16 drama lie at the edge under "dramas/{id}/{after}" of this base,
+with the query behind the "?" (openGrownEpisodes). It outlives the ticket by a day. Null: ask for a pass of the drama instead`,
+};
 const PASSES = object({
   file: text,
   passes: PASS_LIST,

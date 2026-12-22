@@ -10,6 +10,7 @@ export const Card = object({
   language: str,
   genres: list(str),
   rating: str,
+  age_step: { ...bool, description: "True: it plays only after the age step" },
   ai_made: bool,
   completed: bool,
   published_at: time,

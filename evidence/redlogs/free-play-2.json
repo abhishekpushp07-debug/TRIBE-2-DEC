@@ -1,0 +1,95 @@
+{
+ "pocket": "free-play-2",
+ "recorded_at": "2026-12-22T17:31:28.470Z",
+ "head": "e7455390b5e8eb44b7c9fe31a4b10cc1545a85fa",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/edge-lab.ts",
+  " M db/test/play-lab.ts",
+  " M db/test/safety-kit.ts",
+  " M packages/fixtures/src/drama.ts",
+  "?? apps/api/test/free-age.test.mjs",
+  "?? apps/api/test/free-away.test.mjs",
+  "?? apps/api/test/free-play.test.mjs",
+  "?? apps/worker/test/free-closed.test.mjs",
+  "?? db/test/free-lab.ts",
+  "?? db/test/free-streams.ts",
+  "?? evidence/redlogs/free-play-1.json",
+  "?? evidence/redlogs/free-play-1.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-timeout=60000 apps/api/test/free-age.test.mjs apps/api/test/free-away.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/playback/age.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/playback/play.ts",
+   "at_base": null,
+   "at_record": "b953b1fdf44806d83b92b98d143fb978f3dec3aa"
+  },
+  {
+   "path": "apps/api/src/drama/playback/index.ts",
+   "at_base": null,
+   "at_record": "a8d7495f83b6b2e276be8ddbb66ddb0b470e4f4a"
+  },
+  {
+   "path": "apps/api/src/drama/watch/viewer.ts",
+   "at_base": null,
+   "at_record": "ea479ef2b17fee46538527e87152c0967189b031"
+  },
+  {
+   "path": "apps/api/src/drama/watch/index.ts",
+   "at_base": null,
+   "at_record": "1d74b7558e47c51f9fd62e76c3a3fc3080596ac4"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/pages.ts",
+   "at_base": null,
+   "at_record": "9bad2e2eec79d77d50bd3feebfbcc6863bd8027c"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/contract-public.ts",
+   "at_base": null,
+   "at_record": "36b127f44d687ffdeb7de0ea3a15366b8bee55f0"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/public.ts",
+   "at_base": null,
+   "at_record": "33acbc77d815507b782b9aec35175c752bc17f89"
+  },
+  {
+   "path": "apps/api/src/http.ts",
+   "at_base": "bb136b53d7e000761e7bd4114d70f0a0de546a2a",
+   "at_record": "6571832590af5f07f20ed047fd1160df65cde0dc"
+  },
+  {
+   "path": "apps/api/src/main.ts",
+   "at_base": "0b2ccde0fc23b855c3c49089c5851acac80932b4",
+   "at_record": "a3a3d6436e60e7d46e6ff8a968a99556541f0a09"
+  },
+  {
+   "path": "packages/policy/src/config.ts",
+   "at_base": "0431ed6caf1747a4095914d07bf58c839c610dc9",
+   "at_record": "22aef9a8918e678d1c540594790c3feb8540abbe"
+  },
+  {
+   "path": "scripts/drama/edge-double.ts",
+   "at_base": null,
+   "at_record": "5cfda35193ba93502d37f922c680520ece6cf5d9"
+  },
+  {
+   "path": "scripts/drama/edge-pages.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/drama/load/free-journeys.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "free-play-2.log"
+}

@@ -9,6 +9,7 @@ import { openStore } from "@tribe/store";
 import { accessKeys, EndedSessions } from "./access/api";
 import { AppModule } from "./app.module";
 import { closeDb, db, watchPool } from "./db";
+import { openAge } from "./drama/playback/age";
 import { openPlay } from "./drama/playback/play";
 import { uploadSweep } from "./drama/uploads/sweep";
 import { openTickets } from "./drama/watch/ticket";
@@ -31,6 +32,7 @@ async function listen(root: Type, ingress: RequestHandler, limits: ReturnType<ty
   const sample = whole(cfg, "LOG_SAMPLE");
   signInSettings(cfg, isLoopback(cfg.HOST));
   openPlay(cfg);
+  openAge(cfg.EDGE_ORIGIN_KEY);
   openTickets(cfg.VIEWER_TICKET_KEYS);
   const keys = accessKeys(cfg.ACCESS_TOKEN_KEYS, isLoopback(cfg.HOST));
   const own = watchPool(cfg.DATABASE_URL, cfg.CA_CERT);

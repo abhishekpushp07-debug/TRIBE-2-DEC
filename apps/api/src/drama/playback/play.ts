@@ -13,7 +13,7 @@ export interface Play extends Signed {
   spare: Signed | null;
 }
 
-const iso = (second: number) => new Date(second * 1000).toISOString();
+export const iso = (second: number): string => new Date(second * 1000).toISOString();
 export const nowSecond = (): number => Math.floor(systemClock.now().getTime() / 1000);
 
 const WINDOW = 86_400;
@@ -22,11 +22,11 @@ const KEEP = 20_000;
 /** One signature per package and window: a signature costs about half a millisecond, a repeat almost nothing. */
 function cached(sign: Signer): Signer {
   const known = new Map<string, Signed>();
-  return (folder, until) => {
-    const name = `${folder}|${until}`;
+  return (...asked) => {
+    const name = asked.join("|");
     const hit = known.get(name);
     if (hit) return hit;
-    const signed = sign(folder, until);
+    const signed = sign(...asked);
     known.set(name, signed);
     if (known.size > KEEP) known.delete(known.keys().next().value ?? "");
     return signed;
@@ -48,13 +48,23 @@ export const signer = (): Signer | null => edge.sign;
 
 /**
  * The shared answer for a free episode: the same text for everyone and from every process within one window of 24 hours, valid
- * for 48 to 72 hours, so a page that is a day old at the edge and a day old on the phone still plays. Null: no edge, or a UA16 drama, whose address is only given by the pass route after the age step.
+ * for 48 to 72 hours, so a page that is a day old at the edge and a day old on the phone still plays. Null: no edge, or a UA16
+ * drama, whose address is only given after the age step.
  */
+export const freePlay = (drama: string, pack: string, rating: string | null): Play | null =>
+  rating === "UA16" ? null : addressOf(drama, pack);
+/**
+ * The same address for a phone that took the age step, from the pages behind its age pass (age.ts). It carries one number for
+ * everybody: the block list closes the plain address of a package when its drama is raised to UA16, and this one goes on.
+ */
+export const grownPlay = (drama: string, pack: string): Play | null =>
+  addressOf(drama, pack, "0000000000000016");
+
 const freeUntil = (): number => (Math.floor(nowSecond() / WINDOW) + 3) * WINDOW;
-export function freePlay(drama: string, pack: string, rating: string | null): Play | null {
-  if (!edge.free || rating === "UA16") return null;
+function addressOf(drama: string, pack: string, number?: string): Play | null {
+  if (!edge.free) return null;
   const until = freeUntil();
-  const signed = edge.free(`p/${drama}/${pack}/`, until);
+  const signed = edge.free(`p/${drama}/${pack}/`, until, number);
   return { ...signed, file: PLAYLIST, expires_at: iso(until), spare: null };
 }
 

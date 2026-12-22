@@ -110,6 +110,7 @@ const store = [
 const edge = ["EDGE_SUPPLIER", "EDGE_BASE_URL"].map(open);
 const sealed = [
   "EDGE_SIGNING_KEY",
+  "EDGE_ORIGIN_KEY",
   "VIEWER_TICKET_KEYS",
   "SAFETY_KEY",
   "GRIEVANCE_NAME",
