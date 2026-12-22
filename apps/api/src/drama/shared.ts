@@ -30,7 +30,16 @@ export function sessionOf(res: Response): Session | null {
   return isSession(held) ? held : null;
 }
 
-// The database's own refusals (0017, 0018, 0020), as answers.
+/** VD-118.05: the one mark of drama `d` (0111), joined as `k`. "completed" is what the mark says, not what the creator said. */
+export const MARKED = "cross join lateral app.drama_mark(d) k";
+export const MARK = "to_jsonb(k) as mark, k.word = 'complete' as completed";
+export interface Mark {
+  word: "soon" | "running" | "paused" | "complete";
+  released: number;
+  planned: number | null;
+}
+
+// The database's own refusals (0017, 0018, 0020, 0111), as answers.
 const REFUSED: Record<string, ErrorCode> = {
   TR001: "EPISODE_NUMBER_FROZEN",
   TR002: "REMOVED_BY_PLATFORM",

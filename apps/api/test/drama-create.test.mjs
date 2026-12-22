@@ -96,10 +96,10 @@ test("VD-109 an edit needs the revision last read; two at once have one winner",
   const whole = await call(route, {
     as,
     match: 2,
-    body: { ...all, ai_made: true, free_episodes: 7, completed: true, language: "ta" },
+    body: { ...all, ai_made: true, free_episodes: 7, planned_episodes: 40, language: "ta" },
   });
   assert.equal(whole.status, 200, whole.text);
-  for (const [name, value] of Object.entries({ ...all, ai_made: true, completed: true }))
+  for (const [name, value] of Object.entries({ ...all, ai_made: true, planned_episodes: 40 }))
     assert.deepEqual(Object.entries(whole.body).find(([member]) => member === name)?.[1], value);
 });
 

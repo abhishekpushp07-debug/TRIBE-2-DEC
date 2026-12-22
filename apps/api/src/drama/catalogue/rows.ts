@@ -1,5 +1,6 @@
 // What a creator sees of the own dramas. Row security also shows everyone's released rows, so each query names the owner.
 import type { PoolClient } from "pg";
+import { MARKED } from "../shared";
 import { Refused } from "./reply";
 
 type Nullable<T> = T | null;
@@ -47,7 +48,8 @@ export interface Episode {
 
 const MEMBERS = `id, title, synopsis, language, genres, rating, descriptors, ai_made, free_episodes, completed,
   planned_episodes, listed, next_drama_id, state, held, release_at, published_at, revision, created_at, updated_at`;
-export const DRAMA = `select ${MEMBERS} from app.dramas where owner_id = (select app.me())`;
+/** Every member of an answer, the mark (0111) among them. */
+export const DRAMA = `select ${MEMBERS}, to_jsonb(k) as mark from app.dramas d ${MARKED} where owner_id = (select app.me())`;
 
 export async function ownDrama(c: PoolClient, id: string): Promise<Drama> {
   const found = await c.query<Drama>(`${DRAMA} and id = $1`, [id]);

@@ -1,11 +1,11 @@
 // The card of a drama in every shared list: one piece of SQL, and what of it leaves the server.
 import { coverPlay, freePlay } from "../playback/play";
+import { MARK, MARKED } from "../shared";
 
 const file = (id: string) =>
   `(select json_build_object('package', m.package, 'manifest', m.manifest) from app.media_assets m where m.id = ${id})`;
 /** Every planned episode of drama d is out. */
-export const WHOLE = `d.completed and coalesce(d.planned_episodes, 1) <=
-  (select count(*) from app.episodes o where o.drama_id = d.id and o.state = 'published' and not o.held)`;
+export const WHOLE = "k.word = 'complete'";
 /**
  * The cards of `spots`, a table named spot with an id and a place, as JSON in the order of the places. `where` may ask of the
  * drama d and of its row e in app.eligible_dramas. `any (array[…])`: with a plain = the planner takes the slow index of the
@@ -13,13 +13,13 @@ export const WHOLE = `d.completed and coalesce(d.planned_episodes, 1) <=
  */
 export const cardsOf = (spots: string, where: string): string => `(
   select coalesce(json_agg(to_jsonb(card) - 'place' order by card.place), '[]') from (
-    select spot.place, d.id, d.title, d.language, d.genres, d.rating, d.ai_made, d.completed, d.published_at,
+    select spot.place, d.id, d.title, d.language, d.genres, d.rating, d.ai_made, ${MARK}, d.published_at,
       json_build_object('id', c.id, 'handle', h.handle, 'name', c.name) as channel, ${file("e.cover_id")} as cover,
       json_build_object('id', e.episode_id, 'number', 1, 'duration_ms', v.duration_ms, 'poster', v.manifest ->> 'card',
         'package', case when e.rating <> 'UA16' then v.package end) as episode
     from ${spots}
     join app.eligible_dramas e on e.id = spot.id
-    join app.dramas d on d.id = e.id
+    join app.dramas d on d.id = e.id ${MARKED}
     join app.channels c on c.id = e.channel_id
     join app.handles h on h.channel_id = any (array[c.id]) and h.current
     join app.media_assets v on v.id = e.media_id

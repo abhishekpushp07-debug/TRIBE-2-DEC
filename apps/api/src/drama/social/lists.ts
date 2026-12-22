@@ -36,7 +36,8 @@ export async function shelfPage(
   read: { key: string; after: Cursor; present: boolean },
 ): Promise<Page<Card>> {
   const page = await c.query<Card>(
-    `select s.${drama} as drama_id, case when d.id is null then coalesce(app.gone_reason(s.${drama}), 'withdrawn') end as gone, d.title, d.language, d.completed,
+    `select s.${drama} as drama_id, case when d.id is null then coalesce(app.gone_reason(s.${drama}), 'withdrawn') end as gone, d.title, d.language,
+        case when d.id is not null then (select k.word = 'complete' from app.drama_mark(d) k) end as completed,
         ch.id as channel_id, ch.name as channel, s.position::text as place
       from (select * from ${table} where ${rows}) s
       left join app.dramas d on d.id = s.${drama} and d.state = 'published' and not d.held

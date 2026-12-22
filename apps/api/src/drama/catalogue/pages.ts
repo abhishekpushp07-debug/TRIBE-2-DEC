@@ -3,6 +3,7 @@
 import { db } from "../../db";
 import { Gone, Page, type Reason } from "../edge";
 import { type Play, coverPlay, freePlay } from "../playback/play";
+import { MARK, MARKED, type Mark } from "../shared";
 
 const DRAMAS = 30;
 const CARDS = 50;
@@ -57,6 +58,7 @@ interface DramaCard {
   rating: string;
   ai_made: boolean;
   completed: boolean;
+  mark: Mark;
   published_at: string;
   cover: Nullable<File>;
   cursor: string;
@@ -74,9 +76,9 @@ export const CHANNEL = `
   select c.id, now.handle, c.name, c.bio,
     (select count(*)::int from app.dramas d where d.channel_id = c.id and ${LISTED}) as drama_count,
     (select coalesce(json_agg(card), '[]') from (
-      select d.id, d.title, d.language, d.genres, d.rating, d.ai_made, d.completed, d.published_at,
+      select d.id, d.title, d.language, d.genres, d.rating, d.ai_made, ${MARK}, d.published_at,
         (extract(epoch from d.published_at) * 1000000)::bigint || '.' || d.id as cursor, ${file("cover_id")} as cover
-      from app.dramas d
+      from app.dramas d ${MARKED}
       where d.channel_id = c.id and ${LISTED}
         and ($2::bigint is null or (d.published_at, d.id) < (timestamptz 'epoch' + $2::bigint * interval '1 microsecond', $3::uuid))
       order by d.published_at desc, d.id desc limit ${DRAMAS + 1}) card) as dramas
@@ -162,14 +164,12 @@ const SEASONS = `(select coalesce(json_agg(json_build_array(season, first) order
     select e.season, min(e.number) as first from app.episodes e where ${OUT} group by 1) s)`;
 /** `total` is the highest number that went out, so a missing number shows as a gap and a draft is never counted. */
 export const DRAMA = `
-  select d.id, d.title, d.synopsis, d.language, d.genres, d.rating, d.descriptors, d.ai_made, d.free_episodes, d.completed,
+  select d.id, d.title, d.synopsis, d.language, d.genres, d.rating, d.descriptors, d.ai_made, d.free_episodes, ${MARK},
     d.planned_episodes, d.published_at, d.rating = 'UA16' as age_step, app.next_release(d.id) as until,
     (select n.id from app.dramas n where n.id = d.next_drama_id and n.state = 'published' and not n.held) as next_drama_id, ${CHANNEL_CARD} as channel, ${file("cover_id")} as cover, ${file("trailer_id")} as trailer,
     (select s.code from app.share_codes s where s.drama_id = d.id and s.episode_id is null) as share,
-    counts.total, counts.released, ${RUNS} as runs, ${SEASONS} as seasons, ${EPISODE_CARDS} as episodes
-  from app.dramas d ${CHANNEL_OF_D}
-  cross join lateral (select coalesce(max(e.number), 0) as total, count(*)::int as released
-    from app.episodes e where e.drama_id = d.id and e.state = 'published' and not e.held) counts
+    k.released, (select coalesce(max(e.number), 0) from app.episodes e where ${OUT}) as total, ${RUNS} as runs, ${SEASONS} as seasons, ${EPISODE_CARDS} as episodes
+  from app.dramas d ${CHANNEL_OF_D} ${MARKED}
   where d.id = $1 and ${VISIBLE}`;
 
 export async function dramaPage(id: string): Promise<Nullable<Page>> {
@@ -207,11 +207,11 @@ interface SharePage {
   cover: Nullable<File>;
 }
 export const SHARE = `
-  select d.id as drama_id, d.rating, d.title, ${CHANNEL_CARD} as channel, ${file("cover_id")} as cover,
+  select d.id as drama_id, d.rating, d.title, to_jsonb(k) as mark, ${CHANNEL_CARD} as channel, ${file("cover_id")} as cover,
     case when e.id is not null then
       json_build_object('id', e.id, 'number', e.number, 'title', e.title, 'free', e.number <= d.free_episodes) end as episode
   from app.share_codes s
-  join app.dramas d on d.id = s.drama_id and ${VISIBLE} ${CHANNEL_OF_D}
+  join app.dramas d on d.id = s.drama_id and ${VISIBLE} ${CHANNEL_OF_D} ${MARKED}
   left join app.episodes e on e.id = s.episode_id and e.state = 'published' and not e.held
   where s.code = $1 and (s.episode_id is null or e.id is not null)`;
 

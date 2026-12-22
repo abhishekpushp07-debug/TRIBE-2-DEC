@@ -40,6 +40,9 @@ async function add(c: PoolClient, owner: string, body: DramaInput): Promise<stri
 
 /** A member the caller left out stays as it is; null clears one that may be empty. */
 async function change(c: PoolClient, id: string, body: DramaEdit): Promise<void> {
+  // "Complete" said once more is said anew: an episode may have left since, and then the rule (0111) refuses it.
+  if (body.completed === true)
+    await c.query("update app.dramas set completed = false where id = $1 and completed", [id]);
   const members =
     "title, language, synopsis, genres, rating, descriptors, ai_made, free_episodes, completed, planned_episodes, listed, next_drama_id";
   await c.query(

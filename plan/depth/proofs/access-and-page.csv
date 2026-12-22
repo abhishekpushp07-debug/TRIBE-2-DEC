@@ -18,3 +18,12 @@ VD-118.02,apps/api/test/page-secrets.test.mjs,"VD-118.02 a hundred pages say not
 VD-118.02,apps/api/test/page-secrets.test.mjs,"VD-118.02 a planted leak is found, whatever it is and wherever it stands",
 VD-118.03,apps/api/test/page-secrets.test.mjs,VD-118.03 a UA16 drama has 0 play fields and asks for the age step; a UA13 drama has 5,
 VD-118.03,apps/api/test/page-secrets.test.mjs,"VD-118.03 raised from U to UA16, the addresses are gone from every copy within 60 s",
+VD-118.05,db/test/drama-mark.test.mjs,"VD-118.05 a thousand random histories: every mark and every count is the model's, and what does not fit is refused",
+VD-118.05,apps/api/test/drama-mark.test.mjs,VD-118.05 a plan below what is out is refused by the API and in SQL; one above says 24 of 40,
+VD-118.06,apps/api/test/drama-mark.test.mjs,"VD-118.06 complete with one episode missing, held or removed: six refusals; whole, it is accepted",
+VD-118.06,apps/api/test/drama-mark.test.mjs,"VD-118.06 one removed or a season more planned: the mark says running at once, and complete comes back by the rule alone",
+VD-118.07,apps/worker/test/drama-quiet.test.mjs,"VD-118.07 sixty days over five dramas: told once on day 27, on pause on day 30, running at the next release or date",
+VD-118.07,apps/worker/test/drama-quiet.test.mjs,"VD-118.07 nobody hears of a pause who has nothing to release: complete, coming soon, hidden or held",
+VD-118.07,db/test/quiet-notice.test.mjs,"VD-118.07 the word before a pause stands in the inbox and rings once, by day, on its creator's phone alone",
+VD-118.08,apps/api/test/mark-places.test.mjs,VD-118.08 a hundred changes of a mark in five places: 500 of 500 equal within 60 s,
+VD-118.08,apps/api/test/mark-places.test.mjs,VD-118.08 the mark travels inside the page: every answer is still one statement,machine: 0 queries more at full read load

@@ -3,6 +3,15 @@ import { bool, int, list, object, operation, orNull, str, time } from "./operati
 
 const Play = object({ base: str, file: str, query: str, expires_at: time });
 const Shown = object({ manifest: { type: "object" }, play: orNull(Play) });
+export const Mark = {
+  ...object({
+    word: { type: "string", enum: ["soon", "running", "paused", "complete"] },
+    released: int,
+    planned: orNull(int),
+  }),
+  description:
+    "The one mark of a drama, the same everywhere: 24 of 40 are out; planned is null when its creator did not say",
+};
 const DramaCard = object({
   id: str,
   title: str,
@@ -11,6 +20,7 @@ const DramaCard = object({
   rating: str,
   ai_made: bool,
   completed: bool,
+  mark: Mark,
   published_at: time,
   cover: orNull(Shown),
 });
@@ -55,6 +65,7 @@ const DramaPage = object({
   ai_made: bool,
   free_episodes: int,
   completed: bool,
+  mark: Mark,
   planned_episodes: orNull(int),
   age_step: {
     type: "boolean",
@@ -84,6 +95,7 @@ const Target = object({ id: str, number: int, title: str, free: bool });
 const SharePage = object({
   drama_id: str,
   title: str,
+  mark: Mark,
   channel: ChannelCard,
   cover: orNull(Shown),
   episode: orNull(Target),

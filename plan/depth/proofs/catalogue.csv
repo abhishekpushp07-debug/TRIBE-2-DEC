@@ -157,10 +157,6 @@ VD-118.01,apps/api/test/drama-scale.test.mjs,"a drama of 100 episodes, measured"
 VD-118.01,apps/api/test/drama-page.test.mjs,"VD-118 a cold page of 100 episodes over HTTP, measured",
 VD-118.02,apps/api/test/drama-page.test.mjs,"VD-118 the page holds the allowed members only, and a locked card no address of any kind",
 VD-118.03,apps/api/test/drama-away.test.mjs,VD-118.03 a UA16 drama plays nothing here and asks for the age step; UA13 does not,
-VD-118.05,,,"build: there is no mark, only completed and planned_episodes, and a plan below what is released is accepted"
-VD-118.06,,,"build: a creator may set completed whatever is out, and it does not fall back"
-VD-118.07,,,build: no drama is put on pause and nobody is told before
-VD-118.08,,,build: waits for the mark of VD-118.05
 VD-118.13,apps/api/test/drama-access.test.mjs,"the answer for 500 episodes, measured","case: the answer is no-store and under 1 KB; other lane: 100,000 page opens at the edge double"
 VD-119.01,apps/api/test/drama-page.test.mjs,VD-119 500 episodes page by 50 without a gap or repeat while their creator edits,"case: 30 drafts moved, 2 releases and 1 removal between the pages (shown: titles changed)"
 VD-119.02,,,"case: the page that holds 312 (after=311) in one call and under 5 ms of database time, as page 1; phone: in view within 300 ms"

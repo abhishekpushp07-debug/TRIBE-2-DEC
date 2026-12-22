@@ -4,7 +4,7 @@ import { Controller, Get, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { db } from "../../db";
 import { sendProblem } from "../../problem";
-import { isId } from "../shared";
+import { MARKED, isId } from "../shared";
 import { freePlay } from "./play";
 import { missing, publicJson } from "./shared-answer";
 
@@ -34,13 +34,13 @@ interface Found {
 }
 /** Read without an account: row security shows only what a guest may see, and the conditions say it once more. */
 const NEXT = `
-  select d.rating, d.completed, (select coalesce(json_agg(card), '[]') from (
+  select d.rating, k.word = 'complete' as completed, (select coalesce(json_agg(card), '[]') from (
       select e.id, e.number, e.season, e.title, m.duration_ms,
         case when e.number <= d.free_episodes then json_build_object('package', m.package, 'poster', m.manifest ->> 'card') end as inside
       from app.episodes e left join app.media_assets m on m.id = e.media_id and m.state = 'ready'
       where e.drama_id = d.id and e.number > $2 and e.state = 'published' and not e.held
       order by e.number limit ${CARDS}) card) as episodes
-  from app.dramas d join app.channels c on c.id = d.channel_id and c.state = 'active'
+  from app.dramas d join app.channels c on c.id = d.channel_id and c.state = 'active' ${MARKED}
   where d.id = $1 and d.state = 'published' and not d.held`;
 
 async function nextCards(drama: string, after: number): Promise<object | null> {
