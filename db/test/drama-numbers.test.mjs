@@ -3,19 +3,11 @@
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { after, test } from "node:test";
-import pg from "pg";
+import { test } from "node:test";
 import { DRAMA } from "../../packages/policy/dist/index.js";
-import { cloneDb, ensureTemplate } from "../testdb.mjs";
+import { ownedDb } from "./owned.ts";
 
-await ensureTemplate();
-const db = await cloneDb("numbers");
-const owner = new pg.Client({ connectionString: db.urls.migrator });
-await owner.connect();
-after(async () => {
-  await owner.end();
-  await db.drop();
-});
+const { owner } = await ownedDb("numbers");
 
 const CONSTANTS = "packages/policy/src/drama.ts";
 const CONTRACT = "packages/contracts/openapi.json";
