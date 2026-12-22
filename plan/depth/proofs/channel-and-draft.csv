@@ -1,0 +1,30 @@
+id,file,test,open
+VD-107.01,apps/api/test/drama-handle.test.mjs,"VD-107.01 100 rounds of two claims through two API processes: 100 winners, 100 losers, no channel without a handle",
+VD-107.02,apps/api/test/drama-handle.test.mjs,"VD-107.02 rangmanch becomes rangstage: the old link leads home, and a second account gets it neither by the API nor by SQL",
+VD-107.03,apps/api/test/drama-handle.test.mjs,VD-107.03 50 renames killed between the two writes leave the old handle and the revision,
+VD-107.03,apps/api/test/drama-handle.test.mjs,"VD-107.03 100 races of two renames: one current handle each time, and the loser changes nothing",
+VD-107.04,apps/api/test/drama-handle.test.mjs,"VD-107.04 RangManch, @rangmanch and rangmanch are one handle, and /@RangManch finds its channel",
+VD-107.05,apps/api/test/drama-handle.test.mjs,VD-107.05 60 reserved names with digits and underscores: 60 refusals by the API and 60 as its login,
+VD-107.06,db/test/drama-handles.test.mjs,"VD-107.06 o and 0, l and 1, m and rn, a letter twice, an underscore: none of 250 look-alikes of 50 known handles gets in",
+VD-107.08,apps/api/test/drama-handle.test.mjs,"VD-107.08 the question is answered available, unavailable or invalid, and never says why or who",
+VD-107.08,apps/api/test/drama-handle.test.mjs,"VD-107.08 an available handle can be claimed; the 31st question in a minute is refused, for this account alone",
+VD-108.01,apps/api/test/drama-channel-page.test.mjs,"VD-108.01 seven members and no eighth: a new column of the database is in no answer and no error, and neither is the owner",
+VD-108.02,apps/api/test/drama-channel-page.test.mjs,"VD-108.02 a channel that left gives its reason and no name; one never public and a handle nobody has are the same answer, headers and all",
+VD-108.02,,,machine: times within 10% over 200 tries
+VD-108.03,apps/api/test/drama-channel-page.test.mjs,VD-108.03 500 dramas in pages of 30 while one goes out and one is hidden between the pages: what stayed is seen once,
+VD-108.04,apps/api/test/drama-channel-page.test.mjs,"VD-108.04 6 public, 3 drafts and 2 held say 6 and nothing else; one more release says 7 within 60 s",
+VD-108.04,apps/api/test/drama-channel-page.test.mjs,VD-108.04 the cursor is the place of the last drama and counts nothing,
+VD-109.01,apps/api/test/drama-drafts.test.mjs,VD-109.01 without title and language one 400 names both and no row is made,
+VD-109.01,apps/api/test/drama-drafts.test.mjs,VD-109.01 one key and one body five times at once make one drama; another body under the key is a conflict,
+VD-109.02,apps/api/test/drama-drafts.test.mjs,"VD-109.02 a save from an old screen gets the newer drama back, and the revision rises by one",
+VD-109.03,apps/api/test/drama-drafts.test.mjs,"VD-109.03 ten drafts on every route: a stranger, a guest and an ended phone hear what they hear of an id nobody has",
+VD-109.03,apps/api/test/drama-drafts.test.mjs,"VD-109.03 by SQL as the API's login a stranger reads no row of ten drafts, and their creator reads them all",
+VD-109.03,,,machine: times within 10%
+VD-109.05,apps/api/test/drama-drafts.test.mjs,"VD-109.05 a draft that is held, has a held episode or is kept by law is not deleted, and no file of it is cleared",
+VD-109.05,apps/api/test/drama-gone.test.mjs,"VD-109.05 a draft with a running upload, three ready files and a job leaves no row, and its four places are free once",
+VD-109.05,apps/api/test/drama-gone.test.mjs,"VD-109.05 the worker ends the upload and clears the files, and once more when no old address works",
+VD-109.06,db/test/drama-guard.test.mjs,"VD-109.06 as the API's login: no delete, no way back to unreleased, no return after a removal",
+VD-109.06,db/test/drama-guard.test.mjs,VD-109.06 on 0017 alone the same login clears the release and brings a removed drama back,
+VD-109.07,apps/api/test/drama-drafts.test.mjs,"VD-109.07 500 dramas in pages of 30 while two are edited: no gap, no repeat, the newest first; a second account has none",
+VD-109.07,,,machine: page 17 under 20 ms
+VD-109.14,,,"other unit: the reader double of VD-104.10, then 100,000 players and a hide at second 30"

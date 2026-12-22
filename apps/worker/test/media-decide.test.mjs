@@ -1,11 +1,11 @@
 // VD-224 and VD-221: who decides about one exact file, what a person can overrule, and what happens to a live one.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { adminClient, cloneDb, ensureTemplate } from "../../../db/testdb.mjs";
-import { doors, finished, one, rows, seed, signedIn } from "../dist/test/media/kit.js";
+import * as databases from "../../../db/testdb.mjs";
+import { one, rows } from "../dist/test/media/kit.js";
 import {
-  answerOf,
   decide,
+  desk,
   live,
   machine,
   OTHER,
@@ -14,14 +14,7 @@ import {
   stand,
 } from "../dist/test/media/verdicts.js";
 
-await ensureTemplate();
-const { admin, api, pool } = await doors(await cloneDb("meddecide"), adminClient);
-/** @param {string} who @param {string} sql @param {unknown[]} args */
-const as = (who, sql, args) => signedIn(api, who, [sql, args]);
-/** @param {Parameters<typeof finished>[1]} [file] */
-const converted = (file) => finished(admin, file);
-const work = answerOf(pool);
-const staff = async () => (await seed(admin)).owner;
+const { admin, pool, as, converted, work, staff } = await desk("meddecide", databases);
 
 test("VD-224 a person decides on the exact file they saw, once, and never on their own", async () => {
   const s = await converted();

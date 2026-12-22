@@ -36,6 +36,8 @@
     <string name="problem_details_missing">Some details are missing. Fill them in, then try again.</string>
     <string name="problem_episode_number_taken">This drama already has an episode with that number. Choose another number.</string>
     <string name="problem_episode_number_frozen">A released episode keeps its number. Change the number of a draft instead.</string>
+    <string name="problem_episodes_full">A drama holds 500 episodes at most. Start a new drama for the rest.</string>
+    <string name="problem_season_backwards">A season can’t go back to an earlier one. Choose the season of the episode before it, or a later one.</string>
     <string name="problem_free_episodes_first">Episodes 1 to 5 come first. Add and release those before this one.</string>
     <string name="problem_video_not_ready">The video is still being prepared. Wait until it is ready, then try again.</string>
     <string name="problem_move_refused">This can’t be done right now. Open it again to see where it stands.</string>
@@ -61,6 +63,7 @@
     <string name="problem_name_needed">You need a public name first. Choose one, then try again.</string>
     <string name="problem_text_refused">Some of these words can’t be used here. Write it in other words.</string>
     <string name="problem_list_limit">This list is full. Remove something from it, then try again.</string>
+    <string name="problem_list_day_limit">You made 20 lists for everyone today. Keep this one private, or try again tomorrow.</string>
     <string name="problem_rules_not_accepted">The rules are new. Read and accept them, then try again.</string>
     <string name="problem_request_open">You asked for this already. Our answer comes in your alerts, so please wait for it.</string>
     <string name="gone_creator">The creator took this drama back. Go back and choose another one.</string>
