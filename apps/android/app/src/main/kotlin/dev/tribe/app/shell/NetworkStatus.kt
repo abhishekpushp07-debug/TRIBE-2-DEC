@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import kotlinx.coroutines.channels.awaitClose
@@ -41,7 +42,10 @@ internal class DefaultNetwork<N : Any> {
 
 private fun NetworkCapabilities?.usable() =
     this != null && hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-        hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) &&
+        !hasCapability(NetworkCapabilities.NET_CAPABILITY_CAPTIVE_PORTAL) &&
+        (Build.VERSION.SDK_INT < Build.VERSION_CODES.P ||
+            hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_SUSPENDED))
 
 /** Collected on Main only while Home is started. No traffic and no periodic tasks. */
 internal fun offlineStatus(context: Context): Flow<Boolean> = callbackFlow {

@@ -91,6 +91,41 @@
    "find": "if (registered) awaitClose() else close()",
    "replace": "close()",
    "covers": "R47. Observe while Home is started and release the listener when stopped."
+  },
+  {
+   "id": "ignore-captive",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt",
+   "find": "!hasCapability(NetworkCapabilities.NET_CAPABILITY_CAPTIVE_PORTAL) &&",
+   "replace": "true &&",
+   "covers": "R48. Reject a portal even when Android still reports validation."
+  },
+  {
+   "id": "suspended-online",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt",
+   "find": "hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_SUSPENDED)",
+   "replace": "true",
+   "covers": "R48. A suspended route cannot clear the banner."
+  },
+  {
+   "id": "require-legacy-flag",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt",
+   "find": "Build.VERSION.SDK_INT < Build.VERSION_CODES.P",
+   "replace": "false",
+   "covers": "R48. A working API 26 or 27 route does not report the new flag."
+  },
+  {
+   "id": "skip-android-28",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt",
+   "find": "Build.VERSION.SDK_INT < Build.VERSION_CODES.P",
+   "replace": "Build.VERSION.SDK_INT <= Build.VERSION_CODES.P",
+   "covers": "R48. Enforce the capability on API 28 itself."
+  },
+  {
+   "id": "ignore-independent-block",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt",
+   "find": "active == null || !validated || restricted",
+   "replace": "active == null || !validated",
+   "covers": "R48. Keep the banner while Android blocks this app."
   }
  ]
 }

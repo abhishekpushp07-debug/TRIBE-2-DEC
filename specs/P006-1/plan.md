@@ -257,3 +257,11 @@ observation tied to the started lifecycle. Use only the offline host
 and a local connectivity fixture. Hold the collector through 512
 updates in both directions, change default networks and refuse a
 registration. Check the bilingual Home and lifecycle on the same code.
+
+## 1P · Suspended and captive routes (L2, $9.50 cap)
+
+Apply the same Android capability predicate at launch and on changes.
+Check the captive flag directly. Read the suspension capability only
+when the SDK supports it. Keep the independent per-app block and the
+existing default-route lifecycle. Use the local network fixture, the
+SDK API index and Android lint. No service calls or new dependencies.

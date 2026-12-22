@@ -28,6 +28,8 @@
  ],
  "apps/android/test/offline.test.mjs": [
   "P006 offline Home keeps the latest Android status during callback bursts",
+  "P006 offline Home rejects a captive route even with stale validation",
+  "P006 offline Home requires an unsuspended route only from Android 28",
   "P006 offline Home takes a snapshot even if callback registration fails",
   "P006 offline Home waits for validation after a default route changes"
  ],

@@ -99,3 +99,6 @@
 - [x] T097 [head] Pin R46 and R47 in `apps/android/test/offline.test.mjs` and `apps/android/test/test-names.json`. Update `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
 - [x] T098 [head-band] Deliver the last known default route status in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt`.
 - [x] T099 [overview] Record `specs/P006-1/defects/offline.json`, `evidence/P006-A.1P.mut-offline/` and `evidence/P006-1/offline/`. Update `reports/P006-1.md`.
+- [x] T100 [head] Pin the R48 route checks in `apps/android/test/offline.test.mjs` and `apps/android/test/test-names.json`.
+- [x] T101 [head-band] Handle suspended and captive routes in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/NetworkStatus.kt`.
+- [x] T102 [overview] Refresh `specs/P006-1/defects/offline.json` and `evidence/P006-A.1P.mut-offline/`. Record host behavior in `evidence/P006-1/offline/` and `reports/P006-1.md`.

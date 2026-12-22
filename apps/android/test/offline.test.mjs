@@ -47,3 +47,22 @@ test("P006 offline Home takes a snapshot even if callback registration fails", (
     /finally \{\s*if \(registered\) displayOption \{ service\.unregisterNetworkCallback\(listener\) \}/u,
   );
 });
+
+test("P006 offline Home rejects a captive route even with stale validation", () => {
+  assert.ok(network.includes("private fun NetworkCapabilities?.usable()"));
+  assert.match(
+    network,
+    /NET_CAPABILITY_VALIDATED\) &&\s*!hasCapability\(NetworkCapabilities\.NET_CAPABILITY_CAPTIVE_PORTAL\) &&/u,
+  );
+  assert.ok(bridge.includes("capabilities.usable()"));
+  assert.ok(bridge.includes("service.getNetworkCapabilities(network).usable()"));
+});
+
+test("P006 offline Home requires an unsuspended route only from Android 28", () => {
+  assert.match(
+    network,
+    /\(Build\.VERSION\.SDK_INT < Build\.VERSION_CODES\.P \|\|\s*hasCapability\(NetworkCapabilities\.NET_CAPABILITY_NOT_SUSPENDED\)\)/u,
+  );
+  assert.ok(network.includes("active == null || !validated || restricted"));
+  assert.ok(network.includes("if (network == active) restricted = blocked"));
+});

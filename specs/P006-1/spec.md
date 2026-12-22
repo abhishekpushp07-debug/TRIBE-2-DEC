@@ -342,3 +342,15 @@ language, focus and pending writes alone.
 - P006 offline Home keeps the latest Android status during callback bursts
 - P006 offline Home waits for validation after a default route changes
 - P006 offline Home takes a snapshot even if callback registration fails
+
+## 1P · Suspended or captive default route
+
+R48 (R18, R46, REQ-1516). Keep Home offline while Android marks the
+default route as captive or suspended, even if it still reports Internet
+and validation. Reevaluate on every capability change. Clear the banner
+only when the default route is usable and unblocked. Android 26 and 27
+lack the suspension flag and must still accept an ordinary validated
+route. Preserve the same rule for snapshots and callbacks.
+
+- P006 offline Home rejects a captive route even with stale validation
+- P006 offline Home requires an unsuspended route only from Android 28
