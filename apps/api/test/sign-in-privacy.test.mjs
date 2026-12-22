@@ -9,7 +9,10 @@ import { calm, PEPPER, stage } from "../dist/test/harness.js";
 
 await ensureTemplate();
 const db = await cloneDb("privacy");
-const { phone, owner, secrets, close, apis } = await stage(db, 1);
+// A fast machine asks for more than one round in a minute, which is more than one address may.
+const { phone, owner, secrets, close, apis } = await stage(db, 1, {
+  RATE_LIMIT_IP_PER_MIN: "100000",
+});
 after(close);
 const EACH = 200;
 const keys = new Identity(PEPPER);

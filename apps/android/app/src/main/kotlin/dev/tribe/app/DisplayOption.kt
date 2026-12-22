@@ -1,4 +1,4 @@
-package dev.tribe.app.shell
+package dev.tribe.app
 
 import kotlinx.coroutines.CancellationException
 
