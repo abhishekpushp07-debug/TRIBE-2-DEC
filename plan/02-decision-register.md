@@ -1480,7 +1480,7 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 
 ## D-236 · The vertical drama app first: 225 pockets in 9 phases (owner, 22 Dec; amends D-186, D-231, D-233)
 - **Status:** decided, 2026-12-22, by the head, on the owner's order, verbatim: "Let's build the vertical YouTube first, then we'll see about the whole networking thing." and "Firstly, let's build the infrastructure, the backend, so that 1 million concurrent users can watch the vertical drama."
-- **Choice:** `plan/07-drama-first.md` is the build order, `plan/drama-pockets.csv` its ledger, `plan/07b-youtube-180.md` the comparison with YouTube. Classes, live rooms, clubs, networking and payments wait. The old ledger of 3,738 stays as the record of the full platform and is not counted while the drama app is built.
+- **Choice:** `plan/07-drama-first.md` is the build order, `plan/08-depth-plan.md` the plan with its ledger and its comparison with YouTube (D-243). Classes, live rooms, clubs, networking and payments wait. The old ledger of 3,738 stays as the record of the full platform and is not counted while the drama app is built.
 - **Reason:** the owner's order; one product that people can use before the money or the date runs out (D-230).
 - **Undo:** the owner's word.
 
@@ -1492,7 +1492,7 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 ## D-238 · Our own vertical stream, CloudFront first and Bunny second (amends D-186, D-225 for dramas)
 - **Status:** decided, 2026-12-22, by the head. No account is opened by this decision; the owner opens accounts.
 - **Evidence:** list prices read on 22 December 2026: one hour at 1,000,000 viewers is about $34,000 at Mux and $60,000 at Cloudflare Stream, about $29,000 at CloudFront's last India tier at 0.9 Mbit/s, about $12,000 at Bunny Standard. DigitalOcean's Spaces CDN does not cache signed requests. CloudFront flat-rate plans cost $0, $15 and $200 a month without overage. Tests by two users found Cloudflare's lower plans sending Jio and Airtel traffic through Europe or Singapore.
-- **Choice:** the worker converts with ffmpeg (H.264, 360 to 1080, 6 s segments), writes sealed packages to an S3-type store, and one small adapter signs for CloudFront or Bunny. The store beside CloudFront is S3 Mumbai unless a private Spaces bucket is proven to work as its origin. LiveKit for live rooms stays as decided, later.
+- **Choice:** the worker converts with ffmpeg (H.264, 270 to 1080, 6 s segments), writes sealed packages to an S3-type store, and one small adapter signs for CloudFront or Bunny. The store beside CloudFront is S3 Mumbai unless a private Spaces bucket is proven to work as its origin. LiveKit for live rooms stays as decided, later.
 - **Reason:** the bill at the owner's scale is the bill of delivered bytes; the adapter keeps the supplier a setting.
 - **Undo:** a measured first-frame test on Jio, Airtel and Vi SIMs, or a written quote.
 
@@ -1505,13 +1505,13 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 ## D-240 · Nudity check on our own machine, a person for the unsure
 - **Status:** decided, 2026-12-22, by the head, on the owner's words "With an AI to judge if its nudity".
 - **Evidence:** Marqo's image model (Apache-2.0, 22 MB) takes about 100 ms a frame on one CPU thread. NudeNet's licence (AGPL) does not fit. No open model has a published result on Indian drama frames.
-- **Choice:** the worker judges one frame a second plus scene changes before anything is public. Any frame at 0.9, or two in a row at 0.7, holds the episode as a likely refusal; any frame at 0.2 goes to a person; a dead or missing judge holds it. A verdict binds to the exact file. At least 2,000 labelled Indian drama frames are measured before launch (VD-222).
+- **Choice:** the worker judges two frames a second plus scene changes before anything is public. Any frame at 0.9, or two in a row at 0.7, holds the episode as a likely refusal; any frame at 0.2 goes to a person; a dead or missing judge holds it. A verdict binds to the exact file. At least 2,000 labelled Indian drama frames are measured before launch (VD-222).
 - **Undo:** the measured miss rate.
 
 ## D-241 · Short signed access token beside the 30 day session (amends D-196)
 - **Status:** decided, 2026-12-22, by the head.
 - **Evidence:** every signed-in request cost one database lookup before any limit; it reached about 6,000 to 10,800 a second on the shared 4-core machine. D-194 needs far more.
-- **Choice:** the opaque session stays as the refresh credential; a 10 minute HMAC token is checked in memory for reads. Commands that matter still check the session row. An ended phone is refused at once by those commands and within 10 minutes elsewhere. Public paths never look at identity.
+- **Choice:** the opaque session stays as the refresh credential; a 10 minute HMAC token is checked in memory for reads. Commands that matter still check the session row. An ended phone is refused everywhere within 5 seconds, from a small list of ended sessions each process reads. Sessions live 180 days from the last use. Public paths never look at identity.
 - **Undo:** a measured session lookup that carries the full load.
 
 ## D-242 · ChatGPT's 11 branches: what is taken (closes D-234 for code not yet rebuilt; amends D-235)
@@ -1519,3 +1519,9 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Choice:** taken: P002 (health, contract, limits, configuration, upload chain after two proven fixes), P003 and P004 (session epochs, row policies, receipts, signed inbox), P006 (Android shell, Galaxy Glass, Night Calm as the one direction for the drama app), P007-A02's design, the lint rules of LINT 1b. Parked in the tree without a caller: image publication and removal, payment inbox. Not taken: the second set of move checkers (P001-A.S4; a finished version exists), the whole-tree commit hook (a staged one replaces it).
 - D-234 ordered working code to be rebuilt because its tests came late. That stops: such code is tested and reviewed where it stands, since finished work must not go to waste. D-235 keeps its split of logins, and `app_worker` keeps a login, because the video worker needs one.
 - **Undo:** a fault found in taken code is fixed where it stands.
+
+## D-243 · The depth plan: 125 planning pockets, 2,525 build pockets, 90 on every parameter (owner, 22 Dec; amends D-236)
+- **Status:** decided, 2026-12-22, by the owner; the 53 rulings by the head.
+- **Choice:** `plan/08-depth-plan.md`. 180 parameters with 100 points each, 1,193 checks, 2,525 pockets. A score is only what `plan/tools/depth.py score` adds up from proven pockets. `plan/depth/rulings.md` binds every pocket and amends D-238 (five qualities), D-240 (two frames a second), D-241 (sessions, ended phones) and the scrypt choice of P001-A.Q (Argon2id from Node's own crypto).
+- **Reason:** the owner's mark is 90 of 100 on all 180; a mark needs a measure that nobody can type in.
+- **Undo:** the owner's word.
