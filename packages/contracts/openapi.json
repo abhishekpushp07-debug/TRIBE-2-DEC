@@ -1161,7 +1161,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The sessions. newer: a phone that came after this one, to be told once. appVersion: what its app said in x-app-version when it last signed in or refreshed. place: its state or city then. No token, hash or address",
+            "description": "The sessions. newer: a phone that came after this one, to be told once. No token and no hash",
             "content": {
               "application/json": {
                 "schema": {
@@ -1201,13 +1201,15 @@
                             "type": [
                               "string",
                               "null"
-                            ]
+                            ],
+                            "description": "What its app said in x-app-version when it last signed in or refreshed"
                           },
                           "place": {
                             "type": [
                               "string",
                               "null"
-                            ]
+                            ],
+                            "description": "Its state or city then, never an address"
                           },
                           "shared": {
                             "type": "boolean"
