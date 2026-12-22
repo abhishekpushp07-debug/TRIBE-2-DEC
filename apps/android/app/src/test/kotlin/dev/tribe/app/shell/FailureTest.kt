@@ -1,50 +1,51 @@
 package dev.tribe.app.shell
 
 import dev.tribe.app.R
+import dev.tribe.contracts.Answer
+import dev.tribe.contracts.Json
+import dev.tribe.contracts.ProblemCode
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 class FailureTest {
+    private fun problem(status: Int, code: String) = Answer.Problem(
+        status,
+        mapOf("title" to Json.Text("Too many requests"), "code" to Json.Text(code)),
+    )
+
     private fun checkProblem(expected: Int, status: Int, code: String) {
-        val failed = ScreenState.Failed.problem(status, code)
+        val failed = ScreenState.Failed.problem(problem(status, code))
         assertEquals(expected, failed.text)
         assertNull(failed.retry)
     }
 
     @Test
-    fun healthRequiresMatchingStatusAndCode() {
-        checkProblem(R.string.problem_limit, 429, "RATE_LIMITED")
-        checkProblem(R.string.problem_unavailable, 503, "DB_UNAVAILABLE")
-        checkProblem(R.string.problem_unavailable, 503, "SHUTTING_DOWN")
-        checkProblem(R.string.problem_generic, 429, "DB_UNAVAILABLE")
-        checkProblem(R.string.problem_generic, 503, "RATE_LIMITED")
-    }
-
-    @Test
-    fun recognizedProblemsGiveLocalMessagesWithoutReplayingCommands() {
-        checkProblem(R.string.problem_sign_in, 401, "NOT_AUTHENTICATED")
-        checkProblem(R.string.problem_sign_in, 401, "SESSION_EXPIRED")
+    fun aCodeGivesItsOwnSentenceWithoutReplayingCommands() {
+        checkProblem(R.string.problem_rate_limited, 429, "RATE_LIMITED")
+        checkProblem(R.string.problem_db_unavailable, 503, "DB_UNAVAILABLE")
+        checkProblem(R.string.problem_not_authenticated, 401, "NOT_AUTHENTICATED")
+        checkProblem(R.string.problem_session_expired, 401, "SESSION_EXPIRED")
         checkProblem(R.string.problem_forbidden, 403, "FORBIDDEN")
-        checkProblem(R.string.problem_missing, 404, "NOT_FOUND")
-        checkProblem(R.string.problem_invalid, 400, "VALIDATION_FAILED")
-        checkProblem(R.string.problem_size, 413, "BODY_TOO_LARGE")
-        checkProblem(R.string.problem_size, 413, "PAYLOAD_TOO_LARGE")
     }
 
     @Test
-    fun unexpectedResponsesAreGenericAndTransportIsSeparate() {
-        for (code in listOf("", "NOT_AUTHENTICATED ", "NOT_AUTHENTICATED\nother", "untrusted detail")) {
+    fun aCodeThatCameAfterTheAppIsGenericAndTransportIsSeparate() {
+        for (code in listOf("", "NOT_AUTHENTICATED ", "NOT_AUTHENTICATED\nother", "FUTURE_CODE", "UNKNOWN")) {
             checkProblem(R.string.problem_generic, 401, code)
         }
-        checkProblem(R.string.problem_generic, 200, "FORBIDDEN")
-        checkProblem(R.string.problem_generic, 500, "FUTURE_CODE")
-        val invalid = ScreenState.Failed.invalidResponse()
         val network = ScreenState.Failed.network()
-        assertEquals(R.string.problem_generic, invalid.text)
         assertEquals(R.string.problem_network, network.text)
-        assertNull(invalid.retry)
         assertNull(network.retry)
+    }
+
+    @Test
+    fun theTitleOfTheServerIsNotOffered() {
+        val problem = problem(429, "RATE_LIMITED")
+        assertEquals(ProblemCode.RATE_LIMITED, problem.code)
+        assertFalse("title" in problem.extra)
+        assertEquals("Problem(429, RATE_LIMITED)", problem.toString())
     }
 
     @Test
