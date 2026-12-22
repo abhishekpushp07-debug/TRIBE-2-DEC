@@ -79,3 +79,52 @@ test("P006 Settings keeps ordered language edits off the UI thread", () => {
   );
   assert.doesNotMatch(activity, /\.commit\(|runBlocking/u);
 });
+
+const galaxy = await source(folder + "shell/Galaxy.kt");
+const ring = galaxy.slice(galaxy.indexOf("internal fun Modifier.focusOutline("));
+
+test("P006 Settings focus ring follows keyboard focus without covering labels", () => {
+  assert.ok(ring.includes("onFocusChanged { focused = it.isFocused }"));
+  assert.match(ring, /\.drawBehind \{\s*if \(focused\) \{/u);
+  assert.ok(ring.includes("val offset = 3.dp.toPx()"));
+  assert.ok(ring.includes("Offset(-offset, -offset)"));
+  assert.ok(ring.includes("Size(size.width + 2 * offset, size.height + 2 * offset)"));
+  assert.ok(ring.includes("style = Stroke(2.dp.toPx())"));
+  assert.match(ring, /drawRoundRect\(\s*color = Galaxy\.Star,/u);
+  assert.doesNotMatch(ring, /padding\(|sizeIn\(|semantics\s*\{|focusable\(/u);
+});
+
+test("P006 Settings and Home actions share a focus ring before their input targets", () => {
+  const action = home.slice(home.indexOf("private fun Action("));
+  assert.match(action, /\.focusOutline\(\)\s*\.clip\(CircleShape\)/u);
+  assert.match(picker, /\.focusOutline\(8\.dp\)\s*\.selectable\(selected,/u);
+  assert.ok(picker.includes("if (selected) drawCircle(Galaxy.Blue, 6.dp.toPx())"));
+  assert.doesNotMatch(picker, /requestFocus\(/u);
+  assert.doesNotMatch(home + picker, /focusOrder\(|onKeyEvent\(/u);
+});
+
+test("P006 Settings keeps the focused control and outline in view after a resize", () => {
+  assert.ok(ring.includes("remember { BringIntoViewRequester() }"));
+  assert.ok(ring.includes("bringIntoViewRequester(requester)"));
+  assert.ok(ring.includes("onSizeChanged { bounds = it }"));
+  assert.ok(ring.includes("val margin = with(LocalDensity.current) { 4.dp.toPx() }"));
+  assert.ok(ring.includes("LaunchedEffect(focused, bounds, margin)"));
+  assert.ok(ring.includes("if (focused && bounds != IntSize.Zero)"));
+  assert.ok(
+    ring.includes("requester.bringIntoView(Rect(Offset.Zero, bounds.toSize()).inflate(margin))"),
+  );
+});
+
+test("P006 Settings returns keyboard focus to the opener after a pane closes", () => {
+  assert.ok(home.includes("val opener = remember { FocusRequester() }"));
+  assert.ok(home.includes("var wasOpen by remember { mutableStateOf(false) }"));
+  assert.match(
+    home,
+    /LaunchedEffect\(settings\) \{\s*if \(wasOpen && !settings && input.inputMode == InputMode.Keyboard\) \{\s*opener.requestFocus\(\)\s*\}\s*wasOpen = settings/u,
+  );
+  assert.match(
+    home,
+    /R.string.back else R.string.settings\),\s*modifier = Modifier.focusRequester\(opener\)/u,
+  );
+  assert.equal(home.match(/requestFocus\(/gu)?.length, 1);
+});

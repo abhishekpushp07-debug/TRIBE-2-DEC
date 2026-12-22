@@ -5,8 +5,9 @@
   "--test",
   "--test-reporter=spec",
   "--test-name-pattern",
-  "Home action contrast",
-  "apps/android/test/shell.test.mjs"
+  "Home action contrast|focus ring|outline in view|returns keyboard focus",
+  "apps/android/test/shell.test.mjs",
+  "apps/android/test/settings.test.mjs"
  ],
  "timeout_s": 12,
  "defects": [
@@ -37,6 +38,125 @@
    "find": "fontWeight = FontWeight.Medium, textAlign = TextAlign.Center",
    "replace": "fontWeight = FontWeight.Medium, textAlign = TextAlign.Start",
    "covers": "R34. Every wrapped line must clear the curved edge."
+  },
+  {
+   "id": "no-button-focus",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt",
+   "find": ".focusOutline()",
+   "replace": "",
+   "covers": "R43. The shortcut, Settings and Retry need a visible outline."
+  },
+  {
+   "id": "no-radio-focus",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/LanguageSettings.kt",
+   "find": ".focusOutline(8.dp)",
+   "replace": "",
+   "covers": "R43. Keyboard focus must remain visible on an unselected language."
+  },
+  {
+   "id": "selection-follows-focus",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/LanguageSettings.kt",
+   "find": "if (selected) drawCircle",
+   "replace": "if (!selected) drawCircle",
+   "covers": "R43. Focus does not move the selected dot."
+  },
+  {
+   "id": "stuck-focus",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Galaxy.kt",
+   "find": "focused = it.isFocused",
+   "replace": "focused = true",
+   "covers": "R43. Only the currently focused control gets a ring."
+  },
+  {
+   "id": "missing-focus",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Galaxy.kt",
+   "find": "if (focused) {",
+   "replace": "if (!focused) {",
+   "covers": "R43. The keyboard user needs an outline at the active control."
+  },
+  {
+   "id": "overlap",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Galaxy.kt",
+   "find": "Offset(-offset, -offset)",
+   "replace": "Offset(offset, offset)",
+   "covers": "R43. Clear the hit target and text on every edge."
+  },
+  {
+   "id": "thin-ring",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Galaxy.kt",
+   "find": "style = Stroke(2.dp.toPx())",
+   "replace": "style = Stroke(1.dp.toPx())",
+   "covers": "R43. Keep the full two dp focus stroke."
+  },
+  {
+   "id": "dark-ring",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Galaxy.kt",
+   "find": "color = Galaxy.Star,",
+   "replace": "color = Galaxy.Deep,",
+   "covers": "R43. The focus outline must contrast with the dark sky and glass."
+  },
+  {
+   "id": "freeze-size",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Galaxy.kt",
+   "find": "LaunchedEffect(focused, bounds, margin)",
+   "replace": "LaunchedEffect(focused, margin)",
+   "covers": "R44. Reveal a changed button size even when focus is retained."
+  },
+  {
+   "id": "lost-measurement",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Galaxy.kt",
+   "find": "onSizeChanged { bounds = it }",
+   "replace": "onSizeChanged { bounds = IntSize.Zero }",
+   "covers": "R44. Use the current control bounds."
+  },
+  {
+   "id": "scroll-all",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Galaxy.kt",
+   "find": "focused && bounds != IntSize.Zero",
+   "replace": "bounds != IntSize.Zero",
+   "covers": "R44. Keep an unfocused row from taking over the viewport."
+  },
+  {
+   "id": "cropped-focus",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Galaxy.kt",
+   "find": ".inflate(margin)",
+   "replace": ".inflate(0f)",
+   "covers": "R44. Reserve the full stroke when the control comes back into view."
+  },
+  {
+   "id": "detached-focus",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Galaxy.kt",
+   "find": "bringIntoViewRequester(requester)",
+   "replace": "bringIntoViewRequester(BringIntoViewRequester())",
+   "covers": "R44. Reveal the control that owns the focus request."
+  },
+  {
+   "id": "missing-return",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt",
+   "find": "opener.requestFocus()",
+   "replace": "opener.freeFocus()",
+   "covers": "R45. Return focus to the opener after closing a pane."
+  },
+  {
+   "id": "touch-grab",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt",
+   "find": "input.inputMode == InputMode.Keyboard",
+   "replace": "input.inputMode == InputMode.Touch",
+   "covers": "R45. Never take keyboard focus on a touch-only return."
+  },
+  {
+   "id": "launch-grab",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt",
+   "find": "wasOpen && !settings",
+   "replace": "!settings",
+   "covers": "R45. Never claim focus on a fresh launch."
+  },
+  {
+   "id": "detached-opener",
+   "file": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt",
+   "find": "modifier = Modifier.focusRequester(opener)",
+   "replace": "modifier = Modifier",
+   "covers": "R45. Bind the requester to the Settings control."
   }
  ]
 }

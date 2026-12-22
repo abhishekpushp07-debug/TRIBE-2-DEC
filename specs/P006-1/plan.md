@@ -230,3 +230,20 @@ follow a queued edit. Keep only the preference handle and selected value
 in the background write. Retain AndroidX asynchronous edits, saved-state
 choice precedence and the separate credential path. Check a held read
 and Android preference XML across fresh activities in the local host.
+
+## 1G · Keyboard focus (L2, $9.50 cap)
+
+Use the existing Galaxy palette and a draw-only modifier shared by
+buttons and radio rows. Keep the system's input and focus handling.
+Check focus on actual Home and Settings controls with native keyboard
+events and the local Android host. Include Hindi at 200%, English,
+Back, Retry, a focused unselected row and a touch-mode launch.
+
+The 240 × 360 dp check exposed an offscreen Back button when the focused
+Settings control moved above the existing scroll offset. Ask the parent
+to reveal only the focused bounds plus the outer stroke when focus or
+target size changes. Keep the full form scrollable.
+
+The next short-window step lost keyboard focus on system Back from a
+radio. Remember the previous pane while Home is mounted. Restore focus
+only after leaving Settings in keyboard mode. Keep native key dispatch.

@@ -25,13 +25,19 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -55,6 +61,15 @@ internal fun Home(
     choose: (String?) -> Unit,
 ) {
     var settings by rememberSaveable { mutableStateOf(false) }
+    val opener = remember { FocusRequester() }
+    val input = LocalInputModeManager.current
+    var wasOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(settings) {
+        if (wasOpen && !settings && input.inputMode == InputMode.Keyboard) {
+            opener.requestFocus()
+        }
+        wasOpen = settings
+    }
     BackHandler(settings) { settings = false }
     BoxWithConstraints(
         Modifier.fillMaxSize().nightSky().windowInsetsPadding(WindowInsets.safeDrawing),
@@ -91,6 +106,7 @@ internal fun Home(
                 }
                 Action(
                     label = stringResource(if (settings) R.string.back else R.string.settings),
+                    modifier = Modifier.focusRequester(opener),
                     onClick = { settings = !settings },
                 )
             }
@@ -182,10 +198,16 @@ private fun Detail(text: String) {
 }
 
 @Composable
-private fun Action(label: String, description: String = label, onClick: () -> Unit) {
+private fun Action(
+    label: String,
+    modifier: Modifier = Modifier,
+    description: String = label,
+    onClick: () -> Unit,
+) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+            .focusOutline()
             .clip(CircleShape)
             .background(Galaxy.Deep)
             .background(Galaxy.Glass)

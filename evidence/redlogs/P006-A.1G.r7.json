@@ -1,0 +1,31 @@
+{
+ "pocket": "P006-A.1G.r7",
+ "recorded_at": "2026-12-22T05:03:49.284Z",
+ "head": "7612da0ce71e70664a22e3c78b4c4b722717fd28",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "M  apps/android/app/src/main/kotlin/dev/tribe/app/shell/Galaxy.kt",
+  "M  apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt",
+  "M  apps/android/app/src/main/kotlin/dev/tribe/app/shell/LanguageSettings.kt",
+  "MM apps/android/test/settings.test.mjs",
+  "M  apps/android/test/test-names.json",
+  "M  evidence/P006-A.1F.mut-restore/mutations.json",
+  "M  evidence/P006-A.1G.mut-actions/mutations.json",
+  "A  evidence/redlogs/P006-A.1G.r6.json",
+  "A  evidence/redlogs/P006-A.1G.r6.log",
+  "M  specs/P006-1/defects/actions.json",
+  "MM specs/P006-1/plan.md",
+  "MM specs/P006-1/spec.md",
+  "MM specs/P006-1/tasks.md"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern outline in view apps/android/test/settings.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Galaxy.kt",
+   "at_base": null,
+   "at_record": "f420109700e81b9f772f72cff073545faecc60dc"
+  }
+ ],
+ "log": "P006-A.1G.r7.log"
+}

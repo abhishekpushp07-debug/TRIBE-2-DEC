@@ -295,3 +295,32 @@ English phone. Keep the existing private file and the single language key.
 
 - P006 Settings restores once without delaying startup or retry
 - P006 Settings keeps ordered language edits off the UI thread
+
+## 1G · Keyboard focus on Home and Settings
+
+R43 (REQ-1514, JRN-1508). Show a distinct focus outline on every
+keyboard-focused Home button and language row. Keep the filled radio
+indicator on the selected mode even when focus moves elsewhere. Put
+the outline outside the control so it cannot move or cover text.
+Use at least a 2 dp stroke and 3:1 contrast against the adjacent
+surface. Keep the 48 dp targets, spoken labels and native focus order.
+Keyboard selection returns to a usable Home. At 200% text, a focused
+control must still be reachable by scrolling.
+
+- P006 Settings focus ring follows keyboard focus without covering labels
+- P006 Settings and Home actions share a focus ring before their input targets
+
+R44 (R43, REQ-1514). At 240 × 360 dp and 200% text, a keyboard user
+can tab down to Retry, shift-tab back to Settings and open it. Keep
+the focused Back control and its outline in view when the header wraps
+differently. The same applies when returning and changing language.
+Never scroll to an unfocused control.
+
+- P006 Settings keeps the focused control and outline in view after a resize
+
+R45 (REQ-1514). System Back or choosing a language can remove a focused
+radio while the Settings button is out of view. Return keyboard focus
+to that button. Preserve native Tab and Shift-Tab order. Never claim
+keyboard focus on initial load or on a touch-only return.
+
+- P006 Settings returns keyboard focus to the opener after a pane closes

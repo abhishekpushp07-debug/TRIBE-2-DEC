@@ -89,3 +89,10 @@
 - [x] T087 [head] Pin R42 in `apps/android/test/settings.test.mjs` and `apps/android/test/test-names.json`.
 - [x] T088 [head-band] Separate preference and startup work in `apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt`.
 - [x] T089 [overview] Extend `specs/P006-1/defects/restore.json`, refresh `evidence/P006-A.1F.mut-restore/` and record launch and reset behavior in `evidence/P006-1/settings/` and `reports/P006-1.md`.
+- [x] T090 [head] Pin R43 in `apps/android/test/settings.test.mjs` and `apps/android/test/test-names.json`.
+- [x] T091 [head-band] Draw focused controls in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Galaxy.kt`, `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/shell/LanguageSettings.kt`.
+- [x] T092 [overview] Refresh `specs/P006-1/defects/actions.json`, `evidence/P006-A.1G.mut-actions/` and `evidence/P006-A.1F.mut-restore/`. Record the keyboard journey in `evidence/P006-1/keyboard/` and `reports/P006-1.md`.
+- [x] T093 [head] Cover R44 in `apps/android/test/settings.test.mjs` and `apps/android/test/test-names.json`.
+- [x] T094 [head-band] Reveal focused bounds in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Galaxy.kt`. Recheck `specs/P006-1/defects/actions.json` and `evidence/P006-1/keyboard/`.
+- [x] T095 [head] Pin the R45 return path in `apps/android/test/settings.test.mjs` and `apps/android/test/test-names.json`.
+- [x] T096 [head-band] Restore the opener in `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt` and extend `specs/P006-1/defects/actions.json`.

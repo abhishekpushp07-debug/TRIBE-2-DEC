@@ -2,16 +2,32 @@ package dev.tribe.app.shell
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import kotlin.random.Random
 
 /** Provisional static tier. All sky and glass colours come from Galaxy Glass §4. */
@@ -67,4 +83,34 @@ internal fun Orbit(modifier: Modifier = Modifier) {
             drawCircle(Galaxy.Sunrise, 4.dp.toPx(), center + Offset(bounds.width / 2, 0f))
         }
     }
+}
+
+/** Leave a gap around the control so focus and the selected radio stay distinct. */
+@Composable
+internal fun Modifier.focusOutline(corner: Dp? = null): Modifier {
+    var focused by remember { mutableStateOf(false) }
+    var bounds by remember { mutableStateOf(IntSize.Zero) }
+    val requester = remember { BringIntoViewRequester() }
+    val margin = with(LocalDensity.current) { 4.dp.toPx() }
+    LaunchedEffect(focused, bounds, margin) {
+        if (focused && bounds != IntSize.Zero) {
+            requester.bringIntoView(Rect(Offset.Zero, bounds.toSize()).inflate(margin))
+        }
+    }
+    return bringIntoViewRequester(requester)
+        .onSizeChanged { bounds = it }
+        .onFocusChanged { focused = it.isFocused }
+        .drawBehind {
+            if (focused) {
+                val offset = 3.dp.toPx()
+                val radius = (corner?.toPx() ?: size.minDimension / 2) + offset
+                drawRoundRect(
+                    color = Galaxy.Star,
+                    topLeft = Offset(-offset, -offset),
+                    size = Size(size.width + 2 * offset, size.height + 2 * offset),
+                    cornerRadius = CornerRadius(radius),
+                    style = Stroke(2.dp.toPx()),
+                )
+            }
+        }
 }

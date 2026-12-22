@@ -37,6 +37,7 @@ internal fun LanguageSettings(language: String?, choose: (String?) -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
+                .focusOutline(8.dp)
                 .selectable(selected, role = Role.RadioButton, onClick = { choose(tag) })
                 .padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,

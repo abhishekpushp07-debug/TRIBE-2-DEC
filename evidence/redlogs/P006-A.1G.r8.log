@@ -1,0 +1,33 @@
+✖ P006 Settings returns keyboard focus to the opener after a pane closes (7.436427ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 121.280588
+
+✖ failing tests:
+
+test at apps/android/test/settings.test.mjs:117:1
+✖ P006 Settings returns keyboard focus to the opener after a pane closes (7.436427ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(home.includes("val opener = remember { FocusRequester() }"))
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/settings.test.mjs:118:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at run (node:internal/test_runner/harness:398:12)
+      at test (node:internal/test_runner/harness:407:12)
+      at file://<repo>/apps/android/test/settings.test.mjs:117:1 {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

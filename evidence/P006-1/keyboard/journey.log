@@ -1,0 +1,124 @@
+P006-A.1G · Keyboard focus on Home and Settings
+Robolectric 4.18.1 · native graphics · Android 37 · night · xhdpi
+All 24 main files matched the host before and after each run.
+The host lacked AndroidKeyStore. Retry was the visible local result.
+The activity hosted Home, using the app settings and language callbacks.
+Keyboard input entered through the Compose root after leaving touch mode.
+Tab, Shift-Tab and Enter used key events. Back used the activity dispatcher.
+An initial activity-level Tab in touch mode moved no focus. Only the keyboard runs below exercised navigation.
+The separate touch case used touchscreen down and up events in touch mode.
+The ring sample counts Galaxy Star pixels in a 4 px vertical strip at the middle of the top edge.
+Bounds were checked for clipping and a 48 × 48 dp minimum at every focused control.
+
+English at 7612da0
+java.lang.IllegalStateException: Keyboard focus indicator absent on 14 controls
+Short window after adding the ring
+java.lang.IllegalStateException: small Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)
+After revealing the focused bounds
+java.lang.IllegalStateException: Expected one focused control for सेटिंग्स, saw []
+
+Minimum contrast of the full-color stroke against the pixels it replaced.
+English at 320 × 640 dp, initial and final images aligned at xhdpi.
+en-100-radio.png · 4341 full-color pixels · 14.201 to 1
+en-100-settings.png · 1731 full-color pixels · 5.049 to 1
+en-100-retry.png · 1835 full-color pixels · 12.623 to 1
+
+English 100% at 320 × 640 dp · passed
+CHECK touch launch no focus
+CHECK focus Switch to Hindi · 66.0 × 48.0 dp · ring 4/4 px
+CHECK Tab focus [Settings]
+CHECK focus Settings · 95.5 × 48.0 dp · ring 4/4 px
+CHECK Tab focus [Try again]
+CHECK focus Try again · 102.0 × 48.0 dp · ring 4/4 px
+CHECK Shift-Tab focus [Settings]
+CHECK focus Settings · 95.5 × 48.0 dp · ring 4/4 px
+CHECK Enter focus [Back]
+CHECK focus Back · 71.5 × 48.0 dp · ring 4/4 px
+CHECK Tab focus [Phone language]
+CHECK focus Phone language · 232.0 × 48.0 dp · ring 4/4 px
+CHECK Tab focus [English]
+CHECK focus English · 232.0 × 48.0 dp · ring 4/4 px
+CHECK phone selected independently of keyboard focus
+CHECK system Back focus [Settings]
+CHECK focus Settings · 95.5 × 48.0 dp · ring 4/4 px
+CHECK Enter focus [Back]
+CHECK focus Back · 71.5 × 48.0 dp · ring 4/4 px
+CHECK Tab focus [Phone language]
+CHECK focus Phone language · 232.0 × 48.0 dp · ring 4/4 px
+CHECK Tab focus [English]
+CHECK focus English · 232.0 × 48.0 dp · ring 4/4 px
+CHECK Tab focus [हिन्दी]
+CHECK focus हिन्दी · 232.0 × 48.0 dp · ring 4/4 px
+CHECK Enter focus [सेटिंग्स]
+CHECK focus सेटिंग्स · 73.5 × 48.0 dp · ring 4/4 px
+CHECK Tab focus [फिर कोशिश करें]
+CHECK focus फिर कोशिश करें · 127.5 × 48.0 dp · ring 4/4 px
+CHECK 14 control checks · 0 missing outlines
+
+Hindi 200% at 320 × 640 dp · passed
+CHECK touch launch no focus
+CHECK focus अंग्रेज़ी में देखें · 127.5 × 49.0 dp · ring 4/4 px
+CHECK Tab focus [सेटिंग्स]
+CHECK focus सेटिंग्स · 103.5 × 53.5 dp · ring 4/4 px
+CHECK Tab focus [फिर कोशिश करें]
+CHECK focus फिर कोशिश करें · 198.0 × 53.5 dp · ring 4/4 px
+CHECK Shift-Tab focus [सेटिंग्स]
+CHECK focus सेटिंग्स · 103.5 × 53.5 dp · ring 4/4 px
+CHECK Enter focus [वापस]
+CHECK focus वापस · 94.0 × 53.5 dp · ring 4/4 px
+CHECK Tab focus [फ़ोन की भाषा]
+CHECK focus फ़ोन की भाषा · 232.0 × 53.5 dp · ring 4/4 px
+CHECK Tab focus [English]
+CHECK focus English · 232.0 × 49.0 dp · ring 4/4 px
+CHECK phone selected independently of keyboard focus
+CHECK system Back focus [सेटिंग्स]
+CHECK focus सेटिंग्स · 103.5 × 53.5 dp · ring 4/4 px
+CHECK Enter focus [वापस]
+CHECK focus वापस · 94.0 × 53.5 dp · ring 4/4 px
+CHECK Tab focus [फ़ोन की भाषा]
+CHECK focus फ़ोन की भाषा · 232.0 × 53.5 dp · ring 4/4 px
+CHECK Tab focus [English]
+CHECK focus English · 232.0 × 49.0 dp · ring 4/4 px
+CHECK Enter focus [Settings]
+CHECK focus Settings · 140.0 × 49.0 dp · ring 4/4 px
+CHECK Tab focus [Try again]
+CHECK focus Try again · 151.5 × 49.0 dp · ring 4/4 px
+CHECK 13 control checks · 0 missing outlines
+
+Hindi 200% at 240 × 360 dp · passed
+CHECK touch launch no focus
+CHECK focus अंग्रेज़ी में देखें · 127.5 × 49.0 dp · ring 4/4 px
+CHECK Tab focus [सेटिंग्स]
+CHECK focus सेटिंग्स · 103.5 × 53.5 dp · ring 4/4 px
+CHECK Tab focus [फिर कोशिश करें]
+CHECK focus फिर कोशिश करें · 152.0 × 95.5 dp · ring 4/4 px
+CHECK Shift-Tab focus [सेटिंग्स]
+CHECK focus सेटिंग्स · 103.5 × 53.5 dp · ring 4/4 px
+CHECK Enter focus [वापस]
+CHECK focus वापस · 94.0 × 53.5 dp · ring 4/4 px
+CHECK Tab focus [फ़ोन की भाषा]
+CHECK focus फ़ोन की भाषा · 152.0 × 95.5 dp · ring 4/4 px
+CHECK Tab focus [English]
+CHECK focus English · 152.0 × 49.0 dp · ring 4/4 px
+CHECK phone selected independently of keyboard focus
+CHECK system Back focus [सेटिंग्स]
+CHECK focus सेटिंग्स · 103.5 × 53.5 dp · ring 4/4 px
+CHECK Enter focus [वापस]
+CHECK focus वापस · 94.0 × 53.5 dp · ring 4/4 px
+CHECK Tab focus [फ़ोन की भाषा]
+CHECK focus फ़ोन की भाषा · 152.0 × 95.5 dp · ring 4/4 px
+CHECK Tab focus [English]
+CHECK focus English · 152.0 × 49.0 dp · ring 4/4 px
+CHECK Enter focus [Settings]
+CHECK focus Settings · 140.0 × 49.0 dp · ring 4/4 px
+CHECK Tab focus [Try again]
+CHECK focus Try again · 151.5 × 49.0 dp · ring 4/4 px
+CHECK 13 control checks · 0 missing outlines
+
+Touch return at 320 × 640 dp · passed
+CHECK touch Settings left keyboard focus empty
+CHECK touch Back left keyboard focus empty
+CHECK touch Settings left keyboard focus empty
+CHECK touch हिन्दी left keyboard focus empty
+
+40 focused-control observations including repeated controls. No real-device or TalkBack claim.
