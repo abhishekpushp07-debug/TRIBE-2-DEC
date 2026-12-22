@@ -7,7 +7,7 @@ create table app.marks (
   target_id  uuid not null,                                               -- a drama; for a follow also a channel
   kind       text not null check (kind in ('opinion', 'save', 'follow')),
   liked      boolean,                                                     -- an opinion only; false is a dislike
-  position   double precision,                                            -- a save only: its place in my list
+  position   numeric,                                                     -- a save only: its place in my list, exact, so a middle always exists
   alerts     text check (alerts in ('all', 'some', 'none')),              -- a follow only: the bell
   created_at timestamptz not null default now(),
   metric     text generated always as (case kind when 'save' then 'saves' when 'follow' then 'follows' else case when liked then 'likes' end end) stored,
@@ -18,7 +18,7 @@ create table app.marks (
 );
 -- One index for the recount and for reading the followers of a drama in pages.
 create index marks_target_idx on app.marks (target_id, metric, account_id);
-create index marks_list_idx on app.marks (account_id, position) where kind = 'save';
+create index marks_list_idx on app.marks (account_id) where kind = 'save';
 
 -- Every change appends a row here; the worker folds them into target_counts. No key and no index: this is the hot path.
 create table app.count_deltas (

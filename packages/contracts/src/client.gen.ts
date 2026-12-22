@@ -20,6 +20,16 @@ export type MyReactionsOk = { items: { drama_id: string; like: boolean; dislike:
 export type MyFollowsOk = { items: { id: string; kind: Record<string, unknown>; name: Record<string, unknown>; alerts: string; gone: boolean }[]; next: Record<string, unknown> };
 export type DramaCountsOk = { likes: number; saves: number; follows: number; shares: number; as_of: Record<string, unknown> };
 export type ChannelCountsOk = { likes: number; saves: number; follows: number; shares: number; as_of: Record<string, unknown> };
+export type MyListOk = { items: { drama_id: string; gone: boolean; title: Record<string, unknown>; language: Record<string, unknown>; completed: Record<string, unknown>; channel_id: Record<string, unknown>; channel: Record<string, unknown> }[]; next: Record<string, unknown> };
+export type PlaceInMyListOk = { on: boolean };
+export type MyPlaylistsOk = { items: { id: string; title: string; visibility: string; code: string; size: number }[] };
+export type SavePlaylistOk = { id: string; title: string; visibility: string; code: string };
+export type RemovePlaylistOk = { on: boolean };
+export type PlaylistItemsOk = { items: { drama_id: string; gone: boolean; title: Record<string, unknown>; language: Record<string, unknown>; completed: Record<string, unknown>; channel_id: Record<string, unknown>; channel: Record<string, unknown> }[]; next: Record<string, unknown> };
+export type PutPlaylistItemOk = { on: boolean };
+export type RemovePlaylistItemOk = { on: boolean };
+export type PublicPlaylistOk = { title: string; items: { drama_id: string; gone: boolean; title: Record<string, unknown>; language: Record<string, unknown>; completed: Record<string, unknown>; channel_id: Record<string, unknown>; channel: Record<string, unknown> }[]; next: Record<string, unknown> };
+export type ChannelPlaylistsOk = { items: { title: string; code: string }[] };
 
 export type Result<T> = { ok: true; status: number; data: T } | { ok: false; status: number; problem: Problem };
 async function call<T>(base: string, method: string, path: string, init?: RequestInit): Promise<Result<T>> {
@@ -27,7 +37,7 @@ async function call<T>(base: string, method: string, path: string, init?: Reques
   const body = await r.json();
   return r.ok ? { ok: true, status: r.status, data: body as T } : { ok: false, status: r.status, problem: body as Problem };
 }
-export const OPERATION_IDS = ["getHealth","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe","putMark","removeMark","followChannel","unfollowChannel","myReactions","myFollows","dramaCounts","channelCounts"] as const;
+export const OPERATION_IDS = ["getHealth","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe","putMark","removeMark","followChannel","unfollowChannel","myReactions","myFollows","dramaCounts","channelCounts","myList","placeInMyList","myPlaylists","savePlaylist","removePlaylist","playlistItems","putPlaylistItem","removePlaylistItem","publicPlaylist","channelPlaylists"] as const;
 export function createClient(base: string) {
   return {
   getHealth: (init?: RequestInit) => call<GetHealthOk>(base, "GET", "/api/health", init),
@@ -49,5 +59,15 @@ export function createClient(base: string) {
   myFollows: (init?: RequestInit) => call<MyFollowsOk>(base, "GET", "/api/v1/me/follows", init),
   dramaCounts: (path: { id: string }, init?: RequestInit) => call<DramaCountsOk>(base, "GET", "/api/v1/public/dramas/{id}/counts".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   channelCounts: (path: { id: string }, init?: RequestInit) => call<ChannelCountsOk>(base, "GET", "/api/v1/public/channels/{id}/counts".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  myList: (init?: RequestInit) => call<MyListOk>(base, "GET", "/api/v1/me/list", init),
+  placeInMyList: (path: { id: string }, init?: RequestInit) => call<PlaceInMyListOk>(base, "PUT", "/api/v1/me/list/{id}/place".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  myPlaylists: (init?: RequestInit) => call<MyPlaylistsOk>(base, "GET", "/api/v1/me/playlists", init),
+  savePlaylist: (path: { id: string }, init?: RequestInit) => call<SavePlaylistOk>(base, "PUT", "/api/v1/me/playlists/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  removePlaylist: (path: { id: string }, init?: RequestInit) => call<RemovePlaylistOk>(base, "DELETE", "/api/v1/me/playlists/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  playlistItems: (path: { id: string }, init?: RequestInit) => call<PlaylistItemsOk>(base, "GET", "/api/v1/me/playlists/{id}/items".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  putPlaylistItem: (path: { id: string; drama: string }, init?: RequestInit) => call<PutPlaylistItemOk>(base, "PUT", "/api/v1/me/playlists/{id}/items/{drama}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  removePlaylistItem: (path: { id: string; drama: string }, init?: RequestInit) => call<RemovePlaylistItemOk>(base, "DELETE", "/api/v1/me/playlists/{id}/items/{drama}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  publicPlaylist: (path: { code: string }, init?: RequestInit) => call<PublicPlaylistOk>(base, "GET", "/api/v1/public/playlists/{code}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  channelPlaylists: (path: { id: string }, init?: RequestInit) => call<ChannelPlaylistsOk>(base, "GET", "/api/v1/public/channels/{id}/playlists".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   };
 }

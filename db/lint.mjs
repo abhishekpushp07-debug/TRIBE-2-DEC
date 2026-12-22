@@ -17,6 +17,7 @@ const REQUIRED = Object.freeze([
   "app.channels", "app.dramas", "app.episode_days", "app.episodes", "app.grants", "app.handles", "app.media_assets",
   "app.media_jobs", "app.safety_verdicts", "app.watch_events", "app.watch_settings", "app.watch_state",
   "app.marks", "app.count_deltas", "app.target_counts", "app.count_passes",
+  "app.playlists", "app.playlist_items",
 ]);
 const FIXTURES = Object.freeze({
   "_spine_probe.accounts": "9001_spine_probe",

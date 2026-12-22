@@ -2,12 +2,11 @@
 // runner: the last request wins and a repeat changes nothing.
 import { Controller, Delete, Get, Param, Put, Query, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { AlertChoice, validate } from "@tribe/validators";
+import { AlertChoice } from "@tribe/validators";
 import { db, withActor } from "../../db";
 import { sendProblem } from "../../problem";
-import type { Session } from "../../session";
-import { isId, signedIn } from "../shared";
-import { idList, notAllowed } from "./input";
+import { isId } from "../shared";
+import { caller, idList, sentBody, written } from "./input";
 
 const MARKS = {
   like: { kind: "opinion", liked: true },
@@ -21,7 +20,6 @@ const isMark = (value: unknown): value is Mark =>
 interface Change {
   target: string;
   mark: Mark;
-  alerts?: string | undefined;
 }
 
 // A new save goes to the top of my list. A second tap on a follow keeps the bell as it was.
@@ -33,46 +31,23 @@ const PUT = `insert into app.marks as m (account_id, target_id, kind, liked, pos
 const REMOVE = `delete from app.marks
   where account_id = $1 and target_id = $2 and kind = $3 and liked is not distinct from $4`;
 
-async function put(session: Session, change: Change): Promise<boolean> {
+/** The body of a follow may carry the bell: {"alerts": "all" | "some" | "none"}. */
+async function answerPut(req: Request, res: Response, change: Change): Promise<void> {
+  const session = caller(res, change.target);
+  const sent = session && sentBody(res, AlertChoice, req.body);
+  if (!sent) return;
   const { kind, liked } = MARKS[change.mark];
-  const alerts = kind === "follow" ? change.alerts : undefined;
+  const alerts = kind === "follow" ? sent.alerts : undefined;
   const values = [session.accountId, change.target, kind, liked, alerts];
-  try {
-    await withActor(db(), session.ctx, (c) => c.query(PUT, values));
-    return true;
-  } catch (error) {
-    if (notAllowed(error)) return false;
-    throw error;
-  }
+  const done = await written(res, () => withActor(db(), session.ctx, (c) => c.query(PUT, values)));
+  if (done) res.status(200).json({ on: true });
 }
-async function remove(session: Session, change: Change): Promise<void> {
+async function answerRemove(res: Response, change: Change): Promise<void> {
+  const session = caller(res, change.target);
+  if (!session) return;
   const { kind, liked } = MARKS[change.mark];
   const values = [session.accountId, change.target, kind, liked];
   await withActor(db(), session.ctx, (c) => c.query(REMOVE, values));
-}
-
-/** The body of a follow may carry the bell: {"alerts": "all" | "some" | "none"}. */
-async function answerPut(req: Request, res: Response, change: Change): Promise<void> {
-  const session = signedIn(res);
-  if (!session) return;
-  const sent = validate(AlertChoice, req.body ?? {});
-  if (!sent.ok) {
-    sendProblem(res, "VALIDATION_FAILED", { issues: sent.issues });
-    return;
-  }
-  const done =
-    isId(change.target) && (await put(session, { ...change, alerts: sent.value.alerts }));
-  if (done) res.status(200).json({ on: true });
-  else sendProblem(res, "NOT_FOUND");
-}
-async function answerRemove(res: Response, change: Change): Promise<void> {
-  const session = signedIn(res);
-  if (!session) return;
-  if (!isId(change.target)) {
-    sendProblem(res, "NOT_FOUND");
-    return;
-  }
-  await remove(session, change);
   res.status(200).json({ on: false });
 }
 
@@ -117,7 +92,7 @@ export class MarksController {
 
   @Get("reactions")
   async reactions(@Query("dramas") dramas: string, @Res() res: Response): Promise<void> {
-    const session = signedIn(res);
+    const session = caller(res);
     if (!session) return;
     const ids = idList(dramas, 50);
     if (ids === null) {
@@ -130,7 +105,7 @@ export class MarksController {
 
   @Get("follows")
   async follows(@Query("after") after: unknown, @Res() res: Response): Promise<void> {
-    const session = signedIn(res);
+    const session = caller(res);
     if (!session) return;
     const values = [session.accountId, isId(after) ? after : null];
     const { rows } = await withActor(db(), session.ctx, (c) =>
