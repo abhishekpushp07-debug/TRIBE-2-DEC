@@ -71,7 +71,15 @@ test("VD-110.14 a guest has the same rule: his phone mixes the shared pages of t
   }
 });
 
-const wait = () => new Promise((done) => setTimeout(done, 100));
+/** Reads again until the lists of now are in the process, which keeps old ones for ten seconds. @template T @param {() => Promise<T>} read @param {(got: T) => boolean} good */
+async function until(read, good) {
+  let got = await read();
+  for (let turn = 0; !good(got) && turn < 150; turn += 1) {
+    await new Promise((done) => setTimeout(done, 100));
+    got = await read();
+  }
+  return got;
+}
 /** Only so many dramas in Odia stay, and the lists are built again. @param {number} count @param {number} minute */
 async function odia(count, minute) {
   const kept = `select id from app.dramas where language = 'or' and rating <> 'UA16' order by id limit $1`;
@@ -83,19 +91,19 @@ async function odia(count, minute) {
   assert.equal(own.length, count);
   return own;
 }
-/** His order from the lists of now; a process keeps old ones for ten seconds. @param {Member} who @param {readonly string[]} own */
-async function fresh(who, own) {
-  for (let turn = 0; turn < 150; turn += 1) {
-    const mine = await who.mine();
-    const now = mine.ids.filter((id) => spoken.get(id) === "or");
-    if (now.length === own.length && now.every((id) => own.includes(id))) return mine;
-    await wait();
-  }
-  return assert.fail("the lists of before");
-}
+/** His order from the lists of now. @param {Member} who @param {readonly string[]} own */
+const fresh = (who, own) =>
+  until(
+    () => who.mine(),
+    ({ ids }) => {
+      const now = ids.filter((id) => spoken.get(id) === "or");
+      return now.length === own.length && now.every((id) => own.includes(id));
+    },
+  );
 /** A guest's phone reads from the shared page how many there are and where they end. @param {number} count */
 async function guest(count) {
-  const { status, body } = await app.page("language=or");
+  const page = () => app.page("language=or");
+  const { status, body } = await until(page, ({ body: { total } }) => total === count);
   const seen = [status, body.total, body.dramas.length, body.next];
   assert.deepEqual(seen, [200, count, count, null]);
 }
@@ -145,12 +153,8 @@ test("VD-110.15 who chose one language without a drama gets trending of his scre
   await app.build(55);
   const alone = await Member.join(app);
   await choose(alone, ["as"]);
-  const read = async () => (await alone.ask("GET /api/v1/me/feed?language=hi")).body;
-  let body = await read();
-  for (let turn = 0; body.lists[0]?.filled !== true && turn < 150; turn += 1) {
-    await wait(); // the lists of before, or a plain answer of a busy machine
-    body = await read();
-  }
+  const feed = () => alone.ask("GET /api/v1/me/feed?language=hi");
+  const { body } = await until(feed, ({ body: { lists } }) => lists[0]?.filled === true);
   const [{ list, language, filled } = {}, ...more] = body.lists;
   assert.deepEqual([body.fallback, body.places.length, more], [true, 100, []]);
   assert.deepEqual([list, language, filled], ["trending", "hi", true]);

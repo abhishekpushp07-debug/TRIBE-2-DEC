@@ -79,7 +79,7 @@ VD-110.05,db/test/drama-limits.test.mjs,VD-110.05 a higher episode lifts the dra
 VD-110.05,db/test/drama-five.test.mjs,"VD-110.05 no drama is rated below an episode that is out in it, before its release too",
 VD-110.05,apps/api/test/drama-five.test.mjs,VD-110.05 a rating below an episode that is out is refused before the drama's release too,
 VD-110.05,apps/api/test/drama-limits.test.mjs,"VD-110.05 an episode has a text, a rating and its reasons",
-VD-110.06,apps/api/test/drama-limits.test.mjs,"VD-110.06, VD-110.11 after release the answer says which detail is final",other lane: the appeal that makes exactly 1 open request (safety)
+VD-110.06,apps/api/test/drama-limits.test.mjs,"VD-110.06, VD-110.11 after release the answer says which detail is final","other seat (m19c, VD-707.01): an age change has no appeal yet; then an appeal against a rating makes exactly 1 open request"
 VD-110.06,db/test/drama-limits.test.mjs,"VD-110.06, VD-110.11 after release a rating only rises and a yes to AI stays",
 VD-110.06,db/test/drama-limits.test.mjs,VD-110.06 the platform's floor lifts a rating and its creator cannot go below it,
 VD-110.11,apps/api/test/drama-moves.test.mjs,VD-110 a release names every missing detail in one answer and changes nothing,
