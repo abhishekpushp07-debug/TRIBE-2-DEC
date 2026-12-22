@@ -1,6 +1,7 @@
 // VD-307: the worker's side of a takedown. The database already gave the files a new folder name (0024); here they move, the
 // old folder goes, and the edge forgets it. Every step may run twice. The block list of viewers is written the same way.
 import type { Pool, PoolClient } from "pg";
+import { each, type Store } from "@tribe/store";
 import type { Purge } from "./edge";
 import { asWorker } from "./tx";
 
@@ -17,19 +18,19 @@ interface Handler {
   apply: (c: PoolClient, job: Job) => Promise<void>;
 }
 /** The store of finished packages. A key is "p/<drama>/<package>/<file>". */
-export interface PackageStore {
-  list(prefix: string): Promise<string[]>;
-  copy(from: string, to: string): Promise<void>;
-  remove(prefix: string): Promise<void>;
-  put(key: string, text: string): Promise<void>;
-}
-interface Parts {
+type PackageStore = Pick<Store, "copy" | "putJson" | "remove"> & {
+  list: (prefix: string) => Promise<{ key: string }[]>;
+};
+/** The supplier, the store and the connections of the takedowns. Without both of the first two nothing was ever public. */
+export interface Edge {
   purge: Purge | null;
   store: PackageStore | null;
   pool: Pool;
 }
 
-const AT_ONCE = 32;
+/** Folders side by side; with eight files of each that is 32 calls, and the store takes 40. */
+const FOLDERS_AT_ONCE = 4;
+const LIST_SECONDS = 5;
 const PACKAGE = /^[0-9a-f]{32}$/u;
 const isPackage = (name: unknown): name is string => typeof name === "string" && PACKAGE.test(name);
 /** The block list, at the edge function's fixed address: { "<kind>:<name>": <Unix second when the line ends> }, see 0024. */
@@ -44,32 +45,25 @@ function movesOf(job: Job): [string, string | null][] {
   });
 }
 
-async function move(
-  store: PackageStore,
-  drama: string,
-  [from, to]: [string, string | null],
-): Promise<string> {
-  const old = `p/${drama}/${from}/`;
+/** A folder that a try before this one has moved is empty and costs one call. */
+async function move(store: PackageStore, old: string, to: string | null): Promise<void> {
+  const files = await store.list(old);
+  if (files.length === 0) return;
   if (to !== null) {
-    const names = await store.list(old);
-    for (let i = 0; i < names.length; i += AT_ONCE) {
-      const some = names.slice(i, i + AT_ONCE);
-      await Promise.all(
-        some.map((name) => store.copy(name, `p/${drama}/${to}/${name.slice(old.length)}`)),
-      );
-    }
+    const target = old.replace(/[^/]+\/$/u, `${to}/`);
+    await each(files, ({ key }) => store.copy(key, target + key.slice(old.length)));
   }
   await store.remove(old);
-  return old;
 }
 
+const AGAIN = ":again";
 /**
- * A file that was on its way into the cache during the purge is caught by one more, half a minute later. After that nothing is
- * left at the old address, and its line leaves the block list.
+ * A file that was on its way into the cache during the purge is caught by one more, half a minute later. That one is done only
+ * when the supplier says so; then nothing is left at the old address, and its line leaves the block list.
  */
 async function again(c: PoolClient, job: Job): Promise<void> {
   const old = movesOf(job).map(([from]) => from);
-  if (job.op_key.endsWith(":again")) {
+  if (job.op_key.endsWith(AGAIN)) {
     await c.query("delete from app.edge_blocks where kind = 'package' and name = any($1)", [old]);
     return;
   }
@@ -77,7 +71,7 @@ async function again(c: PoolClient, job: Job): Promise<void> {
   await c.query(
     `insert into app.outbox_events (topic, op_key, subject_id, payload, run_after)
      values ($1, $2, $3, $4, now() + interval '30 seconds') on conflict (op_key) do nothing`,
-    [job.topic, `${job.op_key}:again`, job.subject_id, JSON.stringify({ moves })],
+    [job.topic, `${job.op_key}${AGAIN}`, job.subject_id, JSON.stringify({ moves })],
   );
 }
 
@@ -91,8 +85,10 @@ const blockList = (pool: Pool): Promise<string> =>
 
 // A drama that is hidden, shown and hidden again has two events: the files of the later one are still on their way until the
 // earlier one is done, whichever a worker takes first.
-const EARLIER = `select exists (select from app.outbox_events o, jsonb_each_text(o.payload -> 'moves') m
-  where o.topic = 'edge.purge' and o.subject_id = $1 and o.state <> 'done' and m.value = any ($2)) as moving`;
+const EARLIER = `select exists (select from (
+    select payload from app.outbox_events where state = 'queued' and topic = 'edge.purge' and subject_id = $1
+    union all select payload from app.outbox_events where state = 'leased' and topic = 'edge.purge' and subject_id = $1) o,
+  jsonb_each_text(o.payload -> 'moves') m where m.value = any ($2)) as moving`;
 async function waitTurn(pool: Pool, job: Job, from: readonly string[]): Promise<void> {
   const { rows } = await asWorker(pool, "edge-purge", (c) =>
     c.query<{ moving: boolean }>(EARLIER, [job.subject_id, from]),
@@ -101,46 +97,59 @@ async function waitTurn(pool: Pool, job: Job, from: readonly string[]): Promise<
 }
 
 /** Two workers may write at once: whoever writes last looks again, so the file ends as the database says. */
-async function writeBlocks(store: PackageStore, pool: Pool, signal?: AbortSignal): Promise<void> {
+export async function writeBlocks(
+  store: PackageStore,
+  pool: Pool,
+  signal?: AbortSignal,
+): Promise<void> {
   let list = await blockList(pool);
   for (let last = ""; list !== last; list = await blockList(pool)) {
     signal?.throwIfAborted(); // a change that is missed here has an event of its own
-    await store.put(BLOCKED, list);
+    await store.putJson(BLOCKED, list, LIST_SECONDS);
     last = list;
   }
 }
 
-export function edgeHandlers({ purge, store, pool }: Parts): Record<string, Handler> {
+/** More than one folder is always the whole drama, and its new ones are in no cache yet: one purge for all of it. */
+const folderOf = (drama: string, [only, ...more]: [string, string | null][]) =>
+  only && more.length === 0 ? `${drama}${only[0]}/` : drama;
+
+export function edgeHandlers({ purge, store, pool }: Edge): Record<string, Handler> {
   const ready = (): PackageStore => {
     if (!store) throw new Error("no package store");
     return store;
+  };
+  const block = async (signal?: AbortSignal) => {
+    if (purge) await writeBlocks(ready(), pool, signal);
+  };
+  /** The order counts: refused at the edge, closed in the store, then out of the cache. */
+  const takeDown = async (job: Job, signal?: AbortSignal): Promise<boolean> => {
+    const moves = movesOf(job);
+    const drama = `p/${job.subject_id ?? ""}/`;
+    await block(signal);
+    const from = moves.map(([name]) => name);
+    await waitTurn(pool, job, from);
+    const work = async ([name, to]: [string, string | null]) => {
+      signal?.throwIfAborted();
+      await move(ready(), `${drama}${name}/`, to);
+    };
+    await each(moves, work, FOLDERS_AT_ONCE);
+    return purge ? purge([folderOf(drama, moves)], job.op_key, signal) : true;
   };
   return {
     "edge.purge": {
       persistent: true,
       remote: async (job, signal) => {
         if (!purge && !store) return; // no files and no edge: nothing was ever public
-        const moves = movesOf(job);
-        if (purge) await writeBlocks(ready(), pool, signal); // the order counts: refused at the edge, closed in the store, then out of the cache
-        await waitTurn(
-          pool,
-          job,
-          moves.map(([from]) => from),
-        );
-        const old: string[] = [];
-        for (const one of moves) {
-          signal?.throwIfAborted();
-          old.push(await move(ready(), job.subject_id ?? "", one));
-        }
-        await purge?.(old, job.op_key, signal);
+        const done = await takeDown(job, signal);
+        if (!done && job.op_key.endsWith(AGAIN))
+          throw new Error("the edge still works on the purge");
       },
       apply: again,
     },
     "edge.block": {
       persistent: true,
-      remote: async (_job, signal) => {
-        if (purge) await writeBlocks(ready(), pool, signal);
-      },
+      remote: (_job, signal) => block(signal),
       apply: () => Promise.resolve(),
     },
   };

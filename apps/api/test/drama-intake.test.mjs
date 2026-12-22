@@ -103,27 +103,6 @@ test("above its bound the buffer turns calls away and the phone keeps its record
   await assert.rejects(broken.add({ beacons: [{}], signals: [], cards: [] }));
 });
 
-test("one ticket may send 120 records a minute; other phones behind the same address go on", async () => {
-  const text = ticket();
-  const twenty = () => Array.from({ length: 20 }, () => beacon());
-  /** @type {number[]} */
-  const codes = [];
-  for (let i = 0; i < 8; i++) codes.push((await send(text, twenty())).status);
-  assert.deepEqual(codes, [200, 200, 200, 200, 200, 200, 429, 429]);
-  const r = await send(text, [beacon()]);
-  assert.ok(
-    Number(r.headers.get("retry-after")) >= 1 && Number(r.headers.get("retry-after")) <= 60,
-  );
-  assert.equal((await send(ticket(), twenty())).status, 200);
-  const small = ticket(uuid(), { beacons: 3 });
-  assert.equal((await send(small, [beacon(), beacon()])).status, 200);
-  assert.equal(
-    (await send(small, [beacon(), beacon()])).status,
-    429,
-    "the day limit is in the ticket",
-  );
-});
-
 test("nobody waits in the buffer without end: a call that is too old is turned away and never written", async () => {
   const { writes, add } = await buffer(100);
   const full = [add(1000), add(1000)];

@@ -32,8 +32,8 @@ export const codeOf = (e: unknown): string => (e as { code?: string }).code ?? "
  *  connection, and the one given up rolls back when it is let through at last. */
 const CLAIM_MS = 5000;
 /** `begin` takes no lock and a living server answers at once: no answer means a silent connection, which is then thrown away. */
-const BEGIN = { text: "begin", query_timeout: 2000 };
-const ROLLBACK = { text: "rollback", query_timeout: 1000 };  // on a silent connection it would wait in line for good
+export const BEGIN = { text: "begin", query_timeout: 2000 };
+export const ROLLBACK = { text: "rollback", query_timeout: 1000 };  // on a silent connection it would wait in line for good
 const KEEP_MS = 7 * 86_400_000;  // 0029 holds the same week: the database refuses an earlier deletion
 
 export class Outbox {

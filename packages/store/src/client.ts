@@ -16,7 +16,11 @@ const BULK_AT_ONCE = 8;
  * Work over many files takes a few places and leaves the others free: all at once it would wait in its own line until the
  * limit. After a failure nothing new begins, and the failure is passed on when all that had begun has ended.
  */
-export async function each<T>(list: readonly T[], work: (item: T) => Promise<void>): Promise<void> {
+export async function each<T>(
+  list: readonly T[],
+  work: (item: T) => Promise<void>,
+  atOnce = BULK_AT_ONCE,
+): Promise<void> {
   const rest = list.values();
   let going = true;
   const hand = async () => {
@@ -26,7 +30,7 @@ export async function each<T>(list: readonly T[], work: (item: T) => Promise<voi
       going = false;
     }
   };
-  const hands = Array.from({ length: BULK_AT_ONCE }, hand);
+  const hands = Array.from({ length: atOnce }, hand);
   await Promise.allSettled(hands);
   await Promise.all(hands);
 }

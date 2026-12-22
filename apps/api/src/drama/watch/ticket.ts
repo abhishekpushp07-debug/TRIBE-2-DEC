@@ -60,8 +60,10 @@ function parseKeys(value: string): Key[] {
 const mac = (key: Key, body: Buffer) =>
   createHmac("sha256", key.secret).update(body).digest().subarray(0, MAC);
 
-const sameText = (a: string, b: string) =>
-  a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+function sameText(a: string, b: string): boolean {
+  const [one, two] = [Buffer.from(a), Buffer.from(b)];
+  return one.length === two.length && timingSafeEqual(one, two);
+}
 
 function pack(c: Claims, keyId: number): Buffer {
   const b = Buffer.alloc(BODY);
@@ -110,8 +112,9 @@ export function ticketDesk(setting: string): TicketDesk {
     const all = Buffer.from(text, "base64url");
     if (all.length !== BODY + MAC || all.readUInt8(0) !== VERSION) return null;
     const body = all.subarray(0, BODY);
-    const key = keys.find((k) => k.id === all.readUInt8(BODY - 1));
-    return key && timingSafeEqual(mac(key, body), all.subarray(BODY)) ? unpack(body) : null;
+    const named = keys.filter((k) => k.id === all.readUInt8(BODY - 1)); // one byte: two keys can share it
+    const good = named.some((key) => timingSafeEqual(mac(key, body), all.subarray(BODY)));
+    return good ? unpack(body) : null;
   };
   const until = (text: string, late: number): Claims | null => {
     const claims = read(text);

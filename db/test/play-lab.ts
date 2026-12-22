@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import type { SeededAccount } from "@tribe/fixtures";
 import type { Api } from "../../apps/api/dist/test/harness.js";
-import { ask, boot, type Json, newAccount, newDrama, read, rowOf } from "./drama-lab.ts";
+import { ask, boot, built, type Json, newAccount, newDrama, read, rowOf } from "./drama-lab.ts";
 import { edgeEnv, openDouble, putFiles, type Signed, type Supplier } from "./edge-lab.ts";
 
 export const [creator, viewer, stranger] = [
@@ -41,6 +41,21 @@ export const grant = async (
   );
   return String(id);
 };
+const TOKENS = "a-key-of-the-tests-for-access-tokens-00";
+/** What an API process needs to know the signed access tokens of these tests. */
+export const tokenEnv = { ACCESS_TOKEN_KEYS: TOKENS };
+/** The same person with a signed access token, good for ten minutes in memory, in place of the session's own secret. */
+export async function signed(who: SeededAccount): Promise<SeededAccount> {
+  const { issueAccess } = await built("apps/api/dist/src/access/api.js");
+  const s = await rowOf(
+    "select id, generation, expires_at from app.sessions where account_id = $1",
+    [who.id],
+  );
+  const claims = { accountId: who.id, sessionId: s.id, generation: Number(s.generation) };
+  const times = { now: new Date(), sessionEnds: s.expires_at };
+  const { accessToken } = issueAccess([TOKENS], { ...claims, shared: false }, times);
+  return { ...who, token: String(accessToken) };
+}
 /** A viewer with one fresh whole-drama grant and the pass it gives. */
 export async function granted(
   site: Pick<Site, "api">,

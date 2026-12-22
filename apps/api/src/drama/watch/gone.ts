@@ -1,7 +1,8 @@
 // VD-704: the answer to a watch record tells the phone to stop an episode that was taken down, also when it is wholly loaded.
 // The list is short (what left the public in the last hours) and is kept in memory, so the hot path asks the database for nothing.
 import { db } from "../../db";
-import { databaseAway } from "./answer";
+import { log } from "../../log";
+import { codeOf } from "./answer";
 import { now } from "./limit";
 
 const FRESH = 3_000;
@@ -28,8 +29,9 @@ class GoneList {
       const { rows } = await db().query<{ id: string }>(GONE);
       this.ids = new Set(rows.map((row) => row.id));
     } catch (error) {
-      // The records are stored and the phone must hear so: with the database away the list stays as it was.
-      if (!databaseAway(error)) throw error;
+      // The records are stored and the phone must hear so. Often nobody waits for this read, so what it throws would end the
+      // process: the list stays as it was and is asked for again in a few seconds.
+      log("watch_gone_error", { code: codeOf(error) });
     } finally {
       this.read = now();
       this.reading = null;

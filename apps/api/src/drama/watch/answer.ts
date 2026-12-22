@@ -14,12 +14,17 @@ export class Refusal extends Error {
   }
 }
 
-const AWAY = /^(?:ECONN|EPIPE|ETIMEDOUT|EHOST|ENET|ENOTFOUND|08|53|57P|57014|55P03)/u;
-/** The database did not answer: a lost or refused connection, a time-out, or a server that is stopping. Anything else is a bug. */
+export const codeOf = (error: unknown): string =>
+  error instanceof Error && "code" in error ? String(error.code) : "";
+const AWAY =
+  /^(?:ECONN|EPIPE|ETIMEDOUT|EHOST|ENET|ENOTFOUND|EAI_AGAIN|08|25006|53|57P|57014|55P03)/u;
+/**
+ * The database did not answer: a lost or refused connection, a name without an address, a time-out, a server that is stopping, or
+ * one that only reads after a failover. Anything else is a bug.
+ */
 export function databaseAway(error: unknown): boolean {
   if (!(error instanceof Error)) return false;
-  const code = "code" in error ? String(error.code) : "";
-  return AWAY.test(code) || /timeout|terminated|not queryable/iu.test(error.message);
+  return AWAY.test(codeOf(error)) || /timeout|terminated|not queryable/iu.test(error.message);
 }
 function refusalOf(error: unknown): Refusal {
   if (error instanceof Refusal) return error;

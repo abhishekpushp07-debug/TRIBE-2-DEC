@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { cut, heard } from "../../../db/test/back-lab.ts";
-import { dramaA, sites, pass, grant, code } from "../../../db/test/play-lab.ts";
+import { dramaA, sites, pass, grant, code, signed, tokenEnv } from "../../../db/test/play-lab.ts";
 import { get, putFiles } from "../../../db/test/edge-lab.ts";
 import {
   admin,
@@ -11,7 +11,6 @@ import {
   ask,
   asWorker,
   boot,
-  built,
   newAccount,
   newDrama,
   read,
@@ -57,28 +56,12 @@ test("a phone that is being signed out gets no pass that the list does not know"
 });
 
 test("a signed access token gives no pass once its session has ended, although the process still knows it as good", async () => {
-  const key = "a-key-of-the-tests-for-access-tokens-00";
-  const api = await boot({ ...sites.cloudfront.env, ACCESS_TOKEN_KEYS: key });
-  const { issueAccess } = await built("apps/api/dist/src/access/api.js");
+  const api = await boot({ ...sites.cloudfront.env, ...tokenEnv });
   const who = await newAccount();
   await grant(who, dramaA.id);
-  const s = await rowOf(
-    "select id, generation, expires_at from app.sessions where account_id = $1",
-    [who.id],
-  );
-  const { accessToken } = issueAccess(
-    [key],
-    {
-      accountId: who.id,
-      sessionId: s.id,
-      generation: Number(s.generation),
-      shared: false,
-    },
-    { now: new Date(), sessionEnds: s.expires_at },
-  );
-  const phone = { id: who.id, token: accessToken };
+  const phone = await signed(who);
   assert.equal((await pass(api, dramaA.id, phone)).status, 200);
-  await admin.query("update app.sessions set revoked_at = now() where id = $1", [s.id]);
+  await admin.query("update app.sessions set revoked_at = now() where account_id = $1", [who.id]);
   assert.equal((await pass(api, dramaA.id, phone)).status, 401);
 });
 

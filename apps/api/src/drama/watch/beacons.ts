@@ -18,6 +18,17 @@ function book({ viewer, beacons }: Claims, call: Call): void {
   if (wait > 0) throw new Refusal("RATE_LIMITED", wait);
 }
 
+/** What the database did not take costs the phone nothing: it keeps those records and brings them again. */
+async function store({ viewer }: Claims, call: Call): Promise<void> {
+  const at = now();
+  try {
+    await intake.add(call);
+  } catch (error) {
+    for (const budget of [minute, day]) budget.giveBack(viewer, call.sent, at);
+    throw error;
+  }
+}
+
 async function take(req: Request, body: unknown) {
   const claims = lateTicket(req);
   const call = parseCall(body, { claims, region: regionOf(req), now: now() });
@@ -25,7 +36,7 @@ async function take(req: Request, body: unknown) {
   const accepted = call.beacons.length + call.signals.length + call.cards.length;
   if (accepted === 0 && claims.expires <= now() / 1000) throw new Refusal("TICKET_INVALID");
   book(claims, call);
-  if (accepted > 0) await intake.add(call);
+  if (accepted > 0) await store(claims, call);
   return {
     accepted,
     late: call.late,

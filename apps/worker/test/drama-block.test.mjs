@@ -96,10 +96,10 @@ test("a free episode that goes behind the lock, or a rating raised to UA16, ends
 /** The package store, telling in which order it was used. @param {string[]} steps */
 const watched = (steps) => ({
   ...store,
-  /** @type {typeof store.put} */
-  put: async (key, text) => {
+  /** @type {typeof store.putJson} */
+  putJson: async (key, text) => {
     steps.push("block");
-    await store.put(key, text);
+    await store.putJson(key, text);
   },
   /** @type {typeof store.remove} */
   remove: async (prefix) => {
@@ -127,7 +127,7 @@ test("a removal holds by the block list alone while the supplier's purge fails, 
   const steps = [];
   const purge = () => {
     steps.push("purge");
-    return supplier.up ? Promise.resolve() : Promise.reject(new Error("supplier down"));
+    return supplier.up ? Promise.resolve(true) : Promise.reject(new Error("supplier down"));
   };
   const x = await seed();
   await putFiles(x);

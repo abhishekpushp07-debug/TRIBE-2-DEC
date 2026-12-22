@@ -5,10 +5,10 @@ import type { ErrorCode } from "@tribe/policy";
 import { log } from "./log";
 import { Refused, sendProblem } from "./problem";
 
-// Nobody answered in time: no free connection, a time limit, a deadlock that was broken, or a database that is starting or
-// stopping. The same request can succeed in a moment, so it is a 503 to retry and never a 500.
+// Nobody answered in time: no free connection, a time limit, a deadlock that was broken, a name without an address, or a
+// database that is starting, stopping or only reading after a failover. The same request can succeed in a moment, so it is a 503 to retry and never a 500.
 const BUSY_CODES = new Set(["40P01", "55P03", "57014", "57P01", "57P02", "57P03", "53300", "08000", "08003", "08006",
-  "ECONNREFUSED", "ECONNRESET", "ETIMEDOUT", "EPIPE"]);
+  "25006", "ECONNREFUSED", "ECONNRESET", "ETIMEDOUT", "EPIPE", "ENOTFOUND", "EAI_AGAIN"]);
 const BUSY_TEXTS = new Set(["timeout exceeded when trying to connect", "Query read timeout", "timeout expired",
   "Connection terminated", "Connection terminated unexpectedly", "Connection terminated due to connection timeout"]);
 function databaseBusy(error: unknown): boolean {

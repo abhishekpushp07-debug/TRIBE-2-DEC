@@ -12,7 +12,7 @@ import { clearOrphans } from "./media/orphans";
 import { smsSender } from "./sms/api";
 import { openPurge } from "./watch/edge";
 import { edgeHandlers } from "./watch/edge-purge";
-import { startWatch } from "./watch/loop";
+import { watchLoops } from "./watch/loop";
 const cfg = loadConfig("worker");
 const MEDIA = cfg.WORKER_ROLE === "media";
 const wrong = !MEDIA && cfg.WORKER_ROLE !== "quick" ? "WORKER_ROLE" : MEDIA && !cfg.MEDIA_STORE_DIR ? "MEDIA_STORE_DIR" : null;
@@ -118,22 +118,22 @@ async function outboxLoop() {
     Object.assign(handlers, (await import(path)).probeHandlers(cfg.PROBE_PROVIDER_URL));
   }
   Object.assign(handlers, a02Handlers(smsSender(cfg.SMS_PROVIDER), cfg.AUTH_PEPPER));  // P007, VD-122
-  Object.assign(handlers, edgeHandlers({ purge: openPurge(cfg), store: null, pool: urgentPool }));  // VD-307
+  const store = openStore(cfg), edge = { purge: openPurge(cfg), store, pool: urgentPool };
+  Object.assign(handlers, edgeHandlers(edge));  // VD-307
   const outbox = engine(pool, only((topic) => !URGENT.includes(topic))), urgent = engine(urgentPool, only((topic) => URGENT.includes(topic)));
   every("sweep", 10_000, async () => { const n = await outbox.sweep(SWEEP); if (n === SWEEP) await pause(100); return n === SWEEP; });  // small batches with a breath between
-  const store = openStore(cfg);
   if (store) every("orphans", DAY_MS, async () => { log("orphans", await clearOrphans(pool, store, clock.now())); return false; });  // removed 0 while found is not: a person must look
+  watchLoops(every, { pool, worker: workerId, log, clock, edge });  // VD-307, VD-502, VD-503
   await Promise.all([outbox, urgent].map((one) => one.run(stop.signal, Number(cfg.OUTBOX_POLL_MS), log)));
 }
 const outboxDone = outboxLoop().catch((e) => { log("fatal", { error: e instanceof Error ? e.message : "error" }); process.exit(1); });
-const watch = MEDIA ? null : startWatch({ pool, worker: workerId, log, clock });
 async function shutdown() {
   if (stopping) return; stopping = true; stop.abort(); log("draining", { job: current?.id ?? null });
   if (current) {
     const t = setTimeout(() => current?.abort.abort(), Number(cfg.WORKER_GRACE_MS));
     await current.done; clearTimeout(t);
   }
-  await done; await outboxDone; await Promise.all(loops); await watch?.stop(); await beat("stopped").catch(() => {}); await Promise.all([pool.end(), urgentPool.end()]); log("stopped"); process.exit(0);
+  await done; await outboxDone; await Promise.all(loops); await beat("stopped").catch(() => {}); await Promise.all([pool.end(), urgentPool.end()]); log("stopped"); process.exit(0);
 }
 process.on("SIGTERM", () => void shutdown()); process.on("SIGINT", () => void shutdown());
 const done = loop().catch((e) => { log("fatal", { error: e instanceof Error ? e.message : "error" }); process.exit(1); });

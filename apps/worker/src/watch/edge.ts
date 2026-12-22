@@ -3,12 +3,15 @@
 import { createHash, createHmac } from "node:crypto";
 import { type Config, systemClock } from "@tribe/policy";
 
-/** Empties everything under these folders ("p/<drama>/<package>/"). `reference` is the same on a retry of the same work. */
+/**
+ * Empties everything under these folders ("p/<drama>/" or "p/<drama>/<package>/"). True: the supplier says that it is done; false:
+ * it has the order and works on it. The same `reference` and folders again are the same order, asked about once more.
+ */
 export type Purge = (
   folders: readonly string[],
   reference: string,
   signal?: AbortSignal,
-) => Promise<void>;
+) => Promise<boolean>;
 export type PurgeConfig = Pick<
   Config,
   | "EDGE_SUPPLIER"
@@ -58,10 +61,11 @@ export function signV4(call: Call, login: Login, at: Date): Record<string, strin
   return { "content-type": call.type, "x-amz-date": time, authorization };
 }
 
-async function send(url: string, init: RequestInit): Promise<void> {
+async function send(url: string, init: RequestInit): Promise<string> {
   const answer = await fetch(url, init);
-  await answer.body?.cancel();
+  const text = await answer.text();
   if (!answer.ok) throw new Error(`the edge answered the purge with ${answer.status}`);
+  return text;
 }
 
 function cloudFront(cfg: PurgeConfig): Purge {
@@ -84,7 +88,8 @@ function cloudFront(cfg: PurgeConfig): Purge {
       login,
       systemClock.now(),
     );
-    await send(url, { method: "POST", headers, body, ...(signal && { signal }) });
+    const text = await send(url, { method: "POST", headers, body, ...(signal && { signal }) });
+    return text.includes("<Status>Completed</Status>");
   };
 }
 
@@ -100,6 +105,7 @@ function bunny(cfg: PurgeConfig): Purge {
         ...(signal && { signal }),
       });
     }
+    return true; // async=false: it answers when it is done
   };
 }
 
