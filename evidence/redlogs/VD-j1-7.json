@@ -1,0 +1,29 @@
+{
+ "pocket": "VD-j1-7",
+ "recorded_at": "2026-12-22T18:34:50.229Z",
+ "head": "dc2b67b4ac1da16431b6ef12cae9561512ee499b",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/search-own.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec db/test/search-own.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/feed/searches.ts",
+   "at_base": null,
+   "at_record": "7bb04233de1f19dc4d6ce89d36f32fdf897d0b6a"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-key.ts",
+   "at_base": null,
+   "at_record": "f126ff301797c206429249414fd4aeab821f5d41"
+  },
+  {
+   "path": "apps/api/src/drama/watch/history.ts",
+   "at_base": null,
+   "at_record": "d8585db6f4de77e8be990f95d387bfbe74610f0a"
+  }
+ ],
+ "log": "VD-j1-7.log"
+}

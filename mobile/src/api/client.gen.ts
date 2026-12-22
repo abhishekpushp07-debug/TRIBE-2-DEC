@@ -337,7 +337,9 @@ export interface ListSessionsAnswer {
 export interface ListSessionsItem {
   id: string;
   device: string | null;
+  /** What its app said in x-app-version when it last signed in or refreshed */
   appVersion: string | null;
+  /** Its state or city then, never an address */
   place: string | null;
   shared: boolean;
   current: boolean;

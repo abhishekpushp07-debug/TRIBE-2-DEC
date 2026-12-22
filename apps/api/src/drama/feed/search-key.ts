@@ -1,5 +1,5 @@
 // VD-414, VD-416 (plan 07): the key rule of 0043 followed in this process, step for step as app.search_sound follows it.
-import { systemClock } from "@tribe/policy";
+import { signOf, systemClock } from "@tribe/policy";
 import { GENRE_WORDS, LANGUAGE_WORDS } from "@tribe/validators";
 import type { Pool, PoolClient } from "pg";
 import { db } from "../../db";
@@ -123,3 +123,8 @@ class Kept {
 }
 const kept = new Kept();
 export const keyRules = (): Promise<KeyRule[]> => kept.get();
+
+/** A number, an address or a handle may name a person: such a word is kept for its member and never counted. */
+const PERSONAL = /@|(?:\p{Nd}\P{Nd}*){6}/u;
+export const isPersonal = (typed: string): boolean =>
+  PERSONAL.test(typed) || signOf(typed) !== null;

@@ -1,13 +1,13 @@
 // VD-418 (plan 07): a member's own searches. The phone sends what he typed, because the search itself is a shared answer that
 // knows nobody; the database keeps it for him alone (0044). The words travel in the body: an address may stand in a log.
 import { Body, Controller, Get, Post, Put, Res } from "@nestjs/common";
-import { signOf } from "@tribe/policy";
 import { ClearSearchesInput, SearchSettingsInput, SearchesInput, tidied } from "@tribe/validators";
 import type { Response } from "express";
 import type { PoolClient } from "pg";
 import { db, withActor } from "../../db";
 import { caller, sentBody } from "../social/input";
-import { keyRules } from "./search-key";
+import { clearHistory } from "../watch/history";
+import { isPersonal, keyRules } from "./search-key";
 
 const RECENT = `
   select coalesce(upper_inf(s.away), false) as paused, s.months, (
@@ -15,24 +15,16 @@ const RECENT = `
     from (select word, at from app.searches where account_id = $1 and word is not null order by at desc, word limit 20) last) as searches
   from (select $1::uuid as id) me left join app.search_settings s on s.account_id = me.id`;
 
-/** A number, an address or a handle may name a person: such a word is kept for its member and never counted. */
-const PERSONAL = /@|(?:\p{Nd}\P{Nd}*){6}/u;
-const isPersonal = (typed: string): boolean => PERSONAL.test(typed) || signOf(typed) !== null;
-
 const RANGES = { hour: "1 hour", day: "1 day", all: null } as const;
 async function clear(c: PoolClient, account: string, what: ClearSearchesInput): Promise<void> {
   if ("word" in what) {
     await c.query("select app.clear_searches(null, $1)", [what.word]);
     return;
   }
-  const since = RANGES[what.range];
-  await c.query("select app.clear_searches($1, null)", [since]);
+  await c.query("select app.clear_searches($1, null)", [RANGES[what.range]]);
   if (!what.watched) return;
   await c.query("select set_config('try.viewer_id', $1, true)", [account]);
-  await c.query(
-    "delete from app.watch_state where viewer_id = $1 and ($2::interval is null or seen_at > now() - $2)",
-    [account, since],
-  );
+  await clearHistory(c, account, what.range);
 }
 
 @Controller("api/v1/me/searches")

@@ -12,7 +12,9 @@ import { asViewer, caller } from "./ticket";
 const PAGE = 30;
 const HOUR = 3_600_000;
 const FOREVER = "9223372036854775807";
-const SPANS: Readonly<Record<string, number>> = { hour: HOUR, day: 24 * HOUR, all: Infinity };
+const SPANS = { hour: HOUR, day: 24 * HOUR, all: Infinity };
+type Back = keyof typeof SPANS;
+const isBack = (span: string): span is Back => Object.hasOwn(SPANS, span);
 /** A pause with minutes ends by itself, after a week at most. */
 const WISH = { paused: isFlag, minutes: maybe(upTo(10_080, 1)) };
 
@@ -96,6 +98,15 @@ async function cover(
   );
 }
 
+/** The last hour, the last day or everything. The transaction is this viewer's (asViewer). */
+export const clearHistory = (c: PoolClient, viewer: string, back: Back): Promise<void> =>
+  cover(c, viewer, {
+    kind: "clear",
+    from: Math.max(0, now() - SPANS[back]),
+    until: now() + 1,
+    episodes: null,
+  });
+
 @Controller("api/v1/viewer")
 export class HistoryController {
   @Get("history")
@@ -137,14 +148,9 @@ export class HistoryController {
     @Res() res: Response,
   ): Promise<void> {
     return forViewer(req, res, async (c, viewer) => {
-      const back = SPANS[span ?? "all"];
-      if (typeof back !== "number") throw new Refusal("VALIDATION_FAILED");
-      await cover(c, viewer, {
-        kind: "clear",
-        from: Math.max(0, now() - back),
-        until: now() + 1,
-        episodes: null,
-      });
+      const back = span ?? "all";
+      if (!isBack(back)) throw new Refusal("VALIDATION_FAILED");
+      await clearHistory(c, viewer, back);
     });
   }
 
