@@ -11,7 +11,10 @@ import { a02Handlers } from "./a02";
 import { dramaHandlers } from "./drama-events";
 import { releaseDue } from "./release";
 import { buildFeed } from "./feed/build";
+import { refreshInputs } from "./feed/inputs";
+import { refreshLinks } from "./feed/related";
 import { startSearch } from "./feed/search-loop";
+import { indiaDay } from "./feed/tx";
 import { startSocial } from "./social/loop";
 import { clearOrphans } from "./media/orphans";
 import { smsSender } from "./sms/api";
@@ -108,7 +111,17 @@ async function outboxLoop() {
   if (store) every("orphans", DAY_MS, async () => { log("orphans", await clearOrphans(pool, store, clock.now())); return false; });  // removed 0 while found is not: a person must look
   const desk = { pool, worker: actor };
   every("release", Number(cfg.WORKER_POLL_MS), async () => { const rows = await releaseDue(pool, actor); if (rows) log("released", { rows }); return rows > 0; });  // VD-115: scheduled dramas and episodes
-  every("feed", 60_000, async () => { const versions = await buildFeed(desk, clock.now()); if (versions) log("feed_built", { versions }); return false; });  // VD-401: the shared lists
+  // VD-401, VD-420: the shared feed lists once a minute, what they rank by every five, what people watched next once a day
+  const failed = (msg: string) => (e: unknown) => { log(msg, { code: codeOf(e) }); return 0; };
+  let turn = 0; let linked = "";
+  every("feed", 60_000, async () => {
+    if (turn++ % 5 === 0) await refreshInputs(desk, clock.now()).catch(failed("feed_inputs_error"));
+    const versions = await buildFeed(desk, clock.now()).catch(failed("feed_error"));
+    if (linked !== indiaDay(clock.now())) await refreshLinks(desk, clock.now()).catch(failed("feed_links_error"));
+    linked = indiaDay(clock.now());
+    if (versions) log("feed_built", { versions });
+    return false;
+  });
   const stopSocial = startSocial((fn) => outbox.tx("social", fn), log);  // counts, alerts and pushes (plan 07, phase 5)
   const stopSearch = startSearch(desk, log);  // search rows, their numbers and words (VD-413 to VD-419)
   await outbox.run(stop.signal, Number(cfg.OUTBOX_POLL_MS), log);

@@ -24,5 +24,7 @@ export * from "./auth";
 export * from "./uploads";
 export * from "./drama";
 export * from "./feed";
+export * from "./feed-own";
+export * from "./feed-shelves";
 export * from "./social";
 export * from "./search";

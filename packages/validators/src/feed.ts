@@ -10,7 +10,8 @@ const number = (digits: number) =>
 /** A list holds at most 1,000 dramas, 20 to a page. */
 const PAGES = 50;
 
-export const FEED_LISTS = ["feed", "fresh", "ua16"];
+export const FEED_LISTS = ["feed", "trending", "fresh", "complete", "trial", "ua16"];
+const BY_GENRE = new Set(["feed", "trending"]);
 export const FeedQuery = z
   .strictObject({
     language: z.enum(LANGUAGES),
@@ -21,7 +22,7 @@ export const FeedQuery = z
       .refine((page) => page <= PAGES)
       .default(1),
   })
-  .refine(({ list, genre }) => genre === undefined || list === "feed", { path: ["genre"] })
+  .refine(({ list, genre }) => genre === undefined || BY_GENRE.has(list), { path: ["genre"] })
   // A later page belongs to a version, or a viewer would jump to another list between two pages.
   .refine(({ page, version }) => page === 1 || version !== undefined, { path: ["version"] });
 export type FeedQuery = z.infer<typeof FeedQuery>;

@@ -5,12 +5,12 @@ import { type Socket, connect, createServer } from "node:net";
 export interface Wire {
   /** Give this to the API in place of the real address. */
   readonly url: string;
-  /** What the API has sent so far: at least one for each statement, and a few for each new connection. */
+  /** How many statements that name `word` the API has sent so far. */
   readonly sent: () => number;
   readonly close: () => void;
 }
 
-export async function wire(url: string): Promise<Wire> {
+export async function wire(url: string, word: string): Promise<Wire> {
   const real = new URL(url);
   const [port, host] = [Number(real.port), real.hostname];
   const open = new Set<Socket>();
@@ -18,8 +18,8 @@ export async function wire(url: string): Promise<Wire> {
   const server = createServer((inward) => {
     const outward = connect(port, host);
     open.add(inward).add(outward);
-    inward.on("data", () => {
-      sent += 1;
+    inward.on("data", (chunk) => {
+      if (chunk.includes(word)) sent += 1;
     });
     inward.on("error", () => outward.destroy()).pipe(outward);
     outward.on("error", () => inward.destroy()).pipe(inward);

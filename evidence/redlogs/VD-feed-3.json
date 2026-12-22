@@ -1,0 +1,123 @@
+{
+ "pocket": "VD-feed-3",
+ "recorded_at": "2026-12-22T13:26:00.925Z",
+ "head": "d81f5535ada00547c8831ace19b95c4bdc7c7454",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? apps/api/test/feed-breaker.test.mjs",
+  "?? apps/api/test/feed-order.test.mjs",
+  "?? db/test/feed-choices.test.mjs",
+  "?? db/test/feed-continue-model.test.mjs",
+  "?? db/test/feed-continue.test.mjs",
+  "?? db/test/feed-fallback.test.mjs",
+  "?? db/test/feed-hides.test.mjs",
+  "?? db/test/feed-member.ts",
+  "?? db/test/feed-mine.test.mjs",
+  "?? db/test/feed-taste.test.mjs"
+ ],
+ "command": "node --test --test-concurrency=3 --test-reporter=spec apps/api/test/feed-order.test.mjs apps/api/test/feed-breaker.test.mjs db/test/feed-hides.test.mjs db/test/feed-choices.test.mjs db/test/feed-continue.test.mjs db/test/feed-continue-model.test.mjs db/test/feed-mine.test.mjs db/test/feed-taste.test.mjs db/test/feed-fallback.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0042_taste.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0042_taste.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/feed/order.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/feed/breaker.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/feed/taste.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/feed/decks.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/feed/me-feed.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/feed/hides.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/feed/choices.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/feed/continue.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/feed/member.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/feed/contract-own.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/feed/contract.ts",
+   "at_base": null,
+   "at_record": "be78721ed68b775fb4880124bc31fb2d93b0d0b6"
+  },
+  {
+   "path": "apps/api/src/drama/feed/feed.ts",
+   "at_base": null,
+   "at_record": "a6df48a29e33441c3237bbf575f9f4c0e4ae5b8d"
+  },
+  {
+   "path": "apps/api/src/drama/feed/index.ts",
+   "at_base": null,
+   "at_record": "e063498cd988bc50e9396d258816bd3b1dfdf518"
+  },
+  {
+   "path": "apps/api/src/drama/edge.ts",
+   "at_base": null,
+   "at_record": "1af50cf50eb951675b96ad762d6643dd6bff491b"
+  },
+  {
+   "path": "packages/validators/src/feed.ts",
+   "at_base": null,
+   "at_record": "7ce236bd7bb2c5bdc58b3862f2f1db0516aa6f62"
+  },
+  {
+   "path": "packages/validators/src/feed-own.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/validators/src/index.ts",
+   "at_base": "1b68f8e8e52a07521758ba48ff229aaba947d571",
+   "at_record": "ac195536deab9b62a21c2d131cc4164d78600c3b"
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "214986cb8faaaff5fefcdf4de0a2e3849670a2bd"
+  }
+ ],
+ "log": "VD-feed-3.log"
+}

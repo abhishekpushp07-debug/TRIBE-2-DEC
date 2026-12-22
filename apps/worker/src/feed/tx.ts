@@ -31,3 +31,21 @@ export async function inWorker<T>(
     client.release(broken);
   }
 }
+
+const TURN = "select pg_try_advisory_xact_lock(hashtext($1)) as mine";
+/** One worker at a time does `job`; a second one finds it taken, answers 0 and goes home. */
+export function inTurn(
+  desk: Desk,
+  job: string,
+  run: (client: PoolClient) => Promise<number>,
+): Promise<number> {
+  return inWorker(desk, async (client) => {
+    const { rows } = await client.query<{ mine: boolean }>(TURN, [job]);
+    return rows[0]?.mine === true ? run(client) : 0;
+  });
+}
+
+const INDIA_MS = 330 * 60_000; // one offset, no summer time
+/** The clock of India as if it were UTC: its date is the India day. */
+export const inIndia = (now: Date): Date => new Date(now.getTime() + INDIA_MS);
+export const indiaDay = (now: Date): string => inIndia(now).toISOString().slice(0, 10);

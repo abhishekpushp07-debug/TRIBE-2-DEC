@@ -59,7 +59,7 @@ export async function plant(s: Stage, plants: readonly Plant[]): Promise<string[
         select episode, id, owner_id, 1, 'published', at, video from p),
       m as (insert into app.media_assets (id, owner_id, drama_id, episode_id, kind, bytes, checksums, object_key, state, sha256,
           duration_ms, package, digest, manifest)
-        select file.id, owner_id, p.id, file.episode, file.kind, 1, '{x}', file.id::text, 'ready', repeat('a', 64), 90000,
+        select file.id, owner_id, p.id, file.episode, file.kind, 1, '{x}', file.id::text, 'ready', encode(sha256(file.id::text::bytea), 'hex'), 90000,
           replace(gen_random_uuid()::text, '-', ''), repeat('b', 64), '{"card":"card.jpg"}'
         from p, lateral (values (p.cover, null, 'cover'), (p.video, p.episode, 'episode')) file (id, episode, kind))
       select id from p order by n`,

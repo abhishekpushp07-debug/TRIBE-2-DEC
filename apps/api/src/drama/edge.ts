@@ -24,7 +24,6 @@ export const RULES = {
   drama: { phone: 10, edge: 30, refill: 10, error: DAY },
   episodes: { phone: 10, edge: 30, refill: 10, error: DAY },
   share: { phone: 10, edge: 30, refill: 10, error: DAY },
-  // The feed's own sum stays inside the minute of a takedown: phone, edge, refill and this process's copy (VD-401.08).
   feed: { phone: 10, edge: 30, refill: 10, error: DAY },
   // One word and its filters, for guest and member alike (VD-413.03).
   search: { phone: 10, edge: 30, refill: 10, error: DAY },

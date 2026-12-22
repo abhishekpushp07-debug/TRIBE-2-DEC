@@ -20,6 +20,7 @@ export interface Feed {
   version: number;
   total: number;
   next: number | null;
+  trial?: { places: number[]; of: number } | null;
   dramas: Card[];
   code: string;
 }
@@ -57,7 +58,7 @@ export class FeedApp {
   static async open(tag: string, start: Start, make: Build): Promise<FeedApp> {
     const lines: Wire[] = [];
     const app = await openApi(tag, async (env) => {
-      const made = await wire(env.DATABASE_URL ?? "");
+      const made = await wire(env.DATABASE_URL ?? "", "_lists");
       lines.push(made);
       return start({ ...env, DATABASE_URL: made.url });
     });

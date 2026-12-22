@@ -3,8 +3,8 @@ import { FeedQuery } from "@tribe/validators";
 import { bool, int, list, object, operation, orNull, str, time } from "../catalogue/operation";
 import type { Operation } from "../shared";
 
-const Play = object({ base: str, file: str, query: str, expires_at: time });
-const Card = object({
+export const Play = object({ base: str, file: str, query: str, expires_at: time });
+export const Card = object({
   id: str,
   title: str,
   language: str,
@@ -34,6 +34,12 @@ const FeedPage = object({
   },
   total: { type: "integer", description: "How many dramas the list holds" },
   next: { ...orNull(int), description: "The next page, or null at the end of the list" },
+  trial: {
+    ...orNull(object({ places: list(int), of: int })),
+    description: `Only for the list "feed": of every "of" places on the screen these, counted from 1, take the next drama of the
+list "trial" that this viewer has not seen, lowest draw first. The draw of a drama is the first 4 bytes of
+md5(viewer id + drama id), both as lower-case text, read as a number. An empty pool leaves no gap.`,
+  },
   dramas: {
     ...list(Card),
     description:
@@ -52,12 +58,12 @@ function asked(): Parameters {
   }));
 }
 
-export const OPERATIONS: readonly Operation[] = [
+export const LISTS: readonly Operation[] = [
   {
     ...operation("get", "/api/v1/public/feed", {
       id: "getFeedPage",
       summary:
-        "One page of a shared list of dramas: the feed or a genre of it, the newest, or those rated UA16",
+        "One page of a shared list of dramas: the feed or trending or a genre of it, the newest, the trial pool, or those rated UA16",
       ok: FeedPage,
       refuses: ["VALIDATION_FAILED"],
     }),

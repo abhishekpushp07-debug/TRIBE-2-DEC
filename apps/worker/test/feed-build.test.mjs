@@ -206,6 +206,7 @@ test("VD-423.01 the newest 100 dramas are UA16: none is in a shared default list
       minutes: 60 + i,
     })),
   );
+  await force(s, "update app.dramas set completed = true");
   await build(0);
   for (const { kind, genre, dramas } of await lists()) {
     const all = kind === "ua16" ? grown : calm;
