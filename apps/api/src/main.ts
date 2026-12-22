@@ -5,8 +5,10 @@ import type { Type } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { loadConfig, proxyTrust, systemClock } from "@tribe/policy";
+import { openStore } from "@tribe/store";
 import { AppModule } from "./app.module";
 import { closeDb, db } from "./db";
+import { uploadSweep } from "./drama/uploads/sweep";
 import { ProblemFilter } from "./filter";
 import { body, correlation, drain, headers, rateLimit, refuseReservedIdentity, state } from "./http";
 import { bootFailure, log } from "./log";
@@ -30,8 +32,10 @@ async function listen(root: Type, ingress: RequestHandler, limiter: RequestHandl
   app.useGlobalFilters(new ProblemFilter());
   await app.listen(Number(cfg.PORT), cfg.HOST);
   log("listening", { port: Number(cfg.PORT) });
+  const store = openStore(cfg);
+  const recoveries = store ? [uploadSweep(pool, store)] : [];
   const maintenance = root === AppModule
-    ? startMaintenance(pool, { now: () => systemClock.now().getTime(), report: log })
+    ? startMaintenance(pool, { now: () => systemClock.now().getTime(), report: log, recoveries })
     : undefined;
   const stop = async (): Promise<void> => {
     if (state.draining) return;
