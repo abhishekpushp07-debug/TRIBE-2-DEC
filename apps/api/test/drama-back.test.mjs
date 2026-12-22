@@ -37,8 +37,10 @@ test("a phone that is being signed out gets no pass that the list does not know"
   // A pass is on its way when the sign-out comes: the sign-out waits for it and lists it.
   await slow.query("begin");
   await slow.query("select pg_advisory_xact_lock_shared(24, app.pass_lock($1))", [who.id]);
+  // The day is the one in India on which the pass ends, as playback/pass.ts writes it: in UTC it is another from 18:30 on.
   await slow.query(
-    "insert into app.passes (day, number, viewer_id, drama_id, session_id, ends_at) values (current_date, 'aaaaaaaaaaaaaaa1', $1, $2, $3, now() + interval '7 days')",
+    `insert into app.passes (day, number, viewer_id, drama_id, session_id, ends_at)
+     select (ends at time zone 'Asia/Kolkata')::date, 'aaaaaaaaaaaaaaa1', $1, $2, $3, ends from (select now() + interval '7 days' as ends) e`,
     [who.id, dramaA.id, session.id],
   );
   await other.query("begin");
