@@ -9,7 +9,7 @@ import {
 } from "@tribe/validators";
 import type { Operation } from "../shared";
 import { unseal } from "./contact";
-import { bodyOf, idParam, listOf, obj, operation, text, whole, yes } from "./kit";
+import { bodyOf, idAndBody, idParam, listOf, obj, operation, text, whole, yes } from "./kit";
 import { allRows, asStaff, oneRow } from "./staff";
 
 const LIST = `select c.id, c.target_kind as kind, c.target_id as "targetId", c.category, c.sealed, c.state, c.version, c.reports,
@@ -49,8 +49,9 @@ export class CasesController {
   }
 
   @Post(":id/claim") async claim(@Req() req: Request, @Res() res: Response): Promise<void> {
-    const [id, input] = [String(req.params.id), bodyOf(CaseClaimInput, req, res)];
-    if (input === null || !idParam(id, res)) return;
+    const given = idAndBody(CaseClaimInput, req, res);
+    if (given === null) return;
+    const { id, input } = given;
     await asStaff(
       res,
       "claimCase",
@@ -59,8 +60,9 @@ export class CasesController {
   }
 
   @Post(":id/decide") async decide(@Req() req: Request, @Res() res: Response): Promise<void> {
-    const [id, input] = [String(req.params.id), bodyOf(CaseDecideInput, req, res)];
-    if (input === null || !idParam(id, res)) return;
+    const given = idAndBody(CaseDecideInput, req, res);
+    if (given === null) return;
+    const { id, input } = given;
     const args = [id, input.version, input.decision, input.strike];
     await asStaff(
       res,
@@ -70,8 +72,9 @@ export class CasesController {
   }
 
   @Post(":id/outside") async outside(@Req() req: Request, @Res() res: Response): Promise<void> {
-    const [id, input] = [String(req.params.id), bodyOf(CaseOutsideInput, req, res)];
-    if (input === null || !idParam(id, res)) return;
+    const given = idAndBody(CaseOutsideInput, req, res);
+    if (given === null) return;
+    const { id, input } = given;
     const args = [id, input.version, input.state];
     await asStaff(
       res,

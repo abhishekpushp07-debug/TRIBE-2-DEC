@@ -3,7 +3,7 @@ import { Controller, Delete, Get, Param, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { LegalHoldInput, LiftInput } from "@tribe/validators";
 import type { Operation } from "../shared";
-import { bodyOf, idParam, listOf, obj, operation, text, yes } from "./kit";
+import { bodyOf, idAndBody, idParam, listOf, obj, operation, text, yes } from "./kit";
 import { allRows, asStaff, oneRow } from "./staff";
 
 const FILES = `select id, kind, episode_id as "episodeId", state, sha256, object_key as "objectKey", package
@@ -22,8 +22,9 @@ export class RestrictionsController {
     @Req() req: Request,
     @Res() res: Response,
   ): Promise<void> {
-    const [id, input] = [String(req.params.id), bodyOf(LiftInput, req, res)];
-    if (input === null || !idParam(id, res)) return;
+    const given = idAndBody(LiftInput, req, res);
+    if (given === null) return;
+    const { id, input } = given;
     await asStaff(
       res,
       "liftRestriction",

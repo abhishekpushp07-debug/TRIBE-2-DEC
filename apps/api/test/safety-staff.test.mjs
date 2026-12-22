@@ -176,6 +176,7 @@ test("every staff route has its line in the table of roles, and each role gets w
     decideCase: { version: 1, decision: "no_breach" },
     outsideCase: { version: 1, state: "filed" },
     liftRestriction: { why: "TEST" },
+    decideAppeal: { outcome: "upheld" },
     setLegalHold: { kind: "drama", id, reason: "test", reviewOn: "2099-01-01" },
     inviteStaff: { accountId: id, name: "some.name" },
     askStaffRole: { accountId: id, role: "reviewer", days: 1 },

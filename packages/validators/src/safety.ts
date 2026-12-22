@@ -74,3 +74,6 @@ export const StaffRoleInput = z.strictObject({
   role: z.enum(["reviewer", "senior", "child_safety", "admin"]),
   days: z.int().min(1).max(90),
 });
+
+export const AppealInput = z.strictObject({ text: words(1000).min(3) });
+export const AppealDecideInput = z.strictObject({ outcome: z.enum(["upheld", "overturned"]) });

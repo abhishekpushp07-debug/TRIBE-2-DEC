@@ -38,6 +38,7 @@ export const ERROR_CODES = {
   MOVE_REFUSED: { status: 409, title: "This cannot be done in its present state" },
   REMOVED_BY_PLATFORM: { status: 403, title: "The platform removed this" },
   EPISODE_LOCKED: { status: 403, title: "This episode is locked" },
+  CHANNEL_PAUSED: { status: 403, title: "Uploads and releases are paused for this channel" },
   UPLOAD_LIMIT: { status: 429, title: "Too many uploads at once" },
   UPLOAD_INCOMPLETE: { status: 409, title: "Some parts of the file have not arrived" },
   UPLOAD_CLOSED: { status: 409, title: "This upload has ended; start again" },

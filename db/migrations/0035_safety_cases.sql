@@ -250,6 +250,8 @@ from (values
   ('privacy',          '36 hours', 4, false, false, true,  'removal request'),
   ('copyright',        '36 hours', 4, false, false, true,  'removal request, and Copyright Rules 2013 rule 75'),
   ('unlabelled_ai',    '36 hours', 4, false, false, true,  'removal request, synthetic media without its label'),
+  ('underage',         '36 hours', 3, true,  false, true,  'an account holder under 18: posting stops until a person has decided'),
+  ('channel_end',      '7 days',   4, false, false, false, 'our own rule: the third strike within 90 days'),
   ('spam',             '7 days',   5, false, false, true,  'complaint'),
   ('age_rating',       '7 days',   5, false, false, true,  'complaint'),
   ('delete_account',   '7 days',   5, false, false, true,  'request by a person who cannot open the app'),
@@ -284,6 +286,7 @@ create index velocity_counts_bucket_idx on app.velocity_counts (bucket);
 -- One person files at most 20 reports a day. Behind one address sit thousands, so that limit only stops a machine.
 insert into app.velocity_rules (action, scope, every, most) values
   ('hide_first', 'viewer', '1 day', 3), ('hide_first', 'address', '1 day', 20),
+  ('takedown', 'staff', '1 hour', 20),
   ('report', 'viewer', '1 day', 20), ('report', 'address', '1 hour', 3000);
 
 -- 0: go on, and it is counted. Above 0: seconds to wait, and nothing is counted. A scope without a key is not checked.
@@ -541,7 +544,9 @@ declare v jsonb;
 begin
   select to_jsonb(c) || jsonb_build_object('reports', coalesce((select jsonb_agg(jsonb_build_object('receipt', r.receipt, 'category', r.category, 'text', r.text,
       'contact', encode(r.contact, 'base64'), 'member', r.reporter_id is not null, 'mediaId', r.media_id, 'part', r.part, 'second', r.at_second, 'createdAt', r.created_at) order by r.created_at desc)
-      from (select * from app.reports x where x.case_id = c.id order by x.created_at desc limit 200) r), '[]')) into v
+      from (select * from app.reports x where x.case_id = c.id order by x.created_at desc limit 200) r), '[]'),
+      'appeals', coalesce((select jsonb_agg(jsonb_build_object('id', a.id, 'text', a.text, 'outcome', a.outcome, 'createdAt', a.created_at) order by a.created_at)
+      from app.appeals a where a.case_id = c.id), '[]')) into v                                   -- 0036
     from app.cases c where c.id = p_case and case when c.sealed then app.has_role('child_safety') else app.has_role('reviewer', 'senior') end;
   if v is null then raise exception 'no such case' using errcode = 'TS001'; end if;
   perform app.log_act('case.read', p_case, null, v ->> 'category');
@@ -588,7 +593,7 @@ grant select (id, target_kind, target_id, media_id, category, rank, sealed, stat
   decision, in_time, outside, outside_at, outside_by) on app.cases to app_user;                -- seen only through app.case_file()
 grant select (id, receipt, reporter_id, category, created_at) on app.reports to app_user;
 grant select on app.clocks, app.velocity_rules, app.cases, app.reports to app_worker;
-grant update (reports, state, seen) on app.cases to app_worker;
+grant update (reports, state) on app.cases to app_worker;
 grant select, delete on app.velocity_counts to app_worker;
 grant select, insert on app.case_alerts to app_worker;
 select app.make_append_only('app.staff_log');

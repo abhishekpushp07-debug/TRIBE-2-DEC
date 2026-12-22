@@ -105,6 +105,16 @@ export function bodyOf<T>(
   sendProblem(res, "VALIDATION_FAILED", { issues: input.issues });
   return null;
 }
+/** The id of the path and the checked body, or null after the refusal has been sent. */
+export function idAndBody<T>(
+  schema: Parameters<typeof validate<T>>[0],
+  req: Request,
+  res: Response,
+): { id: string; input: T } | null {
+  const id = String(req.params.id);
+  const input = idParam(id, res) ? bodyOf(schema, req, res) : null;
+  return input === null ? null : { id, input };
+}
 /** The Idempotency-Key header, or null after the refusal has been sent. */
 export function keyOf(req: Request, res: Response): string | null {
   const key = req.headers["idempotency-key"];

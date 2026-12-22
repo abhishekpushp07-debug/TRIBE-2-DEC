@@ -185,6 +185,9 @@ export const caller =
     return { status: r.status, cache: r.headers.get("cache-control"), body: { ...row } };
   };
 
+const isRow = (x: unknown): x is Row => typeof x === "object" && x !== null;
+/** The rows of a list, in an answer or in one of its members. */
+export const rowsOf = (list: unknown): Row[] => (Array.isArray(list) ? list.filter(isRow) : []);
 /** An answer without the one part that differs each time. */
 export const shown = (a: Answer): string => JSON.stringify({ ...a.body, correlationId: 0 });
 
@@ -207,4 +210,23 @@ async function report(db: Pick<Lab, "as" | "admin">, told: Told & Row): Promise<
   const [found] = await db.admin(find, [receipt]);
   if (found === undefined) throw new Error(`the report was not filed: ${String(filed?.outcome)}`);
   return found;
+}
+
+interface Removal {
+  d: Drama;
+  staff: Staff;
+  caseId: string;
+}
+/** A drama that a reviewer removed after a report. */
+export async function removal(
+  db: Lab,
+  told: { strike?: boolean; drama?: Drama } = {},
+): Promise<Removal> {
+  const d = told.drama ?? (await db.drama());
+  const staff = await db.staff("reviewer");
+  const c = await db.report(d.id, "violence");
+  await db.as(staff.id, "select app.case_claim($1, $2)", [c.id, c.version]);
+  const decide = "select app.case_decide($1, 2, 'remove', $2)";
+  await db.as(staff.id, decide, [c.id, told.strike ?? false]);
+  return { d, staff, caseId: String(c.id) };
 }

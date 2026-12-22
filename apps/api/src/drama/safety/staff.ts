@@ -25,6 +25,8 @@ export const MAY = lines({
   decideCase: { roles: READERS },
   outsideCase: { roles: READERS },
   listCaseFiles: { roles: READERS },
+  listAppeals: { roles: READERS },
+  decideAppeal: { roles: READERS },
   liftRestriction: { roles: ["senior"] },
   setLegalHold: { roles: ["admin"], status: 201 },
   endLegalHold: { roles: ["admin"] },

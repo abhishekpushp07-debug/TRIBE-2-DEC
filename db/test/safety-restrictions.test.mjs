@@ -78,7 +78,7 @@ test("a restricted channel or account hides everything under it, new dramas incl
     assert.equal(e?.a, null);
     const add =
       "insert into app.dramas (channel_id, owner_id, title, language) values ($1, $2, 'N', 'hi')";
-    await assert.rejects(db.as(d.owner, add, [d.channel, d.owner]), { code: "42501" });
+    await assert.rejects(db.as(d.owner, add, [d.channel, d.owner]), { code: "TS008" });
     await lift(own);
     assert.equal(await held(d.id), true);
     await lift(wide);
