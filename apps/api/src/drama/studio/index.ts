@@ -1,19 +1,16 @@
 // Creator studio, numbers and selling (VD phase 6).
 import type { Controllers, Operation } from "../shared";
-import { CompareController } from "./compare";
-import { COMPARE } from "./compare-contract";
-import { EarningsController } from "./earnings";
-import { EARNINGS } from "./earnings-contract";
-import { SalesController } from "./sales";
-import { UsualController } from "./usual";
+import { CONTROLLERS as COMPARE, OPERATIONS as COMPARES } from "./compare-parts";
+import { OPERATIONS as HOME } from "./contract";
+import { StudioFindController } from "./find";
+import { StudioHomeController } from "./home";
 
 export const CONTROLLERS: Controllers = [
-  CompareController,
-  UsualController,
-  EarningsController,
-  SalesController,
+  StudioHomeController,
+  StudioFindController,
+  ...COMPARE, //
 ];
 export const OPERATIONS: readonly Operation[] = [
-  ...COMPARE,
-  ...EARNINGS, //
+  ...HOME,
+  ...COMPARES, //
 ];

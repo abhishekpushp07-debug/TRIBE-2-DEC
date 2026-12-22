@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { only, outcome } from "../../../db/test/drama.ts";
-import { creator, draft, key, openApi } from "../../../db/test/drama-api.ts";
+import { key, openApi, slotted } from "../../../db/test/drama-api.ts";
 import { startApi } from "../dist/test/harness.js";
 
 const { s, call, close } = await openApi("seasons", startApi);
@@ -11,10 +11,7 @@ after(close);
 /** @typedef {{ number?: number, season?: number, title?: string }} Slot */
 /** A new drama with these slots, as its creator handles it. @param {number} count */
 async function drama(count) {
-  const { account: as } = await creator(s, call);
-  const { id } = await draft(call, as, count);
-  const base = `/api/v1/dramas/${id}/episodes`;
-  const list = async () => (await call(`GET ${base}`, { as })).body.episodes;
+  const { as, id, base, list } = await slotted(s, call, count);
   /** The seasons along the numbers, as "number season". */
   const seasons = async () =>
     (

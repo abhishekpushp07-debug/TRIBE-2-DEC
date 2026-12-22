@@ -5,11 +5,14 @@
 const HOURS = 28 * 24;
 
 const young = `filter (where happened < greatest(out_at, drama_out_at) + make_interval(hours => ${String(HOURS)}))`;
+/** The time of a record that counts: of one whose hour of the clock was full, the part that still went in. */
+export const PLAYED =
+  "case when real_ms < watched_ms then played_ms * real_ms / watched_ms else played_ms end";
 /** What a play keeps of its records for that, in their order. It is read here and not a second time from `fresh`: the planner then
  * takes the plays of a step for one row and counts it all again for each. */
 export const MOMENTS = `
       max(out_at) as out_at, max(drama_out_at) as drama_out_at, array_agg(happened order by happened, h) ${young} as moments,
-      array_agg(played_ms order by happened, h) ${young} as parts, array_agg(outcome = 'finished' order by happened, h) ${young} as ends`;
+      array_agg(${PLAYED} order by happened, h) ${young} as parts, array_agg(outcome = 'finished' order by happened, h) ${young} as ends`;
 
 const ageOf = (moment: string) => `floor(extract(epoch from happened - ${moment}) / 3600)::integer`;
 /** Reads the plays in \`ranked\`. */
