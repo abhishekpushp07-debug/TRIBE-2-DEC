@@ -28,6 +28,8 @@ export const codeOf = (e: unknown): string => (e as { code?: string }).code ?? "
 /** A claim takes milliseconds. One that takes this long has lost its server or waits for a lock: the next one gets another
  *  connection, and the one given up rolls back when it is let through at last. */
 const CLAIM_MS = 5000;
+/** `begin` takes no lock and a living server answers at once: no answer means a silent connection, which is then thrown away. */
+const BEGIN = { text: "begin", query_timeout: 2000 };
 const ROLLBACK = { text: "rollback", query_timeout: 1000 };  // on a silent connection it would wait in line for good
 const KEEP_MS = 7 * 86_400_000;  // 0029 holds the same week: the database refuses an earlier deletion
 
@@ -39,7 +41,7 @@ export class Outbox {
   async tx<T>(kind: string | null, fn: (c: PoolClient) => Promise<T>): Promise<T> {
     const c = await this.pool.connect(); let discard = false;
     try {
-      await c.query("begin");
+      await c.query(BEGIN);
       await c.query("select set_config('try.worker_id', $1, true), set_config('try.job_kind', $2, true)", [this.workerId, kind ?? ""]);
       return await inScope(async () => { const r = await fn(c); await c.query("commit"); return r; });
     } catch (e) { await c.query(ROLLBACK).catch(() => { discard = true; }); throw e; } finally { c.release(discard); }

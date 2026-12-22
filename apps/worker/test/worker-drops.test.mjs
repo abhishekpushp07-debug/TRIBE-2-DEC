@@ -1,6 +1,7 @@
 // The worker stays alive when PostgreSQL drops its connections, goes away for a while, or starts after it.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
+import pg from "pg";
 import { Outbox } from "../dist/src/outbox.js";
 import { gate, lab, pause, startWorker, until } from "../../../db/test/outbox-kit.ts";
 
@@ -80,6 +81,56 @@ test("connections that fall silent, as when the database's machine is lost, are 
   await waiting("silent:after");
   assert.equal(await finished("silent:after"), true, w.out().slice(-600));
   console.log(`worked again ${Math.round(performance.now() - begun)} ms after the silence began`);
+});
+
+/** Five open connections with the limits of main.ts. @param {string} url */
+async function warm(url) {
+  const pool = new pg.Pool({
+    connectionString: url,
+    max: 5,
+    connectionTimeoutMillis: 10_000,
+    query_timeout: 35_000,
+  });
+  /** @type {unknown[]} */
+  const lost = [];
+  pool.on("connect", (c) => c.on("error", (e) => lost.push(e))).on("error", (e) => lost.push(e));
+  await Promise.all(Array.from({ length: 5 }, () => pool.query("select pg_sleep(0.2)")));
+  return pool;
+}
+test("a purge does not wait for four others whose database fell silent while they were in hand", async (t) => {
+  const door = await gate(t, db.url);
+  const pool = await warm(door.url);
+  /** @type {Map<string, number>} */
+  const started = new Map();
+  const purge = {
+    /** @param {{ op_key: string }} job */
+    remote: async ({ op_key: key }) => {
+      started.set(key, performance.now());
+      await pause(key.startsWith("in-hand") ? 1000 : 0);
+    },
+    apply: () => Promise.resolve(),
+  };
+  const options = { leaseMs: 30_000, batch: 4, maxAttempts: 5, backoffMs: 1000 };
+  const clock = { now: () => new Date() };
+  const ob = new Outbox(pool, clock, "w-hand", { "edge.purge": purge }, options);
+  await db.sql(
+    "insert into app.outbox_events (topic, op_key) select 'edge.purge', 'in-hand:' || n from generate_series(1, 4) n",
+  );
+  const stop = new AbortController();
+  const ended = ob.run(stop.signal, 50, console.log);
+  t.after(async () => {
+    stop.abort();
+    await ended;
+    await pool.end();
+  });
+  assert.equal(await until(() => Promise.resolve(started.size === 4)), true);
+  door.freeze();
+  const begun = performance.now();
+  await db.sql("insert into app.outbox_events (topic, op_key) values ('edge.purge', 'silence:1')");
+  await until(() => Promise.resolve(started.has("silence:1")), 15_000);
+  const waited = Math.round((started.get("silence:1") ?? Infinity) - begun);
+  console.log(`a purge committed at the silence started after ${String(waited)} ms`);
+  assert.ok(waited < 10_000, `${String(waited)} ms`);
 });
 
 test("a consumer that throws before its remote call begins fails that attempt and leaves no late rejection", async () => {
