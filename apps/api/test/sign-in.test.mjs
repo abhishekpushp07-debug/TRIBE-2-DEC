@@ -1,13 +1,14 @@
 // VD-121: a number, a code, a birth date and a PIN, through two API processes on one database.
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
-import { cloneDb, ensureTemplate } from "../../../db/testdb.mjs";
-import { stage, startApi } from "../dist/test/harness.js";
+import { adminClient, cloneDb, ensureTemplate } from "../../../db/testdb.mjs";
+import { Identity } from "../dist/src/identity/api.js";
+import { PEPPER, stage, startApi } from "../dist/test/harness.js";
 
 await ensureTemplate();
 const review = { REVIEW_PHONE: "+919000000001", REVIEW_CODE: "246810" };
 const db = await cloneDb("signin");
-const { phone, owner, secrets, close, urls } = await stage(db, 2, review);
+const { apis, phone, owner, secrets, close, urls } = await stage(db, 2, review);
 after(close);
 const [one = "", two = ""] = urls;
 const [PIN, NEXT] = ["480913", "730264"];
@@ -128,6 +129,33 @@ test("a stranger who has a code and guesses the PIN never locks the owner's own 
   for (let i = 0; i < 5; i++) await mine.enter(NEXT, i % 2 === 0 ? one : two);
   assert.equal((await mine.enter(PIN)).status, 423, "five wrong tries of its own lock a phone");
   assert.equal((await second.enter(PIN)).status, 200, "and no other phone of the account");
+});
+
+test("the two hundredth number that new phones missed is one line in the log; new phones wait an hour, known ones never", async (t) => {
+  const [mine, other] = [phone(), phone()];
+  for (const one of [mine, other]) assert.equal((await one.join(PIN)).status, 201);
+  const open = () => owner("delete from app.pin_tries where key like 'address:%'");
+  await open();
+  t.after(open);
+  // The 199 before it, counted as the API counts them but without their 199 hashes.
+  const admin = await adminClient(db.name);
+  await admin.query("select app.pin_missed(gen_random_uuid(), $1) from generate_series(1, 199)", [
+    new Identity(PEPPER).address("127.0.0.1"),
+  ]);
+  await admin.end();
+  const alarms = () => apis.flatMap((api) => api.logs).filter((l) => l.includes("address_alarm"));
+  await minute();
+  const stranger = phone(mine.phone);
+  const { challengeId } = await stranger.prove();
+  assert.equal(alarms().length, 0);
+  assert.equal((await stranger.enterCode(challengeId, NEXT)).body.code, "PIN_WRONG");
+  const closed = await stranger.enterCode(challengeId, PIN, two);
+  assert.partialDeepStrictEqual(closed, { status: 423, body: { code: "PIN_LOCKED" } });
+  assert.ok(Number(closed.wait) > 3590 && Number(closed.wait) <= 3600);
+  assert.equal((await other.enter(NEXT, two)).body.code, "PIN_WRONG");
+  assert.equal((await other.enter(PIN, two)).status, 200);
+  assert.equal(alarms().length, 1);
+  assert.match(String(alarms()), /"wrong":"PIN","numbers":200/u);
 });
 
 test("changing the PIN keeps this phone signed in, ends the others and tells them why", async () => {

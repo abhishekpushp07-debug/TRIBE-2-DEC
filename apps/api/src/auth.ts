@@ -45,7 +45,7 @@ const sessionBody = (token: string, r: Row, shared: boolean) =>
     ...access({ accountId: r.account_id, sessionId: r.session_id, generation: Number(r.generation), shared }, r.expires_at) });
 
 const PIN_TRY = "select * from app.pin_try($1,$2,$3,$4,$5)";
-type Try = { pin_hash: string | null; phone_sealed: string; tries_left: number; wait_s: number; alarm: boolean | null };
+type Try = { account_id: string; pin_hash: string | null; phone_sealed: string; tries_left: number; wait_s: number; new_phone: boolean };
 /** The value `next` made, the hash the PIN matched, and what to say when the account holds another hash by the time of the write. */
 type Right<T> = { value: T; compared: string; changed: () => void };
 /**
@@ -57,12 +57,14 @@ async function rightPin<T>(res: Response, pin: string, count: () => Promise<Try 
   const done = await slots.run(async () => {
     const t = await count(), compared = t?.pin_hash;
     const right = compared ? await identity().pinMatches(pin, compared) : false;
-    return { t, right: t && compared && right ? { value: await next(t, compared), compared, changed: () => wrong(t) } : undefined };
+    // Ruling 59: what a phone that is new to the number missed counts at its address.
+    const missed = t?.new_phone && compared && !right ? await one("select app.pin_missed($1,$2) as closed", [t.account_id, addressOf(res)]) : undefined;
+    return { t, closed: missed?.closed === true, right: t && compared && right ? { value: await next(t, compared), compared, changed: () => wrong(t) } : undefined };
   });
   if (!done) later(res, "RATE_LIMITED", 1);
   else if (!done.t) sendProblem(res, missing);
   else {
-    if (done.t.alarm) log("address_alarm", { correlationId: res.locals.correlationId, wrong: "PIN", perHour: 300 });
+    if (done.closed) log("address_alarm", { correlationId: res.locals.correlationId, wrong: "PIN", numbers: 200 });
     if (!done.t.pin_hash) later(res, "PIN_LOCKED", done.t.wait_s);
     else if (!done.right) wrong(done.t);
   }
