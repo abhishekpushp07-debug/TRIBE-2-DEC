@@ -10,9 +10,10 @@ const PAGE = 30;
 const SEEN = "(select seen_at from app.inbox_seen where account_id = $1)";
 const FRESH = (at: string) => `coalesce(${at} > ${SEEN}, true)`;
 const ENTRIES = `app.inbox i left join app.comments c on c.id = i.comment_id and c.state = 'shown'
+    left join app.episodes e on e.id = i.episode_id
   where i.account_id = $1 and i.created_at > now() - interval '90 days' and (i.comment_id is null or c.id is not null)
     and not exists (select from app.blocks b where b.owner_id = $1 and b.account_id = case i.kind when 'heart' then c.owner_id else c.account_id end)`;
-const LIST = `select i.id, i.kind, i.comment_id, c.parent_id, c.episode_id, c.drama_id, c.body as text, i.note, ${FRESH("i.created_at")} as new, i.created_at,
+const LIST = `select i.id, i.kind, i.comment_id, c.parent_id, coalesce(c.episode_id, e.id) as episode_id, coalesce(c.drama_id, e.drama_id) as drama_id, c.body as text, i.note, ${FRESH("i.created_at")} as new, i.created_at,
     (select ch.name from app.channels ch where ch.owner_id = case i.kind when 'heart' then c.owner_id else c.account_id end and ch.state = 'active') as by,
     extract(epoch from i.created_at)::text as place
   from ${ENTRIES} and ($2::numeric is null or (i.created_at, i.id) < (to_timestamp($2::float8), $3::uuid))

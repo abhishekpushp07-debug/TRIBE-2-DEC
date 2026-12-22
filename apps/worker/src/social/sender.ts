@@ -3,10 +3,24 @@ export interface PushMessage {
   /** Our id of the phone. */
   device: string;
   address: string;
-  /** One tag per release: a phone that gets the message twice shows it once. */
+  /** One tag per release or notice: a phone that gets the message twice shows it once. */
   tag: string;
-  /** Ids and names of public things only; the phone words the alert in its own language. */
-  data: { kind: "episode"; drama_id: string; episode_id: string; title: string; number: number };
+  /** Ids and names of public things, or of the creator's own; the phone words the alert in its own language. */
+  data: {
+    kind: "episode" | "held" | "failed";
+    drama_id: string;
+    episode_id: string;
+    title: string;
+    number: number;
+    /** Why a creator's release is held or failed: a rule's name, not a sentence. */
+    note?: string;
+  };
+}
+/** A message whose address is still sealed. */
+export interface Phone extends Pick<PushMessage, "tag" | "data"> {
+  id: string;
+  key_id: string;
+  sealed: string;
 }
 /** Hands messages over and answers the devices whose address is dead. It throws when none was taken. */
 export type PushSender = (messages: PushMessage[]) => Promise<{ dead: string[] }>;

@@ -9,7 +9,7 @@ export const ALERT_CONTROLLERS: Controllers = [InboxController, DevicesControlle
 const on = shape({ on: flag });
 const entry = shape({
   id: text,
-  kind: oneOf("reply", "mention", "heart", "strike", "decision"),
+  kind: oneOf("reply", "mention", "heart", "strike", "decision", "held", "failed"),
   comment_id: maybe("string"),
   parent_id: maybe("string"),
   episode_id: maybe("string"),

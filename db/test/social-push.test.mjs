@@ -86,11 +86,8 @@ test("no push from 23:00 to 08:00 in the phone's own zone; the night's news come
   ];
   const episode = await release(id, india(1, "23:30"));
   await run(india(1, "23:30"));
-  assert.deepEqual(
-    new Set(sentTo()),
-    new Set([dubai.id, london.id]),
-    "22:00 in Dubai, 18:00 in London",
-  );
+  const awake = new Set([dubai.id, london.id]); // 22:00 and 18:00 there
+  assert.deepEqual(new Set(sentTo()), awake);
   assert.partialDeepStrictEqual(sender.sent[0], {
     tag: `release:${episode}`,
     data: { episode_id: episode, drama_id: id },
@@ -213,4 +210,70 @@ test("without a key no address is taken", async () => {
   });
   await api.stop();
   assert.deepEqual([sent.status, at(sent.body, "code")], [503, "PUSH_UNAVAILABLE"]);
+});
+
+/** What the platform tells a creator about a planned episode. @param {string} episode @param {[Date, Date]} times now and the release */
+async function notice(episode, [when, due], kind = "held") {
+  const id = randomUUID();
+  const values = [id, creator.id, kind, `${kind}:${episode}`, episode, when, due];
+  await w.work((c) =>
+    c.query(
+      `insert into app.inbox (id, account_id, kind, event_key, episode_id, note, created_at, ring_at, due_at)
+       values ($1, $2, $3, $4, $5, 'music', $6, $6, $7)`,
+      values,
+    ),
+  );
+  return `notice:${id}`;
+}
+const tags = () => sender.sent.map((message) => message.tag);
+
+test("a held or failed release reaches its creator outside the three a day, and by night only when it is close", async () => {
+  const drama = await story();
+  const [first = "", second = "", third = ""] = drama.episodes;
+  const mine = await phone(creator);
+  const full = "update app.devices set pushed_on = $2, pushed = $3 where id = $1";
+  await w.admin.query(full, [mine.id, "2027-03-20", [randomUUID(), randomUUID(), randomUUID()]]);
+
+  const noon = india(20, "12:00");
+  const held = await notice(first, [noon, india(21, "20:00")]);
+  await run(noon);
+  assert.partialDeepStrictEqual(sender.sent[0], {
+    device: mine.id,
+    tag: held,
+    data: { kind: "held", episode_id: first, title: "Secret title", note: "music" },
+  });
+  const night = india(20, "23:30");
+  const far = await notice(second, [night, india(21, "12:00")]);
+  const near = await notice(third, [night, india(21, "01:00")], "failed");
+  await run(night);
+  assert.deepEqual(tags(), [held, near]);
+  await run(india(21, "08:31"));
+  assert.deepEqual(tags(), [held, near, far]);
+  await run(india(21, "09:30"));
+  assert.equal(sender.sent.length, 3, "each once");
+  const used = await w.count("select max(cardinality(pushed)) n from app.devices");
+  assert.equal(used, 3, "none of them took a place");
+  const inbox = (await w.call("GET /api/v1/me/inbox", creator)).body;
+  const about = [0, 1, 2].map((n) => at(inbox, "items", n, "episode_id"));
+  assert.deepEqual(new Set(about), new Set([first, second, third]));
+  assert.equal(at(inbox, "items", 0, "drama_id"), drama.id);
+});
+
+test("a notice nobody confirmed rings again under the same tag, and never on a phone that was signed out", async () => {
+  const drama = await story();
+  const [episode = "", other = ""] = drama.episodes;
+  await phone(creator);
+  const noon = india(22, "12:00");
+  const tag = await notice(episode, [noon, india(22, "20:00")]);
+  const send = () => Promise.reject(new Error("killed"));
+  await assert.rejects(push.pushPage({ work: w.work, send, keys: KEYS }, noon), /killed/u);
+  await run(india(22, "12:03"));
+  assert.deepEqual(tags(), [tag]);
+  await notice(other, [noon, india(22, "20:00")]);
+  await w.admin.query("update app.sessions set revoked_at = now() where account_id = $1", [
+    creator.id,
+  ]);
+  await run(india(22, "12:10"));
+  assert.equal(sender.sent.length, 1);
+  assert.equal(await w.count("select count(*) n from app.inbox where ring_at is not null"), 0);
 });

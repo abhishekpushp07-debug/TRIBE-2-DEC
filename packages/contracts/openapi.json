@@ -4952,7 +4952,9 @@
                               "mention",
                               "heart",
                               "strike",
-                              "decision"
+                              "decision",
+                              "held",
+                              "failed"
                             ]
                           },
                           "comment_id": {

@@ -3,16 +3,22 @@
 create table app.inbox (
   id         uuid primary key default uuidv7(),
   account_id uuid not null references app.accounts (id) on delete cascade,
-  kind       text not null check (kind in ('reply', 'mention', 'heart', 'strike', 'decision')),
+  kind       text not null check (kind in ('reply', 'mention', 'heart', 'strike', 'decision', 'held', 'failed')),
   event_key  text not null check (length(event_key) between 3 and 100),   -- one entry per person and event
   comment_id uuid references app.comments (id) on delete cascade,
-  note       text not null default '' check (char_length(note) <= 500),   -- a strike's or decision's rule, from the safety lane
+  episode_id uuid references app.episodes (id) on delete cascade,         -- held, failed: the creator's planned episode
+  note       text not null default '' check (char_length(note) <= 500),   -- a strike's or decision's rule, or why a release is held or failed
+  ring_at    timestamptz,                                                 -- when it rings on the phones; null: it does not, or it did
+  due_at     timestamptz,                                                 -- the planned release; two hours around it the night does not count
   created_at timestamptz not null default now(),
   unique (account_id, event_key),
-  check ((kind in ('reply', 'mention', 'heart')) = (comment_id is not null))
+  check ((kind in ('reply', 'mention', 'heart')) = (comment_id is not null)),
+  check ((kind in ('held', 'failed')) = (episode_id is not null))
 );
 create index inbox_page_idx on app.inbox (account_id, created_at desc, id desc);
 create index inbox_comment_idx on app.inbox (comment_id);
+create index inbox_episode_idx on app.inbox (episode_id);
+create index inbox_ring_idx on app.inbox (ring_at) where ring_at is not null;
 create index inbox_age_idx on app.inbox using brin (created_at);          -- the nightly end after 90 days
 -- Everything up to this moment is read, entries and releases alike.
 create table app.inbox_seen (
@@ -124,6 +130,9 @@ create function app.quiet_until(p_zone text, p_now timestamptz) returns timestam
   select case when extract(hour from x.here) >= 23 or extract(hour from x.here) < 8
     then (date_trunc('day', x.here + interval '1 hour') + interval '8 hours') at time zone p_zone + random() * interval '30 minutes' end
   from (select p_now at time zone p_zone as here) x $$;
+create function app.phone_live(d app.devices) returns boolean language sql stable set search_path = '' as $$
+  select exists (select from app.sessions s join app.session_epochs g on g.actor_id = s.account_id and g.epoch = s.generation
+    where s.id = d.session_id and s.revoked_at is null and s.expires_at > now()) $$;
 -- Read again for every push: a live session, a public episode less than a day old, a bell that is on (the drama's choice before
 -- its channel's), no block by the viewer, and room in the phone's day.
 create function app.push_fit(d app.devices, p_episode uuid, p_now timestamptz) returns boolean language sql stable set search_path = '' as $$
@@ -133,10 +142,9 @@ create function app.push_fit(d app.devices, p_episode uuid, p_now timestamptz) r
           (select k.alerts from app.marks k where k.account_id = d.account_id and k.target_id = m.channel_id and k.kind = 'follow'), 'none') <> 'none'
         and not exists (select from app.blocks b where b.owner_id = d.account_id and b.account_id = m.owner_id)
         and (d.pushed_on is distinct from (p_now at time zone d.zone)::date or (cardinality(d.pushed) < 3 and not m.id = any (d.pushed))))
-    and exists (select from app.sessions s join app.session_epochs g on g.actor_id = s.account_id and g.epoch = s.generation
-      where s.id = d.session_id and s.revoked_at is null and s.expires_at > now()) $$;
-revoke all on function app.quiet_until(text, timestamptz), app.push_fit(app.devices, uuid, timestamptz) from public;
-grant execute on function app.quiet_until(text, timestamptz), app.push_fit(app.devices, uuid, timestamptz) to app_worker;
+    and app.phone_live(d) $$;
+revoke all on function app.quiet_until(text, timestamptz), app.phone_live(app.devices), app.push_fit(app.devices, uuid, timestamptz) from public;
+grant execute on function app.quiet_until(text, timestamptz), app.phone_live(app.devices), app.push_fit(app.devices, uuid, timestamptz) to app_worker;
 
 alter table app.inbox        enable row level security; alter table app.inbox        force row level security;
 alter table app.inbox_seen   enable row level security; alter table app.inbox_seen   force row level security;
@@ -169,7 +177,7 @@ grant select on app.inbox to app_user;
 grant select, insert, update on app.inbox_seen to app_user;
 grant select (episode_id, drama_id, released_at), insert (episode_id, drama_id) on app.releases to app_user;
 grant select (id, account_id, zone, seen_at), delete on app.devices to app_user;
-grant select, insert, delete on app.inbox to app_worker;
+grant select, insert, delete, update (ring_at) on app.inbox to app_worker;
 grant select, insert, update on app.releases to app_worker;
 grant select, update, delete on app.devices to app_worker;
 grant select, update on app.push_control to app_worker;
