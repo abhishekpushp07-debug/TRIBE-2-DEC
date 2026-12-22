@@ -1,0 +1,10 @@
+id,file,test,open
+VD-117.01,apps/api/test/access-answer.test.mjs,"VD-117.01 six kinds of grant for four accounts on three dramas: 72 of 72 right by API, as SQL and at the pass",
+VD-117.02,apps/api/test/access-answer.test.mjs,"VD-117.02 a grant from S until E: locked at S - 1 ms, granted at S and at E - 1 ms, locked at E",
+VD-117.02,apps/api/test/access-answer.test.mjs,"VD-117.02 a grant that starts later gives no pass today, and a phone's clock that is a day off changes nothing",
+VD-117.03,apps/api/test/access-answer.test.mjs,"VD-117.03 the API's login writes no grant, and a second account reads none of a hundred",
+VD-117.03,apps/api/test/access-others.test.mjs,VD-117.03 no route answers a second account or a guest with another account's id,
+VD-117.04,apps/api/test/access-answer.test.mjs,"VD-117.04 a code, a purchase and one for a single episode, taken back in all six orders: 18 of 18 right",
+VD-117.07,apps/api/test/access-answer.test.mjs,VD-117.07 episodes 9 to 13 open by themselves for the drama's holder and for no holder of one episode,
+VD-117.10,apps/api/test/access-edge.test.mjs,"VD-117.10 every file of 20 locked episodes: 0 bytes with no, a wrong, an ended or a changed pass, all with the right one",
+VD-117.11,apps/api/test/access-edge.test.mjs,"VD-117.11 while the grants cannot be read: 503 for a moment, no pass signed, and 100 of 100 free plays start",

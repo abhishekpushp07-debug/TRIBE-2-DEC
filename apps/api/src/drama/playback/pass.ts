@@ -3,15 +3,16 @@
 import { randomBytes } from "node:crypto";
 import { Body, Controller, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import type { ErrorCode } from "@tribe/policy";
 import { isId } from "../shared";
 import { answer, Refusal } from "../watch/answer";
 import { asViewer, caller, type Caller, tickets } from "../watch/ticket";
+import { readGrants } from "./grants";
 import { FINISH, HARD, isRunning, makePasses, type Open, renewPasses, signer } from "./play";
 
 const LIFE = 75 * 60;
 const DOWNLOAD = 7 * 86_400;
 
+type ErrorCode = Refusal["code"];
 /** `closed` is the refusal when no episode is open. */
 type Row = { refusal: ErrorCode | null; closed: ErrorCode } & (
   Open | { id: null; whole: number | null }
@@ -23,7 +24,8 @@ type Row = { refusal: ErrorCode | null; closed: ErrorCode } & (
 const ACCESS = `
   with cut as (select exists (select from app.pass_blocks where viewer_id in ((select app.me()), (select app.viewer_id())) and (drama_id is null or drama_id = $1) and until > now()) as yes),
     g as (select episode_id, coalesce(valid_until, 'infinity') as until from app.grants
-      where drama_id = $1 and account_id = (select app.me()) and revoked_at is null and (valid_until is null or valid_until > now()) and not (select yes from cut)),
+      where drama_id = $1 and account_id = (select app.me()) and revoked_at is null and valid_from <= now() and (valid_until is null or valid_until > now())
+        and not (select yes from cut)),
     d as (select *, case when mine and not (select yes from cut) then 'infinity' else (select max(until) from g where episode_id is null) end as whole
       from (select id, free_episodes, coalesce(rating = 'UA16', false) as grown_only, coalesce(owner_id = (select app.me()), false) as mine from app.dramas
         where id = $1 and not held and state <> 'removed'
@@ -68,10 +70,12 @@ async function read(who: Caller, { drama, number, life }: Ask): Promise<Row[]> {
   if (!isId(drama)) return [];
   const longest = Math.max(life, HARD); // how far a renewal can reach
   const values = [drama, who.grown, number, who.session?.sessionId ?? null, longest];
-  return asViewer(who, async (c) => {
-    await c.query(LOCK, [who.viewer]);
-    return (await c.query<Row>(ACCESS, values)).rows;
-  });
+  return readGrants(() =>
+    asViewer(who, async (c) => {
+      await c.query(LOCK, [who.viewer]);
+      return (await c.query<Row>(ACCESS, values)).rows;
+    }),
+  );
 }
 const startOf = (value: unknown) =>
   typeof value === "string" && /^\d{1,3}$/u.test(value) ? Number(value) : 0;

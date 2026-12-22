@@ -2,6 +2,7 @@
 import { Controller, Get, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { db, withActor } from "../../db";
+import { readGrants } from "../playback/grants";
 import { Refused, pathId, signed } from "./reply";
 
 interface Word {
@@ -25,22 +26,23 @@ function ranges(words: readonly Word[]): Range[] {
   return out;
 }
 
+const OPEN = "select from app.dramas where id = $1 and state = 'published' and not held";
+const WORDS = "select number, access from app.drama_access($1) order by number";
+
 @Controller("api/v1/dramas/:id/access")
 export class AccessController {
   @Get()
   read(@Req() req: Request, @Res() res: Response): Promise<void> {
     return signed(res, async (me) => {
       const id = pathId(req);
-      const words = await withActor(db(), me.ctx, async (c) => {
-        const open = await c.query(
-          "select from app.dramas where id = $1 and state = 'published' and not held",
-          [id],
-        );
-        if (open.rowCount !== 1) throw new Refused("NOT_FOUND");
-        const rule = "select number, access from app.drama_access($1) order by number";
-        return c.query<Word>(rule, [id]);
-      });
-      res.json({ ranges: ranges(words.rows) });
+      const { rows } = await readGrants(() =>
+        withActor(db(), me.ctx, async (c) => {
+          const open = await c.query(OPEN, [id]);
+          if (open.rowCount !== 1) throw new Refused("NOT_FOUND");
+          return c.query<Word>(WORDS, [id]);
+        }),
+      );
+      res.json({ ranges: ranges(rows) });
     });
   }
 }
