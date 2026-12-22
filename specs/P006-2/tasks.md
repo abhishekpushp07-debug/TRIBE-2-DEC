@@ -14,3 +14,4 @@
 - [x] T012 [head-band] Render the class in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClassScene.kt` and the cached record art in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/RecordCover.kt`.
 - [x] T013 [head-band] Localize `apps/android/app/src/debug/res/values/lesson.xml` and `apps/android/app/src/debug/res/values-hi/lesson.xml`. Record the scoped result in `evidence/P006-2/lesson.log`.
 - [x] T014 [head-band] Check the selector's measured target in `apps/android/test/lesson.test.mjs` and center the button in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClassScene.kt`.
+- [x] T015 [overview] Save CLASS reference images in `apps/android/app/src/test/screenshots/class/` and index them in `reports/P006-2.md` and `PREVIEW.md`. Capture notes are in `evidence/P006-2/class-captures.log` and `evidence/P006-2/selector-bounds.txt`.
