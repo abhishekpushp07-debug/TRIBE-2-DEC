@@ -17,7 +17,7 @@ interface Handler {
   remote?: (job: Job, signal?: AbortSignal) => Promise<unknown>;
   apply: (c: PoolClient, job: Job) => Promise<void>;
 }
-/** The store of finished packages. A key is "p/<drama>/<package>/<file>". */
+/** The store of finished packages. A key is "p/<drama>/<package>/<file>", or "c/…" for pictures: covers, and those of posts. */
 type PackageStore = Pick<Store, "copy" | "putJson" | "remove"> & {
   list: (prefix: string) => Promise<{ key: string }[]>;
 };
@@ -45,6 +45,8 @@ function movesOf(job: Job): [string, string | null][] {
   });
 }
 
+/** Where the files of a drama or a post lie: an event names packages, and each of them is in one of the two. */
+const ROOTS = ["p", "c"];
 /** A folder that a try before this one has moved is empty and costs one call. */
 async function move(store: PackageStore, old: string, to: string | null): Promise<void> {
   const files = await store.list(old);
@@ -111,8 +113,8 @@ export async function writeBlocks(
 }
 
 /** More than one folder is always the whole drama, and its new ones are in no cache yet: one purge for all of it. */
-const folderOf = (drama: string, [only, ...more]: [string, string | null][]) =>
-  only && more.length === 0 ? `${drama}${only[0]}/` : drama;
+const foldersOf = (home: string, [only, ...more]: [string, string | null][]) =>
+  ROOTS.map((root) => `${root}/${home}/${only && more.length === 0 ? `${only[0]}/` : ""}`);
 
 export function edgeHandlers({ purge, store, pool }: Edge): Record<string, Handler> {
   const ready = (): PackageStore => {
@@ -125,16 +127,16 @@ export function edgeHandlers({ purge, store, pool }: Edge): Record<string, Handl
   /** The order counts: refused at the edge, closed in the store, then out of the cache. */
   const takeDown = async (job: Job, signal?: AbortSignal): Promise<boolean> => {
     const moves = movesOf(job);
-    const drama = `p/${job.subject_id ?? ""}/`;
+    const home = job.subject_id ?? "";
     await block(signal);
     const from = moves.map(([name]) => name);
     await waitTurn(pool, job, from);
     const work = async ([name, to]: [string, string | null]) => {
       signal?.throwIfAborted();
-      await move(ready(), `${drama}${name}/`, to);
+      for (const root of ROOTS) await move(ready(), `${root}/${home}/${name}/`, to);
     };
     await each(moves, work, FOLDERS_AT_ONCE);
-    return purge ? purge([folderOf(drama, moves)], job.op_key, signal) : true;
+    return purge ? purge(foldersOf(home, moves), job.op_key, signal) : true;
   };
   return {
     "edge.purge": {

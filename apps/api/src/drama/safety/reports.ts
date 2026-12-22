@@ -42,7 +42,8 @@ export const reportOperations: readonly Operation[] = [
   sending({
     route: "post /api/v1/public/reports",
     id: "fileReport",
-    summary: "Report a drama, episode, channel, comment, account or the service; signed in or not",
+    summary:
+      "Report a drama, episode, channel, comment, post, account or the service; signed in or not",
     input: ReportInput,
   }),
   operation({

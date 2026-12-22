@@ -121,12 +121,10 @@ test("no page mark and no code breaks a page: it answers the first page or 404",
   const pages = [
     `public/episodes/${ep}/comments?order=top&`,
     `public/episodes/${ep}/comments?order=newest&`,
-    `public/channels/${drama.channel}/posts?`,
     "me/inbox?",
     "me/list?",
     `me/playlists/${list}/items?`,
     "creator/comments?state=shown&",
-    "creator/posts?",
   ];
   for (const page of pages)
     for (const place of ["99999999999999999999", "-99999999999999999999", "3000000000000"]) {

@@ -8,14 +8,17 @@ export type Remove = (prefix: string) => Promise<void>;
 export interface Sealed {
   id: string;
   object_key: string;
-  package: string | null;
-  drama_id: string;
+  /** Where its finished files lie, or null when it has none. */
+  folder: string | null;
 }
-const DUE = `select a.id, a.object_key, a.package, a.drama_id
-    from app.media_assets a join app.dramas d on d.id = a.drama_id
+/** Pictures lie under c/, for a drama or a post (0150); everything else under p/. */
+export const SEALED = `a.id, a.object_key, case a.kind when 'cover' then 'c/' else 'p/' end || coalesce(a.drama_id, a.post_id) || '/' || a.package || '/' as folder`;
+const DUE = `select ${SEALED}
+    from app.media_assets a left join app.dramas d on d.id = a.drama_id left join app.posts p on p.id = a.post_id
    where a.state <> 'expired' and a.created_at < $1::timestamptz - interval '180 days'
      and exists (select from app.restrictions r where r.effect = 'removal' and r.created_at < $1::timestamptz - interval '180 days'
-       and (r.target_kind, r.target_id) in (('episode', a.episode_id), ('drama', a.drama_id), ('channel', d.channel_id), ('account', a.owner_id))
+       and (r.target_kind, r.target_id) in (('episode', a.episode_id), ('drama', a.drama_id), ('post', a.post_id),
+         ('channel', coalesce(d.channel_id, p.channel_id)), ('account', a.owner_id))
        and not exists (select from app.restriction_lifts l where l.restriction_id = r.id))
      and not app.kept_by_law(a.owner_id, a.drama_id, a.episode_id)
    order by a.id limit 100`;
@@ -36,7 +39,7 @@ export async function removeFiles(
 ): Promise<void> {
   for (const a of files) {
     await remove(a.object_key);
-    if (a.package !== null) await remove(`p/${a.drama_id}/${a.package}/`);
+    if (a.folder !== null) await remove(a.folder);
     await outbox.tx("safety.sealed", (c) => c.query(GONE, [a.id]));
   }
 }
