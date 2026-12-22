@@ -4,7 +4,7 @@ import type { Request, Response } from "express";
 import { LabelInput, OrderInput, RatingInput } from "@tribe/validators";
 import type { Operation } from "../shared";
 import { bodyOf, idAndBody, obj, operation, text, yes } from "./kit";
-import { asStaff, oneRow } from "./staff";
+import { asStaff, oneRow, seenAt } from "./staff";
 
 @Controller("api/v1/staff")
 export class CorrectionsController {
@@ -18,16 +18,18 @@ export class CorrectionsController {
   @Post("dramas/:id/label") async label(@Req() req: Request, @Res() res: Response): Promise<void> {
     const given = idAndBody(LabelInput, req, res);
     if (given === null) return;
-    const args = [given.id, given.input.ai, given.input.reason];
-    const work = oneRow("select app.staff_label($1, $2, $3) as done", args);
-    await asStaff(res, "labelDrama", work);
+    const { ai, reason, place } = given.input;
+    const work = oneRow("select app.staff_label($1, $2, $3) as done", [given.id, ai, reason]);
+    await asStaff(res, "labelDrama", seenAt(place, work));
   }
 
   @Post("dramas/:id/rating") async rate(@Req() req: Request, @Res() res: Response): Promise<void> {
     const given = idAndBody(RatingInput, req, res);
     if (given === null) return;
-    const args = [given.id, given.input.rating, given.input.descriptors];
-    await asStaff(res, "rateDrama", oneRow("select app.staff_rate($1, $2, $3) as done", args));
+    const { rating, descriptors, place } = given.input;
+    const args = [given.id, rating, descriptors];
+    const work = oneRow("select app.staff_rate($1, $2, $3) as done", args);
+    await asStaff(res, "rateDrama", seenAt(place, work));
   }
 }
 
