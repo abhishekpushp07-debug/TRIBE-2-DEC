@@ -116,7 +116,7 @@ test("G row security: an account sees only its own account and sessions; a forge
   assert.deepEqual(await seen(A.account_id, 7), { accounts: [], sessions: [] });
   for (const sql of ["select id from app.recovery_requests", "insert into app.recovery_requests(reason) values ('lost_number')"])
     await assert.rejects(asActor(d.urls.app_user, A.account_id, 1, (c) => c.query(sql)), /permission denied/, sql);
-  const open = () => q(d.urls.app_user, "select app.recovery_open(1,array[$1::bytea],'sealed number of a phone',$2,'lost_number') id", [h("n"), h("device")]).then((r) => r.rows[0].id);
+  const open = () => q(d.urls.app_user, "select request_id as id from app.recovery_open(1,array[$1::bytea],'sealed number of a phone',$2,'lost_number')", [h("n"), h("device")]).then((r) => r.rows[0].id);
   assert.equal(await open(), await open());
   assert.equal(await outbox(d, "recovery.opened"), 1);
 });

@@ -15,7 +15,7 @@ drop function app.recovery_open(integer, bytea[], text, bytea, text);
 drop function app.ended_sessions(integer);
 drop policy recovery_auth on app.recovery_requests;
 revoke all on app.recovery_requests from auth_admin;
-drop index app.recovery_requests_one_open;
+drop index app.recovery_requests_one_open, app.recovery_requests_device_idx;
 alter table app.recovery_requests
   drop column phone_key,
   drop column phone_hash,

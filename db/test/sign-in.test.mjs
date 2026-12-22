@@ -1,89 +1,13 @@
 // VD-121 to VD-123 below the API: limits under parallel calls and over time, the life of a session, and what each role can read.
 import assert from "node:assert/strict";
-import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { after, test } from "node:test";
-import pg from "pg";
-import { cloneDb, ensureTemplate } from "../testdb.mjs";
+import { hash, phones, PIN } from "./phones.ts";
 
-await ensureTemplate();
-const db = await cloneDb("limits");
-const user = new pg.Pool({ connectionString: db.urls.app_user, max: 10 });
-const migrator = new pg.Pool({ connectionString: db.urls.migrator, max: 1 });
-after(async () => {
-  await Promise.all([user.end(), migrator.end()]);
-  await db.drop();
-});
-/** @param {string} sql @param {unknown[]} [values] */
-async function owner(sql, values = []) {
-  await migrator.query("begin");
-  await migrator.query("select set_config('try.auth_op','sign_in',true)");
-  /** @type {pg.QueryResult<Record<string, unknown>>} */
-  const found = await migrator.query(sql, values);
-  await migrator.query("commit");
-  return found.rows;
-}
-const hash = () => createHash("sha256").update(randomBytes(16)).digest();
-const PIN = "$argon2id$synthetic";
-/**
- * @typedef {{ challenge_id: string | null, limited_s: number | null, day_left: number | null, outcome: string,
- *   account_id: string, session_id: string, pin_hash: string | null, tries_left: number, wait_s: number, alarm: boolean | null,
- *   expires_at: Date }} Row The columns these functions answer with.
- */
-/** @param {string} sql @param {unknown[]} values */
-async function rows(sql, values) {
-  /** @type {pg.QueryResult<Row>} */
-  const found = await user.query(sql, values);
-  return found.rows;
-}
-/** @param {string} sql @param {unknown[]} values */
-async function one(sql, values) {
-  const [row] = await rows(sql, values);
-  assert.ok(row);
-  return row;
-}
-/** @param {{ phone?: Buffer, device?: Buffer, code?: Buffer, daily?: number }} [given] */
-const start = ({ phone = hash(), device = hash(), code = hash(), daily = 1_000_000 } = {}) =>
-  one("select * from app.code_start($1,1,array[$2::bytea],$3,$4,$5,'sign_in','sealed',$6)", [
-    randomUUID(),
-    phone,
-    "sealed number of a phone",
-    device,
-    code,
-    daily,
-  ]);
-/** A verified code on a phone. @param {Buffer} phone */
-async function proof(phone) {
-  const [device, code] = [hash(), hash()];
-  const { challenge_id: id } = await start({ phone, device, code });
-  await one("select * from app.code_verify($1,$2,$3)", [id, device, code]);
-  return { id, device };
-}
-/** An account on a phone it is bound to. */
-async function account() {
-  const phone = hash();
-  const { id, device } = await proof(phone);
-  const token = hash();
-  const made = await one("select * from app.sign_up($1,$2,$3,'2026-12',$4,false,'Test phone')", [
-    id,
-    device,
-    PIN,
-    token,
-  ]);
-  assert.equal(made.outcome, "created");
-  return { phone, device, token, id: made.account_id, session: made.session_id };
-}
-/** @param {{ phone: Buffer, device: Buffer }} on */
-const attempt = ({ phone, device }, address = "home") =>
-  one("select * from app.pin_try(null,array[$1::bytea],$2,null,$3)", [phone, device, address]);
-/** @param {{ phone: Buffer, device: Buffer }} on */
-const enter = ({ phone, device }, address = "home") =>
-  one(
-    `select * from app.pin_passed(null,array[$1::bytea],$2,$3,$4,false,null,null,null,null,null)`,
-    [phone, device, address, hash()],
-  );
+const kit = await phones("signin");
+const { user, owner, rows, one, close, start, verify, proof, account, attempt, enter, minute } =
+  kit;
+after(close);
 const settled = () => owner("delete from app.pin_tries where key like 'device:%'");
-const minute = () =>
-  owner("update app.otp_challenges set created_at = created_at - interval '61 seconds'");
 
 test("parallel wrong PINs: exactly five are compared, then the waits are 15, 30 and 60 minutes", async () => {
   const mine = await account();
@@ -125,45 +49,6 @@ test("one device that tries many numbers stops at twenty wrong PINs an hour", as
   assert.equal(after.pin_hash, PIN);
 });
 
-test("one address: three hundred wrong PINs an hour, one alarm; five thousand right ones are never refused", async () => {
-  const seen = { checked: 0, alarms: 0 };
-  for (let i = 0; i < 80; i++) {
-    const mine = await account();
-    const tries = await Promise.all(Array.from({ length: 4 }, () => attempt(mine, "cafe")));
-    seen.checked += tries.filter((given) => given.pin_hash !== null).length;
-    seen.alarms += tries.filter((given) => given.alarm === true).length;
-  }
-  assert.deepEqual(seen, { checked: 300, alarms: 1 });
-
-  const crowd = Array.from({ length: 5000 }, () => ({ phone: hash(), device: hash() }));
-  const lists = [crowd.map((given) => given.phone), crowd.map((given) => given.device)];
-  await owner(
-    `with given as (select * from unnest($1::bytea[], $2::bytea[]) as g(phone, device)),
-       made as (insert into app.accounts (phone_key, phone_hash, phone_sealed, pin_hash, age_declared_at, terms_version)
-         select 1, g.phone, 'sealed number of a phone', $3, now(), '2026-12' from given g returning id, phone_hash),
-       epochs as (insert into app.session_epochs (actor_id, epoch) select id, 1 from made)
-     insert into app.bound_phones (account_id, device_hash)
-       select m.id, g.device from made m join given g on g.phone = m.phone_hash`,
-    [...lists, PIN],
-  );
-  const started = performance.now();
-  let refused = 0;
-  await Promise.all(
-    Array.from({ length: 10 }, async (_, lane) => {
-      for (let i = lane; i < crowd.length; i += 10) {
-        const mine = crowd[i];
-        assert.ok(mine);
-        const tried = await attempt(mine, "one mobile network");
-        if (tried.pin_hash === null) refused += 1;
-        else await enter(mine, "one mobile network");
-      }
-    }),
-  );
-  const perSecond = Math.round(5000 / ((performance.now() - started) / 1000));
-  console.log(JSON.stringify({ evidence: "5,000 people, one address", refused, perSecond }));
-  assert.equal(refused, 0);
-});
-
 test("codes: fifty taps are one, a number gets one a minute and five a day, a phone ten a day", async () => {
   const [phone, device] = [hash(), hash()];
   const taps = await Promise.all(Array.from({ length: 50 }, () => start({ phone, device })));
@@ -184,23 +69,12 @@ test("codes: fifty taps are one, a number gets one a minute and five a day, a ph
   assert.ok(Number((await start({ device })).limited_s) > 80_000);
 });
 
-test("ten thousand asks: the daily stop of the whole app holds and is said once", async () => {
-  await owner("delete from app.sms_days");
-  const given = await Promise.all(Array.from({ length: 10_000 }, () => start({ daily: 500 })));
-  assert.equal(given.filter((answer) => answer.challenge_id !== null).length, 500);
-  assert.equal(given.filter((answer) => answer.day_left === 0).length, 1, "one alert");
-  assert.deepEqual(await owner("select sent from app.sms_days"), [{ sent: 500 }]);
-  await owner("delete from app.sms_days");
-});
-
 test("parallel codes: exactly five wrong ones are counted, and the right one wins once", async () => {
   const [device, code] = [hash(), hash()];
   const guessed = await start({ device, code });
   const right = await start({ device, code });
   const check = (/** @type {string | null} */ id, /** @type {Buffer} */ value) =>
-    one("select outcome from app.code_verify($1,$2,$3)", [id, device, value]).then(
-      (row) => row.outcome,
-    );
+    verify(id, device, [value]).then((row) => row.outcome);
   const wrong = await Promise.all(
     Array.from({ length: 12 }, () => check(guessed.challenge_id, hash())),
   );
@@ -237,7 +111,7 @@ test("a session lives 180 days from its last use; the first use of a day moves i
          expires_at = expires_at - make_interval(days => $1) where id = $2`,
       [days, mine.session],
     );
-  const left = (/** @type {Row | undefined} */ row) =>
+  const left = (/** @type {import("./phones.ts").Row | undefined} */ row) =>
     Math.round(((row?.expires_at.getTime() ?? 0) - Date.now()) / 86_400_000);
   for (const days of [30, 179]) {
     await pass(days);

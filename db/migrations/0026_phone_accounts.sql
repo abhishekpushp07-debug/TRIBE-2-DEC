@@ -65,8 +65,10 @@ create index otp_challenges_phone_idx on app.otp_challenges (phone_hash, created
 create index otp_challenges_device_idx on app.otp_challenges (device_hash, created_at);
 create index otp_challenges_expires_idx on app.otp_challenges (expires_at);
 
--- Wrong PINs. 'number:<account>' counts unknown phones together and 'phone:<account>:<device>' one known phone alone, so a
--- stranger never locks the owner out. 'device:' and 'address:' count an hour of wrong tries over all numbers.
+-- Tries. 'number:<account>' counts the wrong PINs of unknown phones together and 'phone:<account>:<device>' those of one known
+-- phone alone, so a stranger never locks the owner out; strikes are its locks. The rest count one hour: 'device:' and 'address:'
+-- wrong PINs over all numbers, 'codes:<address>' wrong codes, 'checks:<path>' right PINs too; there strikes = 1 says that the
+-- hour's alarm was raised.
 create table app.pin_tries (
   key          text collate "C" primary key,
   failures     integer not null default 0 check (failures >= 0),
@@ -74,6 +76,7 @@ create table app.pin_tries (
   locked_until timestamptz,
   since        timestamptz not null default now()
 );
+create index pin_tries_since_idx on app.pin_tries (since);
 
 -- Codes sent a day by the whole app: the stop that keeps the SMS money.
 create table app.sms_days (
@@ -98,6 +101,7 @@ alter table app.recovery_requests
   add column reason text not null check (reason in ('forgot_pin', 'number_reissued', 'lost_number'));
 create unique index recovery_requests_one_open on app.recovery_requests (device_hash)
   where state in ('open', 'proof_needed');
+create index recovery_requests_device_idx on app.recovery_requests (device_hash, requested_at);
 
 alter table app.bound_phones enable row level security;   alter table app.bound_phones force row level security;
 alter table app.otp_challenges enable row level security; alter table app.otp_challenges force row level security;
@@ -143,10 +147,13 @@ returns table (session_id uuid, account_id uuid, generation bigint, shared boole
 language plpgsql security definer set search_path = '' as $$
 begin
   perform set_config('try.auth_op', 'session_actor', true);
-  update app.sessions s set last_seen_on = current_date, expires_at = case when s.shared then s.expires_at else now() + interval '180 days' end
-    where s.token_hash = p_token_hash and s.last_seen_on < current_date and s.revoked_at is null and s.expires_at > now()
-    returning s.account_id into account_id;
-  update app.accounts a set last_used_on = current_date where a.id = account_id and a.last_used_on < current_date;
+  select s.account_id into account_id from app.sessions s
+    where s.token_hash = p_token_hash and s.last_seen_on < current_date and s.revoked_at is null and s.expires_at > now();
+  if account_id is not null then  -- the account before its session, as everywhere (0027)
+    update app.accounts a set last_used_on = current_date where a.id = account_id and a.last_used_on < current_date;
+    update app.sessions s set last_seen_on = current_date, expires_at = case when s.shared then s.expires_at else now() + interval '180 days' end
+      where s.token_hash = p_token_hash and s.last_seen_on < current_date and s.revoked_at is null and s.expires_at > now();
+  end if;
   return query select s.id, s.account_id, s.generation, s.shared, s.expires_at, null::text
     from app.sessions s join app.session_epochs e on e.actor_id = s.account_id and e.epoch = s.generation
     join app.accounts a on a.id = s.account_id and a.status = 'active'
@@ -175,6 +182,7 @@ declare
   v_actor uuid := app.actor_id();
 begin
   perform set_config('try.auth_op', 'revoke', true);
+  perform from app.accounts a where a.id = v_actor for no key update;  -- a sign-in under way ends before this or starts after it
   if not exists (
     select from app.sessions s
     where s.id = p_session and s.account_id = v_actor and s.generation = app.session_epoch()
@@ -197,16 +205,18 @@ begin
   return next;
 end $$;
 
--- End one session of the caller's account. p_unbind also makes that phone need a code again. False: not the caller's.
+-- End one session of the caller's account. p_unbind ends the phone behind it, whatever session it has by now, and makes it need
+-- a code again. False: not the caller's.
 drop function app.end_session(uuid);
 create function app.end_session(p_session uuid, p_unbind boolean default false) returns boolean
 language plpgsql security definer set search_path = '' as $$
 declare v_device bytea;
 begin
   perform set_config('try.auth_op', 'end_session', true);
-  update app.sessions s set revoked_at = coalesce(s.revoked_at, now()),
-      end_reason = coalesce(s.end_reason, case when p_unbind then 'ended' else 'signed_out' end)
-    where s.id = p_session and s.account_id = app.actor_id() returning s.device_hash into v_device;
+  perform from app.accounts a where a.id = app.actor_id() and p_unbind for no key update;
+  select s.device_hash into v_device from app.sessions s where s.id = p_session and s.account_id = app.actor_id();
+  update app.sessions s set revoked_at = now(), end_reason = case when p_unbind then 'ended' else 'signed_out' end
+    where s.account_id = app.actor_id() and s.revoked_at is null and (s.id = p_session or p_unbind and s.device_hash = v_device);
   if p_unbind then
     delete from app.bound_phones b where b.account_id = app.actor_id() and b.device_hash = v_device;
   end if;
@@ -214,21 +224,26 @@ begin
   return v_device is not null;
 end $$;
 
--- The same rows and the same answer for a number with and without an account. One open request per phone.
-create function app.recovery_open(p_key integer, p_phones bytea[], p_sealed text, p_device bytea, p_reason text) returns uuid
+-- The same rows and the same answer for a number with and without an account. One open request per phone. Asked again, the phone
+-- hears where its request stands; a decided one answers for its number until its days are over, then a new one can start.
+create function app.recovery_open(p_key integer, p_phones bytea[], p_sealed text, p_device bytea, p_reason text)
+returns table (request_id uuid, request_state text)
 language plpgsql security definer set search_path = '' as $$
-declare v_id uuid;
+declare v_open constant text[] := array['open', 'proof_needed'];
 begin
   perform set_config('try.auth_op', 'recovery_open', true);
-  insert into app.recovery_requests (account_id, phone_key, phone_hash, phone_sealed, device_hash, reason, state, reason_code)
-    values ((select a.id from app.accounts a where a.phone_hash = any (p_phones)), p_key, p_phones[1], p_sealed, p_device, p_reason,
-            'proof_needed', 'PROOF_NEEDED')
-    on conflict (device_hash) where state in ('open', 'proof_needed') do nothing returning id into v_id;
-  if v_id is null then
-    select r.id into v_id from app.recovery_requests r where r.device_hash = p_device and r.state in ('open', 'proof_needed');
-  end if;
+  for i in 1..2 loop
+    select r.id, r.state into request_id, request_state from app.recovery_requests r
+     where r.device_hash = p_device and (r.state = any (v_open) or r.phone_hash = any (p_phones) and r.expires_at > now())
+     order by r.state = any (v_open) desc, r.requested_at desc limit 1;
+    exit when found;
+    insert into app.recovery_requests (account_id, phone_key, phone_hash, phone_sealed, device_hash, reason, state, reason_code)
+      values ((select a.id from app.accounts a where a.phone_hash = any (p_phones) limit 1), p_key, p_phones[1], p_sealed, p_device, p_reason,
+              'proof_needed', 'PROOF_NEEDED')
+      on conflict (device_hash) where state in ('open', 'proof_needed') do nothing;
+  end loop;
   perform set_config('try.auth_op', '', true);
-  return v_id;
+  return next;
 end $$;
 
 grant create on schema app to auth_admin;  -- ALTER … OWNER needs it at that moment only
