@@ -22,7 +22,7 @@ test("what follows an episode has its rules and its cards on the phone", () => {
   const parts = [
     "play/NextEpisode",
     "play/WhatFollows",
-    "play/Idle",
+    "play/Autoplay",
     "player/EndPage",
     "player/NextCard",
   ];
