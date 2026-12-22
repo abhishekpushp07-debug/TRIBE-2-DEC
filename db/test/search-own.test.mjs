@@ -204,3 +204,37 @@ test("VD-418.01 what a member typed stands in no log line", async () => {
   );
   assert.ok(app.logs().length > 0);
 });
+
+test("VD-418.01 100 searches of a guest leave no row, no mark and no word in the log", async () => {
+  const held = async () => [
+    (await app.s.seed("select count(*)::int as n from app.searches"))[0]?.n,
+    await marks(),
+  ];
+  const before = await held();
+  for (const typed of hundred)
+    assert.equal((await app.ask(`mehmaan ${typed}`)).body.q, `mehmaan ${typed}`);
+  assert.deepEqual(await held(), before);
+  assert.equal(
+    app.logs().some((line) => /mehmaan/iu.test(line)),
+    false,
+  );
+});
+
+test("VD-418.08 what saving and clearing read does not grow with the number of accounts", async () => {
+  const who = await member(app.s);
+  await app.s.seed(
+    "insert into app.session_epochs (actor_id, epoch) select gen_random_uuid(), 1 from generate_series(1, 50000)",
+  );
+  await app.s.seed("analyze app.session_epochs");
+  for (const call of [
+    "app.keep_searches('hi', '{ek,do}', '{ek,do}', '{0,1}', '{false,false}')",
+    "app.clear_searches(null, 'ek')",
+    "app.clear_searches('1 hour', null)",
+    "app.pause_searches(true)",
+  ]) {
+    const plan = await app.s.as(who, `explain (analyze, buffers, format json) select ${call}`);
+    const [, blocks = "0"] =
+      /"Shared Hit Blocks": (\d+)/u.exec(JSON.stringify(plan, null, 1)) ?? [];
+    assert.ok(Number(blocks) > 0 && Number(blocks) < 300, `${call} reads ${blocks} blocks`);
+  }
+});

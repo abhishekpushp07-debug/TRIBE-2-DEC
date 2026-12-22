@@ -39,10 +39,6 @@ export class Jobs {
     const { forgetSearches } = await own();
     await this.inOne((client) => forgetSearches(client, account));
   }
-  takeOut = async (text: string): Promise<void> => {
-    const { takeOut } = await staff();
-    await takeOut(this.desk, { text, by: "staff-7", reason: "a private person" });
-  };
   emptyWords = async (language: string): Promise<Word[]> =>
     (await staff()).emptyWords(this.desk, language);
   private async inOne<T>(run: (client: PoolClient) => Promise<T>): Promise<T> {
