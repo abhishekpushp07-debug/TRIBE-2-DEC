@@ -29,6 +29,15 @@ def parse(path: Path) -> xml.Element:
     return root
 
 
+def named(path: Path) -> list[tuple[str, xml.Element]]:
+    """Every text of one file with its name."""
+    items = [item for item in parse(path) if item.tag in ("string", "plurals")]
+    names = [item.get("name") or "" for item in items]
+    if "" in names:
+        raise ValueError(f"unnamed string in {path.parent.name}/{path.name}")
+    return list(zip(names, items, strict=True))
+
+
 def strings(lang: str, folder: str) -> dict[str, str]:
     """Every text by its name. A folder of the app has one file, and its names begin with the folder's."""
     seen: set[str] = set()
@@ -36,12 +45,7 @@ def strings(lang: str, folder: str) -> dict[str, str]:
     for path in sorted((MAIN / "res" / folder).glob("*.xml")):
         if path.stem == "strings":  # The words of the first home; they go with it.
             continue
-        for item in parse(path):
-            key = item.get("name")
-            if item.tag not in ("string", "plurals"):
-                continue
-            if not key:
-                raise ValueError(f"unnamed string in {folder}/{path.name}")
+        for key, item in named(path):
             if key in seen:
                 raise ValueError(f"duplicate {lang}:{key}")
             if path.stem not in FREE and not key.startswith(f"{path.stem}_"):
@@ -61,13 +65,9 @@ def label(value: str) -> str:
 
 def check() -> int:
     en, hi = strings("en", "values"), strings("hi", "values-hi")
-    problems = [
-        f"en:{key}" for key in sorted(en) if not re.search("[a-zA-Z]", label(en[key]))
-    ]
+    problems = [f"en:{key}" for key in sorted(en) if not re.search("[a-zA-Z]", label(en[key]))]
     problems += [
-        f"hi:{key}"
-        for key in sorted(en)
-        if not re.search("[ऄ-हक़-ॡ]", label(hi.get(key, "")))
+        f"hi:{key}" for key in sorted(en) if not re.search("[ऄ-हक़-ॡ]", label(hi.get(key, "")))
     ]
     problems += [f"hi only:{key}" for key in sorted(hi.keys() - en.keys())]
     print(json.dumps({"texts": len(en), "problems": problems}))

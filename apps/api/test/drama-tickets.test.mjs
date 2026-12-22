@@ -71,7 +71,7 @@ test("10,000 broken tickets of six kinds get one answer, without a database and 
   await inLines(
     count(10_000),
     async (i) => {
-      const r = await send((kinds[i % 6] ?? kinds[3])(i), [beacon()], { at: alone });
+      const r = await send((kinds[i % 6] ?? (() => ""))(i), [beacon()], { at: alone });
       seen.add([r.status, (await r.text()).replace(/[0-9a-f-]{36}/gu, "")].join(" "));
     },
     40,

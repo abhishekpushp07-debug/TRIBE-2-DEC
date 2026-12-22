@@ -1,6 +1,6 @@
 // The names of the types that both clients share. Every place in the contract has its own name, made of the operation
 // and the field, so a name stays when other lanes add routes. Equal types are one type under all their names.
-import type { Operation } from "./model.ts";
+import type { Input, Operation } from "./model.ts";
 import {
   type ChoiceShape,
   type EnumShape,
@@ -34,6 +34,19 @@ export const pascal = (name: string): string => words(name).map(capital).join(""
 export function camel(name: string): string {
   const [first = "", ...rest] = words(name);
   return first.toLowerCase() + rest.map((word) => capital(word.toLowerCase())).join("");
+}
+
+/** The address of a call as code of a client: `written` says how that client writes the parameter of a hole. */
+export function addressOf(
+  path: string,
+  inputs: readonly Input[],
+  written: (input: Input) => string,
+): string {
+  const holes = new Map(inputs.map((input) => [input.name, written(input)]));
+  return path.replaceAll(
+    /\{([^}]+)\}/gu,
+    (_, name: string) => `\${part(${holes.get(name) ?? name})}`,
+  );
 }
 
 /** One of `dramas` is a drama, and one of `shelves` is a shelf. */

@@ -236,7 +236,9 @@ test("the number of a pass, written in another way, is no way around the list", 
       [`${String(env.EDGE_SUPPLIER)} encoded`, as(first + n.slice(1))],
     );
   }
-  assert.equal((await get(same[0][1], LOCKED)).status, 200);
+  const [plain] = same;
+  assert.ok(plain);
+  assert.equal((await get(plain[1], LOCKED)).status, 200);
   await cut(who);
   await heard();
   for (const [name, one] of same) assert.equal((await get(one, LOCKED)).status, 403, name);
