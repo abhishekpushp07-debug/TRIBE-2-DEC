@@ -12,7 +12,8 @@ import { type Shelf, shelvesOf } from "./shelves";
 const FITS = `e.rating <> 'UA16' and e.language = $1 and (shelf.genre = '' or shelf.genre = any (e.genres)) and (shelf.kind <> 'complete' or ${WHOLE})`;
 /**
  * $1 is the language. A genre needs ten dramas that can be played now. The five genre shelves are those trending holds most of.
- * Each shelf brings 30 candidates, so that ten are left when the first shelves take some away.
+ * Each shelf brings 30 candidates, so that ten are left when the first shelves take some away. Dramas are looked up one by one by
+ * their key: a join would read the whole table.
  */
 const HOME = `
 with lists as materialized (
@@ -20,10 +21,11 @@ with lists as materialized (
     where language = $1 and (genre = '' and kind in ('trending', 'fresh', 'complete') or genre <> '' and kind = 'feed')),
   chips as materialized (
     select l.genre, l.version, l.dramas from lists l where l.genre <> '' and 10 = (select count(*) from (
-      select from unnest(l.dramas[1:200]) u (id) join app.eligible_dramas e on e.id = u.id and e.rating <> 'UA16' and e.language = $1
-        and l.genre = any (e.genres) limit 10) ten)),
+      select from unnest(l.dramas[1:200]) u (id) cross join lateral (select from app.eligible_dramas e
+        where e.id = u.id and e.rating <> 'UA16' and e.language = $1 and l.genre = any (e.genres) limit 1) e limit 10) ten)),
   loved as (
-    select c.genre, count(*) as n from lists l cross join unnest(l.dramas) u (id) join app.dramas d on d.id = u.id
+    select c.genre, count(*) as n from lists l cross join unnest(l.dramas) u (id)
+    cross join lateral (select d.genres from app.dramas d where d.id = u.id limit 1) d
     join chips c on c.genre = any (d.genres) where l.kind = 'trending' group by 1 order by n desc, c.genre limit 5),
   live as (select drama_id, place from app.picks where language = $1 and starts_at <= now() and ends_at > now()),
   shelf as (

@@ -8,7 +8,8 @@ export const WHOLE = `d.completed and coalesce(d.planned_episodes, 1) <=
   (select count(*) from app.episodes o where o.drama_id = d.id and o.state = 'published' and not o.held)`;
 /**
  * The cards of `spots`, a table named spot with an id and a place, as JSON in the order of the places. `where` may ask of the
- * drama d and of its row e in app.eligible_dramas. A UA16 drama's episode has no package here (ruling 3).
+ * drama d and of its row e in app.eligible_dramas. `any (array[…])`: with a plain = the planner takes the slow index of the
+ * look-alike rule for the handle, 0.24 ms a card instead of 0.01. A UA16 drama's episode has no package here (ruling 3).
  */
 export const cardsOf = (spots: string, where: string): string => `(
   select coalesce(json_agg(to_jsonb(card) - 'place' order by card.place), '[]') from (
@@ -20,7 +21,7 @@ export const cardsOf = (spots: string, where: string): string => `(
     join app.eligible_dramas e on e.id = spot.id
     join app.dramas d on d.id = e.id
     join app.channels c on c.id = e.channel_id
-    join app.handles h on h.channel_id = c.id and h.current
+    join app.handles h on h.channel_id = any (array[c.id]) and h.current
     join app.media_assets v on v.id = e.media_id
     where ${where}) card)`;
 

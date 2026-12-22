@@ -74,9 +74,9 @@ with me as (select id, channel_id, language, genres from app.dramas where id = $
     select u.id, 4, u.place from me join app.newest_lists l on l.kind = 'trending' and l.genre = '' and l.language <> me.language
       cross join unnest(l.dramas[1:20]) with ordinality u (id, place)),
   ranked as (select id, min(step * 1000 + place) as rank from offers where id <> $1 group by id),
-  best as (
-    select r.id, row_number() over (order by r.rank, r.id) as place from ranked r
-    join app.eligible_dramas e on e.id = r.id and e.rating <> 'UA16' order by r.rank, r.id limit 20)
+  best as materialized (
+    select r.id, row_number() over (order by r.rank, r.id) as place from (select * from ranked order by rank, id) r
+    cross join lateral (select from app.eligible_dramas e where e.id = r.id and e.rating <> 'UA16' limit 1) e order by r.rank, r.id limit 20)
 select me.channel_id, me.language, ${cardsOf("best spot", "true")} as dramas from me`;
 
 interface Beside {
