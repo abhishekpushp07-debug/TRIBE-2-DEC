@@ -99,6 +99,9 @@ test("VD-102.02 the constants, the database and the contract say the same number
     JSON.stringify({ evidence: "places", database: rules.length, contract: told.length }),
   );
   assert.ok(rules.length >= 4, "two limits, the last number and the wall of the first five");
+  // The contract tells both numbers as soon as it has the address of the dramas; before that lane joins it has none.
+  const names = openapi.includes('"/api/v1/dramas"') ? ["freeEpisodes", "maxEpisodes"] : [];
+  assert.deepEqual([...new Set(told.map(({ name }) => name))].sort(), names);
   assert.deepEqual(differing([...constants(DRAMA), ...rules, ...told]), []);
 });
 

@@ -49,6 +49,8 @@ export async function empty(t: TestContext): Promise<(user: string) => Promise<p
 }
 
 interface Cluster {
+  /** What a script needs to work on this cluster and on no other. */
+  env: NodeJS.ProcessEnv;
   /** The address of the database for one of the three logins. */
   url: (login: string) => string;
   connect: (login: string) => Promise<pg.Client>;
@@ -80,5 +82,5 @@ export async function bootstrapped(t: TestContext): Promise<Cluster> {
     clients.push(c);
     return c;
   };
-  return { url, connect, start, stop };
+  return { env, url, connect, start, stop };
 }
