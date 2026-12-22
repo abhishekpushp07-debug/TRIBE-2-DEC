@@ -47,7 +47,7 @@ export async function member(user: Pool, name = randomUUID()): Promise<{ token: 
 /** Synthetic: signs nothing real. The API and the reader of the sealed SMS row share it. */
 export const PEPPER = "synthetic-pepper-for-tests-only-0000";
 /** Every field a sign-in answer can carry. A test reads the ones its own answer has. */
-type Said = Record<"code" | "title" | "reason" | "state" | "kind" | "opensAt" | "challengeId" | "requestId" | "accountId" | "sessionToken" | "accessToken", string> & { triesLeft: number; revoked: number;
+type Said = Record<"code" | "title" | "reason" | "state" | "kind" | "opensAt" | "expiresAt" | "challengeId" | "requestId" | "accountId" | "sessionToken" | "accessToken", string> & { triesLeft: number; revoked: number;
   items: { id: string; current: boolean; newer: boolean; lastSeenOn: string }[] };
 type Reply = { status: number; wait: string | null; text: string; body: Said };
 /** The answer without its correlation id, so two answers can be compared. */

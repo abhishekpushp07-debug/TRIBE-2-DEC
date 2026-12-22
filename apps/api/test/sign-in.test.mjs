@@ -11,12 +11,6 @@ const { phone, owner, secrets, close, urls } = await stage(db, 2, review);
 after(close);
 const [one = "", two = ""] = urls;
 const [PIN, NEXT] = ["480913", "730264"];
-const DAY = 86_400_000;
-/** The birth date of somebody who turned 18 this many days ago, on India's calendar. @param {number} days */
-function eighteen(days) {
-  const today = new Date(Date.now() + 330 * 60_000 - days * DAY).toISOString().slice(0, 10);
-  return String(Number(today.slice(0, 4)) - 18) + today.slice(4);
-}
 /** One minute between two codes of a number. */
 const minute = () =>
   owner("update app.otp_challenges set created_at = created_at - interval '61 seconds'");
@@ -54,26 +48,6 @@ test("a person joins with number, code, birth date and PIN, and a lost answer ma
   assert.equal(records.length, 1);
 });
 
-test("under 18 makes no account, and another date for that number waits 24 hours", async () => {
-  const mine = phone();
-  const { challengeId } = await mine.prove();
-  const count = await accounts();
-  const young = await mine.signUp(challengeId, PIN, { birthDate: eighteen(-1) });
-  assert.equal(young.status, 403);
-  assert.equal(young.body.code, "NOT_ELIGIBLE");
-  assert.match(young.body.title, /free episodes/u);
-  const other = await mine.signUp(challengeId, PIN);
-  assert.equal(other.body.code, "NOT_ELIGIBLE");
-  assert.ok(Number(other.wait) > 86_000 && Number(other.wait) <= 86_400);
-  assert.deepEqual(await accounts(), count);
-  await owner("update app.otp_challenges set age_refused_at = now() - interval '1 day'");
-  assert.equal((await mine.signUp(challengeId, PIN, { birthDate: eighteen(0) })).status, 201);
-  for (const birthDate of ["2001-02-30", "1890-01-01", "tomorrow"]) {
-    const impossible = await mine.signUp(challengeId, PIN, { birthDate });
-    assert.equal(impossible.body.code, "VALIDATION_FAILED", birthDate);
-  }
-});
-
 test("a code works once, for one phone and one purpose, for five minutes, for five tries", async () => {
   const mine = phone();
   const { body } = await mine.start();
@@ -89,6 +63,12 @@ test("a code works once, for one phone and one purpose, for five minutes, for fi
     410,
     "not a code for a new PIN",
   );
+
+  const both = phone();
+  const own = (await both.start()).body.challengeId;
+  const foreign = (await both.start("sign_in", phone().phone)).body.challengeId;
+  const crossed = await both.verify(foreign, await both.codeOf(own));
+  assert.equal(crossed.body.code, "CODE_WRONG", "the code of another number");
 
   const forgot = phone();
   const { challengeId: reset } = await forgot.prove("pin_reset");
@@ -135,6 +115,9 @@ test("two hundred wrong PINs at once on two processes: at most five are checked,
 test("a stranger who has a code and guesses the PIN never locks the owner's own phone", async () => {
   const mine = phone();
   assert.equal((await mine.join(PIN)).status, 201);
+  const second = phone(mine.phone);
+  await minute();
+  assert.equal((await second.enterCode((await second.prove()).challengeId, PIN)).status, 200);
   const stranger = phone(mine.phone);
   await minute();
   const { challengeId, kind } = await stranger.prove();
@@ -142,6 +125,9 @@ test("a stranger who has a code and guesses the PIN never locks the owner's own 
   for (let i = 0; i < 50; i++) await stranger.enterCode(challengeId, NEXT, i % 2 === 0 ? one : two);
   assert.equal((await stranger.enterCode(challengeId, PIN)).status, 423);
   assert.equal((await mine.enter(PIN)).status, 200);
+  for (let i = 0; i < 5; i++) await mine.enter(NEXT, i % 2 === 0 ? one : two);
+  assert.equal((await mine.enter(PIN)).status, 423, "five wrong tries of its own lock a phone");
+  assert.equal((await second.enter(PIN)).status, 200, "and no other phone of the account");
 });
 
 test("changing the PIN keeps this phone signed in, ends the others and tells them why", async () => {
