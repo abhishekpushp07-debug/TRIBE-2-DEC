@@ -29,6 +29,7 @@ const REQUIRED = Object.freeze([
   "app.season_trailers", "app.session_epochs", "app.sessions", "app.share_codes", "app.share_sources", "app.shares",
   "app.sms_days", "app.staff_log", "app.staff_members", "app.staff_roles", "app.staff_sessions", "app.strike_cases",
   "app.strikes", "app.target_counts", "app.velocity_counts", "app.velocity_rules", "app.votes", "app.watch_cards",
+  "app.text_signatures",
   "app.watch_events", "app.watch_joins", "app.watch_rolls", "app.watch_salts", "app.watch_signals", "app.watch_spans",
   "app.watch_state", "app.watch_viewers", "app.word_lists", "app.word_looks", "app.words", "app.words_out",
 ]);

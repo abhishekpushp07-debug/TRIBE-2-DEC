@@ -92,18 +92,21 @@ test("a record older than 7 days moves the place but is not counted", async () =
   assert.equal((await states(viewer)).length, 1);
 });
 
-test("a guest's records that arrive after the sign-in go to the account, once; later ones stay the guest's", async () => {
+test("a guest's records that arrive an hour after the sign-in go to the account, once; later ones stay the guest's", async () => {
   const [guest, account] = uuids(2);
   const now = Date.now();
   await admin.query("insert into app.accounts (id) values ($1)", [account]);
   await admin.query(
     "insert into app.watch_joins (guest_id, account_id, joined_ms) values ($1, $2, $3)",
-    [guest, account, now - 1000],
+    [guest, account, now - 3_600_000],
   );
   const episodes = uuids(20);
-  for (let i = 0; i < 2; i++)
-    await send(20, now - 60_000, { viewers: Array(20).fill(guest), episodes });
-  assert.equal((await states(account)).length, 20);
+  const late = () => send(20, now - 3_700_000, { viewers: Array(20).fill(guest), episodes });
+  await late();
+  const kept = await states(account);
+  assert.equal(kept.length, 20);
+  await late();
+  assert.deepEqual(await states(account), kept);
   assert.equal((await states(guest)).length, 0);
   await send(1, now, { viewers: [guest] });
   assert.equal((await states(guest)).length, 1);

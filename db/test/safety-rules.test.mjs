@@ -150,7 +150,7 @@ test("four choices of their own start at no and are kept as dated rows", async (
 test("a late yes never beats a newer no; a yes to an older text asks again; a clock that runs ahead gains nothing", async () => {
   const { id } = await db.person();
   await choose(id, ["offers", false], { minutes: -5 });
-  await assert.rejects(choose(id, ["offers", true], { minutes: -10 }), { code: "TS004" });
+  await assert.rejects(choose(id, ["offers", true], { minutes: -10 }), { code: "TS002" });
   assert.deepEqual(await says(id), []);
   const [now] = await db.as(null, "select edition from app.rules_now('privacy') limit 1");
   await assert.rejects(choose(id, ["offers", true], { edition: Number(now?.edition) - 1 }), {

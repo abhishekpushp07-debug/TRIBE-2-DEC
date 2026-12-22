@@ -29,6 +29,8 @@ export interface Lab {
   workers: pg.Pool;
   has: (relation: string) => Promise<boolean>;
   person: () => Promise<Person>;
+  /** One more phone of an account; answers its token. */
+  phone: (account: string) => Promise<string>;
   staff: (...roles: string[]) => Promise<Staff>;
   report: (id: string, category: string, told?: Told) => Promise<Row>;
   drama: (released?: number, episodes?: number) => Promise<Drama>;
@@ -57,17 +59,21 @@ const WORKER = "select set_config('try.worker_id', 'test-worker', true)";
 
 type Sql = Lab["admin"];
 const hashOf = (token: string): Buffer => createHash("sha256").update(token).digest();
+/** One more live session of an account; answers its token. */
+async function phone(admin: Sql, account: string): Promise<string> {
+  const token = randomBytes(32).toString("base64url");
+  await admin(
+    "insert into app.sessions (account_id, generation, token_hash, device_hash, expires_at) values ($1, 1, $2, $2, now() + interval '1 hour')",
+    [account, hashOf(token)],
+  );
+  return token;
+}
 /** One signed-in account with one live session. */
 async function person(admin: Sql): Promise<Person> {
   const id = randomUUID();
-  const token = randomBytes(32).toString("base64url");
   await admin("insert into app.accounts (id) values ($1)", [id]);
   await admin("insert into app.session_epochs (actor_id, epoch) values ($1, 1)", [id]);
-  await admin(
-    "insert into app.sessions (account_id, generation, token_hash, device_hash, expires_at) values ($1, 1, $2, $2, now() + interval '1 hour')",
-    [id, hashOf(token)],
-  );
-  return { id, token };
+  return { id, token: await phone(admin, id) };
 }
 const STAFF = `with m as (insert into app.staff_members (account_id, name) values ($1::uuid, 't' || replace($1::text, '-', '')) returning account_id),
     r as (insert into app.staff_roles (account_id, role, days, asked_by, approved_by, starts_at, ends_at)
@@ -156,6 +162,7 @@ export async function lab(tag: string, given?: Clone): Promise<Lab> {
     has: async (relation) =>
       (await admin("select to_regclass($1) is not null as ok", [relation]))[0]?.ok === true,
     person: () => person(admin),
+    phone: (account) => phone(admin, account),
     staff: (...roles) => hire(roles),
     drama: (released = 6, episodes = 6) => drama(admin, released, episodes),
     close: async () => {
@@ -245,9 +252,13 @@ export async function removal(
   return { d, staff, caseId: String(c.id) };
 }
 
-/** A drama whose creator has a session: a new person, or one who signed up. */
-export async function owned(db: Lab, person?: Person): Promise<{ d: Drama; owner: Person }> {
-  const [d, owner] = [await db.drama(), person ?? (await db.person())];
+/** A drama whose creator has a session: a new person, or one who signed up. The first `released` of its six episodes are out. */
+export async function owned(
+  db: Lab,
+  released = 6,
+  person?: Person,
+): Promise<{ d: Drama; owner: Person }> {
+  const [d, owner] = [await db.drama(released), person ?? (await db.person())];
   await db.admin("update app.channels set owner_id = $2 where id = $1", [d.channel, owner.id]);
   for (const table of ["dramas", "drama_rights", "episodes", "media_assets"]) {
     const column = table === "dramas" ? "id" : "drama_id";

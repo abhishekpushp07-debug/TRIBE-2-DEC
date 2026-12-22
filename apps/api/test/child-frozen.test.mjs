@@ -21,7 +21,7 @@ const PIN = "480913";
 async function creator() {
   const mine = phone();
   const { accountId: id, sessionToken: token } = (await mine.join(PIN)).body;
-  const { d } = await owned(db, { id, token });
+  const { d } = await owned(db, 6, { id, token });
   await db.admin("insert into app.handles (handle, channel_id) values ($1, $2)", [
     `h${randomUUID().slice(0, 8)}`,
     d.channel,
