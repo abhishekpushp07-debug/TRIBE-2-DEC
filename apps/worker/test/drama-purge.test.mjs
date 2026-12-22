@@ -166,6 +166,13 @@ test("commit to refused: a warm playlist and segment stop at both suppliers, and
   }
 });
 
+/** The first episode's files lie where the database says, and nowhere else. @param {any} x */
+const firstMoved = async (x) => {
+  const [now] = await packages(x.id);
+  assert.equal((await store.list(`p/${String(x.id)}/${String(now)}/`)).length, FILES.length);
+  assert.equal((await store.list(`p/${String(x.id)}/${String(x.episodes[0].package)}/`)).length, 0);
+};
+
 test("a purge is retried until it is done, and nothing is lost on the way", async () => {
   const env = await edgeEnv("cloudfront");
   const x = await seed();
@@ -190,9 +197,7 @@ test("a purge is retried until it is done, and nothing is lost on the way", asyn
   assert.equal(await outbox.process(job), "done");
   assert.equal(edge.stats.purges, 1);
   await edge.close();
-  const [now] = await packages(x.id);
-  assert.equal((await store.list(`p/${String(x.id)}/${String(now)}/`)).length, FILES.length);
-  assert.equal((await store.list(`p/${String(x.id)}/${String(x.episodes[0].package)}/`)).length, 0);
+  await firstMoved(x);
 });
 
 test("two takedowns in a row, worked in the wrong order: the files end where the database says", async () => {
@@ -228,7 +233,5 @@ test("with a store and no edge yet, a takedown still moves the files", async () 
   const handlers = edgeHandlers({ purge: null, store, pool: worker });
   const { outbox } = stepped(handlers, { batch: 5, maxAttempts: 5 });
   for (const job of await outbox.claim()) assert.equal(await outbox.process(job), "done");
-  const [now] = await packages(x.id);
-  assert.equal((await store.list(`p/${String(x.id)}/${String(now)}/`)).length, FILES.length);
-  assert.equal((await store.list(`p/${String(x.id)}/${String(x.episodes[0].package)}/`)).length, 0);
+  await firstMoved(x);
 });
