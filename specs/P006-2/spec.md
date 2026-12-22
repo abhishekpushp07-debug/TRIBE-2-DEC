@@ -270,3 +270,22 @@ Feed unchanged before minimizing. Leave the release shell untouched.
 - R33 — SceneHistoryTest.dismissDiscardsTheSnapshotAfterBrowsing
 - R33 — P006 minimizes the current paused episode into one Feed card
 - R34 — P006 mini player exposes separate bilingual open and dismiss controls
+
+## 2N · Haptics for intentional actions
+
+R35. Use the Android view feedback API in the offline comparison only.
+A selection tick is available from our minimum API 26. From API 30 use
+Confirm for a completed lesson step and Reject for a released incomplete
+price slide. Older devices keep the visual result without a substitute
+confirmation. Never request direct vibration or override user settings.
+
+R36. Send one selection tick for a changed feed tab, like or player speed.
+Repeating a selection, opening or leaving a scene, a seek, a redraw, Undo
+or Reset stays quiet. A rail tap, missed grab or cancelled drag is quiet.
+The price demo never signals a successful purchase. Preserve all controls
+and behavior regardless of whether a phone plays a signal.
+
+- R35 — FeedbackTest.selectionIsAvailableOnEverySupportedSdk
+- R35 — FeedbackTest.confirmAndRejectStartAtAndroidEleven
+- R35 — P006 feedback delegates to Android with no vibration permission or override
+- R36 — P006 feedback follows state changes and intentional release only

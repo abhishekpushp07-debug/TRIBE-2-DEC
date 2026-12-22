@@ -33,6 +33,10 @@ ka samay 13 second par lautega. Wapas dabakar design menu kholein.
   khiskayein ya rakam ka button dabayein. Abhi nahin se laut sakte hain.
   Koi paisa nahi katega aur koi episode unlock nahi hoga.
 
+Phone par touch feedback chalu ho to Feed ka tab, like ya speed badalne par
+halka sanket mil sakta hai. Android 11 se paath poora karne aur slide adhoori
+chhodne ke alag sanket hain. Demo mein paise katne ka sanket nahi aata.
+
 Demo band karne par badlaav bhool jaata hai.
 Yeh local debug build hai. Koi public release upload nahi hua hai.
 

@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -51,6 +52,7 @@ import dev.tribe.app.R
 /** A caller can swap the sky while the local exercise stays on the same step. */
 @Composable
 internal fun ClassScene(direction: Direction, changeDirection: () -> Unit) {
+    val view = LocalView.current
     var lesson by remember { mutableStateOf(Lesson()) }
     BoxWithConstraints(
         Modifier.fillMaxSize().galaxy(direction).windowInsetsPadding(WindowInsets.safeDrawing),
@@ -79,7 +81,10 @@ internal fun ClassScene(direction: Direction, changeDirection: () -> Unit) {
             }
             Spacer(Modifier.weight(1f))
             Box(Modifier.fillMaxWidth().height(coverHeight).recordCover(direction))
-            LessonPanel(direction, lesson) { lesson = it }
+            LessonPanel(direction, lesson) {
+                if (it.completed > lesson.completed) view.signal(Feedback.STEP_COMPLETE)
+                lesson = it
+            }
             Spacer(Modifier.weight(1f))
         }
     }

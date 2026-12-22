@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -59,6 +60,7 @@ class CompareActivity : ComponentActivity() {
 
 @Composable
 internal fun Comparison() {
+    val view = LocalView.current
     val context = LocalContext.current
     val system = LocalConfiguration.current
     var language by remember {
@@ -90,7 +92,10 @@ internal fun Comparison() {
             Scene.FEED -> FeedScene(
                 direction = direction,
                 state = feed,
-                update = { feed = it },
+                update = {
+                    if (feed != it) view.signal(Feedback.SELECTION)
+                    feed = it
+                },
                 openLesson = { history = history.open(Scene.CLASS) },
                 openEpisode = { history = history.open(Scene.PLAYER) },
                 openClub = { history = history.open(Scene.CLUB) },

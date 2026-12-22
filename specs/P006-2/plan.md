@@ -117,3 +117,13 @@ snapshot until the player closes, the card is dismissed or Feed exits.
 Draw the close control directly. Show the same episode artwork where space
 allows. No animation or new dependency. Verify the state transitions and
 localized controls, then collect native captures separately.
+
+### 2N · First haptic actions
+
+Use the interaction map from GALAXY-GLASS §8 and Build Guide P006-2N
+with D-180 native Compose. Send feedback synchronously in action handlers.
+Keep SDK selection in a small debug-only map, independent of session,
+time, graphics, and recomposition. Keep the old device fallback silent
+for unsupported signals. Verify constants at 26, 29, 30 and 37, unchanged
+selection and cancellation, and the comparison APK. Physical response,
+system settings on a phone and the 100 ms budget still need a device.

@@ -1,0 +1,32 @@
+$ node scripts/suite.mjs --dir .lint/feedback-only --list apps/android/test/known-red.json --no-build --write-names
+✔ P006 feedback delegates to Android with no vibration permission or override (14.811167ms)
+✔ P006 feedback follows state changes and intentional release only (19.919131ms)
+✔ P006 CLASS keeps practice local while changing the sky (20.583354ms)
+✔ P006 CLASS has the same localized actions and prompts in both scripts (16.275629ms)
+✔ P006 CLASS gives the design button a minimum 48 dp hit area (6.347002ms)
+✔ P006 CLASS outlines pending lessons and fills completed lessons without new speech (4.003631ms)
+✔ P006 minimizes the current paused episode into one Feed card (10.304025ms)
+✔ P006 mini player exposes separate bilingual open and dismiss controls (4.909652ms)
+✔ P006 PAYWALL keeps the single episode and no-charge amount on a solid summary (16.52041ms)
+✔ P006 PAYWALL limits the rail to one uninterrupted pointer and exposes a plain button (1.244688ms)
+✔ P006 PAYWALL offers a reversible in-memory demo without access or billing (9.287558ms)
+✔ P006 PLAYER shows the paused full-width episode without sampling media (15.679031ms)
+✔ P006 PLAYER lets touch, keyboard and accessibility seek on the same rail (8.820828ms)
+✔ P006 PLAYER localizes the paused state, speed, timestamp and scrub label (13.29164ms)
+✔ P006 the demo routes to all five scenes and keeps feed state when returning (12.291659ms)
+✔ P006 scene picker offers localized scene labels and a reachable close action (37.631697ms)
+✔ P006 screen picker outlines only the active radio row (1.175116ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1109.120476
+{"suite_ok":true,"tests":17,"pass":17,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}
+
+$ ./gradlew --offline -PtribeCompare=true :app:testDebugUnitTest --tests dev.tribe.app.glass.FeedbackTest
+BUILD SUCCESSFUL in 13s
+PASS confirmAndRejectStartAtAndroidEleven
+PASS selectionIsAvailableOnEverySupportedSdk

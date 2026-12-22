@@ -37,6 +37,10 @@
   "P006 FEED localizes both tabs, episode and spoken like count",
   "P006 FEED opens the three local scenes with stable item identity"
  ],
+ "apps/android/test/feedback.test.mjs": [
+  "P006 feedback delegates to Android with no vibration permission or override",
+  "P006 feedback follows state changes and intentional release only"
+ ],
  "apps/android/test/guide.test.mjs": [
   "P006 both scripts describe the guide and keep matching format arguments",
   "P006 the guide displays live token values and resets its own timeline",

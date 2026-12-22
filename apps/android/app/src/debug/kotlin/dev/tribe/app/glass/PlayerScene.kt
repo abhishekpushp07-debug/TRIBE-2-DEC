@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -126,6 +127,7 @@ internal fun PlayerScene(
 @Composable
 private fun SpeedSheet(direction: Direction, current: Speed, dismiss: () -> Unit, select: (Speed) -> Unit) {
     Dialog(onDismissRequest = dismiss) {
+        val view = LocalView.current
         val shape = RoundedCornerShape(24.dp)
         Column(
             Modifier.fillMaxWidth().clip(shape).background(Glass.Deep)
@@ -144,7 +146,10 @@ private fun SpeedSheet(direction: Direction, current: Speed, dismiss: () -> Unit
                         speed.factor,
                         Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(CircleShape)
                             .background(if (active) direction.action else Glass.Deep)
-                            .selectable(selected = active, role = Role.RadioButton) { select(speed) }
+                            .selectable(selected = active, role = Role.RadioButton) {
+                                if (!active) view.signal(Feedback.SELECTION)
+                                select(speed)
+                            }
                             .padding(12.dp),
                         style = Glass.Body.copy(color = if (active) Glass.Deep else Glass.Star, textAlign = TextAlign.Center),
                     )

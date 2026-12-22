@@ -1,0 +1,44 @@
+{
+ "pocket": "P006-A.2N.r1",
+ "recorded_at": "2026-12-22T02:14:55.109Z",
+ "head": "10118be15a9036a432f907934e12b739aaeb676f",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M specs/P006-2/plan.md",
+  " M specs/P006-2/spec.md",
+  " M specs/P006-2/tasks.md",
+  "?? .venv-lint",
+  "?? apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Feedback.test.kt",
+  "?? apps/android/test/feedback.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/android/test/feedback.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/Feedback.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/CompareActivity.kt",
+   "at_base": null,
+   "at_record": "1f67268809e53a77cb8ff85b27213e96cab77f58"
+  },
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClassScene.kt",
+   "at_base": null,
+   "at_record": "131bf9e11afeb8e5de35fb9af62479243da94983"
+  },
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ConfirmationRail.kt",
+   "at_base": null,
+   "at_record": "f350f929773a11a9bf9fafca881db5aec2ef5b36"
+  },
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/PlayerScene.kt",
+   "at_base": null,
+   "at_record": "cd9bbc14319dfd62dd11d3edb38562fe76b7ffb5"
+  }
+ ],
+ "log": "P006-A.2N.r1.log"
+}

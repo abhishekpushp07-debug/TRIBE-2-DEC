@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
@@ -31,6 +32,7 @@ import dev.tribe.app.R
 
 @Composable
 internal fun ConfirmationRail(direction: Direction, confirm: () -> Unit) {
+    val view = LocalView.current
     var progress by remember { mutableFloatStateOf(0f) }
     // The equivalent button immediately below is the sole spoken confirmation action.
     Column(Modifier.clearAndSetSemantics {}.background(Glass.Scrim, RoundedCornerShape(24.dp)).padding(8.dp)) {
@@ -55,7 +57,10 @@ internal fun ConfirmationRail(direction: Direction, confirm: () -> Unit) {
                                 if (change.position.y !in 0f..size.height.toFloat()) break
                                 val x = change.position.x
                                 if (change.changedToUp()) {
-                                    if (progress > 0f && slide.finished(x)) confirm()
+                                    if (progress > 0f) {
+                                        if (slide.finished(x)) confirm()
+                                        else view.signal(Feedback.INCOMPLETE_SLIDE)
+                                    }
                                     break
                                 }
                                 if (progress == 0f && x - down.position.x < viewConfiguration.touchSlop) continue
