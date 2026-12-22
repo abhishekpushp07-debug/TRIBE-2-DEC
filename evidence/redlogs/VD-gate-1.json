@@ -1,0 +1,20 @@
+{
+ "pocket": "VD-gate-1",
+ "recorded_at": "2026-12-22T11:42:33.493Z",
+ "head": "d32811a3c6c6c2ff6fef3edff1603d48b99d7a46",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/gate.test.mjs",
+  "?? .venv-lint"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=^gate:  scripts/test/gate.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/gate.mjs",
+   "at_base": "51ea6bdd8b174f2ef61eff5e86501eebbce2565d",
+   "at_record": "eb34ea0e5a3097ffc0c92185b194a141cdbcec5f"
+  }
+ ],
+ "log": "VD-gate-1.log"
+}

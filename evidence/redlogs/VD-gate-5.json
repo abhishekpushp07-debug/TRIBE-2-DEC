@@ -1,0 +1,36 @@
+{
+ "pocket": "VD-gate-5",
+ "recorded_at": "2026-12-22T12:05:12.601Z",
+ "head": "33a51a966994c836603dec2f4617395c7f51936b",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/android/test/contrast-make.test.mjs",
+  " M scripts/test/p001-make-test.test.mjs",
+  " M scripts/test/suite.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=VD-103|R1 R2|G3|V3 --list|F6 scripts/test/p001-make-test.test.mjs scripts/test/suite.test.mjs apps/android/test/contrast-make.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/suite.mjs",
+   "at_base": null,
+   "at_record": "3dca9ef404590a5fa1691d28db93fba8c0951a1a"
+  },
+  {
+   "path": "Makefile",
+   "at_base": "1ba15f41165850c29847b08611da1dd4034f0f55",
+   "at_record": "3748a2d0845ff03760259f1eca69cb541e7d46dd"
+  },
+  {
+   "path": "package.json",
+   "at_base": "4a3db3f38f23ffa2a0bd2aeb17de40690e960fa4",
+   "at_record": "5ea949e051bfbbdd4523732c2ef6c5e5fcb972bb"
+  },
+  {
+   "path": "db/testdb.mjs",
+   "at_base": "812f342b1eccf3b6263a1fe634e0dda4c8ef4ba2",
+   "at_record": "fc3b7fcb154850c86072fd83b2ee03aa2b1b905f"
+  }
+ ],
+ "log": "VD-gate-5.log"
+}
