@@ -1,5 +1,6 @@
 // Creator studio, numbers and selling (VD phase 6).
-import type { Controllers, Operation } from "../shared";
+import type { Controllers } from "../shared";
+import { StudioHomeController } from "./home";
 
-export const CONTROLLERS: Controllers = [];
-export const OPERATIONS: readonly Operation[] = [];
+export const CONTROLLERS: Controllers = [StudioHomeController];
+export { OPERATIONS } from "./contract";
