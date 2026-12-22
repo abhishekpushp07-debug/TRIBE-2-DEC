@@ -6,6 +6,27 @@ export const AlertChoice = z
   .object({ alerts: z.enum(["all", "some", "none"]).optional() })
   .strict();
 
+const clock = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/u);
+const choice = z.boolean().optional();
+/** When the phone may ring and about what; what is left out stays as it was. Notices about the account's safety have no switch. */
+export const AlertSettingsInput = z
+  .object({
+    hours: z.enum(["quiet", "always", "digest"]).optional(),
+    quiet_from: clock.optional(),
+    quiet_until: clock.optional(),
+    digest_time: clock.optional(),
+    episodes: choice,
+    premieres: choice,
+    replies: choice,
+    mentions: choice,
+    hearts: choice,
+    live: choice,
+    held: choice,
+    failed: choice,
+    safety: z.never().optional(),
+  })
+  .strict();
+
 const id = z.uuid().toLowerCase();
 // PostgreSQL text cannot hold NUL, and a lone surrogate is not text.
 const line = (max: number) =>

@@ -1,0 +1,25 @@
+id,file,test,open
+VD-520.02,db/test/push-nights.test.mjs,the night's events stand in the inbox at once and come as one message after 08:00,
+VD-520.02,db/test/push-nights.test.mjs,"10,000 events over 3 days on phones in 3 time zones: none rings at night, none is lost, three a day at most",
+VD-520.03,db/test/push-settings.test.mjs,"three settings on two clients: every message rings at the time of the table, on both phones",phone: the page of the settings with the screen reader
+VD-520.03,db/test/push-settings.test.mjs,a message that waits follows the phone into another time zone and to other hours,phone: the page of the settings with the screen reader
+VD-520.03,db/test/push-settings.test.mjs,a setting changed while the morning's lines go out puts nobody's line off,phone: the page of the settings with the screen reader
+VD-520.03,db/test/push-settings.test.mjs,"hours are times of the clock, only the person himself reads and changes them, and no session is refused",phone: the page of the settings with the screen reader
+VD-520.04,db/test/push-day.test.mjs,200 events in one day are three pushes and 200 inbox entries,
+VD-520.04,db/test/push-day.test.mjs,"who also asked for two premieres gets three pushes, and none twice for one start",
+VD-520.04,db/test/push-day.test.mjs,"a new sign-in at 02:00 is told at once on the other phones, also after three pushes, and takes no place",
+VD-520.05,db/test/push-fit.test.mjs,"an alert waits for A, A signs out, B signs in on the same phone: nothing of A rings there, and a dump shows no address",
+VD-520.06,db/test/push-fit.test.mjs,after its first refusal an address is gone and the next release goes to nobody,
+VD-520.06,db/test/push-fit.test.mjs,the refusal of an old address that comes after the renewal leaves the new one,
+VD-520.07,db/test/push-outage.test.mjs,"10 minutes without the service and 10,000 alerts: all are sent once within 10 minutes after it",
+VD-520.07,db/test/push-outage.test.mjs,"an alert past its useful time is dropped and counted, not sent late",
+VD-520.08,db/test/push-fit.test.mjs,"follow, bell, block, consent and drama changed while the alert waits: 0 sends, and changed back: sent",
+VD-520.10,db/test/push-settings.test.mjs,"a message names drama, number and cover, and holds no person, no text and no address","phone: 20 alerts worded in Hindi and English, and the neutral line on the lock screen for mentions and account notices"
+VD-520.10,db/test/push-settings.test.mjs,the picture of a UA16 drama is not for a lock screen,"phone: 20 alerts worded in Hindi and English, and the neutral line on the lock screen for mentions and account notices"
+VD-520.15,db/test/push-day.test.mjs,eight dramas in one day: the two he watches most ring at once and one line at 20:30 names the other six,
+VD-520.15,db/test/push-day.test.mjs,without his yes to suggestions the order in which he followed decides,
+VD-520.15,db/test/push-day.test.mjs,a drama planned for later the same day keeps its place before one he watches less,
+VD-521.01,db/test/push-bell.test.mjs,"the bell changed on phone A one second before the release decides, and phone B shows it at once",
+VD-521.02,db/test/push-bell.test.mjs,Chosen for me: six releases on one day and one on the next are two alerts,lane feed: 7 episodes in the Following tab
+VD-521.04,db/test/push-bell.test.mjs,"32 mixes of the five switches with one event of each kind: 0 wrong pushes, and safety notices always",
+VD-521.04,db/test/push-bell.test.mjs,"a safety notice has no switch, and the answer says why",

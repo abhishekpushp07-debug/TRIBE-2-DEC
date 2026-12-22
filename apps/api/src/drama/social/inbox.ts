@@ -9,10 +9,10 @@ import { caller, cursor, paged, reply, sentBody } from "./input";
 import { FRESH } from "./mine";
 
 const PAGE = 30;
-/** The bell narrowed to one kind of news. Every kind stands in one view, so their unread numbers add up to the bell's. */
+/** The bell narrowed to what people say to me, or to what the platform tells me about my channel and my account. */
 const VIEWS = {
   replies: ["reply", "mention", "heart"],
-  channel: ["strike", "decision", "live", "held", "failed"],
+  channel: ["strike", "decision", "live", "held", "failed", "sign_in"],
 } as const;
 const ENTRIES = `app.inbox i left join app.comments c on c.id = i.comment_id and c.state = 'shown'
     left join app.episodes e on e.id = i.episode_id

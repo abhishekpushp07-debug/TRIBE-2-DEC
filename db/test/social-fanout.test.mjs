@@ -40,6 +40,7 @@ async function crowd(followers) {
   await w.admin.query(
     `with people as (insert into app.accounts (id) select gen_random_uuid() from generate_series(1, $2::int) returning id),
        epochs as (insert into app.session_epochs (actor_id, epoch) select id, 1 from people),
+       said as (insert into app.consents (account_id, purpose, given, edition, locale, said_at) select id, 'messages', true, 1, 'en', now() from people),
        live as (insert into app.sessions (account_id, generation, token_hash, device_hash, expires_at)
          select id, 1, sha256(uuid_send(id)), sha256(uuid_send(id)), now() + interval '10 years' from people returning id, account_id),
        phones as (insert into app.devices (account_id, session_id, token_hash, token_sealed, key_id, zone)
@@ -172,7 +173,8 @@ test("the pace holds in every second, changes while it runs, and a small creator
   let changed = false;
   const pages = await run(async (messages) => {
     const answer = await sender.send(messages);
-    if (messages.some((m) => m.data.drama_id === small)) reached.push(sender.sent.length);
+    if (messages.some((m) => m.data.kind === "episode" && m.data.drama_id === small))
+      reached.push(sender.sent.length);
     if (sender.sent.length > 8000 && !changed) {
       changed = true;
       await w.admin.query("update app.push_control set pace = 500");

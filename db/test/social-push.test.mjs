@@ -65,8 +65,14 @@ test("one push a day for a drama and three in all for a person", async () => {
     for (const { id } of dramas) await p.release(id, india(3, hour));
     await run(india(3, hour));
   }
+  assert.equal(sender.sent.length, 2, "one place is kept for the line of the evening");
+  await run(india(3, "20:30"));
   assert.deepEqual(sentTo(), [mine.id, mine.id, mine.id]);
-  assert.equal(new Set(sender.sent.map((x) => x.data.drama_id)).size, 3);
+  const named = sender.sent.flatMap(({ data }) => {
+    if (data.kind === "digest") return data.dramas.map((x) => x.drama_id);
+    return data.kind === "episode" ? [data.drama_id] : [];
+  });
+  assert.deepEqual(named.toSorted(), dramas.map((x) => x.id).toSorted(), "each drama once");
   await p.release(dramas[0]?.id ?? "", india(4, "10:00"));
   await run(india(4, "10:00"));
   assert.equal(sender.sent.length, 4, "the next day starts anew");
@@ -188,8 +194,8 @@ test("a held or failed release reaches its creator outside the three a day, and 
   const drama = await story();
   const [first = "", second = "", third = ""] = drama.episodes;
   const mine = await p.phone(creator);
-  const full = "update app.devices set pushed_on = $2, pushed = $3 where id = $1";
-  await w.admin.query(full, [mine.id, "2027-03-20", [randomUUID(), randomUUID(), randomUUID()]]);
+  const full = "insert into app.push_people (account_id, day, used) values ($1, $2, 3)";
+  await w.admin.query(full, [creator.id, "2027-03-20"]);
 
   const noon = india(20, "12:00");
   const held = await notice(first, [noon, india(21, "20:00")]);
@@ -208,7 +214,7 @@ test("a held or failed release reaches its creator outside the three a day, and 
   assert.deepEqual(tags(), [held, near, far]);
   await run(india(21, "09:30"));
   assert.equal(sender.sent.length, 3, "each once");
-  const used = await w.count("select max(cardinality(pushed)) n from app.devices");
+  const used = await w.count("select used n from app.push_people where day = '2027-03-20'");
   assert.equal(used, 3, "none of them took a place");
   const inbox = (await w.call("GET /api/v1/me/inbox", creator)).body;
   const about = [0, 1, 2].map((n) => at(inbox, "items", n, "episode_id"));

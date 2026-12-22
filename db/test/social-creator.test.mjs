@@ -26,12 +26,13 @@ after(async () => {
   await w.close();
 });
 
-/** A drama of the creator whose episodes are planned for a minute ago, their videos ready. @param {number} count */
-async function planned(count) {
+/** A drama of the creator whose ten episodes are planned for a minute ago, their videos ready. */
+async function planned() {
   const { id: me } = p.creator;
-  await w.as(p.creator, "insert into app.channels (owner_id, name) values ($1, 'Test channel')", [
-    me,
-  ]);
+  await w.admin.query(
+    "insert into app.channels (owner_id, name) values ($1, 'Test channel') on conflict do nothing",
+    [me],
+  );
   const [drama] = await w.as(
     p.creator,
     `insert into app.dramas (channel_id, owner_id, title, language, genres, rating, ai_made)
@@ -40,8 +41,8 @@ async function planned(count) {
   );
   const id = word(drama ?? null, "id");
   const add =
-    "insert into app.episodes (drama_id, owner_id, number) select $1, $2, n from generate_series(1, $3::int) n";
-  await w.as(p.creator, add, [id, me, count]);
+    "insert into app.episodes (drama_id, owner_id, number) select $1, $2, n from generate_series(1, 10) n";
+  await w.as(p.creator, add, [id, me]);
   await w.admin.query(
     `with m as (insert into app.media_assets (owner_id, drama_id, episode_id, kind, bytes, checksums, object_key,
          state, sha256, duration_ms, package, digest, manifest)
@@ -89,7 +90,7 @@ async function channel() {
 }
 
 test("VD-821.12 30 events, ten that went live, ten held, ten failed: each is in the inbox within 60 s and once", async () => {
-  const drama = await planned(10);
+  const drama = await planned();
   const start = performance.now();
   while ((await releaseDue(worker, "test-worker")) > 0);
   assert.ok(performance.now() - start < 60_000);
@@ -114,6 +115,35 @@ test("VD-821.12 30 events, ten that went live, ten held, ten failed: each is in 
   assert.equal((await channel()).length, 30, "back after a hold is no second news");
 });
 
+test("VD-821.12 each switch off: of 30 events that kind gives none and the others 20, on the phone and in the inbox", async () => {
+  const settings = "PATCH /api/v1/me/alert-settings";
+  for (const off of ["live", "held", "failed"]) {
+    await w.admin.query("delete from app.inbox where account_id = $1", [p.creator.id]);
+    const set = await w.call(settings, p.creator, {
+      live: true,
+      held: true,
+      failed: true,
+      [off]: false,
+    });
+    assert.equal(at(set.body, off), false);
+    const drama = await planned();
+    while ((await releaseDue(worker, "test-worker")) > 0);
+    const others = await w.drama(p.creator, 20);
+    const now = new Date();
+    for (const [n, episode] of others.episodes.entries())
+      await tell(n < 10 ? "held" : "failed", episode, [now, new Date(now.getTime() + 3_600_000)]);
+    const kinds = (await channel()).map((row) => at(row, "kind"));
+    for (const kind of ["live", "held", "failed"])
+      assert.equal(
+        kinds.filter((one) => one === kind).length,
+        kind === off ? 0 : 10,
+        `${kind}, ${off} is off`,
+      );
+    assert.ok(drama.episodes.length === 10);
+  }
+  await w.call(settings, p.creator, { live: true, held: true, failed: true });
+});
+
 test("VD-821.12 20 alerts of followed dramas that day: the held one is still pushed; at 23:30 it is in the inbox only", async () => {
   await w.admin.query("update app.inbox set ring_at = null");
   await w.admin.query("update app.releases set push = 'skipped'");
@@ -127,12 +157,13 @@ test("VD-821.12 20 alerts of followed dramas that day: the held one is still pus
     await p.release(id, ten);
   }
   await p.run(sender.send, ten);
-  assert.equal(sender.sent.length, 3, "three of twenty ring");
+  await p.run(sender.send, india(20, "20:31"));
+  assert.equal(sender.sent.length, 3, "two ring, and one line names the others: the day is full");
   const [held = "", late = ""] = (await w.drama(p.creator, 2)).episodes;
-  await tell("held", held, [india(20, "18:00"), india(21, "20:00")]);
-  await p.run(sender.send, india(20, "18:00"));
+  await tell("held", held, [india(20, "21:00"), india(21, "20:00")]);
+  await p.run(sender.send, india(20, "21:00"));
   assert.deepEqual(
-    sender.sent.slice(3).map(({ data }) => [data.kind, data.episode_id]),
+    sender.sent.slice(3).map(({ data }) => [data.kind, "episode_id" in data && data.episode_id]),
     [["held", held]],
   );
   await tell("held", late, [night, india(21, "20:00")]);

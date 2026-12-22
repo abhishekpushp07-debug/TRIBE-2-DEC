@@ -1,6 +1,7 @@
 // The nightly end of what is kept for a time only: the words of reported comments after 180 days (0032), inbox entries
-// after 90 (0033), who shared after two days, and the day's shares per network (0034). Each kind goes in steps with a
-// transaction of their own, so no day is too big for the time limit, and one kind that fails does not keep the others.
+// after 90 (0033), who shared after two days, the day's shares per network (0034), and what rang on a day that is over (0148).
+// Each kind goes in steps with a transaction of their own, so no day is too big for the time limit, and one kind that fails
+// does not keep the others.
 import type { Work } from "./counts";
 
 const STEP = 10_000;
@@ -13,6 +14,7 @@ const KINDS = [
   gone("inbox", "created_at < now() - interval '90 days'"),
   `update app.shares set viewer_id = null ${step("link", "shares", `viewer_id is not null and day < ${TODAY} - 1`)}`,
   gone("share_sources", `day < ${TODAY}`),
+  gone("push_people", `line_at is null and day < ${TODAY} - 2`),
 ];
 
 async function erase(work: Work, sql: string, signal?: AbortSignal): Promise<number> {

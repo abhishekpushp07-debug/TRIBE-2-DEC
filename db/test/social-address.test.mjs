@@ -90,6 +90,7 @@ test("VD-816.03 the same address in other hands is another phone to the server, 
   const [first, second] = [await signIn(phone), await signIn(phone)];
   await w.call(`PUT /api/v1/me/dramas/${id}/follow`, first);
   const token = address();
+  await p.says(first, "messages", true);
   const earlier = await keep(first, token);
   await p.release(id, india(12, "12:00"));
   await p.run(sender.send, india(12, "12:00"));

@@ -5010,6 +5010,8 @@ enum class MyInboxItemKind(override val text: String) : Word {
     DECISION("decision"),
     HELD("held"),
     FAILED("failed"),
+    PREMIERE("premiere"),
+    SIGN_IN("sign_in"),
 
     /** Came after this app: say that the app has to be updated to see it. */
     UNKNOWN("unknown"),
@@ -5162,6 +5164,136 @@ internal object KeepDeviceAnswerForm : Form<KeepDeviceAnswer> {
         "id" to TextForm.write(value.id),
     )
 }
+
+data class MyAlertSettingsAnswer(
+    val hours: MyAlertSettingsHours,
+    /** HH:MM on the phone's own clock */
+    val quietFrom: String,
+    /** HH:MM on the phone's own clock */
+    val quietUntil: String,
+    /** HH:MM on the phone's own clock */
+    val digestTime: String,
+    val episodes: Boolean,
+    val premieres: Boolean,
+    val replies: Boolean,
+    val mentions: Boolean,
+    val hearts: Boolean,
+    val safety: MyAlertSettingsSafety,
+)
+
+internal object MyAlertSettingsAnswerForm : Form<MyAlertSettingsAnswer> {
+    override fun read(json: Json): MyAlertSettingsAnswer {
+        val from = json.fields()
+        return MyAlertSettingsAnswer(
+            hours = from.must("hours", MyAlertSettingsHoursForm),
+            quietFrom = from.must("quiet_from", TextForm),
+            quietUntil = from.must("quiet_until", TextForm),
+            digestTime = from.must("digest_time", TextForm),
+            episodes = from.must("episodes", FlagForm),
+            premieres = from.must("premieres", FlagForm),
+            replies = from.must("replies", FlagForm),
+            mentions = from.must("mentions", FlagForm),
+            hearts = from.must("hearts", FlagForm),
+            safety = from.must("safety", MyAlertSettingsSafetyForm),
+        )
+    }
+
+    override fun write(value: MyAlertSettingsAnswer): Json = fieldsOf(
+        "hours" to MyAlertSettingsHoursForm.write(value.hours),
+        "quiet_from" to TextForm.write(value.quietFrom),
+        "quiet_until" to TextForm.write(value.quietUntil),
+        "digest_time" to TextForm.write(value.digestTime),
+        "episodes" to FlagForm.write(value.episodes),
+        "premieres" to FlagForm.write(value.premieres),
+        "replies" to FlagForm.write(value.replies),
+        "mentions" to FlagForm.write(value.mentions),
+        "hearts" to FlagForm.write(value.hearts),
+        "safety" to MyAlertSettingsSafetyForm.write(value.safety),
+    )
+}
+
+enum class MyAlertSettingsHours(override val text: String) : Word {
+    QUIET("quiet"),
+    ALWAYS("always"),
+    DIGEST("digest"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object MyAlertSettingsHoursForm : Form<MyAlertSettingsHours> by WordForm(MyAlertSettingsHours.entries, MyAlertSettingsHours.UNKNOWN)
+
+data class MyAlertSettingsSafety(
+    val on: Boolean,
+    val why: String,
+)
+
+internal object MyAlertSettingsSafetyForm : Form<MyAlertSettingsSafety> {
+    override fun read(json: Json): MyAlertSettingsSafety {
+        val from = json.fields()
+        return MyAlertSettingsSafety(
+            on = from.must("on", FlagForm),
+            why = from.must("why", TextForm),
+        )
+    }
+
+    override fun write(value: MyAlertSettingsSafety): Json = fieldsOf(
+        "on" to FlagForm.write(value.on),
+        "why" to TextForm.write(value.why),
+    )
+}
+
+data class SetAlertSettingsBody(
+    val hours: SetAlertSettingsBodyHours? = null,
+    /** HH:MM on the phone's own clock */
+    val quietFrom: String? = null,
+    /** HH:MM on the phone's own clock */
+    val quietUntil: String? = null,
+    /** HH:MM on the phone's own clock */
+    val digestTime: String? = null,
+    val episodes: Boolean? = null,
+    val premieres: Boolean? = null,
+    val replies: Boolean? = null,
+    val mentions: Boolean? = null,
+    val hearts: Boolean? = null,
+)
+
+internal object SetAlertSettingsBodyForm : Form<SetAlertSettingsBody> {
+    override fun read(json: Json): SetAlertSettingsBody {
+        val from = json.fields()
+        return SetAlertSettingsBody(
+            hours = from.may("hours", SetAlertSettingsBodyHoursForm),
+            quietFrom = from.may("quiet_from", TextForm),
+            quietUntil = from.may("quiet_until", TextForm),
+            digestTime = from.may("digest_time", TextForm),
+            episodes = from.may("episodes", FlagForm),
+            premieres = from.may("premieres", FlagForm),
+            replies = from.may("replies", FlagForm),
+            mentions = from.may("mentions", FlagForm),
+            hearts = from.may("hearts", FlagForm),
+        )
+    }
+
+    override fun write(value: SetAlertSettingsBody): Json = fieldsOf(
+        "hours" to value.hours?.let { SetAlertSettingsBodyHoursForm.write(it) },
+        "quiet_from" to value.quietFrom?.let { TextForm.write(it) },
+        "quiet_until" to value.quietUntil?.let { TextForm.write(it) },
+        "digest_time" to value.digestTime?.let { TextForm.write(it) },
+        "episodes" to value.episodes?.let { FlagForm.write(it) },
+        "premieres" to value.premieres?.let { FlagForm.write(it) },
+        "replies" to value.replies?.let { FlagForm.write(it) },
+        "mentions" to value.mentions?.let { FlagForm.write(it) },
+        "hearts" to value.hearts?.let { FlagForm.write(it) },
+    )
+}
+
+enum class SetAlertSettingsBodyHours(override val text: String) : Word {
+    QUIET("quiet"),
+    ALWAYS("always"),
+    DIGEST("digest"),
+}
+
+internal object SetAlertSettingsBodyHoursForm : Form<SetAlertSettingsBodyHours> by WordForm(SetAlertSettingsBodyHours.entries)
 
 data class ShareBody(
     val target: String,
@@ -7771,6 +7903,9 @@ typealias OpenCommentsAnswer = OpenCommentsBody
 typealias ReplaceWordsBody = MyWordsAnswer
 typealias ReplaceWordsAnswer = MyWordsAnswer
 typealias SeenInboxAnswer = PutMarkAnswer
+typealias SetAlertSettingsAnswer = MyAlertSettingsAnswer
+typealias SetAlertSettingsHours = MyAlertSettingsHours
+typealias SetAlertSettingsSafety = MyAlertSettingsSafety
 typealias ForgetDeviceAnswer = PutMarkAnswer
 typealias FollowedPostsItemDrama = ChannelPostsItemDrama
 typealias FollowedPostsItemPicture = ChannelPostsItemPicture

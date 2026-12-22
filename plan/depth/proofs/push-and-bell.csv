@@ -21,6 +21,7 @@ VD-816.08,,,phone: the alert that goes away; server: who sends the word
 VD-816.09,,,"phone: the slow, broken or missing cover"
 VD-816.10,,,phone: the bell in three places
 VD-816.11,db/test/social-bell.test.mjs,"VD-816.11 read up to the tap: what came later stays new, and a late or repeated tap takes nothing back","phone: the recorded answer with 500 entries and 2 unknown kinds, and Mark all as read offline"
-VD-821.12,db/test/social-creator.test.mjs,"VD-821.12 30 events, ten that went live, ten held, ten failed: each is in the inbox within 60 s and once",build: a switch for each of the three kinds
+VD-821.12,db/test/social-creator.test.mjs,"VD-821.12 30 events, ten that went live, ten held, ten failed: each is in the inbox within 60 s and once",
+VD-821.12,db/test/social-creator.test.mjs,"VD-821.12 each switch off: of 30 events that kind gives none and the others 20, on the phone and in the inbox",phone: the switches on the page Choose your alerts
 VD-821.12,db/test/social-creator.test.mjs,VD-821.12 20 alerts of followed dramas that day: the held one is still pushed; at 23:30 it is in the inbox only,
 VD-821.13,,,phone: the answer from the alert
