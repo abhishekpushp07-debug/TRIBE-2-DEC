@@ -116,3 +116,22 @@ test("VD-221 a quality that shows anything but the judged pictures is refused", 
   await writeFile(part, own);
   assert.equal(await shows(one), true);
 });
+
+test("VD-206 after a stop no new upload begins, and one that runs is not left behind", async () => {
+  const stop = new AbortController();
+  let [begun, ended] = [0, 0];
+  const store = {
+    ...folderStore(`${root}/stopped`),
+    put: async () => {
+      begun++;
+      stop.abort();
+      await new Promise((ok) => setTimeout(ok, 50));
+      ended++;
+    },
+  };
+  const names = Array.from({ length: 40 }, (_, i) => [`360/${i}.m4s`, [1, "x"]]);
+  const place = { store, folder: "p/a/b/", dir: one.dir, signal: stop.signal };
+  const end = await pack.send(place, Object.fromEntries(names)).then(() => "sent", String);
+  assert.match(end, /abort/i);
+  assert.ok(begun < 10 && begun === ended, `${begun} begun, ${ended} ended`);
+});

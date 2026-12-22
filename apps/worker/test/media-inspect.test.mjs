@@ -5,6 +5,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { before, test } from "node:test";
 import { clip, ffmpeg, scratch } from "../dist/test/media/files.js";
+import { nextCall } from "./media/trouble.mjs";
 
 const dir = await scratch("inspect");
 before(() => {
@@ -174,5 +175,22 @@ test("VD-208 a trimmed video is as long as a player shows it, and keeps its rate
     const { seconds, fps } = await inspect(file, dir);
     assert.ok(Math.abs(seconds - keep) < 0.15, `cut ${cut}, keep ${keep}: ${seconds} s`);
     assert.equal(fps, 30);
+  }
+});
+
+test("VD-208 a codec we never read is refused by its name, before any decoder sees the file", async () => {
+  const snow = await clip(at("snow.mkv"), { out: "-c:v snow -strict -2 -c:a aac" });
+  const [answer, asked] = await Promise.all([look(snow), nextCall("ffprobe")]);
+  assert.equal(answer, "CODEC");
+  assert.ok(asked.includes("-nofind_stream_info"), asked.join(" "));
+});
+
+test("VD-208 a Matroska file whose picture begins after its sound is whole", async () => {
+  const six = await clip(at("six.mp4"), { seconds: 6 });
+  for (const late of [0, 0.4, 0.7, 1.6]) {
+    const how = `-f lavfi -i sine -itsoffset ${late} -i IN -map 1:v -map 0:a -t 8 -c:v copy -c:a aac`;
+    const { inspect } = await import("../dist/src/media/inspect.js");
+    const { seconds } = await inspect(await copy(`late-${late}.mkv`, six, how), dir);
+    assert.ok(Math.abs(seconds - 6) < 0.05, `${late} s late: ${seconds} s`);
   }
 });

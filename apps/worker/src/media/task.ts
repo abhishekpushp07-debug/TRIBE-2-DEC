@@ -49,7 +49,7 @@ export class Task {
   async master(): Promise<Master & { ai: boolean }> {
     const { asset } = this.job;
     this.report("download", 1);
-    const master = await download(this.shop.store, asset, this.dir);
+    const master = await download(this.shop.store, asset, this);
     this.report("inspect", 10);
     const marks = await readMarks(master.file);
     await this.#write((c) =>
@@ -72,7 +72,7 @@ export class Task {
       c.query("update app.media_jobs set package = $2 where id = $1", [id, this.#package]),
     );
     this.state = "open";
-    return { store, folder: folderOf(asset, this.#package), dir: this.dir };
+    return { store, folder: folderOf(asset, this.#package), dir: this.dir, signal: this.signal };
   }
 
   /** From here on the creator alone may look at the 360 quality. */

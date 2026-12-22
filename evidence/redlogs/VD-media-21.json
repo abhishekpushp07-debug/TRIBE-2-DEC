@@ -1,0 +1,67 @@
+{
+ "pocket": "VD-media-21",
+ "recorded_at": "2026-12-22T15:35:13.455Z",
+ "head": "34ba360981cb1fdae365f7fe839e4ff48459620b",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/worker/test/media-convert.test.mjs",
+  " M apps/worker/test/media-download.test.mjs",
+  " M apps/worker/test/media-inspect.test.mjs",
+  " M apps/worker/test/media-jobs.test.mjs",
+  " M apps/worker/test/media-pack.test.mjs",
+  " M apps/worker/test/media-rules.test.mjs",
+  " M apps/worker/test/media-trouble.test.mjs",
+  " M apps/worker/test/media/shop.ts",
+  " M apps/worker/test/media/trouble.mjs"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec --test-name-pattern a stop|full disk|during a download|never leaves|ended early|being removed|by its name, before|begins after its sound|moves no picture apps/worker/test/media-trouble.test.mjs apps/worker/test/media-pack.test.mjs apps/worker/test/media-download.test.mjs apps/worker/test/media-jobs.test.mjs apps/worker/test/media-rules.test.mjs apps/worker/test/media-inspect.test.mjs apps/worker/test/media-convert.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/media/pack.ts",
+   "at_base": null,
+   "at_record": "e38ce2e132170bb6c6fa17551f3fe09a3cfd72c9"
+  },
+  {
+   "path": "apps/worker/src/media/download.ts",
+   "at_base": null,
+   "at_record": "3da6f0fedd626ad72c8d7a4d2783a34e6649124b"
+  },
+  {
+   "path": "apps/worker/src/media/store.ts",
+   "at_base": null,
+   "at_record": "c08b6a4868959ab87a963b55daddecd867b0db4a"
+  },
+  {
+   "path": "apps/worker/src/media/pipeline.ts",
+   "at_base": null,
+   "at_record": "d385a5d11b065c8b5233e732e769223b4f8f7ecf"
+  },
+  {
+   "path": "apps/worker/src/media/task.ts",
+   "at_base": null,
+   "at_record": "ba91dca01e213a4a56908efddd4fd14eaec1a21a"
+  },
+  {
+   "path": "apps/worker/src/media/jobs.ts",
+   "at_base": null,
+   "at_record": "9e1d2ee2770e51216d96aebed9cbb3c845580223"
+  },
+  {
+   "path": "apps/worker/src/media/inspect.ts",
+   "at_base": null,
+   "at_record": "a393457270ab6f2727f8e8fd8f7ee6d22400e73e"
+  },
+  {
+   "path": "apps/worker/src/media/convert.ts",
+   "at_base": null,
+   "at_record": "18d7e5bafa8679df9da7846375b0b6c883b8a24a"
+  },
+  {
+   "path": "db/migrations/0023_media_rules.sql",
+   "at_base": null,
+   "at_record": "92cb31be744203443d1a1ffe32e2fe294eab5bfe"
+  }
+ ],
+ "log": "VD-media-21.log"
+}

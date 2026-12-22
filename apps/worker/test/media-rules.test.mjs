@@ -1,6 +1,7 @@
 // The rules of 0023, held by the database itself: the AI label, the verdict on one exact file, and what a drama may show.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { setTimeout as pause } from "node:timers/promises";
 import { adminClient, cloneDb, ensureTemplate } from "../../../db/testdb.mjs";
 import { doors, finished, one, seed, signedIn } from "../dist/test/media/kit.js";
 import {
@@ -140,4 +141,16 @@ test("VD-206 the early preview belongs to its creator alone", async () => {
   const see = "select package from app.media_jobs where preview and asset_id = $1";
   assert.equal(await as(s.owner, see, [s.asset]), 1);
   assert.equal(await as((await seed(admin)).owner, see, [s.asset]), 0);
+});
+
+test("VD-213 a file that ends while its drama is being removed goes nowhere", async () => {
+  const s = await converted();
+  await machine(admin, s, ["pass"]);
+  await admin.query("begin");
+  await admin.query("update app.dramas set state = 'removed' where id = $1", [s.drama]);
+  const settled = settle(pool, s);
+  await pause(300);
+  await admin.query("commit");
+  assert.equal(await settled, "ready");
+  assert.equal(await live(admin, s), false);
 });

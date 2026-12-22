@@ -130,3 +130,33 @@ test("VD-210 a trimmed video is converted, not called damaged", async () => {
   });
   assert.equal(renditions.length, 2);
 });
+
+test("VD-216 sound that changes its format on the way moves no picture", async () => {
+  const at = `${root}/two-sounds`;
+  await ffmpeg(
+    `-f lavfi -i sine=sample_rate=44100 -t 6 -ac 1 -write_xing 0 -id3v2_version 0 ${at}-1.mp3`,
+  );
+  await ffmpeg(
+    `-f lavfi -i sine=sample_rate=48000 -t 6 -ac 2 -write_xing 0 -id3v2_version 0 ${at}-2.mp3`,
+  );
+  await save(
+    `${at}.mp3`,
+    Buffer.concat([await readFile(`${at}-1.mp3`), await readFile(`${at}-2.mp3`)]),
+  );
+  // The picture grows brighter by one step in every second.
+  const steps =
+    "color=black:size=36x64:rate=30,format=yuv420p,geq=lum=40+12*floor(T+0.5):cb=128:cr=128,scale=360:640";
+  const { dir } = await converted(at, null, (file) =>
+    ffmpeg(
+      `-f lavfi -i ${steps} -i ${at}.mp3 -t 12 -c:v libx264 -preset ultrafast -c:a copy -f matroska ${file}`,
+    ),
+  );
+  assert.equal(await pictures(list(dir, 360)), 360);
+  const row = "crop=iw:ih/5:0:0,scale=9:1:flags=area,format=gray";
+  await ffmpeg(`-i ${dir}/sheet-01.png -vf ${row} -f rawvideo ${dir}/row`);
+  const tiles = [...(await readFile(`${dir}/row`))].slice(0, 6);
+  assert.ok(
+    tiles.every((grey, i) => i === 0 || grey > Number(tiles[i - 1]) + 10),
+    tiles.join(" "),
+  );
+});

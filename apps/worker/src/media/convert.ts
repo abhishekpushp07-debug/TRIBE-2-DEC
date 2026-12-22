@@ -33,8 +33,9 @@ const hasSheets = (rungs: Rung[]): boolean => rungs.some(({ w }) => w === FIRST)
  * sheets begin at the very end. */
 const COUNTED = words("-stats_enc_post:v:0 pipe:1 -stats_enc_post_fmt:v:0 {n}");
 
-/** Decode once, scale to the largest quality, and every smaller one from there. */
-function graph(video: Video, { rungs, sound }: Recipe): string {
+/** Decode once, scale to the largest quality, and every smaller one from there. The sound has a graph of its own: ffmpeg
+ * begins a graph anew when a stream changes its format, and the seek preview would lose the pictures it holds. */
+function graphs(video: Video, { rungs, sound }: Recipe): string[] {
   const sheets = hasSheets(rungs);
   const top = rungs.at(-1) ?? fit(video, video.width);
   const taps = rungs.map(({ w }) => `[s${w}]`).join("");
@@ -46,8 +47,9 @@ function graph(video: Video, { rungs, sound }: Recipe): string {
   const small = `select='not(mod(n\\,${GROUP * video.fps}))',scale=${w}:${h},tile=${SHEET.columns}x${SHEET.rows}`;
   if (sheets) parts.push(`[sheet]${small}[tiles]`);
   const heard = rungs.map((rung) => `[a${rung.w}]`).join("");
-  if (sound !== null) parts.push(`[0:${video.audio ?? 0}]${sound},asplit=${rungs.length}${heard}`);
-  return parts.join(";");
+  const picture = parts.join(";");
+  if (sound === null) return [picture];
+  return [picture, `[0:${video.audio ?? 0}]${sound},asplit=${rungs.length}${heard}`];
 }
 
 /** The segments a finished playlist names. */
@@ -88,8 +90,7 @@ export async function convert(file: string, video: Video, recipe: Recipe): Promi
       ...words("-nostdin -v error -nostats -y -t"),
       String(seconds),
       ...source(video.demuxer, file),
-      "-filter_complex",
-      graph(video, recipe),
+      ...graphs(video, recipe).flatMap((graph) => ["-filter_complex", graph]),
       ...rungs.flatMap((rung, i) => [
         ...output(rung, video),
         ...label,

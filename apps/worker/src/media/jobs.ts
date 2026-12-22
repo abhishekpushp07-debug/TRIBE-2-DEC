@@ -180,7 +180,7 @@ export class Jobs {
   fail(job: Job, why: string): Promise<boolean> {
     return this.hold(job, async (c) => {
       await c.query(
-        `update app.media_jobs set state = 'queued', leased_by = null, lease_until = null, last_error = $2,
+        `update app.media_jobs set state = 'queued', preview = false, leased_by = null, lease_until = null, last_error = $2,
            run_after = now() + interval '30 seconds' * 4 ^ (attempt - 1) where id = $1`,
         [job.id, why.slice(0, 500)],
       );
@@ -192,7 +192,7 @@ export class Jobs {
   release(job: Job, waitS = 0): Promise<boolean> {
     return this.hold(job, (c) =>
       c.query(
-        `update app.media_jobs set state = 'queued', leased_by = null, lease_until = null, attempt = attempt - 1,
+        `update app.media_jobs set state = 'queued', preview = false, leased_by = null, lease_until = null, attempt = attempt - 1,
            run_after = now() + make_interval(secs => $2) where id = $1`,
         [job.id, waitS],
       ),

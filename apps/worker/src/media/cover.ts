@@ -28,7 +28,7 @@ interface Work {
 
 /** Width and height of a picture file. */
 async function sizeOf(file: string, dir: string, demuxer: string): Promise<[number, number]> {
-  const [facts] = await streams(file, dir, demuxer);
+  const [facts] = await streams(file, dir, [demuxer]);
   return [Number(facts?.get("width")), Number(facts?.get("height"))];
 }
 

@@ -60,12 +60,21 @@ async function ask(file: string, dir: string, args: string[]): Promise<string> {
   }
 }
 
+const NAMES = "stream=codec_type,codec_name:stream_disposition=attached_pic";
+const ALL =
+  "stream=codec_type,codec_name,width,height,sample_aspect_ratio,duration,nb_frames,color_transfer,color_space" +
+  ":stream_side_data=rotation:stream_disposition=attached_pic:stream_tags=DURATION";
+
 /** One map per stream: name to value, as ffprobe prints them. */
-export async function streams(file: string, dir: string, demuxer: string): Promise<Facts[]> {
-  const wanted =
-    "stream=codec_type,codec_name,width,height,sample_aspect_ratio,duration,nb_frames,color_transfer,color_space" +
-    ":stream_side_data=rotation:stream_disposition=attached_pic:stream_tags=DURATION";
-  const text = await ask(file, dir, ["-f", demuxer, "-show_entries", wanted, "-of", "flat"]);
+export async function streams(
+  file: string,
+  dir: string,
+  [demuxer, wanted = ALL]: [string, string?],
+): Promise<Facts[]> {
+  // The names stand in the header. For the rest ffprobe decodes the first pictures, with any decoder it has.
+  const names = wanted === NAMES ? ["-nofind_stream_info"] : [];
+  const args = [...names, "-f", demuxer, "-show_entries", wanted, "-of", "flat"];
+  const text = await ask(file, dir, args);
   const found: Facts[] = [];
   for (const [, n, key, value] of text.matchAll(/^streams\.stream\.(\d+)\.(\S+?)="?(.*?)"?$/gmu)) {
     if (n === undefined || key === undefined || value === undefined) continue;
@@ -120,6 +129,8 @@ interface Timing {
   /** The pictures a player shows. Trimmed without encoding, a file keeps the ones since the last key frame and hides them. */
   pictures: number;
   seconds: number;
+  /** When the last picture ends, counted from the start of the file. */
+  end: number;
 }
 /** Reads the times of the pictures themselves: a header can promise a length the file does not hold. */
 async function timing(file: string, dir: string, [demuxer, stream]: [string, number]) {
@@ -135,14 +146,17 @@ async function timing(file: string, dir: string, [demuxer, stream]: [string, num
     to = Math.max(to, Number(at) + Number(long));
   }
   if (pictures === 0) throw new Refused("DAMAGED");
-  return { stored, pictures, seconds: to - from };
+  return { stored, pictures, seconds: to - from, end: to };
 }
 
-function lengthOf(facts: Facts, { stored, seconds }: Timing): number {
+function lengthOf(facts: Facts, { stored, seconds, end }: Timing): number {
   if (seconds > MAX_SECONDS) throw new Refused("TOO_LONG");
   const exact = number(facts, "duration");
-  const promised = Number.isNaN(exact) ? clock(facts.get("tags.DURATION")) : exact;
-  const short = promised - seconds > Math.max(0.5, promised * 0.02);
+  // An MP4 names the length of the track, a Matroska file the moment at which it ends.
+  const [promised, held] = Number.isNaN(exact)
+    ? [clock(facts.get("tags.DURATION")), end]
+    : [exact, seconds];
+  const short = promised - held > Math.max(0.5, promised * 0.02);
   if (short || stored < number(facts, "nb_frames") * 0.98 - 1) throw new Refused("DAMAGED");
   if (seconds < 0.99) throw new Refused("TOO_SHORT");
   return seconds;
@@ -173,7 +187,8 @@ function pick(all: Facts[]): { picture: Facts; sound: Facts | undefined } {
 export async function inspect(file: string, dir: string): Promise<Video> {
   const demuxer = await sniff(file);
   if (demuxer !== "mov" && demuxer !== "matroska") throw new Refused("NOT_VIDEO");
-  const all = await streams(file, dir, demuxer);
+  pick(await streams(file, dir, [demuxer, NAMES]));
+  const all = await streams(file, dir, [demuxer]);
   const { picture, sound } = pick(all);
   const { width, height } = shapeOf(picture, 360);
   const video = all.indexOf(picture);

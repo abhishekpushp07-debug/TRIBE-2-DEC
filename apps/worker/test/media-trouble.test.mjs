@@ -2,11 +2,12 @@
 // as a fault of the file.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { setTimeout as pause } from "node:timers/promises";
 import * as dbs from "../../../db/testdb.mjs";
-import { clip, ffmpeg, openShop } from "../dist/test/media/shop.js";
+import { clip, ffmpeg, one, openShop } from "../dist/test/media/shop.js";
 import { killNext, onSmallDisk } from "./media/trouble.mjs";
 
-const { root, admin, put, next, row } = await openShop("trouble", dbs);
+const { root, admin, put, next, row, store } = await openShop("trouble", dbs);
 const film = await clip(`${root}/film.mp4`, {
   size: "540x960",
   seconds: 5,
@@ -37,4 +38,31 @@ test("VD-223 the same for a cover: a killed tool is no damaged picture", async (
   await put(`${root}/cover.png`, { kind: "cover" });
   const [end] = await Promise.all([next("quick"), killNext("ffmpeg")]);
   assert.equal(end, "again");
+});
+
+test("VD-206 a stop ends the one long transfer at once instead of waiting for its last byte", async () => {
+  await admin.query("delete from app.media_jobs");
+  await put(film);
+  const stop = new AbortController();
+  const slow = {
+    ...store,
+    /** @type {typeof store.get} */
+    get: async (_key, _file, signal) => {
+      stop.abort();
+      await pause(4000, undefined, { signal });
+    },
+  };
+  const started = performance.now();
+  assert.equal(await next("long", { store: slow }, stop.signal), "given back");
+  assert.ok(performance.now() - started < 2000, "the worker was free at once");
+});
+
+test("VD-209 a disk that fills up during a download makes the file wait too", async () => {
+  await admin.query("delete from app.media_jobs");
+  const s = await put(film);
+  const full = Object.assign(new Error("no space left on device"), { code: "ENOSPC" });
+  const end = await next("long", { store: { ...store, get: () => Promise.reject(full) } });
+  assert.equal(end, "waits for disk");
+  const { attempt } = await one(admin, "select attempt from app.media_jobs where id = $1", [s.job]);
+  assert.equal(attempt, 0, "it cost no attempt");
 });

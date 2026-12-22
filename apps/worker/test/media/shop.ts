@@ -43,8 +43,8 @@ export interface Bench {
   at: string;
   logs: string[];
   put: (file: string, about?: { kind?: Kind; beside?: Seeded }) => Promise<Seeded>;
-  /** Claims the next file of a line and works on it. */
-  next: (line?: Line, over?: Partial<Shop>) => Promise<string>;
+  /** Claims the next file of a line and works on it, until `stop` tells the worker to end. */
+  next: (line?: Line, over?: Partial<Shop>, stop?: AbortSignal) => Promise<string>;
   row: (s: Seeded) => Promise<Row>;
   /** Every file under one folder of the store. */
   stored: (folder: string) => Promise<string[]>;
@@ -84,10 +84,10 @@ export async function openShop(tag: string, dbs: Databases): Promise<Bench> {
       await writeFile(join(at, s.key), await readFile(file));
       return s;
     },
-    next: async (line = "long", over = {}) => {
+    next: async (line = "long", over = {}, stop = new AbortController().signal) => {
       const job = await jobs.claim(line);
       if (!job) throw new Error("nothing waits");
-      return attempt({ ...shop, ...over }, job, new AbortController().signal);
+      return attempt({ ...shop, ...over }, job, stop);
     },
     row: (s) => one<Row>(admin, ROW, [s.asset]),
   };

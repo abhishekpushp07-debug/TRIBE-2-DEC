@@ -200,3 +200,19 @@ test("VD-206 only the owner sees the progress of a file", async () => {
   await user.end();
   assert.equal((await rows(admin, "select from app.media_jobs")).length, 1);
 });
+
+test("VD-206 an attempt that ended early offers no preview, and still names the package it began", async () => {
+  const s = await seed(admin);
+  const w = worker("w");
+  const begun = "update app.media_jobs set preview = true, package = repeat('c', 32) where id = $1";
+  const see = "select preview, package is not null as named from app.media_jobs where id = $1";
+  for (const end of [
+    (/** @type {Parameters<Jobs["fail"]>[0]} */ job) => w.release(job),
+    (/** @type {Parameters<Jobs["fail"]>[0]} */ job) => w.fail(job, "the store said no"),
+  ]) {
+    const job = await claimed(w);
+    await admin.query(begun, [s.job]);
+    assert.equal(await end(job), true);
+    assert.deepEqual(await one(admin, see, [s.job]), { preview: false, named: true });
+  }
+});

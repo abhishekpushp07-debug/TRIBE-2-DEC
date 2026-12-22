@@ -76,6 +76,7 @@ create function app.settle_media(p_asset uuid) returns text language plpgsql set
 declare m app.media_assets; v_verdict text;
 begin
   select * into strict m from app.media_assets where id = p_asset for update;
+  perform from app.dramas where id = m.drama_id for share; -- a removal that has begun is waited for and then seen
   v_verdict := app.media_verdict(m.id, m.sha256);
   if v_verdict is distinct from 'pass' then
     update app.media_assets set state = 'review', updated_at = now(),

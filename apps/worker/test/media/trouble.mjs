@@ -14,16 +14,19 @@ async function below(tool, id) {
   const children = (await about(id, `task/${id}/children`)).split(" ").filter(Boolean);
   return (await Promise.all(children.map((child) => below(tool, child)))).flat();
 }
-/** Kills the next tool of one kind that this test starts, as the machine does when its memory runs out.
- * @param {"ffmpeg" | "ffprobe"} tool */
-export async function killNext(tool) {
+/** The next tool of one kind that this test starts. @param {string} tool */
+async function next(tool) {
   for (let i = 0; i < 5000; i++) {
     const [id] = await below(tool, String(process.pid));
-    if (id !== undefined) return process.kill(Number(id), "SIGKILL");
+    if (id !== undefined) return id;
     await pause(2);
   }
   throw new Error(`no ${tool} was seen in time`);
 }
+/** Kills it, as the machine does when its memory runs out. @param {"ffmpeg" | "ffprobe"} tool */
+export const killNext = async (tool) => process.kill(Number(await next(tool)), "SIGKILL");
+/** The words it was called with. @param {"ffmpeg" | "ffprobe"} tool */
+export const nextCall = async (tool) => (await about(await next(tool), "cmdline")).split("\0");
 
 const CONVERT = new URL("on-a-small-disk.mjs", import.meta.url).pathname;
 /** Converts a film in a folder on a disk of so many KB and tells how it ended. The disk is gone with its process.

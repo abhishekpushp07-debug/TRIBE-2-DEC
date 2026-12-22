@@ -19,6 +19,8 @@ export interface Place {
   folder: string;
   /** The job's folder on this machine. */
   dir: string;
+  /** Once it is aborted no transfer begins. */
+  signal?: AbortSignal;
 }
 
 const TYPES: Record<string, string> = {
@@ -30,14 +32,18 @@ const TYPES: Record<string, string> = {
 };
 const AT_ONCE = 8;
 
-/** Runs `work` over a list, a few at a time. After a failure nothing new begins, and it is passed on only when all that
- * had begun has ended: an upload that lands after its package was removed would stay for ever. */
-export async function each<T>(list: readonly T[], work: (item: T) => Promise<void>): Promise<void> {
+/** Runs `work` over a list, a few at a time. After a failure or a stop nothing new begins, and it is passed on only when
+ * all that had begun has ended: an upload that lands after its package was removed would stay for ever. */
+async function each<T>(
+  list: readonly T[],
+  work: (item: T) => Promise<void>,
+  signal?: AbortSignal,
+): Promise<void> {
   const rest = list.values();
   const failures: Error[] = [];
   const hand = async () => {
     for (const item of rest) {
-      if (failures.length > 0) return;
+      if (failures.length > 0 || signal?.aborted === true) return;
       try {
         await work(item);
       } catch (error) {
@@ -47,6 +53,7 @@ export async function each<T>(list: readonly T[], work: (item: T) => Promise<voi
   };
   await Promise.all(Array.from({ length: AT_ONCE }, hand));
   if (failures[0]) throw failures[0];
+  signal?.throwIfAborted();
 }
 
 async function weigh(path: string): Promise<[number, string]> {
@@ -69,16 +76,17 @@ export function digestOf(files: Files): string {
   return createHash("sha256").update(lines.sort().join("\n")).digest("hex");
 }
 
-export const send = ({ store, folder, dir }: Place, files: Files): Promise<void> =>
-  each(Object.keys(files), (name) =>
-    store.put(folder + name, join(dir, name), TYPES[extname(name)] ?? "application/octet-stream"),
-  );
+export function send({ store, folder, dir, signal }: Place, files: Files): Promise<void> {
+  const put = (name: string) =>
+    store.put(folder + name, join(dir, name), TYPES[extname(name)] ?? "application/octet-stream");
+  return each(Object.keys(files), put, signal);
+}
 
 /** Every difference between what was made and what the store really holds, by name. */
-async function differences({ store, folder, dir }: Place, files: Files): Promise<string[]> {
+async function differences({ store, folder, dir, signal }: Place, files: Files): Promise<string[]> {
   const found = new Map((await store.list(folder)).map(({ key, bytes }) => [key, bytes]));
   const wrong: string[] = [];
-  await each(Object.entries(files), async ([name, [bytes, sha]]) => {
+  const check = async ([name, [bytes, sha]]: [string, [number, string]]) => {
     const there = found.get(folder + name);
     found.delete(folder + name);
     if (there !== bytes) {
@@ -89,7 +97,8 @@ async function differences({ store, folder, dir }: Place, files: Files): Promise
     await store.get(folder + name, copy);
     if ((await weigh(copy))[1] !== sha) wrong.push(`${name} changed`);
     await rm(copy);
-  });
+  };
+  await each(Object.entries(files), check, signal);
   return [
     ...wrong,
     ...[...found.keys()].map((key) => `${key.slice(folder.length)} does not belong`),

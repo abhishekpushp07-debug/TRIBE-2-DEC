@@ -1,9 +1,12 @@
 // What the media worker needs from an object store, and the same thing on a plain folder for tests and local work.
+import { createReadStream, createWriteStream } from "node:fs";
 import { cp, mkdir, readdir, rm, stat } from "node:fs/promises";
 import { dirname, join, resolve, sep } from "node:path";
+import { pipeline } from "node:stream/promises";
 
 export interface Store {
-  get(key: string, file: string): Promise<void>;
+  /** The one long transfer: it ends when `signal` says so. */
+  get(key: string, file: string, signal?: AbortSignal): Promise<void>;
   put(key: string, file: string, type: string): Promise<void>;
   head(key: string): Promise<{ bytes: number } | null>;
   list(prefix: string): Promise<{ key: string; bytes: number }[]>;
@@ -30,8 +33,8 @@ export function folderStore(folder: string): Store {
     return null;
   }
   return {
-    get: async (key, file) => {
-      await cp(at(key), file);
+    get: async (key, file, signal) => {
+      await pipeline(createReadStream(at(key)), createWriteStream(file), { signal });
     },
     put: async (key, file) => {
       await mkdir(dirname(at(key)), { recursive: true });

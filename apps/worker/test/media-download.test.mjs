@@ -26,7 +26,7 @@ async function stored(bytes, promised) {
     parts.push(sha(promised.subarray(at, at + PART), "base64"));
   const asset = { object_key: key, bytes: promised.length, checksums: parts };
   const dir = await mkdtemp(join(root, "work-"));
-  return { store, dir, run: () => download(store, asset, dir) };
+  return { store, dir, run: () => download(store, asset, { dir }) };
 }
 
 test("VD-206 a file of three parts arrives whole, with its SHA-256", async () => {
@@ -53,10 +53,11 @@ test("VD-206 a full disk stops the download before the first byte", async () => 
   const { store, dir } = await stored(Buffer.from("x"), Buffer.from("x"));
   const huge = { object_key: key, bytes: 2 ** 60, checksums: [] };
   const lying = { ...store, head: () => Promise.resolve({ bytes: 2 ** 60 }) };
-  await assert.rejects(download(lying, huge, dir), /disk/);
+  const end = await download(lying, huge, { dir }).catch((/** @type {unknown} */ e) => e);
+  assert.equal(end?.constructor.name, "NoRoom");
 });
 
-test("the folder store lists, counts and removes by prefix, and never leaves its folder", async () => {
+test("the folder store lists, counts and removes by prefix, never leaves its folder and ends when told", async () => {
   const { store, dir } = await stored(Buffer.from("x"), Buffer.from("x"));
   const file = join(dir, "a");
   await writeFile(file, "abc");
@@ -73,4 +74,6 @@ test("the folder store lists, counts and removes by prefix, and never leaves its
   assert.deepEqual(await store.head("p/d/two/a.m4s"), { bytes: 3 });
   await assert.rejects(store.get("../../etc/hostname", file), /key/);
   assert.equal((await stat(file)).size, 3);
+  const stopped = store.get("p/d/two/a.m4s", file, AbortSignal.abort());
+  await assert.rejects(stopped, { name: "AbortError" });
 });
