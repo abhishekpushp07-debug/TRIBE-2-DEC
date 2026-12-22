@@ -83,6 +83,15 @@ export async function strict(res: Response): Promise<Session | null> {
   return session;
 }
 
+// What a creator sends changes what others see. A pass belongs to a viewer, and of those there are too many for one more read.
+const CREATORS = /^\/api\/v1\/(?:creator|dramas|uploads|me\/channel)(?:\/|$)/i;
+const PASS = /^\/api\/v1\/dramas\/[^/]+\/pass(?:\/|$)/i;
+/** strict() for every command of a creator, those of later routes too, before its body is read. */
+export async function creatorsAreLive(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const reads = req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS";
+  if (reads || !CREATORS.test(req.path) || PASS.test(req.path) || (await strict(res))) next();
+}
+
 const HOLD_MS = 86_400_000;
 /**
  * Ruling 21: whoever holds the SIM can set a new PIN, so for 24 hours after it the account keeps its number, its seller details
