@@ -72,6 +72,7 @@ internal fun ProblemCode.text(): Int = when (this) {
     ProblemCode.LIST_LIMIT -> R.string.problem_list_limit
     ProblemCode.AGE_CHECK_REQUIRED -> R.string.problem_age_check_required
     ProblemCode.TICKET_INVALID -> R.string.problem_ticket_invalid
+    ProblemCode.NOTICE_UNAVAILABLE -> R.string.problem_notice_unavailable
     ProblemCode.UNKNOWN -> R.string.problem_generic
 }
 
