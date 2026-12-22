@@ -15,6 +15,7 @@
     "eslint-plugin-unicorn": "base",
     "globals": "base",
     "jscpd": "base",
+    "onnxruntime-node": "VD-221 judges every picture on our own machine, so none leaves it: 462 ms in the middle and 745 ms at the 95th of 100 for one 384x384 picture on 4 busy processors, 47.5 MB on the disk",
     "pg": "base",
     "playwright": "base",
     "prettier": "base",

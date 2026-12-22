@@ -1,0 +1,35 @@
+{
+ "pocket": "VD-media-5",
+ "recorded_at": "2026-12-22T12:08:10.166Z",
+ "head": "7691d3ea8fd378cd2807961ef47aa723db0ec2f3",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? .venv-lint",
+  "?? apps/worker/test/media-convert.test.mjs",
+  "?? apps/worker/test/media/probe.ts",
+  "?? evidence/redlogs/VD-media-1.log",
+  "?? evidence/redlogs/VD-media-2.log",
+  "?? evidence/redlogs/VD-media-3.log",
+  "?? evidence/redlogs/VD-media-4.log"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec apps/worker/test/media-convert.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/media/ladder.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/media/loudness.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/media/convert.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "VD-media-5.log"
+}

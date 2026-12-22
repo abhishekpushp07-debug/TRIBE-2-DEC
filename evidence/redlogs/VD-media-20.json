@@ -1,0 +1,44 @@
+{
+ "pocket": "VD-media-20",
+ "recorded_at": "2026-12-22T15:27:40.478Z",
+ "head": "eab1fa740e7cbbb9298f06b3a130eec22087eb6c",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/worker/test/media-convert.test.mjs",
+  " M apps/worker/test/media-inspect.test.mjs",
+  " M apps/worker/test/media-line.test.mjs",
+  "?? apps/worker/test/media-trouble.test.mjs",
+  "?? apps/worker/test/media/on-a-small-disk.mjs",
+  "?? apps/worker/test/media/trouble.mjs"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec --test-name-pattern trimmed|machine kills|killed tool|fills up|with room|worker died apps/worker/test/media-trouble.test.mjs apps/worker/test/media-line.test.mjs apps/worker/test/media-inspect.test.mjs apps/worker/test/media-convert.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/media/convert.ts",
+   "at_base": null,
+   "at_record": "72ff4bf7ab0a808f09a0424ecdc115de92fc452d"
+  },
+  {
+   "path": "apps/worker/src/media/inspect.ts",
+   "at_base": null,
+   "at_record": "546207d4222c0e0d74c355f840a1e0729a48a474"
+  },
+  {
+   "path": "apps/worker/src/media/cover.ts",
+   "at_base": null,
+   "at_record": "042f2c40ca7b277bf54c045fdbd88ab56185ea8a"
+  },
+  {
+   "path": "apps/worker/src/media/jobs.ts",
+   "at_base": null,
+   "at_record": "ac9a40fcbc695569fb951e9d56ffd9351d2c0404"
+  },
+  {
+   "path": "apps/worker/src/media/room.ts",
+   "at_base": null,
+   "at_record": "24f60a9c4bcd96faf1e820850aec29cfa93679bb"
+  }
+ ],
+ "log": "VD-media-20.log"
+}

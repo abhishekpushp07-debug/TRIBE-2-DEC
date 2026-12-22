@@ -1,0 +1,43 @@
+{
+ "pocket": "VD-media-11",
+ "recorded_at": "2026-12-22T13:06:40.122Z",
+ "head": "9b65b04fceaeabfab3e6e7d563156f4087e81693",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/worker/src/main.ts",
+  " M apps/worker/src/media/convert.ts",
+  " M apps/worker/src/media/cover.ts",
+  " M apps/worker/src/media/finish.ts",
+  " M apps/worker/src/media/inspect.ts",
+  " M apps/worker/src/media/jobs.ts",
+  " M apps/worker/src/media/onnx.ts",
+  " M apps/worker/src/media/pack.ts",
+  " M db/migrations/0023_media_rules.down.sql",
+  " M db/migrations/0023_media_rules.sql",
+  " M packages/policy/src/config.ts",
+  "?? apps/worker/src/media/picture.ts",
+  "?? apps/worker/src/media/pipeline.ts",
+  "?? apps/worker/src/media/qualities.ts",
+  "?? apps/worker/src/media/role.ts",
+  "?? apps/worker/src/media/room.ts",
+  "?? apps/worker/src/media/shop.ts",
+  "?? apps/worker/src/media/sweep.ts",
+  "?? apps/worker/src/media/task.ts",
+  "?? apps/worker/src/media/video.ts",
+  "?? apps/worker/test/media-pipeline.test.mjs",
+  "?? apps/worker/test/media-role.test.mjs",
+  "?? apps/worker/test/media-room.test.mjs",
+  "?? apps/worker/test/media/shop.ts",
+  "?? evidence/redlogs/VD-media-10.json"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec apps/worker/test/media-role.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/media/cage.ts",
+   "at_base": null,
+   "at_record": "7e987a88ab2f4c9ce02d6ac6cf59bf9f6610ead9"
+  }
+ ],
+ "log": "VD-media-11.log"
+}

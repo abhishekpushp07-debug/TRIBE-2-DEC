@@ -62,6 +62,12 @@ export const REGISTRY = {
   WORKER_HEARTBEAT_MS: { scope: "worker", default: "5000" },
   WORKER_GRACE_MS: { scope: "worker", default: "10000" },
   WORKER_LEASE_S: { scope: "worker", default: "60" },
+  WORKER_ROLE: { scope: "worker", default: "quick" },                   // quick, or media: conversion in its own process (VD-207)
+  MEDIA_WORK_DIR: { scope: "worker", default: "/tmp/tribe-media" },     // job folders; the disk a conversion may fill
+  MEDIA_KEEP_FREE: { scope: "worker", default: "10" },                  // percent of that disk that stays free; a job that needs it waits
+  MEDIA_STORE_DIR: { scope: "worker", default: "" },                    // a folder in place of the object store, for local work and tests
+  MEDIA_UNCAGED: { scope: "worker", default: "" },                      // 1 only for local work: tools may share the worker's user and network
+  JUDGE_MODEL_PATH: { scope: "worker", default: "" },                   // made by scripts/drama/fetch-judge-model.sh; without it every file waits for a person
 } as const satisfies Record<string, Key>;
 export type ConfigKey = keyof typeof REGISTRY;
 export type Config = Record<ConfigKey, string>;

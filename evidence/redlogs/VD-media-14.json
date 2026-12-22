@@ -1,0 +1,19 @@
+{
+ "pocket": "VD-media-14",
+ "recorded_at": "2026-12-22T13:33:57.983Z",
+ "head": "771e90a1859e759d62a3f02966fe6d2dee2c1110",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/worker/test/media-pipeline.test.mjs"
+ ],
+ "command": "node --test --test-timeout=90000 --test-reporter=spec --test-name-pattern removed while apps/worker/test/media-pipeline.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0023_media_rules.sql",
+   "at_base": null,
+   "at_record": "fd3deaa81231470e57c916dda400bc42c186c55e"
+  }
+ ],
+ "log": "VD-media-14.log"
+}

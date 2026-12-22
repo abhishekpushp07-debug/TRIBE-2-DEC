@@ -1,0 +1,39 @@
+{
+ "pocket": "VD-media-9",
+ "recorded_at": "2026-12-22T12:51:55.925Z",
+ "head": "b11a49b3d0bbdfb44b354e2ac9713e42320d36eb",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/worker/test/media-cage.test.mjs",
+  " M apps/worker/test/media-convert.test.mjs",
+  " M apps/worker/test/media-loudness.test.mjs",
+  " M apps/worker/test/media-marks.test.mjs",
+  " M apps/worker/test/media-offer.test.mjs",
+  " M apps/worker/test/media/probe.ts"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec apps/worker/test/media-convert.test.mjs apps/worker/test/media-loudness.test.mjs apps/worker/test/media-offer.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/media/ladder.ts",
+   "at_base": null,
+   "at_record": "b7ecbd1f83866ae14b6ca7dd1cde8ad197acfa9b"
+  },
+  {
+   "path": "apps/worker/src/media/loudness.ts",
+   "at_base": null,
+   "at_record": "5fbd3d9baef3b06556b3eb92a8d7b33ddb09a036"
+  },
+  {
+   "path": "apps/worker/src/media/convert.ts",
+   "at_base": null,
+   "at_record": "55ee7137dbaffc2246c9d79086f98c6cdba474f1"
+  },
+  {
+   "path": "apps/worker/src/media/finish.ts",
+   "at_base": null,
+   "at_record": "361ed661a8805edaad0e1d0ea739dd0c5997d24d"
+  }
+ ],
+ "log": "VD-media-9.log"
+}
