@@ -218,13 +218,22 @@ export class MeController {
     const mine = UUID.test(id) && await withActor(db(), s.ctx, async (c) => (await c.query("select app.end_session($1, true) as mine", [id])).rows[0].mine);
     if (mine) res.status(204).end(); else sendProblem(res, "NOT_FOUND");
   }
+  /** Sent again with its key it answers the same. The epoch moves inside, so the receipt and the new token belong to the new one. */
   @Post("me/sessions/revoke") async revoke(@Headers("idempotency-key") key: string | undefined, @Res() res: Response): Promise<void> {
     const s = await strict(res); if (!s?.endsAt) return;
     if (!isIdempotencyKey(key)) return sendProblem(res, "IDEMPOTENCY_KEY_REQUIRED");
+    const { sessionId, endsAt } = s; let { generation } = s;
     try {
-      const r = await withActor(db(), s.ctx, async (c) => (await c.query("select revoked, generation from app.revoke_other_sessions($1)", [s.sessionId])).rows[0]);
-      const generation = Number(r.generation);  // the epoch moved, so the caller's old access token no longer opens its rows
-      res.status(200).json({ revoked: r.revoked, generation, ...access({ ...s, generation }, s.endsAt) });
+      answer(res, await command(s.ctx, { operation: "sessions.revoke", key, body: {} }, {
+        effect: async (c) => {
+          const { rows } = await c.query("select generation, set_config('try.session_epoch', generation::text, true) from app.revoke_other_sessions($1)", [sessionId]);
+          generation = Number(rows[0].generation);
+          return { status: 200, ref: {} };
+        },
+        // One transaction writes one time everywhere, so the receipt's time finds the sessions that its call ended.
+        render: async (c) => ({ generation, ...access({ ...s, generation }, endsAt), ...(await c.query(`select count(*)::int as revoked from app.sessions s
+          join app.idempotency_keys k on k.created_at = s.revoked_at where k.operation = 'sessions.revoke' and k.key = $1`, [key])).rows[0] }),
+      }));
     } catch (e) { if ((e as { code?: string }).code === "42501") return sendProblem(res, "SESSION_EXPIRED"); throw e; }
   }
   /** Sign out. A personal phone stays bound, so it comes back with the PIN alone. */
