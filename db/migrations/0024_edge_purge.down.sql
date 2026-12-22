@@ -1,8 +1,11 @@
-drop policy outbox_edge on app.outbox_events;
-drop policy media_reseal on app.media_assets;
-drop table app.pass_blocks;
-drop function app.pass_block_changed(), app.pass_id(uuid);
+drop trigger session_passes_end on app.sessions;
+drop trigger free_changed on app.dramas;
 drop trigger asset_left on app.media_assets;
 drop trigger drama_left on app.dramas;
 drop trigger episode_left on app.episodes;
-drop function app.asset_left(), app.drama_left(), app.episode_left(), app.reseal(uuid, uuid);
+drop policy outbox_edge on app.outbox_events;
+drop policy media_reseal on app.media_assets;
+drop policy episodes_trigger on app.episodes;
+drop table app.pass_blocks, app.passes, app.edge_blocks;
+drop function app.session_passes_end(), app.pass_blocked(), app.free_changed(), app.edge_blocks_changed(), app.edge_purge(uuid, jsonb), app.asset_left(), app.drama_left(),
+  app.episode_left(), app.reseal(uuid, uuid);

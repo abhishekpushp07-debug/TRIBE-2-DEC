@@ -4,11 +4,11 @@ import { Body, Controller, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { systemClock } from "@tribe/policy";
 import { db, withActor } from "../../db";
-import { sendProblem } from "../../problem";
-import { signedIn } from "../shared";
+import { answer, Refusal } from "./answer";
 import {
   asViewer,
   type Claims,
+  openDesk,
   sessionEnded,
   sessionOf,
   type TicketDesk,
@@ -40,15 +40,10 @@ async function isPaused(who: Parameters<typeof asViewer>[0]): Promise<boolean> {
   return rows[0]?.paused ?? false;
 }
 
-type Refusal = "PLAYBACK_UNAVAILABLE" | "VALIDATION_FAILED" | "SESSION_EXPIRED";
-function refusalOf(res: Response, step: boolean | null): Refusal | null {
-  if (!tickets()) return "PLAYBACK_UNAVAILABLE";
-  if (step === null) return "VALIDATION_FAILED";
-  return sessionEnded(res) ? "SESSION_EXPIRED" : null;
-}
 async function claimsFor(desk: TicketDesk, req: Request, res: Response): Promise<Claims> {
   const text = ticketText(req);
   const session = sessionOf(res);
+  if (!session && sessionEnded(res)) throw new Refusal("SESSION_EXPIRED");
   const known = session?.accountId ?? desk.guest(text)?.viewer;
   return {
     viewer: known ?? randomUUID(),
@@ -65,39 +60,36 @@ const iso = (second: number) => new Date(second * 1000).toISOString();
 @Controller("api/v1/viewer")
 export class ViewerController {
   @Post("ticket")
-  async ticket(@Req() req: Request, @Body() body: unknown, @Res() res: Response): Promise<void> {
-    const step = ageStep(body);
-    const no = refusalOf(res, step);
-    const desk = tickets();
-    if (no || !desk) {
-      sendProblem(res, no ?? "PLAYBACK_UNAVAILABLE");
-      return;
-    }
-    const claims = await claimsFor(desk, req, res);
-    if (step === true) claims.grown = true;
-    res.status(200).json({
-      ticket: desk.make(claims),
-      kind: claims.member ? "member" : "guest",
-      paused: claims.paused,
-      age_confirmed: claims.grown,
-      now: iso(claims.expires - LIFE), // the phone sets its beacon clock by this
-      expires_at: iso(claims.expires),
+  ticket(@Req() req: Request, @Body() body: unknown, @Res() res: Response): Promise<void> {
+    return answer(res, async () => {
+      const desk = openDesk();
+      const step = ageStep(body);
+      if (step === null) throw new Refusal("VALIDATION_FAILED");
+      const claims = await claimsFor(desk, req, res);
+      if (step) claims.grown = true;
+      return {
+        ticket: desk.make(claims),
+        kind: claims.member ? "member" : "guest",
+        paused: claims.paused,
+        age_confirmed: claims.grown,
+        now: iso(claims.expires - LIFE), // the phone sets its beacon clock by this
+        expires_at: iso(claims.expires),
+      };
     });
   }
 
   /** May be sent again: a beacon that reached the guest late is then moved too. */
   @Post("merge")
-  async merge(@Req() req: Request, @Res() res: Response): Promise<void> {
-    const session = signedIn(res);
-    if (!session) return;
-    const guest = tickets()?.guest(ticketText(req));
-    if (!guest) {
-      sendProblem(res, "TICKET_INVALID");
-      return;
-    }
-    const { rows } = await withActor(db(), session.ctx, (c) =>
-      c.query<{ moved: number }>("select app.viewer_merge($1) as moved", [guest.viewer]),
-    );
-    res.status(200).json({ moved: rows[0]?.moved ?? 0 });
+  merge(@Req() req: Request, @Res() res: Response): Promise<void> {
+    return answer(res, async () => {
+      const session = sessionOf(res);
+      if (!session) throw new Refusal(sessionEnded(res) ? "SESSION_EXPIRED" : "NOT_AUTHENTICATED");
+      const guest = tickets()?.guest(ticketText(req));
+      if (!guest) throw new Refusal("TICKET_INVALID");
+      const { rows } = await withActor(db(), session.ctx, (c) =>
+        c.query<{ moved: number }>("select app.viewer_merge($1) as moved", [guest.viewer]),
+      );
+      return { moved: rows[0]?.moved ?? 0 };
+    });
   }
 }

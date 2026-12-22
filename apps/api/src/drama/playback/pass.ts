@@ -1,14 +1,15 @@
-// VD-303, VD-305, VD-321: one signed pass per drama for whoever may play its locked episodes. The access check is one
-// statement; the pass is never stored, and a revoked grant ends with the pass in hand, at most 90 minutes later.
-import { Controller, Post, Req, Res } from "@nestjs/common";
+// VD-303, VD-305, VD-321: one signed pass per drama for whoever may play its locked episodes. The access check and the note of
+// the pass's number are one statement; the pass itself is never stored. Without a grant the last pass ends within 85 minutes.
+import { randomBytes } from "node:crypto";
+import { Body, Controller, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import type { ErrorCode } from "@tribe/policy";
-import { sendProblem } from "../../problem";
 import { isId } from "../shared";
-import { asViewer, caller } from "../watch/ticket";
-import { makePasses, nowSecond, type Open, signer } from "./play";
+import { answer, Refusal } from "../watch/answer";
+import { asViewer, caller, type Caller, tickets } from "../watch/ticket";
+import { FINISH, isRunning, makePasses, type Open, renewPasses, signer } from "./play";
 
-const LIFE = 90 * 60;
+const LIFE = 75 * 60;
 const DOWNLOAD = 7 * 86_400;
 
 type Row = { refusal: ErrorCode | null } & (Open | { id: null; whole: number | null });
@@ -20,8 +21,8 @@ const ACCESS = `
       where drama_id = $1 and account_id = (select app.me()) and revoked_at is null and (valid_until is null or valid_until > now())),
     d as (select *, case when mine then 'infinity' else (select max(until) from g where episode_id is null) end as whole
       from (select id, free_episodes, coalesce(rating = 'UA16', false) as grown_only, coalesce(owner_id = (select app.me()), false) as mine
-        from app.dramas where id = $1 and not held and state <> 'removed') x)
-  select case when exists (select from app.pass_blocks where viewer_id in ((select app.me()), (select app.viewer_id())) and until > now()) then 'FORBIDDEN'
+        from app.dramas where id = $1 and not held and state <> 'removed') x),
+    answer as (select case when exists (select from app.pass_blocks where viewer_id in ((select app.me()), (select app.viewer_id())) and (drama_id is null or drama_id = $1) and until > now()) then 'FORBIDDEN'
       when (select app.me()) is null and not d.grown_only then 'NOT_AUTHENTICATED'
       when d.grown_only and not d.mine and not $2 then 'AGE_CHECK_REQUIRED'
       when d.whole is null and not d.grown_only and not exists (select from g) then 'EPISODE_LOCKED' end as refusal,
@@ -29,50 +30,78 @@ const ACCESS = `
     extract(epoch from case when d.grown_only and e.number <= d.free_episodes then 'infinity'
       else (select max(until) from g where g.episode_id = e.id) end)::float8 as single
   from d left join (app.episodes e join app.media_assets m on m.id = e.media_id and m.state = 'ready')
-    on e.drama_id = d.id and not e.held and e.state <> 'removed'
-  order by e.number`;
+    on e.drama_id = d.id and not e.held and e.state <> 'removed'),
+    note as (insert into app.passes (day, number, viewer_id, drama_id, session_id, ends_at)
+      select (ends at time zone 'Asia/Kolkata')::date, $3, coalesce((select app.me()), (select app.viewer_id())), $1, $4, ends
+      from (select now() + make_interval(secs => $5) as ends) t where exists (select from answer where refusal is null and (whole is not null or single is not null)))
+  select * from answer order by number`;
 
-/** The episodes open until at least `need`; a whole-drama grant that ends sooner counts for nothing. */
-function openUntil(rows: readonly Row[], need: number): Open[] {
-  const long = (end: number | null) => (end !== null && end >= need ? end : null);
-  return rows
-    .filter((r) => r.id !== null)
-    .map((r) => ({ ...r, whole: long(r.whole), single: long(r.single) }))
-    .filter((r) => r.whole !== null || r.single !== null);
-}
-function refusal(rows: readonly Row[], open: readonly Open[], download: boolean): ErrorCode | null {
+const isOpen = (r: Row): r is Extract<Row, Open> =>
+  r.id !== null && (r.whole !== null || r.single !== null);
+function openOf(rows: readonly Row[]): Open[] {
   const [first] = rows;
-  if (!first) return "NOT_FOUND";
-  if (first.refusal || open.length > 0) return first.refusal;
-  return download ? "MOVE_REFUSED" : "EPISODE_LOCKED";
+  if (!first) throw new Refusal("NOT_FOUND");
+  if (first.refusal) throw new Refusal(first.refusal);
+  const open = rows.filter(isOpen);
+  if (open.length === 0) throw new Refusal("EPISODE_LOCKED");
+  return open;
 }
+
+interface Ask {
+  drama: string;
+  number: string;
+  life: number;
+}
+async function read(who: Caller, { drama, number, life }: Ask): Promise<Row[]> {
+  if (!isId(drama)) return [];
+  const values = [drama, who.grown, number, who.session?.sessionId ?? null, life + FINISH];
+  return asViewer(who, async (c) => (await c.query<Row>(ACCESS, values)).rows);
+}
+const startOf = (value: unknown) =>
+  typeof value === "string" && /^\d{1,3}$/u.test(value) ? Number(value) : 0;
+function edge(): NonNullable<ReturnType<typeof signer>> {
+  const sign = signer();
+  if (!sign) throw new Refusal("PLAYBACK_UNAVAILABLE", 30);
+  return sign;
+}
+const SEAL = "pass";
 
 @Controller("api/v1/dramas")
 export class PassController {
   @Post(":id/pass")
-  async pass(@Req() req: Request, @Res() res: Response): Promise<void> {
-    const who = caller(req, res);
-    if (!who) return;
-    const sign = signer();
-    if (!sign) {
-      sendProblem(res, "PLAYBACK_UNAVAILABLE", {}, { "retry-after": "30" });
-      return;
-    }
-    const { query } = req;
-    const drama = String(req.params.id);
-    const download = query.download === "1";
-    const rows = isId(drama)
-      ? (await asViewer(who, (c) => c.query<Row>(ACCESS, [drama, who.grown]))).rows
-      : [];
-    const open = openUntil(rows, download ? nowSecond() + DOWNLOAD : 0);
-    const no = refusal(rows, open, download);
-    if (no) {
-      sendProblem(res, no);
-      return;
-    }
-    const life = download ? DOWNLOAD : LIFE;
-    const from =
-      typeof query.from === "string" && /^\d{1,3}$/u.test(query.from) ? Number(query.from) : 0;
-    res.status(200).json(makePasses(sign, open, { drama, viewer: who.viewer, life, from }));
+  pass(@Req() req: Request, @Res() res: Response): Promise<void> {
+    return answer(res, async () => {
+      const who = caller(req, res);
+      const sign = edge();
+      const download = req.query.download === "1";
+      const ask: Ask = {
+        drama: String(req.params.id),
+        number: randomBytes(8).toString("hex"),
+        life: download ? DOWNLOAD : LIFE,
+      };
+      const open = openOf(await read(who, ask));
+      const finish = download ? 0 : FINISH;
+      const made = makePasses(sign, open, { ...ask, finish, from: startOf(req.query.from) });
+      // A download is not renewed on trust: the phone asks again when it is online.
+      const renew = download ? null : (tickets()?.seal(SEAL, made.running) ?? null);
+      return { ...made.answer, renew };
+    });
+  }
+
+  /**
+   * For the time the database is away: a running pass is renewed from its own signature alone, with the same number. No session
+   * is read, so the caller sends none. It never reaches past 90 minutes after the last real check, so it needs no other guard.
+   */
+  @Post(":id/pass/renew")
+  renew(@Req() req: Request, @Body() body: unknown, @Res() res: Response): Promise<void> {
+    return answer(res, () => {
+      const text = body instanceof Object && "renew" in body ? body.renew : "";
+      const running = tickets()?.unseal(SEAL, text);
+      if (!isRunning(running) || running.drama !== req.params.id)
+        throw new Refusal("TICKET_INVALID");
+      const passes = renewPasses(edge(), running);
+      if (!passes) throw new Refusal("PLAYBACK_UNAVAILABLE", 30);
+      return Promise.resolve({ passes });
+    });
   }
 }

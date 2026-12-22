@@ -79,14 +79,15 @@ function cloudFront(base: string, keyId: string, key: KeyObject): Check {
 }
 function bunny(key: string): Check {
   return (url) => {
-    const m = /^\/bcdn_token=HS256-([\w-]+)&token_path=([^&/]+)&expires=(\d+)(\/.*)$/u.exec(
-      url.pathname,
-    );
+    const m =
+      /^\/bcdn_token=HS256-([\w-]+)&token_path=([^&/]+)((?:&[\w-]+=[^&/]*)*)&expires=(\d+)(\/.*)$/u.exec(
+        url.pathname,
+      );
     if (!m) return null;
-    const [, token = "", scope = "", expires = "", path = ""] = m;
+    const [, token = "", scope = "", more = "", expires = "", path = ""] = m;
     const allowed = decodeURIComponent(scope);
     const want = createHmac("sha256", key)
-      .update(`${allowed}${expires}token_path=${allowed}`)
+      .update(`${allowed}${expires}token_path=${allowed}${decodeURIComponent(more)}`)
       .digest("base64url");
     return same(token, want) && now() < Number(expires) && path.startsWith(allowed) ? path : null;
   };
@@ -129,17 +130,23 @@ function checker(env: Settings): Check {
   );
 }
 
-/** The edge function's part: is this pass on the block list? The list is read again every few seconds. */
-function blocker(folder: string): (url: URL) => Promise<boolean> {
+/**
+ * The edge function's part: a line of the block list wins over a good signature. A pass is named by its number, which only
+ * passes have, so a line for a shared free address never touches a holder. The list is read again every few seconds.
+ */
+function blocker(folder: string): (url: URL, path: string) => Promise<boolean> {
   let list: Record<string, number> = {};
   let read = 0;
-  return async (url) => {
+  return async (url, path) => {
     if (performance.now() - read > BLOCK_LIST_MS || read === 0) {
       read = performance.now();
       const text = await readFile(join(folder, BLOCK_LIST), "utf8").catch(() => "{}");
       list = JSON.parse(text) as Record<string, number>;
     }
-    return (list[url.searchParams.get("v") ?? ""] ?? 0) > now();
+    const [, , drama = "", pack = ""] = path.split("/");
+    const number = /[?&]v=([0-9a-f]+)/u.exec(url.href)?.[1];
+    const names = [`drama:${drama}`, `package:${pack}`, number ? `pass:${number}` : `free:${pack}`];
+    return names.some((name) => (list[name] ?? 0) > now());
   };
 }
 
@@ -174,7 +181,7 @@ export async function startEdge(env: Settings, folder: string): Promise<Edge> {
     const url = new URL(base + (req.url ?? "/"));
     if (req.method === "POST") return purge(req, res, url);
     const path = check(url);
-    if (path === null || !path.startsWith("/p/") || (await blocked(url))) {
+    if (path === null || !path.startsWith("/p/") || (await blocked(url, path))) {
       stats.refused++;
       return void res.writeHead(403).end();
     }

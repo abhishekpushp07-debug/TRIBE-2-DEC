@@ -30,13 +30,19 @@ export const ticketHeader = {
   required: false,
   schema: text,
 };
+export const orNull = ({ type, ...more }: Schema): Schema => ({ ...more, type: [type, "null"] });
+const PASS_LIST = list(
+  object({ base: text, query: text, expires_at: time, access_until: orNull(time) }),
+);
 const PASSES = object({
   file: text,
-  passes: list(object({ base: text, query: text, expires_at: time })),
+  passes: PASS_LIST,
   episodes: list(object({ id: text, number: whole, pass: whole, path: text })),
-  renew_after: time,
-  next: { type: ["integer", "null"] },
+  renew_after: orNull(time),
+  next: orNull(whole),
+  renew: orNull(text),
 });
+const RENEW = { type: "object", required: ["renew"], properties: { renew: text } };
 
 export const OPERATIONS: readonly Operation[] = [
   {
@@ -58,7 +64,25 @@ export const OPERATIONS: readonly Operation[] = [
         "EPISODE_LOCKED, AGE_CHECK_REQUIRED, or FORBIDDEN for a viewer who was cut off",
       ),
       "404": problem("NOT_FOUND"),
-      "409": problem("MOVE_REFUSED: the grant ends before a download would"),
+      "429": problem("RATE_LIMITED"),
+      "503": problem("PLAYBACK_UNAVAILABLE"),
+    },
+  },
+  {
+    method: "post",
+    path: "/api/v1/dramas/{id}/pass/renew",
+    operationId: "renewPass",
+    summary:
+      "While the database is away: the same passes again, from the renew text of the last answer",
+    security: [],
+    parameters: [{ name: "id", in: "path", required: true, schema: text }],
+    requestBody: { required: true, content: { "application/json": { schema: RENEW } } },
+    responses: {
+      "200": answer(
+        "The passes, at most until 90 minutes after the last real check",
+        object({ passes: PASS_LIST }),
+      ),
+      "401": problem("TICKET_INVALID"),
       "429": problem("RATE_LIMITED"),
       "503": problem("PLAYBACK_UNAVAILABLE"),
     },

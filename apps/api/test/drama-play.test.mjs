@@ -1,9 +1,10 @@
 // VD-301 to VD-305 and VD-321: signed play addresses, checked by a local edge that refuses the way the suppliers do.
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { generateKeyPairSync } from "node:crypto";
+import { generateKeyPairSync, randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { connect, createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, before, test } from "node:test";
@@ -17,6 +18,7 @@ const DOUBLE = new URL("../../../scripts/drama/edge-double.ts", import.meta.url)
 const PLAY = new URL("../dist/src/drama/playback/play.js", import.meta.url);
 const FILES = ["master.m3u8", "360/index.m3u8", "360/init.mp4", "360/000.m4s", "card.jpg", "captions/hi.vtt"];
 const HOUR = 3600;
+const TICKETS = randomBytes(32).toString("hex");
 const run = promisify(execFile);
 const rsa = () => generateKeyPairSync("rsa", { modulusLength: 2048, publicKeyEncoding: { type: "spki", format: "pem" }, privateKeyEncoding: { type: "pkcs8", format: "pem" } }).privateKey;
 
@@ -49,7 +51,7 @@ before(async () => {
     const port = await freePort();
     const env = { EDGE_SUPPLIER: supplier, EDGE_BASE_URL: `http://127.0.0.1:${port}`, EDGE_KEY_ID: "K2TESTKEY", EDGE_SIGNING_KEY: supplier === "bunny" ? "a-zone-key-for-tests" : rsa() };
     const edge = await startEdge(env, folder);
-    const api = await startApi({ DATABASE_URL: d.urls.app_user, API_ENABLE_TEST_PROBE: "0", ...env });
+    const api = await startApi({ DATABASE_URL: d.urls.app_user, API_ENABLE_TEST_PROBE: "0", VIEWER_TICKET_KEYS: TICKETS, ...env });
     sites[supplier] = { env, edge, api };
   }
 });
@@ -167,49 +169,156 @@ test("a single-episode grant gives one pass per package, and it does not open th
   assert.deepEqual(from.episodes.map((e) => e.number), [8]);
 });
 
-test("a pass lives 30 minutes to 2 hours, ends with its grant, and is not renewed after a revoke", async () => {
+const minutes = (time) => (new Date(time) - Date.now()) / 60_000;
+/** The number inside a pass, whichever way the supplier carries it. */
+const number = (signed) => /[?&]v=([0-9a-f]{16})/u.exec(`?${signed.query}&${new URL(signed.base).pathname}`)?.[1];
+
+test("a pass lives 30 minutes to 2 hours, is renewed well before its end, and never after a revoke", async () => {
   const site = sites.cloudfront;
   const { who, id, body } = await granted(site, dramaA.id);
-  const left = (new Date(body.passes[0].expires_at) - Date.now()) / 60_000;
+  const left = minutes(body.passes[0].expires_at);
   assert.ok(left >= 30 && left <= 120, `${left} minutes`);
-  const renew = (new Date(body.renew_after) - Date.now()) / 60_000;
-  assert.ok(renew > 0 && renew < left, `renew after ${renew} minutes`);
+  assert.equal(body.passes[0].access_until, null, "this grant has no end");
+  const part = minutes(body.renew_after) / left;
+  assert.ok(part >= 0.39 && part <= 0.7, `renew at ${part} of its life`);
+  assert.ok(left - minutes(body.renew_after) >= 30, "half an hour without the API stops nobody");
   await admin.query("update app.grants set revoked_at = now() where id = $1", [id]);
   const again = await pass(site.api, dramaA.id, who);
   assert.deepEqual([again.status, await code(again)], [403, "EPISODE_LOCKED"]);
-  const end = new Date(Date.now() + 40_000);
-  const short = await granted(site, dramaA.id, end);
-  assert.ok(new Date(short.body.passes[0].expires_at) <= end, "the pass ends no later than the grant");
-  await admin.query("update app.grants set valid_until = now() where id = $1", [short.id]);
-  assert.equal((await pass(site.api, dramaA.id, short.who)).status, 403);
+  const two = await granted(site, dramaA.id);
+  const second = await grant(two.who, dramaA.id);
+  await admin.query("update app.grants set revoked_at = now() where id = $1", [two.id]);
+  assert.equal((await pass(site.api, dramaA.id, two.who)).status, 200, "the other grant still holds");
+  await admin.query("update app.grants set revoked_at = now() where id = $1", [second]);
+  assert.equal((await pass(site.api, dramaA.id, two.who)).status, 403);
 });
 
-test("a blocked viewer gets no new pass; a changed or missing pass id is refused", async () => {
+test("a grant that ends: the pass goes on 10 minutes for the open episode, says both times, and is not asked for again", async () => {
   const site = sites.cloudfront;
-  const { who, body } = await granted(site, dramaA.id);
-  const [signed] = body.passes;
-  const path = `${dramaA.episodes[5].package}/master.m3u8`;
-  assert.match(signed.query, /^v=[0-9a-f]{16}&/u);
-  assert.equal((await get(signed, path, signed.query.replace(/^v=[^&]+&/u, ""))).status, 403);
-  assert.equal((await get(signed, path, signed.query.replace(/^v=./u, "v=z"))).status, 403);
-  assert.equal((await get(signed, path)).status, 200);
-  await admin.query("insert into app.pass_blocks (viewer_id, reason) values ($1, 'SHARED_PASS')", [who.id]);
+  const end = new Date(Date.now() + 5 * 60_000);
+  const { who, id, body } = await granted(site, dramaA.id, end);
+  const [one] = body.passes;
+  assert.equal(Math.floor(new Date(one.access_until) / 1000), Math.floor(end / 1000));
+  assert.equal(new Date(one.expires_at) - new Date(one.access_until), 600_000);
+  assert.equal(body.renew_after, null, "50,000 phones do not come back at midnight");
+  await admin.query("update app.grants set valid_until = now() where id = $1", [id]);
+  assert.equal((await pass(site.api, dramaA.id, who)).status, 403);
+});
+
+test("every pass has its own number inside the signed part; dropped, changed or swapped it opens nothing", async () => {
+  for (const [name, site] of Object.entries(sites)) {
+    const { who, body } = await granted(site, dramaA.id);
+    const [one] = body.passes;
+    const [two] = (await (await pass(site.api, dramaA.id, who)).json()).passes;
+    const path = `${dramaA.episodes[5].package}/master.m3u8`;
+    assert.match(number(one), /^[0-9a-f]{16}$/u, name);
+    assert.notEqual(number(one), number(two), name);
+    assert.equal((await get(one, path)).status, 200, name);
+    const with_ = (f) => ({ base: f(one.base), query: f(one.query) });
+    for (const bad of [with_((x) => x.replace(/&?v=[0-9a-f]{16}/u, "")), with_((x) => x.replace(number(one), number(two))), with_((x) => x.replace(number(one), "0".repeat(16)))])
+      assert.equal((await get(bad, path)).status, 403, name);
+    const { rows } = await admin.query("select viewer_id, drama_id, ends_at from app.passes where number = $1", [number(one)]);
+    assert.deepEqual([rows.length, rows[0].viewer_id, rows[0].drama_id], [1, who.id, dramaA.id]);
+    assert.ok(rows[0].ends_at >= new Date(one.expires_at), "the record outlives the pass");
+  }
+  await assert.rejects(user.query("select * from app.passes"), { code: "42501" });
+  await assert.rejects(user.query("insert into app.passes (day, number, viewer_id, drama_id, ends_at) values (current_date, repeat('a', 16), $1, $2, now())", [viewer.id, dramaA.id]), { code: "42501" });
+});
+
+test("a blocked viewer gets no new pass, for one drama or for all", async () => {
+  const site = sites.cloudfront;
+  const { who } = await granted(site, dramaA.id);
+  await grant(who, dramaB.id);
+  const block = (drama) => admin.query("insert into app.pass_blocks (viewer_id, drama_id, case_ref, reason) values ($1, $2, 'CASE-1', 'SHARED_PASS')", [who.id, drama]);
+  await block(dramaA.id);
   const refused = await pass(site.api, dramaA.id, who);
   assert.deepEqual([refused.status, await code(refused)], [403, "FORBIDDEN"]);
+  assert.equal((await pass(site.api, dramaB.id, who)).status, 200);
+  await block(null);
+  assert.equal((await pass(site.api, dramaB.id, who)).status, 403);
   await admin.query("update app.pass_blocks set until = now() where viewer_id = $1", [who.id]);
   assert.equal((await pass(site.api, dramaA.id, who)).status, 200);
+  await assert.rejects(admin.query("insert into app.pass_blocks (viewer_id, reason) values ($1, 'SHARED_PASS')", [who.id]), { code: "23502" }, "no cut without a case");
 });
 
-test("a download pass lives 7 days and needs a grant that lives as long", async () => {
+test("a download pass ends at the earlier of 7 days and the end of the grant", async () => {
   const { api } = sites.cloudfront;
-  const long = await granted(sites.cloudfront, dramaA.id);
-  const body = await (await pass(api, dramaA.id, long.who, "?download=1")).json();
-  const days = (new Date(body.passes[0].expires_at) - Date.now()) / 86_400_000;
-  assert.ok(days > 6.9 && days <= 7, `${days} days`);
-  const short = await granted(sites.cloudfront, dramaA.id, new Date(Date.now() + 6 * 86_400_000));
-  const refused = await pass(api, dramaA.id, short.who, "?download=1");
-  assert.deepEqual([refused.status, await code(refused)], [409, "MOVE_REFUSED"]);
+  const ends = async (until) => {
+    const { who } = await granted(sites.cloudfront, dramaA.id, until);
+    const [one] = (await (await pass(api, dramaA.id, who, "?download=1")).json()).passes;
+    return new Date(one.expires_at);
+  };
+  const days = ((await ends(null)) - Date.now()) / 86_400_000;
+  assert.ok(days > 6.99 && days <= 7, `${days} days`);
+  const three = new Date(Date.now() + 3 * 86_400_000);
+  assert.equal(Math.floor((await ends(three)) / 1000), Math.floor(three / 1000));
   assert.equal(await code(await pass(api, dramaA.id, stranger, "?download=1")), "EPISODE_LOCKED");
+});
+
+test("database away: no pass from nothing, but a running pass renews from its own signature, up to 90 minutes", async (t) => {
+  const { ticketDesk } = await import(new URL("../watch/ticket.js", PLAY));
+  const target = new URL(d.urls.app_user);
+  const [host, port] = [target.hostname, Number(target.port || 5432)];
+  const open = new Set();
+  const proxy = createServer((a) => {
+    const b = connect(port, host);
+    for (const [from, to] of [[a, b], [b, a]]) { open.add(from); from.on("error", () => to.destroy()); from.on("close", () => { open.delete(from); to.destroy(); }); from.pipe(to); }
+  });
+  await new Promise((ok) => proxy.listen(0, "127.0.0.1", ok));
+  t.after(() => { proxy.close(); for (const s of open) s.destroy(); });
+  target.hostname = "127.0.0.1";
+  target.port = String(proxy.address().port);
+  const env = sites.cloudfront.env;
+  const api = await startApi({ DATABASE_URL: target.href, API_ENABLE_TEST_PROBE: "0", VIEWER_TICKET_KEYS: TICKETS, ...env });
+  t.after(() => api.stop());
+  const site = { api };
+  const { who, body } = await granted(site, dramaA.id);
+  const single = await fixtures.seedAccount(user);
+  await grant(single, dramaA.id, dramaA.episodes[6].id, new Date(Date.now() + 60_000));
+  const short = await (await pass(api, dramaA.id, single)).json();
+  await new Promise((ok) => { proxy.close(ok); for (const s of open) s.destroy(); });
+  const guest = await (await fetch(`${sites.cloudfront.api.url}/api/v1/viewer/ticket`, { method: "POST" })).json();
+  const from = performance.now();
+  const refused = await fetch(`${api.url}/api/v1/dramas/${dramaA.id}/pass`, { method: "POST", headers: { "x-viewer-ticket": guest.ticket } });
+  assert.deepEqual([refused.status, await code(refused)], [503, "PLAYBACK_UNAVAILABLE"]);
+  assert.ok(Number(refused.headers.get("retry-after")) > 0);
+  assert.ok((await pass(api, dramaA.id, who)).status >= 500, "with a session the lookup in front of this route fails first");
+  console.log(JSON.stringify({ evidence: "VD-303.07", refused_ms: Math.round(performance.now() - from) }));
+  const renew = (text, drama = dramaA.id) => fetch(`${api.url}/api/v1/dramas/${drama}/pass/renew`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ renew: text }) });
+  const r = await renew(body.renew);
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get("cache-control"), /no-store/u);
+  const [one] = (await r.json()).passes;
+  assert.equal(number(one), number(body.passes[0]), "the same number, so a block still holds");
+  assert.equal((await get(one, `${dramaA.episodes[5].package}/master.m3u8`)).status, 200);
+  const life = minutes(one.expires_at);
+  assert.ok(life > minutes(body.passes[0].expires_at) && life <= 90, `${life} minutes`);
+  const [late] = (await (await renew(short.renew)).json()).passes;
+  assert.equal(new Date(late.expires_at) - new Date(late.access_until), 600_000, "the end of the grant still counts");
+  assert.equal((await get(late, "master.m3u8")).status, 200);
+  assert.deepEqual([(await renew(body.renew, dramaB.id)).status, (await renew(`${body.renew}A`)).status, (await renew(`A${body.renew.slice(1)}`)).status, (await renew(null)).status], [401, 401, 401, 401]);
+  const past = Math.floor(Date.now() / 1000) - 1;
+  const over = ticketDesk(TICKETS).seal("pass", { drama: dramaA.id, number: "a".repeat(16), hard: past, open: [["", null]] });
+  assert.equal((await renew(over)).status, 503, "after 90 minutes only the database can say yes");
+  assert.equal((await renew(ticketDesk(TICKETS).seal("other", { drama: dramaA.id }))).status, 401);
+});
+
+test("connections that die in the middle of a statement end no process: 503, and the next call works", async (t) => {
+  const api = await startApi({ DATABASE_URL: d.urls.app_user, API_ENABLE_TEST_PROBE: "0", VIEWER_TICKET_KEYS: TICKETS, ...sites.cloudfront.env });
+  t.after(() => api.stop());
+  const { ticket } = await (await fetch(`${api.url}/api/v1/viewer/ticket`, { method: "POST" })).json();
+  const ask = () => fetch(`${api.url}/api/v1/dramas/${dramaA.id}/pass`, { method: "POST", headers: { "x-viewer-ticket": ticket } });
+  const lock = await adminClient(d.name);
+  t.after(() => lock.end());
+  await lock.query("begin");
+  await lock.query("lock table app.pass_blocks in access exclusive mode");
+  const waiting = Array.from({ length: 5 }, ask);
+  await new Promise((r) => setTimeout(r, 300));
+  await admin.query("select pg_terminate_backend(pid) from pg_stat_activity where datname = current_database() and usename = 'app_user' and wait_event_type = 'Lock'");
+  assert.deepEqual((await Promise.all(waiting)).map((r) => r.status), [503, 503, 503, 503, 503]);
+  await lock.query("rollback");
+  assert.equal(await code(await ask()), "NOT_AUTHENTICATED");
+  assert.equal(api.proc.exitCode, null);
 });
 
 test("a free play has the same text in every process, opens one package only, and costs the edge one read per file", async () => {
@@ -222,7 +331,8 @@ test("a free play has the same text in every process, opens one package only, an
     const [play, grown] = JSON.parse(a);
     assert.equal(grown, null, "a UA16 drama has no public address");
     const hours = (new Date(play.expires_at) - Date.now()) / 3_600_000;
-    assert.ok(hours >= 24 && hours <= 48, `${name} ${hours} hours`);
+    assert.ok(hours >= 48 && hours <= 72, `${name} ${hours} hours`);
+    assert.deepEqual([play.file, play.spare], ["master.m3u8", null], "a plain name, and room for a second base address");
     const before = edge.stats.reads;
     const answers = await Promise.all(Array.from({ length: 50 }, () => get(play, play.file)));
     assert.ok(answers.every((x) => x.status === 200), name);

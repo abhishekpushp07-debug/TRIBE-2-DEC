@@ -11,8 +11,8 @@ import type { Request, Response } from "express";
 import type { PoolClient } from "pg";
 import { systemClock } from "@tribe/policy";
 import { db, withActor, withoutActor } from "../../db";
-import { sendProblem } from "../../problem";
 import type { Session } from "../../session";
+import { Refusal } from "./answer";
 
 export interface Claims {
   viewer: string;
@@ -35,6 +35,9 @@ export interface TicketDesk {
   live: (text: string) => Claims | null;
   /** A guest's ticket brings the same guest back for 90 days after it ran out. */
   guest: (text: string) => Claims | null;
+  /** Any small value under the same keys, for the phone to hand back unread. `kind` keeps one use apart from another. */
+  seal: (kind: string, value: unknown) => string;
+  unseal: (kind: string, text: unknown) => unknown;
 }
 
 const VERSION = 1;
@@ -60,6 +63,9 @@ function parseKeys(value: string): Key[] {
 }
 const mac = (key: Key, body: Buffer) =>
   createHmac("sha256", key.secret).update(body).digest().subarray(0, MAC);
+
+const sameText = (a: string, b: string) =>
+  a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
 function pack(c: Claims, keyId: number): Buffer {
   const b = Buffer.alloc(BODY);
@@ -87,6 +93,23 @@ function unpack(b: Buffer): Claims {
   };
 }
 
+function sealer(keys: readonly Key[], first: Key): Pick<TicketDesk, "seal" | "unseal"> {
+  const proofOf = (key: Key, kind: string, body: string) =>
+    mac(key, Buffer.from(`${kind}.${body}`)).toString("base64url");
+  return {
+    seal: (kind, value) => {
+      const body = Buffer.from(JSON.stringify(value)).toString("base64url");
+      return `${body}.${proofOf(first, kind, body)}`;
+    },
+    unseal: (kind, text) => {
+      const [body = "", proof = "", ...rest] = typeof text === "string" ? text.split(".") : [];
+      const good = keys.some((key) => sameText(proofOf(key, kind, body), proof));
+      if (rest.length > 0 || !good) return null;
+      const value: unknown = JSON.parse(Buffer.from(body, "base64url").toString("utf8"));
+      return value;
+    },
+  };
+}
 export function ticketDesk(setting: string): TicketDesk {
   const keys = parseKeys(setting);
   const read = (text: string): Claims | null => {
@@ -101,13 +124,14 @@ export function ticketDesk(setting: string): TicketDesk {
     const claims = read(text);
     return claims && claims.expires + late > now() ? claims : null;
   };
+  const [first] = keys;
+  if (!first) throw new Error("Invalid VIEWER_TICKET_KEYS");
   return {
     make: (claims) => {
-      const [key] = keys;
-      if (!key) throw new Error("Invalid VIEWER_TICKET_KEYS");
-      const body = pack(claims, key.id);
-      return Buffer.concat([body, mac(key, body)]).toString("base64url");
+      const body = pack(claims, first.id);
+      return Buffer.concat([body, mac(first, body)]).toString("base64url");
     },
+    ...sealer(keys, first),
     read,
     live: (text) => until(text, 0),
     guest: (text) => {
@@ -123,6 +147,10 @@ export function openTickets(setting: string): void {
   state.desk = setting === "" ? null : ticketDesk(setting);
 }
 export const tickets = (): TicketDesk | null => state.desk;
+export function openDesk(): TicketDesk {
+  if (!state.desk) throw new Refusal("PLAYBACK_UNAVAILABLE", 30);
+  return state.desk;
+}
 export const ticketText = (req: Request): string => String(req.headers["x-viewer-ticket"] ?? "");
 
 export interface Caller {
@@ -137,20 +165,16 @@ export function sessionOf(res: Response): Session | undefined {
 }
 export const sessionEnded = (res: Response): boolean => res.locals.sessionRefused === true;
 
-function refused(res: Response, text: string, claims: Claims | null): null {
-  if (sessionEnded(res)) sendProblem(res, "SESSION_EXPIRED");
-  else sendProblem(res, text === "" || claims ? "NOT_AUTHENTICATED" : "TICKET_INVALID");
-  return null;
-}
-/** Who is watching: the live session's account, else the guest of a live ticket. Null after the refusal has been sent. */
-export function caller(req: Request, res: Response): Caller | null {
+/** Who is watching: the live session's account, else the guest of a live ticket. */
+export function caller(req: Request, res: Response): Caller {
   const text = ticketText(req);
   const claims = state.desk?.live(text) ?? null;
   const session = sessionOf(res);
-  const grown = claims?.grown ?? false;
-  if (session) return { viewer: session.accountId, session, grown };
-  const guest = claims?.member === false && !sessionEnded(res);
-  return guest ? { viewer: claims.viewer, grown } : refused(res, text, claims);
+  if (session) return { viewer: session.accountId, session, grown: claims?.grown === true };
+  if (sessionEnded(res)) throw new Refusal("SESSION_EXPIRED");
+  if (!claims && text !== "") throw new Refusal("TICKET_INVALID");
+  if (claims?.member !== false) throw new Refusal("NOT_AUTHENTICATED");
+  return { viewer: claims.viewer, grown: claims.grown };
 }
 
 /** One transaction as this viewer: row security shows the viewer's own rows, and the account's when there is a session. */

@@ -3,6 +3,7 @@
 import type { Pool, PoolClient } from "pg";
 import type { Handler, Job } from "../outbox";
 import type { Purge } from "./edge";
+import { asWorker } from "./tx";
 
 /** The store of finished packages. A key is "p/<drama>/<package>/<file>". */
 export interface PackageStore {
@@ -20,7 +21,7 @@ interface Parts {
 const AT_ONCE = 32;
 const PACKAGE = /^[0-9a-f]{32}$/u;
 const isPackage = (name: unknown): name is string => typeof name === "string" && PACKAGE.test(name);
-/** The block list, at the edge function's fixed address: { "<pass id>": <Unix second when the block ends> }. */
+/** The block list, at the edge function's fixed address: { "<kind>:<name>": <Unix second when the line ends> }, see 0024. */
 const BLOCKED = "edge/blocked.json";
 
 function movesOf(job: Job): [string, string | null][] {
@@ -51,10 +52,17 @@ async function move(
   return old;
 }
 
-/** A file that was on its way into the cache during the purge is caught by one more, half a minute later. */
+/**
+ * A file that was on its way into the cache during the purge is caught by one more, half a minute later. After that nothing is
+ * left at the old address, and its line leaves the block list.
+ */
 async function again(c: PoolClient, job: Job): Promise<void> {
-  if (job.op_key.endsWith(":again")) return;
-  const moves = Object.fromEntries(movesOf(job).map(([from]) => [from, null]));
+  const old = movesOf(job).map(([from]) => from);
+  if (job.op_key.endsWith(":again")) {
+    await c.query("delete from app.edge_blocks where kind = 'package' and name = any($1)", [old]);
+    return;
+  }
+  const moves = Object.fromEntries(old.map((from) => [from, null]));
   await c.query(
     `insert into app.outbox_events (topic, op_key, subject_id, payload, run_after)
      values ($1, $2, $3, $4, now() + interval '30 seconds') on conflict (op_key) do nothing`,
@@ -62,19 +70,20 @@ async function again(c: PoolClient, job: Job): Promise<void> {
   );
 }
 
-// No pass lives longer than 7 days, and the API makes none for a blocked viewer, so an older block needs no line.
-const LIST = `select coalesce(jsonb_object_agg(app.pass_id(viewer_id), extract(epoch from ends)::bigint), '{}')::text as list
-  from (select viewer_id, least(until, created_at + interval '8 days') as ends from app.pass_blocks) b where ends > now()`;
-async function blockList(pool: Pool): Promise<string> {
-  const c = await pool.connect();
-  try {
-    await c.query("begin");
-    await c.query("select set_config('try.worker_id', 'edge-block', true)");
-    const { rows } = await c.query<{ list: string }>(LIST);
-    await c.query("commit");
+const LINES = `with old as (delete from app.edge_blocks where until <= now())
+  select coalesce(jsonb_object_agg(kind || ':' || name, extract(epoch from until)::bigint), '{}')::text as list from app.edge_blocks where until > now()`;
+const blockList = (pool: Pool): Promise<string> =>
+  asWorker(pool, "edge-block", async (c) => {
+    const { rows } = await c.query<{ list: string }>(LINES);
     return rows[0]?.list ?? "{}";
-  } finally {
-    c.release();
+  });
+
+/** Two workers may write at once: whoever writes last looks again, so the file ends as the database says. */
+async function writeBlocks(store: PackageStore, pool: Pool): Promise<void> {
+  let list = await blockList(pool);
+  for (let last = ""; list !== last; list = await blockList(pool)) {
+    await store.put(BLOCKED, list);
+    last = list;
   }
 }
 
@@ -88,6 +97,7 @@ export function edgeHandlers({ purge, store, pool }: Parts): Record<string, Hand
       persistent: true,
       remote: async (job, signal) => {
         if (!purge) return;
+        await writeBlocks(ready(), pool); // the order counts: refused at the edge, closed in the store, then out of the cache
         const old: string[] = [];
         for (const one of movesOf(job)) {
           signal?.throwIfAborted();
@@ -99,17 +109,8 @@ export function edgeHandlers({ purge, store, pool }: Parts): Record<string, Hand
     },
     "edge.block": {
       persistent: true,
-      // Two workers may write at once: whoever writes last looks again, so the file ends as the database says.
       remote: async () => {
-        if (!purge) return;
-        for (
-          let list = await blockList(pool), last = "";
-          list !== last;
-          list = await blockList(pool)
-        ) {
-          await ready().put(BLOCKED, list);
-          last = list;
-        }
+        if (purge) await writeBlocks(ready(), pool);
       },
       apply: () => Promise.resolve(),
     },

@@ -10,10 +10,10 @@ export interface Signed {
   query: string;
 }
 /**
- * Signs every file under `folder` ("p/<drama>/" or "p/<drama>/<package>/") until a Unix second. `viewer` is the pass id the
- * block list names; Bunny's path form cannot carry one, so there a viewer is cut off when the pass ends.
+ * Signs every file under `folder` ("p/<drama>/" or "p/<drama>/<package>/") until a Unix second. `number` is the pass's own
+ * number, inside the signed part, by which the block list names it. A shared free address has none.
  */
-export type Signer = (folder: string, until: number, viewer?: string) => Signed;
+export type Signer = (folder: string, until: number, number?: string) => Signed;
 export type EdgeConfig = Pick<
   Config,
   "EDGE_SUPPLIER" | "EDGE_BASE_URL" | "EDGE_KEY_ID" | "EDGE_SIGNING_KEY"
@@ -48,9 +48,9 @@ const webText = (bytes: Buffer) => bytes.toString("base64").replace(/[+=/]/gu, (
 function cloudFront(origin: string, keyId: string, pem: string): Signer {
   if (!/^[A-Z0-9]{8,32}$/u.test(keyId)) throw new Error("Invalid EDGE_KEY_ID");
   const key = rsaKey(pem);
-  return (folder, until, viewer) => {
+  return (folder, until, number) => {
     const base = `${origin}/${folder}`;
-    const mark = viewer === undefined ? "" : `v=${viewer}`;
+    const mark = number === undefined ? "" : `v=${number}`;
     const Resource = `${base}*${mark && `?${mark}`}`;
     const statement = { Resource, Condition: { DateLessThan: { "AWS:EpochTime": until } } };
     const policy = Buffer.from(JSON.stringify({ Statement: [statement] }));
@@ -62,11 +62,12 @@ function cloudFront(origin: string, keyId: string, pem: string): Signer {
 
 function bunny(origin: string, key: string): Signer {
   if (key.length < 16) throw new Error("Invalid EDGE_SIGNING_KEY");
-  return (folder, until) => {
+  return (folder, until, number) => {
     const path = `/${folder}`;
-    const text = `${path}${until}token_path=${path}`;
+    const mark = number === undefined ? "" : `&v=${number}`; // a parameter like any other: signed, in the order of its name
+    const text = `${path}${until}token_path=${path}${mark}`;
     const token = createHmac("sha256", key).update(text).digest("base64url");
-    const scope = `token_path=${encodeURIComponent(path)}&expires=${until}`;
+    const scope = `token_path=${encodeURIComponent(path)}${mark}&expires=${until}`;
     return { base: `${origin}/bcdn_token=HS256-${token}&${scope}${path}`, query: "" };
   };
 }

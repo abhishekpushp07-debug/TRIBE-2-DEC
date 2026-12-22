@@ -12,7 +12,8 @@ export type EndSessionOk = { ended: boolean };
 export type ListDraftProbesOk = { items: { id: string; title: string; createdAt: string }[] };
 export type CreateDraftProbeOk = { id: string; title: string; createdAt: string };
 export type GetDraftProbeOk = { id: string; title: string; createdAt: string };
-export type CreatePassOk = { file: string; passes: { base: string; query: string; expires_at: string }[]; episodes: { id: string; number: number; pass: number; path: string }[]; renew_after: string; next: Record<string, unknown> };
+export type CreatePassOk = { file: string; passes: { base: string; query: string; expires_at: string; access_until: Record<string, unknown> }[]; episodes: { id: string; number: number; pass: number; path: string }[]; renew_after: Record<string, unknown>; next: Record<string, unknown>; renew: Record<string, unknown> };
+export type RenewPassOk = { passes: { base: string; query: string; expires_at: string; access_until: Record<string, unknown> }[] };
 export type CreateViewerTicketOk = { ticket: string; kind: string; paused: boolean; age_confirmed: boolean; now: string; expires_at: string };
 export type MergeGuestHistoryOk = { moved: number };
 
@@ -22,7 +23,7 @@ async function call<T>(base: string, method: string, path: string, init?: Reques
   const body = await r.json();
   return r.ok ? { ok: true, status: r.status, data: body as T } : { ok: false, status: r.status, problem: body as Problem };
 }
-export const OPERATION_IDS = ["getHealth","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe","createPass","createViewerTicket","mergeGuestHistory"] as const;
+export const OPERATION_IDS = ["getHealth","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe","createPass","renewPass","createViewerTicket","mergeGuestHistory"] as const;
 export function createClient(base: string) {
   return {
   getHealth: (init?: RequestInit) => call<GetHealthOk>(base, "GET", "/api/health", init),
@@ -37,6 +38,7 @@ export function createClient(base: string) {
   createDraftProbe: (init?: RequestInit) => call<CreateDraftProbeOk>(base, "POST", "/api/v1/me/draft-probes", init),
   getDraftProbe: (path: { id: string }, init?: RequestInit) => call<GetDraftProbeOk>(base, "GET", "/api/v1/me/draft-probes/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   createPass: (path: { id: string }, init?: RequestInit) => call<CreatePassOk>(base, "POST", "/api/v1/dramas/{id}/pass".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  renewPass: (path: { id: string }, init?: RequestInit) => call<RenewPassOk>(base, "POST", "/api/v1/dramas/{id}/pass/renew".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   createViewerTicket: (init?: RequestInit) => call<CreateViewerTicketOk>(base, "POST", "/api/v1/viewer/ticket", init),
   mergeGuestHistory: (init?: RequestInit) => call<MergeGuestHistoryOk>(base, "POST", "/api/v1/viewer/merge", init),
   };

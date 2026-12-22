@@ -1072,7 +1072,8 @@
                     "passes",
                     "episodes",
                     "renew_after",
-                    "next"
+                    "next",
+                    "renew"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -1086,7 +1087,8 @@
                         "required": [
                           "base",
                           "query",
-                          "expires_at"
+                          "expires_at",
+                          "access_until"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -1099,6 +1101,13 @@
                           "expires_at": {
                             "type": "string",
                             "format": "date-time"
+                          },
+                          "access_until": {
+                            "format": "date-time",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         }
                       }
@@ -1131,12 +1140,21 @@
                       }
                     },
                     "renew_after": {
-                      "type": "string",
-                      "format": "date-time"
+                      "format": "date-time",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "next": {
                       "type": [
                         "integer",
+                        "null"
+                      ]
+                    },
+                    "renew": {
+                      "type": [
+                        "string",
                         "null"
                       ]
                     }
@@ -1175,8 +1193,113 @@
               }
             }
           },
-          "409": {
-            "description": "MOVE_REFUSED: the grant ends before a download would",
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PLAYBACK_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dramas/{id}/pass/renew": {
+      "post": {
+        "operationId": "renewPass",
+        "summary": "While the database is away: the same passes again, from the renew text of the last answer",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "renew"
+                ],
+                "properties": {
+                  "renew": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The passes, at most until 90 minutes after the last real check",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "passes"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "passes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "base",
+                          "query",
+                          "expires_at",
+                          "access_until"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "base": {
+                            "type": "string"
+                          },
+                          "query": {
+                            "type": "string"
+                          },
+                          "expires_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "access_until": {
+                            "format": "date-time",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TICKET_INVALID",
             "content": {
               "application/problem+json": {
                 "schema": {

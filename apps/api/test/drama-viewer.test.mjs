@@ -117,7 +117,7 @@ test("UA16: one age step per device opens the free episodes for a guest, and onl
   assert.equal((await (await post(path, { who: member, ticket: mine.ticket })).json()).episodes.length, 7);
   assert.deepEqual(await refusal(await post(path, { who: member })), [403, "AGE_CHECK_REQUIRED"], "a grant does not skip the step");
   assert.equal((await (await post(path, { who: creator })).json()).episodes.length, 7, "the owner needs no step");
-  await admin.query("insert into app.pass_blocks (viewer_id, reason) values ($1, 'SHARED_PASS')", [open(ticket).viewer]);
+  await admin.query("insert into app.pass_blocks (viewer_id, case_ref, reason) values ($1, 'CASE-3', 'SHARED_PASS')", [open(ticket).viewer]);
   assert.deepEqual(await refusal(await post(path, { ticket })), [403, "FORBIDDEN"], "a guest can be cut off too");
   assert.deepEqual(await refusal(await post("/api/v1/viewer/ticket", { body: { age_confirmed: "yes" } })), [400, "VALIDATION_FAILED"]);
 });

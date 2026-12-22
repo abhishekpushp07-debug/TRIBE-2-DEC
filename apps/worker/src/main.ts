@@ -13,6 +13,8 @@ const clock = systemClock;
 const me = cfg.WORKER_ID || `${hostname()}-${process.pid}`;
 const pool = new Pool({ connectionString: cfg.DATABASE_URL, application_name: "tribe-worker", max: 3 });
 // An idle client whose server connection drops emits "error"; unhandled, that would crash the worker.
+// The same for a client in use: its statement already rejects, and the loops log that.
+pool.on("connect", (c) => c.on("error", () => undefined));
 pool.on("error", (e: Error & { code?: string }) => log("db_idle_error", { code: e.code ?? "error" }));
 const log = (msg: string, f: Record<string, unknown> = {}) => process.stdout.write(JSON.stringify({ t: clock.now().toISOString(), msg, worker: me, ...f }) + "\n");
 let stopping = false;
