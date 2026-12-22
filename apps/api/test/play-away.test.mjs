@@ -141,7 +141,7 @@ test("connections that die in the middle of a statement end no process: 503, and
 test("a free play has the same text in every process, opens one package only, and costs the edge one read per file", async () => {
   for (const [name, { env, edge }] of Object.entries(sites)) {
     const [one, two] = dramaB.episodes;
-    const script = `const p = require(process.argv[1]); p.openPlay(process.env); process.stdout.write(JSON.stringify([p.freePlay(process.argv[2], process.argv[3], "U"), p.freePlay(process.argv[2], process.argv[3], "UA16")]));`;
+    const script = `const p = require(process.argv[1]); p.openPlay(process.env); process.stdout.write(JSON.stringify([p.freePlay(process.argv[2], { package: process.argv[3], playlist: null }, "U"), p.freePlay(process.argv[2], { package: process.argv[3], playlist: null }, "UA16")]));`;
     const other = () =>
       execFileSync(process.execPath, ["-e", script, PLAY, dramaB.id, one.package], {
         env: { ...process.env, ...env },

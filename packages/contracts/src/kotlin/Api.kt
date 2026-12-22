@@ -692,6 +692,88 @@ class Api(private val calls: Calls) {
         json(StartUploadUploadForm),
     )
 
+    /** The caption tracks of my drama, by episode and language */
+    suspend fun listCaptions(
+        id: String,
+    ): Answer<ListCaptionsAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/dramas/${part(id)}/captions",
+            Signed.ALWAYS,
+        ),
+        json(ListCaptionsAnswerForm),
+    )
+
+    /** One track of mine: the lines of its newest version, or of ?version=, and its history */
+    suspend fun getCaptions(
+        id: String,
+        episode: String,
+        language: String,
+        version: Long? = null,
+    ): Answer<GetCaptionsAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/dramas/${part(id)}/episodes/${part(episode)}/captions/${part(language)}",
+            Signed.ALWAYS,
+            query = listOf("version" to version?.toString()),
+        ),
+        json(GetCaptionsAnswerForm),
+    )
+
+    /** A SubRip or WebVTT file in UTF-8 or UTF-16, up to 1 MB, as the captions of one language; If-Match replaces the version it names */
+    suspend fun putCaptions(
+        id: String,
+        episode: String,
+        language: String,
+        body: ByteArray,
+        ifMatch: String? = null,
+        sure: PutCaptionsSure? = null,
+    ): Answer<PutCaptionsAnswer> = calls.ask(
+        Ask(
+            "PUT",
+            "/api/v1/dramas/${part(id)}/episodes/${part(episode)}/captions/${part(language)}",
+            Signed.ALWAYS,
+            query = listOf("sure" to sure?.text),
+            headers = listOf("If-Match" to ifMatch),
+            file = body,
+        ),
+        json(PutCaptionsAnswerForm),
+    )
+
+    /** Change some lines of my track, or bring an older version back; both make a new version */
+    suspend fun mendCaptions(
+        id: String,
+        episode: String,
+        language: String,
+        ifMatch: String,
+        body: MendCaptionsBody,
+    ): Answer<PutCaptionsAnswer> = calls.ask(
+        Ask(
+            "PATCH",
+            "/api/v1/dramas/${part(id)}/episodes/${part(episode)}/captions/${part(language)}",
+            Signed.ALWAYS,
+            headers = listOf("If-Match" to ifMatch),
+            body = MendCaptionsBodyForm.write(body),
+        ),
+        json(PutCaptionsAnswerForm),
+    )
+
+    /** Take the captions of one language away */
+    suspend fun removeCaptions(
+        id: String,
+        episode: String,
+        language: String,
+        ifMatch: String,
+    ): Answer<PutCaptionsAnswer> = calls.ask(
+        Ask(
+            "DELETE",
+            "/api/v1/dramas/${part(id)}/episodes/${part(episode)}/captions/${part(language)}",
+            Signed.ALWAYS,
+            headers = listOf("If-Match" to ifMatch),
+        ),
+        json(PutCaptionsAnswerForm),
+    )
+
     /** Whether the next episode starts by itself; chosen_at is null before the first tap */
     suspend fun getPlayerChoice(): Answer<GetPlayerChoiceAnswer> = calls.ask(
         Ask(
@@ -719,7 +801,7 @@ class Api(private val calls: Calls) {
     suspend fun createPass(
         id: String,
         viewerTicket: String? = null,
-        download: CreatePassDownload? = null,
+        download: PutCaptionsSure? = null,
         from: Long? = null,
     ): Answer<CreatePassAnswer> = calls.ask(
         Ask(

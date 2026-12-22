@@ -34,14 +34,14 @@ const ACCESS = `
       when (select yes from cut) then 'FORBIDDEN'
       when (select app.me()) is null then 'NOT_AUTHENTICATED'
       when d.whole is null and not exists (select from g) then 'EPISODE_LOCKED' end as refusal,
-    d.whole, e.id, e.number, m.package, d.grown_only and e.number <= d.free_episodes as free, (select max(until) from g where g.episode_id = e.id) as one
+    d.whole, e.id, e.number, m.package, m.manifest ->> 'playlist' as playlist, d.grown_only and e.number <= d.free_episodes as free, (select max(until) from g where g.episode_id = e.id) as one
   from d left join (app.episodes e join app.media_assets m on m.id = e.media_id and m.state = 'ready')
     on e.drama_id = d.id and not e.held and e.state <> 'removed'),
     note as (insert into app.passes (day, number, viewer_id, drama_id, session_id, ends_at)
       select (ends at time zone 'Asia/Kolkata')::date, $3, coalesce((select app.me()), (select app.viewer_id())), $1, $4, ends
       from (select least(now() + make_interval(secs => $5), max(greatest(whole, one)) + interval '${FINISH} seconds') + interval '1 minute' as ends
         from answer where refusal is null having max(greatest(whole, one)) is not null) t)
-  select refusal, case when (select yes from cut) then 'FORBIDDEN' else 'EPISODE_LOCKED' end as closed, extract(epoch from whole)::float8 as whole, id, number, package,
+  select refusal, case when (select yes from cut) then 'FORBIDDEN' else 'EPISODE_LOCKED' end as closed, extract(epoch from whole)::float8 as whole, id, number, package, playlist,
     extract(epoch from case when free then 'infinity' else one end)::float8 as single from answer order by number`;
 
 // A cut, a sign-out and a revoke take the same lock (0024) before they list the passes that are out: taken here in a statement of
