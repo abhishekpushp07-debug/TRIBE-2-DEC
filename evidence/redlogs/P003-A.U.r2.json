@@ -1,0 +1,22 @@
+{
+ "pocket": "P003-A.U.r2",
+ "recorded_at": "2026-12-22T03:24:38.478Z",
+ "head": "83c95af6d62dc100eb92a2cd1a4d8c5541b20686",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M specs/P003/plan.md",
+  " M specs/P003/spec.md",
+  " M specs/P003/tasks.md",
+  "?? scripts/test/p003-bench.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec scripts/test/p003-bench.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/testdb.mjs",
+   "at_base": "812f342b1eccf3b6263a1fe634e0dda4c8ef4ba2",
+   "at_record": "e3b394401c481d9110bc96cc62530e5fe20bb26c"
+  }
+ ],
+ "log": "P003-A.U.r2.log"
+}

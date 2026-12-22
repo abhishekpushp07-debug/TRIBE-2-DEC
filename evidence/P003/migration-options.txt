@@ -1,0 +1,48 @@
+PostgreSQL 18.7. Disposable private test cluster, fresh roles and a
+three-step inert chain. The original runner allowed down 1.5. The
+recorded failure shows only 0001_one remaining instead of all three.
+The corrected runner exits 2 before any ledger changes. Down without
+a count rolls back one entry. An explicit 2 then clears the other two.
+
+During the focused check the old late-migration assertion expected a
+name beginning with 000. The runner correctly reported 0010_account_scope.
+Check the complete error using the latest file in the untouched chain.
+The default folders are in use here, with no directory override.
+
+$ node --test --test-concurrency=1 --test-reporter=spec '--test-name-pattern=^C |^D rehearsal: up' db/test/migration-options.test.mjs db/test/spine.test.mjs
+✔ C migration command refuses unsupported operations and surplus inputs (1117.922643ms)
+✔ C migration rollback accepts no fractional or unbounded counts (1586.018576ms)
+✔ C migration command preserves valid commands and test flag positions (1601.876266ms)
+✔ C rejected rollback preserves the complete ledger and valid counts are exact (967.361351ms)
+✔ C runner: a migration without its rollback file is refused before anything runs, naming the file (562.719474ms)
+✔ C runner: an applied migration whose file changed is refused, naming the file (530.54555ms)
+✔ C runner: only owner_migrator may migrate (245.9595ms)
+✔ C runner: duplicate numbers, a migration older than one already applied, and an applied migration whose file is gone are refused (698.831381ms)
+✔ D rehearsal: up, down, up on a seeded database gives empty schema diffs and intact seeded rows (3894.712004ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12122.452016
+exit 0
+$ node scripts/mutate.mjs specs/P003/defects/migration-options.json
+10 planted, 10 caught
+exit 0
+$ node scripts/mutate.mjs specs/P003/defects/history-helper.json
+17 planted, 17 caught
+exit 0
+$ node scripts/mutate.mjs specs/P003/defects/history.json
+6 planted, 6 caught
+exit 0
+$ node scripts/mutate.mjs specs/P003/defects/indexes.json
+6 planted, 6 caught
+exit 0
+$ node scripts/mutate.mjs specs/P003/defects/types.json
+5 planted, 5 caught
+exit 0
+$ node scripts/mutate.mjs specs/P003/defects/inventory.json
+6 planted, 6 caught
+exit 0

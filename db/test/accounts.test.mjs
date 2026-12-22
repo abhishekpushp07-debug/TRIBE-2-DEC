@@ -3,6 +3,9 @@
 // to the account's session generation, and revoke through the D-144 epoch function.
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { join } from "node:path";
 import { createHash, randomBytes } from "node:crypto";
 import pg from "pg";
 import { execFile } from "node:child_process";
@@ -26,11 +29,24 @@ async function asActor(url, actor, epoch, fn) {
   try { await c.query("begin"); await c.query("select set_config('try.actor_id',$1,true), set_config('try.session_epoch',$2,true)", [actor, String(epoch)]);
     const r = await fn(c); await c.query("commit"); return r; } catch (e) { await c.query("rollback").catch(() => {}); throw e; } finally { await c.end(); }
 }
-// The outbox is read the way the worker reads it (the migrator sees only what auth_admin may, by its membership).
+// The local fixture observes the same historical grants even when the worker cannot log in.
+const run = promisify(execFile);
 async function outbox(d, topic) {
-  const c = new pg.Client({ connectionString: d.urls.app_worker }); await c.connect();
-  try { await c.query("begin"); await c.query("select set_config('try.worker_id','w-test',true)");
-    const r = await c.query("select count(*)::int n from app.outbox_events where topic=$1", [topic]); await c.query("commit"); return r.rows[0].n; } finally { await c.end(); }
+  assert.match(d.name, /^t_acct_(signin|revoke|rls)_[a-f0-9]{8}$/);
+  const { stdout } = await run("bash", [join(import.meta.dirname, "../../scripts/pg-local.sh"),
+    "psql", "-XqAt", "-v", "ON_ERROR_STOP=1", "-d", d.name, "-c", `
+      begin read only;
+      set local role app_worker;
+      set local try.worker_id = 'w-test';
+      select json_build_object('role', current_user,
+        'account.created', count(*) filter (where topic = 'account.created'),
+        'session.revoked', count(*) filter (where topic = 'session.revoked'),
+        'recovery.opened', count(*) filter (where topic = 'recovery.opened'))
+      from app.outbox_events;
+      commit;`]);
+  const counts = JSON.parse(stdout);
+  assert.equal(counts.role, "app_worker");
+  return counts[topic];
 }
 // Test-only reach into auth_admin rows: the migrator is a member of auth_admin, whose policies need try.auth_op bound.
 async function asAuth(d, sql, params = []) {

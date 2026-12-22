@@ -1,0 +1,92 @@
+{
+ "id": "P004.mut-references",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "db/test/command-references.test.mjs"
+ ],
+ "binds": [
+  "db/testdb.mjs"
+ ],
+ "timeout_s": 45,
+ "defects": [
+  {
+   "id": "sql-null",
+   "file": "db/migrations/0012_command_references.sql",
+   "find": "response_ref is null",
+   "replace": "false",
+   "covers": "R5 pending rows"
+  },
+  {
+   "id": "empty",
+   "file": "db/migrations/0012_command_references.sql",
+   "find": "response_ref = '{}'::jsonb",
+   "replace": "false",
+   "covers": "R5 empty acknowledgement"
+  },
+  {
+   "id": "extra",
+   "file": "db/migrations/0012_command_references.sql",
+   "find": "response_ref = jsonb_build_object('id', response_ref ->> 'id')",
+   "replace": "true",
+   "covers": "R5 unexpected fields"
+  },
+  {
+   "id": "allow-null",
+   "file": "db/migrations/0012_command_references.sql",
+   "find": "), false)",
+   "replace": "), true)",
+   "covers": "R5 missing or null identifier"
+  },
+  {
+   "id": "loose-type",
+   "file": "db/migrations/0012_command_references.sql",
+   "find": "~ '^[0-9a-f]",
+   "replace": "~* '^[0-9a-f]",
+   "covers": "R5 noncanonical uppercase"
+  },
+  {
+   "id": "start",
+   "file": "db/migrations/0012_command_references.sql",
+   "find": "~ '^[0-9a-f]",
+   "replace": "~ '[0-9a-f]",
+   "covers": "R5 prefix"
+  },
+  {
+   "id": "end",
+   "file": "db/migrations/0012_command_references.sql",
+   "find": "{12}$'",
+   "replace": "{12}'",
+   "covers": "R5 trailing newline"
+  },
+  {
+   "id": "uuid-chars",
+   "file": "db/migrations/0012_command_references.sql",
+   "find": "^[0-9a-f]",
+   "replace": "^[0-9a-z]",
+   "covers": "R5 malformed UUID"
+  },
+  {
+   "id": "links",
+   "file": "db/migrations/0012_command_references.sql",
+   "find": "~ '^[0-9a-f]{8}",
+   "replace": "~ '^https.*|^[0-9a-f]{8}",
+   "covers": "R5 link in ID"
+  },
+  {
+   "id": "old",
+   "file": "db/migrations/0012_command_references.sql",
+   "find": "not valid;",
+   "replace": ";",
+   "covers": "R5 old outcomes"
+  },
+  {
+   "id": "down",
+   "file": "db/migrations/0012_command_references.down.sql",
+   "find": "alter table app.idempotency_keys drop constraint command_reference;",
+   "replace": "select 1;",
+   "covers": "R5 constraint remains after down"
+  }
+ ]
+}

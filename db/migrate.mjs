@@ -11,9 +11,18 @@ import { join } from "node:path";
 import pg from "pg";
 
 const args = process.argv.slice(2);
-const withTest = args.includes("--with-test");
-const cmd = args.find((a) => !a.startsWith("--")) ?? "status";
-const n = Number(args.filter((a) => !a.startsWith("--"))[1] ?? 1);
+const operands = args.filter((arg) => arg !== "--with-test");
+const flags = args.length - operands.length;
+const withTest = flags === 1;
+const [cmd = "status", count] = operands;
+const n = Number(count ?? 1);
+// A fractional limit would run one rollback too many. Validate before the ledger is opened.
+if (flags > 1 || operands.length > 2 || !["status", "up", "down"].includes(cmd) ||
+    (count !== undefined && (cmd !== "down" || !/^[0-9]+$/.test(count))) ||
+    !Number.isSafeInteger(n) || n < 1) {
+  console.error("usage: node db/migrate.mjs [status | up | down [positive-count]] [--with-test]");
+  process.exit(2);
+}
 // MIGRATE_DIRS (colon-separated) replaces the default folders; tests use it to run planted chains.
 const DIRS = process.env.MIGRATE_DIRS ? process.env.MIGRATE_DIRS.split(":")
   : [join(import.meta.dirname, "migrations"), ...(withTest ? [join(import.meta.dirname, "test-migrations")] : [])];

@@ -1,0 +1,25 @@
+{
+ "pocket": "P003-A.B.r2",
+ "recorded_at": "2026-12-22T03:37:42.529Z",
+ "head": "9cc1187f618f00e0e5c200ce88a516714b75d730",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "A  db/provision/roles.sql",
+  "A  db/test/roles.test.mjs",
+  " M specs/P003/plan.md",
+  " M specs/P003/spec.md",
+  " M specs/P003/tasks.md",
+  "?? evidence/redlogs/P003-A.B.r1.json",
+  "?? evidence/redlogs/P003-A.B.r1.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=^B fresh db/test/roles.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/provision/roles.sql",
+   "at_base": null,
+   "at_record": "6ada632efc86de9071504871c35b0ed760541508"
+  }
+ ],
+ "log": "P003-A.B.r2.log"
+}

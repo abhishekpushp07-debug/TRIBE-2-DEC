@@ -1,0 +1,43 @@
+# P004 · Command receipts
+
+- [x] T001 [overview] Restate D-181, D-182, D-234 and the receipt boundary in the unit spec.
+- [x] T002 [head] Record failures in `db/test/command-keys.test.mjs`, `evidence/redlogs/P004-A.B.r1.json` and `evidence/redlogs/P004-A.B.r1.log`.
+- [x] T003 [head] Add `db/migrations/0011_command_keys.sql` and `db/migrations/0011_command_keys.down.sql`. Record the checks in `evidence/P004/keys.txt`.
+- [x] T004 [head] Register `specs/P004/defects/keys.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Save `evidence/P004.mut-keys/mutations.json`.
+- [x] T005 [head] Challenge unsafe results in `db/test/command-references.test.mjs`, `evidence/redlogs/P004-A.G.r1.json` and `evidence/redlogs/P004-A.G.r1.log`.
+- [x] T006 [head] Restrict new results in `db/migrations/0012_command_references.sql` and `db/migrations/0012_command_references.down.sql`. Save `evidence/P004/references.txt`.
+- [x] T007 [head] Register `specs/P004/defects/references.json` and `evidence/P004.mut-references/mutations.json` with the crucial paths.
+- [x] T008 [head] Bind `apps/api/src/receipts/fingerprint.ts` with `apps/api/src/receipts/package.json`, `db/test/fingerprint.test.mjs`, `evidence/redlogs/P004-A.D.r1.json` and `evidence/redlogs/P004-A.D.r1.log`.
+- [x] T009 [head] Add `specs/P004/defects/fingerprint.json`, `evidence/P004.mut-fingerprint/mutations.json` and `evidence/P004/fingerprint.txt`.
+- [x] T010 [head] Record first failures in `db/test/command-retry.test.mjs`, `evidence/redlogs/P004-A.C.r1.json` and `evidence/redlogs/P004-A.C.r1.log`.
+- [x] T011 [head] Build `apps/api/src/receipts/api.ts` and verify overlapping writes in `evidence/P004/retry.txt`.
+- [x] T012 [head] Register `specs/P004/defects/retry.json`, `evidence/P004.mut-retry/mutations.json` and the crucial paths.
+- [x] T013 [head] Record proxy rejection in `evidence/redlogs/P004-A.D.r2.json` and `evidence/redlogs/P004-A.D.r2.log`. Build the new source through `apps/api/tsconfig.json`.
+- [x] T014 [head] Reproduce the upgrade grant gap in `db/test/command-expiry.test.mjs`, `evidence/redlogs/P004-A.C.r2.json` and `evidence/redlogs/P004-A.C.r2.log`.
+- [x] T015 [head] Add `db/migrations/0013_command_expiry.sql` and `db/migrations/0013_command_expiry.down.sql`. Bind `specs/P004/defects/expiry.json`, `evidence/P004.mut-expiry/mutations.json` and `evidence/P004/expiry.txt`.
+- [x] T016 [head] Match P002 R24 and R46 after reproducing the drift in `evidence/redlogs/P004-A.C.r3.json` and `evidence/redlogs/P004-A.C.r3.log`.
+- [x] T017 [head] Refresh `evidence/P003.mut-context/mutations.json` and `evidence/P003.mut-commit/mutations.json` because both bind the API compiler configuration.
+- [x] T018 [head] Record the two local Q-1301 measurements for A.C and A.E in `evidence/P004/overlap.txt`. Supplier delivery remains open.
+- [x] T019 [head] Prove the source directory needs local module mode in `evidence/redlogs/P004-A.D.r3.json` and `evidence/redlogs/P004-A.D.r3.log`. Mark the local package private.
+- [x] T020 [head] Record N failures in `db/test/inbox.test.mjs` and `evidence/redlogs/P004-A.N.r1.json`, `evidence/redlogs/P004-A.N.r1.log`.
+- [x] T021 [head] Add `db/migrations/0014_provider_events.sql`, `db/migrations/0014_provider_events.down.sql` and `evidence/P004/inbox.txt`. Update `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
+- [x] T022 [head] Bind `specs/P004/defects/inbox.json` and `evidence/P004.mut-inbox/mutations.json`.
+- [x] T023 [head] Record O failures in `db/test/webhook.test.mjs`, `evidence/redlogs/P004-A.O.r1.json` and `evidence/redlogs/P004-A.O.r1.log`.
+- [x] T024 [head] Authenticate signed bytes in `apps/api/src/receipts/webhook.ts`. Save `evidence/P004/webhook.txt`, `specs/P004/defects/webhook.json` and `evidence/P004.mut-webhook/mutations.json`.
+- [x] T025 [head] Record projection failures in `db/test/inbox-flow.test.mjs`, `evidence/redlogs/P004-A.N.r2.json` and `evidence/redlogs/P004-A.N.r2.log`.
+- [x] T026 [head] Build `apps/api/src/receipts/intake.ts` for the intake and recovery transaction. Save `evidence/P004/projection.txt` and `evidence/P004/quality.txt`.
+- [x] T027 [head] Register `specs/P004/defects/projection.json` and `evidence/P004.mut-projection/mutations.json`.
+- [x] T028 [head] Reproduce index drift, suppressed review and malformed pending facts in `evidence/redlogs/P004-A.N.r3.json` and `evidence/redlogs/P004-A.N.r3.log`. Tighten 0014 before integration.
+- [x] T029 [head] Prove the new display contract in `db/test/india-time.test.mjs`, `evidence/redlogs/P004-A.R.r1.json` and `evidence/redlogs/P004-A.R.r1.log`.
+- [x] T030 [head] Implement `packages/policy/src/presentation/india.ts` and `packages/policy/src/presentation/package.json`. Verify the database instant and record `evidence/P004/india.txt`.
+- [x] T031 [head] Bind `specs/P004/defects/india.json`, `evidence/P004.mut-india/mutations.json`. Update the crucial registry and card.
+- [x] T032 [head] Describe the new caller contract in `specs/P004/usage.md`.
+- [x] T033 [head] Verify the missing transformations separately in `evidence/redlogs/P004-A.R.r2.json` and `evidence/redlogs/P004-A.R.r2.log`.
+- [x] T034 [head] Record A.B sweep failures in `db/test/command-sweep.test.mjs`, `evidence/redlogs/P004-A.B.r2.json` and `evidence/redlogs/P004-A.B.r2.log`.
+- [x] T035 [head] Add `db/migrations/0015_expired_commands.sql` and `db/migrations/0015_expired_commands.down.sql`. Document the P002 call in `specs/P004/usage.md`.
+- [x] T036 [head] Bind `specs/P004/defects/sweep.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Save `evidence/P004.mut-sweep/mutations.json` and `evidence/P004/sweep.txt`.
+- [x] T037 [head] Record the policy failures in `db/test/receipt-policies.test.mjs`, `evidence/redlogs/P004-A.F.r1.json` and `evidence/redlogs/P004-A.F.r1.log`.
+- [x] T038 [head] Apply explicit checks in `db/migrations/0016_receipt_policies.sql` and `db/migrations/0016_receipt_policies.down.sql`. Limit independent fixture observers in `db/test/inbox-flow.test.mjs` and `db/test/india-time.test.mjs`.
+- [x] T039 [head] Register `specs/P004/defects/policies.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Save `evidence/P004/policies.txt` and `evidence/P004.mut-policies/mutations.json`.
+- [x] T040 [head] Refresh the bound observer proofs `evidence/P004.mut-projection/mutations.json` and `evidence/P004.mut-india/mutations.json`.
+- [x] T041 [head] Reproduce a permissive legacy policy in `evidence/redlogs/P004-A.F.r2.json` and `evidence/redlogs/P004-A.F.r2.log`. Keep the owner boundary restrictive.

@@ -1,0 +1,22 @@
+{
+ "pocket": "P003-A.B.r1",
+ "recorded_at": "2026-12-22T03:36:21.856Z",
+ "head": "9cc1187f618f00e0e5c200ce88a516714b75d730",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M specs/P003/plan.md",
+  " M specs/P003/spec.md",
+  " M specs/P003/tasks.md",
+  "?? db/test/roles.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec db/test/roles.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/provision/roles.sql",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P003-A.B.r1.log"
+}

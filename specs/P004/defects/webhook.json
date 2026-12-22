@@ -1,0 +1,208 @@
+{
+ "id": "P004.mut-webhook",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "db/test/webhook.test.mjs"
+ ],
+ "timeout_s": 10,
+ "defects": [
+  {
+   "id": "reject-authentic",
+   "file": "apps/api/src/receipts/webhook.ts",
+   "find": "valid !== true",
+   "replace": "valid === true",
+   "covers": "R13. Accept a fresh authentic transmission."
+  },
+  {
+   "id": "ignore-denial",
+   "file": "apps/api/src/receipts/webhook.ts",
+   "find": "valid !== true",
+   "replace": "valid === null",
+   "covers": "R13. Do not decode failed authentication or stale deliveries."
+  },
+  {
+   "id": "normalize-bytes",
+   "file": "apps/api/src/receipts/webhook.ts",
+   "find": "new Uint8Array(snapshot)",
+   "replace": "snapshot.subarray(1)",
+   "covers": "R13. Pass all original signed bytes to the verifier."
+  },
+  {
+   "id": "mutable-signer",
+   "file": "apps/api/src/receipts/webhook.ts",
+   "find": "new Uint8Array(snapshot)",
+   "replace": "snapshot",
+   "covers": "R13. The verifier must not mutate the parsed and hashed snapshot."
+  },
+  {
+   "id": "mutable-caller",
+   "file": "apps/api/src/receipts/webhook.ts",
+   "find": "new Uint8Array(bytes)",
+   "replace": "bytes",
+   "covers": "R13. A caller changing the original must not influence accepted facts."
+  },
+  {
+   "id": "wrong-digest",
+   "file": "apps/api/src/receipts/webhook.ts",
+   "find": "hash(\"sha256\", snapshot)",
+   "replace": "hash(\"sha256\", JSON.stringify(body))",
+   "covers": "R13. Hash exact bytes including whitespace."
+  },
+  {
+   "id": "mutable-event",
+   "file": "apps/api/src/receipts/webhook.ts",
+   "find": "Object.freeze(this)",
+   "replace": "Object.seal(this)",
+   "covers": "R13. Freeze every returned event."
+  },
+  {
+   "id": "open-constructor",
+   "file": "apps/api/src/receipts/webhook.ts",
+   "find": "token !== authority",
+   "replace": "token === undefined",
+   "covers": "R13. Never expose construction through a prototype."
+  },
+  {
+   "id": "fake-brand",
+   "file": "apps/api/src/receipts/webhook.ts",
+   "find": "#issued in value",
+   "replace": "\"merchant\" in value",
+   "covers": "R13. A copy with identical fields lacks provenance."
+  },
+  {
+   "id": "reject-issued",
+   "file": "apps/api/src/receipts/webhook.ts",
+   "find": "#issued in value",
+   "replace": "!(#issued in value)",
+   "covers": "R13. Recognize an issued receipt."
+  },
+  {
+   "id": "wrong-merchant",
+   "file": "apps/api/src/receipts/webhook.ts",
+   "find": "field(value, \"merchant\") !== merchant",
+   "replace": "field(value, \"merchant\") === null",
+   "covers": "R13. The decoded merchant must match server configuration."
+  },
+  {
+   "id": "unscoped-channel",
+   "file": "apps/api/src/receipts/webhook.ts",
+   "find": "!identifier(channel)",
+   "replace": "channel === null",
+   "covers": "R13. Only a safe configured channel may scope a receipt."
+  },
+  {
+   "id": "missing-field",
+   "file": "apps/api/src/receipts/webhook.ts",
+   "find": " || ref === null",
+   "replace": " || false",
+   "covers": "R13. Require both narrow facts."
+  },
+  {
+   "id": "extra-fields",
+   "file": "apps/api/src/receipts/webhook.ts",
+   "find": "Reflect.ownKeys(value).length === 4",
+   "replace": "Reflect.ownKeys(value).length >= 4",
+   "covers": "R13. Reject any extra normalized field."
+  },
+  {
+   "id": "array-facts",
+   "file": "apps/api/src/receipts/webhook.ts",
+   "find": "!Array.isArray(value) && Reflect.ownKeys(value).length === 4",
+   "replace": "Object.keys(value).length === 4",
+   "covers": "R13. No list may stand for normalized facts."
+  },
+  {
+   "id": "proxy-facts",
+   "file": "apps/api/src/receipts/webhook.ts",
+   "find": "!types.isProxy(value) && ",
+   "replace": "true && ",
+   "covers": "R13. Do not trust proxy-supplied fields."
+  },
+  {
+   "id": "allow-accessor",
+   "file": "apps/api/src/receipts/webhook.ts",
+   "find": "if (property === undefined || !Object.hasOwn(property, \"value\")) return null;\n  const value: unknown = property.value;",
+   "replace": "const value: unknown = Reflect.get(record, name);",
+   "covers": "R13. Reject getters without invoking them."
+  },
+  {
+   "id": "reject-limit",
+   "file": "apps/api/src/receipts/webhook.ts",
+   "find": "{1,128}",
+   "replace": "{1,127}",
+   "covers": "R13. Accept identifiers up to 128 characters."
+  },
+  {
+   "id": "too-long",
+   "file": "apps/api/src/receipts/webhook.ts",
+   "find": "{1,128}",
+   "replace": "{1,129}",
+   "covers": "R13. Reject identifiers over 128 characters."
+  },
+  {
+   "id": "invalid-character",
+   "file": "apps/api/src/receipts/webhook.ts",
+   "find": "0-9_.:-",
+   "replace": "0-9_.:/-",
+   "covers": "R13. Reject slashes in identifiers."
+  },
+  {
+   "id": "empty-body",
+   "file": "apps/api/src/receipts/webhook.ts",
+   "find": "bytes.byteLength >= 1",
+   "replace": "bytes.byteLength >= 0",
+   "covers": "R13. Reject empty bodies before authentication."
+  },
+  {
+   "id": "one-byte",
+   "file": "apps/api/src/receipts/webhook.ts",
+   "find": "bytes.byteLength >= 1",
+   "replace": "bytes.byteLength >= 2",
+   "covers": "R13. Accept the smallest JSON body."
+  },
+  {
+   "id": "max-body",
+   "file": "apps/api/src/receipts/webhook.ts",
+   "find": "bytes.byteLength <= 65_536",
+   "replace": "bytes.byteLength < 65_536",
+   "covers": "R13. Accept the inclusive maximum."
+  },
+  {
+   "id": "oversize",
+   "file": "apps/api/src/receipts/webhook.ts",
+   "find": "bytes.byteLength <= 65_536",
+   "replace": "bytes.byteLength <= 65_537",
+   "covers": "R13. Reject an oversized body before authentication."
+  },
+  {
+   "id": "bad-header",
+   "file": "apps/api/src/receipts/webhook.ts",
+   "find": "!/^[!-~](?:[ -~]*[!-~])?$/u.test(signature)",
+   "replace": "signature.length === 0",
+   "covers": "R13. Reject invalid header characters before authentication."
+  },
+  {
+   "id": "replace-utf8",
+   "file": "apps/api/src/receipts/webhook.ts",
+   "find": "fatal: true",
+   "replace": "fatal: false",
+   "covers": "R13. Reject malformed UTF-8 instead of replacing bytes."
+  },
+  {
+   "id": "strip-bom",
+   "file": "apps/api/src/receipts/webhook.ts",
+   "find": "ignoreBOM: true",
+   "replace": "ignoreBOM: false",
+   "covers": "R13. Reject a JSON byte-order mark."
+  },
+  {
+   "id": "decode-first",
+   "file": "apps/api/src/receipts/webhook.ts",
+   "find": "const valid: unknown = source.authenticate",
+   "replace": "JSON.parse(new TextDecoder().decode(snapshot));\n    const valid: unknown = source.authenticate",
+   "covers": "R13. Authenticate even malformed signed deliveries before parsing."
+  }
+ ]
+}

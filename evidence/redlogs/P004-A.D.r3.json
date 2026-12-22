@@ -1,0 +1,53 @@
+{
+ "pocket": "P004-A.D.r3",
+ "recorded_at": "2026-12-22T04:54:01.205Z",
+ "head": "0d7365d4e0be2b86848843c6bd2c89866366a1c9",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "A  apps/api/src/receipts/api.ts",
+  "A  apps/api/src/receipts/fingerprint.ts",
+  "M  apps/api/tsconfig.json",
+  "A  db/migrations/0013_command_expiry.down.sql",
+  "A  db/migrations/0013_command_expiry.sql",
+  "A  db/test/command-expiry.test.mjs",
+  "A  db/test/command-retry.test.mjs",
+  "A  db/test/fingerprint.test.mjs",
+  "M  evidence/P003.mut-commit/mutations.json",
+  "M  evidence/P003.mut-context/mutations.json",
+  "A  evidence/P004.mut-expiry/mutations.json",
+  "A  evidence/P004.mut-fingerprint/mutations.json",
+  "A  evidence/P004.mut-retry/mutations.json",
+  "A  evidence/P004/expiry.txt",
+  "A  evidence/P004/fingerprint.txt",
+  "A  evidence/P004/overlap.txt",
+  "A  evidence/P004/retry.txt",
+  "A  evidence/redlogs/P004-A.C.r1.json",
+  "A  evidence/redlogs/P004-A.C.r1.log",
+  "A  evidence/redlogs/P004-A.C.r2.json",
+  "A  evidence/redlogs/P004-A.C.r2.log",
+  "A  evidence/redlogs/P004-A.C.r3.json",
+  "A  evidence/redlogs/P004-A.C.r3.log",
+  "A  evidence/redlogs/P004-A.D.r1.json",
+  "A  evidence/redlogs/P004-A.D.r1.log",
+  "A  evidence/redlogs/P004-A.D.r2.json",
+  "A  evidence/redlogs/P004-A.D.r2.log",
+  "M  plan/crucial-paths.txt",
+  "M  specs/P001-A.CRUCIAL/CARD.md",
+  "A  specs/P004/defects/expiry.json",
+  "A  specs/P004/defects/fingerprint.json",
+  "A  specs/P004/defects/retry.json",
+  "M  specs/P004/plan.md",
+  "M  specs/P004/spec.md",
+  "M  specs/P004/tasks.md"
+ ],
+ "command": "node --input-type=module -e import {spawnSync} from \"node:child_process\"; import assert from \"node:assert/strict\"; const r=spawnSync(\"node_modules/.bin/tsc\", [\"--noEmit\",\"--target\",\"es2023\",\"--types\",\"node\",\"--module\",\"nodenext\",\"--verbatimModuleSyntax\",\"--skipLibCheck\",\"--allowImportingTsExtensions\",\"apps/api/src/receipts/api.ts\"],{encoding:\"utf8\"});assert.equal(r.status,0,r.stdout);",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/receipts/package.json",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P004-A.D.r3.log"
+}

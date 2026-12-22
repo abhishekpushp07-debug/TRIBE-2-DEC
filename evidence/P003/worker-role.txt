@@ -1,0 +1,77 @@
+PostgreSQL 18.7 on two private local test clusters using the same
+numbered chain through 0010 including 0008 at 92976a8. Both use the
+new role bootstrap. Only the second cluster enables the historical
+worker login. The account checks and the rehearsal use pg-local with
+a transaction-local role. The host runs its own PostgreSQL client and
+server as the same unprivileged user on a private Unix socket. A test
+launcher checks the executable and socket before forwarding the local
+runuser invocation to those binaries. No system login checks here.
+
+Fresh roles, no worker URL. Five failures in the original cases.
+After porting the job seed and account aggregates the same five passed.
+$ node --test --test-reporter=spec --test-concurrency=1 '--test-name-pattern=^B roles:|^D rehearsal: up|^F sign-in:|^F revoke:|^G row security:' db/test/spine.test.mjs db/test/accounts.test.mjs
+✔ F sign-in: one account per (issuer, subject) even under a race, one account.created; same email at another issuer is never merged (317.450476ms)
+✔ F revoke: other devices lose access at once through the D-144 epoch; the calling device keeps its session; session.revoked is emitted (433.999822ms)
+✔ G row security: an account sees only its own account, sessions and recovery requests; a forged epoch sees zero rows (412.13315ms)
+✔ B roles: no privileged runtimes and only the configured logins (176.886562ms)
+✔ D rehearsal: up, down, up on a seeded database gives empty schema diffs and intact seeded rows (2881.462294ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6094.216186
+exit 0
+The role check also retains the PostgreSQL protocol restriction.
+$ node --test --test-reporter=spec --test-concurrency=1 '--test-name-pattern=^B roles:|^D rehearsal:|^D seed data:' db/test/rehearsal.test.mjs db/test/spine.test.mjs
+✔ D seed data: an unchanged rollback preserves every seeded table (2723.378144ms)
+✔ D seed data: a rollback that alters values without changing counts fails (2234.655917ms)
+✔ B roles: no privileged runtimes and only the configured logins (245.824211ms)
+✔ D rehearsal: up, down, up on a seeded database gives empty schema diffs and intact seeded rows (2890.21213ms)
+✔ D rehearsal: a rollback that forgets an object fails with the diff (1228.9563ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10486.127144
+exit 0
+Legacy roles with the dedicated worker URL available.
+$ node --test --test-reporter=spec --test-concurrency=1 '--test-name-pattern=^B roles:|^D rehearsal: up|^F sign-in:|^F revoke:|^G row security:' db/test/spine.test.mjs db/test/accounts.test.mjs
+✔ F sign-in: one account per (issuer, subject) even under a race, one account.created; same email at another issuer is never merged (368.083067ms)
+✔ F revoke: other devices lose access at once through the D-144 epoch; the calling device keeps its session; session.revoked is emitted (515.486246ms)
+✔ G row security: an account sees only its own account, sessions and recovery requests; a forged epoch sees zero rows (556.211158ms)
+✔ B roles: no privileged runtimes and only the configured logins (133.686686ms)
+✔ D rehearsal: up, down, up on a seeded database gives empty schema diffs and intact seeded rows (2786.079343ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5920.603725
+exit 0
+The inventory baseline first ran with both migration directories
+forced for every command. That installed probes in the production
+case. Removing the override restored normal production and test
+selection. Inventory and rehearsal ran on the worktree chain.
+$ node scripts/mutate.mjs specs/P003/defects/history.json
+6 planted, 6 caught
+exit 0
+$ node scripts/mutate.mjs specs/P003/defects/indexes.json
+6 planted, 6 caught
+exit 0
+$ node scripts/mutate.mjs specs/P003/defects/types.json
+5 planted, 5 caught
+exit 0
+$ node scripts/mutate.mjs specs/P003/defects/inventory.json
+6 planted, 6 caught
+exit 0
+$ node scripts/mutate.mjs specs/P003/defects/rehearsal.json
+8 planted, 8 caught
+exit 0

@@ -1,0 +1,43 @@
+Isolated PostgreSQL 18.7, production roles, numbered migrations up to
+0010 including 0008 from 92976a8, plus the A.T fixtures. Test only.
+$ node_modules/.bin/tsc -b apps/api
+$ node --test --test-reporter=spec '--test-name-pattern=^E |^H real accounts|^R ' apps/api/dist/test/isolation.test.js
+✔ E context is transaction-local: after COMMIT the same connection carries no actor (426.818711ms)
+✔ R no network inside a transaction: an outbound adapter called in withActor throws; after commit it runs (4.109954ms)
+✔ R the guard ends with the transaction: a call scheduled inside but run after COMMIT is allowed (51.566217ms)
+✔ E a rejected recovery write cannot be reported as saved (24.765645ms)
+✔ E a context-free callback cannot suppress a database rollback (3.399714ms)
+{"evidence":"H accounts","own":1000,"empty":100,"backends":1}
+✔ H real accounts stay isolated after commits and caught or thrown failures (1135.989553ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2104.319902
+exit 0
+The first commit proof caught eight of nine. Rejecting valid commits
+raised a regular query error outside the positive assertion. Both paths
+now explicitly assert successful completion. Same defects on the rerun.
+$ node scripts/mutate.mjs specs/P003/defects/commit.json
+actor-only: caught
+miss-actor: caught
+accept-rollback: caught
+reject-commit: caught
+wrong-message: caught
+replace-error: caught
+keep-actor: caught
+keep-epoch: caught
+stale-binding: caught
+exit 0
+$ node scripts/mutate.mjs specs/P003/defects/explain.json
+runtime-export: caught
+other-role: caught
+template: caught
+no-clone-id: caught
+estimates: caught
+omit-buffers: caught
+wrong-owner: caught
+exit 0

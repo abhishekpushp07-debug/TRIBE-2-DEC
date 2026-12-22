@@ -1,0 +1,120 @@
+{
+ "id": "P003.mut-context",
+ "test": [
+  "bash",
+  "-ec",
+  "node_modules/.bin/tsc -b apps/api && node --test --test-reporter=spec db/test/context.test.mjs"
+ ],
+ "binds": [
+  "db/test/context.test.mjs",
+  "apps/api/tsconfig.json"
+ ],
+ "timeout_s": 45,
+ "defects": [
+  {
+   "id": "extra-symbol",
+   "file": "apps/api/src/db.ts",
+   "find": "Reflect.ownKeys(session)",
+   "replace": "Object.getOwnPropertyNames(session)",
+   "covers": "R27 extra keys include symbols"
+  },
+  {
+   "id": "hidden-extra",
+   "file": "apps/api/src/db.ts",
+   "find": "Reflect.ownKeys(session)",
+   "replace": "Object.keys(session)",
+   "covers": "R27 hidden keys are extra fields"
+  },
+  {
+   "id": "not-visible",
+   "file": "apps/api/src/db.ts",
+   "find": "!field?.enumerable",
+   "replace": "!field",
+   "covers": "R27 both fields must be visible"
+  },
+  {
+   "id": "read-getter",
+   "file": "apps/api/src/db.ts",
+   "find": "if (!field?.enumerable || !Object.hasOwn(field, \"value\"))",
+   "replace": "if (!field?.enumerable || !(Object.hasOwn(field, \"value\") || field.get?.()))",
+   "covers": "R27 do not evaluate an accessor"
+  },
+  {
+   "id": "proxy",
+   "file": "apps/api/src/db.ts",
+   "find": "if (types.isProxy(session))",
+   "replace": "if (false)",
+   "covers": "R27 reject before any proxy handler"
+  },
+  {
+   "id": "custom-prototype",
+   "file": "apps/api/src/db.ts",
+   "find": "prototype !== null && prototype !== Object.prototype",
+   "replace": "prototype === Array.prototype",
+   "covers": "R27 refuse other prototypes"
+  },
+  {
+   "id": "no-prototype",
+   "file": "apps/api/src/db.ts",
+   "find": "prototype !== null && prototype !== Object.prototype",
+   "replace": "prototype !== Object.prototype",
+   "covers": "R27 preserve plain null-prototype records"
+  },
+  {
+   "id": "reject-frozen",
+   "file": "apps/api/src/db.ts",
+   "find": "if (!field?.enumerable",
+   "replace": "if (!field?.writable || !field?.enumerable",
+   "covers": "R27 accept read-only fields"
+  },
+  {
+   "id": "upper",
+   "file": "apps/api/src/db.ts",
+   "find": "{12}$/;",
+   "replace": "{12}$/i;",
+   "covers": "R27 require lowercase"
+  },
+  {
+   "id": "unsafe",
+   "file": "apps/api/src/db.ts",
+   "find": "!Number.isSafeInteger(sessionEpoch)",
+   "replace": "!Number.isInteger(sessionEpoch)",
+   "covers": "R27 only exact epochs"
+  },
+  {
+   "id": "epoch-zero",
+   "file": "apps/api/src/db.ts",
+   "find": "sessionEpoch < 1",
+   "replace": "sessionEpoch < 0",
+   "covers": "R27 require positive epochs"
+  },
+  {
+   "id": "reject-one",
+   "file": "apps/api/src/db.ts",
+   "find": "sessionEpoch < 1",
+   "replace": "sessionEpoch < 2",
+   "covers": "R27 the first epoch is valid"
+  },
+  {
+   "id": "writable",
+   "file": "apps/api/src/db.ts",
+   "find": "Object.freeze({ actorId, sessionEpoch })",
+   "replace": "{ actorId, sessionEpoch }",
+   "covers": "R28 resolved identity stays frozen"
+  },
+  {
+   "id": "alias",
+   "file": "apps/api/src/db.ts",
+   "find": "Object.freeze({ actorId, sessionEpoch })",
+   "replace": "session as ActorContext",
+   "covers": "R28 later changes cannot update a resolved identity"
+  },
+  {
+   "id": "unverified",
+   "file": "apps/api/src/db.ts",
+   "find": "!verified.has(ctx)",
+   "replace": "false",
+   "covers": "R28 a copy cannot request a connection"
+  }
+ ]
+}

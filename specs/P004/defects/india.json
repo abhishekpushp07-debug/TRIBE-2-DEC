@@ -1,0 +1,93 @@
+{
+ "id": "P004.mut-india",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "db/test/india-time.test.mjs"
+ ],
+ "binds": [
+  "db/testdb.mjs",
+  "packages/policy/src/presentation/package.json"
+ ],
+ "timeout_s": 40,
+ "defects": [
+  {
+   "id": "zone",
+   "find": "\"Asia/Kolkata\"",
+   "replace": "\"UTC\"",
+   "covers": "R17 India at display",
+   "file": "packages/policy/src/presentation/india.ts"
+  },
+  {
+   "id": "without-half",
+   "find": "+05:30",
+   "replace": "+05:00",
+   "covers": "R17 half-hour offset",
+   "file": "packages/policy/src/presentation/india.ts"
+  },
+  {
+   "id": "wrong-sign",
+   "find": "+05:30",
+   "replace": "-05:30",
+   "covers": "R17 east of UTC",
+   "file": "packages/policy/src/presentation/india.ts"
+  },
+  {
+   "id": "time-only",
+   "find": "\"h23\"",
+   "replace": "\"h12\"",
+   "covers": "R17 midnight and evening",
+   "file": "packages/policy/src/presentation/india.ts"
+  },
+  {
+   "id": "unpadded",
+   "find": "minute: \"2-digit\"",
+   "replace": "second: \"2-digit\"",
+   "covers": "R17 minute output",
+   "file": "packages/policy/src/presentation/india.ts"
+  },
+  {
+   "id": "label",
+   "find": " + \" IST\"",
+   "replace": " + \" UTC\"",
+   "covers": "R17 identify displayed timezone",
+   "file": "packages/policy/src/presentation/india.ts"
+  },
+  {
+   "id": "impossible",
+   "find": "&& minute(instant) === input",
+   "replace": "",
+   "covers": "R17 reject calendar carry",
+   "file": "packages/policy/src/presentation/india.ts"
+  },
+  {
+   "id": "wrong-error",
+   "find": "Invalid Indian calendar minute",
+   "replace": "Invalid date",
+   "covers": "R17 fixed error",
+   "file": "packages/policy/src/presentation/india.ts"
+  },
+  {
+   "id": "bad-instant",
+   "find": "if (!Number.isFinite(instant.getTime()))",
+   "replace": "if (false)",
+   "covers": "R17 invalid input",
+   "file": "packages/policy/src/presentation/india.ts"
+  },
+  {
+   "id": "db-time",
+   "find": "fact,now(),now()",
+   "replace": "fact,statement_timestamp(),statement_timestamp()",
+   "covers": "R16 stored time comes from the transaction",
+   "file": "db/migrations/0014_provider_events.sql"
+  },
+  {
+   "id": "pending-time",
+   "find": "fact,now(),now()",
+   "replace": "fact,now(),now()+interval '1 minute'",
+   "covers": "R16 pending marker matches receipt creation",
+   "file": "db/migrations/0014_provider_events.sql"
+  }
+ ]
+}

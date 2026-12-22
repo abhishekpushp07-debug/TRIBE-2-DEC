@@ -1,0 +1,22 @@
+$ node_modules/.bin/tsc -b apps/api
+exit 0
+$ node --test --test-reporter=spec '--test-name-pattern=^T EXPLAIN' apps/api/dist/test/isolation.test.js
+✔ T EXPLAIN is absent from the runtime adapter (619.571904ms)
+✔ T EXPLAIN refuses the wrong role or database before running the statement (4.753466ms)
+{"evidence":"T","own":1,"other":0,"policies":2,"hits":4,"reads":0}
+✔ T EXPLAIN (ANALYZE, BUFFERS) under app_user: the policy sub-selects run once (InitPlan), the plan reads buffers (18.016205ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1160.970379
+exit 0
+$ node_modules/.bin/tsc -p apps/api/tsconfig.prod.json
+exit 0
+$ test ! -e apps/api/dist-prod/test && test -s apps/api/dist-prod/src/db.js
+exit 0
+$ ! grep -Ei 'explainAnalyze|explain \(analyze' apps/api/dist-prod/src/db.js
+exit 0

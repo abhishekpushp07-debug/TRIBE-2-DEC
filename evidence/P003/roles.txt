@@ -1,0 +1,32 @@
+postgres (PostgreSQL) 18.7 (Debian 18.7-1.pgdg12+5)
+$ node --test --test-reporter=spec db/test/roles.test.mjs
+✔ B fresh cluster limits login, membership and DDL to each role (1880.010963ms)
+✔ B a reserved name collision rolls back the entire installation (1545.552896ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3542.042908
+exit 0
+
+D-235, initial compatibility trials on private PostgreSQL 18 clusters
+No inherited auth_admin privileges for owner_migrator
+migrate up refused: permission denied for function auth_tx_open
+No SET option for epoch_admin
+migrate up refused: must be able to SET ROLE "epoch_admin"
+
+Final fresh-install rehearsal on an empty cluster with TCP disabled.
+Install db/provision/roles.sql as the cluster provisioner with ON_ERROR_STOP.
+Create a new database owned by owner_migrator. Run db/migrate.mjs as
+that login with db/migrations and the 0008 pair from 92976a8 in order.
+Run lintDb on the same database. Stop and discard the private cluster.
+up 0001_platform_jobs, 0002_spine, 0003_command_spine, 0004_key_sweep, 0005_accounts, 0006_a02_effects, 0007_email_hint, 0008_single_epoch, 0009_history
+down 0009_history
+up 0009_history
+up none
+PostgreSQL catalog checks passed
+exit 0
+The worker-based shared test bootstrap was left unchanged.

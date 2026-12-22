@@ -1,0 +1,14 @@
+$ node --test --test-reporter=spec --test-concurrency=1 '--test-name-pattern=^D (rehearsal:|seed data:)' db/test/rehearsal.test.mjs db/test/spine.test.mjs
+✔ D seed data: an unchanged rollback preserves every seeded table (4872.526439ms)
+✔ D seed data: a rollback that alters values without changing counts fails (3761.767313ms)
+✔ D rehearsal: up, down, up on a seeded database gives empty schema diffs and intact seeded rows (4745.065294ms)
+✔ D rehearsal: a rollback that forgets an object fails with the diff (2457.377326ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16285.276806
+exit 0

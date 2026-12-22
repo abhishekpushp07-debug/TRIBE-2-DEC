@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { Pool } from "pg";
+import { fixtureAccount } from "./fixture/account";
 // P003 U: a disposable clone per test file; the worker and this file connect as app_worker.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const testdb = require("../../../../db/testdb.mjs");
@@ -66,18 +67,24 @@ test("X worker: PostgreSQL dropping its connections does not crash it", async ()
 
 // ---- P005 / D-146: the expired-key sweep runs on the worker's schedule and from the ops CLI ----
 async function expiredKeys(n: number, live = 1): Promise<string> {
-  const actor = (await pool.query("select gen_random_uuid() id")).rows[0].id as string; const u = new Pool({ connectionString: userUrl, max: 1 }); const c = await u.connect();
-  try { await c.query("begin"); await c.query("select set_config('try.actor_id',$1,true), set_config('try.session_epoch','1',true)", [actor]);
-    await c.query("insert into app.session_epochs (actor_id) values ($1)", [actor]);
-    for (let i = 0; i < n; i++) await c.query("insert into app.idempotency_keys (actor_id, operation, key, request_hash, expires_at) values ($1, 'probe.note', $2, $3, now() - interval '1 hour')", [actor, `exp-${i}-xxxxxx`, "b".repeat(64)]);
-    for (let i = 0; i < live; i++) await c.query("insert into app.idempotency_keys (actor_id, operation, key, request_hash, expires_at) values ($1, 'probe.note', $2, $3, now() + interval '1 hour')", [actor, `live-${i}-xxxxx`, "b".repeat(64)]);
-    await c.query("commit"); } finally { c.release(); await u.end(); }
-  return actor;
+  const u = new Pool({ connectionString: userUrl, max: 1 });
+  try {
+    const actor = await fixtureAccount(u, pool);
+    const c = await u.connect();
+    try {
+      await c.query("begin");
+      await c.query("select set_config('try.actor_id',$1,true), set_config('try.session_epoch','1',true)", [actor]);
+      for (let i = 0; i < n; i++) await c.query("insert into app.idempotency_keys (actor_id, operation, key, request_hash, expires_at) values ($1, 'probe.note', $2, $3, now() - interval '1 hour')", [actor, `exp-${i}-xxxxxx`, "b".repeat(64)]);
+      for (let i = 0; i < live; i++) await c.query("insert into app.idempotency_keys (actor_id, operation, key, request_hash, expires_at) values ($1, 'probe.note', $2, $3, now() + interval '1 hour')", [actor, `live-${i}-xxxxx`, "b".repeat(64)]);
+      await c.query("commit");
+      return actor;
+    } finally { c.release(); }
+  } finally { await u.end(); }
 }
 const visibleExpired = async () => Number((await pool.query("select count(*) n from app.idempotency_keys")).rows[0].n);  // app_worker sees expired keys only
 
 test("D-146 the running worker sweeps expired keys on its schedule (audited), never a live one", async () => {
-  await expiredKeys(5);
+  await assert.doesNotReject(expiredKeys(5));
   const w = startWorker("w-sweep", { OUTBOX_SWEEP_EVERY_MS: "200", OUTBOX_SWEEP_BATCH: "2" });
   let gone = false; try { gone = await until(async () => (await visibleExpired()) === 0, 8000); } finally { w.p.kill("SIGTERM"); }
   assert.ok(gone, "expired keys are gone"); assert.equal(await w.exited, 0);

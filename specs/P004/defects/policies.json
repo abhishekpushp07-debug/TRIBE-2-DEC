@@ -1,0 +1,147 @@
+{
+ "id": "P004.mut-policies",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "db/test/receipt-policies.test.mjs"
+ ],
+ "binds": [
+  "db/test/receipt-policies.test.mjs",
+  "db/testdb.mjs",
+  "db/migrate.mjs",
+  "db/lint.mjs",
+  "db/migrations/0011_command_keys.sql",
+  "db/migrations/0014_provider_events.sql",
+  "db/migrations/0015_expired_commands.sql"
+ ],
+ "timeout_s": 35,
+ "defects": [
+  {
+   "id": "actor-check",
+   "file": "db/migrations/0016_receipt_policies.sql",
+   "find": "and epoch > 0",
+   "replace": "and epoch > 2",
+   "covers": "R21 Preserve the exact positive epoch predicate."
+  },
+  {
+   "id": "all-writes",
+   "file": "db/migrations/0016_receipt_policies.sql",
+   "find": "where actor_id::text collate",
+   "replace": "where actor_id::text <> '' or actor_id::text collate",
+   "covers": "R21 Explicit write and read visibility must match."
+  },
+  {
+   "id": "fresh-missed",
+   "file": "db/migrations/0016_receipt_policies.sql",
+   "find": "conname='p004_receipt_identity'",
+   "replace": "conname='other_receipt_identity'",
+   "covers": "R21 Check the new ledger even when there is no historical grant."
+  },
+  {
+   "id": "fresh-access",
+   "file": "db/migrations/0016_receipt_policies.sql",
+   "find": "with check (actor_id::text collate",
+   "replace": "with check (actor_id::text <> '' or actor_id::text collate",
+   "covers": "R21 Check both sides of the fresh policy."
+  },
+  {
+   "id": "public-legacy",
+   "file": "db/migrations/0016_receipt_policies.sql",
+   "find": "as restrictive to owner_migrator",
+   "replace": "as permissive to owner_migrator",
+   "covers": "R22 An old permissive policy cannot restore routine access for the DDL login."
+  },
+  {
+   "id": "no-api-read",
+   "file": "db/migrations/0016_receipt_policies.sql",
+   "find": "for select to owner_migrator",
+   "replace": "for select to app_worker",
+   "covers": "R22 Let intake return and compare the original delivery."
+  },
+  {
+   "id": "no-api-write",
+   "file": "db/migrations/0016_receipt_policies.sql",
+   "find": "for insert to owner_migrator",
+   "replace": "for insert to app_worker",
+   "covers": "R22 Permit a fresh supplier record."
+  },
+  {
+   "id": "no-api-update",
+   "file": "db/migrations/0016_receipt_policies.sql",
+   "find": "for update to owner_migrator",
+   "replace": "for update to app_worker",
+   "covers": "R22 Lock claims and finish on the owning API connection."
+  },
+  {
+   "id": "intake-completes",
+   "file": "db/migrations/0016_receipt_policies.sql",
+   "find": "or (state='review' and pending_since is null)",
+   "replace": "or (state in ('review','applied') and pending_since is null)",
+   "covers": "R22 An insert cannot represent projected work."
+  },
+  {
+   "id": "no-finish",
+   "file": "db/migrations/0016_receipt_policies.sql",
+   "find": "(state='applied' and pending_since is null)",
+   "replace": "(state='applied' and pending_since is not null)",
+   "covers": "R22 The projection must clear the recovery marker."
+  },
+  {
+   "id": "claim-completes",
+   "file": "db/migrations/0016_receipt_policies.sql",
+   "find": "claimed is distinct from 'accepted'",
+   "replace": "false",
+   "covers": "R22 Reject an update that completes a delivery during claim."
+  },
+  {
+   "id": "channel",
+   "file": "db/migrations/0016_receipt_policies.sql",
+   "find": "channel=p_channel and ",
+   "replace": "",
+   "covers": "R22 Recovery never crosses a channel."
+  },
+  {
+   "id": "merchant",
+   "file": "db/migrations/0016_receipt_policies.sql",
+   "find": " and merchant=p_merchant",
+   "replace": "",
+   "covers": "R22 Recovery never crosses a merchant."
+  },
+  {
+   "id": "locked",
+   "file": "db/migrations/0016_receipt_policies.sql",
+   "find": " skip locked",
+   "replace": "",
+   "covers": "R22 Do not wait for another live recovery attempt."
+  },
+  {
+   "id": "lost-claim",
+   "file": "db/migrations/0016_receipt_policies.sql",
+   "find": "return next;",
+   "replace": "return;",
+   "covers": "R22 A successfully rotated receipt must reach the projector."
+  },
+  {
+   "id": "down-owner",
+   "file": "db/migrations/0016_receipt_policies.down.sql",
+   "find": "using(true) with check(true)",
+   "replace": "using(false) with check(false)",
+   "covers": "R23 Restore the pre-upgrade event policy."
+  },
+  {
+   "id": "down-explicit",
+   "file": "db/migrations/0016_receipt_policies.down.sql",
+   "find": "try.session_epoch', true)));",
+   "replace": "try.session_epoch', true))) with check (false);",
+   "covers": "R23 Revert the actor write policy to the original implicit check."
+  },
+  {
+   "id": "down-fresh",
+   "file": "db/migrations/0016_receipt_policies.down.sql",
+   "find": "using (true);",
+   "replace": "using (false);",
+   "covers": "R23 Restore the original fresh-ledger grants."
+  }
+ ]
+}

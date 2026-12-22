@@ -16,6 +16,9 @@
 - P003-A.J adds the single epoch migration defect list.
 - P003 adds the local PostgreSQL launcher, report, tests, defects and evidence for A.D, A.S and A.U.
 - P003-A.V adds the restore smoke checks and their defect list.
+- P003 adds the local PostgreSQL launcher, migration command validation, report, tests, seeded rehearsal and account fixtures without a worker login, optional worker configuration, benchmark count tests, defects and evidence for A.C, A.D, A.S and A.U.
+- P003-A.B, A.E, A.F, A.G, A.H and A.V cover role provisioning, commit confirmation, exact session fields, account isolation, connection reuse and restore smoke checks. P004-A.B through A.G cover command storage, replay and the audited P002-A.L sweep (0015). A.N and A.O cover signed events, projection and recovery. A.F and A.N enforce explicit command and supplier policies (0016). A.Q and A.R cover database time and India display. A.V gives the caller contract.
+- P003-A.N, A.M, A.T, A.P, A.L and A.O add defect lists for composite indexes, timestamp precision, query plans, staged constraints, the policy inventory, append-only history and the 0009 history protection migration.
 **Tests:**
 - `scripts/test/crucial.test.mjs`, `scripts/test/gate.test.mjs` (R5's four tests: the three "crucial" tests and "a change on a crucial path") and `scripts/test/budget.test.mjs` (R7).
 - Red logs P001-A.CRUCIAL.r1 to .r21: r1 for the check, r2 for the gate call, r3 for the band, r4 to r15 for the five fix passes, and r16 to r21 for X51 across the T007 review rounds (r16 the first build, r17 the fix check, r18 the git-status redesign, r19 and r20 the v3 review's cases and order, r21 the narrow check's cut and order). No red log for "crucial: every line reaches a reader that waits before it reads": it passes at the code it pins and fails with x51-exit-forced planted.

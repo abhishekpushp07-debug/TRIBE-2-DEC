@@ -11,3 +11,55 @@
 - [x] T006 [head] Record the restore failures from `db/test/restore.test.mjs` and `scripts/test/p003-local.test.mjs`.
 - [x] T007 [head] Run `scripts/restore-smoke.sh` through `scripts/pg-local.sh`, enable lint for it in `scripts/lint/skip.txt`, and verify both database isolation runs.
 - [x] T008 [head] Run `specs/P003/defects/local.json` and `specs/P003/defects/restore.json`. Save the local run in `evidence/P003/restore.txt`.
+- [x] T009 [head] Record the composite index regression in `db/test/spine.test.mjs` and its failure in `evidence/redlogs/P003-A.N.r1.log`.
+- [x] T010 [head] Check search key count in `db/lint.mjs`. Verify the PostgreSQL lint cases in `evidence/P003/indexes.txt`.
+- [x] T011 [head] Exercise the A.N defect list in `specs/P003/defects/indexes.json` when a mutation slot is available.
+- [x] T012 [head] Record R9 in `db/test/spine.test.mjs` and `evidence/redlogs/P003-A.M.r1.log` with its `evidence/redlogs/P003-A.M.r1.json`.
+- [x] T013 [head] Check timestamp identity in `db/lint.mjs`. Save the scoped run in `evidence/P003/types.txt`.
+- [x] T014 [head] Add the A.M list to `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Exercise `specs/P003/defects/types.json` into `evidence/P003.mut-types/mutations.json` and refresh `evidence/P003.mut-indexes/mutations.json` from `specs/P003/defects/indexes.json`.
+- [x] T015 [head] Record R10 in `apps/api/test/isolation.test.ts` and `evidence/redlogs/P003-A.T.r1.log` with `evidence/redlogs/P003-A.T.r1.json`.
+- [x] T016 [head] Move the helper from `apps/api/src/db.ts` to `apps/api/test/explain/api.ts` with `apps/api/test/explain/package.json`. Save the focused run in `evidence/P003/explain.txt`.
+- [x] T017 [head] Register the A.T cases in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Run `specs/P003/defects/explain.json` into `evidence/P003.mut-explain/mutations.json`.
+- [x] T018 [head] Pin R11 in `db/test/constraints.test.mjs` and record the failures in `evidence/redlogs/P003-A.P.r1.log` and `evidence/redlogs/P003-A.P.r1.json`.
+- [x] T019 [head] Limit identifier positions and foreign key arity in `db/sql-helpers.mjs`. Save the local PostgreSQL run in `evidence/P003/constraints.txt`.
+- [x] T020 [head] Register `specs/P003/defects/constraints.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Record `evidence/P003.mut-constraints/mutations.json`.
+- [x] T021 [head] Pin R12 in `db/test/spine.test.mjs` with `evidence/redlogs/P003-A.L.r1.log` and `evidence/redlogs/P003-A.L.r1.json`. Record the rollback in `evidence/redlogs/P003-A.L.r2.log` and `evidence/redlogs/P003-A.L.r2.json`.
+- [x] T022 [head] Require protected tables in `db/lint.mjs` and record the focused checks in `evidence/P003/inventory.txt`.
+- [x] T023 [head] Register `specs/P003/defects/inventory.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Record `evidence/P003.mut-inventory/mutations.json` and refresh `evidence/P003.mut-indexes/mutations.json` and `evidence/P003.mut-types/mutations.json`.
+- [x] T024 [head] Pin R13 in `db/test/spine.test.mjs` and `evidence/redlogs/P003-A.O.r1.log` with `evidence/redlogs/P003-A.O.r1.json`.
+- [x] T025 [head] Audit permissions in `db/lint.mjs` and save the scoped run in `evidence/P003/history.txt`.
+- [x] T026 [head] Register `specs/P003/defects/history.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Record `evidence/P003.mut-history/mutations.json` and refresh `evidence/P003.mut-inventory/mutations.json`, `evidence/P003.mut-indexes/mutations.json` and `evidence/P003.mut-types/mutations.json`.
+- [x] T027 [head] Specify R14 in `db/test/rehearsal.test.mjs`, `evidence/redlogs/P003-A.D.r2.log` and `evidence/redlogs/P003-A.D.r2.json`.
+- [x] T028 [head] Compare seeded data in `db/rehearse.mjs` and save the scoped run in `evidence/P003/rehearsal.txt`.
+- [x] T029 [head] Register `specs/P003/defects/rehearsal.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Record `evidence/P003.mut-rehearsal/mutations.json`.
+- [x] T030 [head] Pin R15 in `scripts/test/p003-bench.test.mjs` and `scripts/test/test-names.json`. Save `evidence/redlogs/P003-A.U.r2.json` and `evidence/redlogs/P003-A.U.r2.log`.
+- [x] T031 [head] Add the count validation and test harness types to `db/testdb.mjs`. Record the cases in `evidence/P003/bench-count.txt`.
+- [x] T032 [head] Register `specs/P003/defects/bench-count.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Save `evidence/P003.mut-bench-count/mutations.json`. Exercise `specs/P003/defects/local.json` and refresh `evidence/P003.mut-local/mutations.json`.
+- [x] T033 [head] Exercise R16 and R17 in `db/test/history.test.mjs` against an inert predecessor. Record `evidence/redlogs/P003-A.O.r2.log` and `evidence/redlogs/P003-A.O.r2.json`.
+- [x] T034 [head] Implement `db/migrations/0009_history.sql` and `db/migrations/0009_history.down.sql`. Record the checks in `evidence/P003/history-helper.txt`.
+- [x] T035 [head] Register `specs/P003/defects/history-helper.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Record `evidence/P003.mut-history-helper/mutations.json`.
+- [x] T036 [head] Check R18 and R19 first in `db/test/roles.test.mjs`. Save `evidence/redlogs/P003-A.B.r1.log` and `evidence/redlogs/P003-A.B.r1.json`. Record the migration ownership requirement in `evidence/redlogs/P003-A.B.r2.log` and `evidence/redlogs/P003-A.B.r2.json`.
+- [x] T037 [head] Install limited roles with `db/provision/roles.sql` and record the PostgreSQL 18 checks in `evidence/P003/roles.txt`.
+- [x] T038 [head] Add `specs/P003/defects/roles.json` to `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Capture `evidence/P003.mut-roles/mutations.json`.
+- [x] T039 [head] Pin R20 to R23 in `db/test/row-guard.test.mjs` before writing SQL. Record `evidence/redlogs/P003-A.G.r1.json` and `evidence/redlogs/P003-A.G.r1.log`. Pin lowercase binding in `evidence/redlogs/P003-A.G.r2.json` and `evidence/redlogs/P003-A.G.r2.log`.
+- [x] T040 [head] Add `db/migrations/0010_account_scope.sql` and `db/migrations/0010_account_scope.down.sql`. Check the production chain and record `evidence/P003/row-guard.txt`.
+- [x] T041 [head] Register `specs/P003/defects/row-guard.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Save `evidence/P003.mut-row-guard/mutations.json`.
+- [x] T042 [head] Pin R24 setup failures in `apps/worker/test/outbox.test.ts` and `apps/worker/test/worker.test.ts` and record `evidence/redlogs/P003-A.G.r3.json` and `evidence/redlogs/P003-A.G.r3.log`.
+- [x] T043 [head] Move the three test account preparations to `apps/worker/test/fixture/account.ts` and `apps/worker/test/fixture/package.json`, imported in `apps/worker/test/outbox.test.ts` and `apps/worker/test/worker.test.ts`. Record `evidence/P003/worker-accounts.txt`.
+- [x] T044 [head] Store the diagnosis from the changed fixture in `evidence/P003/worker-clock/P003-A.G.r4.json` and `evidence/P003/worker-clock/P003-A.G.r4.log`. Reproduce from the untouched fixture in `evidence/redlogs/P003-A.G.r5.json` and `evidence/redlogs/P003-A.G.r5.log`. Bind the D-146 fixture to the database clock in `apps/worker/test/outbox.test.ts`.
+- [x] T045 [head] Record R25 and R26 in `apps/api/test/isolation.test.ts` with `evidence/redlogs/P003-A.E.r1.json` and `evidence/redlogs/P003-A.E.r1.log`.
+- [x] T046 [head] Confirm the COMMIT response in `apps/api/src/db.ts` and record the isolated proof in `evidence/P003/commit.txt`.
+- [x] T047 [head] Add `specs/P003/defects/commit.json` to `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Save `evidence/P003.mut-commit/mutations.json` and refresh `evidence/P003.mut-explain/mutations.json`.
+- [x] T048 [head] Pin R27 and R28 in `db/test/context.test.mjs` and record `evidence/redlogs/P003-A.F.r1.json` and `evidence/redlogs/P003-A.F.r1.log`.
+- [x] T049 [head] Validate session data in `apps/api/src/db.ts` and save the focused run in `evidence/P003/context.txt`.
+- [x] T050 [head] Register `specs/P003/defects/context.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Record `evidence/P003.mut-context/mutations.json`, `evidence/P003.mut-commit/mutations.json` and `evidence/P003.mut-explain/mutations.json`.
+- [x] T051 [head] Pin R29 and R30 in `db/test/worker-url.test.mjs` with `evidence/redlogs/P003-A.U.r3.json` and `evidence/redlogs/P003-A.U.r3.log`.
+- [x] T052 [head] Isolate worker configuration in `db/testdb.mjs` and capture the results in `evidence/P003/worker-url.txt`.
+- [x] T053 [head] Add `specs/P003/defects/worker-url.json` to `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Save `evidence/P003.mut-worker-url/mutations.json` and refresh the five proofs bound to the helper.
+- [x] T054 [head] Record the login failures from the original cases in `evidence/redlogs/P003-A.D.r3.log` and `evidence/redlogs/P003-A.D.r3.json`.
+- [x] T055 [head] Scope role use in `db/rehearse.mjs`, `db/test/accounts.test.mjs` and `db/test/spine.test.mjs`. Save the fresh and historical checks in `evidence/P003/worker-role.txt`.
+- [x] T056 [head] Verify `specs/P003/defects/rehearsal.json` and refresh `evidence/P003.mut-rehearsal/mutations.json` and the four proofs for the role inventory tests.
+- [x] T057 [head] Specify R33 and R34 in `db/test/migration-options.test.mjs` with `evidence/redlogs/P003-A.C.r1.json` and `evidence/redlogs/P003-A.C.r1.log` and then `evidence/redlogs/P003-A.C.r2.log` and `evidence/redlogs/P003-A.C.r2.json`.
+- [x] T058 [head] Check the command before the connection in `db/migrate.mjs` and save `evidence/P003/migration-options.txt`.
+- [x] T059 [head] Register `specs/P003/defects/migration-options.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Record `evidence/P003.mut-migration-options/mutations.json` and refresh `evidence/P003.mut-history-helper/mutations.json`.
+- [x] T060 [head] Correct the newest migration expectation in `db/test/spine.test.mjs` and update the four bound receipts.

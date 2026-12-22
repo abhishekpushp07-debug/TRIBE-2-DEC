@@ -1,0 +1,27 @@
+{
+ "pocket": "P003-A.G.r4",
+ "recorded_at": "2026-12-22T03:55:09.135Z",
+ "head": "b5f6c45452b69e940f5d14beef184df0065da170",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "A  apps/worker/test/fixture/account.ts",
+  "A  apps/worker/test/fixture/package.json",
+  "M  apps/worker/test/outbox.test.ts",
+  "M  apps/worker/test/worker.test.ts",
+  " M specs/P003/plan.md",
+  " M specs/P003/spec.md",
+  " M specs/P003/tasks.md",
+  "?? evidence/redlogs/P003-A.G.r3.json",
+  "?? evidence/redlogs/P003-A.G.r3.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=^D-146 expired idempotency apps/worker/dist/test/outbox.test.js",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/test/outbox.test.ts",
+   "at_base": "9b3cc056804cb567a5005acda78f78641b300b5f",
+   "at_record": "0ce2a6c7b1204efae7201392ae0171921d0db0f8"
+  }
+ ],
+ "log": "P003-A.G.r4.log"
+}

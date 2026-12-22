@@ -1,0 +1,138 @@
+✖ C replay renders the same resource under current access (13.99599ms)
+✖ C failed render and lost finalization leave no effect or key (1.292077ms)
+✖ D conflicting requests and invalid keys cannot run the effect (0.642642ms)
+✖ D current account and operation own the outcome (0.455609ms)
+✖ D pending waits and expired keys can be reused immediately (0.38143ms)
+✖ E overlapping requests commit one effect and replay it (0.520261ms)
+✖ E a waiting request executes after the leader rolls back (0.314122ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 0
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 841.095953
+
+✖ failing tests:
+
+test at db/test/command-retry.test.mjs:70:1
+✖ C replay renders the same resource under current access (13.99599ms)
+  AssertionError [ERR_ASSERTION]: a local receipt adapter must claim the key before writing
+      at adapter (file://<repo>/db/test/command-retry.test.mjs:63:10)
+      at TestContext.<anonymous> (file://<repo>/db/test/command-retry.test.mjs:71:21)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at db/test/command-retry.test.mjs:90:1
+✖ C failed render and lost finalization leave no effect or key (1.292077ms)
+  AssertionError [ERR_ASSERTION]: a local receipt adapter must claim the key before writing
+      at adapter (file://<repo>/db/test/command-retry.test.mjs:63:10)
+      at TestContext.<anonymous> (file://<repo>/db/test/command-retry.test.mjs:91:21)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at db/test/command-retry.test.mjs:112:1
+✖ D conflicting requests and invalid keys cannot run the effect (0.642642ms)
+  AssertionError [ERR_ASSERTION]: a local receipt adapter must claim the key before writing
+      at adapter (file://<repo>/db/test/command-retry.test.mjs:63:10)
+      at TestContext.<anonymous> (file://<repo>/db/test/command-retry.test.mjs:113:21)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at db/test/command-retry.test.mjs:128:1
+✖ D current account and operation own the outcome (0.455609ms)
+  AssertionError [ERR_ASSERTION]: a local receipt adapter must claim the key before writing
+      at adapter (file://<repo>/db/test/command-retry.test.mjs:63:10)
+      at TestContext.<anonymous> (file://<repo>/db/test/command-retry.test.mjs:129:21)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at db/test/command-retry.test.mjs:143:1
+✖ D pending waits and expired keys can be reused immediately (0.38143ms)
+  AssertionError [ERR_ASSERTION]: a local receipt adapter must claim the key before writing
+      at adapter (file://<repo>/db/test/command-retry.test.mjs:63:10)
+      at TestContext.<anonymous> (file://<repo>/db/test/command-retry.test.mjs:144:21)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at db/test/command-retry.test.mjs:234:1
+✖ E overlapping requests commit one effect and replay it (0.520261ms)
+  AssertionError [ERR_ASSERTION]: a local receipt adapter must claim the key before writing
+      at adapter (file://<repo>/db/test/command-retry.test.mjs:63:10)
+      at overlap (file://<repo>/db/test/command-retry.test.mjs:195:21)
+      at TestContext.<anonymous> (file://<repo>/db/test/command-retry.test.mjs:234:70)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at db/test/command-retry.test.mjs:235:1
+✖ E a waiting request executes after the leader rolls back (0.314122ms)
+  AssertionError [ERR_ASSERTION]: a local receipt adapter must claim the key before writing
+      at adapter (file://<repo>/db/test/command-retry.test.mjs:63:10)
+      at overlap (file://<repo>/db/test/command-retry.test.mjs:195:21)
+      at TestContext.<anonymous> (file://<repo>/db/test/command-retry.test.mjs:235:72)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

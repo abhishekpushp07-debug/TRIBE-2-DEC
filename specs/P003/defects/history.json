@@ -1,0 +1,55 @@
+{
+ "id": "P003.mut-history",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "--test-name-pattern=^O history:",
+  "db/test/spine.test.mjs"
+ ],
+ "timeout_s": 45,
+ "defects": [
+  {
+   "id": "table-only",
+   "file": "db/lint.mjs",
+   "find": "has_any_column_privilege",
+   "replace": "has_table_privilege",
+   "covers": "R13 detect a grant on a single column"
+  },
+  {
+   "id": "no-truncate",
+   "file": "db/lint.mjs",
+   "find": ", ('TRUNCATE')) p(op)",
+   "replace": ") p(op)",
+   "covers": "R13 detect truncation separately from deletion"
+  },
+  {
+   "id": "no-delete",
+   "file": "db/lint.mjs",
+   "find": "('UPDATE'), ('DELETE'), ('TRUNCATE')",
+   "replace": "('UPDATE'), ('TRUNCATE')",
+   "covers": "R13 detect deletion separately from truncation"
+  },
+  {
+   "id": "ignore-reserved",
+   "file": "db/lint.mjs",
+   "find": "role.startsWith(\"app_\")",
+   "replace": "[\"app_user\", \"app_worker\"].includes(role)",
+   "covers": "R13 include reserved app roles"
+  },
+  {
+   "id": "skip-events",
+   "file": "db/lint.mjs",
+   "find": "tables.filter((t) => APPEND_ONLY.includes(t.rel))",
+   "replace": "tables.filter((t) => t.rel.startsWith(\"app.\") && APPEND_ONLY.includes(t.rel))",
+   "covers": "R13 check event history on a test clone"
+  },
+  {
+   "id": "forbid-inserts",
+   "file": "db/lint.mjs",
+   "find": "('UPDATE'), ('DELETE'), ('TRUNCATE')",
+   "replace": "('UPDATE'), ('DELETE'), ('TRUNCATE'), ('INSERT')",
+   "covers": "R13 permit append grants"
+  }
+ ]
+}

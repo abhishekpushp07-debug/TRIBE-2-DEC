@@ -1,0 +1,122 @@
+✖ O protection keeps reads and appends and denies changes to recorded rows (380.666404ms)
+✖ O protection removes PUBLIC and app column rights on the exact table (256.061155ms)
+✖ O upgrade protects both histories and limits the invoker routine (228.730648ms)
+✖ O rollback restores the previous routine without reopening writes (231.201227ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1293.453832
+
+✖ failing tests:
+
+test at db/test/history.test.mjs:62:1
+✖ O protection keeps reads and appends and denies changes to recorded rows (380.666404ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/db/test/history.test.mjs:68:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { code: '42501' },
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at db/test/history.test.mjs:77:1
+✖ O protection removes PUBLIC and app column rights on the exact table (256.061155ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   {
+  +     rolname: 'app_guest'
+  +   },
+  +   {
+  +     rolname: 'app_staff'
+  +   },
+  +   {
+  +     rolname: 'app_user'
+  +   },
+  +   {
+  +     rolname: 'app_worker'
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/history.test.mjs:91:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { rolname: 'app_guest' }, { rolname: 'app_staff' }, { rolname: 'app_user' }, { rolname: 'app_worker' } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/history.test.mjs:94:1
+✖ O upgrade protects both histories and limits the invoker routine (228.730648ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+  +     edit: true,
+  +     erase: true,
+  +     guest: true,
+  -     edit: false,
+  -     erase: false,
+  -     guest: false,
+        owner: 'owner_migrator',
+  +     proconfig: null,
+  -     proconfig: [
+  -       'search_path=pg_catalog'
+  -     ],
+        prosecdef: false,
+  +     staff: true,
+  +     worker: true
+  -     staff: false,
+  -     worker: false
+      }
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/history.test.mjs:105:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { prosecdef: false, proconfig: null, owner: 'owner_migrator', edit: true, erase: true, guest: true, staff: true, worker: true } ],
+    expected: [ { prosecdef: false, proconfig: [Array], owner: 'owner_migrator', edit: false, erase: false, guest: false, staff: false, worker: false } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/history.test.mjs:122:1
+✖ O rollback restores the previous routine without reopening writes (231.201227ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" not to be strictly deep-equal to:
+  
+  [
+    {
+      id: 89260
+    }
+  ]
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/history.test.mjs:126:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { id: 89260 } ],
+    expected: [ { id: 89260 } ],
+    operator: 'notDeepStrictEqual',
+    diff: 'simple'
+  }

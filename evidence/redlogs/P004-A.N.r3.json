@@ -1,0 +1,48 @@
+{
+ "pocket": "P004-A.N.r3",
+ "recorded_at": "2026-12-22T05:06:53.351Z",
+ "head": "6baee81644232bdd084b443e6a57c30c299ef5cf",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "A  apps/api/src/receipts/intake.ts",
+  "A  apps/api/src/receipts/webhook.ts",
+  "A  db/migrations/0014_provider_events.down.sql",
+  "A  db/migrations/0014_provider_events.sql",
+  "A  db/test/inbox-flow.test.mjs",
+  "AM db/test/inbox.test.mjs",
+  "A  db/test/webhook.test.mjs",
+  " M plan/crucial-paths.txt",
+  " M specs/P001-A.CRUCIAL/CARD.md",
+  " M specs/P004/plan.md",
+  " M specs/P004/spec.md",
+  " M specs/P004/tasks.md",
+  "?? evidence/P004.mut-inbox/",
+  "?? evidence/P004.mut-projection/",
+  "?? evidence/P004.mut-webhook/",
+  "?? evidence/P004/webhook.txt",
+  "?? evidence/redlogs/P004-A.N.r1.json",
+  "?? evidence/redlogs/P004-A.N.r1.log",
+  "?? evidence/redlogs/P004-A.N.r2.json",
+  "?? evidence/redlogs/P004-A.N.r2.log",
+  "?? evidence/redlogs/P004-A.O.r1.json",
+  "?? evidence/redlogs/P004-A.O.r1.log",
+  "?? specs/P004/defects/inbox.json",
+  "?? specs/P004/defects/projection.json",
+  "?? specs/P004/defects/webhook.json"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=^N (a missing|suppressed|recovery requires) db/test/inbox.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0014_provider_events.sql",
+   "at_base": null,
+   "at_record": "24e64d3ad491a8e11cdfa0e5c4c2a8204dcd5381"
+  },
+  {
+   "path": "db/migrations/0014_provider_events.down.sql",
+   "at_base": null,
+   "at_record": "68f5e5639c153f2cf00e6810af8f7b6df332c01f"
+  }
+ ],
+ "log": "P004-A.N.r3.log"
+}

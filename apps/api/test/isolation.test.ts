@@ -2,9 +2,11 @@
 // as app_user, on a disposable clone. ISOLATION_DB=<name> runs it against an existing database (restore smoke, V).
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { Pool, type PoolClient } from "pg";
-import { ContextRefused, NetworkInTransaction, explainAnalyze, outbound, resolveContext, withActor, withoutActor } from "../src/db";
+import * as adapter from "../src/db";
+import { explainAnalyze } from "./explain/api";
+import { ContextRefused, NetworkInTransaction, outbound, resolveContext, withActor, withoutActor } from "../src/db";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const testdb = require("../../../../db/testdb.mjs");
@@ -117,12 +119,48 @@ test("R no network inside a transaction: an outbound adapter called in withActor
   assert.equal(await send(), "sent");
 });
 
+test("T EXPLAIN is absent from the runtime adapter", () => {
+  assert.equal("explainAnalyze" in adapter, false);
+});
+
+test("T EXPLAIN refuses the wrong role or database before running the statement", async (t) => {
+  const c = await pool.connect();
+  const targets = [
+    { role: "owner_migrator", db: "t_iso_1234abcd" },
+    { role: "app_user", db: "tribe_template" },
+    { role: "app_user", db: "t_primary" },
+  ];
+  const query = t.mock.method(c, "query", async (text: string) => {
+    assert.doesNotMatch(text, /explain/i);
+    return { rows: [targets.shift()] };
+  });
+  try {
+    const refusal = new Error("EXPLAIN requires app_user on a disposable test database");
+    await assert.rejects(explainAnalyze(c, "select 1"), refusal);
+    await assert.rejects(explainAnalyze(c, "select 1"), refusal);
+    await assert.rejects(explainAnalyze(c, "select 1"), refusal);
+    assert.equal(query.mock.callCount(), 3);
+  } finally {
+    query.mock.restore();
+    c.release();
+  }
+});
+
 test("T EXPLAIN (ANALYZE, BUFFERS) under app_user: the policy sub-selects run once (InitPlan), the plan reads buffers", async () => {
   await withActor(pool, ctxA(), async (c) => {
-    const plan = await explainAnalyze(c, "select id from _spine_probe.notes where owner_id = $1", [A]);
-    const text = JSON.stringify(plan);
-    console.log(JSON.stringify({ evidence: "T", plan }));
-    assert.match(text, /InitPlan/); assert.match(text, /Shared Hit Blocks/); assert.match(text, /Actual Rows/);
+    const sql = "select id from _spine_probe.notes where owner_id = $1";
+    const { Plan: plan } = await explainAnalyze(c, sql, [A]);
+    const own = plan["Actual Rows"];
+    const other = (await explainAnalyze(c, sql, [B])).Plan["Actual Rows"];
+    assert.ok(own > 0);
+    assert.equal(other, 0);
+    const hits = plan["Shared Hit Blocks"], reads = plan["Shared Read Blocks"];
+    assert.ok(typeof hits === "number" && typeof reads === "number" && hits + reads > 0);
+    assert.ok(plan.Plans);
+    const policies = plan.Plans.filter((p) => p["Parent Relationship"] === "InitPlan");
+    assert.ok(policies.length > 0);
+    assert.ok(policies.every((p) => p["Actual Loops"] === 1));
+    console.log(JSON.stringify({ evidence: "T", own, other, policies: policies.length, hits, reads }));
   });
 });
 
@@ -130,4 +168,89 @@ test("R the guard ends with the transaction: a call scheduled inside but run aft
   let later: Promise<string> | undefined;
   await withActor(pool, ctxA(), async () => { later = new Promise((ok) => setTimeout(() => ok(outbound("mail", async () => "sent")), 50)).then((p) => p as Promise<string>); });
   assert.equal(await later, "sent");
+});
+
+// P003-A.E/H. Exercise the account tables with a single app_user connection.
+const failedCommit = { name: "TransactionRolledBack", message: "transaction did not commit" };
+
+async function signedIn() {
+  const { rows } = await pool.query<{ account_id: string }>(
+    "select account_id from app.sign_in('https://issuer.test',$1,null,$2,false,3600)",
+    [randomUUID(), randomBytes(32)],
+  );
+  assert.ok(rows[0]);
+  return resolveContext({ actorId: rows[0].account_id, sessionEpoch: 1 });
+}
+
+async function caughtError(c: PoolClient) {
+  await assert.rejects(c.query("select 1/0"), { code: "22012" });
+}
+
+test("E a rejected recovery write cannot be reported as saved", async () => {
+  const ctx = await signedIn();
+  const insert = "insert into app.recovery_requests(account_id,email) values ($1,'test@example.invalid')";
+  const count = (c: PoolClient) => c.query("select account_id from app.recovery_requests");
+  let attempts = 0;
+  await assert.rejects(withActor(pool, ctx, async (c) => {
+    attempts++;
+    await c.query(insert, [ctx.actorId]);
+    assert.equal((await count(c)).rowCount, 1);
+    await caughtError(c);
+    return "saved";
+  }), failedCommit);
+  assert.equal(attempts, 1);
+  const empty = withActor(pool, ctx, count);
+  await assert.doesNotReject(empty);
+  assert.equal((await empty).rowCount, 0);
+  const save = withActor(pool, ctx, async (c) => {
+    await c.query(insert, [ctx.actorId]);
+    return "saved";
+  });
+  await assert.doesNotReject(save);
+  assert.equal(await save, "saved");
+  assert.equal((await withActor(pool, ctx, count)).rowCount, 1);
+});
+
+test("E a context-free callback cannot suppress a database rollback", async () => {
+  await assert.rejects(withoutActor(pool, caughtError), failedCommit);
+  const result = withoutActor(pool, async (c) => {
+    assert.equal((await c.query("select id from app.accounts")).rowCount, 0);
+  });
+  await assert.doesNotReject(result);
+  assert.equal(await result, undefined);
+});
+
+test("H real accounts stay isolated after commits and caught or thrown failures", async () => {
+  const first = await signedIn();
+  const second = await signedIn();
+  assert.notEqual(first.actorId, second.actorId);
+  const pids = new Set<number>();
+  const planned = new Error("planned rollback");
+  const checks: Promise<unknown>[] = [];
+  let own = 0;
+  let empty = 0;
+  for (let i = 0; i < 1000; i++) {
+    const ctx = i % 2 === 0 ? first : second;
+    const call = withActor(pool, ctx, async (c) => {
+      const result = await c.query<{ pid: number; own: boolean }>(
+        "select pg_backend_pid() as pid, id = $1 as own from app.accounts", [ctx.actorId],
+      );
+      assert.equal(result.rowCount, 1);
+      assert.equal(result.rows[0]?.own, true);
+      pids.add(result.rows[0]!.pid);
+      own++;
+      if (i % 3 === 1) throw planned;
+      if (i % 3 === 2) await caughtError(c);
+    });
+    if (i % 3 === 1) checks.push(assert.rejects(call, (error: unknown) => error === planned));
+    else if (i % 3 === 2) checks.push(assert.rejects(call, failedCommit));
+    else checks.push(call);
+    if (i % 10 === 9) checks.push(withoutActor(pool, async (c) => {
+      assert.equal((await c.query("select id from app.accounts")).rowCount, 0);
+      empty++;
+    }));
+  }
+  await Promise.all(checks);
+  assert.deepEqual([own, empty, pids.size], [1000, 100, 1]);
+  console.log(JSON.stringify({ evidence: "H accounts", own, empty, backends: pids.size }));
 });

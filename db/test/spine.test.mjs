@@ -23,16 +23,22 @@ function plantedChain(edit) {
   edit(dir); return { dirs: `${join(dir, "m")}:${join(dir, "t")}`, dir };
 }
 
-test("B roles: none superuser or BYPASSRLS; guest and staff cannot log in; runtime roles own no table; API and worker URLs use their roles", async () => {
+test("B roles: no privileged runtimes and only the configured logins", async () => {
   const d = await clone("roles");
   const r = (await q(d.urls.migrator, "select rolname, rolsuper, rolbypassrls, rolcanlogin from pg_roles where rolname in ('owner_migrator','app_user','app_worker','app_guest','app_staff') order by 1")).rows;
   assert.equal(r.length, 5);
   for (const x of r) { assert.equal(x.rolsuper, false, x.rolname); assert.equal(x.rolbypassrls, false, x.rolname); }
-  assert.deepEqual(r.filter((x) => !x.rolcanlogin).map((x) => x.rolname), ["app_guest", "app_staff"]);
+  const legacy = Boolean(env().PG_APP_WORKER_URL);
+  const logins = legacy ? ["app_user", "app_worker", "owner_migrator"] : ["app_user", "owner_migrator"];
+  assert.deepEqual(r.filter((x) => x.rolcanlogin).map((x) => x.rolname), logins);
   const owned = (await q(d.urls.migrator, "select n.nspname||'.'||c.relname t, pg_get_userbyid(c.relowner) o from pg_class c join pg_namespace n on n.oid=c.relnamespace where c.relkind in ('r','p','v','m','S') and pg_get_userbyid(c.relowner) like 'app\\_%'")).rows;
   assert.deepEqual(owned, [], "runtime roles own nothing");
-  const e = env();
-  assert.match(e.PG_APP_USER_URL, /^postgresql:\/\/app_user:/); assert.match(e.PG_APP_WORKER_URL, /^postgresql:\/\/app_worker:/); assert.match(e.PG_MIGRATOR_URL, /^postgresql:\/\/owner_migrator:/);
+  assert.equal(new URL(d.urls.app_user).protocol, "postgresql:");
+  assert.equal(new URL(d.urls.migrator).protocol, "postgresql:");
+  assert.equal(new URL(d.urls.app_user).username, "app_user");
+  assert.equal(new URL(d.urls.migrator).username, "owner_migrator");
+  if (legacy) assert.equal(new URL(d.urls.app_worker).username, "app_worker");
+  else assert.throws(() => d.urls.app_worker, { message: "testdb: no worker login configured" });
 });
 
 test("C runner: a migration without its rollback file is refused before anything runs, naming the file", async () => {
@@ -71,7 +77,9 @@ test("C runner: duplicate numbers, a migration older than one already applied, a
   assert.equal(run("migrate.mjs", ["up"], { DATABASE_URL: d.urls.migrator, MIGRATE_DIRS: `${join(p.dir, "m")}` }).status, 0);
   writeFileSync(join(p.dir, "m", "0000_late.sql"), "select 1;"); writeFileSync(join(p.dir, "m", "0000_late.down.sql"), "select 1;");
   const r2 = run("migrate.mjs", ["up"], { DATABASE_URL: d.urls.migrator, MIGRATE_DIRS: `${join(p.dir, "m")}` });
-  assert.equal(r2.status, 1); assert.match(r2.stderr, /0000_late.*older than the applied 000\d_/);
+  const newest = readdirSync(join(DB, "migrations")).filter((file) => file.endsWith(".down.sql")).sort().at(-1).slice(0, -9);
+  assert.equal(r2.status, 1);
+  assert.equal(r2.stderr, `migrate up refused: pending migration 0000_late is older than the applied ${newest}; renumber it after the newest\n`);
   rmSync(join(p.dir, "m", "0000_late.sql")); rmSync(join(p.dir, "m", "0000_late.down.sql")); for (const f of readdirSync(join(p.dir, "m")).filter((x) => !x.startsWith("0001_"))) rmSync(join(p.dir, "m", f));
   const r3 = run("migrate.mjs", ["status"], { DATABASE_URL: d.urls.migrator, MIGRATE_DIRS: `${join(p.dir, "m")}` });
   rmSync(p.dir, { recursive: true });
@@ -92,13 +100,56 @@ test("D rehearsal: a rollback that forgets an object fails with the diff", () =>
 });
 
 const lint = (d, extra = []) => { const r = run("lint.mjs", ["db", d.name, ...extra]); return { status: r.status, out: r.stdout + r.stderr }; };
+const protectedTables = Object.freeze(["_spine_probe.accounts", "_spine_probe.effects", "_spine_probe.events", "_spine_probe.notes", "app.accounts", "app.audit_log", "app.auth_transactions", "app.draft_probes", "app.eligibility_verdicts", "app.idempotency_keys", "app.outbox_events", "app.provider_inbox", "app.recovery_request_history", "app.recovery_requests", "app.session_epochs", "app.sessions"]);
 test("L/M/N lint: the clean chain passes and the inventory lists every protected relation as enabled and forced", async () => {
   const d = await clone("lint");
   const r = lint(d); assert.equal(r.status, 0, r.out);
   const out = JSON.parse(r.out);
-  assert.deepEqual(out.inventory.map((x) => x.relation).sort(), ["_spine_probe.accounts", "_spine_probe.effects", "_spine_probe.events", "_spine_probe.notes", "app.accounts", "app.audit_log", "app.auth_transactions", "app.draft_probes", "app.eligibility_verdicts", "app.idempotency_keys", "app.outbox_events", "app.provider_inbox", "app.recovery_request_history", "app.recovery_requests", "app.session_epochs", "app.sessions"]);
+  assert.deepEqual(out.inventory.map((x) => x.relation).sort(), protectedTables);
   assert.ok(out.inventory.every((x) => x.enabled && x.forced && x.policies > 0));
 });
+test("L inventory: renamed schemas and a substitute view cannot stand in for protected tables", async () => {
+  const d = await clone("lintgone");
+  await q(d.urls.migrator, `
+    alter schema app rename to former_app;
+    alter schema _spine_probe rename to former_probe;
+    create schema app;
+    create view app.draft_probes as select * from former_app.draft_probes;
+  `);
+  const r = lint(d);
+  assert.deepEqual(JSON.parse(r.out).problems, protectedTables.map((rel) => rel + ": missing protected table"));
+  assert.equal(r.status, 1);
+});
+
+test("L inventory: an empty database fails but the production chain needs no test tables", async () => {
+  const d = await emptyDb("lintbase");
+  dbs.push(d);
+  const expected = protectedTables.filter((rel) => rel.startsWith("app."));
+  const empty = lint(d);
+  assert.deepEqual(JSON.parse(empty.out).problems, [
+    "public.schema_migrations: missing migration ledger",
+    ...expected.map((rel) => rel + ": missing protected table"),
+  ]);
+  assert.equal(empty.status, 1);
+  const migrated = run("migrate.mjs", ["up"], { DATABASE_URL: d.urls.migrator });
+  assert.equal(migrated.status, 0, migrated.stderr);
+  const accepted = lint(d);
+  assert.equal(accepted.status, 0, accepted.out);
+  assert.deepEqual(JSON.parse(accepted.out).inventory.map((t) => t.relation).sort(), expected);
+});
+
+test("L inventory: a fixture rollback removes only its own requirement", async () => {
+  const d = await clone("lintpartial");
+  const rollback = run("migrate.mjs", ["down", "1", "--with-test"], { DATABASE_URL: d.urls.migrator });
+  assert.equal(rollback.status, 0, rollback.stderr);
+  const accepted = lint(d);
+  assert.equal(accepted.status, 0, accepted.out);
+  await q(d.urls.migrator, "alter table _spine_probe.events rename to previous_events");
+  const r = lint(d);
+  assert.deepEqual(JSON.parse(r.out).problems, ["_spine_probe.events: missing protected table"]);
+  assert.equal(r.status, 1);
+});
+
 test("L lint: a protected table without FORCE fails and is named", async () => {
   const d = await clone("lintf");
   await q(d.urls.migrator, "create table app.unforced (id uuid primary key, created_at timestamptz not null default now()); alter table app.unforced enable row level security; create policy p on app.unforced using (false);");
@@ -114,10 +165,56 @@ test("N lint: a partial or invalid index does not count as covering a foreign ke
   await q(d.urls.migrator, "create table app.links2 (id uuid primary key, note_id uuid not null references _spine_probe.notes(id)); create index links2_partial_idx on app.links2 (note_id) where false; alter table app.links2 enable row level security; alter table app.links2 force row level security; create policy p on app.links2 using (false) with check (false);");
   const r = lint(d); assert.equal(r.status, 1); assert.match(r.out, /app\.links2\.note_id.*no index/);
 });
+test("N lint: INCLUDE cannot complete a composite foreign key but reversed leading keys can", async () => {
+  const d = await clone("lintkeys");
+  await q(d.urls.migrator, `
+    create table app.targets (a uuid, b uuid, primary key (a, b));
+    create table app.links (x uuid, y uuid, rank int, note text,
+      constraint links_target_fk foreign key (x, y) references app.targets (a, b));
+    alter table app.targets enable row level security;
+    alter table app.targets force row level security;
+    create policy protected on app.targets using (false) with check (false);
+    alter table app.links enable row level security;
+    alter table app.links force row level security;
+    create policy protected on app.links using (false) with check (false);
+    create index links_payload on app.links (y) include (x);
+    create index links_nonleading on app.links (rank, x, y);
+  `);
+  const rejected = lint(d);
+  assert.deepEqual(JSON.parse(rejected.out).problems, ["app.links.x,y: foreign key links_target_fk has no index"]);
+  assert.equal(rejected.status, 1);
+  await q(d.urls.migrator, "create index links_lookup on app.links (y, x, rank) include (note)");
+  const accepted = lint(d);
+  assert.deepEqual(JSON.parse(accepted.out).problems, []);
+  assert.equal(accepted.status, 0);
+});
 test("L lint: a policy that is simply true for everyone is refused", async () => {
   const d = await clone("lintt");
   await q(d.urls.migrator, "create table app.open_probe (id uuid primary key); alter table app.open_probe enable row level security; alter table app.open_probe force row level security; create policy wide on app.open_probe for all to app_user using (true) with check (true);");
   const r = lint(d); assert.equal(r.status, 1); assert.match(r.out, /app\.open_probe.*policy wide.*always true/);
+});
+test("M lint: timestamp precision preserves the time zone requirement", async () => {
+  const d = await clone("linttime");
+  await q(d.urls.migrator, `
+    create table app.schedule (observed timestamp(3), posted_at timestamptz(3), due_at date);
+    alter table app.schedule enable row level security;
+    alter table app.schedule force row level security;
+    create policy protected on app.schedule using (false) with check (false);
+  `);
+  const rejected = lint(d);
+  assert.deepEqual(JSON.parse(rejected.out).problems, [
+    "app.schedule.observed: times are timestamptz (is timestamp(3) without time zone)",
+    "app.schedule.due_at: *_at columns are timestamptz (is date)",
+  ]);
+  assert.equal(rejected.status, 1);
+  await q(d.urls.migrator, `
+    alter table app.schedule
+      alter column observed type timestamptz(0),
+      alter column due_at type timestamptz(6);
+  `);
+  const accepted = lint(d);
+  assert.deepEqual(JSON.parse(accepted.out).problems, []);
+  assert.equal(accepted.status, 0);
 });
 test("M lint: wrong types and names fail and are named", async () => {
   const d = await clone("lintm");
@@ -132,6 +229,46 @@ test("Q lint: a file that locks a later table before an earlier one fails", () =
   const good = run("lint.mjs", ["lock-order", join(dir, "good.sql")]); const bad = run("lint.mjs", ["lock-order", join(dir, "bad.sql")]);
   rmSync(dir, { recursive: true });
   assert.equal(good.status, 0, good.stdout + good.stderr); assert.equal(bad.status, 1); assert.match(bad.stdout + bad.stderr, /bad\.sql.*batch after enrolment/);
+});
+
+test("O history: later table and column grants fail until the helper revokes them", async () => {
+  const d = await clone("history");
+  await q(d.urls.migrator, `
+    grant update (kind) on _spine_probe.events to app_user;
+    grant delete, truncate on app.audit_log to app_worker;
+    grant update on app.recovery_request_history to app_staff;
+    grant truncate on app.recovery_request_history to app_guest;
+  `);
+  const rejected = lint(d);
+  assert.deepEqual(JSON.parse(rejected.out).problems, [
+    "_spine_probe.events: append-only table grants UPDATE to app_user",
+    "app.audit_log: append-only table grants DELETE to app_worker",
+    "app.audit_log: append-only table grants TRUNCATE to app_worker",
+    "app.recovery_request_history: append-only table grants TRUNCATE to app_guest",
+    "app.recovery_request_history: append-only table grants UPDATE to app_staff",
+  ]);
+  assert.equal(rejected.status, 1);
+  await q(d.urls.migrator, `
+    select app.make_append_only('_spine_probe.events');
+    select app.make_append_only('app.audit_log');
+    select app.make_append_only('app.recovery_request_history');
+  `);
+  const accepted = lint(d);
+  assert.deepEqual(JSON.parse(accepted.out).problems, []);
+  assert.equal(accepted.status, 0);
+});
+
+test("O history: a PUBLIC grant counts for each application role", async () => {
+  const d = await clone("historypublic");
+  await q(d.urls.migrator, "grant update (detail) on app.audit_log to public");
+  const rejected = lint(d);
+  assert.deepEqual(JSON.parse(rejected.out).problems,
+    ["app_guest", "app_staff", "app_user", "app_worker"]
+      .map((role) => "app.audit_log: append-only table grants UPDATE to " + role));
+  assert.equal(rejected.status, 1);
+  await q(d.urls.migrator, "revoke update (detail) on app.audit_log from public");
+  const accepted = lint(d);
+  assert.equal(accepted.status, 0, accepted.out);
 });
 
 test("O append-only: app_user cannot UPDATE or DELETE an append-only table, and the helper removes an earlier grant", async () => {

@@ -1,0 +1,47 @@
+▶ G missing malformed unknown and expired settings read nothing
+  ✔ empty both (10.527198ms)
+  ✔ empty actor (5.612383ms)
+  ✔ empty epoch (5.363368ms)
+  ✔ not a UUID (4.604415ms)
+  ✔ actor suffix (4.260213ms)
+  ✖ uppercase actor (5.256104ms)
+  ✔ compact actor (8.423501ms)
+  ✔ braced actor (4.125699ms)
+  ✔ expired (3.477642ms)
+  ✔ future (2.821271ms)
+  ✔ signed (2.4923ms)
+  ✔ padded (2.704611ms)
+  ✔ trailing space (2.849936ms)
+  ✔ overflow (6.594097ms)
+  ✔ not a number (2.774584ms)
+  ✔ unknown actor (2.488804ms)
+  ✔ zero epoch (7.360644ms)
+✖ G missing malformed unknown and expired settings read nothing (437.038707ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 16
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 664.66841
+
+✖ failing tests:
+
+test at db/test/row-guard.test.mjs:134:9
+✖ uppercase actor (5.256104ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  4 !== 0
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/row-guard.test.mjs:139:18)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 4,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

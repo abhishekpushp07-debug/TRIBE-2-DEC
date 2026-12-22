@@ -1,0 +1,50 @@
+$ node --test --test-reporter=spec db/test/constraints.test.mjs
+✔ P CHECK only permits a schema prefix on the table (2.739017ms)
+✔ P foreign keys keep schema prefixes on tables only (1.382878ms)
+✔ P one local column requires one referenced column (0.854641ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 221.193659
+exit 0
+$ node --test --test-reporter=spec '--test-name-pattern=^P NOT VALID' db/test/spine.test.mjs
+✔ P NOT VALID then VALIDATE: the constraint is added without checking old rows, VALIDATE then fails until they are fixed (362.921614ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 777.769865
+exit 0
+$ node --input-type=module <<'JS'
+import assert from "node:assert/strict";
+import pg from "pg";
+import { cloneDb } from "./db/testdb.mjs";
+import { addForeignKeyNotValid } from "./db/sql-helpers.mjs";
+const d = await cloneDb("staged");
+const c = new pg.Client({connectionString: d.urls.migrator});
+try {
+  await c.connect();
+  await c.query("create table app.owners (id integer primary key); create table app.entries (oid integer); insert into app.entries values (1)");
+  const [add, validate] = addForeignKeyNotValid("app.entries", "owner_fk", "oid", "app.owners (id)");
+  await c.query(add);
+  await assert.rejects(c.query("insert into app.entries values (2)"), {code: "23503", constraint: "owner_fk"});
+  await assert.rejects(c.query(validate), {code: "23503", constraint: "owner_fk"});
+  await c.query("insert into app.owners values (1)");
+  await c.query(validate);
+  const { rows } = await c.query("select convalidated from pg_constraint where conrelid='app.entries'::regclass and conname='owner_fk'");
+  assert.deepEqual(rows, [{convalidated:true}]);
+  console.log("P staged foreign key rejected a new orphan and required repair of the existing orphan before validation.");
+} finally {
+  await c.end();
+  await d.drop();
+}
+JS
+P staged foreign key rejected a new orphan and required repair of the existing orphan before validation.
+exit 0

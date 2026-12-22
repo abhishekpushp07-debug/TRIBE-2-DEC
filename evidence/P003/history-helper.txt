@@ -1,0 +1,27 @@
+$ node --test --test-reporter=spec db/test/history.test.mjs
+✔ O protection keeps reads and appends and denies changes to recorded rows (414.934441ms)
+✔ O protection removes PUBLIC and app column rights on the exact table (309.732168ms)
+✔ O upgrade protects both histories and limits the invoker routine (399.545358ms)
+✔ O rollback restores the previous routine without reopening writes (832.827342ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2156.121478
+exit 0
+
+PostgreSQL 18, fresh disposable database, owner_migrator.
+MIGRATE_DIRS combined db/migrations and the 0008 pair from 92976a8
+in version order. Run db/migrate.mjs up, down, up, up, then up
+with db/test-migrations added. Check lintDb on the same database.
+Applied 0001_platform_jobs, 0002_spine, 0003_command_spine, 0004_key_sweep, 0005_accounts, 0006_a02_effects, 0007_email_hint, 0008_single_epoch, 0009_history
+upgrade catalog checks passed
+Rolled back 0009_history
+rollback catalog checks passed
+Reapplied 0009_history, repeat up ran none
+Applied 9001_spine_probe, 9002_spine_probe_events, 9003_command_probe
+test fixtures catalog checks passed
+exit 0

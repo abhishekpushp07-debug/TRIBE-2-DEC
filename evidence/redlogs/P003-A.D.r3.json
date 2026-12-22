@@ -1,0 +1,26 @@
+{
+ "pocket": "P003-A.D.r3",
+ "recorded_at": "2026-12-22T04:18:57.134Z",
+ "head": "cfeba51f7686e7d8937736d6ce1f2588ae3a74c4",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M specs/P003/plan.md",
+  " M specs/P003/spec.md",
+  " M specs/P003/tasks.md"
+ ],
+ "command": "node --test --test-reporter=spec --test-concurrency=1 --test-name-pattern=^B roles:|^D rehearsal: up|^F sign-in:|^F revoke:|^G row security: db/test/spine.test.mjs db/test/accounts.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/rehearse.mjs",
+   "at_base": "f27c60440173e81c56b4bf7203a233c9ccd36e67",
+   "at_record": "4dbe66ca7e11ad8805040a3ca74b7a73b063dd1a"
+  },
+  {
+   "path": "db/test/accounts.test.mjs",
+   "at_base": "015f6d931499b59d2c7994922d9940699fa53111",
+   "at_record": "015f6d931499b59d2c7994922d9940699fa53111"
+  }
+ ],
+ "log": "P003-A.D.r3.log"
+}

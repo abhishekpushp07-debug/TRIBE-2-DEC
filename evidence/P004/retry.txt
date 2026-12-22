@@ -1,0 +1,53 @@
+$ node_modules/.bin/tsc -b apps/api
+$ node --test --test-reporter=spec db/test/command-retry.test.mjs
+✔ C replay renders the same resource under current access (60.858937ms)
+✔ C failed render and lost finalization leave no effect or key (32.654653ms)
+✔ D conflicting requests and invalid keys cannot run the effect (12.800627ms)
+✔ D current account and operation own the outcome (28.320206ms)
+✔ D pending waits and expired keys can be reused immediately (123.105834ms)
+{
+  leader: '793',
+  follower: '794',
+  abort: false,
+  blocked: true,
+  replayed: true
+}
+✔ E overlapping requests commit one effect and replay it (207.834771ms)
+{
+  leader: '796',
+  follower: '797',
+  abort: true,
+  blocked: true,
+  replayed: false
+}
+✔ E a waiting request executes after the leader rolls back (25.829596ms)
+✔ C old noncanonical references are never passed to a renderer (19.030233ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1117.297653
+$ node scripts/mutate.mjs specs/P004/defects/retry.json
+omit-status: caught
+input-order: caught
+ignore-payload: caught
+replay-flag: caught
+initial-flag: caught
+stale-view: caught
+loose-ref: caught
+drop-error: caught
+no-pending: caught
+missing-key: caught
+other-input: caught
+wrong-status: caught
+live-epoch: caught
+expired: caught
+duplicate-effect: caught
+bad-key: caught
+short-key: caught
+long-key: caught
+ttl: caught
+exit 0

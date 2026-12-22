@@ -1,0 +1,52 @@
+$ node --test --test-reporter=spec db/test/row-guard.test.mjs
+✔ G mandatory account scope survives a permissive policy and a shared connection (353.385502ms)
+✔ G all four tables force row security with a statement-level owner lookup (255.347624ms)
+▶ G missing malformed unknown and expired settings read nothing
+  ✔ empty both (16.101711ms)
+  ✔ empty actor (5.585626ms)
+  ✔ empty epoch (5.272354ms)
+  ✔ not a UUID (4.037345ms)
+  ✔ actor suffix (3.326014ms)
+  ✔ uppercase actor (5.256034ms)
+  ✔ compact actor (3.724676ms)
+  ✔ braced actor (3.681423ms)
+  ✔ expired (3.749131ms)
+  ✔ future (5.287844ms)
+  ✔ signed (3.889697ms)
+  ✔ padded (3.235924ms)
+  ✔ trailing space (3.081412ms)
+  ✔ overflow (3.283212ms)
+  ✔ not a number (8.004117ms)
+  ✔ unknown actor (3.124985ms)
+  ✔ zero epoch (2.950505ms)
+✔ G missing malformed unknown and expired settings read nothing (310.984201ms)
+✔ G an API caller cannot manufacture or change an epoch (214.105226ms)
+✔ G recovery writes require a live owner and reveal no other row (215.542754ms)
+✔ G reverting only the new policies preserves the predecessor and its rows (391.557706ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1894.004328
+exit 0
+
+PostgreSQL 18.7. Separate disposable database with migrations 0001 to
+0009, including 0008 from 92976a8. Populate using app.sign_in, then
+apply 0010, rollback, reapply, repeat and add the test migrations.
+Use app_user for all account activity and owner_migrator for DDL.
+Original chain rejects uppercase actor input
+Before upgrade: two accounts, three sessions, one recovery request
+up 0010_account_scope
+Own account, session, recovery and epoch only; no rows for missing, unknown, malformed or noncanonical epoch
+Own recovery accepted. Cross-owner recovery and direct epoch creation denied
+Sign-in and revoke preserved. Prior epoch returns zero. Current and second accounts remain readable
+down 0010_account_scope
+up 0010_account_scope
+up none
+Reapplied with seeded data intact and clean catalog checks
+up 9001_spine_probe, 9002_spine_probe_events, 9003_command_probe
+Legacy isolation seed accepted on test-only chain
+exit 0

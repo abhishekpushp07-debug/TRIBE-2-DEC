@@ -1,0 +1,1 @@
+{"planted":15,"caught":15,"survived":[],"list":"specs/P003/defects/roles.json","list_blob":"adbd5463e2cce406a98aa326c359a3484be74b2e","test":["node","--test","--test-reporter=spec","db/test/roles.test.mjs"],"blobs":{"db/test/roles.test.mjs":"52269778328096e48daf6482103d5a91630734f1","db/provision/roles.sql":"5b2c4394c1c6cbc82e13fa0b0a56c0008aa21e16"}}

@@ -1,0 +1,65 @@
+{
+ "id": "P003.mut-explain",
+ "test": [
+  "bash",
+  "-ec",
+  "node_modules/.bin/tsc -b apps/api && node --test --test-reporter=spec '--test-name-pattern=^T EXPLAIN' apps/api/dist/test/isolation.test.js"
+ ],
+ "binds": [
+  "apps/api/test/isolation.test.ts",
+  "apps/api/test/explain/package.json",
+  "apps/api/tsconfig.prod.json"
+ ],
+ "timeout_s": 60,
+ "defects": [
+  {
+   "id": "runtime-export",
+   "file": "apps/api/src/db.ts",
+   "find": "export { NetworkInTransaction, outbound };",
+   "replace": "export { NetworkInTransaction, outbound };\nexport { explainAnalyze } from \"../test/explain/api\";",
+   "covers": "R10 exclude the helper from the runtime adapter"
+  },
+  {
+   "id": "other-role",
+   "file": "apps/api/test/explain/api.ts",
+   "find": "caller?.role !== \"app_user\"",
+   "replace": "caller?.role === undefined",
+   "covers": "R10 refuse other roles on test databases"
+  },
+  {
+   "id": "template",
+   "file": "apps/api/test/explain/api.ts",
+   "find": "!/^t_[a-z0-9_]+_(?:[a-f0-9]{8}|[a-f0-9]{16})$/.test(caller.db)",
+   "replace": "!caller.db.startsWith(\"t\")",
+   "covers": "R10 refuse the shared template"
+  },
+  {
+   "id": "no-clone-id",
+   "file": "apps/api/test/explain/api.ts",
+   "find": "!/^t_[a-z0-9_]+_(?:[a-f0-9]{8}|[a-f0-9]{16})$/.test(caller.db)",
+   "replace": "!caller.db.startsWith(\"t_\")",
+   "covers": "R10 refuse a name without a clone id"
+  },
+  {
+   "id": "estimates",
+   "file": "apps/api/test/explain/api.ts",
+   "find": "analyze, buffers, format json",
+   "replace": "format json",
+   "covers": "R10 require actual execution and rows"
+  },
+  {
+   "id": "omit-buffers",
+   "file": "apps/api/test/explain/api.ts",
+   "find": "analyze, buffers, format json",
+   "replace": "analyze, buffers false, format json",
+   "covers": "R10 require shared buffer counts even on PostgreSQL 18"
+  },
+  {
+   "id": "wrong-owner",
+   "file": "apps/api/test/explain/api.ts",
+   "find": "return explanation;",
+   "replace": "explanation.Plan[\"Actual Rows\"] = 1; return explanation;",
+   "covers": "R10 use the bound owner for each plan"
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+✖ B fresh cluster limits login, membership and DDL to each role (1510.923754ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1674.814268
+
+✖ failing tests:
+
+test at db/test/roles.test.mjs:80:1
+✖ B fresh cluster limits login, membership and DDL to each role (1510.923754ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+        admin_option: false,
+        grantee: 'owner_migrator',
+  +     inherit_option: false,
+  -     inherit_option: true,
+        set_option: true,
+        target: 'auth_admin'
+      },
+      {
+        admin_option: false,
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/roles.test.mjs:98:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { grantee: 'owner_migrator', target: 'auth_admin', admin_option: false, inherit_option: false, set_option: true }, { grantee: 'owner_migrator', target: 'epoch_admin', admin_option: false, inherit_option: false, set_option: true } ],
+    expected: [ { grantee: 'owner_migrator', target: 'auth_admin', admin_option: false, inherit_option: true, set_option: true }, { grantee: 'owner_migrator', target: 'epoch_admin', admin_option: false, inherit_option: false, set_option: true } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

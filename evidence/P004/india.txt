@@ -1,0 +1,27 @@
+$ node_modules/.bin/tsc -b packages/policy
+$ TZ=America/Los_Angeles node --test --test-reporter=spec db/test/india-time.test.mjs
+✔ R an Indian evening is stored at 12:30 UTC and displayed at 18:00 IST (2.298917ms)
+✔ R Indian midnight crosses year and leap-day boundaries (0.927871ms)
+✔ R only exact valid calendar minutes and instants are accepted (1.117057ms)
+✔ Q event time is database time across two session zones (980.229099ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1171.221591
+$ TZ=America/Los_Angeles node scripts/mutate.mjs specs/P004/defects/india.json
+zone: caught
+without-half: caught
+wrong-sign: caught
+time-only: caught
+unpadded: caught
+label: caught
+impossible: caught
+wrong-error: caught
+bad-instant: caught
+db-time: caught
+pending-time: caught
+exit 0

@@ -1,0 +1,169 @@
+{
+ "id": "P004.mut-keys",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "db/test/command-keys.test.mjs"
+ ],
+ "binds": [
+  "db/testdb.mjs"
+ ],
+ "timeout_s": 45,
+ "defects": [
+  {
+   "id": "no-install",
+   "file": "db/migrations/0011_command_keys.sql",
+   "find": "is null then",
+   "replace": "is not null then",
+   "covers": "R1 install on an empty schema"
+  },
+  {
+   "id": "scope",
+   "file": "db/migrations/0011_command_keys.sql",
+   "find": "unique (actor_id, operation, key)",
+   "replace": "unique (actor_id, operation, key, id)",
+   "covers": "R1 scoped keys are unique"
+  },
+  {
+   "id": "expired-index",
+   "file": "db/migrations/0011_command_keys.sql",
+   "find": "command_expiry on app.idempotency_keys(expires_at)",
+   "replace": "command_expiry on app.idempotency_keys(created_at)",
+   "covers": "R1 index by expiry"
+  },
+  {
+   "id": "empty-op",
+   "file": "db/migrations/0011_command_keys.sql",
+   "find": "between 1 and 128",
+   "replace": "between 0 and 128",
+   "covers": "R1 empty operation"
+  },
+  {
+   "id": "empty-key",
+   "file": "db/migrations/0011_command_keys.sql",
+   "find": "between 1 and 255",
+   "replace": "between 0 and 255",
+   "covers": "R1 empty key"
+  },
+  {
+   "id": "bad-digest",
+   "file": "db/migrations/0011_command_keys.sql",
+   "find": "[0-9a-f]{64}",
+   "replace": "[0-9a-zA-Z]{64}",
+   "covers": "R1 canonical digest"
+  },
+  {
+   "id": "short-digest",
+   "file": "db/migrations/0011_command_keys.sql",
+   "find": "[0-9a-f]{64}",
+   "replace": "[0-9a-f]{63,64}",
+   "covers": "R1 wrong length"
+  },
+  {
+   "id": "reject-valid",
+   "file": "db/migrations/0011_command_keys.sql",
+   "find": "between 1 and 255",
+   "replace": "between 20 and 255",
+   "covers": "R1 accept ordinary keys"
+  },
+  {
+   "id": "pending-result",
+   "file": "db/migrations/0011_command_keys.sql",
+   "find": "and response_status is null and",
+   "replace": "and",
+   "covers": "R1 cannot prefill result"
+  },
+  {
+   "id": "row-security",
+   "file": "db/migrations/0011_command_keys.sql",
+   "find": "force row level security",
+   "replace": "no force row level security",
+   "covers": "R2 force the policy even for the table owner"
+  },
+  {
+   "id": "weak-actor",
+   "file": "db/migrations/0011_command_keys.sql",
+   "find": "command_actor on app.idempotency_keys as restrictive",
+   "replace": "command_actor on app.idempotency_keys as permissive",
+   "covers": "R2 old broad grants cannot widen reads"
+  },
+  {
+   "id": "stale",
+   "file": "db/migrations/0011_command_keys.sql",
+   "find": "epoch::text collate \"C\" = current_setting('try.session_epoch', true)",
+   "replace": "true",
+   "covers": "R2 stale session"
+  },
+  {
+   "id": "forged-actor",
+   "file": "db/migrations/0011_command_keys.sql",
+   "find": "actor_id::text collate \"C\" = current_setting('try.actor_id', true)",
+   "replace": "actor_id::text collate \"C\" = lower(current_setting('try.actor_id', true))",
+   "covers": "R2 canonical actor"
+  },
+  {
+   "id": "forged-start",
+   "file": "db/migrations/0011_command_keys.sql",
+   "find": "with check (status = 'pending')",
+   "replace": "with check (true)",
+   "covers": "R2 no pre-completed row"
+  },
+  {
+   "id": "rewrite-result",
+   "file": "db/migrations/0011_command_keys.sql",
+   "find": "using (status = 'pending' and",
+   "replace": "using (true and",
+   "covers": "R3 no second completion"
+  },
+  {
+   "id": "rewrite-body",
+   "file": "db/migrations/0011_command_keys.sql",
+   "find": "new.request_hash, new.created_at",
+   "replace": "old.request_hash, new.created_at",
+   "covers": "R3 immutable digest"
+  },
+  {
+   "id": "extend",
+   "file": "db/migrations/0011_command_keys.sql",
+   "find": "new.created_at, new.expires_at",
+   "replace": "new.created_at, old.expires_at",
+   "covers": "R3 expiry cannot move"
+  },
+  {
+   "id": "early-delete",
+   "file": "db/migrations/0011_command_keys.sql",
+   "find": "expires_at <= statement_timestamp()",
+   "replace": "true",
+   "covers": "R3 no live deletion"
+  },
+  {
+   "id": "retain-stale",
+   "file": "db/migrations/0011_command_keys.sql",
+   "find": "expires_at <= statement_timestamp()",
+   "replace": "false",
+   "covers": "R3 reclaim stale keys"
+  },
+  {
+   "id": "lost-rows",
+   "file": "db/migrations/0011_command_keys.down.sql",
+   "find": "if exists (select from app.idempotency_keys)",
+   "replace": "if false",
+   "covers": "R4 refuse rollback with receipts"
+  },
+  {
+   "id": "keep-table",
+   "file": "db/migrations/0011_command_keys.down.sql",
+   "find": "drop table app.idempotency_keys;",
+   "replace": "null;",
+   "covers": "R4 remove an empty fresh table"
+  },
+  {
+   "id": "keep-policy",
+   "file": "db/migrations/0011_command_keys.down.sql",
+   "find": "drop policy command_actor on app.idempotency_keys;",
+   "replace": "select 1;",
+   "covers": "R4 restore earlier grants"
+  }
+ ]
+}

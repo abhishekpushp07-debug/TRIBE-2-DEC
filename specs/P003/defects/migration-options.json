@@ -1,0 +1,82 @@
+{
+ "id": "P003.mut-migration-options",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "db/test/migration-options.test.mjs"
+ ],
+ "timeout_s": 45,
+ "defects": [
+  {
+   "id": "unknown",
+   "file": "db/migrate.mjs",
+   "find": "![\"status\", \"up\", \"down\"].includes(cmd)",
+   "replace": "false",
+   "covers": "R33 refuse unknown commands"
+  },
+  {
+   "id": "duplicates",
+   "file": "db/migrate.mjs",
+   "find": "flags > 1",
+   "replace": "flags > 2",
+   "covers": "R33 reject duplicate switches"
+  },
+  {
+   "id": "extra",
+   "file": "db/migrate.mjs",
+   "find": "operands.length > 2",
+   "replace": "operands.length > 3",
+   "covers": "R33 refuse extra arguments"
+  },
+  {
+   "id": "status-count",
+   "file": "db/migrate.mjs",
+   "find": "cmd !== \"down\" || !/",
+   "replace": "cmd === \"up\" || !/",
+   "covers": "R33 status takes no count"
+  },
+  {
+   "id": "numeric-coercion",
+   "file": "db/migrate.mjs",
+   "find": "!/^[0-9]+$/.test(count)",
+   "replace": "false",
+   "covers": "R33 require digits without signs or exponent"
+  },
+  {
+   "id": "unsafe",
+   "file": "db/migrate.mjs",
+   "find": "!Number.isSafeInteger(n)",
+   "replace": "!Number.isInteger(n)",
+   "covers": "R33 refuse integers which lose precision"
+  },
+  {
+   "id": "zero",
+   "file": "db/migrate.mjs",
+   "find": "|| n < 1",
+   "replace": "|| n < 0",
+   "covers": "R33 refuse a zero rollback"
+  },
+  {
+   "id": "no-flags",
+   "file": "db/migrate.mjs",
+   "find": "flags > 1",
+   "replace": "flags > 0",
+   "covers": "R34 keep single flag support"
+  },
+  {
+   "id": "default-count",
+   "file": "db/migrate.mjs",
+   "find": "Number(count ?? 1)",
+   "replace": "Number(count ?? 2)",
+   "covers": "R34 default rollback is exactly one"
+  },
+  {
+   "id": "explicit-count",
+   "file": "db/migrate.mjs",
+   "find": "down(c, all, n), adopted",
+   "replace": "down(c, all, 1), adopted",
+   "covers": "R34 roll back each requested entry"
+  }
+ ]
+}

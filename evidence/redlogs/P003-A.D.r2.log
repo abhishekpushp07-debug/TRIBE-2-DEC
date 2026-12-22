@@ -1,0 +1,148 @@
+✖ D seed data: an unchanged rollback preserves every seeded table (3424.077585ms)
+✖ D seed data: a rollback that alters values without changing counts fails (4075.12423ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7636.265245
+
+✖ failing tests:
+
+test at db/test/rehearsal.test.mjs:43:1
+✖ D seed data: an unchanged rollback preserves every seeded table (3424.077585ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be partially and strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      non_empty_diffs: 0,
+      ok: true,
+      steps: [
+        {
+  +       row_counts: {
+  +         '_spine_probe.accounts': 0,
+  +         '_spine_probe.effects': 0,
+  +         '_spine_probe.events': 0,
+  +         '_spine_probe.notes': 0,
+  +         'app.accounts': 0,
+  +         'app.audit_log': 0,
+  +         'app.auth_transactions': 0,
+  +         'app.draft_probes': 0,
+  +         'app.eligibility_verdicts': 0,
+  +         'app.idempotency_keys': 0,
+  +         'app.outbox_events': 0,
+  +         'app.provider_inbox': 0,
+  +         'app.recovery_request_history': 0,
+  +         'app.recovery_requests': 0,
+  +         'app.session_epochs': 0,
+  +         'app.sessions': 0,
+  +         'platform.jobs': 0,
+  +         'platform.worker_heartbeats': 0
+  +       },
+  +       step: 'up all'
+  +     },
+  +     {
+  +       diff: [],
+  +       row_counts: {
+  +         '_spine_probe.accounts': 2,
+  +         '_spine_probe.effects': 0,
+  +         '_spine_probe.events': 0,
+  +         '_spine_probe.notes': 4,
+  +         'app.accounts': 0,
+  +         'app.audit_log': 0,
+  +         'app.auth_transactions': 0,
+  +         'app.draft_probes': 0,
+  +         'app.eligibility_verdicts': 0,
+  +         'app.idempotency_keys': 0,
+  +         'app.outbox_events': 0,
+  +         'app.provider_inbox': 0,
+  +         'app.recovery_request_history': 0,
+  +         'app.recovery_requests': 0,
+  +         'app.session_epochs': 0,
+  +         'app.sessions': 0,
+  +         'platform.jobs': 1,
+  +         'platform.worker_heartbeats': 0
+  +       },
+  +       schema_diff_lines: 0,
+  -       changed_seed_tables: [],
+          seeded_intact: true,
+          seeded_notes_after: [
+            2,
+            2
+          ],
+  ...
+          ],
+  +       step: 'down 9999_seed_probe + up with seeded rows'
+        },
+  +     {
+  +       diff: [],
+  +       row_counts: {},
+  +       schema_diff_lines: 0,
+  +       step: 'down all'
+  +     },
+  +     {
+  +       diff: [],
+  +       row_counts: {
+  +         '_spine_probe.accounts': 0,
+  +         '_spine_probe.effects': 0,
+  +         '_spine_probe.events': 0,
+  +         '_spine_probe.notes': 0,
+  +         'app.accounts': 0,
+  +         'app.audit_log': 0,
+  +         'app.auth_transactions': 0,
+  +         'app.draft_probes': 0,
+  +         'app.eligibility_verdicts': 0,
+  +         'app.idempotency_keys': 0,
+  +         'app.outbox_events': 0,
+  +         'app.provider_inbox': 0,
+  +         'app.recovery_request_history': 0,
+  +         'app.recovery_requests': 0,
+  +         'app.session_epochs': 0,
+  +         'app.sessions': 0,
+  +         'platform.jobs': 0,
+  +         'platform.worker_heartbeats': 0
+  +       },
+  +       schema_diff_lines: 0,
+  +       step: 'up all again'
+  +     }
+      ]
+    }
+  
+      at rehearse (file://<repo>/db/test/rehearsal.test.mjs:26:12)
+      at TestContext.<anonymous> (file://<repo>/db/test/rehearsal.test.mjs:44:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { ok: true, non_empty_diffs: 0, steps: [ [Object], [Object], [Object], [Object] ] },
+    expected: { ok: true, non_empty_diffs: 0, steps: [ [Object] ] },
+    operator: 'partialDeepStrictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/rehearsal.test.mjs:47:1
+✖ D seed data: a rollback that alters values without changing counts fails (4075.12423ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at rehearse (file://<repo>/db/test/rehearsal.test.mjs:21:12)
+      at TestContext.<anonymous> (file://<repo>/db/test/rehearsal.test.mjs:48:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

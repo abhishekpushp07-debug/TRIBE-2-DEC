@@ -1,0 +1,117 @@
+{
+ "id": "P003.mut-roles",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "db/test/roles.test.mjs"
+ ],
+ "timeout_s": 40,
+ "defects": [
+  {
+   "id": "login-app_user",
+   "file": "db/provision/roles.sql",
+   "find": "create role app_user login",
+   "replace": "create role app_user nologin",
+   "covers": "R18 only API and migrator may log in"
+  },
+  {
+   "id": "login-owner_migrator",
+   "file": "db/provision/roles.sql",
+   "find": "create role owner_migrator login",
+   "replace": "create role owner_migrator nologin",
+   "covers": "R18 only API and migrator may log in"
+  },
+  {
+   "id": "login-auth_admin",
+   "file": "db/provision/roles.sql",
+   "find": "create role auth_admin nologin",
+   "replace": "create role auth_admin login",
+   "covers": "R18 only API and migrator may log in"
+  },
+  {
+   "id": "login-epoch_admin",
+   "file": "db/provision/roles.sql",
+   "find": "create role epoch_admin nologin",
+   "replace": "create role epoch_admin login",
+   "covers": "R18 only API and migrator may log in"
+  },
+  {
+   "id": "login-app_guest",
+   "file": "db/provision/roles.sql",
+   "find": "create role app_guest nologin",
+   "replace": "create role app_guest login",
+   "covers": "R18 only API and migrator may log in"
+  },
+  {
+   "id": "login-app_staff",
+   "file": "db/provision/roles.sql",
+   "find": "create role app_staff nologin",
+   "replace": "create role app_staff login",
+   "covers": "R18 only API and migrator may log in"
+  },
+  {
+   "id": "login-app_worker",
+   "file": "db/provision/roles.sql",
+   "find": "create role app_worker nologin",
+   "replace": "create role app_worker login",
+   "covers": "R18 only API and migrator may log in"
+  },
+  {
+   "id": "inherit-auth",
+   "file": "db/provision/roles.sql",
+   "find": "inherit true, set true",
+   "replace": "inherit false, set true",
+   "covers": "R18 existing account functions need owner privileges"
+  },
+  {
+   "id": "inherit-epoch",
+   "file": "db/provision/roles.sql",
+   "find": "inherit false, set true",
+   "replace": "inherit true, set true",
+   "covers": "R18 require explicit switch for epoch administration"
+  },
+  {
+   "id": "miss-epoch-set",
+   "file": "db/provision/roles.sql",
+   "find": "inherit false, set true",
+   "replace": "inherit false, set false",
+   "covers": "R18 migration can assume epoch ownership"
+  },
+  {
+   "id": "delegate",
+   "file": "db/provision/roles.sql",
+   "find": "admin false, inherit true",
+   "replace": "admin true, inherit true",
+   "covers": "R18 no delegation"
+  },
+  {
+   "id": "extra-membership",
+   "file": "db/provision/roles.sql",
+   "find": "commit;",
+   "replace": "grant app_guest to app_user;\ncommit;",
+   "covers": "R18 no membership for the API"
+  },
+  {
+   "id": "extra-role",
+   "file": "db/provision/roles.sql",
+   "find": "commit;",
+   "replace": "create role test_provisioner nologin noinherit;\ncommit;",
+   "covers": "R18 production excludes test provisioner"
+  },
+  {
+   "id": "extra-ddl",
+   "file": "db/provision/roles.sql",
+   "find": "app_user login noinherit",
+   "replace": "app_user login noinherit createdb",
+   "covers": "R19 API has no cluster DDL privilege"
+  },
+  {
+   "id": "early-commit",
+   "file": "db/provision/roles.sql",
+   "find": "create role app_staff",
+   "replace": "commit;\nbegin;\ncreate role app_staff",
+   "covers": "R19 a late collision rolls back the complete installation"
+  }
+ ]
+}

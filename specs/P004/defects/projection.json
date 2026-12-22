@@ -1,0 +1,131 @@
+{
+ "id": "P004.mut-projection",
+ "test": [
+  "bash",
+  "-ec",
+  "node_modules/.bin/tsc -b apps/api && node --test --test-reporter=spec db/test/inbox-flow.test.mjs"
+ ],
+ "binds": [
+  "apps/api/tsconfig.json",
+  "apps/api/src/db.ts",
+  "apps/api/src/receipts/webhook.ts",
+  "db/test/inbox-flow.test.mjs",
+  "db/testdb.mjs",
+  "db/migrations/0014_provider_events.sql"
+ ],
+ "timeout_s": 48,
+ "defects": [
+  {
+   "id": "omit-effects",
+   "file": "apps/api/src/receipts/intake.ts",
+   "find": "await job.project(c, event);",
+   "replace": "void event;",
+   "covers": "R14 local projection required"
+  },
+  {
+   "id": "twice",
+   "file": "apps/api/src/receipts/intake.ts",
+   "find": "await job.project(c, event);",
+   "replace": "await job.project(c, event); await job.project(c, event);",
+   "covers": "R14 exactly one projection"
+  },
+  {
+   "id": "claim-lost",
+   "file": "apps/api/src/receipts/intake.ts",
+   "find": "applied.rows[0]?.done !== true",
+   "replace": "applied.rows[0]?.done === true",
+   "covers": "R14 missing finish is not final"
+  },
+  {
+   "id": "discard-failure",
+   "file": "apps/api/src/receipts/intake.ts",
+   "find": "rollback to savepoint event_projection",
+   "replace": "select 1",
+   "covers": "R14 preserve evidence on SQL errors"
+  },
+  {
+   "id": "failed-scope",
+   "file": "apps/api/src/receipts/intake.ts",
+   "find": "[receipt, event.channel, event.merchant]",
+   "replace": "[receipt, event.merchant, event.channel]",
+   "covers": "R14 finish under bound scope"
+  },
+  {
+   "id": "lose-pending",
+   "file": "apps/api/src/receipts/intake.ts",
+   "find": "return \"pending\";",
+   "replace": "return \"applied\";",
+   "covers": "R15 deferred work stays pending"
+  },
+  {
+   "id": "bad-source",
+   "file": "apps/api/src/receipts/intake.ts",
+   "find": "if (!isVerified(event))",
+   "replace": "if (event === null || !isVerified(event) || event.kind === \"asset.changed\")",
+   "covers": "R13 valid signed input is accepted"
+  },
+  {
+   "id": "ignore-digest",
+   "file": "apps/api/src/receipts/intake.ts",
+   "find": "    event.digest,",
+   "replace": "    \"f\".repeat(64),",
+   "covers": "R11 conflict identity"
+  },
+  {
+   "id": "wrong-replay",
+   "file": "apps/api/src/receipts/intake.ts",
+   "find": "return row.decision;",
+   "replace": "return \"accepted\";",
+   "covers": "R11 never project a replay"
+  },
+  {
+   "id": "false-ack",
+   "file": "apps/api/src/receipts/intake.ts",
+   "find": "return { status: 503, result: \"retry\" };",
+   "replace": "return { status: 200, result: \"accepted\" };",
+   "covers": "R14 failed commit cannot succeed"
+  },
+  {
+   "id": "failure-claim",
+   "file": "apps/api/src/receipts/intake.ts",
+   "find": "return \"retry\";",
+   "replace": "return \"empty\";",
+   "covers": "R15 distinguish failure from empty"
+  },
+  {
+   "id": "success-empty",
+   "file": "apps/api/src/receipts/intake.ts",
+   "find": "if (!item) return \"empty\";",
+   "replace": "if (!item) return \"applied\";",
+   "covers": "R15 empty claim is not a projection"
+  },
+  {
+   "id": "lost-recovery",
+   "file": "apps/api/src/receipts/intake.ts",
+   "find": "return project(c, { receipt, event, project: apply });",
+   "replace": "return \"applied\";",
+   "covers": "R15 retry produces a real effect"
+  },
+  {
+   "id": "recovery-ref",
+   "file": "apps/api/src/receipts/intake.ts",
+   "find": "Object.freeze({ channel, merchant, eventId, digest, kind, ref })",
+   "replace": "Object.freeze({ channel, merchant, eventId, digest, kind, ref:kind })",
+   "covers": "R15 original references"
+  },
+  {
+   "id": "discard-saved",
+   "file": "apps/api/src/receipts/intake.ts",
+   "find": "await project(c, { receipt: row.receipt, event, project: apply });",
+   "replace": "if (await project(c, { receipt: row.receipt, event, project: apply }) === \"pending\") throw new Error(\"discard\");",
+   "covers": "R14 failure after intake is recoverable"
+  },
+  {
+   "id": "wrong-invalid",
+   "file": "apps/api/src/receipts/intake.ts",
+   "find": "return { status: 400, result: \"invalid\" };",
+   "replace": "return { status: 200, result: \"accepted\" };",
+   "covers": "R13 invalid signature is not accepted"
+  }
+ ]
+}

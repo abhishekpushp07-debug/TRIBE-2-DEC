@@ -1,0 +1,52 @@
+PostgreSQL 18.7 on a disposable private socket. Fresh roles from
+db/provision/roles.sql with app_worker NOLOGIN and its URL absent.
+The test provisioner on this cluster alone was its local administrator.
+The U clone case used the numbered chain in this worktree. The bound
+transaction cases used the combined chain with 0008 from 92976a8.
+No shared environment or provisioning changes.
+
+$ node --test --test-reporter=spec db/test/worker-url.test.mjs
+✔ U a fresh test installation does not require a worker login (26.182372ms)
+✔ U legacy worker tests require a dedicated connection without leaking its value (8.276551ms)
+✔ U only the worker role can supply a legacy connection (14.991388ms)
+✔ U legacy clones retain the worker role and connection options (5.748763ms)
+✔ U refuse an unrelated URL protocol (12.026424ms)
+✔ U connection options cannot select a second worker identity (7.287847ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 281.697962
+exit 0
+$ node --test --test-reporter=spec '--test-name-pattern=^U a disposable' db/test/spine.test.mjs
+✔ U a disposable migrated database is provided well under 1.5 s and is dropped afterwards (952.089586ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1764.365409
+exit 0
+$ node scripts/mutate.mjs specs/P003/defects/worker-url.json
+9 planted, 9 caught
+exit 0
+$ node scripts/mutate.mjs specs/P003/defects/local.json
+20 planted, 20 caught
+exit 0
+$ node scripts/mutate.mjs specs/P003/defects/bench-count.json
+7 planted, 7 caught
+exit 0
+$ node scripts/mutate.mjs specs/P003/defects/row-guard.json
+22 planted, 22 caught
+exit 0
+$ node scripts/mutate.mjs specs/P003/defects/history-helper.json
+17 planted, 17 caught
+exit 0
+$ node scripts/mutate.mjs specs/P003/defects/commit.json
+9 planted, 9 caught
+exit 0

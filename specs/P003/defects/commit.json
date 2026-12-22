@@ -1,0 +1,80 @@
+{
+ "id": "P003.mut-commit",
+ "test": [
+  "bash",
+  "-ec",
+  "node_modules/.bin/tsc -b apps/api && node --test --test-reporter=spec '--test-name-pattern=^E |^H real accounts' apps/api/dist/test/isolation.test.js"
+ ],
+ "binds": [
+  "apps/api/test/isolation.test.ts",
+  "apps/api/tsconfig.json",
+  "db/migrations/0010_account_scope.sql",
+  "db/testdb.mjs"
+ ],
+ "timeout_s": 55,
+ "defects": [
+  {
+   "id": "actor-only",
+   "file": "apps/api/src/db.ts",
+   "find": "if (committed) return out;",
+   "replace": "if (committed || bind === null) return out;",
+   "covers": "R25 check context-free transactions too"
+  },
+  {
+   "id": "miss-actor",
+   "file": "apps/api/src/db.ts",
+   "find": "if (committed) return out;",
+   "replace": "if (committed || bind !== null) return out;",
+   "covers": "R25 check bound transactions too"
+  },
+  {
+   "id": "accept-rollback",
+   "file": "apps/api/src/db.ts",
+   "find": "command === \"COMMIT\"",
+   "replace": "command !== \"BEGIN\"",
+   "covers": "R25 trust only a commit response"
+  },
+  {
+   "id": "reject-commit",
+   "file": "apps/api/src/db.ts",
+   "find": "command === \"COMMIT\"",
+   "replace": "command === \"END\"",
+   "covers": "R25 preserve an actual commit"
+  },
+  {
+   "id": "wrong-message",
+   "file": "apps/api/src/db.ts",
+   "find": "transaction did not commit",
+   "replace": "failed to save",
+   "covers": "R25 use a stable error without database data"
+  },
+  {
+   "id": "replace-error",
+   "file": "apps/api/src/db.ts",
+   "find": "    throw e;",
+   "replace": "    throw new Error(\"transaction failed\");",
+   "covers": "R26 preserve the original callback failure"
+  },
+  {
+   "id": "keep-actor",
+   "file": "apps/api/src/db.ts",
+   "find": "set_config('try.actor_id', $1, true)",
+   "replace": "set_config('try.actor_id', $1, false)",
+   "covers": "R26 no persistent actor in a reused connection"
+  },
+  {
+   "id": "keep-epoch",
+   "file": "apps/api/src/db.ts",
+   "find": "set_config('try.session_epoch', $2, true)",
+   "replace": "set_config('try.session_epoch', $2, false)",
+   "covers": "R26 no persistent epoch in a reused connection"
+  },
+  {
+   "id": "stale-binding",
+   "file": "apps/api/src/db.ts",
+   "find": "String(bind.sessionEpoch)",
+   "replace": "String(bind.sessionEpoch + 1)",
+   "covers": "R26 a valid request always sees its own account"
+  }
+ ]
+}

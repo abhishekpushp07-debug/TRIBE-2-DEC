@@ -1,0 +1,154 @@
+{
+ "id": "P004.mut-retry",
+ "test": [
+  "bash",
+  "-ec",
+  "node_modules/.bin/tsc -b apps/api && node --test --test-reporter=spec db/test/command-retry.test.mjs"
+ ],
+ "binds": [
+  "apps/api/tsconfig.json",
+  "apps/api/src/db.ts",
+  "apps/api/src/receipts/fingerprint.ts",
+  "db/test/command-retry.test.mjs",
+  "db/testdb.mjs",
+  "db/migrations/0011_command_keys.sql",
+  "db/migrations/0012_command_references.sql",
+  "db/migrations/0013_command_expiry.sql"
+ ],
+ "timeout_s": 45,
+ "defects": [
+  {
+   "id": "omit-status",
+   "file": "apps/api/src/receipts/api.ts",
+   "find": "return { status, body, replayed };",
+   "replace": "return { status: 200, body, replayed };",
+   "covers": "R7 preserve outcome status"
+  },
+  {
+   "id": "input-order",
+   "file": "apps/api/src/receipts/api.ts",
+   "find": "fingerprint(request.body)",
+   "replace": "fingerprint(JSON.stringify(request.body))",
+   "covers": "R7 canonical body"
+  },
+  {
+   "id": "ignore-payload",
+   "file": "apps/api/src/receipts/api.ts",
+   "find": "fingerprint(request.body)",
+   "replace": "fingerprint(\"unchanged\")",
+   "covers": "R8 distinct input"
+  },
+  {
+   "id": "replay-flag",
+   "file": "apps/api/src/receipts/api.ts",
+   "find": "return present(c, existing, { action, replayed: true });",
+   "replace": "return present(c, existing, { action, replayed: false });",
+   "covers": "R9 replay marker"
+  },
+  {
+   "id": "initial-flag",
+   "file": "apps/api/src/receipts/api.ts",
+   "find": "return present(c, row, { action, replayed: false });",
+   "replace": "return present(c, row, { action, replayed: true });",
+   "covers": "R7 first response marker"
+  },
+  {
+   "id": "stale-view",
+   "file": "apps/api/src/receipts/api.ts",
+   "find": "await action.render(c, reference(result.response_ref))",
+   "replace": "replayed ? (reference(result.response_ref).id as T) : await action.render(c, reference(result.response_ref))",
+   "covers": "R7 rebuild outcome"
+  },
+  {
+   "id": "loose-ref",
+   "file": "apps/api/src/receipts/api.ts",
+   "find": "keys.length === 1",
+   "replace": "keys.length >= 1",
+   "covers": "R7 legacy extra data"
+  },
+  {
+   "id": "drop-error",
+   "file": "apps/api/src/receipts/api.ts",
+   "find": "throw new Error(\"Lost command receipt\")",
+   "replace": "return refuse(409, \"LOST\")",
+   "covers": "R7 rollback if finalization affects zero rows"
+  },
+  {
+   "id": "no-pending",
+   "file": "apps/api/src/receipts/api.ts",
+   "find": "return { status: 202, body: { pending: true }",
+   "replace": "return { status: 409, body: { pending: true }",
+   "covers": "R8 pending outcome"
+  },
+  {
+   "id": "missing-key",
+   "file": "apps/api/src/receipts/api.ts",
+   "find": "IDEMPOTENCY_KEY_REQUIRED",
+   "replace": "IDEMPOTENCY_KEY_INVALID",
+   "covers": "R8 classify missing key"
+  },
+  {
+   "id": "other-input",
+   "file": "apps/api/src/receipts/api.ts",
+   "find": "existing.request_hash !== digest",
+   "replace": "existing.request_hash === digest",
+   "covers": "R8 conflicts"
+  },
+  {
+   "id": "wrong-status",
+   "file": "apps/api/src/receipts/api.ts",
+   "find": "refuse(409, \"IDEMPOTENCY_CONFLICT\")",
+   "replace": "refuse(400, \"IDEMPOTENCY_CONFLICT\")",
+   "covers": "R8 conflict status"
+  },
+  {
+   "id": "live-epoch",
+   "file": "apps/api/src/receipts/api.ts",
+   "find": "refuse(401, \"SESSION_REQUIRED\")",
+   "replace": "refuse(503, \"RETRY_COMMAND\")",
+   "covers": "R8 stale binding"
+  },
+  {
+   "id": "expired",
+   "file": "apps/api/src/receipts/api.ts",
+   "find": "and expires_at<=now()",
+   "replace": "and expires_at<now()-interval '30 days'",
+   "covers": "R8 immediate expiry"
+  },
+  {
+   "id": "duplicate-effect",
+   "file": "apps/api/src/receipts/api.ts",
+   "find": "return present(c, existing, { action, replayed: true });",
+   "replace": "await action.effect(c); return present(c, existing, { action, replayed: true });",
+   "covers": "R9 second writer has no effect"
+  },
+  {
+   "id": "bad-key",
+   "find": "[a-zA-Z0-9_-]",
+   "replace": "[a-zA-Z0-9.! _-]",
+   "covers": "R8 punctuation and whitespace",
+   "file": "apps/api/src/receipts/api.ts"
+  },
+  {
+   "id": "short-key",
+   "find": "{8,128}",
+   "replace": "{7,128}",
+   "covers": "R8 lower bound",
+   "file": "apps/api/src/receipts/api.ts"
+  },
+  {
+   "id": "long-key",
+   "find": "{8,128}",
+   "replace": "{8,129}",
+   "covers": "R8 upper bound",
+   "file": "apps/api/src/receipts/api.ts"
+  },
+  {
+   "id": "ttl",
+   "find": "interval '24 hours'",
+   "replace": "interval '1 hour'",
+   "covers": "R8 exact retention",
+   "file": "apps/api/src/receipts/api.ts"
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-// P003 database lints (REQ-1201, 1213, 1214, 1215; Q pocket). Part of `make verify`.
+// P003 database lints (REQ-1201, 1213, 1214, 1215, 1216; Q pocket). Part of `make verify`.
 //   node db/lint.mjs db [name]          catalog lints on database `name` (default: a fresh clone of the template)
 //   node db/lint.mjs lock-order <files>  the one lock order (db/LOCK-ORDER.md)
 // Prints JSON; exits 1 and names every object that breaks a rule.
@@ -9,6 +9,24 @@ import { cloneDb, ensureTemplate, urls } from "./testdb.mjs";
 
 // Relations that hold no personal data and are reached only by the platform (queue, heartbeats, migration ledger).
 const NOT_PROTECTED = new Set(["platform.jobs", "platform.worker_heartbeats", "public.schema_migrations"]);
+// Keep this list in step with protected-table migrations. pg_class alone cannot show a missing table.
+const REQUIRED = Object.freeze([
+  "app.accounts", "app.audit_log", "app.auth_transactions", "app.draft_probes",
+  "app.eligibility_verdicts", "app.idempotency_keys", "app.outbox_events", "app.provider_inbox",
+  "app.recovery_request_history", "app.recovery_requests", "app.session_epochs", "app.sessions",
+]);
+const FIXTURES = Object.freeze({
+  "_spine_probe.accounts": "9001_spine_probe",
+  "_spine_probe.notes": "9001_spine_probe",
+  "_spine_probe.events": "9002_spine_probe_events",
+  "_spine_probe.effects": "9003_command_probe",
+});
+// Keep in sync with the relations declared through app.make_append_only.
+const APPEND_ONLY = Object.freeze([
+  "app.audit_log",
+  "app.recovery_request_history",
+  "_spine_probe.events",
+]);
 const ROLES = ["owner_migrator", "app_user", "app_worker", "app_guest", "app_staff", "epoch_admin", "auth_admin"];
 const SNAKE = /^_?[a-z][a-z0-9_]*$/;
 const USER_SCHEMAS = "n.nspname not in ('pg_catalog','information_schema','pg_toast') and n.nspname not like 'pg_temp%' and n.nspname not like 'pg_toast_temp%'";
@@ -40,12 +58,36 @@ export async function lintDb(url) {
         (select count(*)::int from pg_policy p where p.polrelid=c.oid and p.polcmd in ('*','a','w') and p.polwithcheck is null) writes_without_check
       from pg_class c join pg_namespace n on n.oid=c.relnamespace where c.relkind in ('r','p') and ${USER_SCHEMAS} order by 2`)).rows;
     const inventory = tables.filter((t) => !NOT_PROTECTED.has(t.rel)).map(({ oid: _oid, rel, ...t }) => ({ relation: rel, ...t }));
+    const present = new Set(tables.map((t) => t.rel));
+    const required = [...REQUIRED];
+    if (present.has("public.schema_migrations")) {
+      const applied = await c.query("select version from public.schema_migrations where version like '9%'");
+      const versions = new Set(applied.rows.map((row) => row.version));
+      for (const [rel, version] of Object.entries(FIXTURES)) if (versions.has(version)) required.push(rel);
+    } else {
+      problems.push("public.schema_migrations: missing migration ledger");
+    }
+    for (const rel of required.sort()) if (!present.has(rel)) problems.push(`${rel}: missing protected table`);
     for (const t of inventory) {
       if (!t.enabled) problems.push(`${t.relation}: row security not enabled`);
       if (!t.forced) problems.push(`${t.relation}: row security not forced`);
       if (!t.policies) problems.push(`${t.relation}: no policy`);
       if (t.writes_without_check) problems.push(`${t.relation}: a write policy has no WITH CHECK`);
     }
+
+    // Recheck effective grants after all migrations. UPDATE may apply to just one column.
+    const history = tables.filter((t) => APPEND_ONLY.includes(t.rel));
+    const apps = ROLES.filter((role) => role.startsWith("app_"));
+    const grants = await c.query(`
+      select t.rel, r.rolname, p.op
+      from unnest($1::text[], $2::oid[]) t(rel, oid) cross join pg_roles r
+      cross join (values ('UPDATE'), ('DELETE'), ('TRUNCATE')) p(op)
+      where r.rolname = any($3) and case when p.op = 'UPDATE'
+        then has_any_column_privilege(r.oid, t.oid, p.op)
+        else has_table_privilege(r.oid, t.oid, p.op) end
+      order by t.rel collate "C", r.rolname, p.op`, [history.map((t) => t.rel), history.map((t) => t.oid), apps]);
+    for (const g of grants.rows)
+      problems.push(`${g.rel}: append-only table grants ${g.op} to ${g.rolname}`);
 
     for (const w of (await c.query(`select n.nspname||'.'||c.relname rel, p.polname from pg_policy p join pg_class c on c.oid=p.polrelid join pg_namespace n on n.oid=c.relnamespace
         where pg_get_expr(p.polqual, p.polrelid) = 'true' or pg_get_expr(p.polwithcheck, p.polrelid) = 'true'`)).rows)
@@ -57,6 +99,7 @@ export async function lintDb(url) {
     for (const x of names) if (!x.n.split(".").every((p) => SNAKE.test(p))) problems.push(`${x.k} ${x.n}: not snake_case`);
 
     const cols = (await c.query(`select n.nspname||'.'||c.relname rel, a.attname col, format_type(a.atttypid, a.atttypmod) type,
+        a.atttypid = 'timestamp'::regtype is_timestamp, a.atttypid = 'timestamptz'::regtype is_timestamptz,
         exists (select 1 from pg_constraint k where k.conrelid=c.oid and k.contype='c' and a.attnum = any(k.conkey)) has_check
       from pg_attribute a join pg_class c on c.oid=a.attrelid join pg_namespace n on n.oid=c.relnamespace
       where c.relkind in ('r','p') and a.attnum > 0 and not a.attisdropped and ${USER_SCHEMAS} order by 1, a.attnum`)).rows;
@@ -65,8 +108,8 @@ export async function lintDb(url) {
       const at = `${x.rel}.${x.col}`;
       if (!SNAKE.test(x.col)) problems.push(`column ${at}: not snake_case`);
       if (x.col === "id" && x.type !== "uuid" && !allow.has(`id-type ${at}`)) problems.push(`${at}: ids are uuid (is ${x.type})`);
-      if (x.type.startsWith("timestamp without")) problems.push(`${at}: times are timestamptz (is ${x.type})`);
-      else if (/_at$/.test(x.col) && x.type !== "timestamp with time zone") problems.push(`${at}: *_at columns are timestamptz (is ${x.type})`);
+      if (x.is_timestamp) problems.push(`${at}: times are timestamptz (is ${x.type})`);
+      else if (/_at$/.test(x.col) && !x.is_timestamptz) problems.push(`${at}: *_at columns are timestamptz (is ${x.type})`);
       if (/_paise$/.test(x.col)) {
         if (x.type !== "bigint") problems.push(`${at}: money is bigint paise (is ${x.type})`);
         if (tableCols.get(x.rel).get("currency") !== "text") problems.push(`${at}: a paise column needs a text currency column on ${x.rel}`);
@@ -77,7 +120,11 @@ export async function lintDb(url) {
 
     const fks = (await c.query(`select n.nspname||'.'||c.relname rel, co.conname, co.conkey,
         (select string_agg(a.attname, ',' order by a.attnum) from pg_attribute a where a.attrelid=c.oid and a.attnum = any(co.conkey)) cols,
-        exists (select 1 from pg_index i where i.indrelid=c.oid and i.indisvalid and i.indpred is null and (i.indkey::int2[])[0:cardinality(co.conkey)-1] @> co.conkey and (i.indkey::int2[])[0:cardinality(co.conkey)-1] <@ co.conkey) indexed
+        exists (select 1 from pg_index i where i.indrelid=c.oid and i.indisvalid and i.indpred is null
+          -- indkey ends with INCLUDE payload, which cannot serve a lookup.
+          and i.indnkeyatts >= cardinality(co.conkey)
+          and (i.indkey::int2[])[0:cardinality(co.conkey)-1] @> co.conkey
+          and (i.indkey::int2[])[0:cardinality(co.conkey)-1] <@ co.conkey) indexed
       from pg_constraint co join pg_class c on c.oid=co.conrelid join pg_namespace n on n.oid=c.relnamespace where co.contype='f' and ${USER_SCHEMAS}`)).rows;
     for (const f of fks) if (!f.indexed) problems.push(`${f.rel}.${f.cols}: foreign key ${f.conname} has no index`);
     return { ok: problems.length === 0, database: (await c.query("select current_database() d")).rows[0].d, roles, inventory, foreign_keys: fks.length, problems };

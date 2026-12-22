@@ -1,0 +1,135 @@
+{
+ "id": "P003.mut-history-helper",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "db/test/history.test.mjs"
+ ],
+ "binds": [
+  "db/testdb.mjs",
+  "db/migrate.mjs"
+ ],
+ "timeout_s": 30,
+ "defects": [
+  {
+   "id": "allow-update",
+   "file": "db/migrations/0009_history.sql",
+   "find": "revoke update, delete, truncate",
+   "replace": "revoke delete, truncate",
+   "covers": "R16 disallow update"
+  },
+  {
+   "id": "allow-delete",
+   "file": "db/migrations/0009_history.sql",
+   "find": "revoke update, delete, truncate",
+   "replace": "revoke update, truncate",
+   "covers": "R16 disallow delete"
+  },
+  {
+   "id": "allow-truncate",
+   "file": "db/migrations/0009_history.sql",
+   "find": "revoke update, delete, truncate",
+   "replace": "revoke update, delete",
+   "covers": "R16 disallow truncate"
+  },
+  {
+   "id": "drop-insert",
+   "file": "db/migrations/0009_history.sql",
+   "find": "revoke update, delete, truncate",
+   "replace": "revoke update, delete, truncate, insert",
+   "covers": "R16 keep insert"
+  },
+  {
+   "id": "drop-select",
+   "file": "db/migrations/0009_history.sql",
+   "find": "revoke update, delete, truncate",
+   "replace": "revoke update, delete, truncate, select",
+   "covers": "R16 keep select"
+  },
+  {
+   "id": "skip-public",
+   "file": "db/migrations/0009_history.sql",
+   "find": "on table %s from public, app_user, app_worker, app_guest, app_staff",
+   "replace": "on table %s from app_user, app_worker, app_guest, app_staff",
+   "covers": "R16 remove destructive rights from public"
+  },
+  {
+   "id": "skip-app_user",
+   "file": "db/migrations/0009_history.sql",
+   "find": "on table %s from public, app_user, app_worker, app_guest, app_staff",
+   "replace": "on table %s from public, app_worker, app_guest, app_staff",
+   "covers": "R16 remove destructive rights from app_user"
+  },
+  {
+   "id": "skip-app_worker",
+   "file": "db/migrations/0009_history.sql",
+   "find": "on table %s from public, app_user, app_worker, app_guest, app_staff",
+   "replace": "on table %s from public, app_user, app_guest, app_staff",
+   "covers": "R16 remove destructive rights from app_worker"
+  },
+  {
+   "id": "skip-app_guest",
+   "file": "db/migrations/0009_history.sql",
+   "find": "on table %s from public, app_user, app_worker, app_guest, app_staff",
+   "replace": "on table %s from public, app_user, app_worker, app_staff",
+   "covers": "R16 remove destructive rights from app_guest"
+  },
+  {
+   "id": "skip-app_staff",
+   "file": "db/migrations/0009_history.sql",
+   "find": "on table %s from public, app_user, app_worker, app_guest, app_staff",
+   "replace": "on table %s from public, app_user, app_worker, app_guest",
+   "covers": "R16 remove destructive rights from app_staff"
+  },
+  {
+   "id": "definer",
+   "file": "db/migrations/0009_history.sql",
+   "find": "security invoker",
+   "replace": "security definer",
+   "covers": "R17 no privilege elevation"
+  },
+  {
+   "id": "path",
+   "file": "db/migrations/0009_history.sql",
+   "find": "search_path = pg_catalog",
+   "replace": "search_path = pg_catalog, public",
+   "covers": "R17 fixed catalog path"
+  },
+  {
+   "id": "allow-calls",
+   "file": "db/migrations/0009_history.sql",
+   "find": "revoke execute on function app.make_append_only(regclass)\n  from public, app_user, app_worker, app_guest, app_staff;",
+   "replace": "select 1;",
+   "covers": "R17 application roles cannot invoke the helper"
+  },
+  {
+   "id": "skip-audit_log",
+   "file": "db/migrations/0009_history.sql",
+   "find": "select app.make_append_only('app.audit_log');",
+   "replace": "select 1;",
+   "covers": "R17 upgrade protects audit_log"
+  },
+  {
+   "id": "skip-recovery_request_history",
+   "file": "db/migrations/0009_history.sql",
+   "find": "select app.make_append_only('app.recovery_request_history');",
+   "replace": "select 1;",
+   "covers": "R17 upgrade protects recovery_request_history"
+  },
+  {
+   "id": "rollback-grant",
+   "file": "db/migrations/0009_history.down.sql",
+   "find": "drop schema rollback_0009;",
+   "replace": "drop schema rollback_0009;\ngrant delete on app.\"Order Log\" to app_user;",
+   "covers": "R17 rollback preserves revocations"
+  },
+  {
+   "id": "rollback-loss",
+   "file": "db/migrations/0009_history.down.sql",
+   "find": "drop schema rollback_0009;",
+   "replace": "drop schema rollback_0009;\ndelete from app.\"Order Log\";",
+   "covers": "R17 existing rows survive rollback"
+  }
+ ]
+}
