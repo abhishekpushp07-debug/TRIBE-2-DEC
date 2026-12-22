@@ -370,10 +370,20 @@ export interface GetMyChannelAnswer {
   name: string;
   bio: string;
   state: GetMyChannelState;
+  verified: boolean;
   revision: number;
   created_at: string;
+  /** A name that a person looks at before anyone sees it: until when, and where to say something to it */
+  waiting: GetMyChannelWaiting | null;
 }
 export type GetMyChannelState = "active" | "suspended" | "closed" | (string & {});
+export interface GetMyChannelWaiting {
+  name: string;
+  state: GetMyChannelWaitingState;
+  due_at: string;
+  appeal: string | null;
+}
+export type GetMyChannelWaitingState = "waiting" | "refused" | (string & {});
 export interface CreateChannelBody {
   handle: string;
   name: string;
@@ -383,6 +393,9 @@ export interface EditChannelBody {
   handle?: string;
   name?: string;
   bio?: string;
+}
+export interface AppealNameBody {
+  text: string;
 }
 export interface CreateDramaBody {
   title: string;
@@ -520,6 +533,8 @@ export interface GetPublicChannelAnswer {
   /** The current handle, also when an older one was asked for */
   handle: string;
   name: string;
+  /** Our mark. A name can never wear a tick of its own */
+  verified: boolean;
   bio: string;
   drama_count: number;
   dramas: GetPublicChannelDrama[];
@@ -578,6 +593,7 @@ export interface GetPublicDramaChannel {
   id: string;
   handle: string;
   name: string;
+  verified: boolean;
 }
 export interface GetPublicDramaOrder {
   free: number;
@@ -1018,6 +1034,7 @@ export interface SearchDramasChannel {
   id: string;
   handle: string;
   name: string;
+  verified: boolean;
   followers: number;
   drama_count: number;
   /** The first dramas of its page, for a channel asked for by its name or handle */
@@ -1253,6 +1270,7 @@ export interface EpisodeCommentsItem {
 export interface EpisodeCommentsItemBy {
   name?: string;
   handle?: string | null;
+  verified?: boolean;
 }
 export interface OneCommentAnswer {
   episode_id: string;
@@ -1280,9 +1298,6 @@ export interface MyCommentsAnswer {
   items: PostCommentAnswer[];
   liked: string[];
   blocked: string[];
-}
-export interface EditCommentBody {
-  text: string;
 }
 export interface MyBlocksAnswer {
   items: MyBlocksItem[];
@@ -1442,9 +1457,15 @@ export interface FileReportBody {
   part?: FileReportBodyPart;
   second?: number;
   contact?: string;
+  about?: FileReportBodyAbout;
 }
 export type FileReportBodyKind = "drama" | "episode" | "channel" | "comment" | "account" | "service";
 export type FileReportBodyPart = "video" | "sound" | "caption" | "cover" | "text";
+export interface FileReportBodyAbout {
+  who: FileReportBodyAboutWho;
+  name: string;
+}
+export type FileReportBodyAboutWho = "me" | "other";
 export interface FileReportAnswer {
   receipt: string;
   code: string | null;
@@ -1863,13 +1884,73 @@ export interface DeclareDramaRightsBody {
 }
 export type DeclareDramaRightsBodyPicture = "own" | "licensed" | "unsure";
 export type DeclareDramaRightsBodyMusic = "own" | "licensed" | "library" | "none" | "unsure";
+export interface ListNamesAnswer {
+  items: ListNamesItem[];
+}
+export interface ListNamesItem {
+  id: string;
+  channelId: string;
+  handle: string | null;
+  /** The name that waits */
+  name: string;
+  /** The name everyone sees now */
+  shown: string;
+  /** The protected name it copies; the channel is never told */
+  like: string;
+  /** The channel had this name before the other one was protected */
+  live: boolean;
+  words: string | null;
+  /** An appeal against another person's no */
+  again: boolean;
+  dueAt: string;
+}
+export interface ProtectNameBody {
+  name: string;
+  reason: ProtectNameBodyReason;
+}
+export type ProtectNameBodyReason = "well_known" | "public_body" | "reported";
+export interface DecideNameBody {
+  allow: boolean;
+  reason: DecideNameBodyReason;
+}
+export type DecideNameBodyReason = "honest_name" | "fan_page" | "copies_another";
+export interface DecideNameAnswer {
+  allowed: boolean;
+}
+export interface ListMarksAnswer {
+  items: ListMarksItem[];
+}
+export interface ListMarksItem {
+  id: string;
+  handle: string | null;
+  name: string;
+  askedAt: string;
+  mine: boolean;
+}
+export interface MarkChannelBody {
+  on: boolean;
+  reason: MarkChannelBodyReason;
+}
+export type MarkChannelBodyReason = "papers_seen" | "known_brand" | "wrong_mark";
+export interface MarkChannelAnswer {
+  verified: boolean;
+  waits: boolean;
+}
 export type SignInAnswer = SignUpAnswer;
 export type CreateDraftProbeAnswer = ListDraftProbesItem;
 export type GetDraftProbeAnswer = ListDraftProbesItem;
 export type CreateChannelAnswer = GetMyChannelAnswer;
 export type CreateChannelState = GetMyChannelState;
+export type CreateChannelWaiting = GetMyChannelWaiting;
+export type CreateChannelWaitingState = GetMyChannelWaitingState;
 export type EditChannelAnswer = GetMyChannelAnswer;
 export type EditChannelState = GetMyChannelState;
+export type EditChannelWaiting = GetMyChannelWaiting;
+export type EditChannelWaitingState = GetMyChannelWaitingState;
+export type AppealNameAnswer = GetMyChannelAnswer;
+export type AppealNameState = GetMyChannelState;
+export type AppealNameWaiting = GetMyChannelWaiting;
+export type AppealNameWaitingState = GetMyChannelWaitingState;
 export type ListMyDramasDrama = CreateDramaAnswer;
 export type ListMyDramasDramaState = CreateDramaState;
 export type GetDramaAnswer = CreateDramaAnswer;
@@ -2034,6 +2115,7 @@ export type OneCommentReplyBy = EpisodeCommentsItemBy;
 export type CommentRepliesItem = EpisodeCommentsItem;
 export type CommentRepliesItemBy = EpisodeCommentsItemBy;
 export type MyCommentsItem = PostCommentAnswer;
+export type EditCommentBody = AppealNameBody;
 export type EditCommentAnswer = PostCommentAnswer;
 export type DeleteCommentAnswer = PutMarkAnswer;
 export type LikeCommentAnswer = PutMarkAnswer;
@@ -2072,7 +2154,7 @@ export type LabelDramaAnswer = EndStaffSessionsAnswer;
 export type RateDramaBodyRating = CreateDramaBodyRating;
 export type RateDramaAnswer = EndStaffSessionsAnswer;
 export type ListMyNoticesItemHi = ListMyNoticesItemEn;
-export type AppealNoticeBody = EditCommentBody;
+export type AppealNoticeBody = AppealNameBody;
 export type AppealNoticeAnswer = KeepDeviceAnswer;
 export type PublishRulesBodyScope = AcceptRulesBodyScope;
 export type SetConsentAnswer = GetConsentsAnswer;
@@ -2089,6 +2171,7 @@ export type CounterClaimBodyContact = FileClaimBodyClaimant;
 export type CounterClaimAnswer = KeepDeviceAnswer;
 export type DeclareDramaRightsBodyStory = DeclareDramaRightsBodyPicture;
 export type DeclareDramaRightsAnswer = GetDramaRightsAnswer;
+export type ProtectNameAnswer = KeepDeviceAnswer;
 
 export function createClient(base: string, options: Options = {}) {
   const client = clientOf(base, options);
@@ -2156,9 +2239,12 @@ export function createClient(base: string, options: Options = {}) {
     /** Make the caller's one channel and claim its handle */
     createChannel: (input: { retryKey: string; body: CreateChannelBody }, init?: Init) =>
       call<GetMyChannelAnswer>(client, { method: "POST", path: `/api/v1/me/channel`, session: true, headers: { "Idempotency-Key": input.retryKey }, body: input.body }, init),
-    /** Change the name, the text or the handle; an old handle keeps pointing here */
+    /** Change the name, the text or the handle; an old handle keeps pointing here. 202: the name waits for a person */
     editChannel: (input: { ifMatch: string; body: EditChannelBody }, init?: Init) =>
       call<GetMyChannelAnswer>(client, { method: "PATCH", path: `/api/v1/me/channel`, session: true, headers: { "If-Match": input.ifMatch }, body: input.body }, init),
+    /** Say why the name that waits is yours; after a no, another person looks once more */
+    appealName: (input: { retryKey: string; body: AppealNameBody }, init?: Init) =>
+      call<GetMyChannelAnswer>(client, { method: "POST", path: `/api/v1/me/channel/name/appeal`, session: true, headers: { "Idempotency-Key": input.retryKey }, body: input.body }, init),
     /** Make a draft */
     createDrama: (input: { retryKey: string; body: CreateDramaBody }, init?: Init) =>
       call<CreateDramaAnswer>(client, { method: "POST", path: `/api/v1/dramas`, session: true, headers: { "Idempotency-Key": input.retryKey }, body: input.body }, init),
@@ -2424,7 +2510,7 @@ export function createClient(base: string, options: Options = {}) {
     myComments: (input: { episode?: string } = {}, init?: Init) =>
       call<MyCommentsAnswer>(client, { method: "GET", path: `/api/v1/me/comments`, session: true, query: { "episode": input.episode } }, init),
     /** Change my comment within 15 minutes */
-    editComment: (input: { id: string; body: EditCommentBody }, init?: Init) =>
+    editComment: (input: { id: string; body: AppealNameBody }, init?: Init) =>
       call<PostCommentAnswer>(client, { method: "PATCH", path: `/api/v1/me/comments/${part(input.id)}`, session: true, body: input.body }, init),
     /** Wipe my comment; its replies stay */
     deleteComment: (input: { id: string }, init?: Init) =>
@@ -2607,7 +2693,7 @@ export function createClient(base: string, options: Options = {}) {
     listMyNotices: (init?: Init) =>
       call<ListMyNoticesAnswer>(client, { method: "GET", path: `/api/v1/me/notices`, session: true }, init),
     /** One appeal against a removal or an AI label, within a year; another person decides. For a hold: one answer to its case */
-    appealNotice: (input: { id: string; body: EditCommentBody }, init?: Init) =>
+    appealNotice: (input: { id: string; body: AppealNameBody }, init?: Init) =>
       call<KeepDeviceAnswer>(client, { method: "POST", path: `/api/v1/me/notices/${part(input.id)}/appeal`, session: true, body: input.body }, init),
     /** The caller's strikes that still count, a pause, and how many uploads a day are open */
     getMyStanding: (init?: Init) =>
@@ -2666,5 +2752,20 @@ export function createClient(base: string, options: Options = {}) {
     /** Whose picture, story and music it is, and whether a real person made by AI has agreed; a release waits for these answers */
     declareDramaRights: (input: { id: string; body: DeclareDramaRightsBody }, init?: Init) =>
       call<GetDramaRightsAnswer>(client, { method: "PUT", path: `/api/v1/dramas/${part(input.id)}/rights`, session: true, body: input.body }, init),
+    /** Staff: names that wait for a person, what is due first */
+    listNames: (init?: Init) =>
+      call<ListNamesAnswer>(client, { method: "GET", path: `/api/v1/staff/names`, session: true }, init),
+    /** Seniors: protect a name; names that copy it wait from now on, and older ones are listed */
+    protectName: (input: { body: ProtectNameBody }, init?: Init) =>
+      call<KeepDeviceAnswer>(client, { method: "POST", path: `/api/v1/staff/names`, session: true, body: input.body }, init),
+    /** Staff: let a name go in, or not; the channel can appeal once */
+    decideName: (input: { id: string; body: DecideNameBody }, init?: Init) =>
+      call<DecideNameAnswer>(client, { method: "POST", path: `/api/v1/staff/names/${part(input.id)}/decide`, session: true, body: input.body }, init),
+    /** Staff: channels that wait for the second person, or for a check of their new name */
+    listMarks: (init?: Init) =>
+      call<ListMarksAnswer>(client, { method: "GET", path: `/api/v1/staff/marks`, session: true }, init),
+    /** Staff: one person asks for the verified mark, another one gives it, either takes it off */
+    markChannel: (input: { id: string; body: MarkChannelBody }, init?: Init) =>
+      call<MarkChannelAnswer>(client, { method: "POST", path: `/api/v1/staff/channels/${part(input.id)}/mark`, session: true, body: input.body }, init),
   };
 }

@@ -1697,8 +1697,10 @@
                     "name",
                     "bio",
                     "state",
+                    "verified",
                     "revision",
-                    "created_at"
+                    "created_at",
+                    "waiting"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -1722,12 +1724,51 @@
                         "closed"
                       ]
                     },
+                    "verified": {
+                      "type": "boolean"
+                    },
                     "revision": {
                       "type": "integer"
                     },
                     "created_at": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "waiting": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "name",
+                        "state",
+                        "due_at",
+                        "appeal"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "waiting",
+                            "refused"
+                          ]
+                        },
+                        "due_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "appeal": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "description": "A name that a person looks at before anyone sees it: until when, and where to say something to it"
                     }
                   }
                 }
@@ -1812,7 +1853,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 60,
-                    "pattern": "^[^\\p{Cc}\\p{Cs}]*$"
+                    "pattern": "^[^\\p{Cc}\\p{Cs}\\u221a\\u237b\\u24cb\\u24e5\\u2611\\u2705\\u2713\\u2714\\u272a\\u{1f396}\\u{1f3c5}\\u{1f4a0}\\u{1f4db}\\u{1f530}\\u{1f535}-\\u{1f539}\\u{1f5f8}\\u{1f5f9}\\u{1f6e1}\\u{1f947}-\\u{1f949}]*$"
                   },
                   "bio": {
                     "type": "string",
@@ -1842,8 +1883,10 @@
                     "name",
                     "bio",
                     "state",
+                    "verified",
                     "revision",
-                    "created_at"
+                    "created_at",
+                    "waiting"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -1867,12 +1910,51 @@
                         "closed"
                       ]
                     },
+                    "verified": {
+                      "type": "boolean"
+                    },
                     "revision": {
                       "type": "integer"
                     },
                     "created_at": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "waiting": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "name",
+                        "state",
+                        "due_at",
+                        "appeal"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "waiting",
+                            "refused"
+                          ]
+                        },
+                        "due_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "appeal": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "description": "A name that a person looks at before anyone sees it: until when, and where to say something to it"
                     }
                   }
                 }
@@ -1933,7 +2015,7 @@
       },
       "patch": {
         "operationId": "editChannel",
-        "summary": "Change the name, the text or the handle; an old handle keeps pointing here",
+        "summary": "Change the name, the text or the handle; an old handle keeps pointing here. 202: the name waits for a person",
         "parameters": [
           {
             "name": "If-Match",
@@ -1964,7 +2046,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 60,
-                    "pattern": "^[^\\p{Cc}\\p{Cs}]*$"
+                    "pattern": "^[^\\p{Cc}\\p{Cs}\\u221a\\u237b\\u24cb\\u24e5\\u2611\\u2705\\u2713\\u2714\\u272a\\u{1f396}\\u{1f3c5}\\u{1f4a0}\\u{1f4db}\\u{1f530}\\u{1f535}-\\u{1f539}\\u{1f5f8}\\u{1f5f9}\\u{1f6e1}\\u{1f947}-\\u{1f949}]*$"
                   },
                   "bio": {
                     "type": "string",
@@ -1979,7 +2061,7 @@
         },
         "responses": {
           "200": {
-            "description": "Change the name, the text or the handle; an old handle keeps pointing here",
+            "description": "Change the name, the text or the handle; an old handle keeps pointing here. 202: the name waits for a person",
             "content": {
               "application/json": {
                 "schema": {
@@ -1990,8 +2072,10 @@
                     "name",
                     "bio",
                     "state",
+                    "verified",
                     "revision",
-                    "created_at"
+                    "created_at",
+                    "waiting"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -2015,12 +2099,141 @@
                         "closed"
                       ]
                     },
+                    "verified": {
+                      "type": "boolean"
+                    },
                     "revision": {
                       "type": "integer"
                     },
                     "created_at": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "waiting": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "name",
+                        "state",
+                        "due_at",
+                        "appeal"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "waiting",
+                            "refused"
+                          ]
+                        },
+                        "due_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "appeal": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "description": "A name that a person looks at before anyone sees it: until when, and where to say something to it"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Change the name, the text or the handle; an old handle keeps pointing here. 202: the name waits for a person",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "handle",
+                    "name",
+                    "bio",
+                    "state",
+                    "verified",
+                    "revision",
+                    "created_at",
+                    "waiting"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "handle": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "bio": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "active",
+                        "suspended",
+                        "closed"
+                      ]
+                    },
+                    "verified": {
+                      "type": "boolean"
+                    },
+                    "revision": {
+                      "type": "integer"
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "waiting": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "name",
+                        "state",
+                        "due_at",
+                        "appeal"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "waiting",
+                            "refused"
+                          ]
+                        },
+                        "due_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "appeal": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "description": "A name that a person looks at before anyone sees it: until when, and where to say something to it"
                     }
                   }
                 }
@@ -2089,6 +2302,204 @@
           },
           "428": {
             "description": "PRECONDITION_REQUIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/channel/name/appeal": {
+      "post": {
+        "operationId": "appealName",
+        "summary": "Say why the name that waits is yours; after a no, another person looks once more",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 1000,
+                    "pattern": "^[^\\0\\p{Cs}]*$"
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Say why the name that waits is yours; after a no, another person looks once more",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "handle",
+                    "name",
+                    "bio",
+                    "state",
+                    "verified",
+                    "revision",
+                    "created_at",
+                    "waiting"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "handle": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "bio": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "active",
+                        "suspended",
+                        "closed"
+                      ]
+                    },
+                    "verified": {
+                      "type": "boolean"
+                    },
+                    "revision": {
+                      "type": "integer"
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "waiting": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "name",
+                        "state",
+                        "due_at",
+                        "appeal"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "waiting",
+                            "refused"
+                          ]
+                        },
+                        "due_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "appeal": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "description": "A name that a person looks at before anyone sees it: until when, and where to say something to it"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED or IDEMPOTENCY_KEY_REQUIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6735,6 +7146,7 @@
                     "id",
                     "handle",
                     "name",
+                    "verified",
                     "bio",
                     "drama_count",
                     "dramas",
@@ -6751,6 +7163,10 @@
                     },
                     "name": {
                       "type": "string"
+                    },
+                    "verified": {
+                      "type": "boolean",
+                      "description": "Our mark. A name can never wear a tick of its own"
                     },
                     "bio": {
                       "type": "string"
@@ -7023,7 +7439,8 @@
                       "required": [
                         "id",
                         "handle",
-                        "name"
+                        "name",
+                        "verified"
                       ],
                       "additionalProperties": false,
                       "properties": {
@@ -7035,6 +7452,9 @@
                         },
                         "name": {
                           "type": "string"
+                        },
+                        "verified": {
+                          "type": "boolean"
                         }
                       }
                     },
@@ -7560,7 +7980,8 @@
                       "required": [
                         "id",
                         "handle",
-                        "name"
+                        "name",
+                        "verified"
                       ],
                       "additionalProperties": false,
                       "properties": {
@@ -7572,6 +7993,9 @@
                         },
                         "name": {
                           "type": "string"
+                        },
+                        "verified": {
+                          "type": "boolean"
                         }
                       }
                     },
@@ -10353,7 +10777,8 @@
                             "required": [
                               "id",
                               "handle",
-                              "name"
+                              "name",
+                              "verified"
                             ],
                             "additionalProperties": false,
                             "properties": {
@@ -10365,6 +10790,9 @@
                               },
                               "name": {
                                 "type": "string"
+                              },
+                              "verified": {
+                                "type": "boolean"
                               }
                             }
                           },
@@ -11940,7 +12368,8 @@
                                   "required": [
                                     "id",
                                     "handle",
-                                    "name"
+                                    "name",
+                                    "verified"
                                   ],
                                   "additionalProperties": false,
                                   "properties": {
@@ -11952,6 +12381,9 @@
                                     },
                                     "name": {
                                       "type": "string"
+                                    },
+                                    "verified": {
+                                      "type": "boolean"
                                     }
                                   }
                                 },
@@ -12204,7 +12636,8 @@
                             "required": [
                               "id",
                               "handle",
-                              "name"
+                              "name",
+                              "verified"
                             ],
                             "additionalProperties": false,
                             "properties": {
@@ -12216,6 +12649,9 @@
                               },
                               "name": {
                                 "type": "string"
+                              },
+                              "verified": {
+                                "type": "boolean"
                               }
                             }
                           },
@@ -12899,6 +13335,7 @@
                           "id",
                           "handle",
                           "name",
+                          "verified",
                           "followers",
                           "drama_count",
                           "dramas"
@@ -12913,6 +13350,9 @@
                           },
                           "name": {
                             "type": "string"
+                          },
+                          "verified": {
+                            "type": "boolean"
                           },
                           "followers": {
                             "type": "integer"
@@ -13039,7 +13479,8 @@
                                   "required": [
                                     "id",
                                     "handle",
-                                    "name"
+                                    "name",
+                                    "verified"
                                   ],
                                   "additionalProperties": false,
                                   "properties": {
@@ -13051,6 +13492,9 @@
                                     },
                                     "name": {
                                       "type": "string"
+                                    },
+                                    "verified": {
+                                      "type": "boolean"
                                     }
                                   }
                                 },
@@ -13184,7 +13628,8 @@
                             "required": [
                               "id",
                               "handle",
-                              "name"
+                              "name",
+                              "verified"
                             ],
                             "additionalProperties": false,
                             "properties": {
@@ -13196,6 +13641,9 @@
                               },
                               "name": {
                                 "type": "string"
+                              },
+                              "verified": {
+                                "type": "boolean"
                               }
                             }
                           },
@@ -13389,7 +13837,8 @@
                                     "required": [
                                       "id",
                                       "handle",
-                                      "name"
+                                      "name",
+                                      "verified"
                                     ],
                                     "additionalProperties": false,
                                     "properties": {
@@ -13401,6 +13850,9 @@
                                       },
                                       "name": {
                                         "type": "string"
+                                      },
+                                      "verified": {
+                                        "type": "boolean"
                                       }
                                     }
                                   },
@@ -16675,6 +17127,9 @@
                                   "string",
                                   "null"
                                 ]
+                              },
+                              "verified": {
+                                "type": "boolean"
                               }
                             }
                           },
@@ -16811,6 +17266,9 @@
                                 "string",
                                 "null"
                               ]
+                            },
+                            "verified": {
+                              "type": "boolean"
                             }
                           }
                         },
@@ -16879,6 +17337,9 @@
                                     "string",
                                     "null"
                                   ]
+                                },
+                                "verified": {
+                                  "type": "boolean"
                                 }
                               }
                             },
@@ -17016,6 +17477,9 @@
                                   "string",
                                   "null"
                                 ]
+                              },
+                              "verified": {
+                                "type": "boolean"
                               }
                             }
                           },
@@ -20317,6 +20781,29 @@
                     "minLength": 3,
                     "maxLength": 200,
                     "pattern": "^[^\\0\\p{Cs}]*$"
+                  },
+                  "about": {
+                    "type": "object",
+                    "properties": {
+                      "who": {
+                        "type": "string",
+                        "enum": [
+                          "me",
+                          "other"
+                        ]
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200,
+                        "pattern": "^[^\\0\\p{Cs}]*$"
+                      }
+                    },
+                    "required": [
+                      "who",
+                      "name"
+                    ],
+                    "additionalProperties": false
                   }
                 },
                 "required": [
@@ -26111,6 +26598,588 @@
           },
           "404": {
             "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/names": {
+      "get": {
+        "operationId": "listNames",
+        "summary": "Staff: names that wait for a person, what is due first",
+        "parameters": [],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "channelId",
+                          "handle",
+                          "name",
+                          "shown",
+                          "like",
+                          "live",
+                          "words",
+                          "again",
+                          "dueAt"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "channelId": {
+                            "type": "string"
+                          },
+                          "handle": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "name": {
+                            "type": "string",
+                            "description": "The name that waits"
+                          },
+                          "shown": {
+                            "type": "string",
+                            "description": "The name everyone sees now"
+                          },
+                          "like": {
+                            "type": "string",
+                            "description": "The protected name it copies; the channel is never told"
+                          },
+                          "live": {
+                            "type": "boolean",
+                            "description": "The channel had this name before the other one was protected"
+                          },
+                          "words": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "again": {
+                            "type": "boolean",
+                            "description": "An appeal against another person's no"
+                          },
+                          "dueAt": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "protectName",
+        "summary": "Seniors: protect a name; names that copy it wait from now on, and older ones are listed",
+        "parameters": [],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60,
+                    "pattern": "^[^\\0\\p{Cs}]*$"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "well_known",
+                      "public_body",
+                      "reported"
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/names/{id}/decide": {
+      "post": {
+        "operationId": "decideName",
+        "summary": "Staff: let a name go in, or not; the channel can appeal once",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "allow": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "honest_name",
+                      "fan_page",
+                      "copies_another"
+                    ]
+                  }
+                },
+                "required": [
+                  "allow",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "allowed"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "allowed": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "MOVE_REFUSED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/marks": {
+      "get": {
+        "operationId": "listMarks",
+        "summary": "Staff: channels that wait for the second person, or for a check of their new name",
+        "parameters": [],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "handle",
+                          "name",
+                          "askedAt",
+                          "mine"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "handle": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "askedAt": {
+                            "type": "string"
+                          },
+                          "mine": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/channels/{id}/mark": {
+      "post": {
+        "operationId": "markChannel",
+        "summary": "Staff: one person asks for the verified mark, another one gives it, either takes it off",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "papers_seen",
+                      "known_brand",
+                      "wrong_mark"
+                    ]
+                  }
+                },
+                "required": [
+                  "on",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "verified",
+                    "waits"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "verified": {
+                      "type": "boolean"
+                    },
+                    "waits": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "MOVE_REFUSED",
             "content": {
               "application/problem+json": {
                 "schema": {

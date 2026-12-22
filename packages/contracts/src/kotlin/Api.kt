@@ -257,7 +257,7 @@ class Api(private val calls: Calls) {
         json(GetMyChannelAnswerForm),
     )
 
-    /** Change the name, the text or the handle; an old handle keeps pointing here */
+    /** Change the name, the text or the handle; an old handle keeps pointing here. 202: the name waits for a person */
     suspend fun editChannel(
         ifMatch: String,
         body: EditChannelBody,
@@ -268,6 +268,21 @@ class Api(private val calls: Calls) {
             Signed.ALWAYS,
             headers = listOf("If-Match" to ifMatch),
             body = EditChannelBodyForm.write(body),
+        ),
+        json(GetMyChannelAnswerForm),
+    )
+
+    /** Say why the name that waits is yours; after a no, another person looks once more */
+    suspend fun appealName(
+        retryKey: RetryKey,
+        body: AppealNameBody,
+    ): Answer<GetMyChannelAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/me/channel/name/appeal",
+            Signed.ALWAYS,
+            headers = listOf("Idempotency-Key" to retryKey.text),
+            body = AppealNameBodyForm.write(body),
         ),
         json(GetMyChannelAnswerForm),
     )
@@ -1484,13 +1499,13 @@ class Api(private val calls: Calls) {
     /** Change my comment within 15 minutes */
     suspend fun editComment(
         id: String,
-        body: EditCommentBody,
+        body: AppealNameBody,
     ): Answer<PostCommentAnswer> = calls.ask(
         Ask(
             "PATCH",
             "/api/v1/me/comments/${part(id)}",
             Signed.ALWAYS,
-            body = EditCommentBodyForm.write(body),
+            body = AppealNameBodyForm.write(body),
         ),
         json(PostCommentAnswerForm),
     )
@@ -2243,13 +2258,13 @@ class Api(private val calls: Calls) {
     /** One appeal against a removal or an AI label, within a year; another person decides. For a hold: one answer to its case */
     suspend fun appealNotice(
         id: String,
-        body: EditCommentBody,
+        body: AppealNameBody,
     ): Answer<KeepDeviceAnswer> = calls.ask(
         Ask(
             "POST",
             "/api/v1/me/notices/${part(id)}/appeal",
             Signed.ALWAYS,
-            body = EditCommentBodyForm.write(body),
+            body = AppealNameBodyForm.write(body),
         ),
         json(KeepDeviceAnswerForm),
     )
@@ -2478,5 +2493,66 @@ class Api(private val calls: Calls) {
             body = DeclareDramaRightsBodyForm.write(body),
         ),
         json(GetDramaRightsAnswerForm),
+    )
+
+    /** Staff: names that wait for a person, what is due first */
+    suspend fun listNames(): Answer<ListNamesAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/staff/names",
+            Signed.ALWAYS,
+        ),
+        json(ListNamesAnswerForm),
+    )
+
+    /** Seniors: protect a name; names that copy it wait from now on, and older ones are listed */
+    suspend fun protectName(
+        body: ProtectNameBody,
+    ): Answer<KeepDeviceAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/staff/names",
+            Signed.ALWAYS,
+            body = ProtectNameBodyForm.write(body),
+        ),
+        json(KeepDeviceAnswerForm),
+    )
+
+    /** Staff: let a name go in, or not; the channel can appeal once */
+    suspend fun decideName(
+        id: String,
+        body: DecideNameBody,
+    ): Answer<DecideNameAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/staff/names/${part(id)}/decide",
+            Signed.ALWAYS,
+            body = DecideNameBodyForm.write(body),
+        ),
+        json(DecideNameAnswerForm),
+    )
+
+    /** Staff: channels that wait for the second person, or for a check of their new name */
+    suspend fun listMarks(): Answer<ListMarksAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/staff/marks",
+            Signed.ALWAYS,
+        ),
+        json(ListMarksAnswerForm),
+    )
+
+    /** Staff: one person asks for the verified mark, another one gives it, either takes it off */
+    suspend fun markChannel(
+        id: String,
+        body: MarkChannelBody,
+    ): Answer<MarkChannelAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/staff/channels/${part(id)}/mark",
+            Signed.ALWAYS,
+            body = MarkChannelBodyForm.write(body),
+        ),
+        json(MarkChannelAnswerForm),
     )
 }

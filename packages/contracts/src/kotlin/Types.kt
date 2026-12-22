@@ -659,8 +659,11 @@ data class GetMyChannelAnswer(
     val name: String,
     val bio: String,
     val state: GetMyChannelState,
+    val verified: Boolean,
     val revision: Long,
     val createdAt: Moment,
+    /** A name that a person looks at before anyone sees it: until when, and where to say something to it */
+    val waiting: GetMyChannelWaiting?,
 )
 
 internal object GetMyChannelAnswerForm : Form<GetMyChannelAnswer> {
@@ -672,8 +675,10 @@ internal object GetMyChannelAnswerForm : Form<GetMyChannelAnswer> {
             name = from.must("name", TextForm),
             bio = from.must("bio", TextForm),
             state = from.must("state", GetMyChannelStateForm),
+            verified = from.must("verified", FlagForm),
             revision = from.must("revision", WholeForm),
             createdAt = from.must("created_at", MomentForm),
+            waiting = from.must("waiting", MaybeForm(GetMyChannelWaitingForm)),
         )
     }
 
@@ -683,8 +688,10 @@ internal object GetMyChannelAnswerForm : Form<GetMyChannelAnswer> {
         "name" to TextForm.write(value.name),
         "bio" to TextForm.write(value.bio),
         "state" to GetMyChannelStateForm.write(value.state),
+        "verified" to FlagForm.write(value.verified),
         "revision" to WholeForm.write(value.revision),
         "created_at" to MomentForm.write(value.createdAt),
+        "waiting" to MaybeForm(GetMyChannelWaitingForm).write(value.waiting),
     )
 }
 
@@ -698,6 +705,42 @@ enum class GetMyChannelState(override val text: String) : Word {
 }
 
 internal object GetMyChannelStateForm : Form<GetMyChannelState> by WordForm(GetMyChannelState.entries, GetMyChannelState.UNKNOWN)
+
+data class GetMyChannelWaiting(
+    val name: String,
+    val state: GetMyChannelWaitingState,
+    val dueAt: Moment,
+    val appeal: String?,
+)
+
+internal object GetMyChannelWaitingForm : Form<GetMyChannelWaiting> {
+    override fun read(json: Json): GetMyChannelWaiting {
+        val from = json.fields()
+        return GetMyChannelWaiting(
+            name = from.must("name", TextForm),
+            state = from.must("state", GetMyChannelWaitingStateForm),
+            dueAt = from.must("due_at", MomentForm),
+            appeal = from.must("appeal", MaybeForm(TextForm)),
+        )
+    }
+
+    override fun write(value: GetMyChannelWaiting): Json = fieldsOf(
+        "name" to TextForm.write(value.name),
+        "state" to GetMyChannelWaitingStateForm.write(value.state),
+        "due_at" to MomentForm.write(value.dueAt),
+        "appeal" to MaybeForm(TextForm).write(value.appeal),
+    )
+}
+
+enum class GetMyChannelWaitingState(override val text: String) : Word {
+    WAITING("waiting"),
+    REFUSED("refused"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object GetMyChannelWaitingStateForm : Form<GetMyChannelWaitingState> by WordForm(GetMyChannelWaitingState.entries, GetMyChannelWaitingState.UNKNOWN)
 
 data class CreateChannelBody(
     val handle: String,
@@ -742,6 +785,23 @@ internal object EditChannelBodyForm : Form<EditChannelBody> {
         "handle" to value.handle?.let { TextForm.write(it) },
         "name" to value.name?.let { TextForm.write(it) },
         "bio" to value.bio?.let { TextForm.write(it) },
+    )
+}
+
+data class AppealNameBody(
+    val text: String,
+)
+
+internal object AppealNameBodyForm : Form<AppealNameBody> {
+    override fun read(json: Json): AppealNameBody {
+        val from = json.fields()
+        return AppealNameBody(
+            text = from.must("text", TextForm),
+        )
+    }
+
+    override fun write(value: AppealNameBody): Json = fieldsOf(
+        "text" to TextForm.write(value.text),
     )
 }
 
@@ -1358,6 +1418,8 @@ data class GetPublicChannelAnswer(
     /** The current handle, also when an older one was asked for */
     val handle: String,
     val name: String,
+    /** Our mark. A name can never wear a tick of its own */
+    val verified: Boolean,
     val bio: String,
     val dramaCount: Long,
     val dramas: List<GetPublicChannelDrama>,
@@ -1371,6 +1433,7 @@ internal object GetPublicChannelAnswerForm : Form<GetPublicChannelAnswer> {
             id = from.must("id", TextForm),
             handle = from.must("handle", TextForm),
             name = from.must("name", TextForm),
+            verified = from.must("verified", FlagForm),
             bio = from.must("bio", TextForm),
             dramaCount = from.must("drama_count", WholeForm),
             dramas = from.must("dramas", ListForm(GetPublicChannelDramaForm)),
@@ -1382,6 +1445,7 @@ internal object GetPublicChannelAnswerForm : Form<GetPublicChannelAnswer> {
         "id" to TextForm.write(value.id),
         "handle" to TextForm.write(value.handle),
         "name" to TextForm.write(value.name),
+        "verified" to FlagForm.write(value.verified),
         "bio" to TextForm.write(value.bio),
         "drama_count" to WholeForm.write(value.dramaCount),
         "dramas" to ListForm(GetPublicChannelDramaForm).write(value.dramas),
@@ -1566,6 +1630,7 @@ data class GetPublicDramaChannel(
     val id: String,
     val handle: String,
     val name: String,
+    val verified: Boolean,
 )
 
 internal object GetPublicDramaChannelForm : Form<GetPublicDramaChannel> {
@@ -1575,6 +1640,7 @@ internal object GetPublicDramaChannelForm : Form<GetPublicDramaChannel> {
             id = from.must("id", TextForm),
             handle = from.must("handle", TextForm),
             name = from.must("name", TextForm),
+            verified = from.must("verified", FlagForm),
         )
     }
 
@@ -1582,6 +1648,7 @@ internal object GetPublicDramaChannelForm : Form<GetPublicDramaChannel> {
         "id" to TextForm.write(value.id),
         "handle" to TextForm.write(value.handle),
         "name" to TextForm.write(value.name),
+        "verified" to FlagForm.write(value.verified),
     )
 }
 
@@ -3549,6 +3616,7 @@ data class SearchDramasChannel(
     val id: String,
     val handle: String,
     val name: String,
+    val verified: Boolean,
     val followers: Long,
     val dramaCount: Long,
     /** The first dramas of its page, for a channel asked for by its name or handle */
@@ -3562,6 +3630,7 @@ internal object SearchDramasChannelForm : Form<SearchDramasChannel> {
             id = from.must("id", TextForm),
             handle = from.must("handle", TextForm),
             name = from.must("name", TextForm),
+            verified = from.must("verified", FlagForm),
             followers = from.must("followers", WholeForm),
             dramaCount = from.must("drama_count", WholeForm),
             dramas = from.must("dramas", ListForm(SearchDramasChannelDramaForm)),
@@ -3572,6 +3641,7 @@ internal object SearchDramasChannelForm : Form<SearchDramasChannel> {
         "id" to TextForm.write(value.id),
         "handle" to TextForm.write(value.handle),
         "name" to TextForm.write(value.name),
+        "verified" to FlagForm.write(value.verified),
         "followers" to WholeForm.write(value.followers),
         "drama_count" to WholeForm.write(value.dramaCount),
         "dramas" to ListForm(SearchDramasChannelDramaForm).write(value.dramas),
@@ -4625,6 +4695,7 @@ internal object EpisodeCommentsItemForm : Form<EpisodeCommentsItem> {
 data class EpisodeCommentsItemBy(
     val name: String? = null,
     val handle: Given<String?>? = null,
+    val verified: Boolean? = null,
 )
 
 internal object EpisodeCommentsItemByForm : Form<EpisodeCommentsItemBy> {
@@ -4633,12 +4704,14 @@ internal object EpisodeCommentsItemByForm : Form<EpisodeCommentsItemBy> {
         return EpisodeCommentsItemBy(
             name = from.may("name", TextForm),
             handle = from.given("handle", MaybeForm(TextForm)),
+            verified = from.may("verified", FlagForm),
         )
     }
 
     override fun write(value: EpisodeCommentsItemBy): Json = fieldsOf(
         "name" to value.name?.let { TextForm.write(it) },
         "handle" to value.handle?.let { MaybeForm(TextForm).write(it.value) },
+        "verified" to value.verified?.let { FlagForm.write(it) },
     )
 }
 
@@ -4760,23 +4833,6 @@ internal object MyCommentsAnswerForm : Form<MyCommentsAnswer> {
         "items" to ListForm(PostCommentAnswerForm).write(value.items),
         "liked" to ListForm(TextForm).write(value.liked),
         "blocked" to ListForm(TextForm).write(value.blocked),
-    )
-}
-
-data class EditCommentBody(
-    val text: String,
-)
-
-internal object EditCommentBodyForm : Form<EditCommentBody> {
-    override fun read(json: Json): EditCommentBody {
-        val from = json.fields()
-        return EditCommentBody(
-            text = from.must("text", TextForm),
-        )
-    }
-
-    override fun write(value: EditCommentBody): Json = fieldsOf(
-        "text" to TextForm.write(value.text),
     )
 }
 
@@ -5478,6 +5534,7 @@ data class FileReportBody(
     val part: FileReportBodyPart? = null,
     val second: Long? = null,
     val contact: String? = null,
+    val about: FileReportBodyAbout? = null,
 ) {
     override fun toString(): String = "FileReportBody"
 }
@@ -5493,6 +5550,7 @@ internal object FileReportBodyForm : Form<FileReportBody> {
             part = from.may("part", FileReportBodyPartForm),
             second = from.may("second", WholeForm),
             contact = from.may("contact", TextForm),
+            about = from.may("about", FileReportBodyAboutForm),
         )
     }
 
@@ -5504,6 +5562,7 @@ internal object FileReportBodyForm : Form<FileReportBody> {
         "part" to value.part?.let { FileReportBodyPartForm.write(it) },
         "second" to value.second?.let { WholeForm.write(it) },
         "contact" to value.contact?.let { TextForm.write(it) },
+        "about" to value.about?.let { FileReportBodyAboutForm.write(it) },
     )
 }
 
@@ -5527,6 +5586,33 @@ enum class FileReportBodyPart(override val text: String) : Word {
 }
 
 internal object FileReportBodyPartForm : Form<FileReportBodyPart> by WordForm(FileReportBodyPart.entries)
+
+data class FileReportBodyAbout(
+    val who: FileReportBodyAboutWho,
+    val name: String,
+)
+
+internal object FileReportBodyAboutForm : Form<FileReportBodyAbout> {
+    override fun read(json: Json): FileReportBodyAbout {
+        val from = json.fields()
+        return FileReportBodyAbout(
+            who = from.must("who", FileReportBodyAboutWhoForm),
+            name = from.must("name", TextForm),
+        )
+    }
+
+    override fun write(value: FileReportBodyAbout): Json = fieldsOf(
+        "who" to FileReportBodyAboutWhoForm.write(value.who),
+        "name" to TextForm.write(value.name),
+    )
+}
+
+enum class FileReportBodyAboutWho(override val text: String) : Word {
+    ME("me"),
+    OTHER("other"),
+}
+
+internal object FileReportBodyAboutWhoForm : Form<FileReportBodyAboutWho> by WordForm(FileReportBodyAboutWho.entries)
 
 data class FileReportAnswer(
     val receipt: String,
@@ -7474,13 +7560,254 @@ enum class DeclareDramaRightsBodyMusic(override val text: String) : Word {
 
 internal object DeclareDramaRightsBodyMusicForm : Form<DeclareDramaRightsBodyMusic> by WordForm(DeclareDramaRightsBodyMusic.entries)
 
+data class ListNamesAnswer(
+    val items: List<ListNamesItem>,
+)
+
+internal object ListNamesAnswerForm : Form<ListNamesAnswer> {
+    override fun read(json: Json): ListNamesAnswer {
+        val from = json.fields()
+        return ListNamesAnswer(
+            items = from.must("items", ListForm(ListNamesItemForm)),
+        )
+    }
+
+    override fun write(value: ListNamesAnswer): Json = fieldsOf(
+        "items" to ListForm(ListNamesItemForm).write(value.items),
+    )
+}
+
+data class ListNamesItem(
+    val id: String,
+    val channelId: String,
+    val handle: String?,
+    /** The name that waits */
+    val name: String,
+    /** The name everyone sees now */
+    val shown: String,
+    /** The protected name it copies; the channel is never told */
+    val like: String,
+    /** The channel had this name before the other one was protected */
+    val live: Boolean,
+    val words: String?,
+    /** An appeal against another person's no */
+    val again: Boolean,
+    val dueAt: String,
+)
+
+internal object ListNamesItemForm : Form<ListNamesItem> {
+    override fun read(json: Json): ListNamesItem {
+        val from = json.fields()
+        return ListNamesItem(
+            id = from.must("id", TextForm),
+            channelId = from.must("channelId", TextForm),
+            handle = from.must("handle", MaybeForm(TextForm)),
+            name = from.must("name", TextForm),
+            shown = from.must("shown", TextForm),
+            like = from.must("like", TextForm),
+            live = from.must("live", FlagForm),
+            words = from.must("words", MaybeForm(TextForm)),
+            again = from.must("again", FlagForm),
+            dueAt = from.must("dueAt", TextForm),
+        )
+    }
+
+    override fun write(value: ListNamesItem): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "channelId" to TextForm.write(value.channelId),
+        "handle" to MaybeForm(TextForm).write(value.handle),
+        "name" to TextForm.write(value.name),
+        "shown" to TextForm.write(value.shown),
+        "like" to TextForm.write(value.like),
+        "live" to FlagForm.write(value.live),
+        "words" to MaybeForm(TextForm).write(value.words),
+        "again" to FlagForm.write(value.again),
+        "dueAt" to TextForm.write(value.dueAt),
+    )
+}
+
+data class ProtectNameBody(
+    val name: String,
+    val reason: ProtectNameBodyReason,
+)
+
+internal object ProtectNameBodyForm : Form<ProtectNameBody> {
+    override fun read(json: Json): ProtectNameBody {
+        val from = json.fields()
+        return ProtectNameBody(
+            name = from.must("name", TextForm),
+            reason = from.must("reason", ProtectNameBodyReasonForm),
+        )
+    }
+
+    override fun write(value: ProtectNameBody): Json = fieldsOf(
+        "name" to TextForm.write(value.name),
+        "reason" to ProtectNameBodyReasonForm.write(value.reason),
+    )
+}
+
+enum class ProtectNameBodyReason(override val text: String) : Word {
+    WELL_KNOWN("well_known"),
+    PUBLIC_BODY("public_body"),
+    REPORTED("reported"),
+}
+
+internal object ProtectNameBodyReasonForm : Form<ProtectNameBodyReason> by WordForm(ProtectNameBodyReason.entries)
+
+data class DecideNameBody(
+    val allow: Boolean,
+    val reason: DecideNameBodyReason,
+)
+
+internal object DecideNameBodyForm : Form<DecideNameBody> {
+    override fun read(json: Json): DecideNameBody {
+        val from = json.fields()
+        return DecideNameBody(
+            allow = from.must("allow", FlagForm),
+            reason = from.must("reason", DecideNameBodyReasonForm),
+        )
+    }
+
+    override fun write(value: DecideNameBody): Json = fieldsOf(
+        "allow" to FlagForm.write(value.allow),
+        "reason" to DecideNameBodyReasonForm.write(value.reason),
+    )
+}
+
+enum class DecideNameBodyReason(override val text: String) : Word {
+    HONEST_NAME("honest_name"),
+    FAN_PAGE("fan_page"),
+    COPIES_ANOTHER("copies_another"),
+}
+
+internal object DecideNameBodyReasonForm : Form<DecideNameBodyReason> by WordForm(DecideNameBodyReason.entries)
+
+data class DecideNameAnswer(
+    val allowed: Boolean,
+)
+
+internal object DecideNameAnswerForm : Form<DecideNameAnswer> {
+    override fun read(json: Json): DecideNameAnswer {
+        val from = json.fields()
+        return DecideNameAnswer(
+            allowed = from.must("allowed", FlagForm),
+        )
+    }
+
+    override fun write(value: DecideNameAnswer): Json = fieldsOf(
+        "allowed" to FlagForm.write(value.allowed),
+    )
+}
+
+data class ListMarksAnswer(
+    val items: List<ListMarksItem>,
+)
+
+internal object ListMarksAnswerForm : Form<ListMarksAnswer> {
+    override fun read(json: Json): ListMarksAnswer {
+        val from = json.fields()
+        return ListMarksAnswer(
+            items = from.must("items", ListForm(ListMarksItemForm)),
+        )
+    }
+
+    override fun write(value: ListMarksAnswer): Json = fieldsOf(
+        "items" to ListForm(ListMarksItemForm).write(value.items),
+    )
+}
+
+data class ListMarksItem(
+    val id: String,
+    val handle: String?,
+    val name: String,
+    val askedAt: String,
+    val mine: Boolean,
+)
+
+internal object ListMarksItemForm : Form<ListMarksItem> {
+    override fun read(json: Json): ListMarksItem {
+        val from = json.fields()
+        return ListMarksItem(
+            id = from.must("id", TextForm),
+            handle = from.must("handle", MaybeForm(TextForm)),
+            name = from.must("name", TextForm),
+            askedAt = from.must("askedAt", TextForm),
+            mine = from.must("mine", FlagForm),
+        )
+    }
+
+    override fun write(value: ListMarksItem): Json = fieldsOf(
+        "id" to TextForm.write(value.id),
+        "handle" to MaybeForm(TextForm).write(value.handle),
+        "name" to TextForm.write(value.name),
+        "askedAt" to TextForm.write(value.askedAt),
+        "mine" to FlagForm.write(value.mine),
+    )
+}
+
+data class MarkChannelBody(
+    val on: Boolean,
+    val reason: MarkChannelBodyReason,
+)
+
+internal object MarkChannelBodyForm : Form<MarkChannelBody> {
+    override fun read(json: Json): MarkChannelBody {
+        val from = json.fields()
+        return MarkChannelBody(
+            on = from.must("on", FlagForm),
+            reason = from.must("reason", MarkChannelBodyReasonForm),
+        )
+    }
+
+    override fun write(value: MarkChannelBody): Json = fieldsOf(
+        "on" to FlagForm.write(value.on),
+        "reason" to MarkChannelBodyReasonForm.write(value.reason),
+    )
+}
+
+enum class MarkChannelBodyReason(override val text: String) : Word {
+    PAPERS_SEEN("papers_seen"),
+    KNOWN_BRAND("known_brand"),
+    WRONG_MARK("wrong_mark"),
+}
+
+internal object MarkChannelBodyReasonForm : Form<MarkChannelBodyReason> by WordForm(MarkChannelBodyReason.entries)
+
+data class MarkChannelAnswer(
+    val verified: Boolean,
+    val waits: Boolean,
+)
+
+internal object MarkChannelAnswerForm : Form<MarkChannelAnswer> {
+    override fun read(json: Json): MarkChannelAnswer {
+        val from = json.fields()
+        return MarkChannelAnswer(
+            verified = from.must("verified", FlagForm),
+            waits = from.must("waits", FlagForm),
+        )
+    }
+
+    override fun write(value: MarkChannelAnswer): Json = fieldsOf(
+        "verified" to FlagForm.write(value.verified),
+        "waits" to FlagForm.write(value.waits),
+    )
+}
+
 typealias SignInAnswer = SignUpAnswer
 typealias CreateDraftProbeAnswer = ListDraftProbesItem
 typealias GetDraftProbeAnswer = ListDraftProbesItem
 typealias CreateChannelAnswer = GetMyChannelAnswer
 typealias CreateChannelState = GetMyChannelState
+typealias CreateChannelWaiting = GetMyChannelWaiting
+typealias CreateChannelWaitingState = GetMyChannelWaitingState
 typealias EditChannelAnswer = GetMyChannelAnswer
 typealias EditChannelState = GetMyChannelState
+typealias EditChannelWaiting = GetMyChannelWaiting
+typealias EditChannelWaitingState = GetMyChannelWaitingState
+typealias AppealNameAnswer = GetMyChannelAnswer
+typealias AppealNameState = GetMyChannelState
+typealias AppealNameWaiting = GetMyChannelWaiting
+typealias AppealNameWaitingState = GetMyChannelWaitingState
 typealias ListMyDramasDrama = CreateDramaAnswer
 typealias ListMyDramasDramaState = CreateDramaState
 typealias GetDramaAnswer = CreateDramaAnswer
@@ -7645,6 +7972,7 @@ typealias OneCommentReplyBy = EpisodeCommentsItemBy
 typealias CommentRepliesItem = EpisodeCommentsItem
 typealias CommentRepliesItemBy = EpisodeCommentsItemBy
 typealias MyCommentsItem = PostCommentAnswer
+typealias EditCommentBody = AppealNameBody
 typealias EditCommentAnswer = PostCommentAnswer
 typealias DeleteCommentAnswer = PutMarkAnswer
 typealias LikeCommentAnswer = PutMarkAnswer
@@ -7683,7 +8011,7 @@ typealias LabelDramaAnswer = EndStaffSessionsAnswer
 typealias RateDramaBodyRating = CreateDramaBodyRating
 typealias RateDramaAnswer = EndStaffSessionsAnswer
 typealias ListMyNoticesItemHi = ListMyNoticesItemEn
-typealias AppealNoticeBody = EditCommentBody
+typealias AppealNoticeBody = AppealNameBody
 typealias AppealNoticeAnswer = KeepDeviceAnswer
 typealias PublishRulesBodyScope = AcceptRulesBodyScope
 typealias SetConsentAnswer = GetConsentsAnswer
@@ -7700,3 +8028,4 @@ typealias CounterClaimBodyContact = FileClaimBodyClaimant
 typealias CounterClaimAnswer = KeepDeviceAnswer
 typealias DeclareDramaRightsBodyStory = DeclareDramaRightsBodyPicture
 typealias DeclareDramaRightsAnswer = GetDramaRightsAnswer
+typealias ProtectNameAnswer = KeepDeviceAnswer
