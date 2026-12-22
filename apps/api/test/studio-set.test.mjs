@@ -154,6 +154,22 @@ test("VD-602.04 replace keeps the episode and its number, renumber moves the old
   assert.ok(old.includes(String(ids.get(13))), "the old draft of 3 is 13 now");
 });
 
+test("VD-602.04 in a drama of two seasons a moved draft and a file without a season stand in the season of their place", async () => {
+  const drama = await mine();
+  const begin = ["S01E01.mp4", "S01E02.mp4", "S02E03.mp4", "S02E04.mp4"].map((name) => ({ name }));
+  assert.equal((await drop(drama, begin)).status, 201);
+  const made = await drop(drama, [
+    { name: "ep2 - Naya.mp4", answer: "renumber" },
+    { name: "ep5.mp4" },
+    { name: "S03E06.mp4" },
+  ]);
+  assert.equal(made.status, 201, made.text);
+  assert.deepEqual(
+    made.body.episodes.map(({ number, season, title }) => `${number} ${season} ${title}`),
+    ["1 1 ", "2 1 Naya", "3 2 ", "4 2 ", "5 2 ", "6 3 ", "7 3 "],
+  );
+});
+
 test("VD-602.02 nobody else makes a set: a stranger 404, no session 401, an ended session 401, a suspended channel 403", async () => {
   const [{ account: as, channel }, stranger, ended] = [
     await creator(s, call),

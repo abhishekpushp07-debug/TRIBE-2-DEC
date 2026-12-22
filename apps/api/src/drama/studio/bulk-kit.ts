@@ -46,14 +46,21 @@ export function refuse(code: ErrorCode, rows: readonly object[]): void {
   if (rows.length > 0) throw new Refused(code, { rows });
 }
 
-const rowsOfTable = (table: string, members: string) => `
-  update app.${table} t set (${members}) = (select ${members} from jsonb_populate_record(t, x.row))
-  from jsonb_array_elements($1::jsonb) x (row)
-  where t.id = (x.row ->> 'id')::uuid and t.revision = (x.row ->> 'revision')::int returning t.id`;
+const WORDS = "title, season, synopsis, language";
+const TERMS = "genres, next_drama_id, state";
 /** What one save changes in many rows. The same statement carries it back. */
 const WRITE = {
-  episodes: rowsOfTable("episodes", "title, season, synopsis, language"),
-  dramas: rowsOfTable("dramas", "genres, next_drama_id, state"),
+  // A season never goes back along the numbers, so it returns with its neighbours: also in an episode that was changed since, while
+  // it is the one the edit `gave`. That episode keeps its words, and its id is not in the answer.
+  episodes: `update app.episodes t set (${WORDS}) = (select ${WORDS} from jsonb_populate_record(t,
+      case when t.revision = x.revision then x.edit else jsonb_build_object('season', x.edit -> 'season') end))
+    from (select edit, (edit ->> 'id')::uuid as id, (edit ->> 'revision')::int as revision, (edit ->> 'gave')::int as gave
+      from jsonb_array_elements($1::jsonb) edit) x
+    where t.id = x.id and (t.revision = x.revision or t.season = x.gave and t.state <> 'removed')
+    returning case when old.revision = x.revision then t.id end as id`,
+  dramas: `update app.dramas t set (${TERMS}) = (select ${TERMS} from jsonb_populate_record(t, x.edit))
+    from jsonb_array_elements($1::jsonb) x (edit)
+    where t.id = (x.edit ->> 'id')::uuid and t.revision = (x.edit ->> 'revision')::int returning t.id`,
   // Open or closed: whoever changed it since made it what it was before.
   comments: `insert into app.comment_rules (drama_id, closed)
     select r.id, r.closed from jsonb_to_recordset($1::jsonb) r (id uuid, closed boolean)
@@ -65,8 +72,8 @@ export async function put(
   c: PoolClient,
   kind: Kind,
   rows: readonly object[],
-): Promise<Set<string>> {
-  const done = await c.query<{ id: string }>(WRITE[kind], [JSON.stringify(rows)]);
+): Promise<Set<string | null>> {
+  const done = await c.query<{ id: string | null }>(WRITE[kind], [JSON.stringify(rows)]);
   return new Set(done.rows.map(({ id }) => id));
 }
 

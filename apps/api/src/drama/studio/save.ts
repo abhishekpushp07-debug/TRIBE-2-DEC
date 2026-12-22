@@ -32,7 +32,12 @@ export async function save(c: PoolClient, drama: string, edits: Edits): Promise<
     rows.filter(({ late }) => late),
   );
   await put(c, "episodes", edits);
-  const before = found.rows.map((row) => ({ ...row, revision: row.revision + 1 }));
+  const seasons = new Map(edits.map(({ id, season }) => [id, season]));
+  const before = found.rows.map((row) => ({
+    ...row,
+    revision: row.revision + 1,
+    gave: seasons.get(row.id),
+  }));
   return remember(c, "episodes", { wanted: "edit", dramas: [drama], rows: before });
 }
 

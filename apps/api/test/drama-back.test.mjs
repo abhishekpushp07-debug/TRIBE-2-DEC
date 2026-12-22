@@ -126,10 +126,8 @@ async function toldToStop(api, x) {
 }
 
 test("a channel that is stopped or closed takes every address of its dramas back and gives no new pass, its owner's included", async () => {
-  for (const [state, { api, env }] of [
-    ["suspended", sites.cloudfront],
-    ["closed", sites.bunny],
-  ]) {
+  const ways = { suspended: sites.cloudfront, closed: sites.bunny };
+  for (const [state, { api, env }] of Object.entries(ways)) {
     const [maker, who] = [await newAccount(), await newAccount()];
     const x = await newDrama(maker.id, { released: 7 });
     await putFiles(x);

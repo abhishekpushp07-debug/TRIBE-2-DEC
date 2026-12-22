@@ -54,9 +54,11 @@ test("VD-603.01 one save changes title, season, synopsis and language of 100 epi
   assert.ok(saved.body.episodes.every(({ revision }) => revision === 2));
   const list = (await call(`GET /api/v1/dramas/${id}/episodes`, { as })).body.episodes;
   assert.deepEqual(list, saved.body.episodes);
-  const some = await save(id, as, [{ id: list[6]?.id, revision: 2, season: 3 }]);
+  const last = { id: list[99]?.id, revision: 2, season: 3 };
+  const some = await save(id, as, [last]);
   const { title, season, synopsis } = some.body.episodes[0] ?? {};
-  assert.deepEqual([title, season, synopsis], ["Raat 7", 3, "Kahani 7"], "what is not named stays");
+  assert.deepEqual([title, season], ["Raat 100", 3]);
+  assert.equal(synopsis, "Kahani 100", "what is not named stays");
 });
 
 test("VD-603.01 one wrong row of 100 and none is changed; a title of 121 letters in row 57 is named", async () => {
@@ -84,6 +86,12 @@ test("VD-603.01 one wrong row of 100 and none is changed; a title of 121 letters
     const { status } = await save(id, as, bad);
     assert.equal(status, 400, JSON.stringify(bad).slice(0, 200));
   }
+  const alone = { id: first.id, revision: first.revision, season: 2 };
+  assert.equal(
+    (await save(id, as, [alone])).body.code,
+    "SEASON_BACKWARDS",
+    "1 in season 2, 2 in 1",
+  );
   assert.deepEqual(await rows(id), before);
 });
 

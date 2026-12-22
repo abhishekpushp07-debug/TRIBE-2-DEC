@@ -36,7 +36,7 @@ export const BULK = [
       files: list(object({ name: str, number: orNull(int), episode_id: orNull(str) })),
       episodes: list(Episode),
     }),
-    refuses: [...EDITS, "SET_QUESTIONS", "MOVE_REFUSED"],
+    refuses: [...EDITS, "SET_QUESTIONS", "EPISODES_FULL", "SEASON_BACKWARDS"],
   }),
   operation("post", "/api/v1/dramas/{id}/set/form", {
     id: "saveSetForm",
@@ -57,7 +57,7 @@ export const BULK = [
     summary: "Change title, season, synopsis or language of 1 to 100 episodes, all or none",
     body: EpisodesSave,
     ok: object({ episodes: list(Episode), undo: Undo }),
-    refuses: [...EDITS, "REVISION_CHANGED"],
+    refuses: [...EDITS, "REVISION_CHANGED", "SEASON_BACKWARDS"],
   }),
   operation("post", "/api/v1/dramas/save", {
     id: "saveDramas",
@@ -71,6 +71,6 @@ export const BULK = [
     summary:
       "Take the last bulk edit back within 10 minutes; what was changed since stays and is named",
     ok: object({ returned: int, changed: list(Stayed) }),
-    refuses: [...EDITS, "UNDO_ENDED"],
+    refuses: [...EDITS, "UNDO_ENDED", "SEASON_BACKWARDS"],
   }),
 ];

@@ -19,12 +19,15 @@ const text = (max: number) =>
 /** An edit names at least one member. */
 const some = (value: object) => Object.keys(value).length > 0;
 
+/** As people write it, in any letter case and with an @ before it; stored without either. */
+export const Handle = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .overwrite((text) => text.replace(/^@/u, ""))
+  .regex(/^[a-z][a-z0-9_]{2,29}$/);
 const channel = {
-  handle: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .regex(/^[a-z][a-z0-9_]{2,29}$/),
+  handle: Handle,
   name: line(60),
   bio: text(1000),
 };

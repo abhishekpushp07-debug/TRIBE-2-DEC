@@ -26,11 +26,21 @@ export const ERROR_CODES = {
   CODE_NEEDED: { status: 401, title: "Enter the code we send to this number" },
   PIN_WRONG: { status: 401, title: "This PIN is not right" },
   PIN_LOCKED: { status: 423, title: "Too many wrong PINs; try again later" },
-  HELD_AFTER_RESET: { status: 409, title: "For 24 hours after a forgotten PIN this cannot be changed" },
-  PROOF_NEEDED: { status: 403, title: "Nobody used this number here for a long time. Ask us for help to open the account." },
+  HELD_AFTER_RESET: {
+    status: 409,
+    title: "For 24 hours after a forgotten PIN this cannot be changed",
+  },
+  PROOF_NEEDED: {
+    status: 403,
+    title: "Nobody used this number here for a long time. Ask us for help to open the account.",
+  },
   PIN_TOO_EASY: { status: 400, title: "Choose a PIN that is harder to guess" },
   ACCOUNT_EXISTS: { status: 409, title: "This number already has an account; sign in" },
-  NOT_ELIGIBLE: { status: 403, title: "Accounts are for people aged 18 or older. You can still watch the free episodes without one." },
+  NOT_ELIGIBLE: {
+    status: 403,
+    title:
+      "Accounts are for people aged 18 or older. You can still watch the free episodes without one.",
+  },
   SESSION_EXPIRED: { status: 401, title: "This session has ended; sign in again" },
   // Drama app (plan 07)
   PRECONDITION_REQUIRED: { status: 428, title: "Send the If-Match header from your last read" },
@@ -44,6 +54,8 @@ export const ERROR_CODES = {
     title: "This drama already has an episode with that number",
   },
   EPISODE_NUMBER_FROZEN: { status: 409, title: "A released episode keeps its number" },
+  EPISODES_FULL: { status: 409, title: "A drama holds 500 episodes at most" },
+  SEASON_BACKWARDS: { status: 409, title: "A season never goes back along the episode numbers" },
   FREE_EPISODES_FIRST: { status: 409, title: "Episodes 1 to 5 come first" },
   VIDEO_NOT_READY: { status: 409, title: "The video is not ready" },
   MOVE_REFUSED: { status: 409, title: "This cannot be done in its present state" },
@@ -63,14 +75,25 @@ export const ERROR_CODES = {
   UPLOAD_TOO_LARGE: { status: 413, title: "This file is too large" },
   STORE_UNAVAILABLE: { status: 503, title: "Uploads are unavailable; try again shortly" },
   PLAYBACK_UNAVAILABLE: { status: 503, title: "Playback is unavailable; try again shortly" },
-  PUSH_UNAVAILABLE: { status: 503, title: "Phone alerts are unavailable; your alerts list still works" },
+  PUSH_UNAVAILABLE: {
+    status: 503,
+    title: "Phone alerts are unavailable; your alerts list still works",
+  },
   NAME_NEEDED: { status: 409, title: "Choose a public name first" },
   TEXT_REFUSED: { status: 409, title: "Please choose other words" },
   LIST_LIMIT: { status: 409, title: "This list is full" },
+  LIST_DAY_LIMIT: {
+    status: 429,
+    title: "You made 20 public lists today; you can make more tomorrow",
+  },
   AGE_CHECK_REQUIRED: { status: 403, title: "Confirm your age first" },
   TICKET_INVALID: { status: 401, title: "Get a new viewer ticket" },
   SET_QUESTIONS: { status: 409, title: "Some of these files need your answer first" },
   UNDO_ENDED: { status: 409, title: "This can no longer be undone" },
+  NOTICE_UNAVAILABLE: {
+    status: 503,
+    title: "Nothing was changed, because its notice could not be written; try again",
+  },
 } as const;
 export type ErrorCode = keyof typeof ERROR_CODES;
 export const problemType = (code: ErrorCode) =>

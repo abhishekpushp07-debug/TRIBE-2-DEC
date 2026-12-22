@@ -2,7 +2,7 @@
 // doubtful, there twice or taken is asked for, and until every question has its answer nothing is made.
 import type { PoolClient } from "pg";
 import { type Doubt, type EpisodeSetInput, type NamedFile, readNames } from "@tribe/validators";
-import { add, freeNumbers } from "../catalogue/episodes";
+import { add, freeNumbers, seasonsAlong } from "../catalogue/episodes";
 import { Refused } from "../catalogue/reply";
 import { type Episode, ownEpisodes } from "../catalogue/rows";
 import { openFor } from "./bulk-kit";
@@ -13,6 +13,7 @@ type Film = NamedFile & Pick<Films[number], "answer">;
 interface Slot {
   id: string;
   number: number;
+  season: number;
   state: string;
   released: boolean;
 }
@@ -56,7 +57,7 @@ function ask(film: Film, slot: Slot | undefined): Pick<Question, "doubt" | "choi
 export async function makeSet(c: PoolClient, id: string, files: Films): Promise<void> {
   const drama = await openFor(c, id, "upload");
   const { rows } = await c.query<Slot>(
-    `select id, number, state, published_at is not null as released from app.episodes
+    `select id, number, season, state, published_at is not null as released from app.episodes
      where drama_id = $1 order by number for no key update`,
     [id],
   );
@@ -73,20 +74,40 @@ export async function makeSet(c: PoolClient, id: string, files: Films): Promise<
   });
   if (questions.length > 0) throw new Refused("SET_QUESTIONS", { questions });
 
-  const wanted = films.filter(({ answer }) => answer !== "skip");
-  const moved = wanted
+  await fill(c, id, { rows, wanted: films.filter(({ answer }) => answer !== "skip"), at });
+}
+
+interface Settled {
+  rows: readonly Slot[];
+  wanted: readonly Film[];
+  at: (film: Film) => Slot | undefined;
+}
+/** A draft that gives its number away gets the lowest free one. Whatever names no season stands in that of its place. */
+async function fill(c: PoolClient, id: string, { rows, wanted, at }: Settled): Promise<void> {
+  const away = wanted
     .filter(({ answer }) => answer === "renumber")
     .flatMap((film) => at(film) ?? []);
-  const free = freeNumbers([...held.keys(), ...wanted.map(({ number }) => number ?? 0)]);
-  if (moved.length > free.length) throw new Refused("MOVE_REFUSED");
-  await c.query(
-    `update app.episodes e set number = moved.number from unnest($1::uuid[], $2::int[]) moved (id, number) where e.id = moved.id`,
-    [moved.map((slot) => slot.id), free.slice(0, moved.length)],
-  );
   const slots = wanted
     .filter((film) => !at(film) || film.answer === "renumber")
-    .map(({ number, season, title }) => ({ number: number ?? 0, season: season ?? 1, title }));
-  if (slots.length > 0) await add(c, id, slots);
+    .map(({ number, season, title }) => ({
+      number: number ?? 0,
+      season: season ?? undefined,
+      title,
+    }));
+  const places = freeNumbers([...rows, ...slots].map(({ number }) => number)).slice(0, away.length);
+  if (places.length < away.length) throw new Refused("EPISODES_FULL");
+  const seasons = seasonsAlong([
+    ...rows.filter((slot) => !away.includes(slot)),
+    ...slots,
+    ...places.map((number) => ({ number })),
+  ]);
+  await c.query(
+    `update app.episodes e set number = place.number, season = place.season
+     from unnest($1::uuid[], $2::int[], $3::int[]) place (id, number, season) where e.id = place.id`,
+    [away.map((slot) => slot.id), places, places.map((number) => seasons.get(number))],
+  );
+  const placed = slots.map((slot) => ({ ...slot, season: seasons.get(slot.number) }));
+  if (placed.length > 0) await add(c, id, placed);
 }
 
 interface Made {

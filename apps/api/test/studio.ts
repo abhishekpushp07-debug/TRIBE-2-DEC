@@ -31,7 +31,6 @@ export interface Answer {
     code?: string;
     max_bytes?: number;
     day_max?: number;
-    /** When this many files find room again, and when a pause ends. */
     again_at?: string;
     until?: string;
     /** Of a set: the episode of each file. */

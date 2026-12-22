@@ -61,7 +61,8 @@ test("VD-603.05 edit 100, change 3 on another phone, undo: 97 return and 3 are n
     const phone = await call(`PATCH /api/v1/dramas/${id}/episodes/${episode}`, { as, match, body });
     assert.equal(phone.status, 200, phone.text);
   }
-  const changed = await words(id);
+  // The three keep their words; the season they were given goes back with that of their neighbours.
+  const changed = (await words(id)).map((row) => row.replace("|2|", "|1|"));
   // Two taps at once, and a third with the key of the first.
   const once = key();
   const [first, second] = await Promise.all([undo(edit, as, once), undo(edit, as)]);
