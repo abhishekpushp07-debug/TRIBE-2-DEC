@@ -24,9 +24,10 @@ test("VD-512.03 1,000 moves between the same two dramas: 300 places are all diff
   const all = ids(await shelf(w, creator, [300, 1]));
   await save(w, me, all);
   const model = all.toReversed();
-  const [top = ""] = model;
+  const [top = "", , ...others] = model; // whatever moves goes between the first two, which never move
   for (let n = 0; n < 1000; n += 1) {
-    const [moved = ""] = model.splice(1 + ((n * 7) % (model.length - 1)), 1);
+    const moved = others[(n * 7) % others.length] ?? "";
+    model.splice(model.indexOf(moved), 1);
     model.splice(1, 0, moved);
     const done = await w.call(`PUT ${LIST}/${moved}/place`, me, { after: top });
     assert.equal(done.status, 200);

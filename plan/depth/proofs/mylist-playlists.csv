@@ -1,4 +1,32 @@
 id,file,test,open
+VD-512.01,db/test/mylist.test.mjs,"VD-512.01 200 runs of taps from two phones: one row or none for a person and a drama, equal to the last tap","phone: the button on a card, in the player and on the drama page (the 200 runs of two signed-in phones are shown at the API)"
+VD-512.02,db/test/mylist.test.mjs,"VD-512.02 300 dramas in three orders and after 100 moves: each order is the model's, from every process","phone: moving by dragging, and the own order after a restart of the app"
+VD-512.02,db/test/mylist.test.mjs,VD-512.02 another person's list is his own; a wrong order and a made-up page key are refused,
+VD-512.03,db/test/mylist-scale.test.mjs,"VD-512.03 1,000 moves between the same two dramas: 300 places are all different and in the right order",
+VD-512.04,db/test/mylist.test.mjs,"VD-512.04 60 finished dramas of 300 leave in one call, and Undo brings the 60 back to their old places",
+VD-512.04,db/test/mylist.test.mjs,"VD-512.04 Undo finds the old places after moves that number the list anew; after its time nothing comes back, and the sweep takes the rest",
+VD-512.06,db/test/mylist.test.mjs,"VD-512.06 3 new episodes in 5 of 20 listed dramas: 5 marks and 5 entries, and opening a drama clears its mark on both phones",phone: the drama page and the player send the opening (PUT me/list/{id}/opened) and the card shows the mark
+VD-512.06,db/test/mylist.test.mjs,"VD-512.06 a drama that is listed and followed is told once, and its own bell decides",
+VD-512.07,db/test/mylist-gone.test.mjs,"VD-512.07 a withdrawn drama is a reason code without title, cover or address, leaves when asked and comes back whole",
+VD-512.07,db/test/mylist-gone.test.mjs,"VD-512.07 all that went away leaves in one call, and Undo brings it back to its places",
+VD-512.08,db/test/mylist-gone.test.mjs,"VD-512.08 my list, a playlist and the old link give the same fixed word, with one sentence in each language","unit history: the same word in the history; phone: the 18 screens in both languages, with downloads and the player"
 VD-512.09,apps/api/test/gone-links.test.mjs,"VD-512.09 1,000 unknown and 1,000 never released dramas give the same 404 in the same time",
 VD-512.09,apps/api/test/gone-links.test.mjs,"VD-512.09 an old link answers 410 with one of the fixed reasons, and no title, cover or creator",
 VD-512.09,benchmarks/drama/lists.csv,times of an unknown and a never released link,
+VD-512.10,db/test/mylist-gone.test.mjs,"VD-512.10 who was given access reads that it is kept while the drama is away, and plays the locked episode after the restore without a new grant",phone: the line under the gone card (ACCESS_KEPT of packages/policy) and its way to Help
+VD-512.10,db/test/mylist-gone.test.mjs,"VD-512.10 access that ended or was taken back is not called kept, and the sentence says where to ask in both languages",
+VD-512.12,db/test/mylist-scale.test.mjs,"VD-512.12 page 1 and page 100 of a list of 5,000 dramas cost one query each, in every order","load: 10 minutes of 500 changes a second beside 33,300 watch records a second on a machine of its own"
+VD-513.01,db/test/playlists.test.mjs,"VD-513.01 a playlist of dramas and episodes is made, named, described and reordered",
+VD-513.01,db/test/playlists.test.mjs,"VD-513.01 taking an item out and deleting a list leaves the dramas, the likes and My List as they were",
+VD-513.01,db/test/playlists.test.mjs,"VD-513.01 nobody else reads, fills, moves, renames or deletes my list, and it takes only what everyone can see",
+VD-513.01,db/test/playlists.test.mjs,"VD-513.01 VD-513.07 item 501 and list 201 are refused with a sentence, also when two requests race",
+VD-513.02,db/test/playlists-readers.test.mjs,"VD-513.02 three states, four readers, six places: every answer is the table's, and private and unknown are the same 404","units search and feed: a public list is found in search and stands on home, for the four readers (8 of the 72 answers)"
+VD-513.03,db/test/playlists-edge.test.mjs,"VD-513.03 50 public lists turn private: all 50 are 404 behind the edge within 60 s, and only a new link opens one again",
+VD-513.04,db/test/playlists-race.test.mjs,"VD-513.04 1,000 moves from two phones on 100 items: 100 different places, none lost, none doubled, and a stale one is a 412",
+VD-513.04,db/test/playlists-race.test.mjs,"VD-513.04 a move needs the revision that was read; any change of the list makes a new one, and a refused move changes nothing",
+VD-513.06,db/test/playlists.test.mjs,VD-513.06 only a clean name and a clean description become public; a caught one keeps the list private,
+VD-513.07,db/test/playlists.test.mjs,"VD-513.07 a guest is told to sign in; public list 21 of one day is refused with a sentence, and the next day works","phone: the guest's tap leads to the sign-in, and then the new list is there"
+VD-513.08,db/test/playlists-edge.test.mjs,"VD-513.08 100,000 people open a list of 500 items in 10 s: under 50 calls to the API, and a cold page costs at most 2 queries",
+VD-513.09,db/test/playlists-edge.test.mjs,"VD-513.09 the cover is made of the first four live dramas; a removed one leaves it within 60 s, is counted as not available and adds no length",
+VD-513.11,db/test/playlists.test.mjs,"VD-513.11 the public name is asked for once, before the first list that others can read",phone: the screen asks for the name once; web: the preview of a list's link holds no number and no account id
+VD-513.11,db/test/playlists-readers.test.mjs,"VD-513.11 a public list shows the name of its owner's comments and nothing else of him, and is 404 once his account is closed",
