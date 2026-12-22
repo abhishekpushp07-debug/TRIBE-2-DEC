@@ -5,7 +5,7 @@ import { cp, mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { freePort } from "../../apps/api/dist/test/harness.js";
-import { type Edge, startEdge } from "../../scripts/drama/edge-double.ts";
+import { type Edge, type Options, startEdge } from "../../scripts/drama/edge-double.ts";
 import { atEnd, type Json } from "./drama-lab.ts";
 
 export const SUPPLIERS = ["cloudfront", "bunny"] as const;
@@ -42,8 +42,8 @@ export async function edgeEnv(supplier: Supplier): Promise<EdgeEnv> {
     EDGE_PURGE_SECRET: "purge-secret-for-tests",
   };
 }
-export async function openDouble(env: EdgeEnv): Promise<Edge> {
-  const edge = await startEdge(env, folder);
+export async function openDouble(env: EdgeEnv, options?: Options): Promise<Edge> {
+  const edge = await startEdge(env, folder, options);
   atEnd(() => edge.close());
   return edge;
 }
