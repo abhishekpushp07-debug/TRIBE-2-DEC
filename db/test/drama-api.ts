@@ -50,6 +50,8 @@ export interface Body {
   /** Of a bulk save: the way back, and the rows that stopped it or stayed. */
   undo: Nullable<{ id: string; until: string }>;
   rows: { row: number; number: Nullable<number>; id: string; revision: number; title: string }[];
+  returned: number;
+  changed: { id: string; number: Nullable<number>; title: string }[];
   form: Nullable<object>;
 }
 export interface Answer {

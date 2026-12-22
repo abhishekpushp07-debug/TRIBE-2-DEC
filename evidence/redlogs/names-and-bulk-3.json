@@ -1,0 +1,37 @@
+{
+ "pocket": "names-and-bulk-3",
+ "recorded_at": "2026-12-22T17:55:22.585Z",
+ "head": "c446215bbc9ef9d49c2631242e3c0edf01e27e97",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/src/drama/catalogue/contract-episodes.ts",
+  " M apps/api/src/drama/studio/index.ts",
+  " M apps/api/src/http.ts",
+  " M db/migrations/0242_studio_bulk.sql",
+  " M db/test/drama-api.ts",
+  " M packages/policy/src/index.ts",
+  " M packages/validators/src/index.ts",
+  "?? apps/api/src/drama/studio/bulk-contract.ts",
+  "?? apps/api/src/drama/studio/bulk-dramas.ts",
+  "?? apps/api/src/drama/studio/bulk-kit.ts",
+  "?? apps/api/src/drama/studio/bulk-routes.ts",
+  "?? apps/api/src/drama/studio/save.ts",
+  "?? apps/api/src/drama/studio/undo.ts",
+  "?? apps/api/test/studio-bulk.test.mjs",
+  "?? apps/api/test/studio-dramas.test.mjs",
+  "?? apps/api/test/studio-set.test.mjs",
+  "?? apps/api/test/studio-undo.test.mjs",
+  "?? evidence/redlogs/names-and-bulk-2.json",
+  "?? packages/validators/src/bulk.ts"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/studio-dramas.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/catalogue/contract.ts",
+   "at_base": null,
+   "at_record": "c464de43107602a2310b7bf0c070cc1e8145f32b"
+  }
+ ],
+ "log": "names-and-bulk-3.log"
+}

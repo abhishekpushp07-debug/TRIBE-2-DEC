@@ -39,7 +39,7 @@ const channels = [
   }),
 ];
 
-const Drama = object({
+export const Drama = object({
   id: str,
   title: str,
   synopsis: str,

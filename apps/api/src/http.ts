@@ -133,22 +133,26 @@ export const accountLimit = ({ account, bearer }: Pick<Limits, "account" | "bear
 };
 // One media list for both admission and parsing, including structured JSON (P002 O).
 const jsonTypes = ["application/json", "application/*+json"];
-const parser = json({
+const parserOf = (limit: number) => json({
   type: jsonTypes,
-  limit: "64kb",
+  limit,
   // P004 O needs the original bytes for the provider. Never log them.
   verify: (req, _res, buf) => {
     (req as unknown as { rawBody: Buffer }).rawBody = Buffer.from(buf);
   },
 });
+const parser = parserOf(65_536);
+// VD-603.01: the texts of a hundred episodes in one save. Only a signed-in caller may send that much.
+const SAVES = /^\/api\/v1\/dramas\/[^/]+\/episodes\/save\/?$/i, savesParser = parserOf(524_288);
+const parserFor = (req: Request, res: Response) => (res.locals.session && SAVES.test(req.path) ? savesParser : parser);
 const hasBody = (req: Request) =>
   Number(req.headers["content-length"] || 0) > 0 || req.headers["transfer-encoding"] !== undefined;
 export const body: Mw = (req, res, next) => {
   if (hasBody(req) && !req.is(jsonTypes)) return sendProblem(res, "UNSUPPORTED_MEDIA_TYPE");
   parseJson(req, res, next);
 };
-const parseJson: Mw = (req, res, next) => parser(req, res, (err?: { type?: string }) => {
+const parseJson: Mw = (req, res, next) => parserFor(req, res)(req, res, (err?: { type?: string; limit?: number }) => {
   if (!err) return next();
-  if (err.type === "entity.too.large") return sendProblem(res, "BODY_TOO_LARGE", { limit_bytes: 65536 });
+  if (err.type === "entity.too.large") return sendProblem(res, "BODY_TOO_LARGE", { limit_bytes: err.limit });
   return sendProblem(res, "BAD_JSON");
 });

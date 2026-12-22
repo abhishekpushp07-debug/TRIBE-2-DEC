@@ -30,7 +30,7 @@ create trigger search_language after update on app.episodes referencing old tabl
 -- revision the edit gave it; or the form. stayed: after an undo, the rows somebody had changed since.
 create table app.studio_memory (
   account_id uuid not null references app.accounts (id) on delete cascade,
-  kind       text not null check (kind in ('episodes', 'dramas', 'form')),
+  kind       text not null check (kind in ('episodes', 'dramas', 'comments', 'form')),
   id         uuid not null unique default uuidv7(),
   body       jsonb not null,
   stayed     jsonb,

@@ -1,0 +1,29 @@
+{
+ "pocket": "names-and-bulk-2",
+ "recorded_at": "2026-12-22T17:50:32.693Z",
+ "head": "c446215bbc9ef9d49c2631242e3c0edf01e27e97",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/src/drama/catalogue/contract-episodes.ts",
+  " M apps/api/src/drama/studio/index.ts",
+  " M packages/policy/src/index.ts",
+  " M packages/validators/src/index.ts",
+  "?? apps/api/src/drama/studio/bulk-contract.ts",
+  "?? apps/api/src/drama/studio/bulk-kit.ts",
+  "?? apps/api/src/drama/studio/bulk-routes.ts",
+  "?? apps/api/src/drama/studio/save.ts",
+  "?? apps/api/test/studio-bulk.test.mjs",
+  "?? apps/api/test/studio-set.test.mjs",
+  "?? packages/validators/src/bulk.ts"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/studio-bulk.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/http.ts",
+   "at_base": "bb136b53d7e000761e7bd4114d70f0a0de546a2a",
+   "at_record": "6571832590af5f07f20ed047fd1160df65cde0dc"
+  }
+ ],
+ "log": "names-and-bulk-2.log"
+}

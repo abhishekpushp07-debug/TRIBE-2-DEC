@@ -9,7 +9,7 @@ import {
 } from "@tribe/validators";
 import { bool, int, list, object, operation, orNull, str, time } from "./operation";
 
-const Episode = object({
+export const Episode = object({
   id: str,
   number: int,
   season: int,

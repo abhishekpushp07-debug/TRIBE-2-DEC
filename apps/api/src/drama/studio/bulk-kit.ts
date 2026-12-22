@@ -1,0 +1,103 @@
+// What the Studio's bulk commands share: who may give them, how a wrong row is named, and how things were before the last one.
+import type { Request } from "express";
+import type { PoolClient } from "pg";
+import type { ErrorCode } from "@tribe/policy";
+import { type Issue, validate } from "@tribe/validators";
+import { Refused } from "../catalogue/reply";
+import { type Drama, openDrama } from "../catalogue/rows";
+import { mayStudio } from "./rights";
+
+/** The drama, locked, if the caller may do `wanted` in its channel. */
+export async function openFor(c: PoolClient, id: string, wanted: string): Promise<Drama> {
+  const drama = await openDrama(c, id);
+  const of = "select channel_id from app.dramas where id = $1";
+  const [row] = (await c.query<{ channel_id: string }>(of, [id])).rows;
+  if (!row || !(await mayStudio(c, row.channel_id, wanted))) throw new Refused("FORBIDDEN");
+  return drama;
+}
+
+/** Several dramas, always locked in the order of their ids, so that no two commands wait for each other. */
+export async function openAll(
+  c: PoolClient,
+  ids: readonly string[],
+  wanted: string,
+): Promise<Drama[]> {
+  const [first, ...rest] = ids.toSorted();
+  if (first === undefined) return [];
+  const drama = await openFor(c, first, wanted);
+  return [drama, ...(await openAll(c, rest, wanted))];
+}
+
+/** A wrong field of a list is named by its row from 1, the way the screen counts them. */
+function named({ path, code }: Issue): object {
+  const [, place, field] = path.split(".");
+  if (place === undefined) return { path, code };
+  const long = code === "too_big" && (field === "title" || field === "synopsis");
+  return { path, code: long ? `${field.toUpperCase()}_TOO_LONG` : code, row: Number(place) + 1 };
+}
+export function rowsOf<T>(schema: Parameters<typeof validate<T>>[0], req: Request): T {
+  const result = validate(schema, req.body);
+  if (result.ok) return result.value;
+  throw new Refused("VALIDATION_FAILED", { issues: result.issues.map(named) });
+}
+
+/** All or none: the rows that stop a command are named, and nothing of it happens. */
+export function refuse(code: ErrorCode, rows: readonly object[]): void {
+  if (rows.length > 0) throw new Refused(code, { rows });
+}
+
+const rowsOfTable = (table: string, members: string) => `
+  update app.${table} t set (${members}) = (select ${members} from jsonb_populate_record(t, x.row))
+  from jsonb_array_elements($1::jsonb) x (row)
+  where t.id = (x.row ->> 'id')::uuid and t.revision = (x.row ->> 'revision')::int returning t.id`;
+/** What one save changes in many rows. The same statement carries it back. */
+const WRITE = {
+  episodes: rowsOfTable("episodes", "title, season, synopsis, language"),
+  dramas: rowsOfTable("dramas", "genres, next_drama_id, state"),
+  // Open or closed: whoever changed it since made it what it was before.
+  comments: `insert into app.comment_rules (drama_id, closed)
+    select r.id, r.closed from jsonb_to_recordset($1::jsonb) r (id uuid, closed boolean)
+    on conflict (drama_id) do update set closed = excluded.closed returning drama_id as id`,
+} as const;
+export type Kind = keyof typeof WRITE;
+/** Writes the members that each row names, where its revision is still the row's, and says which rows that were. */
+export async function put(
+  c: PoolClient,
+  kind: Kind,
+  rows: readonly object[],
+): Promise<Set<string>> {
+  const done = await c.query<{ id: string }>(WRITE[kind], [JSON.stringify(rows)]);
+  return new Set(done.rows.map(({ id }) => id));
+}
+
+/** How things were before an edit. A row's revision is the one the edit gave it, so a later change shows. */
+export interface Before {
+  readonly wanted: string;
+  readonly dramas: readonly string[];
+  readonly rows: readonly { id: string; number?: number; title: string; revision: number }[];
+}
+/** Keeps how things were before this edit; what the edit before it kept is gone. */
+export async function remember(c: PoolClient, kind: Kind, before: Before): Promise<{ id: string }> {
+  const kept = await c.query<{ id: string }>(
+    `insert into app.studio_memory (account_id, kind, body) values ((select app.me()), $1, $2)
+     on conflict (account_id, kind) do update set (id, body, stayed, at) = (excluded.id, excluded.body, null, excluded.at)
+     returning id`,
+    [kind, JSON.stringify(before)],
+  );
+  const [row] = kept.rows;
+  if (!row) throw new Error("nothing was kept");
+  return row;
+}
+export interface Undo {
+  id: string;
+  until: Date;
+}
+/** The way back from an edit, while it is the last one of its kind and nobody took it. */
+export async function wayBack(c: PoolClient, edit: string | undefined): Promise<Undo | null> {
+  const found = await c.query<Undo>(
+    `select id, at + interval '10 minutes' as until from app.studio_memory
+     where id = $1 and account_id = (select app.me()) and stayed is null`,
+    [edit],
+  );
+  return found.rows[0] ?? null;
+}

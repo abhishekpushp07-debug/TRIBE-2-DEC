@@ -30,3 +30,4 @@ export * from "./social";
 export * from "./search";
 export * from "./safety";
 export * from "./names";
+export * from "./bulk";
