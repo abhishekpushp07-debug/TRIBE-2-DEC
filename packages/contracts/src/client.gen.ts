@@ -16,19 +16,20 @@ export type PutMarkOk = { on: boolean };
 export type RemoveMarkOk = { on: boolean };
 export type FollowChannelOk = { on: boolean };
 export type UnfollowChannelOk = { on: boolean };
-export type MyReactionsOk = { items: { drama_id: string; like: boolean; dislike: boolean; save: boolean; follow: boolean; alerts: Record<string, unknown> }[] };
+export type MyReactionsOk = { items: { id: string; like: boolean; save: boolean; follow: boolean; alerts: Record<string, unknown> }[] };
 export type MyFollowsOk = { items: { id: string; kind: Record<string, unknown>; name: Record<string, unknown>; alerts: string; gone: boolean }[]; next: Record<string, unknown> };
-export type DramaCountsOk = { likes: number; saves: number; follows: number; shares: number; as_of: Record<string, unknown> };
-export type ChannelCountsOk = { likes: number; saves: number; follows: number; shares: number; as_of: Record<string, unknown> };
-export type MyListOk = { items: { drama_id: string; gone: boolean; title: Record<string, unknown>; language: Record<string, unknown>; completed: Record<string, unknown>; channel_id: Record<string, unknown>; channel: Record<string, unknown> }[]; next: Record<string, unknown> };
+export type LikeEpisodeOk = { on: boolean };
+export type UnlikeEpisodeOk = { on: boolean };
+export type PublicCountsOk = { items: { id: string; likes: number; saves: number; follows: number; shares: number; comments: number }[]; as_of: Record<string, unknown> };
+export type MyListOk = { items: { drama_id: string; gone: Record<string, unknown>; title: Record<string, unknown>; language: Record<string, unknown>; completed: Record<string, unknown>; channel_id: Record<string, unknown>; channel: Record<string, unknown> }[]; next: Record<string, unknown> };
 export type PlaceInMyListOk = { on: boolean };
 export type MyPlaylistsOk = { items: { id: string; title: string; visibility: string; code: string; size: number }[] };
 export type SavePlaylistOk = { id: string; title: string; visibility: string; code: string };
 export type RemovePlaylistOk = { on: boolean };
-export type PlaylistItemsOk = { items: { drama_id: string; gone: boolean; title: Record<string, unknown>; language: Record<string, unknown>; completed: Record<string, unknown>; channel_id: Record<string, unknown>; channel: Record<string, unknown> }[]; next: Record<string, unknown> };
+export type PlaylistItemsOk = { items: { drama_id: string; gone: Record<string, unknown>; title: Record<string, unknown>; language: Record<string, unknown>; completed: Record<string, unknown>; channel_id: Record<string, unknown>; channel: Record<string, unknown> }[]; next: Record<string, unknown> };
 export type PutPlaylistItemOk = { on: boolean };
 export type RemovePlaylistItemOk = { on: boolean };
-export type PublicPlaylistOk = { title: string; items: { drama_id: string; gone: boolean; title: Record<string, unknown>; language: Record<string, unknown>; completed: Record<string, unknown>; channel_id: Record<string, unknown>; channel: Record<string, unknown> }[]; next: Record<string, unknown> };
+export type PublicPlaylistOk = { title: string; items: { drama_id: string; gone: Record<string, unknown>; title: Record<string, unknown>; language: Record<string, unknown>; completed: Record<string, unknown>; channel_id: Record<string, unknown>; channel: Record<string, unknown> }[]; next: Record<string, unknown> };
 export type ChannelPlaylistsOk = { items: { title: string; code: string }[] };
 export type EpisodeCommentsOk = { open: boolean; count: number; items: { id: string; deleted: boolean; text: string; by: Record<string, unknown>; creator: boolean; likes: number; replies: number; pinned: boolean; hearted: boolean; edited: boolean; created_at: string }[]; next: Record<string, unknown> };
 export type CommentRepliesOk = { items: { id: string; deleted: boolean; text: string; by: Record<string, unknown>; creator: boolean; likes: number; replies: number; pinned: boolean; hearted: boolean; edited: boolean; created_at: string }[]; next: Record<string, unknown> };
@@ -42,6 +43,7 @@ export type BlockWriterOk = { on: boolean };
 export type MyBlocksOk = { items: { id: string; name: Record<string, unknown>; created_at: string }[] };
 export type UnblockOk = { on: boolean };
 export type WaitingCommentsOk = { items: { id: string; drama_id: string; episode_id: string; parent_id: Record<string, unknown>; text: string; reason: Record<string, unknown>; by: Record<string, unknown>; created_at: string }[]; next: Record<string, unknown> };
+export type SettleCommentsOk = { changed: number };
 export type UseCommentToolOk = { on: boolean };
 export type UndoCommentToolOk = { on: boolean };
 export type OpenCommentsOk = { open: boolean };
@@ -54,7 +56,7 @@ async function call<T>(base: string, method: string, path: string, init?: Reques
   const body = await r.json();
   return r.ok ? { ok: true, status: r.status, data: body as T } : { ok: false, status: r.status, problem: body as Problem };
 }
-export const OPERATION_IDS = ["getHealth","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe","putMark","removeMark","followChannel","unfollowChannel","myReactions","myFollows","dramaCounts","channelCounts","myList","placeInMyList","myPlaylists","savePlaylist","removePlaylist","playlistItems","putPlaylistItem","removePlaylistItem","publicPlaylist","channelPlaylists","episodeComments","commentReplies","postComment","myComments","editComment","deleteComment","likeComment","unlikeComment","blockWriter","myBlocks","unblock","waitingComments","useCommentTool","undoCommentTool","openComments","myWords","replaceWords"] as const;
+export const OPERATION_IDS = ["getHealth","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe","putMark","removeMark","followChannel","unfollowChannel","myReactions","myFollows","likeEpisode","unlikeEpisode","publicCounts","myList","placeInMyList","myPlaylists","savePlaylist","removePlaylist","playlistItems","putPlaylistItem","removePlaylistItem","publicPlaylist","channelPlaylists","episodeComments","commentReplies","postComment","myComments","editComment","deleteComment","likeComment","unlikeComment","blockWriter","myBlocks","unblock","waitingComments","settleComments","useCommentTool","undoCommentTool","openComments","myWords","replaceWords"] as const;
 export function createClient(base: string) {
   return {
   getHealth: (init?: RequestInit) => call<GetHealthOk>(base, "GET", "/api/health", init),
@@ -74,8 +76,9 @@ export function createClient(base: string) {
   unfollowChannel: (path: { id: string }, init?: RequestInit) => call<UnfollowChannelOk>(base, "DELETE", "/api/v1/me/channels/{id}/follow".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   myReactions: (init?: RequestInit) => call<MyReactionsOk>(base, "GET", "/api/v1/me/reactions", init),
   myFollows: (init?: RequestInit) => call<MyFollowsOk>(base, "GET", "/api/v1/me/follows", init),
-  dramaCounts: (path: { id: string }, init?: RequestInit) => call<DramaCountsOk>(base, "GET", "/api/v1/public/dramas/{id}/counts".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
-  channelCounts: (path: { id: string }, init?: RequestInit) => call<ChannelCountsOk>(base, "GET", "/api/v1/public/channels/{id}/counts".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  likeEpisode: (path: { id: string }, init?: RequestInit) => call<LikeEpisodeOk>(base, "PUT", "/api/v1/me/episodes/{id}/like".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  unlikeEpisode: (path: { id: string }, init?: RequestInit) => call<UnlikeEpisodeOk>(base, "DELETE", "/api/v1/me/episodes/{id}/like".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  publicCounts: (init?: RequestInit) => call<PublicCountsOk>(base, "GET", "/api/v1/public/counts", init),
   myList: (init?: RequestInit) => call<MyListOk>(base, "GET", "/api/v1/me/list", init),
   placeInMyList: (path: { id: string }, init?: RequestInit) => call<PlaceInMyListOk>(base, "PUT", "/api/v1/me/list/{id}/place".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   myPlaylists: (init?: RequestInit) => call<MyPlaylistsOk>(base, "GET", "/api/v1/me/playlists", init),
@@ -98,6 +101,7 @@ export function createClient(base: string) {
   myBlocks: (init?: RequestInit) => call<MyBlocksOk>(base, "GET", "/api/v1/me/blocks", init),
   unblock: (path: { id: string }, init?: RequestInit) => call<UnblockOk>(base, "DELETE", "/api/v1/me/blocks/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   waitingComments: (init?: RequestInit) => call<WaitingCommentsOk>(base, "GET", "/api/v1/creator/comments", init),
+  settleComments: (init?: RequestInit) => call<SettleCommentsOk>(base, "PUT", "/api/v1/creator/comments", init),
   useCommentTool: (path: { id: string; tool: string }, init?: RequestInit) => call<UseCommentToolOk>(base, "PUT", "/api/v1/creator/comments/{id}/{tool}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   undoCommentTool: (path: { id: string; tool: string }, init?: RequestInit) => call<UndoCommentToolOk>(base, "DELETE", "/api/v1/creator/comments/{id}/{tool}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   openComments: (path: { id: string }, init?: RequestInit) => call<OpenCommentsOk>(base, "PUT", "/api/v1/creator/dramas/{id}/comments".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),

@@ -70,6 +70,7 @@ const REFUSED = {
   TR032: "FORBIDDEN",
   TR033: "RATE_LIMITED",
   TR034: "EPISODE_LOCKED",
+  TR035: "NAME_NEEDED",
 } as const satisfies Record<string, ErrorCode>;
 const isRefusal = (code: unknown): code is keyof typeof REFUSED =>
   typeof code === "string" && Object.hasOwn(REFUSED, code);

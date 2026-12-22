@@ -10,7 +10,7 @@ create table app.comments (
   body       text not null check (char_length(body) <= 1000),
   plain      text not null default '',                                    -- the normal form the filter reads
   state      text not null check (state in ('shown', 'held', 'hidden', 'deleted')),
-  reason     text check (reason in ('WORD', 'OWNER_WORD', 'LINK', 'REPEAT')),
+  reason     text check (reason in ('WORD', 'OWNER_WORD', 'LINK', 'NUMBER', 'REPEAT', 'BLOCKED', 'CHILD')),
   pinned     boolean not null default false,
   hearted    boolean not null default false,
   likes      integer not null default 0,                                  -- likes and replies are copies made by the count folder
@@ -18,7 +18,7 @@ create table app.comments (
   created_at timestamptz not null default now(),
   edited_at  timestamptz,
   check (state <> 'deleted' or (body = '' and plain = '')),
-  check ((state = 'held') = (reason is not null)),
+  check ((state = 'held') = (reason is not null)),                        -- CHILD is closed to the creator, BLOCKED is in none of his lists
   check (not pinned or (parent_id is null and state = 'shown'))
 );
 create index comments_new_idx on app.comments (episode_id, created_at desc, id desc);
@@ -33,7 +33,7 @@ create table app.comment_rules (
   drama_id uuid primary key references app.dramas (id) on delete cascade,
   closed   boolean not null default false
 );
--- Any account may block another. For a creator it covers every drama they own. id stands for the account in answers.
+-- Any account may block another. For a creator it covers every drama they own; nothing ever tells the blocked account. id stands for the account in answers.
 create table app.blocks (
   id         uuid not null unique default uuidv7(),
   owner_id   uuid not null references app.accounts (id) on delete cascade,
@@ -47,46 +47,54 @@ create index blocks_account_idx on app.blocks (account_id);
 create table app.words (
   word     text not null check (char_length(word) between 1 and 80),
   typed    text not null,
-  category text not null check (category in ('abuse', 'threat', 'sexual', 'spam', 'own')),
+  category text not null check (category in ('abuse', 'threat', 'sexual', 'spam', 'child', 'own')),
   owner_id uuid references app.accounts (id) on delete cascade,
   unique nulls not distinct (owner_id, word),
   check ((category = 'own') = (owner_id is not null))
 );
+-- A word of category child holds nothing by itself; beside a sexual one it goes to the child safety lane.
 insert into app.words (word, typed, category) values
   ('kuta', 'kutta', 'abuse'), ('kutiya', 'kutiya', 'abuse'), ('kamina', 'kamina', 'abuse'), ('harami', 'harami', 'abuse'),
   ('haramkhor', 'haramkhor', 'abuse'), ('haramzada', 'haramzada', 'abuse'),
   ('kil you', 'kill you', 'threat'), ('jan se mar dunga', 'jaan se maar dunga', 'threat'), ('acid atack', 'acid attack', 'threat'),
-  ('porn', 'porn', 'sexual'), ('nude pics', 'nude pics', 'sexual'), ('sex chat', 'sex chat', 'sexual'),
+  ('porn', 'porn', 'sexual'), ('nude', 'nude', 'sexual'), ('sex chat', 'sex chat', 'sexual'),
   ('earn money online', 'earn money online', 'spam'), ('fri recharge', 'free recharge', 'spam'),
-  ('loan aproved', 'loan approved', 'spam'), ('join my telegram', 'join my telegram', 'spam');
+  ('loan aproved', 'loan approved', 'spam'), ('join my telegram', 'join my telegram', 'spam'),
+  ('child', 'child', 'child'), ('kid', 'kid', 'child'), ('minor', 'minor', 'child'), ('schul girl', 'school girl', 'child'),
+  ('bachi', 'bachi', 'child'), ('bacha', 'bacha', 'child'), ('nabalig', 'nabalig', 'child');
+-- VD-514, VD-516: the words of a reported or staff-removed comment, out of every API answer for 180 days, then erased.
+create table app.kept_comments (
+  comment_id uuid not null,                                               -- no key: the copy outlives the comment
+  account_id uuid not null,
+  body       text not null,
+  cause      text not null check (cause in ('reported', 'removed')),
+  kept_until timestamptz not null default now() + interval '180 days',
+  primary key (comment_id, body)
+);
+create index kept_comments_until_idx on app.kept_comments (kept_until);
 
 -- Two narrow answers about rows the writer may not read: the word lists, and blocks set by others.
 create function app.held_word(p_plain text, p_owner uuid) returns text language sql stable security definer set search_path = '' as $$
-  select case when owner_id is null then 'WORD' else 'OWNER_WORD' end from app.words
-    where (owner_id is null or owner_id = p_owner) and position(' ' || word || ' ' in p_plain) > 0
-    order by owner_id nulls first limit 1 $$;
-create function app.contact_refused(p_one uuid, p_other uuid) returns boolean language sql stable security definer set search_path = '' as $$
-  select exists (select from app.blocks where (owner_id = p_one and account_id = p_other) or (owner_id = p_other and account_id = p_one)) $$;
-revoke all on function app.held_word(text, uuid), app.contact_refused(uuid, uuid) from public;
-grant execute on function app.held_word(text, uuid), app.contact_refused(uuid, uuid) to app_user;
+  select case when bool_or(category = 'child') and bool_or(category = 'sexual') then 'CHILD'
+      when bool_or(owner_id is null and category <> 'child') then 'WORD' when bool_or(owner_id is not null) then 'OWNER_WORD' end
+    from app.words where (owner_id is null or owner_id = p_owner) and position(' ' || word || ' ' in p_plain) > 0 $$;
+create function app.blocked_by(p_owner uuid, p_account uuid) returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select from app.blocks where owner_id = p_owner and account_id = p_account) $$;
+revoke all on function app.held_word(text, uuid), app.blocked_by(uuid, uuid) from public;
+grant execute on function app.held_word(text, uuid), app.blocked_by(uuid, uuid) to app_user;
 
--- Why a text waits for the creator, or null when it may show.
-create function app.comment_reason(c app.comments) returns text language plpgsql stable set search_path = '' as $$
-declare v_word text := app.held_word(c.plain, c.owner_id);
-begin
-  if v_word is not null then return v_word; end if;
-  if c.body ~* '(https?://|www\.|\m[a-z0-9-]+\.(com|in|net|org|co|io|me|app|xyz|info|link|site|online|shop|club|live|tv|ly|gl|cc|top|biz|store)\M)'
-    and (select created_at from app.accounts where id = c.account_id) > now() - interval '7 days' then return 'LINK'; end if;
-  -- Short praise ("Nice!") may repeat.
-  if char_length(c.plain) >= 14 and exists (select from app.comments x where x.account_id = c.account_id and x.id <> c.id
-    and x.plain = c.plain and x.created_at > now() - interval '1 day') then return 'REPEAT'; end if;
-  return null;
-end $$;
+-- Why a text waits, or null when it may show. LINK and NUMBER come with the row: the API reads those signs (policy/words).
+create function app.comment_reason(c app.comments) returns text language sql stable set search_path = '' as $$
+  select coalesce(app.held_word(c.plain, c.owner_id), case when c.reason in ('LINK', 'NUMBER') then c.reason end,
+    -- Short praise ("Nice!") may repeat.
+    case when char_length(c.plain) >= 14 and exists (select from app.comments x where x.account_id = c.account_id and x.id <> c.id
+      and x.plain = c.plain and x.created_at > now() - interval '1 day') then 'REPEAT' end,
+    case when app.blocked_by(c.owner_id, c.account_id) then 'BLOCKED' end) $$;
 revoke all on function app.comment_reason(app.comments) from public;
 grant execute on function app.comment_reason(app.comments) to app_user;
 
 create function app.comment_new() returns trigger language plpgsql set search_path = '' as $$
-declare v_access text; v_author uuid; v_minute bigint; v_day bigint;
+declare v_access text; v_channel text; v_minute bigint; v_day bigint;
 begin
   if session_user <> 'app_user' then return new; end if;
   perform pg_advisory_xact_lock(hashtextextended(new.account_id::text, 32));  -- one writer's own comments, one at a time
@@ -95,14 +103,14 @@ begin
   if v_access is null then raise exception 'no such episode' using errcode = '42501'; end if;
   if v_access = 'locked' then raise exception 'locked' using errcode = 'TR034'; end if;
   select d.id, d.owner_id into strict new.drama_id, new.owner_id from app.episodes e join app.dramas d on d.id = e.drama_id where e.id = new.episode_id;
-  if new.parent_id is not null then
-    select account_id into v_author from app.comments where id = new.parent_id and episode_id = new.episode_id and parent_id is null and state = 'shown';
-    if v_author is null then raise exception 'no such comment' using errcode = '42501'; end if;
+  if new.parent_id is not null and not exists (select from app.comments
+      where id = new.parent_id and episode_id = new.episode_id and parent_id is null and state = 'shown') then
+    raise exception 'no such comment' using errcode = '42501';
   end if;
+  select state into v_channel from app.channels where owner_id = new.account_id;
+  if v_channel is null then raise exception 'no public name' using errcode = 'TR035'; end if;
+  if v_channel <> 'active' then raise exception 'suspended' using errcode = 'TR032'; end if;
   if exists (select from app.comment_rules where drama_id = new.drama_id and closed) then raise exception 'comments are closed' using errcode = 'TR031'; end if;
-  if app.contact_refused(new.account_id, new.owner_id) or (v_author is not null and app.contact_refused(new.account_id, v_author)) then
-    raise exception 'blocked' using errcode = 'TR032';
-  end if;
   select count(*) filter (where created_at > now() - interval '1 minute'), count(*) into v_minute, v_day
     from app.comments where account_id = new.account_id and created_at > now() - interval '1 day';
   if v_minute >= 10 or v_day >= 200 then raise exception 'too many comments' using errcode = 'TR033'; end if;
@@ -116,18 +124,19 @@ create trigger comment_new before insert on app.comments for each row execute fu
 create function app.comment_change() returns trigger language plpgsql set search_path = '' as $$
 declare v_me uuid;
 begin
-  if session_user <> 'app_user' then return new; end if;
+  if session_user <> 'app_user' or pg_trigger_depth() > 1 then return new; end if;  -- deeper: a block at work (block_changed)
   v_me := app.me();
   if old.state = 'deleted' then raise exception 'deleted' using errcode = '42501'; end if;
   if new.state = 'deleted' or new.body is distinct from old.body then
     if old.account_id is distinct from v_me then raise exception 'not the writer' using errcode = '42501'; end if;
     if new.state = 'deleted' then
       new.body := ''; new.plain := ''; new.reason := null; new.pinned := false; new.hearted := false;
-    elsif old.state = 'hidden' or old.created_at < now() - interval '15 minutes' then
+    elsif old.created_at < now() - interval '15 minutes' then
       raise exception 'no longer editable' using errcode = 'TR031';
     else
-      new.reason := app.comment_reason(new);
-      new.state := case when new.reason is null then 'shown' else 'held' end;
+      -- A hidden comment stays hidden and does not say so.
+      new.reason := case when old.state <> 'hidden' then app.comment_reason(new) end;
+      new.state := case when old.state = 'hidden' then 'hidden' when new.reason is null then 'shown' else 'held' end;
       new.pinned := new.pinned and new.reason is null;
       new.edited_at := now();
     end if;
@@ -139,6 +148,28 @@ begin
   return new;
 end $$;
 create trigger comment_change before update on app.comments for each row execute function app.comment_change();
+
+-- VD-517: a block takes the account's comments on my dramas out of sight, and lifting it brings them back.
+create function app.block_changed() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if tg_op = 'INSERT' then
+    update app.comments set state = 'held', reason = 'BLOCKED', pinned = false
+      where owner_id = new.owner_id and account_id = new.account_id and state = 'shown';
+  else
+    update app.comments set state = 'shown', reason = null
+      where owner_id = old.owner_id and account_id = old.account_id and state = 'held' and reason = 'BLOCKED';
+  end if;
+  return null;
+end $$;
+revoke all on function app.block_changed() from public;
+create trigger block_changed after insert or delete on app.blocks for each row execute function app.block_changed();
+
+-- For the safety lane: called when a report opens or staff remove the comment, before its words are wiped.
+create function app.keep_comment(p_comment uuid, p_cause text) returns void language sql security definer set search_path = '' as $$
+  insert into app.kept_comments (comment_id, account_id, body, cause)
+    select id, account_id, body, p_cause from app.comments where id = p_comment and body <> '' on conflict do nothing $$;
+revoke all on function app.keep_comment(uuid, text) from public;
+grant execute on function app.keep_comment(uuid, text) to app_worker;
 
 create function app.count_comments() returns trigger language plpgsql security definer set search_path = '' as $$
 declare
@@ -160,9 +191,11 @@ alter table app.comments      enable row level security; alter table app.comment
 alter table app.comment_rules enable row level security; alter table app.comment_rules force row level security;
 alter table app.blocks        enable row level security; alter table app.blocks        force row level security;
 alter table app.words         enable row level security; alter table app.words         force row level security;
+alter table app.kept_comments enable row level security; alter table app.kept_comments force row level security;
 create policy comments_public on app.comments for select to app_user
   using (state in ('shown', 'deleted') and exists (select from app.episodes e where e.id = episode_id));
-create policy comments_own    on app.comments for select to app_user using (account_id = (select app.me()) or owner_id = (select app.me()));
+create policy comments_own    on app.comments for select to app_user using (account_id = (select app.me())
+  or (owner_id = (select app.me()) and reason is distinct from 'CHILD'));
 create policy comments_add    on app.comments for insert to app_user with check (account_id = (select app.me()));
 create policy comments_change on app.comments for update to app_user using (account_id = (select app.me()) or owner_id = (select app.me()))
   with check (account_id = (select app.me()) or owner_id = (select app.me()));
@@ -174,22 +207,29 @@ create policy blocks_owner on app.blocks for all to app_user using (owner_id = (
 create policy words_owner  on app.words  for all to app_user using (owner_id = (select app.me())) with check (owner_id = (select app.me()));
 -- The definer functions above read as the migrator, only while the API's own login calls them.
 create policy blocks_answer on app.blocks for select to owner_migrator using (session_user = 'app_user');
+create policy comments_blocks on app.comments for all to owner_migrator
+  using (session_user in ('app_user', 'app_worker')) with check (session_user = 'app_user' and pg_trigger_depth() > 0);
+create policy kept_add       on app.kept_comments for insert to owner_migrator with check (session_user in ('app_user', 'app_worker'));
 create policy words_answer  on app.words  for select to owner_migrator using (session_user = 'app_user');
 create policy comments_worker on app.comments      for all to app_worker using ((select app.worker_id()) is not null) with check ((select app.worker_id()) is not null);
 create policy rules_worker    on app.comment_rules for all to app_worker using ((select app.worker_id()) is not null) with check ((select app.worker_id()) is not null);
 create policy blocks_worker   on app.blocks        for all to app_worker using ((select app.worker_id()) is not null) with check ((select app.worker_id()) is not null);
+create policy kept_worker     on app.kept_comments for all to app_worker using ((select app.worker_id()) is not null) with check ((select app.worker_id()) is not null);
 create policy words_worker    on app.words         for all to app_worker using ((select app.worker_id()) is not null) with check ((select app.worker_id()) is not null);
-grant select, insert (id, episode_id, account_id, parent_id, body, plain), update (body, plain, state, pinned, hearted) on app.comments to app_user;
+grant select, insert (id, episode_id, account_id, parent_id, body, plain, reason), update (body, plain, state, reason, pinned, hearted) on app.comments to app_user;
 grant select, insert, update on app.comment_rules to app_user;
 grant select, delete, insert (owner_id, account_id) on app.blocks to app_user;
 grant select, delete, insert on app.words to app_user;
 grant select, update (likes, replies) on app.comments to app_worker;
 grant select on app.comment_rules, app.blocks to app_worker;
+grant select, delete on app.kept_comments to app_worker;
 grant select, insert, delete on app.words to app_worker;                   -- staff load the rest of the platform's list
 
--- A comment can be liked too; it has no dislike.
+-- A comment can be liked too.
 drop policy marks_add on app.marks;
 create policy marks_add on app.marks for insert to app_user with check (account_id = (select app.me()) and (
   exists (select from app.dramas d where d.id = target_id and d.state = 'published' and not d.held)
-  or (kind = 'follow' and exists (select from app.channels c where c.id = target_id and c.state = 'active'))
-  or (kind = 'opinion' and liked and exists (select from app.comments c where c.id = target_id and c.state = 'shown'))));
+  or (kind = 'like' and exists (select from app.episodes e join app.dramas d on d.id = e.drama_id
+    where e.id = target_id and e.state = 'published' and not e.held and d.state = 'published' and not d.held))
+  or (kind = 'like' and exists (select from app.comments c where c.id = target_id and c.state = 'shown'))
+  or (kind = 'follow' and exists (select from app.channels c where c.id = target_id and c.state = 'active'))));

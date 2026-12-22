@@ -1,10 +1,10 @@
 // VD-517: a creator's tools for the comments on their own dramas: hide, pin, heart, close, and a word list of their own.
 import { Body, Controller, Delete, Get, Param, Put, Query, Res } from "@nestjs/common";
 import type { Response } from "express";
-import { CommentsOpen, WordsInput } from "@tribe/validators";
+import { plain } from "@tribe/policy";
+import { CommentsInput, CommentsOpen, WordsInput } from "@tribe/validators";
 import { db, withActor } from "../../db";
 import { caller, cursor, paged, reply, sentBody, written } from "./input";
-import { plain } from "./plain";
 
 // Letting a held comment through is the same act as showing a hidden one: DELETE hide.
 const MOVES = {
@@ -21,8 +21,10 @@ const PAGE = 30;
 const LIST = `select c.id, c.drama_id, c.episode_id, c.parent_id, c.body as text, c.reason, ch.name as by, c.created_at,
     extract(epoch from c.created_at)::text as place
   from app.comments c left join app.channels ch on ch.owner_id = c.account_id and ch.state = 'active'
-  where c.owner_id = $1 and c.state = $4 and ($2::numeric is null or (c.created_at, c.id) < (to_timestamp($2::float8), $3::uuid))
+  where c.owner_id = $1 and c.state = $4 and c.reason is distinct from 'BLOCKED' and ($2::numeric is null or (c.created_at, c.id) < (to_timestamp($2::float8), $3::uuid))
   order by c.created_at desc, c.id desc limit ${String(PAGE)}`;
+const SETTLE = `update app.comments set state = $3 where id = any ($1::uuid[]) and owner_id = $2 and state <> 'deleted' and state <> $3
+  and reason is distinct from 'BLOCKED'`;
 const CLOSE = `insert into app.comment_rules (drama_id, closed) select id, $3 from app.dramas where id = $1 and owner_id = $2
   on conflict (drama_id) do update set closed = excluded.closed`;
 const ADD_WORDS = `insert into app.words (owner_id, category, word, typed)
@@ -41,7 +43,7 @@ async function use(res: Response, path: { id: string; tool: string }, way: "put"
     withActor(db(), session.ctx, async (c) => {
       if (tool === "pin" && way === "put") await c.query(UNPIN, values);
       return c.query(
-        `update app.comments set ${MOVES[tool][way]} where id = $1 and owner_id = $2 and state <> 'deleted'`,
+        `update app.comments set ${MOVES[tool][way]} where id = $1 and owner_id = $2 and state <> 'deleted' and reason is distinct from 'BLOCKED'`,
         values,
       );
     }),
@@ -67,6 +69,17 @@ export class CreatorCommentsController {
       res,
       paged(rows, PAGE, (comment) => comment.id),
     );
+  }
+
+  /** Up to 50 at once: let them through, or hide them. */
+  @Put("comments")
+  async settle(@Body() body: unknown, @Res() res: Response): Promise<void> {
+    const session = caller(res);
+    const sent = session && sentBody(res, CommentsInput, body);
+    if (!sent) return;
+    const values = [sent.ids, session.accountId, sent.show ? "shown" : "hidden"];
+    const done = await withActor(db(), session.ctx, (c) => c.query(SETTLE, values));
+    reply(res, { changed: done.rowCount ?? 0 });
   }
 
   @Put("comments/:id/:tool")

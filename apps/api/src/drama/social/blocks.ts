@@ -8,12 +8,10 @@ import { myItems } from "./mine";
 
 const WRITER =
   "select account_id from app.comments where id = $1 and account_id <> $2 and state <> 'deleted'";
-// The same lock a post takes (0032), so a comment sent in this instant is either refused or hidden below.
+// The same lock a post takes (0032), so a comment sent in this instant is held or taken out of sight by the block (0032).
 const LOCK = "select pg_advisory_xact_lock(hashtextextended($1::text, 32))";
 const BLOCK =
   "insert into app.blocks (owner_id, account_id) values ($1, $2) on conflict (owner_id, account_id) do nothing";
-const HIDE =
-  "update app.comments set state = 'hidden' where owner_id = $1 and account_id = $2 and state in ('shown', 'held')";
 const MINE = `select b.id, ch.name, b.created_at from app.blocks b
   left join app.channels ch on ch.owner_id = b.account_id and ch.state = 'active'
   where b.owner_id = $1 order by b.created_at desc limit 500`;
@@ -31,7 +29,6 @@ export class BlocksController {
       if (!writer) return null;
       await c.query(LOCK, [writer.account_id]);
       await c.query(BLOCK, [me, writer.account_id]);
-      await c.query(HIDE, [me, writer.account_id]);
       return { on: true };
     });
     reply(res, done);

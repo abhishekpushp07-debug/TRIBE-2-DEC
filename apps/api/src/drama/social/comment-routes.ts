@@ -74,7 +74,7 @@ export const COMMENT_OPERATIONS: readonly Operation[] = [
     summary: "Comment on an episode I can watch, under an id the phone made",
     body: sent,
     ok: mine,
-    refuses: "EPISODE_LOCKED, MOVE_REFUSED, FORBIDDEN or VALIDATION_FAILED",
+    refuses: "NAME_NEEDED, EPISODE_LOCKED, MOVE_REFUSED, FORBIDDEN or VALIDATION_FAILED",
   }),
   signed("GET /api/v1/me/comments", {
     id: "myComments",
@@ -121,6 +121,13 @@ export const COMMENT_OPERATIONS: readonly Operation[] = [
     query: { state: "held (default) or hidden", after },
     ok: page(waiting),
   }),
+  signed("PUT /api/v1/creator/comments", {
+    id: "settleComments",
+    summary: "Let up to 50 comments on my dramas through, or hide them",
+    body: shape({ ids: list(text), show: flag }),
+    ok: shape({ changed: whole }),
+    refuses: "VALIDATION_FAILED",
+  }),
   signed("PUT /api/v1/creator/comments/{id}/{tool}", {
     id: "useCommentTool",
     summary: "hide, pin or heart a comment on my drama",
@@ -145,7 +152,7 @@ export const COMMENT_OPERATIONS: readonly Operation[] = [
   }),
   signed("PUT /api/v1/creator/words", {
     id: "replaceWords",
-    summary: "Replace my word list, up to 200 words",
+    summary: "Replace my word list, up to 1,000 words",
     body: words,
     ok: words,
     refuses: "VALIDATION_FAILED",

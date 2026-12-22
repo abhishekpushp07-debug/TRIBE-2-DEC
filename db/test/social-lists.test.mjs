@@ -37,7 +37,7 @@ async function playlist(me, body) {
   return { id, code: word(made.body, "code"), path: `/api/v1/me/playlists/${id}` };
 }
 
-test("my list: the newest save is on top, a move holds, and 60 moves into one gap still order right", async () => {
+test("my list: the newest save is on top, a move holds, and a stranger moves nothing", async () => {
   const me = await w.person();
   const [a = "", b = "", c = ""] = await dramas(3);
   for (const id of [a, b, c]) await w.call(`PUT /api/v1/me/dramas/${id}/save`, me);
@@ -45,10 +45,6 @@ test("my list: the newest save is on top, a move holds, and 60 moves into one ga
   assert.equal((await w.call(`PUT /api/v1/me/list/${a}/place`, me, { after: c })).status, 200);
   assert.deepEqual(await order(me), [c, a, b]);
   await w.call(`PUT /api/v1/me/list/${b}/place`, me, { after: null });
-  assert.deepEqual(await order(me), [b, c, a]);
-  for (let n = 0; n < 60; n += 1) {
-    await w.call(`PUT /api/v1/me/list/${n % 2 === 0 ? a : c}/place`, me, { after: b });
-  }
   assert.deepEqual(await order(me), [b, c, a]);
   const stranger = await w.person();
   assert.equal(
@@ -62,19 +58,46 @@ test("my list: the newest save is on top, a move holds, and 60 moves into one ga
   assert.deepEqual(await order(stranger), []);
 });
 
-test("a removed drama stays in my list as gone, without its title, and can be taken out", async () => {
+test("1,000 moves into the same gap: every place stays different and the order right", async () => {
   const me = await w.person();
-  const [kept = "", removed = ""] = await dramas(2);
-  for (const id of [kept, removed]) await w.call(`PUT /api/v1/me/dramas/${id}/save`, me);
+  const ids = await dramas(40);
+  for (const id of ids) await w.call(`PUT /api/v1/me/dramas/${id}/save`, me);
+  const model = ids.toReversed();
+  const [top = ""] = model;
+  for (let n = 0; n < 1000; n += 1) {
+    const [moved = ""] = model.splice(1 + (n % (model.length - 1)), 1);
+    model.splice(1, 0, moved);
+    const done = await w.call(`PUT /api/v1/me/list/${moved}/place`, me, { after: top });
+    assert.equal(done.status, 200);
+  }
+  assert.deepEqual(await order(me), model);
+  const places = "select count(distinct position) n from app.marks where account_id = $1";
+  assert.equal(await w.count(places, [me.id]), 40);
+  const [late = ""] = await dramas(1);
+  await w.call(`PUT /api/v1/me/list/${top}/place`, me, { after: null });
+  await w.call(`PUT /api/v1/me/dramas/${late}/save`, me);
+  assert.deepEqual(await order(me), [late, ...model], "a new save still goes on top");
+});
+
+test("a removed drama stays in my list with one of the fixed reasons and nothing else, and can be taken out", async () => {
+  const me = await w.person();
+  const [kept = "", removed = "", hidden = "", held = ""] = await dramas(4);
+  for (const id of [kept, hidden, held, removed])
+    await w.call(`PUT /api/v1/me/dramas/${id}/save`, me);
   await w.admin.query("update app.dramas set state = 'removed' where id = $1", [removed]);
+  await w.admin.query("update app.dramas set state = 'hidden' where id = $1", [hidden]);
+  await w.admin.query("update app.dramas set held = true where id = $1", [held]);
   const list = await w.call("GET /api/v1/me/list", me);
-  const [gone] = items(list.body);
-  assert.partialDeepStrictEqual(gone, {
-    drama_id: removed,
-    gone: true,
-    title: null,
-    channel: null,
-  });
+  const nothing = { title: null, language: null, channel: null, channel_id: null };
+  assert.partialDeepStrictEqual(items(list.body), [
+    { drama_id: removed, gone: "rules", ...nothing },
+    { drama_id: held, gone: "checking", ...nothing },
+    { drama_id: hidden, gone: "withdrawn", ...nothing },
+    { drama_id: kept, gone: null, title: "Secret title" },
+  ]);
+  assert.deepEqual(await w.as(me, "select app.gone_reason($1) as reason", [randomUUID()]), [
+    { reason: null },
+  ]);
   assert.equal(
     list.text.match(/Secret title/gu)?.length,
     1,
@@ -82,7 +105,7 @@ test("a removed drama stays in my list as gone, without its title, and can be ta
   );
   const owners = await w.call("GET /api/v1/me/list", creator);
   assert.equal(items(owners.body).length, 0);
-  await w.call(`DELETE /api/v1/me/dramas/${removed}/save`, me);
+  for (const id of [removed, held, hidden]) await w.call(`DELETE /api/v1/me/dramas/${id}/save`, me);
   assert.deepEqual(await order(me), [kept]);
 });
 
@@ -137,9 +160,39 @@ test("a playlist is private, then opens by its code, then is listed, and its old
     "a held drama is left out",
   );
 
+  await closes(mine, me);
+});
+
+/** Closing a list ends its link, for everyone within a minute, and opening it again gives another one. @param {{ code: string, path: string }} mine @param {Person} me */
+async function closes(mine, me) {
+  const open = `GET /api/v1/public/playlists/${mine.code}`;
+  /** @param {string} visibility */
+  const save = (visibility) =>
+    w.call(`PUT ${mine.path}`, me, { title: "Family nights", visibility });
+  const life = (await w.call(open)).headers.get("cache-control") ?? "";
+  const seconds = [...life.matchAll(/=(\d+)/gu)].map(([, n]) => Number(n));
+  assert.ok(seconds.reduce((sum, n) => sum + n, 0) <= 50, life);
   const closed = await save("private");
   assert.notEqual(at(closed.body, "code"), mine.code);
   assert.equal((await w.call(open)).status, 404);
+  const reopened = await save("unlisted");
+  assert.equal((await w.call(open)).status, 404, "the old link stays dead");
+  const code = word(reopened.body, "code");
+  assert.equal((await w.call(`GET /api/v1/public/playlists/${code}`)).status, 200);
+}
+
+test("a name on the word list keeps a playlist private", async () => {
+  const me = await w.person();
+  const id = randomUUID();
+  const save = (/** @type {string} */ title, /** @type {string} */ visibility) =>
+    w.call(`PUT /api/v1/me/playlists/${id}`, me, { title, visibility });
+  for (const title of ["Tu k a m i n a", "best at movies-hub.xyz"]) {
+    const refused = await save(title, "public");
+    assert.equal(at(refused.body, "code"), "TEXT_REFUSED");
+    assert.doesNotMatch(refused.text, /kamina|WORD|LINK/u);
+    assert.equal((await save(title, "private")).status, 200);
+  }
+  assert.equal((await save("Family nights", "public")).status, 200);
 });
 
 test("another account cannot read, fill, change or delete my playlist, and a repeat makes one list", async () => {
@@ -167,13 +220,13 @@ test("another account cannot read, fill, change or delete my playlist, and a rep
   assert.equal(at((await w.call("GET /api/v1/me/playlists", me)).body, "code"), "SESSION_EXPIRED");
 });
 
-test("an account stops at 200 lists and a list at 5,000 dramas, also when two requests race", async () => {
+test("an account stops at 200 lists and a playlist at 500 dramas, also when two requests race", async () => {
   const me = await w.person();
   const [a = "", b = ""] = await dramas(2);
   const mine = await playlist(me, { title: "Big", visibility: "private" });
   await w.admin.query("set session_replication_role = replica");
   await w.admin.query(
-    "insert into app.playlist_items (playlist_id, drama_id, position) select $1, gen_random_uuid(), n from generate_series(1, 4999) n",
+    "insert into app.playlist_items (playlist_id, drama_id, position) select $1, gen_random_uuid(), n from generate_series(1, 499) n",
     [mine.id],
   );
   await w.admin.query(

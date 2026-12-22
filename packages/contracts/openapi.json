@@ -1016,7 +1016,7 @@
     "/api/v1/me/dramas/{id}/{mark}": {
       "put": {
         "operationId": "putMark",
-        "summary": "Set like, dislike, save or follow on a drama; a follow may carry the bell",
+        "summary": "Set like, save or follow on a drama; a follow may carry the bell",
         "parameters": [
           {
             "name": "id",
@@ -1115,7 +1115,7 @@
       },
       "delete": {
         "operationId": "removeMark",
-        "summary": "Take a like, dislike, save or follow back",
+        "summary": "Take a like, save or follow back",
         "parameters": [
           {
             "name": "id",
@@ -1358,10 +1358,10 @@
     "/api/v1/me/reactions": {
       "get": {
         "operationId": "myReactions",
-        "summary": "My own marks for up to 50 dramas",
+        "summary": "My own marks for up to 50 dramas, episodes, comments or channels",
         "parameters": [
           {
-            "name": "dramas",
+            "name": "ids",
             "in": "query",
             "required": false,
             "description": "1 to 50 ids, comma separated",
@@ -1387,22 +1387,18 @@
                       "items": {
                         "type": "object",
                         "required": [
-                          "drama_id",
+                          "id",
                           "like",
-                          "dislike",
                           "save",
                           "follow",
                           "alerts"
                         ],
                         "additionalProperties": false,
                         "properties": {
-                          "drama_id": {
+                          "id": {
                             "type": "string"
                           },
                           "like": {
-                            "type": "boolean"
-                          },
-                          "dislike": {
                             "type": "boolean"
                           },
                           "save": {
@@ -1592,10 +1588,10 @@
         ]
       }
     },
-    "/api/v1/public/dramas/{id}/counts": {
-      "get": {
-        "operationId": "dramaCounts",
-        "summary": "Likes, saves, follows and shares of a drama, a few seconds late",
+    "/api/v1/me/episodes/{id}/like": {
+      "put": {
+        "operationId": "likeEpisode",
+        "summary": "Like an episode",
         "parameters": [
           {
             "name": "id",
@@ -1614,33 +1610,24 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "likes",
-                    "saves",
-                    "follows",
-                    "shares",
-                    "as_of"
+                    "on"
                   ],
                   "additionalProperties": false,
                   "properties": {
-                    "likes": {
-                      "type": "integer"
-                    },
-                    "saves": {
-                      "type": "integer"
-                    },
-                    "follows": {
-                      "type": "integer"
-                    },
-                    "shares": {
-                      "type": "integer"
-                    },
-                    "as_of": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
+                    "on": {
+                      "type": "boolean"
                     }
                   }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -1665,18 +1652,94 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "unlikeEpisode",
+        "summary": "Take the like of an episode back",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "on"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "on": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
       }
     },
-    "/api/v1/public/channels/{id}/counts": {
+    "/api/v1/public/counts": {
       "get": {
-        "operationId": "channelCounts",
-        "summary": "Followers of a channel, a few seconds late",
+        "operationId": "publicCounts",
+        "summary": "The counts of up to 50 dramas, episodes or channels, a few seconds late",
         "parameters": [
           {
-            "name": "id",
-            "in": "path",
-            "required": true,
+            "name": "ids",
+            "in": "query",
+            "required": false,
+            "description": "1 to 50 ids, comma separated",
             "schema": {
               "type": "string"
             }
@@ -1690,25 +1753,45 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "likes",
-                    "saves",
-                    "follows",
-                    "shares",
+                    "items",
                     "as_of"
                   ],
                   "additionalProperties": false,
                   "properties": {
-                    "likes": {
-                      "type": "integer"
-                    },
-                    "saves": {
-                      "type": "integer"
-                    },
-                    "follows": {
-                      "type": "integer"
-                    },
-                    "shares": {
-                      "type": "integer"
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "likes",
+                          "saves",
+                          "follows",
+                          "shares",
+                          "comments"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "likes": {
+                            "type": "integer"
+                          },
+                          "saves": {
+                            "type": "integer"
+                          },
+                          "follows": {
+                            "type": "integer"
+                          },
+                          "shares": {
+                            "type": "integer"
+                          },
+                          "comments": {
+                            "type": "integer"
+                          }
+                        }
+                      }
                     },
                     "as_of": {
                       "type": [
@@ -1733,6 +1816,16 @@
           },
           "429": {
             "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "VALIDATION_FAILED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1791,7 +1884,17 @@
                             "type": "string"
                           },
                           "gone": {
-                            "type": "boolean"
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "withdrawn",
+                              "rules",
+                              "legal",
+                              "checking",
+                              null
+                            ]
                           },
                           "title": {
                             "type": [
@@ -2175,7 +2278,7 @@
             }
           },
           "4XX": {
-            "description": "LIST_LIMIT or VALIDATION_FAILED",
+            "description": "LIST_LIMIT, TEXT_REFUSED or VALIDATION_FAILED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2317,7 +2420,17 @@
                             "type": "string"
                           },
                           "gone": {
-                            "type": "boolean"
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "withdrawn",
+                              "rules",
+                              "legal",
+                              "checking",
+                              null
+                            ]
                           },
                           "title": {
                             "type": [
@@ -2648,7 +2761,17 @@
                             "type": "string"
                           },
                           "gone": {
-                            "type": "boolean"
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "withdrawn",
+                              "rules",
+                              "legal",
+                              "checking",
+                              null
+                            ]
                           },
                           "title": {
                             "type": [
@@ -3195,7 +3318,7 @@
             }
           },
           "4XX": {
-            "description": "EPISODE_LOCKED, MOVE_REFUSED, FORBIDDEN or VALIDATION_FAILED",
+            "description": "NAME_NEEDED, EPISODE_LOCKED, MOVE_REFUSED, FORBIDDEN or VALIDATION_FAILED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4021,6 +4144,103 @@
             "session": []
           }
         ]
+      },
+      "put": {
+        "operationId": "settleComments",
+        "summary": "Let up to 50 comments on my dramas through, or hide them",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ids",
+                  "show"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "show": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "changed"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "changed": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
       }
     },
     "/api/v1/creator/comments/{id}/{tool}": {
@@ -4349,7 +4569,7 @@
       },
       "put": {
         "operationId": "replaceWords",
-        "summary": "Replace my word list, up to 200 words",
+        "summary": "Replace my word list, up to 1,000 words",
         "parameters": [],
         "requestBody": {
           "required": true,

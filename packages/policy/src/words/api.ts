@@ -1,6 +1,6 @@
-// VD-516: the normal form a text is judged in. One entry on the word list then catches its other spellings: case, accents,
-// look-alike letters, stretched letters, letters set apart, and Hindi in Devanagari or in Roman letters.
-// It is only ever compared with other normal forms, never shown.
+// VD-516: the word filter, shared by comments, public names and search suggestions. `plain` is the normal form a text is
+// judged in: one entry on a word list then catches its other spellings (case, accents, look-alike letters, stretched
+// letters, letters set apart, Hindi in Devanagari or in Roman letters). It is only ever compared, never shown.
 
 const pairs = (text: string): Partial<Record<string, string>> =>
   Object.fromEntries(
@@ -51,23 +51,51 @@ function fold(word: string): string {
     .replace(/o{2,}/gu, "u")
     .replaceAll("ph", "f")
     .replaceAll("w", "v")
-    .replace(/(.)\1+/gu, "$1");
+    .replace(/(.)\1+/gu, "$1")
+    .replace(/([bcdgjkst]h)\1+/gu, "$1");
 }
 
 const WORD = /[\p{L}\p{M}\p{N}]+/gu;
 const RUN = /(?<!\S)\p{L}\p{M}*(?:\s+\p{L}\p{M}*(?!\S))+/gu;
-const words = (text: string) => (text.match(WORD) ?? []).map(fold).join(" ");
-
-/** The words of a text in normal form, one space around each; a second time with split words joined, if that differs. */
-export function plain(text: string): string {
-  const clean = text
+/** Small letters of normal width, without invisible signs. */
+const tidy = (text: string) =>
+  text
     .normalize("NFKC")
     .toLowerCase()
-    .replace(/\p{Cf}/gu, "")
-    .replace(/(?<=\p{L})[@$!](?=[\p{L}\p{N}])/gu, (sign) => BETWEEN_LETTERS[sign] ?? sign);
-  const apart = words(clean);
-  const joined = words(
-    clean.replace(/[^\p{L}\p{M}\p{N}\s]/gu, "").replace(RUN, (run) => run.replace(/\s/gu, "")),
+    .replace(/\p{Cf}/gu, "");
+const words = (text: string) => (text.match(WORD) ?? []).map(fold).join(" ");
+
+// "kameeena" may be a stretched e or a long i, so both readings count.
+const STRETCHED = /([eo])\1{2,}/gu;
+/** The words of a text in normal form, one space around each: as written, with split words joined, and with stretches cut. */
+export function plain(text: string): string {
+  const clean = tidy(text).replace(
+    /(?<=\p{L})[@$!](?=[\p{L}\p{N}])/gu,
+    (sign) => BETWEEN_LETTERS[sign] ?? sign,
   );
-  return apart === joined ? ` ${apart} ` : ` ${apart} ${joined} `;
+  const joined = clean
+    .replace(/[^\p{L}\p{M}\p{N}\s]/gu, "")
+    .replace(RUN, (run) => run.replace(/\s/gu, ""));
+  const readings = [clean, joined].flatMap((form) => [form, form.replace(STRETCHED, "$1")]);
+  return ` ${[...new Set(readings.map(words))].join(" ")} `;
+}
+
+// A dot may be a sign of another script, stand in brackets or be written out.
+const DOT = /\s*(?:[[({<]\s*(?:\.|dot|डॉट)\s*[\])}>]|\s(?:dot|डॉट)\s|[。｡․])\s*/gu;
+const ENDINGS =
+  "com|net|org|info|xyz|site|shop|club|store|online|live|app|link|top|biz|tv|ly|gl|gg|io|co|cc|me|in|कॉम|कोम";
+const LINK = new RegExp(
+  `h(?:tt|xx)ps?\\s*:|\\bwww\\s*\\.|[\\p{L}\\p{N}-]{1,63}(?:\\.(?:${ENDINGS})|\\s+\\.\\s*(?:com|net|org|xyz)|\\.\\s+com)(?![\\p{L}\\p{M}\\p{N}])`,
+  "u",
+);
+// Ten digits or more, however they are set apart.
+const NUMBER = /(?:\d[\s().-]*){10}/u;
+
+/** What a comment may never carry to others: an outside link or a phone number. */
+export function signOf(text: string): "LINK" | "NUMBER" | null {
+  const clean = tidy(text)
+    .replace(DOT, ".")
+    .replace(/[०-९]/gu, (digit) => VOWELS[digit] ?? digit);
+  if (LINK.test(clean)) return "LINK";
+  return NUMBER.test(clean) ? "NUMBER" : null;
 }

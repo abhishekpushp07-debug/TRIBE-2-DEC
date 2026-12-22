@@ -7,7 +7,7 @@ import { publicJson } from "./edge";
 import { cursor } from "./input";
 import { ITEMS, shelfPage } from "./lists";
 
-const RULE = { phone: 15, edge: 60 };
+const RULE = { phone: 5, edge: 20 }; // a list that closes is closed for everyone within a minute
 const ON_CHANNEL = `select p.title, p.code from app.playlists p join app.channels c on c.owner_id = p.owner_id
   where c.id = $1 and c.state = 'active' and p.visibility = 'public' order by p.created_at desc, p.id`;
 

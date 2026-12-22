@@ -17,6 +17,11 @@ export interface Person {
   session: string;
   token: string;
 }
+/** Someone with a public name: the small channel row a commenter picks once. */
+export interface Named extends Person {
+  channel: string;
+  handle: string;
+}
 export interface Drama {
   id: string;
   channel: string;
@@ -76,11 +81,16 @@ export class World {
   readonly #user: pg.Pool;
   readonly #worker: pg.Pool;
   readonly #drop: () => Promise<void>;
+  readonly #env: Record<string, string>;
 
-  private constructor(api: Api, admin: pg.Client, rest: [pg.Pool, pg.Pool, () => Promise<void>]) {
+  private constructor(
+    api: Api,
+    admin: pg.Client,
+    rest: [pg.Pool, pg.Pool, () => Promise<void>, Record<string, string>],
+  ) {
     this.api = api;
     this.admin = admin;
-    [this.#user, this.#worker, this.#drop] = rest;
+    [this.#user, this.#worker, this.#drop, this.#env] = rest;
   }
 
   /** Fails with an assertion while the step's migration is missing. */
@@ -89,11 +99,17 @@ export class World {
     const database = await cloneDb(tag);
     const { app_user, app_worker } = database.urls;
     const limits = { RATE_LIMIT_PER_MIN: "100000", RATE_LIMIT_IP_PER_MIN: "100000" };
-    const api = await startApi({ DATABASE_URL: app_user, ...limits, ...env });
+    const settings = { DATABASE_URL: app_user, ...limits, ...env };
+    const api = await startApi(settings);
+    const worker = new pg.Pool({ connectionString: app_worker, max: 3 });
+    // A test may kill any worker connection; its query then fails by itself.
+    worker.on("error", () => null);
+    worker.on("connect", (c) => c.on("error", () => null));
     const world = new World(api, await adminClient(database.name), [
-      new pg.Pool({ connectionString: app_user, max: 10 }),
-      new pg.Pool({ connectionString: app_worker, max: 3 }),
+      new pg.Pool({ connectionString: app_user, max: 4 }),
+      worker,
       database.drop,
+      settings,
     ]);
     if ((await world.count("select count(to_regclass($1)) n", [table])) === 1) return world;
     await world.close();
@@ -117,6 +133,27 @@ export class World {
     return { id: row.account_id, session: row.session_id, token };
   }
 
+  async named(): Promise<Named> {
+    const who = await this.person();
+    const handle = `v_${randomBytes(6).toString("hex")}`;
+    const made = await this.as(
+      who,
+      "insert into app.channels (owner_id, name) values ($1, $2) returning id",
+      [who.id, `Viewer ${handle}`],
+    );
+    const channel = word(made, 0, "id");
+    await this.as(who, "insert into app.handles (handle, channel_id) values ($1, $2)", [
+      handle,
+      channel,
+    ]);
+    return { ...who, handle, channel };
+  }
+
+  /** A second API process on the same database. */
+  twin(): Promise<Api> {
+    return startApi(this.#env);
+  }
+
   /** A published drama with released episodes; the owner's channel is made once. */
   async drama(owner: Person, episodes = 6): Promise<Drama> {
     const made = await this.admin.query<{ id: string; drama_id: string; channel_id: string }>(
@@ -135,19 +172,30 @@ export class World {
     return { id: first.drama_id, channel: first.channel_id, episodes: episodes === 0 ? [] : ids };
   }
 
-  /** `route` is "GET /path"; the session goes in the header, the body as JSON. */
+  /** `route` is "GET /path", or "GET http://…" for a second process; the session goes in the header, the body as JSON. */
   async call(route: string, who?: Person | null, body?: unknown): Promise<Answer> {
     const [method = "GET", path = "/"] = route.split(" ");
+    const url = new URL(path, this.api.url);
     const headers = {
       ...(who ? { authorization: `Bearer ${who.token}` } : {}),
       ...(body === undefined ? {} : { "content-type": "application/json" }),
     };
     const sent = body === undefined ? {} : { body: JSON.stringify(body) };
-    const response = await fetch(`${this.api.url}${path}`, { method, headers, ...sent });
+    const response = await fetch(url, { method, headers, ...sent });
     const text = await response.text();
     const parsed: unknown = text === "" ? null : JSON.parse(text);
     assert.ok(isJson(parsed));
     return { status: response.status, headers: response.headers, text, body: parsed };
+  }
+
+  /** Posts one comment under a fresh id. */
+  comment(who: Person, episode: string, text: string): Promise<Answer> {
+    return this.call(`POST /api/v1/episodes/${episode}/comments`, who, { id: randomUUID(), text });
+  }
+
+  /** What everyone reads under an episode, newest first, as text. */
+  async newest(episode: string): Promise<string> {
+    return (await this.call(`GET /api/v1/public/episodes/${episode}/comments?order=newest`)).text;
   }
 
   /** One statement as one account, exactly as the API binds it. */

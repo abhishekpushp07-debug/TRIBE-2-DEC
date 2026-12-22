@@ -1,6 +1,7 @@
 // The social lane's timed work, beside the outbox loop. Each job has its own rhythm and never overlaps itself.
 import { setTimeout as sleep } from "node:timers/promises";
 import { foldCounts, recount, recountDue, type Work } from "./counts";
+import { sweepSocial } from "./sweep";
 
 interface Timed {
   ms: number;
@@ -25,7 +26,9 @@ async function repeat(job: Timed, signal: AbortSignal, report: Report): Promise<
 export function startSocial(work: Work, report: Report): () => Promise<void> {
   const stopping = new AbortController();
   const nightly = async () => {
-    if (await recountDue(work)) report("counts_repaired", { wrong: await recount(work) });
+    if (!(await recountDue(work))) return;
+    report("counts_repaired", { wrong: await recount(work) });
+    report("social_swept", { rows: await sweepSocial(work) });
   };
   const jobs: Timed[] = [
     { ms: 3_000, run: () => foldCounts(work) },

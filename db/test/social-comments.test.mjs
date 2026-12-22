@@ -5,17 +5,17 @@ import { after, before, test } from "node:test";
 import { at, items, word, World } from "./social-world.ts";
 
 /** @typedef {import("./social-world.ts").Person} Person */
-/** @type {World} */
-let w;
 /** @type {typeof import("../../apps/worker/src/social/counts.ts")} */
 let counts;
 /** @type {Person} */
 let creator;
+/** @type {World} */
+let w;
 
 before(async () => {
   w = await World.open("soccomm", "app.comments");
   counts = await import("../../apps/worker/dist/src/social/counts.js");
-  creator = await w.person();
+  creator = await w.named();
 });
 after(async () => {
   await w.close();
@@ -41,8 +41,8 @@ async function episode() {
   return first;
 }
 
-test("one page is the same bytes for everyone, cached 15 seconds, and never holds an account id", async () => {
-  const [me, ep] = [await w.person(), await episode()];
+test("one page is the same bytes for everyone, at most 10 seconds old, and never holds an account id", async () => {
+  const [me, ep] = [await w.named(), await episode()];
   const top = await say(me, ep, "What an ending!");
   const reply = await say(creator, { episode: ep, parent: top }, "Thank you");
   await counts.foldCounts(w.work);
@@ -51,11 +51,13 @@ test("one page is the same bytes for everyone, cached 15 seconds, and never hold
     await w.call(`GET /api/v1/public/episodes/${ep}/comments`, me),
   ];
   assert.equal(guest.text, signed.text);
-  assert.match(guest.headers.get("cache-control") ?? "", /s-maxage=15/u);
+  const life = guest.headers.get("cache-control") ?? "";
+  const seconds = [...life.matchAll(/=(\d+)/gu)].map(([, n]) => Number(n));
+  assert.ok(seconds.reduce((sum, n) => sum + n, 0) < 10, life);
   assert.partialDeepStrictEqual(guest.body, {
     open: true,
     count: 2,
-    items: [{ id: top, text: "What an ending!", replies: 1, by: null }],
+    items: [{ id: top, text: "What an ending!", replies: 1, by: { handle: me.handle } }],
   });
   assert.ok(!guest.text.includes(me.id) && !guest.text.includes(creator.id));
   const under = await w.call(`GET /api/v1/public/comments/${top}/replies`);
@@ -66,8 +68,22 @@ test("one page is the same bytes for everyone, cached 15 seconds, and never hold
   assert.equal((await w.call(`POST /api/v1/episodes/${ep}/comments`, me, deeper)).status, 404);
 });
 
-test("a deleted comment leaves no text anywhere, and its replies stay in the tree", async () => {
+test("a first comment asks for a public name once, and only a live channel may speak", async () => {
   const [me, ep] = [await w.person(), await episode()];
+  const body = { id: randomUUID(), text: "My first words" };
+  const path = `POST /api/v1/episodes/${ep}/comments`;
+  assert.equal(at((await w.call(path, me, body)).body, "code"), "NAME_NEEDED");
+  await w.as(me, "insert into app.channels (owner_id, name) values ($1, 'New here')", [me.id]);
+  assert.equal((await w.call(path, me, body)).status, 200);
+  assert.partialDeepStrictEqual(items((await page(ep)).body), [{ by: { name: "New here" } }]);
+  await w.admin.query("update app.channels set state = 'suspended' where owner_id = $1", [me.id]);
+  const silent = await w.call(path, me, { ...body, id: randomUUID() });
+  assert.equal(at(silent.body, "code"), "FORBIDDEN");
+  assert.partialDeepStrictEqual(items((await page(ep)).body), [{ by: null }]);
+});
+
+test("a deleted comment leaves no text anywhere, and its replies stay in the tree", async () => {
+  const [me, ep] = [await w.named(), await episode()];
   const top = await say(me, ep, "Words to forget");
   const lonely = await say(me, ep, "Nobody answered this");
   const reply = await say(creator, { episode: ep, parent: top }, "I read it");
@@ -87,7 +103,7 @@ test("a deleted comment leaves no text anywhere, and its replies stay in the tre
 });
 
 test("a resend is one comment; only its writer edits it, for 15 minutes", async () => {
-  const [me, other, ep] = [await w.person(), await w.person(), await episode()];
+  const [me, other, ep] = [await w.named(), await w.named(), await episode()];
   const body = { id: randomUUID(), text: "First try" };
   const path = `/api/v1/episodes/${ep}/comments`;
   const sent = await Promise.all([1, 2, 3].map(() => w.call(`POST ${path}`, me, body)));
@@ -135,7 +151,7 @@ async function readAll(ep, order) {
 
 test("top, newest and the creator's pin each hold, page by page", async () => {
   const ep = await episode();
-  const fans = await Promise.all(Array.from({ length: 5 }, () => w.person()));
+  const fans = await Promise.all(Array.from({ length: 5 }, () => w.named()));
   /** @type {string[]} */
   const said = [];
   for (const me of fans) {
@@ -164,7 +180,7 @@ test("top, newest and the creator's pin each hold, page by page", async () => {
 });
 
 test("my own marks and comments on an episode come in one call, and comment counts equal the recount", async () => {
-  const [me, other, ep] = [await w.person(), await w.person(), await episode()];
+  const [me, other, ep] = [await w.named(), await w.named(), await episode()];
   const [mine, theirs] = [await say(me, ep, "Mine"), await say(other, ep, "Theirs")];
   await w.call(`PUT /api/v1/me/comments/${theirs}/like`, me);
   const own = await w.call(`GET /api/v1/me/comments?episode=${ep}`, me);
@@ -189,13 +205,21 @@ test("my own marks and comments on an episode come in one call, and comment coun
 });
 
 test("nobody comments on what they cannot watch", async () => {
-  const [me, drama] = [await w.person(), await w.drama(creator, 6)];
+  const [me, drama] = [await w.named(), await w.drama(creator, 6)];
   const [first = "", sixth = ""] = [drama.episodes[0], drama.episodes[5]];
   const body = { id: randomUUID(), text: "Let me in" };
   const locked = await w.call(`POST /api/v1/episodes/${sixth}/comments`, me, body);
   assert.equal(at(locked.body, "code"), "EPISODE_LOCKED");
   await say(creator, sixth, "The creator may");
   await w.admin.query("update app.dramas set held = true where id = $1", [drama.id]);
-  assert.equal((await w.call(`POST /api/v1/episodes/${first}/comments`, me, body)).status, 404);
+  const hidden = await w.call(`POST /api/v1/episodes/${first}/comments`, me, body);
+  const unknown = await w.call(`POST /api/v1/episodes/${randomUUID()}/comments`, me, body);
+  assert.deepEqual([hidden.status, at(hidden.body, "code")], [404, at(unknown.body, "code")]);
   assert.equal((await page(sixth)).status, 404);
+  await w.admin.query("update app.dramas set held = false where id = $1", [drama.id]);
+  await w.admin.query(
+    "insert into app.grants (account_id, drama_id, episode_id, source, source_key) values ($1, $2, $3, 'staff', $4)",
+    [me.id, drama.id, sixth, randomUUID()],
+  );
+  assert.equal((await w.call(`POST /api/v1/episodes/${sixth}/comments`, me, body)).status, 200);
 });

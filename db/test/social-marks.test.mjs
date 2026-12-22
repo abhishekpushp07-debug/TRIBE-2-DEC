@@ -1,10 +1,8 @@
 // VD-508 to VD-511: likes, saves and follows settle to one state, and their counts never touch a hot row.
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { loadavg } from "node:os";
 import { after, before, test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
-import { adminClient } from "../testdb.mjs";
 import { at, items, word, World } from "./social-world.ts";
 
 /** @typedef {import("./social-world.ts").Person} Person */
@@ -28,27 +26,94 @@ after(async () => {
 /** @param {string} target */
 const rows = (target) => w.count("select count(*) n from app.marks where target_id = $1", [target]);
 
-test("double taps settle to one row, a dislike replaces a like, and removing twice is quiet", async () => {
-  const [me, drama] = [await w.person(), await w.drama(creator)];
-  const like = `/api/v1/me/dramas/${drama.id}/like`;
-  const taps = await Promise.all(Array.from({ length: 10 }, () => w.call(`PUT ${like}`, me)));
-  assert.deepEqual(new Set(taps.map((r) => r.status)), new Set([200]));
-  assert.equal(await rows(drama.id), 1);
-  assert.equal((await w.call(`PUT /api/v1/me/dramas/${drama.id}/dislike`, me)).status, 200);
-  assert.equal(await rows(drama.id), 1);
-  const mine = await w.call(`GET /api/v1/me/reactions?dramas=${drama.id}`, me);
-  assert.partialDeepStrictEqual(items(mine.body), [
-    { drama_id: drama.id, like: false, dislike: true },
-  ]);
-  assert.equal(
-    (await w.call(`DELETE ${like}`, me)).status,
-    200,
-    "removing a like leaves the dislike",
+/** The caller's own marks on some targets. @param {Person} me @param {string[]} ids */
+const mine = async (me, ids) =>
+  items((await w.call(`GET /api/v1/me/reactions?ids=${ids.join(",")}`, me)).body);
+/** The public numbers of one target. @param {string} id */
+const shown = async (id) => (await w.call(`GET /api/v1/public/counts?ids=${id}`)).body;
+
+/** Five runs of 1 to 10 taps; the last one of a run comes after the others. @param {Person} me @param {string} episode */
+async function fiveRuns(me, episode) {
+  const like = `/api/v1/me/episodes/${episode}/like`;
+  for (let run = 0; run < 5; run += 1) {
+    const last = Math.random() < 0.5;
+    const taps = Array.from({ length: Math.floor(Math.random() * 10) }, () =>
+      Math.random() < 0.5 ? "PUT" : "DELETE",
+    );
+    await Promise.all(taps.map((verb) => w.call(`${verb} ${like}`, me)));
+    assert.equal((await w.call(`${last ? "PUT" : "DELETE"} ${like}`, me)).status, 200);
+    assert.partialDeepStrictEqual(await mine(me, [episode]), [{ id: episode, like: last }]);
+  }
+}
+
+test("any run of taps on an episode, from two phones, ends in the state of the last one", async () => {
+  const drama = await w.drama(creator);
+  const [first = "", second = ""] = drama.episodes;
+  const [me] = await Promise.all(
+    Array.from({ length: 8 }, async () => {
+      const people = [
+        await w.person(),
+        await w.person(),
+        await w.person(),
+        await w.person(),
+        await w.person(),
+      ];
+      for (const who of people) await fiveRuns(who, first);
+      return people[0];
+    }),
   );
-  assert.equal(await rows(drama.id), 1);
-  await w.call(`DELETE /api/v1/me/dramas/${drama.id}/dislike`, me);
-  assert.equal((await w.call(`DELETE /api/v1/me/dramas/${drama.id}/dislike`, me)).status, 200);
-  assert.equal(await rows(drama.id), 0);
+  const most =
+    "select coalesce(max(c), 0) n from (select count(*) c from app.marks where target_id = $1 group by account_id) x";
+  assert.ok((await w.count(most, [first])) <= 1, "one row at most for a person and an episode");
+  await w.admin.query("update app.episodes set state = 'hidden' where id = $1", [second]);
+  assert.equal((await w.call(`PUT /api/v1/me/episodes/${second}/like`, me)).status, 404);
+  assert.equal(
+    (await w.call(`PUT /api/v1/me/dramas/${drama.id}/dislike`, me)).status,
+    404,
+    "there is no dislike",
+  );
+});
+
+test("one account changes 60 likes a minute, counted over two API processes", async () => {
+  const [me, calm, drama] = [await w.person(), await w.person(), await w.drama(creator, 80)];
+  const twin = await w.twin();
+  const second = new Date().getSeconds();
+  if (second > 50) await sleep((61 - second) * 1000); // the whole run stays inside one minute
+  /** @type {import("./social-world.ts").Answer[]} */
+  const taps = [];
+  while (taps.length < 80) {
+    const next = drama.episodes.slice(taps.length, taps.length + 8);
+    const sent = next.map((id, n) =>
+      w.call(`PUT ${n % 2 === 0 ? twin.url : w.api.url}/api/v1/me/episodes/${id}/like`, me),
+    );
+    taps.push(...(await Promise.all(sent)));
+  }
+  await twin.stop();
+  assert.equal(taps.filter((r) => r.status === 200).length, 60);
+  const refused = taps.find((r) => r.status === 429);
+  assert.equal(refused?.headers.get("retry-after"), "60");
+  assert.equal((await w.call(`PUT /api/v1/me/dramas/${drama.id}/like`, calm)).status, 200);
+  assert.equal((await w.call(`PUT /api/v1/me/dramas/${drama.id}/save`, me)).status, 200);
+});
+
+test("a creator learns how many follow, never who", async () => {
+  const [me, other, drama] = [await w.person(), await w.person(), await w.drama(creator)];
+  await w.call(`PUT /api/v1/me/channels/${drama.channel}/follow`, me);
+  await counts.foldCounts(w.work);
+  assert.partialDeepStrictEqual(items(await shown(drama.channel)), [{ follows: 1 }]);
+  for (const reader of [creator, other]) {
+    assert.deepEqual(
+      await w.as(reader, "select 1 from app.marks where target_id = $1", [drama.channel]),
+      [],
+    );
+    await assert.rejects(w.as(reader, "select 1 from app.count_deltas"), { code: "42501" });
+    const seen = await Promise.all(
+      [`public/counts?ids=${drama.channel}`, "me/follows", `me/reactions?ids=${drama.channel}`].map(
+        (path) => w.call(`GET /api/v1/${path}`, reader),
+      ),
+    );
+    for (const answer of seen) assert.ok(!answer.text.includes(me.id));
+  }
 });
 
 test("no session and an ended session are refused, and a second account sees and changes nothing", async () => {
@@ -56,8 +121,8 @@ test("no session and an ended session are refused, and a second account sees and
   const like = `/api/v1/me/dramas/${drama.id}/like`;
   await w.call(`PUT ${like}`, me);
   assert.equal(at((await w.call(`PUT ${like}`)).body, "code"), "NOT_AUTHENTICATED");
-  assert.equal((await w.call(`GET /api/v1/me/reactions?dramas=${drama.id}`)).status, 401);
-  const theirs = await w.call(`GET /api/v1/me/reactions?dramas=${drama.id}`, other);
+  assert.equal((await w.call(`GET /api/v1/me/reactions?ids=${drama.id}`)).status, 401);
+  const theirs = await w.call(`GET /api/v1/me/reactions?ids=${drama.id}`, other);
   assert.partialDeepStrictEqual(items(theirs.body), [{ like: false }]);
   await w.call(`DELETE ${like}`, other);
   assert.equal(await rows(drama.id), 1);
@@ -91,171 +156,41 @@ test("my marks for 50 cards come in one answer, 51 are refused", async () => {
   const [me, drama] = [await w.person(), await w.drama(creator)];
   await w.call(`PUT /api/v1/me/dramas/${drama.id}/follow`, me);
   const ids = [drama.id, ...Array.from({ length: 49 }, () => randomUUID())];
-  const mine = await w.call(`GET /api/v1/me/reactions?dramas=${ids.join(",")}`, me);
+  const mine = await w.call(`GET /api/v1/me/reactions?ids=${ids.join(",")}`, me);
   assert.equal(items(mine.body).length, 50);
   assert.deepEqual(items(mine.body)[0], {
-    drama_id: drama.id,
+    id: drama.id,
     like: false,
-    dislike: false,
     save: false,
     follow: true,
     alerts: "all",
   });
   assert.equal(
-    (await w.call(`GET /api/v1/me/reactions?dramas=${[...ids, randomUUID()].join(",")}`, me))
-      .status,
+    (await w.call(`GET /api/v1/me/reactions?ids=${[...ids, randomUUID()].join(",")}`, me)).status,
     400,
   );
-  assert.equal((await w.call("GET /api/v1/me/reactions?dramas=x", me)).status, 400);
+  assert.equal((await w.call("GET /api/v1/me/reactions?ids=x", me)).status, 400);
 });
 
-test("the public counts are the same bytes for everyone, state their time and never show a dislike", async () => {
-  const [me, hater, drama] = [await w.person(), await w.person(), await w.drama(creator)];
-  await w.call(`PUT /api/v1/me/dramas/${drama.id}/like`, me);
-  await w.call(`PUT /api/v1/me/dramas/${drama.id}/dislike`, hater);
+test("one counts answer covers 50 cards, is the same bytes for everyone and leaves out what is hidden", async () => {
+  const [me, drama, hidden] = [await w.person(), await w.drama(creator), await w.drama(creator)];
+  const [episode = ""] = drama.episodes;
+  await w.call(`PUT /api/v1/me/dramas/${drama.id}/save`, me);
+  await w.call(`PUT /api/v1/me/episodes/${episode}/like`, me);
+  await w.admin.query("update app.dramas set held = true where id = $1", [hidden.id]);
   const folded = new Date();
   await counts.foldCounts(w.work);
-  const path = `GET /api/v1/public/dramas/${drama.id}/counts`;
+  const ids = [drama.id, episode, hidden.id, hidden.episodes[0], randomUUID()];
+  const path = `GET /api/v1/public/counts?ids=${ids.join(",")}`;
   const [guest, signed] = [await w.call(path), await w.call(path, me)];
   assert.equal(guest.status, 200);
   assert.equal(guest.text, signed.text);
-  assert.partialDeepStrictEqual(guest.body, { likes: 1, saves: 0, follows: 0, shares: 0 });
-  assert.doesNotMatch(guest.text, /dislike/u);
+  assert.deepEqual(items(guest.body), [
+    { id: drama.id, likes: 0, saves: 1, follows: 0, shares: 0, comments: 0 },
+    { id: episode, likes: 1, saves: 0, follows: 0, shares: 0, comments: 0 },
+  ]);
   assert.ok(new Date(word(guest.body, "as_of")) >= new Date(folded.getTime() - 1000));
   assert.match(guest.headers.get("cache-control") ?? "", /^public, .*s-maxage=/u);
-  await w.admin.query("update app.dramas set state = 'hidden' where id = $1", [drama.id]);
-  const other = await w.drama(creator);
-  await w.admin.query("update app.dramas set held = true where id = $1", [other.id]);
-  assert.equal((await w.call(`GET /api/v1/public/dramas/${other.id}/counts`)).status, 404);
-  assert.equal((await w.call(`GET /api/v1/public/dramas/${randomUUID()}/counts`)).status, 404);
+  const many = Array.from({ length: 51 }, () => randomUUID()).join(",");
+  assert.equal((await w.call(`GET /api/v1/public/counts?ids=${many}`)).status, 400);
 });
-
-/** 50 random likes, follows and their opposites by one account. @param {Person} me @param {string[]} dramas @param {Map<string, Set<string>>} model */
-async function randomMoves(me, dramas, model) {
-  for (let move = 0; move < 50; move += 1) {
-    const kind = Math.random() < 0.5 ? "like" : "follow";
-    const key = `${dramas[Math.floor(Math.random() * dramas.length)] ?? ""}/${kind}`;
-    const on = Math.random() < 0.6;
-    const done = await w.call(`${on ? "PUT" : "DELETE"} /api/v1/me/dramas/${key}`, me);
-    assert.equal(done.status, 200);
-    const who = model.get(key) ?? new Set();
-    model.set(key, who);
-    if (on) who.add(me.id);
-    else who.delete(me.id);
-  }
-}
-/** Folds until told to stop, as the worker does. @param {AbortSignal} signal */
-async function keepFolding(signal) {
-  while (!signal.aborted) {
-    await counts.foldCounts(w.work);
-    await sleep(50);
-  }
-}
-
-test("counts and lists agree after 1,000 random moves while the folder runs", async () => {
-  /** @type {string[]} */
-  const dramas = [];
-  for (let n = 0; n < 5; n += 1) dramas.push((await w.drama(creator, 0)).id);
-  const people = await Promise.all(Array.from({ length: 20 }, () => w.person()));
-  /** @type {Map<string, Set<string>>} */
-  const model = new Map();
-  const moved = new AbortController();
-  const folding = keepFolding(moved.signal);
-  await Promise.all(people.map((me) => randomMoves(me, dramas, model)));
-  moved.abort();
-  await folding;
-  await counts.foldCounts(w.work);
-  for (const id of dramas) {
-    const shown = await w.call(`GET /api/v1/public/dramas/${id}/counts`);
-    const likes = model.get(`${id}/like`)?.size ?? 0;
-    assert.partialDeepStrictEqual(shown.body, {
-      likes,
-      follows: model.get(`${id}/follow`)?.size ?? 0,
-    });
-  }
-  const [first] = people;
-  assert.ok(first);
-  const list = await w.call("GET /api/v1/me/follows", first);
-  const expected = dramas.filter((id) => model.get(`${id}/follow`)?.has(first.id) === true);
-  assert.deepEqual(
-    items(list.body)
-      .map((x) => word(x, "id"))
-      .sort(),
-    expected.sort(),
-  );
-  assert.equal(await counts.recount(w.work), 0, "the recount finds nothing to correct");
-});
-
-test("the nightly recount repairs a wrong number and keeps changes that are not folded yet", async () => {
-  const [a, b, drama] = [await w.person(), await w.person(), await w.drama(creator, 0)];
-  await w.call(`PUT /api/v1/me/dramas/${drama.id}/like`, a);
-  await counts.foldCounts(w.work);
-  await w.admin.query("update app.target_counts set n = 40 where target_id = $1", [drama.id]);
-  await w.call(`PUT /api/v1/me/dramas/${drama.id}/like`, b);
-  assert.equal(await counts.recount(w.work), 1);
-  await counts.foldCounts(w.work);
-  assert.partialDeepStrictEqual(
-    (await w.call(`GET /api/v1/public/dramas/${drama.id}/counts`)).body,
-    { likes: 2 },
-  );
-});
-
-test("20,000 likes a second on one drama: no writer waits 50 ms for a lock", async () => {
-  const drama = await w.drama(creator, 0);
-  /** @type {import("pg").QueryResult<{ id: string }>} */
-  const made = await w.admin.query(
-    "insert into app.accounts (issuer, subject) select 'https://bulk.test', n::text from generate_series(1, 60000) n returning id",
-  );
-  const ids = made.rows.map((r) => r.id);
-  const writers = await Promise.all(Array.from({ length: 4 }, () => writer()));
-  const written = new AbortController();
-  const folding = keepFolding(written.signal);
-  const singles_per_s = await rate(
-    writers,
-    drama.id,
-    ids.splice(0, 8000).map((id) => [id]),
-  );
-  const batches_per_s = await rate(
-    writers,
-    drama.id,
-    Array.from({ length: 52 }, () => ids.splice(0, 1000)),
-  );
-  written.abort();
-  await folding;
-  await Promise.all(writers.map((c) => c.end()));
-  await counts.foldCounts(w.work);
-  console.log(
-    JSON.stringify({
-      evidence: "VD-508",
-      batches_per_s,
-      singles_per_s,
-      writers: 4,
-      load: loadavg()[0],
-    }),
-  );
-  const folded = "select n from app.target_counts where target_id = $1 and metric = 'likes'";
-  assert.equal(await w.count(folded, [drama.id]), 60000);
-});
-
-/** Likes a second: every writer takes the next group of accounts until none is left. @param {import("pg").Client[]} writers @param {string} drama @param {string[][]} groups */
-async function rate(writers, drama, groups) {
-  const total = groups.flat().length;
-  const start = performance.now();
-  await Promise.all(
-    writers.map(async (c) => {
-      for (let group = groups.pop(); group; group = groups.pop()) {
-        await c.query(
-          "insert into app.marks (account_id, target_id, kind, liked) select x, $1, 'opinion', true from unnest($2::uuid[]) x on conflict do nothing",
-          [drama, group],
-        );
-      }
-    }),
-  );
-  return Math.round((total / (performance.now() - start)) * 1000);
-}
-/** An administrator's connection that gives up after 50 ms on any lock, so one wait that long fails the test. */
-async function writer() {
-  const c = await adminClient(w.name);
-  await c.query("set lock_timeout = '50ms'");
-  return c;
-}

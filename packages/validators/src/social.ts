@@ -22,7 +22,10 @@ const comment = line(1000);
 export const CommentInput = z.object({ id, text: comment, parent_id: id.optional() }).strict();
 export const CommentEdit = z.object({ text: comment }).strict();
 export const CommentsOpen = z.object({ open: z.boolean() }).strict();
-export const WordsInput = z.object({ words: z.array(line(60)).max(200) }).strict();
+export const CommentsInput = z
+  .object({ ids: z.array(id).min(1).max(50), show: z.boolean() })
+  .strict();
+export const WordsInput = z.object({ words: z.array(line(60)).max(1000) }).strict();
 
 /** Where an item goes: behind another one, or on top with null. */
 export const PlaceInput = z.object({ after: id.nullable() }).strict();

@@ -1,4 +1,4 @@
-// VD-514, VD-515: the comments everyone sees. One page is the same bytes for all and lives 15 seconds at the edge; the
+// VD-514, VD-515: the comments everyone sees. One page is the same bytes for all and at most 10 seconds old; the
 // creator's pin stands on top of the first page in both orders.
 import { Controller, Get, Param, Query, Res } from "@nestjs/common";
 import type { Response } from "express";
@@ -7,7 +7,7 @@ import { isId } from "../shared";
 import { publicJson } from "./edge";
 import { type Cursor, cursor, paged } from "./input";
 
-const RULE = { phone: 5, edge: 15 };
+const RULE = { phone: 1, edge: 3 };
 const PAGE = 20;
 interface Shown {
   id: string;

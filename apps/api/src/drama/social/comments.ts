@@ -3,25 +3,26 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Res } from "@nestjs/common";
 import type { Response } from "express";
 import type { PoolClient } from "pg";
+import { plain, signOf } from "@tribe/policy";
 import { CommentEdit, CommentInput } from "@tribe/validators";
 import { db, withActor } from "../../db";
 import { caller, reply, sentBody, written } from "./input";
-import { plain } from "./plain";
 
 interface Mine {
   id: string;
   text: string;
 }
 const FACE = "id, parent_id, body as text, edited_at is not null as edited, created_at";
-const POST = `insert into app.comments (id, episode_id, account_id, parent_id, body, plain) values ($1, $2, $3, $4, $5, $6)
+const POST = `insert into app.comments (id, episode_id, account_id, parent_id, body, plain, reason)
+  values ($1, $2, $3, $4, $5, $6, $7)
   on conflict (id) do nothing`;
-const EDIT = `update app.comments set body = $3, plain = $4 where id = $1 and account_id = $2 and state <> 'deleted' and body <> $3`;
+const EDIT = `update app.comments set body = $3, plain = $4, reason = $5 where id = $1 and account_id = $2 and state <> 'deleted' and body <> $3`;
 const WIPE = `update app.comments set state = 'deleted' where id = $1 and account_id = $2 and state <> 'deleted'`;
 const ONE = `select ${FACE} from app.comments where id = $1 and account_id = $2`;
 const ON_EPISODE = `select ${FACE} from app.comments where account_id = $1 and episode_id = $2 and state <> 'deleted'
   order by created_at desc limit 100`;
 const LIKED = `select m.target_id as id from app.marks m join app.comments c on c.id = m.target_id
-  where m.account_id = $1 and m.kind = 'opinion' and c.episode_id = $2 limit 500`;
+  where m.account_id = $1 and m.kind = 'like' and c.episode_id = $2 limit 500`;
 
 async function mine(c: PoolClient, id: string, me: string): Promise<Mine | undefined> {
   const { rows } = await c.query<Mine>(ONE, [id, me]);
@@ -38,7 +39,15 @@ export class CommentsController {
     const me = session.accountId;
     const saved = await written(res, () =>
       withActor(db(), session.ctx, async (c) => {
-        const values = [sent.id, id, me, sent.parent_id, sent.text, plain(sent.text)];
+        const values = [
+          sent.id,
+          id,
+          me,
+          sent.parent_id,
+          sent.text,
+          plain(sent.text),
+          signOf(sent.text),
+        ];
         await c.query(POST, values);
         return { comment: await mine(c, sent.id, me) };
       }),
@@ -67,7 +76,7 @@ export class CommentsController {
     const me = session.accountId;
     const saved = await written(res, () =>
       withActor(db(), session.ctx, async (c) => {
-        await c.query(EDIT, [id, me, sent.text, plain(sent.text)]);
+        await c.query(EDIT, [id, me, sent.text, plain(sent.text), signOf(sent.text)]);
         return { comment: await mine(c, id, me) };
       }),
     );

@@ -1,11 +1,13 @@
 // VD-513: playlists by viewers, the owner's side. The phone makes the id, so a repeated save is one list. Closing a list
-// ends its code.
+// ends its code. A name others can read passes the word filter first.
 import { Body, Controller, Delete, Get, Param, Put, Res } from "@nestjs/common";
 import type { Response } from "express";
 import { PlaylistInput } from "@tribe/validators";
 import { db, withActor } from "../../db";
+import { sendProblem } from "../../problem";
 import { caller, reply, sentBody, written } from "./input";
 import { myItems } from "./mine";
+import { fitName } from "./names";
 
 const SAVE = `insert into app.playlists as p (id, owner_id, title, visibility) values ($1, $2, $3, $4)
   on conflict (id) do update set title = excluded.title, visibility = excluded.visibility, updated_at = now(),
@@ -34,9 +36,13 @@ export class PlaylistsController {
     if (!sent) return;
     const values = [id, session.accountId, sent.title, sent.visibility];
     const saved = await written(res, () =>
-      withActor(db(), session.ctx, (c) => c.query<Playlist>(SAVE, values)),
+      withActor(db(), session.ctx, async (c) => {
+        const fit = sent.visibility === "private" || (await fitName(c, sent.title));
+        return fit ? (await c.query<Playlist>(SAVE, values)).rows : null;
+      }).then((rows) => ({ rows })),
     );
-    if (saved) reply(res, saved.rows[0]);
+    if (saved?.rows === null) sendProblem(res, "TEXT_REFUSED");
+    else if (saved) reply(res, saved.rows[0]);
   }
 
   @Delete(":id")
