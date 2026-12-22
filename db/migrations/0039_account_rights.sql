@@ -60,8 +60,11 @@ insert into app.data_map (relation, mine, days, sets, why, label, takes) values
   ('blocks', 'owner_id = $1', 0, null, 'people blocked', 'People blocked / ब्लॉक किए लोग', 'created_at'),
   ('bound_phones', 'account_id = $1', 0, null, 'phones that sign in with the PIN', null, null),
   ('comments', 'account_id = $1', 0, $q$body = '', plain = '', state = 'deleted'$q$, 'an empty place, so that replies stay', 'Comments / टिप्पणियाँ', 'episode_id, body, state, created_at'),
+  ('choices', 'account_id = $1', 0, null, 'chosen languages and kinds', 'Chosen languages and kinds / चुनी भाषाएँ और प्रकार', 'languages, genres, chosen_at'),
+  ('continue_removed', 'account_id = $1', 0, null, 'taken off the row Continue', null, null),
   ('devices', 'account_id = $1', 0, null, 'push addresses', 'Phones for alerts / सूचना वाले फ़ोन', 'zone, seen_at'),
   ('grant_events', 'grant_id in (select g.id from app.grants g where g.account_id = $1)', 0, null, 'the history of access', null, null),
+  ('hides', 'account_id = $1', 0, null, 'not interested', 'Not interested / दिलचस्पी नहीं', 'kind, target_id, reason, created_at'),
   ('inbox', 'account_id = $1', 0, null, 'inbox', 'Inbox / इनबॉक्स', 'kind, note, created_at'),
   ('inbox_seen', 'account_id = $1', 0, null, 'inbox', null, null),
   ('kept_comments', 'account_id = $1', null, null, 'the law: each row ends by itself after 180 days', null, null),
@@ -71,8 +74,10 @@ insert into app.data_map (relation, mine, days, sets, why, label, takes) values
   ('passes', 'viewer_id = $1', null, null, 'dropped with their whole day', null, null),
   ('playlists', 'owner_id = $1', 0, null, 'playlists', 'Playlists / प्लेलिस्ट', 'title, visibility, created_at'),
   ('posts', 'owner_id = $1', 0, $q$body = '', plain = '', choices = null, closes_at = null, state = 'deleted'$q$, 'posts', 'Posts / पोस्ट', 'body, state, created_at'),
+  ('premieres', 'owner_id = $1', 0, null, 'premieres', 'Premieres / प्रीमियर', 'episode_id, created_at'),
   ('shares', 'viewer_id = $1', 0, 'viewer_id = null', 'the link stays, the person goes', 'Links shared / शेयर किए लिंक', 'link, target_id, day'),
-  ('votes', 'account_id = $1', 0, null, 'votes', 'Votes / वोट', 'target_id, choice');
+  ('votes', 'account_id = $1', 0, null, 'votes', 'Votes / वोट', 'target_id, choice'),
+  ('words', 'owner_id = $1', 0, null, 'own blocked words', 'Own blocked words / अपने रोके शब्द', 'typed');
 -- With the phone sign-in (0026) an account is a number and a PIN instead of an issuer and a subject.
 update app.data_map set sets = $q$status = 'closed', phone_hash = sha256(id::text::bytea), phone_sealed = 'erased-erased-erased', pin_hash = '$argon2id$erased'$q$
   where relation = 'accounts' and exists (select from information_schema.columns where table_schema = 'app' and table_name = 'accounts' and column_name = 'phone_hash');
@@ -155,13 +160,13 @@ end $$;
 create function app.erase_open(p_now timestamptz, p_skip uuid[]) returns table (id uuid, relation text, account_id uuid) language sql stable security definer set search_path = '' as $$
   select t.id, t.relation, d.account_id from app.erase_tasks t join app.deletions d on d.id = t.deletion_id
     where t.done_at is null and t.due_at <= p_now and t.id <> all (p_skip) and (t.days = 0 or not app.law_waits(d.account_id)) order by t.due_at, t.relation collate "C", t.id limit 200 $$;
--- Each task by itself: one that fails is named and undone alone.
+-- Each task by itself: one that fails is named and undone alone. By name: what hangs on another table's rows goes before them.
 create function app.erase_run(p_tasks uuid[]) returns table (task uuid, relation text, problem text) language plpgsql security definer set search_path = '' as $$
 declare t record; v_n integer;
 begin
   perform set_config('try.erasing', 'on', true);
   for t in select x.id, x.relation as rel, d.account_id from app.erase_tasks x join app.deletions d on d.id = x.deletion_id
-      where x.id = any (p_tasks) and x.done_at is null order by x.id for update of x skip locked loop
+      where x.id = any (p_tasks) and x.done_at is null order by x.relation collate "C", x.id for update of x skip locked loop
     begin
       execute app.erase_text(t.rel, t.account_id);
       get diagnostics v_n = row_count;

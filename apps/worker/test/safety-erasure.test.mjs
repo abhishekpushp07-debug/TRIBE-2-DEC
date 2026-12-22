@@ -117,6 +117,21 @@ test("a legal hold on anything of the person stops the erase until it ends", asy
   );
 });
 
+test("rows that hang on others go first, so no task fails on its first round", async () => {
+  // The catalogue's history of access, as a stand-in.
+  await db.admin(
+    "create table app.grant_events (id uuid primary key default gen_random_uuid(), grant_id uuid not null references app.grants (id))",
+  );
+  await db.admin("alter table app.grant_events owner to owner_migrator");
+  await planted();
+  await db.admin("insert into app.grant_events (grant_id) select id from app.grants");
+  const lines = await shift(db, 15).round({ remove: () => Promise.resolve() });
+  assert.doesNotMatch(lines.join(), /erase_task_failed/);
+  const left =
+    "select (select count(*) from app.grant_events) = (select count(*) from app.grants) and exists (select from app.grants) as yes";
+  assert.deepEqual(await db.admin(left), [{ yes: true }], "the others' rows stay");
+});
+
 test("many leave on one day: held ones in front stop nobody, a broken table does not either, and it is done in minutes", async () => {
   const people = Number(process.env.LEAVERS ?? 300);
   const seed = `with p as (insert into app.accounts (issuer, subject) select 'https://issuer.example', gen_random_uuid()::text from generate_series(1, $1::int) n returning id),

@@ -1,0 +1,19 @@
+{
+ "pocket": "VD-safety-12",
+ "recorded_at": "2026-12-22T13:49:01.153Z",
+ "head": "037f79f1b66bee802c7ef9106f85e415e207fea7",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/worker/test/safety-erasure.test.mjs"
+ ],
+ "command": "node --test --test-force-exit --test-timeout=60000 --test-reporter=spec apps/worker/test/safety-erasure.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0039_account_rights.sql",
+   "at_base": null,
+   "at_record": "675a0cca0e78cbc8a7022f195212689894caede1"
+  }
+ ],
+ "log": "VD-safety-12.log"
+}
