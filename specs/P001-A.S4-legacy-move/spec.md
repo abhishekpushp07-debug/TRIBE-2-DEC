@@ -70,6 +70,17 @@ same ID across all layers on that side. An ordinary fixture receipt must
 not be accepted in revision mode. The input check is not proof of a clean
 TypeScript rebuild. Build both revisions from fresh checkouts before use.
 
+For `mobile-unit`, choose the Expo command only for active mobile sources.
+Allow exactly `node --test packages/validators/dist/*.test.js` when no mobile
+root remains and the archive tracks a direct core test. Inspect Git names only.
+Refuse mixed or missing trees, changed commands and mismatched validator builds.
+Archive identity and the normal Expo lint run remain separate checks.
+
+- `R5e mobile captures only validators after archival and rechecks the receipt`
+- `R5e mobile rejects the shortened command before archival and a mixed tree`
+- `R5e mobile requires archived core tests and the exact validators command`
+- `R5e mobile refuses stale or missing validator output after archival`
+
 ## R1, R4 and R7 · Check the archived tree
 
 Given the move commit and its sole parent, verify that the four tracked

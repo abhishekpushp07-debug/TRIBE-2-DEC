@@ -1,0 +1,21 @@
+{
+ "pocket": "P001-A.S4.inputs.r2",
+ "recorded_at": "2026-12-22T01:55:34.541Z",
+ "head": "f0996e931d39d4f1f335c3987a3116db3b1afeb1",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/s4/revisions.test.mjs",
+  " M specs/P001-A.S4-legacy-move/spec.md",
+  "?? .venv-lint"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern R5e mobile scripts/test/s4/revisions.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/p001/layer-inputs.ts",
+   "at_base": null,
+   "at_record": "cac82c98879e6de08015594029a50e310a7e37c5"
+  }
+ ],
+ "log": "P001-A.S4.inputs.r2.log"
+}

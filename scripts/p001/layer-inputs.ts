@@ -13,6 +13,9 @@ export interface Inputs {
   digest: string;
 }
 
+const mobileCore = "mobile/src/core";
+const archivedMobile = "legacy/emergent-v1/mobile";
+
 type Group = [source: string, target: string, exact?: string];
 
 function groups(layer: string): Group[] {
@@ -25,10 +28,7 @@ function groups(layer: string): Group[] {
         ["packages/contracts/scripts", "packages/contracts/scripts", "check.test.mjs"],
       ];
     case "mobile-unit":
-      return [
-        ["packages/validators/src", "packages/validators/dist"],
-        ["mobile/src/core", "mobile/src/core/dist/core"],
-      ];
+      return [["packages/validators/src", "packages/validators/dist"]];
     case "worker":
       return [["apps/worker/test", "apps/worker/dist/test"]];
     case "api-integration":
@@ -49,7 +49,9 @@ function command(layer: string, rules: Group[]) {
     const suffix = from === to ? "*.test.mjs" : "*.test.js";
     return join(to, exact ?? suffix);
   });
-  const lint = layer === "mobile-unit" ? " && node scripts/mobile-lint.mjs mobile > /dev/null" : "";
+  const lint = rules.some(([source]) => source === mobileCore)
+    ? " && node scripts/mobile-lint.mjs mobile > /dev/null"
+    : "";
   return "node --test" + flags + " " + patterns.join(" ") + lint;
 }
 
@@ -70,6 +72,19 @@ function fromDirectory(file: string, dir: string, suffix: string) {
   return (
     file.startsWith(dir + "/") && !file.slice(dir.length + 1).includes("/") && file.endsWith(suffix)
   );
+}
+
+// R5e reads only the tracked paths. R1 checks the full archive separately.
+function hasActiveMobile(paths: string[]) {
+  const active = paths.some((file) => file === "mobile" || file.startsWith("mobile/"));
+  const archived = paths.some(
+    (file) => file === archivedMobile || file.startsWith(archivedMobile + "/"),
+  );
+  assert.notEqual(active, archived);
+  if (archived) {
+    assert.ok(paths.some((file) => fromDirectory(file, archivedMobile + "/src/core", ".test.ts")));
+  }
+  return active;
 }
 
 async function select(rule: Group, tracked: Set<string>) {
@@ -118,6 +133,7 @@ export async function inputs(layer: string, commit: string): Promise<Inputs> {
   assert.ok(validCommit(commit));
   const rules = groups(layer);
   const names = rules.map(([directory]) => directory);
+  if (layer === "mobile-unit") names.push("mobile", archivedMobile);
   const [root, head, status, list] = await Promise.all([
     git("rev-parse", "--show-toplevel"),
     git("rev-parse", "HEAD"),
@@ -127,8 +143,12 @@ export async function inputs(layer: string, commit: string): Promise<Inputs> {
   assert.equal(root, process.cwd() + "\n");
   assert.equal(head, commit + "\n");
   assert.equal(status, "");
+  const paths = list.split("\0");
+  if (layer === "mobile-unit" && hasActiveMobile(paths)) {
+    rules.push([mobileCore, mobileCore + "/dist/core"]);
+  }
   await checkCommand(layer, command(layer, rules));
-  const tracked = new Set(list.split("\0"));
+  const tracked = new Set(paths);
   const files = (await Promise.all(rules.map((rule) => select(rule, tracked)))).flat();
   const hashes = await Promise.all(files.map(fingerprint));
   const digest = createHash("sha256")

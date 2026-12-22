@@ -42,6 +42,10 @@
  ],
  "scripts/test/s4/revisions.test.mjs": [
   "R5e compares the two full revisions and rejects mixed layer evidence",
+  "R5e mobile captures only validators after archival and rechecks the receipt",
+  "R5e mobile refuses stale or missing validator output after archival",
+  "R5e mobile rejects the shortened command before archival and a mixed tree",
+  "R5e mobile requires archived core tests and the exact validators command",
   "R5e rechecks all selected bytes after the tests finish",
   "R5e records the tracked source selection and guards the complete runtime input",
   "R5e refuses a hidden file outside the npm glob",
