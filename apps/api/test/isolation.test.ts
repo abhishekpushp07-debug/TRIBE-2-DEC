@@ -107,6 +107,26 @@ test("J expired session epoch: once the account's epoch moves on, the old epoch 
   await withActor(pool, now!, async (c) => assert.equal((await notes(c)).length, 1));
 });
 
+test("J an epoch that moves under a running call: the call says renew and keeps nothing, whatever it saw", async () => {
+  const insert = "insert into app.draft_probes(account_id,title) values ($1,'synthetic')";
+  const calls: [string, (c: PoolClient, id: string, move: () => Promise<void>) => Promise<unknown>][] = [
+    ["an empty list", async (c, _id, move) => { await move(); return (await c.query("select id from app.accounts")).rows; }],
+    ["a refused write", async (c, id, move) => { await move(); await c.query(insert, [id]); }],
+    ["a row that is not found", async (c, _id, move) => { await move(); if ((await c.query("select id from app.accounts")).rowCount === 0) throw new Error("not found"); }],
+    ["a write before it moved", async (c, id, move) => { await c.query(insert, [id]); await move(); }],
+  ];
+  for (const [name, work] of calls) {
+    const ctx = await signedIn();
+    const move = async () => {
+      await owner.query("begin"); await owner.query("select set_config('try.actor_id',$1,true), set_config('try.session_epoch','1',true)", [ctx.actorId]);
+      await owner.query("select app.logout_everywhere($1)", [ctx.actorId]); await owner.query("commit");
+    };
+    await assert.rejects(withActor(pool, ctx, (c) => work(c, ctx.actorId, move)), { name: "Refused", code: "SESSION_EXPIRED", extra: {} }, name);
+    const next = resolveContext({ actorId: ctx.actorId, sessionEpoch: 2 });
+    assert.equal((await withActor(pool, next, (c) => c.query("select 1 from app.draft_probes"))).rowCount, 0, name);
+  }
+});
+
 test("K WITH CHECK: inserting or moving a row to another owner is refused", async () => {
   await withActor(pool, ctxA(), async (c) => assert.ok((await notes(c)).length > 0, "positive control"));
   await assert.rejects(withActor(pool, ctxA(), (c) => c.query("insert into _spine_probe.notes(owner_id, body) values ($1, 'for B')", [B])), /row-level security/);

@@ -144,7 +144,9 @@ export class AuthController {
     const v = parsed(PinResetInput, b), device = deviceHash(v.device), p = await proofOf(v.challengeId, device);
     if (p?.purpose === "after_reset") {  // done before, and the answer was lost: a yes only for the PIN that is stored, and a counted try
       const same = await rightPin(res, v.newPin, () => one(PIN_TRY, [v.challengeId, null, device, null, addressOf(res)]), "CODE_EXPIRED", () => true);
-      return void (same && res.status(204).end());
+      if (!same) return;
+      const again = await one("select app.pin_again($1,$2,$3,$4) as same", [v.challengeId, device, addressOf(res), same.compared]);
+      return void (again.same ? res.status(204).end() : same.changed());
     }
     if (p?.purpose !== "pin_reset") return sendProblem(res, "CODE_EXPIRED");
     if (p.extra_proof) return sendProblem(res, "PROOF_NEEDED");

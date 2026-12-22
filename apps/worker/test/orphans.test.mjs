@@ -63,10 +63,12 @@ test("VD-205 twenty unknown masters leave after two days, twenty known ones of t
     removed: 0,
   });
   assert.equal((await at()).size, 40, "nothing goes before its two days are over");
+  const heal = door.slow(50);
   assert.deepEqual(await clearOrphans(db.pool, store, later()), {
     found: 21,
     removed: 21,
   });
+  assert.equal(heal(), 8, "so many at a time, not all at once");
   assert.deepEqual(await at(), new Set(kept));
   assert.ok(lost.length === 20 && (await store.openUploads(open)).length === 0);
   assert.equal((await store.openUploads(mine)).length, 1);

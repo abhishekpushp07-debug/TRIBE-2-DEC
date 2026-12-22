@@ -23,6 +23,8 @@ export interface Front {
   lose: (match: Match) => () => void;
   /** Every join takes this long and looks as on a real server, until the returned function is called. */
   slowJoin: (ms: number) => () => void;
+  /** Every answer takes this long, until the returned function is called: it gives the most calls that stood here at once. */
+  slow: (ms: number) => () => number;
   close: () => void;
 }
 
@@ -40,6 +42,9 @@ interface Faults {
   joinMs: number;
   /** When the join of each file began, by its path. */
   joins: Map<string, number>;
+  slowMs: number;
+  busy: number;
+  most: number;
 }
 interface Said {
   status: number;
@@ -72,6 +77,8 @@ function doorTo(target: string, calls: string[], faults: Faults): Server {
   return createServer((req, res) => {
     const path = req.url ?? "";
     calls.push(`${req.method ?? ""} ${path}`);
+    faults.most = Math.max(faults.most, ++faults.busy);
+    res.on("close", () => faults.busy--);
     const said = instead(req, faults);
     if (said) {
       req.resume().on("end", () => res.writeHead(said.status).end(said.text));
@@ -89,7 +96,7 @@ function doorTo(target: string, calls: string[], faults: Faults): Server {
         if (held > 0) faults.joins.delete(pathOf(req));
         res.writeHead(reply.statusCode ?? 502, reply.headers);
         reply.pipe(res);
-      }, held);
+      }, held + faults.slowMs);
     });
     onward.on("error", () => res.destroy());
     req.on("close", () => {
@@ -110,21 +117,7 @@ async function makeBucket(env: Settings): Promise<void> {
   client.destroy();
 }
 
-export async function front(): Promise<Front> {
-  const double = strictStore();
-  const target = process.env.STORE_TEST_ENDPOINT ?? (await listen(double));
-  const calls: string[] = [];
-  const faults: Faults = { lost: new Set(), planted: new Map(), joinMs: 0, joins: new Map() };
-  const door = doorTo(target, calls, faults);
-  const env = {
-    STORE_ENDPOINT: await listen(door),
-    STORE_REGION: REGION,
-    STORE_BUCKET: `masters-${Date.now().toString(36)}-${process.pid}`,
-    STORE_KEY_ID: KEY_ID,
-    STORE_SECRET: SECRET,
-  };
-  await makeBucket(env);
-  const edge = { ...env, STORE_KEY_ID: EDGE_ID, STORE_SECRET: EDGE_SECRET };
+function switches(faults: Faults): Pick<Front, "lose" | "plant" | "slowJoin" | "slow"> {
   const lose = (match: Match) => {
     faults.lost.add(match);
     return () => faults.lost.delete(match);
@@ -139,13 +132,39 @@ export async function front(): Promise<Front> {
       faults.joinMs = 0;
     };
   };
+  const slow = (ms: number) => {
+    Object.assign(faults, { slowMs: ms, most: 0 });
+    return () => {
+      faults.slowMs = 0;
+      return faults.most;
+    };
+  };
+  return { lose, plant, slowJoin, slow };
+}
+
+export async function front(): Promise<Front> {
+  const double = strictStore();
+  const target = process.env.STORE_TEST_ENDPOINT ?? (await listen(double));
+  const calls: string[] = [];
+  const still = { joinMs: 0, slowMs: 0, busy: 0, most: 0 };
+  const faults: Faults = { lost: new Set(), planted: new Map(), joins: new Map(), ...still };
+  const door = doorTo(target, calls, faults);
+  const env = {
+    STORE_ENDPOINT: await listen(door),
+    STORE_REGION: REGION,
+    STORE_BUCKET: `masters-${Date.now().toString(36)}-${process.pid}`,
+    STORE_KEY_ID: KEY_ID,
+    STORE_SECRET: SECRET,
+  };
+  await makeBucket(env);
+  const edge = { ...env, STORE_KEY_ID: EDGE_ID, STORE_SECRET: EDGE_SECRET };
   const close = () => {
     for (const server of [door, double]) {
       server.closeAllConnections();
       server.close();
     }
   };
-  return { env, edge, calls, lose, plant, slowJoin, close };
+  return { env, edge, calls, close, ...switches(faults) };
 }
 
 interface Other {

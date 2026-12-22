@@ -9,8 +9,8 @@ interface Seen {
 interface Masters {
   list: (prefix: string) => Promise<Seen[]>;
   openUploads: (prefix: string) => Promise<Seen[]>;
-  /** Removes the file and every open upload of one key. */
-  abandon: (key: string) => Promise<void>;
+  /** Removes the files and every open upload of these keys, a few at a time. */
+  abandonAll: (keys: string[]) => Promise<void>;
 }
 
 const TWO_DAYS = 2 * 86_400_000;
@@ -52,6 +52,6 @@ export async function clearOrphans(
   if (blind || found.length > Math.max(FEW, seen.length / 20)) {
     return { found: found.length, removed: 0 };
   }
-  await Promise.all(found.map((key) => store.abandon(key)));
+  await store.abandonAll(found);
   return { found: found.length, removed: found.length };
 }
