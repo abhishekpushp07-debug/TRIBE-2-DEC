@@ -32,7 +32,7 @@ function parsed<T>(schema: Parameters<typeof validate<T>>[0], body: unknown): T 
 const one = async (sql: string, values: unknown[]) => (await db().query(sql, values)).rows[0];
 /** One statement on the caller's own rows. */
 const mine = (s: Session, sql: string, values: unknown[] = []) => withActor(db(), s.ctx, async (c) => (await c.query(sql, values)).rows[0]);
-const access = (who: Access, sessionEnds: Date): Issued =>
+export const access = (who: Access, sessionEnds: Date): Issued =>
   issueAccess(accessKeys(cfg.ACCESS_TOKEN_KEYS, isLoopback(cfg.HOST)), who, { now: systemClock.now(), sessionEnds });
 /** A refusal the caller can repeat later: the wait is in the header, as everywhere. */
 const later = (res: Response, code: "RATE_LIMITED" | "PIN_LOCKED" | "NOT_ELIGIBLE", seconds: number): void =>
@@ -81,6 +81,26 @@ async function newPin(res: Response, pin: string): Promise<string | undefined> {
 type Proof = { purpose: string; state: string; phone_sealed: string; known: boolean; extra_proof: boolean } | undefined;
 const proofOf = (challenge: string, device: Buffer): Promise<Proof> => one("select * from app.code_proof($1,$2)", [challenge, device]);
 
+/** A new session, or undefined after the refusal has been sent. */
+export async function signIn(b: unknown, res: Response): Promise<ReturnType<typeof sessionBody> | undefined> {
+  const v = parsed(SignInInput, b), keys = identity(), device = deviceHash(v.device), address = addressOf(res);
+  const [challenge, phones, missing] = v.kind === "code" ? [v.challengeId, null, "CODE_EXPIRED" as const] : [null, keys.number(v.phone).hashes, "CODE_NEEDED" as const];
+  // A number and PIN that an older secret closed are closed again with today's, in this one moment the PIN is known.
+  const right = await rightPin(res, v.pin, () => one(PIN_TRY, [challenge, phones, device, null, address]), missing, async (t, stored) => {
+    if (keys.isToday(stored)) return [null, null, null, null];
+    const { key, hashes, sealed } = keys.number(keys.phone(t.phone_sealed));
+    return [key, hashes[0], sealed, await keys.newPin(v.pin)];
+  });
+  if (!right) return;
+  const token = newToken(), shared = v.kind === "code" && v.shared === true;
+  const r = await one("select * from app.pin_passed($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)",
+    [challenge, phones, device, address, right.compared, tokenHash(token), shared, v.deviceName, ...right.value]);
+  if (!r) return void sendProblem(res, missing);
+  if (!r.session_id) return void right.changed();
+  log("signed_in", { correlationId: res.locals.correlationId, created: false, shared });
+  return sessionBody(token, r, shared);
+}
+
 @Controller("api/v1")
 export class AuthController {
   /** The same answer for every number. */
@@ -122,22 +142,7 @@ export class AuthController {
     res.status(201).json(sessionBody(token, r, shared));
   }
   @Post("auth/sign-in") async signIn(@Body() b: unknown, @Res() res: Response): Promise<void> {
-    const v = parsed(SignInInput, b), keys = identity(), device = deviceHash(v.device), address = addressOf(res);
-    const [challenge, phones, missing] = v.kind === "code" ? [v.challengeId, null, "CODE_EXPIRED" as const] : [null, keys.number(v.phone).hashes, "CODE_NEEDED" as const];
-    // A number and PIN that an older secret closed are closed again with today's, in this one moment the PIN is known.
-    const right = await rightPin(res, v.pin, () => one(PIN_TRY, [challenge, phones, device, null, address]), missing, async (t, stored) => {
-      if (keys.isToday(stored)) return [null, null, null, null];
-      const { key, hashes, sealed } = keys.number(keys.phone(t.phone_sealed));
-      return [key, hashes[0], sealed, await keys.newPin(v.pin)];
-    });
-    if (!right) return;
-    const token = newToken(), shared = v.kind === "code" && v.shared === true;
-    const r = await one("select * from app.pin_passed($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)",
-      [challenge, phones, device, address, right.compared, tokenHash(token), shared, v.deviceName, ...right.value]);
-    if (!r) return sendProblem(res, missing);
-    if (!r.session_id) return right.changed();
-    log("signed_in", { correlationId: res.locals.correlationId, created: false, shared });
-    res.status(200).json(sessionBody(token, r, shared));
+    const made = await signIn(b, res); if (made) res.status(200).json(made);
   }
   /** On any phone, after a code. No session comes back: the app signs in with the same challenge and the new PIN. */
   @Post("auth/pin-reset") async resetPin(@Body() b: unknown, @Res() res: Response): Promise<void> {
