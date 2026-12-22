@@ -15,7 +15,7 @@ VD-512.09,apps/api/test/gone-links.test.mjs,"VD-512.09 an old link answers 410 w
 VD-512.09,benchmarks/drama/lists.csv,times of an unknown and a never released link,
 VD-512.10,db/test/mylist-gone.test.mjs,"VD-512.10 who was given access reads that it is kept while the drama is away, and plays the locked episode after the restore without a new grant",phone: the line under the gone card (ACCESS_KEPT of packages/policy) and its way to Help
 VD-512.10,db/test/mylist-gone.test.mjs,"VD-512.10 access that ended or was taken back is not called kept, and the sentence says where to ask in both languages",
-VD-512.12,db/test/mylist-scale.test.mjs,"VD-512.12 page 1 and page 100 of a list of 5,000 dramas cost one query each, in every order","load: 10 minutes of 500 changes a second beside 33,300 watch records a second on a machine of its own"
+VD-512.12,db/test/mylist-scale.test.mjs,"VD-512.12 page 1 and page 100 of a list of 5,000 dramas cost one query each, in every order","load: a driver in benchmarks/drama (none is written) and its run of 10 minutes on a machine of its own: 500 saves, moves and openings a second over HTTP beside 33,300 watch records a second in batches of 1,000"
 VD-513.01,db/test/playlists.test.mjs,"VD-513.01 a playlist of dramas and episodes is made, named, described and reordered",
 VD-513.01,db/test/playlists.test.mjs,"VD-513.01 taking an item out and deleting a list leaves the dramas, the likes and My List as they were",
 VD-513.01,db/test/playlists.test.mjs,"VD-513.01 nobody else reads, fills, moves, renames or deletes my list, and it takes only what everyone can see",
