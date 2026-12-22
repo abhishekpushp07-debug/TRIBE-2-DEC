@@ -69,23 +69,23 @@ VD-109.06,apps/api/test/drama-create.test.mjs,VD-109 a drama that never went out
 VD-109.07,apps/api/test/drama-create.test.mjs,"VD-109 the owner's list pages by 30, newest first, and holds only the owner's",
 VD-109.12,apps/api/test/drama-away.test.mjs,VD-105 a withdrawn drama is gone from a busy API within seconds of the commit,"other lane: search, feed and the video files at the edge double, 20 dramas in play with the times printed"
 VD-109.12,apps/api/test/drama-share.test.mjs,VD-120.02 a code of what left the public says why; an unknown and a malformed code are one 404,
-VD-110.01,db/test/drama-rules.test.mjs,a drama goes out or is scheduled only with every detail set,"plan line: no drama exists without a language, and reasons are asked for only beside a UA rating, so 4 refusals and 3 names in one answer are the most there can be"
+VD-110.01,db/test/drama-rules.test.mjs,a drama goes out or is scheduled only with every detail set,
 VD-110.01,apps/api/test/drama-moves.test.mjs,VD-110 a release names every missing detail in one answer and changes nothing,
-VD-110.02,db/test/drama-limits.test.mjs,"VD-110.02 the seven reasons, and no eighth",case: a row with fear from before 0020 is kept as horror; the 7 codes read from the contract
+VD-110.02,db/test/drama-limits.test.mjs,"VD-110.02 the seven reasons, and no eighth",
 VD-110.02,apps/api/test/drama-create.test.mjs,"VD-109 no channel, a bad detail or an owner in the body makes no drama",
-VD-110.03,db/test/drama-limits.test.mjs,"VD-110.03 every mix of rating and reasons: no unrated, no A and no unexplained rating goes out",case: the 24 mixes over the API as well
-VD-110.04,db/test/drama-limits.test.mjs,VD-110.05 a higher episode lifts the drama's rating in the same moment it goes out,"case: 20 random orders by API and by SQL; plan line: after a release a rating only rises (VD-110.06), so it stays when the highest episode leaves"
-VD-110.05,db/test/drama-limits.test.mjs,VD-110.05 a higher episode lifts the drama's rating in the same moment it goes out,other lane: free addresses that are gone after the lift (they are null until freePlay of the play lane is joined)
+VD-110.03,db/test/drama-limits.test.mjs,"VD-110.03 every mix of rating and reasons: no unrated, no A and no unexplained rating goes out",
+VD-110.04,db/test/drama-limits.test.mjs,VD-110.05 a higher episode lifts the drama's rating in the same moment it goes out,
+VD-110.05,db/test/drama-limits.test.mjs,VD-110.05 a higher episode lifts the drama's rating in the same moment it goes out,
 VD-110.05,db/test/drama-five.test.mjs,"VD-110.05 no drama is rated below an episode that is out in it, before its release too",
 VD-110.05,apps/api/test/drama-five.test.mjs,VD-110.05 a rating below an episode that is out is refused before the drama's release too,
 VD-110.05,apps/api/test/drama-limits.test.mjs,"VD-110.05 an episode has a text, a rating and its reasons",
 VD-110.06,apps/api/test/drama-limits.test.mjs,"VD-110.06, VD-110.11 after release the answer says which detail is final",other lane: the appeal that makes exactly 1 open request (safety)
 VD-110.06,db/test/drama-limits.test.mjs,"VD-110.06, VD-110.11 after release a rating only rises and a yes to AI stays",
 VD-110.06,db/test/drama-limits.test.mjs,VD-110.06 the platform's floor lifts a rating and its creator cannot go below it,
-VD-110.11,apps/api/test/drama-moves.test.mjs,VD-110 a release names every missing detail in one answer and changes nothing,build: a new video file does not ask the AI question again
+VD-110.11,apps/api/test/drama-moves.test.mjs,VD-110 a release names every missing detail in one answer and changes nothing,
 VD-110.11,apps/api/test/drama-limits.test.mjs,"VD-110.06, VD-110.11 after release the answer says which detail is final",
 VD-110.11,db/test/drama-limits.test.mjs,"VD-110.06, VD-110.11 after release a rating only rises and a yes to AI stays",
-VD-110.12,apps/api/test/drama-create.test.mjs,"VD-109 no channel, a bad detail or an owner in the body makes no drama","build: the codes have no names in Hindi, English and their own script; case: a release in each of the 14 languages"
+VD-110.12,apps/api/test/drama-create.test.mjs,"VD-109 no channel, a bad detail or an owner in the body makes no drama",
 VD-111.01,apps/api/test/drama-episodes.test.mjs,VD-111 twenty parallel inserts get twenty different numbers,"case: moves and deletes beside the inserts, 1,000 rounds against a model"
 VD-111.02,apps/api/test/drama-episodes.test.mjs,"VD-111 a slot takes the lowest free number, or the one it asks for; season is only a label",build: the refusal of the 501st slot does not say the limit in words; case: 1 to 7 present gives 8
 VD-111.02,apps/api/test/drama-episodes.test.mjs,"VD-114 a hundred slots in one call; the same key makes no more; 101, and a 501st slot, are refused",
