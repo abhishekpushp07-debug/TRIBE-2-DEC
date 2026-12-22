@@ -1,5 +1,7 @@
 package dev.tribe.app.shell
 
+import dev.tribe.app.displayOption
+import dev.tribe.app.net.Login
 import java.io.EOFException
 import java.io.RandomAccessFile
 import javax.crypto.KeyGenerator
@@ -46,7 +48,7 @@ class StartupTest {
     fun noOversizedReplacementCanBeSealed() {
         val key = KeyGenerator.getInstance("AES").generateKey()
         var record = PhoneRecord.create()
-        repeat(5) { record = record.personal(it.toString() + "x".repeat(54_000), "sample") }
+        repeat(5) { record = record.personal(Login("one", "sample", it.toString() + "x".repeat(54_000))) }
         assertThrows(IllegalArgumentException::class.java) { record.seal(key) }
     }
 
