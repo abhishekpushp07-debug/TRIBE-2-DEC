@@ -1,6 +1,7 @@
 // The contract of the five upload doors.
 import { UploadPartsInput, UploadStartInput } from "@tribe/validators";
 import { idempotencyHeader } from "../../inputs/api";
+import * as told from "../catalogue/operation";
 import type { Operation } from "../shared";
 
 const str = { type: "string" };
@@ -147,4 +148,47 @@ export const OPERATIONS: readonly Operation[] = [
       ...problems({ "409": "MOVE_REFUSED", "429": "RATE_LIMITED", "503": "STORE_UNAVAILABLE" }),
     },
   },
+];
+
+const SAID = told.object({ en: str, hi: str });
+const FILE = told.object({
+  id: str,
+  state: str,
+  reason: told.orNull(str),
+  note: told.orNull(str),
+  duration_ms: told.orNull({ type: "integer" }),
+  created_at: told.time,
+  live: { type: "boolean" },
+  offer: { ...told.orNull(str), enum: ["use", "back", null] },
+  until: told.orNull(told.time),
+});
+const CHANGE = told.object({
+  at: told.time,
+  by: told.orNull(told.object({ id: str, name: told.orNull(str) })),
+  note: told.orNull(str),
+  reason: SAID,
+});
+const VIDEOS = told.object({ files: list(FILE), changes: list(CHANGE) });
+
+/** The videos of one episode (files.ts). */
+export const FILE_OPERATIONS = [
+  told.operation("get", "/api/v1/episodes/{id}/files", {
+    id: "listEpisodeFiles",
+    summary: "The videos of my episode, what each can still do, and who changed it when and why",
+    ok: VIDEOS,
+    refuses: ["NOT_FOUND"],
+  }),
+  told.operation("post", "/api/v1/uploads/{id}/use", {
+    id: "useUpload",
+    summary: "Yes to a new video that waits, or back to one that was live in the last seven days",
+    ok: VIDEOS,
+    refuses: [
+      "NOT_FOUND",
+      "FORBIDDEN",
+      "REMOVED_BY_PLATFORM",
+      "CHANNEL_SUSPENDED",
+      "VIDEO_NOT_READY",
+      "GONE",
+    ],
+  }),
 ];

@@ -188,3 +188,27 @@ test("VD-220.12 a stranger is told 404, someone signed out 401, for the list and
   await rowsOf("update app.sessions set revoked_at = now() where account_id = $1", [s.who.id]);
   assert.deepEqual(await refused(s.who), ["401 SESSION_EXPIRED", "401 SESSION_EXPIRED"]);
 });
+
+test("VD-220.12 one who writes the captions sees the videos without a button, and is told 403 when they try one", async () => {
+  const s = await site();
+  const episode = s.episodes[0] ?? "";
+  const old = await liveOf(episode);
+  await converted(await upload(s, episode));
+  const writer = await newAccount();
+  // The team of VD-623 as far as these two doors ask for it: a right for the role, and the rows behind it.
+  await rowsOf(`do $$ begin
+    create policy test_team on app.media_assets for select to app_user using ((select app.me()) = '${writer.id}');
+    create or replace function app.may_studio(p_channel uuid, p_wanted text) returns boolean language sql stable security definer set search_path = '' as $f$
+      select exists (select from app.channels c where c.id = p_channel and c.owner_id = (select app.me())) or (select app.me()) = '${writer.id}' and p_wanted in ('read', 'captions') $f$;
+  end $$`);
+  const [status, { files, changes }] = await own(writer, `GET episodes/${episode}/files`);
+  assert.deepEqual([status, files.length, changes.length], [200, 2, 1]);
+  assert.deepEqual(
+    files.map((/** @type {any} */ file) => file.offer),
+    [null, null],
+  );
+  const [refused, { code }] = await own(writer, `POST uploads/${old}/use`);
+  assert.deepEqual([refused, code], [403, "FORBIDDEN"]);
+  assert.notEqual(await liveOf(episode), old);
+  assert.equal((await own(s.who, `POST uploads/${old}/use`))[0], 200, "its creator may");
+});

@@ -4,9 +4,9 @@ import { Controller, Get, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import type { PoolClient } from "pg";
 import { db, withActor } from "../../db";
-import { list, object, operation, orNull, str, time } from "../catalogue/operation";
 import { pathId, perform, Refused, signed } from "../catalogue/reply";
 import { openDrama } from "../catalogue/rows";
+import { mayStudio } from "../studio/rights";
 import { REASONS, type Said } from "./files-texts";
 
 /** The newest first; a creator who changes an episode more often than this looks at the end of a long story. */
@@ -28,7 +28,7 @@ const FILES = `select m.id, m.state, m.reason, m.note, m.duration_ms, m.created_
   from app.episodes e join app.media_assets m on m.episode_id = e.id
   cross join lateral (select case when m.id is not distinct from e.media_id or app.video_refusal(m.id) is not null then null
     when m.replaced_at is null then 'use' else 'back' end as offer) can
-  where e.id = $1 and e.owner_id = (select app.me()) order by m.created_at desc, m.id desc limit ${SHOWN}`;
+  where e.id = $1 order by m.created_at desc, m.id desc limit ${SHOWN}`;
 
 interface Change {
   at: Date;
@@ -45,34 +45,44 @@ interface Shown {
   files: File[];
   changes: (Omit<Change, "why"> & { reason: Said })[];
 }
+/** What is not there for somebody is answered like what does not exist; a role that does not reach this far is told so. */
+async function may(c: PoolClient, channel: string | undefined, wanted: string): Promise<void> {
+  if (channel === undefined || !(await mayStudio(c, channel, "read")))
+    throw new Refused("NOT_FOUND");
+  if (!(await mayStudio(c, channel, wanted))) throw new Refused("FORBIDDEN");
+}
+
 async function files(c: PoolClient, episode: string): Promise<Shown> {
-  const own = await c.query(
-    "select from app.episodes where id = $1 and owner_id = (select app.me())",
+  const found = await c.query<{ channel: string }>(
+    "select d.channel_id as channel from app.episodes e join app.dramas d on d.id = e.drama_id where e.id = $1",
     [episode],
   );
-  if (own.rowCount === 0) throw new Refused("NOT_FOUND");
-  const found = await c.query<File>(FILES, [episode]);
+  await may(c, found.rows[0]?.channel, "read");
   const { rows } = await c.query<Change>(CHANGES, [episode]);
   return {
-    files: found.rows,
+    files: (await c.query<File>(FILES, [episode])).rows,
     changes: rows.map(({ why, ...change }) => ({ ...change, reason: REASONS[why] })),
   };
 }
 
+interface Place {
+  channel: string;
+  drama: string;
+  episode: string;
+}
 /** The database decides whether this video may take the place (0168); here its drama is locked first, as in every other change. */
 async function use(c: PoolClient, id: string): Promise<string> {
-  const { rows } = await c.query<{ drama_id: string; episode_id: string }>(
-    "select drama_id, episode_id from app.media_assets where id = $1 and owner_id = (select app.me()) and episode_id is not null",
+  const { rows } = await c.query<Place>(
+    `select d.channel_id as channel, d.id as drama, m.episode_id as episode
+     from app.media_assets m join app.dramas d on d.id = m.drama_id where m.id = $1 and m.episode_id is not null`,
     [id],
   );
-  const [file] = rows;
-  if (!file) throw new Refused("NOT_FOUND");
-  await openDrama(c, file.drama_id);
-  await c.query("update app.episodes set media_id = $2, updated_at = now() where id = $1", [
-    file.episode_id,
-    id,
-  ]);
-  return file.episode_id;
+  await may(c, rows[0]?.channel, "release");
+  const { drama = "", episode = "" } = rows[0] ?? {};
+  await openDrama(c, drama);
+  const sql = "update app.episodes set media_id = $2, updated_at = now() where id = $1";
+  await c.query(sql, [episode, id]);
+  return episode;
 }
 
 @Controller("api/v1")
@@ -99,38 +109,3 @@ export class FilesController {
     });
   }
 }
-
-const SAID = object({ en: str, hi: str });
-const FILE = object({
-  id: str,
-  state: str,
-  reason: orNull(str),
-  note: orNull(str),
-  duration_ms: orNull({ type: "integer" }),
-  created_at: time,
-  live: { type: "boolean" },
-  offer: { ...orNull(str), enum: ["use", "back", null] },
-  until: orNull(time),
-});
-const CHANGE = object({
-  at: time,
-  by: orNull(object({ id: str, name: orNull(str) })),
-  note: orNull(str),
-  reason: SAID,
-});
-const VIDEOS = object({ files: list(FILE), changes: list(CHANGE) });
-
-export const fileOperations = [
-  operation("get", "/api/v1/episodes/{id}/files", {
-    id: "listEpisodeFiles",
-    summary: "The videos of my episode, what each can still do, and who changed it when and why",
-    ok: VIDEOS,
-    refuses: ["NOT_FOUND"],
-  }),
-  operation("post", "/api/v1/uploads/{id}/use", {
-    id: "useUpload",
-    summary: "Yes to a new video that waits, or back to one that was live in the last seven days",
-    ok: VIDEOS,
-    refuses: ["NOT_FOUND", "REMOVED_BY_PLATFORM", "CHANNEL_SUSPENDED", "VIDEO_NOT_READY", "GONE"],
-  }),
-];

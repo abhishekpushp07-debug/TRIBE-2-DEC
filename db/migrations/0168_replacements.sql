@@ -22,7 +22,7 @@ create index replacements_episode_idx on app.replacements (episode_id, id);
 create index replacements_file_idx on app.replacements (media_id);
 create index replacements_by_idx on app.replacements (by_id);
 alter table app.replacements enable row level security; alter table app.replacements force row level security;
-create policy replacements_own    on app.replacements for select to app_user using (exists (select from app.episodes e where e.id = episode_id and e.owner_id = (select app.me())));
+create policy replacements_own    on app.replacements for select to app_user using (exists (select from app.episodes e join app.dramas d on d.id = e.drama_id where e.id = episode_id and app.may_studio(d.channel_id, 'read')));
 create policy replacements_worker on app.replacements for select to app_worker using ((select app.worker_id()) is not null);
 create policy replacements_writer on app.replacements for insert to owner_migrator with check (pg_trigger_depth() > 0);
 create policy replacements_erase  on app.replacements for all to owner_migrator using ((select app.by_program())) with check ((select app.by_program()));
@@ -42,15 +42,17 @@ begin
 end $$;
 create trigger file_changed after update of media_id on app.episodes for each row when (old.media_id <> new.media_id) execute function app.file_changed();
 
--- Why its creator may not put a video in its place: the platform took it down, its seven days are over, or it is not ready. Null:
--- they may, as a yes to one that waits or as the way back. What was taken down stays down: a file that a case names and that nobody
--- has cleared, whatever became of its episode since.
+-- Why the caller may not put a video in its place: it is not there for them, their role does not reach this, the platform took it
+-- down, its seven days are over, or it is not ready. Null: they may, as a yes to one that waits or as the way back. What was taken
+-- down stays down: a file that a case names and that nobody has cleared, whatever became of its episode since.
 create function app.video_refusal(p_media uuid) returns text language sql stable security definer set search_path = '' as $$
-  select case when m.reason like 'SAFETY%' or exists (select from app.cases c where c.target_kind = 'episode' and c.target_id = m.episode_id and c.media_id = m.id
+  select case when m.id is null or not app.may_studio(d.channel_id, 'read') then 'TS001'
+      when not app.may_studio(d.channel_id, 'release') then 'TS003'
+      when m.reason like 'SAFETY%' or exists (select from app.cases c where c.target_kind = 'episode' and c.target_id = m.episode_id and c.media_id = m.id
         and coalesce(c.decision, 'remove') = 'remove' and not exists (select from app.appeals a where a.case_id = c.id and a.outcome = 'overturned')) then 'TR002'
       when m.replaced_at < now() - interval '7 days' then 'TR008'
       when m.state <> 'ready' then 'TR004' end
-    from app.media_assets m where m.id = p_media and m.owner_id = (select app.me()) $$;
+    from (values (p_media)) v (id) left join app.media_assets m on m.id = v.id left join app.dramas d on d.id = m.drama_id $$;
 create function app.guard_file() returns trigger language plpgsql set search_path = '' as $$
 declare v_code text := case when new.media_id is null then 'TR004' else app.video_refusal(new.media_id) end;
 begin

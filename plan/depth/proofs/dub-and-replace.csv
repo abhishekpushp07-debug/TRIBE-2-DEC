@@ -19,7 +19,8 @@ VD-220.08,apps/api/test/replace-creator.test.mjs,"VD-220.08 a released episode g
 VD-220.09,apps/worker/test/replace-film.test.mjs,VD-220.09 the seek strip and the start pictures are made again from the new file,"the marks of captions (VD-217.11), dubs and the own cover"
 VD-220.11,apps/worker/test/replace-edge.test.mjs,VD-220.11 after seven days an old package leaves store and edge; one that a legal hold needs lies sealed at an address nobody knows,
 VD-220.11,apps/worker/test/replace-edge.test.mjs,"VD-220.11 when the hold ends, the sealed copy goes too",
-VD-220.12,apps/api/test/replace-creator.test.mjs,"VD-220.12 each replacement has its date, person and reason in English and Hindi",replacements by two people and the subtitle role's 403: the roles of VD-623.02; the page of the web Studio: VD-601
+VD-220.12,apps/api/test/replace-creator.test.mjs,"VD-220.12 each replacement has its date, person and reason in English and Hindi","a second person in the history and the 403 of the real subtitle role: the team of VD-623.02 (these doors ask app.may_studio); the page of the web Studio, in the frame of VD-601.03"
 VD-220.12,apps/api/test/replace-creator.test.mjs,VD-220.12 viewers see the note of the creator and nothing else of a change,
 VD-220.12,apps/api/test/replace-creator.test.mjs,"VD-220.12 a stranger is told 404, someone signed out 401, for the list and for the tap",
+VD-220.12,apps/api/test/replace-creator.test.mjs,"VD-220.12 one who writes the captions sees the videos without a button, and is told 403 when they try one",
 VD-220.13,apps/worker/test/replace-rules.test.mjs,"VD-220.13 two new files for one episode end in one live file, the one sent last, whatever order they finish in",
