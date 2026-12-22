@@ -1,0 +1,32 @@
+{
+ "pocket": "VD-j2-5",
+ "recorded_at": "2026-12-22T16:46:25.946Z",
+ "head": "1e825dc3d89f6e307194b8a0fae0856b70225bc9",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M .do/app.yaml",
+  " M apps/api/src/http.ts",
+  " M apps/api/test/origins.test.mjs",
+  " M apps/worker/test/media/kit.ts",
+  " M apps/worker/test/safety-outside.test.mjs",
+  " M db/test/drama-free.test.mjs",
+  " M db/test/preview.test.mjs",
+  " M db/test/shelf.ts",
+  "?? evidence/redlogs/VD-j2-4.json"
+ ],
+ "command": "node --test --test-reporter=spec --test-timeout=120000 apps/worker/test/safety-outside.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/safety/outside.ts",
+   "at_base": null,
+   "at_record": "abc844eb0563e3d0bbe6dbd8c9b5d83dcd3bdecc"
+  },
+  {
+   "path": "apps/worker/src/safety/outside-round.ts",
+   "at_base": null,
+   "at_record": "17990f919cb53a9eb5e1de6ae57579c3c3005eae"
+  }
+ ],
+ "log": "VD-j2-5.log"
+}

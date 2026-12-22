@@ -109,12 +109,27 @@ test("an old copy of the database is told all of it again, once", async () => {
 test("a store that is away loses nothing: the lines wait", async () => {
   await removal(db);
   const before = (await store.lines("outside/")).length;
-  const put = () => Promise.reject(new Error("the store is away"));
+  const putJson = () => Promise.reject(new Error("the store is away"));
   assert.ok(
-    (await shift(db).round({ shelf: { ...store, put } })).some((l) => l.includes("outside_waits")),
+    (await shift(db).round({ shelf: { ...store, putJson } })).some((l) =>
+      l.includes("outside_waits"),
+    ),
   );
   await shift(db).round({ shelf: store });
   assert.equal((await store.lines("outside/")).length, before + 1);
+});
+
+test("every edge asks for an emergency list again after five seconds, as for the one the worker writes", async () => {
+  const other = await shelf();
+  const block = {
+    kind: /** @type {const} */ ("package"),
+    name: "one",
+    hours: 1,
+    by: "duty.officer",
+    why: "test",
+  };
+  await outside.blockNow(other, block);
+  assert.equal(other.asked.get("edge/blocked.json"), 5);
 });
 
 test("with the database dead one command still blocks a drama at the edge, and the database learns of it later", async () => {
@@ -131,9 +146,11 @@ test("with the database dead one command still blocks a drama at the edge, and t
   const list = JSON.parse((await store.lines("edge/blocked.json")).join(""));
   assert.deepEqual(Object.keys(list), ["drama:other", `drama:${d.id}`]);
   assert.ok(list[`drama:${d.id}`] > Date.now() / 1000 + 23 * 3600);
-  await shift(db).round({ shelf: store });
-  await shift(db).round({ shelf: store });
-  // The table the edge's list is written from; the removals of this file left their own lines there.
+  // The table the edge's list is written from, once a minute at least; the removals of this file left their own lines there. The
+  // smallest round, every ten seconds, brings the order in: until then the list without it could win.
   const lines = "select name from app.edge_blocks where kind = 'drama' order by name = 'other'";
-  assert.deepEqual(await db.admin(lines), [{ name: d.id }, { name: "other" }]);
+  for (const size of /** @type {const} */ (["short", "hour"])) {
+    await shift(db).round({ shelf: store, size });
+    assert.deepEqual(await db.admin(lines), [{ name: d.id }, { name: "other" }], size);
+  }
 });

@@ -125,9 +125,12 @@ async function creator(admin: Client): Promise<{ owner: string; drama: string }>
   );
   const drama = await one<{ id: string }>(
     admin,
-    `with c as (insert into app.channels (owner_id, name) values ($1, 'Test') returning id)
-     insert into app.dramas (channel_id, owner_id, title, language, genres, rating, ai_made)
-     select id, $1, 'T', 'hi', '{family}', 'U', false from c returning id`,
+    `with c as (insert into app.channels (owner_id, name) values ($1, 'Test') returning id),
+       d as (insert into app.dramas (channel_id, owner_id, title, language, genres, rating, ai_made)
+         select id, $1, 'T', 'hi', '{family}', 'U', false from c returning id),
+       -- Without a word about the rights nothing is released.
+       r as (insert into app.drama_rights (drama_id, owner_id, picture, story, music) select id, $1, 'own', 'own', 'none' from d)
+     select id from d`,
     [owner],
   );
   return { owner, drama: drama.id };

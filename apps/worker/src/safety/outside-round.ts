@@ -7,12 +7,12 @@ export type { Shelf } from "./outside";
 
 export async function outsideRound(
   outbox: Outbox,
-  { log, shelf, size }: { log: Log; shelf: Shelf | undefined; size: string },
+  { log, shelf }: { log: Log; shelf: Shelf | undefined },
 ): Promise<void> {
   if (shelf === undefined) return;
   try {
     await sendOutside(outbox, shelf);
-    if (size !== "short") await takeUrgent(outbox, shelf);
+    await takeUrgent(outbox, shelf); // at once: the worker writes the edge's list from the table, and would drop the order
   } catch (e) {
     log("outside_waits", { error: e instanceof Error ? e.message : "error" });
   }

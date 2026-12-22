@@ -4,7 +4,9 @@ import { createClient } from "./client.gen";
 export type Conn = "checking" | "online" | "degraded" | "offline";
 const api = createClient(process.env.EXPO_PUBLIC_BACKEND_URL ?? "");
 export async function checkHealth(): Promise<Conn> {
-  try { const r = await api.getHealth({ signal: AbortSignal.timeout(6000) }); return r.ok && r.data.ok && r.data.db ? "online" : "degraded"; } catch { return "offline"; }
+  const r = await api.getHealth({ signal: AbortSignal.timeout(6000) });
+  if (r.kind === "no-network") return "offline";
+  return r.kind === "value" && r.value.ok && r.value.db ? "online" : "degraded";
 }
 export function useHealth(online: boolean, every = 20_000): Conn {
   const [s, set] = useState<Conn>("checking");

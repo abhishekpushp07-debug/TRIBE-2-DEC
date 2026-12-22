@@ -102,10 +102,21 @@ const plain = (/** @type {string} */ key, /** @type {string} */ value) => ({
 });
 // Boot refuses each placeholder, so a deploy without the measured hop count or a supplier never serves.
 const sms = plain("SMS_PROVIDER", "REPLACE_SMS_PROVIDER");
+const open = (/** @type {string} */ key) => ({ key, scope: "RUN_TIME" });
 const store = [
-  ...["STORE_ENDPOINT", "STORE_REGION", "STORE_BUCKET"].map((key) => ({ key, scope: "RUN_TIME" })),
+  ...["STORE_ENDPOINT", "STORE_REGION", "STORE_BUCKET"].map(open),
   ...["STORE_KEY_ID", "STORE_SECRET"].map(secret),
 ];
+const edge = ["EDGE_SUPPLIER", "EDGE_BASE_URL"].map(open);
+const sealed = [
+  "EDGE_SIGNING_KEY",
+  "VIEWER_TICKET_KEYS",
+  "SAFETY_KEY",
+  "GRIEVANCE_NAME",
+  "GRIEVANCE_EMAIL",
+  "GRIEVANCE_PHONE",
+  "GRIEVANCE_ADDRESS",
+].map(secret);
 
 test("Q preview runs two API machines with separate readiness and liveness", () => {
   check("services", [
@@ -135,6 +146,9 @@ test("Q preview runs two API machines with separate readiness and liveness", () 
           "REVIEW_CODE",
         ].map(secret),
         ...store,
+        ...edge,
+        open("EDGE_KEY_ID"),
+        ...sealed,
       ],
     },
   ]);
@@ -160,6 +174,9 @@ test("Q preview runs quick work and video work on machines of their own", () => 
         secret("DATABASE_URL"),
         secret("AUTH_PEPPER"),
         ...store,
+        ...edge,
+        ...["EDGE_PURGE_TARGET", "EDGE_PURGE_KEY_ID"].map(open),
+        secret("EDGE_PURGE_SECRET"),
       ],
     },
     {
