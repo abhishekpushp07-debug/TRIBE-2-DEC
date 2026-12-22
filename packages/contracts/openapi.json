@@ -14912,6 +14912,7 @@
                     "channels",
                     "dramas",
                     "next",
+                    "age_step",
                     "empty"
                   ],
                   "additionalProperties": false,
@@ -14966,6 +14967,7 @@
                           "id",
                           "handle",
                           "name",
+                          "whole",
                           "followers",
                           "drama_count",
                           "dramas"
@@ -14981,6 +14983,10 @@
                           "name": {
                             "type": "string"
                           },
+                          "whole": {
+                            "type": "boolean",
+                            "description": "The text is its name or handle"
+                          },
                           "followers": {
                             "type": "integer"
                           },
@@ -14995,6 +15001,7 @@
                                 "id",
                                 "title",
                                 "title_other",
+                                "typed",
                                 "language",
                                 "genres",
                                 "rating",
@@ -15034,6 +15041,62 @@
                                     }
                                   },
                                   "description": "The title in a second language, or null"
+                                },
+                                "typed": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "required": [
+                                    "whole",
+                                    "title",
+                                    "other"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "whole": {
+                                      "type": "boolean"
+                                    },
+                                    "title": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "required": [
+                                          "from",
+                                          "to"
+                                        ],
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "from": {
+                                            "type": "integer"
+                                          },
+                                          "to": {
+                                            "type": "integer"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "other": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "required": [
+                                          "from",
+                                          "to"
+                                        ],
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "from": {
+                                            "type": "integer"
+                                          },
+                                          "to": {
+                                            "type": "integer"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "description": "The typed words in title and in title_other, always whole words, as places in UTF-16 units; whole: the text is the drama's whole name. Null in a list that is not made of the text"
                                 },
                                 "language": {
                                   "type": "string"
@@ -15223,6 +15286,7 @@
                           "id",
                           "title",
                           "title_other",
+                          "typed",
                           "language",
                           "genres",
                           "rating",
@@ -15262,6 +15326,62 @@
                               }
                             },
                             "description": "The title in a second language, or null"
+                          },
+                          "typed": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "required": [
+                              "whole",
+                              "title",
+                              "other"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "whole": {
+                                "type": "boolean"
+                              },
+                              "title": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "required": [
+                                    "from",
+                                    "to"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "from": {
+                                      "type": "integer"
+                                    },
+                                    "to": {
+                                      "type": "integer"
+                                    }
+                                  }
+                                }
+                              },
+                              "other": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "required": [
+                                    "from",
+                                    "to"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "from": {
+                                      "type": "integer"
+                                    },
+                                    "to": {
+                                      "type": "integer"
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "description": "The typed words in title and in title_other, always whole words, as places in UTF-16 units; whole: the text is the drama's whole name. Null in a list that is not made of the text"
                           },
                           "language": {
                             "type": "string"
@@ -15446,6 +15566,13 @@
                         "null"
                       ]
                     },
+                    "age_step": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "A UA16 drama has the text as its whole name. The app says so without its name and opens the age step with this id; after it, ua16=1 finds the drama"
+                    },
                     "empty": {
                       "type": [
                         "object",
@@ -15511,6 +15638,7 @@
                                   "id",
                                   "title",
                                   "title_other",
+                                  "typed",
                                   "language",
                                   "genres",
                                   "rating",
@@ -15550,6 +15678,62 @@
                                       }
                                     },
                                     "description": "The title in a second language, or null"
+                                  },
+                                  "typed": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "whole",
+                                      "title",
+                                      "other"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "whole": {
+                                        "type": "boolean"
+                                      },
+                                      "title": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "required": [
+                                            "from",
+                                            "to"
+                                          ],
+                                          "additionalProperties": false,
+                                          "properties": {
+                                            "from": {
+                                              "type": "integer"
+                                            },
+                                            "to": {
+                                              "type": "integer"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "other": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "required": [
+                                            "from",
+                                            "to"
+                                          ],
+                                          "additionalProperties": false,
+                                          "properties": {
+                                            "from": {
+                                              "type": "integer"
+                                            },
+                                            "to": {
+                                              "type": "integer"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "description": "The typed words in title and in title_other, always whole words, as places in UTF-16 units; whole: the text is the drama's whole name. Null in a list that is not made of the text"
                                   },
                                   "language": {
                                     "type": "string"
@@ -21197,6 +21381,7 @@
                         "required": [
                           "id",
                           "name",
+                          "channel",
                           "created_at"
                         ],
                         "additionalProperties": false,
@@ -21205,6 +21390,12 @@
                             "type": "string"
                           },
                           "name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "channel": {
                             "type": [
                               "string",
                               "null"

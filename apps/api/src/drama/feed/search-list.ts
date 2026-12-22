@@ -5,7 +5,8 @@ import { type Counts, WALL, wall } from "../wall";
 
 /**
  * A list of cards as JSON. `from` gives one row `e` of app.eligible_dramas for each drama, `place` its place in the list, and
- * `more` further columns. $4 is whether UA16 is asked for.
+ * `more` further columns. $4 is whether UA16 is asked for. `any (array[…])`: with a plain = the planner takes the slow index
+ * of the look-alike rule, 1.6 ms for each card.
  */
 export const cards = (from: string, place: string, more: string): string => `(
   select coalesce(json_agg(to_jsonb(card) - 'place' order by card.place), '[]') from (
@@ -17,7 +18,7 @@ export const cards = (from: string, place: string, more: string): string => `(
     from ${from}
     join app.dramas d on d.id = e.id ${MARKED}
     join app.channels c on c.id = e.channel_id
-    join app.handles h on h.channel_id = c.id and h.current
+    join app.handles h on h.channel_id = any (array[c.id]) and h.current
     where $4 or e.rating <> 'UA16') card)`;
 
 /** What is out of drama `e`, for lists that do not come from the search rows. */
@@ -37,4 +38,5 @@ export const shown = ({ cover, ...card }: Card): object => ({
   ...card,
   wall: wall(card.wall),
   cover: { manifest: cover.manifest, play: coverPlay(card.id, cover.package, card.rating) },
+  typed: null,
 });
