@@ -188,3 +188,12 @@ field paths or change the handling of an explicit application refusal.
   diagnostics to name the three known invalid configuration keys. Replace
   other boot failures with a stable classification. Never pass exception
   messages or submitted values through to the startup event.
+
+## A.K · Required configuration at boot (REQ-1112 and REQ-1113)
+
+- R30. Both boot scopes refuse an absent, empty or whitespace-only required
+  database URL with exit 78. Write the one config_missing event with the
+  missing key name to stderr. Never print any supplied value.
+- R31. Read only the environment's own keys. Inherited properties cannot
+  supply required settings or override optional defaults. Preserve supplied
+  nonblank values exactly and continue to omit keys outside the scope.

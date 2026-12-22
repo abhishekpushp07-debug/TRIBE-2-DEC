@@ -121,3 +121,11 @@ Use synthetic child-process logs and request/response doubles without a
 listener. Keep this pocket on the API producer side. The P005 scanner remains
 a separate consumer. Explicitly pass the response correlation ID to account
 events. Avoid per-request global registries.
+
+### A.K · Required settings
+
+Exercise the compiled registry in child processes with synthetic environments.
+Check exit status and both output streams before any database client starts.
+Validate presence at the shared boundary and leave URL parsing to its existing
+consumer. D-183's reduction of the remaining knobs belongs with the migration
+of their consumers, including D-181's worker removal.

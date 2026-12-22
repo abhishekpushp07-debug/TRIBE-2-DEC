@@ -1,0 +1,7 @@
+{
+ "packages/policy/test/config.test.mjs": [
+  "P002-A.K api refuses absent, empty, blank or inherited required settings by name",
+  "P002-A.K own values survive unchanged and inherited settings cannot replace defaults",
+  "P002-A.K worker refuses absent, empty, blank or inherited required settings by name"
+ ]
+}

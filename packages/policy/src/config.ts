@@ -56,11 +56,14 @@ export function proxyTrust(value: string): number | "loopback" {
 }
 
 export function loadConfig(scope: "api" | "worker", env: Record<string, string | undefined> = process.env): Config {
-  const out = {} as Config; const missing: string[] = [];
+  const out = {} as Config;
+  const missing: string[] = [];
   for (const [k, d] of Object.entries(REGISTRY) as [ConfigKey, Key][]) {
     if (d.scope !== scope && d.scope !== "both") continue;
-    const v = env[k];
-    if (v === undefined || v === "") { if (d.required) missing.push(k); else out[k] = d.default ?? ""; } else out[k] = v;
+    const value = Object.hasOwn(env, k) ? env[k] : undefined;
+    // Trim only for the presence check. Whitespace can be part of a secret.
+    if (d.required && !value?.trim()) missing.push(k);
+    else out[k] = value || d.default || "";
   }
   if (missing.length) {
     console.error(JSON.stringify({ msg: "config_missing", keys: missing, note: "refusing to start; values are never printed" }));

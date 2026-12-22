@@ -1,0 +1,12 @@
+✔ P002-A.K api refuses absent, empty, blank or inherited required settings by name (462.893214ms)
+✔ P002-A.K worker refuses absent, empty, blank or inherited required settings by name (169.11229ms)
+✔ P002-A.K own values survive unchanged and inherited settings cannot replace defaults (1.035874ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 944.893226
+{"suite_ok":true,"tests":3,"pass":3,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}
