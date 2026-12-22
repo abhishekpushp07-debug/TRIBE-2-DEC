@@ -1,0 +1,45 @@
+{
+ "pocket": "VD-door-4",
+ "recorded_at": "2026-12-22T12:51:58.998Z",
+ "head": "acd2567d6a944f446d8f5d8c9f13fe0a2c45d511",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/harness.ts",
+  "?? apps/api/test/not-me.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec --test-timeout=60000 apps/api/test/not-me.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/auth.ts",
+   "at_base": "d0ac82c837018052ce9d6a39ff012fcf8d755bc3",
+   "at_record": "f17765db771719f780d5f6b9ca99623387f6744d"
+  },
+  {
+   "path": "apps/api/src/openapi.ts",
+   "at_base": "6df894c500d63367505efb2db07d54863397e95a",
+   "at_record": "34f42ef710e03991db561ebec3383ffa435a2d20"
+  },
+  {
+   "path": "packages/validators/src/auth.ts",
+   "at_base": "c1c60c36e502568920afcbcbbab3c91c461c13cc",
+   "at_record": "5286360c877f3102fce6b75e2e2a8c5f624c2678"
+  },
+  {
+   "path": "db/migrations/0026_phone_accounts.sql",
+   "at_base": null,
+   "at_record": "2a5f8b18b1ee2774565cfb7e8a42dacee7d46b33"
+  },
+  {
+   "path": "db/migrations/0027_phone_sign_in.sql",
+   "at_base": null,
+   "at_record": "1d53a4bef58db29d8d2580c4154bc6fafd0c7bf2"
+  },
+  {
+   "path": "db/migrations/0027_phone_sign_in.down.sql",
+   "at_base": null,
+   "at_record": "d57fcd5e81eba5865aff4538ada01c0e1cbc7164"
+  }
+ ],
+ "log": "VD-door-4.log"
+}

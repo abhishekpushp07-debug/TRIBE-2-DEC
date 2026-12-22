@@ -1,0 +1,24 @@
+{
+ "pocket": "VD-gate-6",
+ "recorded_at": "2026-12-22T13:53:01.184Z",
+ "head": "703c9c85e9678bd22935ceebd1278f20a92afd32",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/gate.test.mjs"
+ ],
+ "command": "node --test --test-timeout=300000 --test-name-pattern=let through once|lets exactly|letting a file scripts/test/gate.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/gate.mjs",
+   "at_base": "51ea6bdd8b174f2ef61eff5e86501eebbce2565d",
+   "at_record": "23a364f2167d2c9b56349596181c52ffeaccfc95"
+  },
+  {
+   "path": "gate.config.json",
+   "at_base": "aa28a329424ba24622ac0b1362429721f6f99125",
+   "at_record": "8565d72d6948e5b35c47bdb40226fdc3dcc33d38"
+  }
+ ],
+ "log": "VD-gate-6.log"
+}

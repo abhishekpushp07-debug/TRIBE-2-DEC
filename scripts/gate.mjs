@@ -48,6 +48,13 @@ const paths = [...new Set([...index.keys(), ...others])].filter(isProd);
 const changed = new Set(paths.filter((p) => { const now = entry(p); return now !== null && now !== atBase.get(p); }));
 const entries = (existsSync(join(root, cfg.ledger)) ? readdirSync(join(root, cfg.ledger)) : []).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(root, cfg.ledger, f), "utf8")));
 const covered = new Map(); const problems = [];
+// D-245: a file the owner's word lets through without a red log, as one exact blob with mode 100644. That blob stands for the
+// file's base: any other version needs a red log, which must have seen this one or the phase base.
+const once = new Map(), noRedLog = [];
+for (const e of cfg.no_red_log ?? []) {
+  if (typeof e?.path === "string" && isProd(bytes(e.path)) && /^[0-9a-f]{40}([0-9a-f]{24})?$/.test(e.blob) && /^D-\d+$/.test(e.decision)) once.set(bytes(e.path), e.blob);
+  else problems.push(`gate config: no_red_log needs a production path, its blob and a decision: ${JSON.stringify(e)}`);
+}
 if (realpathSync(top) !== realpathSync(root)) problems.push(`git's work tree is ${top}, not the root: core.worktree names another folder`);
 // The earliest red log of a file must see it untouched since the base; later pockets may add red logs for it.
 // (Limit, V-38: this proves tests came first per file and per pocket, not per individual edit.)
@@ -57,10 +64,14 @@ for (const e of [...entries].sort((a, b) => a.recorded_at.localeCompare(b.record
   // Older entries may hold a non-id for "absent"; an id has 40 hex digits, or 64 in a SHA-256 repository (R63).
   const id = (v) => (typeof v === "string" && /^[0-9a-f]{40}([0-9a-f]{24})?$/.test(v) ? v : null);
   // Absent when the red log was recorded (never written, or deleted first) also counts: whatever is there now came after it.
-  if (!covered.has(p) && id(c.at_record) !== null && id(c.at_record) !== id(c.at_base)) problems.push(`${c.path}: changed before its red log (${e.pocket}, ${e.recorded_at})`);
+  if (!covered.has(p) && id(c.at_record) !== null && ![id(c.at_base), once.get(p)].includes(id(c.at_record))) problems.push(`${c.path}: changed before its red log (${e.pocket}, ${e.recorded_at})`);
   if (!covered.has(p)) covered.set(p, e.pocket);
 }
-for (const p of [...changed].sort()) if (!covered.has(p) && !exempt.includes(p)) problems.push(`${shown(p)}: production file changed since ${cfg.base.slice(0, 7)} with no red log`);
+for (const p of [...changed].sort()) {
+  if (covered.has(p) || exempt.includes(p)) continue;
+  if (once.has(p) && entry(p) === `100644 ${once.get(p)}`) noRedLog.push(shown(p));
+  else problems.push(`${shown(p)}: production file changed since ${cfg.base.slice(0, 7)} with no red log`);
+}
 // The full secret scan of the repository; a scan that did not finish fails the gate too.
 const scan = spawnSync("bash", ["scripts/secret-scan.sh"], { cwd: root, encoding: "utf8", env: withoutGit(process.env) });
 const said = `${scan.stderr ?? ""}`.split("\n").filter(Boolean), found = said.filter((l) => l.startsWith("  in: ")).map((l) => l.slice(6));
@@ -123,5 +134,5 @@ for (const l of lists) {
   else if (typeof json(at)?.list === "string" && json(at).list !== l) note([l], `${l}: never run: ${at} is the evidence of ${json(at).list}`);
 }
 for (const l of named) if (!lists.includes(l)) note([l], `${l}: never run`);
-console.log(JSON.stringify({ gate_ok: problems.length === 0, phase: cfg.phase, red_logs: entries.length, production_files_changed: changed.size, problems, stale_evidence: staleEvidence }));
+console.log(JSON.stringify({ gate_ok: problems.length === 0, phase: cfg.phase, red_logs: entries.length, production_files_changed: changed.size, problems, no_red_log: noRedLog, stale_evidence: staleEvidence }));
 process.exit(problems.length ? 1 : 0);

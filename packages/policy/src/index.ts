@@ -16,14 +16,19 @@ export const ERROR_CODES = {
   FORBIDDEN: { status: 403, title: "This is not allowed for this account" },
   CORS_REFUSED: { status: 403, title: "This origin is not allowed" },
   INTERNAL: { status: 500, title: "Something went wrong" },
-  // P007 / A02 (Engineering p060)
-  CLIENT_NOT_REGISTERED: { status: 400, title: "This app or return address is not registered" },
-  STATE_CONSUMED: { status: 400, title: "This sign-in attempt was already used or has expired" },
-  TOKEN_INVALID: { status: 401, title: "The sign-in could not be verified" },
+  // Phone number and PIN (VD-121 to VD-123)
+  SIGN_IN_UNAVAILABLE: { status: 503, title: "Sign-in is unavailable; try again shortly" },
+  CODE_WRONG: { status: 400, title: "This code is not right" },
+  CODE_EXPIRED: { status: 410, title: "This sign in took too long. Please start again." },
+  CODE_NEEDED: { status: 401, title: "Enter the code we send to this number" },
+  PIN_WRONG: { status: 401, title: "This PIN is not right" },
+  PIN_LOCKED: { status: 423, title: "Too many wrong PINs; try again later" },
+  HELD_AFTER_RESET: { status: 409, title: "For 24 hours after a forgotten PIN this cannot be changed" },
+  PROOF_NEEDED: { status: 403, title: "Nobody used this number here for a long time. Ask us for help to open the account." },
+  PIN_TOO_EASY: { status: 400, title: "Choose a PIN that is harder to guess" },
+  ACCOUNT_EXISTS: { status: 409, title: "This number already has an account; sign in" },
+  NOT_ELIGIBLE: { status: 403, title: "Accounts are for people aged 18 or older. You can still watch the free episodes without one." },
   SESSION_EXPIRED: { status: 401, title: "This session has ended; sign in again" },
-  NOT_ELIGIBLE: { status: 403, title: "This account cannot be created" },
-  REQUEST_OPEN: { status: 409, title: "A request is already open" },
-  ISSUER_UNAVAILABLE: { status: 503, title: "Sign-in is unavailable; try again shortly" },
   // Drama app (plan 07)
   PRECONDITION_REQUIRED: { status: 428, title: "Send the If-Match header from your last read" },
   REVISION_CHANGED: { status: 412, title: "Someone changed this first; reload and try again" },
@@ -41,6 +46,8 @@ export const ERROR_CODES = {
   UPLOAD_LIMIT: { status: 429, title: "Too many uploads at once" },
   UPLOAD_INCOMPLETE: { status: 409, title: "Some parts of the file have not arrived" },
   UPLOAD_CLOSED: { status: 409, title: "This upload has ended; start again" },
+  UPLOAD_EXPIRED: { status: 410, title: "This upload waited too long; start again" },
+  UPLOAD_TOO_LARGE: { status: 413, title: "This file is too large" },
   STORE_UNAVAILABLE: { status: 503, title: "Uploads are unavailable; try again shortly" },
   PLAYBACK_UNAVAILABLE: { status: 503, title: "Playback is unavailable; try again shortly" },
   AGE_CHECK_REQUIRED: { status: 403, title: "Confirm your age first" },
@@ -52,3 +59,4 @@ export * from "./config";
 export * from "./clock";
 export * from "./limiter";
 export * from "./guard";
+export * from "./seal/api";

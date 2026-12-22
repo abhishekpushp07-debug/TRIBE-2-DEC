@@ -1,5 +1,5 @@
 # W0-tools · Crucial files stay with the head (pocket P001-A.CRUCIAL)
-**Does:** the gate checks that no commit signed by the hands has changed a crucial file. It also checks that every task line written or changed since D-208 has exactly one builder tag, and that the tag agrees with the crucial list (D-208).
+**Does:** `scripts/crucial.mjs` checks that no commit signed by the hands has changed a crucial file. It also checks that every task line written or changed since D-208 has exactly one builder tag, and that the tag agrees with the crucial list (D-208). Since D-239 (VD-103 step 1, 22 Dec) the daily gate no longer runs it: run it by hand.
 **Files and interface:**
 - `scripts/crucial.mjs check` (R1 to R4, R6): reads `plan/crucial-paths.txt` and `plan/crucial-anchor.txt` from HEAD.
   - It judges every commit HEAD reaches and the anchor does not, except what a pin reaches.
@@ -8,7 +8,7 @@
   - Git calls follow the hardened practice of P001-A.GP and D-211.
 - D-233 adds the P007 A02 generator, its test, defects list, red logs and evidence to the list.
 - `scripts/task-lines.mjs` (X5): the one task-line reader of R4 and R7.
-- `scripts/gate.mjs` (R5): runs the check from the root and fails closed on a non-zero exit, a signal, a crash or a missing script. The check's warnings go under `crucial_warnings`.
+- `scripts/gate.mjs` (R5) ran the check until VD-103 step 1; that call, its `crucial_warnings` key and its tests are gone. New drama files are not added to the list (D-239).
 - `scripts/budget.py` (R7): `share` counts `[head]` and `[head-band]` as the head's pockets and skips `[overview]`. `target` stops on a line without exactly one tag.
 - `plan/crucial-paths.txt` (the list) and `plan/crucial-anchor.txt` (the pinned anchor, X1; X52 moved it to `9ce8179`, the branch's tip before the merge into tribe, past 30 problems from before the check reached tribe, and dropped both pins; P001-A.LINT T011 added its nine entries). `evidence/P001-A.CRUCIAL/list-derivation.txt` classes every tracked file. E's six entries (`specs/P001-A.E/plan.md`; `evidence/paused-2026-12-12/notes/E-proposals.md`, section 5) joined the list once tribe was merged in. P001-A.PROG T079b adds the R11 link and replacement checks and evidence.
 - P001-A.S4 registers the five-layer comparison, capture and revision selection. P001-A.S4 adds Git archive and build plumbing checks, their fixtures and evidence.
@@ -19,7 +19,7 @@
 - `scripts/test/crucial.test.mjs`, `scripts/test/gate.test.mjs` (R5's four tests: the three "crucial" tests and "a change on a crucial path") and `scripts/test/budget.test.mjs` (R7).
 - Red logs P001-A.CRUCIAL.r1 to .r21: r1 for the check, r2 for the gate call, r3 for the band, r4 to r15 for the five fix passes, and r16 to r21 for X51 across the T007 review rounds (r16 the first build, r17 the fix check, r18 the git-status redesign, r19 and r20 the v3 review's cases and order, r21 the narrow check's cut and order). No red log for "crucial: every line reaches a reader that waits before it reads": it passes at the code it pins and fails with x51-exit-forced planted.
 **Mutation evidence:**
-- `evidence/P001-A.CRUCIAL.mut-crucial/mutations.json`: 331 planted defects on crucial.mjs, task-lines.mjs, the gate call, budget.py and their tests; 331 caught (`specs/P001-A.CRUCIAL/defects/crucial.json`), run in full at 4532ec1.
+- `evidence/P001-A.CRUCIAL.mut-crucial/mutations.json`: 331 planted defects on crucial.mjs, task-lines.mjs, the gate call, budget.py and their tests; 331 caught (`specs/P001-A.CRUCIAL/defects/crucial.json`), run in full at 4532ec1. The gate has changed since, so this evidence is stale and not run again (D-239).
 - `evidence/P001-A.GP.mut-gate/mutations.json`: the gate's own list (`specs/P001-A.GP-tools/defects/gate.json`), run again in full at 4532ec1 beside it: 247 of 247 caught. Other jobs loaded the machine from about 14:20 UTC; a timeout counts as survived, and none happened.
 **Decisions:** D-208 (the crucial test and the four builder tags), D-211 (a shallow clone passes when it holds the anchor), D-213 (how the reviews ran) and D-226 (the levels and caps after this unit). Spec rulings X9 (Python entries stay listed) and X10 (agent files stay listed).
 **Reviews:** the crucial review of Rule 70, run as D-213 sets it, on two lenses (correctness, and evasion in normal work).

@@ -1,0 +1,89 @@
+# VD-919.01: every push to tribe is checked by a machine that is not ours. No secret is used here, and none may be added.
+name: check
+on:
+  push:
+    branches: [tribe]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  PGDATA: /var/lib/tribe-check/pgdata
+  PGAPP_ENV: /var/lib/tribe-check/app.env
+  TESTDB_TEMPLATE: tribe_template_check
+jobs:
+  check:
+    name: ${{ matrix.part }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: code
+            needs_db: false
+            run: |
+              make lint BASE="$BEFORE"
+              node scripts/gate.mjs check | cut -c1-3000
+              bash scripts/secret-scan.sh --selftest
+              node scripts/summaries.mjs stale
+              node scripts/summaries.mjs check
+              python3 plan/tools/depth.py check
+              npm run -s contract:check
+              npm run -s test:api-unit
+          - part: api
+            needs_db: true
+            run: node --test --test-concurrency=1 --test-timeout=120000 apps/api/dist/test/*.test.js apps/api/test/*.test.mjs
+          - part: database
+            needs_db: true
+            run: |
+              node db/rehearse.mjs
+              node db/lint.mjs db
+              node --test --test-concurrency=1 --test-timeout=120000 db/test/*.test.mjs
+          - part: worker
+            needs_db: true
+            run: npm run -s test:worker
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the gate reads the phase base, the secret scan the history
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci --no-audit --no-fund --loglevel=error
+      - name: Build
+        run: |
+          parts=(packages/validators packages/policy packages/fixtures packages/contracts apps/api apps/worker)
+          for p in packages/store apps/issuer; do if [ -d "$p" ]; then parts+=("$p"); fi; done
+          npx tsc -b "${parts[@]}"
+      - name: Lint tools, and the workbook reader of the plan's tests
+        if: matrix.part == 'code'
+        run: |
+          make lint-tools
+          sudo apt-get install -y --no-install-recommends python3-openpyxl > /dev/null
+      - name: PostgreSQL 18
+        if: matrix.needs_db
+        run: |
+          sudo mkdir -p "$(dirname "$PGDATA")" && sudo chmod 755 "$(dirname "$PGDATA")"
+          for s in pg-install pg-bootstrap test-db; do
+            sudo env "PATH=$PATH" "PGDATA=$PGDATA" "PGAPP_ENV=$PGAPP_ENV" "TESTDB_TEMPLATE=$TESTDB_TEMPLATE" bash "scripts/$s.sh" > /dev/null
+          done
+      - name: Media tools
+        if: matrix.part == 'worker' || matrix.part == 'api'
+        run: sudo apt-get install -y --no-install-recommends ffmpeg > /dev/null
+      - name: Check
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before || github.sha }}
+          SCRIPT: ${{ matrix.run }}
+          AS_ROOT: ${{ matrix.needs_db }} # the database scripts and tests start psql as the postgres user, which only root may do
+        run: |
+          if [ "$AS_ROOT" = true ]; then
+            sudo env "PATH=$PATH" "PGDATA=$PGDATA" "PGAPP_ENV=$PGAPP_ENV" "TESTDB_TEMPLATE=$TESTDB_TEMPLATE" bash --noprofile --norc -eo pipefail -c "$SCRIPT"
+          else
+            bash --noprofile --norc -eo pipefail -c "$SCRIPT"
+          fi

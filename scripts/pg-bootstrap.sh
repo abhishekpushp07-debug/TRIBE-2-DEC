@@ -113,7 +113,7 @@ log "ready on 127.0.0.1:$PGPORT"
 # 6. dev role and database once
 psql_pg() { PGOPTIONS="-c client_min_messages=warning" as_pg "$PGBIN/psql" -h "$PGSOCK" -p "$PGPORT" -U postgres -v ON_ERROR_STOP=1 -qAt "$@"; }
 # P003 roles (REQ-1201/1202). None is superuser or BYPASSRLS. owner_migrator owns the schema objects and runs DDL;
-# app_user (API) and app_worker (worker) only get grants; app_guest and app_staff are reserved (no login yet).
+# app_user (API) and app_worker (worker) only get grants; app_guest is reserved, and app_staff is taken by app_user for one transaction (no login yet).
 # Passwords are generated here and written only to $PGAPP_ENV (0600, gitignored). Missing lines are regenerated.
 role() { # name login? extra
   if [ "$(psql_pg -c "select 1 from pg_roles where rolname='$1'")" != "1" ]; then
@@ -127,11 +127,12 @@ role app_user login noinherit
 role app_worker login noinherit
 role app_guest nologin noinherit
 role app_staff nologin noinherit
+psql_pg -c "grant app_staff to app_user with admin false, inherit false, set true"  # as in db/provision/roles.sql
 role epoch_admin nologin noinherit  # D-144: owns app.logout_everywhere only
 psql_pg -c "grant epoch_admin to owner_migrator"  # so migrations can hand that function to it
 role auth_admin nologin noinherit  # P007: owns the sign-in, session-lookup and revoke functions only
 psql_pg -c "grant auth_admin to owner_migrator"
-psql_pg -c "alter role app_user set statement_timeout = '5s'" -c "alter role app_user set idle_in_transaction_session_timeout = '10s'"
+psql_pg -c "alter role app_user set statement_timeout = '900ms'" -c "alter role app_user set idle_in_transaction_session_timeout = '10s'"
 psql_pg -c "alter role app_worker set statement_timeout = '30s'" -c "alter role app_worker set idle_in_transaction_session_timeout = '30s'"
 psql_pg -c "alter role owner_migrator set lock_timeout = '5s'"
 if [ "$(psql_pg -c "select 1 from pg_database where datname='$APP_DB'")" != "1" ]; then

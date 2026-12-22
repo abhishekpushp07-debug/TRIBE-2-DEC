@@ -4,26 +4,49 @@
 type Key = { scope: "api" | "worker" | "both"; required?: boolean; secret?: boolean; default?: string };
 export const REGISTRY = {
   DATABASE_URL: { scope: "both", required: true, secret: true },
-  CA_CERT: { scope: "api", default: "", secret: true },
+  CA_CERT: { scope: "both", default: "", secret: true },
   PORT: { scope: "api", default: "8002" },
   HOST: { scope: "api", default: "127.0.0.1" },
   TRUST_PROXY_HOPS: { scope: "api", default: "" },
   CORS_ALLOWLIST: { scope: "api", default: "" },
+  // Connections per API process. Every process also holds one for readiness, so (DB_POOL_MAX + 1) x processes, the
+  // worker's and the migration's must stay under the database's max_connections less its 3 reserved ones. Behind a
+  // transaction-mode pooler the same sum counts against the pooler's client limit instead: this API keeps no state on a
+  // connection between transactions (identity is bound with set_config(..., true), no named statement, no LISTEN).
+  DB_POOL_MAX: { scope: "api", default: "10" },
+  DB_CONNECT_TIMEOUT_MS: { scope: "api", default: "1000" },
+  DB_QUERY_TIMEOUT_MS: { scope: "api", default: "1000" },
+  DB_IDLE_TIMEOUT_MS: { scope: "api", default: "30000" },
+  RATE_LIMIT_PER_MIN: { scope: "api", default: "300" },                 // one account
+  RATE_LIMIT_IP_PER_MIN: { scope: "api", default: "1200" },             // one address, where http.ts still counts addresses
+  RATE_LIMIT_MAX_KEYS: { scope: "api", default: "10000" },
+  LOG_SAMPLE: { scope: "api", default: "1" },                           // one fast good answer in this many is logged
+  // The first signs, all are accepted. A key is replaced in three rollouts, because two machines run different values during
+  // each: "old,new", then "new,old", then, ten minutes later, "new".
+  ACCESS_TOKEN_KEYS: { scope: "api", default: "", secret: true },
   OUTBOX_POLL_MS: { scope: "worker", default: "100" },
-  OUTBOX_BATCH: { scope: "worker", default: "20" },
+  OUTBOX_BATCH: { scope: "worker", default: "4" },                      // jobs of one topic in one worker's hands at once
   OUTBOX_LEASE_MS: { scope: "worker", default: "30000" },
   OUTBOX_REMOTE_TIMEOUT_MS: { scope: "worker", default: "10000" },
   OUTBOX_MAX_ATTEMPTS: { scope: "worker", default: "5" },
   OUTBOX_BACKOFF_MS: { scope: "worker", default: "500" },
   PROBE_PROVIDER_URL: { scope: "worker", default: "" },
   WORKER_CRASH_AFTER_REMOTE: { scope: "worker", default: "0" },
-  // P007 / A02: one OIDC issuer (D-149: a local double in dev and preview). Empty values switch sign-in off (503).
-  AUTH_SECRET: { scope: "api", default: "", secret: true },            // derives state, nonce and session tokens
-  AUTH_CLIENTS: { scope: "api", default: "{}" },                        // {"client-id": ["tribe://…", "https://…/auth/callback"]}
-  ISSUER_URL: { scope: "api", default: "" },                            // server-to-server (token endpoint)
-  ISSUER_PUBLIC_URL: { scope: "api", default: "" },                     // what the browser opens
-  ISSUER_ID: { scope: "api", default: "" },                             // the expected `iss`
-  ISSUER_SIGNING_SECRET: { scope: "api", default: "", secret: true },  // HS256 key shared with the issuer double only
+  // Phone and PIN sign-in. The pepper keys every phone, code and PIN hash: losing it loses every account's sign-in. 32
+  // characters or more. The first makes, all of them open. It is replaced in three rollouts of the API and the worker:
+  // "1:old,2:new", then "2:new,1:old", then "2:new". Going to the second at once gives one number two accounts. The last
+  // waits until no account has phone_key 1: a person who did not sign in since the second is not found without the old one.
+  AUTH_PEPPER: { scope: "both", default: "", secret: true },
+  SMS_DAILY_LIMIT: { scope: "api", default: "20000" },                  // codes the whole app sends in a day; then one alert and no more
+  SMS_PROVIDER: { scope: "both", default: "" },                         // "test" sends nothing; a supplier comes with OA-09
+  REVIEW_PHONE: { scope: "api", default: "", secret: true },            // the store reviewer's number …
+  REVIEW_CODE: { scope: "api", default: "", secret: true },             // … and its fixed code; no SMS is queued for it
+  // VD-201: any S3-type object store. One empty value switches uploads off (503); the API still starts.
+  STORE_ENDPOINT: { scope: "both", default: "" },
+  STORE_REGION: { scope: "both", default: "" },
+  STORE_BUCKET: { scope: "both", default: "" },
+  STORE_KEY_ID: { scope: "both", default: "", secret: true },
+  STORE_SECRET: { scope: "both", default: "", secret: true },
   // VD-301 (plan 07): the video edge. An empty supplier switches playback off. The purge keys are the worker's only.
   EDGE_SUPPLIER: { scope: "both", default: "" },                        // cloudfront or bunny
   EDGE_BASE_URL: { scope: "both", default: "" },                        // https://<edge host>, no path
@@ -42,11 +65,21 @@ export const REGISTRY = {
 } as const satisfies Record<string, Key>;
 export type ConfigKey = keyof typeof REGISTRY;
 export type Config = Record<ConfigKey, string>;
-// An unset count preserves local forwarding. Never pass an arbitrary environment string to Express.
-export function proxyTrust(value: string): number | "loopback" {
-  if (value === "") return "loopback";
+const LOOPBACK = new Set(["127.0.0.1", "::1", "localhost"]);
+export const isLoopback = (host: string): boolean => LOOPBACK.has(host);
+
+/** A whole number above zero, or a boot error that names the key and never prints the value. */
+export function whole(cfg: Config, key: ConfigKey): number {
+  const n = Number(cfg[key]);
+  if (!Number.isSafeInteger(n) || n < 1 || String(n) !== cfg[key]) throw new Error(`Invalid ${key}`);
+  return n;
+}
+
+// Without a hop count every viewer has the proxy's address, so only a loopback listener may leave it empty.
+export function proxyTrust(value: string, host: string): number | "loopback" {
+  if (value === "" && isLoopback(host)) return "loopback";
   const hops = Number(value);
-  if (!Number.isSafeInteger(hops) || hops < 0 || String(hops) !== value) {
+  if (value === "" || !Number.isSafeInteger(hops) || hops < 0 || String(hops) !== value) {
     throw new Error("Invalid TRUST_PROXY_HOPS");
   }
   return hops;

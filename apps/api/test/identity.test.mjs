@@ -1,0 +1,153 @@
+// VD-121: the hashes, the PIN rule, the two hashing slots and the hourly alarm, without a database.
+import assert from "node:assert/strict";
+import { randomBytes, scryptSync } from "node:crypto";
+import { test } from "node:test";
+import { loadConfig, seal, TestClock, unseal, unsealAny } from "@tribe/policy";
+import { addressLimit, requestLimits } from "../dist/src/http.js";
+import { HashSlots, Identity, isAdult, pinRefusal } from "../dist/src/identity/api.js";
+import logger from "../dist/src/log.js";
+
+const [pepper, other] = ["p".repeat(32), "q".repeat(32)];
+
+test("a stored PIN opens only with its own PIN and the secret outside the database", async () => {
+  const keys = new Identity(pepper);
+  const stored = await keys.newPin("480913");
+  assert.match(stored, /^\$argon2id\$v=19\$m=19456,t=2,p=1,keyid=1\$[\w-]{22}\$[\w-]{43}$/u);
+  assert.equal(await keys.pinMatches("480913", stored), true);
+  assert.equal(await keys.pinMatches("480914", stored), false);
+  assert.equal(await new Identity(other).pinMatches("480913", stored), false);
+  assert.equal(await keys.pinMatches("480913", "$argon2id$none"), false);
+});
+
+test("a PIN check costs at most an eighth of scrypt with N = 2^17", async () => {
+  const keys = new Identity(pepper);
+  const stored = await keys.newPin("480913");
+  // Processor time of this process, all its threads: what the work costs, whatever else the machine is doing.
+  const time = async (/** @type {() => unknown} */ work, times = 8) => {
+    const runs = [];
+    for (let i = 0; i < times; i++) {
+      const before = process.cpuUsage();
+      await work();
+      const { user, system } = process.cpuUsage(before);
+      runs.push((user + system) / 1000);
+    }
+    return Math.min(...runs);
+  };
+  const argon = await time(() => keys.pinMatches("480913", stored));
+  const cost = { N: 2 ** 17, r: 8, p: 1, maxmem: 2 ** 28 };
+  const scrypt = await time(() => scryptSync("480913", randomBytes(16), 32, cost), 3);
+  const perSecond = { argon2id: (1000 / argon).toFixed(1), scrypt: (1000 / scrypt).toFixed(1) };
+  console.log(JSON.stringify({ evidence: "PIN checks a second, one at a time", ...perSecond }));
+  assert.ok(scrypt / argon >= 8, `only ${(scrypt / argon).toFixed(1)} times`);
+});
+
+test("a new secret signs, the older one still opens, and neither works without its number", async () => {
+  const [before, both] = [new Identity(pepper), new Identity(`2:${other},1:${pepper}`)];
+  const phone = "+919876543210";
+  assert.deepEqual(both.number(phone).hashes[1], before.number(phone).hashes[0]);
+  assert.equal(both.number(phone).key, 2);
+  const stored = await before.newPin("480913");
+  assert.equal(await both.pinMatches("480913", stored), true);
+  assert.equal(both.isToday(stored), false);
+  assert.equal(both.isToday(await both.newPin("480913")), true);
+  assert.equal(both.phone(before.number(phone).sealed), phone);
+  for (const wrong of ["short", `1:${pepper},1:${other}`, `0:${pepper}`]) {
+    assert.throws(() => new Identity(wrong), { message: "Invalid AUTH_PEPPER" });
+  }
+});
+
+test("a sealed value opens with its own secret and purpose, unchanged, and never looks the same twice", () => {
+  const sealed = seal(pepper, "sms", "+919000000002");
+  assert.equal(unseal(pepper, "sms", sealed), "+919000000002");
+  assert.equal(unsealAny(`2:${other},1:${pepper}`, "sms", sealed), "+919000000002");
+  assert.notEqual(seal(pepper, "sms", "+919000000002"), sealed);
+  assert.throws(() => unsealAny(other, "sms", sealed));
+  assert.throws(() => unseal(pepper, "phone", sealed));
+  const changed = Buffer.from(sealed, "base64url");
+  changed.writeUInt8(changed.readUInt8(30) ^ 1, 30);
+  assert.throws(() => unseal(pepper, "sms", changed.toString("base64url")));
+});
+
+test("the first PINs anybody tries, the own number and the own birth date are refused", () => {
+  const own = { phone: "+919305174862", birthDate: "1990-05-14" };
+  const common = ["111111", "123456", "654321", "121212", "123123", "890123", "024680", "112233"];
+  for (const pin of common) assert.equal(pinRefusal(pin, own), "common", pin);
+  for (const pin of ["948623", "930517"]) assert.equal(pinRefusal(pin, own), "own_number", pin);
+  for (const pin of ["140590", "900514", "051490", "199005", "141990"]) {
+    assert.equal(pinRefusal(pin, own), "birth_date", pin);
+  }
+  const random = Array.from({ length: 1000 }, () =>
+    String(randomBytes(4).readUInt32BE() % 1_000_000).padStart(6, "0"),
+  );
+  const refused = random.filter((pin) => pinRefusal(pin, own) !== undefined).length;
+  assert.ok(refused < 10, `${String(refused)} of 1,000 random PINs refused`);
+  assert.equal(pinRefusal("480913", own), undefined);
+});
+
+test("eighteen starts on the birthday at midnight in India", () => {
+  const at = (/** @type {string} */ time) => new Date(time);
+  assert.equal(isAdult("2008-12-22", at("2026-12-21T18:29:59Z")), false);
+  assert.equal(isAdult("2008-12-22", at("2026-12-21T18:30:00Z")), true);
+  assert.equal(isAdult("2008-02-29", at("2026-02-28T12:00:00Z")), false);
+  assert.equal(isAdult("2008-02-29", at("2026-03-01T12:00:00Z")), true);
+});
+
+test("two hashes run at once; the others wait up to a second, then nothing is done for them", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const slots = new HashSlots();
+  /** @type {(() => void)[]} */
+  const finish = [];
+  const work = () =>
+    slots.run(async () => {
+      /** @type {PromiseWithResolvers<string>} */
+      const hashing = Promise.withResolvers();
+      finish.push(() => {
+        hashing.resolve("hashed");
+      });
+      return hashing.promise;
+    });
+  const settle = () => new Promise((resolve) => setImmediate(resolve));
+  const [first, second, third, fourth] = [work(), work(), work(), work()];
+  await settle();
+  assert.equal(finish.length, 2);
+  finish[0]?.();
+  assert.equal(await first, "hashed");
+  await settle();
+  assert.equal(finish.length, 3, "the first in line takes the free slot");
+  t.mock.timers.tick(1000);
+  assert.equal(await fourth, undefined);
+  finish[1]?.();
+  finish[2]?.();
+  assert.deepEqual(await Promise.all([second, third]), ["hashed", "hashed"]);
+  const failing = slots.run(() => Promise.reject(new Error("synthetic")));
+  await assert.rejects(failing, { message: "synthetic" });
+  const after = [work(), work()];
+  await settle();
+  assert.equal(finish.length, 5, "a failure gives its slot back");
+  finish[3]?.();
+  finish[4]?.();
+  await Promise.all(after);
+});
+
+test("three thousand sign-in calls an hour from one address raise one alarm and refuse nobody", (t) => {
+  const logged = t.mock.method(logger, "log", () => {
+    // Kept in the mock's own list.
+  });
+  const clock = new TestClock("2026-12-22T00:00:00Z");
+  const limits = requestLimits(loadConfig("api", { DATABASE_URL: "synthetic" }), clock);
+  const guard = addressLimit(limits);
+  let passed = 0;
+  const request = { path: "/api/v1/auth/start", ip: "192.0.2.7", headers: {} };
+  const next = () => {
+    passed += 1;
+  };
+  for (let i = 0; i < 3200; i++) {
+    Reflect.apply(guard, null, [request, {}, next]);
+    clock.advance(1000);
+  }
+  assert.equal(passed, 3200);
+  assert.deepEqual(
+    logged.mock.calls.map((call) => call.arguments),
+    [["address_alarm", { perHour: 3000 }]],
+  );
+});

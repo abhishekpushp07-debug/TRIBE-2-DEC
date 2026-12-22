@@ -1,0 +1,49 @@
+{
+ "pocket": "VD-door-5",
+ "recorded_at": "2026-12-22T13:41:16.433Z",
+ "head": "9d7e883f88defa3a58d3049dcd57d2e4587f59bd",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/door.test.mjs",
+  " M apps/api/test/ended.test.mjs",
+  " M apps/api/test/forgot-pin.test.mjs",
+  " M apps/api/test/harness.ts",
+  " M apps/api/test/isolation.test.ts",
+  " M apps/api/test/not-me.test.mjs",
+  " M apps/api/test/refusal.test.mjs",
+  " M apps/api/test/sessions.test.mjs",
+  " M apps/api/test/sign-in.test.mjs",
+  " M db/test/sign-in.test.mjs",
+  "?? apps/api/test/old-pin.test.mjs",
+  "?? apps/api/test/pool.test.mjs",
+  "?? apps/api/test/rollout.test.mjs",
+  "?? db/test/phones.ts",
+  "?? db/test/sign-in-limits.test.mjs",
+  "?? db/test/sign-in-races.test.mjs"
+ ],
+ "command": "node --test --test-concurrency=2 --test-reporter=spec --test-timeout=60000 db/test/sign-in-limits.test.mjs db/test/sign-in-races.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0026_phone_accounts.sql",
+   "at_base": null,
+   "at_record": "df71c13fddeb89ee4db05956578a532b8f023968"
+  },
+  {
+   "path": "db/migrations/0026_phone_accounts.down.sql",
+   "at_base": null,
+   "at_record": "94e094efdf696a3fc81878999627153ec47c424c"
+  },
+  {
+   "path": "db/migrations/0027_phone_sign_in.sql",
+   "at_base": null,
+   "at_record": "f740552f18827515dba1f5a72dfcc88a9a91658b"
+  },
+  {
+   "path": "db/migrations/0027_phone_sign_in.down.sql",
+   "at_base": null,
+   "at_record": "463f6092a9eebadf1c9fa59aa8d2f216fa058a6d"
+  }
+ ],
+ "log": "VD-door-5.log"
+}

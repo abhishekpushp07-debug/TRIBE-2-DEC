@@ -28,7 +28,7 @@ for (const scope of /** @type {const} */ (["api", "worker"])) {
             ["-e", `require('./config.js').loadConfig('${scope}', ${fixture})`],
             {
               cwd: new URL("../dist/", import.meta.url),
-              env: { AUTH_SECRET: "synthetic-value" },
+              env: { ACCESS_TOKEN_KEYS: "synthetic-value" },
             },
           ),
           missing,
@@ -41,17 +41,17 @@ for (const scope of /** @type {const} */ (["api", "worker"])) {
 test("P002-A.K own values survive unchanged and inherited settings cannot replace defaults", () => {
   const env = {
     DATABASE_URL: " synthetic-value ",
-    AUTH_SECRET: " synthetic-secret ",
+    ACCESS_TOKEN_KEYS: " synthetic-secret ",
   };
   Object.setPrototypeOf(env, { PORT: "9999", WORKER_ID: "inherited-value" });
   const api = loadConfig("api", env);
   assert.equal(api.DATABASE_URL, env.DATABASE_URL);
-  assert.equal(api.AUTH_SECRET, env.AUTH_SECRET);
+  assert.equal(api.ACCESS_TOKEN_KEYS, env.ACCESS_TOKEN_KEYS);
   assert.equal(api.PORT, "8002");
   assert.equal(Object.hasOwn(api, "WORKER_ID"), false);
   const worker = loadConfig("worker", env);
   assert.equal(worker.WORKER_ID, "");
-  assert.equal(Object.hasOwn(worker, "AUTH_SECRET"), false);
+  assert.equal(Object.hasOwn(worker, "ACCESS_TOKEN_KEYS"), false);
 });
 
 test("P002-A.K lifetime settings are fixed outside both environment scopes", () => {

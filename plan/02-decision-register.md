@@ -1477,6 +1477,7 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Choice:** Give app_user the sole runtime login and owner_migrator a separate DDL login. Only the latter can assume auth_admin and epoch_admin. It inherits auth_admin rights only. Neither grant is delegable. Keep app_guest, app_staff and app_worker without login for historical grants. Do not install test_provisioner. Credentials are provisioned separately under D-190.
 - **Reason:** The numbered migrations can run unchanged with one API pool. Retire epoch_admin with the old migration dependency. Port worker-dependent tests before switching the shared development setup. This decision changes no live roles.
 - **Undo:** Keep the current cluster on its prior provisioning path. Supersede this decision and rerun the empty-cluster chain before changing the new-install role set.
+- **Amended 22 December 2026 (sign-in lane):** app_worker has its own login since D-242, because the worker runs apart from the API. app_user may take app_staff for one transaction with `set local role`, after a strict staff session; it inherits nothing from it. Both provisioning paths say so (`db/provision/roles.sql`, `scripts/pg-bootstrap.sh`). app_user statements end after 900 ms, so a slow query frees its connection before the caller gives up.
 
 ## D-236 · The vertical drama app first: 225 pockets in 9 phases (owner, 22 Dec; amends D-186, D-231, D-233)
 - **Status:** decided, 2026-12-22, by the head, on the owner's order, verbatim: "Let's build the vertical YouTube first, then we'll see about the whole networking thing." and "Firstly, let's build the infrastructure, the backend, so that 1 million concurrent users can watch the vertical drama."
@@ -1513,6 +1514,7 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Evidence:** every signed-in request cost one database lookup before any limit; it reached about 6,000 to 10,800 a second on the shared 4-core machine. D-194 needs far more.
 - **Choice:** the opaque session stays as the refresh credential; a 10 minute HMAC token is checked in memory for reads. Commands that matter still check the session row. An ended phone is refused everywhere within 5 seconds, from a small list of ended sessions each process reads. Sessions live 180 days from the last use. Public paths never look at identity.
 - **Undo:** a measured session lookup that carries the full load.
+- **Amended 22 December 2026 (sign-in lane and its join):** a session on a shared phone lives 12 hours and is not moved by use. The signing key is `ACCESS_TOKEN_KEYS`, one or two keys "new,old", so a key is changed in three rollouts without signing anyone out. The commands that read the session row are: end a session, change PIN or number, upload addresses, finish and cancel; publish, release, delete and payout join them with their lanes. A PIN set with a code holds the number, the seller details and the deletion of the account for 24 hours (ruling 21).
 
 ## D-242 · ChatGPT's 11 branches: what is taken (closes D-234 for code not yet rebuilt; amends D-235)
 - **Status:** decided, 2026-12-22, by the head after four independent reviews of the 11 branches.
@@ -1532,3 +1534,11 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Choice:** `make lint` checks `apps/` and `packages/` with that one option off and everything else with it on. The five `no-unsafe-*` rules are off in the test files of `apps/`, `db/` and `packages/` only; every other rule holds there, and all of them hold in product code. Build before lint, because the packages are read from `dist`.
 - **Reason:** a wrong field in a test fails the test; a cast on every row would say nothing more.
 - **Undo:** a fault in a test that one of the five rules would have shown.
+
+## D-245 · Six files of the joined base pass the gate once, each as one exact version (owner, 22 Dec; beside D-145 and D-242)
+- **Status:** decided, 2026-12-22. The owner was asked whether these six files may get a written one-time exception so that the base can go to `tribe` when every other check is green, and gave the decision to the head.
+- **Evidence:** `apps/api/src/drama/{feed,safety,social,studio}/index.ts` (four empty lane folders), `apps/api/src/drama/playback/play.ts` and `packages/policy/src/index.ts` changed before a red log existed. No log was made afterwards: a red run staged by putting files back proves nothing.
+- **Choice:** `gate.config.json` names the six under `no_red_log`, each with its blob and this decision. The gate lets exactly that version through, lists it in its answer under `no_red_log`, and takes it as the file's base: the next change needs a red log like any other. A name without a blob or a decision fails the gate, and a test holds the list to these six.
+- **Reason:** finished work must not go to waste (D-242), and work that lies only on one machine can be lost.
+- **Evidence of the gate's own change:** `evidence/VD-gate-6/` (5 of 5 new tests red before it). It lies outside the ledger because its record also names `gate.config.json`, which is not a production file and had changed before.
+- **Undo:** remove the entry once the file has its first red log. A seventh name needs a decision of its own.

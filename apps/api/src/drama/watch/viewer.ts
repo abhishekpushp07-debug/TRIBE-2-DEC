@@ -9,7 +9,7 @@ import {
   asViewer,
   type Claims,
   openDesk,
-  sessionEnded,
+  refuseEnded,
   sessionOf,
   type TicketDesk,
   tickets,
@@ -60,7 +60,7 @@ async function standingOf(who: Parameters<typeof asViewer>[0]): Promise<Standing
 function knownAs(guest: Claims | null, res: Response): Parameters<typeof asViewer>[0] | null {
   const session = sessionOf(res);
   if (session) return { viewer: session.accountId, session };
-  if (sessionEnded(res)) throw new Refusal("SESSION_EXPIRED");
+  refuseEnded(res);
   return guest && { viewer: guest.viewer };
 }
 async function claimsFor(desk: TicketDesk, req: Request, res: Response) {
@@ -105,7 +105,8 @@ export class ViewerController {
   merge(@Req() req: Request, @Res() res: Response): Promise<void> {
     return answer(res, async () => {
       const session = sessionOf(res);
-      if (!session) throw new Refusal(sessionEnded(res) ? "SESSION_EXPIRED" : "NOT_AUTHENTICATED");
+      refuseEnded(res);
+      if (!session) throw new Refusal("NOT_AUTHENTICATED");
       const guest = tickets()?.guest(ticketText(req));
       if (!guest) throw new Refusal("TICKET_INVALID");
       const { rows } = await withActor(db(), session.ctx, (c) =>

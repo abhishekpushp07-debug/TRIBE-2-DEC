@@ -10,6 +10,7 @@ import {
 import type { Request, Response } from "express";
 import type { PoolClient } from "pg";
 import { db, withActor, withoutActor } from "../../db";
+import { Refused } from "../../problem";
 import type { Session } from "../../session";
 import { Refusal } from "./answer";
 import { now } from "./limit";
@@ -169,10 +170,16 @@ export function sessionOf(res: Response): Session | undefined {
   const held: unknown = res.locals.session;
   return isSession(held) ? held : undefined;
 }
-export const sessionEnded = (res: Response): boolean => res.locals.sessionRefused === true;
+/** A bearer that opens nothing is refused with the reason it ended; it never makes its phone a guest. */
+export function refuseEnded(res: Response): void {
+  const refused: unknown = res.locals.sessionRefused;
+  if (refused === undefined) return;
+  const reason = refused instanceof Object && "reason" in refused ? refused.reason : undefined;
+  throw new Refused("SESSION_EXPIRED", { reason });
+}
 
 function guestOf(res: Response, text: string): Caller {
-  if (sessionEnded(res)) throw new Refusal("SESSION_EXPIRED");
+  refuseEnded(res);
   const claims = state.desk?.live(text) ?? null;
   if (!claims && text !== "") throw new Refusal("TICKET_INVALID");
   if (claims?.member !== false) throw new Refusal("NOT_AUTHENTICATED");

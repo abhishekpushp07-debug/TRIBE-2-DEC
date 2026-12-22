@@ -19,11 +19,14 @@ test("P002-A.K ordinary config omits the legacy probe setting", () => {
   assert.equal(Object.hasOwn(loadConfig("api", retired), "API_ENABLE_TEST_PROBE"), false);
 });
 
-test("P002-A.K rate tuning is absent from both environment scopes", () => {
-  for (const scope of /** @type {const} */ (["api", "worker"])) {
-    const cfg = loadConfig(scope, retired);
-    for (const key of Object.keys(tuning)) assert.equal(Object.hasOwn(cfg, key), false, key);
+test("P002-A.K limits and time-outs are settings of the API alone", () => {
+  const own = [...Object.keys(tuning), "DB_POOL_MAX", "DB_QUERY_TIMEOUT_MS", "ACCESS_TOKEN_KEYS"];
+  const [api, worker] = [loadConfig("api", retired), loadConfig("worker", retired)];
+  for (const key of own) {
+    assert.equal(Object.hasOwn(api, key), true, key);
+    assert.equal(Object.hasOwn(worker, key), false, key);
   }
+  assert.equal(api.DB_POOL_MAX, "10");
 });
 
 test("P002-A.K public entry stays public even with the retired setting", async (t) => {
@@ -55,7 +58,7 @@ test("P002-A.K public entry stays public even with the retired setting", async (
   assert.equal(result.status, 404);
   assert.partialDeepStrictEqual(await result.json(), { code: "NOT_FOUND" });
   const next = await fetch(url + "_probe/stats");
-  assert.equal(next.status, 404, "the retired one-request limit has no effect");
+  assert.equal(next.status, 404, "a request without a session has no address limit here");
   await next.body?.cancel();
   const denial = await fetch(url + "health", { headers: { "x-probe-actor": "fixture" } });
   assert.equal(denial.status, 400);

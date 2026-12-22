@@ -4,16 +4,13 @@ import { readFile } from "node:fs/promises";
 import document from "../openapi.json" with { type: "json" };
 
 const commands = [
-  document.paths["/api/v1/auth/start"],
-  document.paths["/api/v1/auth/callback"],
   document.paths["/api/v1/me/sessions/revoke"],
   document.paths["/api/v1/me/session/end"],
-  document.paths["/api/v1/recovery-requests"],
   document.paths["/api/v1/me/draft-probes"],
 ];
 const pattern = "^[A-Za-z0-9_-]+$";
 
-test("P002-A.H all six command inputs publish the API header rule", async () => {
+test("P002-A.H every keyed command input publish the API header rule", async () => {
   const expected = {
     name: "Idempotency-Key",
     in: "header",

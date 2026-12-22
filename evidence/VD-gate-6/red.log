@@ -1,0 +1,167 @@
+✖ gate: a file let through once passes as that one version only, and is listed (483.573063ms)
+✖ gate: a file let through once is changed test-first from then on (761.35193ms)
+✖ gate: a file let through once and changed before its red log is still named (652.215536ms)
+✖ gate: letting a file through needs its path, its blob and a decision (492.283756ms)
+✖ gate: gate.config.json lets exactly the six files of D-245 through (2.816563ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2653.876995
+
+✖ failing tests:
+
+test at scripts/test/gate.test.mjs:367:1
+✖ gate: a file let through once passes as that one version only, and is listed (483.573063ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'gate_ok',
+      'phase',
+      'red_logs',
+      'production_files_changed',
+      'problems',
+  -   'no_red_log',
+      'stale_evidence'
+    ]
+  
+      at gate (file://<repo>/scripts/test/gate.test.mjs:37:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:369:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'gate_ok', 'phase', 'red_logs', 'production_files_changed', 'problems', 'stale_evidence' ],
+    expected: [ 'gate_ok', 'phase', 'red_logs', 'production_files_changed', 'problems', 'no_red_log', 'stale_evidence' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/gate.test.mjs:377:1
+✖ gate: a file let through once is changed test-first from then on (761.35193ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'gate_ok',
+      'phase',
+      'red_logs',
+      'production_files_changed',
+      'problems',
+  -   'no_red_log',
+      'stale_evidence'
+    ]
+  
+      at gate (file://<repo>/scripts/test/gate.test.mjs:37:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:380:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'gate_ok', 'phase', 'red_logs', 'production_files_changed', 'problems', 'stale_evidence' ],
+    expected: [ 'gate_ok', 'phase', 'red_logs', 'production_files_changed', 'problems', 'no_red_log', 'stale_evidence' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/gate.test.mjs:382:1
+✖ gate: a file let through once and changed before its red log is still named (652.215536ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'gate_ok',
+      'phase',
+      'red_logs',
+      'production_files_changed',
+      'problems',
+  -   'no_red_log',
+      'stale_evidence'
+    ]
+  
+      at gate (file://<repo>/scripts/test/gate.test.mjs:37:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:385:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'gate_ok', 'phase', 'red_logs', 'production_files_changed', 'problems', 'stale_evidence' ],
+    expected: [ 'gate_ok', 'phase', 'red_logs', 'production_files_changed', 'problems', 'no_red_log', 'stale_evidence' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/gate.test.mjs:387:1
+✖ gate: letting a file through needs its path, its blob and a decision (492.283756ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'gate_ok',
+      'phase',
+      'red_logs',
+      'production_files_changed',
+      'problems',
+  -   'no_red_log',
+      'stale_evidence'
+    ]
+  
+      at gate (file://<repo>/scripts/test/gate.test.mjs:37:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:390:32)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'gate_ok', 'phase', 'red_logs', 'production_files_changed', 'problems', 'stale_evidence' ],
+    expected: [ 'gate_ok', 'phase', 'red_logs', 'production_files_changed', 'problems', 'no_red_log', 'stale_evidence' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/gate.test.mjs:394:1
+✖ gate: gate.config.json lets exactly the six files of D-245 through (2.816563ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - [
+  -   'apps/api/src/drama/feed/index.ts',
+  -   'apps/api/src/drama/playback/play.ts',
+  -   'apps/api/src/drama/safety/index.ts',
+  -   'apps/api/src/drama/social/index.ts',
+  -   'apps/api/src/drama/studio/index.ts',
+  -   'packages/policy/src/index.ts'
+  - ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:396:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: [ 'apps/api/src/drama/feed/index.ts', 'apps/api/src/drama/playback/play.ts', 'apps/api/src/drama/safety/index.ts', 'apps/api/src/drama/social/index.ts', 'apps/api/src/drama/studio/index.ts', 'packages/policy/src/index.ts' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

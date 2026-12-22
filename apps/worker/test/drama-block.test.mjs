@@ -59,7 +59,7 @@ test("a phone signed out from another phone loses its running pass, the other ph
   await putFiles(x);
   const [a] = await rowsOf("select id from app.sessions where account_id = $1", [who.id]);
   const b = await rowOf(
-    "insert into app.sessions (account_id, generation, token_hash, expires_at) select $1, generation, sha256(uuid_send(gen_random_uuid())), expires_at from app.sessions where id = $2 returning id",
+    "insert into app.sessions (account_id, generation, token_hash, device_hash, expires_at) select $1, generation, sha256(uuid_send(gen_random_uuid())), sha256(uuid_send(gen_random_uuid())), expires_at from app.sessions where id = $2 returning id",
     [who.id, a.id],
   );
   const [onA, onB] = [await s.give(who, x, a.id), await s.give(who, x, b.id)];
@@ -109,13 +109,13 @@ const watched = (steps) => ({
 });
 /** Works through the waiting jobs up to one of this topic. @type {(outbox: any, topic: string) => Promise<unknown>} */
 const work = async (outbox, topic) => {
-  for (let i = 0; i < 5; i++) {
-    const [job] = await outbox.claim();
-    if (job === undefined) break;
-    const got = await outbox.process(job);
-    if (job.topic === topic) return got;
-  }
-  return null;
+  let got = null;
+  for (let i = 0; i < 5 && got === null; i++)
+    for (const job of await outbox.claim()) {
+      const result = await outbox.process(job);
+      if (job.topic === topic) got = result;
+    }
+  return got;
 };
 
 test("a removal holds by the block list alone while the supplier's purge fails, and its line goes when the files are gone", async () => {

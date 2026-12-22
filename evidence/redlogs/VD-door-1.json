@@ -1,0 +1,123 @@
+{
+ "pocket": "VD-door-1",
+ "recorded_at": "2026-12-22T11:48:41.116Z",
+ "head": "d12868f0d0dda9d842918e1a848cae1e2f77fd20",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/commands.test.ts",
+  " M apps/api/test/harness.ts",
+  " M db/test/preview.test.mjs",
+  " M db/test/roles.test.mjs",
+  "?? .venv-lint",
+  "?? apps/api/test/boot.test.mjs",
+  "?? apps/api/test/door.test.mjs",
+  "?? apps/api/test/log-sample.test.mjs",
+  "?? apps/api/test/readiness.test.mjs",
+  "?? db/test/command-trips.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/door.test.mjs apps/api/test/readiness.test.mjs apps/api/test/boot.test.mjs apps/api/test/log-sample.test.mjs db/test/command-trips.test.mjs db/test/roles.test.mjs db/test/preview.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/main.ts",
+   "at_base": "0b2ccde0fc23b855c3c49089c5851acac80932b4",
+   "at_record": "3be9887ae4465f86300b32f50073c7e6f7be8a50"
+  },
+  {
+   "path": "apps/api/src/http.ts",
+   "at_base": "bb136b53d7e000761e7bd4114d70f0a0de546a2a",
+   "at_record": "43be0a4f85355e457608390d59a72c47f80c3a5a"
+  },
+  {
+   "path": "apps/api/src/session.ts",
+   "at_base": "73b45f2854505f16a1f8b7eb67ea2bcb937d5ddf",
+   "at_record": "73b45f2854505f16a1f8b7eb67ea2bcb937d5ddf"
+  },
+  {
+   "path": "apps/api/src/auth.ts",
+   "at_base": "d0ac82c837018052ce9d6a39ff012fcf8d755bc3",
+   "at_record": "9706127ea2c24054318e2497c8874b0dd654574c"
+  },
+  {
+   "path": "apps/api/src/db.ts",
+   "at_base": "d810e6c5b524cab315d4fd8b285f926a9576a32f",
+   "at_record": "ec31bac2b85b7618694a06564c428366ad1888ad"
+  },
+  {
+   "path": "apps/api/src/log.ts",
+   "at_base": "4877a7e09f0547b1561141318f90748c98d62f7d",
+   "at_record": "34c0a422c67d6a72078e3ed6c2cad87922203d2a"
+  },
+  {
+   "path": "apps/api/src/filter.ts",
+   "at_base": "5d1643339c72a03d18794be7e46f2897ec746c53",
+   "at_record": "179c987463c8648a6421509455d6896b90b6e2e8"
+  },
+  {
+   "path": "apps/api/src/problem.ts",
+   "at_base": "b6e7787a9fc0d4df39ba4bbdd1d99ff12953c076",
+   "at_record": "b6e7787a9fc0d4df39ba4bbdd1d99ff12953c076"
+  },
+  {
+   "path": "apps/api/src/openapi.ts",
+   "at_base": "6df894c500d63367505efb2db07d54863397e95a",
+   "at_record": "49b81f4bf30cc529aa02aa993204c7af847437e4"
+  },
+  {
+   "path": "apps/api/src/health.controller.ts",
+   "at_base": "92c210bb96488477cdf81b8e9b3a1038460c5d11",
+   "at_record": "34014c7dadd57b0d46a0618b3a5e26a16747cc5c"
+  },
+  {
+   "path": "apps/api/src/receipts/api.ts",
+   "at_base": null,
+   "at_record": "a24c621f591099df087f31be8415978528417bcb"
+  },
+  {
+   "path": "apps/api/src/access/api.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/access/package.json",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/readiness/api.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/readiness/package.json",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/shared.ts",
+   "at_base": null,
+   "at_record": "fa1936764f54b3341d9d09faea4b08eeeb656629"
+  },
+  {
+   "path": "apps/api/src/testing/probe.module.ts",
+   "at_base": "83861977a8430687e7399149efa8b524d2ef65e7",
+   "at_record": "580b6e4cf1ed363e3db8df4668506f86aa516d44"
+  },
+  {
+   "path": "packages/policy/src/config.ts",
+   "at_base": "0431ed6caf1747a4095914d07bf58c839c610dc9",
+   "at_record": "fdb127b621395bf09ca55cd0d3b41fae104404a3"
+  },
+  {
+   "path": "packages/policy/src/limiter.ts",
+   "at_base": "c91109fc4218ed97396288655b141123a03f9242",
+   "at_record": "c91109fc4218ed97396288655b141123a03f9242"
+  },
+  {
+   "path": "packages/contracts/src/client.gen.ts",
+   "at_base": "ed463273cfe462a60d03a4830c6fb09edfa361ec",
+   "at_record": "3e4a18895e40a825465e893ca564a4ccaea168ab"
+  }
+ ],
+ "log": "VD-door-1.log"
+}

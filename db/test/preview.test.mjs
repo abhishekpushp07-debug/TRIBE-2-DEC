@@ -62,6 +62,7 @@ test("Q preview requires a private managed database and explicit deployment", ()
       "services",
       "static_sites",
       "vpc",
+      "workers",
     ]),
   );
 });
@@ -93,22 +94,79 @@ test("Q preview preserves the API path and limits static output to the landing p
   assert.doesNotMatch(html, /<script|<form|<iframe|\b(?:src|href)=/i);
 });
 
-test("Q preview runs the production API with separate readiness and liveness", () => {
-  const secrets = ["DATABASE_URL", "SMS_API_KEY", "AUTH_PEPPER", "REVIEW_PHONE", "REVIEW_CODE"];
+const secret = (/** @type {string} */ key) => ({ key, scope: "RUN_TIME", type: "SECRET" });
+const plain = (/** @type {string} */ key, /** @type {string} */ value) => ({
+  key,
+  scope: "RUN_TIME",
+  value,
+});
+// Boot refuses each placeholder, so a deploy without the measured hop count or a supplier never serves.
+const sms = plain("SMS_PROVIDER", "REPLACE_SMS_PROVIDER");
+const store = [
+  ...["STORE_ENDPOINT", "STORE_REGION", "STORE_BUCKET"].map((key) => ({ key, scope: "RUN_TIME" })),
+  ...["STORE_KEY_ID", "STORE_SECRET"].map(secret),
+];
+
+test("Q preview runs two API machines with separate readiness and liveness", () => {
   check("services", [
     {
       name: "api",
       ...runtime,
+      instance_size_slug: "apps-s-1vcpu-1gb",
+      instance_count: 2,
       build_command: "npm run build:preview --workspace @tribe/api",
       run_command: "node apps/api/dist-prod/src/main.js",
       http_port: 8002,
-      health_check: { http_path: "/api/health", timeout_seconds: 3 },
+      health_check: { http_path: "/api/health/machine", timeout_seconds: 3 },
       liveness_health_check: { port: 8002 },
+      termination: { grace_period_seconds: 30 },
       envs: [
-        { key: "HOST", scope: "RUN_TIME", value: "0.0.0.0" },
+        plain("HOST", "0.0.0.0"),
         ca,
-        ...secrets.map((key) => ({ key, scope: "RUN_TIME", type: "SECRET" })),
+        plain("TRUST_PROXY_HOPS", "REPLACE_PROXY_HOPS"),
+        plain("LOG_SAMPLE", "100"),
+        sms,
+        ...[
+          "DATABASE_URL",
+          "ACCESS_TOKEN_KEYS",
+          "SMS_API_KEY",
+          "AUTH_PEPPER",
+          "REVIEW_PHONE",
+          "REVIEW_CODE",
+        ].map(secret),
+        ...store,
       ],
+    },
+  ]);
+});
+
+test("Q preview runs quick work and video work on machines of their own", () => {
+  const worker = {
+    ...runtime,
+    build_command: "npx tsc -b apps/worker",
+    run_command: "node apps/worker/dist/src/main.js",
+    termination: { grace_period_seconds: 30 },
+  };
+  check("workers", [
+    {
+      name: "quick-worker",
+      ...worker,
+      instance_size_slug: "apps-s-1vcpu-1gb",
+      instance_count: 2,
+      envs: [
+        plain("WORKER_ROLE", "quick"),
+        ca,
+        sms,
+        secret("DATABASE_URL"),
+        secret("AUTH_PEPPER"),
+        ...store,
+      ],
+    },
+    {
+      name: "media-worker",
+      ...worker,
+      instance_size_slug: "apps-d-4vcpu-8gb",
+      envs: [plain("WORKER_ROLE", "media"), ca, secret("DATABASE_URL")],
     },
   ]);
 });
@@ -133,6 +191,6 @@ test("Q preview builds the API workspace with its production configuration", () 
   assert.ok(typeof scripts === "object" && scripts !== null, "Missing API workspace scripts");
   assert.equal(
     Reflect.get(scripts, "build:preview"),
-    "tsc -b ../../packages/validators ../../packages/policy && tsc -p tsconfig.prod.json",
+    "tsc -b ../../packages/validators ../../packages/policy ../../packages/store && tsc -p tsconfig.prod.json",
   );
 });

@@ -1,0 +1,33 @@
+{
+ "pocket": "VD-uploads-4",
+ "recorded_at": "2026-12-22T13:52:27.077Z",
+ "head": "df2611e8f4b53aae328bd93d2c46b958bc8e31f4",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/sweeper.ts",
+  " M apps/api/test/uploads-parts.test.mjs",
+  " M apps/api/test/uploads-sweep.test.mjs",
+  " M apps/worker/test/orphans.test.mjs",
+  " M packages/store/test/faults.test.mjs",
+  " M packages/store/test/front.ts",
+  " M packages/store/test/store.test.mjs",
+  "?? apps/api/test/uploads-join.test.mjs",
+  "?? evidence/redlogs/VD-uploads-5.json",
+  "?? evidence/redlogs/VD-uploads-6.json"
+ ],
+ "command": "node --test --test-concurrency=2 --test-timeout=60000 --test-reporter=spec packages/store/test/faults.test.mjs packages/store/test/store.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "packages/store/src/client.ts",
+   "at_base": null,
+   "at_record": "18701ffbf0b2a87325570f6f22f8d5f4b8012c37"
+  },
+  {
+   "path": "packages/store/src/index.ts",
+   "at_base": null,
+   "at_record": "eafa9688bed61851a057cfc4d01c1ce17dbf9b78"
+  }
+ ],
+ "log": "VD-uploads-4.log"
+}

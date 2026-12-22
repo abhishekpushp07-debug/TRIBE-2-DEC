@@ -1,10 +1,10 @@
 // P004 library-level journeys on the clone: JRN-1308 double delivery, JRN-1309 backoff+dead+audited replay,
-// JRN-1312 IST, JRN-1314 backfill (worker policy only), JRN-1315 limiter straddle. usage: . tests/p004_env.sh && node tests/p004_lib.mjs
+// JRN-1312 IST, JRN-1314 backfill (worker policy only), JRN-1315 limiter ceiling. usage: . tests/p004_env.sh && node tests/p004_lib.mjs
 import pg from "pg"; import { randomUUID } from "node:crypto"; import { readFileSync } from "node:fs";
 const { Outbox, runBackfill } = await import("/app/apps/worker/dist/src/outbox.js");
 const { probeHandlers } = await import("/app/apps/worker/dist/src/testing/probe-handlers.js");
 const pol = await import("/app/packages/policy/dist/src/index.js").catch(() => import("@tribe/policy"));
-const { TestClock, formatIST, fromIST, SlidingLimiter } = pol.default ?? pol;
+const { TestClock, formatIST, fromIST, WindowLimiter } = pol.default ?? pol;
 let pass = 0, fail = 0; const ok = (n, c, x = "") => { c ? pass++ : fail++; console.log(`${c ? "PASS" : "FAIL"} ${n} ${x}`); };
 const wpool = new pg.Pool({ connectionString: process.env.CL_WORKER, max: 4 });
 const U = new pg.Client({ connectionString: process.env.CL_USER }); await U.connect();
@@ -84,17 +84,11 @@ await asActor(A, "insert into app.session_epochs (actor_id) values ($1)", [A]); 
   const r2 = await runBackfill(ob("t1-bf"), "backfill.notes_body_chars", 100);
   ok("JRN-1314 rerun is a no-op", r2.rows === 0 && r2.batches === 0);
 }
-// JRN-1315 limiter straddle (300/min), exact window, IP 1200
-{ const c = new TestClock("2026-12-08T12:00:00Z"); const L = new SlidingLimiter(300, 60_000, 1000, c); const acc = [];
-  for (let i = 0; i < 6000; i++) { c.set(new Date(Date.parse("2026-12-08T12:00:00Z") + i * 50)); if (L.hit("a") === 0) acc.push(c.now().getTime()); }  // 20 rps for 300 s straddling 5 windows
-  let mx = 0, j = 0; for (let i = 0; i < acc.length; i++) { while (acc[i] - acc[j] >= 60_000) j++; mx = Math.max(mx, i - j + 1); }
-  ok("JRN-1315 max accepted in any rolling 60s <= 300", mx <= 300 && mx === 300, `max=${mx} accepted=${acc.length}`);
-  // burst at window edge: 300 at t=59.9s then 300 at t=60.1s
-  const c2 = new TestClock("2026-12-08T12:00:59.900Z"); const L2 = new SlidingLimiter(300, 60_000, 1000, c2); let a1 = 0, a2 = 0;
-  for (let i = 0; i < 300; i++) if (L2.hit("a") === 0) a1++; c2.advance(200); for (let i = 0; i < 300; i++) if (L2.hit("a") === 0) a2++;
-  ok("JRN-1315 no 2x burst at window edge", a1 === 300 && a2 === 0, `${a1}+${a2}`);
-  c2.advance(60_000); ok("JRN-1315 slots free after 60s", L2.hit("a") === 0);
-  const ci = new TestClock("2026-12-08T12:00:00Z"); const LI = new SlidingLimiter(1200, 60_000, 1000, ci); let ai = 0; for (let i = 0; i < 1500; i++) if (LI.hit("ip") === 0) ai++;
-  ok("JRN-1315 per-IP ceiling 1200", ai === 1200, String(ai));
+// JRN-1315 limiter: one counter per key and minute (amends D-143: across a window's edge up to twice the limit can pass)
+for (const limit of [300, 1200]) {
+  const c = new TestClock("2026-12-08T12:00:00Z"); const L = new WindowLimiter(limit, 60_000, 1000, c); let n = 0;
+  for (let i = 0; i < 1500; i++) if (L.hit("a") === 0) n++;
+  ok(`JRN-1315 ceiling ${limit} a minute`, n === limit, String(n));
+  c.advance(60_000); ok(`JRN-1315 the next window opens after 60 s (${limit})`, L.hit("a") === 0);
 }
 console.log(JSON.stringify({ pass, fail })); await wpool.end(); await U.end();

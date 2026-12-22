@@ -1,4 +1,4 @@
-import { systemClock } from "@tribe/policy";
+import { REGISTRY, systemClock } from "@tribe/policy";
 // Structured logs with redaction (P002 J, REQ-1110/1111). Every line is one JSON object. Sensitive keys are dropped
 // and sensitive patterns in free text are masked before anything is written.
 const KEY =
@@ -41,16 +41,7 @@ export function log(msg: string, fields: Record<string, unknown> = {}): void {
   );
 }
 
-const BOOT_ERRORS = [
-  "Invalid DATABASE_URL",
-  "Invalid TRUST_PROXY_HOPS",
-  "Invalid CA_CERT",
-  "Invalid EDGE_SUPPLIER",
-  "Invalid EDGE_BASE_URL",
-  "Invalid EDGE_KEY_ID",
-  "Invalid EDGE_SIGNING_KEY",
-  "Invalid VIEWER_TICKET_KEYS",
-];
+const BOOT_ERRORS = Object.keys(REGISTRY).map((key) => `Invalid ${key}`);
 export function bootFailure(error: unknown): void {
   const reason =
     error instanceof Error ? BOOT_ERRORS.find((message) => message === error.message) : undefined;

@@ -95,10 +95,7 @@ test("a record older than 7 days moves the place but is not counted", async () =
 test("a guest's records that arrive after the sign-in go to the account, once; later ones stay the guest's", async () => {
   const [guest, account] = uuids(2);
   const now = Date.now();
-  await admin.query(
-    "insert into app.accounts (id, issuer, subject) values ($1::uuid, 'https://issuer.test', $1::uuid::text)",
-    [account],
-  );
+  await admin.query("insert into app.accounts (id) values ($1)", [account]);
   await admin.query(
     "insert into app.watch_joins (guest_id, account_id, joined_ms) values ($1, $2, $3)",
     [guest, account, now - 1000],
