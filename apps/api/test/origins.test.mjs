@@ -74,6 +74,11 @@ test("P002-A.O invalid origin settings never authorize a preflight", async () =>
     response.headers.get("access-control-allow-methods")?.split(",").includes("POST"),
     true,
   );
+  // The web app names its version for the list of phones.
+  assert.equal(
+    response.headers.get("access-control-allow-headers")?.split(",").includes("x-app-version"),
+    true,
+  );
 });
 
 test("P002-A.O a variable response keeps prior Vary values even without a grant", async () => {

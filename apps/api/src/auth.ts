@@ -42,6 +42,12 @@ type Row = { account_id: string; session_id: string; generation: string; expires
 const sessionBody = (token: string, r: Row, shared: boolean) =>
   ({ sessionToken: token, accountId: r.account_id, expiresAt: r.expires_at.toISOString(),
     ...access({ accountId: r.account_id, sessionId: r.session_id, generation: Number(r.generation), shared }, r.expires_at) });
+/** For the list of phones: the version that this one's app names, and the state or city that the edge saw it in. Anything else is left out. */
+async function about(res: Response, token: string): Promise<void> {
+  const said = (name: string, form: RegExp) => form.exec((name && res.req.get(name)) || "")?.[0];
+  const version = said("x-app-version", /^[\w .()+-]{1,40}$/), place = said(cfg.PLACE_HEADER, /^[A-Za-z .&'()-]{2,60}$/);
+  if (version || place) await one("select app.session_about($1,$2,$3)", [tokenHash(token), version, place]);
+}
 
 const PIN_TRY = "select * from app.pin_try($1,$2,$3,$4,$5)";
 type Try = { account_id: string; pin_hash: string | null; phone_sealed: string; tries_left: number; wait_s: number; new_phone: boolean };
@@ -118,6 +124,7 @@ export class AuthController {
     const token = identity().newSession();
     const r = await one("select * from app.sign_up($1,$2,$3,$4,$5,$6,$7)", [challengeId, device, stored, TERMS_VERSION, tokenHash(token), shared, v.deviceName]);
     if (r.outcome !== "created") return sendProblem(res, r.outcome === "exists" ? "ACCOUNT_EXISTS" : "CODE_EXPIRED");
+    await about(res, token);
     log("signed_in", { correlationId: res.locals.correlationId, created: true, shared });
     res.status(201).json(sessionBody(token, r, shared));
   }
@@ -136,6 +143,7 @@ export class AuthController {
       [challenge, phones, device, address, right.compared, tokenHash(token), shared, v.deviceName, ...right.value]);
     if (!r) return sendProblem(res, missing);
     if (!r.session_id) return right.changed();
+    await about(res, token);
     log("signed_in", { correlationId: res.locals.correlationId, created: false, shared });
     res.status(200).json(sessionBody(token, r, shared));
   }
@@ -156,9 +164,10 @@ export class AuthController {
     if (done) res.status(204).end(); else sendProblem(res, "CODE_EXPIRED");
   }
   /** The bearer is the session itself. An access token has no `endsAt`, so it can never renew itself. */
-  @Post("auth/refresh") refresh(@Res() res: Response): void {
+  @Post("auth/refresh") async refresh(@Headers("authorization") bearer: string, @Res() res: Response): Promise<void> {
     const s = signedIn(res); if (!s) return;
     if (!s.endsAt) return sendProblem(res, "NOT_AUTHENTICATED");
+    await about(res, bearer.slice("Bearer ".length));
     res.status(200).json(access(s, s.endsAt));
   }
   /** Help with a lost number or PIN: nothing changes on any account, and the answer never says whether there is one. */
@@ -206,10 +215,10 @@ export class MeController {
   }
   @Get("me/sessions") async phones(@Res() res: Response): Promise<void> {
     const s = signedIn(res); if (!s) return;
-    const rows = await withActor(db(), s.ctx, async (c) => (await c.query(`select id, device_label, shared, created_at, last_seen_on::text, known_since
+    const rows = await withActor(db(), s.ctx, async (c) => (await c.query(`select id, device_label, app_version, place, shared, created_at, last_seen_on::text, known_since
       from app.sessions where revoked_at is null and expires_at > now() order by created_at desc limit 100`)).rows);
     const since = rows.find((r) => r.id === s.sessionId)?.known_since;
-    res.status(200).json({ items: rows.map((r) => ({ id: r.id, device: r.device_label, shared: r.shared, current: r.id === s.sessionId, newer: r.known_since > since,
+    res.status(200).json({ items: rows.map((r) => ({ id: r.id, device: r.device_label, appVersion: r.app_version, place: r.place, shared: r.shared, current: r.id === s.sessionId, newer: r.known_since > since,
       createdAt: r.created_at.toISOString(), lastSeenOn: r.last_seen_on })) });
   }
   /** Another account's session and an unknown one are the same 404. Ending it again is the same 204. */

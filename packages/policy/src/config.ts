@@ -9,6 +9,9 @@ export const REGISTRY = {
   HOST: { scope: "api", default: "127.0.0.1" },
   TRUST_PROXY_HOPS: { scope: "api", default: "" },
   CORS_ALLOWLIST: { scope: "api", default: "" },
+  // The header in which the edge names the caller's state or city, for the list of phones. The edge must overwrite what a caller
+  // sends in it. Empty: the list names no place.
+  PLACE_HEADER: { scope: "api", default: "" },
   // Connections per API process. Every process also holds one for readiness, so (DB_POOL_MAX + 1) x processes, the
   // worker's and the migration's must stay under the database's max_connections less its 3 reserved ones. Behind a
   // transaction-mode pooler the same sum counts against the pooler's client limit instead: this API keeps no state on a

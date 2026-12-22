@@ -60,7 +60,7 @@ export async function rowsOf(admin: Client, account: string, but: string[] = [])
 export const PEPPER = "synthetic-pepper-for-tests-only-0000";
 /** Every field a sign-in answer can carry. A test reads the ones its own answer has. */
 type Said = Record<"code" | "title" | "reason" | "state" | "kind" | "opensAt" | "expiresAt" | "challengeId" | "requestId" | "accountId" | "sessionToken" | "accessToken", string> & { triesLeft: number; revoked: number; generation: number;
-  items: { id: string; current: boolean; newer: boolean; lastSeenOn: string }[] };
+  items: { id: string; device: string | null; appVersion: string | null; place: string | null; current: boolean; newer: boolean; lastSeenOn: string }[] };
 type Reply = { status: number; wait: string | null; text: string; body: Said };
 /** The answer without its correlation id, so two answers can be compared. */
 export async function readAnswer(r: globalThis.Response): Promise<Reply> {
@@ -80,9 +80,11 @@ export async function untilRefused(url: string, token: string): Promise<{ ms: nu
 /** One phone in someone's hand, talking to one API process. The worker pool reads the sealed row an SMS would be sent from. */
 export function handset(url: string, worker: Pool, phone = `+919${String(randomInt(1e9)).padStart(9, "0")}`) {
   const device = randomBytes(32).toString("base64url");
+  /** What its app, or the edge on the way, adds to every request. */
+  const headers: Record<string, string> = {};
   const post = async (path: string, body: unknown, token?: string, to = url): Promise<Reply> =>
     readAnswer(await fetch(to + path, { method: "POST", body: JSON.stringify(body),
-      headers: { "content-type": "application/json", "idempotency-key": randomUUID(), ...(token ? { authorization: `Bearer ${token}` } : {}) } }));
+      headers: { "content-type": "application/json", "idempotency-key": randomUUID(), ...headers, ...(token ? { authorization: `Bearer ${token}` } : {}) } }));
   const start = (purpose = "sign_in", to = phone) => post("/api/v1/auth/start", { phone: to, device, purpose });
   const codeOf = async (challengeId: string, pepper = PEPPER): Promise<string> => {
     const c = await worker.connect();
@@ -108,7 +110,7 @@ export function handset(url: string, worker: Pool, phone = `+919${String(randomI
   const enterCode = (challengeId: string, pin: string, to = url) =>
     post("/api/v1/auth/sign-in", { kind: "code", challengeId, device, pin }, undefined, to);
   const resetPin = (challengeId: string, newPin: string) => post("/api/v1/auth/pin-reset", { challengeId, device, newPin });
-  return { phone, device, post, start, codeOf, verify, prove, signUp, join, enter, enterCode, resetPin };
+  return { phone, device, headers, post, start, codeOf, verify, prove, signUp, join, enter, enterCode, resetPin };
 }
 
 type TestDb = { urls: { app_user: string; app_worker: string; migrator: string }; drop: () => Promise<unknown> };
