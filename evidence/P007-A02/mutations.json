@@ -1,0 +1,1 @@
+{"planted":11,"caught":11,"survived":[],"list":"specs/P007-A02/defects/unit-new.json","list_blob":"1d17289ccbfbaa788f1f4ce69fe3ab5d66214bfa","test":["node","--test","--test-reporter=spec","scripts/test/unit-new.test.mjs"],"blobs":{"scripts/test/unit-new.test.mjs":"4023c449b4fcbe7a794b06a84e87280e3c71c90f","scripts/unit-new.ts":"b7a9c54eea8ee4772a312ff1d69aefb593fee3b0"}}

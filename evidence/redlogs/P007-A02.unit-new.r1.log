@@ -1,0 +1,34 @@
+✖ protects an existing unit on repeat or simultaneous requests (196.404944ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 379.706048
+
+✖ failing tests:
+
+test at scripts/test/unit-new.test.mjs:96:1
+✖ protects an existing unit on repeat or simultaneous requests (196.404944ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  -   'fulfilled',
+      'rejected',
+  +   'rejected'
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/unit-new.test.mjs:99:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'rejected', 'rejected' ],
+    expected: [ 'fulfilled', 'rejected' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

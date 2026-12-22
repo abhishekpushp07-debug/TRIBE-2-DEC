@@ -527,5 +527,13 @@
   "H/I the runner opens a screen as an Android phone, finds the expected text and saves <out>/<feature>/screens/<state>.png",
   "H/I when Playwright's own browser build is missing, the runner uses the chromium at $PLAYWRIGHT_BROWSERS_PATH/chromium",
   "H/I with PLAYWRIGHT_BROWSERS_PATH unset and no Playwright build under HOME, the runner uses /opt/pw-browsers/chromium"
+ ],
+ "scripts/test/unit-new.test.mjs": [
+  "creates the four draft files for exactly one feature, with source pages and ledger stages",
+  "keeps both additional A02 pockets after the outbox and before convergence",
+  "protects an existing unit on repeat or simultaneous requests",
+  "refuses a missing source reference or a broken builder assignment",
+  "refuses inconsistent ledgers and unsafe parent folders before writes",
+  "refuses malformed, unknown and ambiguous requests before writes"
  ]
 }
