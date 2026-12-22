@@ -1,7 +1,7 @@
 // VD-417.04, VD-417.09 to VD-417.11 (plan 07): what an answer without a result offers: the title that was perhaps meant, the
 // filter to take off with the number of dramas that shows, and dramas to start now. Those follow a genre or language word of
 // the search, else its script; a phone that knows its viewer's language better has its feed at hand.
-import { type SearchQuery, filtersOf } from "@tribe/validators";
+import { GENRE_WORDS, LANGUAGE_WORDS, type SearchQuery, filtersOf } from "@tribe/validators";
 import { db } from "../../db";
 import type { Asked } from "./search-ask";
 import { type KeyRule, keyRules } from "./search-key";
@@ -39,38 +39,6 @@ interface Empty {
   without: Nullable<{ filter: string; dramas: number }[]>;
 }
 
-const GENRE_WORDS: Readonly<Record<string, string>> = {
-  romance: "romance romantic love pyaar ishq mohabbat प्यार इश्क़ मोहब्बत",
-  family: "family parivar ghar rishte परिवार घर रिश्ते",
-  revenge: "revenge badla inteqam बदला इंतकाम",
-  thriller: "thriller suspense थ्रिलर सस्पेंस",
-  crime: "crime apradh murder क्राइम अपराध",
-  mystery: "mystery rahasya raaz मिस्ट्री रहस्य राज़",
-  comedy: "comedy funny mazedar कॉमेडी मज़ेदार",
-  horror: "horror bhoot darawani हॉरर भूत डरावनी",
-  fantasy: "fantasy jadu फैंटेसी जादू",
-  action: "action एक्शन",
-  youth: "youth college school यूथ कॉलेज स्कूल",
-  history: "history itihas हिस्ट्री इतिहास",
-  devotional: "devotional bhakti भक्ति",
-  social: "social samaj समाज",
-};
-const LANGUAGE_WORDS: Readonly<Record<string, string>> = {
-  hi: "hindi हिंदी",
-  en: "english इंग्लिश अंग्रेज़ी",
-  bn: "bengali bangla बंगाली বাংলা",
-  te: "telugu तेलुगु తెలుగు",
-  mr: "marathi मराठी",
-  ta: "tamil तमिल தமிழ்",
-  ur: "urdu उर्दू اردو",
-  gu: "gujarati गुजराती ગુજરાતી",
-  kn: "kannada कन्नड़ ಕನ್ನಡ",
-  or: "odia oriya ओड़िया ଓଡ଼ିଆ",
-  ml: "malayalam मलयालम മലയാളം",
-  pa: "punjabi पंजाबी ਪੰਜਾਬੀ",
-  as: "assamese असमिया অসমীয়া",
-  bho: "bhojpuri भोजपुरी",
-};
 const SCRIPTS: readonly (readonly [string, RegExp])[] = [
   ["bn", /\p{Script=Bengali}/u],
   ["te", /\p{Script=Telugu}/u],

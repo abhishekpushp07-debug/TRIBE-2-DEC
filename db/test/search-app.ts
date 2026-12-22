@@ -58,6 +58,8 @@ export interface SearchApp {
   call: Caller;
   line: Wire;
   url: string;
+  /** Every line the API has logged. */
+  logs: () => readonly string[];
   /** One search, whatever its answer. */
   ask: (query: string | Query, from?: From) => Promise<Page>;
   /** The ids of its dramas, in order. */
@@ -90,11 +92,12 @@ export function asker(url: () => string): SearchApp["ask"] {
 export async function openSearch(tag: string): Promise<SearchApp> {
   const lines: Wire[] = [];
   let url = "";
+  let logs: readonly string[] = [];
   const app = await openApi(tag, async (env) => {
     const made = await wire(env.DATABASE_URL ?? "");
     lines.push(made);
     const api = await startApi({ ...env, DATABASE_URL: made.url, TRUST_PROXY_HOPS: "1" });
-    ({ url } = api);
+    ({ url, logs } = api);
     return api;
   });
   const [line] = lines;
@@ -115,5 +118,5 @@ export async function openSearch(tag: string): Promise<SearchApp> {
     await app.close();
     line.close();
   };
-  return { s: app.s, call: app.call, line, url, ask, ids, near, close };
+  return { s: app.s, call: app.call, line, url, logs: () => logs, ask, ids, near, close };
 }

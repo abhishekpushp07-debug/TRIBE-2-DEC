@@ -3,7 +3,9 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { systemClock } from "@tribe/policy";
 import { SETTLE_MS, fillMissing, rewriteLater } from "./search-keys";
+import { endSearches } from "./search-own";
 import { countWatched } from "./search-watched";
+import { buildWords, turnMarks } from "./trending-words";
 import type { Desk } from "./tx";
 
 type Report = (message: string, fields: Record<string, unknown>) => void;
@@ -35,6 +37,19 @@ async function repeat(job: Job, signal: AbortSignal, report: Report): Promise<vo
   }
 }
 
+const MINUTE = 60_000;
+/** The first run counts the whole week, in case the worker was away; the later ones only the days that still change. */
+function wordsAgain(desk: Desk): () => Promise<number> {
+  let days: number | undefined;
+  return async () => {
+    const now = systemClock.now();
+    const written = await buildWords(desk, now, days);
+    days = 2;
+    await turnMarks(desk, now);
+    return written;
+  };
+}
+
 /** Starts every job; the returned function stops them and waits for the ones that are running. */
 export function startSearch(desk: Desk, report: Report): () => Promise<void> {
   const stopping = new AbortController();
@@ -52,6 +67,9 @@ export function startSearch(desk: Desk, report: Report): () => Promise<void> {
       every: HOUR,
       run: () => countWatched(desk, systemClock.now()),
     },
+    // Suggestions and trending words are never older than ten minutes, with the time the work itself takes.
+    { name: "search_words", first: 5_000, every: 5 * MINUTE, run: wordsAgain(desk) },
+    { name: "searches_ended", first: 2 * MINUTE, every: 12 * HOUR, run: () => endSearches(desk) },
   ];
   const running = jobs.map((job) => repeat(job, stopping.signal, report));
   return async () => {

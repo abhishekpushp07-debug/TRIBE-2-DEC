@@ -67,3 +67,79 @@ export const NamesInput = z.strictObject({
   story: names(5),
 });
 export type NamesInput = z.infer<typeof NamesInput>;
+
+/** What people type for a genre and for a language. */
+export const GENRE_WORDS: Readonly<Record<string, string>> = {
+  romance: "romance romantic love pyaar ishq mohabbat प्यार इश्क़ मोहब्बत",
+  family: "family parivar ghar rishte परिवार घर रिश्ते",
+  revenge: "revenge badla inteqam बदला इंतकाम",
+  thriller: "thriller suspense थ्रिलर सस्पेंस",
+  crime: "crime apradh murder क्राइम अपराध",
+  mystery: "mystery rahasya raaz मिस्ट्री रहस्य राज़",
+  comedy: "comedy funny mazedar कॉमेडी मज़ेदार",
+  horror: "horror bhoot darawani हॉरर भूत डरावनी",
+  fantasy: "fantasy jadu फैंटेसी जादू",
+  action: "action एक्शन",
+  youth: "youth college school यूथ कॉलेज स्कूल",
+  history: "history itihas हिस्ट्री इतिहास",
+  devotional: "devotional bhakti भक्ति",
+  social: "social samaj समाज",
+};
+export const LANGUAGE_WORDS: Readonly<Record<string, string>> = {
+  hi: "hindi हिंदी",
+  en: "english इंग्लिश अंग्रेज़ी",
+  bn: "bengali bangla बंगाली বাংলা",
+  te: "telugu तेलुगु తెలుగు",
+  mr: "marathi मराठी",
+  ta: "tamil तमिल தமிழ்",
+  ur: "urdu उर्दू اردو",
+  gu: "gujarati गुजराती ગુજરાતી",
+  kn: "kannada कन्नड़ ಕನ್ನಡ",
+  or: "odia oriya ओड़िया ଓଡ଼ିଆ",
+  ml: "malayalam मलयालम മലയാളം",
+  pa: "punjabi पंजाबी ਪੰਜਾਬੀ",
+  as: "assamese असमिया অসমীয়া",
+  bho: "bhojpuri भोजपुरी",
+};
+
+/** The start of a word, for suggestions in the language of the viewer's feed. */
+export const SuggestQuery = z.strictObject({
+  q: z.string().default("").transform(tidied),
+  language: z.enum(LANGUAGES),
+});
+export type SuggestQuery = z.infer<typeof SuggestQuery>;
+export const TrendingQuery = z.strictObject({ language: z.enum(LANGUAGES) });
+
+const YEAR_S = 31_536_000;
+/** What a member typed, in the order he typed it; `ago` in seconds, so a phone's wrong clock does no harm. */
+export const SearchesInput = z.strictObject({
+  language: z.enum(LANGUAGES),
+  searches: z
+    .array(
+      z.strictObject({
+        word: z.string().max(200),
+        ago: z.int().min(0).max(YEAR_S),
+        /** Nothing was found for it. */
+        empty: z.boolean(),
+      }),
+    )
+    .min(1)
+    .max(50),
+});
+export type SearchesInput = z.infer<typeof SearchesInput>;
+/** One word, or everything of a time; `watched` clears the watch history of that time as well. */
+export const ClearSearchesInput = z.union([
+  z.strictObject({ word: z.string().max(200).transform(tidied) }),
+  z.strictObject({ range: z.enum(["hour", "day", "all"]), watched: z.boolean().default(false) }),
+]);
+export type ClearSearchesInput = z.infer<typeof ClearSearchesInput>;
+export const SearchSettingsInput = z
+  .strictObject({
+    paused: z.boolean().optional(),
+    months: z
+      .union([z.literal(3), z.literal(18), z.literal(36)])
+      .nullable()
+      .optional(),
+  })
+  .refine(({ paused, months }) => paused !== undefined || months !== undefined);
+export type SearchSettingsInput = z.infer<typeof SearchSettingsInput>;

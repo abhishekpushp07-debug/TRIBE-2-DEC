@@ -326,10 +326,6 @@ create function app.asked_by_api() returns boolean language sql immutable parall
 create function app.lexeme(p_word text, p_start boolean default false) returns tsquery language sql immutable strict parallel safe set search_path = '' as $$
   select ('''' || replace(replace(p_word, '\', '\\'), '''', '''''') || case when p_start then ''':*' else '''' end)::tsquery $$;
 
--- A word of a drama's names or of the texts around them. A key holds letters alone, so nothing in it needs a second quote mark.
-create function app.anywhere(p_word text) returns tsquery language sql immutable strict parallel safe as $$
-  select ('''' || p_word || ''' | ''*' || p_word || '''')::tsquery $$;
-
 -- The best p_limit rows of one step after a place in it. A common word is met soon on the way down the order; a rarer one is
 -- looked up, all its rows are ranked; and one too common to rank (over 3,000 rows) is met on the way down after all.
 create function app.search_scan(p_want tsquery, p_not tsquery, p_sort text, p_adult boolean, p_rank bigint, p_id uuid, p_limit integer, p_common boolean)
@@ -365,7 +361,7 @@ create function app.search_alternatives(p_word text, p_most integer, p_far boole
       union all select word, 0 from app.search_words where word like '%' || p_word || '%') w
       where word <> p_word and far <= p_most
       group by word order by 2, 3, 1 limit case when p_far then 200 else 40 end) nearest
-    where exists (select from app.search_dramas s where s.words @@ (app.anywhere(word)))
+    where exists (select from app.search_dramas s where s.words @@ app.lexeme(case when p_title then '=' || word else word end))
     order by far, longer, word limit case when p_far then 60 else 12 end) $$;
 create function app.search_known(p_word text) returns boolean language sql stable set search_path = '' as $$ select exists (select from app.search_words where word = p_word) $$;
 
@@ -390,7 +386,7 @@ begin
         p_wide, p_wide and cardinality(p_words) = 1);
       v_said := v_said || jsonb_build_object(i::text, v_other);
       foreach a in array v_other loop
-        v_groups[i] := v_groups[i] || app.anywhere(a);
+        v_groups[i] := v_groups[i] || app.lexeme(a);
         if a = any (v_other[:5]) then v_few[i] := v_groups[i]; end if;
         v_all := app.lexeme('=' || btrim(replace(' ' || p_sound || ' ', ' ' || p_words[i] || ' ', ' ' || a || ' ')));
         v_titles := coalesce(v_titles || v_all, v_all);
@@ -430,7 +426,7 @@ begin
         select l.drama_id, l.words, (case when p_wide or pass = 2 then 0 else 1000 end + l.alike) * c_one + l.quality as rank from alike l
         where l.alike >= case when p_wide then 9 - v_far when pass = 2 then 500 else 0 end)
       select r.drama_id, r.rank, array(select (select w.spelling from jsonb_array_elements_text(v_said -> n::text) with ordinality o (word, place) join app.search_words w on w.word = o.word
-          where not r.words @@ p_each[n] and r.words @@ app.anywhere(o.word) order by o.place, w.spelling ~ ('^' || p_slips[n]) desc, w.spelling limit 1)
+          where not r.words @@ p_each[n] and r.words @@ app.lexeme(o.word) order by o.place, w.spelling ~ ('^' || p_slips[n]) desc, w.spelling limit 1)
           from generate_subscripts(p_words, 1) n order by n)
       from ranked r where p_rank is null or r.rank < p_rank or (r.rank = p_rank and r.drama_id > p_id) order by r.rank desc, r.drama_id limit p_limit - v_rows;
     get diagnostics v_rows = row_count;
@@ -477,7 +473,8 @@ begin
   end if;
   return query select d.drama_id, f.step, f.rank, null::text[], d.episodes, d.length_ms from unnest(v_ids, v_steps, v_ranks) with ordinality f (id, step, rank, place)
     join app.search_dramas d on d.drama_id = f.id order by f.place;
-  if cardinality(p_slips) = 0 or (p_step between 1 and v_last) or cardinality(v_ids) >= 5 then return; end if;
+  -- A text that is the name of a drama (the first three steps) is no slip.
+  if cardinality(p_slips) = 0 or (p_step between 1 and v_last) or cardinality(v_ids) >= 5 or v_steps[1] <= v_last - 4 then return; end if;
   return query select d.drama_id, v_last + 1, n.rank, n.said, d.episodes, d.length_ms
     from app.search_near(v_any, p_facets, p_adult, false, p_rank, p_id, p_limit - cardinality(v_ids), p_sound, p_words, p_slips, p_each) with ordinality n (id, rank, said, place)
     join app.search_dramas d on d.drama_id = n.id order by n.place;
@@ -531,7 +528,7 @@ grant select, update (quality, watched) on app.search_dramas to app_worker;
 grant select, update (watched) on app.search_channels to app_worker;
 revoke all on function app.search_rule(), app.search_sound(text, integer, integer), app.search_mapped(text, integer), app.search_key(text), app.judge_name(), app.fewer(text),
   app.search_lexemes(integer, text[], text[]), app.learn_words(text[]), app.search_write(uuid[]), app.search_write_channels(uuid[]), app.search_drama(), app.search_channel(),
-  app.search_episodes(), app.search_file(), app.search_named(), app.asked_by_api(), app.lexeme(text, boolean), app.anywhere(text), app.search_alternatives(text, integer, boolean, boolean), app.search_known(text),
+  app.search_episodes(), app.search_file(), app.search_named(), app.asked_by_api(), app.lexeme(text, boolean), app.search_alternatives(text, integer, boolean, boolean), app.search_known(text),
   app.search_near(tsquery, tsquery, boolean, boolean, bigint, uuid, integer, text, text[], text[], tsquery[]), app.search_count(tsquery, boolean),
   app.search_scan(tsquery, tsquery, text, boolean, bigint, uuid, integer, boolean),
   app.search_find(tsquery[], tsquery, text, boolean, integer, bigint, uuid, integer, text, text[], text[], tsquery[]), app.search_find_channels(tsquery[], integer, bigint, uuid, integer) from public;
