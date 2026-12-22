@@ -114,7 +114,7 @@ test("who gets a pass: only a live session with a live grant, or the owner", asy
   await admin.query("update app.dramas set held = true where id = $1", [held.id]);
   assert.equal(
     (await pass(api, held.id, creator)).status,
-    404,
+    410,
     "a drama the platform holds plays for nobody",
   );
 });

@@ -224,4 +224,14 @@ test("10,000 made-up, changed, ended and foreign passes on every kind of file: n
   }
   assert.equal(tries.length, 10_000);
   assert.deepEqual(await answers(tries), { codes: [403], bodies: [""] });
+  // Each of the eight causes at both suppliers, now with all that is said but the time.
+  const said = tries
+    .filter((_, i) => i % 5000 < 8)
+    .map(async ([{ base, query }, path]) => {
+      const r = await fetch(`${base}${path}?${query}`);
+      const head = new Headers(r.headers);
+      head.delete("date");
+      return JSON.stringify([r.status, [...head], await r.text()]);
+    });
+  assert.equal(new Set(await Promise.all(said)).size, 1);
 });

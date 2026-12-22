@@ -34,7 +34,7 @@ test("the next five after episode 3 of 40: addresses on 4 and 5 only, and nothin
       [8, false, false],
     ],
   );
-  const locked = ["duration_ms", "free", "id", "number", "poster", "season", "title"];
+  const locked = ["duration_ms", "free", "id", "number", "poster", "sealed", "season", "title"];
   assert.deepEqual(Object.keys(episodes[2]).sort(), locked);
   assert.equal(episodes[2].poster, null);
   for (const e of forty.episodes.slice(5)) assert.ok(!text.includes(e.package), String(e.number));

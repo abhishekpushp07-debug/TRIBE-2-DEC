@@ -668,6 +668,8 @@ export interface CreatePassAnswer {
   file: string;
   passes: CreatePassPasse[];
   episodes: CreatePassEpisode[];
+  /** base64url; only when the pass is for the whole drama. A card's sealed is one block of AES-128-CBC under it (no padding, the IV all zero): its 32 hex digits and a slash are the episode's path */
+  folder_key: string | null;
   renew_after: string | null;
   next: number | null;
   renew: string | null;
@@ -704,6 +706,7 @@ export interface ListNextEpisodesEpisode {
   free: boolean;
   poster: string | null;
   play?: ListNextEpisodesEpisodePlay | null;
+  sealed?: string | null;
 }
 export interface ListNextEpisodesEpisodePlay {
   base: string;
