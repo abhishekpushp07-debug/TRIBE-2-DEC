@@ -43,6 +43,7 @@ import dev.tribe.app.settings.SettingsScreen
 import dev.tribe.app.settings.StoreRoomScreen
 import dev.tribe.app.social.FollowsScreen
 import dev.tribe.app.social.PremiereScreen
+import dev.tribe.app.studio.BulkPickScreen
 import dev.tribe.app.studio.CaptionEditorScreen
 import dev.tribe.app.studio.ChannelFormScreen
 import dev.tribe.app.studio.CodesScreen
@@ -107,6 +108,7 @@ internal fun ScreenPage(screen: Screen) = when (screen) {
     Screen.StudioChannel -> ChannelFormScreen()
     is Screen.StudioDrama -> DramaFormScreen(screen.id)
     is Screen.StudioEpisodes -> EpisodeListScreen(screen.drama)
+    is Screen.StudioAdd -> BulkPickScreen(screen.drama)
     is Screen.StudioPlan -> PlanScreen(screen.drama)
     is Screen.StudioCover -> CoverScreen(screen.drama)
     is Screen.StudioCaptions -> CaptionEditorScreen(screen.episode)
