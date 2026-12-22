@@ -75,6 +75,10 @@ begin
     on conflict do nothing;
   return null;
 end $$;
+-- What was out before this table existed is no news, whatever is edited later. The owner reads the episodes for this one step only.
+alter table app.episodes no force row level security;
+insert into app.releases (episode_id, drama_id, released_at, push) select id, drama_id, published_at, 'done' from app.episodes where published_at is not null;
+alter table app.episodes force row level security;
 create trigger episode_released after insert or update on app.episodes for each row when (new.state = 'published' and not new.held) execute function app.note_release();
 create trigger drama_released after update on app.dramas for each row
   when (new.state = 'published' and not new.held and (old.state <> 'published' or old.held)) execute function app.note_release();
@@ -117,8 +121,12 @@ declare v_id uuid;
 begin
   if p_account is null or p_account is distinct from app.actor_id() then raise exception 'not the caller' using errcode = '42501'; end if;
   perform now() at time zone p_zone;                                      -- 22023 when there is no such zone
-  delete from app.devices where session_id = p_session and token_hash <> p_hash;
-  insert into app.devices as d (account_id, session_id, token_hash, token_sealed, key_id, zone) values (p_account, p_session, p_hash, p_sealed, p_key, p_zone)
+  perform from app.devices where account_id = p_account or token_hash = p_hash order by id for update;  -- in the order the push pages lock them
+  -- A new address of the same phone keeps the count of its day and what it still waits for.
+  with old as (delete from app.devices where session_id = p_session and account_id = p_account and token_hash <> p_hash returning pushed_on, pushed, owed, owed_at)
+  insert into app.devices as d (account_id, session_id, token_hash, token_sealed, key_id, zone, pushed_on, pushed, owed, owed_at)
+    select p_account, p_session, p_hash, p_sealed, p_key, p_zone, o.pushed_on, coalesce(o.pushed, '{}'), coalesce(o.owed, '{}'), o.owed_at
+      from (select) one left join (select * from old order by pushed_on desc nulls last limit 1) o on true
     on conflict (token_hash) do update set account_id = excluded.account_id, session_id = excluded.session_id, token_sealed = excluded.token_sealed,
       key_id = excluded.key_id, zone = excluded.zone, seen_at = now(),
       owed = case when d.account_id = excluded.account_id then d.owed else '{}' end, owed_at = case when d.account_id = excluded.account_id then d.owed_at end

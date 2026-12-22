@@ -197,3 +197,33 @@ async function writer() {
   await c.query("set lock_timeout = '50ms'");
   return c;
 }
+
+test("while one folder holds changes, another one takes nothing and states no newer time", async () => {
+  await counts.foldCounts(w.work);
+  const id = randomUUID();
+  await w.admin.query(
+    "insert into app.count_deltas select $1, 'shares', 1 from generate_series(1, 1000)",
+    [id],
+  );
+  const passed = async () =>
+    (await w.admin.query("select passed_at from app.count_passes where name = 'fold'")).rows[0];
+  const stated = await passed();
+  const [ready, go] = [Promise.withResolvers(), Promise.withResolvers()];
+  const dying = counts.foldCounts((fn) =>
+    w.work(async (c) => {
+      await fn(c);
+      ready.resolve(null);
+      await go.promise;
+      throw new Error("killed");
+    }),
+  );
+  await ready.promise;
+  try {
+    assert.equal(await counts.foldCounts(w.work), 0);
+    assert.deepEqual(await passed(), stated);
+  } finally {
+    go.resolve(null);
+    await assert.rejects(dying, /killed/u);
+  }
+  assert.equal(await counts.foldCounts(w.work), 1000);
+});

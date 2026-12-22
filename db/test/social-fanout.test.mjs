@@ -65,9 +65,9 @@ async function run(send, from = NOON) {
   /** @type {{ at: number, n: number }[]} */
   const pages = [];
   /** @type {PushSender} */
-  const timed = (messages) => {
+  const timed = (messages, signal) => {
     pages.push({ at: now, n: messages.length });
-    return send(messages);
+    return send(messages, signal);
   };
   for (;;) {
     const wait = await push.pushPage({ work: w.work, send: timed, keys: KEYS }, new Date(now));

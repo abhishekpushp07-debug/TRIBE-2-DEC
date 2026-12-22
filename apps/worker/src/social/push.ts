@@ -5,12 +5,16 @@ import { openAddress, outbound } from "@tribe/policy";
 import type { PoolClient } from "pg";
 import type { Work } from "./counts";
 import { ringing, rung } from "./notices";
-import type { Phone, PushSender } from "./sender";
+import type { Phone, PushMessage, PushSender } from "./sender";
 
 export interface Pushing {
   work: Work;
   send: PushSender;
   keys: string;
+  /** How long one call to the supplier may take: far less than the lease of its page. */
+  limit_ms?: number;
+  /** Hears how many phones of a page have an address this worker cannot open. */
+  unread?: (phones: number) => void;
 }
 interface Control {
   pace: number;
@@ -22,10 +26,10 @@ interface Release {
   push_to: "drama" | "channel";
   push_after: string | null;
 }
-/** What one call sends, and how it is marked as sent afterwards. */
+/** What one call sends, and how what was sent is marked afterwards. */
 interface Page {
   phones: Phone[];
-  settle: (c: PoolClient) => Promise<void>;
+  settle: (c: PoolClient, sent: Phone[]) => Promise<void>;
 }
 
 const CONTROL = `select pace, greatest(0, ceil(extract(epoch from free_at - $1::timestamptz) * 1000))::int as wait
@@ -41,9 +45,11 @@ const NEXT = `select r.episode_id, r.push_to, r.push_after, case r.push_to when 
     and e.state = 'published' and not e.held and d.state = 'published' and not d.held
   order by r.paged_at nulls first,
     (select t.n from app.target_counts t where t.target_id = d.id and t.metric = 'follows') desc nulls last, r.released_at limit 1`;
-// Episodes out on the same day in India are one push: the first release walks, the others are skipped.
+// Episodes out on the same day in India are one push: the first release that still stands walks, the others are skipped.
 const BEGIN = `update app.releases r set push_day = coalesce(r.push_day, x.today), push = case when r.push = 'waiting' and exists (
-    select from app.releases o where o.drama_id = r.drama_id and o.episode_id <> r.episode_id and o.push in ('sending', 'done') and o.push_day = x.today)
+    select from app.releases o join app.episodes e on e.id = o.episode_id join app.dramas d on d.id = e.drama_id
+      where o.drama_id = r.drama_id and o.episode_id <> r.episode_id and o.push in ('sending', 'done') and o.push_day = x.today
+        and e.state = 'published' and not e.held and d.state = 'published' and not d.held)
     then 'skipped' else 'sending' end
   from (select ($2::timestamptz at time zone 'Asia/Kolkata')::date as today) x where r.episode_id = $1 returning r.push`;
 export const FOLLOWERS = `select account_id from app.marks
@@ -125,36 +131,66 @@ async function take(c: PoolClient, now: Date): Promise<Page | number | null> {
   if (notices.ids.length > 0)
     return { phones: notices.phones, settle: (d) => rung(d, notices.ids) };
   const due = await c.query<Phone>(DUE, [now, size]);
-  if (due.rows.length > 0) return pushed(due.rows);
+  if (due.rows.length > 0) return { phones: due.rows, settle: pushed };
   const { rows } = await c.query<Release>(NEXT, [now]);
   const [release] = rows;
-  return release ? pushed(await walk(c, release, { size, now })) : null;
+  return release ? { phones: await walk(c, release, { size, now }), settle: pushed } : null;
 }
-const pushed = (phones: Phone[]): Page => ({
-  phones,
-  settle: async (c) => {
-    const episodes = phones.map((phone) => phone.data.episode_id);
-    await c.query(SETTLE, [phones.map((phone) => phone.id), episodes]);
-  },
-});
+async function pushed(c: PoolClient, sent: Phone[]): Promise<void> {
+  const episodes = sent.map((phone) => phone.data.episode_id);
+  await c.query(SETTLE, [sent.map((phone) => phone.id), episodes]);
+}
+
+/** A supplier that never answers ends only its page, which goes out again when its lease ends. */
+async function within<T>(ms: number, call: (signal: AbortSignal) => Promise<T>): Promise<T> {
+  const stop = new AbortController();
+  let timer: NodeJS.Timeout | undefined;
+  const late = new Promise<never>((_, refuse) => {
+    timer = setTimeout(() => {
+      refuse(new Error(`push: no answer after ${String(ms)} ms`));
+      stop.abort();
+    }, ms);
+  });
+  try {
+    return await Promise.race([call(stop.signal), late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+/** The messages of a page whose addresses this worker can open. A phone sealed with another key stays as it is, still owed:
+ * another worker, or this one with the right setting, sends to it. */
+function opened(
+  { keys, unread }: Pushing,
+  phones: Phone[],
+): { sent: Phone[]; messages: PushMessage[] } {
+  const sent: Phone[] = [];
+  const messages: PushMessage[] = [];
+  for (const phone of phones) {
+    const address = openAddress(keys, phone);
+    if (address === null) continue;
+    sent.push(phone);
+    messages.push({ device: phone.id, address, tag: phone.tag, data: phone.data });
+  }
+  if (phones.length > sent.length) unread?.(phones.length - sent.length);
+  if (phones.length > 0 && sent.length === 0) throw new Error("push: no key opens this page");
+  return { sent, messages };
+}
 
 /** Sends the next page. Returns the wait in ms before another call is worth it, or null when nothing is waiting. */
-export async function pushPage({ work, send, keys }: Pushing, now: Date): Promise<number | null> {
+export async function pushPage(pushing: Pushing, now: Date): Promise<number | null> {
+  const { work, send, limit_ms = 10_000 } = pushing;
   const page = await work(async (c) => {
     const taken = await take(c, now);
     if (typeof taken === "object" && taken) await c.query(PACED, [now, taken.phones.length]);
     return taken;
   });
   if (typeof page !== "object" || page === null) return page;
-  const messages = page.phones.flatMap(({ id, tag, data, ...sealed }) => {
-    const address = openAddress(keys, sealed);
-    return address === null ? [] : [{ device: id, address, tag, data }];
-  });
-  const answer = messages.length === 0 ? null : await outbound("push", () => send(messages));
-  const unread = page.phones.filter((phone) => !messages.some((sent) => sent.device === phone.id));
+  const { sent, messages } = opened(pushing, page.phones);
+  const call = () => within(limit_ms, (signal) => send(messages, signal));
+  const { dead } = messages.length === 0 ? { dead: [] } : await outbound("push", call);
   await work(async (c) => {
-    await page.settle(c);
-    await c.query(DEAD, [[...(answer?.dead ?? []), ...unread.map((phone) => phone.id)]]);
+    await page.settle(c, sent);
+    await c.query(DEAD, [dead]);
   });
   return 0;
 }

@@ -22,5 +22,9 @@ export interface Phone extends Pick<PushMessage, "tag" | "data"> {
   key_id: string;
   sealed: string;
 }
-/** Hands messages over and answers the devices whose address is dead. It throws when none was taken. */
-export type PushSender = (messages: PushMessage[]) => Promise<{ dead: string[] }>;
+/** Hands messages over and answers the devices whose address is dead. It throws when none was taken. The signal ends a call
+ * that takes too long. */
+export type PushSender = (
+  messages: PushMessage[],
+  signal: AbortSignal,
+) => Promise<{ dead: string[] }>;

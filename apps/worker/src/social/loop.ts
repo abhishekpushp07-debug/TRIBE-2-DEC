@@ -37,7 +37,7 @@ async function pushAll(pushing: Pushing, signal: AbortSignal): Promise<void> {
 export function startSocial(
   work: Work,
   report: Report,
-  pushes?: Omit<Pushing, "work">,
+  pushes?: Omit<Pushing, "work" | "unread">,
 ): () => Promise<void> {
   const stopping = new AbortController();
   const nightly = async (signal: AbortSignal) => {
@@ -49,7 +49,11 @@ export function startSocial(
     { ms: 3_000, run: () => foldCounts(work) },
     { ms: 600_000, run: nightly },
   ];
-  if (pushes) jobs.push({ ms: 1_000, run: (signal) => pushAll({ ...pushes, work }, signal) });
+  const unread = (phones: number) => {
+    report("push_unreadable", { phones });
+  };
+  if (pushes)
+    jobs.push({ ms: 1_000, run: (signal) => pushAll({ ...pushes, work, unread }, signal) });
   const running = jobs.map((job) => repeat(job, stopping.signal, report));
   return async () => {
     stopping.abort();
